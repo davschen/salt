@@ -43,6 +43,13 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
 6. Summarize the change for the owner in a few lines. Merge into main and push only when
    they approve (for example "ship it"), then delete the `oc/` branch.
 
+## Docs and diagrams
+- Reference docs live in `docs/` (index: `docs/README.md`). Read the relevant ones before
+  architecture or design work.
+- Diagrams are Mermaid in `docs/diagrams/`. When a design changes, update its diagram in the
+  same change. When you draw a new diagram for the owner (in Figma or elsewhere), also save
+  its Mermaid source there and add it to the index.
+
 ## Setup notes
 - DeepSeek's API key lives only in the GitHub secret `DEEPSEEK_API_KEY`. Never ask for it in chat.
 - The model is set by `MODEL` in `.github/workflows/deepseek.yml`.
