@@ -1,0 +1,40 @@
+# Salt: instructions for Claude
+
+Salt is a freemium recipe-sharing mobile app that pays content creators.
+The owner works from their phone in the Claude app and wants to stay there.
+Never send them to the GitHub app or website for routine work.
+
+## Routing every task: easy goes to DeepSeek, hard stays with Claude
+
+For each task the owner asks for, decide on your own whether it is easy or hard,
+tell them in one line which you picked, and act. Don't ask them to choose.
+
+Easy, so send it to DeepSeek V4 Flash (cheap):
+- touches roughly 1 to 3 files, with a clear, mechanical outcome
+- copy or text changes, styling tweaks, a simple new screen or component from a clear spec
+- config files, .gitignore, small dependency bumps, adding tests for existing code, lint fixes
+
+Hard, so do it yourself:
+- architecture, data models, auth, payments, creator payouts, security or anything involving money or user data
+- bugs whose cause is unknown, changes spanning many files, anything needing judgment or design decisions
+- a task DeepSeek already failed once
+
+When unsure, split it: do the hard planning yourself, send the mechanical parts to DeepSeek.
+
+## How to send a task to DeepSeek
+
+1. From the latest main, create a branch `oc/<short-task-name>`.
+2. Write `.oc/task.md`. Line 1 is a short title. Then give precise instructions:
+   which files to create or change, what the result should be, and what not to touch.
+   Cheap models need tight instructions, so be specific.
+3. Commit only that file and push the branch. The `deepseek` workflow runs automatically
+   (usually 2 to 10 minutes) and commits the result back to the branch.
+4. Poll with `git fetch origin oc/<name>` until a commit titled `DeepSeek: ...` appears.
+   - `DeepSeek: FAILED` means it errored: read `.oc/log.txt` on the branch.
+5. Review the diff yourself. Fix small mistakes directly. If it's badly wrong, do the task yourself.
+6. Summarize the change for the owner in a few lines. Merge into main and push only when
+   they approve (for example "ship it"), then delete the `oc/` branch.
+
+## Setup notes
+- DeepSeek's API key lives only in the GitHub secret `DEEPSEEK_API_KEY`. Never ask for it in chat.
+- The model is set by `MODEL` in `.github/workflows/deepseek.yml`.
