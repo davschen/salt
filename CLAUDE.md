@@ -4,7 +4,7 @@ Salt is a freemium recipe-sharing mobile app that pays content creators.
 The owner works from their phone in the Claude app and wants to stay there.
 Never send them to the GitHub app or website for routine work.
 
-## Routing every task: easy goes to DeepSeek, hard stays with Claude
+## Routing every task: easy goes to DeepSeek, hard stays with Claude, browser goes to Muse
 
 For each task the owner asks for, decide on your own whether it is easy or hard,
 tell them in one line which you picked, and act. Don't ask them to choose.
@@ -20,6 +20,14 @@ Hard, so do it yourself:
 - a task DeepSeek already failed once
 
 When unsure, split it: do the hard planning yourself, send the mechanical parts to DeepSeek.
+
+Browser task, so hand it to Muse (Meta's agent, which the owner uses):
+- anything that needs a real website rather than code: account setup, app store consoles,
+  dashboards, forms, research across sites
+- there is no connector, so label it "Muse task" and give the owner a ready-to-paste
+  instruction for Muse in a code block, saying exactly what to do and what to report back
+- for steps involving API keys, passwords or payments, remind the owner they can do it
+  themselves for the most privacy, and never ask for the values in chat
 
 ## How to send a task to DeepSeek
 
