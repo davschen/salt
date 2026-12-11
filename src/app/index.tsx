@@ -1,288 +1,168 @@
-import { Lock, Play } from 'lucide-react-native';
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Bookmark, CookingPot, Heart, Lock, Plus, Search, Sparkles, VolumeX } from 'lucide-react-native';
+import { useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useCSSVariable } from 'uniwind';
 
 import { useAppearance, type AppearancePreference } from '@/lib/appearance';
-import { opticalPadding, serifStyle } from '@/lib/optical';
+import { Avatar, Badge, Button, Divider, Icon, IconButton, Text, type IconSize } from '@/ui';
 
 /*
-  Temporary atoms screen: mirrors the "Atoms" boards on the design canvas so the owner can
-  review the design language on a real phone, in light and dark. Not a product screen; it
-  will be replaced once the first real screen exists.
+  Temporary design-library preview, so the owner can check the library on a real phone in light
+  and dark before feature screens use it. Replaced by the tab shell in the next step.
 */
 
-const APPEARANCE_OPTIONS: { value: AppearancePreference; label: string }[] = [
+const APPEARANCE: { value: AppearancePreference; label: string }[] = [
   { value: 'system', label: 'System' },
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
 ];
 
-// Serif sizes from global.css, for the optical left inset.
-const DISPLAY_SIZE = 68;
-const TITLE_SIZE = 44;
-const WORDMARK_SIZE = 32;
-
-// Button sizes from docs/design-system.md "Control sizing". Padding in points.
-const BUTTON_MD_PADDING = 20;
-const ICON_SIZE = 16;
-
-const BORDER_ROWS = [
-  { name: 'Background', fill: 'bg-background', subtle: 'bg-background-subtle', strong: 'bg-background-strong', ring: 'border-background-subtle', ink: 'text-text' },
-  { name: 'Surface', fill: 'bg-surface', subtle: 'bg-surface-subtle', strong: 'bg-surface-strong', ring: 'border-surface-subtle', ink: 'text-text' },
-  { name: 'Secondary', fill: 'bg-secondary', subtle: 'bg-secondary-subtle', strong: 'bg-secondary-strong', ring: 'border-secondary-subtle', ink: 'text-on-secondary' },
-  { name: 'Action', fill: 'bg-action', subtle: 'bg-action-subtle', strong: 'bg-action-strong', ring: 'border-action-subtle', ink: 'text-on-action' },
-] as const;
-
-/** Full-bleed divider between sections: cancels the screen's horizontal padding. */
-function SectionDivider() {
-  return <View className="-mx-5 h-px bg-background-strong" />;
-}
+const ICON_SIZES: IconSize[] = [16, 20, 24, 28];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <View className="gap-3">
-      <Text className="font-heading text-subheading text-text">{title}</Text>
+    <View className="gap-4 px-5 py-6">
+      <Text variant="label" tone="muted">
+        {title}
+      </Text>
       {children}
     </View>
   );
 }
 
-function Button({
-  label,
-  size,
-  variant,
-}: {
-  label: string;
-  size: 'sm' | 'md' | 'lg';
-  variant: 'action' | 'secondary';
-}) {
-  const box = { sm: 'h-9 px-3.5', md: 'h-12 px-5', lg: 'h-14 px-6' }[size];
-  const fill =
-    variant === 'action'
-      ? 'bg-action border-action-subtle'
-      : 'bg-secondary border-secondary-subtle';
-  const ink = variant === 'action' ? 'text-on-action' : 'text-on-secondary';
-  return (
-    <View className={`items-center justify-center rounded-full border ${box} ${fill}`}>
-      <Text className={`font-button ${size === 'sm' ? 'text-label' : 'text-body'} ${ink}`}>
-        {label}
-      </Text>
-    </View>
-  );
-}
-
-function RecipeCard({ name, meta }: { name: string; meta: string }) {
-  return (
-    <View className="flex-1 overflow-hidden rounded-lg border border-surface-subtle bg-surface">
-      <View className="h-23 bg-secondary" />
-      <View className="h-px bg-surface-subtle" />
-      <View className="gap-0.5 p-3">
-        <Text className="font-label text-label text-text">{name}</Text>
-        <Text className="font-body text-caption text-text-subtle">{meta}</Text>
-      </View>
-    </View>
-  );
-}
-
-export default function AtomsScreen() {
-  const [appearance, setAppearance] = useAppearance();
-  const onAction = useCSSVariable('--color-on-action') as string;
+export default function LibraryPreview() {
   const insets = useSafeAreaInsets();
+  const [appearance, setAppearance] = useAppearance();
+  const [liked, setLiked] = useState(false);
+  const [note, setNote] = useState('');
 
   return (
-    <View
+    <ScrollView
       className="flex-1 bg-background"
-      style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
-      <ScrollView contentContainerClassName="gap-8 px-5 pt-6 pb-10">
-        <View className="flex-row items-baseline justify-between">
-          <Text
-            className="font-display text-wordmark text-text"
-            style={serifStyle(WORDMARK_SIZE)}>
-            salt
-          </Text>
-          <Text className="font-body text-caption text-text-subtle">Atoms preview</Text>
-        </View>
+      contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 40 }}>
+      <View className="gap-1 px-5 pb-4">
+        <Text variant="wordmark">salt</Text>
+        <Text variant="caption" tone="subtle">
+          Design library preview
+        </Text>
+      </View>
 
-        {/* Recipe hero */}
-        <View className="gap-5">
-          <View className="h-55 justify-end rounded-lg border border-secondary-subtle bg-secondary p-3">
-            <View
-              className="h-6.5 flex-row items-center gap-1 self-start rounded-full border border-action-subtle bg-action"
-              style={{ paddingLeft: opticalPadding(10, 12), paddingRight: 10 }}>
-              <Lock size={12} color={onAction} />
-              <Text className="font-label text-badge text-on-action">Paid</Text>
-            </View>
-          </View>
-          <View className="gap-3">
-            <Text className="font-label text-label text-text-muted">{"Maria's kitchen"}</Text>
-            <Text
-              className="font-display text-display uppercase text-text"
-              style={serifStyle(DISPLAY_SIZE)}>
-              Crispy garlic chicken
-            </Text>
-            <Text className="font-body text-body text-text-muted">
-              Chicken thighs, lots of garlic, lemon and fresh thyme. Crispy skin in one pan.
-            </Text>
-            <Text className="font-body text-caption text-text-subtle">25 min · 142 paid recipes</Text>
-          </View>
-          <View className="flex-row gap-2">
-            <Pressable
-              accessibilityRole="button"
-              className="h-12 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-action-subtle bg-action"
-              style={{
-                paddingLeft: opticalPadding(BUTTON_MD_PADDING, ICON_SIZE),
-                paddingRight: BUTTON_MD_PADDING,
-              }}>
-              <Play size={ICON_SIZE} color={onAction} />
-              <Text className="font-button text-body text-on-action">Start cooking</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              className="h-12 flex-1 items-center justify-center rounded-full border border-secondary-subtle bg-secondary px-5">
-              <Text className="font-button text-body text-on-secondary">Follow</Text>
-            </Pressable>
-          </View>
-        </View>
+      <View className="flex-row gap-2 px-5 pb-6">
+        {APPEARANCE.map((o) => (
+          <Button
+            key={o.value}
+            label={o.label}
+            size="sm"
+            variant={appearance === o.value ? 'primary' : 'secondary'}
+            onPress={() => setAppearance(o.value)}
+          />
+        ))}
+      </View>
+      <Divider />
 
-        <SectionDivider />
+      <Section title="Type">
+        <Text variant="display">Make the next one</Text>
+        <Text variant="title">Crispy garlic chicken</Text>
+        <Text variant="heading">Heading</Text>
+        <Text variant="subheading">Subheading</Text>
+        <Text variant="body">Body: salt the thighs, crisp them skin-down in a cold pan.</Text>
+        <Text variant="body" tone="muted">
+          Body muted
+        </Text>
+        <Text variant="label">Label</Text>
+        <Text variant="caption" tone="subtle">
+          Caption · 2 days ago
+        </Text>
+      </Section>
+      <Divider />
 
-        <Section title="Appearance">
-          <View className="flex-row gap-1 self-start rounded-full border border-secondary-subtle bg-secondary p-1">
-            {APPEARANCE_OPTIONS.map((option) => {
-              const selected = appearance === option.value;
-              return (
-                <Pressable
-                  key={option.value}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  onPress={() => setAppearance(option.value)}
-                  className={`h-9 justify-center rounded-full border px-3.5 ${selected ? 'border-surface-subtle bg-surface' : 'border-transparent'}`}>
-                  <Text
-                    className={`font-button text-label ${selected ? 'text-text' : 'text-text-muted'}`}>
-                    {option.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </Section>
-
-        <SectionDivider />
-
-        <Section title="Typography">
-          <Text
-            className="font-display text-display uppercase text-text"
-            style={serifStyle(DISPLAY_SIZE)}>
-            Display
-          </Text>
-          <Text
-            className="font-display text-title uppercase text-text"
-            style={serifStyle(TITLE_SIZE)}>
-            Title serif
-          </Text>
-          <Text className="font-heading text-heading text-text">Weeknight dinners</Text>
-          <Text className="font-heading text-subheading text-text">{"Maria's kitchen"}</Text>
-          <Text className="font-body text-body text-text">
-            Chicken thighs, lots of garlic, lemon and fresh thyme. Crispy skin in one pan, ready in
-            about twenty-five minutes.
-          </Text>
-          <Text className="font-body-strong text-body text-text">Body strong</Text>
-          <Text className="font-label text-label text-text-muted">Label</Text>
-          <Text className="font-body text-caption text-text-subtle">Caption · 25 min</Text>
-        </Section>
-
-        <SectionDivider />
-
-        <Section title="Buttons">
-          <View className="flex-row items-center gap-2">
-            <Button label="Small" size="sm" variant="action" />
-            <Button label="Medium" size="md" variant="action" />
-            <Button label="Large" size="lg" variant="action" />
-          </View>
-          <View className="flex-row items-center gap-2">
-            <Button label="Small" size="sm" variant="secondary" />
-            <Button label="Medium" size="md" variant="secondary" />
-            <Button label="Large" size="lg" variant="secondary" />
-          </View>
-          <View className="h-12 items-center justify-center self-start rounded-full border border-danger px-5">
-            <Text className="font-button text-body text-danger">Cancel subscription</Text>
-          </View>
-        </Section>
-
-        <SectionDivider />
-
-        <Section title="Borders">
-          <Text className="font-body text-caption text-text-subtle">
-            Each fill has a barely-there border and a divider-strength border.
-          </Text>
-          {BORDER_ROWS.map((row) => (
-            <View key={row.name} className={`overflow-hidden rounded-lg border ${row.ring} ${row.fill}`}>
-              <Text className={`px-4 py-3 font-label text-label ${row.ink}`}>{row.name}</Text>
-              <View className={`h-px ${row.subtle}`} />
-              <Text className={`px-4 py-2.5 font-body text-caption ${row.ink}`}>Subtle</Text>
-              <View className={`h-px ${row.strong}`} />
-              <Text className={`px-4 py-2.5 font-body text-caption ${row.ink}`}>Strong</Text>
-            </View>
-          ))}
-        </Section>
-
-        <SectionDivider />
-
-        <Section title="Dividers">
-          <Text className="font-body text-caption text-text-subtle">
-            Always edge to edge of their container. Pad the rows, never the divider.
-          </Text>
-          <View className="overflow-hidden rounded-lg border border-surface-subtle bg-surface">
-            {['Ingredients', 'Steps', 'Comments'].map((label, i) => (
-              <View key={label}>
-                {i > 0 && <View className="h-px bg-surface-strong" />}
-                <View className="flex-row justify-between px-4 py-3.5">
-                  <Text className="font-body text-body text-text">{label}</Text>
-                  <Text className="font-body text-caption text-text-subtle">{[8, 6, 24][i]}</Text>
-                </View>
-              </View>
-            ))}
-          </View>
-          <Text className="font-body text-caption text-text-subtle">
-            List in a card: strong dividers on surface.
-          </Text>
-          <View className="overflow-hidden rounded-lg border border-surface-subtle bg-surface">
-            {['500g chicken thighs', '1 head garlic', '1 lemon'].map((label, i) => (
-              <View key={label}>
-                {i > 0 && <View className="h-px bg-surface-subtle" />}
-                <Text className="px-4 py-3.5 font-body text-body text-text">{label}</Text>
-              </View>
-            ))}
-          </View>
-          <Text className="font-body text-caption text-text-subtle">
-            Quieter list: subtle dividers on surface.
-          </Text>
-        </Section>
-
-        <SectionDivider />
-
-        <Section title="Cards and sheet">
-          <View className="flex-row gap-3">
-            <RecipeCard name="Miso butter pasta" meta="15 min" />
-            <RecipeCard name="Charred corn salad" meta="Free · 10 min" />
-          </View>
-          <View className="overflow-hidden rounded-xl border border-secondary-subtle bg-secondary pt-6">
-            <View className="rounded-t-xl border-t border-surface-subtle bg-surface pt-2.5 shadow-overlay">
-              <View className="mb-3 h-1.25 w-9 self-center rounded-full bg-surface-strong" />
-              <Text className="px-4 pb-3 font-heading text-heading text-text">Ingredients</Text>
-              <View className="h-px bg-surface-strong" />
-              <Text className="px-4 pb-5 pt-3.5 font-body text-body text-text-muted">
-                500g chicken thighs · 1 head garlic · 1 lemon
+      <Section title="Icons: 16, 20, 24, 28 (stroke scales)">
+        <View className="flex-row items-end gap-6">
+          {ICON_SIZES.map((s) => (
+            <View key={s} className="items-center gap-2">
+              <Icon icon={Heart} size={s} />
+              <Text variant="caption" tone="subtle">
+                {s}
               </Text>
             </View>
-          </View>
-          <Text className="font-body text-caption text-text-subtle">
-            A bottom sheet floats, so it gets a shadow in light mode. Flat cards never do.
+          ))}
+        </View>
+        <View className="flex-row items-center gap-5">
+          <Pressable onPress={() => setLiked((v) => !v)} accessibilityRole="button">
+            <Icon icon={Heart} size={28} filled={liked} />
+          </Pressable>
+          <Icon icon={CookingPot} size={28} />
+          <Icon icon={Bookmark} size={28} />
+          <Text variant="caption" tone="subtle">
+            Tap the heart: on fills, never thickens
           </Text>
-        </Section>
-      </ScrollView>
-    </View>
+        </View>
+      </Section>
+      <Divider />
+
+      <Section title="Buttons">
+        <View className="flex-row flex-wrap items-center gap-2">
+          <Button label="Small" size="sm" />
+          <Button label="Medium" size="md" />
+          <Button label="Large" size="lg" />
+        </View>
+        <View className="flex-row flex-wrap items-center gap-2">
+          <Button label="Follow" size="sm" variant="secondary" />
+          <Button label="New recipe" size="md" icon={Plus} />
+          <Button
+            label="Next"
+            size="md"
+            disabled
+            onPressDisabled={() => setNote('Describe Step 2 first')}
+          />
+        </View>
+        {note ? (
+          <Text variant="caption" tone="muted">
+            {note}
+          </Text>
+        ) : (
+          <Text variant="caption" tone="subtle">
+            Tap the disabled Next button
+          </Text>
+        )}
+      </Section>
+      <Divider />
+
+      <Section title="Icon buttons">
+        <View className="flex-row items-center gap-3">
+          <IconButton icon={Plus} label="New recipe" iconSize={24} />
+          <IconButton icon={Search} label="Search" iconSize={24} />
+          <IconButton icon={Plus} label="Add" variant="secondary" />
+        </View>
+      </Section>
+      <Divider />
+
+      <Section title="On media: glass badges and buttons">
+        <View className="h-40 justify-end rounded-lg bg-action-strong p-3">
+          <View className="flex-row items-end justify-between">
+            <View className="flex-row gap-1.5">
+              <Badge label="Paid" icon={Lock} />
+              <Badge label="Pick" icon={Sparkles} />
+              <Badge label="Free" tone="dark" />
+            </View>
+            <IconButton icon={VolumeX} label="Unmute" variant="glass" />
+          </View>
+        </View>
+        <Text variant="caption" tone="subtle">
+          Stand-in for video. Pick will use the salt mark.
+        </Text>
+      </Section>
+      <Divider />
+
+      <Section title="Avatars">
+        <View className="flex-row items-end gap-3">
+          <Avatar name="Maria's kitchen" size="xs" />
+          <Avatar name="Maria's kitchen" size="sm" />
+          <Avatar name="Maria's kitchen" size="md" />
+          <Avatar name="Maria's kitchen" size="lg" />
+          <Avatar name="Maria's kitchen" size="xl" />
+        </View>
+      </Section>
+    </ScrollView>
   );
 }

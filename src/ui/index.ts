@@ -1,0 +1,13 @@
+/**
+ * Salt design library. Code outside src/ui imports only from '@/ui'.
+ * Built to become its own package later: nothing here imports app code.
+ * Tokens: ./tokens.css (imported by src/global.css). Rules: docs/design-system.md.
+ */
+export { Avatar, initials, type AvatarProps, type AvatarSize } from './primitives/avatar';
+export { Badge, type BadgeProps, type BadgeTone } from './primitives/badge';
+export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './primitives/button';
+export { Divider, type DividerProps } from './primitives/divider';
+export { Icon, type IconProps, type IconSize } from './primitives/icon';
+export { IconButton, type IconButtonProps, type IconButtonVariant } from './primitives/icon-button';
+export { Text, type TextProps, type TextTone, type TextVariant } from './primitives/text';
+export { iconInset, opticalPadding, serifInset, serifStyle } from './optical';

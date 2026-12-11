@@ -183,7 +183,8 @@ Heights are fixed tokens so controls line up across screens.
 
 | Token | Height | Horizontal padding | Text style | Shape |
 |---|---|---|---|---|
-| badge | 26 | 10 | label at 12 / 16, weight 600 | pill |
+| badge | 30 | 12 | badge: 13 / 16, weight 600 | pill |
+| icon-button | 36 | — | 20px icon | circle |
 | button-sm | 36 | 14 | label size, button weight | pill |
 | button-md | 48 | 20 | body size, button weight | pill |
 | button-lg | 56 | 24 | body size, button weight | pill |
