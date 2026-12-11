@@ -7,17 +7,21 @@ Substack for recipe creators: a consistent subscription income for cooking creat
 the way Substack gave writers one.
 
 ## Who it's for
-- **Creators (launch):** established cooking creators with big audiences on TikTok,
-  Instagram and YouTube. Invite-only at launch; the owner hand-picks and onboards them.
+- **Creators:** anyone can join, like Substack. Every user sees both the fan and creator
+  sides; creator metrics are just empty until you post. Target and recruit established
+  cooking creators with big audiences on TikTok, Instagram and YouTube.
 - **Fans:** people who already follow those creators and want the full recipes.
 
 ## How fans arrive (year one)
-Creators bring them. A creator posts a short clip on TikTok or Instagram with
-"full recipe on my salt" and a link. Salt is the paying and viewing home, not a
-discovery destination yet.
+Mostly creators bring them: a creator posts a short clip on TikTok or Instagram with
+"full recipe on my salt" and a link. Also: name and recipe search in the app, and search
+engines (creator and recipe pages exist on the web for SEO). No algorithmic feed in v1.
 
 ## Free vs. paid
-- Creators choose per recipe: **free**, or **paid** (fans see a preview, then a paywall).
+- Creators choose per recipe: **free**, or **paid**.
+- Everyone, even signed out, sees a recipe's overview: the creator's intro plus ingredient
+  names without quantities. Video previews are 10 seconds, then a sign-up wall (signed out)
+  or paywall (paid recipe). Full rules: `information-architecture.md`.
 - Paid value: exclusive recipes, and full versions of clips posted free elsewhere.
 
 ## Money
@@ -52,16 +56,22 @@ Step-by-step playback: the video plays one step, pauses, and shows that step's w
 text, with **Replay** and **Next** buttons. Screen stays awake.
 
 ## Community
-Comments on recipes, "I made this" photos, likes and saves.
+Comments on recipes, "I made this" photos, likes and saves. Home's Community tab shows
+recipes that creators you follow liked, commented on or saved, if they opted in to sharing.
+
+## Moderation
+Open sign-up means reposted or off-topic content. v1 needs Report buttons and an
+owner-only takedown tool.
 
 ## User flows to design (priority order)
-1. Creator onboarding: invite, profile, Stripe Connect payouts, price, posting cadence
+1. Onboarding: sign up, profile, activity-sharing opt-in; creator price and cadence;
+   Stripe Connect payouts only when making the first paid recipe
 2. Recipe upload: video, ingredients, step marking, free or paid, publish
 3. Fan arrival: TikTok link, creator page, preview, web checkout, unlocked
 4. Cook mode
-5. Fan home: subscriptions, saves, new recipes
+5. Home: Community and My content tabs, search, saves folders
 6. Community: comments, "I made this" photos, likes
 
 ## Out of scope for v1
-In-app purchases, discovery and recommendations, creator email export (pending test),
+In-app purchases, algorithmic feed and recommendations, creator email export (pending test),
 in-app video editing, live cooking.

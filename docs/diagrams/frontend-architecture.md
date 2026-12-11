@@ -1,7 +1,8 @@
 # Frontend architecture (v1)
 
-Status: planned, not built yet. One Expo (React Native + TypeScript) app serves both fans
-and creators. Backend details are in `backend-infrastructure.md`.
+Status: planned, not built yet. One Expo (React Native + TypeScript) codebase serves fans
+and creators (everyone is both), on iOS, Android and the web. Creator and recipe pages must
+render on the web for search engines. Screen structure: `../information-architecture.md`. Backend details are in `backend-infrastructure.md`.
 
 ```mermaid
 flowchart LR
@@ -12,17 +13,18 @@ flowchart LR
 
   subgraph router ["Screens (Expo Router)"]
     subgraph fan ["Fan"]
-      home["Home: new recipes from subscriptions"]
+      home["Home: Community and My content tabs"]
+      search["Search: creators and recipes"]
       creatorPage["Creator page: tiers, cadence, catalog"]
       recipe["Recipe page: video, ingredients, comments"]
       cook["Cook mode: step player"]
       saves["Saves and profile"]
     end
-    subgraph studio ["Creator studio"]
-      onboard["Onboarding: profile, payouts, price, cadence"]
-      upload["Upload: video, ingredients, free or paid"]
+    subgraph studio ["Creating (everyone)"]
+      onboard["Payouts setup: first paid recipe only"]
+      upload["New recipe: video, ingredients, free or paid"]
       steps["Step marker: scrub and tap new step"]
-      dashboard["Dashboard: subscribers, earnings"]
+      dashboard["Metrics on My content tab"]
     end
   end
 
@@ -55,6 +57,9 @@ flowchart LR
   link -->|"deep link"| creatorPage
   launch --> home
   home --> recipe
+  home --> search
+  search --> creatorPage
+  search --> recipe
   creatorPage --> recipe
   creatorPage --> paywall
   recipe --> cook
@@ -62,7 +67,8 @@ flowchart LR
   recipe --> social
   cook --> stepPlayer
   upload --> steps
-  onboard --> dashboard
+  dashboard --> upload
+  upload --> onboard
 
   player --> expoVideo
   stepPlayer --> expoVideo
@@ -94,6 +100,5 @@ flowchart LR
   link and refetches the subscription.
 - **Cook mode:** the step player seeks to each step's timestamp, pauses at the next one,
   shows the step text, and keeps the screen awake.
-- **Open question:** fans tapping a TikTok link may not have the app. Expo can also build a
-  web version, so the creator page and checkout could work in the browser first. Decide
-  during the fan-arrival flow.
+- **Web:** creator and recipe pages render on the web (for SEO and for TikTok visitors without
+  the app). Signed-out visitors get the overview and a 10-second preview, then a sign-up wall.
