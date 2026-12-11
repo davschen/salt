@@ -13,6 +13,11 @@ Supabase; no sample content invented ahead of creation.
 
 Recipe creation prototype (iterating with owner): https://claude.ai/artifact/PcQjJ1ssR7ED1BVbdKyNAt
 
+Home prototype (first pass, the app's launchpad): https://claude.ai/artifact/Kv8As2CTzDbdrWTcDz3t69
+Home decisions: Community only (My content moves to Profile); one full-bleed 4:5 card at a time, autoplay muted,
+creator and serif title below, paid/free badge; centered wordmark, + left, search right; New recipe page
+slides in from the left; floating pill tab bar; popular recipes when you follow no one.
+
 Recipe view prototype (first pass): https://claude.ai/artifact/KDGkDk8f9VNA5AFkvG1uz7
 
 Settled in prototypes, to add to the design system at the next sync:
@@ -29,7 +34,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Architecture diagrams (backend, frontend) | done | `diagrams/` |
 | Design language: atoms | done | Gallery direction, synced from the design canvas 2026-12-10; `design-system.md` |
 | App scaffold: Expo, Uniwind, tokens, light and dark | done | Merged to main with the Gallery tokens |
-| Tab bar shell: Home, Saves, Profile | next | Owner chose: shell first, empty tabs |
+| Tab bar shell: Home, Saves, Profile | in progress | Prototyping Home first; it becomes the launchpad in the app |
 | Backend accounts: Supabase, Mux, Stripe | not started | Muse tasks |
 
 ## Screens (design, then build, one at a time)

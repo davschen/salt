@@ -128,6 +128,9 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   https://claude.ai/artifact/PcQjJ1ssR7ED1BVbdKyNAt (source in the session at proto/recipe-creation/index.html).
   Recipe view, slug 937b1fda-4192-4e6a-bc7c-44883d161310, https://claude.ai/artifact/KDGkDk8f9VNA5AFkvG1uz7
   (source at proto/recipe-view/index.html).
+  Home, slug 992f559a-4264-43ad-9158-7782a1648276, https://claude.ai/artifact/Kv8As2CTzDbdrWTcDz3t69
+  (source at proto/home/index.html). Home is the launchpad: it goes into the app first, then the
+  other prototypes are ported behind it screen by screen.
 
 ## Previewing on the owner's phone
 - The owner reviews work on their phone through a web build published as the "Salt preview"
