@@ -93,6 +93,16 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   branches whose last commit is DeepSeek's and is over 6 hours old, and any other branch
   already fully merged into main. Don't delete branches any other way.
 
+## Design iteration happens on the canvas, not in the app
+- Quick design iteration happens on the "Salt design canvas" artifact (Design type, slug
+  02d56054-7f12-4377-b6ae-656c49b7fad4, https://claude.ai/artifact/1MJ3HTyAZcN7PK6BBwCpXM):
+  phone-size artboards, light and dark side by side. `Main.dc.html` holds the atoms with a
+  `dark` prop; `Dark.dc.html` imports it with dark on, so one edit updates both.
+- Edits there take seconds; app updates take minutes. So iterate on the canvas, keep a list
+  of what changed, and only update the app code when you think a batch is ready AND the
+  owner approves. Ask first: "Ready to sync these to the app?"
+- When syncing, copy the exact values from the canvas into `src/global.css` and the docs.
+
 ## Previewing on the owner's phone
 - The owner reviews work on their phone through a web build published as the "Salt preview"
   artifact (slug 8663c10f-dadd-4259-bb83-5819bdfec0e9, https://claude.ai/artifact/HbWcLqtWPGUFY6UT37ZsdS).

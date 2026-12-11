@@ -114,6 +114,7 @@ Semantic tokens; contrast checked against WCAG AA (4.5:1 for normal text).
 | surface | #FFFFFF | #1C1C1C | Cards, sheets |
 | surface-sunken | #F4F4F3 | #181818 | Inputs, grouped sections |
 | border | #EBEBEA | #2A2A2A | Dividers, outlines |
+| secondary | #EDEDEB | #262626 | Secondary button fill: subtle but clearly visible on background (canvas only, not yet in the app) |
 | text | #0A0A0A | #FAFAFA | Primary text |
 | text-muted | #525252 | #D4D4D4 | Secondary text |
 | text-subtle | #737373 | #A3A3A3 | Captions, metadata (4.6:1 / 7.9:1) |
