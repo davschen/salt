@@ -7,8 +7,10 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useCSSVariable, useUniwind } from 'uniwind';
 
+import { DataProvider } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
 
 SplashScreen.preventAutoHideAsync();
@@ -38,15 +40,22 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <ThemeProvider
-      value={{
-        ...(isDark ? DarkTheme : DefaultTheme),
-        colors: { ...(isDark ? DarkTheme : DefaultTheme).colors, background },
-      }}>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: background } }}
-      />
-    </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <DataProvider>
+        <ThemeProvider
+          value={{
+            ...(isDark ? DarkTheme : DefaultTheme),
+            colors: { ...(isDark ? DarkTheme : DefaultTheme).colors, background },
+          }}>
+          <StatusBar style={isDark ? 'light' : 'dark'} />
+          <Stack
+            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: background } }}>
+            <Stack.Screen name="(tabs)" />
+            {/* New recipe comes in from the left, like swiping right from Home. */}
+            <Stack.Screen name="create" options={{ animation: 'slide_from_left' }} />
+          </Stack>
+        </ThemeProvider>
+      </DataProvider>
+    </GestureHandlerRootView>
   );
 }

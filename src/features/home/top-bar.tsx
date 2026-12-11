@@ -7,11 +7,20 @@ import { IconButton } from '@/ui';
 import { Wordmark } from './wordmark';
 
 /** Home top bar: new recipe on the left, the wordmark centered, search on the right. */
-export function TopBar({ onNew, onSearch }: { onNew: () => void; onSearch: () => void }) {
+/** `lined` draws the bottom border once the feed has scrolled under the bar. */
+export function TopBar({
+  onNew,
+  onSearch,
+  lined = false,
+}: {
+  onNew: () => void;
+  onSearch: () => void;
+  lined?: boolean;
+}) {
   const insets = useSafeAreaInsets();
   return (
     <View
-      className="flex-row items-center justify-between bg-background px-3 pb-2"
+      className={`flex-row items-center justify-between border-b bg-background px-3 pb-2 ${lined ? 'border-background-strong' : 'border-transparent'}`}
       style={{ paddingTop: insets.top + 8 }}>
       <IconButton icon={Plus} label="New recipe" iconSize={24} onPress={onNew} />
       <Wordmark height={24} />

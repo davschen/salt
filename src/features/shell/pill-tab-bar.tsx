@@ -41,7 +41,7 @@ export function PillTabs() {
   const insets = useSafeAreaInsets();
   return (
     <Tabs className="flex-1 bg-background">
-      <TabSlot />
+      <TabSlot style={{ flex: 1 }} />
       {/* TabList must be a direct child of Tabs, so it carries the positioning itself. */}
       <TabList asChild>
         <View

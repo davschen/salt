@@ -1,0 +1,109 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import {
+  Animated,
+  Easing,
+  Modal,
+  PanResponder,
+  Pressable,
+  ScrollView,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
+
+/**
+ * Bottom sheet (design system registry): a real layer on the background fill with a 28 top
+ * radius, the overlay shadow, a grab handle and a 42% scrim. Sized to its content, at most 80%
+ * of the screen, scrolling inside. Close by tapping the scrim or the handle, or dragging down.
+ */
+export type SheetProps = {
+  open: boolean;
+  /** Called when the person asks to close; the parent then sets `open` to false. */
+  onClose: () => void;
+  /** Spoken name of the sheet. */
+  label: string;
+  children: ReactNode;
+};
+
+const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
+
+export function Sheet({ open, onClose, label, children }: SheetProps) {
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const shadow = useCSSVariable('--shadow-overlay') as string | undefined;
+  const [mounted, setMounted] = useState(open);
+  const [progress] = useState(() => new Animated.Value(0));
+  const [drag] = useState(() => new Animated.Value(0));
+  // Mount as soon as it opens (state adjusted during render, not in an effect).
+  if (open && !mounted) setMounted(true);
+
+  useEffect(() => {
+    if (open) {
+      drag.setValue(0);
+      Animated.timing(progress, {
+        toValue: 1,
+        duration: 320,
+        easing: EASE,
+        useNativeDriver: true,
+      }).start();
+    } else if (mounted) {
+      Animated.timing(progress, {
+        toValue: 0,
+        duration: 240,
+        easing: EASE,
+        useNativeDriver: true,
+      }).start(() => setMounted(false));
+    }
+  }, [open, mounted, progress, drag]);
+
+  const [pan] = useState(() =>
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+      onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
+      onPanResponderRelease: (_, g) => {
+        if (g.dy > 80 || g.vy > 0.8) onClose();
+        else Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start();
+      },
+    }),
+  );
+
+  if (!mounted) return null;
+
+  const translateY = Animated.add(
+    progress.interpolate({ inputRange: [0, 1], outputRange: [height, 0] }),
+    drag,
+  );
+
+  return (
+    <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent>
+      {/* Animated views carry only motion; classes go on plain Views (className is not reliable
+          on animated components on native). */}
+      <Animated.View
+        style={{ position: 'absolute', inset: 0, opacity: Animated.multiply(progress, 0.42) }}>
+        <Pressable accessibilityLabel="Close" className="flex-1 bg-scrim" onPress={onClose} />
+      </Animated.View>
+      <Animated.View
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, transform: [{ translateY }] }}>
+        <View
+          accessibilityViewIsModal
+          accessibilityLabel={label}
+          className="rounded-t-xl border-t border-background-subtle bg-background"
+          style={{ maxHeight: height * 0.8, boxShadow: shadow }}>
+          <View {...pan.panHandlers}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              onPress={onClose}
+              className="items-center pt-2.5 pb-1.5">
+              <View className="h-1.25 w-9 rounded-full bg-background-strong" />
+            </Pressable>
+          </View>
+          <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} bounces={false}>
+            {children}
+          </ScrollView>
+        </View>
+      </Animated.View>
+    </Modal>
+  );
+}

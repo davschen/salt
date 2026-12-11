@@ -52,8 +52,9 @@ src/
 - Everything else: local component state.
 
 ## Sheets, tabs, video
-- Bottom sheets: one shared `Sheet` in the library, built on `@gorhom/bottom-sheet`, with
-  the prototype's grab handle and scrim.
+- Bottom sheets: one shared `Sheet` in the library, built on React Native's `Modal` and
+  `Animated` (no sheet library: `@gorhom/bottom-sheet` 5.2 didn't open with Reanimated 4.7),
+  with the prototype's grab handle, scrim and drag-down to close.
 - Tab bar: Expo Router's JS tabs with our own floating pill tab bar component.
 - Video: `expo-video`. Picking videos: `expo-image-picker`. Both run in Expo Go.
 
