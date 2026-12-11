@@ -3,6 +3,7 @@ import {
   CookingPot,
   Heart,
   Lock,
+  LockOpen,
   Plus,
   Search,
   Sparkles,
@@ -152,7 +153,7 @@ export default function LibraryPreview() {
             <View className="flex-row gap-1.5">
               <Badge label="Paid" icon={Lock} />
               <Badge label="Pick" icon={Sparkles} />
-              <Badge label="Free" tone="dark" />
+              <Badge label="Free" tone="dark" icon={LockOpen} />
             </View>
             <IconButton icon={VolumeX} label="Unmute" variant="glass" />
           </View>

@@ -185,6 +185,7 @@ Heights are fixed tokens so controls line up across screens.
 |---|---|---|---|---|
 | badge | 30 | 12 | badge: 13 / 16, weight 600 | pill |
 | icon-button | 36 | — | 20px icon | circle |
+| icon-button on media (glass) | 30 | — | 20px icon | circle, matches badge height |
 | button-sm | 36 | 14 | label size, button weight | pill |
 | button-md | 48 | 20 | body size, button weight | pill |
 | button-lg | 56 | 24 | body size, button weight | pill |

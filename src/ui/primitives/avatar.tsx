@@ -36,7 +36,16 @@ export function Avatar({ name, size = 'sm', photo }: AvatarProps) {
       ) : (
         <Text
           className="font-display text-on-secondary"
-          style={{ fontSize: s.font, lineHeight: s.font * 1.1, letterSpacing: 0 }}>
+          // No lineHeight: a line height tighter than the font's own pushes the glyphs off center
+          // on iOS. At the natural height, Instrument Serif's caps sit 0.02em above the middle
+          // (ascent 0.99, descent 0.31, cap height 0.72), so nudge them down by that much.
+          style={{
+            fontSize: s.font,
+            letterSpacing: 0,
+            includeFontPadding: false,
+            textAlignVertical: 'center',
+            transform: [{ translateY: s.font * 0.02 }],
+          }}>
           {initials(name, size)}
         </Text>
       )}
