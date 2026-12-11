@@ -251,7 +251,11 @@ the same as the icon-less version.
 - `glass`: surface cream at 72% opacity with a 12px background blur; `glass-subtle` border:
   white at 45%; `on-glass` text and icons: ink (#1F1A17). The same in light and dark, because
   what's behind it is the video, not the theme.
+- `glass-dark`: ink at 48% with the same blur; `glass-dark-subtle` border: white at 16%;
+  `on-glass-dark` text: cream (#F4ECE0).
 - Only on media. On solid backgrounds use the normal fills.
+- Every badge is glass: Paid and Pick light, Free dark. Icon buttons on media (volume) are light
+  glass with the same `glass-subtle` border.
 
 ## Components: the rule of two
 - **No component is added up front.** Components join the design system only when needed.
@@ -274,8 +278,8 @@ caps on the `secondary` fill with its `subtle` border and `on-secondary` text. T
 rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avatar's size.
 
 **Badge.** A 30px pill, 13px semibold label, optional 16px leading icon with optical padding
-(10 on the icon side, 12 otherwise). Variants: Paid (`action`), Free (`surface`), Pick (`glass`,
-with the claw mark).
+(10 on the icon side, 12 otherwise). Variants: Paid (`glass`), Free (`glass-dark`), Pick
+(`glass`, with the claw mark).
 
 ## Setup plan (when we start)
 1. Brand basics: done (see Brand direction and Atoms).
