@@ -28,7 +28,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Information architecture and sitemap | done | `information-architecture.md` |
 | Architecture diagrams (backend, frontend) | done | `diagrams/` |
 | Design language: atoms | done | Gallery direction, synced from the design canvas 2026-12-10; `design-system.md` |
-| App scaffold: Expo, Uniwind, tokens, light and dark | in progress | On branch feature/app-scaffold with Gallery tokens; awaiting owner's "ship it" to merge |
+| App scaffold: Expo, Uniwind, tokens, light and dark | done | Merged to main with the Gallery tokens |
 | Tab bar shell: Home, Saves, Profile | next | Owner chose: shell first, empty tabs |
 | Backend accounts: Supabase, Mux, Stripe | not started | Muse tasks |
 
