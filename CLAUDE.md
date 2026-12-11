@@ -37,7 +37,8 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
    Cheap models need tight instructions, so be specific.
 3. Commit only that file and push the branch. The `deepseek` workflow runs automatically
    (usually 2 to 10 minutes) and commits the result back to the branch.
-4. Poll with `git fetch origin oc/<name>` until a commit titled `DeepSeek: ...` appears.
+4. Poll with `git fetch origin oc/<name>` and check `git log -1 FETCH_HEAD` (a shallow clone
+   has no `origin/oc/<name>` ref) until a commit titled `DeepSeek: ...` appears.
    - `DeepSeek: FAILED` means it errored: read `.oc/log.txt` on the branch.
 5. Review the diff yourself. Fix small mistakes directly. If it's badly wrong, do the task yourself.
 6. Summarize the change for the owner in a few lines. Merge into main and push only when

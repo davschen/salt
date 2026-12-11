@@ -20,7 +20,7 @@ jobs:
     permissions:
       contents: write
     env:
-      MODEL: deepseek/deepseek-v4-flash
+      MODEL: deepseek/deepseek-flash
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,7 +39,8 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p .oc
-          opencode run --model "$MODEL" "$(cat .oc/task.md)" 2>&1 | tee .oc/log.txt
+          opencode models deepseek > .oc/log.txt 2>&1 || true
+          opencode run --auto --print-logs --log-level INFO --model "$MODEL" "$(cat .oc/task.md)" 2>&1 | tee -a .oc/log.txt
 
       - name: Commit DeepSeek's changes
         if: success()
