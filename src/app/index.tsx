@@ -29,10 +29,38 @@ const BUTTON_MD_PADDING = 20;
 const ICON_SIZE = 16;
 
 const BORDER_ROWS = [
-  { name: 'Background', fill: 'bg-background', subtle: 'bg-background-subtle', strong: 'bg-background-strong', ring: 'border-background-subtle', ink: 'text-text' },
-  { name: 'Surface', fill: 'bg-surface', subtle: 'bg-surface-subtle', strong: 'bg-surface-strong', ring: 'border-surface-subtle', ink: 'text-text' },
-  { name: 'Secondary', fill: 'bg-secondary', subtle: 'bg-secondary-subtle', strong: 'bg-secondary-strong', ring: 'border-secondary-subtle', ink: 'text-on-secondary' },
-  { name: 'Action', fill: 'bg-action', subtle: 'bg-action-subtle', strong: 'bg-action-strong', ring: 'border-action-subtle', ink: 'text-on-action' },
+  {
+    name: 'Background',
+    fill: 'bg-background',
+    subtle: 'bg-background-subtle',
+    strong: 'bg-background-strong',
+    ring: 'border-background-subtle',
+    ink: 'text-text',
+  },
+  {
+    name: 'Surface',
+    fill: 'bg-surface',
+    subtle: 'bg-surface-subtle',
+    strong: 'bg-surface-strong',
+    ring: 'border-surface-subtle',
+    ink: 'text-text',
+  },
+  {
+    name: 'Secondary',
+    fill: 'bg-secondary',
+    subtle: 'bg-secondary-subtle',
+    strong: 'bg-secondary-strong',
+    ring: 'border-secondary-subtle',
+    ink: 'text-on-secondary',
+  },
+  {
+    name: 'Action',
+    fill: 'bg-action',
+    subtle: 'bg-action-subtle',
+    strong: 'bg-action-strong',
+    ring: 'border-action-subtle',
+    ink: 'text-on-action',
+  },
 ] as const;
 
 /** Full-bleed divider between sections: cancels the screen's horizontal padding. */
@@ -125,7 +153,9 @@ export default function AtomsScreen() {
             <Text className="font-body text-body text-text-muted">
               Chicken thighs, lots of garlic, lemon and fresh thyme. Crispy skin in one pan.
             </Text>
-            <Text className="font-body text-caption text-text-subtle">25 min · 142 paid recipes</Text>
+            <Text className="font-body text-caption text-text-subtle">
+              25 min · 142 paid recipes
+            </Text>
           </View>
           <View className="flex-row gap-2">
             <Pressable
@@ -218,7 +248,9 @@ export default function AtomsScreen() {
             Each fill has a barely-there border and a divider-strength border.
           </Text>
           {BORDER_ROWS.map((row) => (
-            <View key={row.name} className={`overflow-hidden rounded-lg border ${row.ring} ${row.fill}`}>
+            <View
+              key={row.name}
+              className={`overflow-hidden rounded-lg border ${row.ring} ${row.fill}`}>
               <Text className={`px-4 py-3 font-label text-label ${row.ink}`}>{row.name}</Text>
               <View className={`h-px ${row.subtle}`} />
               <Text className={`px-4 py-2.5 font-body text-caption ${row.ink}`}>Subtle</Text>

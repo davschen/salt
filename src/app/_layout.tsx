@@ -44,7 +44,9 @@ export default function RootLayout() {
         colors: { ...(isDark ? DarkTheme : DefaultTheme).colors, background },
       }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: background } }} />
+      <Stack
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: background } }}
+      />
     </ThemeProvider>
   );
 }
