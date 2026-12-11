@@ -91,7 +91,7 @@ export default function AtomsScreen() {
                   onPress={() => setAppearance(option.value)}
                   className={`h-9 justify-center rounded-full px-3.5 ${selected ? 'bg-surface border border-border' : ''}`}>
                   <Text
-                    className={`font-body-strong text-label ${selected ? 'text-text' : 'text-text-muted'}`}>
+                    className={`font-button text-label ${selected ? 'text-text' : 'text-text-muted'}`}>
                     {option.label}
                   </Text>
                 </Pressable>
@@ -138,27 +138,27 @@ export default function AtomsScreen() {
                   paddingRight: BUTTON_MD_PADDING,
                 }}>
                 <Play size={ICON_SIZE} color={onAccent} />
-                <Text className="font-body-strong text-body text-on-accent">Start cooking</Text>
+                <Text className="font-button text-body text-on-accent">Start cooking</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 className="h-11 flex-1 items-center justify-center rounded-full bg-surface-sunken px-4.5">
-                <Text className="font-body-strong text-body text-text">Follow</Text>
+                <Text className="font-button text-body text-text">Follow</Text>
               </Pressable>
             </View>
             <View className="flex-row items-center gap-2">
               <View className="h-9 items-center justify-center rounded-full bg-accent px-3.5">
-                <Text className="font-body-strong text-label text-on-accent">Small</Text>
+                <Text className="font-button text-label text-on-accent">Small</Text>
               </View>
               <View className="h-11 items-center justify-center rounded-full bg-accent px-4.5">
-                <Text className="font-body-strong text-body text-on-accent">Medium</Text>
+                <Text className="font-button text-body text-on-accent">Medium</Text>
               </View>
               <View className="h-13 items-center justify-center rounded-full bg-accent px-5.5">
-                <Text className="font-body-strong text-body text-on-accent">Large</Text>
+                <Text className="font-button text-body text-on-accent">Large</Text>
               </View>
             </View>
             <View className="h-11 items-center justify-center self-start rounded-full border border-danger px-4.5">
-              <Text className="font-body-strong text-body text-danger">Cancel subscription</Text>
+              <Text className="font-button text-body text-danger">Cancel subscription</Text>
             </View>
           </View>
         </Section>

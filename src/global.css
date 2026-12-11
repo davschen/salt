@@ -31,10 +31,10 @@
       --shadow-overlay: 0 -8px 32px rgba(10, 10, 10, 0.14);
     }
     @variant dark {
-      --color-background: #0a0a0a;
-      --color-surface: #171717;
-      --color-surface-sunken: #121212;
-      --color-border: #262626;
+      --color-background: #121212;
+      --color-surface: #1c1c1c;
+      --color-surface-sunken: #181818;
+      --color-border: #2a2a2a;
       --color-text: #fafafa;
       --color-text-muted: #d4d4d4;
       --color-text-subtle: #a3a3a3;
@@ -55,11 +55,12 @@
 
 @theme {
   /* Fonts: one family name per loaded weight (React Native needs the exact face). */
-  --font-display: 'Manrope_800ExtraBold';
-  --font-heading: 'Manrope_700Bold';
+  --font-display: 'Manrope_700Bold';
+  --font-heading: 'Manrope_600SemiBold';
   --font-body: 'Inter_400Regular';
   --font-body-medium: 'Inter_500Medium';
   --font-body-strong: 'Inter_600SemiBold';
+  --font-button: 'Inter_500Medium';
 
   /* Type scale: size, line height and tracking (points). */
   --text-display: 40px;

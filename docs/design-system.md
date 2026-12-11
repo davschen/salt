@@ -42,7 +42,7 @@ custom regardless of library. The design system supplies the tokens and building
 they're made from.
 
 ## Brand direction
-Bold and editorial: near-white or true dark (following the device), one red that pops,
+Bold and editorial: near-white or soft charcoal dark (following the device), one red that pops,
 tightly tracked Manrope headlines, Inter body, pill buttons, soft corners elsewhere.
 The food videos supply most of the color; chili red is the single signature accent.
 
@@ -80,7 +80,7 @@ All of these are defined as tokens. Screens and components use tokens only: no r
 pixel sizes, font names or shadow values anywhere else.
 
 ### 1. Typography
-- **Headlines: Manrope** (Google Fonts, `@expo-google-fonts/manrope`), weights 700 and 800,
+- **Headlines: Manrope** (Google Fonts, `@expo-google-fonts/manrope`), weights 600 and 700,
   with very tight tracking: letters almost touch at large sizes.
 - **Body and UI text: Inter** (`@expo-google-fonts/inter`), weights 400, 500, 600, also
   tightly tracked, a little less than headlines so long text and text over video stay readable.
@@ -90,14 +90,18 @@ React Native's letterSpacing is in points, so tracking is stored per style in po
 
 | Token | Font | Size / line height | Weight | Tracking |
 |---|---|---|---|---|
-| display | Manrope | 40 / 40 | 800 | -3.2 (-8%) |
-| title | Manrope | 30 / 32 | 800 | -2.1 (-7%) |
-| heading | Manrope | 22 / 25 | 700 | -1.32 (-6%) |
-| subheading | Manrope | 18 / 22 | 700 | -0.9 (-5%) |
+| display | Manrope | 40 / 40 | 700 | -3.2 (-8%) |
+| title | Manrope | 30 / 32 | 700 | -2.1 (-7%) |
+| heading | Manrope | 22 / 25 | 600 | -1.32 (-6%) |
+| subheading | Manrope | 18 / 22 | 600 | -0.9 (-5%) |
 | body | Inter | 16 / 22 | 400 | -0.48 (-3%) |
 | body-strong | Inter | 16 / 22 | 600 | -0.48 (-3%) |
 | label | Inter | 14 / 18 | 600 | -0.28 (-2%) |
 | caption | Inter | 13 / 17 | 400 | -0.13 (-1%) |
+| button | Inter | per control size (body or label) | 500 | same as body / label |
+
+Buttons and other calls to action use the `button` style (Inter Medium 500), lighter than
+body-strong, so CTAs feel calm rather than heavy.
 
 Check on a real phone during setup; headline tracking may be tightened further.
 
@@ -106,10 +110,10 @@ Semantic tokens; contrast checked against WCAG AA (4.5:1 for normal text).
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| background | #FCFCFB | #0A0A0A | App background (barely off-white / true dark) |
-| surface | #FFFFFF | #171717 | Cards, sheets |
-| surface-sunken | #F4F4F3 | #121212 | Inputs, grouped sections |
-| border | #EBEBEA | #262626 | Dividers, outlines |
+| background | #FCFCFB | #121212 | App background (barely off-white / soft charcoal) |
+| surface | #FFFFFF | #1C1C1C | Cards, sheets |
+| surface-sunken | #F4F4F3 | #181818 | Inputs, grouped sections |
+| border | #EBEBEA | #2A2A2A | Dividers, outlines |
 | text | #0A0A0A | #FAFAFA | Primary text |
 | text-muted | #525252 | #D4D4D4 | Secondary text |
 | text-subtle | #737373 | #A3A3A3 | Captions, metadata (4.6:1 / 7.9:1) |
@@ -158,9 +162,9 @@ Heights are fixed tokens so controls line up across screens.
 | Token | Height | Horizontal padding | Text style | Shape |
 |---|---|---|---|---|
 | badge | 26 | 10 | label at 12 / 16, weight 600 | pill |
-| button-sm | 36 | 14 | label | pill |
-| button-md | 44 | 18 | body-strong | pill |
-| button-lg | 52 | 22 | body-strong | pill |
+| button-sm | 36 | 14 | label size, button weight | pill |
+| button-md | 44 | 18 | body size, button weight | pill |
+| button-lg | 52 | 22 | body size, button weight | pill |
 | input | 48 | 14 | body | radius md |
 
 ### 7. Optical padding with icons

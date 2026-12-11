@@ -20,7 +20,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 cd dist
 cp -r --parents index.html favicon.ico _expo/static "$ROOT/$OUT/"
-for face in Manrope_700Bold Manrope_800ExtraBold Inter_400Regular Inter_500Medium Inter_600SemiBold; do
+for face in Manrope_600SemiBold Manrope_700Bold Inter_400Regular Inter_500Medium Inter_600SemiBold; do
   cp --parents $(find assets -name "$face.*.ttf") "$ROOT/$OUT/"
 done
 cd "$ROOT/$OUT"
