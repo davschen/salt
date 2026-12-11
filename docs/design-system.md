@@ -47,15 +47,31 @@ tightly tracked Manrope headlines, Inter body, pill buttons, soft corners elsewh
 The food videos supply most of the color; chili red is the single signature accent.
 
 ## Light and dark mode
-- The app follows the device setting (`"userInterfaceStyle": "automatic"` in app.json).
-  No in-app toggle in v1.
-- Every color is a **semantic token** defined twice, once for light and once for dark, as CSS
-  variables in `global.css` (`:root` and `.dark`), the pattern React Native Reusables and
-  NativeWind use. Tailwind classes point at those variables (`bg-background`, `text-muted`).
-- Components and screens use semantic classes only and never write `dark:` color variants,
-  so dark mode works everywhere automatically. Adding or changing a color means editing the
-  two values in `global.css` and nothing else.
+Salt supports both a light theme (barely off-white) and a dark theme (true dark).
+
+**Who controls it**
+- Setting lives in **Profile > Settings > Appearance** with three options:
+  **System** (default), **Light**, **Dark**.
+- **System** follows the phone's setting and switches live when the phone switches.
+- The choice is saved on the device (local storage) and applied before the first screen
+  renders, so there's no flash of the wrong theme on launch.
+- app.json sets `"userInterfaceStyle": "automatic"` so native elements (keyboard, status bar,
+  system sheets) match.
+- Web follows the browser's `prefers-color-scheme` unless the signed-in user chose Light or
+  Dark.
+
+**How the design system supports it**
+- Every color is a **semantic token** with two values, light and dark, defined as CSS
+  variables in `global.css` (`:root` for light, `.dark` for dark), the pattern React Native
+  Reusables and NativeWind use. Tailwind classes point at those variables (`bg-background`,
+  `text-muted`, `bg-accent`).
+- The appearance setting just switches which set of variables is active (NativeWind's
+  color scheme API). Nothing else in the app knows which theme is on.
+- Components and screens use semantic classes only and never write `dark:` color variants
+  or raw colors, so every new screen supports both themes automatically.
+- Changing a color means editing its two values in `global.css`, nothing else.
 - Shadow tokens are variables too, and resolve to none in dark mode.
+- Every screen is reviewed in both themes before it's considered done.
 
 ## Atoms (set up first)
 The five atoms are typography, color, radius, spacing and shadow; control sizing and the

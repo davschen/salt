@@ -50,6 +50,16 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   same change. When you draw a new diagram for the owner (in Figma or elsewhere), also save
   its Mermaid source there and add it to the index.
 
+## Working with the owner on design
+- The owner is a designer. Design is iterated carefully and slowly, together.
+- Work screen by screen: design one screen with the owner, build it, review it in light and
+  dark mode, then move to the next. Never design or build several screens at once.
+- Don't invent visual decisions on your own; propose and let the owner decide.
+
+## Progress tracking
+- `docs/mvp-progress.md` is the source of truth for progress until MVP launch. Update it in
+  the same change as the work, and update the owner's progress dashboard to match.
+
 ## Design system
 - Set up the design system's atoms (typography, color, radius, spacing, shadow) before
   building feature screens. See `docs/design-system.md`.

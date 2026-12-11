@@ -1,0 +1,61 @@
+# MVP progress
+
+Source of truth for progress until MVP launch. Update it in the same change as the work,
+and update the owner's progress dashboard to match.
+Statuses: `done`, `in progress`, `next`, `not started`, `blocked`.
+
+Screens are designed one at a time with the owner, then built, then reviewed in light and
+dark mode before the next screen starts.
+
+## Foundations
+| Item | Status | Notes |
+|---|---|---|
+| Agent workflow (Claude, DeepSeek, Muse) | in progress | On setup branch; needs merge to main and the DeepSeek key secret |
+| Product brief | done | `product-brief.md` |
+| Information architecture and sitemap | done | `information-architecture.md` |
+| Architecture diagrams (backend, frontend) | done | `diagrams/` |
+| Design language: atoms | in progress | Iterating with owner; `design-system.md` |
+| App scaffold: Expo, NativeWind, Reusables, tokens, light and dark | not started | |
+| Backend accounts: Supabase, Mux, Stripe | not started | Muse tasks |
+
+## Screens (design, then build, one at a time)
+| Screen | Design | Build |
+|---|---|---|
+| Sign up and sign in | not started | not started |
+| Onboarding (profile, activity-sharing opt-in) | not started | not started |
+| Recipe: full-screen video and overview | not started | not started |
+| Recipe: ingredients and steps sheet | not started | not started |
+| Sign-up wall and paywall | not started | not started |
+| Creator page | not started | not started |
+| Cook mode | not started | not started |
+| New recipe: upload | not started | not started |
+| New recipe: step marker | not started | not started |
+| Payouts setup | not started | not started |
+| Home: Community | not started | not started |
+| Home: My content and metrics | not started | not started |
+| Search | not started | not started |
+| Comments and I made this photos | not started | not started |
+| Saves | not started | not started |
+| Profile: subscriptions, earnings, settings | not started | not started |
+
+## Backend features
+| Feature | Status |
+|---|---|
+| Auth | not started |
+| Data model and access rules | not started |
+| Video upload and signed playback (Mux) | not started |
+| Web checkout and creator payouts (Stripe) | not started |
+| Webhooks | not started |
+| Notifications | not started |
+| Search | not started |
+| Web pages for SEO | not started |
+| Moderation basics (reports, takedown) | not started |
+
+## Launch
+| Item | Status |
+|---|---|
+| Apple and Google developer accounts | not started |
+| Terms of service and privacy policy | not started |
+| Test builds (TestFlight, internal testing) | not started |
+| First creators recruited | not started |
+| App Store and Play Store review | not started |

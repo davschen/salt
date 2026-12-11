@@ -18,7 +18,8 @@ Status: agreed in December 2026. Diagram: `diagrams/sitemap.md`.
    - **Search** icon in the top right corner.
 2. **Saves**: folders at the top (for example "Weeknight dinners"), an "All" grid below.
 3. **Profile** (account and money): subscriptions you pay for, earnings and payouts,
-   activity-sharing setting, account settings.
+   and a Settings section: Appearance (System, Light, Dark; default System),
+   activity sharing, account settings.
 
 ## Search
 Search creators by name or handle, and recipes by title. Opened from Home's top-right icon.

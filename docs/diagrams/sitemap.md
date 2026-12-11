@@ -25,7 +25,7 @@ flowchart LR
     subs["Subscriptions you pay for"]
     earnings["Earnings and payouts"]
     sharing["Activity sharing setting"]
-    settings["Account settings"]
+    settings["Settings: appearance, account"]
   end
 
   subgraph content ["Content screens"]
