@@ -79,6 +79,13 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   uses to it, and add it to the registry in `docs/design-system.md`. Never add components
   to the design system speculatively.
 
+## Git hygiene
+- Don't ask the owner about git housekeeping: follow best practices on your own. That covers
+  branch names, squash-merging finished `oc/` branches, deleting merged or failed task
+  branches, and merging pure hygiene changes (.gitignore, config, tooling fixes).
+- Product changes (features, screens, anything the owner will see) still need the owner's
+  approval before merging to main.
+
 ## Setup notes
 - DeepSeek's API key lives only in the GitHub secret `DEEPSEEK_API_KEY`. Never ask for it in chat.
 - The model is set by `MODEL` in `.github/workflows/deepseek.yml`.
