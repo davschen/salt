@@ -56,6 +56,8 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
 - Work screen by screen: design one screen with the owner, build it, review it in light and
   dark mode, then move to the next. Never design or build several screens at once.
 - Don't invent visual decisions on your own; propose and let the owner decide.
+- Same for building: go feature by feature in small increments. Never one-shot a feature;
+  show a first pass, let the owner refine, then continue.
 
 ## Progress tracking
 - `docs/mvp-progress.md` is the source of truth for progress until MVP launch. Update it in
