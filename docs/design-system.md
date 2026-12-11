@@ -239,7 +239,12 @@ the same as the icon-less version.
 ## Component registry
 | Component | Added | First used in |
 |---|---|---|
-| (none yet) | | |
+| Avatar | 2026-12-10 (prototypes; app port pending) | Home feed cards, recipe view (creator row, comments) |
+
+**Avatar.** A circle showing the person's photo; without one, their initials in Instrument Serif
+caps on the `secondary` fill with its `subtle` border and `on-secondary` text. Two initials
+("Maria's kitchen" → MK), one at the smallest size. Sizes: xs 24 (feed cards), sm 32 (creator
+rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avatar's size.
 
 ## Setup plan (when we start)
 1. Brand basics: done (see Brand direction and Atoms).
