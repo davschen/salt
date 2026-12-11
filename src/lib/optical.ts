@@ -11,3 +11,12 @@ export function iconInset(iconSize: number): number {
 export function opticalPadding(basePadding: number, iconSize: number): number {
   return basePadding - iconInset(iconSize);
 }
+
+/**
+ * Serif optical alignment (docs/design-system.md, "Typography"). Instrument Serif glyphs carry
+ * more left side bearing than Inter, so serif lines start 0.045em to the left to share a
+ * visual edge with sans text. Use as marginLeft on display, title and wordmark text.
+ */
+export function serifInset(fontSize: number): number {
+  return -0.045 * fontSize;
+}

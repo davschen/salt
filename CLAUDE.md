@@ -81,8 +81,8 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   divider, about 1.9:1). All CTAs carry their fill's subtle border.
 - Dividers always run the full width of their container, with no inset at either end, no
   exceptions. Pad the content rows, never the divider.
-- The canvas is currently ahead of the app: the Gallery direction (Instrument Serif display,
-  cream and espresso brown palette, border tokens) lives only on the canvas until synced.
+- Display and title type are Instrument Serif in all caps; serif text starts 0.045em left
+  (`serifInset`) to align with sans. The wordmark is its own atom (lowercase serif, very tight).
 - Rule of two for components: a component used in one place stays in its feature. The
   second time the same component is needed, promote it into the design system, switch both
   uses to it, and add it to the registry in `docs/design-system.md`. Never add components

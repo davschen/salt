@@ -7,47 +7,51 @@
   rounded-full, p-4, ...). Never raw colors, sizes, fonts or shadows.
 */
 
-/* Color: semantic tokens, one value per theme. Class names drop the --color- prefix. */
+/* Color: semantic tokens, one value per theme. Class names drop the --color- prefix.
+   Every fill has two border tokens: -subtle (about 1.13:1 against the fill, barely there)
+   and -strong (about 1.9:1 in dark, 1.6:1 on light fills; reads as a standalone divider). */
 @layer theme {
   :root {
     @variant light {
-      --color-background: #fcfcfb;
-      --color-surface: #ffffff;
-      --color-surface-sunken: #f4f4f3;
-      --color-border: #ebebea;
-      --color-text: #0a0a0a;
-      --color-text-muted: #525252;
-      --color-text-subtle: #737373;
-      --color-accent: #e5132b;
-      --color-accent-pressed: #b80f22;
-      --color-on-accent: #ffffff;
-      --color-accent-text: #e5132b;
-      --color-success: #15803d;
-      --color-warning: #b45309;
-      --color-danger: #b91c1c;
-      --color-overlay: rgba(10, 10, 10, 0.55);
-      --color-on-overlay: #ffffff;
-      --shadow-float: 0 4px 16px rgba(10, 10, 10, 0.1);
-      --shadow-overlay: 0 -8px 32px rgba(10, 10, 10, 0.14);
+      --color-background: #f4ece0;
+      --color-background-subtle: #e6ded3;
+      --color-background-strong: #c4bcb3;
+      --color-surface: #fbf6ee;
+      --color-surface-subtle: #ede8e1;
+      --color-surface-strong: #c9c4be;
+      --color-secondary: #ddd6cc;
+      --color-secondary-subtle: #d0c9c0;
+      --color-secondary-strong: #b0a9a1;
+      --color-action: #4a3426;
+      --color-action-subtle: #3f2c21;
+      --color-action-strong: #715f51;
+      --color-text: #1f1a17;
+      --color-text-muted: #5a524c;
+      --color-text-subtle: #6b635c;
+      --color-on-action: #f4ece0;
+      --color-on-secondary: #1f1a17;
+      --color-danger: #a1281e;
+      --shadow-overlay: 0 -8px 32px rgba(31, 26, 23, 0.14);
     }
     @variant dark {
-      --color-background: #121212;
-      --color-surface: #1c1c1c;
-      --color-surface-sunken: #181818;
-      --color-border: #2a2a2a;
-      --color-text: #fafafa;
-      --color-text-muted: #d4d4d4;
-      --color-text-subtle: #a3a3a3;
-      --color-accent: #e5132b;
-      --color-accent-pressed: #b80f22;
-      --color-on-accent: #ffffff;
-      --color-accent-text: #ff5c6b;
-      --color-success: #4ade80;
-      --color-warning: #fbbf24;
-      --color-danger: #f87171;
-      --color-overlay: rgba(10, 10, 10, 0.55);
-      --color-on-overlay: #ffffff;
-      --shadow-float: 0 0 #0000;
+      --color-background: #1a1613;
+      --color-background-subtle: #26221e;
+      --color-background-strong: #4a4641;
+      --color-surface: #241f1b;
+      --color-surface-subtle: #2e2924;
+      --color-surface-strong: #514c46;
+      --color-secondary: #332c26;
+      --color-secondary-subtle: #3c352e;
+      --color-secondary-strong: #5d564e;
+      --color-action: #e9dfd1;
+      --color-action-subtle: #ddd2c4;
+      --color-action-strong: #afa193;
+      --color-text: #f4ece0;
+      --color-text-muted: #cfc6bb;
+      --color-text-subtle: #a39a90;
+      --color-on-action: #2a211b;
+      --color-on-secondary: #f4ece0;
+      --color-danger: #f08a7e;
       --shadow-overlay: 0 0 #0000;
     }
   }
@@ -55,38 +59,43 @@
 
 @theme {
   /* Fonts: one family name per loaded weight (React Native needs the exact face). */
-  --font-display: 'Manrope_700Bold';
-  --font-heading: 'Manrope_600SemiBold';
+  --font-display: 'InstrumentSerif_400Regular';
+  --font-heading: 'Inter_500Medium';
   --font-body: 'Inter_400Regular';
-  --font-body-medium: 'Inter_500Medium';
-  --font-body-strong: 'Inter_600SemiBold';
+  --font-body-strong: 'Inter_500Medium';
+  --font-label: 'Inter_600SemiBold';
   --font-button: 'Inter_500Medium';
 
-  /* Type scale: size, line height and tracking (points). */
-  --text-display: 40px;
-  --text-display--line-height: 40px;
-  --text-display--letter-spacing: -3.2px;
-  --text-title: 30px;
-  --text-title--line-height: 32px;
-  --text-title--letter-spacing: -2.1px;
-  --text-heading: 22px;
-  --text-heading--line-height: 25px;
-  --text-heading--letter-spacing: -1.32px;
-  --text-subheading: 18px;
-  --text-subheading--line-height: 22px;
-  --text-subheading--letter-spacing: -0.9px;
+  /* Type scale: size, line height and tracking (points).
+     Display and title are Instrument Serif in caps; wordmark is Instrument Serif lowercase.
+     Serif styles start 0.045em to the left (serifInset in src/lib/optical.ts) to line up with sans. */
+  --text-display: 68px;
+  --text-display--line-height: 62px;
+  --text-display--letter-spacing: -2px;
+  --text-title: 44px;
+  --text-title--line-height: 42px;
+  --text-title--letter-spacing: -1.3px;
+  --text-wordmark: 32px;
+  --text-wordmark--line-height: 30px;
+  --text-wordmark--letter-spacing: -2.56px;
+  --text-heading: 24px;
+  --text-heading--line-height: 30px;
+  --text-heading--letter-spacing: -1px;
+  --text-subheading: 20px;
+  --text-subheading--line-height: 24px;
+  --text-subheading--letter-spacing: -1px;
   --text-body: 16px;
   --text-body--line-height: 22px;
   --text-body--letter-spacing: -0.48px;
   --text-label: 14px;
   --text-label--line-height: 18px;
   --text-label--letter-spacing: -0.28px;
-  --text-badge: 12px;
-  --text-badge--line-height: 16px;
-  --text-badge--letter-spacing: -0.24px;
   --text-caption: 13px;
   --text-caption--line-height: 17px;
   --text-caption--letter-spacing: -0.13px;
+  --text-badge: 12px;
+  --text-badge--line-height: 16px;
+  --text-badge--letter-spacing: -0.24px;
 
   /* Radius */
   --radius-sm: 8px;

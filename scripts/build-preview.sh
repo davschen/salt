@@ -4,7 +4,7 @@
 # Then publish every file in the output dir with the artifact's publish tool.
 #
 # The artifact host serves the page from a subpath, so this script:
-# - keeps only the files the page needs (bundles, CSS, the five font faces we load, favicon)
+# - keeps only the files the page needs (bundles, CSS, the font faces we load, favicon)
 # - makes asset URLs relative
 # - pins a <base> to the page's folder and resets the URL path to "/" so Expo Router matches
 #   the home route
@@ -20,7 +20,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 cd dist
 cp -r --parents index.html favicon.ico _expo/static "$ROOT/$OUT/"
-for face in Manrope_600SemiBold Manrope_700Bold Inter_400Regular Inter_500Medium Inter_600SemiBold; do
+for face in InstrumentSerif_400Regular Inter_400Regular Inter_500Medium Inter_600SemiBold; do
   cp --parents $(find assets -name "$face.*.ttf") "$ROOT/$OUT/"
 done
 cd "$ROOT/$OUT"

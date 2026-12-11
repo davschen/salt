@@ -7,6 +7,10 @@ Statuses: `done`, `in progress`, `next`, `not started`, `blocked`.
 Screens are designed one at a time with the owner, then built, then reviewed in light and
 dark mode before the next screen starts.
 
+Buildout order (owner, 2026-12-10): tab bar shell first, then the recipe creation experience,
+then the recipe overview filled with a recipe made through creation. Fake data before
+Supabase; no sample content invented ahead of creation.
+
 ## Foundations
 | Item | Status | Notes |
 |---|---|---|
@@ -14,8 +18,9 @@ dark mode before the next screen starts.
 | Product brief | done | `product-brief.md` |
 | Information architecture and sitemap | done | `information-architecture.md` |
 | Architecture diagrams (backend, frontend) | done | `diagrams/` |
-| Design language: atoms | in progress | Iterating with owner; `design-system.md` |
-| App scaffold: Expo, Uniwind, tokens, light and dark | in progress | On branch feature/app-scaffold, not merged; owner refining atoms on the atoms screen. Open question: secondary button (surface-sunken) nearly invisible in dark mode |
+| Design language: atoms | done | Gallery direction, synced from the design canvas 2026-12-10; `design-system.md` |
+| App scaffold: Expo, Uniwind, tokens, light and dark | in progress | On branch feature/app-scaffold with Gallery tokens; awaiting owner's "ship it" to merge |
+| Tab bar shell: Home, Saves, Profile | next | Owner chose: shell first, empty tabs |
 | Backend accounts: Supabase, Mux, Stripe | not started | Muse tasks |
 
 ## Screens (design, then build, one at a time)
@@ -28,7 +33,7 @@ dark mode before the next screen starts.
 | Sign-up wall and paywall | not started | not started |
 | Creator page | not started | not started |
 | Cook mode | not started | not started |
-| New recipe: upload | not started | not started |
+| New recipe: upload | next | not started |
 | New recipe: step marker | not started | not started |
 | Payouts setup | not started | not started |
 | Home: Community | not started | not started |

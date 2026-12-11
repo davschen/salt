@@ -1,7 +1,7 @@
 import '@/global.css';
 
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
-import { Manrope_600SemiBold, Manrope_700Bold } from '@expo-google-fonts/manrope';
+import { InstrumentSerif_400Regular } from '@expo-google-fonts/instrument-serif';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -15,8 +15,7 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
-    Manrope_600SemiBold,
-    Manrope_700Bold,
+    InstrumentSerif_400Regular,
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
