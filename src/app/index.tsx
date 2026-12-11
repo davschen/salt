@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import { useAppearance, type AppearancePreference } from '@/lib/appearance';
-import { opticalPadding, serifInset } from '@/lib/optical';
+import { opticalPadding, serifStyle } from '@/lib/optical';
 
 /*
   Temporary atoms screen: mirrors the "Atoms" boards on the design canvas so the owner can
@@ -99,7 +99,7 @@ export default function AtomsScreen() {
         <View className="flex-row items-baseline justify-between">
           <Text
             className="font-display text-wordmark text-text"
-            style={{ marginLeft: serifInset(WORDMARK_SIZE) }}>
+            style={serifStyle(WORDMARK_SIZE)}>
             salt
           </Text>
           <Text className="font-body text-caption text-text-subtle">Atoms preview</Text>
@@ -119,7 +119,7 @@ export default function AtomsScreen() {
             <Text className="font-label text-label text-text-muted">{"Maria's kitchen"}</Text>
             <Text
               className="font-display text-display uppercase text-text"
-              style={{ marginLeft: serifInset(DISPLAY_SIZE) }}>
+              style={serifStyle(DISPLAY_SIZE)}>
               Crispy garlic chicken
             </Text>
             <Text className="font-body text-body text-text-muted">
@@ -174,12 +174,12 @@ export default function AtomsScreen() {
         <Section title="Typography">
           <Text
             className="font-display text-display uppercase text-text"
-            style={{ marginLeft: serifInset(DISPLAY_SIZE) }}>
+            style={serifStyle(DISPLAY_SIZE)}>
             Display
           </Text>
           <Text
             className="font-display text-title uppercase text-text"
-            style={{ marginLeft: serifInset(TITLE_SIZE) }}>
+            style={serifStyle(TITLE_SIZE)}>
             Title serif
           </Text>
           <Text className="font-heading text-heading text-text">Weeknight dinners</Text>
