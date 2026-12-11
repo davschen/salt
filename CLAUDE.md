@@ -110,6 +110,17 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   owner approves. Ask first: "Ready to sync these to the app?"
 - When syncing, copy the exact values from the canvas into `src/global.css` and the docs.
 
+## Features are prototyped in a web artifact first, one artifact per feature
+- Each feature (tab bar shell, recipe creation, recipe overview, ...) gets its own prototype
+  artifact, built from the atoms on the design canvas: phone-size, light and dark, clickable.
+  Only that feature's screens and flows: fake data held in memory, no backend, no other
+  features, so no artifact grows into a second app.
+- Iterate there with the owner (seconds per change), still screen by screen and step by step,
+  never one-shot. Keep a list of what's settled.
+- Port to the app one approved screen or change at a time, after asking the owner. Expo Go
+  is for a final check of each ported screen on the real phone, not for iteration.
+- Record each prototype's slug and link here and in `docs/mvp-progress.md` when it's created.
+
 ## Previewing on the owner's phone
 - The owner reviews work on their phone through a web build published as the "Salt preview"
   artifact (slug 8663c10f-dadd-4259-bb83-5819bdfec0e9, https://claude.ai/artifact/HbWcLqtWPGUFY6UT37ZsdS).
