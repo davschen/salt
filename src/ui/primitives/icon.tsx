@@ -25,8 +25,11 @@ export type IconProps = {
   icon: LucideIcon;
   size?: IconSize;
   tone?: TextTone;
-  /** Selected or on state: fill the shape instead of thickening the stroke. */
-  filled?: boolean;
+  /**
+   * Selected or on state: fill the shape instead of thickening the stroke. `true` fills solid
+   * (a liked heart); 'tint' fills at 12% (the selected tab).
+   */
+  filled?: boolean | 'tint';
 };
 
 export function Icon({ icon: Glyph, size = 20, tone = 'text', filled = false }: IconProps) {
@@ -37,6 +40,7 @@ export function Icon({ icon: Glyph, size = 20, tone = 'text', filled = false }: 
       color={color}
       strokeWidth={STROKE}
       fill={filled ? color : 'none'}
+      fillOpacity={filled === 'tint' ? 0.12 : 1}
       accessibilityElementsHidden
       importantForAccessibility="no"
     />

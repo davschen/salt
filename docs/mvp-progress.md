@@ -45,7 +45,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Design language: atoms | done | Gallery direction, synced from the design canvas 2026-12-10; `design-system.md` |
 | App scaffold: Expo, Uniwind, tokens, light and dark | done | Merged to main with the Gallery tokens |
 | Frontend conventions and code checks | done | `frontend-conventions.md`; typecheck, lint, token rule, Prettier, Jest |
-| Design library: first components (`src/ui`) | in review | Text, Icon, Button, IconButton, Badge (glass), Avatar, Divider; on `feature/foundation` |
+| Design library: first components (`src/ui`) | done | Text, Icon, Button, IconButton, Badge (glass), Avatar, Divider; merged 2026-12-11 |
 | Tab bar shell: Home, Saves, Profile | in progress | Prototyping Home first; it becomes the launchpad in the app |
 | Backend accounts: Supabase, Mux, Stripe | not started | Muse tasks |
 
