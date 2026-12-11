@@ -42,7 +42,7 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
    - `DeepSeek: FAILED` means it errored: read `.oc/log.txt` on the branch.
 5. Review the diff yourself. Fix small mistakes directly. If it's badly wrong, do the task yourself.
 6. Summarize the change for the owner in a few lines. Merge into main and push only when
-   they approve (for example "ship it"), then delete the `oc/` branch.
+   they approve (for example "ship it"). Squash-merge it.
 
 ## Docs and diagrams
 - Reference docs live in `docs/` (index: `docs/README.md`). Read the relevant ones before
@@ -85,6 +85,9 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   branches, and merging pure hygiene changes (.gitignore, config, tooling fixes).
 - Product changes (features, screens, anything the owner will see) still need the owner's
   approval before merging to main.
+- Squash-merge finished `oc/` branches so main gets one clean commit per task.
+- Deleting remote branches isn't possible from Claude's session, so finished `oc/` branches
+  stay on GitHub. That's harmless; don't work around it.
 
 ## Setup notes
 - DeepSeek's API key lives only in the GitHub secret `DEEPSEEK_API_KEY`. Never ask for it in chat.

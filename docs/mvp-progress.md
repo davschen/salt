@@ -10,7 +10,7 @@ dark mode before the next screen starts.
 ## Foundations
 | Item | Status | Notes |
 |---|---|---|
-| Agent workflow (Claude, DeepSeek, Muse) | in progress | On setup branch; needs merge to main and the DeepSeek key secret |
+| Agent workflow (Claude, DeepSeek, Muse) | done | Tested end to end: DeepSeek added .gitignore |
 | Product brief | done | `product-brief.md` |
 | Information architecture and sitemap | done | `information-architecture.md` |
 | Architecture diagrams (backend, frontend) | done | `diagrams/` |
