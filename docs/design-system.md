@@ -183,7 +183,9 @@ Heights are fixed tokens so controls line up across screens.
 
 | Token | Height | Horizontal padding | Text style | Shape |
 |---|---|---|---|---|
-| badge | 26 | 10 | label at 12 / 16, weight 600 | pill |
+| badge | 30 | 12 | badge: 13 / 16, weight 600 | pill |
+| icon-button | 36 | — | 20px icon | circle |
+| icon-button on media (glass) | 30 | — | 20px icon | circle, matches badge height |
 | button-sm | 36 | 14 | label size, button weight | pill |
 | button-md | 48 | 20 | body size, button weight | pill |
 | button-lg | 56 | 24 | body size, button weight | pill |
@@ -269,8 +271,13 @@ the same as the icon-less version.
 ## Component registry
 | Component | Added | First used in |
 |---|---|---|
-| Avatar | 2026-12-10 (prototypes; app port pending) | Home feed cards, recipe view (creator row, comments) |
-| Badge | 2026-12-11 (prototypes; app port pending) | Home feed cards, recipe creation (camera roll) |
+| Avatar | 2026-12-10; in `src/ui` 2026-12-11 | Home feed cards, recipe view (creator row, comments) |
+| Badge | 2026-12-11, in `src/ui` | Home feed cards, recipe creation (camera roll) |
+| Text | 2026-12-11, in `src/ui` | Every screen (type styles and tones; serif inset built in) |
+| Icon | 2026-12-11, in `src/ui` | Every screen (sizes 16, 20, 24, 28 only) |
+| Button | 2026-12-11, in `src/ui` | Every screen (sm, md, lg; primary, secondary; disabled rule built in) |
+| IconButton | 2026-12-11, in `src/ui` | Top bar, tab bar, controls on video (plain, secondary, glass) |
+| Divider | 2026-12-11, in `src/ui` | Every screen (full width; inset only inside an option group) |
 
 **Avatar.** A circle showing the person's photo; without one, their initials in Instrument Serif
 caps on the `secondary` fill with its `subtle` border and `on-secondary` text. Two initials
