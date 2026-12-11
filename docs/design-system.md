@@ -199,6 +199,23 @@ the same as the icon-less version.
 - Build this into the shared padding logic of any component that takes an icon, so no screen
   ever hand-tunes it.
 
+### 8. Disabled states (one rule, everywhere, forever)
+- **Look:** a disabled control keeps its shape and size, so nothing shifts when it turns on. It
+  takes the `secondary` fill with `secondary-subtle` border, and its label and icon turn
+  `text-subtle`. This is the same for every variant (primary, secondary, icon button); a ghost
+  button keeps no fill and only its text turns `text-subtle`. Never lower opacity: it looks
+  different on every background and lets video show through.
+- **Behavior:** a disabled control is never silent. Tapping it shows one short line next to it
+  saying what's missing ("Describe Step 2 first", "Add a title first"), and where it can, takes
+  you there (opens that chapter's description, focuses the title).
+- **Disabled, not hidden:** hide a control only when it can never apply on that screen.
+- On video, the same rule uses the dark token set, like everything else on video.
+
+### 9. Controls on top of video
+- Buttons on video use the small (36px) size. No gradient behind the top bar: the buttons carry
+  a faint, wide shadow instead (0 4px 24px, espresso at 40%). This is the one place a shadow
+  isn't a layer, because video gives no reliable contrast.
+
 ## Components: the rule of two
 - **No component is added up front.** Components join the design system only when needed.
 - **Used once:** it stays inside the feature that uses it, built from atoms only.

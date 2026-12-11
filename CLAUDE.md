@@ -83,6 +83,9 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   exceptions. Pad the content rows, never the divider.
 - Display and title type are Instrument Serif in all caps; serif text starts 0.045em left
   (`serifInset`) to align with sans. The wordmark is its own atom (lowercase serif, very tight).
+- Disabled states, one rule forever: same shape and size, `secondary` fill and subtle border,
+  label and icon in `text-subtle`, never lowered opacity. Tapping a disabled control says in one
+  line what's missing and takes you there when it can. Details in `docs/design-system.md` section 8.
 - Rule of two for components: a component used in one place stays in its feature. The
   second time the same component is needed, promote it into the design system, switch both
   uses to it, and add it to the registry in `docs/design-system.md`. Never add components
