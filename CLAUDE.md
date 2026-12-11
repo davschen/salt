@@ -59,6 +59,10 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
 ## Progress tracking
 - `docs/mvp-progress.md` is the source of truth for progress until MVP launch. Update it in
   the same change as the work, and update the owner's progress dashboard to match.
+- The dashboard is the "Salt MVP progress" artifact (slug a1cc5c8e-70a9-4746-bb25-c0fdd5caea4a,
+  https://claude.ai/artifact/LypBTWLbV35qAZayq7v5xV). Its data is a JSON file generated from
+  `docs/mvp-progress.md` (one row per item; screens get a Design row and a Build row). To
+  update it, regenerate the JSON, upload it, and point the `progress` dataset at the new file.
 
 ## Design system
 - Set up the design system's atoms (typography, color, radius, spacing, shadow) before
