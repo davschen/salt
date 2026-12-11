@@ -211,7 +211,11 @@ the same as the icon-less version.
 - **Disabled, not hidden:** hide a control only when it can never apply on that screen.
 - On video, the same rule uses the dark token set, like everything else on video.
 
-### 9. Controls on top of video
+### 9. Required fields
+- A required field ends its placeholder with " (required)", for example
+  "What do you do in this step? (required)". Optional fields carry no marker.
+
+### 10. Controls on top of video
 - Buttons on video use the small (36px) size. No gradient behind the top bar: the buttons carry
   a faint, wide shadow instead (0 4px 24px, espresso at 40%). This is the one place a shadow
   isn't a layer, because video gives no reliable contrast.
