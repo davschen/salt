@@ -216,8 +216,11 @@ the same as the icon-less version.
 - On video, the same rule uses the dark token set, like everything else on video.
 
 ### 9. Required fields
-- A required field ends its placeholder with " (required)", for example
-  "What do you do in this step? (required)". Optional fields carry no marker.
+- A form row with its own label (like Title on the publish page) marks a required field with an
+  asterisk after the label: "Title *". The placeholder stays plain.
+- A field shown with only a prompt (the chapter descriptions over video) ends its placeholder
+  with " (required)", for example "What do you do in this step? (required)".
+- Optional fields carry no marker.
 
 ### 10. Controls on top of video
 - Buttons on video use the small (36px) size. No gradient behind the top bar: the buttons carry
