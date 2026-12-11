@@ -199,6 +199,7 @@ the same as the icon-less version.
 - So the icon side's padding = the normal horizontal padding minus the icon's built-in inset.
   Our icons (Lucide, the set React Native Reusables uses) are drawn on a 24-unit grid with a
   2-unit inset, so inset = icon size × 2/24 (16px icon: about 1.5px; 20px icon: about 2px).
+  Sizes and strokes are fixed in section 11.
 - Example, button-md (padding 20) with a 16px leading icon: left padding about 18.7, right padding 20.
 - Build this into the shared padding logic of any component that takes an icon, so no screen
   ever hand-tunes it.
@@ -227,6 +228,31 @@ the same as the icon-less version.
   a faint, wide shadow instead (0 4px 24px, espresso at 40%). This is the one place a shadow
   isn't a layer, because video gives no reliable contrast.
 
+### 11. Icon sizes (four, no others)
+| Size | Stroke | Use |
+|---|---|---|
+| 16 | 1px | Inside badges and small buttons, checkboxes, inline with caption text |
+| 20 | 1.25px | Default: buttons, list rows, small controls on video (volume) |
+| 24 | 1.5px | Top bar, tab bar, controls on video (back, close) |
+| 28 | 1.75px | Primary actions on content: like, cooked it, save, the video side rail |
+
+- Every icon is drawn on a 24-unit grid with a stroke of 1.5 units, so the stroke scales with
+  the size (stroke = size / 16). Never set a stroke per size, and never use an in-between
+  size (12, 18, 22, 26): round to the nearest of the four.
+- Selected or on states fill the shape rather than thickening the stroke.
+- In the app: Lucide with `strokeWidth={1.5}` and `absoluteStrokeWidth` off (its default),
+  wrapped in one Icon component that only accepts 16, 20, 24 or 28.
+- Logos and filled glyphs (the claw mark, the play triangle) are not icons and keep their own
+  sizes.
+
+### 12. Glass (light and translucent)
+- A third kind of fill for small things that sit on video or photos: badges and icon buttons
+  such as the volume button and the Salt pick badge.
+- `glass`: surface cream at 72% opacity with a 12px background blur; `glass-subtle` border:
+  white at 45%; `on-glass` text and icons: ink (#1F1A17). The same in light and dark, because
+  what's behind it is the video, not the theme.
+- Only on media. On solid backgrounds use the normal fills.
+
 ## Components: the rule of two
 - **No component is added up front.** Components join the design system only when needed.
 - **Used once:** it stays inside the feature that uses it, built from atoms only.
@@ -240,11 +266,16 @@ the same as the icon-less version.
 | Component | Added | First used in |
 |---|---|---|
 | Avatar | 2026-12-10 (prototypes; app port pending) | Home feed cards, recipe view (creator row, comments) |
+| Badge | 2026-12-11 (prototypes; app port pending) | Home feed cards, recipe creation (camera roll) |
 
 **Avatar.** A circle showing the person's photo; without one, their initials in Instrument Serif
 caps on the `secondary` fill with its `subtle` border and `on-secondary` text. Two initials
 ("Maria's kitchen" → MK), one at the smallest size. Sizes: xs 24 (feed cards), sm 32 (creator
 rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avatar's size.
+
+**Badge.** A 30px pill, 13px semibold label, optional 16px leading icon with optical padding
+(10 on the icon side, 12 otherwise). Variants: Paid (`action`), Free (`surface`), Pick (`glass`,
+with the claw mark).
 
 ## Setup plan (when we start)
 1. Brand basics: done (see Brand direction and Atoms).
