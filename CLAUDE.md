@@ -55,6 +55,10 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   building feature screens. See `docs/design-system.md`.
 - All UI uses tokens only: no raw colors, sizes, fonts or shadows. Include this rule in
   every UI task sent to DeepSeek.
+- Owner's standing design rules (details in `docs/design-system.md`): buttons are pills;
+  drop shadows only for real layers (sheets, modals, menus, toasts), never on flat cards;
+  components with icons use optical padding, so the visible gap from edge to content is
+  the same on both sides and matches the icon-less version.
 - Rule of two for components: a component used in one place stays in its feature. The
   second time the same component is needed, promote it into the design system, switch both
   uses to it, and add it to the registry in `docs/design-system.md`. Never add components
