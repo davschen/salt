@@ -1,6 +1,6 @@
 # Frontend architecture (v1)
 
-Status: planned, not built yet. One Expo (React Native + TypeScript) codebase serves fans
+Status: being built (Home and recipe creation first). Code layout: `../frontend-conventions.md`. One Expo (React Native + TypeScript) codebase serves fans
 and creators (everyone is both), on iOS, Android and the web. Creator and recipe pages must
 render on the web for search engines. Screen structure: `../information-architecture.md`.
 Backend: `backend-infrastructure.md`. Design system: `../design-system.md`.
@@ -14,7 +14,7 @@ flowchart LR
   end
 
   subgraph tabs ["Tabs (Expo Router)"]
-    home["Home: Community and My content"]
+    home["Home: Salt picks, New on salt"]
     saves["Saves: folders and All grid"]
     profile["Profile: subscriptions, earnings, settings"]
   end
@@ -38,13 +38,15 @@ flowchart LR
     report["Report button"]
   end
 
-  subgraph ds ["Design system"]
-    tokens["Tokens: color, type, spacing"]
-    primitives["Primitives: buttons, cards, sheets, grids"]
+  subgraph ds ["Design library: src/ui (package-ready)"]
+    tokens["Tokens: color, type, spacing, icon sizes, glass"]
+    primitives["Primitives: Text, Icon, Button, Badge, Avatar, Sheet"]
   end
 
   subgraph data ["Data layer"]
-    query["TanStack Query hooks"]
+    query["TanStack Query hooks (src/data)"]
+    mocks["Sample data until Supabase"]
+    draft["Draft store (Zustand): recipe being created"]
     supa["Supabase client"]
     session["Auth session in secure storage"]
   end
@@ -107,7 +109,9 @@ flowchart LR
   creatorPage --> query
   recipe --> query
   newRecipe --> query
-  query --> supa
+  query --> mocks
+  query -.->|"later"| supa
+  newRecipe --> draft
   supa --> session
   supa -->|"HTTPS"| supaApi
   expoVideo -->|"signed HLS stream"| muxCdn
@@ -121,7 +125,8 @@ flowchart LR
 - **Design system:** every component is built from the shared tokens and primitives. Build
   the design system before feature screens.
 - **State:** server data (recipes, subscriptions, comments, saves) lives in TanStack Query's
-  cache, fetched through the Supabase client. Very little global app state is needed.
+  cache, fetched through the Supabase client. Very little global app state is needed: the one store is the
+  recipe draft in the create feature. Until Supabase exists, the data functions return sample data.
 - **Gates:** the 10-second preview, sign-up wall and paywall are UI only. Postgres access
   rules decide access, and paid videos only play with a signed Mux URL from the backend.
 - **Overview:** the creator's intro plus ingredient names without quantities, derived from

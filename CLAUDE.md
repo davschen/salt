@@ -151,7 +151,9 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   native code, tell the owner it will need a development build instead.
 
 ## App code
-- Expo SDK 58, Expo Router, TypeScript. Routes in `src/app/`, shared code in `src/lib/`.
+- Expo SDK 58, Expo Router, TypeScript. Follow `docs/frontend-conventions.md`: routes in
+  `src/app/` only render feature screens; features in `src/features/<name>/`; the design library
+  in `src/ui/` (imported only as `@/ui`, never imports app code); data hooks in `src/data/`.
 - Styling: Uniwind classes only; tokens live in `src/global.css`.
 - On native, `className` only works on React Native core components (View, Text, Pressable,
   ScrollView...). Third-party components (e.g. SafeAreaView from safe-area-context) silently
