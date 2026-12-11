@@ -50,7 +50,7 @@ const SWATCH_CLASS: Record<(typeof COLOR_TOKENS)[number], string> = {
 };
 
 // Button sizes from docs/design-system.md "Control sizing". Padding in points.
-const BUTTON_MD_PADDING = 18;
+const BUTTON_MD_PADDING = 20;
 const ICON_SIZE = 16;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -132,7 +132,7 @@ export default function AtomsScreen() {
             <View className="flex-row gap-2">
               <Pressable
                 accessibilityRole="button"
-                className="h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-accent active:bg-accent-pressed"
+                className="h-12 flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-accent active:bg-accent-pressed"
                 style={{
                   paddingLeft: opticalPadding(BUTTON_MD_PADDING, ICON_SIZE),
                   paddingRight: BUTTON_MD_PADDING,
@@ -142,7 +142,7 @@ export default function AtomsScreen() {
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                className="h-11 flex-1 items-center justify-center rounded-full bg-surface-sunken px-4.5">
+                className="h-12 flex-1 items-center justify-center rounded-full bg-surface-sunken px-5">
                 <Text className="font-button text-body text-text">Follow</Text>
               </Pressable>
             </View>
@@ -150,14 +150,14 @@ export default function AtomsScreen() {
               <View className="h-9 items-center justify-center rounded-full bg-accent px-3.5">
                 <Text className="font-button text-label text-on-accent">Small</Text>
               </View>
-              <View className="h-11 items-center justify-center rounded-full bg-accent px-4.5">
+              <View className="h-12 items-center justify-center rounded-full bg-accent px-5">
                 <Text className="font-button text-body text-on-accent">Medium</Text>
               </View>
-              <View className="h-13 items-center justify-center rounded-full bg-accent px-5.5">
+              <View className="h-14 items-center justify-center rounded-full bg-accent px-6">
                 <Text className="font-button text-body text-on-accent">Large</Text>
               </View>
             </View>
-            <View className="h-11 items-center justify-center self-start rounded-full border border-danger px-4.5">
+            <View className="h-12 items-center justify-center self-start rounded-full border border-danger px-5">
               <Text className="font-button text-body text-danger">Cancel subscription</Text>
             </View>
           </View>

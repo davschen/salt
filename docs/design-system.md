@@ -163,8 +163,8 @@ Heights are fixed tokens so controls line up across screens.
 |---|---|---|---|---|
 | badge | 26 | 10 | label at 12 / 16, weight 600 | pill |
 | button-sm | 36 | 14 | label size, button weight | pill |
-| button-md | 44 | 18 | body size, button weight | pill |
-| button-lg | 52 | 22 | body size, button weight | pill |
+| button-md | 48 | 20 | body size, button weight | pill |
+| button-lg | 56 | 24 | body size, button weight | pill |
 | input | 48 | 14 | body | radius md |
 
 ### 7. Optical padding with icons
@@ -177,7 +177,7 @@ the same as the icon-less version.
 - So the icon side's padding = the normal horizontal padding minus the icon's built-in inset.
   Our icons (Lucide, the set React Native Reusables uses) are drawn on a 24-unit grid with a
   2-unit inset, so inset = icon size × 2/24 (16px icon: about 1.5px; 20px icon: about 2px).
-- Example, button-md (padding 18) with a 16px leading icon: left padding 16.5, right padding 18.
+- Example, button-md (padding 20) with a 16px leading icon: left padding about 18.7, right padding 20.
 - Build this into the shared padding logic of any component that takes an icon, so no screen
   ever hand-tunes it.
 
