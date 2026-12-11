@@ -21,6 +21,9 @@ Early days (little content): seed with the owner and friends, a handful of invit
 reposting videos they already made, and open sign-up. Home shows "Salt picks" (hand-picked) first, then
 "New on salt" newest first; the end of the feed nudges people to post ("Make the next one"). Sign-up goes
 straight to Home, no follow step. Needs: an owner-only way to choose picks.
+Home cards (owner, 2026-12-11): creator with posted time and Follow; title; like with count, "N cooked it",
+save. "Cooked it" counts people who finished the recipe in cook mode, photo or not. Needs: the backend
+records a cook-mode completion per person per recipe.
 
 Recipe view prototype (first pass): https://claude.ai/artifact/KDGkDk8f9VNA5AFkvG1uz7
 
