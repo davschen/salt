@@ -42,85 +42,94 @@ custom regardless of library. The design system supplies the tokens and building
 they're made from.
 
 ## Brand direction
-Warm and editorial, monochrome plus one accent, modern sans type, soft corners.
-Warm paper-and-ink neutrals let the food videos supply most of the color; paprika is the
-single signature accent.
+Bold and editorial: near-white or true dark (following the device), one red that pops,
+tightly tracked Manrope headlines, Inter body, pill buttons, soft corners elsewhere.
+The food videos supply most of the color; chili red is the single signature accent.
+
+## Light and dark mode
+- The app follows the device setting (`"userInterfaceStyle": "automatic"` in app.json).
+  No in-app toggle in v1.
+- Every color is a **semantic token** defined twice, once for light and once for dark, as CSS
+  variables in `global.css` (`:root` and `.dark`), the pattern React Native Reusables and
+  NativeWind use. Tailwind classes point at those variables (`bg-background`, `text-muted`).
+- Components and screens use semantic classes only and never write `dark:` color variants,
+  so dark mode works everywhere automatically. Adding or changing a color means editing the
+  two values in `global.css` and nothing else.
+- Shadow tokens are variables too, and resolve to none in dark mode.
 
 ## Atoms (set up first)
-All five are defined as tokens in the Tailwind config, with light and dark values where
-relevant. Screens and components use tokens only: no raw hex colors, pixel sizes, font
-names or shadow values anywhere else.
+All five are defined as tokens. Screens and components use tokens only: no raw hex colors,
+pixel sizes, font names or shadow values anywhere else.
 
 ### 1. Typography
-Font: **DM Sans** throughout (Google Fonts, via `@expo-google-fonts/dm-sans`), weights 400,
-500, 600, 700. **Tight tracking:** at display sizes letters almost touch; tracking eases off
-as text gets smaller so body and captions stay readable (including over video).
+- **Headlines: Manrope** (Google Fonts, `@expo-google-fonts/manrope`), weights 700 and 800,
+  with very tight tracking: letters almost touch at large sizes.
+- **Body and UI text: Inter** (`@expo-google-fonts/inter`), weights 400, 500, 600, with light
+  negative tracking for readability, including over video.
 
 React Native's letterSpacing is in points, so tracking is stored per style in points
-(percent of size shown for reference).
+(percent of size for reference).
 
-| Token | Size / line height | Weight | Tracking |
-|---|---|---|---|
-| display | 40 / 42 | 700 | -2.4 (-6%) |
-| title | 30 / 33 | 700 | -1.5 (-5%) |
-| heading | 22 / 26 | 600 | -0.9 (-4%) |
-| subheading | 18 / 23 | 600 | -0.54 (-3%) |
-| body | 16 / 23 | 400 | -0.32 (-2%) |
-| body-strong | 16 / 23 | 600 | -0.32 (-2%) |
-| label | 14 / 18 | 600 | -0.14 (-1%) |
-| caption | 13 / 17 | 400 | -0.07 (-0.5%) |
+| Token | Font | Size / line height | Weight | Tracking |
+|---|---|---|---|---|
+| display | Manrope | 40 / 40 | 800 | -3.2 (-8%) |
+| title | Manrope | 30 / 32 | 800 | -2.1 (-7%) |
+| heading | Manrope | 22 / 25 | 700 | -1.32 (-6%) |
+| subheading | Manrope | 18 / 22 | 700 | -0.9 (-5%) |
+| body | Inter | 16 / 24 | 400 | -0.24 (-1.5%) |
+| body-strong | Inter | 16 / 24 | 600 | -0.24 (-1.5%) |
+| label | Inter | 14 / 18 | 600 | -0.14 (-1%) |
+| caption | Inter | 13 / 17 | 400 | -0.07 (-0.5%) |
 
-Check the tracking on a real phone during setup and adjust if any size feels cramped.
+Check on a real phone during setup; headline tracking may be tightened further.
 
 ### 2. Color
-Semantic tokens. Contrast ratios checked against WCAG AA (4.5:1 for normal text).
+Semantic tokens; contrast checked against WCAG AA (4.5:1 for normal text).
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| background | #FAF8F5 | #0C0A09 | App background (warm paper / warm ink) |
-| surface | #FFFFFF | #1C1917 | Cards, sheets |
-| surface-sunken | #F3F0EB | #141210 | Inputs, grouped sections |
-| border | #E7E5E4 | #292524 | Dividers, outlines |
-| text | #1C1917 | #FAF8F5 | Primary text (16.5:1 / 18.6:1) |
-| text-muted | #57534E | #D6D3D1 | Secondary text (7.2:1 / 13.3:1) |
-| text-subtle | #78716C | #A8A29E | Captions, metadata (4.5:1 / 7.8:1) |
-| accent | #C2410C | #C2410C | Paprika: primary buttons, lock badge fill |
-| accent-pressed | #9A3412 | #9A3412 | Pressed state |
-| on-accent | #FFFFFF | #FFFFFF | Text on paprika (5.2:1) |
-| accent-text | #C2410C | #FB923C | Paprika text and links (4.9:1 / 8.7:1) |
+| background | #FCFCFB | #0A0A0A | App background (barely off-white / true dark) |
+| surface | #FFFFFF | #171717 | Cards, sheets |
+| surface-sunken | #F4F4F3 | #121212 | Inputs, grouped sections |
+| border | #EBEBEA | #262626 | Dividers, outlines |
+| text | #0A0A0A | #FAFAFA | Primary text |
+| text-muted | #525252 | #D4D4D4 | Secondary text |
+| text-subtle | #737373 | #A3A3A3 | Captions, metadata (4.6:1 / 7.9:1) |
+| accent | #E5132B | #E5132B | Chili red: primary buttons, lock badge fill |
+| accent-pressed | #B80F22 | #B80F22 | Pressed state |
+| on-accent | #FFFFFF | #FFFFFF | Text on chili red (4.7:1) |
+| accent-text | #E5132B | #FF5C6B | Red text and links (4.6:1 / 6.6:1) |
 | success | #15803D | #4ADE80 | Confirmations |
 | warning | #B45309 | #FBBF24 | Warnings |
-| danger | #B91C1C | #F87171 | Errors, destructive actions |
-| overlay | rgba(12,10,9,0.55) | rgba(12,10,9,0.55) | Scrim behind text on video |
+| danger | #B91C1C | #F87171 | Errors |
+| overlay | rgba(10,10,10,0.55) | rgba(10,10,10,0.55) | Scrim behind text on video |
 | on-overlay | #FFFFFF | #FFFFFF | Text on video |
 
-Don't use paprika for large text on dark backgrounds (3.8:1); use accent-text there.
+Because the accent is red, destructive actions (delete, cancel subscription) use an outlined
+or text button in `danger`, never a filled red pill, so they can't be confused with Subscribe.
 
-### 3. Radius (soft)
+### 3. Radius
 | Token | Value | Use |
 |---|---|---|
 | sm | 8 | Badges, small chips |
-| md | 14 | Buttons, inputs |
+| md | 14 | Inputs |
 | lg | 20 | Cards, recipe tiles |
 | xl | 28 | Sheets (top corners), modals |
-| full | 9999 | Avatars, pills |
+| full | 9999 | **All buttons (pills)**, avatars, tags |
 
 ### 4. Spacing
 Base unit **4**. Scale: 0, 1 (4), 2 (8), 3 (12), 4 (16), 5 (20), 6 (24), 8 (32), 10 (40),
 12 (48), 16 (64). Default screen padding: 4 (16). Default gap between cards: 3 (12).
 
 ### 5. Shadow
-Warm-tinted (shadow color #1C1917), soft and low. Uses React Native's `boxShadow` style so
-iOS, Android and the web match.
+Neutral, soft and low, using React Native's `boxShadow` style so iOS, Android and the web
+match. Resolves to none in dark mode (elevation there comes from surface color and border).
 
-| Token | Value (light mode) |
-|---|---|
-| sm | 0 1 2 rgba(28,25,23,0.06) |
-| md | 0 4 12 rgba(28,25,23,0.08) |
-| lg | 0 12 32 rgba(28,25,23,0.12) |
-
-In dark mode, shadows barely show; express elevation with surface color and border instead
-(shadow tokens resolve to none in dark mode).
+| Token | Light mode | Dark mode |
+|---|---|---|
+| sm | 0 1 2 rgba(10,10,10,0.06) | none |
+| md | 0 4 12 rgba(10,10,10,0.08) | none |
+| lg | 0 12 32 rgba(10,10,10,0.12) | none |
 
 ## Components: the rule of two
 - **No component is added up front.** Components join the design system only when needed.
