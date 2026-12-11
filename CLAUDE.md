@@ -51,9 +51,14 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   its Mermaid source there and add it to the index.
 
 ## Design system
-- Set up the design system (`docs/design-system.md`) before building feature screens.
-- Once it exists, all UI uses its components and tokens. No one-off colors, sizes or fonts.
-  Include this rule in every UI task sent to DeepSeek.
+- Set up the design system's atoms (typography, color, radius, spacing, shadow) before
+  building feature screens. See `docs/design-system.md`.
+- All UI uses tokens only: no raw colors, sizes, fonts or shadows. Include this rule in
+  every UI task sent to DeepSeek.
+- Rule of two for components: a component used in one place stays in its feature. The
+  second time the same component is needed, promote it into the design system, switch both
+  uses to it, and add it to the registry in `docs/design-system.md`. Never add components
+  to the design system speculatively.
 
 ## Setup notes
 - DeepSeek's API key lives only in the GitHub secret `DEEPSEEK_API_KEY`. Never ask for it in chat.
