@@ -78,8 +78,8 @@ React Native's letterSpacing is in points, so tracking is stored per style in po
 | title | Manrope | 30 / 32 | 800 | -2.1 (-7%) |
 | heading | Manrope | 22 / 25 | 700 | -1.32 (-6%) |
 | subheading | Manrope | 18 / 22 | 700 | -0.9 (-5%) |
-| body | Inter | 16 / 24 | 400 | -0.48 (-3%) |
-| body-strong | Inter | 16 / 24 | 600 | -0.48 (-3%) |
+| body | Inter | 16 / 22 | 400 | -0.48 (-3%) |
+| body-strong | Inter | 16 / 22 | 600 | -0.48 (-3%) |
 | label | Inter | 14 / 18 | 600 | -0.28 (-2%) |
 | caption | Inter | 13 / 17 | 400 | -0.13 (-1%) |
 
