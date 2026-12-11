@@ -80,7 +80,8 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   (barely perceptible, about 1.13:1 against its fill) and `strong` (reads as a standalone
   divider, about 1.9:1). All CTAs carry their fill's subtle border.
 - Dividers always run the full width of their container, with no inset at either end, no
-  exceptions. Pad the content rows, never the divider.
+  exceptions, except one: between options inside one group (Free / Paid), a `subtle` divider
+  inset to the option text. Pad the content rows, never the divider.
 - Display and title type are Instrument Serif in all caps; serif text starts 0.045em left
   (`serifInset`) to align with sans. The wordmark is its own atom (lowercase serif, very tight).
 - Disabled states, one rule forever: same shape and size, `secondary` fill and subtle border,

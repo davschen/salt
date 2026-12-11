@@ -143,6 +143,10 @@ never a filled pill.
 
 Classes: `border-surface-subtle` for an outline, `h-px bg-surface-strong` for a divider.
 
+**One exception (owner, 2026-12-10):** between options inside one group (for example Free and
+Paid under "Who can watch"), the divider uses the fill's `subtle` border and is inset to the
+option text, not full width. Dividers between rows and sections stay full width.
+
 **Dividers always run the full width of their container**, with no inset at either end, no
 exceptions. Pad the content rows, never the divider. Dividers between screen sections cancel
 the screen padding so they run edge to edge of the phone.
