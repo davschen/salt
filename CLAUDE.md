@@ -126,6 +126,8 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
 - Record each prototype's slug and link here and in `docs/mvp-progress.md` when it's created.
 - Prototypes: recipe creation, slug b71ab4c3-628d-4714-9b67-5a3098532111,
   https://claude.ai/artifact/PcQjJ1ssR7ED1BVbdKyNAt (source in the session at proto/recipe-creation/index.html).
+  Recipe view, slug 937b1fda-4192-4e6a-bc7c-44883d161310, https://claude.ai/artifact/KDGkDk8f9VNA5AFkvG1uz7
+  (source at proto/recipe-view/index.html).
 
 ## Previewing on the owner's phone
 - The owner reviews work on their phone through a web build published as the "Salt preview"

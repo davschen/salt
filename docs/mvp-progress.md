@@ -13,6 +13,8 @@ Supabase; no sample content invented ahead of creation.
 
 Recipe creation prototype (iterating with owner): https://claude.ai/artifact/PcQjJ1ssR7ED1BVbdKyNAt
 
+Recipe view prototype (first pass): https://claude.ai/artifact/KDGkDk8f9VNA5AFkvG1uz7
+
 Settled in prototypes, to add to the design system at the next sync:
 - All icon buttons are circular (36px, secondary fill and its subtle border; 28px inside dense rows).
 - Buttons on top of video use the small (36px) size; Next sits top right on video screens.
@@ -35,8 +37,8 @@ Settled in prototypes, to add to the design system at the next sync:
 |---|---|---|
 | Sign up and sign in | not started | not started |
 | Onboarding (profile, activity-sharing opt-in) | not started | not started |
-| Recipe: full-screen video and overview | not started | not started |
-| Recipe: ingredients and steps sheet | not started | not started |
+| Recipe: full-screen video and overview | in progress | not started |
+| Recipe: ingredients and steps sheet | in progress | not started |
 | Sign-up wall and paywall | not started | not started |
 | Creator page | not started | not started |
 | Cook mode | not started | not started |
