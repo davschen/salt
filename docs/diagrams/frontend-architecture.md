@@ -117,7 +117,7 @@ flowchart LR
 
 ## Notes
 - **Theme:** light and dark via semantic color variables; the Appearance setting (Profile >
-  Settings: System, Light, Dark) switches NativeWind's color scheme and is saved on device.
+  Settings: System, Light, Dark) switches Uniwind's theme and is saved on device.
 - **Design system:** every component is built from the shared tokens and primitives. Build
   the design system before feature screens.
 - **State:** server data (recipes, subscriptions, comments, saves) lives in TanStack Query's

@@ -76,6 +76,13 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   drop shadows only for real layers (sheets, modals, menus, toasts), never on flat cards;
   components with icons use optical padding, so the visible gap from edge to content is
   the same on both sides and matches the icon-less version.
+- Every fill (background, surface, secondary, action) has two border tokens: `subtle`
+  (barely perceptible, about 1.13:1 against its fill) and `strong` (reads as a standalone
+  divider, about 1.9:1). All CTAs carry their fill's subtle border.
+- Dividers always run the full width of their container, with no inset at either end, no
+  exceptions. Pad the content rows, never the divider.
+- Display and title type are Instrument Serif in all caps; serif text starts 0.045em left
+  (`serifInset`) to align with sans. The wordmark is its own atom (lowercase serif, very tight).
 - Rule of two for components: a component used in one place stays in its feature. The
   second time the same component is needed, promote it into the design system, switch both
   uses to it, and add it to the registry in `docs/design-system.md`. Never add components
@@ -92,6 +99,44 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   `branch-cleanup` workflow does it (on every push to main and daily): it deletes `oc/`
   branches whose last commit is DeepSeek's and is over 6 hours old, and any other branch
   already fully merged into main. Don't delete branches any other way.
+
+## Design iteration happens on the canvas, not in the app
+- Quick design iteration happens on the "Salt design canvas" artifact (Design type, slug
+  02d56054-7f12-4377-b6ae-656c49b7fad4, https://claude.ai/artifact/1MJ3HTyAZcN7PK6BBwCpXM):
+  phone-size artboards, light and dark side by side. `Main.dc.html` holds the atoms with a
+  `dark` prop; `Dark.dc.html` imports it with dark on, so one edit updates both.
+- Edits there take seconds; app updates take minutes. So iterate on the canvas, keep a list
+  of what changed, and only update the app code when you think a batch is ready AND the
+  owner approves. Ask first: "Ready to sync these to the app?"
+- When syncing, copy the exact values from the canvas into `src/global.css` and the docs.
+
+## Previewing on the owner's phone
+- The owner reviews work on their phone through a web build published as the "Salt preview"
+  artifact (slug 8663c10f-dadd-4259-bb83-5819bdfec0e9, https://claude.ai/artifact/HbWcLqtWPGUFY6UT37ZsdS).
+- Build it with `scripts/build-preview.sh preview`, then republish every file in `preview/`
+  to that artifact (publish_files, mode replace, paths as listed in the folder).
+- Before sending a preview, screenshot it in light and dark with Playwright (Chrome is at
+  /usr/bin/google-chrome) and fix anything broken.
+- The owner also sees the real native app in Expo Go: every push to main or a `feature/*`
+  branch runs the `eas-update` workflow, which publishes to the Expo project @davchen/salt
+  (project ID 9f296385-78cf-439c-a86a-9789d71b8449), channel `preview`, runtime
+  `exposdk:58.0.0`. The owner opens it with
+  `exp://u.expo.dev/9f296385-78cf-439c-a86a-9789d71b8449?runtime-version=exposdk:58.0.0&channel-name=preview`
+  or from the update's page on expo.dev (Preview button).
+- Claude can't read Actions logs: the workflow writes its result to the `ci/eas-update-log`
+  branch (`meta.json`, `update.json`, `update.log`). Fetch it to confirm a publish.
+- Expo Go only runs Expo's bundled native modules. Before adding a library with custom
+  native code, tell the owner it will need a development build instead.
+
+## App code
+- Expo SDK 58, Expo Router, TypeScript. Routes in `src/app/`, shared code in `src/lib/`.
+- Styling: Uniwind classes only; tokens live in `src/global.css`.
+- On native, `className` only works on React Native core components (View, Text, Pressable,
+  ScrollView...). Third-party components (e.g. SafeAreaView from safe-area-context) silently
+  ignore it unless wrapped with Uniwind's `withUniwind`. The web preview hides this bug, so
+  put backgrounds and layout classes on core components.
+- Install packages with `EXPO_OFFLINE=1 npx expo install <pkg>` (the session can't reach
+  api.expo.dev). Typecheck with `npx tsc --noEmit` before every commit.
 
 ## Setup notes
 - DeepSeek's API key lives only in the GitHub secret `DEEPSEEK_API_KEY`. Never ask for it in chat.

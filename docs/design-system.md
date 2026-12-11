@@ -1,7 +1,7 @@
 # Design system
 
 Status: **not set up yet. Do this before building feature screens.**
-Library: **React Native Reusables + NativeWind** (decided December 2026).
+Library: **React Native Reusables, styled with Uniwind** (Tailwind v4 for React Native). Uniwind replaced NativeWind at setup because it supports Tailwind v4 and the current Expo SDK; Reusables supports both.
 
 ## Why first
 Every screen (recipe page, creator page, cook mode, saves) reuses the same buttons, cards,
@@ -15,7 +15,7 @@ and makes UI tasks small and mechanical, so more of them can go to DeepSeek.
 - **Agent-friendly:** conventions AI coding agents know well, with source code in our repo.
 - **Expo Router and the new React Native architecture** supported.
 
-## Library: React Native Reusables + NativeWind (Tailwind)
+## Library: React Native Reusables + Uniwind (Tailwind)
 - shadcn/ui's approach brought to React Native: components are copied into our repo, so we
   own and restyle them instead of fighting a black-box library.
 - Universal: components work on Android, iOS and the web.
@@ -42,12 +42,14 @@ custom regardless of library. The design system supplies the tokens and building
 they're made from.
 
 ## Brand direction
-Bold and editorial: near-white or true dark (following the device), one red that pops,
-tightly tracked Manrope headlines, Inter body, pill buttons, soft corners elsewhere.
-The food videos supply most of the color; chili red is the single signature accent.
+"Gallery": an editorial, art-book feel. Big Instrument Serif display type set in caps, calm
+Inter for everything else, a cream and espresso-brown palette, pill buttons, soft corners.
+The food videos supply most of the color; espresso brown is the single action color in light
+mode and cream is the action color in dark mode. Iterated on the "Salt design canvas"
+artifact and synced to the app on 2026-12-10.
 
 ## Light and dark mode
-Salt supports both a light theme (barely off-white) and a dark theme (true dark).
+Salt supports both a light theme (warm cream) and a dark theme (deep warm brown).
 
 **Who controls it**
 - Setting lives in **Profile > Settings > Appearance** with three options:
@@ -61,12 +63,12 @@ Salt supports both a light theme (barely off-white) and a dark theme (true dark)
   Dark.
 
 **How the design system supports it**
-- Every color is a **semantic token** with two values, light and dark, defined as CSS
-  variables in `global.css` (`:root` for light, `.dark` for dark), the pattern React Native
-  Reusables and NativeWind use. Tailwind classes point at those variables (`bg-background`,
-  `text-muted`, `bg-accent`).
-- The appearance setting just switches which set of variables is active (NativeWind's
-  color scheme API). Nothing else in the app knows which theme is on.
+- Every color is a **semantic token** with two values, light and dark, defined in
+  `src/global.css` under `@layer theme { :root { @variant light {...} @variant dark {...} } }`.
+  Tailwind classes come from the names (`--color-background` is `bg-background`).
+- The appearance setting (`src/lib/appearance.ts`) switches the active set with Uniwind's
+  `setTheme('system' | 'light' | 'dark')` and saves the choice on the device. Nothing else in
+  the app knows which theme is on.
 - Components and screens use semantic classes only and never write `dark:` color variants
   or raw colors, so every new screen supports both themes automatically.
 - Changing a color means editing its two values in `global.css`, nothing else.
@@ -80,51 +82,70 @@ All of these are defined as tokens. Screens and components use tokens only: no r
 pixel sizes, font names or shadow values anywhere else.
 
 ### 1. Typography
-- **Headlines: Manrope** (Google Fonts, `@expo-google-fonts/manrope`), weights 700 and 800,
-  with very tight tracking: letters almost touch at large sizes.
-- **Body and UI text: Inter** (`@expo-google-fonts/inter`), weights 400, 500, 600, also
-  tightly tracked, a little less than headlines so long text and text over video stay readable.
+- **Display, title and wordmark: Instrument Serif** (`@expo-google-fonts/instrument-serif`),
+  weight 400. Display and title are always set in **all caps**; the wordmark is lowercase.
+- **Everything else: Inter** (`@expo-google-fonts/inter`), weights 400, 500, 600.
+- **Serif optical alignment:** Instrument Serif glyphs carry more left side bearing than Inter,
+  so serif lines start 0.045em to the left (`serifInset(fontSize)` in `src/lib/optical.ts`,
+  applied as marginLeft) to share a visual left edge with sans text.
 
-React Native's letterSpacing is in points, so tracking is stored per style in points
-(percent of size for reference).
+React Native's letterSpacing is in points, so tracking is stored per style in points.
 
-| Token | Font | Size / line height | Weight | Tracking |
-|---|---|---|---|---|
-| display | Manrope | 40 / 40 | 800 | -3.2 (-8%) |
-| title | Manrope | 30 / 32 | 800 | -2.1 (-7%) |
-| heading | Manrope | 22 / 25 | 700 | -1.32 (-6%) |
-| subheading | Manrope | 18 / 22 | 700 | -0.9 (-5%) |
-| body | Inter | 16 / 22 | 400 | -0.48 (-3%) |
-| body-strong | Inter | 16 / 22 | 600 | -0.48 (-3%) |
-| label | Inter | 14 / 18 | 600 | -0.28 (-2%) |
-| caption | Inter | 13 / 17 | 400 | -0.13 (-1%) |
+| Token | Font | Size / line height | Weight | Tracking | Case |
+|---|---|---|---|---|---|
+| display | Instrument Serif | 68 / 62 | 400 | -2 | caps |
+| title | Instrument Serif | 44 / 42 | 400 | -1.3 | caps |
+| wordmark | Instrument Serif | 32 / 30 | 400 | -2.56 (-0.08em, very tight) | lowercase |
+| heading | Inter | 24 / 30 | 500 | -1 | as written |
+| subheading | Inter | 20 / 24 | 500 | -1 | as written |
+| body | Inter | 16 / 22 | 400 | -0.48 | as written |
+| body-strong | Inter | 16 / 22 | 500 | -0.48 | as written |
+| label | Inter | 14 / 18 | 600 | -0.28 | as written |
+| caption | Inter | 13 / 17 | 400 | -0.13 | as written |
+| badge | Inter | 12 / 16 | 600 | -0.24 | as written |
+| button | Inter | per control size (body or label) | 500 | same as body / label | as written |
 
-Check on a real phone during setup; headline tracking may be tightened further.
+Font tokens: `font-display` (Instrument Serif), `font-heading` and `font-body-strong` and
+`font-button` (Inter 500), `font-body` (Inter 400), `font-label` (Inter 600).
 
 ### 2. Color
-Semantic tokens; contrast checked against WCAG AA (4.5:1 for normal text).
+Semantic tokens; text contrast checked against WCAG AA (4.5:1 for normal text).
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| background | #FCFCFB | #0A0A0A | App background (barely off-white / true dark) |
-| surface | #FFFFFF | #171717 | Cards, sheets |
-| surface-sunken | #F4F4F3 | #121212 | Inputs, grouped sections |
-| border | #EBEBEA | #262626 | Dividers, outlines |
-| text | #0A0A0A | #FAFAFA | Primary text |
-| text-muted | #525252 | #D4D4D4 | Secondary text |
-| text-subtle | #737373 | #A3A3A3 | Captions, metadata (4.6:1 / 7.9:1) |
-| accent | #E5132B | #E5132B | Chili red: primary buttons, lock badge fill |
-| accent-pressed | #B80F22 | #B80F22 | Pressed state |
-| on-accent | #FFFFFF | #FFFFFF | Text on chili red (4.7:1) |
-| accent-text | #E5132B | #FF5C6B | Red text and links (4.6:1 / 6.6:1) |
-| success | #15803D | #4ADE80 | Confirmations |
-| warning | #B45309 | #FBBF24 | Warnings |
-| danger | #B91C1C | #F87171 | Errors |
-| overlay | rgba(10,10,10,0.55) | rgba(10,10,10,0.55) | Scrim behind text on video |
-| on-overlay | #FFFFFF | #FFFFFF | Text on video |
+| background | #F4ECE0 | #1A1613 | App background |
+| surface | #FBF6EE | #241F1B | Cards, sheets |
+| secondary | #DDD6CC | #332C26 | Secondary buttons, segmented controls, media placeholders |
+| action | #4A3426 | #E9DFD1 | Primary buttons, paid badge (espresso in light, cream in dark) |
+| on-action | #F4ECE0 | #2A211B | Text on action (9.9:1 light) |
+| on-secondary | #1F1A17 | #F4ECE0 | Text on secondary |
+| text | #1F1A17 | #F4ECE0 | Primary text |
+| text-muted | #5A524C | #CFC6BB | Secondary text (6.5:1 light) |
+| text-subtle | #6B635C | #A39A90 | Captions, metadata (4.5:1+ / 6.5:1) |
+| danger | #A1281E | #F08A7E | Destructive actions, errors |
 
-Because the accent is red, destructive actions (delete, cancel subscription) use an outlined
-or text button in `danger`, never a filled red pill, so they can't be confused with Subscribe.
+Destructive actions (delete, cancel subscription) use an outlined or text button in `danger`,
+never a filled pill.
+
+**Border tokens.** Every fill (background, surface, secondary, action) has two:
+
+- `<fill>-subtle`: barely perceptible, about 1.13:1 against its fill. Outlines cards and
+  every CTA (all CTAs carry their fill's subtle border), and quiet dividers.
+- `<fill>-strong`: reads as a standalone divider. About 1.6:1 on the light-mode fills
+  (softened by the owner), about 1.9:1 in dark mode and on the action fill.
+
+| Fill | Light subtle / strong | Dark subtle / strong |
+|---|---|---|
+| background | #E6DED3 / #C4BCB3 | #26221E / #4A4641 |
+| surface | #EDE8E1 / #C9C4BE | #2E2924 / #514C46 |
+| secondary | #D0C9C0 / #B0A9A1 | #3C352E / #5D564E |
+| action | #3F2C21 / #715F51 | #DDD2C4 / #AFA193 |
+
+Classes: `border-surface-subtle` for an outline, `h-px bg-surface-strong` for a divider.
+
+**Dividers always run the full width of their container**, with no inset at either end, no
+exceptions. Pad the content rows, never the divider. Dividers between screen sections cancel
+the screen padding so they run edge to edge of the phone.
 
 ### 3. Radius
 | Token | Value | Use |
@@ -137,18 +158,19 @@ or text button in `danger`, never a filled red pill, so they can't be confused w
 
 ### 4. Spacing
 Base unit **4**. Scale: 0, 1 (4), 2 (8), 3 (12), 4 (16), 5 (20), 6 (24), 8 (32), 10 (40),
-12 (48), 16 (64). Default screen padding: 4 (16). Default gap between cards: 3 (12).
+12 (48), 16 (64). Default screen padding: 5 (20). Default gap between cards: 3 (12).
 
 ### 5. Shadow (depth only)
 **No drop shadows by default.** A shadow means "this is floating above other content", so
 it's used only for real layers: bottom sheets, modals, menus and popovers, toasts. Cards,
 tiles, buttons, badges and inputs are flat; they separate from the background with surface
-color and, in light mode, a 1px `border`.
+color and their fill's subtle border.
 
 | Token | Use | Light mode | Dark mode |
 |---|---|---|---|
-| float | Menus, popovers, toasts | 0 4 16 rgba(10,10,10,0.10) | none |
-| overlay | Bottom sheets, modals | 0 -8 32 rgba(10,10,10,0.14) | none |
+| overlay | Bottom sheets, modals | 0 -8 32 rgba(31,26,23,0.14) | none |
+
+A `float` token for menus, popovers and toasts is added when the first one is designed.
 
 In dark mode, layers are shown with a lighter surface and a border instead of shadows.
 
@@ -158,9 +180,9 @@ Heights are fixed tokens so controls line up across screens.
 | Token | Height | Horizontal padding | Text style | Shape |
 |---|---|---|---|---|
 | badge | 26 | 10 | label at 12 / 16, weight 600 | pill |
-| button-sm | 36 | 14 | label | pill |
-| button-md | 44 | 18 | body-strong | pill |
-| button-lg | 52 | 22 | body-strong | pill |
+| button-sm | 36 | 14 | label size, button weight | pill |
+| button-md | 48 | 20 | body size, button weight | pill |
+| button-lg | 56 | 24 | body size, button weight | pill |
 | input | 48 | 14 | body | radius md |
 
 ### 7. Optical padding with icons
@@ -173,7 +195,7 @@ the same as the icon-less version.
 - So the icon side's padding = the normal horizontal padding minus the icon's built-in inset.
   Our icons (Lucide, the set React Native Reusables uses) are drawn on a 24-unit grid with a
   2-unit inset, so inset = icon size × 2/24 (16px icon: about 1.5px; 20px icon: about 2px).
-- Example, button-md (padding 18) with a 16px leading icon: left padding 16.5, right padding 18.
+- Example, button-md (padding 20) with a 16px leading icon: left padding about 18.7, right padding 20.
 - Build this into the shared padding logic of any component that takes an icon, so no screen
   ever hand-tunes it.
 
@@ -193,7 +215,7 @@ the same as the icon-less version.
 
 ## Setup plan (when we start)
 1. Brand basics: done (see Brand direction and Atoms).
-2. Initialize the Expo app with NativeWind and React Native Reusables' theming setup.
-3. Define the five atoms as tokens, with dark mode.
-4. Add a simple in-app gallery screen showing the atoms (type scale, colors, radii, spacing,
+2. Done: Expo app (SDK 58) with Uniwind; atoms defined as tokens in `src/global.css`.
+3. Done: light and dark, with the Appearance setting saved on device.
+4. Done (first pass, under review): a temporary atoms screen showing the atoms (type scale, colors, radii, spacing,
    shadows), and later each promoted component, for review on a phone.
