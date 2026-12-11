@@ -100,7 +100,16 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   to that artifact (publish_files, mode replace, paths as listed in the folder).
 - Before sending a preview, screenshot it in light and dark with Playwright (Chrome is at
   /usr/bin/google-chrome) and fix anything broken.
-- The web preview is a stand-in until the owner has an Expo account for real device builds.
+- The owner also sees the real native app in Expo Go: every push to main or a `feature/*`
+  branch runs the `eas-update` workflow, which publishes to the Expo project @davchen/salt
+  (project ID 9f296385-78cf-439c-a86a-9789d71b8449), channel `preview`, runtime
+  `exposdk:58.0.0`. The owner opens it with
+  `exp://u.expo.dev/9f296385-78cf-439c-a86a-9789d71b8449?runtime-version=exposdk:58.0.0&channel-name=preview`
+  or from the update's page on expo.dev (Preview button).
+- Claude can't read Actions logs: the workflow writes its result to the `ci/eas-update-log`
+  branch (`meta.json`, `update.json`, `update.log`). Fetch it to confirm a publish.
+- Expo Go only runs Expo's bundled native modules. Before adding a library with custom
+  native code, tell the owner it will need a development build instead.
 
 ## App code
 - Expo SDK 58, Expo Router, TypeScript. Routes in `src/app/`, shared code in `src/lib/`.
