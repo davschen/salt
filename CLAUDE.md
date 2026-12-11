@@ -88,8 +88,10 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
 - Product changes (features, screens, anything the owner will see) still need the owner's
   approval before merging to main.
 - Squash-merge finished `oc/` branches so main gets one clean commit per task.
-- Deleting remote branches isn't possible from Claude's session, so finished `oc/` branches
-  stay on GitHub. That's harmless; don't work around it.
+- Claude's session can't delete remote branches. With the owner's approval, the
+  `branch-cleanup` workflow does it (on every push to main and daily): it deletes `oc/`
+  branches whose last commit is DeepSeek's and is over 6 hours old, and any other branch
+  already fully merged into main. Don't delete branches any other way.
 
 ## Setup notes
 - DeepSeek's API key lives only in the GitHub secret `DEEPSEEK_API_KEY`. Never ask for it in chat.

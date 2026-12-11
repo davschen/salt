@@ -1,0 +1,48 @@
+# Housekeeping, approved by the owner (Dec 2026): deletes branches nobody needs anymore.
+# - oc/* branches whose latest commit is DeepSeek's ("DeepSeek: ...") and is older than 6 hours
+#   (enough time for Claude to review and merge, or to read a failure log)
+# - any other branch whose commits are all already in main
+# Never touches main or a branch with unmerged work (other than finished DeepSeek task branches).
+name: branch-cleanup
+
+on:
+  schedule:
+    - cron: "17 11 * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Delete finished branches
+        run: |
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+          now=$(date +%s)
+          for ref in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin); do
+            b="${ref#origin/}"
+            case "$b" in main|HEAD|origin) continue ;; esac
+            subject=$(git log -1 --format=%s "$ref")
+            age=$(( now - $(git log -1 --format=%ct "$ref") ))
+            delete=no
+            case "$b" in
+              oc/*)
+                case "$subject" in "DeepSeek:"*) [ "$age" -gt 21600 ] && delete=yes ;; esac
+                ;;
+              *)
+                git merge-base --is-ancestor "$ref" origin/main && delete=yes
+                ;;
+            esac
+            if [ "$delete" = yes ]; then
+              echo "Deleting $b"
+              git push origin --delete "$b" || true
+            fi
+          done
