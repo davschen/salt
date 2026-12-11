@@ -11,7 +11,12 @@ Buildout order (owner, 2026-12-10): tab bar shell first, then the recipe creatio
 then the recipe overview filled with a recipe made through creation. Fake data before
 Supabase; no sample content invented ahead of creation.
 
-Recipe creation prototype (first pass, awaiting owner feedback): https://claude.ai/artifact/PcQjJ1ssR7ED1BVbdKyNAt
+Recipe creation prototype (iterating with owner): https://claude.ai/artifact/PcQjJ1ssR7ED1BVbdKyNAt
+
+Settled in prototypes, to add to the design system at the next sync:
+- All icon buttons are circular (36px, secondary fill and its subtle border; 28px inside dense rows).
+- Buttons on top of video use the small (36px) size; Next sits top right on video screens.
+- Flow screens have no stepper or header, only a circular back button when you can go back.
 
 ## Foundations
 | Item | Status | Notes |
