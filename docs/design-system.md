@@ -41,19 +41,86 @@ Salt's signature screens (full-screen video, swipe-up sheet, step player, step m
 custom regardless of library. The design system supplies the tokens and building blocks
 they're made from.
 
+## Brand direction
+Warm and editorial, monochrome plus one accent, modern sans type, soft corners.
+Warm paper-and-ink neutrals let the food videos supply most of the color; paprika is the
+single signature accent.
+
 ## Atoms (set up first)
 All five are defined as tokens in the Tailwind config, with light and dark values where
 relevant. Screens and components use tokens only: no raw hex colors, pixel sizes, font
 names or shadow values anywhere else.
 
-1. **Typography:** font families, a named type scale (for example display, title, heading,
-   body, caption, label) with size, line height, weight and letter spacing.
-2. **Color:** brand palette plus semantic roles (background, surface, text, muted text,
-   primary, accent, border, success, warning, danger, overlay for text on video).
-3. **Radius:** a small named scale (for example sm, md, lg, full).
-4. **Spacing:** one base unit and a named scale built from it.
-5. **Shadow:** a few named elevation levels (for example sm, md, lg), tuned so they look
-   the same on iOS, Android and the web.
+### 1. Typography
+Font: **DM Sans** throughout (Google Fonts, via `@expo-google-fonts/dm-sans`), weights 400,
+500, 600, 700. **Tight tracking:** at display sizes letters almost touch; tracking eases off
+as text gets smaller so body and captions stay readable (including over video).
+
+React Native's letterSpacing is in points, so tracking is stored per style in points
+(percent of size shown for reference).
+
+| Token | Size / line height | Weight | Tracking |
+|---|---|---|---|
+| display | 40 / 42 | 700 | -2.4 (-6%) |
+| title | 30 / 33 | 700 | -1.5 (-5%) |
+| heading | 22 / 26 | 600 | -0.9 (-4%) |
+| subheading | 18 / 23 | 600 | -0.54 (-3%) |
+| body | 16 / 23 | 400 | -0.32 (-2%) |
+| body-strong | 16 / 23 | 600 | -0.32 (-2%) |
+| label | 14 / 18 | 600 | -0.14 (-1%) |
+| caption | 13 / 17 | 400 | -0.07 (-0.5%) |
+
+Check the tracking on a real phone during setup and adjust if any size feels cramped.
+
+### 2. Color
+Semantic tokens. Contrast ratios checked against WCAG AA (4.5:1 for normal text).
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| background | #FAF8F5 | #0C0A09 | App background (warm paper / warm ink) |
+| surface | #FFFFFF | #1C1917 | Cards, sheets |
+| surface-sunken | #F3F0EB | #141210 | Inputs, grouped sections |
+| border | #E7E5E4 | #292524 | Dividers, outlines |
+| text | #1C1917 | #FAF8F5 | Primary text (16.5:1 / 18.6:1) |
+| text-muted | #57534E | #D6D3D1 | Secondary text (7.2:1 / 13.3:1) |
+| text-subtle | #78716C | #A8A29E | Captions, metadata (4.5:1 / 7.8:1) |
+| accent | #C2410C | #C2410C | Paprika: primary buttons, lock badge fill |
+| accent-pressed | #9A3412 | #9A3412 | Pressed state |
+| on-accent | #FFFFFF | #FFFFFF | Text on paprika (5.2:1) |
+| accent-text | #C2410C | #FB923C | Paprika text and links (4.9:1 / 8.7:1) |
+| success | #15803D | #4ADE80 | Confirmations |
+| warning | #B45309 | #FBBF24 | Warnings |
+| danger | #B91C1C | #F87171 | Errors, destructive actions |
+| overlay | rgba(12,10,9,0.55) | rgba(12,10,9,0.55) | Scrim behind text on video |
+| on-overlay | #FFFFFF | #FFFFFF | Text on video |
+
+Don't use paprika for large text on dark backgrounds (3.8:1); use accent-text there.
+
+### 3. Radius (soft)
+| Token | Value | Use |
+|---|---|---|
+| sm | 8 | Badges, small chips |
+| md | 14 | Buttons, inputs |
+| lg | 20 | Cards, recipe tiles |
+| xl | 28 | Sheets (top corners), modals |
+| full | 9999 | Avatars, pills |
+
+### 4. Spacing
+Base unit **4**. Scale: 0, 1 (4), 2 (8), 3 (12), 4 (16), 5 (20), 6 (24), 8 (32), 10 (40),
+12 (48), 16 (64). Default screen padding: 4 (16). Default gap between cards: 3 (12).
+
+### 5. Shadow
+Warm-tinted (shadow color #1C1917), soft and low. Uses React Native's `boxShadow` style so
+iOS, Android and the web match.
+
+| Token | Value (light mode) |
+|---|---|
+| sm | 0 1 2 rgba(28,25,23,0.06) |
+| md | 0 4 12 rgba(28,25,23,0.08) |
+| lg | 0 12 32 rgba(28,25,23,0.12) |
+
+In dark mode, shadows barely show; express elevation with surface color and border instead
+(shadow tokens resolve to none in dark mode).
 
 ## Components: the rule of two
 - **No component is added up front.** Components join the design system only when needed.
@@ -70,7 +137,7 @@ names or shadow values anywhere else.
 | (none yet) | | |
 
 ## Setup plan (when we start)
-1. Brand basics with the owner: color palette, typography, overall feel.
+1. Brand basics: done (see Brand direction and Atoms).
 2. Initialize the Expo app with NativeWind and React Native Reusables' theming setup.
 3. Define the five atoms as tokens, with dark mode.
 4. Add a simple in-app gallery screen showing the atoms (type scale, colors, radii, spacing,
