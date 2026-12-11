@@ -16,7 +16,11 @@ Recipe creation prototype (iterating with owner): https://claude.ai/artifact/PcQ
 Home prototype (first pass, the app's launchpad): https://claude.ai/artifact/Kv8As2CTzDbdrWTcDz3t69
 Home decisions: Community only (My content moves to Profile); one full-bleed 4:5 card at a time, autoplay muted,
 creator and serif title below, paid/free badge; centered wordmark, + left, search right; New recipe page
-slides in from the left; floating pill tab bar; popular recipes when you follow no one.
+slides in from the left; floating pill tab bar.
+Early days (little content): seed with the owner and friends, a handful of invited creators, creators
+reposting videos they already made, and open sign-up. Home shows "Salt picks" (hand-picked) first, then
+"New on salt" newest first; the end of the feed nudges people to post ("Make the next one"). Sign-up goes
+straight to Home, no follow step. Needs: an owner-only way to choose picks.
 
 Recipe view prototype (first pass): https://claude.ai/artifact/KDGkDk8f9VNA5AFkvG1uz7
 
