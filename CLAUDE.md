@@ -76,6 +76,13 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   drop shadows only for real layers (sheets, modals, menus, toasts), never on flat cards;
   components with icons use optical padding, so the visible gap from edge to content is
   the same on both sides and matches the icon-less version.
+- Every fill (background, surface, secondary, action) has two border tokens: `subtle`
+  (barely perceptible, about 1.13:1 against its fill) and `strong` (reads as a standalone
+  divider, about 1.9:1). All CTAs carry their fill's subtle border.
+- Dividers always run the full width of their container, with no inset at either end, no
+  exceptions. Pad the content rows, never the divider.
+- The canvas is currently ahead of the app: the Gallery direction (Instrument Serif display,
+  cream and espresso brown palette, border tokens) lives only on the canvas until synced.
 - Rule of two for components: a component used in one place stays in its feature. The
   second time the same component is needed, promote it into the design system, switch both
   uses to it, and add it to the registry in `docs/design-system.md`. Never add components
