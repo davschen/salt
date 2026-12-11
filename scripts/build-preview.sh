@@ -14,6 +14,18 @@ OUT="${1:-preview}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# The artifact host serves the page from a subfolder, where lazily loaded route chunks resolve
+# against the wrong path. Bundle every route up front for the preview only: switch off web async
+# routes in app.json for the export, then put app.json back.
+cp app.json /tmp/salt-app.json.bak
+trap 'cp /tmp/salt-app.json.bak "$ROOT/app.json"' EXIT
+python3 - <<'PY'
+import json
+p = 'app.json'
+d = json.load(open(p))
+d['expo'].setdefault('extra', {}).setdefault('router', {})['asyncRoutes'] = False
+json.dump(d, open(p, 'w'), indent=2)
+PY
 EXPO_OFFLINE=1 CI=1 npx expo export --platform web --output-dir dist >/dev/null
 
 rm -rf "$OUT"
@@ -32,6 +44,7 @@ grep -rl '"/_expo/\|"/assets/\|"/favicon' . | xargs sed -i \
 # underscores from bundle file names, updating every reference.
 mv _expo expo
 for f in expo/static/js/web/_*; do
+  [ -e "$f" ] || continue
   base="$(basename "$f")"
   new="$(echo "$base" | sed 's/^_*//')"
   mv "$f" "expo/static/js/web/$new"

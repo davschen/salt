@@ -1,0 +1,226 @@
+import { VideoView } from 'expo-video';
+import { useRouter } from 'expo-router';
+import { ArrowLeft, Play, Scissors } from 'lucide-react-native';
+import { useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
+
+import { Button, Icon, IconButton, OnVideo, SampleMedia, Text } from '@/ui';
+
+import {
+  askFor,
+  chapterAt,
+  chapters as toChapters,
+  firstUndescribed,
+  nextReason,
+  timecode,
+} from './chapters';
+import { Checkbox } from './checkbox';
+import { useDraft } from './draft-store';
+import { Filmstrip } from './filmstrip';
+import { useClip } from './use-clip';
+
+/**
+ * New recipe, step 2: one pass through the video. Split cuts a new chapter at the playhead and
+ * opens the description for the chapter you just watched. Next stays disabled until every
+ * chapter is described; tapping it says which one is missing and opens it.
+ */
+export function ChaptersScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const draft = useDraft();
+  const clip = useClip(draft.clip);
+  const list = toChapters(draft.marks, clip.duration, draft.intro);
+  const current = chapterAt(list, clip.time);
+  const [editing, setEditing] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [why, setWhy] = useState('');
+  const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
+
+  if (!draft.clip) return null;
+
+  const say = (line: string) => {
+    setWhy(line);
+    setTimeout(() => setWhy(''), 2500);
+  };
+
+  const edit = (index: number) => {
+    clip.pause();
+    setSelected(null);
+    setEditing(index);
+  };
+
+  const split = () => {
+    const before = draft.marks.length;
+    draft.split(clip.time);
+    if (useDraft.getState().marks.length === before) {
+      say('Too close to another split');
+      return;
+    }
+    // Describe the chapter that just ended at the split.
+    edit(chapterAt(list, clip.time));
+  };
+
+  const reason = nextReason(list, draft.text);
+  const next = () => {
+    if (reason) {
+      say(reason);
+      edit(firstUndescribed(list, draft.text));
+      return;
+    }
+    clip.pause();
+    router.push('/create/details');
+  };
+
+  const shown = editing ?? current;
+  const chapter = list[shown];
+  const text = draft.text[chapter.key] ?? '';
+
+  return (
+    <OnVideo>
+      <View className="flex-1 bg-background">
+        {/* Video, tap to play or pause */}
+        <Pressable accessibilityLabel="Play or pause" onPress={clip.toggle} className="flex-1">
+          {clip.player ? (
+            <VideoView
+              player={clip.player}
+              style={{ flex: 1 }}
+              contentFit="cover"
+              nativeControls={false}
+            />
+          ) : (
+            <SampleMedia hue={draft.clip.hue} />
+          )}
+          {!clip.playing && editing === null ? (
+            <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
+              <Icon icon={Play} size={28} tone="on-glass-dark" filled />
+            </View>
+          ) : null}
+        </Pressable>
+
+        {/* Back and Next */}
+        <View
+          className="absolute inset-x-0 flex-row items-center justify-between px-4"
+          style={{ top: insets.top + 8 }}>
+          <IconButton
+            icon={ArrowLeft}
+            label="Back"
+            variant="secondary"
+            onPress={() => router.back()}
+          />
+          <Button
+            label="Next"
+            size="sm"
+            disabled={Boolean(reason)}
+            onPressDisabled={next}
+            onPress={next}
+          />
+        </View>
+
+        {/* Chapter panel */}
+        <View className="gap-3 bg-background pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Describe ${chapter.name}`}
+            onPress={() => edit(shown)}
+            className="gap-1 px-5">
+            <Text variant="label" tone="muted">
+              {chapter.name}
+            </Text>
+            <Text tone={text ? 'text' : 'subtle'} numberOfLines={2}>
+              {text || askFor(chapter)}
+            </Text>
+          </Pressable>
+          {shown === 0 ? (
+            <View className="px-5">
+              <Checkbox
+                label="Video has an introduction"
+                checked={draft.intro}
+                onChange={draft.setIntro}
+              />
+            </View>
+          ) : null}
+          <Filmstrip
+            chapters={list}
+            time={clip.time}
+            current={current}
+            selected={selected}
+            onScrubStart={clip.pause}
+            onScrub={clip.seekBy}
+            onSelect={(k) => {
+              clip.seek(list[k].start);
+              setSelected(k === selected ? null : k);
+            }}
+          />
+          <View className="flex-row items-center gap-2 px-5">
+            <Text variant="caption" tone="subtle" className="flex-1">
+              {timecode(clip.time)} / {timecode(clip.duration)}
+            </Text>
+            {selected !== null && selected > 0 ? (
+              <Button
+                label={`Delete ${list[selected].name}`}
+                size="sm"
+                variant="secondary"
+                onPress={() => {
+                  draft.unsplit(selected);
+                  setSelected(null);
+                }}
+              />
+            ) : null}
+            <Button label="Split" size="sm" icon={Scissors} onPress={split} />
+          </View>
+        </View>
+
+        {why ? (
+          <View
+            pointerEvents="none"
+            className="absolute inset-x-0 items-center"
+            style={{ top: insets.top + 56 }}>
+            <View className="rounded-full border border-secondary-subtle bg-secondary px-3.5 py-2">
+              <Text variant="label">{why}</Text>
+            </View>
+          </View>
+        ) : null}
+
+        {/* Compose: describe one chapter with the keyboard up */}
+        {editing !== null ? (
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            className="absolute inset-0 justify-end">
+            <Pressable
+              accessibilityLabel="Done"
+              className="flex-1"
+              onPress={() => setEditing(null)}
+            />
+            <View className="gap-2 border-t border-background-subtle bg-background px-5 pt-3 pb-3">
+              <Text variant="label" tone="muted">
+                {list[editing].name}
+              </Text>
+              <TextInput
+                autoFocus
+                multiline
+                value={draft.text[list[editing].key] ?? ''}
+                onChangeText={(v) => draft.describe(list[editing].start, v)}
+                placeholder={askFor(list[editing])}
+                placeholderTextColor={placeholder}
+                className="min-h-16 font-body text-body text-text"
+              />
+              <View className="flex-row items-center gap-2">
+                {editing === 0 ? (
+                  <Checkbox
+                    label="Video has an introduction"
+                    checked={draft.intro}
+                    onChange={draft.setIntro}
+                  />
+                ) : null}
+                <View className="flex-1" />
+                <Button label="Done" size="sm" onPress={() => setEditing(null)} />
+              </View>
+            </View>
+          </KeyboardAvoidingView>
+        ) : null}
+      </View>
+    </OnVideo>
+  );
+}

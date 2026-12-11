@@ -4,7 +4,8 @@ import { useCSSVariable } from 'uniwind';
 
 /**
  * Stand-in for a recipe video until real video exists: a warm gradient with a plate. The hue
- * nudges the plate so neighbouring cards don't look identical. Remove with the sample data.
+ * nudges the plate so neighbouring clips don't look identical. Used by Home and recipe creation;
+ * remove with the sample data. Fills its parent (absolute).
  */
 export function SampleMedia({ hue }: { hue: number }) {
   const light = useCSSVariable('--color-sample-light') as string;

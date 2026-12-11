@@ -1,12 +1,11 @@
 import { Bookmark, CookingPot, Heart, Lock, LockOpen, Volume2, VolumeX } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
-import type { Recipe } from '@/data';
+import { ME, type Recipe } from '@/data';
 import { timeAgo } from '@/lib/time';
-import { Avatar, Badge, Button, Icon, IconButton, Text } from '@/ui';
+import { Avatar, Badge, Button, Icon, IconButton, SampleMedia, Text } from '@/ui';
 
 import { Mark } from './mark';
-import { SampleMedia } from './sample-media';
 
 export type RecipeCardProps = {
   recipe: Recipe;
@@ -58,12 +57,14 @@ export function RecipeCard(p: RecipeCardProps) {
           <Text variant="caption" tone="subtle" className="flex-1" numberOfLines={1}>
             · {timeAgo(r.postedAt)}
           </Text>
-          <Button
-            label={p.following ? 'Following' : 'Follow'}
-            size="sm"
-            variant={p.following ? 'primary' : 'secondary'}
-            onPress={p.onFollow}
-          />
+          {r.creator.id === ME.id ? null : (
+            <Button
+              label={p.following ? 'Following' : 'Follow'}
+              size="sm"
+              variant={p.following ? 'primary' : 'secondary'}
+              onPress={p.onFollow}
+            />
+          )}
         </View>
 
         <Text variant="title">{r.title}</Text>

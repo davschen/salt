@@ -9,6 +9,8 @@ export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from '.
 export { Divider, type DividerProps } from './primitives/divider';
 export { Icon, type IconProps, type IconSize } from './primitives/icon';
 export { IconButton, type IconButtonProps, type IconButtonVariant } from './primitives/icon-button';
+export { SampleMedia, SamplePhoto } from './primitives/sample-media';
 export { Sheet, type SheetProps } from './primitives/sheet';
 export { Text, type TextProps, type TextTone, type TextVariant } from './primitives/text';
+export { OnVideo } from './primitives/on-video';
 export { iconInset, opticalPadding, serifInset, serifStyle } from './optical';

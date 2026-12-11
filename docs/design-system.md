@@ -278,6 +278,9 @@ the same as the icon-less version.
 | Button | 2026-12-11, in `src/ui` | Every screen (sm, md, lg; primary, secondary; disabled rule built in) |
 | IconButton | 2026-12-11, in `src/ui` | Top bar, tab bar, controls on video (plain, secondary, glass) |
 | Divider | 2026-12-11, in `src/ui` | Every screen (full width; inset only inside an option group) |
+| Sheet | 2026-12-11, in `src/ui` | Who cooked it (Home), payouts (new recipe details) |
+| OnVideo | 2026-12-11, in `src/ui` | Chapters screen: forces the dark token set on video |
+| SampleMedia, SamplePhoto | 2026-12-11, in `src/ui` (temporary) | Stand-in video and photos for sample data; remove with it |
 
 **Avatar.** A circle showing the person's photo; without one, their initials in Instrument Serif
 caps on the `secondary` fill with its `subtle` border and `on-secondary` text. Two initials

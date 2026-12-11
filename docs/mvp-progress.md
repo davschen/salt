@@ -28,6 +28,12 @@ Tapping "N cooked it" opens a sheet of who cooked it and when, people who posted
 Badges are 30px; the volume button and Pick badge use the new glass fill. Icons use four sizes
 (16, 20, 24, 28) with strokes that scale with size (design system sections 11 and 12).
 
+App build, first pass (2026-12-11, `feature/app-shell`): tab shell; Home feed with sample data,
+who-cooked-it sheet and end block; new recipe flow (camera roll with + picker, chapters with
+split and descriptions, details with title, serves, free or paid, publish into the sample feed).
+Not in this pass: per-step ingredients, the real camera roll grid, swipe from Home to New recipe,
+search, video on Home cards (sample stand-ins until real video exists).
+
 Recipe view prototype (first pass): https://claude.ai/artifact/KDGkDk8f9VNA5AFkvG1uz7
 
 Settled in prototypes, to add to the design system at the next sync:
@@ -46,7 +52,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | App scaffold: Expo, Uniwind, tokens, light and dark | done | Merged to main with the Gallery tokens |
 | Frontend conventions and code checks | done | `frontend-conventions.md`; typecheck, lint, token rule, Prettier, Jest |
 | Design library: first components (`src/ui`) | done | Text, Icon, Button, IconButton, Badge (glass), Avatar, Divider; merged 2026-12-11 |
-| Tab bar shell: Home, Saves, Profile | in progress | Prototyping Home first; it becomes the launchpad in the app |
+| Tab bar shell: Home, Saves, Profile | in review | Floating pill tab bar; Saves and Profile are placeholders; on `feature/app-shell` |
 | Backend accounts: Supabase, Mux, Stripe | not started | Muse tasks |
 
 ## Screens (design, then build, one at a time)
@@ -59,10 +65,10 @@ Settled in prototypes, to add to the design system at the next sync:
 | Sign-up wall and paywall | not started | not started |
 | Creator page | not started | not started |
 | Cook mode | not started | not started |
-| New recipe: upload | done | not started |
-| New recipe: step marker | done | not started |
+| New recipe: upload | done | in review |
+| New recipe: step marker | done | in review |
 | Payouts setup | not started | not started |
-| Home feed (Salt picks, New on salt) | done | next |
+| Home feed (Salt picks, New on salt) | done | in review |
 | Profile: My content and metrics | not started | not started |
 | Search | not started | not started |
 | Comments and I made this photos | not started | not started |

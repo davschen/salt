@@ -1,0 +1,243 @@
+import { VideoView } from 'expo-video';
+import { useRouter } from 'expo-router';
+import { ArrowLeft, Check, Minus, Plus } from 'lucide-react-native';
+import { useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  TextInput,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
+
+import { usePublish } from '@/data';
+import { Button, Divider, Icon, IconButton, SampleMedia, Sheet, Text } from '@/ui';
+
+import { chapterAt, chapters as toChapters } from './chapters';
+import { useDraft } from './draft-store';
+import { useClip } from './use-clip';
+
+/** Why Publish is disabled, or ''. */
+function publishReason(title: string, paid: boolean, payoutsReady: boolean): string {
+  if (!title.trim()) return 'Add a title first';
+  if (paid && !payoutsReady) return 'Set up payouts first';
+  return '';
+}
+
+/**
+ * New recipe, step 3: details. A looping preview with the chapter bar (tap it to go back to
+ * chapters), then borderless rows with full-width dividers: title, description, serves and who
+ * can watch.
+ */
+export function DetailsScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const draft = useDraft();
+  const clip = useClip(draft.clip, { loop: true, autoplayMuted: true });
+  const publish = usePublish();
+  const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
+  const [why, setWhy] = useState('');
+  const [payoutsSheet, setPayoutsSheet] = useState(false);
+
+  if (!draft.clip) return null;
+  const list = toChapters(draft.marks, clip.duration, draft.intro);
+  const current = chapterAt(list, clip.time);
+  const paid = draft.access === 'paid';
+  const reason = publishReason(draft.title, paid, draft.payoutsReady);
+
+  const submit = async () => {
+    if (reason) {
+      setWhy(reason);
+      if (reason === 'Set up payouts first') setPayoutsSheet(true);
+      return;
+    }
+    await publish.mutateAsync({
+      title: draft.title,
+      access: draft.access,
+      media: { kind: 'sample', hue: draft.clip?.hue ?? 0 },
+    });
+    draft.reset();
+    router.dismissTo('/');
+  };
+
+  const input = 'font-body text-body text-text';
+
+  return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      className="flex-1 bg-background">
+      <View className="px-4 pb-2" style={{ paddingTop: insets.top + 8 }}>
+        <IconButton
+          icon={ArrowLeft}
+          label="Back to chapters"
+          variant="secondary"
+          onPress={() => router.back()}
+        />
+      </View>
+      <ScrollView keyboardShouldPersistTaps="handled">
+        {/* Preview and chapter bar: tap to go back to chapters */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Edit chapters"
+          onPress={() => router.back()}
+          className="items-center gap-3 pt-2 pb-5">
+          <View className="aspect-[9/16] w-[44%] overflow-hidden rounded-lg bg-secondary">
+            {clip.player ? (
+              <VideoView
+                player={clip.player}
+                style={{ flex: 1 }}
+                contentFit="cover"
+                nativeControls={false}
+              />
+            ) : (
+              <SampleMedia hue={draft.clip.hue} />
+            )}
+          </View>
+          <View className="w-[44%] flex-row gap-0.5">
+            {list.map((c, k) => (
+              <View
+                key={c.key}
+                className={`h-1 rounded-full ${k === current ? 'bg-action' : 'bg-secondary-strong'}`}
+                style={{ flex: Math.max(c.end - c.start, 0.5) }}
+              />
+            ))}
+          </View>
+        </Pressable>
+
+        <Divider />
+        <View className="gap-1 px-5 py-3.5">
+          <Text variant="label" tone="muted">
+            Title *
+          </Text>
+          <TextInput
+            value={draft.title}
+            onChangeText={(title) => {
+              draft.set({ title });
+              setWhy('');
+            }}
+            placeholder="Name your recipe"
+            placeholderTextColor={placeholder}
+            className={input}
+          />
+        </View>
+        <Divider />
+        <View className="gap-1 px-5 py-3.5">
+          <Text variant="label" tone="muted">
+            Description
+          </Text>
+          <TextInput
+            multiline
+            value={draft.description}
+            onChangeText={(description) => draft.set({ description })}
+            placeholder="What makes it good, in a line or two"
+            placeholderTextColor={placeholder}
+            className={`${input} min-h-11`}
+          />
+        </View>
+        <Divider />
+        <View className="flex-row items-center px-5 py-3">
+          <Text variant="label" tone="muted" className="flex-1">
+            Serves
+          </Text>
+          <View className="flex-row items-center gap-3">
+            <IconButton
+              icon={Minus}
+              label="Fewer"
+              variant="secondary"
+              iconSize={16}
+              disabled={draft.serves <= 1}
+              onPress={() => draft.set({ serves: Math.max(1, draft.serves - 1) })}
+            />
+            <Text variant="body-strong" className="w-6 text-center">
+              {draft.serves}
+            </Text>
+            <IconButton
+              icon={Plus}
+              label="More"
+              variant="secondary"
+              iconSize={16}
+              onPress={() => draft.set({ serves: draft.serves + 1 })}
+            />
+          </View>
+        </View>
+        <Divider />
+        <Text variant="label" tone="muted" className="px-5 pt-3.5 pb-1">
+          Who can watch
+        </Text>
+        {(['free', 'paid'] as const).map((a, k) => (
+          <View key={a}>
+            {k > 0 ? <Divider strength="subtle" inset={20} /> : null}
+            <Pressable
+              accessibilityRole="radio"
+              accessibilityState={{ selected: draft.access === a }}
+              onPress={() => {
+                draft.set({ access: a });
+                setWhy('');
+              }}
+              className="flex-row items-center px-5 py-3">
+              <View className="flex-1">
+                <Text>{a === 'free' ? 'Free' : 'Paid'}</Text>
+                <Text variant="caption" tone="subtle">
+                  {a === 'free' ? 'Anyone on salt' : 'Your subscribers. You keep 90%.'}
+                </Text>
+              </View>
+              {draft.access === a ? <Icon icon={Check} size={20} /> : null}
+            </Pressable>
+          </View>
+        ))}
+        {paid && !draft.payoutsReady ? (
+          <View className="flex-row items-center gap-3 px-5 pt-1 pb-3">
+            <Text variant="caption" tone="muted" className="flex-1">
+              Paid recipes need payouts set up first.
+            </Text>
+            <Button
+              label="Set up payouts"
+              size="sm"
+              variant="secondary"
+              onPress={() => setPayoutsSheet(true)}
+            />
+          </View>
+        ) : null}
+        <Divider />
+        <View className="h-6" />
+      </ScrollView>
+
+      <View className="gap-2 px-5 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
+        {why ? (
+          <Text variant="label" tone="muted" className="text-center">
+            {why}
+          </Text>
+        ) : null}
+        <Button
+          label={publish.isPending ? 'Publishing…' : 'Publish'}
+          size="lg"
+          disabled={Boolean(reason)}
+          onPressDisabled={submit}
+          onPress={submit}
+        />
+      </View>
+
+      <Sheet open={payoutsSheet} onClose={() => setPayoutsSheet(false)} label="Set up payouts">
+        <View className="gap-3 px-5 pt-1">
+          <Text variant="subheading">Set up payouts</Text>
+          <Text tone="muted">
+            {
+              "Payouts run through Stripe, which comes with the backend. In this sample you can pretend it's done to try publishing a paid recipe."
+            }
+          </Text>
+          <Button
+            label="Pretend payouts are set up"
+            onPress={() => {
+              draft.set({ payoutsReady: true });
+              setPayoutsSheet(false);
+              setWhy('');
+            }}
+          />
+        </View>
+      </Sheet>
+    </KeyboardAvoidingView>
+  );
+}
