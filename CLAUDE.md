@@ -120,6 +120,8 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
 - Port to the app one approved screen or change at a time, after asking the owner. Expo Go
   is for a final check of each ported screen on the real phone, not for iteration.
 - Record each prototype's slug and link here and in `docs/mvp-progress.md` when it's created.
+- Prototypes: recipe creation, slug b71ab4c3-628d-4714-9b67-5a3098532111,
+  https://claude.ai/artifact/PcQjJ1ssR7ED1BVbdKyNAt (source in the session at proto/recipe-creation/index.html).
 
 ## Previewing on the owner's phone
 - The owner reviews work on their phone through a web build published as the "Salt preview"

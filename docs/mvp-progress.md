@@ -11,6 +11,8 @@ Buildout order (owner, 2026-12-10): tab bar shell first, then the recipe creatio
 then the recipe overview filled with a recipe made through creation. Fake data before
 Supabase; no sample content invented ahead of creation.
 
+Recipe creation prototype (first pass, awaiting owner feedback): https://claude.ai/artifact/PcQjJ1ssR7ED1BVbdKyNAt
+
 ## Foundations
 | Item | Status | Notes |
 |---|---|---|
@@ -33,8 +35,8 @@ Supabase; no sample content invented ahead of creation.
 | Sign-up wall and paywall | not started | not started |
 | Creator page | not started | not started |
 | Cook mode | not started | not started |
-| New recipe: upload | next | not started |
-| New recipe: step marker | not started | not started |
+| New recipe: upload | in progress | not started |
+| New recipe: step marker | in progress | not started |
 | Payouts setup | not started | not started |
 | Home: Community | not started | not started |
 | Home: My content and metrics | not started | not started |
