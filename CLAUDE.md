@@ -114,6 +114,10 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
 ## App code
 - Expo SDK 58, Expo Router, TypeScript. Routes in `src/app/`, shared code in `src/lib/`.
 - Styling: Uniwind classes only; tokens live in `src/global.css`.
+- On native, `className` only works on React Native core components (View, Text, Pressable,
+  ScrollView...). Third-party components (e.g. SafeAreaView from safe-area-context) silently
+  ignore it unless wrapped with Uniwind's `withUniwind`. The web preview hides this bug, so
+  put backgrounds and layout classes on core components.
 - Install packages with `EXPO_OFFLINE=1 npx expo install <pkg>` (the session can't reach
   api.expo.dev). Typecheck with `npx tsc --noEmit` before every commit.
 
