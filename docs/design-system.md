@@ -1,7 +1,7 @@
 # Design system
 
 Status: **not set up yet. Do this before building feature screens.**
-Library: **React Native Reusables + NativeWind** (decided December 2026).
+Library: **React Native Reusables, styled with Uniwind** (Tailwind v4 for React Native). Uniwind replaced NativeWind at setup because it supports Tailwind v4 and the current Expo SDK; Reusables supports both.
 
 ## Why first
 Every screen (recipe page, creator page, cook mode, saves) reuses the same buttons, cards,
@@ -15,7 +15,7 @@ and makes UI tasks small and mechanical, so more of them can go to DeepSeek.
 - **Agent-friendly:** conventions AI coding agents know well, with source code in our repo.
 - **Expo Router and the new React Native architecture** supported.
 
-## Library: React Native Reusables + NativeWind (Tailwind)
+## Library: React Native Reusables + Uniwind (Tailwind)
 - shadcn/ui's approach brought to React Native: components are copied into our repo, so we
   own and restyle them instead of fighting a black-box library.
 - Universal: components work on Android, iOS and the web.
@@ -61,12 +61,12 @@ Salt supports both a light theme (barely off-white) and a dark theme (true dark)
   Dark.
 
 **How the design system supports it**
-- Every color is a **semantic token** with two values, light and dark, defined as CSS
-  variables in `global.css` (`:root` for light, `.dark` for dark), the pattern React Native
-  Reusables and NativeWind use. Tailwind classes point at those variables (`bg-background`,
-  `text-muted`, `bg-accent`).
-- The appearance setting just switches which set of variables is active (NativeWind's
-  color scheme API). Nothing else in the app knows which theme is on.
+- Every color is a **semantic token** with two values, light and dark, defined in
+  `src/global.css` under `@layer theme { :root { @variant light {...} @variant dark {...} } }`.
+  Tailwind classes come from the names (`--color-background` is `bg-background`).
+- The appearance setting (`src/lib/appearance.ts`) switches the active set with Uniwind's
+  `setTheme('system' | 'light' | 'dark')` and saves the choice on the device. Nothing else in
+  the app knows which theme is on.
 - Components and screens use semantic classes only and never write `dark:` color variants
   or raw colors, so every new screen supports both themes automatically.
 - Changing a color means editing its two values in `global.css`, nothing else.
@@ -193,7 +193,7 @@ the same as the icon-less version.
 
 ## Setup plan (when we start)
 1. Brand basics: done (see Brand direction and Atoms).
-2. Initialize the Expo app with NativeWind and React Native Reusables' theming setup.
-3. Define the five atoms as tokens, with dark mode.
-4. Add a simple in-app gallery screen showing the atoms (type scale, colors, radii, spacing,
+2. Done: Expo app (SDK 58) with Uniwind; atoms defined as tokens in `src/global.css`.
+3. Done: light and dark, with the Appearance setting saved on device.
+4. Done (first pass, under review): a temporary atoms screen showing the atoms (type scale, colors, radii, spacing,
    shadows), and later each promoted component, for review on a phone.

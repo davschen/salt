@@ -1,0 +1,98 @@
+@import 'tailwindcss';
+@import 'uniwind';
+
+/*
+  Salt design tokens. Source of truth: docs/design-system.md.
+  Screens and components use these as Tailwind classes only (bg-background, text-display,
+  rounded-full, p-4, ...). Never raw colors, sizes, fonts or shadows.
+*/
+
+/* Color: semantic tokens, one value per theme. Class names drop the --color- prefix. */
+@layer theme {
+  :root {
+    @variant light {
+      --color-background: #fcfcfb;
+      --color-surface: #ffffff;
+      --color-surface-sunken: #f4f4f3;
+      --color-border: #ebebea;
+      --color-text: #0a0a0a;
+      --color-text-muted: #525252;
+      --color-text-subtle: #737373;
+      --color-accent: #e5132b;
+      --color-accent-pressed: #b80f22;
+      --color-on-accent: #ffffff;
+      --color-accent-text: #e5132b;
+      --color-success: #15803d;
+      --color-warning: #b45309;
+      --color-danger: #b91c1c;
+      --color-overlay: rgba(10, 10, 10, 0.55);
+      --color-on-overlay: #ffffff;
+      --shadow-float: 0 4px 16px rgba(10, 10, 10, 0.1);
+      --shadow-overlay: 0 -8px 32px rgba(10, 10, 10, 0.14);
+    }
+    @variant dark {
+      --color-background: #0a0a0a;
+      --color-surface: #171717;
+      --color-surface-sunken: #121212;
+      --color-border: #262626;
+      --color-text: #fafafa;
+      --color-text-muted: #d4d4d4;
+      --color-text-subtle: #a3a3a3;
+      --color-accent: #e5132b;
+      --color-accent-pressed: #b80f22;
+      --color-on-accent: #ffffff;
+      --color-accent-text: #ff5c6b;
+      --color-success: #4ade80;
+      --color-warning: #fbbf24;
+      --color-danger: #f87171;
+      --color-overlay: rgba(10, 10, 10, 0.55);
+      --color-on-overlay: #ffffff;
+      --shadow-float: 0 0 #0000;
+      --shadow-overlay: 0 0 #0000;
+    }
+  }
+}
+
+@theme {
+  /* Fonts: one family name per loaded weight (React Native needs the exact face). */
+  --font-display: 'Manrope_800ExtraBold';
+  --font-heading: 'Manrope_700Bold';
+  --font-body: 'Inter_400Regular';
+  --font-body-medium: 'Inter_500Medium';
+  --font-body-strong: 'Inter_600SemiBold';
+
+  /* Type scale: size, line height and tracking (points). */
+  --text-display: 40px;
+  --text-display--line-height: 40px;
+  --text-display--letter-spacing: -3.2px;
+  --text-title: 30px;
+  --text-title--line-height: 32px;
+  --text-title--letter-spacing: -2.1px;
+  --text-heading: 22px;
+  --text-heading--line-height: 25px;
+  --text-heading--letter-spacing: -1.32px;
+  --text-subheading: 18px;
+  --text-subheading--line-height: 22px;
+  --text-subheading--letter-spacing: -0.9px;
+  --text-body: 16px;
+  --text-body--line-height: 22px;
+  --text-body--letter-spacing: -0.48px;
+  --text-label: 14px;
+  --text-label--line-height: 18px;
+  --text-label--letter-spacing: -0.28px;
+  --text-badge: 12px;
+  --text-badge--line-height: 16px;
+  --text-badge--letter-spacing: -0.24px;
+  --text-caption: 13px;
+  --text-caption--line-height: 17px;
+  --text-caption--letter-spacing: -0.13px;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  /* Spacing: base unit 4, so p-4 = 16 */
+  --spacing: 4px;
+}

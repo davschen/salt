@@ -15,7 +15,7 @@ dark mode before the next screen starts.
 | Information architecture and sitemap | done | `information-architecture.md` |
 | Architecture diagrams (backend, frontend) | done | `diagrams/` |
 | Design language: atoms | in progress | Iterating with owner; `design-system.md` |
-| App scaffold: Expo, NativeWind, Reusables, tokens, light and dark | not started | |
+| App scaffold: Expo, Uniwind, tokens, light and dark | in progress | First pass on the atoms screen, awaiting owner review |
 | Backend accounts: Supabase, Mux, Stripe | not started | Muse tasks |
 
 ## Screens (design, then build, one at a time)

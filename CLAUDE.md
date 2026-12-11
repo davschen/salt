@@ -93,6 +93,21 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   branches whose last commit is DeepSeek's and is over 6 hours old, and any other branch
   already fully merged into main. Don't delete branches any other way.
 
+## Previewing on the owner's phone
+- The owner reviews work on their phone through a web build published as the "Salt preview"
+  artifact (slug 8663c10f-dadd-4259-bb83-5819bdfec0e9, https://claude.ai/artifact/HbWcLqtWPGUFY6UT37ZsdS).
+- Build it with `scripts/build-preview.sh preview`, then republish every file in `preview/`
+  to that artifact (publish_files, mode replace, paths as listed in the folder).
+- Before sending a preview, screenshot it in light and dark with Playwright (Chrome is at
+  /usr/bin/google-chrome) and fix anything broken.
+- The web preview is a stand-in until the owner has an Expo account for real device builds.
+
+## App code
+- Expo SDK 58, Expo Router, TypeScript. Routes in `src/app/`, shared code in `src/lib/`.
+- Styling: Uniwind classes only; tokens live in `src/global.css`.
+- Install packages with `EXPO_OFFLINE=1 npx expo install <pkg>` (the session can't reach
+  api.expo.dev). Typecheck with `npx tsc --noEmit` before every commit.
+
 ## Setup notes
 - DeepSeek's API key lives only in the GitHub secret `DEEPSEEK_API_KEY`. Never ask for it in chat.
 - The model is set by `MODEL` in `.github/workflows/deepseek.yml`.
