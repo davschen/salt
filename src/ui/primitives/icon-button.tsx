@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, type PressableProps } from 'react-native';
 
+import { GlassFill } from './glass';
 import { Icon, type IconSize } from './icon';
 import type { TextTone } from './text';
 
@@ -15,7 +16,7 @@ export type IconButtonVariant = 'plain' | 'secondary' | 'glass';
 const VARIANT: Record<IconButtonVariant, { box: string; tone: TextTone }> = {
   plain: { box: 'border-transparent', tone: 'text' },
   secondary: { box: 'bg-secondary border-secondary-subtle', tone: 'on-secondary' },
-  glass: { box: 'bg-glass border-glass-subtle', tone: 'on-glass' },
+  glass: { box: '', tone: 'on-glass' },
 };
 
 export type IconButtonProps = Omit<PressableProps, 'children'> & {
@@ -38,14 +39,24 @@ export function IconButton({
   ...rest
 }: IconButtonProps) {
   const v = VARIANT[variant];
+  const glyph = <Icon icon={icon} size={iconSize} tone={v.tone} filled={filled} />;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={4}
-      className={`h-9 w-9 items-center justify-center rounded-full border ${v.box} ${className ?? ''}`}
+      className={`h-9 w-9 items-center justify-center rounded-full ${variant === 'glass' ? '' : 'border'} ${v.box} ${className ?? ''}`}
       {...rest}>
-      <Icon icon={icon} size={iconSize} tone={v.tone} filled={filled} />
+      {variant === 'glass' ? (
+        <GlassFill
+          tone="light"
+          className="h-9 w-9 rounded-full"
+          contentClassName="items-center justify-center">
+          {glyph}
+        </GlassFill>
+      ) : (
+        glyph
+      )}
     </Pressable>
   );
 }

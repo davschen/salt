@@ -42,4 +42,3 @@ export function Icon({ icon: Glyph, size = 20, tone = 'text', filled = false }: 
     />
   );
 }
-

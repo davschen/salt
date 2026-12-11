@@ -14,7 +14,11 @@ const SIZE: Record<AvatarSize, { box: string; px: number; font: number }> = {
 
 /** "Maria's kitchen" → "MK"; one initial at xs. */
 export function initials(name: string, size: AvatarSize): string {
-  const words = name.replace(/[^\p{L}\s]/gu, '').trim().split(/\s+/).filter(Boolean);
+  const words = name
+    .replace(/[^\p{L}\s]/gu, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
   const letters = words.slice(0, size === 'xs' ? 1 : 2).map((w) => w[0]);
   return letters.join('').toUpperCase();
 }

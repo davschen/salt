@@ -1,4 +1,13 @@
-import { Bookmark, CookingPot, Heart, Lock, Plus, Search, Sparkles, VolumeX } from 'lucide-react-native';
+import {
+  Bookmark,
+  CookingPot,
+  Heart,
+  Lock,
+  Plus,
+  Search,
+  Sparkles,
+  VolumeX,
+} from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

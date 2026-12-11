@@ -1,8 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
-
 import { opticalPadding } from '../optical';
+import { GlassFill } from './glass';
 import { Icon } from './icon';
 import { Text } from './text';
 
@@ -28,15 +27,15 @@ export function Badge({ label, tone = 'light', icon, glyph }: BadgeProps) {
   const ink = dark ? 'on-glass-dark' : 'on-glass';
   const lead = Boolean(icon || glyph);
   return (
-    <View
-      className={`h-7.5 flex-row items-center gap-1.25 self-start rounded-full border ${
-        dark ? 'bg-glass-dark border-glass-dark-subtle' : 'bg-glass border-glass-subtle'
-      }`}
-      style={{ paddingLeft: lead ? opticalPadding(PAD, ICON) : PAD, paddingRight: PAD }}>
+    <GlassFill
+      tone={tone}
+      className="h-7.5 self-start rounded-full"
+      contentClassName="flex-row items-center gap-1.25"
+      contentStyle={{ paddingLeft: lead ? opticalPadding(PAD, ICON) : PAD, paddingRight: PAD }}>
       {icon ? <Icon icon={icon} size={ICON} tone={ink} /> : glyph}
       <Text variant="badge" tone={ink}>
         {label}
       </Text>
-    </View>
+    </GlassFill>
   );
 }

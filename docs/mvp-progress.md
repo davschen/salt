@@ -44,6 +44,8 @@ Settled in prototypes, to add to the design system at the next sync:
 | Architecture diagrams (backend, frontend) | done | `diagrams/` |
 | Design language: atoms | done | Gallery direction, synced from the design canvas 2026-12-10; `design-system.md` |
 | App scaffold: Expo, Uniwind, tokens, light and dark | done | Merged to main with the Gallery tokens |
+| Frontend conventions and code checks | done | `frontend-conventions.md`; typecheck, lint, token rule, Prettier, Jest |
+| Design library: first components (`src/ui`) | in review | Text, Icon, Button, IconButton, Badge (glass), Avatar, Divider; on `feature/foundation` |
 | Tab bar shell: Home, Saves, Profile | in progress | Prototyping Home first; it becomes the launchpad in the app |
 | Backend accounts: Supabase, Mux, Stripe | not started | Muse tasks |
 
@@ -57,11 +59,11 @@ Settled in prototypes, to add to the design system at the next sync:
 | Sign-up wall and paywall | not started | not started |
 | Creator page | not started | not started |
 | Cook mode | not started | not started |
-| New recipe: upload | in progress | not started |
-| New recipe: step marker | in progress | not started |
+| New recipe: upload | done | not started |
+| New recipe: step marker | done | not started |
 | Payouts setup | not started | not started |
-| Home: Community | not started | not started |
-| Home: My content and metrics | not started | not started |
+| Home feed (Salt picks, New on salt) | done | next |
+| Profile: My content and metrics | not started | not started |
 | Search | not started | not started |
 | Comments and I made this photos | not started | not started |
 | Saves | not started | not started |

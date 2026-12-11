@@ -18,5 +18,7 @@ const FILL = {
 } as const;
 
 export function Divider({ strength = 'strong', on = 'background', inset }: DividerProps) {
-  return <View className={`h-px ${FILL[on][strength]}`} style={inset ? { marginLeft: inset } : null} />;
+  return (
+    <View className={`h-px ${FILL[on][strength]}`} style={inset ? { marginLeft: inset } : null} />
+  );
 }

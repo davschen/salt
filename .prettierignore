@@ -1,0 +1,7 @@
+node_modules
+dist
+preview
+.expo
+package-lock.json
+docs
+src/uniwind-types.d.ts

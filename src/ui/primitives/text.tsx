@@ -19,13 +19,7 @@ export type TextVariant =
   | 'button-sm';
 
 export type TextTone =
-  | 'text'
-  | 'muted'
-  | 'subtle'
-  | 'on-action'
-  | 'on-secondary'
-  | 'on-glass'
-  | 'on-glass-dark';
+  'text' | 'muted' | 'subtle' | 'on-action' | 'on-secondary' | 'on-glass' | 'on-glass-dark';
 
 const VARIANT: Record<TextVariant, string> = {
   display: 'font-display text-display uppercase',

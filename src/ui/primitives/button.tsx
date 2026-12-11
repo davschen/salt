@@ -9,7 +9,10 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 export type ButtonVariant = 'primary' | 'secondary';
 
 /** Control sizing (design system section 6): height class, side padding, label style, icon size. */
-const SIZE: Record<ButtonSize, { box: string; pad: number; text: 'button-sm' | 'button'; icon: IconSize }> = {
+const SIZE: Record<
+  ButtonSize,
+  { box: string; pad: number; text: 'button-sm' | 'button'; icon: IconSize }
+> = {
   sm: { box: 'h-9', pad: 14, text: 'button-sm', icon: 16 },
   md: { box: 'h-12', pad: 20, text: 'button', icon: 16 },
   lg: { box: 'h-14', pad: 24, text: 'button', icon: 20 },
