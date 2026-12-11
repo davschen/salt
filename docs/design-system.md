@@ -58,14 +58,16 @@ The food videos supply most of the color; chili red is the single signature acce
 - Shadow tokens are variables too, and resolve to none in dark mode.
 
 ## Atoms (set up first)
-All five are defined as tokens. Screens and components use tokens only: no raw hex colors,
+The five atoms are typography, color, radius, spacing and shadow; control sizing and the
+optical padding rule sit on top of them.
+All of these are defined as tokens. Screens and components use tokens only: no raw hex colors,
 pixel sizes, font names or shadow values anywhere else.
 
 ### 1. Typography
 - **Headlines: Manrope** (Google Fonts, `@expo-google-fonts/manrope`), weights 700 and 800,
   with very tight tracking: letters almost touch at large sizes.
-- **Body and UI text: Inter** (`@expo-google-fonts/inter`), weights 400, 500, 600, with light
-  negative tracking for readability, including over video.
+- **Body and UI text: Inter** (`@expo-google-fonts/inter`), weights 400, 500, 600, also
+  tightly tracked, a little less than headlines so long text and text over video stay readable.
 
 React Native's letterSpacing is in points, so tracking is stored per style in points
 (percent of size for reference).
@@ -76,10 +78,10 @@ React Native's letterSpacing is in points, so tracking is stored per style in po
 | title | Manrope | 30 / 32 | 800 | -2.1 (-7%) |
 | heading | Manrope | 22 / 25 | 700 | -1.32 (-6%) |
 | subheading | Manrope | 18 / 22 | 700 | -0.9 (-5%) |
-| body | Inter | 16 / 24 | 400 | -0.24 (-1.5%) |
-| body-strong | Inter | 16 / 24 | 600 | -0.24 (-1.5%) |
-| label | Inter | 14 / 18 | 600 | -0.14 (-1%) |
-| caption | Inter | 13 / 17 | 400 | -0.07 (-0.5%) |
+| body | Inter | 16 / 24 | 400 | -0.48 (-3%) |
+| body-strong | Inter | 16 / 24 | 600 | -0.48 (-3%) |
+| label | Inter | 14 / 18 | 600 | -0.28 (-2%) |
+| caption | Inter | 13 / 17 | 400 | -0.13 (-1%) |
 
 Check on a real phone during setup; headline tracking may be tightened further.
 
@@ -121,15 +123,43 @@ or text button in `danger`, never a filled red pill, so they can't be confused w
 Base unit **4**. Scale: 0, 1 (4), 2 (8), 3 (12), 4 (16), 5 (20), 6 (24), 8 (32), 10 (40),
 12 (48), 16 (64). Default screen padding: 4 (16). Default gap between cards: 3 (12).
 
-### 5. Shadow
-Neutral, soft and low, using React Native's `boxShadow` style so iOS, Android and the web
-match. Resolves to none in dark mode (elevation there comes from surface color and border).
+### 5. Shadow (depth only)
+**No drop shadows by default.** A shadow means "this is floating above other content", so
+it's used only for real layers: bottom sheets, modals, menus and popovers, toasts. Cards,
+tiles, buttons, badges and inputs are flat; they separate from the background with surface
+color and, in light mode, a 1px `border`.
 
-| Token | Light mode | Dark mode |
-|---|---|---|
-| sm | 0 1 2 rgba(10,10,10,0.06) | none |
-| md | 0 4 12 rgba(10,10,10,0.08) | none |
-| lg | 0 12 32 rgba(10,10,10,0.12) | none |
+| Token | Use | Light mode | Dark mode |
+|---|---|---|---|
+| float | Menus, popovers, toasts | 0 4 16 rgba(10,10,10,0.10) | none |
+| overlay | Bottom sheets, modals | 0 -8 32 rgba(10,10,10,0.14) | none |
+
+In dark mode, layers are shown with a lighter surface and a border instead of shadows.
+
+### 6. Control sizing
+Heights are fixed tokens so controls line up across screens.
+
+| Token | Height | Horizontal padding | Text style | Shape |
+|---|---|---|---|---|
+| badge | 26 | 10 | label at 12 / 16, weight 600 | pill |
+| button-sm | 36 | 14 | label | pill |
+| button-md | 44 | 18 | body-strong | pill |
+| button-lg | 52 | 22 | body-strong | pill |
+| input | 48 | 14 | body | radius md |
+
+### 7. Optical padding with icons
+An icon's drawn shape sits inside an invisible box with built-in empty space, so the side of
+a component with an icon looks more padded than the side with text. Rule: **the visible gap
+from the component's edge to its content must be the same pixel value on both sides**, and
+the same as the icon-less version.
+
+- Measure padding to the icon's **visible glyph**, not its bounding box.
+- So the icon side's padding = the normal horizontal padding minus the icon's built-in inset.
+  Our icons (Lucide, the set React Native Reusables uses) are drawn on a 24-unit grid with a
+  2-unit inset, so inset = icon size × 2/24 (16px icon: about 1.5px; 20px icon: about 2px).
+- Example, button-md (padding 18) with a 16px leading icon: left padding 16.5, right padding 18.
+- Build this into the shared padding logic of any component that takes an icon, so no screen
+  ever hand-tunes it.
 
 ## Components: the rule of two
 - **No component is added up front.** Components join the design system only when needed.
