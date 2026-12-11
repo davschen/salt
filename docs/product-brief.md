@@ -63,6 +63,9 @@ recipes that creators you follow liked, commented on or saved, if they opted in 
 Open sign-up means reposted or off-topic content. v1 needs Report buttons and an
 owner-only takedown tool.
 
+## Before building screens
+Set up the design system first: `design-system.md`.
+
 ## User flows to design (priority order)
 1. Onboarding: sign up, profile, activity-sharing opt-in; creator price and cadence;
    Stripe Connect payouts only when making the first paid recipe

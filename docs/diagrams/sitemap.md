@@ -33,6 +33,7 @@ flowchart LR
     recipe["Recipe: full-screen video, overview"]
     sheet["Swipe-up sheet: ingredients and steps"]
     comments["Comments and I made this photos"]
+    report["Report"]
     cook["Cook mode: step player"]
   end
 
@@ -72,6 +73,7 @@ flowchart LR
 
   recipe --> sheet
   recipe --> comments
+  recipe --> report
   recipe --> cook
   recipe -->|"signed out"| signup
   recipe -->|"paid, not subscribed"| paywall

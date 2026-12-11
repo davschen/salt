@@ -50,6 +50,11 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   same change. When you draw a new diagram for the owner (in Figma or elsewhere), also save
   its Mermaid source there and add it to the index.
 
+## Design system
+- Set up the design system (`docs/design-system.md`) before building feature screens.
+- Once it exists, all UI uses its components and tokens. No one-off colors, sizes or fonts.
+  Include this rule in every UI task sent to DeepSeek.
+
 ## Setup notes
 - DeepSeek's API key lives only in the GitHub secret `DEEPSEEK_API_KEY`. Never ask for it in chat.
 - The model is set by `MODEL` in `.github/workflows/deepseek.yml`.

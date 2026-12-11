@@ -7,6 +7,7 @@ which GitHub renders and agents can read as text.
 |---|---|
 | [product-brief.md](product-brief.md) | What salt is, who it's for, v1 decisions and open questions |
 | [information-architecture.md](information-architecture.md) | Tabs, screens, access rules, notifications, metrics |
+| [design-system.md](design-system.md) | Design system plan and library recommendation (set up before feature screens) |
 | [diagrams/sitemap.md](diagrams/sitemap.md) | Map of every screen and how they connect |
 | [diagrams/frontend-architecture.md](diagrams/frontend-architecture.md) | Planned app structure: screens, components, data layer, device features |
 | [diagrams/contribution-workflow.md](diagrams/contribution-workflow.md) | How tasks are routed between the owner, Claude, DeepSeek and Muse |
