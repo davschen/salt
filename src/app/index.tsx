@@ -1,7 +1,7 @@
 import { Lock, Play } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import { useAppearance, type AppearancePreference } from '@/lib/appearance';
@@ -65,9 +65,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export default function AtomsScreen() {
   const [appearance, setAppearance] = useAppearance();
   const onAccent = useCSSVariable('--color-on-accent') as string;
+  const insets = useSafeAreaInsets();
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
+    <View
+      className="flex-1 bg-background"
+      style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
       <ScrollView contentContainerClassName="gap-8 px-4 py-6">
         <View className="gap-1">
           <Text className="font-display text-display text-text">salt</Text>
@@ -240,6 +243,6 @@ export default function AtomsScreen() {
           </Text>
         </Section>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
