@@ -20,3 +20,14 @@ export function opticalPadding(basePadding: number, iconSize: number): number {
 export function serifInset(fontSize: number): number {
   return -0.045 * fontSize;
 }
+
+/**
+ * Serif text style: left inset plus room for ascenders. On native, a Text whose lineHeight is
+ * smaller than its font size (display 68/62, title 44/42, wordmark 32/30) clips the tops of
+ * Instrument Serif's capitals. Padding the top gives the glyphs room inside the Text box, and
+ * an equal negative margin keeps the layout exactly where the tight line height puts it.
+ */
+export function serifStyle(fontSize: number) {
+  const room = Math.ceil(fontSize * 0.25);
+  return { marginLeft: serifInset(fontSize), paddingTop: room, marginTop: -room };
+}
