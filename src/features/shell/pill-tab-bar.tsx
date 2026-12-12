@@ -5,9 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/ui';
 
-/** Space a screen leaves at the bottom so its content can scroll clear of the tab bar. */
-export const TAB_BAR_CLEARANCE = 96;
-
 type TabButtonProps = TabTriggerSlotProps & { icon: LucideIcon; label: string };
 
 /** One tab: 64×48 pill; selected sits on the secondary fill with its icon tinted. */

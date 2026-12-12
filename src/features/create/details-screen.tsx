@@ -14,11 +14,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import { usePublish } from '@/data';
-import { Button, Divider, Icon, IconButton, SampleMedia, Sheet, Text } from '@/ui';
+import { Button, ChapterBar, Divider, Icon, IconButton, SampleMedia, Sheet, Text } from '@/ui';
 
-import { chapterAt, chapters as toChapters } from './chapters';
+import { chapterAt, chapters as toChapters } from '@/lib/chapters';
+import { parseIngredients } from '@/lib/ingredients';
+import { useClip } from '@/lib/use-clip';
+
 import { useDraft } from './draft-store';
-import { useClip } from './use-clip';
 
 /** Why Publish is disabled, or ''. */
 function publishReason(title: string, paid: boolean, payoutsReady: boolean): string {
@@ -43,6 +45,7 @@ export function DetailsScreen() {
   const [payoutsSheet, setPayoutsSheet] = useState(false);
 
   if (!draft.clip) return null;
+  const media = draft.clip;
   const list = toChapters(draft.marks, clip.duration, draft.intro);
   const current = chapterAt(list, clip.time);
   const paid = draft.access === 'paid';
@@ -56,8 +59,16 @@ export function DetailsScreen() {
     }
     await publish.mutateAsync({
       title: draft.title,
+      description: draft.description,
       access: draft.access,
-      media: { kind: 'sample', hue: draft.clip?.hue ?? 0 },
+      serves: draft.serves,
+      intro: draft.intro,
+      media,
+      chapters: list.map((c) => ({
+        start: c.start,
+        text: draft.text[c.key] ?? '',
+        ingredients: parseIngredients(draft.ingredients[c.key] ?? ''),
+      })),
     });
     draft.reset();
     router.dismissTo('/');
@@ -96,14 +107,15 @@ export function DetailsScreen() {
               <SampleMedia hue={draft.clip.hue} />
             )}
           </View>
-          <View className="w-[44%] flex-row gap-0.5">
-            {list.map((c, k) => (
-              <View
-                key={c.key}
-                className={`h-1 rounded-full ${k === current ? 'bg-action' : 'bg-secondary-strong'}`}
-                style={{ flex: Math.max(c.end - c.start, 0.5) }}
-              />
-            ))}
+          <View className="w-[44%]">
+            <ChapterBar
+              spans={list.map((c) => c.end - c.start)}
+              current={current}
+              progress={
+                (clip.time - list[current].start) /
+                Math.max(0.1, list[current].end - list[current].start)
+              }
+            />
           </View>
         </Pressable>
 

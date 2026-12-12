@@ -3,7 +3,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import { Text } from '@/ui';
 
-import type { Chapter } from './chapters';
+import type { Chapter } from '@/lib/chapters';
 
 /** Filmstrip pixels per second of video. */
 const PPS = 8;

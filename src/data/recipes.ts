@@ -1,14 +1,64 @@
-import { SAMPLE_COOKS, SAMPLE_RECIPES } from './sample';
-import type { Access, Cook, Feed, Media, Recipe } from './types';
+import { ME, SAMPLE_COMMENTS, SAMPLE_COOKS, SAMPLE_CREATORS, SAMPLE_RECIPES } from './sample';
+import type { Comment, Cook, Creator, Feed, Recipe, SearchResults } from './types';
 
-/** Stand-in for network latency so loading states get exercised. */
-const delay = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms));
+/**
+ * The data functions screens read through hooks.ts. Today they answer from sample data after a
+ * short delay; when Supabase arrives, only their insides change.
+ */
+const delay = (ms = 200) => new Promise((resolve) => setTimeout(resolve, ms));
+const newestFirst = (list: Recipe[]) =>
+  [...list].sort((a, b) => b.postedAt.localeCompare(a.postedAt));
+const missing = (what: string, id: string) => new Error(`No ${what} with id ${id}`);
 
 /** Home feed: Salt picks first, then everything else newest first. */
 export async function getFeed(): Promise<Feed> {
   await delay();
-  const byNewest = [...SAMPLE_RECIPES].sort((a, b) => b.postedAt.localeCompare(a.postedAt));
-  return { picks: byNewest.filter((r) => r.pick), latest: byNewest.filter((r) => !r.pick) };
+  const all = newestFirst(SAMPLE_RECIPES);
+  return { picks: all.filter((r) => r.pick), latest: all.filter((r) => !r.pick) };
+}
+
+export async function getRecipe(id: string): Promise<Recipe> {
+  await delay();
+  const recipe = SAMPLE_RECIPES.find((r) => r.id === id);
+  if (!recipe) throw missing('recipe', id);
+  return recipe;
+}
+
+/** Recipes by id, in the order given (Saves). Ids that no longer exist are skipped. */
+export async function getRecipes(ids: string[]): Promise<Recipe[]> {
+  await delay();
+  return ids.flatMap((id) => SAMPLE_RECIPES.filter((r) => r.id === id));
+}
+
+export async function getCreator(id: string): Promise<Creator> {
+  await delay();
+  const creator = id === ME.id ? ME : SAMPLE_CREATORS.find((c) => c.id === id);
+  if (!creator) throw missing('creator', id);
+  return creator;
+}
+
+export async function getCreatorRecipes(creatorId: string): Promise<Recipe[]> {
+  await delay();
+  return newestFirst(SAMPLE_RECIPES.filter((r) => r.creator.id === creatorId));
+}
+
+/** Case-insensitive match on recipe titles, descriptions and ingredients, and creator names. */
+export async function search(query: string): Promise<SearchResults> {
+  await delay(150);
+  const q = query.trim().toLowerCase();
+  if (!q) return { recipes: [], creators: [] };
+  const has = (s: string) => s.toLowerCase().includes(q);
+  return {
+    recipes: newestFirst(
+      SAMPLE_RECIPES.filter(
+        (r) =>
+          has(r.title) ||
+          has(r.description) ||
+          r.chapters.some((c) => c.ingredients.some((i) => has(i.name))),
+      ),
+    ),
+    creators: SAMPLE_CREATORS.filter((c) => has(c.name)),
+  };
 }
 
 /** Everyone who cooked a recipe: people who posted a photo first, newest first within each. */
@@ -23,24 +73,55 @@ export function sortCooks(cooks: Cook[]): Cook[] {
   );
 }
 
-/** The signed-in creator, until auth exists. */
-export const ME = { id: 'c-you', name: 'You' };
+/** Finishing cook mode records a cook (once per person per recipe). */
+export async function markCooked(input: { recipeId: string; name: string; photo: boolean }) {
+  await delay();
+  const list = (SAMPLE_COOKS[input.recipeId] ??= []);
+  if (list.some((c) => c.name === input.name)) return;
+  list.push({
+    id: `k-${Date.now()}`,
+    name: input.name,
+    cookedAt: new Date().toISOString(),
+    photo: input.photo,
+  });
+  const recipe = SAMPLE_RECIPES.find((r) => r.id === input.recipeId);
+  if (recipe) recipe.cookCount = list.length;
+}
 
-export type NewRecipe = { title: string; access: Access; media: Media };
+export async function getComments(recipeId: string): Promise<Comment[]> {
+  await delay();
+  return [...(SAMPLE_COMMENTS[recipeId] ?? [])];
+}
 
-/** Sample only: adds the recipe to the sample list as the signed-in creator ("You"). */
+export async function addComment(input: { recipeId: string; name: string; text: string }) {
+  await delay();
+  (SAMPLE_COMMENTS[input.recipeId] ??= []).push({
+    id: `m-${Date.now()}`,
+    name: input.name,
+    text: input.text.trim(),
+    at: new Date().toISOString(),
+  });
+}
+
+export type NewRecipe = Pick<
+  Recipe,
+  'title' | 'description' | 'access' | 'serves' | 'intro' | 'chapters' | 'media'
+>;
+
+/** Sample only: adds the recipe as the signed-in creator. */
 export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
   await delay();
   const recipe: Recipe = {
+    ...input,
     id: `r-${Date.now()}`,
     title: input.title.trim(),
+    description: input.description.trim(),
     creator: ME,
-    access: input.access,
     pick: false,
     postedAt: new Date().toISOString(),
     likes: 0,
+    saves: 0,
     cookCount: 0,
-    media: input.media,
   };
   SAMPLE_RECIPES.unshift(recipe);
   SAMPLE_COOKS[recipe.id] = [];

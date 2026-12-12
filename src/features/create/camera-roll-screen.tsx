@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, IconButton, SampleMedia, Text } from '@/ui';
 
-import { timecode } from './chapters';
+import { timecode } from '@/lib/chapters';
 import { useDraft, type Clip } from './draft-store';
 
 /** Stand-in camera roll until we read the real one: [duration in seconds, hue]. */

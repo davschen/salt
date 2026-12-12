@@ -1,4 +1,29 @@
-export { useCooks, useFeed, usePublish } from './hooks';
-export { ME, type NewRecipe } from './recipes';
+export {
+  useAddComment,
+  useComments,
+  useCooks,
+  useCreator,
+  useCreatorRecipes,
+  useFeed,
+  useMarkCooked,
+  usePublish,
+  useRecipe,
+  useRecipes,
+  useSearch,
+} from './hooks';
+export { canWatch, useMe } from './me';
+export type { NewRecipe } from './recipes';
+export { ME } from './sample';
 export { DataProvider } from './provider';
-export type { Access, Cook, Creator, Feed, Media, Recipe } from './types';
+export type {
+  Access,
+  Chapter,
+  Comment,
+  Cook,
+  Creator,
+  Feed,
+  Ingredient,
+  Media,
+  Recipe,
+  SearchResults,
+} from './types';

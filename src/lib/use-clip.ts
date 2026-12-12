@@ -2,7 +2,8 @@ import { useEventListener } from 'expo';
 import { useVideoPlayer, type VideoPlayer } from 'expo-video';
 import { useEffect, useState } from 'react';
 
-import type { Clip } from './draft-store';
+/** A video to play: a real file or URL, or (no uri) a sample stand-in on a simulated clock. */
+export type Clip = { uri?: string; duration: number; hue: number };
 
 export type ClipPlayback = {
   /** The real player when the clip is a picked video; null for a sample clip. */

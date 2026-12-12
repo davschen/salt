@@ -15,11 +15,11 @@ import {
   firstUndescribed,
   nextReason,
   timecode,
-} from './chapters';
+} from '@/lib/chapters';
+import { useClip } from '@/lib/use-clip';
 import { Checkbox } from './checkbox';
 import { useDraft } from './draft-store';
 import { Filmstrip } from './filmstrip';
-import { useClip } from './use-clip';
 
 /**
  * New recipe, step 2: one pass through the video. Split cuts a new chapter at the playhead and
@@ -206,6 +206,16 @@ export function ChaptersScreen() {
                 placeholderTextColor={placeholder}
                 className="min-h-16 font-body text-body text-text"
               />
+              {list[editing].name === 'Intro' ? null : (
+                <TextInput
+                  multiline
+                  value={draft.ingredients[list[editing].key] ?? ''}
+                  onChangeText={(v) => draft.listIngredients(list[editing].start, v)}
+                  placeholder="Ingredients for this step, one per line (optional)"
+                  placeholderTextColor={placeholder}
+                  className="min-h-11 border-t border-background-subtle pt-2 font-body text-body text-text"
+                />
+              )}
               <View className="flex-row items-center gap-2">
                 {editing === 0 ? (
                   <Checkbox
