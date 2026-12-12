@@ -1,9 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { VideoView } from 'expo-video';
-import { ArrowLeft, Bookmark, Heart, MessageCircle, Play } from 'lucide-react-native';
+import { ArrowLeft, Bookmark, Heart, MessageCircle, Play, Share2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
@@ -117,6 +117,14 @@ export function Player({ recipe }: { recipe: Recipe }) {
                   count={recipe.saves + (saved ? 1 : 0)}
                   on={saved}
                   onPress={guard(() => me.toggle('saved', recipe.id))}
+                />
+                {/* The share sheet; the link joins the message once recipe web pages exist. */}
+                <RailAction
+                  icon={Share2}
+                  label="Share"
+                  onPress={() =>
+                    Share.share({ message: `${recipe.title} by ${recipe.creator.name} on salt` })
+                  }
                 />
               </View>
 

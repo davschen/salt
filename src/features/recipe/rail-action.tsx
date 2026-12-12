@@ -13,7 +13,8 @@ export function RailAction({
 }: {
   icon: LucideIcon;
   label: string;
-  count: number;
+  /** Shown under the glyph; leave out for actions without one (Share). */
+  count?: number;
   on?: boolean;
   onPress: () => void;
 }) {
@@ -28,9 +29,11 @@ export function RailAction({
       <View className="h-11 w-11 items-center justify-center">
         <Icon icon={icon} size={28} filled={on} shadow />
       </View>
-      <Text variant="caption" className="font-label">
-        {count}
-      </Text>
+      {count === undefined ? null : (
+        <Text variant="caption" className="font-label">
+          {count}
+        </Text>
+      )}
     </Pressable>
   );
 }

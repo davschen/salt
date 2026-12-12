@@ -150,6 +150,11 @@ export function ChaptersScreen() {
               ) : null}
             </>
           ) : null}
+          {list.length === 1 && editing === null ? (
+            <Text variant="caption" tone="subtle" className="px-5">
+              Play, and tap Split where each step starts.
+            </Text>
+          ) : null}
           <Filmstrip
             chapters={list}
             time={clip.time}
