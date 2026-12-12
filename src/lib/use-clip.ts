@@ -18,13 +18,21 @@ export type ClipPlayback = {
   seekBy: (delta: number) => void;
 };
 
+export type ClipOptions = {
+  loop?: boolean;
+  autoplay?: boolean;
+  muted?: boolean;
+  /** Loop only this part, [start, end] in seconds (cook mode's current step). Jumps to start when it changes. */
+  range?: [number, number];
+};
+
 /**
  * Plays a clip: a picked video through expo-video, or a sample clip on a simulated clock, behind
- * one interface so the chapter screen doesn't care which.
+ * one interface so screens don't care which.
  */
 export function useClip(
   clip: Clip | null,
-  { loop = false, autoplay = false, muted = false } = {},
+  { loop = false, autoplay = false, muted = false, range }: ClipOptions = {},
 ): ClipPlayback {
   const player = useVideoPlayer(clip?.uri ?? null, (p) => {
     p.loop = loop;
@@ -36,9 +44,23 @@ export function useClip(
   const duration = clip?.duration ?? 0;
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(!real && autoplay);
+  const [from, to] = range ?? [0, duration];
+  const ranged = Boolean(range);
+
+  // A new range starts at its beginning (state adjusted during render; the real player seeks below).
+  const [rangeFrom, setRangeFrom] = useState(from);
+  if (ranged && from !== rangeFrom) {
+    setRangeFrom(from);
+    setTime(from);
+  }
+  useEffect(() => {
+    if (real && ranged) player.seekBy(from - player.currentTime);
+  }, [from, real, ranged, player]);
 
   useEventListener(player, 'timeUpdate', (e) => {
-    if (real) setTime(e.currentTime);
+    if (!real) return;
+    if (ranged && e.currentTime >= to - 0.05) player.seekBy(from - e.currentTime);
+    else setTime(e.currentTime);
   });
   useEventListener(player, 'playingChange', (e) => {
     if (real) setPlaying(e.isPlaying);
@@ -50,14 +72,14 @@ export function useClip(
     const id = setInterval(() => {
       setTime((t) => {
         const next = t + 0.1;
-        if (next < duration) return next;
-        if (loop) return 0;
+        if (next < to) return next;
+        if (loop || ranged) return from;
         setPlaying(false);
-        return duration;
+        return to;
       });
     }, 100);
     return () => clearInterval(id);
-  }, [real, playing, duration, loop]);
+  }, [real, playing, from, to, loop, ranged]);
 
   const clamp = (t: number) => Math.max(0, Math.min(t, duration));
   const seek = (t: number) => {

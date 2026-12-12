@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMe, useRecipes } from '@/data';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
-import { Button, Divider, SampleMedia, Text } from '@/ui';
+import { Button, Divider, MediaTile, Text } from '@/ui';
 
 /**
  * Saves tab: the header with how many recipes you've saved, then a two-column grid of saved
@@ -44,24 +44,13 @@ export function SavesScreen() {
         <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CLEARANCE }}>
           <View className="flex-row flex-wrap gap-0.5">
             {recipes.map((recipe) => (
-              <Pressable
+              <MediaTile
                 key={recipe.id}
-                accessibilityRole="button"
-                accessibilityLabel={recipe.title}
+                hue={recipe.media.hue}
+                title={recipe.title}
+                caption={recipe.creator.name}
                 onPress={() => router.push(`/recipe/${recipe.id}`)}
-                className="w-[49.85%]">
-                <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
-                  <SampleMedia hue={recipe.media.hue} />
-                </View>
-                <View className="gap-0.5 px-3 pt-2 pb-4">
-                  <Text variant="label" numberOfLines={2}>
-                    {recipe.title}
-                  </Text>
-                  <Text variant="caption" tone="subtle" numberOfLines={1}>
-                    {recipe.creator.name}
-                  </Text>
-                </View>
-              </Pressable>
+              />
             ))}
           </View>
         </ScrollView>

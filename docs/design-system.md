@@ -280,6 +280,8 @@ the same as the icon-less version.
 | Divider | 2026-12-11, in `src/ui` | Every screen (full width; inset only inside an option group) |
 | Sheet | 2026-12-11, in `src/ui` | Who cooked it (Home), payouts (new recipe details) |
 | OnVideo | 2026-12-11, in `src/ui` | Chapters screen: forces the dark token set on video |
+| ChapterBar | 2026-12-12, in `src/ui` | Recipe view, new recipe details |
+| MediaTile | 2026-12-12, in `src/ui` | Saves, creator page |
 | SampleMedia, SamplePhoto | 2026-12-11, in `src/ui` (temporary) | Stand-in video and photos for sample data; remove with it |
 
 **Avatar.** A circle showing the person's photo; without one, their initials in Instrument Serif
