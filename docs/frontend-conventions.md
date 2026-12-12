@@ -52,10 +52,17 @@ src/
 - Everything else: local component state.
 
 ## Sheets, tabs, video
-- Bottom sheets: one shared `Sheet` in the library, built on `@gorhom/bottom-sheet`, with
-  the prototype's grab handle and scrim.
-- Tab bar: Expo Router's JS tabs with our own floating pill tab bar component.
+- Bottom sheets: one shared `Sheet` in the library, built on React Native's `Modal` and
+  `Animated` (no sheet library: `@gorhom/bottom-sheet` 5.2 didn't open with Reanimated 4.7),
+  with the prototype's grab handle, scrim and drag-down to close.
+- Tab bar: Expo Router's headless tabs (`expo-router/ui`: Tabs, TabSlot, TabList,
+  TabTrigger) with our own floating pill. (The JS `Tabs` navigator rendered nothing on web.)
+  The TabList must be a direct child of Tabs.
 - Video: `expo-video`. Picking videos: `expo-image-picker`. Both run in Expo Go.
+- Screens over video wrap themselves in `OnVideo` (Uniwind's ScopedTheme, dark).
+- Animated views carry only motion (transform, opacity); put classes on plain Views inside.
+- The web preview bundles all routes up front (`scripts/build-preview.sh` turns off web async
+  routes for its export only), because lazy chunks break under the preview's subfolder.
 
 ## Naming
 - Files and folders in kebab-case (`recipe-card.tsx`), components in PascalCase

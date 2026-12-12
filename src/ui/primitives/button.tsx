@@ -58,6 +58,8 @@ export function Button({
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       onPress={disabled ? onPressDisabled : onPress}
+      // Small buttons are 36 tall; the hit area reaches 44.
+      hitSlop={size === 'sm' ? 4 : undefined}
       className={`flex-row items-center justify-center gap-1.5 rounded-full border ${s.box} ${v.box} ${className ?? ''}`}
       style={{ paddingLeft: icon ? opticalPadding(s.pad, s.icon) : s.pad, paddingRight: s.pad }}
       {...rest}>

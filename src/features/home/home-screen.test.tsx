@@ -1,0 +1,323 @@
+/// <reference types="jest" />
+
+import { fireEvent, screen, within } from '@testing-library/react-native';
+
+import { ME, useMe, type Recipe } from '@/data';
+import { SAMPLE_RECIPES } from '@/data/sample';
+
+import { expectAccessiblePressables } from '../../../test/a11y';
+import { renderRoutes, resetMe } from '../../../test/render';
+import { HomeScreen } from './home-screen';
+
+// lucide ships an ESM build that this Jest setup does not transform; icons are not under test.
+jest.mock('lucide-react-native', () => {
+  const Icon = () => null;
+  return {
+    Bookmark: Icon,
+    CookingPot: Icon,
+    Heart: Icon,
+    Lock: Icon,
+    LockOpen: Icon,
+    Plus: Icon,
+    Search: Icon,
+    Volume2: Icon,
+    VolumeX: Icon,
+  };
+});
+
+// Expo Router's test mocks replace Reanimated with a partial mock that lacks this hook; restore it.
+jest.requireMock<{ useReducedMotion?: () => boolean }>('react-native-reanimated').useReducedMotion =
+  () => true;
+
+const routes = {
+  index: HomeScreen,
+  'recipe/[id]': () => null,
+  'creator/[id]': () => null,
+  'sign-in': () => null,
+  search: () => null,
+  create: () => null,
+};
+
+const originalCount = SAMPLE_RECIPES.length;
+
+function addRecipe(overrides: Partial<Recipe> & Pick<Recipe, 'id' | 'title'>) {
+  SAMPLE_RECIPES.push({
+    ...SAMPLE_RECIPES[0],
+    postedAt: new Date().toISOString(),
+    pick: true,
+    likes: 0,
+    saves: 0,
+    cookCount: 0,
+    ...overrides,
+  });
+}
+
+/** Strings a person can read, in the order they appear on the screen. */
+function visibleText(node: unknown = screen.toJSON()): string[] {
+  if (node == null) return [];
+  if (typeof node === 'string') return [node];
+  if (typeof node === 'number') return [String(node)];
+  if (Array.isArray(node)) return node.flatMap((child) => visibleText(child));
+  const children = (node as { children?: unknown[] }).children;
+  return children ? children.flatMap((child) => visibleText(child)) : [];
+}
+
+function textIndex(needle: string) {
+  return visibleText().findIndex((text) => text.includes(needle));
+}
+
+async function renderHome() {
+  await renderRoutes(routes, '/');
+  await screen.findByText('Salt picks');
+}
+
+beforeEach(resetMe);
+afterEach(() => {
+  SAMPLE_RECIPES.splice(originalCount);
+});
+
+describe('Home functionality', () => {
+  it('shows Salt picks before New on salt, each with its own recipes', async () => {
+    await renderHome();
+
+    expect(screen.getByText('Salt picks')).toBeOnTheScreen();
+    expect(screen.getByText('New on salt')).toBeOnTheScreen();
+
+    expect(textIndex('Salt picks')).toBeGreaterThanOrEqual(0);
+    expect(textIndex('Brown butter gnocchi')).toBeGreaterThan(textIndex('Salt picks'));
+    expect(textIndex('Crispy garlic chicken')).toBeGreaterThan(textIndex('Salt picks'));
+    expect(textIndex('New on salt')).toBeGreaterThan(textIndex('Crispy garlic chicken'));
+    expect(textIndex('Charred corn salad')).toBeGreaterThan(textIndex('New on salt'));
+    expect(textIndex('Miso glazed salmon')).toBeGreaterThan(textIndex('New on salt'));
+    expect(textIndex('Weeknight dal')).toBeGreaterThan(textIndex('New on salt'));
+    expect(textIndex('Olive oil cake')).toBeGreaterThan(textIndex('New on salt'));
+  });
+
+  it('marks paid and free recipes, and only picks as Pick', async () => {
+    await renderHome();
+
+    expect(screen.getAllByText('Paid')).toHaveLength(3);
+    expect(screen.getAllByText('Free')).toHaveLength(3);
+    expect(screen.getAllByText('Pick')).toHaveLength(2);
+  });
+
+  it('likes a recipe, updates the count and the selected state', async () => {
+    await renderHome();
+
+    const like = screen.getAllByRole('button', { name: 'Like' })[0];
+    expect(like).not.toBeSelected();
+    expect(within(like).getByText('9')).toBeOnTheScreen();
+
+    await fireEvent.press(like);
+
+    const unlike = screen.getAllByRole('button', { name: 'Unlike' })[0];
+    expect(unlike).toBeSelected();
+    expect(within(unlike).getByText('10')).toBeOnTheScreen();
+    expect(useMe.getState().liked).toContain('r-gnocchi');
+  });
+
+  it('saves a recipe and marks it selected', async () => {
+    await renderHome();
+
+    const save = screen.getAllByRole('button', { name: 'Save' })[0];
+    expect(save).not.toBeSelected();
+
+    await fireEvent.press(save);
+
+    const unsave = screen.getAllByRole('button', { name: 'Unsave' })[0];
+    expect(unsave).toBeSelected();
+    expect(useMe.getState().saved).toContain('r-gnocchi');
+  });
+
+  it('follows a creator, showing Following, and unfollows again', async () => {
+    await renderHome();
+
+    const follow = screen.getAllByRole('button', { name: 'Follow' })[0];
+    await fireEvent.press(follow);
+
+    const following = screen.getByRole('button', { name: 'Following' });
+    expect(following).toBeOnTheScreen();
+    expect(useMe.getState().following).toContain('c-theo');
+
+    await fireEvent.press(following);
+    expect(screen.getAllByRole('button', { name: 'Follow' })).toHaveLength(6);
+  });
+
+  it('hides Follow on your own recipes', async () => {
+    addRecipe({ id: 'r-mine', title: 'My own recipe', creator: ME });
+    await renderHome();
+
+    expect(screen.getByText('My own recipe')).toBeOnTheScreen();
+    expect(screen.getAllByRole('button', { name: 'Like' })).toHaveLength(7);
+    expect(screen.getAllByRole('button', { name: 'Follow' })).toHaveLength(6);
+  });
+
+  it('opens the recipe from its media', async () => {
+    await renderHome();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Open Brown butter gnocchi' }));
+    expect(screen).toHavePathname('/recipe/r-gnocchi');
+  });
+
+  it('opens the recipe when the title is tapped', async () => {
+    await renderHome();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Brown butter gnocchi' }));
+    expect(screen).toHavePathname('/recipe/r-gnocchi');
+  });
+
+  it('opens the creator page from the creator row', async () => {
+    await renderHome();
+
+    await fireEvent.press(screen.getByRole('link', { name: /Theo cooks/ }));
+    expect(screen).toHavePathname('/creator/c-theo');
+  });
+
+  it('opens the cooked-it sheet with photos first', async () => {
+    await renderHome();
+
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Who cooked it' })[1]);
+
+    expect((await screen.findAllByText('5 cooked it')).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Photos first.', { exact: false })).toBeOnTheScreen();
+    expect(await screen.findByText('Sam Patel')).toBeOnTheScreen();
+
+    expect(textIndex('Sam Patel')).toBeLessThan(textIndex('Lena Brandt'));
+    expect(textIndex('Ana Ruiz')).toBeLessThan(textIndex('Lena Brandt'));
+    expect(textIndex('Lena Brandt')).toBeLessThan(textIndex('Marco Silva'));
+  });
+
+  it('says Be the first to cook it, and No one yet, when nothing was cooked', async () => {
+    await renderHome();
+
+    expect(screen.getByText('Be the first to cook it')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Who cooked it' })[4]);
+    expect(await screen.findByText('No one yet')).toBeOnTheScreen();
+  });
+
+  it('toggles the volume button label for every card', async () => {
+    await renderHome();
+
+    expect(screen.getAllByRole('button', { name: 'Turn sound on' })).toHaveLength(6);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Turn sound on' })[0]);
+    expect(screen.getAllByRole('button', { name: 'Turn sound off' })).toHaveLength(6);
+  });
+
+  it('opens create from the end block and from its button', async () => {
+    await renderHome();
+
+    expect(screen.getByText('Make the next one')).toBeOnTheScreen();
+
+    const newRecipe = screen.getAllByRole('button', { name: 'New recipe' });
+    expect(newRecipe).toHaveLength(2);
+    await fireEvent.press(newRecipe[1]);
+    expect(screen).toHavePathname('/create');
+  });
+
+  it('opens create from the Make the next one block', async () => {
+    await renderHome();
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Make the next one: start a new recipe' }),
+    );
+    expect(screen).toHavePathname('/create');
+  });
+
+  it('opens search from the top bar', async () => {
+    await renderHome();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Search' }));
+    expect(screen).toHavePathname('/search');
+  });
+
+  it('sends a signed-out person to sign in when they like', async () => {
+    useMe.setState({ signedIn: false });
+    await renderHome();
+
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Like' })[0]);
+    expect(screen).toHavePathname('/sign-in');
+  });
+});
+
+describe('Home accessibility', () => {
+  it('labels every pressable on the signed-in feed', async () => {
+    await renderHome();
+    expectAccessiblePressables();
+  });
+
+  it('labels every pressable when signed out', async () => {
+    useMe.setState({ signedIn: false });
+    await renderHome();
+    expectAccessiblePressables();
+  });
+
+  it('exposes the main controls with roles and names', async () => {
+    await renderHome();
+
+    expect(screen.getByRole('button', { name: 'Search' })).toBeOnTheScreen();
+    expect(screen.getAllByRole('button', { name: 'New recipe' })).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Open Brown butter gnocchi' })).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: /Theo cooks/ })).toBeOnTheScreen();
+    expect(screen.getAllByRole('button', { name: 'Like' })[0]).toBeOnTheScreen();
+    expect(screen.getAllByRole('button', { name: 'Save' })[0]).toBeOnTheScreen();
+    expect(screen.getAllByRole('button', { name: 'Who cooked it' })[0]).toBeOnTheScreen();
+    expect(screen.getAllByRole('button', { name: 'Turn sound on' })[0]).toBeOnTheScreen();
+  });
+
+  it('reports like and save as selected toggles', async () => {
+    useMe.setState({ liked: ['r-gnocchi'], saved: ['r-gnocchi'] });
+    await renderHome();
+
+    expect(screen.getAllByRole('button', { name: 'Unlike' })[0]).toBeSelected();
+    expect(screen.getAllByRole('button', { name: 'Unsave' })[0]).toBeSelected();
+  });
+
+  it('labels every pressable while the cooked-it sheet is open', async () => {
+    await renderHome();
+
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Who cooked it' })[1]);
+    await screen.findAllByText('5 cooked it');
+
+    expectAccessiblePressables();
+  });
+});
+
+describe('Home edge cases', () => {
+  it('shows long recipe titles and creator names', async () => {
+    const longTitle =
+      'A deliberately long recipe title with roasted squash, brown butter and far too many words';
+    const longName = 'A creator whose name is longer than the row really wants to show';
+    addRecipe({
+      id: 'r-long',
+      title: longTitle,
+      creator: { ...ME, id: 'c-long', name: longName },
+    });
+
+    await renderHome();
+
+    expect(screen.getByText(longTitle)).toBeOnTheScreen();
+    expect(screen.getByText(longName)).toBeOnTheScreen();
+  });
+
+  it('shows a zero like count and the first-to-cook copy for zero cooks', async () => {
+    addRecipe({
+      id: 'r-zero',
+      title: 'Zero likes recipe',
+      creator: { ...ME, id: 'c-zero', name: 'Zero creator' },
+    });
+
+    await renderHome();
+
+    const like = screen.getAllByRole('button', { name: 'Like' })[0];
+    expect(within(like).getByText('0')).toBeOnTheScreen();
+    expect(screen.getAllByText('Be the first to cook it')).toHaveLength(2);
+  });
+
+  it('uses the right cooked-it copy for one and for many cooks', async () => {
+    await renderHome();
+
+    expect(screen.getByText('1 cooked it')).toBeOnTheScreen();
+    expect(screen.getByText('5 cooked it')).toBeOnTheScreen();
+  });
+});

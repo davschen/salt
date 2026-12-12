@@ -1,0 +1,50 @@
+/** Shared data types. When Supabase arrives, these describe its rows as the app sees them. */
+
+export type Access = 'paid' | 'free';
+
+export type Creator = {
+  id: string;
+  name: string;
+  photo?: string;
+  bio: string;
+  /** Monthly subscription price in US dollars, set by the creator. */
+  price: number;
+  subscribers: number;
+};
+
+/** A recipe's video: a real file or URL, or (no uri) a sample stand-in tinted by hue. */
+export type Media = { uri?: string; duration: number; hue: number };
+
+/** "1½ tsp kosher salt" → { qty: 1.5, unit: 'tsp', name: 'kosher salt' }. qty null: no amount. */
+export type Ingredient = { qty: number | null; unit: string; name: string };
+
+/** A chapter of the video: where it starts (seconds), its one line, and what goes in at that step. */
+export type Chapter = { start: number; text: string; ingredients: Ingredient[] };
+
+export type Recipe = {
+  id: string;
+  title: string;
+  description: string;
+  creator: Creator;
+  access: Access;
+  /** Hand-picked by the owner for Salt picks. */
+  pick: boolean;
+  postedAt: string;
+  likes: number;
+  saves: number;
+  cookCount: number;
+  serves: number;
+  /** With an intro, chapter 0 is "Intro" and the rest are Step 1, 2...; without, Step 1, 2, 3... */
+  intro: boolean;
+  chapters: Chapter[];
+  media: Media;
+};
+
+/** Someone who finished the recipe in cook mode; some post a photo of what they made. */
+export type Cook = { id: string; name: string; cookedAt: string; photo: boolean };
+
+export type Comment = { id: string; name: string; text: string; at: string };
+
+export type Feed = { picks: Recipe[]; latest: Recipe[] };
+
+export type SearchResults = { recipes: Recipe[]; creators: Creator[] };

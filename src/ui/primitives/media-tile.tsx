@@ -1,0 +1,43 @@
+import type { ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { SampleMedia } from './sample-media';
+import { Text } from './text';
+
+/**
+ * Half-width tile for two-column grids (Saves, creator pages): 4:5 media with an optional badge,
+ * then the title and an optional caption. Put tiles in a `flex-row flex-wrap gap-0.5` View.
+ */
+export type MediaTileProps = {
+  hue: number;
+  title: string;
+  caption?: string;
+  /** Pinned bottom-left over the media, e.g. a Paid or Free Badge. */
+  badge?: ReactNode;
+  onPress: () => void;
+};
+
+export function MediaTile({ hue, title, caption, badge, onPress }: MediaTileProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      onPress={onPress}
+      className="w-[49.85%]">
+      <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
+        <SampleMedia hue={hue} />
+        {badge ? <View className="absolute bottom-2 left-2">{badge}</View> : null}
+      </View>
+      <View className="gap-0.5 px-5 pt-2 pb-4">
+        <Text variant="label" numberOfLines={2}>
+          {title}
+        </Text>
+        {caption ? (
+          <Text variant="caption" tone="subtle" numberOfLines={1}>
+            {caption}
+          </Text>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}

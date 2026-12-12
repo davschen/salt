@@ -96,5 +96,10 @@ module.exports = [
       ],
     },
   },
+  {
+    // Jest mock factories have to require() modules lazily.
+    files: ['**/*.test.{ts,tsx}'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
   prettierConfig,
 ];

@@ -20,13 +20,16 @@ const VARIANT: Record<IconButtonVariant, { box: string; tone: TextTone }> = {
   glass: { box: '', tone: 'on-glass' },
 };
 
-export type IconButtonProps = Omit<PressableProps, 'children'> & {
+export type IconButtonProps = Omit<PressableProps, 'children' | 'disabled'> & {
   icon: LucideIcon;
   /** Required: there is no visible label. */
   label: string;
   variant?: IconButtonVariant;
   iconSize?: IconSize;
   filled?: boolean;
+  /** Disabled (design system section 8): secondary fill, subtle icon; still takes taps for onPressDisabled. */
+  disabled?: boolean;
+  onPressDisabled?: () => void;
   className?: string;
 };
 
@@ -36,16 +39,24 @@ export function IconButton({
   variant = 'plain',
   iconSize = 20,
   filled,
+  disabled = false,
+  onPress,
+  onPressDisabled,
   className,
   ...rest
 }: IconButtonProps) {
-  const v = VARIANT[variant];
+  const v = disabled
+    ? { box: 'bg-secondary border-secondary-subtle', tone: 'subtle' as const }
+    : VARIANT[variant];
   const glyph = <Icon icon={icon} size={iconSize} tone={v.tone} filled={filled} />;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      hitSlop={4}
+      accessibilityState={{ disabled }}
+      onPress={disabled ? onPressDisabled : onPress}
+      // Visual 36 (30 on media); hit area 44, the iOS minimum.
+      hitSlop={variant === 'glass' ? 7 : 4}
       className={`items-center justify-center rounded-full ${variant === 'glass' ? 'h-7.5 w-7.5' : 'h-9 w-9 border'} ${v.box} ${className ?? ''}`}
       {...rest}>
       {variant === 'glass' ? (

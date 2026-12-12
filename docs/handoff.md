@@ -24,7 +24,14 @@ subscription price, salt keeps 10%. Freemium for viewers. Brief: `docs/product-b
 - Progress: `docs/mvp-progress.md` → `scripts/progress-json.py` → dashboard artifact
   a1cc5c8e-70a9-4746-bb25-c0fdd5caea4a (upload the JSON, point dataset `datasets/progress` at it).
 
-## Current state
+## Current state (updated 2026-12-12)
+- Every MVP screen is built on sample data on `feature/app-shell`: Home, recipe player with
+  paywall, recipe and comments sheets, subscribe, cook mode, creator page, search, Saves, Profile,
+  sign-in, and recipe creation. Tests: `npm run check` (210) and `npm run test:e2e` (32 visual).
+  Design rules from the first design review are in `design-system.md` section 13.
+- Next: backend (Supabase auth and data, Mux video, Stripe checkout and payouts).
+
+### Earlier state
 - `main`: design library, code checks (`npm run check`: typecheck, ESLint with the token rule
   and import boundaries, Prettier, Jest), frontend conventions.
 - `feature/app-shell` (NOT merged; waiting for the owner's "ship it" after checking Expo Go):

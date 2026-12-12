@@ -28,6 +28,12 @@ Tapping "N cooked it" opens a sheet of who cooked it and when, people who posted
 Badges are 30px; the volume button and Pick badge use the new glass fill. Icons use four sizes
 (16, 20, 24, 28) with strokes that scale with size (design system sections 11 and 12).
 
+App build, first pass (2026-12-11, `feature/app-shell`): tab shell; Home feed with sample data,
+who-cooked-it sheet and end block; new recipe flow (camera roll with + picker, chapters with
+split and descriptions, details with title, serves, free or paid, publish into the sample feed).
+Not in this pass: per-step ingredients, the real camera roll grid, swipe from Home to New recipe,
+search, video on Home cards (sample stand-ins until real video exists).
+
 Recipe view prototype (first pass): https://claude.ai/artifact/KDGkDk8f9VNA5AFkvG1uz7
 
 Settled in prototypes, to add to the design system at the next sync:
@@ -45,29 +51,32 @@ Settled in prototypes, to add to the design system at the next sync:
 | Design language: atoms | done | Gallery direction, synced from the design canvas 2026-12-10; `design-system.md` |
 | App scaffold: Expo, Uniwind, tokens, light and dark | done | Merged to main with the Gallery tokens |
 | Frontend conventions and code checks | done | `frontend-conventions.md`; typecheck, lint, token rule, Prettier, Jest |
-| Design library: first components (`src/ui`) | in review | Text, Icon, Button, IconButton, Badge (glass), Avatar, Divider; on `feature/foundation` |
-| Tab bar shell: Home, Saves, Profile | in progress | Prototyping Home first; it becomes the launchpad in the app |
+| Design library: first components (`src/ui`) | done | Text, Icon, Button, IconButton, Badge (glass), Avatar, Divider; merged 2026-12-11 |
+| Tab bar shell: Home, Saves, Profile | done | Floating pill tab bar; merged 2026-12-12 |
+| Data layer on sample data, shared viewer state | done | `src/data/`; swaps to Supabase later |
+| Test suites: screen, accessibility, visual, design rules, size budget | done | 210 screen tests, 32 visual checks (light and dark); `npm run check`, `npm run test:e2e` |
+| Design reviews (visual, product, accessibility) | done | First round 2026-12-12; fixes and owner decisions applied (`design-system.md` section 13) |
 | Backend accounts: Supabase, Mux, Stripe | not started | Muse tasks |
 
 ## Screens (design, then build, one at a time)
 | Screen | Design | Build |
 |---|---|---|
-| Sign up and sign in | not started | not started |
+| Sign up and sign in | done | done |
 | Onboarding (profile, activity-sharing opt-in) | not started | not started |
-| Recipe: full-screen video and overview | in progress | not started |
-| Recipe: ingredients and steps sheet | in progress | not started |
-| Sign-up wall and paywall | not started | not started |
-| Creator page | not started | not started |
-| Cook mode | not started | not started |
-| New recipe: upload | done | not started |
-| New recipe: step marker | done | not started |
+| Recipe: full-screen video and overview | done | done |
+| Recipe: ingredients and steps sheet | done | done |
+| Sign-up wall and paywall | done | done |
+| Creator page | done | done |
+| Cook mode | done | done |
+| New recipe: upload | done | done |
+| New recipe: step marker | done | done |
 | Payouts setup | not started | not started |
-| Home feed (Salt picks, New on salt) | done | next |
-| Profile: My content and metrics | not started | not started |
-| Search | not started | not started |
-| Comments and I made this photos | not started | not started |
-| Saves | not started | not started |
-| Profile: subscriptions, earnings, settings | not started | not started |
+| Home feed (Salt picks, New on salt) | done | done |
+| Profile: My content and metrics | done | done |
+| Search | done | done |
+| Comments and I made this photos | done | done |
+| Saves | done | done |
+| Profile: subscriptions, earnings, settings | done | done |
 
 ## Backend features
 | Feature | Status |

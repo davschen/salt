@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
+import { Platform, View, type ViewStyle } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
 import type { TextTone } from './text';
@@ -25,20 +26,56 @@ export type IconProps = {
   icon: LucideIcon;
   size?: IconSize;
   tone?: TextTone;
-  /** Selected or on state: fill the shape instead of thickening the stroke. */
-  filled?: boolean;
+  /**
+   * Selected or on state: fill the shape instead of thickening the stroke. `true` fills solid
+   * (a liked heart); 'tint' fills at 12% (the selected tab).
+   */
+  filled?: boolean | 'tint';
+  /** A soft shadow that follows the glyph, for bare icons on video (the side rail). */
+  shadow?: boolean;
 };
 
-export function Icon({ icon: Glyph, size = 20, tone = 'text', filled = false }: IconProps) {
+/**
+ * Glyph shadow in the scrim color: iOS shadows follow the drawn shape when the view has no fill;
+ * Android and web use a drop-shadow filter.
+ */
+function glyphShadow(color: string): ViewStyle {
+  return Platform.select<ViewStyle>({
+    // The color comes from the scrim token; iOS has no other way to shadow a glyph's shape.
+    ios: {
+      // eslint-disable-next-line no-restricted-syntax
+      shadowColor: color,
+      shadowOpacity: 0.5,
+      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 2 },
+    },
+    default: {
+      filter: [
+        { dropShadow: { offsetX: 0, offsetY: 2, standardDeviation: 8, color: `${color}80` } },
+      ],
+    },
+  });
+}
+
+export function Icon({
+  icon: Glyph,
+  size = 20,
+  tone = 'text',
+  filled = false,
+  shadow = false,
+}: IconProps) {
   const color = useCSSVariable(TONE_VAR[tone]) as string | undefined;
-  return (
+  const scrim = useCSSVariable('--color-scrim') as string;
+  const glyph = (
     <Glyph
       size={size}
       color={color}
       strokeWidth={STROKE}
       fill={filled ? color : 'none'}
+      fillOpacity={filled === 'tint' ? 0.12 : 1}
       accessibilityElementsHidden
       importantForAccessibility="no"
     />
   );
+  return shadow ? <View style={glyphShadow(scrim)}>{glyph}</View> : glyph;
 }

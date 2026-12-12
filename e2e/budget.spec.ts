@@ -1,0 +1,34 @@
+/// <reference types="node" />
+
+import { expect, test } from '@playwright/test';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+
+const ROOT = process.cwd();
+const MAX_BUNDLE_BYTES = 1.1 * 1024 * 1024;
+const MAX_DEPENDENCIES = 40;
+
+test('web bundle stays within the gzipped size budget', () => {
+  const web = join(ROOT, 'dist', '_expo', 'static', 'js', 'web');
+  const bundles = readdirSync(web).filter((name) => name.endsWith('.js'));
+  expect(bundles.length, 'no web bundles found; run the web export first').toBeGreaterThan(0);
+
+  const total = bundles.reduce((sum, name) => {
+    const file = join(web, name);
+    expect(statSync(file).isFile(), file).toBe(true);
+    return sum + gzipSync(readFileSync(file)).length;
+  }, 0);
+
+  expect(total, `gzipped web JS is ${(total / 1024 / 1024).toFixed(2)} MB`).toBeLessThanOrEqual(
+    MAX_BUNDLE_BYTES,
+  );
+});
+
+test('package.json stays within the dependency budget', () => {
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
+    dependencies?: Record<string, string>;
+  };
+  const count = Object.keys(pkg.dependencies ?? {}).length;
+  expect(count, `${count} dependencies`).toBeLessThanOrEqual(MAX_DEPENDENCIES);
+});

@@ -6,8 +6,14 @@
 export { Avatar, initials, type AvatarProps, type AvatarSize } from './primitives/avatar';
 export { Badge, type BadgeProps, type BadgeTone } from './primitives/badge';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './primitives/button';
+export { ChapterBar, type ChapterBarProps } from './primitives/chapter-bar';
+export { ConfirmButton, type ConfirmButtonProps } from './primitives/confirm-button';
 export { Divider, type DividerProps } from './primitives/divider';
 export { Icon, type IconProps, type IconSize } from './primitives/icon';
 export { IconButton, type IconButtonProps, type IconButtonVariant } from './primitives/icon-button';
+export { MediaTile, type MediaTileProps } from './primitives/media-tile';
+export { SampleMedia, SamplePhoto } from './primitives/sample-media';
+export { Sheet, type SheetProps } from './primitives/sheet';
 export { Text, type TextProps, type TextTone, type TextVariant } from './primitives/text';
+export { OnVideo } from './primitives/on-video';
 export { iconInset, opticalPadding, serifInset, serifStyle } from './optical';

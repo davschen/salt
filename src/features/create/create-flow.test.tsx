@@ -1,0 +1,298 @@
+/// <reference types="jest" />
+
+import 'react-native-gesture-handler/jestSetup';
+import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+import { HomeScreen } from '../home';
+import { RecipeScreen } from '../recipe';
+import { expectAccessiblePressables } from '../../../test/a11y';
+import { renderRoutes, resetMe } from '../../../test/render';
+import { CameraRollScreen } from './camera-roll-screen';
+import { ChaptersScreen } from './chapters-screen';
+import { DetailsScreen } from './details-screen';
+import { useDraft } from './draft-store';
+
+jest.mock('lucide-react-native', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const Glyph = () => React.createElement(View);
+  return new Proxy({}, { get: () => Glyph });
+});
+
+jest.mock('react-native-reanimated', () => {
+  const { View, Text } = require('react-native');
+  const Animated = { View, Text, createAnimatedComponent: (component: unknown) => component };
+  return {
+    __esModule: true,
+    default: Animated,
+    useReducedMotion: () => false,
+    useSharedValue: (value: unknown) => ({ value }),
+    useHandler: () => ({ context: {}, doDependenciesDiffer: false }),
+    useEvent: () => () => {},
+    setGestureState: () => {},
+    isSharedValue: (value: unknown) => Boolean(value && typeof value === 'object'),
+    useComposedEventHandler: () => () => {},
+    useAnimatedStyle: (style: () => unknown) => style(),
+  };
+});
+
+function ChaptersRoute() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ChaptersScreen />
+    </GestureHandlerRootView>
+  );
+}
+
+const routes = {
+  index: HomeScreen,
+  'recipe/[id]': RecipeScreen,
+  'create/index': CameraRollScreen,
+  'create/chapters': ChaptersRoute,
+  'create/details': DetailsScreen,
+};
+
+const start = (clip = { duration: 120, hue: 0 }) => useDraft.getState().start(clip);
+
+beforeEach(() => {
+  resetMe();
+  useDraft.getState().reset();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+describe('New recipe flow', () => {
+  it('opens chapters after choosing a sample clip', async () => {
+    await renderRoutes(routes, '/create');
+    expect(screen.getByText('New recipe')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Sample video, 3:24' }));
+    expect(screen).toHavePathname('/create/chapters');
+    expect(await screen.findByRole('button', { name: 'Describe Intro' })).toBeOnTheScreen();
+  });
+
+  it('keeps Next disabled until every chapter is described, then says which and opens it', async () => {
+    await act(() => start());
+    await renderRoutes(routes, '/create/chapters');
+
+    const next = await screen.findByRole('button', { name: 'Next' });
+    expect(next).toBeDisabled();
+    await fireEvent.press(next);
+    expect(screen.getByText('Describe the intro first')).toBeOnTheScreen();
+
+    const description = screen.getByPlaceholderText('The whole recipe in one sentence (required)');
+    expect(description).toBeOnTheScreen();
+    await fireEvent.changeText(description, 'Whisk everything together.');
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+
+    const ready = screen.getByRole('button', { name: 'Next' });
+    expect(ready).not.toBeDisabled();
+    await fireEvent.press(ready);
+    expect(screen).toHavePathname('/create/details');
+  });
+
+  it('adds a chapter when Split is pressed while the video plays', async () => {
+    jest.useFakeTimers();
+    await act(() => start());
+    await renderRoutes(routes, '/create/chapters');
+    await screen.findByRole('button', { name: 'Describe Intro' });
+
+    await fireEvent.press(screen.getByLabelText('Play or pause'));
+    await act(async () => {
+      jest.advanceTimersByTime(5000);
+    });
+    await fireEvent.press(screen.getByRole('button', { name: 'Split' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+
+    expect(await screen.findByRole('button', { name: 'Step 1' })).toBeOnTheScreen();
+  });
+
+  it('reports the intro checkbox checked and renames chapters with and without an intro', async () => {
+    await act(() => start());
+    await act(() => useDraft.setState({ marks: [0, 50] }));
+    await renderRoutes(routes, '/create/chapters');
+
+    const intro = await screen.findByRole('checkbox', { name: 'Video has an introduction' });
+    expect(intro).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Describe Intro' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Step 1' })).toBeOnTheScreen();
+
+    await fireEvent.press(intro);
+    expect(screen.getByRole('checkbox', { name: 'Video has an introduction' })).not.toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Describe Intro' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Describe Step 1' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Step 1' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Step 2' })).toBeOnTheScreen();
+  });
+
+  it('offers an ingredients field for each step but not for the intro', async () => {
+    await act(() => start());
+    await act(() => useDraft.setState({ marks: [0, 50] }));
+    await renderRoutes(routes, '/create/chapters');
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Describe Intro' }));
+    expect(
+      screen.queryByPlaceholderText('Ingredients for this step, one per line (optional)'),
+    ).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Step 1' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Describe Step 1' }));
+    const ingredients = screen.getByPlaceholderText(
+      'Ingredients for this step, one per line (optional)',
+    );
+    await fireEvent.changeText(ingredients, '2 eggs\n1 tsp salt');
+    expect(useDraft.getState().ingredients['50.00']).toBe('2 eggs\n1 tsp salt');
+  });
+
+  it('keeps Publish disabled until a title and says why when tapped', async () => {
+    await act(() => start());
+    await renderRoutes(routes, '/create/details');
+
+    const publish = await screen.findByRole('button', { name: 'Publish' });
+    expect(publish).toBeDisabled();
+    await fireEvent.press(publish);
+    expect(screen.getByText('Add a title first')).toBeOnTheScreen();
+
+    await fireEvent.changeText(screen.getByPlaceholderText('Name your recipe'), 'Lemon soup');
+    expect(screen.getByRole('button', { name: 'Publish' })).not.toBeDisabled();
+  });
+
+  it('asks for payouts before publishing a paid recipe and opens the payouts sheet', async () => {
+    await act(() => start());
+    await act(() => useDraft.setState({ title: 'Lemon soup', access: 'paid' }));
+    await renderRoutes(routes, '/create/details');
+
+    const publish = await screen.findByRole('button', { name: 'Publish' });
+    expect(publish).toBeDisabled();
+    await fireEvent.press(publish);
+    expect(screen.getByText('Set up payouts first')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Pretend payouts are set up' })).toBeOnTheScreen();
+  });
+
+  it('publishes a new recipe, then shows it in the feed with its chapters and ingredients', async () => {
+    await act(() => start());
+    await act(() =>
+      useDraft.setState({
+        title: 'Lemon soup',
+        description: 'Bright and quick.',
+        marks: [0, 20],
+        intro: true,
+        text: {
+          '0.00': 'Whisk everything together.',
+          '20.00': 'Simmer until glossy.',
+        },
+        ingredients: { '20.00': '2 eggs\n1½ tsp salt' },
+        access: 'free',
+      }),
+    );
+    const view = await renderRoutes(routes, '/create/details');
+    await screen.findByText('Title *');
+
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Publish' }));
+    await waitFor(() => expect(view.getPathname()).toMatch(/^\/recipe\/r-/));
+    expect(await screen.findByText('Lemon soup')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Recipe' }));
+    expect(await screen.findByText('Bright and quick.')).toBeOnTheScreen();
+    expect(screen.getByText('1½ tsp')).toBeOnTheScreen();
+    expect(screen.getByText('salt')).toBeOnTheScreen();
+    expect(screen.getAllByText('Whisk everything together.').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Simmer until glossy.').length).toBeGreaterThan(0);
+
+    await fireEvent.press(screen.getAllByLabelText('Close')[0]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    expect(screen).toHavePathname('/');
+    expect(await screen.findByRole('button', { name: 'Open Lemon soup' })).toBeOnTheScreen();
+    expect(screen.getByText('New on salt')).toBeOnTheScreen();
+  });
+});
+
+describe('New recipe accessibility', () => {
+  it('labels every pressable on the camera roll', async () => {
+    await renderRoutes(routes, '/create');
+    await screen.findByText('Recents');
+    expectAccessiblePressables();
+    expect(screen.getByRole('button', { name: 'Browse all videos' })).toBeOnTheScreen();
+  });
+
+  it('exposes the chapter controls with roles, labels and states', async () => {
+    await act(() => start());
+    await renderRoutes(routes, '/create/chapters');
+    await screen.findByRole('button', { name: 'Describe Intro' });
+
+    expect(screen.getByRole('button', { name: 'Back' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Split' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: 'Video has an introduction' })).toBeChecked();
+  });
+
+  it('labels every pressable on chapters', async () => {
+    await act(() => start());
+    await renderRoutes(routes, '/create/chapters');
+    await screen.findByRole('button', { name: 'Describe Intro' });
+    expectAccessiblePressables();
+  });
+
+  it('labels every pressable in the chapter composer', async () => {
+    await act(() => start());
+    await renderRoutes(routes, '/create/chapters');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Describe Intro' }));
+    expectAccessiblePressables();
+  });
+
+  it('labels every pressable on details and reports the access and serving states', async () => {
+    await act(() => start());
+    await act(() => useDraft.setState({ title: 'Lemon soup', serves: 1 }));
+    await renderRoutes(routes, '/create/details');
+    await screen.findByText('Title *');
+
+    expect(screen.getByRole('radio', { name: /^Free/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Paid/ })).not.toBeChecked();
+    expect(screen.getByRole('button', { name: 'Fewer' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'More' })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Publish' })).not.toBeDisabled();
+    expectAccessiblePressables();
+
+    await fireEvent.press(screen.getByRole('radio', { name: /^Paid/ }));
+    expect(screen.getByRole('radio', { name: /^Paid/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Free/ })).not.toBeChecked();
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
+  });
+
+  it('labels every pressable in the payouts sheet', async () => {
+    await act(() => start());
+    await act(() => useDraft.setState({ title: 'Lemon soup', access: 'paid' }));
+    await renderRoutes(routes, '/create/details');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Publish' }));
+    expectAccessiblePressables();
+  });
+});
+
+describe('New recipe edge cases', () => {
+  it('refuses a split at the very start and keeps the single zero-time chapter', async () => {
+    await act(() => start());
+    await renderRoutes(routes, '/create/chapters');
+    await screen.findByRole('button', { name: 'Describe Intro' });
+    expect(screen.getByText('0:00 / 2:00')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Split' }));
+    expect(screen.getByText('Too close to another split')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Describe Intro' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Step 1' })).toBeNull();
+  });
+
+  it('accepts a long title and enables Publish', async () => {
+    const title =
+      'Grandma’s slow-roasted tomato and garlic soup with butter beans and a lemon parsley finish';
+    await act(() => start());
+    await renderRoutes(routes, '/create/details');
+    await screen.findByText('Title *');
+
+    await fireEvent.changeText(screen.getByPlaceholderText('Name your recipe'), title);
+    expect(screen.getByDisplayValue(title)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Publish' })).not.toBeDisabled();
+  });
+});
