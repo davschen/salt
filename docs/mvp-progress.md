@@ -56,7 +56,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Data layer on sample data, shared viewer state | done | `src/data/`; swaps to Supabase later |
 | Test suites: screen, accessibility, visual, design rules, size budget | done | 210 screen tests, 32 visual checks (light and dark); `npm run check`, `npm run test:e2e` |
 | Design reviews (visual, product, accessibility) | done | First round 2026-12-12; fixes and owner decisions applied (`design-system.md` section 13) |
-| Backend accounts: Supabase, Mux, Stripe | not started | Muse tasks |
+| Backend accounts: Supabase, Mux, Stripe | in progress | Supabase connected (ljgnbqcrkiwjvvelshoc); Mux and Stripe are Muse tasks |
 
 ## Screens (design, then build, one at a time)
 | Screen | Design | Build |
@@ -81,8 +81,8 @@ Settled in prototypes, to add to the design system at the next sync:
 ## Backend features
 | Feature | Status |
 |---|---|
-| Auth | not started |
-| Data model and access rules | not started |
+| Auth | in progress |
+| Data model and access rules | done |
 | Video upload and signed playback (Mux) | not started |
 | Web checkout and creator payouts (Stripe) | not started |
 | Webhooks | not started |
