@@ -169,7 +169,7 @@ describe('New recipe flow', () => {
     expect(publish).toBeDisabled();
     await fireEvent.press(publish);
     expect(screen.getByText('Set up payouts first')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Pretend payouts are set up' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Continue to Stripe' })).toBeOnTheScreen();
   });
 
   it('publishes a new recipe, then shows it in the feed with its chapters and ingredients', async () => {

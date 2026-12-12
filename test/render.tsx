@@ -44,6 +44,7 @@ export function resetMe() {
     saved: [],
     following: [],
     subscriptions: [],
+    ending: {},
     payoutsReady: false,
   });
 }

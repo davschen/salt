@@ -11,8 +11,9 @@ import { Avatar, Button, ConfirmButton, Divider, Icon, IconButton, Text } from '
 const YEAR_IN_MONTHS = 8;
 
 /**
- * /subscribe/[id] (modal): subscribe to a creator, monthly or yearly, or cancel. No charge yet:
- * the server grants access (pretend checkout) until Stripe Checkout replaces it.
+ * /subscribe/[id] (modal): subscribe to a creator, monthly or yearly, or cancel. Payment happens
+ * on Stripe's page in the browser; access arrives from the server once Stripe confirms. A
+ * cancelled subscription runs to the end of what's paid and says when.
  */
 export function SubscribeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -25,6 +26,10 @@ export function SubscribeScreen() {
   if (!creator) return <View className="flex-1 bg-background" />;
 
   const subscribed = me.subscriptions.includes(id);
+  const ends = me.ending[id];
+  const endDate = ends
+    ? new Date(ends).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
+    : '';
   const yearly = creator.price * YEAR_IN_MONTHS;
   const plans = [
     { key: 'month' as const, label: `$${creator.price} a month`, note: 'Cancel anytime' },
@@ -52,13 +57,15 @@ export function SubscribeScreen() {
         <Avatar name={creator.name} size="lg" />
         <Text variant="title">{creator.name}</Text>
         <Text tone="muted">
-          {subscribed
-            ? "You're subscribed. Every recipe, full videos and cook mode."
-            : 'Every recipe, full videos and cook mode.'}
+          {ends
+            ? `Your subscription ends ${endDate}. Everything stays open until then.`
+            : subscribed
+              ? "You're subscribed. Every recipe, full videos and cook mode."
+              : 'Every recipe, full videos and cook mode.'}
         </Text>
       </View>
 
-      {subscribed ? (
+      {ends ? null : subscribed ? (
         <View className="gap-2 px-5">
           <ConfirmButton
             size="lg"
@@ -103,7 +110,7 @@ export function SubscribeScreen() {
               </Text>
             ) : null}
             <Text variant="caption" tone="subtle" className="text-center">
-              Sample: no charge. Payment runs through Stripe on the web later.
+              {"Payment opens on Stripe's secure page. Cancel anytime."}
             </Text>
           </View>
         </>

@@ -24,7 +24,7 @@ export function ProfileScreen() {
   const name = useMe((m) => m.name);
   const payoutsReady = useMe((m) => m.payoutsReady);
   const subscriptions = useMe((m) => m.subscriptions);
-  const setPayoutsReady = useMe((m) => m.setPayoutsReady);
+  const setUpPayouts = useMe((m) => m.setUpPayouts);
   const signOut = useMe((m) => m.signOut);
   const myId = useMe((m) => m.id);
   const { data: recipes = [] } = useCreatorRecipes(myId);
@@ -114,7 +114,7 @@ export function ProfileScreen() {
                     size="sm"
                     variant="secondary"
                     className="self-start"
-                    onPress={setPayoutsReady}
+                    onPress={() => void setUpPayouts().catch(() => undefined)}
                   />
                 )}
               </View>

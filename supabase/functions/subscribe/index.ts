@@ -1,39 +1,102 @@
-// Pretend checkout, done on the server so the app can't grant itself access.
-// POST { creatorId, plan: 'month' | 'year' } subscribes; DELETE { creatorId } cancels.
-// When Stripe is live, set the secret PAYMENTS=stripe and this stops accepting requests.
+// Subscribing, done on the server so the app can't grant itself access.
+// POST { creatorId, plan: 'month' | 'year', returnUrl } → { url } of Stripe Checkout to open,
+//   or, while STRIPE_SECRET_KEY isn't set, grants a free sample subscription → { subscribed }.
+// DELETE { creatorId } → cancels: at the end of the paid period with Stripe, at once for samples.
+// Access itself is written by stripe-webhook from Stripe's events.
 import { withSupabase } from 'npm:@supabase/server';
 
-const json = (body: unknown, status = 200) => Response.json(body, { status });
+import {
+  backUrl,
+  customerFor,
+  FEE_PERCENT,
+  json,
+  pricesFor,
+  stripe,
+  syncSubscription,
+} from '../_shared/stripe.ts';
 
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
-    if (Deno.env.get('PAYMENTS') === 'stripe') return json({ error: 'Checkout moved to Stripe' }, 410);
-    if (req.method !== 'POST' && req.method !== 'DELETE') return json({ error: 'Method not allowed' }, 405);
-
+    if (req.method !== 'POST' && req.method !== 'DELETE')
+      return json({ error: 'Method not allowed' }, 405);
     const fan = ctx.userClaims?.sub;
-    const { creatorId, plan } = await req.json().catch(() => ({}));
+    const { creatorId, plan, returnUrl } = await req.json().catch(() => ({}));
     if (!fan || typeof creatorId !== 'string') return json({ error: 'creatorId is required' }, 400);
     if (creatorId === fan) return json({ error: "You can't subscribe to yourself" }, 400);
-
     const db = ctx.supabaseAdmin;
+
+    const { data: current } = await db
+      .from('subscriptions')
+      .select('stripe_subscription_id')
+      .match({ fan_id: fan, creator_id: creatorId })
+      .maybeSingle();
+
     if (req.method === 'DELETE') {
-      const { error } = await db.from('subscriptions').delete().match({ fan_id: fan, creator_id: creatorId });
+      if (current?.stripe_subscription_id && stripe) {
+        await stripe.subscriptions.update(current.stripe_subscription_id, {
+          cancel_at_period_end: true,
+        });
+        await syncSubscription(stripe, db, current.stripe_subscription_id);
+        return json({ subscribed: true, endsAtPeriodEnd: true });
+      }
+      const { error } = await db
+        .from('subscriptions')
+        .delete()
+        .match({ fan_id: fan, creator_id: creatorId });
       return error ? json({ error: error.message }, 500) : json({ subscribed: false });
     }
 
-    if (plan !== 'month' && plan !== 'year') return json({ error: 'plan must be month or year' }, 400);
+    if (plan !== 'month' && plan !== 'year')
+      return json({ error: 'plan must be month or year' }, 400);
+    if (current) return json({ subscribed: true });
+
+    const { data: creator } = await db
+      .from('profiles')
+      .select('id,name,price_cents,payouts_ready,demo')
+      .eq('id', creatorId)
+      .maybeSingle();
     const { count } = await db
       .from('recipes')
       .select('id', { count: 'exact', head: true })
       .match({ creator_id: creatorId, access: 'paid' });
-    if (!count) return json({ error: 'This creator has nothing to subscribe to yet' }, 400);
+    if (!creator || !count)
+      return json({ error: 'This creator has nothing to subscribe to yet' }, 400);
 
-    const { error } = await db
-      .from('subscriptions')
-      .upsert({ fan_id: fan, creator_id: creatorId, plan, sample: true }, { onConflict: 'fan_id,creator_id' });
-    if (error) return json({ error: error.message }, 500);
-    // Subscribing also follows, as in the app.
-    await db.from('follows').upsert({ follower_id: fan, creator_id: creatorId }, { onConflict: 'follower_id,creator_id' });
-    return json({ subscribed: true, plan });
+    if (!stripe) {
+      const { error } = await db
+        .from('subscriptions')
+        .insert({ fan_id: fan, creator_id: creatorId, plan, sample: true });
+      if (error) return json({ error: error.message }, 500);
+      await db
+        .from('follows')
+        .upsert(
+          { follower_id: fan, creator_id: creatorId },
+          { onConflict: 'follower_id,creator_id', ignoreDuplicates: true },
+        );
+      return json({ subscribed: true });
+    }
+
+    const prices = await pricesFor(stripe, db, creator);
+    // Real creators are paid through their connected account. Demo creators have none: in the
+    // sandbox, salt keeps the test payment.
+    if (!prices.account && !creator.demo)
+      return json({ error: "This creator can't take payments yet" }, 400);
+    const meta = { fan_id: fan, creator_id: creatorId };
+    const session = await stripe.checkout.sessions.create({
+      mode: 'subscription',
+      customer: await customerFor(stripe, db, fan, ctx.userClaims?.email),
+      line_items: [{ price: plan === 'year' ? prices.year : prices.month, quantity: 1 }],
+      client_reference_id: fan,
+      metadata: meta,
+      subscription_data: {
+        metadata: meta,
+        ...(prices.account
+          ? { application_fee_percent: FEE_PERCENT, transfer_data: { destination: prices.account } }
+          : {}),
+      },
+      success_url: backUrl(returnUrl),
+      cancel_url: backUrl(returnUrl),
+    });
+    return json({ url: session.url });
   }),
 };

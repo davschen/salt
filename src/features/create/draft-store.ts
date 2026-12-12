@@ -21,7 +21,6 @@ type Draft = {
   serves: number;
   access: Access;
   /** Sample only: payouts are set up in the backend later. */
-  payoutsReady: boolean;
 };
 
 type Actions = {
@@ -31,9 +30,7 @@ type Actions = {
   describe: (start: number, value: string) => void;
   listIngredients: (start: number, value: string) => void;
   setIntro: (intro: boolean) => void;
-  set: (
-    patch: Partial<Pick<Draft, 'title' | 'description' | 'serves' | 'access' | 'payoutsReady'>>,
-  ) => void;
+  set: (patch: Partial<Pick<Draft, 'title' | 'description' | 'serves' | 'access'>>) => void;
   reset: () => void;
 };
 
@@ -47,7 +44,6 @@ const blank: Draft = {
   description: '',
   serves: 4,
   access: 'free',
-  payoutsReady: false,
 };
 
 /** The recipe being created. Used only by the create feature. */

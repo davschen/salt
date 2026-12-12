@@ -3,3 +3,13 @@ project_id = "ljgnbqcrkiwjvvelshoc"
 [functions.subscribe]
 # @supabase/server checks the user's session itself (works with the new API keys).
 verify_jwt = false
+
+[functions.payouts]
+verify_jwt = false
+
+[functions.stripe-webhook]
+# Stripe signs its requests; the function verifies the signature itself.
+verify_jwt = false
+
+[functions.back]
+verify_jwt = false

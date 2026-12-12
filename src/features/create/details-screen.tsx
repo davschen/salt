@@ -13,7 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
-import { usePublish } from '@/data';
+import { useMe, usePublish } from '@/data';
 import { Button, ChapterBar, Divider, Icon, IconButton, SampleMedia, Sheet, Text } from '@/ui';
 
 import { chapterAt, chapters as toChapters } from '@/lib/chapters';
@@ -38,6 +38,8 @@ export function DetailsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const draft = useDraft();
+  const payoutsReady = useMe((m) => m.payoutsReady);
+  const setUpPayouts = useMe((m) => m.setUpPayouts);
   const clip = useClip(draft.clip, { loop: true, autoplay: true, muted: true });
   const publish = usePublish();
   const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
@@ -49,7 +51,7 @@ export function DetailsScreen() {
   const list = toChapters(draft.marks, clip.duration, draft.intro);
   const current = chapterAt(list, clip.time);
   const paid = draft.access === 'paid';
-  const reason = publishReason(draft.title, paid, draft.payoutsReady);
+  const reason = publishReason(draft.title, paid, payoutsReady);
 
   const submit = async () => {
     if (reason) {
@@ -204,7 +206,7 @@ export function DetailsScreen() {
             </Pressable>
           </View>
         ))}
-        {paid && !draft.payoutsReady ? (
+        {paid && !payoutsReady ? (
           <View className="flex-row items-center gap-3 px-5 pt-1 pb-3">
             <Text variant="caption" tone="muted" className="flex-1">
               Paid recipes need payouts set up first.
@@ -241,16 +243,20 @@ export function DetailsScreen() {
           <Text variant="subheading">Set up payouts</Text>
           <Text tone="muted">
             {
-              "Payouts run through Stripe, which comes with the backend. In this sample you can pretend it's done to try publishing a paid recipe."
+              "Subscribers pay through Stripe, and Stripe pays you. Add your details on Stripe's page, then you'll come back here."
             }
           </Text>
           <Button
-            label="Pretend payouts are set up"
-            onPress={() => {
-              draft.set({ payoutsReady: true });
-              setPayoutsSheet(false);
-              setWhy('');
-            }}
+            label="Continue to Stripe"
+            onPress={() =>
+              void setUpPayouts().then(
+                (ready) => {
+                  setPayoutsSheet(false);
+                  setWhy(ready ? '' : 'Payouts are not finished yet');
+                },
+                () => setWhy("Couldn't reach Stripe. Try again."),
+              )
+            }
           />
         </View>
       </Sheet>

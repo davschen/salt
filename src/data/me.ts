@@ -1,3 +1,5 @@
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
 import { create } from 'zustand';
 
 import { db, live } from './backend';
@@ -20,7 +22,9 @@ type MeState = {
   following: string[];
   /** Creator ids. */
   subscriptions: string[];
-  /** Until Stripe Connect: payouts are set up per session. */
+  /** Cancelled subscriptions that still run until the date (creator id → ISO date). */
+  ending: Record<string, string>;
+  /** Stripe can pay you out, so you can publish paid recipes. */
   payoutsReady: boolean;
 };
 
@@ -32,7 +36,8 @@ type MeActions = {
   sendCode: (email: string, name: string) => Promise<void>;
   verifyCode: (email: string, code: string, name: string) => Promise<void>;
   signOut: () => Promise<void>;
-  setPayoutsReady: () => void;
+  /** Opens Stripe's onboarding (sample: done at once); resolves with whether payouts are ready. */
+  setUpPayouts: () => Promise<boolean>;
 };
 
 const flip = (list: string[], id: string) =>
@@ -44,12 +49,34 @@ const TABLES = {
   following: { table: 'follows', key: 'creator_id', owner: 'follower_id' },
 } as const;
 
-const signedOut = { signedIn: false, liked: [], saved: [], following: [], subscriptions: [] };
+const signedOut = {
+  signedIn: false,
+  liked: [],
+  saved: [],
+  following: [],
+  subscriptions: [],
+  ending: {},
+  payoutsReady: false,
+};
 
-/** Subscribing goes through the server (pretend checkout until Stripe). */
-async function checkout(method: 'POST' | 'DELETE', body: object) {
-  const { error } = await db().functions.invoke('subscribe', { method, body });
+async function call<T>(fn: string, method: 'GET' | 'POST' | 'DELETE', body?: object) {
+  const { data, error } = await db().functions.invoke<T>(fn, { method, body });
   if (error) throw error;
+  return data as T;
+}
+
+/** Opens a Stripe page; resolves when the person comes back to the app (or closes it). */
+async function openStripe(url: string) {
+  await WebBrowser.openAuthSessionAsync(url, Linking.createURL('back'));
+}
+
+/** Stripe confirms payment to our server a moment after checkout; wait for it, briefly. */
+async function waitForAccess(creatorId: string) {
+  for (let i = 0; i < 8; i++) {
+    await loadMe(useMe.getState().id);
+    if (useMe.getState().subscriptions.includes(creatorId)) return;
+    await new Promise((r) => setTimeout(r, 1500));
+  }
 }
 
 export const useMe = create<MeState & MeActions>()((set, get) => ({
@@ -60,6 +87,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   saved: [],
   following: [],
   subscriptions: [],
+  ending: {},
   payoutsReady: false,
   toggle: (list, id) => {
     const before = get()[list];
@@ -73,31 +101,35 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     void write.then(({ error }) => error && set({ [list]: before }));
   },
   subscribe: async (id, plan = 'month') => {
+    if (live) {
+      // Stripe Checkout in the browser, or (no Stripe key on the server) a free sample at once.
+      const { url } = await call<{ url?: string }>('subscribe', 'POST', {
+        creatorId: id,
+        plan,
+        returnUrl: Linking.createURL('back'),
+      });
+      if (url) await openStripe(url);
+      await waitForAccess(id);
+      // Paid steps now come back from the database.
+      void queryClient.invalidateQueries();
+      if (!get().subscriptions.includes(id)) throw new Error('Not subscribed');
+      return;
+    }
     const { subscriptions, following } = get();
     set({
       subscriptions: subscriptions.includes(id) ? subscriptions : [...subscriptions, id],
       following: following.includes(id) ? following : [id, ...following],
     });
-    if (!live) return;
-    try {
-      await checkout('POST', { creatorId: id, plan });
-      // Paid steps now come back from the database.
-      void queryClient.invalidateQueries();
-    } catch (e) {
-      set({ subscriptions, following });
-      throw e;
-    }
   },
   unsubscribe: async (id) => {
-    const { subscriptions } = get();
-    set({ subscriptions: subscriptions.filter((x) => x !== id) });
-    if (!live) return;
-    try {
-      await checkout('DELETE', { creatorId: id });
-    } catch (e) {
-      set({ subscriptions });
-      throw e;
+    if (live) {
+      // With Stripe the subscription runs to the end of what's paid; samples end at once.
+      await call('subscribe', 'DELETE', { creatorId: id });
+      await loadMe(get().id);
+      void queryClient.invalidateQueries();
+      return;
     }
+    set({ subscriptions: get().subscriptions.filter((x) => x !== id) });
   },
   sendCode: async (email, name) => {
     if (!live) return;
@@ -121,7 +153,19 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     set(signedOut);
     if (live) await db().auth.signOut();
   },
-  setPayoutsReady: () => set({ payoutsReady: true }),
+  setUpPayouts: async () => {
+    if (!live) {
+      set({ payoutsReady: true });
+      return true;
+    }
+    const { ready, url } = await call<{ ready: boolean; url?: string }>('payouts', 'POST', {
+      returnUrl: Linking.createURL('back'),
+    });
+    if (url) await openStripe(url);
+    const done = ready || (await call<{ ready: boolean }>('payouts', 'GET')).ready;
+    set({ payoutsReady: done });
+    return done;
+  },
 }));
 
 /** Loads who you are and your lists after sign-in; clears them after sign-out. */
@@ -132,11 +176,14 @@ export async function loadMe(userId: string | null) {
       await db().from(table).select(key).eq(owner, userId).order('created_at', { ascending: false })
     ).data ?? []) as unknown as Record<string, string>[];
   const [profile, liked, saved, following, subscriptions] = await Promise.all([
-    db().from('profiles').select('name').eq('id', userId).maybeSingle(),
+    db().from('profiles').select('name,payouts_ready').eq('id', userId).maybeSingle(),
     ids('likes', 'recipe_id', 'user_id'),
     ids('saves', 'recipe_id', 'user_id'),
     ids('follows', 'creator_id', 'follower_id'),
-    db().from('subscriptions').select('creator_id').eq('fan_id', userId),
+    db()
+      .from('subscriptions')
+      .select('creator_id,cancel_at_period_end,current_period_end')
+      .eq('fan_id', userId),
   ]);
   useMe.setState({
     id: userId,

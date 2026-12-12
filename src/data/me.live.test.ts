@@ -161,44 +161,7 @@ describe('toggle', () => {
   });
 });
 
-describe('subscribe', () => {
-  it('adds the creator to subscriptions and following and invokes checkout', async () => {
-    await useMe.getState().subscribe('c1', 'year');
-    expect(useMe.getState().subscriptions).toEqual(['c1']);
-    expect(useMe.getState().following).toEqual(['c1']);
-    expect(called('invoke')!.args).toEqual([
-      'subscribe',
-      { method: 'POST', body: { creatorId: 'c1', plan: 'year' } },
-    ]);
-  });
-
-  it('restores both lists and rejects when invoke fails', async () => {
-    useMe.setState({ subscriptions: ['s0'], following: ['f0'] });
-    fake.state.invoke = { data: null, error: { message: 'nope' } };
-    await expect(useMe.getState().subscribe('c1')).rejects.toEqual({ message: 'nope' });
-    expect(useMe.getState().subscriptions).toEqual(['s0']);
-    expect(useMe.getState().following).toEqual(['f0']);
-  });
-});
-
-describe('unsubscribe', () => {
-  it('removes the creator and invokes with DELETE', async () => {
-    useMe.setState({ subscriptions: ['c1', 'c2'] });
-    await useMe.getState().unsubscribe('c1');
-    expect(useMe.getState().subscriptions).toEqual(['c2']);
-    expect(called('invoke')!.args).toEqual([
-      'subscribe',
-      { method: 'DELETE', body: { creatorId: 'c1' } },
-    ]);
-  });
-
-  it('restores the list and rejects when invoke fails', async () => {
-    useMe.setState({ subscriptions: ['c1', 'c2'] });
-    fake.state.invoke = { data: null, error: { message: 'nope' } };
-    await expect(useMe.getState().unsubscribe('c1')).rejects.toEqual({ message: 'nope' });
-    expect(useMe.getState().subscriptions).toEqual(['c1', 'c2']);
-  });
-});
+// subscribe / unsubscribe with Stripe Checkout: see the payments test task (.oc).
 
 describe('sendCode', () => {
   it('sends the trimmed email and name', async () => {
