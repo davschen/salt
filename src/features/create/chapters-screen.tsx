@@ -202,8 +202,10 @@ export function ChaptersScreen() {
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
             className="absolute inset-0 justify-end">
+            {/* Tapping above the composer closes it; screen readers use the Done button instead. */}
             <Pressable
-              accessibilityLabel="Done"
+              accessible={false}
+              importantForAccessibility="no"
               className="flex-1"
               onPress={() => setEditing(null)}
             />

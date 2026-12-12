@@ -54,7 +54,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Design library: first components (`src/ui`) | done | Text, Icon, Button, IconButton, Badge (glass), Avatar, Divider; merged 2026-12-11 |
 | Tab bar shell: Home, Saves, Profile | in review | Floating pill tab bar; on `feature/app-shell` |
 | Data layer on sample data, shared viewer state | done | `src/data/`; swaps to Supabase later |
-| Test suites: screen, accessibility, visual, design rules, size budget | in progress | 170 screen tests and 28 visual checks pass; Home and creation suites with DeepSeek |
+| Test suites: screen, accessibility, visual, design rules, size budget | done | 210 screen tests, 32 visual checks (light and dark); `npm run check`, `npm run test:e2e` |
 | Design reviews (visual, product, accessibility) | done | First round 2026-12-12; fixes and owner decisions applied (`design-system.md` section 13) |
 | Backend accounts: Supabase, Mux, Stripe | not started | Muse tasks |
 

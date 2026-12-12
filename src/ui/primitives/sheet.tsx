@@ -87,9 +87,10 @@ export function Sheet({ open, onClose, label, children }: SheetProps) {
           on animated components on native). */}
       <Animated.View
         style={{ position: 'absolute', inset: 0, opacity: Animated.multiply(progress, 0.42) }}>
+        {/* Tapping the scrim closes; screen readers use the handle's Close button instead. */}
         <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessible={false}
+          importantForAccessibility="no"
           className="flex-1 bg-scrim"
           onPress={onClose}
         />
