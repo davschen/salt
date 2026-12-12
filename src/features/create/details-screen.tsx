@@ -38,7 +38,7 @@ export function DetailsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const draft = useDraft();
-  const clip = useClip(draft.clip, { loop: true, autoplayMuted: true });
+  const clip = useClip(draft.clip, { loop: true, autoplay: true, muted: true });
   const publish = usePublish();
   const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
   const [why, setWhy] = useState('');

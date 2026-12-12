@@ -1,0 +1,99 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Check, X } from 'lucide-react-native';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useCreator, useMe } from '@/data';
+import { Avatar, Button, Divider, Icon, IconButton, Text } from '@/ui';
+
+/** A year costs eight months: annual plans mean one card fee instead of twelve, and fans stay. */
+const YEAR_IN_MONTHS = 8;
+
+/**
+ * /subscribe/[id] (modal): subscribe to a creator, monthly or yearly, or cancel. Sample only:
+ * no charge; checkout runs through Stripe on the web once the backend exists.
+ */
+export function SubscribeScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { data: creator } = useCreator(id);
+  const me = useMe();
+  const [plan, setPlan] = useState<'month' | 'year'>('year');
+  if (!creator) return <View className="flex-1 bg-background" />;
+
+  const subscribed = me.subscriptions.includes(id);
+  const yearly = creator.price * YEAR_IN_MONTHS;
+  const plans = [
+    {
+      key: 'year' as const,
+      label: `$${yearly} a year`,
+      note: `Save ${Math.round((1 - YEAR_IN_MONTHS / 12) * 100)}%`,
+    },
+    { key: 'month' as const, label: `$${creator.price} a month`, note: 'Cancel anytime' },
+  ];
+  const done = (action: () => void) => () => {
+    action();
+    router.back();
+  };
+
+  return (
+    <View
+      className="flex-1 bg-background"
+      style={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}>
+      <View className="items-end px-5">
+        <IconButton icon={X} label="Close" variant="secondary" onPress={() => router.back()} />
+      </View>
+      <View className="flex-1 gap-3 px-5 pt-6">
+        <Avatar name={creator.name} size="lg" />
+        <Text variant="title">{creator.name}</Text>
+        <Text tone="muted">
+          {subscribed
+            ? "You're subscribed. Every recipe, full videos and cook mode."
+            : 'Every recipe, full videos and cook mode. Creators keep 90% of what you pay.'}
+        </Text>
+      </View>
+
+      {subscribed ? (
+        <View className="gap-2 px-5">
+          <Button
+            size="lg"
+            variant="secondary"
+            label="Cancel subscription"
+            onPress={done(() => me.unsubscribe(id))}
+          />
+        </View>
+      ) : (
+        <>
+          <Divider />
+          {plans.map((p, k) => (
+            <View key={p.key}>
+              {k > 0 ? <Divider strength="subtle" inset={20} /> : null}
+              <Pressable
+                accessibilityRole="radio"
+                accessibilityState={{ selected: plan === p.key }}
+                onPress={() => setPlan(p.key)}
+                className="flex-row items-center px-5 py-3.5">
+                <View className="flex-1">
+                  <Text>{p.label}</Text>
+                  <Text variant="caption" tone="subtle">
+                    {p.note}
+                  </Text>
+                </View>
+                {plan === p.key ? <Icon icon={Check} size={20} /> : null}
+              </Pressable>
+            </View>
+          ))}
+          <Divider />
+          <View className="gap-2 px-5 pt-4">
+            <Button size="lg" label="Subscribe" onPress={done(() => me.subscribe(id))} />
+            <Text variant="caption" tone="subtle" className="text-center">
+              Sample: no charge. Payment runs through Stripe on the web later.
+            </Text>
+          </View>
+        </>
+      )}
+    </View>
+  );
+}

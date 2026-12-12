@@ -24,18 +24,18 @@ export type ClipPlayback = {
  */
 export function useClip(
   clip: Clip | null,
-  { loop = false, autoplayMuted = false } = {},
+  { loop = false, autoplay = false, muted = false } = {},
 ): ClipPlayback {
   const player = useVideoPlayer(clip?.uri ?? null, (p) => {
     p.loop = loop;
-    p.muted = autoplayMuted;
+    p.muted = muted;
     p.timeUpdateEventInterval = 0.1;
-    if (autoplayMuted) p.play();
+    if (autoplay) p.play();
   });
   const real = Boolean(clip?.uri);
   const duration = clip?.duration ?? 0;
   const [time, setTime] = useState(0);
-  const [playing, setPlaying] = useState(!real && autoplayMuted);
+  const [playing, setPlaying] = useState(!real && autoplay);
 
   useEventListener(player, 'timeUpdate', (e) => {
     if (real) setTime(e.currentTime);
