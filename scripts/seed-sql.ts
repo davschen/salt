@@ -1,0 +1,53 @@
+/**
+ * Prints SQL that seeds the demo content (src/data/sample.ts) into Supabase, marked demo = true.
+ * Ids are md5(sample id)::uuid, so re-running replaces the same rows. Remove all demo content with:
+ *   delete from public.profiles where demo;   (cascades to their recipes, cooks and comments)
+ * Usage: npx -y tsx scripts/seed-sql.ts > /tmp/seed.sql
+ */
+import { SAMPLE_COMMENTS, SAMPLE_COOKS, SAMPLE_CREATORS, SAMPLE_RECIPES } from '../src/data/sample';
+
+const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
+const id = (s: string) => `md5(${q(s)})::uuid`;
+const ago = (iso: string) =>
+  `now() - interval '${Math.round((Date.now() - Date.parse(iso)) / 60000)} minutes'`;
+const person = (name: string) => id(`person:${name}`);
+
+const out: string[] = ['begin;', 'delete from public.profiles where demo;'];
+
+for (const c of SAMPLE_CREATORS) {
+  out.push(
+    `insert into public.profiles (id, name, bio, price_cents, subscribers_count, demo) values (${id(c.id)}, ${q(c.name)}, ${q(c.bio)}, ${c.price * 100}, ${c.subscribers}, true);`,
+  );
+}
+const people = new Set<string>();
+for (const list of [...Object.values(SAMPLE_COOKS), ...Object.values(SAMPLE_COMMENTS)]) {
+  for (const p of list) people.add(p.name);
+}
+for (const name of people) {
+  out.push(
+    `insert into public.profiles (id, name, demo) values (${person(name)}, ${q(name)}, true);`,
+  );
+}
+
+for (const r of SAMPLE_RECIPES) {
+  out.push(
+    `insert into public.recipes (id, creator_id, title, description, access, pick, serves, intro, duration, hue, demo, posted_at, likes_count, saves_count) values (${id(r.id)}, ${id(r.creator.id)}, ${q(r.title)}, ${q(r.description)}, ${q(r.access)}, ${r.pick}, ${r.serves}, ${r.intro}, ${r.media.duration}, ${r.media.hue}, true, ${ago(r.postedAt)}, ${r.likes}, ${r.saves});`,
+  );
+  r.chapters.forEach((ch, i) => {
+    out.push(
+      `insert into public.chapters (recipe_id, position, start, text, ingredients) values (${id(r.id)}, ${i}, ${ch.start}, ${q(ch.text)}, ${q(JSON.stringify(ch.ingredients))}::jsonb);`,
+    );
+  });
+  for (const c of SAMPLE_COOKS[r.id] ?? []) {
+    out.push(
+      `insert into public.cooks (recipe_id, user_id, photo, cooked_at) values (${id(r.id)}, ${person(c.name)}, ${c.photo}, ${ago(c.cookedAt)}) on conflict do nothing;`,
+    );
+  }
+  for (const c of SAMPLE_COMMENTS[r.id] ?? []) {
+    out.push(
+      `insert into public.comments (recipe_id, user_id, text, created_at) values (${id(r.id)}, ${person(c.name)}, ${q(c.text)}, ${ago(c.at)});`,
+    );
+  }
+}
+out.push('commit;');
+console.log(out.join('\n'));
