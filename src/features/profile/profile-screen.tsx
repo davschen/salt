@@ -80,39 +80,44 @@ export function ProfileScreen() {
           </View>
           <Divider />
 
-          <View className="gap-3 px-5 py-5">
-            <Text variant="label" tone="muted">
-              Earnings
-            </Text>
-            <Text variant="caption" tone="subtle">
-              Subscribers
-            </Text>
-            <Text variant="heading">{ME.subscribers}</Text>
-            <Text variant="caption" tone="subtle">
-              This month
-            </Text>
-            <Text variant="heading">{`$${(ME.subscribers * ME.price * 0.9).toFixed(2)}`}</Text>
-            <Text tone="muted">You keep 90% of what subscribers pay.</Text>
-            {payoutsReady ? (
-              <Text variant="caption" tone="subtle">
-                Payouts are set up.
-              </Text>
-            ) : (
-              <>
-                <Button
-                  label="Set up payouts"
-                  size="sm"
-                  variant="secondary"
-                  className="self-start"
-                  onPress={setPayoutsReady}
-                />
-                <Text variant="caption" tone="subtle">
-                  Sample: payouts arrive with the backend.
+          {recipes.some((r) => r.access === 'paid') ? (
+            <>
+              <View className="gap-3 px-5 py-5">
+                <Text variant="label" tone="muted">
+                  Earnings
                 </Text>
-              </>
-            )}
-          </View>
-          <Divider />
+                <View className="flex-row">
+                  <View className="flex-1">
+                    <Text variant="caption" tone="subtle">
+                      Subscribers
+                    </Text>
+                    <Text variant="heading">{ME.subscribers}</Text>
+                  </View>
+                  <View className="flex-1">
+                    <Text variant="caption" tone="subtle">
+                      This month
+                    </Text>
+                    <Text variant="heading">{`$${(ME.subscribers * ME.price * 0.9).toFixed(2)}`}</Text>
+                  </View>
+                </View>
+                <Text tone="muted">You keep 90% of what subscribers pay, minus card fees.</Text>
+                {payoutsReady ? (
+                  <Text variant="caption" tone="subtle">
+                    Payouts are set up.
+                  </Text>
+                ) : (
+                  <Button
+                    label="Set up payouts"
+                    size="sm"
+                    variant="secondary"
+                    className="self-start"
+                    onPress={setPayoutsReady}
+                  />
+                )}
+              </View>
+              <Divider />
+            </>
+          ) : null}
 
           <View className="gap-3 px-5 py-5">
             <Text variant="label" tone="muted">
@@ -135,13 +140,15 @@ export function ProfileScreen() {
             <Text variant="label" tone="muted">
               Appearance
             </Text>
-            <View className="flex-row gap-2">
+            <View className="flex-row gap-2" accessibilityRole="radiogroup">
               {APPEARANCE_OPTIONS.map(([value, label]) => (
                 <Button
                   key={value}
                   label={label}
                   size="sm"
                   variant={appearance === value ? 'primary' : 'secondary'}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: appearance === value }}
                   onPress={() => setAppearance(value)}
                 />
               ))}
@@ -150,7 +157,13 @@ export function ProfileScreen() {
           <Divider />
 
           <View className="gap-3 px-5 py-5">
-            <Button label="Sign out" variant="secondary" className="self-start" onPress={signOut} />
+            <Button
+              label="Sign out"
+              size="sm"
+              variant="secondary"
+              className="self-start"
+              onPress={signOut}
+            />
           </View>
         </>
       ) : (

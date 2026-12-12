@@ -33,7 +33,7 @@ export function CreatorScreen() {
         icon={ArrowLeft}
         label="Back"
         variant="secondary"
-        className="ml-4"
+        className="ml-5"
         onPress={() => router.back()}
       />
 
@@ -46,13 +46,9 @@ export function CreatorScreen() {
         </Text>
 
         {id === ME.id ? null : (
+          // Subscribing includes following, so a subscriber sees one control. Subscribe shows only
+          // once the creator has something paid to offer.
           <View className="flex-row gap-2 pt-1">
-            <Button
-              size="sm"
-              label={following ? 'Following' : 'Follow'}
-              variant={following ? 'primary' : 'secondary'}
-              onPress={guard(() => me.toggle('following', id))}
-            />
             {subscribed ? (
               <Button
                 size="sm"
@@ -61,11 +57,21 @@ export function CreatorScreen() {
                 onPress={() => router.push(`/subscribe/${id}`)}
               />
             ) : (
-              <Button
-                size="sm"
-                label={`Subscribe · $${creator.price}/month`}
-                onPress={guard(() => router.push(`/subscribe/${id}`))}
-              />
+              <>
+                <Button
+                  size="sm"
+                  label={following ? 'Following' : 'Follow'}
+                  variant={following ? 'primary' : 'secondary'}
+                  onPress={guard(() => me.toggle('following', id))}
+                />
+                {recipes.some((r) => r.access === 'paid') ? (
+                  <Button
+                    size="sm"
+                    label={`Subscribe · $${creator.price}/month`}
+                    onPress={guard(() => router.push(`/subscribe/${id}`))}
+                  />
+                ) : null}
+              </>
             )}
           </View>
         )}

@@ -2,8 +2,9 @@ import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { VideoView } from 'expo-video';
 import { Camera, X } from 'lucide-react-native';
+import { useKeepAwake } from 'expo-keep-awake';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMarkCooked, useMe, type Recipe } from '@/data';
@@ -23,6 +24,8 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const me = useMe();
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
+  // Hands are messy: the screen stays on while cooking.
+  useKeepAwake();
 
   const list = chapters(
     recipe.chapters.map((c) => c.start),
@@ -63,7 +66,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
           </View>
         ) : (
           <>
-            <View className="flex-row items-center px-4">
+            <View className="flex-row items-center px-5">
               <IconButton
                 icon={X}
                 label="Close"
@@ -76,7 +79,11 @@ export function Cook({ recipe }: { recipe: Recipe }) {
               <View className="w-9" />
             </View>
 
-            <View className="mx-5 mt-4 aspect-[4/5] overflow-hidden rounded-lg bg-secondary">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Replay this step"
+              onPress={() => clip.seek(steps[step].start)}
+              className="mx-5 mt-4 aspect-[4/5] overflow-hidden rounded-lg bg-secondary">
               {clip.player ? (
                 <VideoView
                   player={clip.player}
@@ -87,7 +94,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
               ) : (
                 <SampleMedia hue={recipe.media.hue} />
               )}
-            </View>
+            </Pressable>
 
             <ScrollView className="flex-1 px-5 pt-5">
               <Text variant="heading">{chapter.text}</Text>

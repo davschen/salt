@@ -2,13 +2,16 @@ import { useEffect, useState, type ReactNode } from 'react';
 import {
   Animated,
   Easing,
+  KeyboardAvoidingView,
   Modal,
   PanResponder,
+  Platform,
   Pressable,
   ScrollView,
   View,
   useWindowDimensions,
 } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
@@ -16,6 +19,7 @@ import { useCSSVariable } from 'uniwind';
  * Bottom sheet (design system registry): a real layer on the background fill with a 28 top
  * radius, the overlay shadow, a grab handle and a 42% scrim. Sized to its content, at most 80%
  * of the screen, scrolling inside. Close by tapping the scrim or the handle, or dragging down.
+ * Lifts above the keyboard; with Reduce Motion on, it appears without sliding.
  */
 export type SheetProps = {
   open: boolean;
@@ -38,24 +42,26 @@ export function Sheet({ open, onClose, label, children }: SheetProps) {
   // Mount as soon as it opens (state adjusted during render, not in an effect).
   if (open && !mounted) setMounted(true);
 
+  const still = useReducedMotion();
+
   useEffect(() => {
     if (open) {
       drag.setValue(0);
       Animated.timing(progress, {
         toValue: 1,
-        duration: 320,
+        duration: still ? 0 : 320,
         easing: EASE,
         useNativeDriver: true,
       }).start();
     } else if (mounted) {
       Animated.timing(progress, {
         toValue: 0,
-        duration: 240,
+        duration: still ? 0 : 240,
         easing: EASE,
         useNativeDriver: true,
       }).start(() => setMounted(false));
     }
-  }, [open, mounted, progress, drag]);
+  }, [open, mounted, progress, drag, still]);
 
   const [pan] = useState(() =>
     PanResponder.create({
@@ -83,27 +89,33 @@ export function Sheet({ open, onClose, label, children }: SheetProps) {
         style={{ position: 'absolute', inset: 0, opacity: Animated.multiply(progress, 0.42) }}>
         <Pressable accessibilityLabel="Close" className="flex-1 bg-scrim" onPress={onClose} />
       </Animated.View>
-      <Animated.View
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, transform: [{ translateY }] }}>
-        <View
-          accessibilityViewIsModal
-          accessibilityLabel={label}
-          className="rounded-t-xl border-t border-background-subtle bg-background"
-          style={{ maxHeight: height * 0.8, boxShadow: shadow }}>
-          <View {...pan.panHandlers}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-              onPress={onClose}
-              className="items-center pt-2.5 pb-1.5">
-              <View className="h-1.25 w-9 rounded-full bg-background-strong" />
-            </Pressable>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        pointerEvents="box-none"
+        className="absolute inset-0 justify-end">
+        <Animated.View style={{ transform: [{ translateY }] }}>
+          <View
+            accessibilityViewIsModal
+            accessibilityLabel={label}
+            className="rounded-t-xl border-t border-background-subtle bg-background"
+            style={{ maxHeight: height * 0.8, boxShadow: shadow }}>
+            <View {...pan.panHandlers}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close"
+                onPress={onClose}
+                className="h-8 items-center justify-center">
+                <View className="h-1.25 w-9 rounded-full bg-background-strong" />
+              </Pressable>
+            </View>
+            <ScrollView
+              contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+              bounces={false}>
+              {children}
+            </ScrollView>
           </View>
-          <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} bounces={false}>
-            {children}
-          </ScrollView>
-        </View>
-      </Animated.View>
+        </Animated.View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

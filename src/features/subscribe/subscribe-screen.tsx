@@ -20,18 +20,18 @@ export function SubscribeScreen() {
   const insets = useSafeAreaInsets();
   const { data: creator } = useCreator(id);
   const me = useMe();
-  const [plan, setPlan] = useState<'month' | 'year'>('year');
+  const [plan, setPlan] = useState<'month' | 'year'>('month');
   if (!creator) return <View className="flex-1 bg-background" />;
 
   const subscribed = me.subscriptions.includes(id);
   const yearly = creator.price * YEAR_IN_MONTHS;
   const plans = [
+    { key: 'month' as const, label: `$${creator.price} a month`, note: 'Cancel anytime' },
     {
       key: 'year' as const,
       label: `$${yearly} a year`,
       note: `Save ${Math.round((1 - YEAR_IN_MONTHS / 12) * 100)}%`,
     },
-    { key: 'month' as const, label: `$${creator.price} a month`, note: 'Cancel anytime' },
   ];
   const done = (action: () => void) => () => {
     action();
@@ -51,7 +51,7 @@ export function SubscribeScreen() {
         <Text tone="muted">
           {subscribed
             ? "You're subscribed. Every recipe, full videos and cook mode."
-            : 'Every recipe, full videos and cook mode. Creators keep 90% of what you pay.'}
+            : 'Every recipe, full videos and cook mode.'}
         </Text>
       </View>
 
@@ -72,7 +72,7 @@ export function SubscribeScreen() {
               {k > 0 ? <Divider strength="subtle" inset={20} /> : null}
               <Pressable
                 accessibilityRole="radio"
-                accessibilityState={{ selected: plan === p.key }}
+                accessibilityState={{ checked: plan === p.key }}
                 onPress={() => setPlan(p.key)}
                 className="flex-row items-center px-5 py-3.5">
                 <View className="flex-1">

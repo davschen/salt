@@ -45,7 +45,7 @@ export const useComments = (recipeId: string) =>
   useQuery({ queryKey: ['comments', recipeId], queryFn: () => getComments(recipeId) });
 
 /** Writes refresh every cached read: sample data is small, and it keeps counts honest. */
-function useWrite<T>(fn: (input: T) => Promise<unknown>) {
+function useWrite<T, R>(fn: (input: T) => Promise<R>) {
   const client = useQueryClient();
   return useMutation({ mutationFn: fn, onSuccess: () => client.invalidateQueries() });
 }

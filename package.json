@@ -16,6 +16,7 @@
     "expo-glass-effect": "~58.0.6",
     "expo-image": "~58.0.19",
     "expo-image-picker": "~58.0.10",
+    "expo-keep-awake": "~58.0.4",
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.35",
@@ -42,6 +43,8 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
@@ -63,14 +66,19 @@
     "format:check": "prettier --check src",
     "test": "jest",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
-    "export:web": "expo export --platform web"
+    "export:web": "expo export --platform web",
+    "test:e2e": "expo export --platform web --output-dir dist && playwright test -c e2e"
   },
   "jest": {
     "preset": "jest-expo",
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/dist/",
-      "/preview/"
+      "/preview/",
+      "/e2e/"
+    ],
+    "setupFiles": [
+      "./test/setup.ts"
     ]
   },
   "private": true

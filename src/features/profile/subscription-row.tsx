@@ -1,14 +1,13 @@
 import { useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
-import { useCreator, useMe } from '@/data';
+import { useCreator } from '@/data';
 import { Avatar, Button, Text } from '@/ui';
 
 /** A creator you subscribe to, with their monthly price and a Cancel button. */
 export function SubscriptionRow({ creatorId }: { creatorId: string }) {
   const router = useRouter();
   const { data: creator } = useCreator(creatorId);
-  const unsubscribe = useMe((m) => m.unsubscribe);
 
   if (!creator) return null;
 
@@ -25,7 +24,12 @@ export function SubscriptionRow({ creatorId }: { creatorId: string }) {
           <Text variant="caption" tone="subtle">{`$${creator.price}/month`}</Text>
         </View>
       </Pressable>
-      <Button label="Cancel" size="sm" variant="secondary" onPress={() => unsubscribe(creatorId)} />
+      <Button
+        label="Manage"
+        size="sm"
+        variant="secondary"
+        onPress={() => router.push(`/subscribe/${creatorId}`)}
+      />
     </View>
   );
 }

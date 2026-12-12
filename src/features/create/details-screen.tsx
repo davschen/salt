@@ -57,7 +57,7 @@ export function DetailsScreen() {
       if (reason === 'Set up payouts first') setPayoutsSheet(true);
       return;
     }
-    await publish.mutateAsync({
+    const published = await publish.mutateAsync({
       title: draft.title,
       description: draft.description,
       access: draft.access,
@@ -71,7 +71,9 @@ export function DetailsScreen() {
       })),
     });
     draft.reset();
+    // Land on the new recipe, playing, so the creator sees it exists and can share it.
     router.dismissTo('/');
+    router.push(`/recipe/${published.id}`);
   };
 
   const input = 'font-body text-body text-text';
@@ -80,7 +82,7 @@ export function DetailsScreen() {
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       className="flex-1 bg-background">
-      <View className="px-4 pb-2" style={{ paddingTop: insets.top + 8 }}>
+      <View className="px-5 pb-2" style={{ paddingTop: insets.top + 8 }}>
         <IconButton
           icon={ArrowLeft}
           label="Back to chapters"
@@ -184,7 +186,7 @@ export function DetailsScreen() {
             {k > 0 ? <Divider strength="subtle" inset={20} /> : null}
             <Pressable
               accessibilityRole="radio"
-              accessibilityState={{ selected: draft.access === a }}
+              accessibilityState={{ checked: draft.access === a }}
               onPress={() => {
                 draft.set({ access: a });
                 setWhy('');
@@ -193,7 +195,9 @@ export function DetailsScreen() {
               <View className="flex-1">
                 <Text>{a === 'free' ? 'Free' : 'Paid'}</Text>
                 <Text variant="caption" tone="subtle">
-                  {a === 'free' ? 'Anyone on salt' : 'Your subscribers. You keep 90%.'}
+                  {a === 'free'
+                    ? 'Anyone on salt'
+                    : 'Your subscribers. You keep 90%, minus card fees.'}
                 </Text>
               </View>
               {draft.access === a ? <Icon icon={Check} size={20} /> : null}

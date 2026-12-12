@@ -101,7 +101,7 @@ export function ChaptersScreen() {
 
         {/* Back and Next */}
         <View
-          className="absolute inset-x-0 flex-row items-center justify-between px-4"
+          className="absolute inset-x-0 flex-row items-center justify-between px-5"
           style={{ top: insets.top + 8 }}>
           <IconButton
             icon={ArrowLeft}
@@ -120,26 +120,31 @@ export function ChaptersScreen() {
 
         {/* Chapter panel */}
         <View className="gap-3 bg-background pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Describe ${chapter.name}`}
-            onPress={() => edit(shown)}
-            className="gap-1 px-5">
-            <Text variant="label" tone="muted">
-              {chapter.name}
-            </Text>
-            <Text tone={text ? 'text' : 'subtle'} numberOfLines={2}>
-              {text || askFor(chapter)}
-            </Text>
-          </Pressable>
-          {shown === 0 ? (
-            <View className="px-5">
-              <Checkbox
-                label="Video has an introduction"
-                checked={draft.intro}
-                onChange={draft.setIntro}
-              />
-            </View>
+          {/* While composing, the composer replaces these rows rather than stacking over them. */}
+          {editing === null ? (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Describe ${chapter.name}`}
+                onPress={() => edit(shown)}
+                className="gap-1 px-5">
+                <Text variant="label" tone="muted">
+                  {chapter.name}
+                </Text>
+                <Text tone={text ? 'text' : 'subtle'} numberOfLines={2}>
+                  {text || askFor(chapter)}
+                </Text>
+              </Pressable>
+              {shown === 0 ? (
+                <View className="px-5">
+                  <Checkbox
+                    label="Video has an introduction"
+                    checked={draft.intro}
+                    onChange={draft.setIntro}
+                  />
+                </View>
+              ) : null}
+            </>
           ) : null}
           <Filmstrip
             chapters={list}

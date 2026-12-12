@@ -92,7 +92,8 @@ export function RecipeCard(p: RecipeCardProps) {
             accessibilityLabel={liked ? 'Unlike' : 'Like'}
             accessibilityState={{ selected: liked }}
             onPress={guard(() => me.toggle('liked', r.id))}
-            className="h-9 flex-row items-center gap-1.5">
+            hitSlop={4}
+            className="h-11 min-w-11 flex-row items-center gap-1.5">
             <Icon icon={Heart} size={28} filled={liked} />
             <Text variant="label" className="font-body-strong">
               {r.likes + (liked ? 1 : 0)}
@@ -102,7 +103,7 @@ export function RecipeCard(p: RecipeCardProps) {
             accessibilityRole="button"
             accessibilityLabel="Who cooked it"
             onPress={p.onOpenCooks}
-            className="h-9 flex-1 flex-row items-center gap-1.5">
+            className="h-11 flex-1 flex-row items-center gap-1.5">
             <Icon icon={CookingPot} size={28} tone="muted" />
             <Text variant="label" tone="muted" numberOfLines={1}>
               {r.cookCount ? `${r.cookCount} cooked it` : 'Be the first to cook it'}
@@ -113,7 +114,8 @@ export function RecipeCard(p: RecipeCardProps) {
             accessibilityLabel={saved ? 'Unsave' : 'Save'}
             accessibilityState={{ selected: saved }}
             onPress={guard(() => me.toggle('saved', r.id))}
-            className="h-9 justify-center">
+            hitSlop={4}
+            className="h-11 w-11 items-center justify-center">
             <Icon icon={Bookmark} size={28} filled={saved} />
           </Pressable>
         </View>

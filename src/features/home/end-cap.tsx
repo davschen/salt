@@ -20,7 +20,8 @@ export function EndCap({ onNew }: { onNew: () => void }) {
       style={{ minHeight: width * 1.25 + 130, paddingBottom: insets.bottom + 112 }}>
       <Text variant="display">Make the next one</Text>
       <Text tone="muted">
-        Creators on salt keep 90% of what their subscribers pay. Post a recipe and start earning.
+        Creators on salt keep 90% of what subscribers pay, minus card fees. Post a recipe and start
+        earning.
       </Text>
       <Button
         label="New recipe"
