@@ -37,8 +37,12 @@ subscription price, salt keeps 10%. Freemium for viewers. Brief: `docs/product-b
   Email-code sign-in (the owner edits the Magic link and Confirm signup templates to show
   `{{ .Token }}`). `subscribe` edge function = pretend checkout; `PAYMENTS=stripe` turns it off.
   Videos go to the public `videos` bucket until Mux (paid files readable by link until then).
-- Next: Stripe per `docs/stripe-plan.md` (sandbox account acct_1UlsDNRpdo8KFZms, Stripe connector
-  connected), then Mux upload and signed playback (secrets MUX_TOKEN_ID, MUX_TOKEN_SECRET,
+- Stripe (sandbox acct_1UlsDNRpdo8KFZms): functions `subscribe` (Checkout, destination charge,
+  10% fee; free sample if no STRIPE_SECRET_KEY), `stripe-webhook` (endpoint we_1UlwBLRpdo8KFZmsWyRtEoQJ),
+  `payouts` (Express account + hosted onboarding), `back` (returns to the app). Secrets
+  STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET are set by the owner. Not yet: customer portal
+  (card updates), refunds UI.
+- Next: Mux upload and signed playback (secrets MUX_TOKEN_ID, MUX_TOKEN_SECRET,
   MUX_SIGNING_KEY_ID, MUX_SIGNING_KEY_PRIVATE in Supabase), then a real email sender before launch.
 - This session's shell can't reach *.supabase.co; use the Supabase connector for SQL and deploys.
 - Supabase project ref: `ljgnbqcrkiwjvvelshoc`. The Supabase MCP server is configured in `.mcp.json`

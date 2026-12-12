@@ -70,7 +70,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Cook mode | done | done |
 | New recipe: upload | done | done |
 | New recipe: step marker | done | done |
-| Payouts setup | not started | not started |
+| Payouts setup | done (Stripe-hosted) | done |
 | Home feed (Salt picks, New on salt) | done | done |
 | Profile: My content and metrics | done | done |
 | Search | done | done |
@@ -84,8 +84,8 @@ Settled in prototypes, to add to the design system at the next sync:
 | Auth | done (email code; Apple and Google later) |
 | Data model and access rules | done |
 | Video upload and signed playback (Mux) | in progress (temporary Supabase storage; Mux keys in place) |
-| Web checkout and creator payouts (Stripe) | in progress (pretend checkout on the server; plan in `docs/stripe-plan.md`) |
-| Webhooks | not started |
+| Web checkout and creator payouts (Stripe) | done in sandbox (Checkout, cancel at period end, Connect Express payouts); go live after an end-to-end run |
+| Webhooks | done (`stripe-webhook`: verified, deduplicated, re-reads Stripe) |
 | Notifications | not started |
 | Search | done |
 | Web pages for SEO | not started |
