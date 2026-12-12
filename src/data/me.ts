@@ -185,15 +185,25 @@ export async function loadMe(userId: string | null) {
       .select('creator_id,cancel_at_period_end,current_period_end')
       .eq('fan_id', userId),
   ]);
+  const me = profile.data as { name: string; payouts_ready: boolean } | null;
+  const subs = (subscriptions.data ?? []) as {
+    creator_id: string;
+    cancel_at_period_end?: boolean;
+    current_period_end?: string | null;
+  }[];
   useMe.setState({
     id: userId,
     signedIn: true,
-    name: (profile.data as { name: string } | null)?.name ?? '',
+    name: me?.name ?? '',
+    payoutsReady: me?.payouts_ready ?? false,
     liked: liked.map((r) => r.recipe_id),
     saved: saved.map((r) => r.recipe_id),
     following: following.map((r) => r.creator_id),
-    subscriptions: ((subscriptions.data ?? []) as { creator_id: string }[]).map(
-      (r) => r.creator_id,
+    subscriptions: subs.map((r) => r.creator_id),
+    ending: Object.fromEntries(
+      subs
+        .filter((r) => r.cancel_at_period_end && r.current_period_end)
+        .map((r) => [r.creator_id, r.current_period_end as string]),
     ),
   });
 }

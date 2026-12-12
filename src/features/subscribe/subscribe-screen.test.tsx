@@ -59,6 +59,20 @@ describe('Subscribe functionality', () => {
     expect(screen).toHavePathname('/');
     expect(useMe.getState().subscriptions).not.toContain('c-maria');
   });
+
+  it('shows when a cancelled subscription ends and offers no cancel button', async () => {
+    await act(() =>
+      useMe.setState({
+        subscriptions: ['c-maria'],
+        ending: { 'c-maria': '2027-01-15T00:00:00Z' },
+      }),
+    );
+    await openSubscribe();
+
+    expect(screen.getByText(/Your subscription ends/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Cancel subscription' })).toBeNull();
+    expectAccessiblePressables();
+  });
 });
 
 describe('Subscribe accessibility', () => {

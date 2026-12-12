@@ -4,6 +4,8 @@ import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { useMe } from '@/data';
+
 import { HomeScreen } from '../home';
 import { RecipeScreen } from '../recipe';
 import { expectAccessiblePressables } from '../../../test/a11y';
@@ -170,6 +172,28 @@ describe('New recipe flow', () => {
     await fireEvent.press(publish);
     expect(screen.getByText('Set up payouts first')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Continue to Stripe' })).toBeOnTheScreen();
+  });
+
+  it('sets up payouts from the sheet and lets a paid recipe publish', async () => {
+    resetMe();
+    await act(() => useMe.setState({ payoutsReady: false }));
+    await act(() => start());
+    await act(() => useDraft.setState({ title: 'Lemon soup', access: 'paid' }));
+    await renderRoutes(routes, '/create/details');
+
+    const publish = await screen.findByRole('button', { name: 'Publish' });
+    expect(publish).toBeDisabled();
+    await fireEvent.press(publish);
+    expect(screen.getByText('Set up payouts first')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue to Stripe' }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Continue to Stripe' })).toBeNull(),
+    );
+    expect(useMe.getState().payoutsReady).toBe(true);
+    expect(screen.queryByText('Set up payouts first')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Publish' })).not.toBeDisabled();
   });
 
   it('publishes a new recipe, then shows it in the feed with its chapters and ingredients', async () => {

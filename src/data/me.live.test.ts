@@ -1,6 +1,14 @@
 /// <reference types="jest" />
 
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
+
 import { loadMe, useMe } from './me';
+
+jest.mock('expo-web-browser', () => ({
+  openAuthSessionAsync: jest.fn(async () => ({ type: 'success' })),
+}));
+jest.mock('expo-linking', () => ({ createURL: jest.fn(() => 'exp://test/--/back') }));
 jest.mock('./backend', () => {
   const calls: { method: string; args: any[] }[] = [];
   const state = {
@@ -12,6 +20,7 @@ jest.mock('./backend', () => {
     verifyOtp: { data: null, error: null } as any,
     signOut: { data: null, error: null } as any,
     invoke: { data: null, error: null } as any,
+    invokeQueue: [] as any[],
   };
   const record = (method: string, args: any[]) => calls.push({ method, args });
   const methods = [
@@ -51,7 +60,11 @@ jest.mock('./backend', () => {
       }),
     },
     functions: {
-      invoke: (...args: any[]) => (record('invoke', args), Promise.resolve(state.invoke)),
+      invoke: (...args: any[]) => {
+        record('invoke', args);
+        const next = state.invokeQueue.length ? state.invokeQueue.shift() : state.invoke;
+        return Promise.resolve(next);
+      },
     },
     auth: {
       getSession: (...args: any[]) => (record('getSession', args), Promise.resolve(state.session)),
@@ -91,6 +104,7 @@ jest.mock('./backend', () => {
         state.verifyOtp = { data: null, error: null };
         state.signOut = { data: null, error: null };
         state.invoke = { data: null, error: null };
+        state.invokeQueue = [];
       },
     },
   };
@@ -108,16 +122,20 @@ type Fake = {
     verifyOtp: Res;
     signOut: Res;
     invoke: Res;
+    invokeQueue: Res[];
   };
   reset: () => void;
 };
 const { __fake: fake } = jest.requireMock('./backend') as { __fake: Fake };
+const openBrowser = WebBrowser.openAuthSessionAsync as jest.Mock;
+const createBackUrl = Linking.createURL as jest.Mock;
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const called = (method: string) => fake.calls.find((c) => c.method === method);
 
 beforeEach(() => {
   fake.reset();
+  jest.clearAllMocks();
   useMe.setState({
     id: 'u1',
     signedIn: true,
@@ -126,8 +144,13 @@ beforeEach(() => {
     saved: [],
     following: [],
     subscriptions: [],
+    ending: {},
     payoutsReady: false,
   });
+});
+
+afterEach(() => {
+  jest.useRealTimers();
 });
 
 describe('toggle', () => {
@@ -162,6 +185,142 @@ describe('toggle', () => {
 });
 
 // subscribe / unsubscribe with Stripe Checkout: see the payments test task (.oc).
+
+describe('subscribe', () => {
+  it('opens Stripe then resolves once the subscription appears', async () => {
+    jest.useFakeTimers();
+    fake.state.invoke = { data: { url: 'https://stripe.test/checkout' }, error: null };
+    fake.state.byTable = {
+      subscriptions: [
+        { data: [], error: null },
+        { data: [{ creator_id: 'c1' }], error: null },
+      ],
+    };
+
+    const pending = expect(useMe.getState().subscribe('c1', 'month')).resolves.toBeUndefined();
+    await jest.advanceTimersByTimeAsync(1500);
+    await pending;
+
+    expect(openBrowser).toHaveBeenCalledWith('https://stripe.test/checkout', 'exp://test/--/back');
+    expect(createBackUrl).toHaveBeenCalledWith('back');
+    expect(called('invoke')!.args).toEqual([
+      'subscribe',
+      {
+        method: 'POST',
+        body: { creatorId: 'c1', plan: 'month', returnUrl: 'exp://test/--/back' },
+      },
+    ]);
+    expect(useMe.getState().subscriptions).toContain('c1');
+  });
+
+  it('subscribes without a checkout url (sample server) and finds the creator', async () => {
+    fake.state.invoke = { data: {}, error: null };
+    fake.state.byTable = {
+      subscriptions: [{ data: [{ creator_id: 'c1' }], error: null }],
+    };
+
+    await useMe.getState().subscribe('c1');
+
+    expect(openBrowser).not.toHaveBeenCalled();
+    expect(called('invoke')!.args).toEqual([
+      'subscribe',
+      {
+        method: 'POST',
+        body: { creatorId: 'c1', plan: 'month', returnUrl: 'exp://test/--/back' },
+      },
+    ]);
+    expect(useMe.getState().subscriptions).toContain('c1');
+  });
+
+  it('rejects with Not subscribed when the creator never appears (eight tries)', async () => {
+    jest.useFakeTimers();
+    fake.state.invoke = { data: {}, error: null };
+    fake.state.byTable = {
+      subscriptions: Array.from({ length: 8 }, () => ({ data: [], error: null })),
+    };
+
+    const pending = expect(useMe.getState().subscribe('c1')).rejects.toThrow('Not subscribed');
+    await jest.advanceTimersByTimeAsync(8 * 1500);
+    await pending;
+
+    const subscriptionLoads = fake.calls.filter(
+      (c) => c.method === 'from' && c.args[0] === 'subscriptions',
+    );
+    expect(subscriptionLoads).toHaveLength(8);
+    expect(openBrowser).not.toHaveBeenCalled();
+  });
+
+  it('rejects when the checkout call fails and does not open the browser', async () => {
+    fake.state.invoke = { data: null, error: { message: 'nope' } };
+
+    await expect(useMe.getState().subscribe('c1')).rejects.toEqual({ message: 'nope' });
+    expect(openBrowser).not.toHaveBeenCalled();
+  });
+});
+
+describe('unsubscribe', () => {
+  it('sends DELETE and reloads the viewer', async () => {
+    useMe.setState({ subscriptions: ['c1'] });
+    fake.state.byTable = { subscriptions: [{ data: [], error: null }] };
+
+    await useMe.getState().unsubscribe('c1');
+
+    expect(called('invoke')!.args).toEqual([
+      'subscribe',
+      { method: 'DELETE', body: { creatorId: 'c1' } },
+    ]);
+    expect(useMe.getState().subscriptions).toEqual([]);
+  });
+
+  it('rejects when the delete call fails', async () => {
+    fake.state.invoke = { data: null, error: { message: 'nope' } };
+
+    await expect(useMe.getState().unsubscribe('c1')).rejects.toEqual({ message: 'nope' });
+  });
+});
+
+describe('setUpPayouts', () => {
+  it('resolves true at once when Stripe says ready, without opening the browser', async () => {
+    fake.state.invoke = { data: { ready: true }, error: null };
+
+    await expect(useMe.getState().setUpPayouts()).resolves.toBe(true);
+
+    expect(openBrowser).not.toHaveBeenCalled();
+    expect(fake.calls.filter((c) => c.method === 'invoke')).toHaveLength(1);
+    expect(called('invoke')!.args).toEqual([
+      'payouts',
+      { method: 'POST', body: { returnUrl: 'exp://test/--/back' } },
+    ]);
+    expect(useMe.getState().payoutsReady).toBe(true);
+  });
+
+  it('opens Stripe then checks again until payouts are ready', async () => {
+    fake.state.invokeQueue = [
+      { data: { ready: false, url: 'https://stripe.test/onboard' }, error: null },
+      { data: { ready: true }, error: null },
+    ];
+
+    await expect(useMe.getState().setUpPayouts()).resolves.toBe(true);
+
+    expect(openBrowser).toHaveBeenCalledWith('https://stripe.test/onboard', 'exp://test/--/back');
+    const invokes = fake.calls.filter((c) => c.method === 'invoke');
+    expect(invokes).toHaveLength(2);
+    expect(invokes[1].args).toEqual(['payouts', { method: 'GET', body: undefined }]);
+    expect(useMe.getState().payoutsReady).toBe(true);
+  });
+
+  it('resolves false when the follow-up check says payouts are still not ready', async () => {
+    fake.state.invokeQueue = [
+      { data: { ready: false }, error: null },
+      { data: { ready: false }, error: null },
+    ];
+
+    await expect(useMe.getState().setUpPayouts()).resolves.toBe(false);
+
+    expect(openBrowser).not.toHaveBeenCalled();
+    expect(useMe.getState().payoutsReady).toBe(false);
+  });
+});
 
 describe('sendCode', () => {
   it('sends the trimmed email and name', async () => {
@@ -239,6 +398,35 @@ describe('loadMe', () => {
     expect(state.saved).toEqual(['r3']);
     expect(state.following).toEqual(['c1']);
     expect(state.subscriptions).toEqual(['c2']);
+  });
+
+  // loadMe maps cancelled rows to `ending` and payouts_ready to payoutsReady.
+  it('fills ending only for cancelled rows and payoutsReady from the profile', async () => {
+    fake.state.byTable = {
+      profiles: [{ data: { name: 'Ann', payouts_ready: true }, error: null }],
+      subscriptions: [
+        {
+          data: [
+            {
+              creator_id: 'c1',
+              cancel_at_period_end: false,
+              current_period_end: '2027-01-01T00:00:00Z',
+            },
+            {
+              creator_id: 'c2',
+              cancel_at_period_end: true,
+              current_period_end: '2027-02-01T00:00:00Z',
+            },
+          ],
+          error: null,
+        },
+      ],
+    };
+
+    await loadMe('u1');
+
+    expect(useMe.getState().ending).toEqual({ c2: '2027-02-01T00:00:00Z' });
+    expect(useMe.getState().payoutsReady).toBe(true);
   });
 });
 
