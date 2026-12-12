@@ -3,7 +3,7 @@ import { ArrowLeft, Lock, LockOpen } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ME, useCreator, useCreatorRecipes, useMe } from '@/data';
+import { useCreator, useCreatorRecipes, useMe } from '@/data';
 import { useSignedIn } from '@/lib/use-signed-in';
 import { Avatar, Badge, Button, Divider, IconButton, MediaTile, Text } from '@/ui';
 
@@ -45,7 +45,7 @@ export function CreatorScreen() {
           {`${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'} · ${creator.subscribers} subscribers`}
         </Text>
 
-        {id === ME.id ? null : (
+        {id === me.id ? null : (
           // Subscribing includes following, so a subscriber sees one control. Subscribe shows only
           // once the creator has something paid to offer.
           <View className="flex-row gap-2 pt-1">

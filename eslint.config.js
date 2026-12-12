@@ -10,6 +10,7 @@ module.exports = [
       'preview/**',
       '.expo/**',
       'scripts/**',
+      'supabase/functions/**',
       'coverage/**',
       '*.config.js',
     ],

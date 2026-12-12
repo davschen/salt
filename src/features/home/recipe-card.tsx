@@ -2,7 +2,7 @@ import { Bookmark, CookingPot, Heart, Lock, LockOpen, Volume2, VolumeX } from 'l
 import { useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
-import { ME, useMe, type Recipe } from '@/data';
+import { useMe, type Recipe } from '@/data';
 import { timeAgo } from '@/lib/time';
 import { useSignedIn } from '@/lib/use-signed-in';
 import { Avatar, Badge, Button, Icon, IconButton, Text } from '@/ui';
@@ -72,7 +72,7 @@ export function RecipeCard(p: RecipeCardProps) {
           <Text variant="caption" tone="subtle" className="flex-1" numberOfLines={1}>
             · {timeAgo(r.postedAt)}
           </Text>
-          {r.creator.id === ME.id ? null : (
+          {r.creator.id === me.id ? null : (
             <Button
               label={following ? 'Following' : 'Follow'}
               accessibilityState={{ selected: following }}

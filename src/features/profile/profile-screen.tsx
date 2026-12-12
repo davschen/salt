@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react-native';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ME, useCreatorRecipes, useMe } from '@/data';
+import { useCreator, useCreatorRecipes, useMe } from '@/data';
 import { useAppearance } from '@/lib/appearance';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
 import { Avatar, Button, ConfirmButton, Divider, Text } from '@/ui';
@@ -26,7 +26,10 @@ export function ProfileScreen() {
   const subscriptions = useMe((m) => m.subscriptions);
   const setPayoutsReady = useMe((m) => m.setPayoutsReady);
   const signOut = useMe((m) => m.signOut);
-  const { data: recipes = [] } = useCreatorRecipes(ME.id);
+  const myId = useMe((m) => m.id);
+  const { data: recipes = [] } = useCreatorRecipes(myId);
+  const { data: mine } = useCreator(myId);
+  const subscribers = mine?.subscribers ?? 0;
   const [appearance, setAppearance] = useAppearance();
 
   return (
@@ -91,13 +94,13 @@ export function ProfileScreen() {
                     <Text variant="caption" tone="subtle">
                       Subscribers
                     </Text>
-                    <Text variant="heading">{ME.subscribers}</Text>
+                    <Text variant="heading">{subscribers}</Text>
                   </View>
                   <View className="flex-1">
                     <Text variant="caption" tone="subtle">
                       This month
                     </Text>
-                    <Text variant="heading">{`$${(ME.subscribers * ME.price * 0.9).toFixed(2)}`}</Text>
+                    <Text variant="heading">{`$${(subscribers * (mine?.price ?? 0) * 0.9).toFixed(2)}`}</Text>
                   </View>
                 </View>
                 <Text tone="muted">You keep 90% of what subscribers pay, minus card fees.</Text>

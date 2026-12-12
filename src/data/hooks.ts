@@ -1,48 +1,41 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import {
-  addComment,
-  getComments,
-  getCooks,
-  getCreator,
-  getCreatorRecipes,
-  getFeed,
-  getRecipe,
-  getRecipes,
-  markCooked,
-  publishRecipe,
-  search,
-} from './recipes';
+import { source } from './source';
 
-export const useFeed = () => useQuery({ queryKey: ['feed'], queryFn: getFeed });
+export const useFeed = () => useQuery({ queryKey: ['feed'], queryFn: source.getFeed });
 
 export const useRecipe = (id: string) =>
-  useQuery({ queryKey: ['recipe', id], queryFn: () => getRecipe(id) });
+  useQuery({ queryKey: ['recipe', id], queryFn: () => source.getRecipe(id) });
 
 export const useRecipes = (ids: string[]) =>
-  useQuery({ queryKey: ['recipes', ids], queryFn: () => getRecipes(ids) });
+  useQuery({ queryKey: ['recipes', ids], queryFn: () => source.getRecipes(ids) });
 
 export const useCreator = (id: string) =>
-  useQuery({ queryKey: ['creator', id], queryFn: () => getCreator(id) });
+  useQuery({
+    queryKey: ['creator', id],
+    queryFn: () => source.getCreator(id),
+    enabled: Boolean(id),
+  });
 
 export const useCreatorRecipes = (creatorId: string) =>
   useQuery({
     queryKey: ['creator-recipes', creatorId],
-    queryFn: () => getCreatorRecipes(creatorId),
+    queryFn: () => source.getCreatorRecipes(creatorId),
+    enabled: Boolean(creatorId),
   });
 
 export const useSearch = (query: string) =>
-  useQuery({ queryKey: ['search', query.trim()], queryFn: () => search(query) });
+  useQuery({ queryKey: ['search', query.trim()], queryFn: () => source.search(query) });
 
 export const useCooks = (recipeId: string | null) =>
   useQuery({
     queryKey: ['cooks', recipeId],
-    queryFn: () => getCooks(recipeId as string),
+    queryFn: () => source.getCooks(recipeId as string),
     enabled: recipeId !== null,
   });
 
 export const useComments = (recipeId: string) =>
-  useQuery({ queryKey: ['comments', recipeId], queryFn: () => getComments(recipeId) });
+  useQuery({ queryKey: ['comments', recipeId], queryFn: () => source.getComments(recipeId) });
 
 /** Writes refresh every cached read: sample data is small, and it keeps counts honest. */
 function useWrite<T, R>(fn: (input: T) => Promise<R>) {
@@ -50,6 +43,6 @@ function useWrite<T, R>(fn: (input: T) => Promise<R>) {
   return useMutation({ mutationFn: fn, onSuccess: () => client.invalidateQueries() });
 }
 
-export const useAddComment = () => useWrite(addComment);
-export const useMarkCooked = () => useWrite(markCooked);
-export const usePublish = () => useWrite(publishRecipe);
+export const useAddComment = () => useWrite(source.addComment);
+export const useMarkCooked = () => useWrite(source.markCooked);
+export const usePublish = () => useWrite(source.publishRecipe);

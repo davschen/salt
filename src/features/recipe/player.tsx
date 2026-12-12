@@ -7,7 +7,7 @@ import { Pressable, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
-import { canWatch, ME, useComments, useMe, type Recipe } from '@/data';
+import { canWatch, useComments, useMe, type Recipe } from '@/data';
 import { chapterAt, chapters } from '@/lib/chapters';
 import { useClip } from '@/lib/use-clip';
 import { useSignedIn } from '@/lib/use-signed-in';
@@ -42,7 +42,7 @@ export function Player({ recipe }: { recipe: Recipe }) {
   );
   const current = chapterAt(parts, clip.time);
   const part = parts[current];
-  const locked = !canWatch(recipe, me.subscriptions);
+  const locked = !canWatch(recipe, me);
   const previewEnd = parts[1]?.start ?? clip.duration;
   const gated = locked && clip.time >= previewEnd - 0.05;
 
@@ -143,7 +143,7 @@ export function Player({ recipe }: { recipe: Recipe }) {
                         {recipe.creator.name}
                       </Text>
                     </Pressable>
-                    {recipe.creator.id === ME.id ||
+                    {recipe.creator.id === me.id ||
                     me.subscriptions.includes(recipe.creator.id) ? null : (
                       <Button
                         size="sm"

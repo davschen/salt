@@ -3,7 +3,7 @@ import { renderRouter, type RenderRouterOptions } from 'expo-router/testing-libr
 import type { ComponentType, ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { useMe } from '@/data';
+import { ME, useMe } from '@/data';
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -37,6 +37,7 @@ export function renderRoutes(
 /** Viewer state back to signed in with nothing liked, saved, followed or subscribed. */
 export function resetMe() {
   useMe.setState({
+    id: ME.id,
     signedIn: true,
     name: 'You',
     liked: [],

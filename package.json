@@ -7,6 +7,7 @@
     "@expo-google-fonts/inter": "^0.4.3",
     "@expo/ui": "~58.1.1",
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.7",
     "expo": "~58.1.2",
     "expo-blur": "~58.0.6",
@@ -67,7 +68,7 @@
     "test": "jest",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "export:web": "expo export --platform web",
-    "test:e2e": "expo export --platform web --output-dir dist && playwright test -c e2e"
+    "test:e2e": "EXPO_PUBLIC_DATA=sample expo export --platform web --output-dir dist && playwright test -c e2e"
   },
   "jest": {
     "preset": "jest-expo",

@@ -9,28 +9,54 @@ import { useMe } from '@/data';
 import { Button, Divider, IconButton, Text } from '@/ui';
 
 /**
- * Sign-in modal: name and email fields with full-width dividers, a Continue button that says
- * what's missing when tapped while disabled, and a sample note. No account is created yet.
+ * Sign-in modal, two steps: name and email, then the code we email. Same layout both times:
+ * fields between full-width dividers, a button that says what's missing when tapped while
+ * disabled. The name is only used when the account is new.
  */
 export function SignInScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const signIn = useMe((m) => m.signIn);
+  const sendCode = useMe((m) => m.sendCode);
+  const verifyCode = useMe((m) => m.verifyCode);
   const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [step, setStep] = useState<'details' | 'code'>('details');
+  const [busy, setBusy] = useState(false);
   const [shown, setShown] = useState('');
 
-  const reason = !name.trim()
-    ? 'Add your name first'
-    : !email.includes('@')
-      ? 'Add your email first'
-      : '';
+  const reason =
+    step === 'code'
+      ? code.trim().length < 6
+        ? 'Add the code from your email'
+        : ''
+      : !name.trim()
+        ? 'Add your name first'
+        : !email.includes('@')
+          ? 'Add your email first'
+          : '';
 
-  const submit = () => {
-    signIn(name);
-    router.back();
+  const run = async (work: () => Promise<void>, failed: string) => {
+    setBusy(true);
+    try {
+      await work();
+    } catch {
+      setShown(failed);
+    } finally {
+      setBusy(false);
+    }
   };
+  const submit = () =>
+    step === 'details'
+      ? run(async () => {
+          await sendCode(email, name);
+          setStep('code');
+        }, "We couldn't send a code. Check the email and try again.")
+      : run(async () => {
+          await verifyCode(email, code, name);
+          router.back();
+        }, "That code didn't work. Check it, or go back and send a new one.");
 
   const input = 'font-body text-body text-text';
 
@@ -45,47 +71,77 @@ export function SignInScreen() {
 
       <View className="flex-1 gap-5 pt-8">
         <Text variant="display">Join salt</Text>
-        <Text tone="muted">{"Save recipes, follow creators and cook along. It's free."}</Text>
+        <Text tone="muted">
+          {step === 'code'
+            ? `We sent a code to ${email.trim()}.`
+            : "Save recipes, follow creators and cook along. It's free."}
+        </Text>
 
-        <View>
-          <Divider />
-          <View className="gap-1 py-3">
-            <Text variant="label" tone="muted">
-              Name *
-            </Text>
-            <TextInput
-              value={name}
-              onChangeText={(value) => {
-                setName(value);
-                setShown('');
-              }}
-              placeholder="What should we call you?"
-              placeholderTextColor={placeholder}
-              autoComplete="name"
-              className={input}
-            />
+        {step === 'code' ? (
+          <View>
+            <Divider />
+            <View className="gap-1 py-3">
+              <Text variant="label" tone="muted">
+                Code *
+              </Text>
+              <TextInput
+                value={code}
+                onChangeText={(value) => {
+                  setCode(value);
+                  setShown('');
+                }}
+                placeholder="From your email"
+                placeholderTextColor={placeholder}
+                keyboardType="number-pad"
+                autoComplete="one-time-code"
+                textContentType="oneTimeCode"
+                maxLength={10}
+                className={input}
+              />
+            </View>
+            <Divider />
           </View>
-          <Divider />
-          <View className="gap-1 py-3">
-            <Text variant="label" tone="muted">
-              Email *
-            </Text>
-            <TextInput
-              value={email}
-              onChangeText={(value) => {
-                setEmail(value);
-                setShown('');
-              }}
-              placeholder="you@example.com"
-              placeholderTextColor={placeholder}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoComplete="email"
-              className={input}
-            />
+        ) : (
+          <View>
+            <Divider />
+            <View className="gap-1 py-3">
+              <Text variant="label" tone="muted">
+                Name *
+              </Text>
+              <TextInput
+                value={name}
+                onChangeText={(value) => {
+                  setName(value);
+                  setShown('');
+                }}
+                placeholder="What should we call you?"
+                placeholderTextColor={placeholder}
+                autoComplete="name"
+                className={input}
+              />
+            </View>
+            <Divider />
+            <View className="gap-1 py-3">
+              <Text variant="label" tone="muted">
+                Email *
+              </Text>
+              <TextInput
+                value={email}
+                onChangeText={(value) => {
+                  setEmail(value);
+                  setShown('');
+                }}
+                placeholder="you@example.com"
+                placeholderTextColor={placeholder}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                className={input}
+              />
+            </View>
+            <Divider />
           </View>
-          <Divider />
-        </View>
+        )}
       </View>
 
       <View className="gap-2">
@@ -96,14 +152,26 @@ export function SignInScreen() {
         ) : null}
         <Button
           size="lg"
-          label="Continue"
-          disabled={Boolean(reason)}
-          onPressDisabled={() => setShown(reason)}
-          onPress={submit}
+          label={step === 'code' ? 'Sign in' : 'Continue'}
+          disabled={Boolean(reason) || busy}
+          onPressDisabled={() => setShown(busy ? 'One moment' : reason)}
+          onPress={() => void submit()}
         />
-        <Text variant="caption" tone="subtle" className="text-center">
-          Sample: no account is created yet.
-        </Text>
+        {step === 'code' ? (
+          <Button
+            variant="secondary"
+            label="Use a different email"
+            onPress={() => {
+              setStep('details');
+              setCode('');
+              setShown('');
+            }}
+          />
+        ) : (
+          <Text variant="caption" tone="subtle" className="text-center">
+            {"We'll email you a code. No password."}
+          </Text>
+        )}
       </View>
     </KeyboardAvoidingView>
   );
