@@ -53,10 +53,10 @@ Settled in prototypes, to add to the design system at the next sync:
 | Frontend conventions and code checks | done | `frontend-conventions.md`; typecheck, lint, token rule, Prettier, Jest |
 | Design library: first components (`src/ui`) | done | Text, Icon, Button, IconButton, Badge (glass), Avatar, Divider; merged 2026-12-11 |
 | Tab bar shell: Home, Saves, Profile | done | Floating pill tab bar; merged 2026-12-12 |
-| Data layer on sample data, shared viewer state | done | `src/data/`; swaps to Supabase later |
+| Data layer on Supabase, shared viewer state | done | `src/data/source.ts`: Supabase in the app, sample data in tests and the web preview |
 | Test suites: screen, accessibility, visual, design rules, size budget | done | 210 screen tests, 32 visual checks (light and dark); `npm run check`, `npm run test:e2e` |
 | Design reviews (visual, product, accessibility) | done | First round 2026-12-12; fixes and owner decisions applied (`design-system.md` section 13) |
-| Backend accounts: Supabase, Mux, Stripe | in progress | Supabase connected (ljgnbqcrkiwjvvelshoc); Mux and Stripe are Muse tasks |
+| Backend accounts: Supabase, Mux, Stripe | done | Supabase ljgnbqcrkiwjvvelshoc; Stripe sandbox "Salt sandbox"; Mux development token and signing key |
 
 ## Screens (design, then build, one at a time)
 | Screen | Design | Build |
@@ -81,13 +81,13 @@ Settled in prototypes, to add to the design system at the next sync:
 ## Backend features
 | Feature | Status |
 |---|---|
-| Auth | in progress |
+| Auth | done (email code; Apple and Google later) |
 | Data model and access rules | done |
-| Video upload and signed playback (Mux) | not started |
-| Web checkout and creator payouts (Stripe) | not started |
+| Video upload and signed playback (Mux) | in progress (temporary Supabase storage; Mux keys in place) |
+| Web checkout and creator payouts (Stripe) | in progress (pretend checkout on the server; plan in `docs/stripe-plan.md`) |
 | Webhooks | not started |
 | Notifications | not started |
-| Search | not started |
+| Search | done |
 | Web pages for SEO | not started |
 | Moderation basics (reports, takedown) | not started |
 

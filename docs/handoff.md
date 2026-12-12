@@ -25,11 +25,22 @@ subscription price, salt keeps 10%. Freemium for viewers. Brief: `docs/product-b
   a1cc5c8e-70a9-4746-bb25-c0fdd5caea4a (upload the JSON, point dataset `datasets/progress` at it).
 
 ## Current state (updated 2026-12-12)
-- Every MVP screen is built on sample data on `feature/app-shell`: Home, recipe player with
+- Every MVP screen is built (merged to main): Home, recipe player with
   paywall, recipe and comments sheets, subscribe, cook mode, creator page, search, Saves, Profile,
   sign-in, and recipe creation. Tests: `npm run check` (210) and `npm run test:e2e` (32 visual).
   Design rules from the first design review are in `design-system.md` section 13.
-- Next: backend (Supabase auth and data, Mux video, Stripe checkout and payouts).
+- Backend (branch `feature/backend`): Supabase schema and access rules in `supabase/migrations`
+  (intro chapter free; other steps need a free recipe, ownership or a subscription; counters by
+  triggers). Demo content from `src/data/sample.ts` via `scripts/seed-sql.ts`; remove before launch
+  with `delete from public.profiles where demo;`. The app reads Supabase through
+  `src/data/source.ts` (sample data in tests, e2e and the web preview via `EXPO_PUBLIC_DATA=sample`).
+  Email-code sign-in (the owner edits the Magic link and Confirm signup templates to show
+  `{{ .Token }}`). `subscribe` edge function = pretend checkout; `PAYMENTS=stripe` turns it off.
+  Videos go to the public `videos` bucket until Mux (paid files readable by link until then).
+- Next: Stripe per `docs/stripe-plan.md` (sandbox account acct_1UlsDNRpdo8KFZms, Stripe connector
+  connected), then Mux upload and signed playback (secrets MUX_TOKEN_ID, MUX_TOKEN_SECRET,
+  MUX_SIGNING_KEY_ID, MUX_SIGNING_KEY_PRIVATE in Supabase), then a real email sender before launch.
+- This session's shell can't reach *.supabase.co; use the Supabase connector for SQL and deploys.
 - Supabase project ref: `ljgnbqcrkiwjvvelshoc`. The Supabase MCP server is configured in `.mcp.json`
   (each person authenticates it with `/mcp` in a terminal session); in the Claude app, use the
   Supabase connector.
