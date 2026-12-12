@@ -1,0 +1,26 @@
+[
+  {
+    "id": "01a26976-c578-7962-bc80-5e8a5a4f94b8",
+    "createdAt": "2026-12-12T08:55:21.208Z",
+    "group": "218cbe96-3be5-4193-87c1-c580721e2114",
+    "branch": "preview",
+    "message": "Merge branch 'main' into feature/app-shell",
+    "runtimeVersion": "exposdk:58.0.0",
+    "platform": "android",
+    "manifestPermalink": "https://u.expo.dev/update/01a26976-c578-7962-bc80-5e8a5a4f94b8",
+    "isRollBackToEmbedded": false,
+    "gitCommitHash": "5e5f22e96e37c825150c0ac9d98a25446ec60bb8"
+  },
+  {
+    "id": "01a26976-c578-7050-b599-15c0be60bd01",
+    "createdAt": "2026-12-12T08:55:21.208Z",
+    "group": "218cbe96-3be5-4193-87c1-c580721e2114",
+    "branch": "preview",
+    "message": "Merge branch 'main' into feature/app-shell",
+    "runtimeVersion": "exposdk:58.0.0",
+    "platform": "ios",
+    "manifestPermalink": "https://u.expo.dev/update/01a26976-c578-7050-b599-15c0be60bd01",
+    "isRollBackToEmbedded": false,
+    "gitCommitHash": "5e5f22e96e37c825150c0ac9d98a25446ec60bb8"
+  }
+]
