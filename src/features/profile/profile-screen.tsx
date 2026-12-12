@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -25,6 +26,7 @@ export function ProfileScreen() {
   const payoutsReady = useMe((m) => m.payoutsReady);
   const subscriptions = useMe((m) => m.subscriptions);
   const setUpPayouts = useMe((m) => m.setUpPayouts);
+  const [payoutsBusy, setPayoutsBusy] = useState(false);
   const signOut = useMe((m) => m.signOut);
   const myId = useMe((m) => m.id);
   const { data: recipes = [] } = useCreatorRecipes(myId);
@@ -114,7 +116,13 @@ export function ProfileScreen() {
                     size="sm"
                     variant="secondary"
                     className="self-start"
-                    onPress={() => void setUpPayouts().catch(() => undefined)}
+                    loading={payoutsBusy}
+                    onPress={() => {
+                      setPayoutsBusy(true);
+                      void setUpPayouts()
+                        .catch(() => undefined)
+                        .finally(() => setPayoutsBusy(false));
+                    }}
                   />
                 )}
               </View>

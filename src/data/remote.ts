@@ -184,8 +184,10 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
   let video_path: string | null = null;
   if (input.media.uri) {
     const file = await fetch(input.media.uri);
-    const type = file.headers.get('content-type') ?? 'video/mp4';
-    video_path = `${uid}/${Date.now()}.${type.includes('quicktime') ? 'mov' : 'mp4'}`;
+    // Local files report no content type; the extension says what it is.
+    const ext = input.media.uri.split('?')[0].split('.').pop()?.toLowerCase();
+    const [type, suffix] = ext === 'mov' ? ['video/quicktime', 'mov'] : ['video/mp4', 'mp4'];
+    video_path = `${uid}/${Date.now()}.${suffix}`;
     must(
       await db()
         .storage.from('videos')

@@ -23,6 +23,7 @@ export function SubscribeScreen() {
   const me = useMe();
   const [plan, setPlan] = useState<'month' | 'year'>('month');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   if (!creator) return <View className="flex-1 bg-background" />;
 
   const subscribed = me.subscriptions.includes(id);
@@ -40,11 +41,15 @@ export function SubscribeScreen() {
     },
   ];
   // Closes once the server confirms; a failure stays here and says so.
-  const done = (action: () => Promise<void>) => () =>
-    void action().then(
-      () => router.back(),
-      () => setError("That didn't go through. Try again."),
-    );
+  const done = (action: () => Promise<void>) => () => {
+    setBusy(true);
+    void action()
+      .finally(() => setBusy(false))
+      .then(
+        () => router.back(),
+        () => setError("That didn't go through. Try again."),
+      );
+  };
 
   return (
     <View
@@ -72,6 +77,7 @@ export function SubscribeScreen() {
             variant="secondary"
             label="Cancel subscription"
             confirmLabel="Tap again to cancel"
+            loading={busy}
             onConfirm={done(() => me.unsubscribe(id))}
           />
           {error ? (
@@ -103,7 +109,12 @@ export function SubscribeScreen() {
           ))}
           <Divider />
           <View className="gap-2 px-5 pt-4">
-            <Button size="lg" label="Subscribe" onPress={done(() => me.subscribe(id, plan))} />
+            <Button
+              size="lg"
+              label="Subscribe"
+              loading={busy}
+              onPress={done(() => me.subscribe(id, plan))}
+            />
             {error ? (
               <Text variant="label" tone="muted" className="text-center">
                 {error}

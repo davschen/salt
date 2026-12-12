@@ -153,8 +153,9 @@ export function SignInScreen() {
         <Button
           size="lg"
           label={step === 'code' ? 'Sign in' : 'Continue'}
-          disabled={Boolean(reason) || busy}
-          onPressDisabled={() => setShown(busy ? 'One moment' : reason)}
+          disabled={Boolean(reason)}
+          loading={busy}
+          onPressDisabled={() => setShown(reason)}
           onPress={() => void submit()}
         />
         {step === 'code' ? (

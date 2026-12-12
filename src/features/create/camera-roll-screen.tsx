@@ -42,6 +42,8 @@ export function CameraRollScreen() {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['videos'],
       quality: 1,
+      // 720p keeps typical clips under the upload limit until videos go to Mux.
+      videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720,
     });
     const asset = result.canceled ? null : result.assets[0];
     if (!asset) return;

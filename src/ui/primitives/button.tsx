@@ -1,8 +1,9 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { Pressable, type PressableProps } from 'react-native';
+import { ActivityIndicator, Pressable, View, type PressableProps } from 'react-native';
+import { useCSSVariable } from 'uniwind';
 
 import { opticalPadding } from '../optical';
-import { Icon, type IconSize } from './icon';
+import { Icon, TONE_VAR, type IconSize } from './icon';
 import { Text, type TextTone } from './text';
 
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -34,6 +35,11 @@ export type ButtonProps = Omit<PressableProps, 'children' | 'disabled'> & {
    */
   disabled?: boolean;
   onPressDisabled?: () => void;
+  /**
+   * Waiting on the server: same shape, fill and width; a spinner in the label's color replaces the
+   * label, taps are ignored, and screen readers hear "busy".
+   */
+  loading?: boolean;
   /** Layout classes only (margins, self alignment, width). */
   className?: string;
 };
@@ -46,6 +52,7 @@ export function Button({
   disabled = false,
   onPress,
   onPressDisabled,
+  loading = false,
   className,
   ...rest
 }: ButtonProps) {
@@ -53,20 +60,32 @@ export function Button({
   const v = disabled
     ? { box: 'bg-secondary border-secondary-subtle', tone: 'subtle' as const }
     : VARIANT[variant];
+  const spinner = useCSSVariable(TONE_VAR[v.tone]) as string | undefined;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      onPress={disabled ? onPressDisabled : onPress}
+      accessibilityLabel={label}
+      accessibilityState={{ disabled, busy: loading }}
+      onPress={loading ? undefined : disabled ? onPressDisabled : onPress}
       // Small buttons are 36 tall; the hit area reaches 44.
       hitSlop={size === 'sm' ? 4 : undefined}
       className={`flex-row items-center justify-center gap-1.5 rounded-full border ${s.box} ${v.box} ${className ?? ''}`}
       style={{ paddingLeft: icon ? opticalPadding(s.pad, s.icon) : s.pad, paddingRight: s.pad }}
       {...rest}>
-      {icon ? <Icon icon={icon} size={s.icon} tone={v.tone} /> : null}
-      <Text variant={s.text} tone={v.tone}>
-        {label}
-      </Text>
+      {/* The label stays laid out (hidden) while loading, so the button keeps its width. */}
+      <View
+        className={`flex-row items-center gap-1.5 ${loading ? 'opacity-0' : ''}`}
+        importantForAccessibility={loading ? 'no-hide-descendants' : 'auto'}>
+        {icon ? <Icon icon={icon} size={s.icon} tone={v.tone} /> : null}
+        <Text variant={s.text} tone={v.tone}>
+          {label}
+        </Text>
+      </View>
+      {loading ? (
+        <View className="absolute inset-0 items-center justify-center">
+          <ActivityIndicator color={spinner} />
+        </View>
+      ) : null}
     </Pressable>
   );
 }

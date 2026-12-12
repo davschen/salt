@@ -206,6 +206,12 @@ the same as the icon-less version.
 - Build this into the shared padding logic of any component that takes an icon, so no screen
   ever hand-tunes it.
 
+### 7b. Loading (buttons that wait on the server)
+
+Same shape, fill and width as the button at rest. A spinner in the label's color replaces the label
+(the label stays laid out, invisible, so nothing shifts). Taps are ignored while loading, and
+screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payouts.
+
 ### 8. Disabled states (one rule, everywhere, forever)
 - **Look:** a disabled control keeps its shape and size, so nothing shifts when it turns on. It
   takes the `secondary` fill with `secondary-subtle` border, and its label and icon turn

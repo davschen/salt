@@ -45,6 +45,7 @@ export function DetailsScreen() {
   const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
   const [why, setWhy] = useState('');
   const [payoutsSheet, setPayoutsSheet] = useState(false);
+  const [payoutsBusy, setPayoutsBusy] = useState(false);
 
   if (!draft.clip) return null;
   const media = draft.clip;
@@ -240,7 +241,8 @@ export function DetailsScreen() {
           </Text>
         ) : null}
         <Button
-          label={publish.isPending ? 'Publishing…' : 'Publish'}
+          label="Publish"
+          loading={publish.isPending}
           size="lg"
           disabled={Boolean(reason)}
           onPressDisabled={submit}
@@ -258,15 +260,19 @@ export function DetailsScreen() {
           </Text>
           <Button
             label="Continue to Stripe"
-            onPress={() =>
-              void setUpPayouts().then(
-                (ready) => {
-                  setPayoutsSheet(false);
-                  setWhy(ready ? '' : 'Payouts are not finished yet');
-                },
-                () => setWhy("Couldn't reach Stripe. Try again."),
-              )
-            }
+            loading={payoutsBusy}
+            onPress={() => {
+              setPayoutsBusy(true);
+              void setUpPayouts()
+                .finally(() => setPayoutsBusy(false))
+                .then(
+                  (ready) => {
+                    setPayoutsSheet(false);
+                    setWhy(ready ? '' : 'Payouts are not finished yet');
+                  },
+                  () => setWhy("Couldn't reach Stripe. Try again."),
+                );
+            }}
           />
         </View>
       </Sheet>
