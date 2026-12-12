@@ -36,7 +36,7 @@ type RecipeRow = {
 };
 
 const PROFILE = 'id,name,bio,price_cents,photo_url,subscribers_count';
-const RECIPE = `id,title,description,access,pick,serves,intro,video_path,duration,hue,likes_count,saves_count,cooks_count,posted_at,creator:profiles(${PROFILE}),chapters(position,start,text,ingredients)`;
+const RECIPE = `id,title,description,access,pick,serves,intro,video_path,duration,hue,likes_count,saves_count,cooks_count,posted_at,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients)`;
 
 const toCreator = (p: ProfileRow): Creator => ({
   id: p.id,

@@ -59,19 +59,29 @@ export function DetailsScreen() {
       if (reason === 'Set up payouts first') setPayoutsSheet(true);
       return;
     }
-    const published = await publish.mutateAsync({
-      title: draft.title,
-      description: draft.description,
-      access: draft.access,
-      serves: draft.serves,
-      intro: draft.intro,
-      media,
-      chapters: list.map((c) => ({
-        start: c.start,
-        text: draft.text[c.key] ?? '',
-        ingredients: parseIngredients(draft.ingredients[c.key] ?? ''),
-      })),
-    });
+    let published;
+    try {
+      published = await publish.mutateAsync({
+        title: draft.title,
+        description: draft.description,
+        access: draft.access,
+        serves: draft.serves,
+        intro: draft.intro,
+        media,
+        chapters: list.map((c) => ({
+          start: c.start,
+          text: draft.text[c.key] ?? '',
+          ingredients: parseIngredients(draft.ingredients[c.key] ?? ''),
+        })),
+      });
+    } catch (e) {
+      const signedOut = e instanceof Error && e.message === 'Sign in first';
+      setWhy(
+        signedOut ? 'Sign in to publish' : "Couldn't publish. Check your connection and try again.",
+      );
+      if (signedOut) router.push('/sign-in');
+      return;
+    }
     draft.reset();
     // Land on the new recipe, playing, so the creator sees it exists and can share it.
     router.dismissTo('/');

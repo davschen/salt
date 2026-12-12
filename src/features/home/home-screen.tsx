@@ -1,3 +1,4 @@
+import { useSignedIn } from '@/lib/use-signed-in';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { SectionList, View } from 'react-native';
@@ -21,7 +22,8 @@ export function HomeScreen() {
   const [cooksFor, setCooksFor] = useState<Recipe | null>(null);
   const [scrolled, setScrolled] = useState(false);
 
-  const newRecipe = () => router.push('/create');
+  const guard = useSignedIn();
+  const newRecipe = guard(() => router.push('/create'));
   const sections = data
     ? [
         { title: 'Salt picks', data: data.picks },
