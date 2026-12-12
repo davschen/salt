@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Salt prototype: recipe view</title>
+<meta name="claude:search" content="A clickable phone prototype of a recipe app's recipe page. A full-screen cooking video plays with the current chapter's one-line description, a chapter bar to jump between steps, like, comment and save buttons, and a sheet that slides up with the ingredients and steps. Cream and espresso palette with big serif capitals, light and dark.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: salt's own app. IDEA: a recipe is its video; the words ride on top. PICTURE: the full-screen player.
+   COLOUR and TYPE: Gallery tokens, video UI always dark; sheets follow the app theme. LAYOUT: one phone. */
+:root{color-scheme:light dark;--sans:Inter,system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.tok{--bg:light-dark(#F4ECE0,#1A1613);--bg-s:light-dark(#E6DED3,#26221E);--bg-x:light-dark(#C4BCB3,#4A4641);
+--sf:light-dark(#FBF6EE,#241F1B);--sf-s:light-dark(#EDE8E1,#2E2924);--sf-x:light-dark(#C9C4BE,#514C46);
+--sc:light-dark(#DDD6CC,#332C26);--sc-s:light-dark(#D0C9C0,#3C352E);--sc-x:light-dark(#B0A9A1,#5D564E);
+--ac:light-dark(#4A3426,#E9DFD1);--ac-s:light-dark(#3F2C21,#DDD2C4);--ac-x:light-dark(#715F51,#AFA193);
+--tx:light-dark(#1F1A17,#F4ECE0);--mu:light-dark(#5A524C,#CFC6BB);--sb:light-dark(#6B635C,#A39A90);
+--on-ac:light-dark(#F4ECE0,#2A211B);--on-sc:light-dark(#1F1A17,#F4ECE0);
+--sh:light-dark(0 -8px 32px rgba(31,26,23,.14),0 0 #0000);color:var(--tx)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{overflow:hidden;overscroll-behavior:none;background:light-dark(#E6DED3,#26221E);font:400 16px/22px var(--sans);letter-spacing:-.48px;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.phone{position:relative;margin:0 auto;width:100%;max-width:430px;height:100dvh;overflow:hidden;background:#120E0B}
+@media (min-width:600px) and (min-height:900px){.phone{width:390px;height:844px;margin-top:max(24px,calc(50vh - 422px));border-radius:44px}}
+p,h1,h2{margin:0}
+.t{font-family:var(--serif);font-weight:400;margin-left:-.045em;font-size:44px;line-height:42px;letter-spacing:-1.3px;text-transform:uppercase;text-wrap:balance}
+.h{font-weight:500;font-size:24px;line-height:30px;letter-spacing:-1px}
+.sh{font-weight:500;font-size:20px;line-height:24px;letter-spacing:-1px}
+.bs{font-weight:500}
+.l{font-weight:600;font-size:14px;line-height:18px;letter-spacing:-.28px}
+.c{font-size:13px;line-height:17px;letter-spacing:-.13px;color:var(--sb)}
+.mu{color:var(--mu)}
+.stack{display:flex;flex-direction:column}.g1{gap:4px}.g2{gap:8px}.g3{gap:12px}
+.row{display:flex;align-items:center;gap:8px}.grow{flex:1}
+.btn{font:500 17px/1 var(--sans);letter-spacing:-.5px;height:52px;padding:0 22px;border-radius:999px;border:1px solid;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;white-space:nowrap}
+.btn.sm{height:36px;padding:0 14px;font-size:14px;letter-spacing:-.28px;gap:6px}.btn.sm.ico{padding-left:12.7px}
+.btn.lg{height:60px;padding:0 26px;font-size:18px}
+.pri{background:var(--ac);color:var(--on-ac);border-color:var(--ac-s)}
+.sec{background:var(--sc);color:var(--on-sc);border-color:var(--sc-s)}
+.iconbtn{width:36px;height:36px;padding:0;border:1px solid var(--sc-s);background:var(--sc);color:var(--on-sc);display:grid;place-items:center;cursor:pointer;border-radius:999px;flex:none;position:relative}
+.iconbtn::after{content:"";position:absolute;inset:-4px}
+.btn:focus-visible,.iconbtn:focus-visible,.act:focus-visible{outline:2px solid var(--ac-x);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* Icon scale: four sizes. Every icon is drawn on a 24 grid with a 1.5 stroke, so the stroke scales with size (16→1px, 20→1.25, 24→1.5, 28→1.75) */
+svg.i.s16{width:16px;height:16px}svg.i.s24{width:24px;height:24px}svg.i.s28{width:28px;height:28px}
+.note{font-size:11px;line-height:14px;color:var(--sb);letter-spacing:0}
+</style>
+
+<div class="phone" id="app">
+<style>
+/* Player: always the dark token set */
+.player{position:absolute;inset:0;color-scheme:dark}
+.media,.sample{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sample{background:radial-gradient(120% 70% at 30% 20%,#C98B4E,transparent 60%),radial-gradient(90% 60% at 80% 90%,#6E3B1F,transparent 70%),linear-gradient(#8A5A34,#3B2416)}
+.sample b{position:absolute;left:50%;top:34%;width:52%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--r,0deg));border-radius:50%;background:radial-gradient(circle at 40% 35%,#F2D7A6,#C47A3A 55%,#5B3018);box-shadow:0 0 0 10px rgba(30,20,12,.35)}
+.tap{position:absolute;inset:0;background:none;border:0;cursor:pointer}
+.shade{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(transparent,rgba(18,14,11,.7) 34%,rgba(18,14,11,.94));pointer-events:none}
+.vtop{position:absolute;left:20px;right:20px;top:calc(env(safe-area-inset-top) + 14px);display:flex;align-items:center;gap:8px}
+.vtop .btn,.vtop .iconbtn,.rail .iconbtn{box-shadow:0 4px 24px rgba(18,14,11,.4)}
+/* Floating icon buttons (on video) carry a larger icon */
+.vtop .iconbtn svg.i{width:24px;height:24px}.rail .iconbtn svg.i{width:28px;height:28px}
+.pz{position:absolute;left:50%;top:34%;width:56px;height:56px;margin:-28px 0 0 -28px;display:grid;place-items:center;color:#F4ECE0;opacity:0;transition:opacity .15s;pointer-events:none;filter:drop-shadow(0 6px 28px rgba(18,14,11,.35))}
+.pz svg{width:48px;height:48px;margin-left:6px;fill:currentColor;stroke:currentColor;stroke-width:3;stroke-linejoin:round}
+.paused .pz{opacity:1}
+/* Right rail: like, comment, save */
+.rail{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom) + 292px);display:flex;flex-direction:column;gap:16px;align-items:center}
+.act{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;color:var(--tx);cursor:pointer;font:600 12px/16px var(--sans);letter-spacing:-.24px}
+.act .iconbtn{width:44px;height:44px}
+.act[aria-pressed=true] .iconbtn{background:var(--ac);color:var(--on-ac);border-color:var(--ac-s)}
+.act[aria-pressed=true] svg.i{fill:currentColor}
+/* Bottom overlay */
+.over{position:absolute;left:0;right:0;bottom:0;padding:0 20px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:14px}
+.who{display:flex;align-items:center;gap:10px}
+/* Avatar (design system component): a circle with the person's photo, or their initials in the
+   display serif on the secondary fill with its subtle border. Sizes: xs 24, sm 32, md 40, lg 64, xl 96. */
+.avatar{--s:32px;width:var(--s);height:var(--s);border-radius:999px;flex:none;display:grid;place-items:center;overflow:hidden;background:var(--sc);border:1px solid var(--sc-s);color:var(--on-sc);font-family:var(--serif);font-weight:400;font-size:calc(var(--s) * .5);line-height:1;letter-spacing:-.02em;text-transform:uppercase;padding-top:calc(var(--s) * .06)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.xs{--s:24px}.avatar.sm{--s:32px}.avatar.md{--s:40px}.avatar.lg{--s:64px}.avatar.xl{--s:96px}
+.title-wrap{padding-right:64px}
+.cap{min-height:72px}
+.cap .lab{font:600 13px/17px var(--sans);letter-spacing:-.13px;color:var(--mu);margin-bottom:2px}
+.cap .say{font:500 20px/24px var(--sans);letter-spacing:-1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Chapter bar: one piece per chapter, the playing one thicker */
+.bar{display:flex;gap:3px;align-items:center;height:20px;cursor:pointer;touch-action:none}
+.bar i{flex:1;height:4px;border-radius:999px;background:rgba(244,236,224,.3);position:relative;overflow:hidden}
+.bar i.on{height:6px}
+.bar i b{position:absolute;left:0;top:0;bottom:0;background:#F4ECE0;border-radius:999px}
+.bar i.done{background:rgba(244,236,224,.62)}
+.cta{display:flex;align-items:center;gap:8px}
+.handle{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--mu);font:600 13px/17px var(--sans);letter-spacing:-.13px;cursor:pointer;padding:6px 0 0}
+.handle i{width:36px;height:5px;border-radius:999px;background:rgba(244,236,224,.4)}
+/* Sheets: real layers, app theme, shadow in light mode */
+.scrim{position:absolute;inset:0;background:rgba(20,14,10,.42);opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);border-radius:28px 28px 0 0;border-top:1px solid var(--bg-s);box-shadow:var(--sh);transform:translateY(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.open .scrim{opacity:1;pointer-events:auto}.open .sheet{transform:none}
+.grab{padding:10px 0 4px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.grab i{width:36px;height:5px;border-radius:999px;background:var(--bg-x)}
+.sheet .body{overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+.sheet .pad{padding:8px 20px 16px}
+.hr{height:1px;background:var(--bg-x)}
+.sec-h{padding:16px 20px 8px}
+.ing{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;padding:12px 20px}
+.ing .q{font-variant-numeric:tabular-nums;color:var(--mu)}
+.ing+.ing{border-top:1px solid var(--bg-s)}
+.stp{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:14px 20px;width:100%;text-align:left;background:none;border:0;font:inherit;color:inherit;cursor:pointer}
+.stp .tm{font:500 14px/22px var(--sans);letter-spacing:-.28px;color:var(--mu);font-variant-numeric:tabular-nums}
+.stp.now .tm{color:var(--tx)}
+.stp.now{background:var(--bg-s)}
+.serves{display:flex;align-items:center;gap:10px}
+.serves output{min-width:20px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
+.cm{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:12px 20px}
+.cm+.cm{border-top:1px solid var(--bg-s)}
+.made{display:flex;gap:8px;overflow-x:auto;padding:0 20px 12px;scroll-snap-type:x mandatory}
+.made span{flex:none;width:84px;aspect-ratio:3/4;border-radius:14px;scroll-snap-align:start;background:linear-gradient(160deg,#C88A52,#6B3A1E)}
+.compose{display:flex;gap:8px;align-items:center;padding:12px 20px;border-top:1px solid var(--bg-x)}
+.compose input{flex:1;height:44px;border-radius:999px;border:1px solid var(--sf-s);background:var(--sf);color:var(--tx);padding:0 16px;font:400 16px/22px var(--sans);letter-spacing:-.48px;outline:none}
+.toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:9;max-width:calc(100% - 40px);background:var(--sc);color:var(--on-sc);border:1px solid var(--sc-s);border-radius:999px;padding:9px 16px;font:500 14px/18px var(--sans);letter-spacing:-.28px;white-space:nowrap;color-scheme:dark;animation:t .2s ease}
+@keyframes t{from{opacity:0;transform:translate(-50%,-6px)}}
+</style>
+
+<div class="player tok paused" id="player">
+  <div class="sample"><b id="pan"></b></div>
+  <button class="tap" id="tap" aria-label="Play or pause"></button>
+  <span class="pz" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>
+  <div class="shade"></div>
+  <div class="vtop"><button class="iconbtn" data-act="back" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><span class="grow"></span>
+    <span class="note" style="color:#CFC6BB;text-shadow:0 1px 6px rgba(0,0,0,.5)">Sample recipe</span></div>
+  <div class="rail">
+    <button class="act" data-act="like" aria-pressed="false" aria-label="Like"><span class="iconbtn"><svg class="i" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg></span><span id="likes">34</span></button>
+    <button class="act" data-act="comments" aria-label="Comments"><span class="iconbtn"><svg class="i" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><span>3</span></button>
+    <button class="act" data-act="save" aria-pressed="false" aria-label="Save"><span class="iconbtn"><svg class="i" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg></span><span id="saves">11</span></button>
+  </div>
+  <div class="over">
+    <div class="title-wrap stack g2">
+      <div class="who"><span class="avatar sm" aria-hidden="true">MK</span><p class="l">Maria's kitchen</p><button class="btn sm sec" data-act="follow" id="follow">Follow</button></div>
+      <h1 class="t" id="title"></h1>
+    </div>
+    <div class="cap" aria-live="polite"><p class="lab" id="clab"></p><p class="say" id="csay"></p></div>
+    <div class="bar" id="bar" role="slider" aria-label="Chapters"></div>
+    <div class="cta"><button class="btn sm pri ico" data-act="cook"><svg class="i s16" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>Start cooking</button><span class="grow"></span>
+      <button class="handle" data-act="recipe" id="handle"><i></i>Recipe</button><span class="grow"></span><span style="width:126px"></span></div>
+  </div>
+</div>
+
+<div class="tok" id="recipeSheet"><div class="scrim" data-act="closeSheets"></div><div class="sheet" role="dialog" aria-label="Recipe">
+  <div class="grab" data-drag><i></i></div><div class="body" id="recipeBody"></div></div></div>
+<div class="tok" id="commentSheet"><div class="scrim" data-act="closeSheets"></div><div class="sheet" role="dialog" aria-label="Comments">
+  <div class="grab" data-drag><i></i></div><div class="body" id="commentBody"></div>
+  <form class="compose" id="cform"><input id="cin" placeholder="Add a comment" maxlength="200" aria-label="Add a comment"><button class="btn sm pri" type="submit">Post</button></form></div></div>
+</div>
+
+<script>
+{
+/* Sample recipe, in exactly the shape the creation flow produces: intro sentence, chapters with one line and optional ingredients */
+const R={title:'Crispy garlic chicken',desc:'Weeknight chicken with skin like glass and a pan sauce that makes itself.',serves:4,dur:204,
+  chapters:[
+    {t:0,name:'Intro',say:'Salt the thighs, crisp them skin-down in a cold pan, then baste with garlic, thyme and lemon.'},
+    {t:18,name:'Step 1',say:'Pat the thighs dry and salt them well.',ings:[['6','','bone-in chicken thighs'],['1½','tsp','kosher salt']]},
+    {t:52,name:'Step 2',say:'Lay them skin-down in a cold pan and leave them alone until crackly.',ings:[['1','tbsp','olive oil']]},
+    {t:110,name:'Step 3',say:'Flip, add smashed garlic and thyme, and spoon the fat over.',ings:[['1','head','garlic'],['4','sprigs','thyme']]},
+    {t:160,name:'Step 4',say:'Squeeze the lemon over and let it rest before serving.',ings:[['1','','lemon']]}]};
+const COMMENTS=[['Ana','Made this twice this week. The cold pan trick is everything.'],['Theo','Would boneless work if I cut the time?'],['Priya','The baste at step 3 is so satisfying to watch.']];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+/* Avatar: photo when there is one, otherwise initials: two ("Maria's kitchen" -> MK), one at xs */
+const initials=(n,k=2)=>String(n).replace(/'s\b/gi,'').split(/\s+/).filter(Boolean).slice(0,k).map(w=>w[0]).join('');
+const avatar=(name,size='sm',photo)=>`<span class="avatar ${size}" aria-hidden="true">${photo?`<img src="${photo}" alt="">`:esc(initials(name,size==='xs'?1:2))}</span>`;
+const $=id=>document.getElementById(id),app=$('app'),player=$('player');
+const cs=R.chapters.map((c,i)=>({...c,end:R.chapters[i+1]?.t??R.dur}));
+let t=0,playing=false,raf=0,last=0,cur=-1,serves=R.serves;
+$('title').textContent=R.title;
+$('bar').innerHTML=cs.map((c,i)=>`<i data-k="${i}" style="flex:${c.end-c.t}"><b></b></i>`).join('');
+
+function idx(){let k=0;cs.forEach((c,i)=>{if(t>=c.t)k=i});return k}
+function tick(){
+  const k=idx();$('pan').style.setProperty('--r',t*12+'deg');
+  $('bar').querySelectorAll('i').forEach((el,i)=>{el.classList.toggle('on',i===k);el.classList.toggle('done',i<k);
+    el.querySelector('b').style.width=i===k?((t-cs[i].t)/(cs[i].end-cs[i].t)*100)+'%':'0'});
+  if(k!==cur){cur=k;$('clab').textContent=cs[k].name;$('csay').textContent=cs[k].say;
+    document.querySelectorAll('.stp').forEach((s,i)=>s.classList.toggle('now',i===k))}
+}
+function play(){if(playing){stop();return}playing=true;player.classList.remove('paused');last=performance.now();
+  const loop=n=>{t+=(n-last)/1000;last=n;if(t>=R.dur)t=0;tick();raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
+function stop(){playing=false;cancelAnimationFrame(raf);player.classList.add('paused')}
+function seek(x){t=Math.max(0,Math.min(R.dur-.1,x));cur=-1;tick()}
+
+/* Chapter bar: tap a piece to jump to the start of that chapter */
+$('bar').addEventListener('click',e=>{const p=e.target.closest('i');if(p){seek(cs[+p.dataset.k].t+.01);if(!playing)play()}});
+
+/* Recipe sheet: everything, in order */
+function recipeBody(){
+  const all=cs.flatMap(c=>(c.ings||[]).map(g=>g));
+  const scale=q=>{if(!q)return '';const n=parseFloat(q.replace('½','.5'));if(isNaN(n))return q;const v=n*serves/R.serves;return (Math.round(v*4)/4).toString().replace('.5','½').replace('.25','¼').replace('.75','¾').replace(/^0(?=[½¼¾])/,'')};
+  return `<div class="pad stack g3"><h2 class="t">${esc(R.title)}</h2><div class="who">${avatar("Maria's kitchen","sm")}<p class="l">Maria's kitchen</p></div>
+      <p class="mu">${esc(R.desc)}</p></div>
+    <div class="hr"></div>
+    <div class="sec-h stack g1"><p class="l mu">The short version</p><p class="sh">${esc(cs[0].say)}</p></div>
+    <div style="height:8px"></div><div class="hr"></div>
+    <div class="sec-h row" style="justify-content:space-between"><p class="l mu">Ingredients</p>
+      <div class="serves"><span class="c">Serves</span><button class="iconbtn" data-act="srv" data-v="-1" aria-label="Fewer"><svg class="i s16" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output id="srv">${serves}</output><button class="iconbtn" data-act="srv" data-v="1" aria-label="More"><svg class="i s16" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
+    ${all.map(([q,u,n])=>`<div class="ing"><span class="q">${esc([scale(q),u].filter(Boolean).join(' '))}</span><span>${esc(n)}</span></div>`).join('')}
+    <div class="hr"></div>
+    <div class="sec-h"><p class="l mu">Steps</p></div>
+    ${cs.slice(1).map((c,i)=>`<button class="stp ${i+1===cur?'now':''}" data-act="jump" data-k="${i+1}"><span class="tm">${fmt(c.t)}</span><span class="stack g1"><span class="l">${esc(c.name)}</span><span>${esc(c.say)}</span></span></button>`).join('<div class="hr"></div>')}
+    <div class="hr"></div>
+    <div class="pad" style="padding-top:20px"><button class="btn lg pri" style="width:100%" data-act="cook">Start cooking</button></div>`;
+}
+function commentBody(){
+  return `<div class="pad"><p class="sh">${COMMENTS.length} comments</p></div>
+    <div class="sec-h" style="padding-top:0"><p class="l mu">I made this</p></div>
+    <div class="made">${[0,14].map(h=>`<span style="filter:hue-rotate(${h}deg)"></span>`).join('')}</div>
+    <div class="hr"></div>
+    ${COMMENTS.map(([n,c])=>`<div class="cm">${avatar(n,"sm")}<div class="stack g1"><span class="l">${esc(n)}</span><span>${esc(c)}</span></div></div>`).join('')}`;
+}
+function open(id){const el=$(id);(id==='recipeSheet'?$('recipeBody'):$('commentBody')).innerHTML=id==='recipeSheet'?recipeBody():commentBody();el.classList.add('open')}
+function closeAll(){document.querySelectorAll('.open').forEach(el=>el.classList.remove('open'))}
+let toastT=0;function toast(msg){document.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast tok';t.textContent=msg;app.appendChild(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),2200)}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b){if(e.target.id==='tap'&&!swiped)play();swiped=false;return}
+  const a=b.dataset.act;
+  if(a==='like'||a==='save'){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);
+    const el=$(a==='like'?'likes':'saves'),base=a==='like'?34:11,n=base+(on?1:0);el.textContent=n>=1000?(n/1000).toFixed(1)+'k':n}
+  else if(a==='follow'){const on=b.textContent==='Follow';b.textContent=on?'Following':'Follow';b.className=on?'btn sm pri':'btn sm sec'}
+  else if(a==='comments')open('commentSheet');
+  else if(a==='recipe')open('recipeSheet');
+  else if(a==='closeSheets')closeAll();
+  else if(a==='jump'){seek(cs[+b.dataset.k].t+.01);closeAll();if(!playing)play()}
+  else if(a==='srv'){serves=Math.max(1,serves+ +b.dataset.v);$('recipeBody').innerHTML=recipeBody()}
+  else if(a==='cook')toast('Cook mode gets its own prototype');
+  else if(a==='back')toast('Back goes to wherever you came from');
+});
+$('cform').addEventListener('submit',e=>{e.preventDefault();const v=$('cin').value.trim();if(!v)return;
+  COMMENTS.unshift(['You',v]);$('cin').value='';$('commentBody').innerHTML=commentBody()});
+
+/* Swipe up on the lower part of the video opens the recipe; drag a sheet's handle down to close it */
+let y0=null,swiped=false;
+player.addEventListener('pointerdown',e=>{if(e.target.closest('.bar,button:not(.tap)'))return;y0=e.clientY});
+player.addEventListener('pointerup',e=>{if(y0!=null&&y0-e.clientY>50){swiped=true;open('recipeSheet')}y0=null});
+document.querySelectorAll('[data-drag]').forEach(g=>{let s=null;const sheet=g.parentElement;
+  g.addEventListener('pointerdown',e=>{s=e.clientY;g.setPointerCapture(e.pointerId);sheet.style.transition='none'});
+  g.addEventListener('pointermove',e=>{if(s!=null)sheet.style.transform=`translateY(${Math.max(0,e.clientY-s)}px)`});
+  g.addEventListener('pointerup',e=>{sheet.style.transition='';sheet.style.transform='';if(s!=null&&e.clientY-s>80)closeAll();else if(s!=null&&Math.abs(e.clientY-s)<5)closeAll();s=null})});
+
+tick();play();
+}
+</script>
+</body>
+</html>

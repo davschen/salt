@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Salt atoms</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+.d{font-family:'Instrument Serif',serif;font-weight:400;font-size:68px;line-height:62px;letter-spacing:-2px;text-transform:uppercase;margin:0 0 0 -0.045em}
+.t{font-family:'Instrument Serif',serif;font-weight:400;font-size:44px;line-height:42px;letter-spacing:-1.3px;text-transform:uppercase;margin:0 0 0 -0.045em}
+.h{font-family:Inter,sans-serif;font-weight:500;font-size:24px;line-height:30px;letter-spacing:-1px;margin:0}
+.wm{font-family:'Instrument Serif',serif;font-weight:400;font-size:32px;line-height:30px;letter-spacing:-0.08em;margin:0 0 0 -0.045em}
+.sh{font-family:Inter,sans-serif;font-weight:500;font-size:20px;line-height:24px;letter-spacing:-1px;margin:0}
+.b{font-family:Inter,sans-serif;font-weight:400;font-size:16px;line-height:22px;letter-spacing:-0.48px;margin:0}
+.bs{font-family:Inter,sans-serif;font-weight:500;font-size:16px;line-height:22px;letter-spacing:-0.48px;margin:0}
+.l{font-family:Inter,sans-serif;font-weight:600;font-size:14px;line-height:18px;letter-spacing:-0.28px;margin:0}
+.c{font-family:Inter,sans-serif;font-weight:400;font-size:13px;line-height:17px;letter-spacing:-0.13px;margin:0}
+.btn{font-family:Inter,sans-serif;font-weight:500;font-size:16px;letter-spacing:-0.48px;border:0;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 3150px; box-sizing: border-box; padding: 48px 20px 40px; display: flex; flex-direction: column; gap: 32px; background: {{c.background}}; color: {{c.text}}">
+  <div style="display: flex; justify-content: space-between; align-items: baseline">
+    <p class="wm">salt</p>
+    <p class="c" style="color: {{c.subtle}}">Atoms · {{modeLabel}}</p>
+  </div>
+
+  <section style="display: flex; flex-direction: column; gap: 20px">
+    <div style="height: 220px; border-radius: 20px; background: {{c.secondary}}; box-shadow: inset 0 0 0 1px {{c.secondarySubtle}}; display: flex; align-items: flex-end; padding: 12px; box-sizing: border-box">
+      <span style="height: 26px; box-sizing: border-box; padding: 0 10px 0 9px; display: inline-flex; align-items: center; gap: 4px; border-radius: 9999px; background: {{c.action}}; color: {{c.onAction}}; box-shadow: inset 0 0 0 1px {{c.actionSubtle}}; font-family: Inter, sans-serif; font-weight: 600; font-size: 12px; letter-spacing: -0.24px">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+        Paid
+      </span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <p class="l" style="color: {{c.muted}}">Maria's kitchen</p>
+      <h1 class="d">Crispy garlic chicken</h1>
+      <p class="b" style="color: {{c.muted}}">Chicken thighs, lots of garlic, lemon and fresh thyme. Crispy skin in one pan.</p>
+      <p class="c" style="color: {{c.subtle}}">25 min · 142 paid recipes</p>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <button class="btn" style="flex: 1; height: 48px; padding: 0 20px 0 18.7px; background: {{c.action}}; color: {{c.onAction}}; box-shadow: inset 0 0 0 1px {{c.actionSubtle}}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+        Start cooking
+      </button>
+      <button class="btn" style="flex: 1; height: 48px; padding: 0 20px; background: {{c.secondary}}; color: {{c.onSecondary}}; box-shadow: inset 0 0 0 1px {{c.secondarySubtle}}">Follow</button>
+    </div>
+  </section>
+
+  <div style="height: 1px; margin: 0 -20px; background: {{c.backgroundStrong}}"></div>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <h2 class="sh">Typography</h2>
+    <p class="d">Display</p>
+    <p class="t">Title serif</p>
+    <p class="h">Weeknight dinners</p>
+    <p class="sh">Maria's kitchen</p>
+    <p class="b">Chicken thighs, lots of garlic, lemon and fresh thyme. Crispy skin in one pan, ready in about twenty-five minutes.</p>
+    <p class="bs">Body strong</p>
+    <p class="l" style="color: {{c.muted}}">Label</p>
+    <p class="c" style="color: {{c.subtle}}">Caption · 25 min</p>
+  </section>
+
+  <div style="height: 1px; margin: 0 -20px; background: {{c.backgroundStrong}}"></div>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <h2 class="sh">Buttons</h2>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <button class="btn" style="height: 36px; padding: 0 14px; font-size: 14px; letter-spacing: -0.28px; background: {{c.action}}; color: {{c.onAction}}; box-shadow: inset 0 0 0 1px {{c.actionSubtle}}">Small</button>
+      <button class="btn" style="height: 48px; padding: 0 20px; background: {{c.action}}; color: {{c.onAction}}; box-shadow: inset 0 0 0 1px {{c.actionSubtle}}">Medium</button>
+      <button class="btn" style="height: 56px; padding: 0 24px; background: {{c.action}}; color: {{c.onAction}}; box-shadow: inset 0 0 0 1px {{c.actionSubtle}}">Large</button>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <button class="btn" style="height: 36px; padding: 0 14px; font-size: 14px; letter-spacing: -0.28px; background: {{c.secondary}}; color: {{c.onSecondary}}; box-shadow: inset 0 0 0 1px {{c.secondarySubtle}}">Small</button>
+      <button class="btn" style="height: 48px; padding: 0 20px; background: {{c.secondary}}; color: {{c.onSecondary}}; box-shadow: inset 0 0 0 1px {{c.secondarySubtle}}">Medium</button>
+      <button class="btn" style="height: 56px; padding: 0 24px; background: {{c.secondary}}; color: {{c.onSecondary}}; box-shadow: inset 0 0 0 1px {{c.secondarySubtle}}">Large</button>
+    </div>
+    <button class="btn" style="align-self: flex-start; height: 48px; padding: 0 20px; background: transparent; color: {{c.danger}}; box-shadow: inset 0 0 0 1px {{c.danger}}">Cancel subscription</button>
+  </section>
+
+  <div style="height: 1px; margin: 0 -20px; background: {{c.backgroundStrong}}"></div>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <h2 class="sh">Borders</h2>
+    <p class="c" style="color: {{c.subtle}}">Each fill has a barely-there border and a divider-strength border.</p>
+    <sc-for list="{{borderRows}}" as="r" hint-placeholder-count="4">
+      <div style="border-radius: 20px; overflow: hidden; background: {{r.fill}}; box-shadow: inset 0 0 0 1px {{r.subtle}}">
+        <div style="padding: 12px 16px; display: flex; justify-content: space-between">
+          <p class="l" style="color: {{r.ink}}">{{r.name}}</p>
+          <p class="c" style="color: {{r.ink}}">{{r.fill}}</p>
+        </div>
+        <div style="height: 1px; background: {{r.subtle}}"></div>
+        <div style="padding: 10px 16px; display: flex; justify-content: space-between">
+          <p class="c" style="color: {{r.ink}}">Subtle</p>
+          <p class="c" style="color: {{r.ink}}">{{r.subtle}}</p>
+        </div>
+        <div style="height: 1px; background: {{r.strong}}"></div>
+        <div style="padding: 10px 16px; display: flex; justify-content: space-between">
+          <p class="c" style="color: {{r.ink}}">Strong</p>
+          <p class="c" style="color: {{r.ink}}">{{r.strong}}</p>
+        </div>
+      </div>
+    </sc-for>
+  </section>
+
+  <div style="height: 1px; margin: 0 -20px; background: {{c.backgroundStrong}}"></div>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <h2 class="sh">Dividers</h2>
+    <p class="c" style="color: {{c.subtle}}">Always edge to edge of their container. The lines between sections on this board run the full screen width.</p>
+    <div style="border-radius: 20px; overflow: hidden; background: {{c.surface}}; box-shadow: inset 0 0 0 1px {{c.surfaceSubtle}}">
+      <div style="padding: 14px 16px; display: flex; justify-content: space-between"><p class="b">Ingredients</p><p class="c" style="color: {{c.subtle}}">8</p></div>
+      <div style="height: 1px; background: {{c.surfaceStrong}}"></div>
+      <div style="padding: 14px 16px; display: flex; justify-content: space-between"><p class="b">Steps</p><p class="c" style="color: {{c.subtle}}">6</p></div>
+      <div style="height: 1px; background: {{c.surfaceStrong}}"></div>
+      <div style="padding: 14px 16px; display: flex; justify-content: space-between"><p class="b">Comments</p><p class="c" style="color: {{c.subtle}}">24</p></div>
+    </div>
+    <p class="c" style="color: {{c.subtle}}">List in a card: strong dividers on surface.</p>
+    <div style="border-radius: 20px; overflow: hidden; background: {{c.surface}}; box-shadow: inset 0 0 0 1px {{c.surfaceSubtle}}">
+      <div style="padding: 14px 16px"><p class="b">500g chicken thighs</p></div>
+      <div style="height: 1px; background: {{c.surfaceSubtle}}"></div>
+      <div style="padding: 14px 16px"><p class="b">1 head garlic</p></div>
+      <div style="height: 1px; background: {{c.surfaceSubtle}}"></div>
+      <div style="padding: 14px 16px"><p class="b">1 lemon</p></div>
+    </div>
+    <p class="c" style="color: {{c.subtle}}">Quieter list: subtle dividers on surface.</p>
+  </section>
+
+  <div style="height: 1px; margin: 0 -20px; background: {{c.backgroundStrong}}"></div>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <h2 class="sh">Cards and sheet</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <div style="border-radius: 20px; overflow: hidden; background: {{c.surface}}; box-shadow: inset 0 0 0 1px {{c.surfaceSubtle}}">
+        <div style="height: 92px; background: {{c.secondary}}"></div>
+        <div style="height: 1px; background: {{c.surfaceSubtle}}"></div>
+        <div style="padding: 12px; display: flex; flex-direction: column; gap: 2px">
+          <p class="l">Miso butter pasta</p>
+          <p class="c" style="color: {{c.subtle}}">15 min</p>
+        </div>
+      </div>
+      <div style="border-radius: 20px; overflow: hidden; background: {{c.surface}}; box-shadow: inset 0 0 0 1px {{c.surfaceSubtle}}">
+        <div style="height: 92px; background: {{c.secondary}}"></div>
+        <div style="height: 1px; background: {{c.surfaceSubtle}}"></div>
+        <div style="padding: 12px; display: flex; flex-direction: column; gap: 2px">
+          <p class="l">Charred corn salad</p>
+          <p class="c" style="color: {{c.subtle}}">Free · 10 min</p>
+        </div>
+      </div>
+    </div>
+    <div style="border-radius: 28px; overflow: hidden; padding-top: 24px; background: {{c.secondary}}; box-shadow: inset 0 0 0 1px {{c.secondarySubtle}}">
+      <div style="border-radius: 28px 28px 0 0; padding: 10px 0 0; background: {{c.surface}}; box-shadow: {{c.shadow}}, inset 0 1px 0 {{c.surfaceSubtle}}">
+        <div style="width: 36px; height: 5px; border-radius: 9999px; margin: 0 auto 12px; background: {{c.surfaceStrong}}"></div>
+        <p class="h" style="padding: 0 16px 12px">Ingredients</p>
+        <div style="height: 1px; background: {{c.surfaceStrong}}"></div>
+        <p class="b" style="padding: 14px 16px 20px; color: {{c.muted}}">500g chicken thighs · 1 head garlic · 1 lemon</p>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":3150}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const T = {"light": {"background": "#F4ECE0", "surface": "#FBF6EE", "secondary": "#DDD6CC", "action": "#4A3426", "text": "#1F1A17", "muted": "#5A524C", "subtle": "#6B635C", "onAction": "#F4ECE0", "onSecondary": "#1F1A17", "danger": "#A1281E", "shadow": "0 -8px 32px rgba(31,26,23,0.14)", "backgroundSubtle": "#E6DED3", "backgroundStrong": "#C4BCB3", "surfaceSubtle": "#EDE8E1", "surfaceStrong": "#C9C4BE", "secondarySubtle": "#D0C9C0", "secondaryStrong": "#B0A9A1", "actionSubtle": "#3F2C21", "actionStrong": "#715F51"}, "dark": {"background": "#1A1613", "surface": "#241F1B", "secondary": "#332C26", "action": "#E9DFD1", "text": "#F4ECE0", "muted": "#CFC6BB", "subtle": "#A39A90", "onAction": "#2A211B", "onSecondary": "#F4ECE0", "danger": "#F08A7E", "shadow": "none", "backgroundSubtle": "#26221E", "backgroundStrong": "#4A4641", "surfaceSubtle": "#2E2924", "surfaceStrong": "#514C46", "secondarySubtle": "#3C352E", "secondaryStrong": "#5D564E", "actionSubtle": "#DDD2C4", "actionStrong": "#AFA193"}};
+    const c = dark ? T.dark : T.light;
+    const row = (name, k, ink) => ({ name, fill: c[k], subtle: c[k + 'Subtle'], strong: c[k + 'Strong'], ink });
+    return {
+      c,
+      modeLabel: dark ? 'Dark' : 'Light',
+      borderRows: [
+        row('Background', 'background', c.text),
+        row('Surface', 'surface', c.text),
+        row('Secondary', 'secondary', c.onSecondary),
+        row('Action', 'action', c.onAction)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
