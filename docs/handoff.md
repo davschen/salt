@@ -30,6 +30,9 @@ subscription price, salt keeps 10%. Freemium for viewers. Brief: `docs/product-b
   sign-in, and recipe creation. Tests: `npm run check` (210) and `npm run test:e2e` (32 visual).
   Design rules from the first design review are in `design-system.md` section 13.
 - Next: backend (Supabase auth and data, Mux video, Stripe checkout and payouts).
+- Supabase project ref: `ljgnbqcrkiwjvvelshoc`. The Supabase MCP server is configured in `.mcp.json`
+  (each person authenticates it with `/mcp` in a terminal session); in the Claude app, use the
+  Supabase connector.
 
 ### Earlier state
 - `main`: design library, code checks (`npm run check`: typecheck, ESLint with the token rule
