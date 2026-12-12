@@ -32,14 +32,15 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     recipe.media.duration,
     recipe.intro,
   );
-  const steps = recipe.intro ? list.slice(1) : list;
+  // Steps only; a recipe that is all intro cooks as one step.
+  const steps = recipe.intro && list.length > 1 ? list.slice(1) : list;
   // Each step loops its own part of the video.
   const clip = useClip(recipe.media, {
     autoplay: true,
     range: [steps[step].start, steps[step].end],
   });
 
-  const chapter = recipe.chapters[recipe.intro ? step + 1 : step];
+  const chapter = recipe.chapters[steps[step].index];
   const last = step === steps.length - 1;
 
   const finish = (photo: boolean) => {

@@ -31,6 +31,9 @@ export function expectAccessiblePressables() {
   expect(focusable.length).toBeGreaterThan(0);
   const missing = focusable
     .filter((node) => !(node.props.accessibilityRole ?? node.props.role) || !spoken(node))
-    .map((node) => `${String(node.type)} role=${String(node.props.accessibilityRole ?? '')} "${spoken(node)}"`);
+    .map(
+      (node) =>
+        `${String(node.type)} role=${String(node.props.accessibilityRole ?? '')} "${spoken(node)}"`,
+    );
   expect(missing).toEqual([]);
 }

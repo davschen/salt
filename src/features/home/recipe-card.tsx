@@ -75,6 +75,7 @@ export function RecipeCard(p: RecipeCardProps) {
           {r.creator.id === ME.id ? null : (
             <Button
               label={following ? 'Following' : 'Follow'}
+              accessibilityState={{ selected: following }}
               size="sm"
               variant={following ? 'primary' : 'secondary'}
               onPress={guard(() => me.toggle('following', r.creator.id))}

@@ -61,6 +61,7 @@ export function CreatorScreen() {
                 <Button
                   size="sm"
                   label={following ? 'Following' : 'Follow'}
+                  accessibilityState={{ selected: following }}
                   variant={following ? 'primary' : 'secondary'}
                   onPress={guard(() => me.toggle('following', id))}
                 />

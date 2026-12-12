@@ -256,7 +256,7 @@ the same as the icon-less version.
 - `glass-dark`: ink at 48% with the same blur; `glass-dark-subtle` border: white at 16%;
   `on-glass-dark` text: cream (#F4ECE0).
 - Only on media. On solid backgrounds use the normal fills.
-- `glass-dark` is ink at 62% (raised from 48% on 2026-12-12 so the Free badge stays 4.5:1 over bright food).
+- `glass-dark` is ink at 66% (raised from 48% on 2026-12-12: the lowest value that keeps the Free badge at 4.5:1 over white).
 - Every badge is glass: Paid and Pick light, Free dark. Icon buttons on media (volume) are light
   glass with the same `glass-subtle` border.
 

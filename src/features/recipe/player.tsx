@@ -65,6 +65,7 @@ export function Player({ recipe }: { recipe: Recipe }) {
       <OnVideo>
         <View className="flex-1 bg-background">
           <Pressable
+            accessibilityRole="button"
             accessibilityLabel="Play or pause"
             onPress={clip.toggle}
             className="absolute inset-0">
@@ -139,6 +140,7 @@ export function Player({ recipe }: { recipe: Recipe }) {
                       <Button
                         size="sm"
                         label={following ? 'Following' : 'Follow'}
+                        accessibilityState={{ selected: following }}
                         variant={following ? 'primary' : 'secondary'}
                         onPress={guard(() => me.toggle('following', recipe.creator.id))}
                       />

@@ -30,7 +30,9 @@ export async function check(
   { background = true } = {},
 ) {
   expect(errors, 'page errors').toEqual([]);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
   expect(overflow, 'horizontal overflow (px)').toBeLessThanOrEqual(0);
 
   const buttons = await page.getByRole('button').all();

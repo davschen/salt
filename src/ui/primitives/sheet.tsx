@@ -87,7 +87,12 @@ export function Sheet({ open, onClose, label, children }: SheetProps) {
           on animated components on native). */}
       <Animated.View
         style={{ position: 'absolute', inset: 0, opacity: Animated.multiply(progress, 0.42) }}>
-        <Pressable accessibilityLabel="Close" className="flex-1 bg-scrim" onPress={onClose} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+          className="flex-1 bg-scrim"
+          onPress={onClose}
+        />
       </Animated.View>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

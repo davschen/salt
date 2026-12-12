@@ -1,0 +1,285 @@
+/// <reference types="jest" />
+
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { testRouter } from 'expo-router/testing-library';
+
+import { useMe } from '@/data';
+import type { Chapter, Cook, Recipe } from '@/data';
+import { SAMPLE_COOKS, SAMPLE_RECIPES } from '@/data/sample';
+
+import { expectAccessiblePressables } from '../../../test/a11y';
+import { renderRoutes, resetMe } from '../../../test/render';
+import { Cook as CookMode } from './cook';
+import { CookScreen } from './cook-screen';
+
+jest.mock('lucide-react-native', () => {
+  function MockIcon() {
+    return null;
+  }
+  return { Camera: MockIcon, X: MockIcon };
+});
+
+const originalCooks = JSON.parse(JSON.stringify(SAMPLE_COOKS)) as Record<string, Cook[]>;
+const originalCounts = new Map(SAMPLE_RECIPES.map((r) => [r.id, r.cookCount]));
+const tempIds: string[] = [];
+let nextTempId = 0;
+
+function restoreSampleData() {
+  for (const id of Object.keys(SAMPLE_COOKS)) delete SAMPLE_COOKS[id];
+  for (const [id, list] of Object.entries(originalCooks)) {
+    SAMPLE_COOKS[id] = list.map((cook) => ({ ...cook }));
+  }
+  for (const recipe of SAMPLE_RECIPES) {
+    const count = originalCounts.get(recipe.id);
+    if (count !== undefined) recipe.cookCount = count;
+  }
+}
+
+function removeTempRecipes() {
+  for (const id of tempIds.splice(0)) {
+    const index = SAMPLE_RECIPES.findIndex((r) => r.id === id);
+    if (index >= 0) SAMPLE_RECIPES.splice(index, 1);
+    delete SAMPLE_COOKS[id];
+  }
+}
+
+const baseRecipe = SAMPLE_RECIPES.find((r) => r.id === 'r-gnocchi') as Recipe;
+
+function addTempRecipe(overrides: Partial<Recipe>): Recipe {
+  const recipe: Recipe = {
+    ...baseRecipe,
+    id: `r-test-${nextTempId++}`,
+    title: 'Test recipe',
+    cookCount: 0,
+    intro: false,
+    chapters: [],
+    ...overrides,
+  };
+  SAMPLE_RECIPES.push(recipe);
+  SAMPLE_COOKS[recipe.id] = [];
+  tempIds.push(recipe.id);
+  return recipe;
+}
+
+const chapter = (
+  start: number,
+  text: string,
+  ingredients: Chapter['ingredients'] = [],
+): Chapter => ({
+  start,
+  text,
+  ingredients,
+});
+
+const cookCount = (id: string) => SAMPLE_RECIPES.find((r) => r.id === id)?.cookCount ?? -1;
+const cooks = (id: string) => SAMPLE_COOKS[id] ?? [];
+
+async function renderCook(id: string) {
+  await renderRoutes({ index: () => null, 'cook/[id]': CookScreen }, `/cook/${id}`);
+  await screen.findByText(/Step \d+ of \d+/);
+}
+
+async function pressNext(step: number, count: number) {
+  for (let i = step; i < count; i += 1) {
+    await fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
+  }
+}
+
+async function cookToFinish(count: number, finish: 'Done' | 'Skip') {
+  await pressNext(1, count);
+  await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+  if (finish === 'Skip') await fireEvent.press(screen.getByRole('button', { name: 'Skip' }));
+}
+
+async function settle(ms = 1000) {
+  await act(async () => {
+    jest.advanceTimersByTime(ms);
+  });
+}
+
+beforeEach(() => {
+  resetMe();
+  restoreSampleData();
+});
+
+afterEach(removeTempRecipes);
+
+describe('Cook', () => {
+  it('counts only the steps, leaving the intro out', async () => {
+    await renderCook('r-chicken');
+    expect(screen.getByText('Step 1 of 4')).toBeOnTheScreen();
+    expect(screen.queryByText(/Salt the thighs/)).toBeNull();
+  });
+
+  it('shows the step text and only that step’s ingredients with amounts', async () => {
+    await renderCook('r-gnocchi');
+    expect(
+      screen.getByText('Fry the gnocchi in a hot pan until golden on two sides.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('500 g')).toBeOnTheScreen();
+    expect(screen.getByText('gnocchi')).toBeOnTheScreen();
+    expect(screen.getByText('1 tbsp')).toBeOnTheScreen();
+    expect(screen.getByText('olive oil')).toBeOnTheScreen();
+    expect(screen.queryByText('4 tbsp')).toBeNull();
+    expect(screen.queryByText('sage leaves')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
+    expect(screen.getByText('Step 2 of 3')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Add butter and sage and cook until it smells like toffee.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('4 tbsp')).toBeOnTheScreen();
+    expect(screen.getByText('sage leaves')).toBeOnTheScreen();
+    expect(screen.queryByText('500 g')).toBeNull();
+    expect(screen.queryByText('olive oil')).toBeNull();
+  });
+
+  it('keeps Back disabled on step 1 and lets Next step advance', async () => {
+    await renderCook('r-gnocchi');
+    expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
+    expect(screen.getByText('Step 2 of 3')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Back' })).toBeEnabled();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByText('Step 1 of 3')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
+  });
+
+  it('shows Done on the last step, and Done opens the finish view', async () => {
+    await renderCook('r-gnocchi');
+    await pressNext(1, 3);
+    expect(screen.getByText('Step 3 of 3')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Next step' })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByText('Nice.')).toBeOnTheScreen();
+    expect(screen.getByText(/Add a photo of what you made/)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Add a photo' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeOnTheScreen();
+  });
+
+  it('offers a Replay this step button', async () => {
+    await renderCook('r-gnocchi');
+    const replay = screen.getByRole('button', { name: 'Replay this step' });
+    expect(replay).toBeOnTheScreen();
+    await fireEvent.press(replay);
+    expect(screen.getByText('Step 1 of 3')).toBeOnTheScreen();
+  });
+
+  it('records a cook once per person and goes back when you skip', async () => {
+    await renderRoutes({ index: () => null, 'cook/[id]': CookScreen });
+    await testRouter.push('/cook/r-gnocchi');
+    await screen.findByText('Step 1 of 3');
+    expect(cookCount('r-gnocchi')).toBe(1);
+
+    await cookToFinish(3, 'Skip');
+    expect(screen).toHavePathname('/');
+    await settle();
+    expect(cookCount('r-gnocchi')).toBe(2);
+    expect(cooks('r-gnocchi').filter((c) => c.name === 'You')).toHaveLength(1);
+
+    await testRouter.push('/cook/r-gnocchi');
+    await screen.findByText('Step 1 of 3');
+    await cookToFinish(3, 'Skip');
+    expect(screen).toHavePathname('/');
+    await settle();
+    expect(cookCount('r-gnocchi')).toBe(2);
+    expect(cooks('r-gnocchi').filter((c) => c.name === 'You')).toHaveLength(1);
+  });
+
+  it('cooks a paid recipe even without a subscription', async () => {
+    await renderCook('r-chicken');
+    expect(screen.getByText('Step 1 of 4')).toBeOnTheScreen();
+  });
+
+  it('cooks a paid recipe for a subscriber too', async () => {
+    await act(() => useMe.setState({ subscriptions: ['c-kenji'], following: ['c-kenji'] }));
+    await renderCook('r-salmon');
+    expect(screen.getByText('Step 1 of 3')).toBeOnTheScreen();
+  });
+
+  it('still cooks when signed out', async () => {
+    await act(() => useMe.setState({ signedIn: false }));
+    await renderCook('r-gnocchi');
+    expect(screen.getByText('Step 1 of 3')).toBeOnTheScreen();
+  });
+});
+
+describe('Cook accessibility', () => {
+  it('labels every pressable on a step and reports Back disabled', async () => {
+    await renderCook('r-gnocchi');
+    expectAccessiblePressables();
+    expect(screen.getByRole('button', { name: 'Close' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Replay this step' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Next step' })).toBeEnabled();
+  });
+
+  it('labels every pressable on the finish view', async () => {
+    await renderCook('r-gnocchi');
+    await cookToFinish(3, 'Done');
+    await screen.findByText('Nice.');
+    expectAccessiblePressables();
+    expect(screen.getByRole('button', { name: 'Add a photo' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeOnTheScreen();
+  });
+});
+
+describe('Cook edge cases', () => {
+  it('counts every chapter when a recipe has no intro', async () => {
+    const recipe = addTempRecipe({
+      intro: false,
+      chapters: [chapter(0, 'First thing.'), chapter(10, 'Second thing.')],
+    });
+    await renderCook(recipe.id);
+    expect(screen.getByText('Step 1 of 2')).toBeOnTheScreen();
+    expect(screen.getByText('First thing.')).toBeOnTheScreen();
+  });
+
+  it('uses singular copy and Done straight away for a one-step recipe', async () => {
+    const recipe = addTempRecipe({ intro: false, chapters: [chapter(0, 'Only step.')] });
+    await renderCook(recipe.id);
+    expect(screen.getByText('Step 1 of 1')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Next step' })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByText('Nice.')).toBeOnTheScreen();
+  });
+
+  it('shows long step text and long ingredient names', async () => {
+    const longText =
+      'Fold the very long list of ingredients together gently, then let everything rest until the flavours settle and the dish is ready to serve to everyone at the table.';
+    const longName = 'extra long slow roasted heirloom tomato and basil mixture';
+    const recipe = addTempRecipe({
+      title: 'A very long recipe title that would never fit on one line',
+      chapters: [chapter(0, longText, [{ qty: 1234, unit: 'g', name: longName }])],
+    });
+    await renderCook(recipe.id);
+    expect(screen.getByText(longText)).toBeOnTheScreen();
+    expect(screen.getByText(longName)).toBeOnTheScreen();
+    expect(screen.getByText('1234 g')).toBeOnTheScreen();
+  });
+
+  it('records the first cook on a recipe with no cooks yet', async () => {
+    await renderRoutes({ index: () => null, 'cook/[id]': CookScreen });
+    await testRouter.push('/cook/r-dal');
+    await screen.findByText('Step 1 of 3');
+    expect(cookCount('r-dal')).toBe(0);
+
+    await cookToFinish(3, 'Skip');
+    expect(screen).toHavePathname('/');
+    await settle();
+    expect(cookCount('r-dal')).toBe(1);
+  });
+
+  it('stays usable for a recipe with only an intro and no steps', async () => {
+    const recipe = addTempRecipe({ intro: true, chapters: [chapter(0, 'The whole recipe.')] });
+    await renderRoutes(
+      { index: () => null, 'cook/[id]': () => <CookMode recipe={recipe} /> },
+      `/cook/${recipe.id}`,
+    );
+    expect(screen.getByText('Step 1 of 1')).toBeOnTheScreen();
+  });
+});

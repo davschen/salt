@@ -81,7 +81,11 @@ export function ChaptersScreen() {
     <OnVideo>
       <View className="flex-1 bg-background">
         {/* Video, tap to play or pause */}
-        <Pressable accessibilityLabel="Play or pause" onPress={clip.toggle} className="flex-1">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Play or pause"
+          onPress={clip.toggle}
+          className="flex-1">
           {clip.player ? (
             <VideoView
               player={clip.player}
