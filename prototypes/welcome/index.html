@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Salt prototype: welcome</title>
+<meta name="claude:search" content="A clickable phone prototype of a recipe app's signed-out welcome screen and email-code sign-in: two directions for the welcome screen (full-bleed video, or a cream page with a strip of recipe videos), then email, code and name steps. Cream and espresso palette, light and dark.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: salt's own app. IDEA: the first thing you see is cooking. Two directions to choose from.
+   COLOUR and TYPE: the same tokens as the Home prototype, light and dark. */
+:root{color-scheme:light dark;--sans:Inter,system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.tok{--bg:light-dark(#F4ECE0,#1A1613);--bg-s:light-dark(#E6DED3,#26221E);--bg-x:light-dark(#C4BCB3,#4A4641);
+--sf:light-dark(#FBF6EE,#241F1B);--sf-s:light-dark(#EDE8E1,#2E2924);--sf-x:light-dark(#C9C4BE,#514C46);
+--sc:light-dark(#DDD6CC,#332C26);--sc-s:light-dark(#D0C9C0,#3C352E);
+--ac:light-dark(#4A3426,#E9DFD1);--ac-s:light-dark(#3F2C21,#DDD2C4);--ac-x:light-dark(#715F51,#AFA193);
+--tx:light-dark(#1F1A17,#F4ECE0);--mu:light-dark(#5A524C,#CFC6BB);--sb:light-dark(#6B635C,#A39A90);
+--on-ac:light-dark(#F4ECE0,#2A211B);--on-sc:light-dark(#1F1A17,#F4ECE0);
+--gl:rgba(251,246,238,.72);--gl-s:rgba(255,255,255,.45);--on-gl:#1F1A17;--scrim:#140e0a;color:var(--tx)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:light-dark(#E6DED3,#26221E);font:400 16px/22px var(--sans);letter-spacing:-.48px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;align-items:center}
+p,h1,h2{margin:0}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Prototype controls, outside the phone */
+.ctl{display:flex;gap:6px;padding:8px;flex-wrap:wrap;justify-content:center}
+.ctl button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--sc-s);background:var(--sf);font:500 13px/1 var(--sans);cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--ac);color:var(--on-ac);border-color:var(--ac-s)}
+
+.phone{position:relative;width:100%;max-width:430px;height:calc(100dvh - 48px);overflow:hidden;background:var(--bg)}
+@media (min-width:600px) and (min-height:950px){.phone{width:390px;height:844px;border-radius:44px;box-shadow:inset 0 0 0 1px var(--bg-x)}}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+
+/* Type */
+.d{font-family:var(--serif);font-weight:400;margin-left:-.045em;font-size:56px;line-height:52px;letter-spacing:-1.6px;text-transform:uppercase;text-wrap:balance}
+.t{font-family:var(--serif);font-weight:400;margin-left:-.045em;font-size:44px;line-height:42px;letter-spacing:-1.3px;text-transform:uppercase}
+.wm{font-family:var(--serif);font-weight:400;font-size:40px;line-height:36px;letter-spacing:-.08em}
+.l{font-weight:600;font-size:14px;line-height:18px;letter-spacing:-.28px}
+.c{font-size:13px;line-height:17px;letter-spacing:-.13px;color:var(--sb)}
+.mu{color:var(--mu)}
+
+/* Buttons: pills, with their fill's subtle border */
+.btn{font:500 17px/1 var(--sans);letter-spacing:-.5px;height:52px;width:100%;padding:0 22px;border-radius:999px;border:1px solid;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.pri{background:var(--ac);color:var(--on-ac);border-color:var(--ac-s)}
+.sec{background:var(--sc);color:var(--on-sc);border-color:var(--sc-s)}
+.btn.dis{background:var(--sc);border-color:var(--sc-s);color:var(--sb)}
+.onvid{background:#F4ECE0;color:#1F1A17;border-color:#E6DED3}
+.link{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer;color:inherit}
+.iconbtn{width:36px;height:36px;padding:0;border:1px solid var(--sc-s);background:var(--sc);color:var(--on-sc);display:grid;place-items:center;cursor:pointer;border-radius:999px;position:relative}
+.iconbtn::after{content:"";position:absolute;inset:-4px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--ac-x);outline-offset:2px}
+
+/* Sample stand-in for recipe video: a pan seen from above, tinted per recipe, slowly turning */
+.sample{position:absolute;inset:0;background:radial-gradient(120% 70% at 30% 20%,#C98B4E,transparent 60%),radial-gradient(90% 60% at 80% 90%,#6E3B1F,transparent 70%),linear-gradient(#8A5A34,#3B2416)}
+.sample b{position:absolute;left:50%;top:44%;width:62%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 40% 35%,#F2D7A6,#C47A3A 55%,#5B3018);box-shadow:0 0 0 14px rgba(30,20,12,.35);animation:turn 24s linear infinite}
+@keyframes turn{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* A: full-bleed video, words on a scrim. Always dark, like the player */
+#welcomeA{background:#1A1613;color:#F4ECE0}
+#welcomeA .vids .sample{opacity:0;transition:opacity 1.2s}
+#welcomeA .vids .sample.on{opacity:1}
+#welcomeA .fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,14,10,.55) 0,rgba(20,14,10,0) 22%,rgba(20,14,10,0) 40%,rgba(20,14,10,.92) 74%,var(--scrim) 100%)}
+#welcomeA .top{position:relative;display:flex;justify-content:center;padding-top:calc(env(safe-area-inset-top) + 20px)}
+#welcomeA .foot{position:relative;margin-top:auto;padding:0 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:20px}
+#welcomeA .credit{display:flex;align-items:center;gap:8px;font:600 13px/16px var(--sans);letter-spacing:-.26px}
+#welcomeA .credit i{width:6px;height:6px;border-radius:50%;background:#F4ECE0;opacity:.5;display:inline-block}
+#welcomeA .credit i.on{opacity:1}
+#welcomeA .c{color:#CFC6BB}
+
+/* B: the cream page, with a strip of recipe videos drifting by */
+#welcomeB .top{display:flex;justify-content:center;padding-top:calc(env(safe-area-inset-top) + 20px)}
+#welcomeB .strip{flex:1;margin:28px 0 32px;overflow:hidden;min-height:180px}
+#welcomeB .track{display:flex;gap:10px;height:100%;width:max-content;animation:drift 48s linear infinite}
+#welcomeB .tile{position:relative;height:100%;aspect-ratio:4/5;overflow:hidden;flex:none}
+#welcomeB .tile span{position:absolute;left:8px;right:8px;bottom:8px;font:600 13px/16px var(--sans);letter-spacing:-.26px;color:#F4ECE0;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+@keyframes drift{to{transform:translateX(-50%)}}
+#welcomeB .foot{padding:0 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:20px}
+
+/* Sign-in steps: the same layout as the app's sign-in, full screen */
+.step .head{padding:calc(env(safe-area-inset-top) + 12px) 20px 0;display:flex}
+.step .body{flex:1;display:flex;flex-direction:column;gap:20px;padding:32px 20px 0}
+.step .foot{padding:12px 20px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:8px}
+.div{height:1px;background:var(--bg-x)}
+.field{display:flex;flex-direction:column;gap:4px;padding:12px 0}
+.field input{border:0;background:none;padding:0;font:400 16px/22px var(--sans);letter-spacing:-.48px;color:var(--tx);outline:none}
+.field input::placeholder{color:var(--sb)}
+.why{text-align:center;min-height:18px}
+.homestub{align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+</style>
+</head>
+<body class="tok">
+<div class="ctl" role="group" aria-label="Prototype controls">
+  <button data-variant="A" aria-pressed="true">A: Full video</button>
+  <button data-variant="B" aria-pressed="false">B: Cream + strip</button>
+  <button data-theme-set="light" aria-pressed="true">Light</button>
+  <button data-theme-set="dark" aria-pressed="false">Dark</button>
+</div>
+
+<div class="phone">
+  <!-- A: full-bleed video -->
+  <section class="screen on" id="welcomeA" aria-label="Welcome">
+    <div class="vids" aria-hidden="true"></div>
+    <div class="fade" aria-hidden="true"></div>
+    <div class="top"><span class="wm" role="img" aria-label="salt">salt</span></div>
+    <div class="foot">
+      <div class="credit" aria-live="polite"><span id="creditA">Crispy garlic chicken · Maria's kitchen</span></div>
+      <h1 class="d">Cook along with real cooks</h1>
+      <p style="color:#CFC6BB">Recipe videos split into steps you can follow at the stove. Support the creators you love.</p>
+      <button class="btn onvid" data-go="email">Continue with email</button>
+      <p class="c" style="text-align:center">By continuing you agree to the <button class="link">Terms</button> and <button class="link">Privacy Policy</button>.</p>
+    </div>
+  </section>
+
+  <!-- B: cream page with a strip -->
+  <section class="screen" id="welcomeB" aria-label="Welcome">
+    <div class="top"><span class="wm" role="img" aria-label="salt">salt</span></div>
+    <div class="strip" aria-hidden="true"><div class="track"></div></div>
+    <div class="foot">
+      <h1 class="d">Cook along with real cooks</h1>
+      <p class="mu">Recipe videos split into steps you can follow at the stove. Support the creators you love.</p>
+      <button class="btn pri" data-go="email">Continue with email</button>
+      <p class="c" style="text-align:center">By continuing you agree to the <button class="link">Terms</button> and <button class="link">Privacy Policy</button>.</p>
+    </div>
+  </section>
+
+  <!-- Email -->
+  <section class="screen step" id="email" aria-label="Your email">
+    <div class="head"><button class="iconbtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+    <div class="body">
+      <h1 class="t">What's your email?</h1>
+      <p class="mu">We'll send you a code. No password.</p>
+      <div><div class="div"></div>
+        <label class="field"><span class="l mu">Email *</span><input id="emailIn" type="email" placeholder="you@example.com" autocomplete="email"></label>
+      <div class="div"></div></div>
+    </div>
+    <div class="foot"><p class="l mu why" id="emailWhy"></p><button class="btn dis" id="emailGo">Send code</button></div>
+  </section>
+
+  <!-- Code -->
+  <section class="screen step" id="code" aria-label="Your code">
+    <div class="head"><button class="iconbtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+    <div class="body">
+      <h1 class="t">Check your email</h1>
+      <p class="mu" id="sentTo">We sent a code to you@example.com.</p>
+      <div><div class="div"></div>
+        <label class="field"><span class="l mu">Code *</span><input id="codeIn" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="From your email"></label>
+      <div class="div"></div></div>
+    </div>
+    <div class="foot"><p class="l mu why" id="codeWhy"></p><button class="btn dis" id="codeGo">Continue</button><button class="btn sec" data-resend>Send a new code</button></div>
+  </section>
+
+  <!-- Name (new accounts only) -->
+  <section class="screen step" id="name" aria-label="Your name">
+    <div class="head"></div>
+    <div class="body">
+      <h1 class="t">What should we call you?</h1>
+      <p class="mu">This shows on your comments and the recipes you post.</p>
+      <div><div class="div"></div>
+        <label class="field"><span class="l mu">Name *</span><input id="nameIn" autocomplete="name" placeholder="Your name"></label>
+      <div class="div"></div></div>
+    </div>
+    <div class="foot"><p class="l mu why" id="nameWhy"></p><button class="btn dis" id="nameGo">Start cooking</button></div>
+  </section>
+
+  <section class="screen homestub" id="home" aria-label="Home">
+    <span class="wm">salt</span>
+    <p class="mu">Home opens here (see the Home prototype).</p>
+    <button class="btn sec" style="width:auto" data-restart>Start over</button>
+  </section>
+</div>
+
+<script>
+const R=[['Crispy garlic chicken',"Maria's kitchen",0],['Brown butter gnocchi','Theo cooks',-18],['Charred corn salad','Priya at home',28],['Miso glazed salmon','Kenji Park',-34],['Olive oil cake','Ana bakes',-8]];
+const $=s=>document.querySelector(s);
+let variant='A',history=[];
+const vids=$('#welcomeA .vids');
+vids.innerHTML=R.slice(0,3).map((r,i)=>`<div class="sample${i?'':' on'}" style="filter:hue-rotate(${r[2]}deg)"><b></b></div>`).join('');
+let k=0;setInterval(()=>{const v=vids.children;v[k].classList.remove('on');k=(k+1)%v.length;v[k].classList.add('on');$('#creditA').textContent=R[k][0]+' · '+R[k][1]},4000);
+$('#welcomeB .track').innerHTML=[...R,...R].map(r=>`<div class="tile"><div class="sample" style="filter:hue-rotate(${r[2]}deg)"><b></b></div><span>${r[0]}</span></div>`).join('');
+
+function show(id,push=true){const cur=document.querySelector('.screen.on');if(push&&cur)history.push(cur.id);document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));const f=document.querySelector('#'+id+' input');if(f)setTimeout(()=>f.focus(),50)}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.go)show(t.dataset.go);
+  if(t.hasAttribute('data-back'))show(history.pop()||'welcome'+variant,false);
+  if(t.hasAttribute('data-restart')){history=[];['emailIn','codeIn','nameIn'].forEach(i=>{$('#'+i).value='';$('#'+i).dispatchEvent(new Event('input'))});show('welcome'+variant,false)}
+  if(t.hasAttribute('data-resend'))$('#codeWhy').textContent='We sent a new code.';
+  if(t.dataset.variant){variant=t.dataset.variant;document.querySelectorAll('[data-variant]').forEach(b=>b.setAttribute('aria-pressed',b===t));history=[];show('welcome'+variant,false)}
+  if(t.dataset.themeSet){document.documentElement.dataset.theme=t.dataset.themeSet;document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',b===t))}
+});
+// Disabled buttons keep their shape, and say what's missing when tapped
+function gate(input,btn,why,check,msg,next){const upd=()=>{const ok=check($(input).value);$(btn).classList.toggle('pri',ok);$(btn).classList.toggle('dis',!ok);if(ok)$(why).textContent=''};
+  $(input).addEventListener('input',upd);$(btn).addEventListener('click',()=>{check($(input).value)?next():$(why).textContent=msg});
+  $(input).addEventListener('keydown',e=>{if(e.key==='Enter')$(btn).click()})}
+gate('#emailIn','#emailGo','#emailWhy',v=>/^\S+@\S+\.\S+$/.test(v.trim()),'Add your email first',()=>{$('#sentTo').textContent=`We sent a code to ${$('#emailIn').value.trim()}.`;show('code')});
+gate('#codeIn','#codeGo','#codeWhy',v=>v.trim().length>=6,'Add the code from your email',()=>show('name'));
+gate('#nameIn','#nameGo','#nameWhy',v=>v.trim().length>0,'Add your name first',()=>show('home'));
+</script>
+</body>
+</html>

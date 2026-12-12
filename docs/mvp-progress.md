@@ -62,7 +62,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Screen | Design | Build |
 |---|---|---|
 | Sign up and sign in | done | done |
-| Onboarding (profile, activity-sharing opt-in) | not started | not started |
+| Welcome and sign-in (required; email, code, name for new accounts) | in progress (prototype: https://claude.ai/artifact/1V5fZB8drnjuTo7nB2xTWM) | not started |
 | Recipe: full-screen video and overview | done | done |
 | Recipe: ingredients and steps sheet | done | done |
 | Sign-up wall and paywall | done | done |

@@ -131,7 +131,9 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   Recipe view, slug 937b1fda-4192-4e6a-bc7c-44883d161310, https://claude.ai/artifact/KDGkDk8f9VNA5AFkvG1uz7
   (source: prototypes/recipe-view/index.html).
   Home, slug 992f559a-4264-43ad-9158-7782a1648276, https://claude.ai/artifact/Kv8As2CTzDbdrWTcDz3t69
-  (source: prototypes/home/index.html). Home is the launchpad: it goes into the app first, then the
+  (source: prototypes/home/index.html). Welcome (signed-out onboarding), slug
+  03ebb347-447a-4f59-8747-736d9947ba76, https://claude.ai/artifact/1V5fZB8drnjuTo7nB2xTWM
+  (source: prototypes/welcome/index.html). Home is the launchpad: it goes into the app first, then the
   other prototypes are ported behind it screen by screen.
 
 ## Previewing on the owner's phone
