@@ -20,7 +20,7 @@ export function ChapterBar({ spans, current, progress = 0 }: ChapterBarProps) {
       {spans.map((span, i) => (
         <View
           key={i}
-          className={`overflow-hidden rounded-full ${i < current ? 'bg-text/60' : 'bg-text/30'} ${
+          className={`overflow-hidden rounded-full ${i < current ? 'bg-text/60' : 'bg-text/45'} ${
             i === current ? 'h-1.5' : 'h-1'
           }`}
           style={{ flex: Math.max(span, 0.5) }}>

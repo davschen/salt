@@ -52,28 +52,31 @@ Settled in prototypes, to add to the design system at the next sync:
 | App scaffold: Expo, Uniwind, tokens, light and dark | done | Merged to main with the Gallery tokens |
 | Frontend conventions and code checks | done | `frontend-conventions.md`; typecheck, lint, token rule, Prettier, Jest |
 | Design library: first components (`src/ui`) | done | Text, Icon, Button, IconButton, Badge (glass), Avatar, Divider; merged 2026-12-11 |
-| Tab bar shell: Home, Saves, Profile | in review | Floating pill tab bar; Saves and Profile are placeholders; on `feature/app-shell` |
+| Tab bar shell: Home, Saves, Profile | in review | Floating pill tab bar; on `feature/app-shell` |
+| Data layer on sample data, shared viewer state | done | `src/data/`; swaps to Supabase later |
+| Test suites: screen, accessibility, visual, design rules, size budget | in progress | Harness done; per-feature suites with DeepSeek |
+| Design reviews (visual, product, accessibility) | in progress | First round done 2026-12-12; fixes and owner decisions applied |
 | Backend accounts: Supabase, Mux, Stripe | not started | Muse tasks |
 
 ## Screens (design, then build, one at a time)
 | Screen | Design | Build |
 |---|---|---|
-| Sign up and sign in | not started | not started |
+| Sign up and sign in | in review | in review |
 | Onboarding (profile, activity-sharing opt-in) | not started | not started |
-| Recipe: full-screen video and overview | in progress | not started |
-| Recipe: ingredients and steps sheet | in progress | not started |
-| Sign-up wall and paywall | not started | not started |
-| Creator page | not started | not started |
-| Cook mode | not started | not started |
+| Recipe: full-screen video and overview | done | in review |
+| Recipe: ingredients and steps sheet | done | in review |
+| Sign-up wall and paywall | in review | in review |
+| Creator page | in review | in review |
+| Cook mode | in review | in review |
 | New recipe: upload | done | in review |
 | New recipe: step marker | done | in review |
 | Payouts setup | not started | not started |
 | Home feed (Salt picks, New on salt) | done | in review |
-| Profile: My content and metrics | not started | not started |
-| Search | not started | not started |
-| Comments and I made this photos | not started | not started |
-| Saves | not started | not started |
-| Profile: subscriptions, earnings, settings | not started | not started |
+| Profile: My content and metrics | in review | in review |
+| Search | in review | in review |
+| Comments and I made this photos | in review | in review |
+| Saves | in review | in review |
+| Profile: subscriptions, earnings, settings | in review | in review |
 
 ## Backend features
 | Feature | Status |

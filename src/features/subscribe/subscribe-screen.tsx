@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCreator, useMe } from '@/data';
-import { Avatar, Button, Divider, Icon, IconButton, Text } from '@/ui';
+import { Avatar, Button, ConfirmButton, Divider, Icon, IconButton, Text } from '@/ui';
 
 /** A year costs eight months: annual plans mean one card fee instead of twelve, and fans stay. */
 const YEAR_IN_MONTHS = 8;
@@ -57,11 +57,12 @@ export function SubscribeScreen() {
 
       {subscribed ? (
         <View className="gap-2 px-5">
-          <Button
+          <ConfirmButton
             size="lg"
             variant="secondary"
             label="Cancel subscription"
-            onPress={done(() => me.unsubscribe(id))}
+            confirmLabel="Tap again to cancel"
+            onConfirm={done(() => me.unsubscribe(id))}
           />
         </View>
       ) : (

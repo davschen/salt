@@ -32,8 +32,10 @@ export function RecipeSheet({
   return (
     <Sheet open={open} onClose={onClose} label="Recipe">
       <View className="gap-3 px-5 pb-4">
-        <Text variant="subheading">{recipe.title}</Text>
-        {recipe.description ? <Text tone="muted">{recipe.description}</Text> : null}
+        <View className="gap-1.5">
+          <Text variant="subheading">{recipe.title}</Text>
+          {recipe.description ? <Text tone="muted">{recipe.description}</Text> : null}
+        </View>
         <View className="flex-row items-center gap-3">
           <Text variant="label" tone="muted" className="flex-1">
             Serves

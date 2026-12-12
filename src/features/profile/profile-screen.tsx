@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ME, useCreatorRecipes, useMe } from '@/data';
 import { useAppearance } from '@/lib/appearance';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
-import { Avatar, Button, Divider, Text } from '@/ui';
+import { Avatar, Button, ConfirmButton, Divider, Text } from '@/ui';
 
 import { SubscriptionRow } from './subscription-row';
 
@@ -157,12 +157,13 @@ export function ProfileScreen() {
           <Divider />
 
           <View className="gap-3 px-5 py-5">
-            <Button
+            <ConfirmButton
               label="Sign out"
+              confirmLabel="Tap again to sign out"
               size="sm"
               variant="secondary"
               className="self-start"
-              onPress={signOut}
+              onConfirm={signOut}
             />
           </View>
         </>

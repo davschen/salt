@@ -43,7 +43,7 @@ export function SignInScreen() {
         <IconButton icon={X} label="Close" variant="secondary" onPress={() => router.back()} />
       </View>
 
-      <View className="flex-1 gap-3 pt-8">
+      <View className="flex-1 gap-5 pt-8">
         <Text variant="display">Join salt</Text>
         <Text tone="muted">{"Save recipes, follow creators and cook along. It's free."}</Text>
 

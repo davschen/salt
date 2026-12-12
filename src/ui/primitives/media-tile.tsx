@@ -28,7 +28,7 @@ export function MediaTile({ hue, title, caption, badge, onPress }: MediaTileProp
         <SampleMedia hue={hue} />
         {badge ? <View className="absolute bottom-2 left-2">{badge}</View> : null}
       </View>
-      <View className="gap-0.5 px-3 pt-2 pb-4">
+      <View className="gap-0.5 px-5 pt-2 pb-4">
         <Text variant="label" numberOfLines={2}>
           {title}
         </Text>

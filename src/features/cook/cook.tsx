@@ -58,7 +58,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
         className="flex-1 bg-background"
         style={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }}>
         {done ? (
-          <View className="flex-1 justify-center gap-3 px-5">
+          <View className="flex-1 justify-center gap-5 px-5">
             <Text variant="display">Nice.</Text>
             <Text tone="muted">Add a photo of what you made? It shows first on the recipe.</Text>
             <Button size="lg" label="Add a photo" icon={Camera} onPress={addPhoto} />

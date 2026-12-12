@@ -7,6 +7,7 @@ export { Avatar, initials, type AvatarProps, type AvatarSize } from './primitive
 export { Badge, type BadgeProps, type BadgeTone } from './primitives/badge';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './primitives/button';
 export { ChapterBar, type ChapterBarProps } from './primitives/chapter-bar';
+export { ConfirmButton, type ConfirmButtonProps } from './primitives/confirm-button';
 export { Divider, type DividerProps } from './primitives/divider';
 export { Icon, type IconProps, type IconSize } from './primitives/icon';
 export { IconButton, type IconButtonProps, type IconButtonVariant } from './primitives/icon-button';

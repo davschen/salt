@@ -19,7 +19,7 @@ export function SavesScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <View className="px-5 pb-4" style={{ paddingTop: insets.top + 16 }}>
+      <View className="gap-3 px-5 pb-4" style={{ paddingTop: insets.top + 16 }}>
         <Text variant="title">Saves</Text>
         <Text variant="caption" tone="subtle">
           {count} {count === 1 ? 'recipe' : 'recipes'}

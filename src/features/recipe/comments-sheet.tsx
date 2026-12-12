@@ -30,7 +30,7 @@ export function CommentsSheet({ recipeId, open, onClose }: CommentsSheetProps) {
 
   return (
     <Sheet open={open} onClose={onClose} label="Comments">
-      <View className="gap-1 px-5 pb-3">
+      <View className="gap-1.5 px-5 pb-3">
         <Text variant="subheading">
           {count === 0 ? 'Comments' : count === 1 ? '1 comment' : `${count} comments`}
         </Text>
@@ -62,7 +62,7 @@ export function CommentsSheet({ recipeId, open, onClose }: CommentsSheetProps) {
       <Divider />
       <View className="flex-row items-center gap-2 px-5 pt-3">
         <TextInput
-          className="h-11 flex-1 rounded-full border border-surface-subtle bg-surface px-4 font-body text-body text-text"
+          className="min-h-11 flex-1 font-body text-body text-text"
           placeholder="Add a comment"
           placeholderTextColor={placeholder}
           maxLength={300}

@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 /**
- * Bottom sheet (design system registry): a real layer on the background fill with a 28 top
+ * Bottom sheet (design system registry): a real layer on the surface fill (with its subtle border) with a 28 top
  * radius, the overlay shadow, a grab handle and a 42% scrim. Sized to its content, at most 80%
  * of the screen, scrolling inside. Close by tapping the scrim or the handle, or dragging down.
  * Lifts above the keyboard; with Reduce Motion on, it appears without sliding.
@@ -97,7 +97,7 @@ export function Sheet({ open, onClose, label, children }: SheetProps) {
           <View
             accessibilityViewIsModal
             accessibilityLabel={label}
-            className="rounded-t-xl border-t border-background-subtle bg-background"
+            className="rounded-t-xl border-t border-surface-subtle bg-surface"
             style={{ maxHeight: height * 0.8, boxShadow: shadow }}>
             <View {...pan.panHandlers}>
               <Pressable
@@ -105,7 +105,7 @@ export function Sheet({ open, onClose, label, children }: SheetProps) {
                 accessibilityLabel="Close"
                 onPress={onClose}
                 className="h-8 items-center justify-center">
-                <View className="h-1.25 w-9 rounded-full bg-background-strong" />
+                <View className="h-1.25 w-9 rounded-full bg-surface-strong" />
               </Pressable>
             </View>
             <ScrollView

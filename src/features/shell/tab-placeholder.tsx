@@ -7,7 +7,7 @@ import { Text } from '@/ui';
 export function TabPlaceholder({ title, description }: { title: string; description: string }) {
   const insets = useSafeAreaInsets();
   return (
-    <View className="flex-1 gap-2 bg-background px-5" style={{ paddingTop: insets.top + 72 }}>
+    <View className="flex-1 gap-3 bg-background px-5" style={{ paddingTop: insets.top + 72 }}>
       <Text variant="title">{title}</Text>
       <Text tone="muted">{description}</Text>
     </View>

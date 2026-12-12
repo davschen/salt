@@ -256,6 +256,7 @@ the same as the icon-less version.
 - `glass-dark`: ink at 48% with the same blur; `glass-dark-subtle` border: white at 16%;
   `on-glass-dark` text: cream (#F4ECE0).
 - Only on media. On solid backgrounds use the normal fills.
+- `glass-dark` is ink at 62% (raised from 48% on 2026-12-12 so the Free badge stays 4.5:1 over bright food).
 - Every badge is glass: Paid and Pick light, Free dark. Icon buttons on media (volume) are light
   glass with the same `glass-subtle` border.
 
@@ -280,6 +281,7 @@ the same as the icon-less version.
 | Divider | 2026-12-11, in `src/ui` | Every screen (full width; inset only inside an option group) |
 | Sheet | 2026-12-11, in `src/ui` | Who cooked it (Home), payouts (new recipe details) |
 | OnVideo | 2026-12-11, in `src/ui` | Chapters screen: forces the dark token set on video |
+| ConfirmButton | 2026-12-12, in `src/ui` | Sign out (Profile), Cancel subscription |
 | ChapterBar | 2026-12-12, in `src/ui` | Recipe view, new recipe details |
 | MediaTile | 2026-12-12, in `src/ui` | Saves, creator page |
 | SampleMedia, SamplePhoto | 2026-12-11, in `src/ui` (temporary) | Stand-in video and photos for sample data; remove with it |
@@ -299,3 +301,21 @@ rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avat
 3. Done: light and dark, with the Appearance setting saved on device.
 4. Done (first pass, under review): a temporary atoms screen showing the atoms (type scale, colors, radii, spacing,
    shadows), and later each promoted component, for review on a phone.
+
+### 13. Rules from the first design review (2026-12-12)
+- **Sheets** are a real layer on the `surface` fill with its `surface-subtle` top border, in both
+  themes, plus the overlay shadow in light. They follow the app theme even when opened over video.
+- **Inputs** have one style: a bare row, label above (`label`, muted), no box, separated by
+  full-width dividers. The search field on the Search screen is the only exception (a search bar).
+- **Spacing after a heading** depends on its style, and is the same everywhere:
+  display → next element 20 (gap-5); title → 12 (gap-3); heading and subheading → 6 (gap-1.5).
+- **Video side rail**: bare 28 glyphs (no fill) in 44 targets, with a soft shadow that follows the
+  glyph (Icon `shadow`). On (liked, saved) fills the glyph. 44 is the named rail size.
+- **Chapter bar** on video: unplayed 45% of the text color, played 60%, the playing piece fills solid.
+- **Cook mode is dark** in both themes, like every screen built around video (OnVideo).
+- **Grid tiles** (MediaTile) stay edge to edge and square; their captions sit at the 20 page inset.
+- **Hard-to-undo actions** (sign out, cancel subscription) keep the normal secondary look and use
+  ConfirmButton: the first tap asks ("Tap again to…"), a second tap acts.
+- **Tap targets** reach 44: small buttons (36) and icon buttons (36, glass 30) extend their hit area.
+- **Following**: subscribing includes following, so a subscriber sees one "Subscribed" control.
+  Subscribe appears only when a creator has at least one paid recipe.

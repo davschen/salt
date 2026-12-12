@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { Icon, Text } from '@/ui';
 
-/** A side-rail action on video: a 44px circle over its count; on (liked, saved) it fills with the action color. */
+/** A side-rail action on video: a bare 28 glyph in a 44 target over its count; on (liked, saved) the glyph fills. */
 export function RailAction({
   icon,
   label,
@@ -24,11 +24,9 @@ export function RailAction({
       accessibilityState={{ selected: on }}
       onPress={onPress}
       className="items-center gap-1">
-      <View
-        className={`h-11 w-11 items-center justify-center rounded-full border shadow-on-media ${
-          on ? 'border-action-subtle bg-action' : 'border-secondary-subtle bg-secondary'
-        }`}>
-        <Icon icon={icon} size={28} tone={on ? 'on-action' : 'on-secondary'} filled={on} />
+      {/* Bare glyph on video, 44 across, with a shadow that follows the shape. */}
+      <View className="h-11 w-11 items-center justify-center">
+        <Icon icon={icon} size={28} filled={on} shadow />
       </View>
       <Text variant="caption" className="font-label">
         {count}
