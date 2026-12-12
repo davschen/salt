@@ -132,7 +132,7 @@ const row = (over: Record<string, unknown> = {}) => ({
   pick: false,
   serves: 4,
   intro: true,
-  video_path: null as string | null,
+  mux_playback_id: null as string | null,
   duration: 100,
   hue: 5,
   likes_count: 10,
@@ -194,15 +194,24 @@ describe('getRecipe', () => {
     expect('position' in recipe.chapters[0]).toBe(false);
   });
 
-  it('maps video_path to a public URL and null to undefined', async () => {
-    fake.state.query = rows(row({ video_path: 'u1/v.mp4' }));
+  it('asks the video function for signed links, only for recipes with a Mux video', async () => {
+    fake.state.query = rows(row({ mux_playback_id: 'p1' }));
+    fake.state.invoke = {
+      data: { r1: { stream: 'https://stream.test/p1.m3u8', poster: 'x' } },
+      error: null,
+    };
     const withVideo = await getRecipe('r1');
-    expect(withVideo.media.uri).toBe('https://cdn.test/u1/v.mp4');
+    expect(withVideo.media.uri).toBe('https://stream.test/p1.m3u8');
+    expect(fake.calls.find((c) => c.method === 'invoke')!.args).toEqual([
+      'video',
+      { body: { action: 'play', ids: ['r1'] } },
+    ]);
 
     fake.reset();
-    fake.state.query = rows(row({ video_path: null }));
+    fake.state.query = rows(row({ mux_playback_id: null }));
     const noVideo = await getRecipe('r1');
     expect(noVideo.media.uri).toBeUndefined();
+    expect(fake.calls.some((c) => c.method === 'invoke')).toBe(false);
   });
 
   it('subtracts my own like and save from the counts', async () => {

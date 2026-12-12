@@ -1,0 +1,110 @@
+// Recipe videos on Mux. POST { action, ... }:
+//   upload            → { id, url }: a Mux direct-upload URL the app PUTs the file to (any size).
+//   attach            { recipeId, uploadId } → { ok }: links the finished upload to your recipe.
+//   play              { ids } → { [recipeId]: { stream, poster } }: short-lived signed links.
+//                     Full video if you may watch it; otherwise the intro only, enforced by Mux.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import Mux from 'npm:@mux/mux-node@15';
+
+const URL_ = Deno.env.get('SUPABASE_URL')!;
+const key = (name: string, legacy: string) =>
+  JSON.parse(Deno.env.get(name) ?? '{}').default ?? Deno.env.get(legacy) ?? '';
+const PUBLISHABLE = key('SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY');
+const admin = createClient(URL_, key('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY'));
+const mux = new Mux({
+  tokenId: Deno.env.get('MUX_TOKEN_ID'),
+  tokenSecret: Deno.env.get('MUX_TOKEN_SECRET'),
+  jwtSigningKey: Deno.env.get('MUX_SIGNING_KEY_ID'),
+  jwtPrivateKey: Deno.env.get('MUX_SIGNING_KEY_PRIVATE'),
+});
+
+const json = (body: unknown, status = 200) => Response.json(body, { status });
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+type Row = {
+  id: string;
+  creator_id: string;
+  intro: boolean;
+  mux_playback_id: string | null;
+  chapters: { position: number; start: number }[];
+};
+
+Deno.serve(async (req) => {
+  if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+  const auth = req.headers.get('Authorization') ?? '';
+  // The caller's own client: access rules see them as themselves (or as signed out).
+  const asCaller = createClient(URL_, PUBLISHABLE, {
+    global: { headers: auth.startsWith('Bearer ey') ? { Authorization: auth } : {} },
+  });
+  const user = auth.startsWith('Bearer ey')
+    ? (await asCaller.auth.getUser(auth.slice(7))).data.user
+    : null;
+  const body = await req.json().catch(() => ({}));
+
+  try {
+    if (body.action === 'upload') {
+      if (!user) return json({ error: 'Sign in first' }, 401);
+      const upload = await mux.video.uploads.create({
+        cors_origin: '*',
+        new_asset_settings: { playback_policy: ['signed'], passthrough: user.id, video_quality: 'basic' },
+      });
+      return json({ id: upload.id, url: upload.url });
+    }
+
+    if (body.action === 'attach') {
+      if (!user) return json({ error: 'Sign in first' }, 401);
+      const { recipeId, uploadId } = body;
+      const { data: recipe } = await admin.from('recipes').select('creator_id').eq('id', recipeId).maybeSingle();
+      if (!recipe || recipe.creator_id !== user.id) return json({ error: 'Not your recipe' }, 403);
+      // Mux makes the asset a moment after the upload finishes.
+      let assetId: string | undefined;
+      for (let i = 0; i < 20 && !assetId; i++) {
+        assetId = (await mux.video.uploads.retrieve(uploadId)).asset_id ?? undefined;
+        if (!assetId) await wait(1000);
+      }
+      if (!assetId) return json({ error: 'Upload not finished' }, 409);
+      const asset = await mux.video.assets.retrieve(assetId);
+      if (asset.passthrough !== user.id) return json({ error: 'Not your upload' }, 403);
+      const playback = asset.playback_ids?.find((p) => p.policy === 'signed')?.id;
+      const { error } = await admin
+        .from('recipes')
+        .update({ mux_asset_id: assetId, mux_playback_id: playback })
+        .eq('id', recipeId);
+      if (error) throw error;
+      return json({ ok: true });
+    }
+
+    if (body.action === 'play') {
+      const ids: string[] = Array.isArray(body.ids) ? body.ids.slice(0, 100) : [];
+      if (!ids.length) return json({});
+      const [{ data: rows }, { data: full }] = await Promise.all([
+        admin.from('recipes').select('id,creator_id,intro,mux_playback_id,chapters(position,start)').in('id', ids),
+        asCaller.rpc('watchable', { ids }),
+      ]);
+      const open = new Set((full ?? []) as string[]);
+      const out: Record<string, { stream?: string; poster: string }> = {};
+      for (const r of (rows ?? []) as Row[]) {
+        const pid = r.mux_playback_id;
+        if (!pid) continue;
+        const poster = await mux.jwt.signPlaybackId(pid, { type: 'thumbnail', expiration: '1d' });
+        const entry: { stream?: string; poster: string } = {
+          poster: `https://image.mux.com/${pid}/thumbnail.jpg?token=${poster}`,
+        };
+        // Locked: the intro only (it ends where step 1 starts). No intro, no free preview.
+        const introEnd = r.chapters.find((c) => c.position === 1)?.start;
+        const params = open.has(r.id) ? undefined : r.intro && introEnd ? { asset_end_time: String(introEnd) } : null;
+        if (params !== null) {
+          const token = await mux.jwt.signPlaybackId(pid, { type: 'video', expiration: '6h', params });
+          entry.stream = `https://stream.mux.com/${pid}.m3u8?token=${token}`;
+        }
+        out[r.id] = entry;
+      }
+      return json(out);
+    }
+
+    return json({ error: 'Unknown action' }, 400);
+  } catch (e) {
+    console.error(body.action, e);
+    return json({ error: 'Video service error' }, 502);
+  }
+});

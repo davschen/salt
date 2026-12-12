@@ -83,7 +83,7 @@ Settled in prototypes, to add to the design system at the next sync:
 |---|---|
 | Auth | done (email code; Apple and Google later) |
 | Data model and access rules | done |
-| Video upload and signed playback (Mux) | in progress (temporary Supabase storage; Mux keys in place) |
+| Video upload and signed playback (Mux) | done (`video` function: direct upload, signed links, intro-only preview enforced by Mux) |
 | Web checkout and creator payouts (Stripe) | done in sandbox (Checkout, cancel at period end, Connect Express payouts); go live after an end-to-end run |
 | Webhooks | done (`stripe-webhook`: verified, deduplicated, re-reads Stripe) |
 | Notifications | not started |

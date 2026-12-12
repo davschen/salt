@@ -24,7 +24,7 @@ type RecipeRow = {
   pick: boolean;
   serves: number;
   intro: boolean;
-  video_path: string | null;
+  mux_playback_id: string | null;
   duration: number;
   hue: number;
   likes_count: number;
@@ -36,7 +36,7 @@ type RecipeRow = {
 };
 
 const PROFILE = 'id,name,bio,price_cents,photo_url,subscribers_count';
-const RECIPE = `id,title,description,access,pick,serves,intro,video_path,duration,hue,likes_count,saves_count,cooks_count,posted_at,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients)`;
+const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,duration,hue,likes_count,saves_count,cooks_count,posted_at,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients)`;
 
 const toCreator = (p: ProfileRow): Creator => ({
   id: p.id,
@@ -47,7 +47,11 @@ const toCreator = (p: ProfileRow): Creator => ({
   subscribers: p.subscribers_count,
 });
 
-const videoUrl = (path: string) => db().storage.from('videos').getPublicUrl(path).data.publicUrl;
+async function video<T>(body: object): Promise<T> {
+  const { data, error } = await db().functions.invoke<T>('video', { body });
+  if (error) throw error;
+  return data as T;
+}
 
 /** Counts exclude your own like and save: screens add those from your live state. */
 function toRecipe(r: RecipeRow): Recipe {
@@ -69,7 +73,7 @@ function toRecipe(r: RecipeRow): Recipe {
       .sort((a, b) => a.position - b.position)
       .map(({ start, text, ingredients }) => ({ start, text, ingredients })),
     media: {
-      uri: r.video_path ? videoUrl(r.video_path) : undefined,
+      uri: undefined,
       duration: r.duration,
       hue: r.hue,
     },
@@ -78,10 +82,22 @@ function toRecipe(r: RecipeRow): Recipe {
 
 const recipes = () => db().from('recipes').select(RECIPE).order('posted_at', { ascending: false });
 
+/** Recipes, with short-lived signed Mux links for those that have a video (intro only if locked). */
 async function list(query: PromiseLike<{ data: unknown; error: { message: string } | null }>) {
-  return must((await query) as { data: RecipeRow[] | null; error: { message: string } | null }).map(
-    toRecipe,
+  const rows = must(
+    (await query) as { data: RecipeRow[] | null; error: { message: string } | null },
   );
+  const withVideo = rows.filter((r) => r.mux_playback_id).map((r) => r.id);
+  const links = withVideo.length
+    ? await video<Record<string, { stream?: string; poster: string }>>({
+        action: 'play',
+        ids: withVideo,
+      }).catch(() => ({}) as Record<string, { stream?: string; poster: string }>)
+    : {};
+  return rows.map((r) => {
+    const recipe = toRecipe(r);
+    return { ...recipe, media: { ...recipe.media, uri: links[r.id]?.stream } };
+  });
 }
 
 export async function getFeed(): Promise<Feed> {
@@ -178,22 +194,12 @@ export async function addComment(input: { recipeId: string; name: string; text: 
   );
 }
 
-/** Uploads the video (until Mux), then the recipe and its chapters. */
+/**
+ * Publishes the recipe, then streams its video from the phone straight to Mux (no size limit, no
+ * copy in memory) and links it. If the video can't be linked, the recipe is removed again.
+ */
 export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
   const uid = await myId();
-  let video_path: string | null = null;
-  if (input.media.uri) {
-    const file = await fetch(input.media.uri);
-    // Local files report no content type; the extension says what it is.
-    const ext = input.media.uri.split('?')[0].split('.').pop()?.toLowerCase();
-    const [type, suffix] = ext === 'mov' ? ['video/quicktime', 'mov'] : ['video/mp4', 'mp4'];
-    video_path = `${uid}/${Date.now()}.${suffix}`;
-    must(
-      await db()
-        .storage.from('videos')
-        .upload(video_path, await file.arrayBuffer(), { contentType: type }),
-    );
-  }
   const { id } = must(
     await db()
       .from('recipes')
@@ -204,7 +210,6 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
         access: input.access,
         serves: input.serves,
         intro: input.intro,
-        video_path,
         duration: input.media.duration,
         hue: input.media.hue,
       })
@@ -216,5 +221,17 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
       .from('chapters')
       .insert(input.chapters.map((c, position) => ({ recipe_id: id, position, ...c }))),
   );
+  if (input.media.uri) {
+    try {
+      const upload = await video<{ id: string; url: string }>({ action: 'upload' });
+      const file = await (await fetch(input.media.uri)).blob();
+      const sent = await fetch(upload.url, { method: 'PUT', body: file });
+      if (!sent.ok) throw new Error(`Upload failed (${sent.status})`);
+      await video({ action: 'attach', recipeId: id, uploadId: upload.id });
+    } catch (e) {
+      await db().from('recipes').delete().eq('id', id);
+      throw e;
+    }
+  }
   return getRecipe(id);
 }
