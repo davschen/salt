@@ -71,9 +71,9 @@ export function CameraRollScreen() {
             accessibilityRole="button"
             accessibilityLabel="Browse all videos"
             onPress={browse}
-            className="aspect-[9/16] w-[32.9%] border border-surface-subtle bg-surface">
-            {/* A plain layer does the centring: native ignores it on the pressable's own classes. */}
-            <View className="absolute inset-0 items-center justify-center">
+            className="w-[32.9%]">
+            {/* Size and centring live on a plain View: native ignores aspect ratio on a pressable. */}
+            <View className="aspect-[9/16] w-full items-center justify-center border border-surface-subtle bg-surface">
               <Icon icon={Plus} size={28} />
             </View>
           </Pressable>
@@ -83,12 +83,14 @@ export function CameraRollScreen() {
               accessibilityRole="button"
               accessibilityLabel={`Sample video, ${timecode(duration)}`}
               onPress={() => choose({ duration, hue })}
-              className="aspect-[9/16] w-[32.9%] overflow-hidden bg-secondary">
-              <SampleMedia hue={hue} />
-              <View className="absolute right-1.5 bottom-1.5">
-                <Text variant="badge" tone="on-glass-dark">
-                  {timecode(duration)}
-                </Text>
+              className="w-[32.9%]">
+              <View className="aspect-[9/16] w-full overflow-hidden bg-secondary">
+                <SampleMedia hue={hue} />
+                <View className="absolute right-1.5 bottom-1.5">
+                  <Text variant="badge" tone="on-glass-dark">
+                    {timecode(duration)}
+                  </Text>
+                </View>
               </View>
             </Pressable>
           ))}

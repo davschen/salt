@@ -63,116 +63,120 @@ export function SignInScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 bg-background px-5"
-      style={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}>
-      <View className="items-end">
-        <IconButton icon={X} label="Close" variant="secondary" onPress={() => router.back()} />
-      </View>
+      className="flex-1 bg-background">
+      {/* Padding lives here: with the keyboard closed, the wrapper resets its own bottom padding. */}
+      <View
+        className="flex-1 px-5"
+        style={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}>
+        <View className="items-end">
+          <IconButton icon={X} label="Close" variant="secondary" onPress={() => router.back()} />
+        </View>
 
-      <View className="flex-1 gap-5 pt-8">
-        <Text variant="display">Join salt</Text>
-        <Text tone="muted">
-          {step === 'code'
-            ? `We sent a code to ${email.trim()}.`
-            : "Save recipes, follow creators and cook along. It's free."}
-        </Text>
-
-        {step === 'code' ? (
-          <View>
-            <Divider />
-            <View className="gap-1 py-3">
-              <Text variant="label" tone="muted">
-                Code *
-              </Text>
-              <TextInput
-                value={code}
-                onChangeText={(value) => {
-                  setCode(value);
-                  setShown('');
-                }}
-                placeholder="From your email"
-                placeholderTextColor={placeholder}
-                keyboardType="number-pad"
-                autoComplete="one-time-code"
-                textContentType="oneTimeCode"
-                maxLength={10}
-                className={input}
-              />
-            </View>
-            <Divider />
-          </View>
-        ) : (
-          <View>
-            <Divider />
-            <View className="gap-1 py-3">
-              <Text variant="label" tone="muted">
-                Name *
-              </Text>
-              <TextInput
-                value={name}
-                onChangeText={(value) => {
-                  setName(value);
-                  setShown('');
-                }}
-                placeholder="What should we call you?"
-                placeholderTextColor={placeholder}
-                autoComplete="name"
-                className={input}
-              />
-            </View>
-            <Divider />
-            <View className="gap-1 py-3">
-              <Text variant="label" tone="muted">
-                Email *
-              </Text>
-              <TextInput
-                value={email}
-                onChangeText={(value) => {
-                  setEmail(value);
-                  setShown('');
-                }}
-                placeholder="you@example.com"
-                placeholderTextColor={placeholder}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-                className={input}
-              />
-            </View>
-            <Divider />
-          </View>
-        )}
-      </View>
-
-      <View className="gap-2">
-        {shown ? (
-          <Text variant="label" tone="muted" className="text-center">
-            {shown}
+        <View className="flex-1 gap-5 pt-8">
+          <Text variant="display">Join salt</Text>
+          <Text tone="muted">
+            {step === 'code'
+              ? `We sent a code to ${email.trim()}.`
+              : "Save recipes, follow creators and cook along. It's free."}
           </Text>
-        ) : null}
-        <Button
-          size="lg"
-          label={step === 'code' ? 'Sign in' : 'Continue'}
-          disabled={Boolean(reason)}
-          loading={busy}
-          onPressDisabled={() => setShown(reason)}
-          onPress={() => void submit()}
-        />
-        {step === 'code' ? (
+
+          {step === 'code' ? (
+            <View>
+              <Divider />
+              <View className="gap-1 py-3">
+                <Text variant="label" tone="muted">
+                  Code *
+                </Text>
+                <TextInput
+                  value={code}
+                  onChangeText={(value) => {
+                    setCode(value);
+                    setShown('');
+                  }}
+                  placeholder="From your email"
+                  placeholderTextColor={placeholder}
+                  keyboardType="number-pad"
+                  autoComplete="one-time-code"
+                  textContentType="oneTimeCode"
+                  maxLength={10}
+                  className={input}
+                />
+              </View>
+              <Divider />
+            </View>
+          ) : (
+            <View>
+              <Divider />
+              <View className="gap-1 py-3">
+                <Text variant="label" tone="muted">
+                  Name *
+                </Text>
+                <TextInput
+                  value={name}
+                  onChangeText={(value) => {
+                    setName(value);
+                    setShown('');
+                  }}
+                  placeholder="What should we call you?"
+                  placeholderTextColor={placeholder}
+                  autoComplete="name"
+                  className={input}
+                />
+              </View>
+              <Divider />
+              <View className="gap-1 py-3">
+                <Text variant="label" tone="muted">
+                  Email *
+                </Text>
+                <TextInput
+                  value={email}
+                  onChangeText={(value) => {
+                    setEmail(value);
+                    setShown('');
+                  }}
+                  placeholder="you@example.com"
+                  placeholderTextColor={placeholder}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  className={input}
+                />
+              </View>
+              <Divider />
+            </View>
+          )}
+        </View>
+
+        <View className="gap-2">
+          {shown ? (
+            <Text variant="label" tone="muted" className="text-center">
+              {shown}
+            </Text>
+          ) : null}
           <Button
-            variant="secondary"
-            label="Use a different email"
-            onPress={() => {
-              setStep('details');
-              setCode('');
-              setShown('');
-            }}
+            size="lg"
+            label={step === 'code' ? 'Sign in' : 'Continue'}
+            disabled={Boolean(reason)}
+            loading={busy}
+            onPressDisabled={() => setShown(reason)}
+            onPress={() => void submit()}
           />
-        ) : (
-          <Text variant="caption" tone="subtle" className="text-center">
-            {"We'll email you a code. No password."}
-          </Text>
-        )}
+          {step === 'code' ? (
+            <Button
+              variant="secondary"
+              label="Use a different email"
+              onPress={() => {
+                setStep('details');
+                setCode('');
+                setShown('');
+              }}
+            />
+          ) : (
+            <Text variant="caption" tone="subtle" className="text-center">
+              {"We'll email you a code. No password."}
+            </Text>
+          )}
+        </View>
       </View>
     </KeyboardAvoidingView>
   );
