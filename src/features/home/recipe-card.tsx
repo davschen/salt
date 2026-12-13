@@ -57,8 +57,10 @@ export function RecipeCard(p: RecipeCardProps) {
         </View>
       </Pressable>
 
-      <View className="gap-2.5 px-5 pt-3.5">
-        <View className="flex-row items-center gap-2">
+      {/* Three rows with equal visible gaps: the creator row and the actions row are both 44 tall
+          (tap targets), so the space they add above and below the title matches. */}
+      <View className="px-5 pt-1.5">
+        <View className="h-11 flex-row items-center gap-2">
           <Pressable
             accessibilityRole="link"
             accessibilityLabel={`${r.creator.name}'s page`}
@@ -83,11 +85,11 @@ export function RecipeCard(p: RecipeCardProps) {
           )}
         </View>
 
-        <Pressable accessibilityRole="button" onPress={open}>
+        <Pressable accessibilityRole="button" onPress={open} className="pb-1">
           <Text variant="title">{r.title}</Text>
         </Pressable>
 
-        <View className="mt-0.5 flex-row items-center gap-4">
+        <View className="flex-row items-center gap-4">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={liked ? 'Unlike' : 'Like'}
@@ -116,7 +118,8 @@ export function RecipeCard(p: RecipeCardProps) {
             accessibilityState={{ selected: saved }}
             onPress={guard(() => me.toggle('saved', r.id))}
             hitSlop={4}
-            className="h-11 w-11 items-center justify-center">
+            className="h-11 w-11 items-end justify-center">
+            {/* Icon flush right, so it lines up with the Follow button above. */}
             <Icon icon={Bookmark} size={28} filled={saved} />
           </Pressable>
         </View>
