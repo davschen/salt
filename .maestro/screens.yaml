@@ -6,41 +6,41 @@ appId: com.davchen.salt
     clearState: true
 - waitForAnimationToEnd:
     timeout: 15000
-- takeScreenshot: ${OUT}/00-launch
+- takeScreenshot: 00-launch
 - extendedWaitUntil:
     visible: "Salt picks"
     timeout: 60000
     optional: true
-- takeScreenshot: ${OUT}/01-home
+- takeScreenshot: 01-home
 - scroll
-- takeScreenshot: ${OUT}/02-home-scrolled
+- takeScreenshot: 02-home-scrolled
 - openLink: salt://recipe/r-gnocchi
 - waitForAnimationToEnd
-- takeScreenshot: ${OUT}/03-recipe-free
+- takeScreenshot: 03-recipe-free
 - openLink: salt://recipe/r-chicken
 - waitForAnimationToEnd
-- takeScreenshot: ${OUT}/04-recipe-paywall
+- takeScreenshot: 04-recipe-paywall
 - openLink: salt://subscribe/c-maria
 - waitForAnimationToEnd
-- takeScreenshot: ${OUT}/05-subscribe
+- takeScreenshot: 05-subscribe
 - openLink: salt://creator/c-maria
 - waitForAnimationToEnd
-- takeScreenshot: ${OUT}/06-creator
+- takeScreenshot: 06-creator
 - openLink: salt://cook/r-gnocchi
 - waitForAnimationToEnd
-- takeScreenshot: ${OUT}/07-cook
+- takeScreenshot: 07-cook
 - openLink: salt://search
 - waitForAnimationToEnd
-- takeScreenshot: ${OUT}/08-search
+- takeScreenshot: 08-search
 - openLink: salt://saves
 - waitForAnimationToEnd
-- takeScreenshot: ${OUT}/09-saves
+- takeScreenshot: 09-saves
 - openLink: salt://profile
 - waitForAnimationToEnd
-- takeScreenshot: ${OUT}/10-profile
+- takeScreenshot: 10-profile
 - openLink: salt://create
 - waitForAnimationToEnd
-- takeScreenshot: ${OUT}/11-create-gallery
+- takeScreenshot: 11-create-gallery
 - openLink: salt://sign-in
 - waitForAnimationToEnd
-- takeScreenshot: ${OUT}/12-sign-in
+- takeScreenshot: 12-sign-in
