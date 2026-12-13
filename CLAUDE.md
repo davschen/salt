@@ -151,6 +151,12 @@ Browser task, so hand it to Muse (Meta's agent, which the owner uses):
   or from the update's page on expo.dev (Preview button).
 - Claude can't read Actions logs: the workflow writes its result to the `ci/eas-update-log`
   branch (`meta.json`, `update.json`, `update.log`). Fetch it to confirm a publish.
+- Native screenshots (what the web preview can't show): put `[shots]` in a pushed commit message.
+  The `ios-screens` workflow builds the app for the iPhone simulator on EAS (sample data, profile
+  `screens` in `eas.json`), runs `.maestro/screens.yaml` in light and dark, and pushes PNGs to the
+  `ci/ios-screens` branch (`<sha7>/light|dark/*.png`, `meta.json`, `latest.json`). Fetch and look at
+  them after UI changes, and give them to design reviewers. Free tiers allow about 10 to 15 runs a
+  month, so run it for UI changes, not every push. Add a screen to the flow when you build one.
 - Expo Go only runs Expo's bundled native modules. Before adding a library with custom
   native code, tell the owner it will need a development build instead.
 

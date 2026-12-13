@@ -1,0 +1,42 @@
+# Visits each screen of the native app (sample data) and takes a screenshot.
+# Run by .github/workflows/ios-screens.yml once in light and once in dark.
+appId: com.davchen.salt
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Salt picks"
+    timeout: 60000
+- takeScreenshot: ${OUT}/01-home
+- scroll
+- takeScreenshot: ${OUT}/02-home-scrolled
+- openLink: salt://recipe/r-gnocchi
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/03-recipe-free
+- openLink: salt://recipe/r-chicken
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/04-recipe-paywall
+- openLink: salt://subscribe/c-maria
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/05-subscribe
+- openLink: salt://creator/c-maria
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/06-creator
+- openLink: salt://cook/r-gnocchi
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/07-cook
+- openLink: salt://search
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/08-search
+- openLink: salt://saves
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/09-saves
+- openLink: salt://profile
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/10-profile
+- openLink: salt://create
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/11-create-gallery
+- openLink: salt://sign-in
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/12-sign-in
