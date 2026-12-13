@@ -1,4 +1,3 @@
-import { StatusBar } from 'expo-status-bar';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { VideoView } from 'expo-video';
@@ -56,8 +55,6 @@ export function Cook({ recipe }: { recipe: Recipe }) {
 
   return (
     <OnVideo>
-      {/* Cook mode is always dark, so the clock and battery are light whatever the app's mode. */}
-      <StatusBar style="light" />
       <View
         className="flex-1 bg-background"
         style={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }}>

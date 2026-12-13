@@ -3,7 +3,7 @@ import '@/global.css';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { InstrumentSerif_400Regular } from '@expo-google-fonts/instrument-serif';
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -15,7 +15,11 @@ import { restoreAppearance } from '@/lib/appearance';
 
 SplashScreen.preventAutoHideAsync();
 
+/** Screens that are always dark (video), so the status bar stays light on them. */
+const ALWAYS_DARK = /^\/(recipe|cook)\//;
+
 export default function RootLayout() {
+  const pathname = usePathname();
   const [fontsLoaded] = useFonts({
     InstrumentSerif_400Regular,
     Inter_400Regular,
@@ -47,7 +51,8 @@ export default function RootLayout() {
             ...(isDark ? DarkTheme : DefaultTheme),
             colors: { ...(isDark ? DarkTheme : DefaultTheme).colors, background },
           }}>
-          <StatusBar style={isDark ? 'light' : 'dark'} />
+          {/* The recipe player and cook mode are always dark, whatever the app's mode. */}
+          <StatusBar style={isDark || ALWAYS_DARK.test(pathname) ? 'light' : 'dark'} />
           <Stack
             screenOptions={{ headerShown: false, contentStyle: { backgroundColor: background } }}>
             <Stack.Screen name="(tabs)" />

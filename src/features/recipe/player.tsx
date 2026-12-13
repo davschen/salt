@@ -1,4 +1,3 @@
-import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { VideoView } from 'expo-video';
@@ -63,7 +62,6 @@ export function Player({ recipe }: { recipe: Recipe }) {
 
   return (
     <>
-      <StatusBar style="light" />
       <OnVideo>
         <View className="flex-1 bg-background">
           <Pressable
