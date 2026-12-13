@@ -19,7 +19,8 @@ import {
 import { useClip } from '@/lib/use-clip';
 import { Checkbox } from './checkbox';
 import { useDraft } from './draft-store';
-import { Filmstrip } from './filmstrip';
+import { FRAME_STEP, Filmstrip } from './filmstrip';
+import { useFrames } from './use-frames';
 
 /**
  * New recipe, step 2: one pass through the video. Split cuts a new chapter at the playhead and
@@ -31,6 +32,7 @@ export function ChaptersScreen() {
   const insets = useSafeAreaInsets();
   const draft = useDraft();
   const clip = useClip(draft.clip);
+  const frames = useFrames(clip.player, clip.duration, FRAME_STEP);
   const list = toChapters(draft.marks, clip.duration, draft.intro);
   const current = chapterAt(list, clip.time);
   const [editing, setEditing] = useState<number | null>(null);
@@ -157,6 +159,8 @@ export function ChaptersScreen() {
           ) : null}
           <Filmstrip
             chapters={list}
+            frames={frames}
+            hue={draft.clip?.uri ? undefined : draft.clip?.hue}
             time={clip.time}
             current={current}
             selected={selected}

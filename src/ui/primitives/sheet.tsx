@@ -4,6 +4,8 @@ import {
   Easing,
   KeyboardAvoidingView,
   Modal,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   PanResponder,
   Platform,
   Pressable,
@@ -18,7 +20,8 @@ import { useCSSVariable } from 'uniwind';
 /**
  * Bottom sheet (design system registry): a real layer on the surface fill (with its subtle border) with a 28 top
  * radius, the overlay shadow, a grab handle and a 42% scrim. Sized to its content, at most 80%
- * of the screen, scrolling inside. Close by tapping the scrim or the handle, or dragging down.
+ * of the screen, scrolling inside. Close by tapping the scrim or the handle, or by dragging down
+ * anywhere on the sheet once its content is scrolled to the top (like Instagram's comments).
  * Lifts above the keyboard; with Reduce Motion on, it appears without sliding.
  */
 export type SheetProps = {
@@ -63,16 +66,26 @@ export function Sheet({ open, onClose, label, children }: SheetProps) {
     }
   }, [open, mounted, progress, drag, still]);
 
-  const [pan] = useState(() =>
-    PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
-      onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
-      onPanResponderRelease: (_, g) => {
-        if (g.dy > 80 || g.vy > 0.8) onClose();
-        else Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start();
+  // The gesture and the scroll listener share where the content is scrolled to.
+  const [{ pan, onScroll }] = useState(() => {
+    let top = 0;
+    return {
+      onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+        top = e.nativeEvent.contentOffset.y;
       },
-    }),
-  );
+      pan: PanResponder.create({
+        // Capture: a downward drag at the top belongs to the sheet, not to the list inside it.
+        onMoveShouldSetPanResponderCapture: (_, g) =>
+          top <= 0 && g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5,
+        onMoveShouldSetPanResponder: (_, g) => g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+        onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
+        onPanResponderRelease: (_, g) => {
+          if (g.dy > 80 || g.vy > 0.8) onClose();
+          else Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start();
+        },
+      }),
+    };
+  });
 
   if (!mounted) return null;
 
@@ -101,11 +114,12 @@ export function Sheet({ open, onClose, label, children }: SheetProps) {
         className="absolute inset-0 justify-end">
         <Animated.View style={{ transform: [{ translateY }] }}>
           <View
+            {...pan.panHandlers}
             accessibilityViewIsModal
             accessibilityLabel={label}
             className="rounded-t-xl border-t border-surface-subtle bg-surface"
             style={{ maxHeight: height * 0.8, boxShadow: shadow }}>
-            <View {...pan.panHandlers}>
+            <View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Close"
@@ -116,6 +130,8 @@ export function Sheet({ open, onClose, label, children }: SheetProps) {
             </View>
             <ScrollView
               contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+              scrollEventThrottle={16}
+              onScroll={onScroll}
               bounces={false}>
               {children}
             </ScrollView>
