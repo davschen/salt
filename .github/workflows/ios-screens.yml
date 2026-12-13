@@ -75,8 +75,10 @@ jobs:
           for mode in light dark; do
             xcrun simctl ui "$UDID" appearance "$mode"
             mkdir -p "shots/$mode"
-            maestro --device "$UDID" test -e OUT="$PWD/shots/$mode" .maestro/screens.yaml || echo "$mode flow failed" >> shots/errors.txt
+            maestro --device "$UDID" test -e OUT="$PWD/shots/$mode" --debug-output "$PWD/shots/$mode/debug" \
+              .maestro/screens.yaml > "shots/$mode/maestro.txt" 2>&1 || echo "$mode flow failed" >> shots/errors.txt
           done
+          xcrun simctl spawn "$UDID" log show --last 3m --predicate 'process CONTAINS "salt"' --style compact 2>/dev/null | tail -200 > shots/app-log.txt || true
       - name: Publish to ci/ios-screens
         if: always()
         run: |

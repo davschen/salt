@@ -4,9 +4,13 @@ appId: com.davchen.salt
 ---
 - launchApp:
     clearState: true
+- waitForAnimationToEnd:
+    timeout: 15000
+- takeScreenshot: ${OUT}/00-launch
 - extendedWaitUntil:
     visible: "Salt picks"
     timeout: 60000
+    optional: true
 - takeScreenshot: ${OUT}/01-home
 - scroll
 - takeScreenshot: ${OUT}/02-home-scrolled
