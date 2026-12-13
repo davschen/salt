@@ -15,32 +15,62 @@ appId: com.davchen.salt
 - scroll
 - takeScreenshot: 02-home-scrolled
 - openLink: salt://recipe/r-gnocchi
+- tapOn:
+    text: "Open"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 03-recipe-free
 - openLink: salt://recipe/r-chicken
+- tapOn:
+    text: "Open"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 04-recipe-paywall
 - openLink: salt://subscribe/c-maria
+- tapOn:
+    text: "Open"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 05-subscribe
 - openLink: salt://creator/c-maria
+- tapOn:
+    text: "Open"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 06-creator
 - openLink: salt://cook/r-gnocchi
+- tapOn:
+    text: "Open"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 07-cook
 - openLink: salt://search
+- tapOn:
+    text: "Open"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 08-search
 - openLink: salt://saves
+- tapOn:
+    text: "Open"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 09-saves
 - openLink: salt://profile
+- tapOn:
+    text: "Open"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 10-profile
 - openLink: salt://create
+- tapOn:
+    text: "Open"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 11-create-gallery
 - openLink: salt://sign-in
+- tapOn:
+    text: "Open"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 12-sign-in
