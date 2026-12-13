@@ -4,7 +4,7 @@ import { check, open } from './visual';
 
 test('saves: empty state', async ({ page }, info) => {
   const errors = await open(page, '/saves');
-  await expect(page.getByText('Nothing saved yet')).toBeVisible();
+  await expect(page.getByText('Keep recipes for later')).toBeVisible();
   await check(page, info, 'saves-empty', errors);
 });
 

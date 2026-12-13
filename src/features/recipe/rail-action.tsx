@@ -10,6 +10,7 @@ export function RailAction({
   count,
   on = false,
   onPress,
+  onLongPress,
 }: {
   icon: LucideIcon;
   label: string;
@@ -17,6 +18,7 @@ export function RailAction({
   count?: number;
   on?: boolean;
   onPress: () => void;
+  onLongPress?: () => void;
 }) {
   return (
     <Pressable
@@ -24,6 +26,7 @@ export function RailAction({
       accessibilityLabel={label}
       accessibilityState={{ selected: on }}
       onPress={onPress}
+      onLongPress={onLongPress}
       className="items-center gap-1">
       {/* Bare glyph on video, 44 across, with a shadow that follows the shape. */}
       <View className="h-11 w-11 items-center justify-center">

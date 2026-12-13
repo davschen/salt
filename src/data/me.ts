@@ -24,9 +24,13 @@ type MeState = {
   subscriptions: string[];
   /** Cancelled subscriptions that still run until the date (creator id → ISO date). */
   ending: Record<string, string>;
+  /** Your Saves folders, oldest first; each holds saved recipe ids, newest first. */
+  folders: Folder[];
   /** Stripe can pay you out, so you can publish paid recipes. */
   payoutsReady: boolean;
 };
+
+export type Folder = { id: string; name: string; recipes: string[] };
 
 type MeActions = {
   toggle: (list: Lists, id: string) => void;
@@ -38,6 +42,12 @@ type MeActions = {
   signOut: () => Promise<void>;
   /** Opens Stripe's onboarding (sample: done at once); resolves with whether payouts are ready. */
   setUpPayouts: () => Promise<boolean>;
+  /** Makes a folder and resolves with its id. */
+  createFolder: (name: string) => Promise<string>;
+  /** Puts a recipe in a folder or takes it out. Adding also saves it (folders hold saves). */
+  toggleInFolder: (folderId: string, recipeId: string) => void;
+  /** Deletes a folder; its recipes stay saved in All. */
+  deleteFolder: (folderId: string) => void;
 };
 
 const flip = (list: string[], id: string) =>
@@ -56,6 +66,7 @@ const signedOut = {
   following: [],
   subscriptions: [],
   ending: {},
+  folders: [],
   payoutsReady: false,
 };
 
@@ -88,17 +99,68 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   following: [],
   subscriptions: [],
   ending: {},
+  folders: [],
   payoutsReady: false,
   toggle: (list, id) => {
     const before = get()[list];
     set({ [list]: flip(before, id) });
+    // Unsaving takes the recipe out of every folder (the database does the same).
+    const folders = get().folders;
+    if (list === 'saved' && before.includes(id)) {
+      set({ folders: folders.map((f) => ({ ...f, recipes: f.recipes.filter((r) => r !== id) })) });
+    }
     if (!live) return;
     const t = TABLES[list];
     const row = { [t.key]: id, [t.owner]: get().id };
     const write = before.includes(id)
       ? db().from(t.table).delete().match(row)
       : db().from(t.table).insert(row);
-    void write.then(({ error }) => error && set({ [list]: before }));
+    void write.then(({ error }) => error && set({ [list]: before, folders }));
+  },
+  createFolder: async (name) => {
+    const clean = name.trim().slice(0, 40);
+    if (!live) {
+      const id = `f-${Date.now()}`;
+      set({ folders: [...get().folders, { id, name: clean, recipes: [] }] });
+      return id;
+    }
+    const { data, error } = await db()
+      .from('folders')
+      .insert({ owner_id: get().id, name: clean })
+      .select('id')
+      .single();
+    if (error) throw error;
+    const id = (data as { id: string }).id;
+    set({ folders: [...get().folders, { id, name: clean, recipes: [] }] });
+    return id;
+  },
+  toggleInFolder: (folderId, recipeId) => {
+    const { folders, saved } = get();
+    const folder = folders.find((f) => f.id === folderId);
+    if (!folder) return;
+    const inside = folder.recipes.includes(recipeId);
+    set({
+      folders: folders.map((f) =>
+        f.id === folderId ? { ...f, recipes: flip(f.recipes, recipeId) } : f,
+      ),
+    });
+    if (!inside && !saved.includes(recipeId)) get().toggle('saved', recipeId);
+    if (!live) return;
+    const row = { folder_id: folderId, recipe_id: recipeId };
+    const write = inside
+      ? db().from('folder_items').delete().match(row)
+      : db().from('folder_items').insert(row);
+    void write.then(({ error }) => error && set({ folders }));
+  },
+  deleteFolder: (folderId) => {
+    const folders = get().folders;
+    set({ folders: folders.filter((f) => f.id !== folderId) });
+    if (!live) return;
+    void db()
+      .from('folders')
+      .delete()
+      .eq('id', folderId)
+      .then(({ error }) => error && set({ folders }));
   },
   subscribe: async (id, plan = 'month') => {
     if (live) {
@@ -175,7 +237,7 @@ export async function loadMe(userId: string | null) {
     ((
       await db().from(table).select(key).eq(owner, userId).order('created_at', { ascending: false })
     ).data ?? []) as unknown as Record<string, string>[];
-  const [profile, liked, saved, following, subscriptions] = await Promise.all([
+  const [profile, liked, saved, following, subscriptions, folders] = await Promise.all([
     db().from('profiles').select('name,payouts_ready').eq('id', userId).maybeSingle(),
     ids('likes', 'recipe_id', 'user_id'),
     ids('saves', 'recipe_id', 'user_id'),
@@ -184,7 +246,17 @@ export async function loadMe(userId: string | null) {
       .from('subscriptions')
       .select('creator_id,cancel_at_period_end,current_period_end')
       .eq('fan_id', userId),
+    db()
+      .from('folders')
+      .select('id,name,folder_items(recipe_id,created_at)')
+      .eq('owner_id', userId)
+      .order('created_at'),
   ]);
+  const folderRows = (folders.data ?? []) as {
+    id: string;
+    name: string;
+    folder_items: { recipe_id: string; created_at: string }[];
+  }[];
   const me = profile.data as { name: string; payouts_ready: boolean } | null;
   const subs = (subscriptions.data ?? []) as {
     creator_id: string;
@@ -205,6 +277,13 @@ export async function loadMe(userId: string | null) {
         .filter((r) => r.cancel_at_period_end && r.current_period_end)
         .map((r) => [r.creator_id, r.current_period_end as string]),
     ),
+    folders: folderRows.map((f) => ({
+      id: f.id,
+      name: f.name,
+      recipes: [...f.folder_items]
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .map((i) => i.recipe_id),
+    })),
   });
 }
 

@@ -1,9 +1,10 @@
 import { Check } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
-import { Icon, Text } from '@/ui';
+import { Icon } from './icon';
+import { Text } from './text';
 
-/** Checkbox with a label: 20px box, action fill and check when on. */
+/** Checkbox with a label: 20px box, action fill and check when on (design system registry). */
 export function Checkbox({
   label,
   checked,

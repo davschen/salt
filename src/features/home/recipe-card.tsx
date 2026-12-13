@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import { useMe, type Recipe } from '@/data';
 import { timeAgo } from '@/lib/time';
 import { useSignedIn } from '@/lib/use-signed-in';
+import { openSaveDrawer, useSave } from '@/lib/save-flow';
 import { Avatar, Badge, Button, Icon, IconButton, Text } from '@/ui';
 
 import { CardMedia } from './card-media';
@@ -27,6 +28,7 @@ export function RecipeCard(p: RecipeCardProps) {
   const router = useRouter();
   const guard = useSignedIn();
   const me = useMe();
+  const save = useSave();
   const liked = me.liked.includes(r.id);
   const saved = me.saved.includes(r.id);
   const following = me.following.includes(r.creator.id);
@@ -116,7 +118,8 @@ export function RecipeCard(p: RecipeCardProps) {
             accessibilityRole="button"
             accessibilityLabel={saved ? 'Unsave' : 'Save'}
             accessibilityState={{ selected: saved }}
-            onPress={guard(() => me.toggle('saved', r.id))}
+            onPress={guard(() => save(r.id))}
+            onLongPress={guard(() => openSaveDrawer(r.id))}
             hitSlop={4}
             className="h-11 w-11 items-end justify-center">
             {/* Icon flush right, so it lines up with the Follow button above. */}

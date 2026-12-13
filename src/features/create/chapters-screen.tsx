@@ -6,7 +6,7 @@ import { KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'reac
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
-import { Button, Icon, IconButton, OnVideo, SampleMedia, Text } from '@/ui';
+import { Button, Checkbox, Icon, IconButton, OnVideo, SampleMedia, Text } from '@/ui';
 
 import {
   askFor,
@@ -17,7 +17,6 @@ import {
   timecode,
 } from '@/lib/chapters';
 import { useClip } from '@/lib/use-clip';
-import { Checkbox } from './checkbox';
 import { useDraft } from './draft-store';
 import { FRAME_STEP, Filmstrip } from './filmstrip';
 import { useFrames } from './use-frames';

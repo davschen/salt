@@ -75,7 +75,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Profile: My content and metrics | done | done |
 | Search | done | done |
 | Comments and I made this photos | done | done |
-| Saves | done | done |
+| Saves: folders on top, All grid, save-to-folder drawer | first pass (owner to review) | first pass (folders in the database, private to their owner) |
 | Profile: subscriptions, earnings, settings | done | done |
 
 ## Backend features

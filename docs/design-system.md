@@ -290,6 +290,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | ConfirmButton | 2026-12-12, in `src/ui` | Sign out (Profile), Cancel subscription |
 | ChapterBar | 2026-12-12, in `src/ui` | Recipe view, new recipe details |
 | MediaTile | 2026-12-12, in `src/ui` | Saves, creator page |
+| Checkbox | 2026-12-13, in `src/ui` | New recipe steps (intro), Save to folder drawer |
 | SampleMedia, SamplePhoto | 2026-12-11, in `src/ui` (temporary) | Stand-in video and photos for sample data; remove with it |
 
 **Avatar.** A circle showing the person's photo; without one, their initials in Instrument Serif

@@ -11,7 +11,7 @@ export {
   useRecipes,
   useSearch,
 } from './hooks';
-export { canWatch, useMe } from './me';
+export { canWatch, useMe, type Folder } from './me';
 export type { NewRecipe } from './recipes';
 export { ME } from './sample';
 export { DataProvider } from './provider';

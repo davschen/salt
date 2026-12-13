@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
+  AccessibilityInfo,
   Animated,
   Easing,
   KeyboardAvoidingView,
@@ -13,7 +14,6 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
@@ -45,7 +45,7 @@ export function Sheet({ open, onClose, label, children }: SheetProps) {
   // Mount as soon as it opens (state adjusted during render, not in an effect).
   if (open && !mounted) setMounted(true);
 
-  const still = useReducedMotion();
+  const still = useReduceMotion();
 
   useEffect(() => {
     if (open) {
@@ -140,4 +140,19 @@ export function Sheet({ open, onClose, label, children }: SheetProps) {
       </KeyboardAvoidingView>
     </Modal>
   );
+}
+
+/** Whether the person has Reduce Motion on (React Native's own check, no animation library). */
+function useReduceMotion() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then((v) => live && setOn(v));
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setOn);
+    return () => {
+      live = false;
+      sub.remove();
+    };
+  }, []);
+  return on;
 }

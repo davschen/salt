@@ -33,3 +33,10 @@ jest.mock('uniwind', () => ({
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
+
+// lucide ships an ESM build that Jest doesn't transform, and icons aren't under test:
+// every icon renders nothing. (Test files with their own icon mock still override this.)
+jest.mock(
+  'lucide-react-native',
+  () => new Proxy({}, { get: (_, name) => (name === '__esModule' ? false : () => null) }),
+);

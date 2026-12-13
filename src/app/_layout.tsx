@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useCSSVariable, useUniwind } from 'uniwind';
 
+import { SaveFlow } from '@/features/saves';
 import { DataProvider } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
 
@@ -59,6 +60,7 @@ export default function RootLayout() {
             {/* New recipe comes in from the left, like swiping right from Home. */}
             <Stack.Screen name="create" options={{ animation: 'slide_from_left' }} />
           </Stack>
+          <SaveFlow />
         </ThemeProvider>
       </DataProvider>
     </GestureHandlerRootView>

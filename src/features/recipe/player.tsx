@@ -1,3 +1,4 @@
+import { openSaveDrawer, useSave } from '@/lib/save-flow';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { VideoView } from 'expo-video';
@@ -29,6 +30,7 @@ export function Player({ recipe }: { recipe: Recipe }) {
   const insets = useSafeAreaInsets();
   const guard = useSignedIn();
   const me = useMe();
+  const save = useSave();
   const { data: comments = [] } = useComments(recipe.id);
   const clip = useClip(recipe.media, { autoplay: true });
   const scrim = useCSSVariable('--color-scrim') as string;
@@ -116,7 +118,8 @@ export function Player({ recipe }: { recipe: Recipe }) {
                   label={saved ? 'Unsave' : 'Save'}
                   count={recipe.saves + (saved ? 1 : 0)}
                   on={saved}
-                  onPress={guard(() => me.toggle('saved', recipe.id))}
+                  onPress={guard(() => save(recipe.id))}
+                  onLongPress={guard(() => openSaveDrawer(recipe.id))}
                 />
                 {/* The share sheet; the link joins the message once recipe web pages exist. */}
                 <RailAction

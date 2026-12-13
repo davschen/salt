@@ -26,8 +26,8 @@ beforeEach(resetMe);
 describe('Saves functionality', () => {
   it('shows the empty state with a way back to recipes', async () => {
     await renderRoutes({ index: SavesScreen });
-    expect(await screen.findByText('Nothing saved yet')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Browse recipes' })).toBeOnTheScreen();
+    expect(await screen.findByText('Keep recipes for later')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Find recipes' })).toBeOnTheScreen();
   });
 
   it('lists saved recipes as labelled buttons that open the recipe', async () => {
@@ -49,7 +49,9 @@ describe('Saves functionality', () => {
     useMe.setState({ saved: ['r-cake', 'r-gnocchi', 'r-chicken'] });
     await renderRoutes({ index: SavesScreen });
     await screen.findByRole('button', { name: 'Olive oil cake' });
-    const tiles = screen.getAllByRole('button');
+    const tiles = screen
+      .getAllByRole('button')
+      .filter((t) => t.props.accessibilityLabel !== 'New folder');
     expect(tiles.map((tile) => tile.props.accessibilityLabel)).toEqual([
       'Olive oil cake',
       'Brown butter gnocchi',
@@ -61,7 +63,7 @@ describe('Saves functionality', () => {
 describe('Saves accessibility', () => {
   it('labels every pressable, empty and filled', async () => {
     await renderRoutes({ index: SavesScreen });
-    await screen.findByText('Nothing saved yet');
+    await screen.findByText('Keep recipes for later');
     expectAccessiblePressables();
     await act(() => useMe.setState({ saved: ['r-gnocchi', 'r-cake'] }));
     await screen.findByRole('button', { name: 'Olive oil cake' });
