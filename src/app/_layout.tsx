@@ -55,8 +55,16 @@ export default function RootLayout() {
           {/* The recipe player and cook mode are always dark, whatever the app's mode. */}
           <StatusBar style={isDark || ALWAYS_DARK.test(pathname) ? 'light' : 'dark'} />
           <Stack
-            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: background } }}>
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: background },
+              // On iOS each screen of the stack sets the status bar; this follows the app's mode.
+              statusBarStyle: isDark ? 'light' : 'dark',
+            }}>
             <Stack.Screen name="(tabs)" />
+            {/* The recipe player and cook mode are always dark. */}
+            <Stack.Screen name="recipe/[id]" options={{ statusBarStyle: 'light' }} />
+            <Stack.Screen name="cook/[id]" options={{ statusBarStyle: 'light' }} />
             {/* New recipe comes in from the left, like swiping right from Home. */}
             <Stack.Screen name="create" options={{ animation: 'slide_from_left' }} />
           </Stack>
