@@ -10,13 +10,13 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: ios-screens
-  cancel-in-progress: true
-
 jobs:
   build:
     if: contains(github.event.head_commit.message, '[shots]')
+    # Only a newer screenshot request replaces a running one (pushes without [shots] never start this job).
+    concurrency:
+      group: ios-screens
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     outputs:
       url: ${{ steps.build.outputs.url }}
