@@ -6,11 +6,12 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import Mux from 'npm:@mux/mux-node@15';
 
+import { admin } from '../_shared/admin.ts';
+
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const key = (name: string, legacy: string) =>
   JSON.parse(Deno.env.get(name) ?? '{}').default ?? Deno.env.get(legacy) ?? '';
 const PUBLISHABLE = key('SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY');
-const admin = createClient(URL_, key('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY'));
 const mux = new Mux({
   tokenId: Deno.env.get('MUX_TOKEN_ID'),
   tokenSecret: Deno.env.get('MUX_TOKEN_SECRET'),
@@ -55,7 +56,10 @@ Deno.serve(async (req) => {
       if (!user) return json({ error: 'Sign in first' }, 401);
       const { recipeId, uploadId } = body;
       const { data: recipe } = await admin.from('recipes').select('creator_id').eq('id', recipeId).maybeSingle();
-      if (!recipe || recipe.creator_id !== user.id) return json({ error: 'Not your recipe' }, 403);
+      if (!recipe || recipe.creator_id !== user.id) {
+        console.warn('attach: recipe', recipeId, recipe ? 'owned by someone else' : 'not found');
+        return json({ error: 'Not your recipe' }, 403);
+      }
       // Mux makes the asset a moment after the upload finishes.
       let assetId: string | undefined;
       for (let i = 0; i < 20 && !assetId; i++) {
@@ -64,7 +68,10 @@ Deno.serve(async (req) => {
       }
       if (!assetId) return json({ error: 'Upload not finished' }, 409);
       const asset = await mux.video.assets.retrieve(assetId);
-      if (asset.passthrough !== user.id) return json({ error: 'Not your upload' }, 403);
+      if (asset.passthrough !== user.id) {
+        console.warn('attach: upload', uploadId, 'passthrough', asset.passthrough);
+        return json({ error: 'Not your upload' }, 403);
+      }
       const playback = asset.playback_ids?.find((p) => p.policy === 'signed')?.id;
       const { error } = await admin
         .from('recipes')

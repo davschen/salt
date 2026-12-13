@@ -1,16 +1,11 @@
 // Stripe tells us about payments here. Every event is verified, applied once, and the
 // subscription is re-read from Stripe, so duplicate or out-of-order events can't leave stale access.
-import { createClient } from 'npm:@supabase/supabase-js@2';
 import Stripe from 'npm:stripe@18';
 
+import { admin as db } from '../_shared/admin.ts';
 import { json, stripe, syncSubscription } from '../_shared/stripe.ts';
 
 const secret = Deno.env.get('STRIPE_WEBHOOK_SECRET') ?? '';
-const db = createClient(
-  Deno.env.get('SUPABASE_URL')!,
-  JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}').default ??
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-);
 
 function subscriptionOf(event: Stripe.Event): string | null {
   // deno-lint-ignore no-explicit-any

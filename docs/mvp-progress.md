@@ -51,10 +51,10 @@ Settled in prototypes, to add to the design system at the next sync:
 | Design language: atoms | done | Gallery direction, synced from the design canvas 2026-12-10; `design-system.md` |
 | App scaffold: Expo, Uniwind, tokens, light and dark | done | Merged to main with the Gallery tokens |
 | Frontend conventions and code checks | done | `frontend-conventions.md`; typecheck, lint, token rule, Prettier, Jest |
-| Design library: first components (`src/ui`) | done | Text, Icon, Button, IconButton, Badge (glass), Avatar, Divider; merged 2026-12-11 |
+| Design library: first components (`src/ui`) | done | Text, Icon, Button (with loading state), IconButton, Badge (glass), Avatar, Divider |
 | Tab bar shell: Home, Saves, Profile | done | Floating pill tab bar; merged 2026-12-12 |
 | Data layer on Supabase, shared viewer state | done | `src/data/source.ts`: Supabase in the app, sample data in tests and the web preview |
-| Test suites: screen, accessibility, visual, design rules, size budget | done | 210 screen tests, 32 visual checks (light and dark); `npm run check`, `npm run test:e2e` |
+| Test suites: screen, accessibility, visual, design rules, size budget | done | 247 tests incl. data layer and payments (DeepSeek), 32 visual checks (light and dark) |
 | Design reviews (visual, product, accessibility) | done | First round 2026-12-12; fixes and owner decisions applied (`design-system.md` section 13) |
 | Backend accounts: Supabase, Mux, Stripe | done | Supabase ljgnbqcrkiwjvvelshoc; Stripe sandbox "Salt sandbox"; Mux development token and signing key |
 
@@ -68,7 +68,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Sign-up wall and paywall | done | done |
 | Creator page | done | done |
 | Cook mode | done | done |
-| New recipe: upload | done | done |
+| New recipe: upload | done | in progress (publishing to Mux failed on the phone; server fix deployed, waiting on a retest) |
 | New recipe: step marker | done | done |
 | Payouts setup | done (Stripe-hosted) | done |
 | Home feed (Salt picks, New on salt) | done | done |
@@ -81,13 +81,16 @@ Settled in prototypes, to add to the design system at the next sync:
 ## Backend features
 | Feature | Status |
 |---|---|
-| Auth | done (email code; Apple and Google later) |
+| Auth | done (email code, confirmed on the owner's phone; Apple and Google later) |
 | Data model and access rules | done |
-| Video upload and signed playback (Mux) | done (`video` function: direct upload, signed links, intro-only preview enforced by Mux) |
-| Web checkout and creator payouts (Stripe) | done in sandbox (Checkout, cancel at period end, Connect Express payouts); go live after an end-to-end run |
-| Webhooks | done (`stripe-webhook`: verified, deduplicated, re-reads Stripe) |
+| Video upload and signed playback (Mux) | in progress (built: direct upload, signed links, intro-only preview enforced by Mux; first real publish failed, fix deployed, retest needed) |
+| Web checkout and creator payouts (Stripe) | in progress (built in sandbox; not yet run end to end: no test subscription or payout yet) |
+| Webhooks | in progress (built and registered with Stripe; server key fix deployed; untested until the first sandbox checkout) |
 | Notifications | not started |
 | Search | done |
+| Email sender | in progress (Resend test sender: codes reach only the owner's email until salt has a domain) |
+| Account deletion (required by Apple) | not started |
+| Sign in with Apple and Google | not started |
 | Web pages for SEO | not started |
 | Moderation basics (reports, takedown) | not started |
 
@@ -95,7 +98,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Item | Status |
 |---|---|
 | Apple and Google developer accounts | not started |
-| Terms of service and privacy policy | not started |
+| Terms of service and privacy policy | in progress (drafts: https://claude.ai/artifact/PRCXap91KSLnp8krPPDkh2 and https://claude.ai/artifact/4C5wztSYYU7LbQdj3hnR8M; need placeholders, refund policy, lawyer review) |
 | Test builds (TestFlight, internal testing) | not started |
 | First creators recruited | not started |
 | App Store and Play Store review | not started |
