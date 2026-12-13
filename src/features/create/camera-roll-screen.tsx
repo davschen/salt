@@ -71,8 +71,11 @@ export function CameraRollScreen() {
             accessibilityRole="button"
             accessibilityLabel="Browse all videos"
             onPress={browse}
-            className="aspect-[9/16] w-[32.9%] items-center justify-center border border-surface-subtle bg-surface">
-            <Icon icon={Plus} size={28} />
+            className="aspect-[9/16] w-[32.9%] border border-surface-subtle bg-surface">
+            {/* A plain layer does the centring: native ignores it on the pressable's own classes. */}
+            <View className="absolute inset-0 items-center justify-center">
+              <Icon icon={Plus} size={28} />
+            </View>
           </Pressable>
           {SAMPLE_ROLL.map(([duration, hue], i) => (
             <Pressable
