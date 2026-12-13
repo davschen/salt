@@ -1,0 +1,167 @@
+21:03:18.686 [ INFO] maestro.cli.report.TestDebugReporter.logSystemInfo: Debug output path: /Users/runner/work/salt/salt/shots/dark/debug/.maestro/tests/2026-12-13_210318
+21:03:18.690 [ INFO] MAESTRO.logSystemInfo: ---- System Info ----
+21:03:18.690 [ INFO] MAESTRO.logSystemInfo: Maestro Version: 2.13.0
+21:03:18.692 [ INFO] MAESTRO.logSystemInfo: CI: github
+21:03:18.692 [ INFO] MAESTRO.logSystemInfo: OS Name: Mac OS X
+21:03:18.692 [ INFO] MAESTRO.logSystemInfo: OS Version: 15.8.3
+21:03:18.693 [ INFO] MAESTRO.logSystemInfo: Architecture: aarch64
+21:03:18.694 [ INFO] MAESTRO.logSystemInfo: Java Version: 21
+21:03:18.923 [DEBUG] io.micrometer.common.util.internal.logging.InternalLoggerFactory.newDefaultFactory: Using SLF4J as the default logging framework
+21:03:18.931 [ INFO] MAESTRO.logSystemInfo: Xcode Version: 16.4
+21:03:18.960 [ INFO] MAESTRO.logSystemInfo: Flutter Version: Undefined
+21:03:19.013 [ INFO] MAESTRO.logSystemInfo: Flutter Channel: Undefined
+21:03:19.013 [ INFO] MAESTRO.logSystemInfo: ---------------------
+21:03:23.712 [ INFO] maestro.cli.command.TestCommand.runShardSuite: [shard 1] Selected device 474B4E9D-B825-4F2A-8EAA-E6C228085F54 using port 52635 with execution plan ExecutionPlan(flowsToRun=[/Users/runner/work/salt/salt/.maestro/screens.yaml], sequence=FlowSequence(flows=[], continueOnFailure=true), workspaceConfig=WorkspaceConfig(flows=null, includeTags=null, excludeTags=null, executionOrder=null, baselineBranch=null, notifications=null, disableRetries=false, platform=PlatformConfiguration(android=AndroidConfiguration(disableAnimations=false), ios=IOSConfiguration(disableAnimations=false, snapshotKeyHonorModalViews=null)), testOutputDir=null))
+21:03:26.342 [TRACE] ios.xctest.XCTestIOSDevice.open: Opening a connection
+21:03:26.342 [TRACE] xcuitest.XCTestDriverClient.restartXCTestRunner: Restarting XCTest Runner (uninstalling, installing and starting)
+21:03:26.342 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:26.344 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:26.345 [TRACE] xcuitest.XCTestDriverClient.restartXCTestRunner: XCTest Runner uninstalled, will install and start it
+21:03:26.346 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: start()
+21:03:26.349 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: [Start] Install XCUITest runner on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:26.350 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:26.353 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:26.354 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing build products
+21:03:26.476 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing build products
+21:03:26.476 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing maestro-driver-iosUITests-Runner app
+21:03:27.419 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing maestro-driver-iosUITests-Runner app
+21:03:27.419 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Start] Writing maestro-driver-ios app
+21:03:27.462 [ INFO] xcuitest.installer.IOSBuildProductsExtractor.extract: [Done] Writing maestro-driver-ios app
+21:03:27.463 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: Installing driver with xcodebuild
+21:03:27.464 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: [Start] Running XcUITest with `xcodebuild test-without-building` with 52635 and config: IOSDriverConfig(prebuiltRunner=false, sourceDirectory=driver-iPhoneSimulator, context=CLI, snapshotKeyHonorModalViews=null)
+21:03:27.467 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcodebuild, test-without-building, -xctestrun, /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/474B4E9D-B825-4F2A-8EAA-E6C228085F546103104293613911586/maestro-driver-ios-config.xctestrun, -destination, id=474B4E9D-B825-4F2A-8EAA-E6C228085F54, -derivedDataPath, /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/maestro_xctestrunner_xcodebuild_output13111993292962320148] with {TEST_RUNNER_PORT=52635}
+21:03:27.528 [ INFO] xcuitest.installer.LocalXCTestInstaller.startXCTestRunner: [Done] Running XcUITest with `xcodebuild test-without-building`
+21:03:27.528 [ INFO] xcuitest.installer.LocalXCTestInstaller.start$lambda$3: [Done] Install XCUITest runner on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:27.528 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:27.533 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:28.179 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:28.181 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:28.819 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:28.820 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:29.469 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:29.470 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:30.118 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:30.122 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:30.776 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:30.777 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:31.376 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:31.377 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:31.897 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:31.898 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:32.530 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:32.530 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:33.058 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:33.059 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:33.725 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:33.728 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:34.343 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:34.350 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:34.993 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:34.995 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:35.559 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:35.561 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:36.206 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:36.208 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:36.855 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:36.857 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:37.438 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:37.439 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:38.099 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:38.104 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:38.747 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:38.756 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:39.419 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:39.420 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:40.079 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:40.082 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:40.654 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:40.656 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:41.275 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:41.276 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:41.925 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:41.926 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:42.497 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:42.517 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:43.053 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:43.055 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:43.641 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:43.644 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:44.336 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:44.433 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:44.993 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:45.000 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:45.666 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:45.676 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:46.246 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:46.247 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:46.888 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:46.912 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:47.563 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:47.566 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:48.217 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:48.219 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:48.857 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:48.859 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:49.507 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:49.509 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:50.154 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:50.155 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:50.721 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:50.722 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:51.379 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:51.381 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Failed] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54, exception: java.net.ConnectException: Failed to connect to /127.0.0.1:52635
+21:03:52.029 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Start] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:52.057 [ INFO] xcuitest.installer.LocalXCTestInstaller.xcTestDriverStatusCheck: [Done] Perform XCUITest driver status check on 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+21:03:52.182 [ INFO] maestro.cli.runner.TestRunner.runSingle: Running flow screens.yaml...
+21:03:52.233 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Getting device info
+21:03:52.530 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Got device info: DeviceInfo(platform=IOS, widthPixels=1170, heightPixels=2532, widthGrid=390, heightGrid=844)
+21:03:52.862 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Define variables RUNNING
+21:03:52.870 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$11: Define variables metadata CommandMetadata(numberOfRuns=null, evaluatedCommand=MaestroCommand(defineVariablesCommand=DefineVariablesCommand(env={OUT=/Users/runner/work/salt/salt/shots/dark, MAESTRO_FILENAME=screens, MAESTRO_DEVICE_UDID=474B4E9D-B825-4F2A-8EAA-E6C228085F54, MAESTRO_SHARD_ID=1, MAESTRO_SHARD_INDEX=0}, label=null, optional=false)), logMessages=[], insight=Insight(message=, level=NONE), aiReasoning=null, labeledCommand=null)
+21:03:52.873 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$2: Define variables COMPLETED
+21:03:52.881 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Apply configuration RUNNING
+21:03:52.896 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$11: Apply configuration metadata CommandMetadata(numberOfRuns=null, evaluatedCommand=MaestroCommand(applyConfigurationCommand=ApplyConfigurationCommand(config=MaestroConfig(appId=com.davchen.salt, name=null, tags=[], ext={}, onFlowStart=null, onFlowComplete=null, properties={}), label=null, optional=false)), logMessages=[], insight=Insight(message=, level=NONE), aiReasoning=null, labeledCommand=null)
+21:03:52.896 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$2: Apply configuration COMPLETED
+21:03:52.897 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Launch app "com.davchen.salt" with clear state RUNNING
+21:03:52.921 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$11: Launch app "com.davchen.salt" with clear state metadata CommandMetadata(numberOfRuns=null, evaluatedCommand=MaestroCommand(launchAppCommand=LaunchAppCommand(appId=com.davchen.salt, clearState=true, clearKeychain=null, stopApp=null, permissions=null, launchArguments=null, label=null, optional=false)), logMessages=[], insight=Insight(message=, level=NONE), aiReasoning=null, labeledCommand=null)
+21:03:52.930 [ INFO] maestro.Maestro.clearAppState$lambda$9: Clearing app state com.davchen.salt
+21:03:52.931 [ INFO] util.LocalSimulatorUtils.clearAppState: Clearing app com.davchen.salt state
+21:03:52.932 [ INFO] util.LocalSimulatorUtils.terminate: [Start] Terminating app com.davchen.salt
+21:03:52.932 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcrun, simctl, terminate, 474B4E9D-B825-4F2A-8EAA-E6C228085F54, com.davchen.salt] with {}
+21:03:55.790 [ INFO] util.LocalSimulatorUtils.terminate: [Done] Terminating app com.davchen.salt
+21:03:58.038 [ INFO] util.LocalSimulatorUtils.reinstallApp: Copying app binary from /Users/runner/Library/Developer/CoreSimulator/Devices/474B4E9D-B825-4F2A-8EAA-E6C228085F54/data/Containers/Bundle/Application/A6930C15-81CF-4387-B42F-A3B084006761/com.davchen.salt-1797195730475.app to /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/8236167962387411949/com.davchen.salt-1797195838032.app
+21:03:58.904 [ INFO] util.LocalSimulatorUtils.reinstallApp: Reinstalling and launching com.davchen.salt
+21:03:58.905 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcrun, simctl, uninstall, 474B4E9D-B825-4F2A-8EAA-E6C228085F54, com.davchen.salt] with {}
+21:04:00.655 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcrun, simctl, install, 474B4E9D-B825-4F2A-8EAA-E6C228085F54, /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/8236167962387411949/com.davchen.salt-1797195838032.app] with {}
+21:04:03.193 [ INFO] util.LocalSimulatorUtils.reinstallApp: App com.davchen.salt reinstalled and launched
+21:04:03.201 [ INFO] device.SimctlIOSDevice.setPermissions: [Start] Setting permissions all=allow through applesimutils
+21:04:03.202 [ INFO] util.LocalSimulatorUtils.setAppleSimutilsPermissions: [Start] Setting permissions via pinned applesimutils
+21:04:03.202 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [/Users/runner/.maestro/deps/applesimutils, --byId, 474B4E9D-B825-4F2A-8EAA-E6C228085F54, --bundle, com.davchen.salt, --setPermissions, calendar=YES,camera=YES,contacts=YES,faceid=YES,homekit=YES,medialibrary=YES,microphone=YES,motion=YES,photos=YES,reminders=YES,siri=YES,speech=YES,userTracking=YES] with {}
+21:04:04.113 [ INFO] util.LocalSimulatorUtils.setAppleSimutilsPermissions: [Done] Setting permissions pinned applesimutils
+21:04:04.113 [ INFO] device.SimctlIOSDevice.setPermissions: [Done] Setting permissions through applesimutils
+21:04:04.119 [ INFO] device.SimctlIOSDevice.setPermissions: [Start] Setting Permissions all=allow through simctl
+21:04:04.119 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcrun, simctl, privacy, 474B4E9D-B825-4F2A-8EAA-E6C228085F54, grant, location-always, com.davchen.salt] with {}
+21:04:04.946 [ INFO] device.SimctlIOSDevice.setPermissions: [Done] Setting Permissions all=allow through simctl
+21:04:05.020 [ INFO] maestro.Maestro.launchApp$lambda$6: Launching app com.davchen.salt
+21:04:05.021 [ INFO] maestro.Maestro.launchApp$lambda$6: Stopping com.davchen.salt app during launch
+21:04:05.052 [ INFO] util.CommandLineUtils.runCommand: Running command line operation: [xcrun, simctl, launch, 474B4E9D-B825-4F2A-8EAA-E6C228085F54, com.davchen.salt] with {}
+21:04:07.737 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$2: Launch app "com.davchen.salt" with clear state COMPLETED
+21:04:08.021 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Wait for animation to end within 15000 ms RUNNING
+21:04:08.100 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$11: Wait for animation to end within 15000 ms metadata CommandMetadata(numberOfRuns=null, evaluatedCommand=MaestroCommand(waitForAnimationToEndCommand=WaitForAnimationToEndCommand(timeout=15000, label=null, optional=false)), logMessages=[], insight=Insight(message=, level=NONE), aiReasoning=null, labeledCommand=null)
+21:04:08.488 [ INFO] maestro.Maestro.waitForAnimationToEnd$lambda$54: Waiting for animation to end with timeout 15000
+21:04:08.541 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+21:04:08.543 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+21:04:11.273 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+21:04:11.321 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+21:04:17.177 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+21:04:17.181 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+21:04:17.541 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to byte array
+21:04:17.541 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+21:04:18.841 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$2: Wait for animation to end within 15000 ms COMPLETED
+21:04:18.845 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$0: Take screenshot ${OUT}/00-launch RUNNING
+21:04:21.309 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$11: Take screenshot ${OUT}/00-launch metadata CommandMetadata(numberOfRuns=null, evaluatedCommand=MaestroCommand(takeScreenshotCommand=TakeScreenshotCommand(path=/Users/runner/work/salt/salt/shots/dark/00-launch, cropOn=null, label=null, optional=false)), logMessages=[], insight=Insight(message=, level=NONE), aiReasoning=null, labeledCommand=null)
+21:04:21.316 [ERROR] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandFailed: Invalid path "/Users/runner/work/salt/salt/shots/dark/00-launch.png" for takeScreenshot: it resolves outside this run's takeScreenshot output folder. If the path comes from a variable, check what it expands to.
+21:04:22.387 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$11: Take screenshot ${OUT}/00-launch metadata CommandMetadata(numberOfRuns=null, evaluatedCommand=MaestroCommand(takeScreenshotCommand=TakeScreenshotCommand(path=/Users/runner/work/salt/salt/shots/dark/00-launch, cropOn=null, label=null, optional=false)), logMessages=[], insight=Insight(message=, level=NONE), aiReasoning=null, labeledCommand=null)
+21:04:22.484 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+21:04:22.486 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+21:04:22.746 [ INFO] maestro.cli.runner.MaestroCommandRunner.runCommands$lambda$4: Take screenshot ${OUT}/00-launch FAILED
+21:04:26.676 [ INFO] maestro.cli.report.TestDebugReporter.deleteOldFiles: Performing purge of logs older than 14 days from /Users/runner/work/salt/salt/shots/dark/debug/.maestro/tests

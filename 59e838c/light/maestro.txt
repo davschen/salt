@@ -1,0 +1,13 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+Running on iPhone 16e - iOS 18.5 - 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+ > Flow screens
+Launch app "com.davchen.salt" with clear state... COMPLETED
+Wait for animation to end within 15000 ms... COMPLETED
+Take screenshot ${OUT}/00-launch... FAILED
+
+Invalid path "/Users/runner/work/salt/salt/shots/light/00-launch.png" for takeScreenshot: it resolves outside this run's takeScreenshot output folder. If the path comes from a variable, check what it expands to.
+
+==== Debug output (logs & screenshots) ====
+
+/Users/runner/work/salt/salt/shots/light/debug/.maestro/tests/2026-12-13_210058

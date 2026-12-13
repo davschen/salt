@@ -1,0 +1,95 @@
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:474B4E9D-B825-4F2A-8EAA-E6C228085F54, OS:18.5, name:iPhone 16e }
+{ platform:iOS Simulator, arch:x86_64, id:474B4E9D-B825-4F2A-8EAA-E6C228085F54, OS:18.5, name:iPhone 16e }
+** BUILD INTERRUPTED **
+228085F54 -derivedDataPath /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/maestro_xctestrunner_xcodebuild_output13111993292962320148
+
+2026-12-13 21:03:48.051363+0000 maestro-driver-iosUITests-Runner[10142:34428] [Default] Running tests...
+2026-12-13 21:03:48.229284+0000 maestro-driver-iosUITests-Runner[10142:34428] snapshotKeyHonorModalViews configured to value: (null)
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-13 21:03:51.114.
+Test Suite 'maestro-driver-iosUITests.xctest' started at 2026-12-13 21:03:51.117.
+Test Suite 'SwipeRouteHandlerV2ClassificationTests' started at 2026-12-13 21:03:51.117.
+Test Case '-[maestro_driver_iosUITests.SwipeRouteHandlerV2ClassificationTests testClassifiedTimeoutPreservesTheRealMessage]' started.
+    t =     0.00s Start Test at 2026-12-13 21:03:51.118
+    t =     0.00s Set Up
+    t =     0.01s Tear Down
+Test Case '-[maestro_driver_iosUITests.SwipeRouteHandlerV2ClassificationTests testClassifiedTimeoutPreservesTheRealMessage]' passed (0.009 seconds).
+Test Case '-[maestro_driver_iosUITests.SwipeRouteHandlerV2ClassificationTests testMainThreadBusyIsClassifiedAsTimeout]' started.
+    t =     0.00s Start Test at 2026-12-13 21:03:51.127
+    t =     0.00s Set Up
+    t =     0.00s Tear Down
+Test Case '-[maestro_driver_iosUITests.SwipeRouteHandlerV2ClassificationTests testMainThreadBusyIsClassifiedAsTimeout]' passed (0.002 seconds).
+Test Case '-[maestro_driver_iosUITests.SwipeRouteHandlerV2ClassificationTests testTimeoutMessageWithWrongDomainStaysInternal]' started.
+    t =     0.00s Start Test at 2026-12-13 21:03:51.129
+    t =     0.00s Set Up
+    t =     0.00s Tear Down
+Test Case '-[maestro_driver_iosUITests.SwipeRouteHandlerV2ClassificationTests testTimeoutMessageWithWrongDomainStaysInternal]' passed (0.002 seconds).
+Test Case '-[maestro_driver_iosUITests.SwipeRouteHandlerV2ClassificationTests testUIQueryTimeoutIsClassifiedAsTimeout]' started.
+    t =     0.00s Start Test at 2026-12-13 21:03:51.131
+    t =     0.00s Set Up
+    t =     0.01s Tear Down
+Test Case '-[maestro_driver_iosUITests.SwipeRouteHandlerV2ClassificationTests testUIQueryTimeoutIsClassifiedAsTimeout]' passed (0.007 seconds).
+Test Case '-[maestro_driver_iosUITests.SwipeRouteHandlerV2ClassificationTests testUnrelatedXCTFutureErrorStaysInternal]' started.
+    t =     0.00s Start Test at 2026-12-13 21:03:51.169
+    t =     0.00s Set Up
+    t =     0.00s Tear Down
+Test Case '-[maestro_driver_iosUITests.SwipeRouteHandlerV2ClassificationTests testUnrelatedXCTFutureErrorStaysInternal]' passed (0.005 seconds).
+Test Case '-[maestro_driver_iosUITests.SwipeRouteHandlerV2ClassificationTests testXCTFutureCode1000WithUnrelatedMessageStaysInternal]' started.
+    t =     0.00s Start Test at 2026-12-13 21:03:51.174
+    t =     0.00s Set Up
+    t =     0.00s Tear Down
+Test Case '-[maestro_driver_iosUITests.SwipeRouteHandlerV2ClassificationTests testXCTFutureCode1000WithUnrelatedMessageStaysInternal]' passed (0.002 seconds).
+Test Suite 'SwipeRouteHandlerV2ClassificationTests' passed at 2026-12-13 21:03:51.176.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.028 (0.059) seconds
+Test Suite 'maestro_driver_iosUITests' started at 2026-12-13 21:03:51.189.
+    t =      nans Suite Set Up
+Test Case '-[maestro_driver_iosUITests.maestro_driver_iosUITests testHttpServer]' started.
+    t =     0.00s Start Test at 2026-12-13 21:03:51.190
+    t =     0.00s Set Up
+2026-12-13 21:03:51.191250+0000 maestro-driver-iosUITests-Runner[10142:34688] [maestro_driver_iosUITests] Will start HTTP server
+2026-12-13 21:03:51.685954+0000 maestro-driver-iosUITests-Runner[10142:34687] [FlyingFox] starting server 127.0.0.1:52635
+2026-12-13 21:03:52.034138+0000 maestro-driver-iosUITests-Runner[10142:34686] [FlyingFox] <127.0.0.1> open connection
+2026-12-13 21:03:52.041445+0000 maestro-driver-iosUITests-Runner[10142:34686] [FlyingFox] <127.0.0.1> request: GET /status
+2026-12-13 21:03:52.237119+0000 maestro-driver-iosUITests-Runner[10142:34686] [FlyingFox] <127.0.0.1> open connection
+2026-12-13 21:03:52.274145+0000 maestro-driver-iosUITests-Runner[10142:34688] [FlyingFox] <127.0.0.1> request: POST /deviceInfo
+    t =     1.10s Getting device orientation
+2026-12-13 21:03:52.337075+0000 maestro-driver-iosUITests-Runner[10142:34428] Using singleton test manager
+2026-12-13 21:03:52.340220+0000 maestro-driver-iosUITests-Runner[10142:34428] Detected running apps: ["com.davchen.salt"]
+    t =     1.16s Getting device orientation
+    t =     1.16s Find the Application 'com.davchen.salt'
+2026-12-13 21:03:52.476509+0000 maestro-driver-iosUITests-Runner[10142:34428] Device orientation is 1
+2026-12-13 21:04:04.984976+0000 maestro-driver-iosUITests-Runner[10142:34688] [FlyingFox] <127.0.0.1> request: POST /setPermissions
+2026-12-13 21:04:05.026273+0000 maestro-driver-iosUITests-Runner[10142:34685] [FlyingFox] <127.0.0.1> request: POST /terminateApp
+2026-12-13 21:04:05.028310+0000 maestro-driver-iosUITests-Runner[10142:34428] [Start] Terminating app com.davchen.salt
+    t =    13.84s Terminate com.davchen.salt:0
+2026-12-13 21:04:05.041797+0000 maestro-driver-iosUITests-Runner[10142:34428] [End] Terminating app com.davchen.salt
+2026-12-13 21:04:08.571532+0000 maestro-driver-iosUITests-Runner[10142:34686] [FlyingFox] <127.0.0.1> request: GET /screenshot
+2026-12-13 21:04:11.362226+0000 maestro-driver-iosUITests-Runner[10142:34686] [FlyingFox] <127.0.0.1> request: GET /screenshot
+2026-12-13 21:04:17.192785+0000 maestro-driver-iosUITests-Runner[10142:34686] [FlyingFox] <127.0.0.1> request: GET /screenshot
+2026-12-13 21:04:17.543944+0000 maestro-driver-iosUITests-Runner[10142:34686] [FlyingFox] <127.0.0.1> request: GET /screenshot
+2026-12-13 21:04:21.327065+0000 maestro-driver-iosUITests-Runner[10142:34686] [FlyingFox] <127.0.0.1> request: POST /deviceInfo
+    t =    30.14s Getting device orientation
+2026-12-13 21:04:21.405336+0000 maestro-driver-iosUITests-Runner[10142:34428] Detected running apps: ["com.davchen.salt"]
+    t =    30.22s Getting device orientation
+2026-12-13 21:04:21.411102+0000 maestro-driver-iosUITests-Runner[10142:34428] Returning cached screen size
+2026-12-13 21:04:21.411298+0000 maestro-driver-iosUITests-Runner[10142:34428] Device orientation is 1
+2026-12-13 21:04:21.645619+0000 maestro-driver-iosUITests-Runner[10142:34692] [FlyingFox] <127.0.0.1> request: POST /viewHierarchy
+2026-12-13 21:04:21.701528+0000 maestro-driver-iosUITests-Runner[10142:34428] Detected running apps: ["com.davchen.salt"]
+2026-12-13 21:04:21.706405+0000 maestro-driver-iosUITests-Runner[10142:34428] [Start] View hierarchy snapshot for Application 'com.davchen.salt'
+    t =    30.52s Find the Application 'com.davchen.salt'
+2026-12-13 21:04:22.117420+0000 maestro-driver-iosUITests-Runner[10142:34428] Foreground app is not springboard skipping auto tapping on permissions
+2026-12-13 21:04:22.117732+0000 maestro-driver-iosUITests-Runner[10142:34428] [ViewHierarchyHandler] Fetch status bar hierarchy - start
+    t =    30.93s Checking existence of `StatusBar (First Match)`
+    t =    30.99s Get all elements bound by index for: Descendants matching type StatusBar
+    t =    31.04s Find the StatusBar (Element at index 0)
+    t =    31.07s Find the StatusBar (Element at index 1)
+2026-12-13 21:04:22.298476+0000 maestro-driver-iosUITests-Runner[10142:34428] Fetch status bar hierarchy - duration 0.18059802055358887
+2026-12-13 21:04:22.299019+0000 maestro-driver-iosUITests-Runner[10142:34428] [ViewHierarchyHandler] Fetch Safari WebView hierarchy - start
+2026-12-13 21:04:22.300670+0000 maestro-driver-iosUITests-Runner[10142:34428] Fetch Safari WebView hierarchy - duration 0.0016219615936279297
+2026-12-13 21:04:22.300855+0000 maestro-driver-iosUITests-Runner[10142:34428] [ViewHierarchyHandler] Fetch hosted extension hierarchy - start
+2026-12-13 21:04:22.300959+0000 maestro-driver-iosUITests-Runner[10142:34428] Fetch hosted extension hierarchy - duration 8.90493392944336e-05
+    t =    31.11s Find the Application 'com.apple.springboard'
+2026-12-13 21:04:22.324272+0000 maestro-driver-iosUITests-Runner[10142:34428] [Done] View hierarchy snapshot for Application 'com.davchen.salt' 
+2026-12-13 21:04:22.487654+0000 maestro-driver-iosUITests-Runner[10142:34692] [FlyingFox] <127.0.0.1> request: GET /screenshot
+2026-12-13 21:04:27.002148+0000 maestro-driver-iosUITests-Runner[10142:34686] [FlyingFox] <127.0.0.1> request: GET /status

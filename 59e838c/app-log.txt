@@ -1,0 +1,200 @@
+2026-12-13 21:04:07.479 Df salt[11284:935b] [com.apple.CFNetwork:Default] Connection 1: enabling TLS
+2026-12-13 21:04:07.479 Df salt[11284:935b] [com.apple.CFNetwork:Default] Connection 1: starting, TC(0x0)
+2026-12-13 21:04:07.480 Df salt[11284:935b] [com.apple.network:connection] [C1 948F2EFD-5BBC-4160-AEE7-11CD78342442 Hostname#d02aa204:443 quic-connection, url: https://u.expo.dev/9f296385-78cf-439c-a86a-9789d71b8449, definite, attribution: developer, context: com.apple.CFNetwork.NSURLSession.{DB7ACC65-02ED-4DD9-A756-269C17B427AF}{(null)}{Y}{2}{0x0} (private), proc: 95CE511E-AFFF-3761-ABDA-E146D7210926] start
+2026-12-13 21:04:07.480 Df salt[11284:935b] [com.apple.network:connection] [C1 Hostname#d02aa204:443 initial parent-flow ((null))] event: path:start @0.000s
+2026-12-13 21:04:07.482 Df salt[11284:935b] [com.apple.network:connection] [C1 Hostname#d02aa204:443 waiting parent-flow (satisfied (Path is satisfied), interface: en0)] event: path:satisfied @0.001s, uuid: A48B03B5-6A7D-4CBC-AF4D-30C836281B97
+2026-12-13 21:04:07.483 Df salt[11284:935b] [com.apple.network:connection] [C1 Hostname#d02aa204:443 in_progress parent-flow (satisfied (Path is satisfied), interface: en0)] event: flow:start_connect @0.002s
+2026-12-13 21:04:07.483 Df salt[11284:935b] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C1] reporting state preparing
+2026-12-13 21:04:07.483 Df salt[11284:935b] [com.apple.network:connection] [C1 Hostname#d02aa204:443 in_progress parent-flow (satisfied (Path is satisfied), interface: en0)] event: flow:start_child @0.003s
+2026-12-13 21:04:07.483 Df salt[11284:935b] [com.apple.network:connection] [C1.1 Hostname#d02aa204:443 initial path ((null))] event: path:start @0.003s
+2026-12-13 21:04:07.483 Df salt[11284:935b] [com.apple.network:connection] [C1.1 Hostname#d02aa204:443 waiting path (satisfied (Path is satisfied), interface: en0)] event: path:satisfied @0.003s, uuid: A48B03B5-6A7D-4CBC-AF4D-30C836281B97
+2026-12-13 21:04:07.484 Df salt[11284:935b] [com.apple.network:connection] [C1.1 Hostname#d02aa204:443 in_progress transform (satisfied (Path is satisfied), interface: en0)] event: transform:start @0.003s
+2026-12-13 21:04:07.485 Df salt[11284:935b] [com.apple.network:connection] [C1.1.1 Hostname#d02aa204:443 initial path ((null))] event: path:start @0.004s
+2026-12-13 21:04:07.485 Df salt[11284:935b] [com.apple.network:connection] [C1.1.1 Hostname#d02aa204:443 waiting path (satisfied (Path is satisfied), interface: en0)] event: path:satisfied @0.004s, uuid: BBDA88C3-D8BB-4E05-A115-36127F6EF707
+2026-12-13 21:04:07.485 Df salt[11284:935b] [com.apple.network:connection] [C1.1.1 Hostname#d02aa204:443 in_progress resolver (satisfied (Path is satisfied), interface: en0)] event: resolver:start_dns @0.005s
+2026-12-13 21:04:07.486 Df salt[11284:935b] [com.apple.CFNetwork:Default] Task <19B4EABA-1FB8-42A2-A7A3-E05E215F5F31>.<1> setting up Connection 1
+2026-12-13 21:04:07.488 Df salt[11284:935b] [com.apple.network:connection] nw_endpoint_resolver_update [C1.1.1 Hostname#d02aa204:443 in_progress resolver (satisfied (Path is satisfied), interface: en0)] Adding endpoint handler for IPv4#40d43e26:443
+2026-12-13 21:04:07.488 Df salt[11284:935b] [com.apple.network:connection] nw_endpoint_resolver_update [C1.1.1 Hostname#d02aa204:443 in_progress resolver (satisfied (Path is satisfied), interface: en0)] Adding endpoint handler for IPv4#a88b8b81:443
+2026-12-13 21:04:07.488 Df salt[11284:935b] [com.apple.network:connection] [C1.1.1 Hostname#d02aa204:443 in_progress resolver (satisfied (Path is satisfied), interface: en0)] event: resolver:receive_dns @0.007s
+2026-12-13 21:04:07.488 Df salt[11284:935b] [com.apple.network:connection] [C1.1.1.1 IPv4#40d43e26:443 initial path ((null))] event: path:start @0.007s
+2026-12-13 21:04:07.488 Df salt[11284:935b] [com.apple.network:connection] [C1.1.1.1 IPv4#40d43e26:443 waiting path (satisfied (Path is satisfied), interface: en0)] event: path:satisfied @0.007s, uuid: 978643FF-2892-42F3-A69D-F423FF7B5E86
+2026-12-13 21:04:07.490 Df salt[11284:935b] [com.apple.network:connection] [C1.1.1.1 IPv4#40d43e26:443 in_progress socket-flow (satisfied (Path is satisfied), interface: en0)] event: flow:start_connect @0.009s
+2026-12-13 21:04:07.493 Df salt[11284:9361] [com.apple.network:connection] nw_socket_handle_socket_event [C1.1.1.1:3] Socket received CONNECTED event
+2026-12-13 21:04:07.493 Df salt[11284:9361] [com.apple.network:connection] nw_flow_connected [C1.1.1.1 IPv4#40d43e26:443 in_progress socket-flow (satisfied (Path is satisfied), interface: en0)] Transport protocol connected (socket)
+2026-12-13 21:04:07.493 Df salt[11284:9361] [com.apple.network:connection] [C1.1.1.1 IPv4#40d43e26:443 in_progress socket-flow (satisfied (Path is satisfied), interface: en0)] event: flow:finish_transport @0.012s
+2026-12-13 21:04:07.496 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_session_apply_protocol_options_for_transport_block_invoke(2170) [C1.1.1.1:2][0x105624af0] TLS configured [min_version(0x0303) max_version(0x0304) name(redacted) tickets(false) false_start(false) enforce_ev(false) enforce_ats(false) ats_non_pfs_ciphersuite_allowed(false) ech(false) pqtls(false)]
+2026-12-13 21:04:07.497 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2355) [C1.1.1.1:2][0x105624af0] Client handshake started
+2026-12-13 21:04:07.499 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2372) [C1.1.1.1:2][0x105624af0] Client handshake state: TLS client enter_early_data
+2026-12-13 21:04:07.499 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2372) [C1.1.1.1:2][0x105624af0] Client handshake state: TLS client read_server_hello
+2026-12-13 21:04:07.504 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2372) [C1.1.1.1:2][0x105624af0] Client handshake state: TLS 1.3 client read_hello_retry_request
+2026-12-13 21:04:07.504 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2372) [C1.1.1.1:2][0x105624af0] Client handshake state: TLS 1.3 client read_server_hello
+2026-12-13 21:04:07.504 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2372) [C1.1.1.1:2][0x105624af0] Client handshake state: TLS 1.3 client read_encrypted_extensions
+2026-12-13 21:04:07.504 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2372) [C1.1.1.1:2][0x105624af0] Client handshake state: TLS 1.3 client read_certificate_request
+2026-12-13 21:04:07.504 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2372) [C1.1.1.1:2][0x105624af0] Client handshake state: TLS 1.3 client read_server_certificate
+2026-12-13 21:04:07.504 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2372) [C1.1.1.1:2][0x105624af0] Client handshake state: TLS 1.3 client read_server_certificate_verify
+2026-12-13 21:04:07.505 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_evaluate_trust_async(1819) [C1.1.1.1:2][0x105624af0] Performing external trust evaluation
+2026-12-13 21:04:07.505 Df salt[11284:9339] [com.apple.UIKit:EventDeferring] [0x6000029307e0] Scene target of event deferring environments did update: scene: 0x105610ff0; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2026-12-13 21:04:07.505 A  salt[11284:9361] (Security) SecKeyCopyPublicBytes
+2026-12-13 21:04:07.505 Df salt[11284:9339] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x105610ff0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.davchen.salt-default
+2026-12-13 21:04:07.505 Df salt[11284:9339] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 2, <UIWindowScene: 0x105610ff0> (31D81745-242E-4AE6-AE76-311254647E30)
+2026-12-13 21:04:07.505 Df salt[11284:9339] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.davchen.salt-default  persistentID: 31D81745-242E-4AE6-AE76-311254647E30
+2026-12-13 21:04:07.506 Df salt[11284:9339] [com.apple.UIKit:Application] Deactivation reason removed: 12; deactivation reasons: 4128 -> 32; animating application lifecycle event: 1
+2026-12-13 21:04:07.506 Df salt[11284:9339] [com.apple.KeyboardArbiter:Client] Send setDeactivating: N (-DeactivationReason:SuspendedEventsOnly)
+2026-12-13 21:04:07.506 Df salt[11284:9339] [com.apple.UIKit:Application] Deactivation reason removed: 5; deactivation reasons: 32 -> 0; animating application lifecycle event: 0
+2026-12-13 21:04:07.506 A  salt[11284:9361] (Security) SecKeyCopyAttributes
+2026-12-13 21:04:07.506 A  salt[11284:9361] (Security) SecKeyCopyPublicBytes
+2026-12-13 21:04:07.506 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_evaluate_trust_async_external(1804) [C1.1.1.1:2][0x105624af0] Asyncing for external verify block
+2026-12-13 21:04:07.506 Df salt[11284:9361] [com.apple.CFNetwork:Default] Connection 1: asked to evaluate TLS Trust
+2026-12-13 21:04:07.511 Df salt[11284:9361] [com.apple.CFNetwork:Default] Task <19B4EABA-1FB8-42A2-A7A3-E05E215F5F31>.<1> auth completion disp=1 cred=0x0
+2026-12-13 21:04:07.513 Df salt[11284:9361] [com.apple.securityd:trust] (Trust 0x600003504790) No pending evals, starting
+2026-12-13 21:04:07.513 A  salt[11284:9361] (Security) SecTrustEvaluateIfNecessaryFastAsync
+2026-12-13 21:04:07.515 Df salt[11284:9361] [com.apple.securityd:keychain] System Keychain Always Supported set via feature flag to disabled
+2026-12-13 21:04:07.516 Df salt[11284:9361] [com.apple.xpc:connection] [0x600003d01d10] activating connection: mach=true listener=false peer=false name=com.apple.trustd
+2026-12-13 21:04:07.516 Df salt[11284:9361] [com.apple.xpc:connection] [0x600003d18ff0] activating connection: mach=true listener=false peer=false name=com.apple.trustd
+2026-12-13 21:04:07.516 Df salt[11284:9339] [com.apple.BackBoard:Display] [FBSDisplaySource 1-1] silently connecting raw configuration: <FBSDisplayConfiguration: 0x600003d0afd0; Main; mode: "390x844@3x 60Hz p3 SDR">
+2026-12-13 21:04:07.517 Df salt[11284:9361] [com.apple.securityd:trust] (Trust 0x600003504790) Completed async eval kickoff
+2026-12-13 21:04:07.517 Df salt[11284:9339] [com.apple.KeyboardArbiter:Client] startConnection
+2026-12-13 21:04:07.520 Df salt[11284:9339] [com.apple.xpc:connection] [0x1054244e0] activating connection: mach=true listener=false peer=false name=com.apple.UIKit.KeyboardManagement.hosted
+2026-12-13 21:04:07.522 Df salt[11284:9339] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.davchen.salt-default  persistentID: 31D81745-242E-4AE6-AE76-311254647E30
+2026-12-13 21:04:07.523 Df salt[11284:9339] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.davchen.salt-default  persistentID: 31D81745-242E-4AE6-AE76-311254647E30
+2026-12-13 21:04:07.523 Df salt[11284:9339] (UIKitCore) Unbalanced calls to begin/end appearance transitions for <ExpoModulesCore.ExpoRootViewController: 0x1054123b0>.
+2026-12-13 21:04:07.524 Df salt[11284:9339] [com.apple.KeyboardArbiter:Client] handleKeyboardChange: set currentKeyboard:N (wasKeyboard:N)
+2026-12-13 21:04:07.524 Df salt[11284:9339] [com.apple.UIKit:KeyboardSceneDelegate] forceReloadInputViews
+2026-12-13 21:04:07.524 Df salt[11284:9339] [com.apple.UIKit:KeyboardSceneDelegate] Reloading input views for: <(null): 0x0; > force: 1
+2026-12-13 21:04:07.525 Df salt[11284:9339] [com.apple.UIKit:KeyboardArbiterClientLog] isWritingToolsHandlingKeyboardTracking:Y (WT ready:Y, Arbiter ready:Y)
+2026-12-13 21:04:07.566 Df salt[11284:9339] [com.apple.network:activity] <nw_activity 50:1 [80727678-E4C8-4DEA-85EC-6294FA9B7E36] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 1921ms
+2026-12-13 21:04:07.566 Df salt[11284:9339] [com.apple.network:activity] <nw_activity 50:2 [A7893D88-5DA2-4969-94D0-275A3CFE287C] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 1921ms
+2026-12-13 21:04:07.566 Df salt[11284:9339] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [80727678-E4C8-4DEA-85EC-6294FA9B7E36] (global parent) (reporting strategy default) complete (reason success)>
+2026-12-13 21:04:07.566 Df salt[11284:9339] [com.apple.network:activity] Unset the global parent activity
+2026-12-13 21:04:07.593 Df salt[11284:935b] [com.apple.securityd:trust] (Trust 0x600003504790) trustd returned 4
+2026-12-13 21:04:07.593 Df salt[11284:935b] [com.apple.CFNetwork:Default] System Trust Evaluation yielded status(0)
+2026-12-13 21:04:07.593 Df salt[11284:935b] [com.apple.securityd:trust] (Trust 0x600003509340) No pending evals, starting
+2026-12-13 21:04:07.594 A  salt[11284:935b] (Security) SecTrustEvaluateIfNecessaryFastAsync
+2026-12-13 21:04:07.594 Df salt[11284:935b] [com.apple.xpc:connection] [0x600003d18e10] activating connection: mach=true listener=false peer=false name=com.apple.trustd
+2026-12-13 21:04:07.594 Df salt[11284:935b] [com.apple.securityd:trust] (Trust 0x600003509340) Completed async eval kickoff
+2026-12-13 21:04:07.595 Df salt[11284:935b] [com.apple.xpc:connection] [0x600003d18ff0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-13 21:04:07.599 Df salt[11284:9361] [com.apple.securityd:trust] (Trust 0x600003509340) trustd returned 4
+2026-12-13 21:04:07.599 Df salt[11284:9361] [com.apple.CFNetwork:Default] Connection 1: TLS Trust result 0
+2026-12-13 21:04:07.599 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_evaluate_trust_async_external_block_invoke_3(1760) [C1.1.1.1:2][0x105624af0] Returning from external verify block with result: true
+2026-12-13 21:04:07.599 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_certificate_verify_callback(1981) [C1.1.1.1:2][0x105624af0] Certificate verification result: OK
+2026-12-13 21:04:07.599 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2372) [C1.1.1.1:2][0x105624af0] Client handshake state: TLS 1.3 client read_server_finished
+2026-12-13 21:04:07.600 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2372) [C1.1.1.1:2][0x105624af0] Client handshake state: TLS 1.3 client send_end_of_early_data
+2026-12-13 21:04:07.600 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2372) [C1.1.1.1:2][0x105624af0] Client handshake state: TLS 1.3 client send_client_encrypted_extensions
+2026-12-13 21:04:07.600 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2372) [C1.1.1.1:2][0x105624af0] Client handshake state: TLS 1.3 client send_client_certificate
+2026-12-13 21:04:07.600 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2372) [C1.1.1.1:2][0x105624af0] Client handshake state: TLS 1.3 client complete_second_flight
+2026-12-13 21:04:07.600 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2372) [C1.1.1.1:2][0x105624af0] Client handshake state: TLS 1.3 client done
+2026-12-13 21:04:07.600 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2372) [C1.1.1.1:2][0x105624af0] Client handshake state: TLS client finish_client_handshake
+2026-12-13 21:04:07.600 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2372) [C1.1.1.1:2][0x105624af0] Client handshake state: TLS client done
+2026-12-13 21:04:07.601 Df salt[11284:9361] [com.apple.network:boringssl] boringssl_context_info_handler(2361) [C1.1.1.1:2][0x105624af0] Client handshake done
+2026-12-13 21:04:07.602 A  salt[11284:9361] (Security) SecKeyCopyPublicBytes
+2026-12-13 21:04:07.602 A  salt[11284:9361] (Security) SecKeyCopyAttributes
+2026-12-13 21:04:07.602 A  salt[11284:9361] (Security) SecKeyCopyPublicBytes
+2026-12-13 21:04:07.608 Df salt[11284:9361] [com.apple.network:boringssl] nw_protocol_boringssl_signal_connected(754) [C1.1.1.1:2][0x105624af0] TLS connected [version(0x0304) ciphersuite(TLS_AES_128_GCM_SHA256) group(0x001d) signature_alg(0x0403) alpn(h2) resumed(0) offered_ticket(0) false_started(0) ocsp_received(0) sct_received(0) connect_time(104ms) flight_time(6ms) rtt(6ms) write_stalls(0) read_stalls(2)]
+2026-12-13 21:04:07.609 Df salt[11284:9361] [com.apple.network:connection] nw_flow_connected [C1.1.1.1 IPv4#40d43e26:443 in_progress socket-flow (satisfied (Path is satisfied), interface: en0)] Output protocol connected (CFNetworkConnection-1045440657)
+2026-12-13 21:04:07.609 Df salt[11284:9361] [com.apple.network:connection] [C1.1.1.1 IPv4#40d43e26:443 ready socket-flow (satisfied (Path is satisfied), interface: en0)] event: flow:child_finish_connect @0.128s
+2026-12-13 21:04:07.610 Df salt[11284:9361] [com.apple.network:connection] [C1.1.1 Hostname#d02aa204:443 ready resolver (satisfied (Path is satisfied), interface: en0)] event: flow:child_finish_connect @0.129s
+2026-12-13 21:04:07.610 Df salt[11284:9361] [com.apple.network:connection] [C1.1 Hostname#d02aa204:443 ready transform (satisfied (Path is satisfied), interface: en0)] event: flow:child_finish_connect @0.129s
+2026-12-13 21:04:07.610 Df salt[11284:9361] [com.apple.network:connection] [C1.1.1.1 IPv4#40d43e26:443 ready socket-flow (satisfied (Path is satisfied), interface: en0)] event: flow:changed_viability @0.129s
+2026-12-13 21:04:07.611 Df salt[11284:9361] [com.apple.network:connection] [C1.1.1 Hostname#d02aa204:443 ready resolver (satisfied (Path is satisfied), interface: en0)] event: flow:changed_viability @0.130s
+2026-12-13 21:04:07.611 Df salt[11284:9361] [com.apple.network:connection] [C1.1 Hostname#d02aa204:443 ready transform (satisfied (Path is satisfied), interface: en0)] event: flow:changed_viability @0.130s
+2026-12-13 21:04:07.611 Df salt[11284:9361] [com.apple.network:connection] nw_flow_connected [C1 IPv4#40d43e26:443 in_progress parent-flow (satisfied (Path is satisfied), interface: en0)] Output protocol connected (endpoint_flow)
+2026-12-13 21:04:07.612 Df salt[11284:9361] [com.apple.network:connection] [C1 IPv4#40d43e26:443 ready parent-flow (satisfied (Path is satisfied), interface: en0)] event: flow:finish_connect @0.131s
+2026-12-13 21:04:07.613 Df salt[11284:9361] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C1] reporting state ready
+2026-12-13 21:04:07.613 Df salt[11284:9361] [com.apple.network:connection] [C1 IPv4#40d43e26:443 ready parent-flow (satisfied (Path is satisfied), interface: en0)] event: flow:changed_viability @0.132s
+2026-12-13 21:04:07.613 Df salt[11284:9361] [com.apple.network:connection] nw_connection_send_viability_changed_on_nw_queue [C1] viability_changed_handler(true)
+2026-12-13 21:04:07.614 Df salt[11284:9361] [com.apple.xpc:connection] [0x600003d18e10] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-13 21:04:07.614 Df salt[11284:9361] [com.apple.CFNetwork:Default] Connection 1: connected successfully
+2026-12-13 21:04:07.614 Df salt[11284:9361] [com.apple.CFNetwork:Default] Connection 1: TLS handshake complete
+2026-12-13 21:04:07.616 Df salt[11284:9361] [com.apple.CFNetwork:Default] Connection 1: ready C(N) E(N)
+2026-12-13 21:04:07.621 Df salt[11284:9361] [com.apple.network:connection] [C1] event: client:connection_reused @0.140s
+2026-12-13 21:04:07.628 Df salt[11284:9361] [com.apple.CFNetwork:Default] Task <19B4EABA-1FB8-42A2-A7A3-E05E215F5F31>.<1> now using Connection 1
+2026-12-13 21:04:07.628 Df salt[11284:9361] [com.apple.CFNetwork:Default] Connection 1: received viability advisory(Y)
+2026-12-13 21:04:07.630 Df salt[11284:9361] [com.apple.CFNetwork:Default] Task <19B4EABA-1FB8-42A2-A7A3-E05E215F5F31>.<1> sent request, body N 0
+2026-12-13 21:04:07.696 Df salt[11284:9361] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 2
+2026-12-13 21:04:07.697 Df salt[11284:9361] [com.apple.UIKit:BackgroundTask] Ending task with identifier 2 and description: <_UIBackgroundTaskInfo: 0x600001718640>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 471 (elapsed = 1), _expireHandler: <__NSGlobalBlock__: 0x1e6965d48>
+2026-12-13 21:04:07.697 Df salt[11284:9361] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x60000210ac60> (used by background task with identifier 2: <_UIBackgroundTaskInfo: 0x600001718640>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 471 (elapsed = 1))
+2026-12-13 21:04:07.697 Df salt[11284:9361] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x60000210ac60> for task identifier: 2
+2026-12-13 21:04:07.726 Df salt[11284:935b] [com.apple.CFNetwork:Default] Task <19B4EABA-1FB8-42A2-A7A3-E05E215F5F31>.<1> received response, status 400 content K
+2026-12-13 21:04:07.737 Df salt[11284:935b] [com.apple.CFNetwork:Default] Task <19B4EABA-1FB8-42A2-A7A3-E05E215F5F31>.<1> done using Connection 1
+2026-12-13 21:04:07.737 Df salt[11284:935b] [com.apple.network:connection] [C1] event: client:connection_idle @0.257s
+2026-12-13 21:04:07.738 A  salt[11284:935b] (Security) SecTrustEvaluateIfNecessary
+2026-12-13 21:04:07.738 Df salt[11284:935b] [com.apple.xpc:connection] [0x600003d0a490] activating connection: mach=true listener=false peer=false name=com.apple.trustd
+2026-12-13 21:04:07.867 Df salt[11284:935b] [com.apple.xpc:connection] [0x600003d0a490] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-13 21:04:07.867 Df salt[11284:935b] [com.apple.CFNetwork:Default] Task <19B4EABA-1FB8-42A2-A7A3-E05E215F5F31>.<1> response ended
+2026-12-13 21:04:07.873 Df salt[11284:935e] [com.apple.CFNetwork:Summary] Task <19B4EABA-1FB8-42A2-A7A3-E05E215F5F31>.<1> summary for task success {transaction_duration_ms=493, response_status=400, connection=1, protocol="h2", domain_lookup_duration_ms=2, connect_duration_ms=122, secure_connection_duration_ms=104, private_relay=false, request_start_ms=254, request_duration_ms=2, response_start_ms=352, response_duration_ms=140, request_bytes=404, request_throughput_kbps=194, response_bytes=481, response_throughput_kbps=3, cache_hit=false}
+2026-12-13 21:04:07.873 Df salt[11284:935e] [com.apple.CoreAnalytics:client] No XPC connection in Simulator
+2026-12-13 21:04:07.878 Df salt[11284:935b] [com.apple.CFNetwork:Default] Task <19B4EABA-1FB8-42A2-A7A3-E05E215F5F31>.<1> finished successfully
+2026-12-13 21:04:07.933 E  salt[11284:935b] [dev.expo.modules:expo-updates] 🟠 {"stacktrace":["salt                                0x0000000102947fa8 $s9EXUpdates14FileDownloaderC12downloadData33_75774A0A231786B0DCB0D3DA50F03832LL11withRequest13progressBlock07successP005errorP0y10Foundation10URLRequestV_ySdcSgyAJ0E0VSg_So13NSURLResponseCtcyAA12UpdatesErrorOctFyAP_ARSgs0W0_pSgtYbcfU_ + 656","salt                                0x0000000102921114 $s9EXUpdates14FileDownloaderC12downloadData33_75774A0A231786B0DCB0D3DA50F03832LL11withRequest13progressBlock07successP005errorP0y10Foundation10URLRequestV_ySdcSgyAJ0E0VSg_So13NSURLResponseCtcyAA12UpdatesErrorOctFyAP_ARSgs0W0_pSgtYbcfU_TA + 32","salt                                0x000000010294807c $s10Foundation4DataVSgSo13NSURLResponseCSgs5Error_pSgIeghggg_So6NSDataCSgAGSo7NSErrorCSgIeyBhyyy_TR + 128","CFNetwork                           0x000000018492a464 __40-[__NSURLSessionLocal taskForClassInfo:]_block_invoke + 500","CFNetwork                           0x00000001849414d4 __49-[__NSCFLocalSessionTask _task_onqueue_didFinish]_bl<…>
+2026-12-13 21:04:07.951 E  salt[11284:935e] [dev.expo.modules:expo-updates] 🟠 {"message":"AppController appLoaderTask didFinishBackgroundUpdateWithStatus=Error: HTTP response error 400: \134"channel-name\134": Required. The headers \134"expo-runtime-version\134", \134"expo-channel-name\134", and \134"expo-platform\134" are required. They can also be set with the query parameters \134"runtime-version\134", \134"channel-name\134", and \134"platform\134". Learn more: https:\134/\134/expo.fyi\134/eas-update-missing-headers","level":"error","timestamp":1797195847000,"code":"UpdateFailedToLoad","stacktrace":["salt                                0x000000010296f330 $s9EXUpdates16StartupProcedureC13appLoaderTask_35didFinishBackgroundUpdateWithStatus6update5erroryAA03AppeF0C_AA0ijL0OAA0J0CSgs5Error_pSgtFTf4dnnnn_n + 800","salt                                0x000000010296d358 $s9EXUpdates16StartupProcedureC13appLoaderTask_35didFinishBackgroundUpdateWithStatus6update5erroryAA03AppeF0C_AA0ijL0OAA0J0CSgs5Error_pSgtFTo + 92","salt                                0x0000000102917fc0 $s9EXUpdates13AppLoaderTaskC25didFinishBackgroundUpdate0<…>
+2026-12-13 21:04:08.042 A  salt[11284:9364] (RunningBoardServices) didChangeInheritances
+2026-12-13 21:04:08.088 Df salt[11284:935e] [com.apple.xpc:connection] [0x10552d7c0] activating connection: mach=true listener=false peer=false name=com.apple.fontservicesd
+2026-12-13 21:04:08.428 Df salt[11284:935e] [com.apple.FileURL:default] kExcludedFromBackupXattrName set on path: /Users/runner/Library/Developer/CoreSimulator/Devices/474B4E9D-B825-4F2A-8EAA-E6C228085F54/data/Containers/Data/Application/DA0523D0-4BAC-416D-B099-F69C3630C931/Library/Application Support/com.davchen.salt/RCTAsyncLocalStorage_V1
+2026-12-13 21:04:08.619 Df salt[11284:9339] [PrototypeTools:domain] Not observing PTDefaults on customer install.
+2026-12-13 21:04:08.659 E  salt[11284:9339] [com.apple.UIKit:UIFocus] RCTScrollViewComponentView implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-13 21:04:08.794 Df salt[11284:9339] [com.apple.runningboard:connection] Creating side-channel connection to com.apple.runningboard
+2026-12-13 21:04:08.796 Df salt[11284:9339] [com.apple.xpc:connection] [0x600003d3e0d0] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2026-12-13 21:04:08.797 Df salt[11284:9339] [com.apple.runningboard:process] Hit the server for a process handle 182dafb900002c14 that resolved to: [app<com.davchen.salt((null))>:11284]
+2026-12-13 21:04:08.799 A  salt[11284:9361] (RunningBoardServices) didChangeInheritances
+2026-12-13 21:04:09.489 Df salt[11284:935e] [com.apple.CFNetwork:Default] Garbage collection for alternative services
+2026-12-13 21:04:21.686 Df salt[11284:99ab] [com.apple.dt.xctest:Default] Got availability notification from test daemon.
+2026-12-13 21:04:21.688 Df salt[11284:99ab] [com.apple.xpc:connection] [0x10e398d00] activating connection: mach=true listener=false peer=false name=com.apple.dt.xctestd.target
+2026-12-13 21:04:21.691 Df salt[11284:9365] [com.apple.dt.xctest:Default] Received request for endpoint.
+2026-12-13 21:04:21.691 Df salt[11284:9365] [com.apple.dt.xctest:Default] Attempting to load /Library/Developer/CoreSimulator/Volumes/iOS_22F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework.
+2026-12-13 21:04:21.857 Df salt[11284:9365] [com.apple.dt.automationmode:Default] XAM shared observer connecting to com.apple.dt.automationmode.reader
+2026-12-13 21:04:21.858 Df salt[11284:9365] [com.apple.xpc:connection] [0x1054169e0] activating connection: mach=true listener=false peer=false name=com.apple.dt.automationmode.reader
+2026-12-13 21:04:21.865 Df salt[11284:9365] [com.apple.xpc:connection] [0x1054169e0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-13 21:04:21.865 Df salt[11284:9365] [com.apple.dt.xctest:Default] Sending anonymous endpoint.
+2026-12-13 21:04:21.865 Df salt[11284:9365] [com.apple.dt.xctest:Default] Setting up target listener.
+2026-12-13 21:04:21.865 Df salt[11284:9365] [com.apple.xpc:connection] [0x10e39fd80] activating connection: mach=false listener=true peer=false name=(anonymous)
+2026-12-13 21:04:21.865 Df salt[11284:9365] [com.apple.xpc:connection] [0x10e39fd80] Channel could not return listener port.
+2026-12-13 21:04:21.870 Df salt[11284:9365] [com.apple.dt.xctest:Default] Received client to target connection.
+2026-12-13 21:04:21.870 Df salt[11284:9365] [com.apple.dt.automationmode:Default] Returning 1 for enabled state
+2026-12-13 21:04:21.872 Df salt[11284:9365] [com.apple.xpc:connection] [0x10e30edc0] activating connection: mach=false listener=false peer=true name=com.apple.xpc.anonymous.0x10e39fd80.peer[10142].0x10e30edc0
+2026-12-13 21:04:21.873 Df salt[11284:9365] [com.apple.dt.xctest:Default] Received request to exchange capabilities, remote interface capabilities are: <XCTCapabilities: 0x600000020170>: {
+    "query runtime issue reporting" = 1;
+    "query runtime issue reporting/automation type mismatch" = 1;
+}
+2026-12-13 21:04:21.876 Df salt[11284:9365] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-13 21:04:21.876 Df salt[11284:9365] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-13 21:04:21.876 Df salt[11284:9365] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-13 21:04:21.876 Df salt[11284:9365] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 11284 for query
+2026-12-13 21:04:21.876 Df salt[11284:9365] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-13 21:04:21.876 Df salt[11284:9365] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-13 21:04:21.876 Df salt[11284:9365] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-13 21:04:21.876 Df salt[11284:9339] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-13 21:04:21.876 Df salt[11284:9339] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-13 21:04:21.876 Df salt[11284:9365] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-13 21:04:21.890 Df salt[11284:9339] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000d66b20> {pid=11284} {uid=[ID:4 hash:0x10560cc80]}
+2026-12-13 21:04:21.892 Df salt[11284:9339] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-13 21:04:21.892 Df salt[11284:9339] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+    attributes =     (
+        5003,
+        5004,
+        5002,
+        5019,
+        5058,
+        2004
+    );
+    maxArrayCount = 2147483647;
+    maxChildren = 2147483647;
+    maxDepth = 2147483647;
+    snapshotKeyHonorModalViews = 0;
+    traverseFromParentsToChildren = 1;
+}
+2026-12-13 21:04:21.892 Df salt[11284:9339] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-13 21:04:21.965 Df salt[11284:9339] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000d66a00> {pid=11284} {uid=[ID:1 hash:0x0]}
+2026-12-13 21:04:21.965 Df salt[11284:9339] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-13 21:04:21.965 Df salt[11284:9339] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.09s
+2026-12-13 21:04:21.965 Df salt[11284:9365] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-13 21:04:21.966 Df salt[11284:9365] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+    Application, pid: 11284
+)} (error: (null))
+2026-12-13 21:04:21.966 Df salt[11284:9365] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000d65b30> (error: (null))
+2026-12-13 21:04:27.046 Df salt[11284:9365] [com.apple.xpc:connection] [0x10e30edc0] invalidated because the client process (pid 10142) either cancelled the connection or exited
+2026-12-13 21:04:27.047 Df salt[11284:9365] [com.apple.dt.xctest:Default] Connection from client with pid 10142 was invalidated.
+2026-12-13 21:04:27.080 Df salt[11284:9a71] [com.apple.dt.automationmode:Default] Handling posted change notification (com.apple.dt.automationmode.state-changed)
+2026-12-13 21:04:27.083 Df salt[11284:9a71] [com.apple.dt.automationmode:Default] XAM shared observer connecting to com.apple.dt.automationmode.reader
+2026-12-13 21:04:27.084 Df salt[11284:9a71] [com.apple.xpc:connection] [0x10e31e850] activating connection: mach=true listener=false peer=false name=com.apple.dt.automationmode.reader
+2026-12-13 21:04:27.092 Df salt[11284:9a71] [com.apple.xpc:connection] [0x10e31e850] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-13 21:04:27.092 Df salt[11284:9a71] [com.apple.dt.automationmode:Default] Comparing previous enabled state (1) to current enabled state (0)
+2026-12-13 21:04:27.093 Df salt[11284:9a71] [com.apple.dt.xctest:Default] Automation Mode has been disabled, existing connections will be invalidated.
