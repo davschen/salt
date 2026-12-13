@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Salt prototype: profile</title>
+<meta name="claude:search" content="A clickable phone prototype of a recipe app's profile tab: an identity block with avatar, serif name, creator stats and Edit and Share buttons, a three-column grid of your recipes, and grouped settings rows with icons and chevrons (subscriptions, earnings and payouts, appearance, help, legal), then Sign out and Delete account. Cream and espresso palette, light and dark, creator and fan views.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: salt's own app. IDEA: a profile that reads like a professional product (Airbnb's account
+   page, Instagram's profile): identity first, your work as a grid, settings as calm grouped rows.
+   COLOUR and TYPE: the app's tokens (title 44/42 serif caps, body Inter), light and dark. */
+:root{color-scheme:light dark;--sans:Inter,system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.tok{--bg:light-dark(#F4ECE0,#1A1613);--bg-s:light-dark(#E6DED3,#26221E);--bg-x:light-dark(#C4BCB3,#4A4641);
+--sf:light-dark(#FBF6EE,#241F1B);--sf-s:light-dark(#EDE8E1,#2E2924);
+--sc:light-dark(#DDD6CC,#332C26);--sc-s:light-dark(#D0C9C0,#3C352E);
+--ac:light-dark(#4A3426,#E9DFD1);--ac-s:light-dark(#3F2C21,#DDD2C4);--ac-x:light-dark(#715F51,#AFA193);
+--tx:light-dark(#1F1A17,#F4ECE0);--mu:light-dark(#5A524C,#CFC6BB);--sb:light-dark(#6B635C,#A39A90);
+--on-ac:light-dark(#F4ECE0,#2A211B);--on-sc:light-dark(#1F1A17,#F4ECE0);
+--danger:light-dark(#9A3B2A,#E8A493);color:var(--tx)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:light-dark(#E6DED3,#26221E);font:400 16px/22px var(--sans);letter-spacing:-.48px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;align-items:center}
+p,h1,h2{margin:0}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="tok">
+<style>
+.ctl{display:flex;gap:6px;padding:8px;justify-content:center;flex-wrap:wrap}
+.ctl button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--sc-s);background:var(--bg);font:500 13px/1 var(--sans);cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--ac);color:var(--on-ac);border-color:var(--ac-s)}
+.phone{position:relative;width:100%;max-width:430px;height:calc(100dvh - 48px);overflow:hidden;background:var(--bg)}
+@media (min-width:600px) and (min-height:950px){.phone{width:390px;height:844px;border-radius:44px;box-shadow:inset 0 0 0 1px var(--bg-x)}}
+.scroll{position:absolute;inset:0;overflow-y:auto;padding-bottom:120px}
+.t{font-family:var(--serif);font-weight:400;margin-left:-.045em;font-size:44px;line-height:42px;letter-spacing:-1.3px;text-transform:uppercase}
+.l{font-weight:600;font-size:14px;line-height:18px;letter-spacing:-.28px}
+.c{font-size:13px;line-height:17px;letter-spacing:-.13px;color:var(--sb)}
+.mu{color:var(--mu)}
+.div{height:1px;background:var(--bg-x)}
+.btn{font:500 15px/1 var(--sans);letter-spacing:-.4px;height:40px;padding:0 18px;border-radius:999px;border:1px solid;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;flex:1}
+.pri{background:var(--ac);color:var(--on-ac);border-color:var(--ac-s)}
+.sec{background:var(--sc);color:var(--on-sc);border-color:var(--sc-s)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--ac-x);outline-offset:2px}
+</style>
+<div class="ctl" role="group" aria-label="Prototype controls">
+  <button data-theme-set="light" aria-pressed="true">Light</button>
+  <button data-theme-set="dark" aria-pressed="false">Dark</button>
+  <button data-role="creator" aria-pressed="true">Creator</button>
+  <button data-role="fan" aria-pressed="false">Fan</button>
+</div>
+
+<div class="phone">
+  <div class="scroll">
+    <style>
+    /* Identity: avatar, serif name, a quiet line about you, stats in a row, two actions */
+    .id{padding:calc(env(safe-area-inset-top) + 24px) 20px 20px;display:flex;flex-direction:column;gap:16px}
+    .top{display:flex;align-items:center;gap:16px}
+    .av{width:80px;height:80px;border-radius:50%;background:var(--sc);border:1px solid var(--sc-s);display:grid;place-items:center;font-family:var(--serif);font-size:36px;flex:none}
+    .who{display:flex;flex-direction:column;gap:4px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--sf-s);background:var(--sf);border-radius:16px;overflow:hidden}
+    .stats div{padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+    .stats div+div{border-left:1px solid var(--sf-s)}
+    .stats b{font:600 20px/24px var(--sans);letter-spacing:-.6px}
+    .acts{display:flex;gap:8px}
+    </style>
+    <section class="id">
+      <div class="top">
+        <div class="av" aria-hidden="true">D</div>
+        <div class="who">
+          <h1 class="t">David Chen</h1>
+          <p class="c" id="roleLine">Creator · on salt since Dec 2026</p>
+        </div>
+      </div>
+      <p class="mu" id="bio">Weeknight dinners and slow Sunday projects.</p>
+      <div class="stats" id="stats"></div>
+      <div class="acts">
+        <button class="btn sec">Edit profile</button>
+        <button class="btn sec" id="shareBtn">Share profile</button>
+      </div>
+    </section>
+    <div class="div"></div>
+
+    <style>
+    /* Your recipes: a three-column grid, newest first, with New recipe as the first tile */
+    .sh{display:flex;align-items:baseline;justify-content:space-between;padding:20px 20px 12px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+    .tile{position:relative;aspect-ratio:4/5;overflow:hidden;border:0;padding:0;cursor:pointer;background:var(--sc)}
+    .tile .s{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#F2D7A6,#C47A3A 30%,transparent 31%),linear-gradient(#8A5A34,#3B2416)}
+    .tile span{position:absolute;left:6px;bottom:6px;right:6px;font:600 12px/15px var(--sans);color:#F4ECE0;text-align:left;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+    .new{display:grid;place-items:center;background:var(--sf);border:1px solid var(--sf-s);color:var(--mu)}
+    .new div{display:flex;flex-direction:column;align-items:center;gap:6px;font:600 13px/16px var(--sans)}
+    </style>
+    <section id="recipes">
+      <div class="sh"><h2 class="l">Your recipes</h2><span class="c" id="recipeCount"></span></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <style>
+    /* Settings: grouped rows like Airbnb's account page: icon, label, value, chevron, full-width dividers */
+    .group{padding-top:28px}
+    .group h2{padding:0 20px 8px}
+    .row{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:0 20px;background:none;border:0;cursor:pointer;text-align:left}
+    .row .lbl{flex:1;display:flex;flex-direction:column;gap:2px}
+    .row .val{color:var(--sb);font-size:15px}
+    .seg{display:flex;gap:6px;padding:4px 20px 14px}
+    .seg button{height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--sc-s);background:var(--sc);font:500 14px/1 var(--sans);cursor:pointer}
+    .seg button[aria-checked=true]{background:var(--ac);color:var(--on-ac);border-color:var(--ac-s)}
+    .foot{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:28px 20px 0}
+    .link{background:none;border:0;padding:12px 0;font:500 15px/1 var(--sans);cursor:pointer;color:var(--tx);text-decoration:underline;text-underline-offset:3px}
+    .danger{color:var(--danger)}
+    .ver{padding:16px 20px 0}
+    </style>
+    <section class="group" id="account">
+      <h2 class="l mu">Account</h2>
+      <div class="div"></div>
+      <div id="rows"></div>
+    </section>
+    <section class="group">
+      <h2 class="l mu">Appearance</h2>
+      <div class="div"></div>
+      <div class="seg" role="radiogroup" aria-label="Appearance">
+        <button role="radio" aria-checked="true">System</button>
+        <button role="radio" aria-checked="false">Light</button>
+        <button role="radio" aria-checked="false">Dark</button>
+      </div>
+      <div class="div"></div>
+    </section>
+    <section class="group">
+      <h2 class="l mu">Support</h2>
+      <div class="div"></div>
+      <div id="support"></div>
+    </section>
+    <div class="foot">
+      <button class="link">Sign out</button>
+      <button class="link danger">Delete account</button>
+    </div>
+    <p class="c ver">salt 0.1 · Sample profile</p>
+  </div>
+
+  <style>
+  .tabbar{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(251,246,238,.72);border:1px solid rgba(255,255,255,.45);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  :root[data-theme=dark] .tabbar{background:rgba(31,26,23,.66);border-color:rgba(255,255,255,.16)}
+  .tabbar span{width:52px;height:40px;border-radius:999px;display:grid;place-items:center;color:var(--tx)}
+  .tabbar span.on{background:var(--sc)}
+  </style>
+  <nav class="tabbar" aria-label="Tabs">
+    <span aria-label="Home"><svg class="i" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
+    <span aria-label="Saves"><svg class="i" viewBox="0 0 24 24"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>
+    <span class="on" aria-label="Profile"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
+  </nav>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const I={
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  heart:'<path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/>',
+  wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
+  bell:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',
+  doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  chev:'<path d="M9 6l6 6-6 6"/>'
+};
+const svg=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const row=(icon,label,val='',sub='')=>`<button class="row">${svg(icon)}<span class="lbl"><span>${label}</span>${sub?`<span class="c">${sub}</span>`:''}</span>${val?`<span class="val">${val}</span>`:''}${svg('chev')}</button><div class="div"></div>`;
+const RECIPES=['Crispy garlic chicken','Brown butter gnocchi','Charred corn salad','Miso glazed salmon','Weeknight dal'];
+function render(role){
+  const creator=role==='creator';
+  $('#roleLine').textContent=creator?'Creator · on salt since Dec 2026':'On salt since Dec 2026';
+  $('#bio').style.display=creator?'':'none';
+  $('#stats').innerHTML=(creator
+    ?[['5','Recipes'],['41','Subscribers'],['$184','This month']]
+    :[['12','Saved'],['3','Subscriptions'],['8','Cooked']]).map(([n,l])=>`<div><b>${n}</b><span class="c">${l}</span></div>`).join('');
+  $('#recipes').style.display=creator?'':'none';
+  $('#recipeCount').textContent=`${RECIPES.length} recipes`;
+  $('#grid').innerHTML=`<button class="tile new" aria-label="New recipe"><div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New recipe</div></button>`+
+    RECIPES.map((t,i)=>`<button class="tile" aria-label="${t}"><div class="s" style="filter:hue-rotate(${[0,-18,28,-34,14][i]}deg)"></div><span>${t}</span></button>`).join('');
+  $('#rows').innerHTML=
+    row('user','Personal info','','Name, email, photo')+
+    row('heart','Subscriptions',creator?'2':'3')+
+    (creator?row('wallet','Earnings and payouts','$184','Paid out by Stripe every week'):row('wallet','Become a creator','','Set a price and get paid for your recipes'))+
+    row('bell','Notifications')+
+    row('lock','Privacy');
+  $('#support').innerHTML=row('help','Help')+row('doc','Terms of service')+row('doc','Privacy policy');
+}
+render('creator');
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.role){render(t.dataset.role);document.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',b===t))}
+  if(t.dataset.themeSet){document.documentElement.dataset.theme=t.dataset.themeSet;document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',b===t))}
+  if(t.getAttribute('role')==='radio'){t.parentElement.querySelectorAll('[role=radio]').forEach(b=>b.setAttribute('aria-checked',b===t))}
+});
+}
+</script>
+</body>
+</html>
