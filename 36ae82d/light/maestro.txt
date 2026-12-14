@@ -1,0 +1,51 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+Running on iPhone 16e - iOS 18.5 - 474B4E9D-B825-4F2A-8EAA-E6C228085F54
+ > Flow screens
+Launch app "com.davchen.salt" with clear state... COMPLETED
+Wait for animation to end within 15000 ms... COMPLETED
+Take screenshot 00-launch... COMPLETED
+Assert that (Optional) "Salt picks" is visible... COMPLETED
+Take screenshot 01-home... COMPLETED
+Scroll vertically... COMPLETED
+Take screenshot 02-home-scrolled... COMPLETED
+Open salt://recipe/r-gnocchi... COMPLETED
+Tap on (Optional) "Open"... WARNED
+Wait for animation to end... COMPLETED
+Take screenshot 03-recipe-free... COMPLETED
+Open salt://recipe/r-chicken... COMPLETED
+Tap on (Optional) "Open"... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 04-recipe-paywall... COMPLETED
+Open salt://subscribe/c-maria... COMPLETED
+Tap on (Optional) "Open"... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 05-subscribe... COMPLETED
+Open salt://creator/c-maria... COMPLETED
+Tap on (Optional) "Open"... WARNED
+Wait for animation to end... COMPLETED
+Take screenshot 06-creator... COMPLETED
+Open salt://cook/r-gnocchi... COMPLETED
+Tap on (Optional) "Open"... WARNED
+Wait for animation to end... COMPLETED
+Take screenshot 07-cook... COMPLETED
+Open salt://search... COMPLETED
+Tap on (Optional) "Open"... WARNED
+Wait for animation to end... COMPLETED
+Take screenshot 08-search... COMPLETED
+Open salt://saves... COMPLETED
+Tap on (Optional) "Open"... WARNED
+Wait for animation to end... COMPLETED
+Take screenshot 09-saves... COMPLETED
+Open salt://profile... COMPLETED
+Tap on (Optional) "Open"... WARNED
+Wait for animation to end... COMPLETED
+Take screenshot 10-profile... COMPLETED
+Open salt://create... COMPLETED
+Tap on (Optional) "Open"... WARNED
+Wait for animation to end... COMPLETED
+Take screenshot 11-create-gallery... COMPLETED
+Open salt://sign-in... COMPLETED
+Tap on (Optional) "Open"... WARNED
+Wait for animation to end... COMPLETED
+Take screenshot 12-sign-in... COMPLETED
