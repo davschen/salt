@@ -19,6 +19,7 @@ import {
 import { useClip } from '@/lib/use-clip';
 import { useDraft } from './draft-store';
 import { FRAME_STEP, Filmstrip } from './filmstrip';
+import { PreparingSkeleton, UploadBar } from './upload-status';
 import { useFrames } from './use-frames';
 
 /**
@@ -39,7 +40,7 @@ export function ChaptersScreen() {
   const [why, setWhy] = useState('');
   const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
 
-  if (!draft.clip) return null;
+  if (!draft.clip) return draft.preparing ? <PreparingSkeleton /> : null;
 
   const say = (line: string) => {
     setWhy(line);
@@ -122,6 +123,8 @@ export function ChaptersScreen() {
             onPress={next}
           />
         </View>
+
+        <UploadBar upload={draft.upload} onRetry={draft.startUpload} />
 
         {/* Chapter panel */}
         <View className="gap-3 bg-background pt-3" style={{ paddingBottom: insets.bottom + 12 }}>

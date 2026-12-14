@@ -320,3 +320,45 @@ describe('New recipe edge cases', () => {
     expect(screen.getByRole('button', { name: 'Publish' })).not.toBeDisabled();
   });
 });
+
+describe('Video upload', () => {
+  it('shows a skeleton with "Preparing your video" while the picked video is prepared', async () => {
+    useDraft.getState().prepare();
+    await renderRoutes(routes, '/create/chapters');
+    expect(screen.getByRole('progressbar', { name: 'Preparing your video' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
+  });
+
+  it('opens the editor once the video is ready and uploads it in the background', async () => {
+    jest.useFakeTimers();
+    useDraft.getState().prepare();
+    await renderRoutes(routes, '/create/chapters');
+    await act(async () => {
+      useDraft.getState().start({ uri: 'file:///clip.mp4', duration: 60, hue: 0 });
+      useDraft.getState().startUpload();
+    });
+    expect(screen.getByRole('button', { name: 'Next' })).toBeOnTheScreen();
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(screen.getByText(/Uploading video · \d+%/)).toBeOnTheScreen();
+    await act(async () => {
+      jest.advanceTimersByTime(5000);
+    });
+    expect(useDraft.getState().upload?.id).toMatch(/^sample-upload-/);
+    expect(screen.queryByText(/Uploading video/)).toBeNull();
+    jest.useRealTimers();
+  });
+
+  it('cancels the upload when the draft is reset', async () => {
+    jest.useFakeTimers();
+    useDraft.getState().start({ uri: 'file:///clip.mp4', duration: 60, hue: 0 });
+    useDraft.getState().startUpload();
+    useDraft.getState().reset();
+    await act(async () => {
+      jest.advanceTimersByTime(6000);
+    });
+    expect(useDraft.getState().upload).toBeNull();
+    jest.useRealTimers();
+  });
+});

@@ -10,13 +10,14 @@ export type Frame = { time: number; image: VideoThumbnail };
 export function useFrames(player: VideoPlayer | null, duration: number, step: number) {
   const [frames, setFrames] = useState<Frame[]>([]);
   useEffect(() => {
-    if (!player || !duration) return;
+    // Not every platform can read frames (the web preview can't).
+    if (!player || !duration || typeof player.generateThumbnailsAsync !== 'function') return;
     let live = true;
     const times = Array.from({ length: Math.ceil(duration / step) }, (_, i) => i * step);
     let done = false;
     const generate = () =>
-      player
-        .generateThumbnailsAsync(times, { maxWidth: 96 })
+      Promise.resolve()
+        .then(() => player.generateThumbnailsAsync(times, { maxWidth: 96 }))
         .then((images) => {
           done = true;
           if (live) setFrames(images.map((image, i) => ({ time: times[i], image })));

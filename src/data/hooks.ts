@@ -46,3 +46,6 @@ function useWrite<T, R>(fn: (input: T) => Promise<R>) {
 export const useAddComment = () => useWrite(source.addComment);
 export const useMarkCooked = () => useWrite(source.markCooked);
 export const usePublish = () => useWrite(source.publishRecipe);
+
+/** Uploads a picked video in the background; see `uploadVideo` in remote.ts. */
+export const uploadVideo = source.uploadVideo;

@@ -106,7 +106,34 @@ export async function addComment(input: { recipeId: string; name: string; text: 
 export type NewRecipe = Pick<
   Recipe,
   'title' | 'description' | 'access' | 'serves' | 'intro' | 'chapters' | 'media'
->;
+> & {
+  /** The video, already uploaded with `uploadVideo` while the creator worked. */
+  uploadId?: string;
+};
+
+/** Sample only: pretends to upload over a few seconds, reporting progress from 0 to 1. */
+export function uploadVideo(
+  _uri: string,
+  onProgress: (fraction: number) => void,
+  signal?: AbortSignal,
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let fraction = 0;
+    const tick = setInterval(() => {
+      if (signal?.aborted) {
+        clearInterval(tick);
+        reject(new Error('Upload cancelled'));
+        return;
+      }
+      fraction = Math.min(1, fraction + 0.05);
+      onProgress(fraction);
+      if (fraction >= 1) {
+        clearInterval(tick);
+        resolve(`sample-upload-${Date.now()}`);
+      }
+    }, 200);
+  });
+}
 
 /** Sample only: adds the recipe as the signed-in creator. */
 export async function publishRecipe(input: NewRecipe): Promise<Recipe> {

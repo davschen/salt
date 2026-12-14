@@ -1,3 +1,5 @@
+import * as FileSystem from 'expo-file-system/legacy';
+
 import { db, must, myId } from './backend';
 import { useMe } from './me';
 import type { NewRecipe } from './recipes';
@@ -197,6 +199,33 @@ export async function addComment(input: { recipeId: string; name: string; text: 
 }
 
 /**
+ * Streams a video file from the phone straight to Mux (any size, never held in memory),
+ * reporting progress from 0 to 1. Resolves with the upload's id, for `publishRecipe`.
+ */
+export function uploadVideo(
+  uri: string,
+  onProgress: (fraction: number) => void,
+  signal?: AbortSignal,
+): Promise<string> {
+  return (async () => {
+    const upload = await video<{ id: string; url: string }>({ action: 'upload' });
+    const task = FileSystem.createUploadTask(
+      upload.url,
+      uri,
+      { httpMethod: 'PUT', uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT },
+      ({ totalBytesSent, totalBytesExpectedToSend }) =>
+        onProgress(totalBytesExpectedToSend ? totalBytesSent / totalBytesExpectedToSend : 0),
+    );
+    signal?.addEventListener('abort', () => void task.cancelAsync());
+    const sent = await task.uploadAsync();
+    if (signal?.aborted) throw new Error('Upload cancelled');
+    if (!sent || sent.status >= 300) throw new Error(`Upload failed (${sent?.status})`);
+    onProgress(1);
+    return upload.id;
+  })();
+}
+
+/**
  * Publishes the recipe, then streams its video from the phone straight to Mux (no size limit, no
  * copy in memory) and links it. If the video can't be linked, the recipe is removed again.
  */
@@ -223,13 +252,10 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
       .from('chapters')
       .insert(input.chapters.map((c, position) => ({ recipe_id: id, position, ...c }))),
   );
-  if (input.media.uri) {
+  if (input.uploadId || input.media.uri) {
     try {
-      const upload = await video<{ id: string; url: string }>({ action: 'upload' });
-      const file = await (await fetch(input.media.uri)).blob();
-      const sent = await fetch(upload.url, { method: 'PUT', body: file });
-      if (!sent.ok) throw new Error(`Upload failed (${sent.status})`);
-      await video({ action: 'attach', recipeId: id, uploadId: upload.id });
+      const uploadId = input.uploadId ?? (await uploadVideo(input.media.uri!, () => undefined));
+      await video({ action: 'attach', recipeId: id, uploadId });
     } catch (e) {
       await db().from('recipes').delete().eq('id', id);
       throw e;

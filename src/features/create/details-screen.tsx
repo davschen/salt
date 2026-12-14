@@ -20,7 +20,7 @@ import { chapterAt, chapters as toChapters } from '@/lib/chapters';
 import { parseIngredients } from '@/lib/ingredients';
 import { useClip } from '@/lib/use-clip';
 
-import { useDraft } from './draft-store';
+import { uploaded, useDraft } from './draft-store';
 
 /** Why Publish is disabled, or ''. */
 function publishReason(title: string, paid: boolean, payoutsReady: boolean): string {
@@ -46,6 +46,8 @@ export function DetailsScreen() {
   const [why, setWhy] = useState('');
   const [payoutsSheet, setPayoutsSheet] = useState(false);
   const [payoutsBusy, setPayoutsBusy] = useState(false);
+  // Publish waits here while the video finishes uploading.
+  const [waiting, setWaiting] = useState(false);
 
   if (!draft.clip) return null;
   const media = draft.clip;
@@ -62,7 +64,12 @@ export function DetailsScreen() {
     }
     let published;
     try {
+      setWaiting(true);
+      setWhy('');
+      const uploadId = (await uploaded()) ?? undefined;
+      setWaiting(false);
       published = await publish.mutateAsync({
+        uploadId,
         title: draft.title,
         description: draft.description,
         access: draft.access,
@@ -76,6 +83,7 @@ export function DetailsScreen() {
         })),
       });
     } catch (e) {
+      setWaiting(false);
       const signedOut = e instanceof Error && e.message === 'Sign in first';
       setWhy(
         signedOut ? 'Sign in to publish' : "Couldn't publish. Check your connection and try again.",
@@ -235,14 +243,18 @@ export function DetailsScreen() {
       </ScrollView>
 
       <View className="gap-2 px-5 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
-        {why ? (
+        {waiting && draft.upload ? (
+          <Text variant="label" tone="muted" className="text-center">
+            Uploading video · {Math.round(draft.upload.progress * 100)}%
+          </Text>
+        ) : why ? (
           <Text variant="label" tone="muted" className="text-center">
             {why}
           </Text>
         ) : null}
         <Button
           label="Publish"
-          loading={publish.isPending}
+          loading={waiting || publish.isPending}
           size="lg"
           disabled={Boolean(reason)}
           onPressDisabled={submit}

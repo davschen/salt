@@ -31,23 +31,39 @@ const SAMPLE_ROLL: [number, number][] = [
 export function CameraRollScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const start = useDraft((d) => d.start);
-
   const choose = (clip: Clip) => {
-    start(clip);
+    useDraft.getState().start(clip);
     router.push('/create/chapters');
   };
 
+  // The phone takes a while to prepare a picked video (download from iCloud, convert to 1080p),
+  // with no progress to show. So the chapters screen opens first, showing a skeleton, and the
+  // picker opens over it: when the picker closes you are already there.
   const browse = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['videos'],
-      quality: 1,
-      // 1080p: full quality on a phone screen, and far smaller than the original to upload.
-      videoExportPreset: ImagePicker.VideoExportPreset.H264_1920x1080,
-    });
-    const asset = result.canceled ? null : result.assets[0];
-    if (!asset) return;
-    choose({ uri: asset.uri, duration: (asset.duration ?? 0) / 1000 || 60, hue: 0 });
+    const draft = useDraft.getState();
+    draft.prepare();
+    router.push('/create/chapters');
+    await new Promise((done) => setTimeout(done, 400)); // let the screen finish sliding in
+    let asset: ImagePicker.ImagePickerAsset | null = null;
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['videos'],
+        quality: 1,
+        // 1080p: full quality on a phone screen, and far smaller than the original to upload.
+        videoExportPreset: ImagePicker.VideoExportPreset.H264_1920x1080,
+      });
+      asset = result.canceled ? null : result.assets[0];
+    } catch {
+      asset = null;
+    }
+    if (!useDraft.getState().preparing) return; // left the screen meanwhile
+    if (!asset) {
+      draft.reset();
+      router.back();
+      return;
+    }
+    draft.start({ uri: asset.uri, duration: (asset.duration ?? 0) / 1000 || 60, hue: 0 });
+    useDraft.getState().startUpload();
   };
 
   return (

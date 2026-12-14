@@ -195,9 +195,7 @@ describe('Profile', () => {
     await screen.findByRole('button', { name: 'Delete account' });
     jest.useFakeTimers();
     await fireEvent.press(screen.getByRole('button', { name: 'Delete account' }));
-    expect(
-      screen.getByRole('button', { name: 'Tap again to delete for good' }),
-    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Tap again to delete for good' })).toBeOnTheScreen();
     expect(useMe.getState().signedIn).toBe(true);
 
     await act(async () => {
