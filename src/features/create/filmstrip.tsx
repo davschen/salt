@@ -15,11 +15,11 @@ const PPS = 8;
 export const FRAME_WIDTH = 27;
 /** Seconds between frames, so they sit edge to edge. */
 export const FRAME_STEP = FRAME_WIDTH / PPS;
-const GAP = 4;
 
 /**
- * The video's chapters as a strip that slides under a fixed playhead: drag to scrub, tap a
- * chapter to select it. The chapter under the playhead is highlighted.
+ * The video as one track of frames that slides under a fixed playhead, cut into chapters:
+ * drag to scrub, tap a chapter to select it. The chapter under the playhead has its name in
+ * full-strength text.
  */
 export function Filmstrip({
   chapters,
@@ -60,60 +60,78 @@ export function Filmstrip({
       onScrub(-e.changeX / PPS);
     });
 
+  const total = chapters.length ? chapters[chapters.length - 1].end : 0;
+  // Sample clips have no frames: a run of stand-in pictures, each a little different, fills in.
+  const stills = frames.length
+    ? frames.map((f) => ({ time: f.time, image: f.image as Frame['image'] | null }))
+    : hue === undefined
+      ? []
+      : Array.from({ length: Math.ceil(total / FRAME_STEP) }, (_, i) => ({
+          time: i * FRAME_STEP,
+          image: null,
+        }));
+
   return (
     <GestureDetector gesture={pan}>
       <View className="h-18 overflow-hidden">
         <View
           className="absolute top-0 bottom-0"
           style={{ left: 0, transform: [{ translateX: width / 2 - time * PPS }] }}>
+          {/* The track: the whole video as one strip of frames. */}
+          <View
+            className="absolute bottom-0 h-12 overflow-hidden rounded-sm border border-secondary-subtle bg-secondary"
+            style={{ left: 0, width: Math.max(8, total * PPS) }}>
+            {stills.map((f, i) => (
+              <View
+                key={f.time}
+                className="absolute top-0 bottom-0 overflow-hidden"
+                style={{ left: f.time * PPS, width: FRAME_WIDTH }}>
+                {f.image ? (
+                  <Image
+                    source={f.image}
+                    contentFit="cover"
+                    accessible={false}
+                    style={{ flex: 1 }}
+                  />
+                ) : (
+                  <SampleMedia hue={(hue ?? 0) + ((i * 37) % 90) - 45} />
+                )}
+              </View>
+            ))}
+          </View>
+          {/* Chapters on the track: a cut between each, the name above, an outline when selected. */}
           {chapters.map((c, k) => {
-            const left = c.start * PPS + (k ? GAP / 2 : 0);
-            const w = Math.max(
-              8,
-              (c.end - c.start) * PPS - (k ? GAP / 2 : 0) - (k < chapters.length - 1 ? GAP / 2 : 0),
-            );
+            const left = c.start * PPS;
+            const w = Math.max(8, (c.end - c.start) * PPS);
             const on = k === current;
             return (
-              <View key={c.key} className="absolute top-0" style={{ left, width: w }}>
+              <View key={c.key} className="absolute top-0 bottom-0" style={{ left, width: w }}>
                 <Text
                   variant="badge"
                   tone={on ? 'text' : 'subtle'}
                   numberOfLines={1}
-                  className="mb-1">
+                  className="mb-1 pl-1.5">
                   {c.name}
                 </Text>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={c.name}
+                  accessibilityState={{ selected: selected === k }}
                   onPress={() => {
                     if (dragged) setDragged(false);
                     else onSelect(k);
                   }}
-                  className={`h-12 overflow-hidden rounded-sm border ${on ? 'bg-secondary-strong' : 'bg-secondary'} ${
+                  className={`h-12 rounded-sm border-2 ${
                     selected === k ? 'border-action' : 'border-transparent'
-                  }`}>
-                  {frames.length ? (
-                    frames
-                      .filter((f) => f.time + FRAME_STEP > c.start && f.time < c.end)
-                      .map((f) => (
-                        <Image
-                          key={f.time}
-                          source={f.image}
-                          contentFit="cover"
-                          accessible={false}
-                          style={{
-                            position: 'absolute',
-                            top: 0,
-                            bottom: 0,
-                            width: FRAME_WIDTH,
-                            left: (f.time - c.start) * PPS - (k ? GAP / 2 : 0),
-                          }}
-                        />
-                      ))
-                  ) : hue !== undefined ? (
-                    <SampleMedia hue={hue} />
-                  ) : null}
-                </Pressable>
+                  }`}
+                />
+                {k > 0 ? (
+                  <View
+                    pointerEvents="none"
+                    className="absolute bottom-0 h-12 w-0.5 bg-background"
+                    style={{ left: -1 }}
+                  />
+                ) : null}
               </View>
             );
           })}
