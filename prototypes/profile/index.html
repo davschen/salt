@@ -108,8 +108,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stro
     /* Settings: grouped rows like Airbnb's account page: icon, label, value, chevron, full-width dividers */
     .group{padding-top:28px}
     .group h2{padding:0 20px 10px}
-    .strong{height:1px;background:var(--bg-x)}
-    /* Between rows: subtle, inset to where the text starts (20 margin + 20 icon + 14 gap) */
+    /* Between rows: subtle, from icon to chevron */
     .sep{height:1px;background:var(--bg-s);margin:0 20px}
     .row{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:0 20px;background:none;border:0;cursor:pointer;text-align:left}
     .row .lbl{flex:1;display:flex;flex-direction:column;gap:2px}
@@ -124,12 +123,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stro
     </style>
     <section class="group" id="account">
       <h2 class="l mu">Account</h2>
-      <div class="strong"></div>
       <div id="rows"></div>
     </section>
     <section class="group">
       <h2 class="l mu">Appearance</h2>
-      <div class="strong"></div>
       <div class="seg" role="radiogroup" aria-label="Appearance">
         <button role="radio" aria-checked="true">System</button>
         <button role="radio" aria-checked="false">Light</button>
@@ -138,7 +135,6 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stro
     </section>
     <section class="group">
       <h2 class="l mu">Support</h2>
-      <div class="strong"></div>
       <div id="support"></div>
     </section>
     <div class="foot">
