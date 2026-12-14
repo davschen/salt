@@ -1,5 +1,8 @@
 # Salt docs
 
+Start with [`AGENTS.md`](../AGENTS.md) at the repo root (rules, stack, workflows), then
+[handoff.md](handoff.md).
+
 Reference material for people and agents working on salt. Diagrams are Mermaid,
 which GitHub renders and agents can read as text.
 
@@ -8,12 +11,14 @@ which GitHub renders and agents can read as text.
 | [product-brief.md](product-brief.md) | What salt is, who it's for, v1 decisions and open questions |
 | [information-architecture.md](information-architecture.md) | Tabs, screens, access rules, notifications, metrics |
 | [mvp-progress.md](mvp-progress.md) | Progress tracker until MVP launch (source of truth) |
-| [handoff.md](handoff.md) | Where things stand, for a new session |
+| [handoff.md](handoff.md) | Where things stand, session log, open questions (update every session) |
 | [frontend-conventions.md](frontend-conventions.md) | How app code is organized: folders, design library, data, state, naming, checks |
-| [design-system.md](design-system.md) | Design system plan and library recommendation (set up before feature screens) |
+| [design-system.md](design-system.md) | Every visual rule, tokens and the component registry |
 | [diagrams/sitemap.md](diagrams/sitemap.md) | Map of every screen and how they connect |
 | [diagrams/frontend-architecture.md](diagrams/frontend-architecture.md) | Planned app structure: screens, components, data layer, device features |
 | [diagrams/contribution-workflow.md](diagrams/contribution-workflow.md) | How tasks are routed between the owner, Claude, DeepSeek and Muse |
 | [diagrams/backend-infrastructure.md](diagrams/backend-infrastructure.md) | Planned backend: Expo app, Supabase, Mux, Stripe |
+| [stripe-plan.md](stripe-plan.md) | How payments and payouts work with Stripe Connect |
+| [legal/terms.md](legal/terms.md), [legal/privacy.md](legal/privacy.md) | Draft Terms of Service and Privacy Policy (placeholders in [BRACKETS]) |
 
 When a design changes, update the diagram in the same change.
