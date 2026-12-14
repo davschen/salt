@@ -68,6 +68,11 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-14 (Claude): found why publish failed ("Couldn't publish"): the server's secret-key
+  role (service_role) had no rights on the core tables, so every server function that touches
+  them was refused (video attach, Stripe webhook, payouts, account deletion). Fixed by the
+  `service_role_grants` migration. Publish, checkout and payouts need a retest on the phone.
+
 - 2026-12-14 (Claude): native sheets (part 2): `Sheet` now wraps `@expo/ui` BottomSheet; Jest
   mocks it in `test/setup.ts`; web e2e search check reduced (the web search field is a stand-in).
 

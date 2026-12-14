@@ -222,7 +222,9 @@ payments, remind the owner they can do it themselves and never ask for the value
 
 - Migrations: `supabase/migrations/<timestamp>_<name>.sql`, timestamps matching the remote history.
   Add a new file with a later timestamp; never edit an applied one. Row-level security on every
-  table; private helpers in the `private` schema.
+  table; private helpers in the `private` schema. This project doesn't grant table rights by
+  default: new tables get `service_role` rights from default privileges, but `anon` and
+  `authenticated` need explicit grants in the migration (see `api_grants`).
 - Edge Functions use `@supabase/server` `withSupabase`; the database admin client is
   `supabase/functions/_shared/admin.ts` (new `sb_secret_` keys go only in the apikey header).
   `verify_jwt` settings live in `supabase/config.toml`.
