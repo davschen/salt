@@ -331,3 +331,10 @@ rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avat
 - **Tap targets** reach 44: small buttons (36) and icon buttons (36, glass 30) extend their hit area.
 - **Following**: subscribing includes following, so a subscriber sees one "Subscribed" control.
   Subscribe appears only when a creator has at least one paid recipe.
+
+## Navigation is native
+
+Pushed screens use the native stack header (`src/lib/native-header.ts`): the system back button
+(chevron only) tinted in `text`, an Instrument Serif caps title, no hairline. Over full-screen
+video the header is transparent with a cream back button. Search uses the native search field
+in the header. Never draw a round back button. Sheets and the tab bar move to native next.

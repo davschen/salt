@@ -2,6 +2,7 @@
 
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useMe } from '@/data';
@@ -227,7 +228,7 @@ describe('New recipe flow', () => {
     expect(screen.getAllByText('Simmer until glossy.').length).toBeGreaterThan(0);
 
     await fireEvent.press(screen.getAllByLabelText('Close')[0]);
-    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    await act(() => router.back());
     expect(screen).toHavePathname('/');
     expect(await screen.findByRole('button', { name: 'Open Lemon soup' })).toBeOnTheScreen();
     expect(screen.getByText('New on salt')).toBeOnTheScreen();
@@ -247,7 +248,6 @@ describe('New recipe accessibility', () => {
     await renderRoutes(routes, '/create/chapters');
     await screen.findByRole('button', { name: 'Describe Intro' });
 
-    expect(screen.getByRole('button', { name: 'Back' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Split' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
     expect(screen.getByRole('checkbox', { name: 'Video has an introduction' })).toBeChecked();

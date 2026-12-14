@@ -1,10 +1,10 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMe, useRecipes } from '@/data';
-import { ConfirmButton, Divider, IconButton, MediaTile, Text } from '@/ui';
+import { headerTitle } from '@/lib/native-header';
+import { ConfirmButton, Divider, MediaTile, Text } from '@/ui';
 
 /** /saves/[id]: one folder's recipes as a grid, with a way to delete the folder. */
 export function FolderScreen() {
@@ -18,19 +18,11 @@ export function FolderScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <View className="gap-4 px-5 pb-4" style={{ paddingTop: insets.top + 12 }}>
-        <IconButton
-          icon={ArrowLeft}
-          label="Back"
-          variant="secondary"
-          onPress={() => router.back()}
-        />
-        <View className="gap-1.5">
-          <Text variant="title">{folder?.name ?? 'Folder'}</Text>
-          <Text variant="caption" tone="subtle">
-            {n} {n === 1 ? 'recipe' : 'recipes'}
-          </Text>
-        </View>
+      <Stack.Screen options={{ title: headerTitle(folder?.name ?? 'Folder') }} />
+      <View className="px-5 pt-1 pb-4">
+        <Text variant="caption" tone="subtle">
+          {n} {n === 1 ? 'recipe' : 'recipes'}
+        </Text>
       </View>
       <Divider />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>

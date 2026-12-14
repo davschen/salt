@@ -1,12 +1,11 @@
-import { useRouter } from 'expo-router';
-import { ArrowLeft, Search } from 'lucide-react-native';
+import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import { useSearch } from '@/data';
-import { Avatar, Divider, Icon, IconButton, SampleMedia, Text } from '@/ui';
+import { Avatar, Divider, SampleMedia, Text } from '@/ui';
 
 /**
  * Search: a field for recipes, ingredients and creators, with matching creators and recipes
@@ -17,7 +16,7 @@ export function SearchScreen() {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const { data, isLoading } = useSearch(query);
-  const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
+  const text = useCSSVariable('--color-text') as string;
 
   const recipes = data?.recipes ?? [];
   const creators = data?.creators ?? [];
@@ -26,27 +25,22 @@ export function SearchScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <View
-        className="flex-row items-center gap-2 px-3 pb-3"
-        style={{ paddingTop: insets.top + 8 }}>
-        <IconButton icon={ArrowLeft} label="Back" iconSize={24} onPress={() => router.back()} />
-        <View className="h-11 flex-1 flex-row items-center gap-2 rounded-full border border-surface-subtle bg-surface px-4">
-          <Icon icon={Search} size={20} tone="subtle" />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            autoFocus
-            returnKeyType="search"
-            placeholder="Recipes, ingredients, creators"
-            placeholderTextColor={placeholder}
-            className="flex-1 font-body text-body text-text"
-          />
-        </View>
-      </View>
-
-      <Divider />
+      {/* The native search field, in the native header. */}
+      <Stack.Screen
+        options={{
+          headerSearchBarOptions: {
+            placeholder: 'Recipes, ingredients, creators',
+            autoFocus: true,
+            hideWhenScrolling: false,
+            tintColor: text,
+            textColor: text,
+            onChangeText: (e) => setQuery(e.nativeEvent.text),
+          },
+        }}
+      />
 
       <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
         {trimmed === '' ? (

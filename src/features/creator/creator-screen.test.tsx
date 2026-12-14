@@ -120,7 +120,6 @@ describe('Creator page accessibility', () => {
     await screen.findByText("Maria's kitchen");
 
     expectAccessiblePressables();
-    expect(screen.getByRole('button', { name: 'Back' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Follow' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Subscribe · $5/month' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Crispy garlic chicken' })).toBeOnTheScreen();
@@ -141,7 +140,6 @@ describe('Creator page accessibility', () => {
     await screen.findByText('0 recipes · 0 subscribers');
 
     expectAccessiblePressables();
-    expect(screen.getByRole('button', { name: 'Back' })).toBeOnTheScreen();
   });
 
   it('reports the Follow toggle as selected when following', async () => {

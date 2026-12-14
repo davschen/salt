@@ -1,11 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Lock, LockOpen } from 'lucide-react-native';
+import { Lock, LockOpen } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCreator, useCreatorRecipes, useMe } from '@/data';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { Avatar, Badge, Button, Divider, IconButton, MediaTile, Text } from '@/ui';
+import { Avatar, Badge, Button, Divider, MediaTile, Text } from '@/ui';
 
 /**
  * Creator page: their header and follow/subscribe actions over a two-column grid of their
@@ -28,16 +28,8 @@ export function CreatorScreen() {
   return (
     <ScrollView
       className="bg-background"
-      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 24 }}>
-      <IconButton
-        icon={ArrowLeft}
-        label="Back"
-        variant="secondary"
-        className="ml-5"
-        onPress={() => router.back()}
-      />
-
-      <View className="gap-3 px-5 pt-4 pb-5">
+      contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+      <View className="gap-3 px-5 pt-2 pb-5">
         <Avatar name={creator.name} size="xl" />
         <Text variant="title">{creator.name}</Text>
         {creator.bio ? <Text tone="muted">{creator.bio}</Text> : null}

@@ -1,6 +1,6 @@
 import { VideoView } from 'expo-video';
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Check, Minus, Plus } from 'lucide-react-native';
+import { Check, Minus, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -103,14 +103,6 @@ export function DetailsScreen() {
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       className="flex-1 bg-background">
-      <View className="px-5 pb-2" style={{ paddingTop: insets.top + 8 }}>
-        <IconButton
-          icon={ArrowLeft}
-          label="Back to chapters"
-          variant="secondary"
-          onPress={() => router.back()}
-        />
-      </View>
       <ScrollView keyboardShouldPersistTaps="handled">
         {/* Preview and chapter bar: tap to go back to chapters */}
         <Pressable

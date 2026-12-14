@@ -1,6 +1,6 @@
 import { VideoView } from 'expo-video';
-import { useRouter } from 'expo-router';
-import { ArrowLeft, Play, Scissors } from 'lucide-react-native';
+import { Stack, useRouter } from 'expo-router';
+import { Play, Scissors } from 'lucide-react-native';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -13,7 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
-import { Button, Checkbox, Icon, IconButton, OnVideo, SampleMedia, Text } from '@/ui';
+import { Button, Checkbox, Icon, OnVideo, SampleMedia, Text } from '@/ui';
 
 import {
   askFor,
@@ -122,26 +122,21 @@ export function ChaptersScreen() {
           ) : null}
         </Pressable>
 
-        {/* Back and Next (hidden while describing) */}
-        <View
-          className={`absolute inset-x-0 flex-row items-center justify-between px-5 ${
-            editing === null ? '' : 'hidden'
-          }`}
-          style={{ top: insets.top + 8 }}>
-          <IconButton
-            icon={ArrowLeft}
-            label="Back"
-            variant="secondary"
-            onPress={() => router.back()}
-          />
-          <Button
-            label="Next"
-            size="sm"
-            disabled={Boolean(reason)}
-            onPressDisabled={next}
-            onPress={next}
-          />
-        </View>
+        {/* The native header carries Back and Next; it hides while describing. */}
+        <Stack.Screen
+          options={{
+            headerShown: editing === null,
+            headerRight: () => (
+              <Button
+                label="Next"
+                size="sm"
+                disabled={Boolean(reason)}
+                onPressDisabled={next}
+                onPress={next}
+              />
+            ),
+          }}
+        />
 
         {editing === null ? <UploadBar upload={draft.upload} onRetry={draft.startUpload} /> : null}
 

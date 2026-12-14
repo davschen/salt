@@ -2,7 +2,7 @@ import { openSaveDrawer, useSave } from '@/lib/save-flow';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { VideoView } from 'expo-video';
-import { ArrowLeft, Bookmark, Heart, MessageCircle, Play, Share2 } from 'lucide-react-native';
+import { Bookmark, Heart, MessageCircle, Play, Share2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,7 +12,7 @@ import { canWatch, useComments, useMe, type Recipe } from '@/data';
 import { chapterAt, chapters } from '@/lib/chapters';
 import { useClip } from '@/lib/use-clip';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { Avatar, Button, ChapterBar, Icon, IconButton, OnVideo, SampleMedia, Text } from '@/ui';
+import { Avatar, Button, ChapterBar, Icon, OnVideo, SampleMedia, Text } from '@/ui';
 
 import { CommentsSheet } from './comments-sheet';
 import { Paywall } from './paywall';
@@ -218,17 +218,6 @@ export function Player({ recipe }: { recipe: Recipe }) {
               }}
             />
           ) : null}
-
-          <View className="absolute left-5" style={{ top: insets.top + 8 }}>
-            <IconButton
-              icon={ArrowLeft}
-              label="Back"
-              variant="secondary"
-              iconSize={24}
-              className="shadow-on-media"
-              onPress={() => router.back()}
-            />
-          </View>
         </View>
       </OnVideo>
 

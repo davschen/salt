@@ -1,10 +1,8 @@
-import { useRouter } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { IconButton, Text } from '@/ui';
+import { Text } from '@/ui';
 
 import type { Upload } from './draft-store';
 
@@ -63,7 +61,6 @@ function Bar({ fraction, onVideo = false }: { fraction: number | null; onVideo?:
  */
 export function PreparingSkeleton() {
   const insets = useSafeAreaInsets();
-  const router = useRouter();
   return (
     <View className="flex-1 bg-background">
       <View className="flex-1 items-center justify-center bg-secondary">
@@ -77,14 +74,6 @@ export function PreparingSkeleton() {
           </Text>
           <Bar fraction={null} />
         </View>
-      </View>
-      <View className="absolute inset-x-0 px-5" style={{ top: insets.top + 8 }}>
-        <IconButton
-          icon={ArrowLeft}
-          label="Back"
-          variant="secondary"
-          onPress={() => router.back()}
-        />
       </View>
       <View className="gap-3 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
         <View className="gap-2 px-5">

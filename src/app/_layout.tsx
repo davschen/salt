@@ -13,6 +13,7 @@ import { useCSSVariable, useUniwind } from 'uniwind';
 import { SaveFlow } from '@/features/saves';
 import { DataProvider } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
+import { useNativeHeader, useVideoHeader } from '@/lib/native-header';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -31,6 +32,8 @@ export default function RootLayout() {
   const { theme } = useUniwind();
   const background = useCSSVariable('--color-background') as string;
   const isDark = theme === 'dark';
+  const header = useNativeHeader();
+  const videoHeader = useVideoHeader();
 
   useEffect(() => {
     restoreAppearance().finally(() => setThemeRestored(true));
@@ -63,10 +66,19 @@ export default function RootLayout() {
             }}>
             <Stack.Screen name="(tabs)" />
             {/* The recipe player and cook mode are always dark. */}
-            <Stack.Screen name="recipe/[id]" options={{ statusBarStyle: 'light' }} />
+            <Stack.Screen
+              name="recipe/[id]"
+              options={{ ...videoHeader, statusBarStyle: 'light' }}
+            />
             <Stack.Screen name="cook/[id]" options={{ statusBarStyle: 'light' }} />
             {/* New recipe comes in from the left, like swiping right from Home. */}
             <Stack.Screen name="create" options={{ animation: 'slide_from_left' }} />
+            {/* Pushed screens use the native header: system back button, serif title. */}
+            <Stack.Screen name="search" options={{ ...header, title: 'SEARCH' }} />
+            <Stack.Screen name="saves/[id]" options={{ ...header, title: '' }} />
+            <Stack.Screen name="creator/[id]" options={{ ...header, title: '' }} />
+            <Stack.Screen name="subscriptions" options={{ ...header, title: 'SUBSCRIPTIONS' }} />
+            <Stack.Screen name="earnings" options={{ ...header, title: 'EARNINGS' }} />
           </Stack>
           <SaveFlow />
         </ThemeProvider>

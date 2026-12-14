@@ -10,7 +10,7 @@ import { SubscriptionRow } from './subscription-row';
 export function SubscriptionsScreen() {
   const subscriptions = useMe((m) => m.subscriptions);
   return (
-    <SubPage title="Subscriptions">
+    <SubPage>
       {subscriptions.length === 0 ? (
         <Text tone="muted" className="px-5 pt-6">
           {"You don't subscribe to anyone yet. Subscribe to a creator to cook their full recipes."}

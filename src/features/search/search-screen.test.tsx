@@ -104,7 +104,6 @@ describe('Search accessibility', () => {
     await screen.findByText(hint);
 
     expectAccessiblePressables();
-    expect(screen.getByRole('button', { name: 'Back' })).toBeOnTheScreen();
   });
 
   it('labels every pressable and result row with results', async () => {
@@ -113,7 +112,6 @@ describe('Search accessibility', () => {
     await screen.findByRole('link', { name: 'Open Miso glazed salmon' });
 
     expectAccessiblePressables();
-    expect(screen.getByRole('button', { name: 'Back' })).toBeOnTheScreen();
     expect(screen.getByRole('link', { name: 'Open Miso glazed salmon' })).toBeOnTheScreen();
   });
 

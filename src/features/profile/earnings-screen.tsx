@@ -16,7 +16,7 @@ export function EarningsScreen() {
   const [busy, setBusy] = useState(false);
 
   return (
-    <SubPage title="Earnings">
+    <SubPage>
       <View className="gap-5 px-5 pt-5">
         <View className="flex-row">
           <View className="flex-1 gap-1">
