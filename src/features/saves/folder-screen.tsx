@@ -57,7 +57,7 @@ export function FolderScreen() {
             <ConfirmButton
               label="Delete folder"
               confirmLabel="Tap again to delete"
-              variant="secondary"
+              variant="danger"
               className="self-start"
               onConfirm={() => {
                 deleteFolder(folder.id);

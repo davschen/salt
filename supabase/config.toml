@@ -17,3 +17,7 @@ verify_jwt = false
 [functions.video]
 # Signed-out viewers may ask for intro previews; the function checks the caller itself.
 verify_jwt = false
+
+[functions.account]
+# @supabase/server checks the user's session itself.
+verify_jwt = false

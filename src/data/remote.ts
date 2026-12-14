@@ -15,6 +15,7 @@ type ProfileRow = {
   price_cents: number;
   photo_url: string | null;
   subscribers_count: number;
+  created_at?: string;
 };
 type RecipeRow = {
   id: string;
@@ -35,7 +36,7 @@ type RecipeRow = {
   chapters: (Chapter & { position: number })[];
 };
 
-const PROFILE = 'id,name,bio,price_cents,photo_url,subscribers_count';
+const PROFILE = 'id,name,bio,price_cents,photo_url,subscribers_count,created_at';
 const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,duration,hue,likes_count,saves_count,cooks_count,posted_at,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients)`;
 
 const toCreator = (p: ProfileRow): Creator => ({
@@ -45,6 +46,7 @@ const toCreator = (p: ProfileRow): Creator => ({
   photo: p.photo_url ?? undefined,
   price: p.price_cents / 100,
   subscribers: p.subscribers_count,
+  joined: p.created_at,
 });
 
 async function video<T>(body: object): Promise<T> {

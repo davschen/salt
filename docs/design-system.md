@@ -98,6 +98,7 @@ React Native's letterSpacing is in points, so tracking is stored per style in po
 | wordmark | Instrument Serif | 32 / 30 | 400 | -2.56 (-0.08em, very tight) | lowercase |
 | heading | Inter | 24 / 30 | 500 | -1 | as written |
 | subheading | Inter | 20 / 24 | 500 | -1 | as written |
+| stat | Inter | 22 / 28 | 400 | -0.8 | numbers in a stats row (Profile) |
 | body | Inter | 16 / 22 | 400 | -0.48 | as written |
 | body-strong | Inter | 16 / 22 | 500 | -0.48 | as written |
 | label | Inter | 14 / 18 | 600 | -0.28 | as written |
@@ -124,8 +125,8 @@ Semantic tokens; text contrast checked against WCAG AA (4.5:1 for normal text).
 | text-subtle | #6B635C | #A39A90 | Captions, metadata (4.5:1+ / 6.5:1) |
 | danger | #A1281E | #F08A7E | Destructive actions, errors |
 
-Destructive actions (delete, cancel subscription) use an outlined or text button in `danger`,
-never a filled pill.
+Destructive actions (delete account, delete folder) use the `danger` Button variant: the
+secondary pill with its label and icon in `danger`. Never a danger-filled pill.
 
 **Border tokens.** Every fill (background, surface, secondary, action) has two:
 

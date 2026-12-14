@@ -10,6 +10,7 @@ export type TextVariant =
   | 'wordmark'
   | 'heading'
   | 'subheading'
+  | 'stat'
   | 'body'
   | 'body-strong'
   | 'label'
@@ -19,7 +20,14 @@ export type TextVariant =
   | 'button-sm';
 
 export type TextTone =
-  'text' | 'muted' | 'subtle' | 'on-action' | 'on-secondary' | 'on-glass' | 'on-glass-dark';
+  | 'text'
+  | 'muted'
+  | 'subtle'
+  | 'danger'
+  | 'on-action'
+  | 'on-secondary'
+  | 'on-glass'
+  | 'on-glass-dark';
 
 const VARIANT: Record<TextVariant, string> = {
   display: 'font-display text-display uppercase',
@@ -27,6 +35,7 @@ const VARIANT: Record<TextVariant, string> = {
   wordmark: 'font-display text-wordmark',
   heading: 'font-heading text-heading',
   subheading: 'font-heading text-subheading',
+  stat: 'font-body text-stat',
   body: 'font-body text-body',
   'body-strong': 'font-body-strong text-body',
   label: 'font-label text-label',
@@ -40,6 +49,7 @@ const TONE: Record<TextTone, string> = {
   text: 'text-text',
   muted: 'text-text-muted',
   subtle: 'text-text-subtle',
+  danger: 'text-danger',
   'on-action': 'text-on-action',
   'on-secondary': 'text-on-secondary',
   'on-glass': 'text-on-glass',

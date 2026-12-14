@@ -76,7 +76,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Search | done | done |
 | Comments and I made this photos | done | done |
 | Saves: folders on top, All grid, save-to-folder drawer | first pass (owner to review) | first pass (folders in the database, private to their owner) |
-| Profile: subscriptions, earnings, settings | redesign proposed (prototype: https://claude.ai/artifact/LNmTnJqc49JSb4ptwSjfR9) | done (current design) |
+| Profile: subscriptions, earnings, settings | done (prototype: https://claude.ai/artifact/LNmTnJqc49JSb4ptwSjfR9) | first pass (owner to review); Personal info, Notifications, Privacy, Help, legal links not built yet |
 
 ## Backend features
 | Feature | Status |
@@ -89,7 +89,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Notifications | not started |
 | Search | done |
 | Email sender | in progress (Resend test sender: codes reach only the owner's email until salt has a domain) |
-| Account deletion (required by Apple) | not started |
+| Account deletion (required by Apple) | first pass: `account` server function deployed; untested on a real account |
 | Sign in with Apple and Google | not started |
 | Web pages for SEO | not started |
 | Moderation basics (reports, takedown) | not started |

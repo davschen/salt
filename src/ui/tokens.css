@@ -81,6 +81,9 @@
   --text-heading: 24px;
   --text-heading--line-height: 30px;
   --text-heading--letter-spacing: -1px;
+  --text-stat: 22px;
+  --text-stat--line-height: 28px;
+  --text-stat--letter-spacing: -0.8px;
   --text-subheading: 20px;
   --text-subheading--line-height: 24px;
   --text-subheading--letter-spacing: -1px;

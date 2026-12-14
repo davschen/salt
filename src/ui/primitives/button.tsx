@@ -7,7 +7,8 @@ import { Icon, TONE_VAR, type IconSize } from './icon';
 import { Text, type TextTone } from './text';
 
 export type ButtonSize = 'sm' | 'md' | 'lg';
-export type ButtonVariant = 'primary' | 'secondary';
+/** `danger`: a secondary pill with the label in danger, for destructive actions. */
+export type ButtonVariant = 'primary' | 'secondary' | 'danger';
 
 /** Control sizing (design system section 6): height class, side padding, label style, icon size. */
 const SIZE: Record<
@@ -22,6 +23,7 @@ const SIZE: Record<
 const VARIANT: Record<ButtonVariant, { box: string; tone: TextTone }> = {
   primary: { box: 'bg-action border-action-subtle', tone: 'on-action' },
   secondary: { box: 'bg-secondary border-secondary-subtle', tone: 'on-secondary' },
+  danger: { box: 'bg-secondary border-secondary-subtle', tone: 'danger' },
 };
 
 export type ButtonProps = Omit<PressableProps, 'children' | 'disabled'> & {

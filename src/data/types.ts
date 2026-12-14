@@ -10,6 +10,8 @@ export type Creator = {
   /** Monthly subscription price in US dollars, set by the creator. */
   price: number;
   subscribers: number;
+  /** When they joined salt (ISO date). */
+  joined?: string;
 };
 
 /** A recipe's video: a real file or URL, or (no uri) a sample stand-in tinted by hue. */

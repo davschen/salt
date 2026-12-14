@@ -48,6 +48,13 @@ type MeActions = {
   toggleInFolder: (folderId: string, recipeId: string) => void;
   /** Deletes a folder; its recipes stay saved in All. */
   deleteFolder: (folderId: string) => void;
+  /** Changes your name and bio. */
+  updateProfile: (name: string, bio: string) => Promise<void>;
+  /**
+   * Deletes your account for good: ends your subscriptions and your subscribers', removes your
+   * recipes and videos, then signs you out.
+   */
+  deleteAccount: () => Promise<void>;
 };
 
 const flip = (list: string[], id: string) =>
@@ -214,6 +221,23 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   signOut: async () => {
     set(signedOut);
     if (live) await db().auth.signOut();
+  },
+  updateProfile: async (name, bio) => {
+    const clean = { name: name.trim().slice(0, 60), bio: bio.trim().slice(0, 300) };
+    if (live) {
+      const { error } = await db().from('profiles').update(clean).eq('id', get().id);
+      if (error) throw error;
+    }
+    set({ name: clean.name });
+    queryClient.setQueryData(['creator', get().id], (c: object | undefined) =>
+      c ? { ...c, ...clean } : c,
+    );
+    if (live) void queryClient.invalidateQueries();
+  },
+  deleteAccount: async () => {
+    if (live) await call('account', 'DELETE');
+    await get().signOut();
+    void queryClient.invalidateQueries();
   },
   setUpPayouts: async () => {
     if (!live) {
