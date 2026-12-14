@@ -1,8 +1,10 @@
 /// <reference types="jest" />
 
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { Share } from 'react-native';
 
 import { useMe } from '@/data';
+import { SAMPLE_CREATORS } from '@/data/sample';
 import { setAppearance } from '@/lib/appearance';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
@@ -27,6 +29,11 @@ beforeEach(async () => {
   await act(() => {
     setAppearance('system');
   });
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+  jest.useRealTimers();
 });
 
 describe('Profile', () => {
@@ -99,6 +106,125 @@ describe('Profile', () => {
   it('labels every pressable', async () => {
     await renderRoutes(routes);
     await screen.findByText('Your recipes');
+    expectAccessiblePressables();
+  });
+
+  it('opens Earnings and offers payouts setup when not ready', async () => {
+    await renderRoutes(routes);
+    await fireEvent.press(await screen.findByRole('button', { name: /^Earnings and payouts/ }));
+    expect(screen).toHavePathname('/earnings');
+    expect(await screen.findByText('Subscribers')).toBeOnTheScreen();
+    expect(screen.getByText('This month')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Set up payouts' })).toBeOnTheScreen();
+  });
+
+  it('says payouts are set up when they are', async () => {
+    await act(() => {
+      useMe.setState({ payoutsReady: true });
+    });
+    await renderRoutes(routes, '/earnings');
+    expect(await screen.findByText('Payouts are set up.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Set up payouts' })).toBeNull();
+  });
+
+  it('sets up payouts from the Earnings page in sample mode', async () => {
+    await renderRoutes(routes, '/earnings');
+    const setUp = await screen.findByRole('button', { name: 'Set up payouts' });
+    await act(async () => {
+      fireEvent.press(setUp);
+    });
+    expect(useMe.getState().payoutsReady).toBe(true);
+    expect(await screen.findByText('Payouts are set up.')).toBeOnTheScreen();
+  });
+
+  it('shows an empty state when you have no subscriptions', async () => {
+    await renderRoutes(routes, '/subscriptions');
+    expect(await screen.findByText(/You don't subscribe to anyone yet/)).toBeOnTheScreen();
+  });
+
+  it('lists a creator you subscribe to and opens Manage', async () => {
+    const creator = SAMPLE_CREATORS[0];
+    await act(() => {
+      useMe.setState({ subscriptions: [creator.id] });
+    });
+    await renderRoutes(routes, '/subscriptions');
+    expect(await screen.findByText(creator.name)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Manage' }));
+    expect(screen).toHavePathname(`/subscribe/${creator.id}`);
+  });
+
+  it('shows the subscription count on the Subscriptions row', async () => {
+    const ids = SAMPLE_CREATORS.slice(0, 2).map((creator) => creator.id);
+    await act(() => {
+      useMe.setState({ subscriptions: ids });
+    });
+    await renderRoutes(routes);
+    expect(await screen.findByRole('button', { name: 'Subscriptions, 2' })).toBeOnTheScreen();
+  });
+
+  it('shares the profile from the ⋯ menu', async () => {
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+    await renderRoutes(routes);
+    await fireEvent.press(await screen.findByRole('button', { name: 'More' }));
+    expect(screen.getByRole('menuitem', { name: 'Edit profile' })).toBeOnTheScreen();
+    expect(screen.getByRole('menuitem', { name: 'Share profile' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Share profile' }));
+    expect(share).toHaveBeenCalledTimes(1);
+    expect(share).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringContaining('You') }),
+    );
+  });
+
+  it('checks only the chosen Appearance option', async () => {
+    await renderRoutes(routes);
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Light' }));
+    expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'System' })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Dark' })).not.toBeChecked();
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'System' }));
+    expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Light' })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Dark' })).not.toBeChecked();
+  });
+
+  it('asks before deleting the account and resets after five seconds', async () => {
+    await renderRoutes(routes);
+    await screen.findByRole('button', { name: 'Delete account' });
+    jest.useFakeTimers();
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete account' }));
+    expect(
+      screen.getByRole('button', { name: 'Tap again to delete for good' }),
+    ).toBeOnTheScreen();
+    expect(useMe.getState().signedIn).toBe(true);
+
+    await act(async () => {
+      jest.advanceTimersByTime(5000);
+    });
+    expect(screen.getByRole('button', { name: 'Delete account' })).toBeOnTheScreen();
+    expect(useMe.getState().signedIn).toBe(true);
+  });
+
+  it('renders a very long name without throwing', async () => {
+    const longName = 'A'.repeat(60);
+    await act(() => {
+      useMe.setState({ name: longName });
+    });
+    await renderRoutes(routes);
+    expect(await screen.findByText(longName)).toBeOnTheScreen();
+  });
+
+  it('labels every pressable on the Earnings page', async () => {
+    await renderRoutes(routes, '/earnings');
+    await screen.findByText('Subscribers');
+    expectAccessiblePressables();
+  });
+
+  it('labels every pressable on the Subscriptions page', async () => {
+    await renderRoutes(routes, '/subscriptions');
+    await screen.findByText(/You don't subscribe to anyone yet/);
     expectAccessiblePressables();
   });
 });
