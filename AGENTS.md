@@ -132,6 +132,15 @@ mutating state).
       `supabase-deploy` if `supabase/` changed; `ios-screens` if you used `[shots]`.
 - [ ] Only now: tell the owner, short, with what to check.
 
+### Several agents, one repo
+
+- One lead agent per branch at a time. Before you start and before every push,
+  `git fetch origin <branch>` and rebase onto it; never force-push a shared branch.
+- If someone else's newest commit fails `npm run check`, tell the owner rather than silently
+  rewriting their work, unless the owner asked you to take over.
+- A second agent working in parallel uses its own branch (`feature/<area>-<agent>`, for example
+  `feature/saves-grok`) and the owner merges when both are done.
+
 Agents can't read GitHub Actions logs directly; every workflow writes its result to a `ci/*`
 branch. A shallow clone has no remote-tracking refs, so use `git fetch origin <branch>` then
 `FETCH_HEAD`.
