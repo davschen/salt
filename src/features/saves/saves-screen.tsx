@@ -46,10 +46,7 @@ export function SavesScreen() {
           {folders.map((f, i) => (
             <View key={f.id}>
               {i > 0 ? <RowDivider /> : null}
-              <CollectionRow
-                folder={f}
-                onPress={() => router.push(`/saves/${f.id}`)}
-              />
+              <CollectionRow folder={f} onPress={() => router.push(`/saves/${f.id}`)} />
             </View>
           ))}
           {folders.length > 0 ? <RowDivider /> : null}
