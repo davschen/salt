@@ -44,11 +44,12 @@ jobs:
             exit 0
           fi
           {
-            supabase link --project-ref "$PROJECT_REF" -p "$SUPABASE_DB_PASSWORD"
+            # The CLI reads SUPABASE_DB_PASSWORD from the environment; --yes because CI can't confirm.
+            supabase link --project-ref "$PROJECT_REF"
             echo "== migrations"
-            supabase db push --linked --include-all
+            supabase db push --remote --include-all --yes
             echo "== functions"
-            supabase functions deploy --project-ref "$PROJECT_REF" --use-api
+            supabase functions deploy --remote="$PROJECT_REF" --use-api --yes
           } 2>&1 | tee /tmp/ci/deploy.log
 
       - name: Record the result for agents
