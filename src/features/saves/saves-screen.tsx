@@ -7,12 +7,12 @@ import { useCSSVariable } from 'uniwind';
 
 import { useMe, useRecipes, type Folder } from '@/data';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
-import { Button, Divider, Icon, MediaTile, SampleMedia, Sheet, Text } from '@/ui';
+import { Button, Divider, Icon, SampleMedia, Sheet, Text } from '@/ui';
 
 /**
  * Saves tab: folders on top (each a 2×2 cover of its newest recipes, plus a New folder tile),
- * then All, a two-column grid of everything saved. Saving always lands in All; folders group
- * saves. An empty state explains both when nothing is saved yet.
+ * then All, a two-column grid of video thumbnails only (no titles). Saving always lands in All;
+ * folders group saves. An empty state explains both when nothing is saved yet.
  */
 export function SavesScreen() {
   const insets = useSafeAreaInsets();
@@ -73,13 +73,16 @@ export function SavesScreen() {
           </Text>
           <View className="flex-row flex-wrap gap-0.5">
             {recipes.map((recipe) => (
-              <MediaTile
+              <Pressable
                 key={recipe.id}
-                hue={recipe.media.hue}
-                title={recipe.title}
-                caption={recipe.creator.name}
+                accessibilityRole="button"
+                accessibilityLabel={recipe.title}
                 onPress={() => router.push(`/recipe/${recipe.id}`)}
-              />
+                className="w-[49.85%]">
+                <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
+                  <SampleMedia hue={recipe.media.hue} />
+                </View>
+              </Pressable>
             ))}
           </View>
         </ScrollView>
