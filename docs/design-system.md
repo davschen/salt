@@ -253,6 +253,10 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
   wrapped in one Icon component that only accepts 16, 20, 24 or 28.
 - Logos and filled glyphs (the claw mark, the play triangle) are not icons and keep their own
   sizes.
+- App icon (from "Logo · claw" on the canvas): the claw mark in cream `#F4ECE0` at 59% of the
+  tile, on accent brown `#4A3426`. iOS uses `assets/salt.icon` (Icon Composer, no glass or
+  shadow); Android's adaptive icon keeps the mark at 40% so it stays inside the safe circle;
+  the splash screen is the same mark on brown.
 
 ### 12. Glass (light and translucent)
 - A third kind of fill for small things that sit on video or photos: badges and icon buttons
