@@ -93,7 +93,7 @@ describe('Saves edge cases', () => {
     expect(await screen.findByText('2 recipes')).toBeOnTheScreen();
   });
 
-  it('shows long titles and creator names in full', async () => {
+  it('names a long-titled thumbnail by its full title for screen readers', async () => {
     const title =
       'A very long slow-roasted tomato and garlic pasta with basil and a mountain of parmesan';
     const creatorName = 'The exceptionally long-named kitchen of Alexandria Montgomery';
@@ -106,9 +106,10 @@ describe('Saves edge cases', () => {
     try {
       useMe.setState({ saved: ['r-long-save'] });
       await renderRoutes({ index: SavesScreen });
+      // The All grid shows thumbnails only; the title is the tile's accessible name.
       expect(await screen.findByRole('button', { name: title })).toBeOnTheScreen();
-      expect(screen.getByText(title)).toBeOnTheScreen();
-      expect(screen.getByText(creatorName)).toBeOnTheScreen();
+      expect(screen.queryByText(title)).toBeNull();
+      expect(screen.queryByText(creatorName)).toBeNull();
     } finally {
       cleanup();
     }

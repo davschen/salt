@@ -67,6 +67,9 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-13 (another agent, via the owner): Saves All grid shows thumbnails only, no titles.
+  Pushed with one failing test, which Claude updated.
+
 - 2026-12-13 (Claude): profile rebuild, app icon, film strip track, background upload with
   skeleton, describe-chapter layout, native navigation part 1, handoff docs for any agent
   (`AGENTS.md`), `supabase-deploy` workflow, legal drafts copied into `docs/legal/`.
