@@ -51,7 +51,7 @@ describe('Saves functionality', () => {
     await screen.findByRole('button', { name: 'Olive oil cake' });
     const tiles = screen
       .getAllByRole('button')
-      .filter((t) => t.props.accessibilityLabel !== 'New folder');
+      .filter((t) => t.props.accessibilityLabel !== 'New collection');
     expect(tiles.map((tile) => tile.props.accessibilityLabel)).toEqual([
       'Olive oil cake',
       'Brown butter gnocchi',
