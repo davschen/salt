@@ -28,3 +28,4 @@ export type {
   Recipe,
   SearchResults,
 } from './types';
+export { live } from './backend';

@@ -68,6 +68,11 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-14 (Claude): real video gallery on the new-recipe screen (`expo-media-library`): asks
+  for access once; with limited access only the picked videos show, with Manage; with none,
+  Open Settings or choose one video with the system picker. Library videos upload as the
+  original file (no 1080p conversion), so uploads are bigger than through the picker.
+
 - 2026-12-14 (Claude): found why publish failed ("Couldn't publish"): the server's secret-key
   role (service_role) had no rights on the core tables, so every server function that touches
   them was refused (video attach, Stripe webhook, payouts, account deletion). Fixed by the

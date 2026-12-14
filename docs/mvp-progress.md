@@ -31,7 +31,7 @@ Badges are 30px; the volume button and Pick badge use the new glass fill. Icons 
 App build, first pass (2026-12-11, `feature/app-shell`): tab shell; Home feed with sample data,
 who-cooked-it sheet and end block; new recipe flow (camera roll with + picker, chapters with
 split and descriptions, details with title, serves, free or paid, publish into the sample feed).
-Not in this pass: per-step ingredients, the real camera roll grid, swipe from Home to New recipe,
+Not in this pass: per-step ingredients, swipe from Home to New recipe,
 search, video on Home cards (sample stand-ins until real video exists).
 
 Recipe view prototype (first pass): https://claude.ai/artifact/KDGkDk8f9VNA5AFkvG1uz7
@@ -68,7 +68,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Sign-up wall and paywall | done | done |
 | Creator page | done | done |
 | Cook mode | done | done |
-| New recipe: upload | done | in progress (publishing to Mux failed on the phone; server fix deployed, waiting on a retest) |
+| New recipe: upload | done | in progress (real gallery with full or limited access; background upload; publish fix deployed 2026-12-14, waiting on a retest) |
 | New recipe: step marker | done | done |
 | Payouts setup | done (Stripe-hosted) | done |
 | Home feed (Salt picks, New on salt) | done | done |

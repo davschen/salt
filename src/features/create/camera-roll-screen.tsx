@@ -1,15 +1,18 @@
+import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { ChevronRight, Plus } from 'lucide-react-native';
-import { Pressable, ScrollView, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon, IconButton, SampleMedia, Text } from '@/ui';
+import { live } from '@/data';
+import { Button, Icon, IconButton, SampleMedia, Text } from '@/ui';
 
 import { timecode } from '@/lib/chapters';
 import { useDraft, type Clip } from './draft-store';
+import { useVideoLibrary, videoFile, type LibraryVideo } from './use-video-library';
 
-/** Stand-in camera roll until we read the real one: [duration in seconds, hue]. */
+/** Sample camera roll for tests and the web preview: [duration in seconds, hue]. */
 const SAMPLE_ROLL: [number, number][] = [
   [204, 0],
   [48, 25],
@@ -25,15 +28,35 @@ const SAMPLE_ROLL: [number, number][] = [
 ];
 
 /**
- * New recipe, step 1: pick the video. Like Instagram and TikTok it opens on your recent videos;
- * the "+" tile opens the full picker. Comes in from the left of Home, so back points right.
+ * New recipe, step 1: pick the video from your library, newest first, like Instagram and TikTok.
+ * The first visit asks for access: with "Limit Access" only the videos you picked show, and
+ * Manage changes that selection; with no access you can still choose one video with the system
+ * picker. Comes in from the left of Home, so back points right.
  */
 export function CameraRollScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const library = useVideoLibrary(live);
   const choose = (clip: Clip) => {
     useDraft.getState().start(clip);
     router.push('/create/chapters');
+  };
+
+  // A library video can take a moment to become a file (iCloud download, edits applied), so the
+  // chapters screen opens first with its skeleton.
+  const pick = async (video: LibraryVideo) => {
+    const draft = useDraft.getState();
+    draft.prepare();
+    router.push('/create/chapters');
+    try {
+      const uri = await videoFile(video.id);
+      if (!useDraft.getState().preparing) return;
+      draft.start({ uri, duration: video.duration || 60, hue: 0 });
+      useDraft.getState().startUpload();
+    } catch {
+      draft.reset();
+      router.back();
+    }
   };
 
   // The phone takes a while to prepare a picked video (download from iCloud, convert to 1080p),
@@ -78,43 +101,154 @@ export function CameraRollScreen() {
           onPress={() => router.back()}
         />
       </View>
-      <Text variant="label" tone="muted" className="px-5 pt-2 pb-3">
-        Recents
-      </Text>
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-        <View className="flex-row flex-wrap gap-0.5">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Browse all videos"
-            onPress={browse}
-            className="w-[32.9%]">
-            {/* Size and centring live on a plain View: native ignores aspect ratio on a pressable. */}
-            <View className="aspect-[9/16] w-full items-center justify-center border border-surface-subtle bg-surface">
-              <Icon icon={Plus} size={28} />
-            </View>
-          </Pressable>
-          {SAMPLE_ROLL.map(([duration, hue], i) => (
-            <Pressable
-              key={i}
-              accessibilityRole="button"
-              accessibilityLabel={`Sample video, ${timecode(duration)}`}
-              onPress={() => choose({ duration, hue })}
-              className="w-[32.9%]">
-              <View className="aspect-[9/16] w-full overflow-hidden bg-secondary">
-                <SampleMedia hue={hue} />
-                <View className="absolute right-1.5 bottom-1.5">
-                  <Text variant="badge" tone="on-glass-dark">
-                    {timecode(duration)}
-                  </Text>
+      {live ? (
+        <LibraryGallery library={library} onPick={pick} onChooseOne={browse} />
+      ) : (
+        <>
+          <Text variant="label" tone="muted" className="px-5 pt-2 pb-3">
+            Recents
+          </Text>
+          <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+            <View className="flex-row flex-wrap gap-0.5">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Browse all videos"
+                onPress={browse}
+                className="w-[32.9%]">
+                {/* Size and centring live on a plain View: native ignores aspect ratio on a pressable. */}
+                <View className="aspect-[9/16] w-full items-center justify-center border border-surface-subtle bg-surface">
+                  <Icon icon={Plus} size={28} />
                 </View>
-              </View>
-            </Pressable>
-          ))}
-        </View>
-        <Text variant="caption" tone="subtle" className="px-5 pt-3">
-          Sample clips. The + opens your videos.
-        </Text>
-      </ScrollView>
+              </Pressable>
+              {SAMPLE_ROLL.map(([duration, hue], i) => (
+                <Tile
+                  key={i}
+                  label={`Sample video, ${timecode(duration)}`}
+                  duration={duration}
+                  onPress={() => choose({ duration, hue })}>
+                  <SampleMedia hue={hue} />
+                </Tile>
+              ))}
+            </View>
+          </ScrollView>
+        </>
+      )}
     </View>
+  );
+}
+
+/** One video in the grid: a 9:16 picture with its length in the corner. */
+function Tile({
+  label,
+  duration,
+  onPress,
+  children,
+}: {
+  label: string;
+  duration: number;
+  onPress: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      className="w-[32.9%]">
+      <View className="aspect-[9/16] w-full overflow-hidden bg-secondary">
+        {children}
+        <View className="absolute right-1.5 bottom-1.5">
+          <Text variant="badge" tone="on-glass-dark">
+            {timecode(duration)}
+          </Text>
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
+/** The real library, by access: asking, all, limited (with Manage) or denied (Settings). */
+export function LibraryGallery({
+  library,
+  onPick,
+  onChooseOne,
+}: {
+  library: ReturnType<typeof useVideoLibrary>;
+  onPick: (video: LibraryVideo) => void;
+  onChooseOne: () => void;
+}) {
+  const insets = useSafeAreaInsets();
+  const { access, videos } = library;
+
+  if (access === 'asking') return null;
+
+  if (access === 'denied') {
+    return (
+      <View className="flex-1 items-center justify-center gap-3 px-8">
+        <Text variant="heading" className="text-center">
+          Allow access to your videos
+        </Text>
+        <Text tone="muted" className="text-center">
+          salt shows your videos here so you can pick one for a recipe. You can also choose a single
+          video without giving access.
+        </Text>
+        <View className="gap-2.5 self-stretch pt-2">
+          <Button label="Open Settings" size="lg" onPress={library.openSettings} />
+          <Button label="Choose a video" size="lg" variant="secondary" onPress={onChooseOne} />
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <>
+      {access === 'limited' ? (
+        <View className="flex-row items-center gap-3 px-5 pt-2 pb-3">
+          <Text variant="caption" tone="muted" className="flex-1">
+            salt can see only the videos you picked.
+          </Text>
+          <Button
+            label="Manage"
+            size="sm"
+            variant="secondary"
+            onPress={() => void library.manage()}
+          />
+        </View>
+      ) : (
+        <Text variant="label" tone="muted" className="px-5 pt-2 pb-3">
+          Recents
+        </Text>
+      )}
+      {videos.length === 0 ? (
+        <Text tone="muted" className="px-5 pt-6">
+          {access === 'limited'
+            ? 'No videos picked yet. Tap Manage to choose some.'
+            : 'No videos on this phone yet.'}
+        </Text>
+      ) : (
+        <FlatList
+          data={videos}
+          keyExtractor={(v) => v.id}
+          numColumns={3}
+          columnWrapperClassName="gap-0.5"
+          contentContainerClassName="gap-0.5"
+          contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+          renderItem={({ item }) => (
+            <Tile
+              label={`Video, ${timecode(item.duration)}`}
+              duration={item.duration}
+              onPress={() => onPick(item)}>
+              <Image
+                source={{ uri: item.thumb }}
+                contentFit="cover"
+                recyclingKey={item.id}
+                accessible={false}
+                style={{ flex: 1 }}
+              />
+            </Tile>
+          )}
+        />
+      )}
+    </>
   );
 }
