@@ -26,8 +26,7 @@ Everyone else is a **lead agent**: read on.
 3. Skim `docs/README.md` for the other docs, and read the ones your task touches
    (`docs/design-system.md` for any UI, `docs/frontend-conventions.md` for any app code).
 4. Run `npm ci` and `npm run check` to confirm a green start.
-5. At the end of your session, update `docs/handoff.md` (current state, "Last session" log,
-   open questions) and `docs/mvp-progress.md`, in the same commit as the work.
+5. Before you tell the owner anything is done, go through "Definition of done" below.
 
 ## The owner and how to work with them
 
@@ -113,9 +112,25 @@ mutating state).
      simulator, runs `.maestro/screens.yaml` in light and dark, pushes PNGs to branch
      `ci/ios-screens` (`<sha7>/light|dark/*.png`, `latest.json`). About 10 to 15 runs a month
      fit the free tiers, so use it for UI changes. Add new screens to the Maestro flow.
-4. **Report** to the owner in a few lines: what changed, what to check on the phone.
+4. **Wait for Expo, then report.** Never say a change is live until `eas-update` has published
+   *your* commit: `meta.json` must show `"status": "success"` and `"commit"` equal to your pushed
+   HEAD (`git rev-parse HEAD`). `cancelled` means a newer push replaced the run; wait for that one.
+   `failure`: read `update.log` on the same branch and fix it. A run takes about 3 to 6 minutes;
+   do other work meanwhile instead of sleeping. Then report in a few lines: what changed, what to
+   check on the phone, and say it's live in Expo Go.
 5. **Merge to main only with the owner's approval** ("ship it") for anything they can see.
    Squash-merge. Pure hygiene (config, tooling, docs) can merge without asking.
+
+### Definition of done (every change, every agent)
+
+- [ ] `npm run check` passes; UI changes also looked at in light and dark (Playwright screenshots
+      of the web export, or `[shots]` for native).
+- [ ] Only what was asked changed (see "When there's no prototype" below).
+- [ ] `docs/mvp-progress.md` row updated and `docs/handoff.md` updated (current state, a dated
+      line in "Session log", open questions) **in the same commit** as the work.
+- [ ] Pushed, and the workflows for your commit succeeded: `eas-update` always;
+      `supabase-deploy` if `supabase/` changed; `ios-screens` if you used `[shots]`.
+- [ ] Only now: tell the owner, short, with what to check.
 
 Agents can't read GitHub Actions logs directly; every workflow writes its result to a `ci/*`
 branch. A shallow clone has no remote-tracking refs, so use `git fetch origin <branch>` then
@@ -156,6 +171,12 @@ payments, remind the owner they can do it themselves and never ask for the value
 - In Claude's app, prototypes and the canvas are published as live artifacts (see `CLAUDE.md`).
   Other agents: edit the HTML in the repo, then show the owner screenshots (Playwright, Chrome)
   or push and point them to Expo Go for app changes.
+- **When there's no prototype.** For a request like "fix the gap" or "make the button
+  destructive", change exactly that and nothing else. When the request needs UI nobody has
+  designed yet (a new screen, a new state, a new component), don't invent it in the app: show the
+  owner a quick mock (update or add a prototype, or screenshots of two or three options) and
+  build only what they pick. If a choice is small and reversible, pick sensibly, build it, and
+  name the choice in your report so the owner can change it.
 - After designing screens, run design reviews (visual, product, accessibility) and address them.
 - Every UI change is checked in light and dark mode.
 
