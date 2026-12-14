@@ -8,7 +8,7 @@ Last updated: 2026-12-13 (Claude).
 
 ## Current state
 
-**Branches.** `main` holds the app up to the first merged build. `feature/backend` holds
+**Branches. If you cloned `main`, check out `feature/backend` now (`git fetch origin feature/backend && git checkout -b feature/backend FETCH_HEAD`): it is where all current work lives.** `main` holds the app up to the first merged build. `feature/backend` holds
 everything since: the Supabase backend, payments, video, and every screen change listed below.
 It is NOT merged; the owner reviews in Expo Go (every push publishes there) and says "ship it".
 
