@@ -2,7 +2,14 @@ import { VideoView } from 'expo-video';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Play, Scissors } from 'lucide-react-native';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  LayoutAnimation,
+  Platform,
+  Pressable,
+  TextInput,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
@@ -47,10 +54,16 @@ export function ChaptersScreen() {
     setTimeout(() => setWhy(''), 2500);
   };
 
+  // The video shrinks into a card above the composer (and grows back), as in the prototype.
+  const compose = (index: number | null) => {
+    LayoutAnimation.configureNext(LayoutAnimation.create(300, 'easeInEaseOut', 'scaleXY'));
+    setEditing(index);
+  };
+
   const edit = (index: number) => {
     clip.pause();
     setSelected(null);
-    setEditing(index);
+    compose(index);
   };
 
   const split = () => {
@@ -81,13 +94,17 @@ export function ChaptersScreen() {
 
   return (
     <OnVideo>
-      <View className="flex-1 bg-background">
-        {/* Video, tap to play or pause */}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        className="flex-1 bg-background">
+        {/* Video, tap to play or pause. While describing it is a rounded card above the field;
+            tapping it then closes the field. */}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Play or pause"
-          onPress={clip.toggle}
-          className="flex-1">
+          accessibilityLabel={editing === null ? 'Play or pause' : 'Close description'}
+          onPress={editing === null ? clip.toggle : () => compose(null)}
+          className={editing === null ? 'flex-1' : 'mx-5 mb-4 flex-1 overflow-hidden rounded-lg'}
+          style={editing === null ? undefined : { marginTop: insets.top + 64 }}>
           {clip.player ? (
             <VideoView
               player={clip.player}
@@ -105,9 +122,11 @@ export function ChaptersScreen() {
           ) : null}
         </Pressable>
 
-        {/* Back and Next */}
+        {/* Back and Next (hidden while describing) */}
         <View
-          className="absolute inset-x-0 flex-row items-center justify-between px-5"
+          className={`absolute inset-x-0 flex-row items-center justify-between px-5 ${
+            editing === null ? '' : 'hidden'
+          }`}
           style={{ top: insets.top + 8 }}>
           <IconButton
             icon={ArrowLeft}
@@ -124,73 +143,106 @@ export function ChaptersScreen() {
           />
         </View>
 
-        <UploadBar upload={draft.upload} onRetry={draft.startUpload} />
+        {editing === null ? <UploadBar upload={draft.upload} onRetry={draft.startUpload} /> : null}
 
-        {/* Chapter panel */}
-        <View className="gap-3 bg-background pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
-          {/* While composing, the composer replaces these rows rather than stacking over them. */}
-          {editing === null ? (
-            <>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Describe ${chapter.name}`}
-                onPress={() => edit(shown)}
-                className="gap-1 px-5">
-                <Text variant="label" tone="muted">
-                  {chapter.name}
-                </Text>
-                <Text tone={text ? 'text' : 'subtle'} numberOfLines={2}>
-                  {text || askFor(chapter)}
-                </Text>
-              </Pressable>
-              {shown === 0 ? (
-                <View className="px-5">
-                  <Checkbox
-                    label="Video has an introduction"
-                    checked={draft.intro}
-                    onChange={draft.setIntro}
-                  />
-                </View>
-              ) : null}
-            </>
-          ) : null}
-          {list.length === 1 && editing === null ? (
-            <Text variant="caption" tone="subtle" className="px-5">
-              Play, and tap Split where each step starts.
-            </Text>
-          ) : null}
-          <Filmstrip
-            chapters={list}
-            frames={frames}
-            hue={draft.clip?.uri ? undefined : draft.clip?.hue}
-            time={clip.time}
-            current={current}
-            selected={selected}
-            onScrubStart={clip.pause}
-            onScrub={clip.seekBy}
-            onSelect={(k) => {
-              clip.seek(list[k].start);
-              setSelected(k === selected ? null : k);
-            }}
-          />
-          <View className="flex-row items-center gap-2 px-5">
-            <Text variant="caption" tone="subtle" className="flex-1">
-              {timecode(clip.time)} / {timecode(clip.duration)}
-            </Text>
-            {selected !== null && selected > 0 ? (
-              <Button
-                label={`Delete ${list[selected].name}`}
-                size="sm"
-                variant="secondary"
-                onPress={() => {
-                  draft.unsplit(selected);
-                  setSelected(null);
-                }}
-              />
+        {/* Chapter panel; while describing, the composer takes its place */}
+        {editing === null ? (
+          <View className="gap-3 bg-background pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Describe ${chapter.name}`}
+              onPress={() => edit(shown)}
+              className="gap-1 px-5">
+              <Text variant="label" tone="muted">
+                {chapter.name}
+              </Text>
+              <Text tone={text ? 'text' : 'subtle'} numberOfLines={2}>
+                {text || askFor(chapter)}
+              </Text>
+            </Pressable>
+            {shown === 0 ? (
+              <View className="px-5">
+                <Checkbox
+                  label="Video has an introduction"
+                  checked={draft.intro}
+                  onChange={draft.setIntro}
+                />
+              </View>
             ) : null}
-            <Button label="Split" size="sm" icon={Scissors} onPress={split} />
+            {list.length === 1 ? (
+              <Text variant="caption" tone="subtle" className="px-5">
+                Play, and tap Split where each step starts.
+              </Text>
+            ) : null}
+            <Filmstrip
+              chapters={list}
+              frames={frames}
+              hue={draft.clip?.uri ? undefined : draft.clip?.hue}
+              time={clip.time}
+              current={current}
+              selected={selected}
+              onScrubStart={clip.pause}
+              onScrub={clip.seekBy}
+              onSelect={(k) => {
+                clip.seek(list[k].start);
+                setSelected(k === selected ? null : k);
+              }}
+            />
+            <View className="flex-row items-center gap-2 px-5">
+              <Text variant="caption" tone="subtle" className="flex-1">
+                {timecode(clip.time)} / {timecode(clip.duration)}
+              </Text>
+              {selected !== null && selected > 0 ? (
+                <Button
+                  label={`Delete ${list[selected].name}`}
+                  size="sm"
+                  variant="secondary"
+                  onPress={() => {
+                    draft.unsplit(selected);
+                    setSelected(null);
+                  }}
+                />
+              ) : null}
+              <Button label="Split" size="sm" icon={Scissors} onPress={split} />
+            </View>
           </View>
-        </View>
+        ) : (
+          <View className="gap-2 bg-background px-5 pb-3">
+            <Text variant="label" tone="muted">
+              {list[editing].name}
+            </Text>
+            <TextInput
+              autoFocus
+              multiline
+              value={draft.text[list[editing].key] ?? ''}
+              onChangeText={(v) => draft.describe(list[editing].start, v)}
+              placeholder={askFor(list[editing])}
+              placeholderTextColor={placeholder}
+              className="min-h-18 font-heading text-subheading text-text"
+            />
+            {list[editing].name === 'Intro' ? null : (
+              <TextInput
+                multiline
+                value={draft.ingredients[list[editing].key] ?? ''}
+                onChangeText={(v) => draft.listIngredients(list[editing].start, v)}
+                placeholder="Ingredients for this step, one per line (optional)"
+                placeholderTextColor={placeholder}
+                className="min-h-11 border-t border-background-subtle pt-2 font-body text-body text-text"
+              />
+            )}
+            <View className="flex-row items-center gap-2">
+              {editing === 0 ? (
+                <Checkbox
+                  label="Video has an introduction"
+                  checked={draft.intro}
+                  onChange={draft.setIntro}
+                />
+              ) : null}
+              <View className="flex-1" />
+              <Button label="Done" size="sm" onPress={() => compose(null)} />
+            </View>
+          </View>
+        )}
 
         {why ? (
           <View
@@ -202,57 +254,7 @@ export function ChaptersScreen() {
             </View>
           </View>
         ) : null}
-
-        {/* Compose: describe one chapter with the keyboard up */}
-        {editing !== null ? (
-          <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            className="absolute inset-0 justify-end">
-            {/* Tapping above the composer closes it; screen readers use the Done button instead. */}
-            <Pressable
-              accessible={false}
-              importantForAccessibility="no"
-              className="flex-1"
-              onPress={() => setEditing(null)}
-            />
-            <View className="gap-2 border-t border-background-subtle bg-background px-5 pt-3 pb-3">
-              <Text variant="label" tone="muted">
-                {list[editing].name}
-              </Text>
-              <TextInput
-                autoFocus
-                multiline
-                value={draft.text[list[editing].key] ?? ''}
-                onChangeText={(v) => draft.describe(list[editing].start, v)}
-                placeholder={askFor(list[editing])}
-                placeholderTextColor={placeholder}
-                className="min-h-16 font-body text-body text-text"
-              />
-              {list[editing].name === 'Intro' ? null : (
-                <TextInput
-                  multiline
-                  value={draft.ingredients[list[editing].key] ?? ''}
-                  onChangeText={(v) => draft.listIngredients(list[editing].start, v)}
-                  placeholder="Ingredients for this step, one per line (optional)"
-                  placeholderTextColor={placeholder}
-                  className="min-h-11 border-t border-background-subtle pt-2 font-body text-body text-text"
-                />
-              )}
-              <View className="flex-row items-center gap-2">
-                {editing === 0 ? (
-                  <Checkbox
-                    label="Video has an introduction"
-                    checked={draft.intro}
-                    onChange={draft.setIntro}
-                  />
-                ) : null}
-                <View className="flex-1" />
-                <Button label="Done" size="sm" onPress={() => setEditing(null)} />
-              </View>
-            </View>
-          </KeyboardAvoidingView>
-        ) : null}
-      </View>
+      </KeyboardAvoidingView>
     </OnVideo>
   );
 }
