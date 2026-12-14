@@ -19,7 +19,7 @@ Recent work, newest first:
 - Native navigation, parts 1 and 2 of 3: system headers and back buttons on pushed screens
   (`src/lib/native-header.ts`), native search field, transparent headers over video; every
   sheet is now the platform's own (`@expo/ui` BottomSheet in `src/ui/primitives/sheet.tsx`).
-  Part 3 (native tab bar) is next; the owner chose one piece at a time, with
+  Part 3 done: the tab bar is the native one (`src/features/shell/native-tabs.tsx`), icon-only; the owner chose one piece at a time, with
   serif titles in headers and salt colours kept.
 - New recipe: picking a video opens the chapters screen at once with a skeleton and a
   "Preparing your video" bar; the video then uploads to Mux in the background with a progress

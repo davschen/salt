@@ -338,4 +338,5 @@ Pushed screens use the native stack header (`src/lib/native-header.ts`): the sys
 (chevron only) tinted in `text`, an Instrument Serif caps title, no hairline. Over full-screen
 video the header is transparent with a cream back button. Search uses the native search field
 in the header. Never draw a round back button. Sheets are native too (`Sheet` wraps `@expo/ui`'s
-BottomSheet). The tab bar moves to native next.
+BottomSheet). The tab bar is the native one (`expo-router/native-tabs`): icon-only SF Symbols
+(house, bookmark, person; filled when selected) in `text`, unselected in `text-subtle`.

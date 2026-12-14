@@ -1,1 +1,1 @@
-export { PillTabs as default } from '@/features/shell';
+export { AppTabs as default } from '@/features/shell';

@@ -203,8 +203,9 @@ payments, remind the owner they can do it themselves and never ask for the value
 - Rule of two: a component moves into `src/ui` the second time it's needed, and is added to the
   registry in `docs/design-system.md`.
 - Navigation is native: system stack headers and back buttons (`src/lib/native-header.ts`),
-  native search field, native sheets (`Sheet` in `@/ui` wraps `@expo/ui` BottomSheet); never a
-  round back button. The tab bar is moving to native next.
+  native search field, native sheets (`Sheet` in `@/ui` wraps `@expo/ui` BottomSheet), native
+  tab bar (`expo-router/native-tabs`, `src/features/shell/native-tabs.tsx`); never a round back
+  button.
 - Over video, use the `OnVideo` scope (always-dark tokens).
 
 ## App code gotchas

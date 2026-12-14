@@ -17,7 +17,8 @@ test('saves: with saved recipes', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Save', exact: true }).first().click();
   await expect(page.getByRole('button', { name: 'Unsave', exact: true })).toHaveCount(2);
 
-  await page.getByRole('tab', { name: 'Saves' }).click();
+  // The web stand-in of the native tab bar drops hidden labels: Saves is the second tab.
+  await page.getByRole('tab').nth(1).click();
   await expect(page.getByText('2 recipes')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Brown butter gnocchi' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Crispy garlic chicken' })).toBeVisible();
