@@ -16,9 +16,10 @@ It is NOT merged; the owner reviews in Expo Go (every push publishes there) and 
 paywall, recipe and comments sheets, subscribe, cook mode, creator page, search, Saves with
 folders, Profile, sign-in, and the new-recipe flow (camera roll, chapters, details, publish).
 Recent work, newest first:
-- Native navigation, part 1 of 3: system headers and back buttons on pushed screens
-  (`src/lib/native-header.ts`), native search field, transparent headers over video. Parts 2
-  (native sheets) and 3 (native tab bar) are next; the owner chose one piece at a time, with
+- Native navigation, parts 1 and 2 of 3: system headers and back buttons on pushed screens
+  (`src/lib/native-header.ts`), native search field, transparent headers over video; every
+  sheet is now the platform's own (`@expo/ui` BottomSheet in `src/ui/primitives/sheet.tsx`).
+  Part 3 (native tab bar) is next; the owner chose one piece at a time, with
   serif titles in headers and salt colours kept.
 - New recipe: picking a video opens the chapters screen at once with a skeleton and a
   "Preparing your video" bar; the video then uploads to Mux in the background with a progress
@@ -66,6 +67,9 @@ Native iPhone screenshots via `[shots]` commits.
   workflow (until added, backend deploys need Claude's Supabase connector or the Supabase CLI).
 
 ## Session log
+
+- 2026-12-14 (Claude): native sheets (part 2): `Sheet` now wraps `@expo/ui` BottomSheet; Jest
+  mocks it in `test/setup.ts`; web e2e search check reduced (the web search field is a stand-in).
 
 - 2026-12-14 (Grok): Saves Collections list (profile rows) + All grid forced to two columns
   (`w-1/2`); collection detail matches thumbnail grid; user-facing "folder" → "collection" on

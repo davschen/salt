@@ -30,7 +30,7 @@ export function RecipeSheet({
   const factor = serves / recipe.serves;
   const ingredients = recipe.chapters.flatMap((c) => c.ingredients);
   return (
-    <Sheet open={open} onClose={onClose} label="Recipe">
+    <Sheet open={open} onClose={onClose} label="Recipe" size="tall">
       <View className="gap-3 px-5 pb-4">
         <View className="gap-1.5">
           <Text variant="subheading">{recipe.title}</Text>

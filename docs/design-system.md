@@ -290,7 +290,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | Button | 2026-12-11, in `src/ui` | Every screen (sm, md, lg; primary, secondary; disabled rule built in) |
 | IconButton | 2026-12-11, in `src/ui` | Top bar, tab bar, controls on video (plain, secondary, glass) |
 | Divider | 2026-12-11, in `src/ui` | Every screen (full width; inset only inside an option group) |
-| Sheet | 2026-12-11, in `src/ui` | Who cooked it (Home), payouts (new recipe details) |
+| Sheet | 2026-12-11, in `src/ui`; native since 2026-12-14 (`@expo/ui` BottomSheet: system grabber, swipe and tap outside to close; `size="tall"` for long lists) | Who cooked it, comments, recipe, save to folder, new collection, edit profile, payouts |
 | OnVideo | 2026-12-11, in `src/ui` | Chapters screen: forces the dark token set on video |
 | ConfirmButton | 2026-12-12, in `src/ui` | Sign out (Profile), Cancel subscription |
 | ChapterBar | 2026-12-12, in `src/ui` | Recipe view, new recipe details |
@@ -337,4 +337,5 @@ rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avat
 Pushed screens use the native stack header (`src/lib/native-header.ts`): the system back button
 (chevron only) tinted in `text`, an Instrument Serif caps title, no hairline. Over full-screen
 video the header is transparent with a cream back button. Search uses the native search field
-in the header. Never draw a round back button. Sheets and the tab bar move to native next.
+in the header. Never draw a round back button. Sheets are native too (`Sheet` wraps `@expo/ui`'s
+BottomSheet). The tab bar moves to native next.

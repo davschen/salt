@@ -81,3 +81,14 @@ jest.mock('expo-router', () => {
   });
   return { ...actual, Stack };
 });
+
+// Native sheets (@expo/ui) don't render in Jest: show the content while presented.
+jest.mock('@expo/ui', () => {
+  const React = jest.requireActual('react');
+  return {
+    BottomSheet: ({ isPresented, children }: { isPresented: boolean; children: unknown }) =>
+      isPresented ? React.createElement(React.Fragment, null, children) : null,
+    RNHostView: ({ children }: { children: unknown }) =>
+      React.createElement(React.Fragment, null, children),
+  };
+});

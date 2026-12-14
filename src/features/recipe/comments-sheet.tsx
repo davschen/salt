@@ -29,7 +29,7 @@ export function CommentsSheet({ recipeId, open, onClose }: CommentsSheetProps) {
   };
 
   return (
-    <Sheet open={open} onClose={onClose} label="Comments">
+    <Sheet open={open} onClose={onClose} label="Comments" size="tall">
       <View className="gap-1.5 px-5 pb-3">
         <Text variant="subheading">
           {count === 0 ? 'Comments' : count === 1 ? '1 comment' : `${count} comments`}

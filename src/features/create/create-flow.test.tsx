@@ -227,7 +227,6 @@ describe('New recipe flow', () => {
     expect(screen.getAllByText('Whisk everything together.').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Simmer until glossy.').length).toBeGreaterThan(0);
 
-    await fireEvent.press(screen.getAllByLabelText('Close')[0]);
     await act(() => router.back());
     expect(screen).toHavePathname('/');
     expect(await screen.findByRole('button', { name: 'Open Lemon soup' })).toBeOnTheScreen();
