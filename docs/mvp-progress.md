@@ -1,7 +1,7 @@
 # MVP progress
 
 Source of truth for progress until MVP launch. Update it in the same change as the work,
-and update the owner's progress dashboard to match.
+and update the owner's progress dashboard to match (Claude only; see `AGENTS.md`).
 Statuses: `done`, `in progress`, `next`, `not started`, `blocked`.
 
 Screens are designed one at a time with the owner, then built, then reviewed in light and
@@ -39,7 +39,7 @@ Recipe view prototype (first pass): https://claude.ai/artifact/KDGkDk8f9VNA5AFkv
 Settled in prototypes, to add to the design system at the next sync:
 - All icon buttons are circular (36px, secondary fill and its subtle border; 28px inside dense rows).
 - Buttons on top of video use the small (36px) size; Next sits top right on video screens.
-- Flow screens have no stepper or header, only a circular back button when you can go back.
+- Flow screens have no stepper; navigation is native (system header and back button, 2026-12-13).
 
 ## Foundations
 | Item | Status | Notes |
