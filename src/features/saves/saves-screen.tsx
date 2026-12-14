@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Bookmark, FolderPlus } from 'lucide-react-native';
+import { Bookmark, ChevronRight, FolderPlus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,9 +10,9 @@ import { TAB_BAR_CLEARANCE } from '@/lib/layout';
 import { Button, Divider, Icon, SampleMedia, Sheet, Text } from '@/ui';
 
 /**
- * Saves tab: folders on top (each a 2×2 cover of its newest recipes, plus a New folder tile),
- * then All, a two-column grid of video thumbnails only (no titles). Saving always lands in All;
- * folders group saves. An empty state explains both when nothing is saved yet.
+ * Saves tab: Collections as profile-style rows (name + chevron → collection grid), then All, a
+ * strict two-column grid of video thumbnails only. Saving always lands in All; collections group
+ * saves. An empty state explains both when nothing is saved yet.
  */
 export function SavesScreen() {
   const insets = useSafeAreaInsets();
@@ -21,7 +21,6 @@ export function SavesScreen() {
   const folders = useMe((m) => m.folders);
   const { data: recipes = [] } = useRecipes(saved);
   const [naming, setNaming] = useState(false);
-  const hues = new Map(recipes.map((r) => [r.id, r.media.hue]));
   const count = saved.length;
 
   return (
@@ -31,7 +30,7 @@ export function SavesScreen() {
         <Text variant="caption" tone="subtle">
           {count} {count === 1 ? 'recipe' : 'recipes'}
           {folders.length
-            ? ` · ${folders.length} ${folders.length === 1 ? 'folder' : 'folders'}`
+            ? ` · ${folders.length} ${folders.length === 1 ? 'collection' : 'collections'}`
             : ''}
         </Text>
       </View>
@@ -41,32 +40,30 @@ export function SavesScreen() {
         <Empty onBrowse={() => router.navigate('/')} />
       ) : (
         <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CLEARANCE }}>
-          <Text variant="label" tone="muted" className="px-5 pt-4 pb-3">
-            Folders
+          <Text variant="label" tone="muted" className="px-5 pt-4 pb-0.5">
+            Collections
           </Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerClassName="gap-3 px-5 pb-5">
-            {folders.map((f) => (
-              <FolderTile
-                key={f.id}
+          {folders.map((f, i) => (
+            <View key={f.id}>
+              {i > 0 ? <RowDivider /> : null}
+              <CollectionRow
                 folder={f}
-                hues={f.recipes.flatMap((id) => (hues.has(id) ? [hues.get(id) as number] : []))}
                 onPress={() => router.push(`/saves/${f.id}`)}
               />
-            ))}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="New folder"
-              onPress={() => setNaming(true)}
-              className="w-32 gap-2">
-              <View className="aspect-square w-full items-center justify-center rounded-md border border-secondary-subtle bg-secondary">
-                <Icon icon={FolderPlus} size={24} tone="muted" />
-              </View>
-              <Text variant="label">New folder</Text>
-            </Pressable>
-          </ScrollView>
+            </View>
+          ))}
+          {folders.length > 0 ? <RowDivider /> : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="New collection"
+            onPress={() => setNaming(true)}
+            className="min-h-14 flex-row items-center gap-3.5 px-5">
+            <Icon icon={FolderPlus} size={20} tone="muted" />
+            <Text className="flex-1" tone="muted">
+              New collection
+            </Text>
+          </Pressable>
+
           <Divider />
           <Text variant="label" tone="muted" className="px-5 pt-4 pb-3">
             All
@@ -78,7 +75,7 @@ export function SavesScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={recipe.title}
                 onPress={() => router.push(`/recipe/${recipe.id}`)}
-                className="w-[49.85%]">
+                className="w-1/2">
                 <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
                   <SampleMedia hue={recipe.media.hue} />
                 </View>
@@ -87,56 +84,33 @@ export function SavesScreen() {
           </View>
         </ScrollView>
       )}
-      <NewFolderSheet open={naming} onClose={() => setNaming(false)} />
+      <NewCollectionSheet open={naming} onClose={() => setNaming(false)} />
     </View>
   );
 }
 
-/** A folder: a 2×2 cover of its newest recipes (one fills it when it has only one), name, count. */
-function FolderTile({
-  folder,
-  hues,
-  onPress,
-}: {
-  folder: Folder;
-  hues: number[];
-  onPress: () => void;
-}) {
+/** Profile-style row: collection name, optional count, chevron. */
+function CollectionRow({ folder, onPress }: { folder: Folder; onPress: () => void }) {
   const n = folder.recipes.length;
-  const cover = hues.slice(0, 4);
+  const countLabel = `${n} ${n === 1 ? 'recipe' : 'recipes'}`;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${folder.name}, ${n} ${n === 1 ? 'recipe' : 'recipes'}`}
+      accessibilityLabel={`${folder.name}, ${countLabel}`}
       onPress={onPress}
-      className="w-32 gap-2">
-      <View className="aspect-square w-full flex-row flex-wrap overflow-hidden rounded-md border border-secondary-subtle bg-secondary">
-        {cover.length === 0 ? (
-          <View className="flex-1 items-center justify-center">
-            <Icon icon={Bookmark} size={24} tone="subtle" />
-          </View>
-        ) : cover.length === 1 ? (
-          <View className="h-full w-full">
-            <SampleMedia hue={cover[0]} />
-          </View>
-        ) : (
-          cover.map((hue, i) => (
-            <View key={i} className="h-1/2 w-1/2">
-              <SampleMedia hue={hue} />
-            </View>
-          ))
-        )}
-      </View>
-      <View className="gap-0.5">
-        <Text variant="label" numberOfLines={1}>
-          {folder.name}
-        </Text>
-        <Text variant="caption" tone="subtle">
-          {n} {n === 1 ? 'recipe' : 'recipes'}
-        </Text>
-      </View>
+      className="min-h-14 flex-row items-center gap-3.5 px-5">
+      <Text className="flex-1" numberOfLines={1}>
+        {folder.name}
+      </Text>
+      <Text tone="subtle">{countLabel}</Text>
+      <Icon icon={ChevronRight} size={20} />
     </Pressable>
   );
+}
+
+/** Between collection rows: subtle, inset like profile. */
+function RowDivider() {
+  return <View className="mx-5 h-px bg-background-subtle" />;
 }
 
 function Empty({ onBrowse }: { onBrowse: () => void }) {
@@ -150,8 +124,8 @@ function Empty({ onBrowse }: { onBrowse: () => void }) {
           Keep recipes for later
         </Text>
         <Text tone="muted" className="text-center">
-          Tap the bookmark on any recipe and it lands here. Sort saves into folders like Weeknight
-          dinners.
+          Tap the bookmark on any recipe and it lands here. Sort saves into collections like
+          Weeknight dinners.
         </Text>
       </View>
       <Button label="Find recipes" onPress={onBrowse} />
@@ -159,7 +133,7 @@ function Empty({ onBrowse }: { onBrowse: () => void }) {
   );
 }
 
-function NewFolderSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+function NewCollectionSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const createFolder = useMe((m) => m.createFolder);
   const placeholder = useCSSVariable('--color-text-subtle') as string;
   const [name, setName] = useState('');
@@ -172,15 +146,15 @@ function NewFolderSheet({ open, onClose }: { open: boolean; onClose: () => void 
       setName('');
       onClose();
     } catch {
-      setWhy("Couldn't make the folder. Try again.");
+      setWhy("Couldn't make the collection. Try again.");
     } finally {
       setBusy(false);
     }
   };
   return (
-    <Sheet open={open} onClose={onClose} label="New folder">
+    <Sheet open={open} onClose={onClose} label="New collection">
       <View className="gap-3 px-5 pt-1">
-        <Text variant="heading">New folder</Text>
+        <Text variant="heading">New collection</Text>
         <View>
           <Divider />
           <TextInput
@@ -193,7 +167,7 @@ function NewFolderSheet({ open, onClose }: { open: boolean; onClose: () => void 
             placeholderTextColor={placeholder}
             maxLength={40}
             autoFocus
-            accessibilityLabel="Folder name"
+            accessibilityLabel="Collection name"
             onSubmitEditing={() => name.trim() && void create()}
             className="py-3 font-body text-body text-text"
           />
@@ -206,10 +180,10 @@ function NewFolderSheet({ open, onClose }: { open: boolean; onClose: () => void 
         ) : null}
         <Button
           size="lg"
-          label="Create folder"
+          label="Create collection"
           disabled={!name.trim()}
           loading={busy}
-          onPressDisabled={() => setWhy('Name the folder first')}
+          onPressDisabled={() => setWhy('Name the collection first')}
           onPress={() => void create()}
         />
       </View>

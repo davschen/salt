@@ -4,7 +4,7 @@ For any agent picking up this project. Read `AGENTS.md` first (rules, stack, wor
 this file, then `docs/mvp-progress.md`. Update this file at the end of every session: the current
 state, a dated line in "Session log", and the open questions.
 
-Last updated: 2026-12-13 (Claude).
+Last updated: 2026-12-14 (Grok).
 
 ## Current state
 
@@ -31,7 +31,7 @@ Recent work, newest first:
   profile, stats row, recipe grid, Subscriptions and Earnings pages, Appearance checklist,
   Sign out, Delete account (`account` Edge Function).
 - App icon: the claw mark on brown (`assets/salt.icon`, Android adaptive icon, splash).
-- Saves: folders (Instagram-style "Saved to All" bar, then "Add to folder" sheet).
+- Saves: Collections as profile-style rows (name + count + chevron → collection grid); All is a two-column thumbnail grid only. Save flow still says "folder" in places.
 
 **Backend.** Supabase project `ljgnbqcrkiwjvvelshoc`; migrations in `supabase/migrations`
 (file versions match the remote history). Edge Functions: `subscribe`, `stripe-webhook`,
@@ -66,6 +66,10 @@ Native iPhone screenshots via `[shots]` commits.
   workflow (until added, backend deploys need Claude's Supabase connector or the Supabase CLI).
 
 ## Session log
+
+- 2026-12-14 (Grok): Saves Collections list (profile rows) + All grid forced to two columns
+  (`w-1/2`); collection detail matches thumbnail grid; user-facing "folder" → "collection" on
+  Saves screens. Waiting on eas-update before calling it live in Expo Go.
 
 - 2026-12-13 (another agent, via the owner): Saves All grid shows thumbnails only, no titles.
   Pushed with one failing test, which Claude updated.
