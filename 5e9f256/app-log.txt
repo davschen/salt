@@ -1,0 +1,200 @@
+    traverseFromParentsToChildren = 1;
+}
+2026-12-17 05:46:08.219 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-17 05:46:08.224 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e88090> {pid=17737} {uid=[ID:1 hash:0x0]}
+2026-12-17 05:46:08.224 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-17 05:46:08.224 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.01s
+2026-12-17 05:46:08.224 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-17 05:46:08.224 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+    Application, pid: 17737
+)} (error: (null))
+2026-12-17 05:46:08.225 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e88720> (error: (null))
+2026-12-17 05:46:08.371 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-17 05:46:08.371 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-17 05:46:08.371 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-17 05:46:08.371 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 17737 for query
+2026-12-17 05:46:08.371 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-17 05:46:08.371 Df salt[17737:dc88] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-17 05:46:08.371 Df salt[17737:dc88] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-17 05:46:08.371 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-17 05:46:08.371 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-17 05:46:08.371 Df salt[17737:dc88] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-17 05:46:08.372 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e880f0> {pid=17737} {uid=[ID:4 hash:0x103a06f30]}
+2026-12-17 05:46:08.372 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-17 05:46:08.372 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+    attributes =     (
+        5003,
+        5004,
+        5002,
+        5019,
+        5058,
+        2004
+    );
+    maxArrayCount = 2147483647;
+    maxChildren = 2147483647;
+    maxDepth = 2147483647;
+    snapshotKeyHonorModalViews = 0;
+    traverseFromParentsToChildren = 1;
+}
+2026-12-17 05:46:08.372 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-17 05:46:08.379 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e88090> {pid=17737} {uid=[ID:1 hash:0x0]}
+2026-12-17 05:46:08.379 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-17 05:46:08.379 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.01s
+2026-12-17 05:46:08.379 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-17 05:46:08.379 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+    Application, pid: 17737
+)} (error: (null))
+2026-12-17 05:46:08.379 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e887e0> (error: (null))
+2026-12-17 05:46:08.514 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-17 05:46:08.514 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-17 05:46:08.514 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-17 05:46:08.514 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 17737 for query
+2026-12-17 05:46:08.514 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-17 05:46:08.514 Df salt[17737:dc88] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-17 05:46:08.514 Df salt[17737:dc88] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-17 05:46:08.514 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-17 05:46:08.514 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-17 05:46:08.514 Df salt[17737:dc88] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-17 05:46:08.514 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e88060> {pid=17737} {uid=[ID:4 hash:0x103a06f30]}
+2026-12-17 05:46:08.514 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-17 05:46:08.514 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+    attributes =     (
+        5003,
+        5004,
+        5002,
+        5019,
+        5058,
+        2004
+    );
+    maxArrayCount = 2147483647;
+    maxChildren = 2147483647;
+    maxDepth = 2147483647;
+    snapshotKeyHonorModalViews = 0;
+    traverseFromParentsToChildren = 1;
+}
+2026-12-17 05:46:08.515 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-17 05:46:08.521 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e90090> {pid=17737} {uid=[ID:1 hash:0x0]}
+2026-12-17 05:46:08.521 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-17 05:46:08.521 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.01s
+2026-12-17 05:46:08.521 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-17 05:46:08.521 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+    Application, pid: 17737
+)} (error: (null))
+2026-12-17 05:46:08.521 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e906f0> (error: (null))
+2026-12-17 05:46:08.645 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-17 05:46:08.645 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-17 05:46:08.645 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-17 05:46:08.645 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 17737 for query
+2026-12-17 05:46:08.645 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-17 05:46:08.645 Df salt[17737:dc88] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-17 05:46:08.645 Df salt[17737:dc88] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-17 05:46:08.645 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-17 05:46:08.645 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-17 05:46:08.645 Df salt[17737:dc88] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-17 05:46:08.645 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e90000> {pid=17737} {uid=[ID:4 hash:0x103a06f30]}
+2026-12-17 05:46:08.645 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-17 05:46:08.645 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+    attributes =     (
+        5003,
+        5004,
+        5002,
+        5019,
+        5058,
+        2004
+    );
+    maxArrayCount = 2147483647;
+    maxChildren = 2147483647;
+    maxDepth = 2147483647;
+    snapshotKeyHonorModalViews = 0;
+    traverseFromParentsToChildren = 1;
+}
+2026-12-17 05:46:08.645 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-17 05:46:08.651 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e88090> {pid=17737} {uid=[ID:1 hash:0x0]}
+2026-12-17 05:46:08.651 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-17 05:46:08.651 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.01s
+2026-12-17 05:46:08.651 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-17 05:46:08.652 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+    Application, pid: 17737
+)} (error: (null))
+2026-12-17 05:46:08.652 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e90960> (error: (null))
+2026-12-17 05:46:08.780 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-17 05:46:08.780 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-17 05:46:08.780 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-17 05:46:08.780 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 17737 for query
+2026-12-17 05:46:08.780 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-17 05:46:08.780 Df salt[17737:dc88] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-17 05:46:08.781 Df salt[17737:dc88] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-17 05:46:08.781 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-17 05:46:08.781 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-17 05:46:08.781 Df salt[17737:dc88] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-17 05:46:08.781 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e32490> {pid=17737} {uid=[ID:4 hash:0x103a06f30]}
+2026-12-17 05:46:08.781 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-17 05:46:08.781 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+    attributes =     (
+        5003,
+        5004,
+        5002,
+        5019,
+        5058,
+        2004
+    );
+    maxArrayCount = 2147483647;
+    maxChildren = 2147483647;
+    maxDepth = 2147483647;
+    snapshotKeyHonorModalViews = 0;
+    traverseFromParentsToChildren = 1;
+}
+2026-12-17 05:46:08.781 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-17 05:46:08.787 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e30d20> {pid=17737} {uid=[ID:1 hash:0x0]}
+2026-12-17 05:46:08.787 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-17 05:46:08.787 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.01s
+2026-12-17 05:46:08.787 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-17 05:46:08.788 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+    Application, pid: 17737
+)} (error: (null))
+2026-12-17 05:46:08.788 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e32400> (error: (null))
+2026-12-17 05:46:08.926 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-17 05:46:08.926 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-17 05:46:08.926 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-17 05:46:08.926 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 17737 for query
+2026-12-17 05:46:08.926 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-17 05:46:08.926 Df salt[17737:dc88] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-17 05:46:08.926 Df salt[17737:dc88] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-17 05:46:08.926 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-17 05:46:08.926 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-17 05:46:08.926 Df salt[17737:dc88] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-17 05:46:08.926 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e90480> {pid=17737} {uid=[ID:4 hash:0x103a06f30]}
+2026-12-17 05:46:08.926 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-17 05:46:08.926 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+    attributes =     (
+        5003,
+        5004,
+        5002,
+        5019,
+        5058,
+        2004
+    );
+    maxArrayCount = 2147483647;
+    maxChildren = 2147483647;
+    maxDepth = 2147483647;
+    snapshotKeyHonorModalViews = 0;
+    traverseFromParentsToChildren = 1;
+}
+2026-12-17 05:46:08.926 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-17 05:46:08.934 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e90090> {pid=17737} {uid=[ID:1 hash:0x0]}
+2026-12-17 05:46:08.934 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-17 05:46:08.934 Df salt[17737:d5c2] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.01s
+2026-12-17 05:46:08.934 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-17 05:46:08.934 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+    Application, pid: 17737
+)} (error: (null))
+2026-12-17 05:46:08.935 Df salt[17737:dc88] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e906c0> (error: (null))
+2026-12-17 05:46:16.795 Df salt[17737:1082a] [com.apple.xpc:connection] [0x103aa55f0] invalidated because the client process (pid 16731) either cancelled the connection or exited
+2026-12-17 05:46:16.797 Df salt[17737:1082a] [com.apple.dt.xctest:Default] Connection from client with pid 16731 was invalidated.
+2026-12-17 05:46:16.841 Df salt[17737:1082a] [com.apple.dt.automationmode:Default] Handling posted change notification (com.apple.dt.automationmode.state-changed)
+2026-12-17 05:46:16.853 Df salt[17737:1082a] [com.apple.dt.automationmode:Default] XAM shared observer connecting to com.apple.dt.automationmode.reader
+2026-12-17 05:46:16.854 Df salt[17737:1082a] [com.apple.xpc:connection] [0x1225f8920] activating connection: mach=true listener=false peer=false name=com.apple.dt.automationmode.reader
+2026-12-17 05:46:16.868 Df salt[17737:1082a] [com.apple.xpc:connection] [0x1225f8920] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-17 05:46:16.869 Df salt[17737:1082a] [com.apple.dt.automationmode:Default] Comparing previous enabled state (1) to current enabled state (0)
+2026-12-17 05:46:16.870 Df salt[17737:1082a] [com.apple.dt.xctest:Default] Automation Mode has been disabled, existing connections will be invalidated.
+2026-12-17 05:46:21.341 Df salt[17737:f32a] [com.apple.launchservices:db] NotifyToken::RegisterDispatch(com.apple.LaunchServices.database) fired for session key LSSessionKey(system: 0 uid: 501)
