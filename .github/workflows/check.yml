@@ -1,0 +1,64 @@
+# Runs `npm run check` (typecheck, lint, format, Jest) on every push to every branch, so a broken
+# commit is caught within minutes whichever agent pushed it. Runs beside eas-update, so it adds
+# no wait. Agents can't read Actions logs: the result goes to the ci/check-log branch as
+# <branch>.json (status, commit) and <branch>.log (the last 200 lines of output).
+name: check
+
+on:
+  push:
+    branches-ignore: ["ci/**"]
+    paths-ignore: ["docs/claims.md"]
+  workflow_dispatch:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: npm run check
+        run: |
+          set -o pipefail
+          npm run check 2>&1 | tee /tmp/check.log
+
+      - name: Record the result for agents
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+          TOKEN: ${{ github.token }}
+        run: |
+          name=$(echo "$GITHUB_REF_NAME" | tr '/' '-')
+          dir=/tmp/log && rm -rf $dir
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for attempt in 1 2 3 4 5; do
+            rm -rf $dir
+            if git clone -q --depth 1 --branch ci/check-log "$url" $dir 2>/dev/null; then :; else
+              mkdir -p $dir && cd $dir && git init -q && git checkout -q -b ci/check-log && cd - >/dev/null
+            fi
+            printf '{\n  "status": "%s",\n  "branch": "%s",\n  "commit": "%s",\n  "at": "%s"\n}\n' \
+              "$JOB_STATUS" "$GITHUB_REF_NAME" "$GITHUB_SHA" "$(date -u +%FT%TZ)" > "$dir/$name.json"
+            tail -n 200 /tmp/check.log > "$dir/$name.log" 2>/dev/null || true
+            cd $dir
+            git config user.name "salt-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A && git commit -q -m "check: $JOB_STATUS on $GITHUB_REF_NAME" || true
+            if git push -q "$url" HEAD:ci/check-log; then exit 0; fi
+            cd - >/dev/null
+            sleep $((attempt * 3))
+          done
+          echo "could not record the result" && exit 1

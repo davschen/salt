@@ -89,7 +89,7 @@ prototypes/<x>/     clickable HTML prototypes, one per feature (open index.html 
 design-canvas/      the design canvas source (HTML artboards; canvas.json lists them)
 docs/               product, design system, conventions, tracker, handoff, diagrams, legal drafts
 scripts/            preview build, progress JSON, seed SQL, wordmark generator
-.github/workflows/  CI: eas-update, ios-screens, deepseek, supabase-deploy, branch-cleanup
+.github/workflows/  CI: check, eas-update, ios-screens, deepseek, supabase-deploy, branch-cleanup
 ```
 
 Rules that lint enforces: a feature never imports another feature (shared code goes to `@/lib`
@@ -134,12 +134,20 @@ mutating state).
 
 ### Several agents, one repo
 
+- **Claim before you start.** Read `docs/claims.md`; if your area is free, add your line, commit
+  only that file, push it, then begin. Remove your line when you finish. Never work in an area
+  someone else has claimed; tell the owner instead.
 - One lead agent per branch at a time. Before you start and before every push,
   `git fetch origin <branch>` and rebase onto it; never force-push a shared branch.
 - If someone else's newest commit fails `npm run check`, tell the owner rather than silently
   rewriting their work, unless the owner asked you to take over.
 - A second agent working in parallel uses its own branch (`feature/<area>-<agent>`, for example
   `feature/saves-grok`) and the owner merges when both are done.
+
+Every push also runs the `check` workflow (`npm run check` on a clean machine). Its result is
+on branch `ci/check-log` as `<branch with / as ->.json` and `.log`. A red check on your commit
+means you're not done. Pushes that change only docs or Markdown don't publish to Expo, so for
+those there is no Expo run to wait for.
 
 Agents can't read GitHub Actions logs directly; every workflow writes its result to a `ci/*`
 branch. A shallow clone has no remote-tracking refs, so use `git fetch origin <branch>` then
