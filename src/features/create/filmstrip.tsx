@@ -3,6 +3,7 @@ import { Pressable, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
+import { logEvent } from '@/data';
 import { SampleMedia, Text } from '@/ui';
 
 import type { Chapter } from '@/lib/chapters';
@@ -92,6 +93,7 @@ export function Filmstrip({
                     contentFit="cover"
                     accessible={false}
                     style={{ flex: 1 }}
+                    onError={(e) => logEvent('error', 'frames', `image: ${e.error}`)}
                   />
                 ) : (
                   <SampleMedia hue={(hue ?? 0) + ((i * 37) % 90) - 45} />

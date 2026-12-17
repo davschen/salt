@@ -39,7 +39,7 @@ export function ChaptersScreen() {
   const insets = useSafeAreaInsets();
   const draft = useDraft();
   const clip = useClip(draft.clip);
-  const frames = useFrames(clip.player, clip.duration, FRAME_STEP);
+  const { frames, note: framesNote } = useFrames(clip.player, clip.duration, FRAME_STEP);
   const list = toChapters(draft.marks, clip.duration, draft.intro);
   const current = chapterAt(list, clip.time);
   const [editing, setEditing] = useState<number | null>(null);
@@ -183,6 +183,11 @@ export function ChaptersScreen() {
                 setSelected(k === selected ? null : k);
               }}
             />
+            {process.env.EXPO_PUBLIC_DEBUG === '1' ? (
+              <Text variant="caption" tone="subtle" className="px-5">
+                {`frames: ${framesNote}`}
+              </Text>
+            ) : null}
             <View className="flex-row items-center gap-2 px-5">
               <Text variant="caption" tone="subtle" className="flex-1">
                 {timecode(clip.time)} / {timecode(clip.duration)}

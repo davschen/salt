@@ -11,6 +11,8 @@ export type Frame = { time: number; image: VideoThumbnail };
  */
 export function useFrames(player: VideoPlayer | null, duration: number, step: number) {
   const [frames, setFrames] = useState<Frame[]>([]);
+  // What happened, for the debug line the iOS screenshot build shows (EXPO_PUBLIC_DEBUG=1).
+  const [note, setNote] = useState('no player yet');
   useEffect(() => {
     // Not every platform can read frames (the web preview can't).
     if (!player || !duration || typeof player.generateThumbnailsAsync !== 'function') return;
@@ -30,7 +32,10 @@ export function useFrames(player: VideoPlayer | null, duration: number, step: nu
             duration,
             status: player.status,
           });
-          if (live) setFrames(images.map((image, i) => ({ time: times[i], image })));
+          if (live) {
+            setFrames(images.map((image, i) => ({ time: times[i], image })));
+            setNote(`try ${tried}: ${images.length}/${times.length} frames (${player.status})`);
+          }
         })
         .catch((e: unknown) =>
           logEvent('error', 'frames', errorText(e), {
@@ -50,5 +55,5 @@ export function useFrames(player: VideoPlayer | null, duration: number, step: nu
       sub.remove();
     };
   }, [player, duration, step]);
-  return frames;
+  return { frames, note };
 }
