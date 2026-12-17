@@ -1,6 +1,8 @@
 import type { VideoPlayer, VideoThumbnail } from 'expo-video';
 import { useEffect, useState } from 'react';
 
+import { errorText, logEvent } from '@/data';
+
 export type Frame = { time: number; image: VideoThumbnail };
 
 /**
@@ -15,14 +17,29 @@ export function useFrames(player: VideoPlayer | null, duration: number, step: nu
     let live = true;
     const times = Array.from({ length: Math.ceil(duration / step) }, (_, i) => i * step);
     let done = false;
-    const generate = () =>
-      Promise.resolve()
+    let attempt = 0;
+    const generate = () => {
+      attempt += 1;
+      const tried = attempt;
+      return Promise.resolve()
         .then(() => player.generateThumbnailsAsync(times, { maxWidth: 96 }))
         .then((images) => {
           done = true;
+          logEvent('info', 'frames', `generated ${images.length} of ${times.length}`, {
+            attempt: tried,
+            duration,
+            status: player.status,
+          });
           if (live) setFrames(images.map((image, i) => ({ time: times[i], image })));
         })
-        .catch(() => undefined);
+        .catch((e: unknown) =>
+          logEvent('error', 'frames', errorText(e), {
+            attempt: tried,
+            duration,
+            status: player.status,
+          }),
+        );
+    };
     void generate();
     // A freshly picked video may not be readable yet: try again once it is ready to play.
     const sub = player.addListener('statusChange', ({ status }) => {

@@ -29,3 +29,4 @@ export type {
   SearchResults,
 } from './types';
 export { live } from './backend';
+export { errorText, logEvent } from './log';

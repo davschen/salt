@@ -1,3 +1,4 @@
+import { Asset } from 'expo-asset';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
@@ -5,12 +6,14 @@ import { ChevronRight, Plus } from 'lucide-react-native';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { live } from '@/data';
+import { errorText, live, logEvent } from '@/data';
 import { Button, Icon, IconButton, SampleMedia, Text } from '@/ui';
 
 import { timecode } from '@/lib/chapters';
 import { useDraft, type Clip } from './draft-store';
 import { useVideoLibrary, videoFile, type LibraryVideo } from './use-video-library';
+
+const SAMPLE_FILE = require('../../../assets/sample/clip.mp4') as number;
 
 /** Sample camera roll for tests and the web preview: [duration in seconds, hue]. */
 const SAMPLE_ROLL: [number, number][] = [
@@ -53,7 +56,8 @@ export function CameraRollScreen() {
       if (!useDraft.getState().preparing) return;
       draft.start({ uri, duration: video.duration || 60, hue: 0 });
       useDraft.getState().startUpload();
-    } catch {
+    } catch (e) {
+      logEvent('error', 'gallery', errorText(e));
       draft.reset();
       router.back();
     }
@@ -120,6 +124,18 @@ export function CameraRollScreen() {
                   <Icon icon={Plus} size={28} />
                 </View>
               </Pressable>
+              {/* A real 12-second file, so the film strip's frames can be checked on the
+                  simulator (the iOS screenshot run picks it). */}
+              <Tile
+                label="Sample video with frames, 0:12"
+                duration={12}
+                onPress={() =>
+                  void Asset.fromModule(SAMPLE_FILE)
+                    .downloadAsync()
+                    .then((a) => choose({ uri: a.localUri ?? a.uri, duration: 12, hue: 0 }))
+                }>
+                <SampleMedia hue={200} />
+              </Tile>
               {SAMPLE_ROLL.map(([duration, hue], i) => (
                 <Tile
                   key={i}

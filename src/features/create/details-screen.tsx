@@ -13,7 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
-import { useMe, usePublish } from '@/data';
+import { errorText, logEvent, useMe, usePublish } from '@/data';
 import { Button, ChapterBar, Divider, Icon, IconButton, SampleMedia, Sheet, Text } from '@/ui';
 
 import { chapterAt, chapters as toChapters } from '@/lib/chapters';
@@ -84,6 +84,7 @@ export function DetailsScreen() {
       });
     } catch (e) {
       setWaiting(false);
+      logEvent('error', 'publish', errorText(e));
       const signedOut = e instanceof Error && e.message === 'Sign in first';
       setWhy(
         signedOut ? 'Sign in to publish' : "Couldn't publish. Check your connection and try again.",

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { uploadVideo, type Access } from '@/data';
+import { errorText, logEvent, uploadVideo, type Access } from '@/data';
 
 import { addMark, chapterKey, removeMark } from '@/lib/chapters';
 
@@ -104,7 +104,10 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
     running = { controller, done };
     done.then(
       (id) => mine({ id, progress: 1 }),
-      () => mine({ failed: true }),
+      (e: unknown) => {
+        if (!controller.signal.aborted) logEvent('error', 'upload', errorText(e));
+        mine({ failed: true });
+      },
     );
   },
   split: (t) => set((d) => ({ marks: addMark(d.marks, t, d.clip?.duration ?? 0) })),
