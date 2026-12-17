@@ -26,6 +26,14 @@ export function useFrames(player: VideoPlayer | null, duration: number, step: nu
       return Promise.resolve()
         .then(() => player.generateThumbnailsAsync(times, { maxWidth: 96 }))
         .then((images) => {
+          // Asked before the video has loaded, iOS answers with no frames instead of an error:
+          // that's not done. Try again once it's ready (now, if it already is).
+          if (images.length === 0) {
+            if (live) setNote(`try ${tried}: no frames yet (${player.status})`);
+            if (player.status === 'readyToPlay' && tried < 4)
+              setTimeout(() => void generate(), 400);
+            return;
+          }
           done = true;
           logEvent('info', 'frames', `generated ${images.length} of ${times.length}`, {
             attempt: tried,
@@ -37,13 +45,14 @@ export function useFrames(player: VideoPlayer | null, duration: number, step: nu
             setNote(`try ${tried}: ${images.length}/${times.length} frames (${player.status})`);
           }
         })
-        .catch((e: unknown) =>
+        .catch((e: unknown) => {
+          if (live) setNote(`try ${tried} failed (${player.status}): ${errorText(e)}`);
           logEvent('error', 'frames', errorText(e), {
             attempt: tried,
             duration,
             status: player.status,
-          }),
-        );
+          });
+        });
     };
     void generate();
     // A freshly picked video may not be readable yet: try again once it is ready to play.
