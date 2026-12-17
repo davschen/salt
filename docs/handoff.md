@@ -68,6 +68,10 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-16 (Claude): dashboard fix: `scripts/progress-json.py` now keeps only the status word
+  ("done (Stripe-hosted)" becomes done, with the rest in notes; "first pass" shows as in
+  progress). Mux publish confirmed working (first real recipe with video), tracker updated.
+
 - 2026-12-14 (Claude): real video gallery on the new-recipe screen (`expo-media-library`): asks
   for access once; with limited access only the picked videos show, with Manage; with none,
   Open Settings or choose one video with the system picker. Library videos upload as the

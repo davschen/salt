@@ -68,7 +68,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Sign-up wall and paywall | done | done |
 | Creator page | done | done |
 | Cook mode | done | done |
-| New recipe: upload | done | in progress (real gallery with full or limited access; background upload; publish fix deployed 2026-12-14, waiting on a retest) |
+| New recipe: upload | done | done (real gallery with full or limited access; background upload; first real recipe published with its video) |
 | New recipe: step marker | done | done |
 | Payouts setup | done (Stripe-hosted) | done |
 | Home feed (Salt picks, New on salt) | done | done |
@@ -83,7 +83,7 @@ Settled in prototypes, to add to the design system at the next sync:
 |---|---|
 | Auth | done (email code, confirmed on the owner's phone; Apple and Google later) |
 | Data model and access rules | done |
-| Video upload and signed playback (Mux) | in progress (built: direct upload, signed links, intro-only preview enforced by Mux; first real publish failed, fix deployed, retest needed) |
+| Video upload and signed playback (Mux) | done (direct upload, signed links, intro-only preview enforced by Mux; first real recipe published with its video) |
 | Web checkout and creator payouts (Stripe) | in progress (built in sandbox; not yet run end to end: no test subscription or payout yet) |
 | Webhooks | in progress (built and registered with Stripe; server key fix deployed; untested until the first sandbox checkout) |
 | Notifications | not started |
