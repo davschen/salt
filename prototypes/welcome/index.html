@@ -13,15 +13,14 @@
    COLOUR and TYPE: the same tokens as the app (display 68/62, wordmark 32/30, buttons lg 56), light and dark. */
 :root{color-scheme:light dark;--sans:Inter,system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-.tok{--bg:light-dark(#F4ECE0,#1A1613);--bg-s:light-dark(#E6DED3,#26221E);--bg-x:light-dark(#C4BCB3,#4A4641);
---sc:light-dark(#DDD6CC,#332C26);--sc-s:light-dark(#D0C9C0,#3C352E);
---ac:light-dark(#4A3426,#E9DFD1);--ac-s:light-dark(#3F2C21,#DDD2C4);--ac-x:light-dark(#715F51,#AFA193);
---tx:light-dark(#1F1A17,#F4ECE0);--mu:light-dark(#5A524C,#CFC6BB);--sb:light-dark(#6B635C,#A39A90);
---on-ac:light-dark(#F4ECE0,#2A211B);--on-sc:light-dark(#1F1A17,#F4ECE0);
+.tok{--bg:#F4ECE0;--bg-s:#E6DED3;--bg-x:#C4BCB3;--sc:#DDD6CC;--sc-s:#D0C9C0;--ac:#4A3426;--ac-s:#3F2C21;--ac-x:#715F51;--tx:#1F1A17;--mu:#5A524C;--sb:#6B635C;--on-ac:#F4ECE0;--on-sc:#1F1A17;--page:#E6DED3;
 --gld:rgba(31,26,23,.66);--gld-s:rgba(255,255,255,.16);--on-gld:#F4ECE0;--scrim:#140e0a;color:var(--tx)}
+/* The phone's viewer ignores light-dark(): explicit dark values, chosen by the toggle or the system. */
+:root[data-theme=dark] .tok{--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sc:#332C26;--sc-s:#3C352E;--ac:#E9DFD1;--ac-s:#DDD2C4;--ac-x:#AFA193;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B;--on-sc:#F4ECE0;--page:#26221E}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .tok{--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sc:#332C26;--sc-s:#3C352E;--ac:#E9DFD1;--ac-s:#DDD2C4;--ac-x:#AFA193;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B;--on-sc:#F4ECE0;--page:#26221E}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:light-dark(#E6DED3,#26221E);font:400 16px/22px var(--sans);letter-spacing:-.48px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;align-items:center}
+body{background:var(--page);font:400 16px/22px var(--sans);letter-spacing:-.48px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;align-items:center}
 p,h1{margin:0}
 button{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
