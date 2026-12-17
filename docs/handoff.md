@@ -56,8 +56,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Open questions for the owner
 
-- Film strip thumbnails: once the owner picks a real video, read `client_logs` (area `frames`)
-  to see whether frames were generated or what failed.
+- Film strip thumbnails: fixed on the simulator; confirm on the owner's phone (`client_logs`,
+  area `frames`, shows what happened).
 
 - Ship `feature/backend` to main.
 - Home: the floating tab bar covers the first card's title, and the gap between cards is about
@@ -81,7 +81,8 @@ Native iPhone screenshots via `[shots]` commits.
   showed the film strip empty with a real clip (reproduced!) and, before iOS 26, the native tab
   bar see-through over Home; tab bar fixed, `js-log.txt` added to the screenshot run to see why
   frames fail. Cause found in expo-video's iOS code: asked before the video loads, it returns an
-  empty list (not an error), and `useFrames` took that as done. Now retries.
+  empty list (not an error), and `useFrames` took that as done. Now retries; confirmed on the
+  simulator (try 2: 4/4 frames). The screens build shows a `frames:` debug line (EXPO_PUBLIC_DEBUG).
 
 - 2026-12-16 (Claude): dashboard fix: `scripts/progress-json.py` now keeps only the status word
   ("done (Stripe-hosted)" becomes done, with the rest in notes; "first pass" shows as in
