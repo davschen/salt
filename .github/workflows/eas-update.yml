@@ -7,7 +7,7 @@ name: eas-update
 on:
   push:
     branches: [main, "feature/**"]
-    paths-ignore: ["docs/**", "**/*.md", ".oc/**", ".github/workflows/deepseek.yml", ".github/workflows/branch-cleanup.yml"]
+    paths-ignore: ["docs/**", "**/*.md", ".oc/**", ".github/**", ".maestro/**"]
   workflow_dispatch:
 
 concurrency:
