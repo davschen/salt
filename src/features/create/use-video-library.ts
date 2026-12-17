@@ -78,7 +78,7 @@ export function useVideoLibrary(enabled: boolean) {
 /** A local file address for a library video (downloads it from iCloud first if needed). */
 export const videoFile = (id: string) => new Asset(id).getUri();
 
-async function loadVideos(): Promise<LibraryVideo[]> {
+export async function loadVideos(): Promise<LibraryVideo[]> {
   const found = await new Query()
     .eq(AssetField.MEDIA_TYPE, MediaType.VIDEO)
     .orderBy({ key: AssetField.CREATION_TIME, ascending: false })
@@ -87,9 +87,16 @@ async function loadVideos(): Promise<LibraryVideo[]> {
   return Promise.all(
     found.map(async (m) => ({
       id: m.id,
-      duration: m.duration ?? 0,
-      // iOS images load straight from Photos; Android needs the file's content address.
-      thumb: Platform.OS === 'ios' ? `ph://${m.id}` : await new Asset(m.id).getUri(),
+      // The library reports milliseconds; the app works in seconds.
+      duration: (m.duration ?? 0) / 1000,
+      // iOS ids are already Photos addresses ("ph://..."), which images load directly; Android
+      // needs the file's content address.
+      thumb:
+        Platform.OS === 'ios'
+          ? m.id.startsWith('ph://')
+            ? m.id
+            : `ph://${m.id}`
+          : await new Asset(m.id).getUri(),
     })),
   );
 }

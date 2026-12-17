@@ -71,6 +71,10 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-17 (Claude): gallery fix from the owner's phone: thumbnails were blank because
+  expo-media-library's iOS ids already start with `ph://` and we added another; lengths were
+  milliseconds read as seconds ("1111:35"). Both fixed in `use-video-library.ts`, with a test.
+
 - 2026-12-16 (Claude, unsupervised queue): automatic `check` workflow on every push (results on
   `ci/check-log`); claims board `docs/claims.md`; eas-update skips workflow-only pushes;
   `public.client_logs` + `logEvent()` in `@/data` (frames, upload, gallery, publish); a real
