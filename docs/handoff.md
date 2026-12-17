@@ -77,7 +77,10 @@ Native iPhone screenshots via `[shots]` commits.
   12-second sample clip so the iOS screenshot run exercises film-strip frames; Stripe sandbox
   verified through the API (subscription, payment, webhook, cancel; test product archived, the
   test customer and one demo follow are left over, harmless); DeepSeek tests for sheet, upload
-  status, draft upload; welcome prototype dark mode fixed for the phone viewer.
+  status, draft upload; welcome prototype dark mode fixed for the phone viewer. iOS screenshots
+  showed the film strip empty with a real clip (reproduced!) and, before iOS 26, the native tab
+  bar see-through over Home; tab bar fixed, `js-log.txt` added to the screenshot run to see why
+  frames fail.
 
 - 2026-12-16 (Claude): dashboard fix: `scripts/progress-json.py` now keeps only the status word
   ("done (Stripe-hosted)" becomes done, with the rest in notes; "first pass" shows as in

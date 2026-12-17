@@ -10,7 +10,12 @@ export function AppTabs() {
   const text = useCSSVariable('--color-text') as string;
   const subtle = useCSSVariable('--color-text-subtle') as string;
   return (
-    <NativeTabs tintColor={text} iconColor={{ default: subtle, selected: text }}>
+    // Before iOS 26 the bar turns see-through when the screen's content reaches it, which on
+    // Home drew the icons over the card; keep its background. (iOS 26 draws its own glass.)
+    <NativeTabs
+      tintColor={text}
+      iconColor={{ default: subtle, selected: text }}
+      disableTransparentOnScrollEdge>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
         <NativeTabs.Trigger.Label hidden>Home</NativeTabs.Trigger.Label>

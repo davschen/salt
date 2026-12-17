@@ -15,7 +15,8 @@ export function logEvent(
   message: string,
   detail?: Record<string, unknown>,
 ) {
-  if (__DEV__ || kind === 'error') console.warn(`[${area}] ${message}`, detail ?? '');
+  // Also in the console, so simulator runs (app-log.txt from ios-screens) show it.
+  console.log(`[salt:${kind}] [${area}] ${message}`, detail ? JSON.stringify(detail) : '');
   if (!live) return;
   void (async () => {
     try {

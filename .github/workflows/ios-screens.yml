@@ -80,6 +80,8 @@ jobs:
             # Named screenshots land in the run folder; keep them flat by name (plus the failure shot, if any).
             find "run-$mode" -name '*.png' | while read -r f; do cp "$f" "shots/$mode/$(basename "$f")"; done
           done
+          # JavaScript console lines (logEvent writes "[salt:...]") first, then the app's own log.
+          xcrun simctl spawn "$UDID" log show --last 30m --predicate 'process == "salt" AND (category == "javascript" OR eventMessage CONTAINS "[salt:")' --style compact 2>/dev/null | tail -300 > shots/js-log.txt || true
           xcrun simctl spawn "$UDID" log show --last 3m --predicate 'process CONTAINS "salt"' --style compact 2>/dev/null | tail -200 > shots/app-log.txt || true
       - name: Publish to ci/ios-screens
         if: always()
