@@ -1,0 +1,28 @@
+Target: project ljgnbqcrkiwjvvelshoc
+Finished supabase link.
+== migrations
+Target: project Database (ljgnbqcrkiwjvvelshoc) · production
+Remote database is up to date.
+== functions
+Target: project Database (ljgnbqcrkiwjvvelshoc) · production
+Confirmed by --yes: Deploy 6 Functions on project Database (ljgnbqcrkiwjvvelshoc) · production
+Deploying Function: account
+Uploading asset (account): supabase/functions/account/index.ts
+Uploading asset (account): supabase/functions/_shared/admin.ts
+Deploying Function: back
+Uploading asset (back): supabase/functions/back/index.ts
+Deploying Function: payouts
+Uploading asset (payouts): supabase/functions/payouts/index.ts
+Uploading asset (payouts): supabase/functions/_shared/stripe.ts
+Deploying Function: stripe-webhook
+Uploading asset (stripe-webhook): supabase/functions/stripe-webhook/index.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/stripe.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/admin.ts
+Deploying Function: subscribe
+Uploading asset (subscribe): supabase/functions/subscribe/index.ts
+Uploading asset (subscribe): supabase/functions/_shared/stripe.ts
+Deploying Function: video
+Uploading asset (video): supabase/functions/video/index.ts
+Uploading asset (video): supabase/functions/_shared/admin.ts
+Deployed Functions on project ljgnbqcrkiwjvvelshoc: account, back, payouts, stripe-webhook, subscribe, video
+You can inspect your deployment in the Dashboard: https://supabase.com/dashboard/project/ljgnbqcrkiwjvvelshoc/functions
