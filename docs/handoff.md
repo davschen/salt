@@ -56,6 +56,9 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Open questions for the owner
 
+- Film strip thumbnails: once the owner picks a real video, read `client_logs` (area `frames`)
+  to see whether frames were generated or what failed.
+
 - Ship `feature/backend` to main.
 - Home: the floating tab bar covers the first card's title, and the gap between cards is about
   100pt. Waiting on the owner's call (may be solved by the native tab bar).
@@ -67,6 +70,14 @@ Native iPhone screenshots via `[shots]` commits.
   workflow (until added, backend deploys need Claude's Supabase connector or the Supabase CLI).
 
 ## Session log
+
+- 2026-12-16 (Claude, unsupervised queue): automatic `check` workflow on every push (results on
+  `ci/check-log`); claims board `docs/claims.md`; eas-update skips workflow-only pushes;
+  `public.client_logs` + `logEvent()` in `@/data` (frames, upload, gallery, publish); a real
+  12-second sample clip so the iOS screenshot run exercises film-strip frames; Stripe sandbox
+  verified through the API (subscription, payment, webhook, cancel; test product archived, the
+  test customer and one demo follow are left over, harmless); DeepSeek tests for sheet, upload
+  status, draft upload; welcome prototype dark mode fixed for the phone viewer.
 
 - 2026-12-16 (Claude): dashboard fix: `scripts/progress-json.py` now keeps only the status word
   ("done (Stripe-hosted)" becomes done, with the rest in notes; "first pass" shows as in

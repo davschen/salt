@@ -224,6 +224,10 @@ payments, remind the owner they can do it themselves and never ask for the value
 - `KeyboardAvoidingView` with `behavior="padding"` overwrites its own `paddingBottom`.
 - Expo Go runs only Expo's bundled native modules. A library with custom native code needs a
   development build: tell the owner before adding one.
+- Bugs that only show on a phone: the app records errors (and a few info notes) with
+  `logEvent(kind, area, message, detail)` from `@/data` into `public.client_logs`, for signed-in
+  people. Read them with SQL (Supabase connector or CLI), newest first. Add a `logEvent` where a
+  device-only failure could hide; never log personal data.
 - Tests: `test/setup.ts` mocks lucide icons and draws a screen's own `<Stack.Screen options>`
   inline (headerRight, search field) because native headers don't render in Jest.
 

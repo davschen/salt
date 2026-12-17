@@ -84,11 +84,12 @@ Settled in prototypes, to add to the design system at the next sync:
 | Auth | done (email code, confirmed on the owner's phone; Apple and Google later) |
 | Data model and access rules | done |
 | Video upload and signed playback (Mux) | done (direct upload, signed links, intro-only preview enforced by Mux; first real recipe published with its video) |
-| Web checkout and creator payouts (Stripe) | in progress (built in sandbox; not yet run end to end: no test subscription or payout yet) |
-| Webhooks | in progress (built and registered with Stripe; server key fix deployed; untested until the first sandbox checkout) |
+| Web checkout and creator payouts (Stripe) | in progress (sandbox subscription, payment and cancel verified 2026-12-16 through the API; still to try: the hosted checkout page from the app, and a creator's payout onboarding) |
+| Webhooks | done (sandbox: a paid subscription gives access, cancelling removes it; verified 2026-12-16) |
 | Notifications | not started |
 | Search | done |
 | Email sender | in progress (Resend test sender: codes reach only the owner's email until salt has a domain) |
+| Phone logs for debugging (`client_logs`) | done (frames, upload, gallery, publish errors; agents read them with SQL) |
 | Account deletion (required by Apple) | first pass: `account` server function deployed; untested on a real account |
 | Sign in with Apple and Google | not started |
 | Web pages for SEO | not started |
