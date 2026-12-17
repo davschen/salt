@@ -1,0 +1,46 @@
+
+> salt@1.0.0 check
+> npm run typecheck && npm run lint && npm run format:check && npm test
+
+
+> salt@1.0.0 typecheck
+> tsc --noEmit
+
+
+> salt@1.0.0 lint
+> eslint src
+
+
+> salt@1.0.0 format:check
+> prettier --check src
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> salt@1.0.0 test
+> jest
+
+PASS src/features/recipe/player.test.tsx (16.805 s)
+PASS src/features/create/create-flow.test.tsx (17.428 s)
+PASS src/features/cook/cook.test.tsx
+PASS src/features/home/home-screen.test.tsx (18.328 s)
+PASS src/features/creator/creator-screen.test.tsx
+PASS test/contrast.test.ts
+PASS src/features/profile/profile-screen.test.tsx
+PASS test/design-rules.test.ts
+PASS src/features/search/search-screen.test.tsx
+PASS src/features/saves/saves-screen.test.tsx
+PASS src/features/auth/sign-in-screen.test.tsx
+PASS src/lib/chapters.test.ts
+PASS src/lib/ingredients.test.ts
+PASS src/data/recipes.test.ts
+PASS src/ui/optical.test.ts
+PASS src/lib/time.test.ts
+PASS src/ui/primitives/avatar.test.ts
+PASS src/features/subscribe/subscribe-screen.test.tsx
+
+Test Suites: 18 passed, 18 total
+Tests:       210 passed, 210 total
+Snapshots:   0 total
+Time:        19.668 s
+Ran all test suites.
