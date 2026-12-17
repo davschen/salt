@@ -21,30 +21,3 @@ All matched files use Prettier code style!
 > jest
 
 PASS src/data/me.live.test.ts
-PASS src/features/recipe/player.test.tsx (17.48 s)
-PASS src/features/cook/cook.test.tsx
-PASS src/features/create/create-flow.test.tsx (18.647 s)
-PASS src/data/remote.test.ts
-PASS src/features/home/home-screen.test.tsx (16.628 s)
-PASS test/contrast.test.ts
-PASS src/features/creator/creator-screen.test.tsx
-PASS src/features/search/search-screen.test.tsx
-PASS src/features/saves/saves-screen.test.tsx
-PASS src/features/profile/profile-screen.test.tsx
-PASS test/design-rules.test.ts
-PASS src/features/auth/sign-in-screen.test.tsx
-PASS src/features/create/library-gallery.test.tsx
-PASS src/lib/chapters.test.ts
-PASS src/lib/ingredients.test.ts
-PASS src/data/recipes.test.ts
-PASS src/features/subscribe/subscribe-screen.test.tsx
-PASS src/ui/optical.test.ts
-PASS src/features/profile/edit-profile-sheet.test.tsx
-PASS src/lib/time.test.ts
-PASS src/ui/primitives/avatar.test.ts
-
-Test Suites: 22 passed, 22 total
-Tests:       268 passed, 268 total
-Snapshots:   0 total
-Time:        21.159 s
-Ran all test suites.
