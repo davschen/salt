@@ -20,27 +20,27 @@ All matched files use Prettier code style!
 > salt@1.0.0 test
 > jest
 
-PASS src/features/recipe/player.test.tsx (20.309 s)
-PASS src/features/create/create-flow.test.tsx (21.19 s)
+PASS src/features/recipe/player.test.tsx (25.514 s)
+PASS src/features/create/create-flow.test.tsx (26.676 s)
 PASS src/features/cook/cook.test.tsx
-PASS src/features/home/home-screen.test.tsx (21.98 s)
-PASS test/contrast.test.ts
+PASS src/features/home/home-screen.test.tsx (27.832 s)
 PASS src/features/creator/creator-screen.test.tsx
+PASS test/contrast.test.ts
 PASS src/features/profile/profile-screen.test.tsx
 PASS test/design-rules.test.ts
-PASS src/features/auth/sign-in-screen.test.tsx
 PASS src/features/search/search-screen.test.tsx
-PASS src/lib/chapters.test.ts
 PASS src/features/saves/saves-screen.test.tsx
+PASS src/features/auth/sign-in-screen.test.tsx
+PASS src/lib/chapters.test.ts
 PASS src/lib/ingredients.test.ts
 PASS src/data/recipes.test.ts
-PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
+PASS src/ui/optical.test.ts
 PASS src/ui/primitives/avatar.test.ts
 PASS src/features/subscribe/subscribe-screen.test.tsx
 
 Test Suites: 18 passed, 18 total
 Tests:       210 passed, 210 total
 Snapshots:   0 total
-Time:        23.788 s
+Time:        30.192 s
 Ran all test suites.
