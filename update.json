@@ -1,0 +1,26 @@
+[
+  {
+    "id": "01a286f8-8224-70bc-813d-2c0b0807ceba",
+    "createdAt": "2026-12-18T02:26:02.916Z",
+    "group": "45ad1015-0526-47f4-9a8d-0242e33ab7fc",
+    "branch": "preview",
+    "message": "Uploads from the gallery: copy the video into the app's cache first (the uploader couldn't read the Photos library file)",
+    "runtimeVersion": "exposdk:58.0.0",
+    "platform": "android",
+    "manifestPermalink": "https://u.expo.dev/update/01a286f8-8224-70bc-813d-2c0b0807ceba",
+    "isRollBackToEmbedded": false,
+    "gitCommitHash": "74361db05a3ae52402c2074d85501cf7bf4cd43d"
+  },
+  {
+    "id": "01a286f8-8224-7f3f-aba4-8b3004d97d41",
+    "createdAt": "2026-12-18T02:26:02.916Z",
+    "group": "45ad1015-0526-47f4-9a8d-0242e33ab7fc",
+    "branch": "preview",
+    "message": "Uploads from the gallery: copy the video into the app's cache first (the uploader couldn't read the Photos library file)",
+    "runtimeVersion": "exposdk:58.0.0",
+    "platform": "ios",
+    "manifestPermalink": "https://u.expo.dev/update/01a286f8-8224-7f3f-aba4-8b3004d97d41",
+    "isRollBackToEmbedded": false,
+    "gitCommitHash": "74361db05a3ae52402c2074d85501cf7bf4cd43d"
+  }
+]

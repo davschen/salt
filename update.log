@@ -1,0 +1,101 @@
+No environment variables with visibility "Plain text" and "Sensitive" found for the "preview" environment on EAS.
+
+- Exporting...
+[expo-cli] --non-interactive is not supported, use $CI=1 instead
+[expo-cli] Using src/app as the root directory for Expo Router.
+[expo-cli] React Compiler enabled
+[expo-cli] Starting Metro Bundler
+[expo-cli] warning: Bundler cache is empty, rebuilding (this may take a minute)
+[expo-cli] iOS Bundled 64909ms node_modules/expo-router/entry.js (4640 modules)
+[expo-cli] Android Bundled 92373ms node_modules/expo-router/entry.js (4627 modules)
+[expo-cli] Creating asset map
+[expo-cli] Static rendering is enabled. Learn more: https://docs.expo.dev/router/web/static-rendering/
+[expo-cli] λ Bundled 49146ms node_modules/expo/node_modules/@expo/cli/node_modules/@expo/router-server/node/render.js (4210 modules)
+[expo-cli] Web Bundled 49655ms node_modules/expo-router/entry.js (4145 modules)
+[expo-cli] 
+[expo-cli] › ios bundles (2):
+[expo-cli] _expo/static/js/ios/entry-36abcea7a1b593c29ccd1b4e0d67d8d2.hbc (6.7MB)
+[expo-cli] _expo/static/js/ios/entry-36abcea7a1b593c29ccd1b4e0d67d8d2.hbc.map (14MB)
+[expo-cli] › web bundles (45):
+[expo-cli] _expo/static/css/global-d41d8cd98f00b204e9800998ecf8427e.css (0B)
+[expo-cli] _expo/static/css/global-faef8b4c5f89f16b25b0b9552765e47f.css (25KB)
+[expo-cli] _expo/static/css/native-tabs.module-78b0f59737571f455720970791a36bdd.css (2.5KB)
+[expo-cli] _expo/static/js/web/__common-66a9a8da80009286c5e383e1c6d6a84c.js (4.1MB)
+[expo-cli] _expo/static/js/web/__common-66a9a8da80009286c5e383e1c6d6a84c.js.map (10MB)
+[expo-cli] _expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js (4KB)
+[expo-cli] _expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js.map (48KB)
+[expo-cli] _expo/static/js/web/_layout-b929ce7ddf7c1fac0ef8957726f5a31f.js (52KB)
+[expo-cli] _expo/static/js/web/_layout-b929ce7ddf7c1fac0ef8957726f5a31f.js.map (233KB)
+[expo-cli] _expo/static/js/web/_layout-bf3a68d1edbee78612a9a2a632440d24.js (32KB)
+[expo-cli] _expo/static/js/web/_layout-bf3a68d1edbee78612a9a2a632440d24.js.map (100KB)
+[expo-cli] _expo/static/js/web/_layout-e38176c52dc5ef474044bf5799a5530c.js (856B)
+[expo-cli] _expo/static/js/web/_layout-e38176c52dc5ef474044bf5799a5530c.js.map (2KB)
+[expo-cli] _expo/static/js/web/[id]-079cab1b6d6bd4dee81b8b2b1013fcab.js (17KB)
+[expo-cli] _expo/static/js/web/[id]-079cab1b6d6bd4dee81b8b2b1013fcab.js.map (48KB)
+[expo-cli] _expo/static/js/web/[id]-34f4a33322285336a1cedf0be15409f4.js (3.7KB)
+[expo-cli] _expo/static/js/web/[id]-34f4a33322285336a1cedf0be15409f4.js.map (10KB)
+[expo-cli] _expo/static/js/web/[id]-48470e10b755b8c30f049c0538297125.js (4.7KB)
+[expo-cli] _expo/static/js/web/[id]-48470e10b755b8c30f049c0538297125.js.map (13KB)
+[expo-cli] _expo/static/js/web/[id]-4ac050213234848d7debc3313fc63ff0.js (343B)
+[expo-cli] _expo/static/js/web/[id]-4ac050213234848d7debc3313fc63ff0.js.map (521B)
+[expo-cli] _expo/static/js/web/[id]-a36fc030ee2c2415551a1d356a217eae.js (7.6KB)
+[expo-cli] _expo/static/js/web/[id]-a36fc030ee2c2415551a1d356a217eae.js.map (25KB)
+[expo-cli] _expo/static/js/web/chapters-dd52c8f14849e138abd57cef7ef582a0.js (349B)
+[expo-cli] _expo/static/js/web/chapters-dd52c8f14849e138abd57cef7ef582a0.js.map (532B)
+[expo-cli] _expo/static/js/web/details-eb6c09740193d21f5f15e1e1516948ea.js (347B)
+[expo-cli] _expo/static/js/web/details-eb6c09740193d21f5f15e1e1516948ea.js.map (529B)
+[expo-cli] _expo/static/js/web/earnings-5979763e8d08d1b4c20f1b093da80711.js (349B)
+[expo-cli] _expo/static/js/web/earnings-5979763e8d08d1b4c20f1b093da80711.js.map (527B)
+[expo-cli] _expo/static/js/web/entry-3f4162ac12788989d2f34b46b2453a41.js (1.3MB)
+[expo-cli] _expo/static/js/web/entry-3f4162ac12788989d2f34b46b2453a41.js.map (5.6MB)
+[expo-cli] _expo/static/js/web/index-3fdbe9424c1665d0f0db031557b82fa1.js (348B)
+[expo-cli] _expo/static/js/web/index-3fdbe9424c1665d0f0db031557b82fa1.js.map (534B)
+[expo-cli] _expo/static/js/web/index-fc2a6b6ea76716a377366478b2cc97a2.js (41KB)
+[expo-cli] _expo/static/js/web/index-fc2a6b6ea76716a377366478b2cc97a2.js.map (67KB)
+[expo-cli] _expo/static/js/web/profile-442f2a6c41a72d1dee0d1c424e6c3cb9.js (347B)
+[expo-cli] _expo/static/js/web/profile-442f2a6c41a72d1dee0d1c424e6c3cb9.js.map (531B)
+[expo-cli] _expo/static/js/web/saves-623c16ea859d53ff8086d414915225ac.js (343B)
+[expo-cli] _expo/static/js/web/saves-623c16ea859d53ff8086d414915225ac.js.map (521B)
+[expo-cli] _expo/static/js/web/search-83768d803cd5bb2b024de358f8c752d0.js (4KB)
+[expo-cli] _expo/static/js/web/search-83768d803cd5bb2b024de358f8c752d0.js.map (11KB)
+[expo-cli] _expo/static/js/web/sign-in-47578c760d75483ef521f72ab291dac3.js (4KB)
+[expo-cli] _expo/static/js/web/sign-in-47578c760d75483ef521f72ab291dac3.js.map (12KB)
+[expo-cli] _expo/static/js/web/subscriptions-d2474b5666cb28d1d8fa6237af4bf70e.js (359B)
+[expo-cli] _expo/static/js/web/subscriptions-d2474b5666cb28d1d8fa6237af4bf70e.js.map (543B)
+[expo-cli] 
+[expo-cli] › android bundles (2):
+[expo-cli] _expo/static/js/android/entry-39c55c0f237da98b09714973e05eb22e.hbc (6.8MB)
+[expo-cli] _expo/static/js/android/entry-39c55c0f237da98b09714973e05eb22e.hbc.map (14MB)
+[expo-cli] › Static routes (20):
+[expo-cli] / (index) (26KB)
+[expo-cli] /saves (26KB)
+[expo-cli] /search (26KB)
+[expo-cli] /sign-in (26KB)
+[expo-cli] /profile (26KB)
+[expo-cli] /earnings (26KB)
+[expo-cli] /_sitemap (24KB)
+[expo-cli] /cook/[id] (26KB)
+[expo-cli] /+not-found (24KB)
+[expo-cli] /saves/[id] (26KB)
+[expo-cli] /recipe/[id] (26KB)
+[expo-cli] /(tabs) (26KB)
+[expo-cli] /(tabs)/saves (26KB)
+[expo-cli] /create (26KB)
+[expo-cli] /creator/[id] (26KB)
+[expo-cli] /subscriptions (26KB)
+[expo-cli] /(tabs)/profile (26KB)
+[expo-cli] /create/details (26KB)
+[expo-cli] /subscribe/[id] (26KB)
+[expo-cli] /create/chapters (26KB)
+[expo-cli] Exported: dist
+✔ Exported bundle(s)
+- Uploading...
+- Uploading assetmap.json (0 / 22.2 KB)
+✔ Uploaded assetmap.json 
+✔ Uploaded 2 app bundles
+✔ Uploading assets skipped - no new assets found
+ℹ 45 iOS assets, 51 Android assets (maximum: 2000 total per update). Learn more about asset limits: https://expo.fyi/eas-update-asset-limits
+- Computing project fingerprints
+✔ Computed project fingerprints
+- Publishing...
+✔ Published!
