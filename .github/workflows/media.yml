@@ -1,0 +1,50 @@
+# Runs a media script with full internet access (agents' own sandboxes can't reach most sites).
+# Owner-approved 2026-12-17 for finding, downloading and checking sample recipe videos.
+# Input: a script in scripts/media/. The script writes into $OUT; everything there is pushed
+# to branch ci/media under <run id>/ (latest.json names the newest run).
+name: media
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Script in scripts/media/ to run, e.g. scout.py"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Run the script
+        env:
+          OUT: /tmp/out
+          SCRIPT: ${{ inputs.script }}
+        run: |
+          mkdir -p "$OUT"
+          case "$SCRIPT" in *..*|/*|*/*) echo "bad script name"; exit 1;; esac
+          set -o pipefail
+          python3 "scripts/media/$SCRIPT" 2>&1 | tee "$OUT/run.log"
+      - name: Publish the output
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+          SCRIPT: ${{ inputs.script }}
+        run: |
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          dir=/tmp/pub
+          git clone -q --depth 1 --branch ci/media "$url" $dir 2>/dev/null || { mkdir -p $dir && cd $dir && git init -q && git checkout -q -b ci/media && cd - >/dev/null; }
+          mkdir -p "$dir/$GITHUB_RUN_ID"
+          # Results only: no video files (they can be large); scripts keep those out of $OUT.
+          cp -r /tmp/out/. "$dir/$GITHUB_RUN_ID/" 2>/dev/null || true
+          printf '{"run":"%s","script":"%s","at":"%s"}\n' "$GITHUB_RUN_ID" "$SCRIPT" "$(date -u +%FT%TZ)" > $dir/latest.json
+          cd $dir
+          git config user.name salt-bot
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "media: $SCRIPT ($GITHUB_RUN_ID)" && git push -q "$url" HEAD:ci/media
