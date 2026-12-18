@@ -8,6 +8,7 @@ import {
   usePermissions,
 } from 'expo-media-library';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import * as FileSystem from 'expo-file-system/legacy';
 import { useEffect } from 'react';
 import { Linking, Platform } from 'react-native';
 
@@ -75,8 +76,18 @@ export function useVideoLibrary(enabled: boolean) {
   };
 }
 
-/** A local file address for a library video (downloads it from iCloud first if needed). */
-export const videoFile = (id: string) => new Asset(id).getUri();
+/**
+ * A file salt can upload for a library video: iOS gives the file's place inside the Photos
+ * library (downloading it from iCloud first if needed), which the player can read but the
+ * uploader, which runs outside the app, can't. So it's copied into the app's cache first.
+ */
+export async function videoFile(id: string) {
+  const source = await new Asset(id).getUri();
+  const extension = source.split('?')[0].split('.').pop()?.toLowerCase() || 'mov';
+  const copy = `${FileSystem.cacheDirectory}upload-${Date.now()}.${extension}`;
+  await FileSystem.copyAsync({ from: source, to: copy });
+  return copy;
+}
 
 export async function loadVideos(): Promise<LibraryVideo[]> {
   const found = await new Query()

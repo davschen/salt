@@ -71,6 +71,10 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-17 (Claude): every upload failed (phone log: NSURLErrorDomain -1 from the Mux upload).
+  The gallery gave the uploader the video's place inside the Photos library, which the
+  out-of-process uploader can't read. `videoFile()` now copies it into the app cache first.
+
 - 2026-12-17 (Claude): gallery fix from the owner's phone: thumbnails were blank because
   expo-media-library's iOS ids already start with `ph://` and we added another; lengths were
   milliseconds read as seconds ("1111:35"). Both fixed in `use-video-library.ts`, with a test.
