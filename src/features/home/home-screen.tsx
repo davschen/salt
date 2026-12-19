@@ -1,20 +1,25 @@
 import { useSignedIn } from '@/lib/use-signed-in';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { SectionList, View } from 'react-native';
+import { Animated, SectionList, useWindowDimensions, View } from 'react-native';
 
 import { useFeed, type Recipe } from '@/data';
-import { Skeleton, Text } from '@/ui';
+import { Skeleton } from '@/ui';
 
 import { CookedSheet } from './cooked-sheet';
 import { EndCap } from './end-cap';
-import { Mark } from './mark';
 import { RecipeCard } from './recipe-card';
+import { SectionBanners, SectionHead, type SectionSpot } from './section-heads';
 import { TopBar } from './top-bar';
 
+const List = Animated.createAnimatedComponent(
+  SectionList<Recipe, { title: string; subtitle: string }>,
+);
+
 /**
- * Home: the launchpad. Sections ("Salt picks", "New on salt") open with a serif headline and the
- * claw, over full-bleed recipe cards, ending in "Make the next one".
+ * Home: the launchpad. Sections ("Salt picks", "New on salt") open with a head in the feed (the
+ * claw over the serif title and a line), which hands over to a banner pinned under the top bar
+ * while you're in that section. Full-bleed recipe cards, ending in "Make the next one".
  */
 export function HomeScreen() {
   const router = useRouter();
@@ -22,6 +27,12 @@ export function HomeScreen() {
   const [muted, setMuted] = useState(true);
   const [cooksFor, setCooksFor] = useState<Recipe | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [scrollY] = useState(() => new Animated.Value(0));
+  // Measured heights (section heads by title, cards by id), to know where each section starts.
+  const [heights, setHeights] = useState<Record<string, number>>({});
+  const { width } = useWindowDimensions();
+  const measure = (key: string) => (h: number) =>
+    setHeights((all) => (all[key] === h ? all : { ...all, [key]: h }));
 
   const guard = useSignedIn();
   const newRecipe = guard(() => router.navigate('/gallery'));
@@ -31,51 +42,57 @@ export function HomeScreen() {
         { title: 'New on salt', subtitle: 'Fresh from creators', data: data.latest },
       ].filter((s) => s.data.length > 0)
     : [];
+  // Each section's top in the scrolled content: the heads and cards before it (cards not yet
+  // drawn are estimated from the screen width).
+  const spots: SectionSpot[] = [];
+  let y = 0;
+  for (const section of sections) {
+    const height = heights[`head:${section.title}`] ?? 160;
+    spots.push({ title: section.title, subtitle: section.subtitle, top: y, height });
+    y += height;
+    for (const r of section.data) y += heights[r.id] ?? width * 1.25 + 190;
+  }
 
   return (
     <View className="flex-1 bg-background">
       <TopBar onNew={newRecipe} onSearch={() => router.push('/search')} lined={scrolled} />
       {data ? null : <FeedSkeleton />}
-      <SectionList
-        style={data ? undefined : { display: 'none' }}
-        sections={sections}
-        keyExtractor={(r) => r.id}
-        stickySectionHeadersEnabled={false}
-        onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.y > 0)}
-        scrollEventThrottle={32}
-        renderSectionHeader={({ section }) => (
-          <SectionHead title={section.title} subtitle={section.subtitle} />
-        )}
-        // Spacing on Home (design system 14): every card and section ends with the same 48.
-        renderItem={({ item }) => (
-          <View className="pb-12">
-            <RecipeCard
-              recipe={item}
-              muted={muted}
-              onToggleMute={() => setMuted((m) => !m)}
-              onOpenCooks={() => setCooksFor(item)}
+      <View className="flex-1" style={data ? undefined : { display: 'none' }}>
+        <List
+          sections={sections}
+          keyExtractor={(r) => r.id}
+          stickySectionHeadersEnabled={false}
+          onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+            useNativeDriver: true,
+            listener: (e: { nativeEvent: { contentOffset: { y: number } } }) =>
+              setScrolled(e.nativeEvent.contentOffset.y > 0),
+          })}
+          scrollEventThrottle={16}
+          renderSectionHeader={({ section }) => (
+            <SectionHead
+              title={section.title}
+              subtitle={section.subtitle}
+              top={spots.find((s) => s.title === section.title)?.top ?? 0}
+              scrollY={scrollY}
+              onHeight={measure(`head:${section.title}`)}
             />
-          </View>
-        )}
-        ListFooterComponent={data ? <EndCap onNew={newRecipe} /> : undefined}
-      />
-      <CookedSheet recipe={cooksFor} onClose={() => setCooksFor(null)} />
-    </View>
-  );
-}
-
-/**
- * A section's headline (design system 14): the claw on the left, as tall as the two lines
- * beside it; the serif title over one muted line, 2 apart. 32 above, 20 below.
- */
-function SectionHead({ title, subtitle }: { title: string; subtitle: string }) {
-  return (
-    <View accessibilityRole="header" className="flex-row items-center gap-3.5 px-5 pt-8 pb-5">
-      <Mark size={64} colorToken="--color-text" />
-      <View className="flex-1 gap-0.5">
-        <Text variant="title">{title}</Text>
-        <Text tone="muted">{subtitle}</Text>
+          )}
+          // Spacing on Home (design system 14): every card and section ends with the same 48.
+          renderItem={({ item }) => (
+            <View className="pb-12" onLayout={(e) => measure(item.id)(e.nativeEvent.layout.height)}>
+              <RecipeCard
+                recipe={item}
+                muted={muted}
+                onToggleMute={() => setMuted((m) => !m)}
+                onOpenCooks={() => setCooksFor(item)}
+              />
+            </View>
+          )}
+          ListFooterComponent={data ? <EndCap onNew={newRecipe} /> : undefined}
+        />
+        <SectionBanners spots={spots} scrollY={scrollY} />
       </View>
+      <CookedSheet recipe={cooksFor} onClose={() => setCooksFor(null)} />
     </View>
   );
 }
@@ -84,12 +101,10 @@ function SectionHead({ title, subtitle }: { title: string; subtitle: string }) {
 function FeedSkeleton() {
   return (
     <View accessible accessibilityLabel="Loading recipes" className="flex-1">
-      <View className="flex-row items-center gap-3.5 px-5 pt-8 pb-5">
-        <Skeleton className="h-16 w-16 rounded-sm" />
-        <View className="flex-1 gap-0.5">
-          <Skeleton className="h-10 w-48 rounded-sm" />
-          <Skeleton className="h-5 w-40 rounded-full" />
-        </View>
+      <View className="gap-1 px-5 pt-6 pb-5">
+        <Skeleton className="h-12 w-12 rounded-sm" />
+        <Skeleton className="h-10 w-48 rounded-sm" />
+        <Skeleton className="h-5 w-40 rounded-full" />
       </View>
       {[0, 1].map((i) => (
         <View key={i} className="pb-12">

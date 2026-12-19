@@ -314,9 +314,13 @@ rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avat
 
 ### 14. Spacing guides (2026-12-19)
 One rhythm per surface, so gaps never drift screen to screen.
-- **Home feed.** Every card and every section ends with 48 (`pb-12`). Each section opens with a
-  headline (not sticky): the claw at 64 on the left, the serif title over a muted line 2 apart,
-  14 between claw and words, 32 above and 20 below. Inside a card: 8 from the media to the creator
+- **Home feed.** Every card and every section ends with 48 (`pb-12`). Each section opens with a head
+  in the feed: the claw (48) over the serif title over a muted line, 4 apart, 24 above and 20
+  below. While you're in that section a 52-tall banner is pinned under the top bar: a 24 claw
+  left of the title in serif caps at heading size. Handoff: the in-feed claw shrinks, drifts down
+  and fades as the head scrolls 40; as it starts fading the banner claw fades in from 16 to the
+  right; then the banner turns solid and its title fades in. The next section's head pushes the
+  banner up and away. Inside a card: 8 from the media to the creator
   row, then 4 between rows (`gap-1`). Creator and action rows are 44 tall, the tap target.
 - **Creator page header.** Centred. Two values: 20 between groups (avatar; name, bio and
   counts; actions; and down to the divider), 8 inside the name group.

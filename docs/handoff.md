@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): Home section heads + pinned banners (`features/home/section-heads.tsx`): positions come from measured head and card heights (`onLayout`, cards not yet drawn estimated at width × 1.25 + 190); all motion is interpolated from one native-driven scroll value.
+
 - 2026-12-19 (Claude): correction: commit 2700277 said swipe-left-to-creator and full-screen
   back were in, but a failed shell step meant only the pager removal landed. Now: iOS's
   full-screen back swipe on the player fought the vertical feed pager (started, then snapped
