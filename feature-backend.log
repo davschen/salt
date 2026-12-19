@@ -21,7 +21,8 @@ All matched files use Prettier code style!
 > jest
 
 PASS src/data/me.live.test.ts
-PASS src/features/recipe/player.test.tsx (22.521 s)
+PASS src/features/cook/cook.test.tsx (13.034 s)
+PASS src/features/recipe/player.test.tsx (15.46 s)
   ● Console
 
     console.error
@@ -34,33 +35,32 @@ PASS src/features/recipe/player.test.tsx (22.521 s)
       at node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2573:21
       at Immediate._onImmediate (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2521:29)
 
-PASS src/features/create/create-flow.test.tsx (22.809 s)
 PASS src/data/remote.test.ts
-PASS src/features/home/home-screen.test.tsx (20.855 s)
-PASS src/features/cook/cook.test.tsx
-PASS test/contrast.test.ts
-PASS src/features/search/search-screen.test.tsx
-PASS src/features/creator/creator-screen.test.tsx
 PASS src/features/profile/profile-screen.test.tsx
+PASS src/features/create/create-flow.test.tsx (16.979 s)
+PASS test/contrast.test.ts
+PASS src/features/creator/creator-screen.test.tsx
+PASS src/features/home/home-screen.test.tsx
+PASS src/features/search/search-screen.test.tsx
 PASS test/design-rules.test.ts
 PASS src/features/auth/sign-in-screen.test.tsx
 PASS src/features/saves/saves-screen.test.tsx
 PASS src/features/subscribe/subscribe-screen.test.tsx
 PASS src/features/create/library-gallery.test.tsx
 PASS src/features/create/upload-status.test.tsx
-PASS src/features/create/draft-upload.test.ts
 PASS src/lib/chapters.test.ts
+PASS src/features/create/draft-upload.test.ts
 PASS src/lib/ingredients.test.ts
 PASS src/ui/primitives/sheet.test.tsx
 PASS src/features/profile/edit-profile-sheet.test.tsx
-PASS src/features/create/use-video-library.test.ts
 PASS src/data/recipes.test.ts
-PASS src/ui/optical.test.ts
+PASS src/features/create/use-video-library.test.ts
 PASS src/lib/time.test.ts
+PASS src/ui/optical.test.ts
 PASS src/ui/primitives/avatar.test.ts
 
 Test Suites: 26 passed, 26 total
-Tests:       285 passed, 285 total
+Tests:       283 passed, 283 total
 Snapshots:   0 total
-Time:        26.689 s
+Time:        19.295 s
 Ran all test suites.
