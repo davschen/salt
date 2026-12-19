@@ -28,9 +28,6 @@ import { EditRecipeSheet } from './edit-recipe-sheet';
 import { Paywall } from './paywall';
 import { RailAction } from './rail-action';
 
-/** The ⋯ on your own recipe sits level with the native back button (centred in a 44 bar). */
-const MENU_BUTTON_TOP = 7;
-
 /**
  * A recipe is its video; the words ride on top. Full-screen player (always the dark token set)
  * with the creator and title, the playing chapter's line, the chapter bar, a side rail for like,
@@ -156,7 +153,8 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                 className="absolute inset-x-0 bottom-0 gap-3 px-5"
                 style={{ paddingBottom: insets.bottom + 16 }}>
                 {/* Spacing on video (design system 14): 12 between every block of this stack;
-                    4 inside the chapter line. The rail sits beside the title and chapter line. */}
+                    4 inside the chapter line. The rail sits beside the title, chapter line and
+                    creator, its bottom level with the creator row. */}
                 <View className="flex-row items-end gap-3">
                   <View className="flex-1 gap-3">
                     <Text variant="title">{recipe.title}</Text>
@@ -168,6 +166,30 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                       <Text variant="subheading" numberOfLines={2}>
                         {recipe.chapters[current]?.text}
                       </Text>
+                    </View>
+
+                    {/* The creator, bottom-aligned with the rail beside. */}
+                    <View className="flex-row items-center gap-2.5">
+                      <Pressable
+                        accessibilityRole="link"
+                        accessibilityLabel={`${recipe.creator.name}'s page`}
+                        onPress={() => router.push(`/creator/${recipe.creator.id}`)}
+                        className="shrink flex-row items-center gap-2.5">
+                        <Avatar name={recipe.creator.name} size="sm" />
+                        <Text variant="label" numberOfLines={1} className="shrink">
+                          {recipe.creator.name}
+                        </Text>
+                      </Pressable>
+                      {recipe.creator.id === me.id ||
+                      me.subscriptions.includes(recipe.creator.id) ? null : (
+                        <Button
+                          size="sm"
+                          label={following ? 'Following' : 'Follow'}
+                          accessibilityState={{ selected: following }}
+                          variant={following ? 'primary' : 'secondary'}
+                          onPress={guard(() => follow(recipe.creator.id))}
+                        />
+                      )}
                     </View>
                   </View>
                   <View className="gap-4">
@@ -202,38 +224,29 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                         })
                       }
                     />
-                  </View>
-                </View>
-
-                {/* The creator, with the video's credit when it isn't theirs (licensed clips). */}
-                <View className="gap-1">
-                  <View className="flex-row items-center gap-2.5">
-                    <Pressable
-                      accessibilityRole="link"
-                      accessibilityLabel={`${recipe.creator.name}'s page`}
-                      onPress={() => router.push(`/creator/${recipe.creator.id}`)}
-                      className="shrink flex-row items-center gap-2.5">
-                      <Avatar name={recipe.creator.name} size="sm" />
-                      <Text variant="label" numberOfLines={1} className="shrink">
-                        {recipe.creator.name}
-                      </Text>
-                    </Pressable>
-                    {recipe.creator.id === me.id ||
-                    me.subscriptions.includes(recipe.creator.id) ? null : (
-                      <Button
-                        size="sm"
-                        label={following ? 'Following' : 'Follow'}
-                        accessibilityState={{ selected: following }}
-                        variant={following ? 'primary' : 'secondary'}
-                        onPress={guard(() => follow(recipe.creator.id))}
+                    {/* Your own recipe: edit or delete it. */}
+                    {mine ? (
+                      <Menu
+                        variant="rail"
+                        label="Recipe options"
+                        items={[
+                          {
+                            icon: Pencil,
+                            image: require('../../../assets/menu/pencil.png'),
+                            label: 'Edit details',
+                            onPress: () => setSheet('edit'),
+                          },
+                          {
+                            icon: Trash2,
+                            image: require('../../../assets/menu/trash.png'),
+                            label: 'Delete recipe',
+                            tone: 'danger',
+                            onPress: confirmDelete,
+                          },
+                        ]}
                       />
-                    )}
+                    ) : null}
                   </View>
-                  {recipe.credit ? (
-                    <Text variant="caption" tone="muted">
-                      {recipe.credit}
-                    </Text>
-                  ) : null}
                 </View>
 
                 <Pressable
@@ -262,32 +275,6 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
               </View>
             </>
           )}
-
-          {/* Your own recipe: edit or delete it, level with the back button. */}
-          {mine ? (
-            <View className="absolute right-4" style={{ top: insets.top + MENU_BUTTON_TOP }}>
-              <Menu
-                variant="glass"
-                label="Recipe options"
-                top={MENU_BUTTON_TOP + 30 + 8}
-                items={[
-                  {
-                    icon: Pencil,
-                    image: require('../../../assets/menu/pencil.png'),
-                    label: 'Edit details',
-                    onPress: () => setSheet('edit'),
-                  },
-                  {
-                    icon: Trash2,
-                    image: require('../../../assets/menu/trash.png'),
-                    label: 'Delete recipe',
-                    tone: 'danger',
-                    onPress: confirmDelete,
-                  },
-                ]}
-              />
-            </View>
-          ) : null}
 
           {gated ? (
             <Paywall

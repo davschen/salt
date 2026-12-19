@@ -14,7 +14,7 @@ export type { MenuItem, MenuProps } from './menu-types';
  * Android and web: a ⋯ button that opens a small menu pinned to the right edge, under the button.
  * iOS uses the system menu (`menu.ios.tsx`).
  */
-export function Menu({ items, top, variant = 'secondary', label = 'More' }: MenuProps) {
+export function Menu({ items, top = 52, variant = 'secondary', label = 'More' }: MenuProps) {
   const [open, setOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const pick = (action: () => void) => () => {
@@ -24,13 +24,24 @@ export function Menu({ items, top, variant = 'secondary', label = 'More' }: Menu
 
   return (
     <>
-      <IconButton
-        icon={Ellipsis}
-        label={label}
-        variant={variant}
-        accessibilityState={{ expanded: open }}
-        onPress={() => setOpen(true)}
-      />
+      {variant === 'rail' ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          accessibilityState={{ expanded: open }}
+          onPress={() => setOpen(true)}
+          className="h-11 w-11 items-center justify-center">
+          <Icon icon={Ellipsis} size={28} shadow />
+        </Pressable>
+      ) : (
+        <IconButton
+          icon={Ellipsis}
+          label={label}
+          variant={variant}
+          accessibilityState={{ expanded: open }}
+          onPress={() => setOpen(true)}
+        />
+      )}
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable
           accessibilityLabel="Close menu"

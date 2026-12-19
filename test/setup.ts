@@ -112,14 +112,23 @@ jest.mock('@expo/ui/swift-ui', () => {
     if (typeof props.label === 'string') return props.label;
     return nameOf(props.label) ?? nameOf(props.children);
   };
-  function Menu({ label, children }: { label: unknown; children: unknown }) {
+  function Menu({
+    label,
+    modifiers = [],
+    children,
+  }: {
+    label: unknown;
+    modifiers?: { name: string; args: unknown[] }[];
+    children: unknown;
+  }) {
     const [open, setOpen] = React.useState(false);
+    const named = modifiers.find((m) => m.name === 'accessibilityLabel')?.args[0];
     return React.createElement(
       View,
       null,
       React.createElement(Pressable, {
         accessibilityRole: 'button',
-        accessibilityLabel: nameOf(label),
+        accessibilityLabel: (named as string | undefined) ?? nameOf(label),
         onPress: () => setOpen(true),
       }),
       open ? React.createElement(View, { accessibilityRole: 'menu' }, children) : null,
@@ -135,7 +144,20 @@ jest.mock('@expo/ui/swift-ui', () => {
   }
   return { Host: Plain, RNHostView: Plain, Menu, Button, Label: () => null, Image: () => null };
 });
-jest.mock('@expo/ui/swift-ui/modifiers', () => new Proxy({}, { get: () => () => ({}) }));
+// Modifiers record their name and arguments, so the Menu mock can read its accessibility label.
+jest.mock(
+  '@expo/ui/swift-ui/modifiers',
+  () =>
+    new Proxy(
+      {},
+      {
+        get: (_, name) =>
+          name === 'shapes'
+            ? new Proxy({}, { get: () => () => ({}) })
+            : (...args: unknown[]) => ({ name, args }),
+      },
+    ),
+);
 
 // Native sheets (@expo/ui) don't render in Jest: show the content while presented.
 jest.mock('@expo/ui', () => {

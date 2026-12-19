@@ -69,7 +69,8 @@ export default function RootLayout() {
             {/* The recipe player and cook mode are always dark. */}
             <Stack.Screen
               name="recipe/[id]"
-              options={{ ...videoHeader, statusBarStyle: 'light' }}
+              // Swipe right anywhere on the video (not only from the edge) to go back.
+              options={{ ...videoHeader, statusBarStyle: 'light', fullScreenGestureEnabled: true }}
             />
             <Stack.Screen name="cook/[id]" options={{ statusBarStyle: 'light' }} />
             {/* Pushed screens use the native header: system back button, serif title. */}

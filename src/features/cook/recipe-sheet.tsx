@@ -37,11 +37,6 @@ export function RecipeSheet({
         <View className="gap-1.5">
           <Text variant="subheading">{recipe.title}</Text>
           {recipe.description ? <Text tone="muted">{recipe.description}</Text> : null}
-          {recipe.credit ? (
-            <Text variant="caption" tone="muted">
-              {recipe.credit}
-            </Text>
-          ) : null}
         </View>
         <View className="flex-row items-center gap-3">
           <Text variant="label" tone="muted" className="flex-1">

@@ -71,6 +71,13 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): ⋯ on your own recipe moved into the side rail (native trigger drawn by
+  SwiftUI, styled like the rail icons; the RN-drawn trigger never received taps on a phone, same
+  fix for Profile). Rail bottom-aligned with the creator row (creator moved into the left column).
+  Swipe right anywhere on the player goes back (`fullScreenGestureEnabled` on `recipe/[id]`).
+  Video credits removed from the UI at the owner's request; **launch blocker** added to the
+  tracker: remove demo recipes and their Mux videos before any public release.
+
 - 2026-12-19 (Claude): grids use exact point widths (`useTileWidth` in `@/ui`): percent widths plus the 2pt gap overflowed a 393pt phone by about 1pt, so Saves (and possibly profile, gallery, creator) wrapped to one column on iPhone while the web check looked fine. The chapters screen no longer shows upload progress; only a failed upload shows (tap to retry). Publish still waits with its own progress.
 - 2026-12-19 (Claude): **Follow drawer.** Every Follow button now goes through `useFollow` (`src/lib/follow-flow.ts`): it follows at once, then `FollowFlow` (`features/creator/follow-flow.tsx`, mounted at the root next to SaveFlow) opens a sheet: "You're following X", Subscribe · $X/month (opens /subscribe) or Not now. Shown only when the creator has a paid recipe and you aren't subscribed, once per creator per app session (in memory, not saved). Tests: `follow-flow.test.tsx`, e2e `people.spec.ts`. Owner to review on the phone.
 

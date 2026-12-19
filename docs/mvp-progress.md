@@ -103,6 +103,7 @@ Settled in prototypes, to add to the design system at the next sync:
 ## Launch
 | Item | Status |
 |---|---|
+| **Blocker: remove demo content** (six demo recipes use licensed test clips from Wikimedia, CC BY / BY-SA; their credits are no longer shown in the app). Before any public release: `delete from public.profiles where demo;` and delete their six Mux assets (ids in `scripts/demo-media.json`) | not started |
 | Apple and Google developer accounts | not started |
 | Terms of service and privacy policy | in progress (drafts: https://claude.ai/artifact/PRCXap91KSLnp8krPPDkh2 and https://claude.ai/artifact/4C5wztSYYU7LbQdj3hnR8M; need placeholders, refund policy, lawyer review) |
 | Test builds (TestFlight, internal testing) | not started |

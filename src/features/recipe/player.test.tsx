@@ -230,7 +230,6 @@ describe('Recipe in the player', () => {
     await renderRoutes(routes, '/recipe/r-cake');
     await screen.findByText('Tandoor lavash');
     expect(screen.queryByRole('button', { name: 'Recipe' })).toBeNull();
-    expect(screen.getByText('Video: RG72, CC BY-SA 4.0')).toBeOnTheScreen();
   });
 });
 

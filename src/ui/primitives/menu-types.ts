@@ -17,8 +17,12 @@ export type MenuItem = {
 
 export type MenuProps = {
   items: MenuItem[];
-  /** Android and web only: how far below the top safe-area edge the menu opens. */
-  top: number;
-  variant?: IconButtonVariant;
+  /** Android and web only: how far below the top safe-area edge the menu opens (default 52). */
+  top?: number;
+  /**
+   * How the ⋯ looks: `secondary` (or `plain`, `glass`) like IconButton, or `rail`, a bare 28
+   * glyph in a 44 target with a shadow, for the side rail over video.
+   */
+  variant?: IconButtonVariant | 'rail';
   label?: string;
 };
