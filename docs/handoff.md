@@ -71,6 +71,12 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): swipe-back fixed by removing the horizontal recipe pager (its pager view
+  took every sideways swipe, so `fullScreenGestureEnabled` only worked from the edge).
+  `/recipe/[id]` is one screen again (`RecipeFeed`); a leftward-only RNGH pan pushes
+  `/creator/<creator on screen>`; `recipe/[id]` and `creator/[id]` both use iOS's full-screen
+  back gesture, so swiping right anywhere goes back, following the finger.
+
 - 2026-12-19 (Claude): liked hearts are `like` red (new token, #E5343F / #FF4752) and fire `HeartBurst` (7 filled hearts arcing left and fading; RN Animated, native driver).
 
 - 2026-12-19 (Claude): iOS menu items use SF Symbols (`MenuItem.symbol`): our PNG icons came out at their pixel size (too big) and didn't turn red on destructive items. Feed card rows evened out on iOS (title gets +6 above, -16 below: Instrument Serif sits low in its line box on iOS; measured from the owner's screenshot).
