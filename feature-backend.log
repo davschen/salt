@@ -21,11 +21,11 @@ All matched files use Prettier code style!
 > jest
 
 PASS src/data/me.live.test.ts
-PASS src/features/cook/cook.test.tsx (16.74 s)
-PASS src/features/recipe/player.test.tsx (19.753 s)
+PASS src/features/cook/cook.test.tsx (14.964 s)
+PASS src/features/recipe/player.test.tsx (17.555 s)
 PASS src/data/remote.test.ts
 PASS src/features/profile/profile-screen.test.tsx
-PASS src/features/create/create-flow.test.tsx (21.645 s)
+PASS src/features/create/create-flow.test.tsx (19.377 s)
 PASS test/contrast.test.ts
 PASS src/features/creator/creator-screen.test.tsx
 PASS src/features/home/home-screen.test.tsx
@@ -34,16 +34,16 @@ PASS test/design-rules.test.ts
 PASS src/features/auth/sign-in-screen.test.tsx
 PASS src/features/saves/saves-screen.test.tsx
 PASS src/features/subscribe/subscribe-screen.test.tsx
+PASS src/features/creator/follow-flow.test.tsx
 PASS src/features/create/library-gallery.test.tsx
 PASS src/features/create/draft-upload.test.ts
-PASS src/features/creator/follow-flow.test.tsx
 PASS src/lib/chapters.test.ts
 PASS src/features/create/upload-status.test.tsx
-PASS src/features/profile/edit-profile-sheet.test.tsx
 PASS src/ui/primitives/sheet.test.tsx
 PASS src/lib/ingredients.test.ts
 PASS src/features/create/use-video-library.test.ts
 PASS src/data/recipes.test.ts
+PASS src/features/profile/edit-profile-sheet.test.tsx
 PASS src/ui/optical.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/lib/time.test.ts
@@ -52,5 +52,5 @@ PASS src/ui/primitives/avatar.test.ts
 Test Suites: 28 passed, 28 total
 Tests:       293 passed, 293 total
 Snapshots:   0 total
-Time:        24.814 s
+Time:        22.044 s
 Ran all test suites.
