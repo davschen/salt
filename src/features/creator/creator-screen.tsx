@@ -4,6 +4,7 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCreator, useCreatorRecipes, useMe } from '@/data';
+import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
 import { Avatar, Badge, Button, Divider, MediaTile, Skeleton, SkeletonGrid, Text } from '@/ui';
 
@@ -25,6 +26,7 @@ export function CreatorScreen({
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const guard = useSignedIn();
+  const follow = useFollow();
   const me = useMe();
   const { data: creator } = useCreator(id);
   const { data: loaded } = useCreatorRecipes(id);
@@ -78,7 +80,7 @@ export function CreatorScreen({
                   label={following ? 'Following' : 'Follow'}
                   accessibilityState={{ selected: following }}
                   variant={following ? 'primary' : 'secondary'}
-                  onPress={guard(() => me.toggle('following', id))}
+                  onPress={guard(() => follow(id))}
                 />
                 {recipes.some((r) => r.access === 'paid') ? (
                   <Button

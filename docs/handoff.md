@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): **Follow drawer.** Every Follow button now goes through `useFollow` (`src/lib/follow-flow.ts`): it follows at once, then `FollowFlow` (`features/creator/follow-flow.tsx`, mounted at the root next to SaveFlow) opens a sheet: "You're following X", Subscribe · $X/month (opens /subscribe) or Not now. Shown only when the creator has a paid recipe and you aren't subscribed, once per creator per app session (in memory, not saved). Tests: `follow-flow.test.tsx`, e2e `people.spec.ts`. Owner to review on the phone.
+
 - 2026-12-19 (Claude): **iOS screenshot runs are out until 2027-01-01**: the EAS free plan's monthly iOS builds are used up (every `[shots]` run since da7ba14 says build-failed for that reason, not a code error). Don't add `[shots]` until then, or the owner upgrades EAS. Native libraries added today (react-native-pager-view 9.0.7, expo-glass-effect, @expo/ui) are the versions Expo Go SDK 58 bundles.
 
 - 2026-12-19 (Claude): the full recipe sheet moved from the player to cook mode (`features/cook/recipe-sheet.tsx`, opened by the scroll icon in cook's top bar; picking a step jumps there). The player's bottom row is just Start cooking; the licence credit sits under the creator row.

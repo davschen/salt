@@ -71,6 +71,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Recipe: ingredients and steps sheet | done | done (moved 2026-12-19 from the player to cook mode: "Full recipe" in cook's top bar; tapping a step goes to it. The player shows the video credit under the creator) |
 | Sign-up wall and paywall | done | done |
 | Creator page | done | done |
+| Follow → subscribe drawer | in progress | first pass, owner to review: Follow (Home card, player, creator page) follows at once, then a drawer offers Subscribe · $X/month or Not now (keeps the follow). Only for creators with paid recipes, once per creator per session, never on unfollow |
 | Cook mode | done | done |
 | New recipe: upload | done | done (real gallery with full or limited access; background upload; first real recipe published with its video) |
 | New recipe: step marker | done | done |

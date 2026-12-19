@@ -19,6 +19,7 @@ import {
 } from '@/data';
 import { chapterAt, chapters } from '@/lib/chapters';
 import { useClip } from '@/lib/use-clip';
+import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
 import { Avatar, Button, ChapterBar, Icon, Menu, OnVideo, SampleMedia, Text, Thumb } from '@/ui';
 
@@ -40,6 +41,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const guard = useSignedIn();
+  const follow = useFollow();
   const me = useMe();
   const save = useSave();
   const { data: comments = [] } = useComments(recipe.id);
@@ -223,7 +225,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                         label={following ? 'Following' : 'Follow'}
                         accessibilityState={{ selected: following }}
                         variant={following ? 'primary' : 'secondary'}
-                        onPress={guard(() => me.toggle('following', recipe.creator.id))}
+                        onPress={guard(() => follow(recipe.creator.id))}
                       />
                     )}
                   </View>

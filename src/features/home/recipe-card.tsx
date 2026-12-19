@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { useMe, type Recipe } from '@/data';
 import { timeAgo } from '@/lib/time';
+import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
 import { openSaveDrawer, useSave } from '@/lib/save-flow';
 import { Avatar, Badge, Button, Icon, IconButton, Text } from '@/ui';
@@ -27,6 +28,7 @@ export function RecipeCard(p: RecipeCardProps) {
   const r = p.recipe;
   const router = useRouter();
   const guard = useSignedIn();
+  const follow = useFollow();
   const me = useMe();
   const save = useSave();
   const liked = me.liked.includes(r.id);
@@ -82,7 +84,7 @@ export function RecipeCard(p: RecipeCardProps) {
               accessibilityState={{ selected: following }}
               size="sm"
               variant={following ? 'primary' : 'secondary'}
-              onPress={guard(() => me.toggle('following', r.creator.id))}
+              onPress={guard(() => follow(r.creator.id))}
             />
           )}
         </View>
