@@ -1,6 +1,6 @@
 import { Bookmark, CookingPot, Heart, Lock, LockOpen, Volume2, VolumeX } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { useMe, type Recipe } from '@/data';
 import { timeAgo } from '@/lib/time';
@@ -24,6 +24,8 @@ export type RecipeCardProps = {
  * button, then creator row with Follow, the serif title, and like, cooked-it and save. Tap the
  * media or title to open the recipe, the creator to open their page.
  */
+const TITLE_ROOM = Platform.select({ ios: { marginTop: 6, marginBottom: -16 }, default: {} });
+
 export function RecipeCard(p: RecipeCardProps) {
   const r = p.recipe;
   const router = useRouter();
@@ -89,7 +91,9 @@ export function RecipeCard(p: RecipeCardProps) {
           )}
         </View>
 
-        <Pressable accessibilityRole="button" onPress={open}>
+        {/* iOS sets Instrument Serif's caps low in the line box: measured on a phone, the gap
+            above the title was 6 and below it 28. These even both visible gaps out at 12. */}
+        <Pressable accessibilityRole="button" onPress={open} style={TITLE_ROOM}>
           <Text variant="title">{r.title}</Text>
         </Pressable>
 

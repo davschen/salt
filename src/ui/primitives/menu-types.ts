@@ -5,10 +5,11 @@ import type { IconButtonVariant } from './icon-button';
 export type MenuItem = {
   icon: LucideIcon;
   /**
-   * The same icon as a template PNG (`assets/menu/`, made by `scripts/menu-icons.mjs`), for the
-   * native iOS menu, which can't draw our SVG icons. `require('…/assets/menu/pencil.png')`.
+   * The iOS menu's icon: the SF Symbol closest to `icon` (pencil, trash, square.and.arrow.up).
+   * iOS menus size custom images by their pixels, not the text, so our own icons came out too
+   * big; symbols match the text size and turn red on destructive items.
    */
-  image: number;
+  symbol: string;
   label: string;
   onPress: () => void;
   /** `danger` for actions that destroy something (delete). */

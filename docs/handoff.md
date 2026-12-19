@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): iOS menu items use SF Symbols (`MenuItem.symbol`): our PNG icons came out at their pixel size (too big) and didn't turn red on destructive items. Feed card rows evened out on iOS (title gets +6 above, -16 below: Instrument Serif sits low in its line box on iOS; measured from the owner's screenshot).
+
 - 2026-12-19 (Claude): Home section headlines built as the owner approved in the prototype (`SectionHead` in home-screen: claw 64, title over subtitle 2 apart; sticky grey bar removed).
 
 - 2026-12-19 (Claude): tap the step text in the player to show it in full / two lines. Home

@@ -83,7 +83,7 @@ export function CommentsSheet({ recipeId, open, onClose }: CommentsSheetProps) {
                   items={[
                     {
                       icon: Trash2,
-                      image: require('../../../assets/menu/trash.png'),
+                      symbol: 'trash',
                       label: 'Delete comment',
                       tone: 'danger',
                       onPress: () => confirmDelete(c.id),

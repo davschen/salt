@@ -240,13 +240,13 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                         items={[
                           {
                             icon: Pencil,
-                            image: require('../../../assets/menu/pencil.png'),
+                            symbol: 'pencil',
                             label: 'Edit details',
                             onPress: () => setSheet('edit'),
                           },
                           {
                             icon: Trash2,
-                            image: require('../../../assets/menu/trash.png'),
+                            symbol: 'trash',
                             label: 'Delete recipe',
                             tone: 'danger',
                             onPress: confirmDelete,

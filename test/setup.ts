@@ -134,8 +134,8 @@ jest.mock('@expo/ui/swift-ui', () => {
       open ? React.createElement(View, { accessibilityRole: 'menu' }, children) : null,
     );
   }
-  function Button({ onPress, children }: { onPress: () => void; children: unknown }) {
-    const title = (children as { props?: { title?: string } })?.props?.title;
+  function Button({ onPress, label }: { onPress: () => void; label?: string }) {
+    const title = label;
     return React.createElement(
       Pressable,
       { accessibilityRole: 'menuitem', accessibilityLabel: title, onPress },

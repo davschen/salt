@@ -13,13 +13,13 @@ export function ProfileMenu({ onEdit, onShare }: { onEdit: () => void; onShare: 
       items={[
         {
           icon: Pencil,
-          image: require('../../../assets/menu/pencil.png'),
+          symbol: 'pencil',
           label: 'Edit profile',
           onPress: onEdit,
         },
         {
           icon: ShareIcon,
-          image: require('../../../assets/menu/share.png'),
+          symbol: 'square.and.arrow.up',
           label: 'Share profile',
           onPress: onShare,
         },
