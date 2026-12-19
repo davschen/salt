@@ -1,6 +1,6 @@
 """Put the demo recipes' videos on Mux through the one-off `demo-media` server function:
 download each clip, cut it, convert to H.264 MP4, upload it, then link it to its recipe."""
-import json, os, subprocess, urllib.request
+import json, os, subprocess, urllib.error, urllib.request
 
 OUT = os.environ["OUT"]
 FN = "https://ljgnbqcrkiwjvvelshoc.supabase.co/functions/v1/demo-media"
@@ -38,10 +38,16 @@ for key, (prefix, keep) in PLAN.items():
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-t", str(keep), "-c:v", "libx264", "-preset",
                     "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", "-vf", "scale='min(1080,iw)':-2",
                     "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", mp4], check=True)
-    with open(mp4, "rb") as f:
-        req = urllib.request.Request(uploads[key]["url"], data=f.read(), method="PUT",
-                                     headers={"Content-Type": "video/mp4"})
-        urllib.request.urlopen(req, timeout=300).read()
+    print(key, subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size", "-of", "csv=p=0", mp4],
+                              capture_output=True, text=True).stdout.strip())
+    try:
+        with open(mp4, "rb") as f:
+            req = urllib.request.Request(uploads[key]["url"], data=f.read(), method="PUT",
+                                         headers={"Content-Type": "video/mp4"})
+            urllib.request.urlopen(req, timeout=300).read()
+    except urllib.error.HTTPError as e:
+        print(key, "upload failed", e.code, e.read()[:500])
+        continue
     print(key, "uploaded", os.path.getsize(mp4) // 1000, "kB")
     done[key] = uploads[key]["id"]
 
