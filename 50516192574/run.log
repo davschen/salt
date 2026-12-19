@@ -1,0 +1,18 @@
+[opus @ 0x55d3b4b8ca00] Error parsing Opus packet header.
+[opus @ 0x559d58fc2a00] Error parsing Opus packet header.
+[opus @ 0x565126c60cc0] Error parsing Opus packet header.
+[opus @ 0x56217f2bb680] Error parsing Opus packet header.
+[opus @ 0x55d15ae48080] Error parsing Opus packet header.
+[opus @ 0x562bfe826680] Error parsing Opus packet header.
+{'i': 0, 'title': 'このカレーしか作らなくなったと友人に何度も言われたヤバい無水カレー -shorts.webm', 'codec': 'av1', 'w': 1080, 'h': 1920, 'duration': 32.868, 'audio': True}
+{'i': 1, 'title': 'Kuirado de lavaŝo en tandiro (Armenio) 01.webm', 'codec': 'vp8', 'w': 1080, 'h': 1920, 'duration': 47.803, 'audio': True}
+{'i': 2, 'title': '料理研究家がいつも食べている最高の塩おむすびの作り方 -shorts.webm', 'codec': 'av1', 'w': 1080, 'h': 1920, 'duration': 55.728, 'audio': True}
+{'i': 3, 'title': 'Preparation of Bitterleaf (onugbu) soup.ogg', 'codec': 'theora', 'w': 1080, 'h': 1920, 'duration': 56.517483, 'audio': True}
+{'i': 4, 'title': 'Preparation of a traditional Ugandan dish using peeled beans and cowpeas leaves.webm', 'codec': 'vp9', 'w': 1080, 'h': 1436, 'duration': 72.199, 'audio': True}
+{'i': 5, 'title': 'Test Kitchen- Pork Roast with Fresh Applesauce -shorts.webm', 'codec': 'vp9', 'w': 1080, 'h': 1080, 'duration': 26.108, 'audio': True}
+{'i': 6, 'title': 'Simple Meal Prep Strategies 2026.webm', 'codec': 'av1', 'w': 1920, 'h': 1080, 'duration': 40.106, 'audio': True}
+{'i': 7, 'title': '蒜蓉粉絲蒸蝦 2019.webm', 'codec': 'av1', 'w': 1920, 'h': 1080, 'duration': 40.0, 'audio': False}
+{'i': 8, 'title': 'Test Kitchen- Pork Belly Sandwich.webm', 'codec': 'vp9', 'w': 1080, 'h': 1080, 'duration': 42.101, 'audio': True}
+{'i': 9, 'title': 'Ganache.ogv', 'codec': 'theora', 'w': 640, 'h': 360, 'duration': 44.916667, 'audio': False}
+{'i': 10, 'title': 'How to make pasta sauce.ogv', 'codec': 'theora', 'w': 532, 'h': 300, 'duration': 59.178685, 'audio': True}
+{'i': 11, 'title': '如何烹調地道街頭小吃—香酥炸雞排 - 李錦記.webm', 'codec': 'vp9', 'w': 1080, 'h': 1080, 'duration': 63.72, 'audio': False}
