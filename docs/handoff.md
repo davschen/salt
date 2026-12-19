@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): deleting your recipe leaves the player at once; `useDeleteRecipe` removes it from cached feed/recipes/creator lists optimistically and restores them if the delete fails.
+
 - 2026-12-19 (Claude): swipe-back fixed by removing the horizontal recipe pager (its pager view
   took every sideways swipe, so `fullScreenGestureEnabled` only worked from the edge).
   `/recipe/[id]` is one screen again (`RecipeFeed`); a leftward-only RNGH pan pushes

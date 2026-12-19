@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { source } from './source';
-import type { Recipe } from './types';
+import type { Feed, Recipe } from './types';
 
 /** Lists carry whole recipes: put each in the cache, so opening one shows it at once. */
 function seed(client: QueryClient, recipes: Recipe[]) {
@@ -84,7 +84,29 @@ export const useDeleteComment = () => useWrite(source.deleteComment);
 export const useMarkCooked = () => useWrite(source.markCooked);
 export const usePublish = () => useWrite(source.publishRecipe);
 export const useUpdateRecipe = () => useWrite(source.updateRecipe);
-export const useDeleteRecipe = () => useWrite(source.deleteRecipe);
+/** Deleting hides the recipe from every cached list at once; a failure brings it back. */
+export function useDeleteRecipe() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: source.deleteRecipe,
+    onMutate: async (id: string) => {
+      await client.cancelQueries();
+      const before = client.getQueriesData<unknown>({});
+      const drop = (list: Recipe[]) => list.filter((r) => r.id !== id);
+      client.setQueriesData<Feed>({ queryKey: ['feed'] }, (feed) =>
+        feed ? { picks: drop(feed.picks), latest: drop(feed.latest) } : feed,
+      );
+      for (const key of ['recipes', 'creator-recipes']) {
+        client.setQueriesData<Recipe[]>({ queryKey: [key] }, (list) => (list ? drop(list) : list));
+      }
+      return { before };
+    },
+    onError: (_e, _id, context) => {
+      for (const [key, data] of context?.before ?? []) client.setQueryData(key, data);
+    },
+    onSettled: () => client.invalidateQueries(),
+  });
+}
 
 /** Uploads a picked video in the background; see `uploadVideo` in remote.ts. */
 export const uploadVideo = source.uploadVideo;

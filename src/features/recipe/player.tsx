@@ -100,14 +100,18 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
         {
           text: 'Delete',
           style: 'destructive',
-          onPress: () =>
+          // Leave at once; the recipe disappears from every list straight away and the delete
+          // finishes in the background (if it fails, it comes back and you're told).
+          onPress: () => {
+            if (router.canGoBack()) router.back();
+            else router.replace('/');
             remove.mutate(recipe.id, {
-              onSuccess: () => (router.canGoBack() ? router.back() : router.replace('/')),
               onError: (e) => {
                 logEvent('error', 'recipe', `delete failed: ${errorText(e)}`);
                 Alert.alert('Couldn’t delete', 'Check your connection and try again.');
               },
-            }),
+            });
+          },
         },
       ],
     );
