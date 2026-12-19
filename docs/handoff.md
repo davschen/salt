@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): feed card → player uses Apple's zoom transition (`Link.AppleZoom`, iOS 18+; a plain push elsewhere; Jest draws its child), and the player starts where the card's video was (`useNowPlaying.startAt`, `useClip({ start })`). The card's media is now a link (role link).
+
 - 2026-12-19 (Claude): Home section heads + pinned banners (`features/home/section-heads.tsx`): positions come from measured head and card heights (`onLayout`, cards not yet drawn estimated at width × 1.25 + 190); all motion is interpolated from one native-driven scroll value.
 
 - 2026-12-19 (Claude): correction: commit 2700277 said swipe-left-to-creator and full-screen

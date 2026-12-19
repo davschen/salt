@@ -13,7 +13,7 @@ test('home feed: top, middle, cooked-it sheet, and end of feed', async ({ page }
   await page.keyboard.press('Escape');
   await expect(page.getByText('Photos first.', { exact: false })).toBeHidden();
 
-  await page.getByRole('button', { name: 'Open Salt onigiri' }).scrollIntoViewIfNeeded();
+  await page.getByRole('link', { name: 'Open Salt onigiri' }).scrollIntoViewIfNeeded();
   await expect(page.getByText('New on salt').first()).toBeVisible();
   await check(page, info, 'home-feed-middle', errors);
 

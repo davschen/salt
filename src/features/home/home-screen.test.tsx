@@ -155,7 +155,7 @@ describe('Home functionality', () => {
   it('opens the recipe from its media', async () => {
     await renderHome();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Open Pork belly egg biscuit' }));
+    await fireEvent.press(screen.getByRole('link', { name: 'Open Pork belly egg biscuit' }));
     expect(screen).toHavePathname('/recipe/r-gnocchi');
   });
 
@@ -257,7 +257,7 @@ describe('Home accessibility', () => {
 
     expect(screen.getByRole('button', { name: 'Search' })).toBeOnTheScreen();
     expect(screen.getAllByRole('button', { name: 'New recipe' })).toHaveLength(2);
-    expect(screen.getByRole('button', { name: 'Open Pork belly egg biscuit' })).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: 'Open Pork belly egg biscuit' })).toBeOnTheScreen();
     expect(screen.getByRole('link', { name: /Theo cooks/ })).toBeOnTheScreen();
     expect(screen.getAllByRole('button', { name: 'Like' })[0]).toBeOnTheScreen();
     expect(screen.getAllByRole('button', { name: 'Save' })[0]).toBeOnTheScreen();

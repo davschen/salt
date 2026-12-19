@@ -25,6 +25,8 @@ export type ClipOptions = {
   muted?: boolean;
   /** Loop only this part, [start, end] in seconds (cook mode's current step). Jumps to start when it changes. */
   range?: [number, number];
+  /** Begin here (seconds) instead of at 0: carrying on from where a feed card had got to. */
+  start?: number;
 };
 
 /**
@@ -33,17 +35,18 @@ export type ClipOptions = {
  */
 export function useClip(
   clip: Clip | null,
-  { loop = false, autoplay = false, muted = false, range }: ClipOptions = {},
+  { loop = false, autoplay = false, muted = false, range, start = 0 }: ClipOptions = {},
 ): ClipPlayback {
   const player = useVideoPlayer(clip?.uri ?? null, (p) => {
     p.loop = loop;
     p.muted = muted;
     p.timeUpdateEventInterval = 0.1;
+    if (start > 0) p.currentTime = start;
     if (autoplay) p.play();
   });
   const real = Boolean(clip?.uri);
   const duration = clip?.duration ?? 0;
-  const [time, setTime] = useState(0);
+  const [time, setTime] = useState(start);
   const [playing, setPlaying] = useState(!real && autoplay);
   const [from, to] = range ?? [0, duration];
   const ranged = Boolean(range);

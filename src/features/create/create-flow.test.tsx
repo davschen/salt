@@ -225,7 +225,7 @@ describe('New recipe flow', () => {
 
     await act(() => router.back());
     expect(screen).toHavePathname('/');
-    expect(await screen.findByRole('button', { name: 'Open Lemon soup' })).toBeOnTheScreen();
+    expect(await screen.findByRole('link', { name: 'Open Lemon soup' })).toBeOnTheScreen();
     expect(screen.getByText('New on salt')).toBeOnTheScreen();
   });
 });

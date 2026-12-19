@@ -18,6 +18,7 @@ import {
   type Recipe,
 } from '@/data';
 import { chapterAt, chapters } from '@/lib/chapters';
+import { useNowPlaying } from '@/lib/now-playing';
 import { useClip } from '@/lib/use-clip';
 import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
@@ -53,7 +54,12 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
   const me = useMe();
   const save = useSave();
   const { data: comments = [] } = useComments(recipe.id);
-  const clip = useClip(recipe.media, { autoplay: active });
+  // Carry on from where the feed card had got to (read once, when the player opens).
+  const [start] = useState(() => {
+    const at = useNowPlaying.getState().startAt;
+    return at?.recipeId === recipe.id ? at.time : 0;
+  });
+  const clip = useClip(recipe.media, { autoplay: active, start });
   const scrim = useCSSVariable('--color-scrim') as string;
   const [sheet, setSheet] = useState<'comments' | 'edit' | null>(null);
   const remove = useDeleteRecipe();

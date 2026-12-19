@@ -1,26 +1,50 @@
-import { useVideoPlayer, VideoView } from 'expo-video';
-import { useState } from 'react';
+import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
+import { useEffect, useState, type RefObject } from 'react';
 import { View } from 'react-native';
 
 import type { Media } from '@/data';
 import { SampleMedia, Thumb } from '@/ui';
 
 /** A card's media: the real video looping muted (its poster until it draws), or the stand-in. */
-export function CardMedia({ media }: { media: Media }) {
+export function CardMedia({
+  media,
+  playerRef,
+}: {
+  media: Media;
+  /** Holds the card's player, so opening the recipe can carry on from where it got to. */
+  playerRef?: RefObject<VideoPlayer | null>;
+}) {
   return media.uri ? (
-    <Looping uri={media.uri} poster={media.poster} hue={media.hue} />
+    <Looping uri={media.uri} poster={media.poster} hue={media.hue} playerRef={playerRef} />
   ) : (
     <SampleMedia hue={media.hue} />
   );
 }
 
-function Looping({ uri, poster, hue }: { uri: string; poster?: string; hue: number }) {
+function Looping({
+  uri,
+  poster,
+  hue,
+  playerRef,
+}: {
+  uri: string;
+  poster?: string;
+  hue: number;
+  playerRef?: RefObject<VideoPlayer | null>;
+}) {
   const [showing, setShowing] = useState(false);
   const player = useVideoPlayer(uri, (p) => {
     p.muted = true;
     p.loop = true;
     p.play();
   });
+  useEffect(() => {
+    if (!playerRef) return;
+    playerRef.current = player;
+    return () => {
+      playerRef.current = null;
+    };
+  }, [player, playerRef]);
   return (
     <>
       <VideoView
