@@ -37,17 +37,18 @@ describe('Creator page', () => {
   });
 
   it('counts recipes in the plural and shows paid and free badges', async () => {
-    await renderRoutes(routes, '/creator/c-priya');
+    await renderRoutes(routes, '/creator/c-kenji');
 
-    expect(await screen.findByText('Priya at home')).toBeOnTheScreen();
-    expect(screen.getByText('2 recipes · 27 subscribers')).toBeOnTheScreen();
-    expect(screen.getAllByText('Free')).toHaveLength(2);
+    expect(await screen.findByText('Kenji Park')).toBeOnTheScreen();
+    expect(screen.getByText('2 recipes · 63 subscribers')).toBeOnTheScreen();
+    expect(screen.getByText('Free')).toBeOnTheScreen();
+    expect(screen.getByText('Paid')).toBeOnTheScreen();
   });
 
   it('opens a recipe from the grid', async () => {
     await renderRoutes(routes, '/creator/c-maria');
 
-    const tile = await screen.findByRole('button', { name: 'Crispy garlic chicken' });
+    const tile = await screen.findByRole('button', { name: 'Crispy fried chicken cutlet' });
     expect(screen.getByText('Paid')).toBeOnTheScreen();
 
     await fireEvent.press(tile);
@@ -122,7 +123,7 @@ describe('Creator page accessibility', () => {
     expectAccessiblePressables();
     expect(screen.getByRole('button', { name: 'Follow' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Subscribe · $5/month' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Crispy garlic chicken' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Crispy fried chicken cutlet' })).toBeOnTheScreen();
   });
 
   it('labels every pressable once followed and subscribed', async () => {

@@ -4,6 +4,8 @@
  *   delete from public.profiles where demo;   (cascades to their recipes, cooks and comments)
  * Usage: npx -y tsx scripts/seed-sql.ts > /tmp/seed.sql
  */
+import { existsSync, readFileSync } from 'node:fs';
+
 import { SAMPLE_COMMENTS, SAMPLE_COOKS, SAMPLE_CREATORS, SAMPLE_RECIPES } from '../src/data/sample';
 
 const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
@@ -11,6 +13,12 @@ const id = (s: string) => `md5(${q(s)})::uuid`;
 const ago = (iso: string) =>
   `now() - interval '${Math.round((Date.now() - Date.parse(iso)) / 60000)} minutes'`;
 const person = (name: string) => id(`person:${name}`);
+
+// The demo videos on Mux (written once they were uploaded), so re-seeding keeps them.
+const MEDIA = new URL('./demo-media.json', import.meta.url);
+const media: Record<string, { asset: string; playback: string }> = existsSync(MEDIA)
+  ? JSON.parse(readFileSync(MEDIA, 'utf8'))
+  : {};
 
 const out: string[] = ['begin;', 'delete from public.profiles where demo;'];
 
@@ -31,8 +39,14 @@ for (const name of people) {
 
 for (const r of SAMPLE_RECIPES) {
   out.push(
-    `insert into public.recipes (id, creator_id, title, description, access, pick, serves, intro, duration, hue, demo, posted_at, likes_count, saves_count) values (${id(r.id)}, ${id(r.creator.id)}, ${q(r.title)}, ${q(r.description)}, ${q(r.access)}, ${r.pick}, ${r.serves}, ${r.intro}, ${r.media.duration}, ${r.media.hue}, true, ${ago(r.postedAt)}, ${r.likes}, ${r.saves});`,
+    `insert into public.recipes (id, creator_id, title, description, access, pick, serves, intro, credit, duration, hue, demo, posted_at, likes_count, saves_count) values (${id(r.id)}, ${id(r.creator.id)}, ${q(r.title)}, ${q(r.description)}, ${q(r.access)}, ${r.pick}, ${r.serves}, ${r.intro}, ${r.credit ? q(r.credit) : 'null'}, ${r.media.duration}, ${r.media.hue}, true, ${ago(r.postedAt)}, ${r.likes}, ${r.saves});`,
   );
+  const video = media[r.id];
+  if (video) {
+    out.push(
+      `update public.recipes set mux_asset_id = ${q(video.asset)}, mux_playback_id = ${q(video.playback)} where id = ${id(r.id)};`,
+    );
+  }
   r.chapters.forEach((ch, i) => {
     out.push(
       `insert into public.chapters (recipe_id, position, start, text, ingredients) values (${id(r.id)}, ${i}, ${ch.start}, ${q(ch.text)}, ${q(JSON.stringify(ch.ingredients))}::jsonb);`,

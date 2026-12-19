@@ -4,7 +4,7 @@ import { check, open } from './visual';
 
 test('recipe: player and recipe sheet', async ({ page }, info) => {
   const errors = await open(page, '/recipe/r-gnocchi');
-  await expect(page.getByText('Brown butter gnocchi')).toBeVisible();
+  await expect(page.getByText('Pork belly egg biscuit')).toBeVisible();
   await expect(page.getByText('Theo cooks')).toBeVisible();
   await check(page, info, 'recipe-player', errors, { background: false });
 
@@ -16,7 +16,7 @@ test('recipe: player and recipe sheet', async ({ page }, info) => {
 
 test('recipe: comments sheet', async ({ page }, info) => {
   const errors = await open(page, '/recipe/r-chicken');
-  await expect(page.getByText('Crispy garlic chicken')).toBeVisible();
+  await expect(page.getByText('Crispy fried chicken cutlet')).toBeVisible();
   await page.getByRole('button', { name: 'Comments' }).click();
   await expect(page.getByText('3 comments')).toBeVisible();
   await check(page, info, 'recipe-comments', errors, { background: false });

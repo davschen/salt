@@ -40,6 +40,8 @@ export type Recipe = {
   intro: boolean;
   chapters: Chapter[];
   media: Media;
+  /** Who made the video, when it isn't the creator's own (licensed demo clips). */
+  credit?: string;
 };
 
 /** Someone who finished the recipe in cook mode; some post a photo of what they made. */

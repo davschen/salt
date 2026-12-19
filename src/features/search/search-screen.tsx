@@ -45,7 +45,7 @@ export function SearchScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
         {trimmed === '' ? (
           <Text tone="muted" className="px-5 pt-5">
-            Try “chicken”, “miso” or “Priya”.
+            Try “chicken”, “onigiri” or “Priya”.
           </Text>
         ) : empty ? (
           <Text tone="muted" className="px-5 pt-5">

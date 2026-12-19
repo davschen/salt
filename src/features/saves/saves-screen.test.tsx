@@ -33,7 +33,7 @@ describe('Saves functionality', () => {
   it('lists saved recipes as labelled buttons that open the recipe', async () => {
     useMe.setState({ saved: ['r-gnocchi'] });
     await renderRoutes({ index: SavesScreen, 'recipe/[id]': () => null });
-    const tile = await screen.findByRole('button', { name: 'Brown butter gnocchi' });
+    const tile = await screen.findByRole('button', { name: 'Pork belly egg biscuit' });
     expect(screen.getByText('1 recipe')).toBeOnTheScreen();
     await fireEvent.press(tile);
     expect(screen).toHavePathname('/recipe/r-gnocchi');
@@ -48,14 +48,14 @@ describe('Saves functionality', () => {
   it('keeps saved recipes in the order they were saved', async () => {
     useMe.setState({ saved: ['r-cake', 'r-gnocchi', 'r-chicken'] });
     await renderRoutes({ index: SavesScreen });
-    await screen.findByRole('button', { name: 'Olive oil cake' });
+    await screen.findByRole('button', { name: 'Tandoor lavash' });
     const tiles = screen
       .getAllByRole('button')
       .filter((t) => t.props.accessibilityLabel !== 'New collection');
     expect(tiles.map((tile) => tile.props.accessibilityLabel)).toEqual([
-      'Olive oil cake',
-      'Brown butter gnocchi',
-      'Crispy garlic chicken',
+      'Tandoor lavash',
+      'Pork belly egg biscuit',
+      'Crispy fried chicken cutlet',
     ]);
   });
 });
@@ -66,15 +66,15 @@ describe('Saves accessibility', () => {
     await screen.findByText('Keep recipes for later');
     expectAccessiblePressables();
     await act(() => useMe.setState({ saved: ['r-gnocchi', 'r-cake'] }));
-    await screen.findByRole('button', { name: 'Olive oil cake' });
+    await screen.findByRole('button', { name: 'Tandoor lavash' });
     expectAccessiblePressables();
   });
 
   it('gives every saved tile a button role and a recipe name', async () => {
     useMe.setState({ saved: ['r-gnocchi', 'r-cake'] });
     await renderRoutes({ index: SavesScreen });
-    expect(await screen.findByRole('button', { name: 'Brown butter gnocchi' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Olive oil cake' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Pork belly egg biscuit' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Tandoor lavash' })).toBeOnTheScreen();
   });
 });
 

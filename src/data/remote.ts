@@ -28,6 +28,7 @@ type RecipeRow = {
   serves: number;
   intro: boolean;
   mux_playback_id: string | null;
+  credit: string | null;
   duration: number;
   hue: number;
   likes_count: number;
@@ -39,7 +40,7 @@ type RecipeRow = {
 };
 
 const PROFILE = 'id,name,bio,price_cents,photo_url,subscribers_count,created_at';
-const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,duration,hue,likes_count,saves_count,cooks_count,posted_at,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients)`;
+const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,credit,duration,hue,likes_count,saves_count,cooks_count,posted_at,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients)`;
 
 const toCreator = (p: ProfileRow): Creator => ({
   id: p.id,
@@ -76,6 +77,7 @@ function toRecipe(r: RecipeRow): Recipe {
     chapters: [...r.chapters]
       .sort((a, b) => a.position - b.position)
       .map(({ start, text, ingredients }) => ({ start, text, ingredients })),
+    credit: r.credit ?? undefined,
     media: {
       uri: undefined,
       duration: r.duration,

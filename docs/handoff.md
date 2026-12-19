@@ -71,6 +71,15 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): demo recipes rewritten around six real Commons clips (CC BY / BY-SA,
+  credited via the new `recipes.credit` column, shown under the description in the recipe
+  sheet). Videos go to Mux through the one-off `demo-media` function (verify_jwt off, only
+  touches the six demo recipes without video; stub it once done) driven by the `media`
+  workflow (`scripts/media/ingest.py`, `call.py`). Mux free plan caps at 10 assets: 7 were
+  abandoned test uploads, so only chicken and gnocchi are on Mux so far. `scripts/demo-media.json`
+  keeps the Mux ids so `seed-sql.ts` re-seeds with video. Pending owner OKs: the in-place DB
+  update of demo text/chapters, and deleting the orphaned Mux uploads.
+
 - 2026-12-17 (Claude): every upload failed (phone log: NSURLErrorDomain -1 from the Mux upload).
   The gallery gave the uploader the video's place inside the Photos library, which the
   out-of-process uploader can't read. `videoFile()` now copies it into the app cache first.

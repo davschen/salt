@@ -20,8 +20,8 @@ test('saves: with saved recipes', async ({ page }, info) => {
   // The web stand-in of the native tab bar drops hidden labels: Saves is the second tab.
   await page.getByRole('tab').nth(1).click();
   await expect(page.getByText('2 recipes')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Brown butter gnocchi' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Crispy garlic chicken' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pork belly egg biscuit' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Crispy fried chicken cutlet' })).toBeVisible();
   await check(page, info, 'saves-with-items', errors);
 });
 

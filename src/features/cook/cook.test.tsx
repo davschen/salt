@@ -114,24 +114,28 @@ describe('Cook', () => {
   it('shows the step text and only that step’s ingredients with amounts', async () => {
     await renderCook('r-gnocchi');
     expect(
-      screen.getByText('Fry the gnocchi in a hot pan until golden on two sides.'),
+      screen.getByText(
+        'Score and season the belly, dry it on a rack, roast until the skin puffs, then slice thick.',
+      ),
     ).toBeOnTheScreen();
     expect(screen.getByText('500 g')).toBeOnTheScreen();
-    expect(screen.getByText('gnocchi')).toBeOnTheScreen();
-    expect(screen.getByText('1 tbsp')).toBeOnTheScreen();
-    expect(screen.getByText('olive oil')).toBeOnTheScreen();
-    expect(screen.queryByText('4 tbsp')).toBeNull();
-    expect(screen.queryByText('sage leaves')).toBeNull();
+    expect(screen.getByText('skin-on pork belly')).toBeOnTheScreen();
+    expect(screen.getByText('1 tsp')).toBeOnTheScreen();
+    expect(screen.getByText('smoked paprika')).toBeOnTheScreen();
+    expect(screen.queryByText('60 ml')).toBeNull();
+    expect(screen.queryByText('cider vinegar')).toBeNull();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
-    expect(screen.getByText('Step 2 of 3')).toBeOnTheScreen();
+    expect(screen.getByText('Step 2 of 5')).toBeOnTheScreen();
     expect(
-      screen.getByText('Add butter and sage and cook until it smells like toffee.'),
+      screen.getByText(
+        'Chop onion, pepper and tomato, cook down with vinegar and sugar, then blend into a jam.',
+      ),
     ).toBeOnTheScreen();
-    expect(screen.getByText('4 tbsp')).toBeOnTheScreen();
-    expect(screen.getByText('sage leaves')).toBeOnTheScreen();
+    expect(screen.getByText('60 ml')).toBeOnTheScreen();
+    expect(screen.getByText('cider vinegar')).toBeOnTheScreen();
     expect(screen.queryByText('500 g')).toBeNull();
-    expect(screen.queryByText('olive oil')).toBeNull();
+    expect(screen.queryByText('smoked paprika')).toBeNull();
   });
 
   it('keeps Back disabled on step 1 and lets Next step advance', async () => {
@@ -139,18 +143,18 @@ describe('Cook', () => {
     expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
-    expect(screen.getByText('Step 2 of 3')).toBeOnTheScreen();
+    expect(screen.getByText('Step 2 of 5')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Back' })).toBeEnabled();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
-    expect(screen.getByText('Step 1 of 3')).toBeOnTheScreen();
+    expect(screen.getByText('Step 1 of 5')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
   });
 
   it('shows Done on the last step, and Done opens the finish view', async () => {
     await renderCook('r-gnocchi');
-    await pressNext(1, 3);
-    expect(screen.getByText('Step 3 of 3')).toBeOnTheScreen();
+    await pressNext(1, 5);
+    expect(screen.getByText('Step 5 of 5')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Next step' })).toBeNull();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
@@ -165,24 +169,24 @@ describe('Cook', () => {
     const replay = screen.getByRole('button', { name: 'Replay this step' });
     expect(replay).toBeOnTheScreen();
     await fireEvent.press(replay);
-    expect(screen.getByText('Step 1 of 3')).toBeOnTheScreen();
+    expect(screen.getByText('Step 1 of 5')).toBeOnTheScreen();
   });
 
   it('records a cook once per person and goes back when you skip', async () => {
     await renderRoutes({ index: () => null, 'cook/[id]': CookScreen });
     await testRouter.push('/cook/r-gnocchi');
-    await screen.findByText('Step 1 of 3');
+    await screen.findByText('Step 1 of 5');
     expect(cookCount('r-gnocchi')).toBe(1);
 
-    await cookToFinish(3, 'Skip');
+    await cookToFinish(5, 'Skip');
     expect(screen).toHavePathname('/');
     await settle();
     expect(cookCount('r-gnocchi')).toBe(2);
     expect(cooks('r-gnocchi').filter((c) => c.name === 'You')).toHaveLength(1);
 
     await testRouter.push('/cook/r-gnocchi');
-    await screen.findByText('Step 1 of 3');
-    await cookToFinish(3, 'Skip');
+    await screen.findByText('Step 1 of 5');
+    await cookToFinish(5, 'Skip');
     expect(screen).toHavePathname('/');
     await settle();
     expect(cookCount('r-gnocchi')).toBe(2);
@@ -197,13 +201,13 @@ describe('Cook', () => {
   it('cooks a paid recipe for a subscriber too', async () => {
     await act(() => useMe.setState({ subscriptions: ['c-kenji'], following: ['c-kenji'] }));
     await renderCook('r-salmon');
-    expect(screen.getByText('Step 1 of 3')).toBeOnTheScreen();
+    expect(screen.getByText('Step 1 of 5')).toBeOnTheScreen();
   });
 
   it('still cooks when signed out', async () => {
     await act(() => useMe.setState({ signedIn: false }));
     await renderCook('r-gnocchi');
-    expect(screen.getByText('Step 1 of 3')).toBeOnTheScreen();
+    expect(screen.getByText('Step 1 of 5')).toBeOnTheScreen();
   });
 });
 
@@ -219,7 +223,7 @@ describe('Cook accessibility', () => {
 
   it('labels every pressable on the finish view', async () => {
     await renderCook('r-gnocchi');
-    await cookToFinish(3, 'Done');
+    await cookToFinish(5, 'Done');
     await screen.findByText('Nice.');
     expectAccessiblePressables();
     expect(screen.getByRole('button', { name: 'Add a photo' })).toBeOnTheScreen();
@@ -265,10 +269,10 @@ describe('Cook edge cases', () => {
   it('records the first cook on a recipe with no cooks yet', async () => {
     await renderRoutes({ index: () => null, 'cook/[id]': CookScreen });
     await testRouter.push('/cook/r-dal');
-    await screen.findByText('Step 1 of 3');
+    await screen.findByText('Step 1 of 4');
     expect(cookCount('r-dal')).toBe(0);
 
-    await cookToFinish(3, 'Skip');
+    await cookToFinish(4, 'Skip');
     expect(screen).toHavePathname('/');
     await settle();
     expect(cookCount('r-dal')).toBe(1);

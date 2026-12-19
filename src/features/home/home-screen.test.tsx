@@ -84,13 +84,13 @@ describe('Home functionality', () => {
     expect(screen.getByText('New on salt')).toBeOnTheScreen();
 
     expect(textIndex('Salt picks')).toBeGreaterThanOrEqual(0);
-    expect(textIndex('Brown butter gnocchi')).toBeGreaterThan(textIndex('Salt picks'));
-    expect(textIndex('Crispy garlic chicken')).toBeGreaterThan(textIndex('Salt picks'));
-    expect(textIndex('New on salt')).toBeGreaterThan(textIndex('Crispy garlic chicken'));
-    expect(textIndex('Charred corn salad')).toBeGreaterThan(textIndex('New on salt'));
-    expect(textIndex('Miso glazed salmon')).toBeGreaterThan(textIndex('New on salt'));
-    expect(textIndex('Weeknight dal')).toBeGreaterThan(textIndex('New on salt'));
-    expect(textIndex('Olive oil cake')).toBeGreaterThan(textIndex('New on salt'));
+    expect(textIndex('Pork belly egg biscuit')).toBeGreaterThan(textIndex('Salt picks'));
+    expect(textIndex('Crispy fried chicken cutlet')).toBeGreaterThan(textIndex('Salt picks'));
+    expect(textIndex('New on salt')).toBeGreaterThan(textIndex('Crispy fried chicken cutlet'));
+    expect(textIndex('Bitterleaf soup')).toBeGreaterThan(textIndex('New on salt'));
+    expect(textIndex('Salt onigiri')).toBeGreaterThan(textIndex('New on salt'));
+    expect(textIndex('No-water keema curry')).toBeGreaterThan(textIndex('New on salt'));
+    expect(textIndex('Tandoor lavash')).toBeGreaterThan(textIndex('New on salt'));
   });
 
   it('marks paid and free recipes, and only picks as Pick', async () => {
@@ -155,14 +155,14 @@ describe('Home functionality', () => {
   it('opens the recipe from its media', async () => {
     await renderHome();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Open Brown butter gnocchi' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Open Pork belly egg biscuit' }));
     expect(screen).toHavePathname('/recipe/r-gnocchi');
   });
 
   it('opens the recipe when the title is tapped', async () => {
     await renderHome();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Brown butter gnocchi' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Pork belly egg biscuit' }));
     expect(screen).toHavePathname('/recipe/r-gnocchi');
   });
 
@@ -257,7 +257,7 @@ describe('Home accessibility', () => {
 
     expect(screen.getByRole('button', { name: 'Search' })).toBeOnTheScreen();
     expect(screen.getAllByRole('button', { name: 'New recipe' })).toHaveLength(2);
-    expect(screen.getByRole('button', { name: 'Open Brown butter gnocchi' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Open Pork belly egg biscuit' })).toBeOnTheScreen();
     expect(screen.getByRole('link', { name: /Theo cooks/ })).toBeOnTheScreen();
     expect(screen.getAllByRole('button', { name: 'Like' })[0]).toBeOnTheScreen();
     expect(screen.getAllByRole('button', { name: 'Save' })[0]).toBeOnTheScreen();
