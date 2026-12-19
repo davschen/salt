@@ -7,7 +7,8 @@ import { gzipSync } from 'node:zlib';
 
 const ROOT = process.cwd();
 const MAX_BUNDLE_BYTES = 1.1 * 1024 * 1024;
-const MAX_DEPENDENCIES = 40;
+// 43 since 2026-12-19: the swipeable tab pager needs react-native-tab-view and its pager view.
+const MAX_DEPENDENCIES = 43;
 
 test('web bundle stays within the gzipped size budget', () => {
   const web = join(ROOT, 'dist', '_expo', 'static', 'js', 'web');

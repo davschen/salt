@@ -17,7 +17,7 @@ const routes = {
   index: ProfileScreen,
   subscriptions: SubscriptionsScreen,
   earnings: EarningsScreen,
-  create: () => null,
+  gallery: () => null,
   'sign-in': () => null,
   'recipe/[id]': () => null,
   'subscribe/[id]': () => null,
@@ -55,10 +55,10 @@ describe('Profile', () => {
     expect(screen.getByRole('button', { name: /^Earnings and payouts/ })).toBeOnTheScreen();
   });
 
-  it('opens /create from the New recipe tile', async () => {
+  it('opens the gallery from the New recipe tile', async () => {
     await renderRoutes(routes);
     await fireEvent.press(await screen.findByRole('button', { name: 'New recipe' }));
-    expect(screen).toHavePathname('/create');
+    expect(screen).toHavePathname('/gallery');
   });
 
   it('opens Subscriptions and Earnings pages', async () => {

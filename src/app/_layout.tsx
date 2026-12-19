@@ -71,8 +71,6 @@ export default function RootLayout() {
               options={{ ...videoHeader, statusBarStyle: 'light' }}
             />
             <Stack.Screen name="cook/[id]" options={{ statusBarStyle: 'light' }} />
-            {/* New recipe comes in from the left, like swiping right from Home. */}
-            <Stack.Screen name="create" options={{ animation: 'slide_from_left' }} />
             {/* Pushed screens use the native header: system back button, serif title. */}
             <Stack.Screen name="search" options={{ ...header, title: 'SEARCH' }} />
             <Stack.Screen name="saves/[id]" options={{ ...header, title: '' }} />

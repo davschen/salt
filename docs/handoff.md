@@ -71,6 +71,13 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): tabs are now a pager (`expo-router/js-top-tabs` + react-native-tab-view /
+  pager-view): the gallery is page 0 (route `(tabs)/gallery`, no tab; `+` navigates to
+  `/gallery`), then Home, Saves, Profile. Our own floating bar uses real Liquid Glass on iOS 26
+  (`GlassView`), blur before. Replaces the native tab bar and the release-only swipe. Native
+  iOS menus (`menu.ios.tsx`, SwiftUI Menu with template PNG icons from `scripts/menu-icons.mjs`).
+  Spacing guides (design system 14). Dependency budget raised to 43.
+
 - 2026-12-19 (Claude): sideways swipes between tabs (`src/lib/tab-swipe.tsx`, a pan that only
   starts once the finger moves sideways; each tab feature exports a `<Name>Tab` wrapper because
   route files must stay single re-exports). Native tabs can't page interactively, so a swipe

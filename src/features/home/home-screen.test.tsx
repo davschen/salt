@@ -35,7 +35,7 @@ const routes = {
   'creator/[id]': () => null,
   'sign-in': () => null,
   search: () => null,
-  create: () => null,
+  gallery: () => null,
 };
 
 const originalCount = SAMPLE_RECIPES.length;
@@ -204,7 +204,7 @@ describe('Home functionality', () => {
     expect(screen.getAllByRole('button', { name: 'Turn sound off' })).toHaveLength(6);
   });
 
-  it('opens create from the end block and from its button', async () => {
+  it('opens the gallery from the end block and from its button', async () => {
     await renderHome();
 
     expect(screen.getByText('Make the next one')).toBeOnTheScreen();
@@ -212,16 +212,16 @@ describe('Home functionality', () => {
     const newRecipe = screen.getAllByRole('button', { name: 'New recipe' });
     expect(newRecipe).toHaveLength(2);
     await fireEvent.press(newRecipe[1]);
-    expect(screen).toHavePathname('/create');
+    expect(screen).toHavePathname('/gallery');
   });
 
-  it('opens create from the Make the next one block', async () => {
+  it('opens the gallery from the Make the next one block', async () => {
     await renderHome();
 
     await fireEvent.press(
       screen.getByRole('button', { name: 'Make the next one: start a new recipe' }),
     );
-    expect(screen).toHavePathname('/create');
+    expect(screen).toHavePathname('/gallery');
   });
 
   it('opens search from the top bar', async () => {

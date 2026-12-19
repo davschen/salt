@@ -6,8 +6,8 @@
 
 # Test info
 
-- Name: e2e/tabs.spec.ts >> profile: top and bottom
-- Location: e2e/tabs.spec.ts:27:1
+- Name: e2e/people.spec.ts >> search: empty hint and results
+- Location: e2e/people.spec.ts:20:1
 
 # Error details
 

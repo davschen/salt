@@ -5,7 +5,7 @@ import { check, open } from './visual';
 test('create: camera roll, chapters, details and details with Paid selected', async ({
   page,
 }, info) => {
-  const errors = await open(page, '/create');
+  const errors = await open(page, '/gallery');
   await expect(page.getByText('Recents')).toBeVisible();
   await check(page, info, 'create-camera-roll', errors);
 

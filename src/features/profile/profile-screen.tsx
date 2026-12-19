@@ -107,7 +107,7 @@ export function ProfileScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="New recipe"
-            onPress={() => router.push('/create')}
+            onPress={() => router.navigate('/gallery')}
             className="w-[33.1%]">
             <View className="aspect-[4/5] w-full items-center justify-center border border-surface-subtle bg-surface">
               <Icon icon={Plus} size={28} tone="muted" />

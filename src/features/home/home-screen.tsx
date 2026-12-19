@@ -23,7 +23,7 @@ export function HomeScreen() {
   const [scrolled, setScrolled] = useState(false);
 
   const guard = useSignedIn();
-  const newRecipe = guard(() => router.push('/create'));
+  const newRecipe = guard(() => router.navigate('/gallery'));
   const sections = data
     ? [
         { title: 'Salt picks', data: data.picks },

@@ -34,12 +34,20 @@ const SAMPLE_ROLL: [number, number][] = [
  * New recipe, step 1: pick the video from your library, newest first, like Instagram and TikTok.
  * The first visit asks for access: with "Limit Access" only the videos you picked show, and
  * Manage changes that selection; with no access you can still choose one video with the system
- * picker. Comes in from the left of Home, so back points right.
+ * picker. Sits to the left of Home in the tab pager, so back points right. `active` is false
+ * until the page is first shown, so the access prompt never appears on launch.
  */
-export function CameraRollScreen() {
+export function CameraRollScreen({
+  onClose,
+  active = true,
+}: {
+  onClose?: () => void;
+  active?: boolean;
+}) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const library = useVideoLibrary(live);
+  const library = useVideoLibrary(live && active);
+  const close = onClose ?? (() => router.back());
   const choose = (clip: Clip) => {
     useDraft.getState().start(clip);
     router.push('/create/chapters');
@@ -98,12 +106,7 @@ export function CameraRollScreen() {
       <View className="flex-row items-center justify-between px-3 pb-2">
         <View className="w-9" />
         <Text variant="label">New recipe</Text>
-        <IconButton
-          icon={ChevronRight}
-          label="Back to Home"
-          iconSize={24}
-          onPress={() => router.back()}
-        />
+        <IconButton icon={ChevronRight} label="Back to Home" iconSize={24} onPress={close} />
       </View>
       {live ? (
         <LibraryGallery library={library} onPick={pick} onChooseOne={browse} />

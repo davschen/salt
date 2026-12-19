@@ -1,1 +1,1 @@
-export { SavesTab as default } from '@/features/saves';
+export { SavesScreen as default } from '@/features/saves';
