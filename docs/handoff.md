@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): **iOS screenshot runs are out until 2027-01-01**: the EAS free plan's monthly iOS builds are used up (every `[shots]` run since da7ba14 says build-failed for that reason, not a code error). Don't add `[shots]` until then, or the owner upgrades EAS. Native libraries added today (react-native-pager-view 9.0.7, expo-glass-effect, @expo/ui) are the versions Expo Go SDK 58 bundles.
+
 - 2026-12-19 (Claude): the full recipe sheet moved from the player to cook mode (`features/cook/recipe-sheet.tsx`, opened by the scroll icon in cook's top bar; picking a step jumps there). The player's bottom row is just Start cooking; the licence credit sits under the creator row.
 
 - 2026-12-19 (Claude): caching (`src/data/cache.ts`: 60 s stale, 24 h kept, feed/recipe/creator
