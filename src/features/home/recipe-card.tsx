@@ -4,7 +4,7 @@ import type { VideoPlayer } from 'expo-video';
 import { useRef, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
-import { useMe, type Recipe } from '@/data';
+import { useMe, usePendingUpload, type Recipe } from '@/data';
 import { timeAgo } from '@/lib/time';
 import { useFollow } from '@/lib/follow-flow';
 import { useNowPlaying } from '@/lib/now-playing';
@@ -14,6 +14,7 @@ import { Avatar, Badge, Button, HeartBurst, Icon, IconButton, Text } from '@/ui'
 
 import { CardMedia } from './card-media';
 import { Mark } from './mark';
+import { UploadingCard } from './uploading-card';
 
 export type RecipeCardProps = {
   recipe: Recipe;
@@ -30,6 +31,11 @@ export type RecipeCardProps = {
 const TITLE_ROOM = Platform.select({ ios: { marginTop: 6, marginBottom: -10 }, default: {} });
 
 export function RecipeCard(p: RecipeCardProps) {
+  const upload = usePendingUpload(p.recipe.id);
+  return upload ? <UploadingCard recipe={p.recipe} upload={upload} /> : <FullCard {...p} />;
+}
+
+function FullCard(p: RecipeCardProps) {
   const r = p.recipe;
   const router = useRouter();
   const guard = useSignedIn();

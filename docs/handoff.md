@@ -71,6 +71,14 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): Publish no longer waits for the upload. `publishRecipe` links a finished
+  upload; a running one is handed off (`handOffUpload` in the draft store → `finishUpload` in
+  `src/data/pending.ts`), which tracks progress, links it with `attachVideo` when it lands and
+  refreshes. Until then the recipe shows only to its creator (`list()` hides video-less recipes
+  from others) as `UploadingCard` on Home (small, faded, progress; Try again on failure) and a
+  faded tile with a bar on Profile. Lives for this run of the app: if the app is killed mid-upload
+  the recipe stays video-less (only its creator sees it) and needs deleting. `ProgressBar` in `@/ui`.
+
 - 2026-12-19 (Claude): Saves collections are cards (owner picked "mosaic"): 2×2 mosaic of the first four recipes' posters, name, count; + New collection as a card.
 
 - 2026-12-19 (Claude): Profile ⋯ moved in line with the name (top padding 52 keeps the name in place); + runs full width inside the margins while you have no recipes. Saves title moved down to the Profile name's height (insets + 68) with its counts in body muted, 4 under it.

@@ -183,3 +183,8 @@ export async function deleteComment(id: string) {
     if (at >= 0) list.splice(at, 1);
   }
 }
+
+/** Sample only: nothing to link (sample recipes have no real video). */
+export async function attachVideo(_recipeId: string, _uploadId: string) {
+  await delay();
+}

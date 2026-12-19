@@ -13,14 +13,14 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
-import { errorText, logEvent, useMe, usePublish } from '@/data';
+import { errorText, finishUpload, logEvent, useMe, usePublish } from '@/data';
 import { Button, ChapterBar, Divider, Icon, IconButton, SampleMedia, Sheet, Text } from '@/ui';
 
 import { chapterAt, chapters as toChapters } from '@/lib/chapters';
 import { parseIngredients } from '@/lib/ingredients';
 import { useClip } from '@/lib/use-clip';
 
-import { uploaded, useDraft } from './draft-store';
+import { handOffUpload, useDraft } from './draft-store';
 
 /** Why Publish is disabled, or ''. */
 function publishReason(title: string, paid: boolean, payoutsReady: boolean): string {
@@ -47,7 +47,6 @@ export function DetailsScreen() {
   const [payoutsSheet, setPayoutsSheet] = useState(false);
   const [payoutsBusy, setPayoutsBusy] = useState(false);
   // Publish waits here while the video finishes uploading.
-  const [waiting, setWaiting] = useState(false);
 
   if (!draft.clip) return null;
   const media = draft.clip;
@@ -63,13 +62,14 @@ export function DetailsScreen() {
       return;
     }
     let published;
+    // Publish at once. A finished upload is linked now; one still running finishes in the
+    // background, and until then the recipe shows (to you) as a small, faded post with its
+    // progress.
+    const finished = useDraft.getState().upload?.id ?? undefined;
     try {
-      setWaiting(true);
       setWhy('');
-      const uploadId = (await uploaded()) ?? undefined;
-      setWaiting(false);
       published = await publish.mutateAsync({
-        uploadId,
+        uploadId: finished,
         title: draft.title,
         description: draft.description,
         access: draft.access,
@@ -83,7 +83,6 @@ export function DetailsScreen() {
         })),
       });
     } catch (e) {
-      setWaiting(false);
       logEvent('error', 'publish', errorText(e));
       const signedOut = e instanceof Error && e.message === 'Sign in first';
       setWhy(
@@ -92,10 +91,12 @@ export function DetailsScreen() {
       if (signedOut) router.push('/sign-in');
       return;
     }
+    const running = finished ? null : handOffUpload();
+    if (running) finishUpload(published.id, running.uri, running.done, running.listen);
     draft.reset();
-    // Land on the new recipe, playing, so the creator sees it exists and can share it.
+    // Land on Home: a finished recipe opens playing; one still uploading shows in the feed.
     router.dismissTo('/');
-    router.push(`/recipe/${published.id}`);
+    if (!running) router.push(`/recipe/${published.id}`);
   };
 
   const input = 'font-body text-body text-text';
@@ -236,18 +237,14 @@ export function DetailsScreen() {
       </ScrollView>
 
       <View className="gap-2 px-5 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
-        {waiting && draft.upload ? (
-          <Text variant="label" tone="muted" className="text-center">
-            Uploading video · {Math.round(draft.upload.progress * 100)}%
-          </Text>
-        ) : why ? (
+        {why ? (
           <Text variant="label" tone="muted" className="text-center">
             {why}
           </Text>
         ) : null}
         <Button
           label="Publish"
-          loading={waiting || publish.isPending}
+          loading={publish.isPending}
           size="lg"
           disabled={Boolean(reason)}
           onPressDisabled={submit}

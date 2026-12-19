@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 
-import { fireEvent, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 
 import { ME, useMe, type Recipe } from '@/data';
 import { SAMPLE_RECIPES } from '@/data/sample';
@@ -319,5 +319,28 @@ describe('Home edge cases', () => {
 
     expect(screen.getByText('1 cooked it')).toBeOnTheScreen();
     expect(screen.getByText('5 cooked it')).toBeOnTheScreen();
+  });
+});
+
+describe('A recipe still uploading', () => {
+  it('shows as a small post with its progress, and Try again when it failed', async () => {
+    const { usePendingUploads } = require('@/data') as typeof import('@/data');
+    await act(async () =>
+      usePendingUploads.setState({
+        byRecipe: { 'r-gnocchi': { progress: 0.42, failed: false, uri: 'file:///x.mp4' } },
+      }),
+    );
+    await renderRoutes(routes, '/');
+    expect(await screen.findByText('Uploading video · 42%')).toBeOnTheScreen();
+    expect(screen.queryByRole('link', { name: 'Open Pork belly egg biscuit' })).toBeNull();
+
+    await act(async () =>
+      usePendingUploads.setState({
+        byRecipe: { 'r-gnocchi': { progress: 0.42, failed: true, uri: 'file:///x.mp4' } },
+      }),
+    );
+    expect(await screen.findByText('Upload failed')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeOnTheScreen();
+    await act(async () => usePendingUploads.setState({ byRecipe: {} }));
   });
 });

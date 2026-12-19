@@ -90,16 +90,18 @@ const recipes = () => db().from('recipes').select(RECIPE).order('posted_at', { a
 
 /** Recipes, with short-lived signed Mux links for those that have a video (intro only if locked). */
 async function list(query: PromiseLike<{ data: unknown; error: { message: string } | null }>) {
-  const rows = must(
-    (await query) as { data: RecipeRow[] | null; error: { message: string } | null },
-  );
+  let rows = must((await query) as { data: RecipeRow[] | null; error: { message: string } | null });
+  // A recipe whose video is still uploading shows only to its creator.
+  const me = (await db().auth.getSession()).data.session?.user.id;
+  rows = rows.filter((r) => r.mux_playback_id || r.creator.id === me);
   const withVideo = rows.filter((r) => r.mux_playback_id).map((r) => r.id);
-  const links = withVideo.length
-    ? await video<Record<string, { stream?: string; poster: string }>>({
-        action: 'play',
-        ids: withVideo,
-      }).catch(() => ({}) as Record<string, { stream?: string; poster: string }>)
-    : {};
+  const links =
+    (withVideo.length
+      ? await video<Record<string, { stream?: string; poster: string }>>({
+          action: 'play',
+          ids: withVideo,
+        }).catch(() => null)
+      : null) ?? ({} as Record<string, { stream?: string; poster: string }>);
   return rows.map((r) => {
     const recipe = toRecipe(r);
     return {
@@ -269,16 +271,14 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
       .from('chapters')
       .insert(input.chapters.map((c, position) => ({ recipe_id: id, position, ...c }))),
   );
-  if (input.uploadId || input.media.uri) {
-    try {
-      const uploadId = input.uploadId ?? (await uploadVideo(input.media.uri!, () => undefined));
-      await video({ action: 'attach', recipeId: id, uploadId });
-    } catch (e) {
-      await db().from('recipes').delete().eq('id', id);
-      throw e;
-    }
-  }
+  // A finished upload is linked now; one still running is linked by `attachVideo` when it lands.
+  if (input.uploadId) await video({ action: 'attach', recipeId: id, uploadId: input.uploadId });
   return getRecipe(id);
+}
+
+/** Links a finished upload to your recipe (for videos still uploading when you published). */
+export async function attachVideo(recipeId: string, uploadId: string) {
+  await video({ action: 'attach', recipeId, uploadId });
 }
 
 /** Changes your recipe's title and description (row-level security allows only your own). */

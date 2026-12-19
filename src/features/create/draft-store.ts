@@ -60,6 +60,8 @@ const blank: Draft = {
 
 /** The recipe being created. Used only by the create feature. */
 let running: { controller: AbortController; done: Promise<string> } | null = null;
+/** Progress listeners for uploads handed off to finish after publishing (see `handOffUpload`). */
+const handedOff = new WeakMap<AbortController, (fraction: number) => void>();
 
 const stopUpload = () => {
   running?.controller.abort();
@@ -76,6 +78,26 @@ export async function uploaded(): Promise<string | null> {
   if (d.upload?.id) return d.upload.id;
   if (!running || d.upload?.failed) d.startUpload();
   return running!.done;
+}
+
+/**
+ * Publishing before the upload finishes: lets the running upload carry on after the draft is
+ * cleared (starting it if it isn't running). Returns the file and the upload's promise, and a
+ * way to listen to its progress; null when there's nothing to upload (sample clips).
+ */
+export function handOffUpload(): {
+  uri: string;
+  done: Promise<string>;
+  listen: (onProgress: (fraction: number) => void) => void;
+} | null {
+  const d = useDraft.getState();
+  const uri = d.clip?.uri;
+  if (!uri) return null;
+  if (!running || d.upload?.failed) d.startUpload();
+  const r = running;
+  if (!r) return null;
+  running = null; // the next draft (or reset) mustn't stop it
+  return { uri, done: r.done, listen: (fn) => handedOff.set(r.controller, fn) };
 }
 
 export const useDraft = create<Draft & Actions>()((set, get) => ({
@@ -100,7 +122,14 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
       }));
     };
     set({ upload: { progress: 0, id: null, failed: false } });
-    const done = uploadVideo(uri, (progress) => mine({ progress }), controller.signal);
+    const done = uploadVideo(
+      uri,
+      (progress) => {
+        mine({ progress });
+        handedOff.get(controller)?.(progress);
+      },
+      controller.signal,
+    );
     running = { controller, done };
     done.then(
       (id) => mine({ id, progress: 1 }),

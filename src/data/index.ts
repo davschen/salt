@@ -33,4 +33,11 @@ export type {
   SearchResults,
 } from './types';
 export { live } from './backend';
+export {
+  finishUpload,
+  retryUpload,
+  usePendingUpload,
+  usePendingUploads,
+  type PendingUpload,
+} from './pending';
 export { errorText, logEvent } from './log';

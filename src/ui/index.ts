@@ -15,6 +15,7 @@ export { IconButton, type IconButtonProps, type IconButtonVariant } from './prim
 export { Skeleton, SkeletonGrid } from './primitives/skeleton';
 export { GRID_GAP, useTileWidth } from './primitives/grid';
 export { HeartBurst } from './primitives/heart-burst';
+export { ProgressBar } from './primitives/progress-bar';
 export { Thumb } from './primitives/thumb';
 export { Menu, type MenuItem, type MenuProps } from './primitives/menu';
 export { MediaTile, type MediaTileProps } from './primitives/media-tile';

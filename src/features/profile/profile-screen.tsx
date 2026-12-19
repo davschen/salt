@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useCreator, useCreatorRecipes, useMe, type Recipe } from '@/data';
+import { useCreator, useCreatorRecipes, useMe, usePendingUpload, type Recipe } from '@/data';
 import { useAppearance } from '@/lib/appearance';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
 import {
@@ -15,6 +15,7 @@ import {
   Divider,
   Icon,
   OnVideo,
+  ProgressBar,
   Text,
   Thumb,
   useTileWidth,
@@ -237,13 +238,23 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function RecipeTile({ recipe, onPress }: { recipe: Recipe; onPress: () => void }) {
   const tile = useTileWidth(3);
+  // Still uploading: faded, with its progress along the bottom; it opens once the video is in.
+  const upload = usePendingUpload(recipe.id);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={recipe.title}
-      onPress={onPress}
+      accessibilityLabel={
+        upload ? `${recipe.title}, ${upload.failed ? 'upload failed' : 'uploading'}` : recipe.title
+      }
+      onPress={upload ? undefined : onPress}
       style={{ width: tile }}>
-      <View className="aspect-[4/5] w-full justify-end overflow-hidden bg-secondary">
+      {upload ? (
+        <View className="absolute inset-x-1.5 bottom-1.5 z-10">
+          <ProgressBar fraction={upload.progress} label={`Uploading ${recipe.title}`} />
+        </View>
+      ) : null}
+      <View
+        className={`aspect-[4/5] w-full justify-end overflow-hidden bg-secondary ${upload ? 'opacity-50' : ''}`}>
         <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
         <OnVideo>
           <Text

@@ -132,7 +132,7 @@ const row = (over: Record<string, unknown> = {}) => ({
   pick: false,
   serves: 4,
   intro: true,
-  mux_playback_id: null as string | null,
+  mux_playback_id: 'p0' as string | null,
   duration: 100,
   hue: 5,
   likes_count: 10,
@@ -208,6 +208,8 @@ describe('getRecipe', () => {
     ]);
 
     fake.reset();
+    // A recipe whose video is still uploading: only its creator gets it.
+    fake.state.session = { data: { session: { user: { id: profile().id } } }, error: null };
     fake.state.query = rows(row({ mux_playback_id: null }));
     const noVideo = await getRecipe('r1');
     expect(noVideo.media.uri).toBeUndefined();
@@ -330,5 +332,13 @@ describe('errors', () => {
 
     fake.state.rpc = { data: null, error: { message: 'boom' } };
     await expect(search('miso')).rejects.toThrow('boom');
+  });
+});
+
+describe('recipes still uploading', () => {
+  it('are hidden from everyone but their creator', async () => {
+    fake.state.query = rows(row({ id: 'r1' }), row({ id: 'r2', mux_playback_id: null }));
+    const feed = await getFeed();
+    expect(feed.latest.map((r) => r.id)).toEqual(['r1']);
   });
 });

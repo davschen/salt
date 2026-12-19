@@ -75,6 +75,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Creator page | done | done |
 | Follow → subscribe drawer | in progress | first pass, owner to review: Follow (Home card, player, creator page) follows at once, then a drawer offers Subscribe · $X/month or Not now (keeps the follow). Only for creators with paid recipes, once per creator per session, never on unfollow |
 | Cook mode | done | done |
+| New recipe: publish while uploading | in progress | first pass, owner to review: Publish is immediate; the post shows to you small and faded with its upload progress until the video is in |
 | New recipe: upload | done | done (real gallery with full or limited access; background upload; first real recipe published with its video) |
 | New recipe: step marker | done | done |
 | Payouts setup | done (Stripe-hosted) | done |

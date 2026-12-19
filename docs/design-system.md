@@ -297,6 +297,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | ChapterBar | 2026-12-12, in `src/ui` | Recipe view, new recipe details |
 | MediaTile | 2026-12-12, in `src/ui` | Saves, creator page |
 | Checkbox | 2026-12-13, in `src/ui` | New recipe steps (intro), Save to folder drawer |
+| ProgressBar | 2026-12-19, in `src/ui` | Uploads still running after publish: Home's uploading card, Profile tiles |
 | HeartBurst | 2026-12-19, in `src/ui` | Liking in the player rail and on feed cards: filled hearts in `like` red shoot left and fade (still with Reduce Motion) |
 | Skeleton, SkeletonGrid | 2026-12-19, in `src/ui` | Loading states: Home feed cards, Saves and collection grids, creator page (breathes; still with Reduce Motion) |
 | Thumb | 2026-12-19, in `src/ui` | A recipe's poster frame from Mux (disk-cached), or the sample stand-in: Saves, collections, creator tiles |
