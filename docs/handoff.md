@@ -75,10 +75,12 @@ Native iPhone screenshots via `[shots]` commits.
   credited via the new `recipes.credit` column, shown under the description in the recipe
   sheet). Videos go to Mux through the one-off `demo-media` function (verify_jwt off, only
   touches the six demo recipes without video; stub it once done) driven by the `media`
-  workflow (`scripts/media/ingest.py`, `call.py`). Mux free plan caps at 10 assets: 7 were
-  abandoned test uploads, so only chicken and gnocchi are on Mux so far. `scripts/demo-media.json`
-  keeps the Mux ids so `seed-sql.ts` re-seeds with video. Pending owner OKs: the in-place DB
-  update of demo text/chapters, and deleting the orphaned Mux uploads.
+  workflow (`scripts/media/ingest.py`, `call.py`). Mux free plan caps at 10 assets: the owner approved
+  deleting 7 abandoned test uploads, and all six demo videos are now on Mux and linked
+  (`scripts/demo-media.json` keeps the ids so `seed-sql.ts` re-seeds with video). `demo-media` is
+  now a 410 stub. Open: every picked-but-unpublished video still leaves a Mux asset behind, so the
+  10-asset cap will fill again (clean up abandoned uploads, or move to a paid Mux plan). Pending:
+  the in-place DB update of demo titles/chapters/credits (needs the owner's Supabase confirm).
 
 - 2026-12-17 (Claude): every upload failed (phone log: NSURLErrorDomain -1 from the Mux upload).
   The gallery gave the uploader the video's place inside the Photos library, which the

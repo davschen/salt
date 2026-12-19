@@ -6,5 +6,21 @@
   "r-gnocchi": {
     "asset": "8WKizfXDkmPAsqn8kmjNfmvGKpDp02l4dZgFCyAdqYV00",
     "playback": "7xKEXrzSxhi1YMcSKNVZtsGGZHk1BEPAMOqnLNt7jeo"
+  },
+  "r-corn": {
+    "asset": "e6pxm00CRVkVvMbS6u6OvF8FYcZw7hIXrlkd00b8RFIw00",
+    "playback": "JKvmlDRcjV3oDg30049uLgQObEVfy02FNawGs01SL02GsYQ"
+  },
+  "r-salmon": {
+    "asset": "MgQ00AVbUAt4oAeWHJ8EGxy2qABugoLGdH9nxJdygE400",
+    "playback": "2YJHsz3fmXyioC46nYEgcIA5wS7w3Bw8SJgpGlnOqzs"
+  },
+  "r-dal": {
+    "asset": "T1xYwWKhXmVctBjpLNoPI0200ctomxCkh7ViZVqnNA00sc",
+    "playback": "ZhuPZ6KU025dx02KUwryraEWz2SpOOCZPdi00jbuYIVKxA"
+  },
+  "r-cake": {
+    "asset": "MJcOeYZL8ml9WTUz2RxwJxaYlzz85CeD6af41JkWI00g",
+    "playback": "z3MssngCkTNTQ2A7Rm5pZnGfy1ZPe01elJhseJ9L2xM00"
   }
 }
