@@ -21,7 +21,8 @@ All matched files use Prettier code style!
 > jest
 
 PASS src/data/me.live.test.ts
-PASS src/features/recipe/player.test.tsx (22.994 s)
+PASS src/features/cook/cook.test.tsx (19.257 s)
+PASS src/features/recipe/player.test.tsx (22.3 s)
   ● Console
 
     console.error
@@ -34,28 +35,27 @@ PASS src/features/recipe/player.test.tsx (22.994 s)
       at node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2573:21
       at Immediate._onImmediate (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2521:29)
 
-PASS src/features/cook/cook.test.tsx (20.061 s)
 PASS src/data/remote.test.ts
 PASS src/features/profile/profile-screen.test.tsx
-PASS src/features/create/create-flow.test.tsx (25.722 s)
+PASS src/features/create/create-flow.test.tsx (25.036 s)
 PASS test/contrast.test.ts
 PASS src/features/creator/creator-screen.test.tsx
 PASS src/features/home/home-screen.test.tsx
-PASS src/features/search/search-screen.test.tsx
 PASS test/design-rules.test.ts
 PASS src/features/auth/sign-in-screen.test.tsx
+PASS src/features/search/search-screen.test.tsx
 PASS src/features/saves/saves-screen.test.tsx
-PASS src/features/subscribe/subscribe-screen.test.tsx
-PASS src/features/creator/follow-flow.test.tsx
 PASS src/features/create/library-gallery.test.tsx
-PASS src/features/create/upload-status.test.tsx
+PASS src/features/creator/follow-flow.test.tsx
+PASS src/features/subscribe/subscribe-screen.test.tsx
 PASS src/features/create/draft-upload.test.ts
+PASS src/features/create/upload-status.test.tsx
 PASS src/features/profile/edit-profile-sheet.test.tsx
 PASS src/lib/chapters.test.ts
-PASS src/features/create/use-video-library.test.ts
 PASS src/lib/ingredients.test.ts
 PASS src/ui/primitives/sheet.test.tsx
 PASS src/data/recipes.test.ts
+PASS src/features/create/use-video-library.test.ts
 PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
 PASS src/ui/primitives/avatar.test.ts
@@ -63,5 +63,5 @@ PASS src/ui/primitives/avatar.test.ts
 Test Suites: 27 passed, 27 total
 Tests:       289 passed, 289 total
 Snapshots:   0 total
-Time:        29.268 s
+Time:        28.217 s
 Ran all test suites.
