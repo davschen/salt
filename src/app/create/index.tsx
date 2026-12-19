@@ -1,1 +1,1 @@
-export { CameraRollScreen as default } from '@/features/create';
+export { CameraRollRoute as default } from '@/features/create';

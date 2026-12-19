@@ -64,6 +64,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Sign up and sign in | done | done |
 | Welcome and sign-in (skippable; actions that need an account reopen it; email, code, name for new accounts) | in progress (prototype: https://claude.ai/artifact/1V5fZB8drnjuTo7nB2xTWM) | not started |
 | Recipe: full-screen video and overview | done | done (rail now bottom-aligned beside the title; share is a paper airplane) |
+| Swipe between tabs | in progress | first pass, owner to review: swipe Home ↔ Saves ↔ Profile; swipe right on Home opens the gallery, swipe left there goes back. Search has none |
 | Recipe: edit and delete your own | in progress | first pass, owner to review: ⋯ on your own recipe → edit title/description, delete (confirm; removes the Mux video). Chapter editing not yet |
 | Recipe: ingredients and steps sheet | done | done |
 | Sign-up wall and paywall | done | done |

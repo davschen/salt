@@ -1,3 +1,4 @@
 export { ProfileScreen } from './profile-screen';
 export { SubscriptionsScreen } from './subscriptions-screen';
 export { EarningsScreen } from './earnings-screen';
+export { ProfileTab } from './profile-tab';

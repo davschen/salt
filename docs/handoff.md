@@ -71,6 +71,12 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): sideways swipes between tabs (`src/lib/tab-swipe.tsx`, a pan that only
+  starts once the finger moves sideways; each tab feature exports a `<Name>Tab` wrapper because
+  route files must stay single re-exports). Native tabs can't page interactively, so a swipe
+  switches tab on release (no drag-along). Home → right swipe pushes the gallery (already slides
+  in from the left); the gallery → left swipe goes back.
+
 - 2026-12-19 (Claude): edit/delete for your own published recipes (⋯ level with the back button,
   only for the creator; `Menu` promoted to `@/ui`; `video` function `delete` action removes the row
   and the Mux asset). Rail moved down beside the title stack; share icon is `Send`. Note: a failed
