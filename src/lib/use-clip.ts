@@ -12,6 +12,7 @@ export type ClipPlayback = {
   duration: number;
   playing: boolean;
   toggle: () => void;
+  play: () => void;
   pause: () => void;
   seek: (t: number) => void;
   /** Move the playhead by a number of seconds (scrubbing). */
@@ -95,6 +96,10 @@ export function useClip(
     if (real) player.pause();
     else setPlaying(false);
   };
+  const play = () => {
+    if (real) player.play();
+    else setPlaying(true);
+  };
   const toggle = () => {
     if (real) {
       if (player.playing) player.pause();
@@ -108,5 +113,15 @@ export function useClip(
     }
   };
 
-  return { player: real ? player : null, time, duration, playing, toggle, pause, seek, seekBy };
+  return {
+    player: real ? player : null,
+    time,
+    duration,
+    playing,
+    toggle,
+    play,
+    pause,
+    seek,
+    seekBy,
+  };
 }

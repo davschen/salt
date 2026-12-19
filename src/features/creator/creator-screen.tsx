@@ -11,8 +11,17 @@ import { Avatar, Badge, Button, Divider, MediaTile, Text } from '@/ui';
  * Creator page: their header and follow/subscribe actions over a two-column grid of their
  * recipes, each opening the recipe page.
  */
-export function CreatorScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+export function CreatorScreen({
+  creatorId,
+  top = 8,
+}: {
+  /** Whose page; defaults to the route's id. */
+  creatorId?: string;
+  /** Space above the header: 8 under a native header, more under a transparent one. */
+  top?: number;
+} = {}) {
+  const params = useLocalSearchParams<{ id: string }>();
+  const id = creatorId ?? params.id;
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const guard = useSignedIn();
@@ -29,7 +38,7 @@ export function CreatorScreen() {
     <ScrollView
       className="bg-background"
       contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-      <View className="gap-3 px-5 pt-2 pb-5">
+      <View className="gap-3 px-5 pb-5" style={{ paddingTop: top }}>
         <Avatar name={creator.name} size="xl" />
         <Text variant="title">{creator.name}</Text>
         {creator.bio ? <Text tone="muted">{creator.bio}</Text> : null}

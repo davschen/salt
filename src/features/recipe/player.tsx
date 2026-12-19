@@ -37,14 +37,14 @@ const MENU_BUTTON_TOP = 7;
  * comments and save, and the recipe and comments in sheets. Paid recipes play their intro free,
  * then ask to subscribe.
  */
-export function Player({ recipe }: { recipe: Recipe }) {
+export function Player({ recipe, active = true }: { recipe: Recipe; active?: boolean }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const guard = useSignedIn();
   const me = useMe();
   const save = useSave();
   const { data: comments = [] } = useComments(recipe.id);
-  const clip = useClip(recipe.media, { autoplay: true });
+  const clip = useClip(recipe.media, { autoplay: active });
   const scrim = useCSSVariable('--color-scrim') as string;
   const [sheet, setSheet] = useState<'recipe' | 'comments' | 'edit' | null>(null);
   const remove = useDeleteRecipe();
@@ -61,6 +61,14 @@ export function Player({ recipe }: { recipe: Recipe }) {
   const locked = !canWatch(recipe, me);
   const previewEnd = parts[1]?.start ?? clip.duration;
   const gated = locked && clip.time >= previewEnd - 0.05;
+
+  // Only the page on screen plays: pause when swiped away, play again when back.
+  const [wasActive, setWasActive] = useState(active);
+  if (active !== wasActive) {
+    setWasActive(active);
+    if (active) clip.play();
+    else clip.pause();
+  }
 
   // Stop at the end of the free intro.
   useEffect(() => {

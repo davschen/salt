@@ -82,6 +82,22 @@ jest.mock('expo-router', () => {
   return { ...actual, Stack };
 });
 
+// The native pager doesn't render in Jest: show only its first page.
+jest.mock('react-native-pager-view', () => {
+  const React = jest.requireActual('react');
+  const { View } = jest.requireActual('react-native');
+  const Pager = ({
+    children,
+    initialPage = 0,
+    style,
+  }: {
+    children: unknown;
+    initialPage?: number;
+    style?: unknown;
+  }) => React.createElement(View, { style }, React.Children.toArray(children)[initialPage] ?? null);
+  return { __esModule: true, default: Pager };
+});
+
 // The native iOS menu (@expo/ui/swift-ui) doesn't render in Jest: the trigger is a button that
 // shows the items as menu items.
 jest.mock('@expo/ui/swift-ui', () => {

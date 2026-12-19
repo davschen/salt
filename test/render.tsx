@@ -24,7 +24,7 @@ function Providers({ children }: { children: ReactNode }) {
 
 /**
  * Renders the app's real routes with Expo Router's test router. Pass the routes a test needs,
- * e.g. { 'recipe/[id]': RecipeScreen, index: () => null }, and the starting URL. Async: await it.
+ * e.g. { 'recipe/[id]': RecipeFeed, index: () => null }, and the starting URL. Async: await it.
  */
 export function renderRoutes(
   routes: Record<string, ComponentType>,

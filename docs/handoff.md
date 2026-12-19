@@ -71,6 +71,12 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): `/recipe/[id]` is now a folder: `_layout` = `RecipePager` (shell; js-top-tabs,
+  no bar) with `index` = `RecipeFeed` (vertical `react-native-pager-view` of the feed, only ±1
+  pages mounted, `Player active`) and `creator` = `NowPlayingCreator` (follows `useNowPlaying`).
+  The stack's back button tint flips per page. Web gets one recipe (`feed-pager.web.tsx`); Jest
+  mocks the pager to its first page.
+
 - 2026-12-19 (Claude): Saves shows real poster frames (`media.poster` from the `play` action, `Thumb` in `@/ui`), a true two-column grid (tiles were `w-1/2` plus a gap, so they wrapped to one column), an empty All state, and New collection with a trailing plus.
 
 - 2026-12-19 (Claude): tabs are now a pager (`expo-router/js-top-tabs` + react-native-tab-view /

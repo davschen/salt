@@ -7,7 +7,7 @@ import { SAMPLE_COMMENTS, SAMPLE_RECIPES } from '@/data/sample';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
-import { RecipeScreen } from './recipe-screen';
+import { RecipeFeed } from './recipe-feed';
 
 jest.mock('lucide-react-native', () => {
   const React = require('react');
@@ -34,7 +34,7 @@ beforeEach(() => {
 });
 
 const routes = {
-  'recipe/[id]': RecipeScreen,
+  'recipe/[id]': RecipeFeed,
   'subscribe/[id]': () => null,
   'cook/[id]': () => null,
   'sign-in': () => null,

@@ -1,1 +1,1 @@
-export { RecipeScreen } from './recipe-screen';
+export { RecipeFeed } from './recipe-feed';

@@ -8,7 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useMe } from '@/data';
 
 import { HomeScreen } from '../home';
-import { RecipeScreen } from '../recipe';
+import { RecipeFeed } from '../recipe';
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { CameraRollScreen } from './camera-roll-screen';
@@ -50,7 +50,7 @@ function ChaptersRoute() {
 
 const routes = {
   index: HomeScreen,
-  'recipe/[id]': RecipeScreen,
+  'recipe/[id]': RecipeFeed,
   'create/index': CameraRollScreen,
   'create/chapters': ChaptersRoute,
   'create/details': DetailsScreen,
