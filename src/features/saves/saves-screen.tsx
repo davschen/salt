@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
-import { Bookmark, ChevronRight, Plus } from 'lucide-react-native';
+import { Bookmark, Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
@@ -10,13 +10,16 @@ import { TAB_BAR_CLEARANCE } from '@/lib/layout';
 import { Button, Divider, Icon, Sheet, SkeletonGrid, Text, Thumb, useTileWidth } from '@/ui';
 
 /**
- * Saves tab: Collections as profile-style rows (name + chevron → collection grid), then All, a
- * strict two-column grid of video thumbnails only. Saving always lands in All; collections group
+ * Saves tab: Collections as cards (a 2×2 mosaic of their recipes, name and count; + New), then
+ * All, a strict two-column grid of video thumbnails only. Saving always lands in All; collections group
  * saves. An empty state explains both when nothing is saved yet.
  */
 export function SavesScreen() {
   const insets = useSafeAreaInsets();
   const tile = useTileWidth(2);
+  const { width: screen } = useWindowDimensions();
+  // Collection cards: two across inside the page margins (20), 12 apart.
+  const card = Math.floor((screen - 40 - 12) / 2);
   const router = useRouter();
   const saved = useMe((m) => m.saved);
   const folders = useMe((m) => m.folders);
@@ -43,26 +46,34 @@ export function SavesScreen() {
         <Empty onBrowse={() => router.navigate('/')} />
       ) : (
         <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CLEARANCE }}>
-          <Text variant="label" tone="muted" className="px-5 pt-4 pb-0.5">
+          <Text variant="label" tone="muted" className="px-5 pt-4 pb-3">
             Collections
           </Text>
-          {folders.map((f, i) => (
-            <View key={f.id}>
-              {i > 0 ? <RowDivider /> : null}
-              <CollectionRow folder={f} onPress={() => router.push(`/saves/${f.id}`)} />
-            </View>
-          ))}
-          {folders.length > 0 ? <RowDivider /> : null}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="New collection"
-            onPress={() => setNaming(true)}
-            className="min-h-14 flex-row items-center gap-3.5 px-5">
-            <Text className="flex-1" tone="muted">
-              New collection
-            </Text>
-            <Icon icon={Plus} size={20} tone="muted" />
-          </Pressable>
+          <View className="flex-row flex-wrap gap-3 px-5 pb-5">
+            {folders.map((f) => (
+              <CollectionCard
+                key={f.id}
+                folder={f}
+                width={card}
+                onPress={() => router.push(`/saves/${f.id}`)}
+              />
+            ))}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="New collection"
+              onPress={() => setNaming(true)}
+              style={{ width: card }}
+              className="gap-2">
+              <View
+                className="items-center justify-center rounded-md border border-surface-subtle bg-surface"
+                style={{ height: card }}>
+                <Icon icon={Plus} size={28} tone="muted" />
+              </View>
+              <Text variant="label" tone="muted">
+                New collection
+              </Text>
+            </Pressable>
+          </View>
 
           <Divider />
           <Text variant="label" tone="muted" className="px-5 pt-4 pb-3">
@@ -95,28 +106,55 @@ export function SavesScreen() {
   );
 }
 
-/** Profile-style row: collection name, optional count, chevron. */
-function CollectionRow({ folder, onPress }: { folder: Folder; onPress: () => void }) {
+/**
+ * A collection as a card: a square cover of up to four of its recipes' frames (a 2×2 mosaic;
+ * empty slots show the plain fill), then its name and count.
+ */
+function CollectionCard({
+  folder,
+  width,
+  onPress,
+}: {
+  folder: Folder;
+  width: number;
+  onPress: () => void;
+}) {
+  const { data: recipes = [] } = useRecipes(folder.recipes.slice(0, 4));
   const n = folder.recipes.length;
   const countLabel = `${n} ${n === 1 ? 'recipe' : 'recipes'}`;
+  const half = (width - 2) / 2;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${folder.name}, ${countLabel}`}
       onPress={onPress}
-      className="min-h-14 flex-row items-center gap-3.5 px-5">
-      <Text className="flex-1" numberOfLines={1}>
-        {folder.name}
-      </Text>
-      <Text tone="subtle">{countLabel}</Text>
-      <Icon icon={ChevronRight} size={20} />
+      style={{ width }}
+      className="gap-2">
+      <View
+        className="flex-row flex-wrap gap-0.5 overflow-hidden rounded-md bg-secondary"
+        style={{ height: width }}>
+        {[0, 1, 2, 3].map((i) => {
+          const r = recipes[i];
+          return (
+            <View
+              key={i}
+              className="overflow-hidden bg-secondary"
+              style={{ width: half, height: half }}>
+              {r ? <Thumb poster={r.media.poster} hue={r.media.hue} /> : null}
+            </View>
+          );
+        })}
+      </View>
+      <View className="gap-0.5">
+        <Text variant="label" numberOfLines={1}>
+          {folder.name}
+        </Text>
+        <Text variant="caption" tone="subtle">
+          {countLabel}
+        </Text>
+      </View>
     </Pressable>
   );
-}
-
-/** Between collection rows: subtle, inset like profile. */
-function RowDivider() {
-  return <View className="mx-5 h-px bg-background-subtle" />;
 }
 
 /** All, before anything is saved (collections exist but are empty). */
