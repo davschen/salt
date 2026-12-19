@@ -18,6 +18,7 @@ export const TONE_VAR: Record<TextTone, string> = {
   muted: '--color-text-muted',
   subtle: '--color-text-subtle',
   danger: '--color-danger',
+  like: '--color-like',
   'on-action': '--color-on-action',
   'on-secondary': '--color-on-secondary',
   'on-glass': '--color-on-glass',

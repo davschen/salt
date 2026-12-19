@@ -1,5 +1,6 @@
 import { Bookmark, CookingPot, Heart, Lock, LockOpen, Volume2, VolumeX } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
 import { useMe, type Recipe } from '@/data';
@@ -7,7 +8,7 @@ import { timeAgo } from '@/lib/time';
 import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
 import { openSaveDrawer, useSave } from '@/lib/save-flow';
-import { Avatar, Badge, Button, Icon, IconButton, Text } from '@/ui';
+import { Avatar, Badge, Button, HeartBurst, Icon, IconButton, Text } from '@/ui';
 
 import { CardMedia } from './card-media';
 import { Mark } from './mark';
@@ -36,6 +37,7 @@ export function RecipeCard(p: RecipeCardProps) {
   const liked = me.liked.includes(r.id);
   const saved = me.saved.includes(r.id);
   const following = me.following.includes(r.creator.id);
+  const [hearts, setHearts] = useState(0);
   const open = () => router.push(`/recipe/${r.id}`);
   return (
     <View>
@@ -102,10 +104,16 @@ export function RecipeCard(p: RecipeCardProps) {
             accessibilityRole="button"
             accessibilityLabel={liked ? 'Unlike' : 'Like'}
             accessibilityState={{ selected: liked }}
-            onPress={guard(() => me.toggle('liked', r.id))}
+            onPress={guard(() => {
+              if (!liked) setHearts((n) => n + 1);
+              me.toggle('liked', r.id);
+            })}
             hitSlop={4}
             className="h-11 min-w-11 flex-row items-center gap-1.5">
-            <Icon icon={Heart} size={28} filled={liked} />
+            <View>
+              <Icon icon={Heart} size={28} filled={liked} tone={liked ? 'like' : 'text'} />
+              <HeartBurst fire={hearts} />
+            </View>
             <Text variant="label" className="font-body-strong">
               {r.likes + (liked ? 1 : 0)}
             </Text>

@@ -1,7 +1,8 @@
 import type { LucideIcon } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Icon, Text } from '@/ui';
+import { Icon, Text, type TextTone } from '@/ui';
 
 /** A side-rail action on video: a bare 28 glyph in a 44 target over its count; on (liked, saved) the glyph fills. */
 export function RailAction({
@@ -11,6 +12,8 @@ export function RailAction({
   on = false,
   onPress,
   onLongPress,
+  onTone,
+  overlay,
 }: {
   icon: LucideIcon;
   label: string;
@@ -19,6 +22,10 @@ export function RailAction({
   on?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
+  /** The glyph's colour when on (the liked heart is `like` red). */
+  onTone?: TextTone;
+  /** Drawn over the glyph (the like's burst of hearts). */
+  overlay?: ReactNode;
 }) {
   return (
     <Pressable
@@ -30,7 +37,8 @@ export function RailAction({
       className="items-center gap-1">
       {/* Bare glyph on video, 44 across, with a shadow that follows the shape. */}
       <View className="h-11 w-11 items-center justify-center">
-        <Icon icon={icon} size={28} filled={on} shadow />
+        <Icon icon={icon} size={28} filled={on} tone={on && onTone ? onTone : 'text'} shadow />
+        {overlay}
       </View>
       {count === undefined ? null : (
         <Text variant="caption" className="font-label">

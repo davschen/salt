@@ -21,7 +21,18 @@ import { chapterAt, chapters } from '@/lib/chapters';
 import { useClip } from '@/lib/use-clip';
 import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { Avatar, Button, ChapterBar, Icon, Menu, OnVideo, SampleMedia, Text, Thumb } from '@/ui';
+import {
+  Avatar,
+  Button,
+  ChapterBar,
+  HeartBurst,
+  Icon,
+  Menu,
+  OnVideo,
+  SampleMedia,
+  Text,
+  Thumb,
+} from '@/ui';
 
 import { CommentsSheet } from './comments-sheet';
 import { EditRecipeSheet } from './edit-recipe-sheet';
@@ -50,6 +61,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
   const [barWidth, setBarWidth] = useState(1);
   const [showing, setShowing] = useState(false);
   const [fullStep, setFullStep] = useState(false);
+  const [hearts, setHearts] = useState(0);
 
   const parts = chapters(
     recipe.chapters.map((c) => c.start),
@@ -206,7 +218,12 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                       label={liked ? 'Unlike' : 'Like'}
                       count={recipe.likes + (liked ? 1 : 0)}
                       on={liked}
-                      onPress={guard(() => me.toggle('liked', recipe.id))}
+                      onTone="like"
+                      overlay={<HeartBurst fire={hearts} />}
+                      onPress={guard(() => {
+                        if (!liked) setHearts((n) => n + 1);
+                        me.toggle('liked', recipe.id);
+                      })}
                     />
                     <RailAction
                       icon={MessageCircle}
