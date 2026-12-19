@@ -71,6 +71,11 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): edit/delete for your own published recipes (⋯ level with the back button,
+  only for the creator; `Menu` promoted to `@/ui`; `video` function `delete` action removes the row
+  and the Mux asset). Rail moved down beside the title stack; share icon is `Send`. Note: a failed
+  publish still deletes the recipe row but leaves its Mux asset (see the 10-asset cap).
+
 - 2026-12-19 (Claude): demo recipes rewritten around six real Commons clips (CC BY / BY-SA,
   credited via the new `recipes.credit` column, shown under the description in the recipe
   sheet). Videos go to Mux through the one-off `demo-media` function (verify_jwt off, only

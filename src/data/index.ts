@@ -7,6 +7,8 @@ export {
   useFeed,
   useMarkCooked,
   usePublish,
+  useUpdateRecipe,
+  useDeleteRecipe,
   uploadVideo,
   useRecipe,
   useRecipes,

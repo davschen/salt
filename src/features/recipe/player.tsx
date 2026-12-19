@@ -2,22 +2,34 @@ import { openSaveDrawer, useSave } from '@/lib/save-flow';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { VideoView } from 'expo-video';
-import { Bookmark, Heart, MessageCircle, Play, Share2 } from 'lucide-react-native';
+import { Bookmark, Heart, MessageCircle, Pencil, Play, Send, Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Pressable, Share, View } from 'react-native';
+import { Alert, Pressable, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
-import { canWatch, useComments, useMe, type Recipe } from '@/data';
+import {
+  canWatch,
+  errorText,
+  logEvent,
+  useComments,
+  useDeleteRecipe,
+  useMe,
+  type Recipe,
+} from '@/data';
 import { chapterAt, chapters } from '@/lib/chapters';
 import { useClip } from '@/lib/use-clip';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { Avatar, Button, ChapterBar, Icon, OnVideo, SampleMedia, Text } from '@/ui';
+import { Avatar, Button, ChapterBar, Icon, Menu, OnVideo, SampleMedia, Text } from '@/ui';
 
 import { CommentsSheet } from './comments-sheet';
+import { EditRecipeSheet } from './edit-recipe-sheet';
 import { Paywall } from './paywall';
 import { RailAction } from './rail-action';
 import { RecipeSheet } from './recipe-sheet';
+
+/** The ⋯ on your own recipe sits level with the native back button (centred in a 44 bar). */
+const MENU_BUTTON_TOP = 7;
 
 /**
  * A recipe is its video; the words ride on top. Full-screen player (always the dark token set)
@@ -34,7 +46,9 @@ export function Player({ recipe }: { recipe: Recipe }) {
   const { data: comments = [] } = useComments(recipe.id);
   const clip = useClip(recipe.media, { autoplay: true });
   const scrim = useCSSVariable('--color-scrim') as string;
-  const [sheet, setSheet] = useState<'recipe' | 'comments' | null>(null);
+  const [sheet, setSheet] = useState<'recipe' | 'comments' | 'edit' | null>(null);
+  const remove = useDeleteRecipe();
+  const mine = Boolean(me.id) && recipe.creator.id === me.id;
   const [barWidth, setBarWidth] = useState(1);
 
   const parts = chapters(
@@ -57,6 +71,26 @@ export function Player({ recipe }: { recipe: Recipe }) {
   const saved = me.saved.includes(recipe.id);
   const following = me.following.includes(recipe.creator.id);
   const subscribe = guard(() => router.push(`/subscribe/${recipe.creator.id}`));
+  const confirmDelete = () =>
+    Alert.alert(
+      'Delete this recipe?',
+      'The video, chapters, likes and comments go with it. This can’t be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () =>
+            remove.mutate(recipe.id, {
+              onSuccess: () => (router.canGoBack() ? router.back() : router.replace('/')),
+              onError: (e) => {
+                logEvent('error', 'recipe', `delete failed: ${errorText(e)}`);
+                Alert.alert('Couldn’t delete', 'Check your connection and try again.');
+              },
+            }),
+        },
+      ],
+    );
   const seek = (t: number) => {
     clip.seek(locked ? Math.min(t, previewEnd - 0.1) : t);
     setSheet(null);
@@ -99,74 +133,81 @@ export function Player({ recipe }: { recipe: Recipe }) {
           {/* While the paywall is up, only the video and the way back stay. */}
           {gated ? null : (
             <>
-              <View className="absolute right-4 gap-4" style={{ bottom: insets.bottom + 292 }}>
-                <RailAction
-                  icon={Heart}
-                  label={liked ? 'Unlike' : 'Like'}
-                  count={recipe.likes + (liked ? 1 : 0)}
-                  on={liked}
-                  onPress={guard(() => me.toggle('liked', recipe.id))}
-                />
-                <RailAction
-                  icon={MessageCircle}
-                  label="Comments"
-                  count={comments.length}
-                  onPress={() => setSheet('comments')}
-                />
-                <RailAction
-                  icon={Bookmark}
-                  label={saved ? 'Unsave' : 'Save'}
-                  count={recipe.saves + (saved ? 1 : 0)}
-                  on={saved}
-                  onPress={guard(() => save(recipe.id))}
-                  onLongPress={guard(() => openSaveDrawer(recipe.id))}
-                />
-                {/* The share sheet; the link joins the message once recipe web pages exist. */}
-                <RailAction
-                  icon={Share2}
-                  label="Share"
-                  onPress={() =>
-                    Share.share({ message: `${recipe.title} by ${recipe.creator.name} on salt` })
-                  }
-                />
-              </View>
-
               <View
                 className="absolute inset-x-0 bottom-0 gap-3.5 px-5"
                 style={{ paddingBottom: insets.bottom + 16 }}>
-                <View className="gap-2 pr-16">
-                  <View className="flex-row items-center gap-2.5">
-                    <Pressable
-                      accessibilityRole="link"
-                      accessibilityLabel={`${recipe.creator.name}'s page`}
-                      onPress={() => router.push(`/creator/${recipe.creator.id}`)}
-                      className="shrink flex-row items-center gap-2.5">
-                      <Avatar name={recipe.creator.name} size="sm" />
-                      <Text variant="label" numberOfLines={1} className="shrink">
-                        {recipe.creator.name}
-                      </Text>
-                    </Pressable>
-                    {recipe.creator.id === me.id ||
-                    me.subscriptions.includes(recipe.creator.id) ? null : (
-                      <Button
-                        size="sm"
-                        label={following ? 'Following' : 'Follow'}
-                        accessibilityState={{ selected: following }}
-                        variant={following ? 'primary' : 'secondary'}
-                        onPress={guard(() => me.toggle('following', recipe.creator.id))}
-                      />
-                    )}
-                  </View>
-                  <Text variant="title">{recipe.title}</Text>
-                </View>
+                {/* The title stack, with the like/comment/save/share rail beside it, both ending
+                    at the chapter bar. */}
+                <View className="flex-row items-end gap-3">
+                  <View className="flex-1 gap-3.5">
+                    <View className="gap-2">
+                      <View className="flex-row items-center gap-2.5">
+                        <Pressable
+                          accessibilityRole="link"
+                          accessibilityLabel={`${recipe.creator.name}'s page`}
+                          onPress={() => router.push(`/creator/${recipe.creator.id}`)}
+                          className="shrink flex-row items-center gap-2.5">
+                          <Avatar name={recipe.creator.name} size="sm" />
+                          <Text variant="label" numberOfLines={1} className="shrink">
+                            {recipe.creator.name}
+                          </Text>
+                        </Pressable>
+                        {recipe.creator.id === me.id ||
+                        me.subscriptions.includes(recipe.creator.id) ? null : (
+                          <Button
+                            size="sm"
+                            label={following ? 'Following' : 'Follow'}
+                            accessibilityState={{ selected: following }}
+                            variant={following ? 'primary' : 'secondary'}
+                            onPress={guard(() => me.toggle('following', recipe.creator.id))}
+                          />
+                        )}
+                      </View>
+                      <Text variant="title">{recipe.title}</Text>
+                    </View>
 
-                <View className="min-h-18" accessibilityLiveRegion="polite">
-                  <Text variant="caption" tone="muted" className="font-label">
-                    {part?.name}
-                  </Text>
-                  <Text variant="subheading" numberOfLines={2}>
-                    {recipe.chapters[current]?.text}
-                  </Text>
+                    <View className="min-h-18" accessibilityLiveRegion="polite">
+                      <Text variant="caption" tone="muted" className="font-label">
+                        {part?.name}
+                      </Text>
+                      <Text variant="subheading" numberOfLines={2}>
+                        {recipe.chapters[current]?.text}
+                      </Text>
+                    </View>
+                  </View>
+                  <View className="gap-4">
+                    <RailAction
+                      icon={Heart}
+                      label={liked ? 'Unlike' : 'Like'}
+                      count={recipe.likes + (liked ? 1 : 0)}
+                      on={liked}
+                      onPress={guard(() => me.toggle('liked', recipe.id))}
+                    />
+                    <RailAction
+                      icon={MessageCircle}
+                      label="Comments"
+                      count={comments.length}
+                      onPress={() => setSheet('comments')}
+                    />
+                    <RailAction
+                      icon={Bookmark}
+                      label={saved ? 'Unsave' : 'Save'}
+                      count={recipe.saves + (saved ? 1 : 0)}
+                      on={saved}
+                      onPress={guard(() => save(recipe.id))}
+                      onLongPress={guard(() => openSaveDrawer(recipe.id))}
+                    />
+                    {/* The share sheet; the link joins the message once recipe web pages exist. */}
+                    <RailAction
+                      icon={Send}
+                      label="Share"
+                      onPress={() =>
+                        Share.share({
+                          message: `${recipe.title} by ${recipe.creator.name} on salt`,
+                        })
+                      }
+                    />
+                  </View>
                 </View>
 
                 <Pressable
@@ -208,6 +249,21 @@ export function Player({ recipe }: { recipe: Recipe }) {
             </>
           )}
 
+          {/* Your own recipe: edit or delete it, level with the back button. */}
+          {mine ? (
+            <View className="absolute right-4" style={{ top: insets.top + MENU_BUTTON_TOP }}>
+              <Menu
+                variant="glass"
+                label="Recipe options"
+                top={MENU_BUTTON_TOP + 30 + 8}
+                items={[
+                  { icon: Pencil, label: 'Edit details', onPress: () => setSheet('edit') },
+                  { icon: Trash2, label: 'Delete recipe', tone: 'danger', onPress: confirmDelete },
+                ]}
+              />
+            </View>
+          ) : null}
+
           {gated ? (
             <Paywall
               creator={recipe.creator}
@@ -230,6 +286,9 @@ export function Player({ recipe }: { recipe: Recipe }) {
         onClose={() => setSheet(null)}
         onSeek={seek}
       />
+      {mine ? (
+        <EditRecipeSheet recipe={recipe} open={sheet === 'edit'} onClose={() => setSheet(null)} />
+      ) : null}
       <CommentsSheet
         recipeId={recipe.id}
         open={sheet === 'comments'}

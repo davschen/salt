@@ -3,6 +3,7 @@
 //   attach            { recipeId, uploadId } → { ok }: links the finished upload to your recipe.
 //   play              { ids } → { [recipeId]: { stream, poster } }: short-lived signed links.
 //                     Full video if you may watch it; otherwise the intro only, enforced by Mux.
+//   delete            { recipeId } → { ok }: removes your recipe and its video on Mux.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import Mux from 'npm:@mux/mux-node@15';
 
@@ -47,7 +48,11 @@ Deno.serve(async (req) => {
       if (!user) return json({ error: 'Sign in first' }, 401);
       const upload = await mux.video.uploads.create({
         cors_origin: '*',
-        new_asset_settings: { playback_policy: ['signed'], passthrough: user.id, video_quality: 'basic' },
+        new_asset_settings: {
+          playback_policy: ['signed'],
+          passthrough: user.id,
+          video_quality: 'basic',
+        },
       });
       return json({ id: upload.id, url: upload.url });
     }
@@ -55,7 +60,11 @@ Deno.serve(async (req) => {
     if (body.action === 'attach') {
       if (!user) return json({ error: 'Sign in first' }, 401);
       const { recipeId, uploadId } = body;
-      const { data: recipe } = await admin.from('recipes').select('creator_id').eq('id', recipeId).maybeSingle();
+      const { data: recipe } = await admin
+        .from('recipes')
+        .select('creator_id')
+        .eq('id', recipeId)
+        .maybeSingle();
       if (!recipe || recipe.creator_id !== user.id) {
         console.warn('attach: recipe', recipeId, recipe ? 'owned by someone else' : 'not found');
         return json({ error: 'Not your recipe' }, 403);
@@ -81,11 +90,33 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
+    if (body.action === 'delete') {
+      if (!user) return json({ error: 'Sign in first' }, 401);
+      const { data: recipe } = await admin
+        .from('recipes')
+        .select('creator_id, mux_asset_id')
+        .eq('id', body.recipeId)
+        .maybeSingle();
+      if (!recipe || recipe.creator_id !== user.id) return json({ error: 'Not your recipe' }, 403);
+      const { error } = await admin.from('recipes').delete().eq('id', body.recipeId);
+      if (error) throw error;
+      // The recipe is gone either way; a video Mux can't delete now only takes up space.
+      if (recipe.mux_asset_id) {
+        await mux.video.assets
+          .delete(recipe.mux_asset_id)
+          .catch((e) => console.error('delete asset', e));
+      }
+      return json({ ok: true });
+    }
+
     if (body.action === 'play') {
       const ids: string[] = Array.isArray(body.ids) ? body.ids.slice(0, 100) : [];
       if (!ids.length) return json({});
       const [{ data: rows }, { data: full }] = await Promise.all([
-        admin.from('recipes').select('id,creator_id,intro,mux_playback_id,chapters(position,start)').in('id', ids),
+        admin
+          .from('recipes')
+          .select('id,creator_id,intro,mux_playback_id,chapters(position,start)')
+          .in('id', ids),
         asCaller.rpc('watchable', { ids }),
       ]);
       const open = new Set((full ?? []) as string[]);
@@ -99,9 +130,17 @@ Deno.serve(async (req) => {
         };
         // Locked: the intro only (it ends where step 1 starts). No intro, no free preview.
         const introEnd = r.chapters.find((c) => c.position === 1)?.start;
-        const params = open.has(r.id) ? undefined : r.intro && introEnd ? { asset_end_time: String(introEnd) } : null;
+        const params = open.has(r.id)
+          ? undefined
+          : r.intro && introEnd
+            ? { asset_end_time: String(introEnd) }
+            : null;
         if (params !== null) {
-          const token = await mux.jwt.signPlaybackId(pid, { type: 'video', expiration: '6h', params });
+          const token = await mux.jwt.signPlaybackId(pid, {
+            type: 'video',
+            expiration: '6h',
+            params,
+          });
           entry.stream = `https://stream.mux.com/${pid}.m3u8?token=${token}`;
         }
         out[r.id] = entry;

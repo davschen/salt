@@ -154,3 +154,22 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
   SAMPLE_COOKS[recipe.id] = [];
   return recipe;
 }
+
+/** Sample only: changes a recipe's title and description. */
+export async function updateRecipe(input: { id: string; title: string; description: string }) {
+  await delay();
+  const recipe = SAMPLE_RECIPES.find((r) => r.id === input.id);
+  if (recipe) {
+    recipe.title = input.title.trim();
+    recipe.description = input.description.trim();
+  }
+}
+
+/** Sample only: removes a recipe with its cooks and comments. */
+export async function deleteRecipe(id: string) {
+  await delay();
+  const at = SAMPLE_RECIPES.findIndex((r) => r.id === id);
+  if (at >= 0) SAMPLE_RECIPES.splice(at, 1);
+  delete SAMPLE_COOKS[id];
+  delete SAMPLE_COMMENTS[id];
+}

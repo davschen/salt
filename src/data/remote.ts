@@ -265,3 +265,18 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
   }
   return getRecipe(id);
 }
+
+/** Changes your recipe's title and description (row-level security allows only your own). */
+export async function updateRecipe(input: { id: string; title: string; description: string }) {
+  must(
+    await db()
+      .from('recipes')
+      .update({ title: input.title.trim(), description: input.description.trim() })
+      .eq('id', input.id),
+  );
+}
+
+/** Deletes your recipe and its video on Mux (the server checks it's yours). */
+export async function deleteRecipe(id: string) {
+  await video({ action: 'delete', recipeId: id });
+}

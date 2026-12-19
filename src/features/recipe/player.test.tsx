@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 
-import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 
 import { useMe } from '@/data';
 import { SAMPLE_COMMENTS, SAMPLE_RECIPES } from '@/data/sample';
@@ -289,5 +289,57 @@ describe('Recipe edge cases', () => {
     await screen.findByText('Crispy fried chicken cutlet');
     await fireEvent.press(screen.getByRole('button', { name: 'Comments' }));
     expect(await screen.findByText('3 comments')).toBeOnTheScreen();
+  });
+});
+
+describe('Your own recipe', () => {
+  const asTheo = () => act(() => useMe.setState({ id: 'c-theo' }));
+
+  it('shows the options button only to the recipe’s creator', async () => {
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    await screen.findByText('Pork belly egg biscuit');
+    expect(screen.queryByRole('button', { name: 'Recipe options' })).toBeNull();
+  });
+
+  it('edits the title and description', async () => {
+    await asTheo();
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    await screen.findByText('Pork belly egg biscuit');
+    await fireEvent.press(screen.getByRole('button', { name: 'Recipe options' }));
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Edit details' }));
+    await fireEvent.changeText(screen.getByLabelText('Title'), 'Breakfast biscuit');
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Save' }).at(-1)!);
+    expect(await screen.findByText('Breakfast biscuit')).toBeOnTheScreen();
+    expect(SAMPLE_RECIPES.find((r) => r.id === 'r-gnocchi')?.title).toBe('Breakfast biscuit');
+  });
+
+  it('won’t save an empty title', async () => {
+    await asTheo();
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    await screen.findByText('Pork belly egg biscuit');
+    await fireEvent.press(screen.getByRole('button', { name: 'Recipe options' }));
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Edit details' }));
+    await fireEvent.changeText(screen.getByLabelText('Title'), '  ');
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Save' }).at(-1)!);
+    expect(screen.getByText('Add a title first')).toBeOnTheScreen();
+  });
+
+  it('deletes the recipe after you confirm', async () => {
+    const { Alert } = require('react-native') as typeof import('react-native');
+    const alert = jest.spyOn(Alert, 'alert');
+    await asTheo();
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    await screen.findByText('Pork belly egg biscuit');
+    await fireEvent.press(screen.getByRole('button', { name: 'Recipe options' }));
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Delete recipe' }));
+    expect(alert).toHaveBeenCalledWith(
+      'Delete this recipe?',
+      expect.any(String),
+      expect.any(Array),
+    );
+    const buttons = alert.mock.calls[0][2] as { text: string; onPress?: () => void }[];
+    act(() => buttons.find((b) => b.text === 'Delete')?.onPress?.());
+    await waitFor(() => expect(SAMPLE_RECIPES.some((r) => r.id === 'r-gnocchi')).toBe(false));
+    alert.mockRestore();
   });
 });
