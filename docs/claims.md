@@ -10,3 +10,4 @@ Pushes that change only this file don't publish to Expo or run checks.
 
 | Agent | Area and paths | Branch | Started (Pacific) |
 |---|---|---|---|
+| Claude | Follow drawer: src/lib/follow-flow.ts, src/features/creator, Follow buttons in home/recipe | feature/backend | 2026-12-19 12:35 |
