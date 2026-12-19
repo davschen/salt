@@ -308,6 +308,16 @@ rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avat
 (10 on the icon side, 12 otherwise). Variants: Paid (`glass`), Free (`glass-dark`), Pick
 (`glass`, with the claw mark).
 
+### 14. Spacing guides (2026-12-19)
+One rhythm per surface, so gaps never drift screen to screen.
+- **Home feed.** Every card and every section ends with 48 (`pb-12`); no extra gap between
+  sections (the sticky header separates them). Inside a card: 8 from the media to the creator
+  row, then 4 between rows (`gap-1`). Creator and action rows are 44 tall, the tap target.
+- **On video (recipe player).** The bottom stack is 12 between every block (`gap-3`): title,
+  chapter line, creator row, chapter bar, actions. Inside the chapter line (chapter name over
+  its text) 4 (`gap-1`). The rail (like, comments, save, share) sits beside the title and
+  chapter line, bottom-aligned, 16 apart.
+
 ## Setup plan (when we start)
 1. Brand basics: done (see Brand direction and Atoms).
 2. Done: Expo app (SDK 58) with Uniwind; atoms defined as tokens in `src/global.css`.

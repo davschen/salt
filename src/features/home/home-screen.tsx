@@ -50,8 +50,9 @@ export function HomeScreen() {
             <Divider />
           </View>
         )}
-        renderItem={({ item, index }) => (
-          <View style={{ paddingTop: index === 0 ? 0 : 40, paddingBottom: 48 }}>
+        // Spacing on Home (design system 14): every card and section ends with the same 48.
+        renderItem={({ item }) => (
+          <View className="pb-12">
             <RecipeCard
               recipe={item}
               muted={muted}
@@ -60,9 +61,6 @@ export function HomeScreen() {
             />
           </View>
         )}
-        renderSectionFooter={({ section }) =>
-          section === sections[sections.length - 1] ? null : <View className="h-18" />
-        }
         ListFooterComponent={data ? <EndCap onNew={newRecipe} /> : undefined}
       />
       <CookedSheet recipe={cooksFor} onClose={() => setCooksFor(null)} />

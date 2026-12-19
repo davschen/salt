@@ -134,39 +134,15 @@ export function Player({ recipe }: { recipe: Recipe }) {
           {gated ? null : (
             <>
               <View
-                className="absolute inset-x-0 bottom-0 gap-3.5 px-5"
+                className="absolute inset-x-0 bottom-0 gap-3 px-5"
                 style={{ paddingBottom: insets.bottom + 16 }}>
-                {/* The title stack, with the like/comment/save/share rail beside it, both ending
-                    at the chapter bar. */}
+                {/* Spacing on video (design system 14): 12 between every block of this stack;
+                    4 inside the chapter line. The rail sits beside the title and chapter line. */}
                 <View className="flex-row items-end gap-3">
-                  <View className="flex-1 gap-3.5">
-                    <View className="gap-2">
-                      <View className="flex-row items-center gap-2.5">
-                        <Pressable
-                          accessibilityRole="link"
-                          accessibilityLabel={`${recipe.creator.name}'s page`}
-                          onPress={() => router.push(`/creator/${recipe.creator.id}`)}
-                          className="shrink flex-row items-center gap-2.5">
-                          <Avatar name={recipe.creator.name} size="sm" />
-                          <Text variant="label" numberOfLines={1} className="shrink">
-                            {recipe.creator.name}
-                          </Text>
-                        </Pressable>
-                        {recipe.creator.id === me.id ||
-                        me.subscriptions.includes(recipe.creator.id) ? null : (
-                          <Button
-                            size="sm"
-                            label={following ? 'Following' : 'Follow'}
-                            accessibilityState={{ selected: following }}
-                            variant={following ? 'primary' : 'secondary'}
-                            onPress={guard(() => me.toggle('following', recipe.creator.id))}
-                          />
-                        )}
-                      </View>
-                      <Text variant="title">{recipe.title}</Text>
-                    </View>
+                  <View className="flex-1 gap-3">
+                    <Text variant="title">{recipe.title}</Text>
 
-                    <View className="min-h-18" accessibilityLiveRegion="polite">
+                    <View className="min-h-16 gap-1" accessibilityLiveRegion="polite">
                       <Text variant="caption" tone="muted" className="font-label">
                         {part?.name}
                       </Text>
@@ -208,6 +184,29 @@ export function Player({ recipe }: { recipe: Recipe }) {
                       }
                     />
                   </View>
+                </View>
+
+                <View className="flex-row items-center gap-2.5">
+                  <Pressable
+                    accessibilityRole="link"
+                    accessibilityLabel={`${recipe.creator.name}'s page`}
+                    onPress={() => router.push(`/creator/${recipe.creator.id}`)}
+                    className="shrink flex-row items-center gap-2.5">
+                    <Avatar name={recipe.creator.name} size="sm" />
+                    <Text variant="label" numberOfLines={1} className="shrink">
+                      {recipe.creator.name}
+                    </Text>
+                  </Pressable>
+                  {recipe.creator.id === me.id ||
+                  me.subscriptions.includes(recipe.creator.id) ? null : (
+                    <Button
+                      size="sm"
+                      label={following ? 'Following' : 'Follow'}
+                      accessibilityState={{ selected: following }}
+                      variant={following ? 'primary' : 'secondary'}
+                      onPress={guard(() => me.toggle('following', recipe.creator.id))}
+                    />
+                  )}
                 </View>
 
                 <Pressable
@@ -257,8 +256,19 @@ export function Player({ recipe }: { recipe: Recipe }) {
                 label="Recipe options"
                 top={MENU_BUTTON_TOP + 30 + 8}
                 items={[
-                  { icon: Pencil, label: 'Edit details', onPress: () => setSheet('edit') },
-                  { icon: Trash2, label: 'Delete recipe', tone: 'danger', onPress: confirmDelete },
+                  {
+                    icon: Pencil,
+                    image: require('../../../assets/menu/pencil.png'),
+                    label: 'Edit details',
+                    onPress: () => setSheet('edit'),
+                  },
+                  {
+                    icon: Trash2,
+                    image: require('../../../assets/menu/trash.png'),
+                    label: 'Delete recipe',
+                    tone: 'danger',
+                    onPress: confirmDelete,
+                  },
                 ]}
               />
             </View>

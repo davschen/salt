@@ -82,6 +82,45 @@ jest.mock('expo-router', () => {
   return { ...actual, Stack };
 });
 
+// The native iOS menu (@expo/ui/swift-ui) doesn't render in Jest: the trigger is a button that
+// shows the items as menu items.
+jest.mock('@expo/ui/swift-ui', () => {
+  const React = jest.requireActual('react');
+  const { Pressable, Text, View } = jest.requireActual('react-native');
+  const Plain = ({ children }: { children?: unknown }) =>
+    React.createElement(React.Fragment, null, children ?? null);
+  // The trigger's accessible name: the `label` of the IconButton drawn inside it.
+  const nameOf = (node: unknown): string | undefined => {
+    const props = (node as { props?: { label?: unknown; children?: unknown } })?.props;
+    if (!props) return undefined;
+    if (typeof props.label === 'string') return props.label;
+    return nameOf(props.label) ?? nameOf(props.children);
+  };
+  function Menu({ label, children }: { label: unknown; children: unknown }) {
+    const [open, setOpen] = React.useState(false);
+    return React.createElement(
+      View,
+      null,
+      React.createElement(Pressable, {
+        accessibilityRole: 'button',
+        accessibilityLabel: nameOf(label),
+        onPress: () => setOpen(true),
+      }),
+      open ? React.createElement(View, { accessibilityRole: 'menu' }, children) : null,
+    );
+  }
+  function Button({ onPress, children }: { onPress: () => void; children: unknown }) {
+    const title = (children as { props?: { title?: string } })?.props?.title;
+    return React.createElement(
+      Pressable,
+      { accessibilityRole: 'menuitem', accessibilityLabel: title, onPress },
+      React.createElement(Text, null, title),
+    );
+  }
+  return { Host: Plain, RNHostView: Plain, Menu, Button, Label: () => null, Image: () => null };
+});
+jest.mock('@expo/ui/swift-ui/modifiers', () => new Proxy({}, { get: () => () => ({}) }));
+
 // Native sheets (@expo/ui) don't render in Jest: show the content while presented.
 jest.mock('@expo/ui', () => {
   const React = jest.requireActual('react');

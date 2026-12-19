@@ -11,8 +11,18 @@ export function ProfileMenu({ onEdit, onShare }: { onEdit: () => void; onShare: 
     <Menu
       top={MENU_TOP}
       items={[
-        { icon: Pencil, label: 'Edit profile', onPress: onEdit },
-        { icon: ShareIcon, label: 'Share profile', onPress: onShare },
+        {
+          icon: Pencil,
+          image: require('../../../assets/menu/pencil.png'),
+          label: 'Edit profile',
+          onPress: onEdit,
+        },
+        {
+          icon: ShareIcon,
+          image: require('../../../assets/menu/share.png'),
+          label: 'Share profile',
+          onPress: onShare,
+        },
       ]}
     />
   );

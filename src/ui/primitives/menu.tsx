@@ -1,29 +1,19 @@
-import { Ellipsis, type LucideIcon } from 'lucide-react-native';
+import { Ellipsis } from 'lucide-react-native';
 import { Fragment, useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from './icon';
-import { IconButton, type IconButtonVariant } from './icon-button';
+import { IconButton } from './icon-button';
+import type { MenuProps } from './menu-types';
 import { Text } from './text';
 
-export type MenuItem = {
-  icon: LucideIcon;
-  label: string;
-  onPress: () => void;
-  /** `danger` for actions that destroy something (delete). */
-  tone?: 'danger';
-};
+export type { MenuItem, MenuProps } from './menu-types';
 
-export type MenuProps = {
-  items: MenuItem[];
-  /** How far below the top safe-area edge the menu opens (under its ⋯ button). */
-  top: number;
-  variant?: IconButtonVariant;
-  label?: string;
-};
-
-/** A ⋯ button that opens a small menu pinned to the right edge, under the button. */
+/**
+ * Android and web: a ⋯ button that opens a small menu pinned to the right edge, under the button.
+ * iOS uses the system menu (`menu.ios.tsx`).
+ */
 export function Menu({ items, top, variant = 'secondary', label = 'More' }: MenuProps) {
   const [open, setOpen] = useState(false);
   const insets = useSafeAreaInsets();

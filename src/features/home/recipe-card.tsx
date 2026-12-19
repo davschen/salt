@@ -59,9 +59,9 @@ export function RecipeCard(p: RecipeCardProps) {
         </View>
       </Pressable>
 
-      {/* Three rows with equal visible gaps: the creator row and the actions row are both 44 tall
-          (tap targets), so the space they add above and below the title matches. */}
-      <View className="px-5 pt-1.5">
+      {/* Spacing on Home (design system 14): 8 from the media to the creator row, then rows
+          4 apart. The creator and action rows are 44 tall (tap targets). */}
+      <View className="gap-1 px-5 pt-2">
         <View className="h-11 flex-row items-center gap-2">
           <Pressable
             accessibilityRole="link"
@@ -87,7 +87,7 @@ export function RecipeCard(p: RecipeCardProps) {
           )}
         </View>
 
-        <Pressable accessibilityRole="button" onPress={open} className="pb-1">
+        <Pressable accessibilityRole="button" onPress={open}>
           <Text variant="title">{r.title}</Text>
         </Pressable>
 
