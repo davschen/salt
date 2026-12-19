@@ -4,16 +4,17 @@ import { useState } from 'react';
 import { SectionList, View } from 'react-native';
 
 import { useFeed, type Recipe } from '@/data';
-import { Divider, Skeleton, Text } from '@/ui';
+import { Skeleton, Text } from '@/ui';
 
 import { CookedSheet } from './cooked-sheet';
 import { EndCap } from './end-cap';
+import { Mark } from './mark';
 import { RecipeCard } from './recipe-card';
 import { TopBar } from './top-bar';
 
 /**
- * Home: the launchpad. Sticky category labels ("Salt picks", "New on salt") over full-bleed
- * recipe cards, ending in "Make the next one".
+ * Home: the launchpad. Sections ("Salt picks", "New on salt") open with a serif headline and the
+ * claw, over full-bleed recipe cards, ending in "Make the next one".
  */
 export function HomeScreen() {
   const router = useRouter();
@@ -26,8 +27,8 @@ export function HomeScreen() {
   const newRecipe = guard(() => router.navigate('/gallery'));
   const sections = data
     ? [
-        { title: 'Salt picks', data: data.picks },
-        { title: 'New on salt', data: data.latest },
+        { title: 'Salt picks', subtitle: 'Chosen by us this week', data: data.picks },
+        { title: 'New on salt', subtitle: 'Fresh from creators', data: data.latest },
       ].filter((s) => s.data.length > 0)
     : [];
 
@@ -39,18 +40,11 @@ export function HomeScreen() {
         style={data ? undefined : { display: 'none' }}
         sections={sections}
         keyExtractor={(r) => r.id}
-        stickySectionHeadersEnabled
+        stickySectionHeadersEnabled={false}
         onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.y > 0)}
         scrollEventThrottle={32}
         renderSectionHeader={({ section }) => (
-          <View>
-            <View className="bg-surface px-5 py-3">
-              <Text variant="label" tone="muted">
-                {section.title}
-              </Text>
-            </View>
-            <Divider />
-          </View>
+          <SectionHead title={section.title} subtitle={section.subtitle} />
         )}
         // Spacing on Home (design system 14): every card and section ends with the same 48.
         renderItem={({ item }) => (
@@ -70,14 +64,33 @@ export function HomeScreen() {
   );
 }
 
+/**
+ * A section's headline (design system 14): the claw on the left, as tall as the two lines
+ * beside it; the serif title over one muted line, 2 apart. 32 above, 20 below.
+ */
+function SectionHead({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <View accessibilityRole="header" className="flex-row items-center gap-3.5 px-5 pt-8 pb-5">
+      <Mark size={64} colorToken="--color-text" />
+      <View className="flex-1 gap-0.5">
+        <Text variant="title">{title}</Text>
+        <Text tone="muted">{subtitle}</Text>
+      </View>
+    </View>
+  );
+}
+
 /** Home before the feed arrives: a section label and two cards, in the cards' own spacing. */
 function FeedSkeleton() {
   return (
     <View accessible accessibilityLabel="Loading recipes" className="flex-1">
-      <View className="bg-surface px-5 py-3">
-        <Skeleton className="h-4 w-20 rounded-full" />
+      <View className="flex-row items-center gap-3.5 px-5 pt-8 pb-5">
+        <Skeleton className="h-16 w-16 rounded-sm" />
+        <View className="flex-1 gap-0.5">
+          <Skeleton className="h-10 w-48 rounded-sm" />
+          <Skeleton className="h-5 w-40 rounded-full" />
+        </View>
       </View>
-      <Divider />
       {[0, 1].map((i) => (
         <View key={i} className="pb-12">
           <Skeleton className="aspect-[4/5] w-full" />

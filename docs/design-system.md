@@ -312,8 +312,9 @@ rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avat
 
 ### 14. Spacing guides (2026-12-19)
 One rhythm per surface, so gaps never drift screen to screen.
-- **Home feed.** Every card and every section ends with 48 (`pb-12`); no extra gap between
-  sections (the sticky header separates them). Inside a card: 8 from the media to the creator
+- **Home feed.** Every card and every section ends with 48 (`pb-12`). Each section opens with a
+  headline (not sticky): the claw at 64 on the left, the serif title over a muted line 2 apart,
+  14 between claw and words, 32 above and 20 below. Inside a card: 8 from the media to the creator
   row, then 4 between rows (`gap-1`). Creator and action rows are 44 tall, the tap target.
 - **Creator page header.** Centred. Two values: 20 between groups (avatar; name, bio and
   counts; actions; and down to the divider), 8 inside the name group.
