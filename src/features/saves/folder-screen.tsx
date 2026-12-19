@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMe, useRecipes } from '@/data';
 import { headerTitle } from '@/lib/native-header';
-import { ConfirmButton, Divider, Text, Thumb } from '@/ui';
+import { ConfirmButton, Divider, SkeletonGrid, Text, Thumb } from '@/ui';
 
 /** /saves/[id]: one collection's recipes as a two-column thumbnail grid. */
 export function FolderScreen() {
@@ -13,7 +13,8 @@ export function FolderScreen() {
   const router = useRouter();
   const folder = useMe((m) => m.folders.find((f) => f.id === id));
   const deleteFolder = useMe((m) => m.deleteFolder);
-  const { data: recipes = [] } = useRecipes(folder?.recipes ?? []);
+  const { data: loaded } = useRecipes(folder?.recipes ?? []);
+  const recipes = loaded ?? [];
   const n = folder?.recipes.length ?? 0;
 
   return (
@@ -31,6 +32,8 @@ export function FolderScreen() {
             Nothing here yet. After you save a recipe, tap Add to collection, or press and hold its
             bookmark.
           </Text>
+        ) : !loaded ? (
+          <SkeletonGrid count={Math.min(n, 6)} />
         ) : (
           <View className="flex-row flex-wrap gap-0.5">
             {recipes.map((recipe) => (

@@ -296,6 +296,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | ChapterBar | 2026-12-12, in `src/ui` | Recipe view, new recipe details |
 | MediaTile | 2026-12-12, in `src/ui` | Saves, creator page |
 | Checkbox | 2026-12-13, in `src/ui` | New recipe steps (intro), Save to folder drawer |
+| Skeleton, SkeletonGrid | 2026-12-19, in `src/ui` | Loading states: Home feed cards, Saves and collection grids, creator page (breathes; still with Reduce Motion) |
 | Thumb | 2026-12-19, in `src/ui` | A recipe's poster frame from Mux (disk-cached), or the sample stand-in: Saves, collections, creator tiles |
 | Menu | 2026-12-19, in `src/ui` (second use) | Profile ⋯ (edit, share), your own recipe ⋯ on video (edit details, delete in danger) |
 | SampleMedia, SamplePhoto | 2026-12-11, in `src/ui` (temporary) | Stand-in video and photos for sample data; remove with it |

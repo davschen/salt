@@ -3,7 +3,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { create } from 'zustand';
 
 import { db, live } from './backend';
-import { queryClient } from './cache';
+import { forgetCache, queryClient } from './cache';
 import { ME } from './sample';
 import type { Recipe } from './types';
 
@@ -220,7 +220,10 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   },
   signOut: async () => {
     set(signedOut);
-    if (live) await db().auth.signOut();
+    if (live) {
+      await forgetCache();
+      await db().auth.signOut();
+    }
   },
   updateProfile: async (name, bio) => {
     const clean = { name: name.trim().slice(0, 60), bio: bio.trim().slice(0, 300) };

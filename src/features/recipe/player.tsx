@@ -20,7 +20,7 @@ import {
 import { chapterAt, chapters } from '@/lib/chapters';
 import { useClip } from '@/lib/use-clip';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { Avatar, Button, ChapterBar, Icon, Menu, OnVideo, SampleMedia, Text } from '@/ui';
+import { Avatar, Button, ChapterBar, Icon, Menu, OnVideo, SampleMedia, Text, Thumb } from '@/ui';
 
 import { CommentsSheet } from './comments-sheet';
 import { EditRecipeSheet } from './edit-recipe-sheet';
@@ -50,6 +50,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
   const remove = useDeleteRecipe();
   const mine = Boolean(me.id) && recipe.creator.id === me.id;
   const [barWidth, setBarWidth] = useState(1);
+  const [showing, setShowing] = useState(false);
 
   const parts = chapters(
     recipe.chapters.map((c) => c.start),
@@ -114,12 +115,21 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
             onPress={clip.toggle}
             className="absolute inset-0">
             {clip.player ? (
-              <VideoView
-                player={clip.player}
-                style={{ flex: 1 }}
-                contentFit="cover"
-                nativeControls={false}
-              />
+              <>
+                <VideoView
+                  player={clip.player}
+                  style={{ flex: 1 }}
+                  contentFit="cover"
+                  nativeControls={false}
+                  onFirstFrameRender={() => setShowing(true)}
+                />
+                {/* The poster frame until the video draws, so the screen is never blank. */}
+                {showing ? null : (
+                  <View pointerEvents="none" className="absolute inset-0">
+                    <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
+                  </View>
+                )}
+              </>
             ) : (
               <SampleMedia hue={recipe.media.hue} />
             )}

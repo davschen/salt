@@ -7,7 +7,7 @@ import { useCSSVariable } from 'uniwind';
 
 import { useMe, useRecipes, type Folder } from '@/data';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
-import { Button, Divider, Icon, Sheet, Text, Thumb } from '@/ui';
+import { Button, Divider, Icon, Sheet, SkeletonGrid, Text, Thumb } from '@/ui';
 
 /**
  * Saves tab: Collections as profile-style rows (name + chevron → collection grid), then All, a
@@ -19,7 +19,8 @@ export function SavesScreen() {
   const router = useRouter();
   const saved = useMe((m) => m.saved);
   const folders = useMe((m) => m.folders);
-  const { data: recipes = [] } = useRecipes(saved);
+  const { data: loaded } = useRecipes(saved);
+  const recipes = loaded ?? [];
   const [naming, setNaming] = useState(false);
   const count = saved.length;
 
@@ -67,6 +68,8 @@ export function SavesScreen() {
           </Text>
           {count === 0 ? (
             <NothingSaved />
+          ) : !loaded ? (
+            <SkeletonGrid count={Math.min(count, 6)} />
           ) : (
             <View className="flex-row flex-wrap gap-0.5">
               {recipes.map((recipe) => (

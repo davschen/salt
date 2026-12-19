@@ -1,14 +1,48 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { source } from './source';
+import type { Recipe } from './types';
 
-export const useFeed = () => useQuery({ queryKey: ['feed'], queryFn: source.getFeed });
+/** Lists carry whole recipes: put each in the cache, so opening one shows it at once. */
+function seed(client: QueryClient, recipes: Recipe[]) {
+  for (const r of recipes) client.setQueryData(['recipe', r.id], r);
+  return recipes;
+}
+
+export function useFeed() {
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: ['feed'],
+    queryFn: async () => {
+      const feed = await source.getFeed();
+      seed(client, [...feed.picks, ...feed.latest]);
+      return feed;
+    },
+  });
+}
 
 export const useRecipe = (id: string) =>
   useQuery({ queryKey: ['recipe', id], queryFn: () => source.getRecipe(id) });
 
-export const useRecipes = (ids: string[]) =>
-  useQuery({ queryKey: ['recipes', ids], queryFn: () => source.getRecipes(ids) });
+export function useRecipes(ids: string[]) {
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: ['recipes', ids],
+    queryFn: async () => seed(client, await source.getRecipes(ids)),
+  });
+}
+
+/** Loads a creator's page ahead of time (when their video is on screen, say). */
+export function usePrefetchCreator() {
+  const client = useQueryClient();
+  return (id: string) => {
+    void client.prefetchQuery({ queryKey: ['creator', id], queryFn: () => source.getCreator(id) });
+    void client.prefetchQuery({
+      queryKey: ['creator-recipes', id],
+      queryFn: () => source.getCreatorRecipes(id),
+    });
+  };
+}
 
 export const useCreator = (id: string) =>
   useQuery({
@@ -17,12 +51,14 @@ export const useCreator = (id: string) =>
     enabled: Boolean(id),
   });
 
-export const useCreatorRecipes = (creatorId: string) =>
-  useQuery({
+export function useCreatorRecipes(creatorId: string) {
+  const client = useQueryClient();
+  return useQuery({
     queryKey: ['creator-recipes', creatorId],
-    queryFn: () => source.getCreatorRecipes(creatorId),
+    queryFn: async () => seed(client, await source.getCreatorRecipes(creatorId)),
     enabled: Boolean(creatorId),
   });
+}
 
 export const useSearch = (query: string) =>
   useQuery({ queryKey: ['search', query.trim()], queryFn: () => source.search(query) });

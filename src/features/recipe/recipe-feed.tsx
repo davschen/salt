@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { useFeed, useRecipe, type Recipe } from '@/data';
+import { useFeed, usePrefetchCreator, useRecipe, type Recipe } from '@/data';
 import { useNowPlaying } from '@/lib/now-playing';
 import { OnVideo } from '@/ui';
 
@@ -20,11 +20,14 @@ export function RecipeFeed() {
   const { data: recipe } = useRecipe(id);
   const { data: feed } = useFeed();
   const setCreator = useNowPlaying((s) => s.setCreator);
+  const prefetchCreator = usePrefetchCreator();
   const [index, setIndex] = useState(0);
   const firstCreator = recipe?.creator.id;
   useEffect(() => {
-    if (firstCreator) setCreator(firstCreator);
-  }, [firstCreator, setCreator]);
+    if (!firstCreator) return;
+    setCreator(firstCreator);
+    prefetchCreator(firstCreator);
+  }, [firstCreator, setCreator, prefetchCreator]);
 
   if (!recipe) {
     return (
@@ -48,7 +51,10 @@ export function RecipeFeed() {
         onPage={(i) => {
           setIndex(i);
           const creator = list[i]?.creator.id;
-          if (creator) setCreator(creator);
+          if (creator) {
+            setCreator(creator);
+            prefetchCreator(creator);
+          }
         }}>
         {list.map((r, i) => (
           <View key={r.id} className="flex-1 bg-background">

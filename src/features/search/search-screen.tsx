@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import { useSearch } from '@/data';
-import { Avatar, Divider, SampleMedia, Text } from '@/ui';
+import { Avatar, Divider, Text, Thumb } from '@/ui';
 
 /**
  * Search: a field for recipes, ingredients and creators, with matching creators and recipes
@@ -93,7 +93,7 @@ export function SearchScreen() {
                       onPress={() => router.push(`/recipe/${r.id}`)}
                       className="flex-row items-center gap-3 px-5 py-3">
                       <View className="h-17.5 w-14 overflow-hidden rounded-sm bg-secondary">
-                        <SampleMedia hue={r.media.hue} />
+                        <Thumb poster={r.media.poster} hue={r.media.hue} />
                       </View>
                       <View className="flex-1">
                         <Text variant="label" numberOfLines={2}>

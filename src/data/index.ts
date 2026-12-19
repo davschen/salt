@@ -4,6 +4,7 @@ export {
   useCooks,
   useCreator,
   useCreatorRecipes,
+  usePrefetchCreator,
   useFeed,
   useMarkCooked,
   usePublish,

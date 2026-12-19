@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCreator, useCreatorRecipes, useMe, type Recipe } from '@/data';
 import { useAppearance } from '@/lib/appearance';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
-import { Avatar, Button, ConfirmButton, Divider, Icon, OnVideo, SampleMedia, Text } from '@/ui';
+import { Avatar, Button, ConfirmButton, Divider, Icon, OnVideo, Text, Thumb } from '@/ui';
 
 import { EditProfileSheet } from './edit-profile-sheet';
 import { earningsThisMonth } from './earnings';
@@ -229,7 +229,7 @@ function RecipeTile({ recipe, onPress }: { recipe: Recipe; onPress: () => void }
       onPress={onPress}
       className="w-[33.1%]">
       <View className="aspect-[4/5] w-full justify-end overflow-hidden bg-secondary">
-        <SampleMedia hue={recipe.media.hue} />
+        <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
         <OnVideo>
           <Text
             variant="label"

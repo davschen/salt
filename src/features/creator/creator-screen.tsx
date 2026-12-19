@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCreator, useCreatorRecipes, useMe } from '@/data';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { Avatar, Badge, Button, Divider, MediaTile, Text } from '@/ui';
+import { Avatar, Badge, Button, Divider, MediaTile, Skeleton, SkeletonGrid, Text } from '@/ui';
 
 /**
  * Creator page: their header and follow/subscribe actions over a two-column grid of their
@@ -27,9 +27,23 @@ export function CreatorScreen({
   const guard = useSignedIn();
   const me = useMe();
   const { data: creator } = useCreator(id);
-  const { data: recipes = [] } = useCreatorRecipes(id);
+  const { data: loaded } = useCreatorRecipes(id);
+  const recipes = loaded ?? [];
 
-  if (!creator) return null;
+  if (!creator) {
+    return (
+      <View accessible accessibilityLabel="Loading" className="flex-1 bg-background">
+        <View className="gap-3 px-5 pb-5" style={{ paddingTop: top }}>
+          <Skeleton className="h-24 w-24 rounded-full" />
+          <Skeleton className="h-9 w-48 rounded-sm" />
+          <Skeleton className="h-4 w-64 rounded-full" />
+          <Skeleton className="h-3.5 w-36 rounded-full" />
+        </View>
+        <Divider />
+        <SkeletonGrid />
+      </View>
+    );
+  }
 
   const following = me.following.includes(id);
   const subscribed = me.subscriptions.includes(id);
@@ -81,7 +95,9 @@ export function CreatorScreen({
 
       <Divider />
 
-      {recipes.length === 0 ? (
+      {!loaded ? (
+        <SkeletonGrid />
+      ) : recipes.length === 0 ? (
         <Text tone="muted" className="px-5 pt-5">
           No recipes yet.
         </Text>
