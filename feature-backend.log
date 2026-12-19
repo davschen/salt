@@ -40,6 +40,7 @@ PASS src/features/search/search-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/search/search-screen.test.tsx:8:1)
 
+PASS test/design-rules.test.ts
 PASS src/features/home/home-screen.test.tsx
   ● Console
 
@@ -63,7 +64,6 @@ PASS src/features/home/home-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/home/home-screen.test.tsx:9:1)
 
-PASS test/design-rules.test.ts
 PASS src/features/auth/sign-in-screen.test.tsx
   ● Console
 
@@ -133,8 +133,6 @@ PASS src/features/subscribe/subscribe-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/subscribe/subscribe-screen.test.tsx:9:1)
 
-PASS src/features/create/library-gallery.test.tsx
-PASS src/features/create/draft-upload.test.ts
 PASS src/features/creator/follow-flow.test.tsx
   ● Console
 
@@ -158,6 +156,14 @@ PASS src/features/creator/follow-flow.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/creator/follow-flow.test.tsx:9:1)
 
+PASS src/features/create/library-gallery.test.tsx
+PASS src/features/create/draft-upload.test.ts
+PASS src/lib/chapters.test.ts
+PASS src/ui/primitives/sheet.test.tsx
+PASS src/features/create/upload-status.test.tsx
+PASS src/features/create/use-video-library.test.ts
+PASS src/lib/ingredients.test.ts
+PASS src/data/recipes.test.ts
 PASS src/features/profile/edit-profile-sheet.test.tsx
   ● Console
 
@@ -181,12 +187,6 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
-PASS src/features/create/upload-status.test.tsx
-PASS src/lib/chapters.test.ts
-PASS src/ui/primitives/sheet.test.tsx
-PASS src/lib/ingredients.test.ts
-PASS src/features/create/use-video-library.test.ts
-PASS src/data/recipes.test.ts
 PASS src/ui/optical.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/lib/time.test.ts
@@ -196,5 +196,5 @@ PASS src/features/recipe/recipe-feed.test.ts
 Test Suites: 29 passed, 29 total
 Tests:       296 passed, 296 total
 Snapshots:   0 total
-Time:        32.536 s
+Time:        28.55 s
 Ran all test suites.
