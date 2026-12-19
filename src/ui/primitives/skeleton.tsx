@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, View, type ViewProps } from 'react-native';
 
+import { useTileWidth } from './grid';
+
 /**
  * Where content will be, while it loads: a `secondary` block that breathes gently (still when
  * Reduce Motion is on). Size and round it with `className`, like the thing it stands in for.
@@ -35,10 +37,11 @@ export function Skeleton({ className, style, ...rest }: ViewProps & { className?
 
 /** A two-column grid of 4:5 tiles while recipes load (Saves, collections, profile, creator). */
 export function SkeletonGrid({ count = 4 }: { count?: number }) {
+  const width = useTileWidth(2);
   return (
     <View accessible accessibilityLabel="Loading" className="flex-row flex-wrap gap-0.5">
       {Array.from({ length: count }, (_, i) => (
-        <Skeleton key={i} className="aspect-[4/5] w-[49.85%]" />
+        <Skeleton key={i} className="aspect-[4/5]" style={{ width }} />
       ))}
     </View>
   );

@@ -8,7 +8,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCreator, useCreatorRecipes, useMe, type Recipe } from '@/data';
 import { useAppearance } from '@/lib/appearance';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
-import { Avatar, Button, ConfirmButton, Divider, Icon, OnVideo, Text, Thumb } from '@/ui';
+import {
+  Avatar,
+  Button,
+  ConfirmButton,
+  Divider,
+  Icon,
+  OnVideo,
+  Text,
+  Thumb,
+  useTileWidth,
+} from '@/ui';
 
 import { EditProfileSheet } from './edit-profile-sheet';
 import { earningsThisMonth } from './earnings';
@@ -27,6 +37,7 @@ const APPEARANCE = [
  */
 export function ProfileScreen() {
   const router = useRouter();
+  const tile = useTileWidth(3);
   const insets = useSafeAreaInsets();
   const signedIn = useMe((m) => m.signedIn);
   const name = useMe((m) => m.name);
@@ -108,7 +119,7 @@ export function ProfileScreen() {
             accessibilityRole="button"
             accessibilityLabel="New recipe"
             onPress={() => router.navigate('/gallery')}
-            className="w-[33.1%]">
+            style={{ width: tile }}>
             <View className="aspect-[4/5] w-full items-center justify-center border border-surface-subtle bg-surface">
               <Icon icon={Plus} size={28} tone="muted" />
             </View>
@@ -222,12 +233,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function RecipeTile({ recipe, onPress }: { recipe: Recipe; onPress: () => void }) {
+  const tile = useTileWidth(3);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={recipe.title}
       onPress={onPress}
-      className="w-[33.1%]">
+      style={{ width: tile }}>
       <View className="aspect-[4/5] w-full justify-end overflow-hidden bg-secondary">
         <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
         <OnVideo>

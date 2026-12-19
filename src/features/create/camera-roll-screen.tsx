@@ -7,7 +7,7 @@ import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorText, live, logEvent } from '@/data';
-import { Button, Icon, IconButton, SampleMedia, Text } from '@/ui';
+import { Button, Icon, IconButton, SampleMedia, Text, useTileWidth } from '@/ui';
 
 import { timecode } from '@/lib/chapters';
 import { useDraft, type Clip } from './draft-store';
@@ -47,6 +47,7 @@ export function CameraRollScreen({
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const library = useVideoLibrary(live && active);
+  const tile = useTileWidth(3);
   const close = onClose ?? (() => router.back());
   const choose = (clip: Clip) => {
     useDraft.getState().start(clip);
@@ -121,7 +122,7 @@ export function CameraRollScreen({
                 accessibilityRole="button"
                 accessibilityLabel="Browse all videos"
                 onPress={browse}
-                className="w-[32.9%]">
+                style={{ width: tile }}>
                 {/* Size and centring live on a plain View: native ignores aspect ratio on a pressable. */}
                 <View className="aspect-[9/16] w-full items-center justify-center border border-surface-subtle bg-surface">
                   <Icon icon={Plus} size={28} />
@@ -168,12 +169,13 @@ function Tile({
   onPress: () => void;
   children: React.ReactNode;
 }) {
+  const tile = useTileWidth(3);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className="w-[32.9%]">
+      style={{ width: tile }}>
       <View className="aspect-[9/16] w-full overflow-hidden bg-secondary">
         {children}
         <View className="absolute right-1.5 bottom-1.5">

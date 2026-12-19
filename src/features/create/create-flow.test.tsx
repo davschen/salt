@@ -336,7 +336,9 @@ describe('Video upload', () => {
     await act(async () => {
       jest.advanceTimersByTime(1000);
     });
-    expect(screen.getByText(/Uploading video · \d+%/)).toBeOnTheScreen();
+    // It uploads quietly in the background: no bar over the video.
+    expect(useDraft.getState().upload?.progress).toBeGreaterThan(0);
+    expect(screen.queryByText(/Uploading video/)).toBeNull();
     await act(async () => {
       jest.advanceTimersByTime(5000);
     });

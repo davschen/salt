@@ -7,7 +7,7 @@ import { useCSSVariable } from 'uniwind';
 
 import { useMe, useRecipes, type Folder } from '@/data';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
-import { Button, Divider, Icon, Sheet, SkeletonGrid, Text, Thumb } from '@/ui';
+import { Button, Divider, Icon, Sheet, SkeletonGrid, Text, Thumb, useTileWidth } from '@/ui';
 
 /**
  * Saves tab: Collections as profile-style rows (name + chevron → collection grid), then All, a
@@ -16,6 +16,7 @@ import { Button, Divider, Icon, Sheet, SkeletonGrid, Text, Thumb } from '@/ui';
  */
 export function SavesScreen() {
   const insets = useSafeAreaInsets();
+  const tile = useTileWidth(2);
   const router = useRouter();
   const saved = useMe((m) => m.saved);
   const folders = useMe((m) => m.folders);
@@ -78,7 +79,7 @@ export function SavesScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={recipe.title}
                   onPress={() => router.push(`/recipe/${recipe.id}`)}
-                  className="w-[49.85%]">
+                  style={{ width: tile }}>
                   <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
                     <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
                   </View>

@@ -91,10 +91,13 @@ export function PreparingSkeleton() {
   );
 }
 
-/** Over the video while it uploads: "Uploading 42%" and a bar; tap to retry if it failed. */
+/**
+ * Over the video only if the upload failed: tap to try again. While it uploads nothing shows;
+ * it runs in the background and Publish waits for it (with its own progress).
+ */
 export function UploadBar({ upload, onRetry }: { upload: Upload | null; onRetry: () => void }) {
   const insets = useSafeAreaInsets();
-  if (!upload || upload.id) return null;
+  if (!upload || upload.id || !upload.failed) return null;
   const percent = Math.round(upload.progress * 100);
   return (
     <Pressable

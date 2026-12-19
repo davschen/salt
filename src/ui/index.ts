@@ -13,6 +13,7 @@ export { Divider, type DividerProps } from './primitives/divider';
 export { Icon, type IconProps, type IconSize } from './primitives/icon';
 export { IconButton, type IconButtonProps, type IconButtonVariant } from './primitives/icon-button';
 export { Skeleton, SkeletonGrid } from './primitives/skeleton';
+export { GRID_GAP, useTileWidth } from './primitives/grid';
 export { Thumb } from './primitives/thumb';
 export { Menu, type MenuItem, type MenuProps } from './primitives/menu';
 export { MediaTile, type MediaTileProps } from './primitives/media-tile';

@@ -4,12 +4,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMe, useRecipes } from '@/data';
 import { headerTitle } from '@/lib/native-header';
-import { ConfirmButton, Divider, SkeletonGrid, Text, Thumb } from '@/ui';
+import { ConfirmButton, Divider, SkeletonGrid, Text, Thumb, useTileWidth } from '@/ui';
 
 /** /saves/[id]: one collection's recipes as a two-column thumbnail grid. */
 export function FolderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
+  const tile = useTileWidth(2);
   const router = useRouter();
   const folder = useMe((m) => m.folders.find((f) => f.id === id));
   const deleteFolder = useMe((m) => m.deleteFolder);
@@ -42,7 +43,7 @@ export function FolderScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={recipe.title}
                 onPress={() => router.push(`/recipe/${recipe.id}`)}
-                className="w-[49.85%]">
+                style={{ width: tile }}>
                 <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
                   <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
                 </View>

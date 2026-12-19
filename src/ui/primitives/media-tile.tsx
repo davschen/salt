@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Text } from './text';
+import { useTileWidth } from './grid';
 import { Thumb } from './thumb';
 
 /**
@@ -20,12 +21,13 @@ export type MediaTileProps = {
 };
 
 export function MediaTile({ hue, poster, title, caption, badge, onPress }: MediaTileProps) {
+  const width = useTileWidth(2);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
       onPress={onPress}
-      className="w-[49.85%]">
+      style={{ width }}>
       <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
         <Thumb poster={poster} hue={hue} />
         {badge ? <View className="absolute bottom-2 left-2">{badge}</View> : null}

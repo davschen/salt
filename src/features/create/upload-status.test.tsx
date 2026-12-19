@@ -26,12 +26,11 @@ describe('UploadBar', () => {
     expect(screen.queryByText(/./)).toBeNull();
   });
 
-  it('shows the upload progress and a progressbar', async () => {
+  it('shows nothing while uploading (it runs in the background)', async () => {
     await render(
       <UploadBar upload={{ progress: 0.42, id: null, failed: false }} onRetry={jest.fn()} />,
     );
-    expect(screen.getByText('Uploading video · 42%')).toBeOnTheScreen();
-    expect(screen.getByRole('progressbar', { name: 'Uploading video, 42%' })).toBeOnTheScreen();
+    expect(screen.queryByText(/Uploading video/)).toBeNull();
   });
 
   it('renders nothing once the upload has an id', async () => {
