@@ -233,6 +233,36 @@ describe('Recipe in the player', () => {
   });
 });
 
+describe('Deleting your comment', () => {
+  it('offers ⋯ only on your own comments and deletes after you confirm', async () => {
+    const { Alert } = require('react-native') as typeof import('react-native');
+    const alert = jest.spyOn(Alert, 'alert');
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    await screen.findByText('Pork belly egg biscuit');
+    await fireEvent.press(screen.getByRole('button', { name: 'Comments' }));
+    await screen.findByText('No comments yet. Say something nice.');
+    await fireEvent.changeText(screen.getByPlaceholderText('Add a comment'), 'So good');
+    await fireEvent.press(screen.getByRole('button', { name: 'Post' }));
+    expect(await screen.findByText('So good')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Comment options' }));
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Delete comment' }));
+    const buttons = alert.mock.calls[0][2] as { text: string; onPress?: () => void }[];
+    await act(async () => buttons.find((b) => b.text === 'Delete')?.onPress?.());
+    await waitFor(() => expect(screen.queryByText('So good')).toBeNull());
+    alert.mockRestore();
+  });
+
+  it('shows no ⋯ on other people’s comments', async () => {
+    await act(() => useMe.setState({ subscriptions: ['c-maria'] }));
+    await renderRoutes(routes, '/recipe/r-chicken');
+    await screen.findByText('Crispy fried chicken cutlet');
+    await fireEvent.press(screen.getByRole('button', { name: 'Comments' }));
+    await screen.findByText('3 comments');
+    expect(screen.queryByRole('button', { name: 'Comment options' })).toBeNull();
+  });
+});
+
 describe('Your own recipe', () => {
   const asTheo = () => act(() => useMe.setState({ id: 'c-theo' }));
 
@@ -279,7 +309,7 @@ describe('Your own recipe', () => {
       expect.any(Array),
     );
     const buttons = alert.mock.calls[0][2] as { text: string; onPress?: () => void }[];
-    act(() => buttons.find((b) => b.text === 'Delete')?.onPress?.());
+    await act(async () => buttons.find((b) => b.text === 'Delete')?.onPress?.());
     await waitFor(() => expect(SAMPLE_RECIPES.some((r) => r.id === 'r-gnocchi')).toBe(false));
     alert.mockRestore();
   });

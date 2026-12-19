@@ -48,7 +48,8 @@ export type Recipe = {
 /** Someone who finished the recipe in cook mode; some post a photo of what they made. */
 export type Cook = { id: string; name: string; cookedAt: string; photo: boolean };
 
-export type Comment = { id: string; name: string; text: string; at: string };
+/** A comment; `userId` says whose it is (only they can delete it). */
+export type Comment = { id: string; userId?: string; name: string; text: string; at: string };
 
 export type Feed = { picks: Recipe[]; latest: Recipe[] };
 

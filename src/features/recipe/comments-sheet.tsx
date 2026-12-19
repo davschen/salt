@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { Trash2 } from 'lucide-react-native';
+import { Alert, TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
-import { useAddComment, useComments, useMe } from '@/data';
+import { errorText, logEvent, useAddComment, useComments, useDeleteComment, useMe } from '@/data';
 import { timeAgo } from '@/lib/time';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { Avatar, Button, Divider, Sheet, Text } from '@/ui';
+import { Avatar, Button, Divider, Menu, Sheet, Text } from '@/ui';
 
 export type CommentsSheetProps = {
   recipeId: string;
@@ -13,10 +14,14 @@ export type CommentsSheetProps = {
   onClose: () => void;
 };
 
-/** Comments sheet: every comment on the recipe, newest last, with a row to add your own. */
+/**
+ * Comments sheet: every comment on the recipe, newest last, with a row to add your own. Your
+ * own comments have a ⋯ to delete them (no editing).
+ */
 export function CommentsSheet({ recipeId, open, onClose }: CommentsSheetProps) {
   const { data: comments = [] } = useComments(recipeId);
   const add = useAddComment();
+  const remove = useDeleteComment();
   const me = useMe();
   const guard = useSignedIn();
   const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
@@ -27,6 +32,22 @@ export function CommentsSheet({ recipeId, open, onClose }: CommentsSheetProps) {
     add.mutate({ recipeId, name: me.name, text });
     setText('');
   };
+
+  const confirmDelete = (id: string) =>
+    Alert.alert('Delete this comment?', 'It can’t be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () =>
+          remove.mutate(id, {
+            onError: (e) => {
+              logEvent('error', 'comments', `delete failed: ${errorText(e)}`);
+              Alert.alert('Couldn’t delete', 'Check your connection and try again.');
+            },
+          }),
+      },
+    ]);
 
   return (
     <Sheet open={open} onClose={onClose} label="Comments" size="tall">
@@ -55,6 +76,21 @@ export function CommentsSheet({ recipeId, open, onClose }: CommentsSheetProps) {
                 </View>
                 <Text>{c.text}</Text>
               </View>
+              {me.signedIn && c.userId === me.id ? (
+                <Menu
+                  variant="plain"
+                  label="Comment options"
+                  items={[
+                    {
+                      icon: Trash2,
+                      image: require('../../../assets/menu/trash.png'),
+                      label: 'Delete comment',
+                      tone: 'danger',
+                      onPress: () => confirmDelete(c.id),
+                    },
+                  ]}
+                />
+              ) : null}
             </View>
           </View>
         ))

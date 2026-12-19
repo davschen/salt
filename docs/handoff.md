@@ -71,6 +71,11 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): delete your own comments (⋯ in the comments sheet, confirm, no edit;
+  `Comment.userId`, `deleteComment`; RLS already allowed it). Creator page header centred on two
+  spacing values (20 between groups, 8 inside). Test leak fixed: Alert button presses must be
+  `await act(async ...)` or later tests in the file render nothing.
+
 - 2026-12-19 (Claude): ⋯ on your own recipe moved into the side rail (native trigger drawn by
   SwiftUI, styled like the rail icons; the RN-drawn trigger never received taps on a phone, same
   fix for Profile). Rail bottom-aligned with the creator row (creator moved into the left column).

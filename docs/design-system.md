@@ -315,6 +315,8 @@ One rhythm per surface, so gaps never drift screen to screen.
 - **Home feed.** Every card and every section ends with 48 (`pb-12`); no extra gap between
   sections (the sticky header separates them). Inside a card: 8 from the media to the creator
   row, then 4 between rows (`gap-1`). Creator and action rows are 44 tall, the tap target.
+- **Creator page header.** Centred. Two values: 20 between groups (avatar; name, bio and
+  counts; actions; and down to the divider), 8 inside the name group.
 - **On video (recipe player).** The bottom stack is 12 between every block (`gap-3`): title,
   chapter line, creator row, chapter bar, actions. Inside the chapter line (chapter name over
   its text) 4 (`gap-1`). The rail (like, comments, save, share) sits beside the title and

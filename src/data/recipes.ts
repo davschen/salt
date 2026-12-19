@@ -97,6 +97,7 @@ export async function addComment(input: { recipeId: string; name: string; text: 
   await delay();
   (SAMPLE_COMMENTS[input.recipeId] ??= []).push({
     id: `m-${Date.now()}`,
+    userId: ME.id,
     name: input.name,
     text: input.text.trim(),
     at: new Date().toISOString(),
@@ -172,4 +173,13 @@ export async function deleteRecipe(id: string) {
   if (at >= 0) SAMPLE_RECIPES.splice(at, 1);
   delete SAMPLE_COOKS[id];
   delete SAMPLE_COMMENTS[id];
+}
+
+/** Sample only: removes a comment. */
+export async function deleteComment(id: string) {
+  await delay();
+  for (const list of Object.values(SAMPLE_COMMENTS)) {
+    const at = list.findIndex((c) => c.id === id);
+    if (at >= 0) list.splice(at, 1);
+  }
 }

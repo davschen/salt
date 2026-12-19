@@ -35,11 +35,13 @@ export function CreatorScreen({
   if (!creator) {
     return (
       <View accessible accessibilityLabel="Loading" className="flex-1 bg-background">
-        <View className="gap-3 px-5 pb-5" style={{ paddingTop: top }}>
+        <View className="items-center gap-5 px-5 pb-5" style={{ paddingTop: top }}>
           <Skeleton className="h-24 w-24 rounded-full" />
-          <Skeleton className="h-9 w-48 rounded-sm" />
-          <Skeleton className="h-4 w-64 rounded-full" />
-          <Skeleton className="h-3.5 w-36 rounded-full" />
+          <View className="items-center gap-2">
+            <Skeleton className="h-9 w-48 rounded-sm" />
+            <Skeleton className="h-4 w-64 rounded-full" />
+            <Skeleton className="h-3.5 w-36 rounded-full" />
+          </View>
         </View>
         <Divider />
         <SkeletonGrid />
@@ -54,18 +56,28 @@ export function CreatorScreen({
     <ScrollView
       className="bg-background"
       contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-      <View className="gap-3 px-5 pb-5" style={{ paddingTop: top }}>
+      {/* Centred, on two spacing values: 20 between groups (avatar, who they are, actions,
+          and below), 8 inside a group (name, bio, counts). */}
+      <View className="items-center gap-5 px-5 pb-5" style={{ paddingTop: top }}>
         <Avatar name={creator.name} size="xl" />
-        <Text variant="title">{creator.name}</Text>
-        {creator.bio ? <Text tone="muted">{creator.bio}</Text> : null}
-        <Text variant="caption" tone="subtle">
-          {`${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'} · ${creator.subscribers} subscribers`}
-        </Text>
+        <View className="items-center gap-2">
+          <Text variant="title" className="text-center">
+            {creator.name}
+          </Text>
+          {creator.bio ? (
+            <Text tone="muted" className="text-center">
+              {creator.bio}
+            </Text>
+          ) : null}
+          <Text variant="caption" tone="subtle" className="text-center">
+            {`${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'} · ${creator.subscribers} subscribers`}
+          </Text>
+        </View>
 
         {id === me.id ? null : (
           // Subscribing includes following, so a subscriber sees one control. Subscribe shows only
           // once the creator has something paid to offer.
-          <View className="flex-row gap-2 pt-1">
+          <View className="flex-row justify-center gap-2">
             {subscribed ? (
               <Button
                 size="sm"

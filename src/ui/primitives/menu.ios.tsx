@@ -33,6 +33,8 @@ export function Menu({ items, variant = 'secondary', label = 'More' }: MenuProps
   const scrim = useCSSVariable('--color-scrim') as string;
   const dot = assets?.[0]?.localUri ?? undefined;
   const rail = variant === 'rail';
+  // Only `secondary` draws a filled circle; `plain` and `rail` are the bare glyph.
+  const filled = variant === 'secondary';
 
   const glyph = dot ? (
     <Image
@@ -40,13 +42,13 @@ export function Menu({ items, variant = 'secondary', label = 'More' }: MenuProps
       modifiers={[
         resizable(),
         renderingMode('template'),
-        foregroundStyle(rail ? text : onSecondary),
+        foregroundStyle(filled ? onSecondary : text),
         frame({ width: rail ? 28 : 20, height: rail ? 28 : 20 }),
         // The same shadow as the rail's other icons (Icon `shadow`): scrim, radius 8, 2 down, half strength.
         ...(rail ? [shadow({ radius: 8, y: 2, color: `${scrim}80` })] : []),
         // The whole target takes the tap, not just the dots.
         frame({ width: rail ? 44 : 36, height: rail ? 44 : 36 }),
-        ...(rail ? [] : [background(secondary), clipShape('circle')]),
+        ...(filled ? [background(secondary), clipShape('circle')] : []),
         contentShape(shapes.rectangle()),
       ]}
     />

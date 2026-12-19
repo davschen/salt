@@ -188,11 +188,23 @@ export async function getComments(recipeId: string): Promise<Comment[]> {
   const rows = must(
     await db()
       .from('comments')
-      .select('id,text,created_at,user:profiles(name)')
+      .select('id,user_id,text,created_at,user:profiles(name)')
       .eq('recipe_id', recipeId)
       .order('created_at'),
-  ) as unknown as { id: string; text: string; created_at: string; user: { name: string } }[];
-  return rows.map((c) => ({ id: c.id, name: c.user.name, text: c.text, at: c.created_at }));
+  ) as unknown as {
+    id: string;
+    user_id: string;
+    text: string;
+    created_at: string;
+    user: { name: string };
+  }[];
+  return rows.map((c) => ({
+    id: c.id,
+    userId: c.user_id,
+    name: c.user.name,
+    text: c.text,
+    at: c.created_at,
+  }));
 }
 
 export async function addComment(input: { recipeId: string; name: string; text: string }) {
@@ -282,4 +294,9 @@ export async function updateRecipe(input: { id: string; title: string; descripti
 /** Deletes your recipe and its video on Mux (the server checks it's yours). */
 export async function deleteRecipe(id: string) {
   await video({ action: 'delete', recipeId: id });
+}
+
+/** Deletes your own comment (row-level security allows only your own). */
+export async function deleteComment(id: string) {
+  must(await db().from('comments').delete().eq('id', id));
 }

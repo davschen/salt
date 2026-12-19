@@ -80,6 +80,7 @@ function useWrite<T, R>(fn: (input: T) => Promise<R>) {
 }
 
 export const useAddComment = () => useWrite(source.addComment);
+export const useDeleteComment = () => useWrite(source.deleteComment);
 export const useMarkCooked = () => useWrite(source.markCooked);
 export const usePublish = () => useWrite(source.publishRecipe);
 export const useUpdateRecipe = () => useWrite(source.updateRecipe);

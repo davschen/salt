@@ -1,5 +1,6 @@
 export {
   useAddComment,
+  useDeleteComment,
   useComments,
   useCooks,
   useCreator,
