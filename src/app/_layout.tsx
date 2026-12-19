@@ -69,14 +69,18 @@ export default function RootLayout() {
             {/* The recipe player and cook mode are always dark. */}
             <Stack.Screen
               name="recipe/[id]"
-              // Swipe right anywhere on the video (not only from the edge) to go back.
-              options={{ ...videoHeader, statusBarStyle: 'light', fullScreenGestureEnabled: true }}
+              // Swiping right on the video is handled by the player (RecipeFeed); iOS keeps the edge.
+              options={{ ...videoHeader, statusBarStyle: 'light' }}
             />
             <Stack.Screen name="cook/[id]" options={{ statusBarStyle: 'light' }} />
             {/* Pushed screens use the native header: system back button, serif title. */}
             <Stack.Screen name="search" options={{ ...header, title: 'SEARCH' }} />
             <Stack.Screen name="saves/[id]" options={{ ...header, title: '' }} />
-            <Stack.Screen name="creator/[id]" options={{ ...header, title: '' }} />
+            {/* Opened by swiping left on a video: swipe right anywhere to go back to it. */}
+            <Stack.Screen
+              name="creator/[id]"
+              options={{ ...header, title: '', fullScreenGestureEnabled: true }}
+            />
             <Stack.Screen name="subscriptions" options={{ ...header, title: 'SUBSCRIPTIONS' }} />
             <Stack.Screen name="earnings" options={{ ...header, title: 'EARNINGS' }} />
           </Stack>

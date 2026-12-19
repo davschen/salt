@@ -82,6 +82,13 @@ jest.mock('expo-router', () => {
   return { ...actual, Stack };
 });
 
+// Gestures (swipes) aren't simulated in Jest: GestureDetector just draws its child. Swipe logic
+// lives in plain functions that tests call directly.
+jest.mock('react-native-gesture-handler', () => ({
+  ...jest.requireActual('react-native-gesture-handler'),
+  GestureDetector: ({ children }: { children: unknown }) => children,
+}));
+
 // The native pager doesn't render in Jest: show only its first page.
 jest.mock('react-native-pager-view', () => {
   const React = jest.requireActual('react');

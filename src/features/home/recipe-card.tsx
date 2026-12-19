@@ -25,7 +25,7 @@ export type RecipeCardProps = {
  * button, then creator row with Follow, the serif title, and like, cooked-it and save. Tap the
  * media or title to open the recipe, the creator to open their page.
  */
-const TITLE_ROOM = Platform.select({ ios: { marginTop: 6, marginBottom: -16 }, default: {} });
+const TITLE_ROOM = Platform.select({ ios: { marginTop: 6, marginBottom: -10 }, default: {} });
 
 export function RecipeCard(p: RecipeCardProps) {
   const r = p.recipe;
@@ -94,7 +94,8 @@ export function RecipeCard(p: RecipeCardProps) {
         </View>
 
         {/* iOS sets Instrument Serif's caps low in the line box: measured on a phone, the gap
-            above the title was 6 and below it 28. These even both visible gaps out at 12. */}
+            above the title was 6 and below it 28. These make the gap from the avatar down to the
+            title (18) and from the title down to the action icons the same. */}
         <Pressable accessibilityRole="button" onPress={open} style={TITLE_ROOM}>
           <Text variant="title">{r.title}</Text>
         </Pressable>

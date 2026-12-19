@@ -71,6 +71,15 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): correction: commit 2700277 said swipe-left-to-creator and full-screen
+  back were in, but a failed shell step meant only the pager removal landed. Now: iOS's
+  full-screen back swipe on the player fought the vertical feed pager (started, then snapped
+  back), so `RecipeFeed` has its own RNGH pan (left edge excluded, decided on release:
+  `sidewaysSwipe`): right goes back, left pushes the creator; `creator/[id]` keeps the native
+  full-screen back swipe. Jest: GestureDetector is mocked to draw its child; tests render inside
+  GestureHandlerRootView. Also: step text expand/collapse animates (LayoutAnimation), heart
+  burst 21 hearts, feed card action row 6 lower on iOS.
+
 - 2026-12-19 (Claude): deleting your recipe leaves the player at once; `useDeleteRecipe` removes it from cached feed/recipes/creator lists optimistically and restores them if the delete fails.
 
 - 2026-12-19 (Claude): swipe-back fixed by removing the horizontal recipe pager (its pager view

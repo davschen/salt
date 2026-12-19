@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderRouter, type RenderRouterOptions } from 'expo-router/testing-library';
 import type { ComponentType, ReactNode } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ME, useMe } from '@/data';
@@ -16,9 +17,11 @@ function Providers({ children }: { children: ReactNode }) {
     defaultOptions: { queries: { retry: false, gcTime: Infinity } },
   });
   return (
-    <SafeAreaProvider initialMetrics={metrics}>
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider initialMetrics={metrics}>
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 

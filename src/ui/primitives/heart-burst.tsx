@@ -6,7 +6,7 @@ import { Icon } from './icon';
 
 type Particle = { id: number; x: number; y: number; turn: number; delay: number; time: number };
 
-const COUNT = 7;
+const COUNT = 21;
 
 /** Where each heart flies: up and to the left, on its own arc, a little at random. */
 function particles(seed: number): Particle[] {
@@ -15,7 +15,7 @@ function particles(seed: number): Particle[] {
     x: -(56 + Math.random() * 96),
     y: -(12 + Math.random() * 84) + (i % 2 ? 18 : 0),
     turn: Math.random() * 50 - 25,
-    delay: i * 28 + Math.random() * 40,
+    delay: i * 9 + Math.random() * 40,
     time: 720 + Math.random() * 360,
   }));
 }

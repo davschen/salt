@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { VideoView } from 'expo-video';
 import { Bookmark, Heart, MessageCircle, Pencil, Play, Send, Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, Share, View } from 'react-native';
+import { Alert, LayoutAnimation, Pressable, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
@@ -182,7 +182,11 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                       accessibilityHint={fullStep ? 'Shows less' : 'Shows the whole step'}
                       accessibilityState={{ expanded: fullStep }}
                       accessibilityLiveRegion="polite"
-                      onPress={() => setFullStep((f) => !f)}
+                      onPress={() => {
+                        // The text and everything above it glide to the new height.
+                        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                        setFullStep((f) => !f);
+                      }}
                       className="min-h-16 gap-1">
                       <Text variant="caption" tone="muted" className="font-label">
                         {part?.name}
