@@ -10,7 +10,7 @@ test('saves: empty state', async ({ page }, info) => {
 
 test('saves: with saved recipes', async ({ page }, info) => {
   const errors = await open(page, '/');
-  await expect(page.getByText('Salt picks')).toBeVisible();
+  await expect(page.getByText('Salt picks').first()).toBeVisible();
 
   await page.getByRole('button', { name: 'Save', exact: true }).first().click();
   await expect(page.getByRole('button', { name: 'Unsave', exact: true })).toHaveCount(1);
