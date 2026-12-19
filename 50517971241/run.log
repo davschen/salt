@@ -1,0 +1,15 @@
+[opus @ 0x55ba98b61bc0] Error parsing Opus packet header.
+[opus @ 0x559c1e63bbc0] Error parsing Opus packet header.
+uploads for ['r-corn', 'r-salmon', 'r-dal', 'r-cake']
+r-corn 47.000000,10576675
+r-corn uploaded 10576 kB
+r-salmon 55.712000,31578814
+r-salmon uploaded 31578 kB
+r-dal 32.851000,12780534
+r-dal uploaded 12780 kB
+r-cake 47.800000,23999888
+r-cake uploaded 23999 kB
+r-corn {'asset': 'e6pxm00CRVkVvMbS6u6OvF8FYcZw7hIXrlkd00b8RFIw00', 'playback': 'JKvmlDRcjV3oDg30049uLgQObEVfy02FNawGs01SL02GsYQ', 'status': 'ready', 'duration': 46.723222}
+r-salmon {'asset': 'MgQ00AVbUAt4oAeWHJ8EGxy2qABugoLGdH9nxJdygE400', 'playback': '2YJHsz3fmXyioC46nYEgcIA5wS7w3Bw8SJgpGlnOqzs', 'status': 'ready', 'duration': 55.766667}
+r-dal {'asset': 'T1xYwWKhXmVctBjpLNoPI0200ctomxCkh7ViZVqnNA00sc', 'playback': 'ZhuPZ6KU025dx02KUwryraEWz2SpOOCZPdi00jbuYIVKxA', 'status': 'ready', 'duration': 32.899533}
+r-cake {'asset': 'MJcOeYZL8ml9WTUz2RxwJxaYlzz85CeD6af41JkWI00g', 'playback': 'z3MssngCkTNTQ2A7Rm5pZnGfy1ZPe01elJhseJ9L2xM00', 'status': 'ready', 'duration': 47.933333}

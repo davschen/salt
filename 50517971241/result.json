@@ -1,0 +1,26 @@
+{
+ "r-corn": {
+  "asset": "e6pxm00CRVkVvMbS6u6OvF8FYcZw7hIXrlkd00b8RFIw00",
+  "playback": "JKvmlDRcjV3oDg30049uLgQObEVfy02FNawGs01SL02GsYQ",
+  "status": "ready",
+  "duration": 46.723222
+ },
+ "r-salmon": {
+  "asset": "MgQ00AVbUAt4oAeWHJ8EGxy2qABugoLGdH9nxJdygE400",
+  "playback": "2YJHsz3fmXyioC46nYEgcIA5wS7w3Bw8SJgpGlnOqzs",
+  "status": "ready",
+  "duration": 55.766667
+ },
+ "r-dal": {
+  "asset": "T1xYwWKhXmVctBjpLNoPI0200ctomxCkh7ViZVqnNA00sc",
+  "playback": "ZhuPZ6KU025dx02KUwryraEWz2SpOOCZPdi00jbuYIVKxA",
+  "status": "ready",
+  "duration": 32.899533
+ },
+ "r-cake": {
+  "asset": "MJcOeYZL8ml9WTUz2RxwJxaYlzz85CeD6af41JkWI00g",
+  "playback": "z3MssngCkTNTQ2A7Rm5pZnGfy1ZPe01elJhseJ9L2xM00",
+  "status": "ready",
+  "duration": 47.933333
+ }
+}
