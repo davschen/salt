@@ -102,7 +102,10 @@ async function list(query: PromiseLike<{ data: unknown; error: { message: string
     : {};
   return rows.map((r) => {
     const recipe = toRecipe(r);
-    return { ...recipe, media: { ...recipe.media, uri: links[r.id]?.stream } };
+    return {
+      ...recipe,
+      media: { ...recipe.media, uri: links[r.id]?.stream, poster: links[r.id]?.poster },
+    };
   });
 }
 

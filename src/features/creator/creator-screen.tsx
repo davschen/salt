@@ -82,6 +82,7 @@ export function CreatorScreen() {
             <MediaTile
               key={recipe.id}
               hue={recipe.media.hue}
+              poster={recipe.media.poster}
               title={recipe.title}
               badge={
                 recipe.access === 'paid' ? (

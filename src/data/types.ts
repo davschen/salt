@@ -15,7 +15,8 @@ export type Creator = {
 };
 
 /** A recipe's video: a real file or URL, or (no uri) a sample stand-in tinted by hue. */
-export type Media = { uri?: string; duration: number; hue: number };
+/** A recipe's video: `uri` streams it, `poster` is a still from it (both signed, short-lived). */
+export type Media = { uri?: string; poster?: string; duration: number; hue: number };
 
 /** "1½ tsp kosher salt" → { qty: 1.5, unit: 'tsp', name: 'kosher salt' }. qty null: no amount. */
 export type Ingredient = { qty: number | null; unit: string; name: string };

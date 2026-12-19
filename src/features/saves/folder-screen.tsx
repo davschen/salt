@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMe, useRecipes } from '@/data';
 import { headerTitle } from '@/lib/native-header';
-import { ConfirmButton, Divider, SampleMedia, Text } from '@/ui';
+import { ConfirmButton, Divider, Text, Thumb } from '@/ui';
 
 /** /saves/[id]: one collection's recipes as a two-column thumbnail grid. */
 export function FolderScreen() {
@@ -39,9 +39,9 @@ export function FolderScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={recipe.title}
                 onPress={() => router.push(`/recipe/${recipe.id}`)}
-                className="w-1/2">
+                className="w-[49.85%]">
                 <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
-                  <SampleMedia hue={recipe.media.hue} />
+                  <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
                 </View>
               </Pressable>
             ))}

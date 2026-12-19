@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { SampleMedia } from './sample-media';
 import { Text } from './text';
+import { Thumb } from './thumb';
 
 /**
  * Half-width tile for two-column grids (Saves, creator pages): 4:5 media with an optional badge,
@@ -10,6 +10,8 @@ import { Text } from './text';
  */
 export type MediaTileProps = {
   hue: number;
+  /** The video's poster frame, when it has one. */
+  poster?: string;
   title: string;
   caption?: string;
   /** Pinned bottom-left over the media, e.g. a Paid or Free Badge. */
@@ -17,7 +19,7 @@ export type MediaTileProps = {
   onPress: () => void;
 };
 
-export function MediaTile({ hue, title, caption, badge, onPress }: MediaTileProps) {
+export function MediaTile({ hue, poster, title, caption, badge, onPress }: MediaTileProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -25,7 +27,7 @@ export function MediaTile({ hue, title, caption, badge, onPress }: MediaTileProp
       onPress={onPress}
       className="w-[49.85%]">
       <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
-        <SampleMedia hue={hue} />
+        <Thumb poster={poster} hue={hue} />
         {badge ? <View className="absolute bottom-2 left-2">{badge}</View> : null}
       </View>
       <View className="gap-0.5 px-5 pt-2 pb-4">

@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): Saves shows real poster frames (`media.poster` from the `play` action, `Thumb` in `@/ui`), a true two-column grid (tiles were `w-1/2` plus a gap, so they wrapped to one column), an empty All state, and New collection with a trailing plus.
+
 - 2026-12-19 (Claude): tabs are now a pager (`expo-router/js-top-tabs` + react-native-tab-view /
   pager-view): the gallery is page 0 (route `(tabs)/gallery`, no tab; `+` navigates to
   `/gallery`), then Home, Saves, Profile. Our own floating bar uses real Liquid Glass on iOS 26

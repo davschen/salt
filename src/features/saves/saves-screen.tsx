@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Bookmark, ChevronRight, FolderPlus } from 'lucide-react-native';
+import { Bookmark, ChevronRight, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,7 +7,7 @@ import { useCSSVariable } from 'uniwind';
 
 import { useMe, useRecipes, type Folder } from '@/data';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
-import { Button, Divider, Icon, SampleMedia, Sheet, Text } from '@/ui';
+import { Button, Divider, Icon, Sheet, Text, Thumb } from '@/ui';
 
 /**
  * Saves tab: Collections as profile-style rows (name + chevron → collection grid), then All, a
@@ -55,30 +55,34 @@ export function SavesScreen() {
             accessibilityLabel="New collection"
             onPress={() => setNaming(true)}
             className="min-h-14 flex-row items-center gap-3.5 px-5">
-            <Icon icon={FolderPlus} size={20} tone="muted" />
             <Text className="flex-1" tone="muted">
               New collection
             </Text>
+            <Icon icon={Plus} size={20} tone="muted" />
           </Pressable>
 
           <Divider />
           <Text variant="label" tone="muted" className="px-5 pt-4 pb-3">
             All
           </Text>
-          <View className="flex-row flex-wrap gap-0.5">
-            {recipes.map((recipe) => (
-              <Pressable
-                key={recipe.id}
-                accessibilityRole="button"
-                accessibilityLabel={recipe.title}
-                onPress={() => router.push(`/recipe/${recipe.id}`)}
-                className="w-1/2">
-                <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
-                  <SampleMedia hue={recipe.media.hue} />
-                </View>
-              </Pressable>
-            ))}
-          </View>
+          {count === 0 ? (
+            <NothingSaved />
+          ) : (
+            <View className="flex-row flex-wrap gap-0.5">
+              {recipes.map((recipe) => (
+                <Pressable
+                  key={recipe.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={recipe.title}
+                  onPress={() => router.push(`/recipe/${recipe.id}`)}
+                  className="w-[49.85%]">
+                  <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
+                    <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
+                  </View>
+                </Pressable>
+              ))}
+            </View>
+          )}
         </ScrollView>
       )}
       <NewCollectionSheet open={naming} onClose={() => setNaming(false)} />
@@ -108,6 +112,21 @@ function CollectionRow({ folder, onPress }: { folder: Folder; onPress: () => voi
 /** Between collection rows: subtle, inset like profile. */
 function RowDivider() {
   return <View className="mx-5 h-px bg-background-subtle" />;
+}
+
+/** All, before anything is saved (collections exist but are empty). */
+function NothingSaved() {
+  return (
+    <View className="items-center gap-1.5 px-10 py-10">
+      <Icon icon={Bookmark} size={28} tone="subtle" />
+      <Text variant="subheading" className="pt-1.5 text-center">
+        No saved recipes yet
+      </Text>
+      <Text tone="muted" className="text-center">
+        Tap the bookmark on any recipe and it shows up here.
+      </Text>
+    </View>
+  );
 }
 
 function Empty({ onBrowse }: { onBrowse: () => void }) {
