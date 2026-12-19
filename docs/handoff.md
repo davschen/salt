@@ -79,8 +79,9 @@ Native iPhone screenshots via `[shots]` commits.
   deleting 7 abandoned test uploads, and all six demo videos are now on Mux and linked
   (`scripts/demo-media.json` keeps the ids so `seed-sql.ts` re-seeds with video). `demo-media` is
   now a 410 stub. Open: every picked-but-unpublished video still leaves a Mux asset behind, so the
-  10-asset cap will fill again (clean up abandoned uploads, or move to a paid Mux plan). Pending:
-  the in-place DB update of demo titles/chapters/credits (needs the owner's Supabase confirm).
+  10-asset cap will fill again (clean up abandoned uploads, or move to a paid Mux plan). The live
+  demo rows were updated in place (chapters upserted by position, nothing deleted) so saves,
+  likes and follows survived.
 
 - 2026-12-17 (Claude): every upload failed (phone log: NSURLErrorDomain -1 from the Mux upload).
   The gallery gave the uploader the video's place inside the Photos library, which the
