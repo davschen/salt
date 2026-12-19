@@ -71,6 +71,11 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): tap the step text in the player to show it in full / two lines. Home
+  prototype: owner picked "serif headline + claw" for Salt picks / New on salt; mocked in the
+  prototype (subtitles "Chosen by us this week" / "Fresh from creators"), waiting for approval
+  before building. The Home prototype's dark mode is now explicit rules (no light-dark()).
+
 - 2026-12-19 (Claude): delete your own comments (⋯ in the comments sheet, confirm, no edit;
   `Comment.userId`, `deleteComment`; RLS already allowed it). Creator page header centred on two
   spacing values (20 between groups, 8 inside). Test leak fixed: Alert button presses must be

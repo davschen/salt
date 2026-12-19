@@ -263,6 +263,21 @@ describe('Deleting your comment', () => {
   });
 });
 
+describe('Step text', () => {
+  it('toggles between two lines and the whole step on tap', async () => {
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    await screen.findByText('Pork belly egg biscuit');
+    const text = screen.getByText(
+      'Roast pork belly until it crackles, then stack it on a biscuit with jam, cheese and an egg.',
+    );
+    expect(text.props.numberOfLines).toBe(2);
+    await fireEvent.press(text);
+    expect(text.props.numberOfLines).toBeUndefined();
+    await fireEvent.press(text);
+    expect(text.props.numberOfLines).toBe(2);
+  });
+});
+
 describe('Your own recipe', () => {
   const asTheo = () => act(() => useMe.setState({ id: 'c-theo' }));
 

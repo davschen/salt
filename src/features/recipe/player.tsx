@@ -49,6 +49,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
   const mine = Boolean(me.id) && recipe.creator.id === me.id;
   const [barWidth, setBarWidth] = useState(1);
   const [showing, setShowing] = useState(false);
+  const [fullStep, setFullStep] = useState(false);
 
   const parts = chapters(
     recipe.chapters.map((c) => c.start),
@@ -159,14 +160,21 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                   <View className="flex-1 gap-3">
                     <Text variant="title">{recipe.title}</Text>
 
-                    <View className="min-h-16 gap-1" accessibilityLiveRegion="polite">
+                    {/* Tap the step to read it in full; tap again for two lines. */}
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityHint={fullStep ? 'Shows less' : 'Shows the whole step'}
+                      accessibilityState={{ expanded: fullStep }}
+                      accessibilityLiveRegion="polite"
+                      onPress={() => setFullStep((f) => !f)}
+                      className="min-h-16 gap-1">
                       <Text variant="caption" tone="muted" className="font-label">
                         {part?.name}
                       </Text>
-                      <Text variant="subheading" numberOfLines={2}>
+                      <Text variant="subheading" numberOfLines={fullStep ? undefined : 2}>
                         {recipe.chapters[current]?.text}
                       </Text>
-                    </View>
+                    </Pressable>
 
                     {/* The creator, bottom-aligned with the rail beside. */}
                     <View className="flex-row items-center gap-2.5">

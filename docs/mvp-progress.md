@@ -67,6 +67,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Swipe between tabs | in progress | first pass, owner to review: Instagram-style pager (pages follow your finger): gallery ← Home ↔ Saves ↔ Profile; floating Liquid Glass bar whose highlight slides along. Search has none |
 | Caching and loading states | in progress | first pass, owner to review: last session's feed, recipes and creators shown at launch (saved on the phone up to 5 h), lists seed recipe pages, creator pages prefetched from the player; skeletons on Home, Saves, collections, creator; poster frames until a video draws |
 | Recipe: swipe through the feed | in progress | first pass, owner to review: full-screen player is a vertical pager of your feed (swipe up for the next, only the visible one plays); swipe left for the creator's page. Both follow your finger |
+| Home: section headlines | next | mocked in the Home prototype (serif headline with the claw and a subtitle), owner to review before building |
 | Comments: delete your own | in progress | first pass, owner to review: ⋯ on your own comments → Delete (confirm). No editing |
 | Recipe: edit and delete your own | in progress | first pass, owner to review: ⋯ on your own recipe → edit title/description, delete (confirm; removes the Mux video). Chapter editing not yet |
 | Recipe: ingredients and steps sheet | done | done (moved 2026-12-19 from the player to cook mode: "Full recipe" in cook's top bar; tapping a step goes to it. The player shows the video credit under the creator) |
