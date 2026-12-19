@@ -4,6 +4,9 @@
 //   play              { ids } → { [recipeId]: { stream, poster } }: short-lived signed links.
 //                     Full video if you may watch it; otherwise the intro only, enforced by Mux.
 //   delete            { recipeId } → { ok }: removes your recipe and its video on Mux.
+//   sweep             → { deleted }: removes your own videos that no recipe uses and are over an
+//                     hour old (picked but never published, or lost when the app closed). Mux's
+//                     plan caps how many videos we keep, so leftovers cost real space.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import Mux from 'npm:@mux/mux-node@15';
 
@@ -107,6 +110,25 @@ Deno.serve(async (req) => {
           .catch((e) => console.error('delete asset', e));
       }
       return json({ ok: true });
+    }
+
+    if (body.action === 'sweep') {
+      if (!user) return json({ error: 'Sign in first' }, 401);
+      const { data: used } = await admin
+        .from('recipes')
+        .select('mux_asset_id')
+        .not('mux_asset_id', 'is', null);
+      const linked = new Set((used ?? []).map((r) => r.mux_asset_id));
+      const hourAgo = Date.now() / 1000 - 3600;
+      let deleted = 0;
+      for await (const asset of mux.video.assets.list({ limit: 100 })) {
+        if (asset.passthrough !== user.id || linked.has(asset.id)) continue;
+        if (Number(asset.created_at) > hourAgo) continue; // may still be on its way to a recipe
+        await mux.video.assets.delete(asset.id);
+        deleted++;
+      }
+      if (deleted) console.log('sweep', user.id, deleted);
+      return json({ deleted });
     }
 
     if (body.action === 'play') {

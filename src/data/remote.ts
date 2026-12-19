@@ -300,3 +300,8 @@ export async function deleteRecipe(id: string) {
 export async function deleteComment(id: string) {
   must(await db().from('comments').delete().eq('id', id));
 }
+
+/** Clears your own leftover videos on Mux (see the video function's `sweep`). Never throws. */
+export async function sweepUploads() {
+  await video({ action: 'sweep' }).catch(() => undefined);
+}

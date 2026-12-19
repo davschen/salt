@@ -188,3 +188,6 @@ export async function deleteComment(id: string) {
 export async function attachVideo(_recipeId: string, _uploadId: string) {
   await delay();
 }
+
+/** Sample only: nothing to clear. */
+export async function sweepUploads() {}
