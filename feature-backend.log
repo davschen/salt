@@ -21,47 +21,35 @@ All matched files use Prettier code style!
 > jest
 
 PASS src/data/me.live.test.ts
-PASS src/features/cook/cook.test.tsx (16.178 s)
-PASS src/features/recipe/player.test.tsx (18.852 s)
-  ● Console
-
-    console.error
-      You called act(async () => ...) without await. This could lead to unexpected testing behaviour, interleaving multiple act calls and mixing their scopes. You should - await act(async () => ...);
-
-      at node_modules/react/cjs/react.development.js:911:21
-      at runJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:1042:22)
-      at runInitialJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2316:13)
-      at doTick (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2444:13)
-      at node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2573:21
-      at Immediate._onImmediate (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2521:29)
-
+PASS src/features/cook/cook.test.tsx (20.832 s)
+PASS src/features/recipe/player.test.tsx (24.41 s)
 PASS src/data/remote.test.ts
 PASS src/features/profile/profile-screen.test.tsx
-PASS src/features/create/create-flow.test.tsx (21.376 s)
+PASS src/features/create/create-flow.test.tsx (27.39 s)
 PASS test/contrast.test.ts
 PASS src/features/creator/creator-screen.test.tsx
 PASS src/features/home/home-screen.test.tsx
 PASS test/design-rules.test.ts
 PASS src/features/search/search-screen.test.tsx
-PASS src/features/auth/sign-in-screen.test.tsx
 PASS src/features/saves/saves-screen.test.tsx
+PASS src/features/auth/sign-in-screen.test.tsx
 PASS src/features/create/library-gallery.test.tsx
-PASS src/features/creator/follow-flow.test.tsx
 PASS src/features/subscribe/subscribe-screen.test.tsx
+PASS src/features/creator/follow-flow.test.tsx
+PASS src/features/profile/edit-profile-sheet.test.tsx
 PASS src/features/create/draft-upload.test.ts
 PASS src/lib/chapters.test.ts
+PASS src/lib/ingredients.test.ts
 PASS src/features/create/upload-status.test.tsx
 PASS src/ui/primitives/sheet.test.tsx
-PASS src/features/profile/edit-profile-sheet.test.tsx
-PASS src/lib/ingredients.test.ts
-PASS src/ui/optical.test.ts
-PASS src/data/recipes.test.ts
 PASS src/features/create/use-video-library.test.ts
+PASS src/data/recipes.test.ts
 PASS src/lib/time.test.ts
+PASS src/ui/optical.test.ts
 PASS src/ui/primitives/avatar.test.ts
 
 Test Suites: 27 passed, 27 total
-Tests:       289 passed, 289 total
+Tests:       291 passed, 291 total
 Snapshots:   0 total
-Time:        23.944 s
+Time:        31.077 s
 Ran all test suites.
