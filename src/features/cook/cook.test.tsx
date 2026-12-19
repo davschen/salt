@@ -16,7 +16,7 @@ jest.mock('lucide-react-native', () => {
   function MockIcon() {
     return null;
   }
-  return { Camera: MockIcon, X: MockIcon };
+  return { Camera: MockIcon, X: MockIcon, ScrollText: MockIcon, Minus: MockIcon, Plus: MockIcon };
 });
 
 const originalCooks = JSON.parse(JSON.stringify(SAMPLE_COOKS)) as Record<string, Cook[]>;
@@ -285,5 +285,38 @@ describe('Cook edge cases', () => {
       `/cook/${recipe.id}`,
     );
     expect(screen.getByText('Step 1 of 1')).toBeOnTheScreen();
+  });
+});
+
+describe('Full recipe in cook mode', () => {
+  const openRecipe = async (id: string) => {
+    await renderCook(id);
+    await fireEvent.press(screen.getByRole('button', { name: 'Full recipe' }));
+    await screen.findByText('Ingredients');
+  };
+
+  it('shows every ingredient and step, with the current step selected', async () => {
+    await openRecipe('r-gnocchi');
+    expect(screen.getByText('Steps')).toBeOnTheScreen();
+    expect(screen.getByText('cider vinegar')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Go to Step 1' })).toBeSelected();
+    expectAccessiblePressables();
+  });
+
+  it('jumps to a step picked from the list', async () => {
+    await openRecipe('r-gnocchi');
+    await fireEvent.press(screen.getByRole('button', { name: 'Go to Step 3' }));
+    expect(screen.getByText('Step 3 of 5')).toBeOnTheScreen();
+  });
+
+  it('scales amounts with servings and stops at one', async () => {
+    await openRecipe('r-cake');
+    expect(screen.getByText('10')).toBeOnTheScreen();
+    const more = screen.getByRole('button', { name: 'More servings' });
+    for (let i = 0; i < 10; i += 1) await fireEvent.press(more);
+    expect(screen.getByText('2 tsp')).toBeOnTheScreen();
+    const fewer = screen.getByRole('button', { name: 'Fewer servings' });
+    for (let i = 0; i < 20; i += 1) await fireEvent.press(fewer);
+    expect(screen.getByRole('button', { name: 'Fewer servings' })).toBeDisabled();
   });
 });

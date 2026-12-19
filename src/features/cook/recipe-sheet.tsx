@@ -8,8 +8,9 @@ import { amount } from '@/lib/ingredients';
 import { Divider, IconButton, Sheet, Text } from '@/ui';
 
 /**
- * The recipe in words: description, servings (scales every amount), all ingredients, and the
- * steps with their times. Tapping a step jumps the video there.
+ * The whole recipe in words, from cook mode: description and credit, servings (scales every
+ * amount), all ingredients, and the steps. The step you're on is highlighted; tapping another
+ * goes to it.
  */
 export function RecipeSheet({
   recipe,
@@ -17,14 +18,15 @@ export function RecipeSheet({
   current,
   open,
   onClose,
-  onSeek,
+  onPick,
 }: {
   recipe: Recipe;
   parts: Part[];
   current: number;
   open: boolean;
   onClose: () => void;
-  onSeek: (t: number) => void;
+  /** Go to this part (an index into `parts`). */
+  onPick: (part: number) => void;
 }) {
   const [serves, setServes] = useState(recipe.serves);
   const factor = serves / recipe.serves;
@@ -94,8 +96,9 @@ export function RecipeSheet({
         <Pressable
           key={p.key}
           accessibilityRole="button"
-          accessibilityLabel={`Play ${p.name}`}
-          onPress={() => onSeek(p.start)}
+          accessibilityLabel={`Go to ${p.name}`}
+          accessibilityState={{ selected: i === current }}
+          onPress={() => onPick(i)}
           className={`flex-row gap-3 px-5 py-3.5 ${i === current ? 'bg-background-subtle' : ''}`}>
           <Text variant="label" tone={i === current ? 'text' : 'muted'} className="w-14">
             {timecode(p.start)}
@@ -104,7 +107,7 @@ export function RecipeSheet({
             <Text variant="label" tone="muted">
               {p.name}
             </Text>
-            <Text>{recipe.chapters[i]?.text}</Text>
+            <Text>{recipe.chapters[p.index]?.text}</Text>
           </View>
         </Pressable>
       ))}

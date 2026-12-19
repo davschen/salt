@@ -26,7 +26,6 @@ import { CommentsSheet } from './comments-sheet';
 import { EditRecipeSheet } from './edit-recipe-sheet';
 import { Paywall } from './paywall';
 import { RailAction } from './rail-action';
-import { RecipeSheet } from './recipe-sheet';
 
 /** The ⋯ on your own recipe sits level with the native back button (centred in a 44 bar). */
 const MENU_BUTTON_TOP = 7;
@@ -46,7 +45,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
   const { data: comments = [] } = useComments(recipe.id);
   const clip = useClip(recipe.media, { autoplay: active });
   const scrim = useCSSVariable('--color-scrim') as string;
-  const [sheet, setSheet] = useState<'recipe' | 'comments' | 'edit' | null>(null);
+  const [sheet, setSheet] = useState<'comments' | 'edit' | null>(null);
   const remove = useDeleteRecipe();
   const mine = Boolean(me.id) && recipe.creator.id === me.id;
   const [barWidth, setBarWidth] = useState(1);
@@ -204,27 +203,35 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                   </View>
                 </View>
 
-                <View className="flex-row items-center gap-2.5">
-                  <Pressable
-                    accessibilityRole="link"
-                    accessibilityLabel={`${recipe.creator.name}'s page`}
-                    onPress={() => router.push(`/creator/${recipe.creator.id}`)}
-                    className="shrink flex-row items-center gap-2.5">
-                    <Avatar name={recipe.creator.name} size="sm" />
-                    <Text variant="label" numberOfLines={1} className="shrink">
-                      {recipe.creator.name}
+                {/* The creator, with the video's credit when it isn't theirs (licensed clips). */}
+                <View className="gap-1">
+                  <View className="flex-row items-center gap-2.5">
+                    <Pressable
+                      accessibilityRole="link"
+                      accessibilityLabel={`${recipe.creator.name}'s page`}
+                      onPress={() => router.push(`/creator/${recipe.creator.id}`)}
+                      className="shrink flex-row items-center gap-2.5">
+                      <Avatar name={recipe.creator.name} size="sm" />
+                      <Text variant="label" numberOfLines={1} className="shrink">
+                        {recipe.creator.name}
+                      </Text>
+                    </Pressable>
+                    {recipe.creator.id === me.id ||
+                    me.subscriptions.includes(recipe.creator.id) ? null : (
+                      <Button
+                        size="sm"
+                        label={following ? 'Following' : 'Follow'}
+                        accessibilityState={{ selected: following }}
+                        variant={following ? 'primary' : 'secondary'}
+                        onPress={guard(() => me.toggle('following', recipe.creator.id))}
+                      />
+                    )}
+                  </View>
+                  {recipe.credit ? (
+                    <Text variant="caption" tone="muted">
+                      {recipe.credit}
                     </Text>
-                  </Pressable>
-                  {recipe.creator.id === me.id ||
-                  me.subscriptions.includes(recipe.creator.id) ? null : (
-                    <Button
-                      size="sm"
-                      label={following ? 'Following' : 'Follow'}
-                      accessibilityState={{ selected: following }}
-                      variant={following ? 'primary' : 'secondary'}
-                      onPress={guard(() => me.toggle('following', recipe.creator.id))}
-                    />
-                  )}
+                  ) : null}
                 </View>
 
                 <Pressable
@@ -241,26 +248,14 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                   />
                 </Pressable>
 
-                <View className="flex-row items-center">
-                  <View className="flex-1 items-start">
-                    <Button
-                      size="sm"
-                      label="Start cooking"
-                      icon={Play}
-                      onPress={locked ? subscribe : () => router.push(`/cook/${recipe.id}`)}
-                    />
-                  </View>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Recipe"
-                    onPress={locked ? subscribe : () => setSheet('recipe')}
-                    className="items-center gap-1.5 pt-1.5">
-                    <View className="h-1.25 w-9 rounded-full bg-text/40" />
-                    <Text variant="caption" tone="muted" className="font-label">
-                      Recipe
-                    </Text>
-                  </Pressable>
-                  <View className="flex-1" />
+                {/* The full recipe (ingredients, every step) lives in cook mode. */}
+                <View className="items-start">
+                  <Button
+                    size="sm"
+                    label="Start cooking"
+                    icon={Play}
+                    onPress={locked ? subscribe : () => router.push(`/cook/${recipe.id}`)}
+                  />
                 </View>
               </View>
             </>
@@ -306,14 +301,6 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
       </OnVideo>
 
       {/* Sheets follow the app theme, so they sit outside OnVideo. */}
-      <RecipeSheet
-        recipe={recipe}
-        parts={parts}
-        current={current}
-        open={sheet === 'recipe'}
-        onClose={() => setSheet(null)}
-        onSeek={seek}
-      />
       {mine ? (
         <EditRecipeSheet recipe={recipe} open={sheet === 'edit'} onClose={() => setSheet(null)} />
       ) : null}

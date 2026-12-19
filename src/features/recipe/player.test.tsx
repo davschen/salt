@@ -76,47 +76,6 @@ describe('Recipe functionality', () => {
     expect(within(screen.getByRole('button', { name: 'Unsave' })).getByText('4')).toBeOnTheScreen();
   });
 
-  it('shows ingredients and steps in the recipe sheet', async () => {
-    await renderRoutes(routes, '/recipe/r-gnocchi');
-    await screen.findByText('Pork belly egg biscuit');
-    await fireEvent.press(screen.getByRole('button', { name: 'Recipe' }));
-    expect(await screen.findByText('Ingredients')).toBeOnTheScreen();
-    expect(screen.getByText('Steps')).toBeOnTheScreen();
-    expect(screen.getByText('skin-on pork belly')).toBeOnTheScreen();
-    expect(screen.getByText('kosher salt')).toBeOnTheScreen();
-    expect(
-      screen.getByText(
-        'Score and season the belly, dry it on a rack, roast until the skin puffs, then slice thick.',
-      ),
-    ).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Play Step 1' })).toBeOnTheScreen();
-  });
-
-  it('scales ingredient amounts when servings change', async () => {
-    await subscribeTo('c-ana');
-    await renderRoutes(routes, '/recipe/r-cake');
-    await screen.findByText('Tandoor lavash');
-    await fireEvent.press(screen.getByRole('button', { name: 'Recipe' }));
-    await screen.findByText('Ingredients');
-    expect(screen.getByText('10')).toBeOnTheScreen();
-    const more = screen.getByRole('button', { name: 'More servings' });
-    for (let i = 0; i < 10; i += 1) await fireEvent.press(more);
-    expect(screen.getByText('20')).toBeOnTheScreen();
-    expect(screen.getByText('2 tsp')).toBeOnTheScreen();
-  });
-
-  it('stops at one serving and disables fewer servings', async () => {
-    await subscribeTo('c-ana');
-    await renderRoutes(routes, '/recipe/r-cake');
-    await screen.findByText('Tandoor lavash');
-    await fireEvent.press(screen.getByRole('button', { name: 'Recipe' }));
-    await screen.findByText('Ingredients');
-    const fewer = screen.getByRole('button', { name: 'Fewer servings' });
-    for (let i = 0; i < 10; i += 1) await fireEvent.press(fewer);
-    expect(screen.getByText('1')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Fewer servings' })).toBeDisabled();
-  });
-
   it('lists comments and posts a new one', async () => {
     await subscribeTo('c-maria');
     await renderRoutes(routes, '/recipe/r-chicken');
@@ -149,13 +108,6 @@ describe('Recipe functionality', () => {
     expect(screen).toHavePathname('/subscribe/c-maria');
   });
 
-  it('asks a non-subscriber to subscribe from the Recipe button on a paid recipe', async () => {
-    await renderRoutes(routes, '/recipe/r-chicken');
-    await screen.findByText('Crispy fried chicken cutlet');
-    await fireEvent.press(screen.getByRole('button', { name: 'Recipe' }));
-    expect(screen).toHavePathname('/subscribe/c-maria');
-  });
-
   it('opens cook mode for a subscriber and hides follow', async () => {
     await subscribeTo('c-maria');
     await renderRoutes(routes, '/recipe/r-chicken');
@@ -175,17 +127,6 @@ describe('Recipe accessibility', () => {
     expect(screen.getByRole('button', { name: 'Save' })).not.toBeSelected();
     await fireEvent.press(like);
     expect(screen.getByRole('button', { name: 'Unlike' })).toBeSelected();
-  });
-
-  it('reports fewer servings disabled at one serving', async () => {
-    await subscribeTo('c-maria');
-    await renderRoutes(routes, '/recipe/r-chicken');
-    await screen.findByText('Crispy fried chicken cutlet');
-    await fireEvent.press(screen.getByRole('button', { name: 'Recipe' }));
-    await screen.findByText('Ingredients');
-    const fewer = screen.getByRole('button', { name: 'Fewer servings' });
-    for (let i = 0; i < 3; i += 1) await fireEvent.press(fewer);
-    expect(screen.getByRole('button', { name: 'Fewer servings' })).toBeDisabled();
   });
 
   it('reports the empty comment post button disabled', async () => {
@@ -212,14 +153,6 @@ describe('Recipe accessibility', () => {
     await act(() => useMe.setState({ signedIn: false }));
     await renderRoutes(routes, '/recipe/r-gnocchi');
     await screen.findByText('Pork belly egg biscuit');
-    expectAccessiblePressables();
-  });
-
-  it('labels every pressable in the recipe sheet', async () => {
-    await renderRoutes(routes, '/recipe/r-gnocchi');
-    await screen.findByText('Pork belly egg biscuit');
-    await fireEvent.press(screen.getByRole('button', { name: 'Recipe' }));
-    await screen.findByText('Ingredients');
     expectAccessiblePressables();
   });
 
@@ -289,6 +222,15 @@ describe('Recipe edge cases', () => {
     await screen.findByText('Crispy fried chicken cutlet');
     await fireEvent.press(screen.getByRole('button', { name: 'Comments' }));
     expect(await screen.findByText('3 comments')).toBeOnTheScreen();
+  });
+});
+
+describe('Recipe in the player', () => {
+  it('keeps the full recipe out of the player (it lives in cook mode)', async () => {
+    await renderRoutes(routes, '/recipe/r-cake');
+    await screen.findByText('Tandoor lavash');
+    expect(screen.queryByRole('button', { name: 'Recipe' })).toBeNull();
+    expect(screen.getByText('Video: RG72, CC BY-SA 4.0')).toBeOnTheScreen();
   });
 });
 

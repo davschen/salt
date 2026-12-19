@@ -220,12 +220,8 @@ describe('New recipe flow', () => {
     await waitFor(() => expect(view.getPathname()).toMatch(/^\/recipe\/r-/));
     expect(await screen.findByText('Lemon soup')).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Recipe' }));
-    expect(await screen.findByText('Bright and quick.')).toBeOnTheScreen();
-    expect(screen.getByText('1½ tsp')).toBeOnTheScreen();
-    expect(screen.getByText('salt')).toBeOnTheScreen();
+    // The player shows the chapter on screen; the full recipe lives in cook mode.
     expect(screen.getAllByText('Whisk everything together.').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Simmer until glossy.').length).toBeGreaterThan(0);
 
     await act(() => router.back());
     expect(screen).toHavePathname('/');

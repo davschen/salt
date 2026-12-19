@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): the full recipe sheet moved from the player to cook mode (`features/cook/recipe-sheet.tsx`, opened by the scroll icon in cook's top bar; picking a step jumps there). The player's bottom row is just Start cooking; the licence credit sits under the creator row.
+
 - 2026-12-19 (Claude): caching (`src/data/cache.ts`: 60 s stale, 24 h kept, feed/recipe/creator
   queries saved to AsyncStorage for 5 h and restored at launch, cleared on sign-out; lists seed
   `['recipe', id]`; `usePrefetchCreator`). Loading: `Skeleton`/`SkeletonGrid` in `@/ui`, poster
