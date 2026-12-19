@@ -27,9 +27,10 @@ export function SavesScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <View className="gap-1.5 px-5 pb-4" style={{ paddingTop: insets.top + 16 }}>
+      {/* The title sits where the name does on Profile; the counts close under it. */}
+      <View className="gap-1 px-5 pb-4" style={{ paddingTop: insets.top + 68 }}>
         <Text variant="title">Saves</Text>
-        <Text variant="caption" tone="subtle">
+        <Text tone="muted">
           {count} {count === 1 ? 'recipe' : 'recipes'}
           {folders.length
             ? ` · ${folders.length} ${folders.length === 1 ? 'collection' : 'collections'}`

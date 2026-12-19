@@ -72,20 +72,11 @@ export function ProfileScreen() {
       <ScrollView
         className="flex-1 bg-background"
         contentContainerStyle={{
-          paddingTop: insets.top + 8,
+          // The name stays where it was when the ⋯ sat on its own row above it.
+          paddingTop: insets.top + 52,
           paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
         }}>
         <View className="gap-4 px-5 pb-5">
-          <View className="-mb-2 flex-row justify-end">
-            <ProfileMenu
-              onEdit={() => setEditing(true)}
-              onShare={() =>
-                void Share.share({
-                  message: `${name} on salt: ${Linking.createURL(`creator/${myId}`)}`,
-                })
-              }
-            />
-          </View>
           <View className="flex-row items-center gap-4">
             <Avatar name={name} size="xl" />
             <View className="flex-1 gap-1">
@@ -98,6 +89,15 @@ export function ProfileScreen() {
                 </Text>
               ) : null}
             </View>
+            {/* In line with the name. */}
+            <ProfileMenu
+              onEdit={() => setEditing(true)}
+              onShare={() =>
+                void Share.share({
+                  message: `${name} on salt: ${Linking.createURL(`creator/${myId}`)}`,
+                })
+              }
+            />
           </View>
           {mine?.bio ? <Text tone="muted">{mine.bio}</Text> : null}
           <View className="flex-row">
@@ -114,13 +114,16 @@ export function ProfileScreen() {
             {recipes.length} {recipes.length === 1 ? 'recipe' : 'recipes'}
           </Text>
         </View>
-        <View className="flex-row flex-wrap gap-0.5">
+        {/* With no recipes yet, + runs full width (inside the page margins), as tall as a tile. */}
+        <View className={`flex-row flex-wrap gap-0.5 ${recipes.length ? '' : 'px-5'}`}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="New recipe"
             onPress={() => router.navigate('/gallery')}
-            style={{ width: tile }}>
-            <View className="aspect-[4/5] w-full items-center justify-center border border-surface-subtle bg-surface">
+            style={recipes.length ? { width: tile } : { flex: 1 }}>
+            <View
+              className="w-full items-center justify-center border border-surface-subtle bg-surface"
+              style={{ height: Math.round(tile * 1.25) }}>
               <Icon icon={Plus} size={28} tone="muted" />
             </View>
           </Pressable>
