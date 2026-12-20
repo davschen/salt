@@ -16,7 +16,10 @@ export function AppTabs() {
       tabBar={(props: MaterialTopTabBarProps) => <GlassTabBar {...props} />}
       screenOptions={{
         swipeEnabled: true,
-        animationEnabled: true,
+        // Like Instagram: swipes slide under your finger, taps and buttons switch at once. An
+        // animated jump across several pages (Profile's + to the gallery) left the pages it
+        // passed blank on iOS (the pager draws only its neighbours mid-flight).
+        animationEnabled: false,
         lazy: true,
         lazyPreloadDistance: 1,
         sceneStyle: { backgroundColor: background },

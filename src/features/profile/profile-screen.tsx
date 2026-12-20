@@ -74,30 +74,37 @@ export function ProfileScreen() {
         className="flex-1 bg-background"
         contentContainerStyle={{
           // The name stays where it was when the ⋯ sat on its own row above it.
-          paddingTop: insets.top + 52,
+          paddingTop: insets.top + 24,
           paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
         }}>
-        <View className="gap-4 px-5 pb-5">
-          <View className="flex-row items-center gap-4">
+        {/* Centred, like a creator's page: 20 between groups, 8 within. */}
+        <View className="items-center gap-5 px-5 pb-5">
+          {/* The ⋯ sits on the photo's corner, like a badge. */}
+          <View>
             <Avatar name={name} size="xl" />
-            <View className="flex-1 gap-1">
-              <Text variant="title" numberOfLines={2}>
-                {name}
-              </Text>
-              {joined ? <Text tone="subtle">On salt since {joined}</Text> : null}
+            <View className="absolute -right-1 -bottom-1">
+              <ProfileMenu
+                onEdit={() => setEditing(true)}
+                onShare={() =>
+                  void Share.share({
+                    message: `${name} on salt: ${Linking.createURL(`creator/${myId}`)}`,
+                  })
+                }
+              />
             </View>
-            {/* In line with the name. */}
-            <ProfileMenu
-              onEdit={() => setEditing(true)}
-              onShare={() =>
-                void Share.share({
-                  message: `${name} on salt: ${Linking.createURL(`creator/${myId}`)}`,
-                })
-              }
-            />
           </View>
-          {mine?.bio ? <Text tone="muted">{mine.bio}</Text> : null}
-          <View className="flex-row">
+          <View className="items-center gap-2 self-stretch">
+            <Text variant="title" numberOfLines={2} className="text-center">
+              {name}
+            </Text>
+            {joined ? <Text tone="subtle">On salt since {joined}</Text> : null}
+            {mine?.bio ? (
+              <Text tone="muted" className="text-center">
+                {mine.bio}
+              </Text>
+            ) : null}
+          </View>
+          <View className="flex-row self-stretch">
             <Stat value={String(recipes.length)} label="Recipes" />
             <Stat value={String(mine?.subscribers ?? 0)} label="Subscribers" divided />
             <Stat value={earned} label="This month" divided />
@@ -119,7 +126,8 @@ export function ProfileScreen() {
             onPress={() => router.navigate('/gallery')}
             style={recipes.length ? { width: tile } : { flex: 1 }}>
             <View
-              className={`w-full items-center justify-center border border-surface-subtle bg-surface ${recipes.length ? '' : 'rounded-md'}`}
+              // Darker than the page in light mode; the lifted surface in dark (already reads well).
+              className={`w-full items-center justify-center border border-secondary-subtle bg-secondary dark:border-surface-subtle dark:bg-surface ${recipes.length ? '' : 'rounded-md'}`}
               style={{ height: Math.round(tile * 1.25) }}>
               <Icon icon={Plus} size={28} tone="muted" />
             </View>
@@ -212,7 +220,7 @@ export function ProfileScreen() {
 function Stat({ value, label, divided }: { value: string; label: string; divided?: boolean }) {
   return (
     <View
-      className={`flex-1 gap-1 py-1 ${divided ? 'border-l border-background-subtle pl-4' : ''}`}>
+      className={`flex-1 items-center gap-1 py-1 ${divided ? 'border-l border-background-subtle' : ''}`}>
       <Text variant="stat">{value}</Text>
       <Text variant="caption" tone="subtle">
         {label}
