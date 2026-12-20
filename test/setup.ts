@@ -200,3 +200,25 @@ jest.mock('@expo/ui', () => {
       React.createElement(React.Fragment, null, children),
   };
 });
+
+// Tests run on a phone-sized screen (iPhone 16, 393 x 852), not React Native's default 750 x 1334.
+{
+  const { Dimensions } = jest.requireActual('react-native');
+  const phone = { width: 393, height: 852, scale: 3, fontScale: 1 };
+  Dimensions.set({ window: phone, screen: phone });
+}
+
+// Haptics: recorded, not felt.
+jest.mock('expo-haptics', () => ({
+  selectionAsync: jest.fn(() => Promise.resolve()),
+  impactAsync: jest.fn(() => Promise.resolve()),
+  notificationAsync: jest.fn(() => Promise.resolve()),
+  ImpactFeedbackStyle: {
+    Light: 'light',
+    Medium: 'medium',
+    Heavy: 'heavy',
+    Soft: 'soft',
+    Rigid: 'rigid',
+  },
+  NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
+}));

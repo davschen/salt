@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon } from '@/ui';
+import { haptic, Icon } from '@/ui';
 
 const TABS: { name: string; label: string; icon: LucideIcon }[] = [
   { name: 'index', label: 'Home', icon: House },
@@ -88,7 +88,10 @@ export function GlassTabBar({ state, navigateToTab, position }: MaterialTopTabBa
               accessibilityState={{ selected }}
               onPress={() => {
                 const key = state.routes[page]?.key;
-                if (!selected && key) navigateToTab(key);
+                if (!selected && key) {
+                  haptic('select');
+                  navigateToTab(key);
+                }
               }}
               className="flex-1 items-center justify-center">
               <Icon

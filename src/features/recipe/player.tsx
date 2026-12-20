@@ -35,6 +35,7 @@ import {
   Avatar,
   Button,
   ChapterBar,
+  haptic,
   HeartBurst,
   Icon,
   Menu,
@@ -126,6 +127,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
           // Leave at once; the recipe disappears from every list straight away and the delete
           // finishes in the background (if it fails, it comes back and you're told).
           onPress: () => {
+            haptic('warning');
             if (router.canGoBack()) router.back();
             else router.replace('/');
             remove.mutate(recipe.id, {
@@ -166,9 +168,16 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
             }
             onPress={(e) => {
               const x = e.nativeEvent.locationX;
-              if (x < width / 3) chapterBack();
-              else if (x > (width * 2) / 3) chapterOn();
-              else clip.toggle();
+              if (x < width / 3) {
+                haptic('select');
+                chapterBack();
+              } else if (x > (width * 2) / 3) {
+                haptic('select');
+                chapterOn();
+              } else {
+                haptic('tap');
+                clip.toggle();
+              }
             }}
             className="absolute inset-0">
             {clip.player ? (
@@ -290,6 +299,8 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                       on={liked}
                       onTone="like"
                       overlay={<HeartBurst fire={hearts} />}
+                      // Liking is felt through the burst; unliking is a plain tick.
+                      haptic={liked ? 'select' : null}
                       onPress={guard(() => {
                         if (!liked) setHearts((n) => n + 1);
                         me.toggle('liked', recipe.id);
@@ -306,6 +317,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                       label={saved ? 'Unsave' : 'Save'}
                       count={recipe.saves + (saved ? 1 : 0)}
                       on={saved}
+                      haptic="select"
                       onPress={guard(() => save(recipe.id))}
                       onLongPress={guard(() => openSaveDrawer(recipe.id))}
                     />

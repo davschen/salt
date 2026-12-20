@@ -4,6 +4,8 @@ import { AccessibilityInfo, Animated, Easing, View } from 'react-native';
 
 import { Icon } from './icon';
 
+import { haptic } from '../haptics';
+
 type Particle = { id: number; x: number; y: number; turn: number; delay: number; time: number };
 
 const COUNT = 21;
@@ -24,7 +26,7 @@ function particles(seed: number): Particle[] {
  * A cannon of hearts for a like: small filled hearts (our heart, in `like` red) shoot out to the
  * left on scattered arcs, growing a little as they fade. Sits over the heart it fires from
  * (an absolutely positioned, centred layer that takes no taps). Bump `fire` to shoot once.
- * Nothing moves when Reduce Motion is on.
+ * Nothing moves when Reduce Motion is on. Also the like's haptics (a firm tap, then a flurry).
  */
 export function HeartBurst({ fire }: { fire: number }) {
   const [bursts, setBursts] = useState<{ seed: number; list: Particle[] }[]>([]);
@@ -50,6 +52,8 @@ function Burst({ list, onDone }: { list: Particle[]; onDone: () => void }) {
   const [t] = useState(() => list.map(() => new Animated.Value(0)));
   // The parent's callback changes every render; the animation must not restart for it.
   const done = useRef(onDone);
+  // Each burst is felt too: a firm tap, then a soft flurry as the hearts fly.
+  useEffect(() => haptic('like'), []);
   useEffect(() => {
     done.current = onDone;
   });

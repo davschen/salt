@@ -9,18 +9,28 @@ import {
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import type { ComponentProps } from 'react';
 
+import { haptic } from '../haptics';
 import type { NativeIconButtonProps } from './native-icon-button-types';
 
 export type { NativeIconButtonProps } from './native-icon-button-types';
 
 /** iOS: the system's round icon button (Liquid Glass on iOS 26, bordered before). */
-export function NativeIconButton({ symbol, label, onPress, dark }: NativeIconButtonProps) {
+export function NativeIconButton({
+  symbol,
+  label,
+  onPress,
+  dark,
+  haptic: feel = 'tap',
+}: NativeIconButtonProps) {
   return (
     <Host matchContents colorScheme={dark ? 'dark' : undefined}>
       <Button
         systemImage={symbol as ComponentProps<typeof Button>['systemImage']}
         label={label}
-        onPress={onPress}
+        onPress={() => {
+          haptic(feel);
+          onPress();
+        }}
         modifiers={[
           buttonStyle(isLiquidGlassAvailable() ? 'glass' : 'bordered'),
           buttonBorderShape('circle'),

@@ -8,7 +8,8 @@ import { Mark } from './mark';
 /** The banner's height: the title, 11 above and below, with the claw beside it. */
 export const BANNER = 52;
 /** How far the first head scrolls while its title shrinks into the banner. */
-const HANDOFF = 40;
+/** How far the head scrolls after the claw starts before the title starts, so they're staggered. */
+const TITLE_LAG = 24;
 /** The hero head's claw centre from the head's top: 24 above, then half of 96. */
 const CLAW_MID = 72;
 /** The hero head's title (title type, 42 tall) centre from the head's top: 24 + claw 96 + 18 + 21. */
@@ -21,6 +22,30 @@ const TITLE_MID = 159;
 const CAPS_DROP = 4;
 /** How far the head scrolls while its claw shrinks into the banner's (before the title lands). */
 const CLAW_RIDE = 90;
+
+/**
+ * Scroll-driven, eased: maps `scrollY` from `a` to `b` onto `from` to `to` along a curve that
+ * leaves at `lead` times the straight line's speed (1 keeps pace with something that was
+ * following the scroll; 0 starts gently) and always settles gently into `to`. Clamped.
+ */
+function eased(
+  scrollY: Animated.Value,
+  [a, b]: [number, number],
+  [from, to]: [number, number],
+  lead = 0,
+) {
+  const steps = 12;
+  const inputRange: number[] = [];
+  const outputRange: number[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    // Hermite: starts at slope `lead`, ends at slope 0.
+    const f = (t ** 3 - 2 * t ** 2 + t) * lead + (-2 * t ** 3 + 3 * t ** 2);
+    inputRange.push(a + (b - a) * t);
+    outputRange.push(from + (to - from) * f);
+  }
+  return scrollY.interpolate({ inputRange, outputRange, extrapolate: 'clamp' });
+}
 /** The banner title is the title type at heading size (24 of 44). */
 const SHRUNK = 24 / 44;
 /** Where the banner title starts: the page margin, or after the claw and its gap. */
@@ -77,7 +102,7 @@ export function SectionHead({
         <BannerTitle title={title} />
       </View>
     );
-  const swap = pinnedAt(top) - HANDOFF;
+  const swap = top + TITLE_LAG;
   return (
     <View
       accessibilityRole="header"
@@ -167,7 +192,12 @@ function HeroBanner({ spot, scrollY }: { spot: SectionSpot; scrollY: Animated.Va
   // The title's own width, to land its left edge just after the claw.
   const [titleWidth, setTitleWidth] = useState(0);
   const pinned = pinnedAt(spot.top);
-  const shrink = [pinned - HANDOFF, pinned];
+  // The title starts a moment after the claw and lands last.
+  const start = spot.top + TITLE_LAG;
+  const shrink: [number, number] = [start, pinned];
+  const claw: [number, number] = [spot.top, spot.top + CLAW_RIDE];
+  // Where the title's centre is when it takes over (it has been riding with the scroll).
+  const titleY = TITLE_MID - TITLE_LAG;
   const landX = AFTER_CLAW + (titleWidth * SHRUNK) / 2 - width / 2;
   return (
     <>
@@ -188,25 +218,26 @@ function HeroBanner({ spot, scrollY }: { spot: SectionSpot; scrollY: Animated.Va
         style={{
           transform: [
             {
-              translateX: scrollY.interpolate({
-                inputRange: [spot.top, spot.top + CLAW_RIDE],
-                outputRange: [width / 2 - 48, MARGIN + 12 - 48],
-                extrapolate: 'clamp',
-              }),
+              translateX: eased(scrollY, claw, [width / 2 - 48, MARGIN + 12 - 48]),
             },
             {
-              translateY: scrollY.interpolate({
-                inputRange: [spot.top - 1000, spot.top, spot.top + CLAW_MID - BANNER / 2],
-                outputRange: [CLAW_MID - 48 + 1000, CLAW_MID - 48, BANNER / 2 - 48],
-                extrapolate: 'clamp',
-              }),
+              // Pulled down with the list (overscroll), then up into the banner, easing in.
+              translateY: Animated.add(
+                scrollY.interpolate({
+                  inputRange: [spot.top - 1000, spot.top],
+                  outputRange: [1000, 0],
+                  extrapolate: 'clamp',
+                }),
+                eased(
+                  scrollY,
+                  claw,
+                  [CLAW_MID - 48, BANNER / 2 - 48],
+                  CLAW_RIDE / (CLAW_MID - BANNER / 2),
+                ),
+              ),
             },
             {
-              scale: scrollY.interpolate({
-                inputRange: [spot.top, spot.top + CLAW_RIDE],
-                outputRange: [1, 24 / 96],
-                extrapolate: 'clamp',
-              }),
+              scale: eased(scrollY, claw, [1, 24 / 96]),
             },
           ],
         }}>
@@ -222,12 +253,20 @@ function HeroBanner({ spot, scrollY }: { spot: SectionSpot; scrollY: Animated.Va
           }),
           transform: [
             {
-              // Rides with the head's title, then stops in the middle of the banner.
-              translateY: scrollY.interpolate({
-                inputRange: [pinned - 1000, pinned],
-                outputRange: [1000 + BANNER / 2 - 21, BANNER / 2 - 21],
-                extrapolate: 'clamp',
-              }),
+              // Rides with the head's title, then eases into the middle of the banner.
+              translateY: Animated.add(
+                scrollY.interpolate({
+                  inputRange: [start - 1000, start],
+                  outputRange: [1000, 0],
+                  extrapolate: 'clamp',
+                }),
+                eased(
+                  scrollY,
+                  shrink,
+                  [titleY - 21, BANNER / 2 - 21],
+                  (pinned - start) / (titleY - BANNER / 2),
+                ),
+              ),
             },
           ],
         }}>
@@ -236,25 +275,13 @@ function HeroBanner({ spot, scrollY }: { spot: SectionSpot; scrollY: Animated.Va
           style={{
             transform: [
               {
-                translateX: scrollY.interpolate({
-                  inputRange: shrink,
-                  outputRange: [0, landX],
-                  extrapolate: 'clamp',
-                }),
+                translateX: eased(scrollY, shrink, [0, landX]),
               },
               {
-                translateY: scrollY.interpolate({
-                  inputRange: shrink,
-                  outputRange: [0, CAPS_DROP],
-                  extrapolate: 'clamp',
-                }),
+                translateY: eased(scrollY, shrink, [0, CAPS_DROP]),
               },
               {
-                scale: scrollY.interpolate({
-                  inputRange: shrink,
-                  outputRange: [1, SHRUNK],
-                  extrapolate: 'clamp',
-                }),
+                scale: eased(scrollY, shrink, [1, SHRUNK]),
               },
             ],
           }}>

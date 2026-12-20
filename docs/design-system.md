@@ -225,6 +225,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
   you there (opens that chapter's description, focuses the title).
 - **Disabled, not hidden:** hide a control only when it can never apply on that screen.
 - **Pressed** (Button, IconButton): while held, the button shrinks to 97% and a 10% scrim covers its fill (label and icon stay on top). Disabled buttons press the same way, since they still take taps to say what's missing. Native buttons (`NativeIconButton`, menus) keep the system's own.
+- **Haptics** (`haptic` in `@/ui`): `select` choosing or moving between options (tabs, save, checkbox, chapter, Back); `tap` ordinary buttons (secondary and icon buttons, play/pause); `commit` main actions (primary buttons, Next step); `warning` destructive or not possible yet (danger buttons, disabled taps, confirmed deletes); `success` finishing (cook Done, published); `error` failures; `like` a firm tap, then a soft flurry with the hearts. Buttons pick theirs by variant; pass `haptic` to change it.
 - On video, the same rule uses the dark token set, like everything else on video.
 
 ### 9. Required fields

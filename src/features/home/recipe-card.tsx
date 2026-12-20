@@ -10,7 +10,7 @@ import { useFollow } from '@/lib/follow-flow';
 import { useNowPlaying } from '@/lib/now-playing';
 import { useSignedIn } from '@/lib/use-signed-in';
 import { openSaveDrawer, useSave } from '@/lib/save-flow';
-import { Avatar, Badge, Button, HeartBurst, Icon, IconButton, Text } from '@/ui';
+import { Avatar, Badge, Button, haptic, HeartBurst, Icon, IconButton, Text } from '@/ui';
 
 import { CardMedia } from './card-media';
 import { Mark } from './mark';
@@ -126,7 +126,9 @@ function FullCard(p: RecipeCardProps) {
             accessibilityLabel={liked ? 'Unlike' : 'Like'}
             accessibilityState={{ selected: liked }}
             onPress={guard(() => {
-              if (!liked) setHearts((n) => n + 1);
+              // Liking is felt through the burst; unliking is a plain tick.
+              if (liked) haptic('select');
+              else setHearts((n) => n + 1);
               me.toggle('liked', r.id);
             })}
             hitSlop={4}

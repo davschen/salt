@@ -14,7 +14,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import { errorText, finishUpload, logEvent, useMe, usePublish } from '@/data';
-import { Button, ChapterBar, Divider, Icon, IconButton, SampleMedia, Sheet, Text } from '@/ui';
+import {
+  Button,
+  ChapterBar,
+  Divider,
+  haptic,
+  Icon,
+  IconButton,
+  SampleMedia,
+  Sheet,
+  Text,
+} from '@/ui';
 
 import { chapterAt, chapters as toChapters } from '@/lib/chapters';
 import { parseIngredients } from '@/lib/ingredients';
@@ -94,6 +104,7 @@ export function DetailsScreen() {
     const running = finished ? null : handOffUpload();
     if (running) finishUpload(published.id, running.uri, running.done, running.listen);
     draft.reset();
+    haptic('success');
     // Land on Home: a finished recipe opens playing; one still uploading shows in the feed.
     router.dismissTo('/');
     if (!running) router.push(`/recipe/${published.id}`);

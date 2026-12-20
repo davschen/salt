@@ -1,6 +1,8 @@
 import { Check } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
+import { haptic } from '../haptics';
+
 import { Icon } from './icon';
 import { Text } from './text';
 
@@ -18,7 +20,10 @@ export function Checkbox({
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
-      onPress={() => onChange(!checked)}
+      onPress={() => {
+        haptic('select');
+        onChange(!checked);
+      }}
       className="h-9 flex-row items-center gap-2">
       <View
         className={`h-5 w-5 items-center justify-center rounded-[6px] border ${

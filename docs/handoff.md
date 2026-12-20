@@ -71,6 +71,10 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-20 (Claude): Salt Picks head-to-banner timing: every part eases in (`eased()` Hermite curves, leaving at scroll speed where it was riding along, settling at slope 0); the title starts 24 after the claw (`TITLE_LAG`) and lands last.
+
+- 2026-12-20 (Claude): Haptics (expo-haptics; categories in design-system section 8; Buttons by variant, rail, tabs, checkbox, cook, player tap zones, deletes, publish; like = medium + 10 soft taps over 480 ms from HeartBurst). `Swap` animates height changes (LayoutAnimation) so lines above glide. Tests now run on a 393x852 screen (`Dimensions.set` in test/setup). Paywall verified on web (paid demo recipes: Salt onigiri, Tandoor lavash, Crispy fried chicken cutlet); owner couldn't see it on device; open question.
+
 - 2026-12-20 (Claude): Last cook step now loops (`useClip` restarts the range on `playToEnd`: the video ended before the near-end check fired). Cook timestamp moved bottom left. Player: tap left third = previous chapter, right third = next (none past the last), middle = pause; also as accessibility actions.
 
 - 2026-12-20 (Claude): Pressed state for Button and IconButton (`usePressed` in `src/ui/press.ts`: scale 0.97 + `scrim/10` overlay; my choice, owner to review). Tall sheets, take 2: on iOS the content now sits in SwiftUI's own ScrollView (`sheet-body.ios.tsx`), with the grabber pinned above it; an RN ScrollView inside the SwiftUI sheet lost its drags to the sheet. Android/web keep the RN ScrollView (`sheet-body.tsx`). Not verified on device.

@@ -1,13 +1,14 @@
 import { BlurView } from 'expo-blur';
 import { useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, View } from 'react-native';
+import { AccessibilityInfo, Animated, LayoutAnimation, View } from 'react-native';
 
 const AnimatedBlur = Animated.createAnimatedComponent(BlurView);
 
 /**
  * Swaps what it shows when `value` changes: the old content blurs, fades and slides out to one
  * side while the new one comes in from the other (from the right when `value` goes up). Reduce
- * Motion just swaps. Drawn for on-video screens (the blur is dark).
+ * Motion just swaps. A change in height (more or fewer lines) glides, moving what's around it.
+ * Drawn for on-video screens (the blur is dark).
  */
 export function Swap({
   value,
@@ -38,6 +39,10 @@ export function Swap({
       Animated.timing(swap, { toValue: -dir, duration: 140, useNativeDriver: false }).start(
         ({ finished }) => {
           if (!finished || !live) return;
+          // A taller or shorter step moves what's around it smoothly, not in a jump.
+          LayoutAnimation.configureNext(
+            LayoutAnimation.create(220, 'easeInEaseOut', LayoutAnimation.Properties.opacity),
+          );
           setShown(value);
           swap.setValue(dir);
           Animated.timing(swap, { toValue: 0, duration: 220, useNativeDriver: false }).start();

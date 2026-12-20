@@ -30,3 +30,17 @@ describe('pressed state', () => {
     expect(scaleOf('Add')).toBe(0.97);
   });
 });
+
+describe('haptics', () => {
+  beforeEach(() => jest.clearAllMocks());
+  const { impactAsync, notificationAsync } = jest.requireMock('expo-haptics');
+
+  it('gives a primary button a firm tap and a disabled one a warning', async () => {
+    await render(<Button label="Publish" onPress={() => {}} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Publish' }));
+    expect(impactAsync).toHaveBeenLastCalledWith('medium');
+    await render(<Button label="Post" disabled onPress={() => {}} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Post' }));
+    expect(notificationAsync).toHaveBeenLastCalledWith('warning');
+  });
+});

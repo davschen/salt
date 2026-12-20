@@ -18,6 +18,7 @@ import {
   Button,
   ChapterBar,
   Divider,
+  haptic,
   Icon,
   NativeIconButton,
   OnVideo,
@@ -173,7 +174,10 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={front.playing ? 'Pause' : 'Play'}
-                  onPress={front.toggle}
+                  onPress={() => {
+                    haptic('tap');
+                    front.toggle();
+                  }}
                   className="flex-1">
                   {video(clipA)}
                   <Animated.View
@@ -207,6 +211,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                     icon={muted ? VolumeX : Volume2}
                     label={muted ? 'Unmute' : 'Mute'}
                     dark
+                    haptic="select"
                     onPress={() => {
                       setKeepSound(muted);
                       setMuted(!muted);
@@ -267,6 +272,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                   size="lg"
                   label="Back"
                   variant="secondary"
+                  haptic="select"
                   disabled={step === 0}
                   onPressDisabled={() => {}}
                   onPress={() => go(step - 1)}
@@ -274,6 +280,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                 <Button
                   size="lg"
                   label={last ? 'Done' : 'Next step'}
+                  haptic={last ? 'success' : 'commit'}
                   className="flex-1"
                   onPress={() => (last ? setDone(true) : go(step + 1))}
                 />

@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, View, type PressableProps } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
+import { haptic, type HapticKind } from '../haptics';
 import { opticalPadding } from '../optical';
 import { PRESSED_SCALE, usePressed } from '../press';
 import { Icon, TONE_VAR, type IconSize } from './icon';
@@ -45,6 +46,15 @@ export type ButtonProps = Omit<PressableProps, 'children' | 'disabled'> & {
   loading?: boolean;
   /** Layout classes only (margins, self alignment, width). */
   className?: string;
+  /** What the tap feels like (see `haptic`); by variant unless given: primary commit, secondary
+   * tap, danger warning. `null` for none. A disabled tap always warns. */
+  haptic?: HapticKind | null;
+};
+
+const HAPTIC: Record<ButtonVariant, HapticKind> = {
+  primary: 'commit',
+  secondary: 'tap',
+  danger: 'warning',
 };
 
 export function Button({
@@ -59,6 +69,7 @@ export function Button({
   className,
   onPressIn,
   onPressOut,
+  haptic: feel,
   ...rest
 }: ButtonProps) {
   const press = usePressed({ onPressIn, onPressOut });
@@ -72,7 +83,20 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled, busy: loading }}
-      onPress={loading ? undefined : disabled ? onPressDisabled : onPress}
+      onPress={
+        loading
+          ? undefined
+          : (e) => {
+              if (disabled) {
+                haptic('warning');
+                onPressDisabled?.();
+                return;
+              }
+              const kind = feel === undefined ? HAPTIC[variant] : feel;
+              if (kind) haptic(kind);
+              onPress?.(e);
+            }
+      }
       // Small buttons are 36 tall; the hit area reaches 44.
       hitSlop={size === 'sm' ? 4 : undefined}
       className={`flex-row items-center justify-center gap-1.5 rounded-full border ${s.box} ${v.box} ${className ?? ''}`}

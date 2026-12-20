@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, View, type PressableProps } from 'react-native';
 
+import { haptic, type HapticKind } from '../haptics';
 import { PRESSED_SCALE, usePressed } from '../press';
 
 import { GlassFill } from './glass';
@@ -33,6 +34,8 @@ export type IconButtonProps = Omit<PressableProps, 'children' | 'disabled'> & {
   disabled?: boolean;
   onPressDisabled?: () => void;
   className?: string;
+  /** What the tap feels like (see `haptic`): a light tap unless given; `null` for none. */
+  haptic?: HapticKind | null;
 };
 
 export function IconButton({
@@ -47,6 +50,7 @@ export function IconButton({
   className,
   onPressIn,
   onPressOut,
+  haptic: feel = 'tap',
   ...rest
 }: IconButtonProps) {
   const press = usePressed({ onPressIn, onPressOut });
@@ -59,7 +63,15 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
-      onPress={disabled ? onPressDisabled : onPress}
+      onPress={(e) => {
+        if (disabled) {
+          haptic('warning');
+          onPressDisabled?.();
+          return;
+        }
+        if (feel) haptic(feel);
+        onPress?.(e);
+      }}
       // Visual 36 (30 on media); hit area 44, the iOS minimum.
       hitSlop={variant === 'glass' ? 7 : 4}
       className={`items-center justify-center rounded-full ${variant === 'glass' ? 'h-7.5 w-7.5' : 'h-9 w-9 border'} ${v.box} ${className ?? ''}`}

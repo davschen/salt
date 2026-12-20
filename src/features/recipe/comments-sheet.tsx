@@ -6,7 +6,7 @@ import { useCSSVariable } from 'uniwind';
 import { errorText, logEvent, useAddComment, useComments, useDeleteComment, useMe } from '@/data';
 import { timeAgo } from '@/lib/time';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { Avatar, Button, Divider, Menu, Sheet, Text } from '@/ui';
+import { Avatar, Button, Divider, haptic, Menu, Sheet, Text } from '@/ui';
 
 export type CommentsSheetProps = {
   recipeId: string;
@@ -39,13 +39,15 @@ export function CommentsSheet({ recipeId, open, onClose }: CommentsSheetProps) {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () =>
+        onPress: () => {
+          haptic('warning');
           remove.mutate(id, {
             onError: (e) => {
               logEvent('error', 'comments', `delete failed: ${errorText(e)}`);
               Alert.alert('Couldn’t delete', 'Check your connection and try again.');
             },
-          }),
+          });
+        },
       },
     ]);
 

@@ -59,8 +59,8 @@ describe('Recipe functionality', () => {
   it('goes a chapter on from the right third and back from the left third', async () => {
     await renderRoutes(routes, '/recipe/r-gnocchi');
     const video = await screen.findByRole('button', { name: 'Play or pause' });
-    // The test screen is 750 wide.
-    await fireEvent.press(video, { nativeEvent: { locationX: 740 } });
+    // The test screen is a 393-wide phone.
+    await fireEvent.press(video, { nativeEvent: { locationX: 380 } });
     expect(await screen.findByText('Step 1')).toBeOnTheScreen();
     await fireEvent.press(video, { nativeEvent: { locationX: 10 } });
     expect(await screen.findByText('Intro')).toBeOnTheScreen();

@@ -26,3 +26,4 @@ export { Sheet, type SheetProps } from './primitives/sheet';
 export { Text, type TextProps, type TextTone, type TextVariant } from './primitives/text';
 export { OnVideo } from './primitives/on-video';
 export { iconInset, opticalPadding, serifInset, serifStyle } from './optical';
+export { haptic, type HapticKind } from './haptics';
