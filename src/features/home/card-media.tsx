@@ -9,22 +9,13 @@ import { SampleMedia, Thumb } from '@/ui';
 export function CardMedia({
   media,
   playerRef,
-  playing = true,
 }: {
   media: Media;
   /** Holds the card's player, so opening the recipe can carry on from where it got to. */
   playerRef?: RefObject<VideoPlayer | null>;
-  /** Off screen: paused where it got to (the player stays loaded, so it never restarts). */
-  playing?: boolean;
 }) {
   return media.uri ? (
-    <Looping
-      uri={media.uri}
-      poster={media.poster}
-      hue={media.hue}
-      playerRef={playerRef}
-      playing={playing}
-    />
+    <Looping uri={media.uri} poster={media.poster} hue={media.hue} playerRef={playerRef} />
   ) : (
     <SampleMedia hue={media.hue} />
   );
@@ -35,10 +26,8 @@ function Looping({
   poster,
   hue,
   playerRef,
-  playing,
 }: {
   uri: string;
-  playing: boolean;
   poster?: string;
   hue: number;
   playerRef?: RefObject<VideoPlayer | null>;
@@ -47,11 +36,8 @@ function Looping({
   const player = useVideoPlayer(uri, (p) => {
     p.muted = true;
     p.loop = true;
+    p.play();
   });
-  useEffect(() => {
-    if (playing) player.play();
-    else player.pause();
-  }, [player, playing]);
   useEffect(() => {
     if (!playerRef) return;
     playerRef.current = player;

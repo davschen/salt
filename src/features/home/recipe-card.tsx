@@ -21,8 +21,6 @@ export type RecipeCardProps = {
   muted: boolean;
   onToggleMute: () => void;
   onOpenCooks: () => void;
-  /** Whether this card's video plays (only the one most on screen does). */
-  playing?: boolean;
 };
 
 /**
@@ -64,7 +62,7 @@ function FullCard(p: RecipeCardProps) {
         <Pressable accessibilityRole="button" accessibilityLabel={`Open ${r.title}`}>
           <Link.AppleZoom>
             <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
-              <CardMedia media={r.media} playerRef={player} playing={p.playing ?? true} />
+              <CardMedia media={r.media} playerRef={player} />
               <View className="absolute inset-x-3 bottom-3 flex-row items-end justify-between">
                 <View className="flex-row gap-1.5">
                   {r.access === 'paid' ? (

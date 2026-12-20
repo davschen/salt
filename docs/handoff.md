@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): Reverted the off-screen pause (every Home card loops again; the pause made opening a recipe stall on its poster). Home heads: only the first section has the hero head (claw, 16, title, 8, line); later sections open with just their banner (no claw). Banners left-aligned; the hero title shrinks and drifts left to land after the claw. Profile: "On salt since" in body size; the full-width + tile has radius md like New collection.
+
 - 2026-12-19 (Claude): Fix: Home videos flickered and restarted. Off-screen cards now pause (player stays loaded) instead of unmounting, and section heads no longer count as the on-screen item.
 
 - 2026-12-19 (Claude): Home section heads (owner's design): centred, claw 96, 8 between claw, title and line. The title shrinks and drifts into the banner; the banner claw fades in once it lands. Native not yet seen on device. Prototype `prototypes/home` still shows the previous head.

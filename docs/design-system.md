@@ -315,12 +315,13 @@ rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avat
 
 ### 14. Spacing guides (2026-12-19)
 One rhythm per surface, so gaps never drift screen to screen.
-- **Home feed.** Every card and every section ends with 48 (`pb-12`). Each section opens with a centred head
-  in the feed: the claw (96) over the serif title over a muted line, 8 apart, 24 above and 20
-  below. While you're in that section a 52-tall banner is pinned under the top bar: a 24 claw
-  left of the title in serif caps at heading size, centred together. Handoff: over the last 40
-  of scroll before the title reaches the banner, the title itself shrinks to heading size and
-  drifts right into place; once it lands the banner turns solid and the claw fades in beside it.
+- **Home feed.** Every card and every section ends with 48 (`pb-12`). The first section opens with a centred hero head: the claw (96),
+  16, the serif title, 8, a muted line, 24 above and 20 below. While you're in a section a 52-tall
+  banner is pinned under the top bar, left-aligned at the page margin: serif caps at heading
+  size, with a 24 claw (10 gap) before the first section's title only. Handoff: over the last 40
+  of scroll before the hero title reaches the banner, the title itself shrinks to heading size and
+  drifts into place; once it lands the banner turns solid and the claw fades in. Later sections
+  have no in-feed head: their banner scrolls up in the feed and pins at the top.
   The next section's head pushes the
   banner up and away. Inside a card: 8 from the media to the creator
   row, then 4 between rows (`gap-1`). Creator and action rows are 44 tall, the tap target.

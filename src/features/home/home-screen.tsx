@@ -9,7 +9,7 @@ import { Skeleton } from '@/ui';
 import { CookedSheet } from './cooked-sheet';
 import { EndCap } from './end-cap';
 import { RecipeCard } from './recipe-card';
-import { SectionBanners, SectionHead, type SectionSpot } from './section-heads';
+import { BANNER, SectionBanners, SectionHead, type SectionSpot } from './section-heads';
 import { TopBar } from './top-bar';
 
 const List = Animated.createAnimatedComponent(
@@ -30,19 +30,6 @@ export function HomeScreen() {
   const [scrollY] = useState(() => new Animated.Value(0));
   // Measured heights (section heads by title, cards by id), to know where each section starts.
   const [heights, setHeights] = useState<Record<string, number>>({});
-  // Only the card most on screen plays its video; the rest show their still frame. A list
-  // needs one unchanging callback for this, hence useState.
-  const [onScreen, setOnScreen] = useState<string | null>(null);
-  const [viewability] = useState(() => ({
-    viewabilityConfig: { itemVisiblePercentThreshold: 60 },
-    // Section heads count as items here too: only recipes can play.
-    onViewableItemsChanged: ({ viewableItems }: { viewableItems: { item?: { id?: string } }[] }) =>
-      setOnScreen((now) => {
-        const ids = viewableItems.flatMap((v) => (v.item?.id ? [v.item.id] : []));
-        // Keep the one playing while it's still on screen, so nothing jumps between two.
-        return now && ids.includes(now) ? now : (ids[0] ?? null);
-      }),
-  }));
   const { width } = useWindowDimensions();
   const measure = (key: string) => (h: number) =>
     setHeights((all) => (all[key] === h ? all : { ...all, [key]: h }));
@@ -60,8 +47,14 @@ export function HomeScreen() {
   const spots: SectionSpot[] = [];
   let y = 0;
   for (const section of sections) {
-    const height = heights[`head:${section.title}`] ?? 160;
-    spots.push({ title: section.title, subtitle: section.subtitle, top: y, height });
+    const height = heights[`head:${section.title}`] ?? (spots.length ? BANNER : 260);
+    spots.push({
+      title: section.title,
+      subtitle: section.subtitle,
+      top: y,
+      height,
+      hero: spots.length === 0,
+    });
     y += height;
     for (const r of section.data) y += heights[r.id] ?? width * 1.25 + 190;
   }
@@ -81,12 +74,11 @@ export function HomeScreen() {
               setScrolled(e.nativeEvent.contentOffset.y > 0),
           })}
           scrollEventThrottle={16}
-          viewabilityConfig={viewability.viewabilityConfig}
-          onViewableItemsChanged={viewability.onViewableItemsChanged}
           renderSectionHeader={({ section }) => (
             <SectionHead
               title={section.title}
               subtitle={section.subtitle}
+              hero={sections[0]?.title === section.title}
               top={spots.find((s) => s.title === section.title)?.top ?? 0}
               scrollY={scrollY}
               onHeight={measure(`head:${section.title}`)}
@@ -97,7 +89,6 @@ export function HomeScreen() {
             <View className="pb-12" onLayout={(e) => measure(item.id)(e.nativeEvent.layout.height)}>
               <RecipeCard
                 recipe={item}
-                playing={item.id === onScreen}
                 muted={muted}
                 onToggleMute={() => setMuted((m) => !m)}
                 onOpenCooks={() => setCooksFor(item)}

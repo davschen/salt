@@ -84,11 +84,7 @@ export function ProfileScreen() {
               <Text variant="title" numberOfLines={2}>
                 {name}
               </Text>
-              {joined ? (
-                <Text variant="caption" tone="subtle">
-                  On salt since {joined}
-                </Text>
-              ) : null}
+              {joined ? <Text tone="subtle">On salt since {joined}</Text> : null}
             </View>
             {/* In line with the name. */}
             <ProfileMenu
@@ -123,7 +119,7 @@ export function ProfileScreen() {
             onPress={() => router.navigate('/gallery')}
             style={recipes.length ? { width: tile } : { flex: 1 }}>
             <View
-              className="w-full items-center justify-center border border-surface-subtle bg-surface"
+              className={`w-full items-center justify-center border border-surface-subtle bg-surface ${recipes.length ? '' : 'rounded-md'}`}
               style={{ height: Math.round(tile * 1.25) }}>
               <Icon icon={Plus} size={28} tone="muted" />
             </View>
