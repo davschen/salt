@@ -1,10 +1,11 @@
 import { BottomSheet, RNHostView } from '@expo/ui';
 import type { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
-import { sheetFill } from './sheet-fill';
+import { TallSheetBody } from './sheet-body';
+import { SheetGrabber } from './sheet-grabber';
 
 /**
  * Bottom sheet (design system registry): the platform's own sheet (SwiftUI on iOS, Material on
@@ -35,24 +36,19 @@ export function Sheet({ open, onClose, label, size = 'fit', children }: SheetPro
       contentPadding={0}
       containerColor={surface}
       showDragIndicator={false}
-      modifiers={tall ? sheetFill : undefined}
       snapPoints={tall ? ['half', 'full'] : undefined}>
-      <RNHostView matchContents={tall ? false : { vertical: true }}>
-        <View accessibilityLabel={label} className={`bg-surface ${tall ? 'flex-1' : ''}`}>
-          <View pointerEvents="none" className="items-center pt-2.5 pb-4">
-            <View className="h-1.25 w-9 rounded-full bg-surface-strong" />
-          </View>
-          {tall ? (
-            <ScrollView
-              nestedScrollEnabled
-              contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-              {children}
-            </ScrollView>
-          ) : (
+      {tall ? (
+        <TallSheetBody label={label} bottom={insets.bottom + 24}>
+          {children}
+        </TallSheetBody>
+      ) : (
+        <RNHostView matchContents={{ vertical: true }}>
+          <View accessibilityLabel={label} className="bg-surface">
+            <SheetGrabber />
             <View style={{ paddingBottom: insets.bottom + 16 }}>{children}</View>
-          )}
-        </View>
-      </RNHostView>
+          </View>
+        </RNHostView>
+      )}
     </BottomSheet>
   );
 }

@@ -1,5 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { Pressable, type PressableProps } from 'react-native';
+import { Pressable, View, type PressableProps } from 'react-native';
+
+import { PRESSED_SCALE, usePressed } from '../press';
 
 import { GlassFill } from './glass';
 import { Icon, type IconSize } from './icon';
@@ -43,8 +45,11 @@ export function IconButton({
   onPress,
   onPressDisabled,
   className,
+  onPressIn,
+  onPressOut,
   ...rest
 }: IconButtonProps) {
+  const press = usePressed({ onPressIn, onPressOut });
   const v = disabled
     ? { box: 'bg-secondary border-secondary-subtle', tone: 'subtle' as const }
     : VARIANT[variant];
@@ -58,7 +63,14 @@ export function IconButton({
       // Visual 36 (30 on media); hit area 44, the iOS minimum.
       hitSlop={variant === 'glass' ? 7 : 4}
       className={`items-center justify-center rounded-full ${variant === 'glass' ? 'h-7.5 w-7.5' : 'h-9 w-9 border'} ${v.box} ${className ?? ''}`}
-      {...rest}>
+      style={{ transform: [{ scale: press.pressed ? PRESSED_SCALE : 1 }] }}
+      {...rest}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}>
+      {/* Pressed: a light scrim over the fill. */}
+      {press.pressed ? (
+        <View pointerEvents="none" className="absolute inset-0 rounded-full bg-scrim/10" />
+      ) : null}
       {variant === 'glass' ? (
         <GlassFill
           tone="light"

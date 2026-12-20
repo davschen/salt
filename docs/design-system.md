@@ -224,6 +224,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
   saying what's missing ("Describe Step 2 first", "Add a title first"), and where it can, takes
   you there (opens that chapter's description, focuses the title).
 - **Disabled, not hidden:** hide a control only when it can never apply on that screen.
+- **Pressed** (Button, IconButton): while held, the button shrinks to 97% and a 10% scrim covers its fill (label and icon stay on top). Disabled buttons press the same way, since they still take taps to say what's missing. Native buttons (`NativeIconButton`, menus) keep the system's own.
 - On video, the same rule uses the dark token set, like everything else on video.
 
 ### 9. Required fields

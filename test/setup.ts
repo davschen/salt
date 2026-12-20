@@ -164,7 +164,16 @@ jest.mock('@expo/ui/swift-ui', () => {
       React.createElement(Text, null, title),
     );
   }
-  return { Host: Plain, RNHostView: Plain, Menu, Button, Label: () => null, Image: () => null };
+  return {
+    Host: Plain,
+    RNHostView: Plain,
+    VStack: Plain,
+    ScrollView: Plain,
+    Menu,
+    Button,
+    Label: () => null,
+    Image: () => null,
+  };
 });
 // Modifiers record their name and arguments, so the Menu mock can read its accessibility label.
 jest.mock(

@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, View, type PressableProps } from 'react-n
 import { useCSSVariable } from 'uniwind';
 
 import { opticalPadding } from '../optical';
+import { PRESSED_SCALE, usePressed } from '../press';
 import { Icon, TONE_VAR, type IconSize } from './icon';
 import { Text, type TextTone } from './text';
 
@@ -56,8 +57,11 @@ export function Button({
   onPressDisabled,
   loading = false,
   className,
+  onPressIn,
+  onPressOut,
   ...rest
 }: ButtonProps) {
+  const press = usePressed({ onPressIn, onPressOut });
   const s = SIZE[size];
   const v = disabled
     ? { box: 'bg-secondary border-secondary-subtle', tone: 'subtle' as const }
@@ -72,8 +76,18 @@ export function Button({
       // Small buttons are 36 tall; the hit area reaches 44.
       hitSlop={size === 'sm' ? 4 : undefined}
       className={`flex-row items-center justify-center gap-1.5 rounded-full border ${s.box} ${v.box} ${className ?? ''}`}
-      style={{ paddingLeft: icon ? opticalPadding(s.pad, s.icon) : s.pad, paddingRight: s.pad }}
-      {...rest}>
+      style={{
+        paddingLeft: icon ? opticalPadding(s.pad, s.icon) : s.pad,
+        paddingRight: s.pad,
+        transform: [{ scale: press.pressed ? PRESSED_SCALE : 1 }],
+      }}
+      {...rest}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}>
+      {/* Pressed: a light scrim over the fill. */}
+      {press.pressed ? (
+        <View pointerEvents="none" className="absolute inset-0 rounded-full bg-scrim/10" />
+      ) : null}
       {/* The label stays laid out (hidden) while loading, so the button keeps its width. */}
       <View
         className={`flex-row items-center gap-1.5 ${loading ? 'opacity-0' : ''}`}
