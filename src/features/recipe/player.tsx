@@ -13,7 +13,7 @@ import {
   Trash2,
 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Alert, LayoutAnimation, Pressable, Share, View } from 'react-native';
+import { Alert, LayoutAnimation, Pressable, Share, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
@@ -80,6 +80,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
   const remove = useDeleteRecipe();
   const mine = Boolean(me.id) && recipe.creator.id === me.id;
   const [barWidth, setBarWidth] = useState(1);
+  const { width } = useWindowDimensions();
   // A borrowed player already has a frame up: no poster in between.
   const [showing, setShowing] = useState(Boolean(handed?.player));
   const [fullStep, setFullStep] = useState(false);
@@ -141,15 +142,34 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
     clip.seek(locked ? Math.min(t, previewEnd - 0.1) : t);
     setSheet(null);
   };
+  const chapterBack = () => seek(parts[Math.max(0, current - 1)].start);
+  // Past the last chapter there's nowhere to go.
+  const chapterOn = () => {
+    if (current < parts.length - 1) seek(parts[current + 1].start);
+  };
 
   return (
     <>
       <OnVideo>
         <View className="flex-1 bg-background">
+          {/* Tap the left third for the chapter before, the right third for the next one, and the
+              middle to pause or play. */}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Play or pause"
-            onPress={clip.toggle}
+            accessibilityActions={[
+              { name: 'previous', label: 'Previous chapter' },
+              { name: 'next', label: 'Next chapter' },
+            ]}
+            onAccessibilityAction={(e) =>
+              e.nativeEvent.actionName === 'previous' ? chapterBack() : chapterOn()
+            }
+            onPress={(e) => {
+              const x = e.nativeEvent.locationX;
+              if (x < width / 3) chapterBack();
+              else if (x > (width * 2) / 3) chapterOn();
+              else clip.toggle();
+            }}
             className="absolute inset-0">
             {clip.player ? (
               <>

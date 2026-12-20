@@ -56,6 +56,16 @@ describe('Recipe functionality', () => {
     ).toBeOnTheScreen();
   });
 
+  it('goes a chapter on from the right third and back from the left third', async () => {
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    const video = await screen.findByRole('button', { name: 'Play or pause' });
+    // The test screen is 750 wide.
+    await fireEvent.press(video, { nativeEvent: { locationX: 740 } });
+    expect(await screen.findByText('Step 1')).toBeOnTheScreen();
+    await fireEvent.press(video, { nativeEvent: { locationX: 10 } });
+    expect(await screen.findByText('Intro')).toBeOnTheScreen();
+  });
+
   it('shows the like, comments and save rail with counts and toggles them', async () => {
     await renderRoutes(routes, '/recipe/r-gnocchi');
     const like = await screen.findByRole('button', { name: 'Like' });

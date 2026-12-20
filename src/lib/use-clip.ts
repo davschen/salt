@@ -123,6 +123,14 @@ export function useClip(
       setTime(from);
     } else setTime(e.currentTime);
   });
+  // The last step runs to the end of the video, which stops before the check above sees its end:
+  // start it over from here too.
+  useEventListener(player, 'playToEnd', () => {
+    if (!real || !ranged) return;
+    seekTo(player, from);
+    setTime(from);
+    player.play();
+  });
   useEventListener(player, 'playingChange', (e) => {
     if (real) setPlaying(e.isPlaying);
   });

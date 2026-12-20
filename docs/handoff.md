@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-20 (Claude): Last cook step now loops (`useClip` restarts the range on `playToEnd`: the video ended before the near-end check fired). Cook timestamp moved bottom left. Player: tap left third = previous chapter, right third = next (none past the last), middle = pause; also as accessibility actions.
+
 - 2026-12-20 (Claude): Pressed state for Button and IconButton (`usePressed` in `src/ui/press.ts`: scale 0.97 + `scrim/10` overlay; my choice, owner to review). Tall sheets, take 2: on iOS the content now sits in SwiftUI's own ScrollView (`sheet-body.ios.tsx`), with the grabber pinned above it; an RN ScrollView inside the SwiftUI sheet lost its drags to the sheet. Android/web keep the RN ScrollView (`sheet-body.tsx`). Not verified on device.
 
 - 2026-12-20 (Claude): Sheets: tall sheets now scroll on iOS (the SwiftUI sheet sized RNHostView to its content; `sheet-fill.ios.ts` adds `frame(maxHeight: .infinity)`). Grabber is ours on every sheet (system one hidden; it can't be moved): 36x5 `surface-strong`, 10 from the top, 16 to content.

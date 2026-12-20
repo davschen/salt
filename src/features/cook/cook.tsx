@@ -192,15 +192,16 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                     </View>
                   </View>
                 ) : null}
-                {/* Where you are in this step, and the sound. */}
+                {/* Where you are in this step, bottom left. */}
                 <View
-                  pointerEvents="box-none"
-                  className="absolute right-3 bottom-6 flex-row items-center gap-2">
-                  <View className="rounded-full bg-scrim/40 px-2 py-1">
-                    <Text variant="caption" className="font-label tabular-nums">
-                      {`${clock(front.time - steps[step].start)} / ${clock(steps[step].end - steps[step].start)}`}
-                    </Text>
-                  </View>
+                  pointerEvents="none"
+                  className="absolute bottom-7 left-3 rounded-full bg-scrim/40 px-2 py-1">
+                  <Text variant="caption" className="font-label tabular-nums">
+                    {`${clock(front.time - steps[step].start)} / ${clock(steps[step].end - steps[step].start)}`}
+                  </Text>
+                </View>
+                {/* The sound, bottom right. */}
+                <View className="absolute right-3 bottom-6">
                   <NativeIconButton
                     symbol={muted ? 'speaker.slash.fill' : 'speaker.wave.2.fill'}
                     icon={muted ? VolumeX : Volume2}
