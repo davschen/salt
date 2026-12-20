@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, LayoutAnimation, Platform, View } from 'react-native';
+import { Animated, LayoutAnimation, Platform, View } from 'react-native';
+import { useReducedMotion } from '../reduced-motion';
 
 /** Blurs a view's own drawing (its words), never what's behind it. Not on the web. */
 export const blurBy = (radius: Animated.AnimatedInterpolation<number>) =>
@@ -27,33 +28,29 @@ export function Swap({
   const [shown, setShown] = useState(value);
   // -1 to 1 through a swap: 0 is settled.
   const [swap] = useState(() => new Animated.Value(0));
+  const still = useReducedMotion();
+  // Reduce Motion: the new content at once.
+  if (still && value !== shown) setShown(value);
   useEffect(() => {
-    if (value === shown) return;
+    if (still || value === shown) return;
     const dir = value > shown ? 1 : -1;
     let live = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((still) => {
-      if (!live) return;
-      if (still) {
+    Animated.timing(swap, { toValue: -dir, duration: 140, useNativeDriver: false }).start(
+      ({ finished }) => {
+        if (!finished || !live) return;
+        // A taller or shorter step moves what's around it smoothly, not in a jump.
+        LayoutAnimation.configureNext(
+          LayoutAnimation.create(220, 'easeInEaseOut', LayoutAnimation.Properties.opacity),
+        );
         setShown(value);
-        return;
-      }
-      Animated.timing(swap, { toValue: -dir, duration: 140, useNativeDriver: false }).start(
-        ({ finished }) => {
-          if (!finished || !live) return;
-          // A taller or shorter step moves what's around it smoothly, not in a jump.
-          LayoutAnimation.configureNext(
-            LayoutAnimation.create(220, 'easeInEaseOut', LayoutAnimation.Properties.opacity),
-          );
-          setShown(value);
-          swap.setValue(dir);
-          Animated.timing(swap, { toValue: 0, duration: 220, useNativeDriver: false }).start();
-        },
-      );
-    });
+        swap.setValue(dir);
+        Animated.timing(swap, { toValue: 0, duration: 220, useNativeDriver: false }).start();
+      },
+    );
     return () => {
       live = false;
     };
-  }, [value, shown, swap]);
+  }, [value, shown, swap, still]);
 
   const away = swap.interpolate({ inputRange: [-1, 0, 1], outputRange: [1, 0, 1] });
   return (

@@ -1,9 +1,10 @@
 import { Play } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, View } from 'react-native';
+import { Animated, View } from 'react-native';
 
 import { Icon } from './icon';
 import { blurBy } from './swap';
+import { useReducedMotion } from '../reduced-motion';
 
 /**
  * The play button over a paused video (design system registry), drawn only, never tapped: the
@@ -14,30 +15,28 @@ export function PlayBadge({ visible }: { visible: boolean }) {
   // 0 hidden, 1 shown and sharp; the disc leads, the glyph follows.
   const [t] = useState(() => new Animated.Value(visible ? 1 : 0));
   const [mounted, setMounted] = useState(visible);
+  const still = useReducedMotion();
   if (visible && !mounted) setMounted(true);
+  // Reduce Motion: gone at once.
+  if (still && !visible && mounted) setMounted(false);
 
   useEffect(() => {
+    if (still) {
+      t.setValue(visible ? 1 : 0);
+      return;
+    }
     let live = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((still) => {
-      if (!live) return;
-      const done = ({ finished }: { finished: boolean }) => {
-        if (finished && live && !visible) setMounted(false);
-      };
-      if (still) {
-        t.setValue(visible ? 1 : 0);
-        done({ finished: true });
-        return;
-      }
-      Animated.timing(t, {
-        toValue: visible ? 1 : 0,
-        duration: visible ? 420 : 300,
-        useNativeDriver: false,
-      }).start(done);
+    Animated.timing(t, {
+      toValue: visible ? 1 : 0,
+      duration: visible ? 420 : 300,
+      useNativeDriver: false,
+    }).start(({ finished }) => {
+      if (finished && live && !visible) setMounted(false);
     });
     return () => {
       live = false;
     };
-  }, [visible, t]);
+  }, [visible, t, still]);
 
   if (!mounted) return null;
   return (

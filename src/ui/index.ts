@@ -27,5 +27,6 @@ export { Text, type TextProps, type TextTone, type TextVariant } from './primiti
 export { OnVideo } from './primitives/on-video';
 export { Paywall } from './primitives/paywall';
 export { PlayBadge } from './primitives/play-badge';
-export { iconInset, opticalPadding, serifInset, serifStyle } from './optical';
+export { opticalPadding, serifInset, serifStyle } from './optical';
 export { haptic, type HapticKind } from './haptics';
+export { useReducedMotion } from './reduced-motion';

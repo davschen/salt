@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, View, type ViewProps } from 'react-native';
+import { Animated, View, type ViewProps } from 'react-native';
 
 import { useTileWidth } from './grid';
+import { useReducedMotion } from '../reduced-motion';
 
 /**
  * Where content will be, while it loads: a `secondary` block that breathes gently (still when
@@ -10,20 +11,18 @@ import { useTileWidth } from './grid';
  */
 export function Skeleton({ className, style, ...rest }: ViewProps & { className?: string }) {
   const [fade] = useState(() => new Animated.Value(1));
+  const still = useReducedMotion();
   useEffect(() => {
-    let loop: Animated.CompositeAnimation | undefined;
-    void AccessibilityInfo.isReduceMotionEnabled().then((still) => {
-      if (still) return;
-      loop = Animated.loop(
-        Animated.sequence([
-          Animated.timing(fade, { toValue: 0.55, duration: 900, useNativeDriver: true }),
-          Animated.timing(fade, { toValue: 1, duration: 900, useNativeDriver: true }),
-        ]),
-      );
-      loop.start();
-    });
-    return () => loop?.stop();
-  }, [fade]);
+    if (still) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(fade, { toValue: 0.55, duration: 900, useNativeDriver: true }),
+        Animated.timing(fade, { toValue: 1, duration: 900, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [fade, still]);
   return (
     <Animated.View
       importantForAccessibility="no-hide-descendants"

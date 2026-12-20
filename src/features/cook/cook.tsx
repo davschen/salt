@@ -5,11 +5,11 @@ import { Camera, FileText, Volume2, VolumeX, X } from 'lucide-react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { AccessibilityInfo, Animated, Pressable, ScrollView, View } from 'react-native';
+import { Animated, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMarkCooked, useMe, type Recipe } from '@/data';
-import { chapters } from '@/lib/chapters';
+import { chapters, timecode } from '@/lib/chapters';
 import { amount } from '@/lib/ingredients';
 import { useClip } from '@/lib/use-clip';
 import { useCSSVariable } from 'uniwind';
@@ -25,6 +25,7 @@ import {
   SampleMedia,
   Swap,
   Text,
+  useReducedMotion,
 } from '@/ui';
 
 import { RecipeSheet } from './recipe-sheet';
@@ -69,6 +70,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const back = slots.front === 'a' ? clipB : clipA;
   // 0 shows player a, 1 shows player b (it sits on top).
   const [fade] = useState(() => new Animated.Value(0));
+  const still = useReducedMotion();
 
   // After two plays of a step the sound goes off by itself (the mute button shows it).
   if (!keepSound && !muted && front.loops >= 2) setMuted(true);
@@ -96,18 +98,16 @@ export function Cook({ recipe }: { recipe: Recipe }) {
         s.front === next ? { ...s, [next === 'a' ? 'b' : 'a']: Math.min(to + 1, lastStep) } : s,
       );
     };
-    void AccessibilityInfo.isReduceMotionEnabled().then((still) => {
-      if (still) {
-        fade.setValue(target);
-        settle({ finished: true });
-      } else
-        Animated.timing(fade, {
-          toValue: target,
-          duration: 320,
-          delay: 80,
-          useNativeDriver: true,
-        }).start(settle);
-    });
+    if (still) {
+      fade.setValue(target);
+      settle({ finished: true });
+    } else
+      Animated.timing(fade, {
+        toValue: target,
+        duration: 320,
+        delay: 80,
+        useNativeDriver: true,
+      }).start(settle);
   };
   const last = step === lastStep;
 
@@ -195,7 +195,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                   pointerEvents="none"
                   className="absolute bottom-7 left-3 rounded-full bg-scrim/40 px-2 py-1">
                   <Text variant="caption" className="font-label tabular-nums">
-                    {`${clock(front.time - steps[step].start)} / ${clock(steps[step].end - steps[step].start)}`}
+                    {`${timecode(front.time - steps[step].start)} / ${timecode(steps[step].end - steps[step].start)}`}
                   </Text>
                 </View>
                 {/* The sound, bottom right. */}
@@ -298,12 +298,6 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     </>
   );
 }
-
-/** Seconds as m:ss. */
-const clock = (seconds: number) => {
-  const s = Math.max(0, Math.floor(seconds));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
 
 /** How tall the fades at the top and bottom of the step's words are. */
 const FADE = 20;

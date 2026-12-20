@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-20 (Claude): Code health pass (assessment: tidy, no refactor needed). Hygiene: `useReducedMotion()` in `@/ui` (cached, follows changes) replaces eight one-off async checks; `timecode` from `@/lib/chapters` replaces two copies; `iconInset` no longer exported; expo-device removed (budget 43).
+
 - 2026-12-20 (Claude): Profile ⋯ is the system glass button (Menu `variant="native"`), pinned to the photo's bottom-right; "Upload profile picture" (expo-image-picker square crop to the new public `avatars` bucket, own-folder RLS, `photo_url`; `useMe.setPhoto`). Paywall: creator avatar on top, "Subscribe for more", Go to page (secondary) + Subscribe (primary). Tabs get an invisible native header (transparent, no title/back) so swipe-back fades the back button in place: check Home's + and search and the gallery's Next still take taps. Subscribe page: centred creator block (20/8), up to five of their recipes floating (square, tilted, length pill, gentle drift; still with Reduce Motion), native close.
 
 - 2026-12-20 (Claude): Profile header centred (photo with the ⋯ as a corner badge, name, On salt since, bio, stats each centred; 20 between groups, 8 within); the + tile is `secondary` in light, `surface` in dark. Tab pager: `animationEnabled: false` (taps switch at once, swipes still slide); an animated jump across pages (Profile's + to the gallery) left Home blank on iOS. Not verified on device.

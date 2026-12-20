@@ -9,7 +9,8 @@ const ROOT = process.cwd();
 const MAX_BUNDLE_BYTES = 1.1 * 1024 * 1024;
 // 43 since 2026-12-19: the swipeable tab pager needs react-native-tab-view and its pager view.
 // 44 since 2026-12-20: expo-haptics, for the feel of each kind of tap.
-const MAX_DEPENDENCIES = 44;
+// 43 again: expo-device was unused.
+const MAX_DEPENDENCIES = 43;
 
 test('web bundle stays within the gzipped size budget', () => {
   const web = join(ROOT, 'dist', '_expo', 'static', 'js', 'web');

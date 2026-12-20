@@ -1,10 +1,11 @@
 import { Heart } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
 
 import { Icon } from './icon';
 
 import { haptic } from '../haptics';
+import { useReducedMotion } from '../reduced-motion';
 
 type Particle = { id: number; x: number; y: number; turn: number; delay: number; time: number };
 
@@ -57,27 +58,25 @@ function Burst({ list, onDone }: { list: Particle[]; onDone: () => void }) {
   useEffect(() => {
     done.current = onDone;
   });
+  const still = useReducedMotion();
   useEffect(() => {
+    if (still) return done.current();
     let alive = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((still) => {
-      if (!alive) return;
-      if (still) return done.current();
-      Animated.parallel(
-        t.map((v, i) =>
-          Animated.timing(v, {
-            toValue: 1,
-            duration: list[i].time,
-            delay: list[i].delay,
-            easing: Easing.out(Easing.cubic),
-            useNativeDriver: true,
-          }),
-        ),
-      ).start(() => alive && done.current());
-    });
+    Animated.parallel(
+      t.map((v, i) =>
+        Animated.timing(v, {
+          toValue: 1,
+          duration: list[i].time,
+          delay: list[i].delay,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+      ),
+    ).start(() => alive && done.current());
     return () => {
       alive = false;
     };
-  }, [t, list]);
+  }, [t, list, still]);
   return (
     <>
       {list.map((p, i) => (

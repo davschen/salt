@@ -1,11 +1,12 @@
 import { BlurView } from 'expo-blur';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, View } from 'react-native';
+import { Animated, View } from 'react-native';
 
 import { Avatar } from './avatar';
 import { Button } from './button';
 import { OnVideo } from './on-video';
 import { Text } from './text';
+import { useReducedMotion } from '../reduced-motion';
 
 const AnimatedBlur = Animated.createAnimatedComponent(BlurView);
 
@@ -29,12 +30,11 @@ export function Paywall({
 }) {
   // 0 to 1 as the video blurs and dims; the words follow in the last part.
   const [shown] = useState(() => new Animated.Value(0));
+  const still = useReducedMotion();
   useEffect(() => {
-    void AccessibilityInfo.isReduceMotionEnabled().then((still) => {
-      if (still) shown.setValue(1);
-      else Animated.timing(shown, { toValue: 1, duration: 600, useNativeDriver: false }).start();
-    });
-  }, [shown]);
+    if (still) shown.setValue(1);
+    else Animated.timing(shown, { toValue: 1, duration: 600, useNativeDriver: false }).start();
+  }, [shown, still]);
 
   return (
     <OnVideo>

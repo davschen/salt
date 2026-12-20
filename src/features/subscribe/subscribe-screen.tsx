@@ -1,9 +1,10 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, View } from 'react-native';
+import { Animated, Easing, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { timecode } from '@/lib/chapters';
 import { useCreator, useCreatorRecipes, useMe, type Recipe } from '@/data';
 import {
   Avatar,
@@ -15,6 +16,7 @@ import {
   OnVideo,
   Text,
   Thumb,
+  useReducedMotion,
 } from '@/ui';
 
 /** A year costs eight months: annual plans mean one card fee instead of twelve, and fans stay. */
@@ -164,12 +166,6 @@ const SPOTS = [
   { left: '40%', top: '84%', size: 68, turn: 3 },
 ] as const;
 
-/** Seconds as m:ss. */
-const clock = (seconds: number) => {
-  const s = Math.max(0, Math.round(seconds));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
-
 /**
  * One of the creator's recipes drifting gently in place: a square frame with its length in the
  * corner. Each drifts on its own beat; Reduce Motion holds them still. Drawn only.
@@ -184,35 +180,29 @@ function Floating({
   index: number;
 }) {
   const [drift] = useState(() => new Animated.Value(0));
+  const still = useReducedMotion();
   useEffect(() => {
-    let loop: Animated.CompositeAnimation | null = null;
-    let live = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((still) => {
-      if (still || !live) return;
-      const half = 2600 + index * 350;
-      loop = Animated.loop(
-        Animated.sequence([
-          Animated.timing(drift, {
-            toValue: 1,
-            duration: half,
-            easing: Easing.inOut(Easing.sin),
-            useNativeDriver: true,
-          }),
-          Animated.timing(drift, {
-            toValue: 0,
-            duration: half,
-            easing: Easing.inOut(Easing.sin),
-            useNativeDriver: true,
-          }),
-        ]),
-      );
-      loop.start();
-    });
-    return () => {
-      live = false;
-      loop?.stop();
-    };
-  }, [drift, index]);
+    if (still) return;
+    const half = 2600 + index * 350;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(drift, {
+          toValue: 1,
+          duration: half,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+        Animated.timing(drift, {
+          toValue: 0,
+          duration: half,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [drift, index, still]);
 
   return (
     <Animated.View
@@ -240,7 +230,7 @@ function Floating({
       <OnVideo>
         <View className="absolute right-1.5 bottom-1.5 rounded-full bg-scrim/50 px-1.5 py-0.5">
           <Text variant="caption" className="font-label">
-            {clock(recipe.media.duration)}
+            {timecode(recipe.media.duration)}
           </Text>
         </View>
       </OnVideo>

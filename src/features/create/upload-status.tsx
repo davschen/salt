@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Pressable, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Text } from '@/ui';
+import { Text, useReducedMotion } from '@/ui';
 
 import type { Upload } from './draft-store';
 
@@ -14,18 +14,15 @@ function Bar({ fraction, onVideo = false }: { fraction: number | null; onVideo?:
   const [width, setWidth] = useState(0);
   const indeterminate = fraction === null;
 
+  const still = useReducedMotion();
   useEffect(() => {
-    if (!indeterminate) return;
-    let loop: Animated.CompositeAnimation | null = null;
-    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
-      if (reduce) return;
-      loop = Animated.loop(
-        Animated.timing(slide, { toValue: 1, duration: 1200, useNativeDriver: true }),
-      );
-      loop.start();
-    });
-    return () => loop?.stop();
-  }, [indeterminate, slide]);
+    if (!indeterminate || still) return;
+    const loop = Animated.loop(
+      Animated.timing(slide, { toValue: 1, duration: 1200, useNativeDriver: true }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [indeterminate, slide, still]);
 
   return (
     <View
