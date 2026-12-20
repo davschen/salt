@@ -166,6 +166,11 @@ describe('Cook', () => {
     expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
   });
 
+  it('shows where you are in the step', async () => {
+    await renderCook('r-gnocchi');
+    expect(screen.getByText(/^0:0\d \/ \d+:\d\d$/)).toBeOnTheScreen();
+  });
+
   it('mutes and unmutes from the button on the video', async () => {
     await renderCook('r-gnocchi');
     await fireEvent.press(screen.getByRole('button', { name: 'Mute' }));

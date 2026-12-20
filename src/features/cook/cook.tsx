@@ -83,6 +83,8 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     // The other player becomes the front at once (a quick second tap just turns back again).
     setStep(to);
     setSlots((s) => ({ ...s, [next]: to, front: next }));
+    // Always from the very start of the step, wherever that player last stopped.
+    back.seek(steps[to].start);
     back.play();
     const target = next === 'b' ? 1 : 0;
     // Once the new step shows, the old player pauses and waits at the step after it.
@@ -190,7 +192,15 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                     </View>
                   </View>
                 ) : null}
-                <View className="absolute right-3 bottom-6">
+                {/* Where you are in this step, and the sound. */}
+                <View
+                  pointerEvents="box-none"
+                  className="absolute right-3 bottom-6 flex-row items-center gap-2">
+                  <View className="rounded-full bg-scrim/40 px-2 py-1">
+                    <Text variant="caption" className="font-label tabular-nums">
+                      {`${clock(front.time - steps[step].start)} / ${clock(steps[step].end - steps[step].start)}`}
+                    </Text>
+                  </View>
                   <NativeIconButton
                     symbol={muted ? 'speaker.slash.fill' : 'speaker.wave.2.fill'}
                     icon={muted ? VolumeX : Volume2}
@@ -286,6 +296,12 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     </>
   );
 }
+
+/** Seconds as m:ss. */
+const clock = (seconds: number) => {
+  const s = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
 
 /** How tall the fades at the top and bottom of the step's words are. */
 const FADE = 20;

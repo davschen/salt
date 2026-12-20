@@ -40,6 +40,14 @@ export type ClipOptions = {
 
 type PlayerSettings = Pick<VideoPlayer, 'muted' | 'loop' | 'timeUpdateEventInterval'>;
 
+/**
+ * Moves the playhead to an exact time. Absolute, not relative: a relative jump is worked out
+ * from a time read a moment earlier, and the video plays on meanwhile, so it lands early.
+ */
+function seekTo(player: VideoPlayer, t: number) {
+  player.currentTime = t;
+}
+
 /** Applies settings to a player and returns the ones it had. */
 function settings(player: VideoPlayer, next: Partial<PlayerSettings>): PlayerSettings {
   const was = {
@@ -64,7 +72,8 @@ export function useClip(
   const own = useVideoPlayer(borrowed ? null : (clip?.uri ?? null), (p) => {
     p.loop = loop;
     p.muted = muted;
-    p.timeUpdateEventInterval = 0.1;
+    // Often enough to catch a looping step's end before the next step's first frame shows.
+    p.timeUpdateEventInterval = range ? 0.05 : 0.1;
     if (start > 0) p.currentTime = start;
     if (autoplay) p.play();
   });
@@ -104,13 +113,13 @@ export function useClip(
     if (real) settings(player, { muted });
   }, [real, player, muted]);
   useEffect(() => {
-    if (real && ranged) player.seekBy(from - player.currentTime);
+    if (real && ranged) seekTo(player, from);
   }, [from, real, ranged, player]);
 
   useEventListener(player, 'timeUpdate', (e) => {
     if (!real) return;
-    if (ranged && e.currentTime >= to - 0.05) {
-      player.seekBy(from - e.currentTime);
+    if (ranged && e.currentTime >= to - 0.08) {
+      seekTo(player, from);
       setTime(from);
     } else setTime(e.currentTime);
   });
@@ -136,7 +145,7 @@ export function useClip(
   const clamp = (t: number) => Math.max(0, Math.min(t, duration));
   const seek = (t: number) => {
     const target = clamp(t);
-    if (real) player.seekBy(target - player.currentTime);
+    if (real) seekTo(player, target);
     setTime(target);
   };
   const seekBy = (delta: number) => {
