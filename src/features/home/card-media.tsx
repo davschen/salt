@@ -1,21 +1,34 @@
+import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
 import { useEffect, useState, type RefObject } from 'react';
 import { View } from 'react-native';
 
 import type { Media } from '@/data';
-import { SampleMedia, Thumb } from '@/ui';
+import { Paywall, SampleMedia, Thumb } from '@/ui';
 
-/** A card's media: the real video looping muted (its poster until it draws), or the stand-in. */
+/**
+ * A card's media: the real video looping muted (its poster until it draws), or the stand-in.
+ * A paid recipe you don't subscribe to plays its intro once, then shows the paywall.
+ */
 export function CardMedia({
   media,
   playerRef,
+  paid,
 }: {
   media: Media;
   /** Holds the card's player, so opening the recipe can carry on from where it got to. */
   playerRef?: RefObject<VideoPlayer | null>;
+  /** Locked: where the free intro ends, the creator's price, and how to subscribe. */
+  paid?: { at: number; price: number; onSubscribe: () => void };
 }) {
   return media.uri ? (
-    <Looping uri={media.uri} poster={media.poster} hue={media.hue} playerRef={playerRef} />
+    <Looping
+      uri={media.uri}
+      poster={media.poster}
+      hue={media.hue}
+      playerRef={playerRef}
+      paid={paid}
+    />
   ) : (
     <SampleMedia hue={media.hue} />
   );
@@ -26,17 +39,32 @@ function Looping({
   poster,
   hue,
   playerRef,
+  paid,
 }: {
   uri: string;
   poster?: string;
   hue: number;
   playerRef?: RefObject<VideoPlayer | null>;
+  paid?: { at: number; price: number; onSubscribe: () => void };
 }) {
   const [showing, setShowing] = useState(false);
+  // Reached the paid mark: stopped, blurred, offering to subscribe.
+  const [walled, setWalled] = useState(false);
   const player = useVideoPlayer(uri, (p) => {
     p.muted = true;
-    p.loop = true;
+    // Paid: no looping past the intro (the video someone not subscribed gets is the intro only).
+    p.loop = !paid;
+    if (paid) p.timeUpdateEventInterval = 0.25;
     p.play();
+  });
+  useEventListener(player, 'timeUpdate', (e) => {
+    if (paid && !walled && e.currentTime >= paid.at - 0.3) {
+      player.pause();
+      setWalled(true);
+    }
+  });
+  useEventListener(player, 'playToEnd', () => {
+    if (paid) setWalled(true);
   });
   useEffect(() => {
     if (!playerRef) return;
@@ -59,6 +87,7 @@ function Looping({
           <Thumb poster={poster} hue={hue} />
         </View>
       )}
+      {paid && walled ? <Paywall price={paid.price} onSubscribe={paid.onSubscribe} /> : null}
     </>
   );
 }

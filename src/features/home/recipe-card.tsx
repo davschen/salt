@@ -4,7 +4,8 @@ import type { VideoPlayer } from 'expo-video';
 import { useRef, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
-import { useMe, usePendingUpload, type Recipe } from '@/data';
+import { canWatch, useMe, usePendingUpload, type Recipe } from '@/data';
+import { chapters } from '@/lib/chapters';
 import { timeAgo } from '@/lib/time';
 import { useFollow } from '@/lib/follow-flow';
 import { useNowPlaying } from '@/lib/now-playing';
@@ -51,6 +52,19 @@ function FullCard(p: RecipeCardProps) {
   // The full player takes over this card's video, already playing, so it carries on seamlessly.
   const remember = () =>
     setStartAt(r.id, player.current?.currentTime ?? 0, player.current ?? undefined);
+  // Paid and not subscribed: the intro plays once, then the paywall (as in the full player).
+  const paid = canWatch(r, me)
+    ? undefined
+    : {
+        at:
+          chapters(
+            r.chapters.map((c) => c.start),
+            r.media.duration,
+            r.intro,
+          )[1]?.start ?? r.media.duration,
+        price: r.creator.price,
+        onSubscribe: guard(() => router.push(`/subscribe/${r.creator.id}`)),
+      };
   const open = () => {
     remember();
     router.push(`/recipe/${r.id}`);
@@ -63,7 +77,7 @@ function FullCard(p: RecipeCardProps) {
         <Pressable accessibilityRole="button" accessibilityLabel={`Open ${r.title}`}>
           <Link.AppleZoom>
             <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
-              <CardMedia media={r.media} playerRef={player} />
+              <CardMedia media={r.media} playerRef={player} paid={paid} />
               <View className="absolute inset-x-3 bottom-3 flex-row items-end justify-between">
                 <View className="flex-row gap-1.5">
                   {r.access === 'paid' ? (

@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-20 (Claude): Paywall fix: a non-subscriber's video is the intro only (Mux), which ends a moment before the paid mark, so the player just stopped (play icon). `useClip` now reports `ended`; the player is gated at the mark (-0.3 s) or when the video ends. Paywall moved to `@/ui` (`Paywall({ price, onSubscribe })`, wraps OnVideo). Home cards for locked recipes play the intro once (no loop), then show the same paywall.
+
 - 2026-12-20 (Claude): Salt Picks head-to-banner timing: every part eases in (`eased()` Hermite curves, leaving at scroll speed where it was riding along, settling at slope 0); the title starts 24 after the claw (`TITLE_LAG`) and lands last.
 
 - 2026-12-20 (Claude): Haptics (expo-haptics; categories in design-system section 8; Buttons by variant, rail, tabs, checkbox, cook, player tap zones, deletes, publish; like = medium + 10 soft taps over 480 ms from HeartBurst). `Swap` animates height changes (LayoutAnimation) so lines above glide. Tests now run on a 393x852 screen (`Dimensions.set` in test/setup). Paywall verified on web (paid demo recipes: Salt onigiri, Tandoor lavash, Crispy fried chicken cutlet); owner couldn't see it on device; open question.

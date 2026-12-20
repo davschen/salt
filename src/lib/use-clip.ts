@@ -19,6 +19,9 @@ export type ClipPlayback = {
   seekBy: (delta: number) => void;
   /** Times the range has played through and started over since it was set (cook mode). */
   loops: number;
+  /** Played to the end of the video and stopped (until it plays again). A paid recipe's video
+   * for someone not subscribed is the intro only, so this is also how its paid mark shows. */
+  ended: boolean;
 };
 
 export type ClipOptions = {
@@ -125,14 +128,20 @@ export function useClip(
   });
   // The last step runs to the end of the video, which stops before the check above sees its end:
   // start it over from here too.
+  const [ended, setEnded] = useState(false);
   useEventListener(player, 'playToEnd', () => {
-    if (!real || !ranged) return;
+    if (!real) return;
+    if (!ranged) {
+      if (!loop) setEnded(true);
+      return;
+    }
     seekTo(player, from);
     setTime(from);
     player.play();
   });
   useEventListener(player, 'playingChange', (e) => {
     if (real) setPlaying(e.isPlaying);
+    if (e.isPlaying) setEnded(false);
   });
 
   // Sample clips: advance a clock while "playing"; stop (or loop) at the end.
@@ -144,6 +153,7 @@ export function useClip(
         if (next < to) return next;
         if (loop || ranged) return from;
         setPlaying(false);
+        setEnded(true);
         return to;
       });
     }, 100);
@@ -155,6 +165,7 @@ export function useClip(
     const target = clamp(t);
     if (real) seekTo(player, target);
     setTime(target);
+    setEnded(false);
   };
   const seekBy = (delta: number) => {
     if (real) player.seekBy(delta);
@@ -167,6 +178,7 @@ export function useClip(
   const play = () => {
     if (real) player.play();
     else setPlaying(true);
+    setEnded(false);
   };
   const toggle = () => {
     if (real) {
@@ -178,6 +190,7 @@ export function useClip(
     } else {
       if (!playing && time >= duration - 0.05) setTime(0);
       setPlaying((p) => !p);
+      setEnded(false);
     }
   };
 
@@ -192,5 +205,6 @@ export function useClip(
     seek,
     seekBy,
     loops,
+    ended,
   };
 }

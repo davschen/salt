@@ -40,6 +40,7 @@ import {
   Icon,
   Menu,
   OnVideo,
+  Paywall,
   SampleMedia,
   Swap,
   Text,
@@ -48,7 +49,6 @@ import {
 
 import { CommentsSheet } from './comments-sheet';
 import { EditRecipeSheet } from './edit-recipe-sheet';
-import { Paywall } from './paywall';
 import { RailAction } from './rail-action';
 
 /**
@@ -96,7 +96,9 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
   const part = parts[current];
   const locked = !canWatch(recipe, me);
   const previewEnd = parts[1]?.start ?? clip.duration;
-  const gated = locked && clip.time >= previewEnd - 0.05;
+  // At the paid mark. Someone not subscribed gets the intro only, which can end a moment
+  // before the mark, so its end counts too.
+  const gated = locked && (clip.time >= previewEnd - 0.3 || clip.ended);
 
   // Only the page on screen plays: pause when swiped away, play again when back.
   const [wasActive, setWasActive] = useState(active);
@@ -373,7 +375,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
             </>
           )}
 
-          {gated ? <Paywall creator={recipe.creator} onSubscribe={subscribe} /> : null}
+          {gated ? <Paywall price={recipe.creator.price} onSubscribe={subscribe} /> : null}
         </View>
       </OnVideo>
 

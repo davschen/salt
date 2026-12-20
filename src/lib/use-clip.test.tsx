@@ -52,3 +52,22 @@ describe('useClip counting plays of a range', () => {
     jest.useRealTimers();
   });
 });
+
+describe('useClip at the end of a video', () => {
+  it('says it ended when it plays to the end without looping, and not once it plays again', async () => {
+    jest.useFakeTimers();
+    const { result } = await renderHook(() =>
+      useClip({ duration: 0.5, hue: 0 }, { autoplay: true }),
+    );
+    for (let i = 0; i < 7; i++) {
+      await act(async () => {
+        jest.advanceTimersByTime(100);
+      });
+    }
+    expect(result.current.ended).toBe(true);
+    expect(result.current.playing).toBe(false);
+    await act(async () => result.current.toggle());
+    expect(result.current.ended).toBe(false);
+    jest.useRealTimers();
+  });
+});

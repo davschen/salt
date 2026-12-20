@@ -295,6 +295,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | Divider | 2026-12-11, in `src/ui` | Every screen (full width; inset only inside an option group) |
 | NativeIconButton | 2026-12-19, in `src/ui`: the system's round icon button on iOS (Liquid Glass on 26, bordered before; `dark` on video), our secondary IconButton elsewhere | Cook mode Close and Full recipe |
 | Swap | 2026-12-19, in `src/ui`: swaps content when a value changes (blur, fade, 24 slide; from the right when it goes up); dark blur, for on-video screens | Cook mode step, player step line |
+| Paywall | 2026-12-20, in `src/ui`: over a paid video at the end of its free intro: heavy blur and dim as it stops, then "This video is paid", "Subscribe to see more", Subscribe · $price/month | Player, Home card |
 | Sheet | 2026-12-11, in `src/ui`; native since 2026-12-14 (`@expo/ui` BottomSheet: system grabber, swipe and tap outside to close; `size="tall"` for long lists) | Who cooked it, comments, recipe, save to folder, new collection, edit profile, payouts |
 | OnVideo | 2026-12-11, in `src/ui` | Chapters screen: forces the dark token set on video |
 | ConfirmButton | 2026-12-12, in `src/ui` | Sign out (Profile), Cancel subscription |
