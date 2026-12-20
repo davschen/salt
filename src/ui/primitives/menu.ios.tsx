@@ -31,6 +31,9 @@ const ELLIPSIS = require('../../../assets/menu/ellipsis.png') as number;
  * for `danger`, like its label). The ⋯ itself is drawn natively too, so the system menu gets
  * the tap. The system draws the menu's text in its own font; apps can't change it.
  */
+/** The system's large round button (glass on iOS 26). */
+const NATIVE_SIZE = 48;
+
 export function Menu({ items, variant = 'secondary', label = 'More' }: MenuProps) {
   const [assets] = useAssets([ELLIPSIS]);
   const text = useCSSVariable('--color-text') as string;
@@ -71,9 +74,11 @@ export function Menu({ items, variant = 'secondary', label = 'More' }: MenuProps
   ));
 
   // The system's own round button with the ellipsis symbol (glass on iOS 26).
+  // A fixed 48 square: left to size itself, the native button reported a much wider frame and
+  // sat centred in it, away from where it was placed.
   if (variant === 'native')
     return (
-      <Host matchContents>
+      <Host style={{ width: NATIVE_SIZE, height: NATIVE_SIZE }}>
         <NativeMenu
           label={label}
           systemImage="ellipsis"

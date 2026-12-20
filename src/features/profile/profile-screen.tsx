@@ -108,8 +108,8 @@ export function ProfileScreen() {
         }}>
         {/* Centred, like a creator's page: 20 between groups, 8 within. */}
         <View className="items-center gap-5 px-5 pb-5">
-          {/* The ⋯ (the system's own button) sits on the photo's corner, its bottom on the
-              photo's bottom edge. */}
+          {/* The ⋯ (the system's own button, 48) sits on the photo's corner: its bottom on the
+              photo's bottom edge, its right on the photo's right edge. */}
           <View>
             <Avatar name={name} size="xl" photo={mine?.photo} />
             <View className="absolute right-0 bottom-0">
