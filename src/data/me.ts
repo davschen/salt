@@ -48,6 +48,8 @@ type MeActions = {
   toggleInFolder: (folderId: string, recipeId: string) => void;
   /** Deletes a folder; its recipes stay saved in All. */
   deleteFolder: (folderId: string) => void;
+  /** Renames one of your collections; rejects (and puts the old name back) if it can't. */
+  renameFolder: (folderId: string, name: string) => Promise<void>;
   /** Changes your name and bio. */
   updateProfile: (name: string, bio: string) => Promise<void>;
   /**
@@ -168,6 +170,17 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       .delete()
       .eq('id', folderId)
       .then(({ error }) => error && set({ folders }));
+  },
+  renameFolder: async (folderId, name) => {
+    const folders = get().folders;
+    const trimmed = name.trim();
+    set({ folders: folders.map((f) => (f.id === folderId ? { ...f, name: trimmed } : f)) });
+    if (!live) return;
+    const { error } = await db().from('folders').update({ name: trimmed }).eq('id', folderId);
+    if (error) {
+      set({ folders });
+      throw error;
+    }
   },
   subscribe: async (id, plan = 'month') => {
     if (live) {

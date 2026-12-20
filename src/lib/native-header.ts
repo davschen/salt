@@ -5,6 +5,10 @@ import { useCSSVariable } from 'uniwind';
 const TITLE_FONT = 'InstrumentSerif_400Regular';
 const TITLE_SIZE = 26;
 
+/** Sans header titles (collections and other names people type): Inter semibold, as typed. */
+const SANS_FONT = 'Inter_600SemiBold';
+const SANS_SIZE = 17;
+
 /** A screen title as the native header shows it (serif titles are always caps). */
 export const headerTitle = (title: string) => title.toUpperCase();
 
@@ -38,4 +42,12 @@ export function useVideoHeader(): NativeStackNavigationOptions {
     headerTintColor: onVideo,
     headerShadowVisible: false,
   };
+}
+
+/** Header title style for a name people typed (a collection): our sans, not caps. */
+export function useSansHeaderTitle(): NativeStackNavigationOptions['headerTitleStyle'] {
+  const text = useCSSVariable('--color-text') as string;
+  // Native headers take a font name, not a class: this is the `font-label` token's font.
+  // eslint-disable-next-line no-restricted-syntax
+  return { fontFamily: SANS_FONT, fontSize: SANS_SIZE, color: text };
 }

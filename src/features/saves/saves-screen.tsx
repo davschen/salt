@@ -1,13 +1,14 @@
 import { useRouter } from 'expo-router';
 import { Bookmark, Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useCSSVariable } from 'uniwind';
 
 import { useMe, useRecipes, type Folder } from '@/data';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
-import { Button, Divider, Icon, Sheet, SkeletonGrid, Text, Thumb, useTileWidth } from '@/ui';
+import { Button, Divider, Icon, SkeletonGrid, Text, Thumb, useTileWidth } from '@/ui';
+
+import { NameSheet } from './name-sheet';
 
 /**
  * Saves tab: Collections as cards (a 2×2 mosaic of their recipes, name and count; + New), then
@@ -194,58 +195,16 @@ function Empty({ onBrowse }: { onBrowse: () => void }) {
 
 function NewCollectionSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const createFolder = useMe((m) => m.createFolder);
-  const placeholder = useCSSVariable('--color-text-subtle') as string;
-  const [name, setName] = useState('');
-  const [why, setWhy] = useState('');
-  const [busy, setBusy] = useState(false);
-  const create = async () => {
-    setBusy(true);
-    try {
-      await createFolder(name);
-      setName('');
-      onClose();
-    } catch {
-      setWhy("Couldn't make the collection. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
   return (
-    <Sheet open={open} onClose={onClose} label="New collection">
-      <View className="gap-3 px-5 pt-1">
-        <Text variant="heading">New collection</Text>
-        <View>
-          <Divider />
-          <TextInput
-            value={name}
-            onChangeText={(v) => {
-              setName(v);
-              setWhy('');
-            }}
-            placeholder="Weeknight dinners"
-            placeholderTextColor={placeholder}
-            maxLength={40}
-            autoFocus
-            accessibilityLabel="Collection name"
-            onSubmitEditing={() => name.trim() && void create()}
-            className="py-3 font-body text-body text-text"
-          />
-          <Divider />
-        </View>
-        {why ? (
-          <Text variant="label" tone="muted">
-            {why}
-          </Text>
-        ) : null}
-        <Button
-          size="lg"
-          label="Create collection"
-          disabled={!name.trim()}
-          loading={busy}
-          onPressDisabled={() => setWhy('Name the collection first')}
-          onPress={() => void create()}
-        />
-      </View>
-    </Sheet>
+    <NameSheet
+      open={open}
+      onClose={onClose}
+      title="New collection"
+      action="Create collection"
+      failure="Couldn't make the collection. Try again."
+      onSave={async (name) => {
+        await createFolder(name);
+      }}
+    />
   );
 }
