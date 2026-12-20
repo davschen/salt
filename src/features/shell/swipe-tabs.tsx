@@ -1,6 +1,6 @@
 import { TopTabs, useTabAnimation, type MaterialTopTabBarProps } from 'expo-router/js-top-tabs';
 import type { ReactNode } from 'react';
-import { Animated, useWindowDimensions, View } from 'react-native';
+import { Animated, useWindowDimensions } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
 import { useTabMotion } from '@/lib/tab-motion';
@@ -41,10 +41,10 @@ export function AppTabs() {
         // animated jump across several pages (Profile's + to the gallery) left the pages it
         // passed blank on iOS (the pager draws only its neighbours mid-flight).
         animationEnabled: slide,
-        lazy: true,
-        lazyPreloadDistance: 1,
-        // A page not drawn yet is the page colour, already a card, not the dark gap.
-        lazyPlaceholder: () => <Placeholder />,
+        // Every page drawn at launch: loading one in the middle of a swipe (Saves, on a fresh
+        // start) left the pager settled past it. Until first visited, a page is only its fixed
+        // parts and skeletons (useVisited); the gallery waits for its first visit too.
+        lazy: false,
         // What shows between the pages.
         sceneStyle: { backgroundColor: scrim },
       }}>
@@ -83,20 +83,5 @@ function Page({ index, children }: { index: number; children: ReactNode }) {
       }}>
       {children}
     </Animated.View>
-  );
-}
-
-/** A page that hasn't been drawn yet: the page colour, rounded like the cards. */
-function Placeholder() {
-  const background = useCSSVariable('--color-background') as string;
-  return (
-    <View
-      style={{
-        flex: 1,
-        borderRadius: CORNER,
-        borderCurve: 'continuous',
-        backgroundColor: background,
-      }}
-    />
   );
 }
