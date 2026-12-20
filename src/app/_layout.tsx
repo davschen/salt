@@ -11,6 +11,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useCSSVariable, useUniwind } from 'uniwind';
 
 import { FollowFlow } from '@/features/creator';
+import { CommentsFlow } from '@/features/recipe';
 import { SaveFlow } from '@/features/saves';
 import { DataProvider } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
@@ -89,6 +90,7 @@ export default function RootLayout() {
             <Stack.Screen name="earnings" options={{ ...header, title: 'EARNINGS' }} />
           </Stack>
           <SaveFlow />
+          <CommentsFlow />
           <FollowFlow />
         </ThemeProvider>
       </DataProvider>

@@ -8,11 +8,6 @@ import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { SearchScreen } from './search-screen';
 
-jest.mock('lucide-react-native', () => ({
-  ArrowLeft: () => null,
-  Search: () => null,
-}));
-
 const routes = {
   search: SearchScreen,
   'creator/[id]': () => null,

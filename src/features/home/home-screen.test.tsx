@@ -10,21 +10,6 @@ import { renderRoutes, resetMe } from '../../../test/render';
 import { HomeScreen } from './home-screen';
 
 // lucide ships an ESM build that this Jest setup does not transform; icons are not under test.
-jest.mock('lucide-react-native', () => {
-  const Icon = () => null;
-  return {
-    Bookmark: Icon,
-    CookingPot: Icon,
-    Heart: Icon,
-    Lock: Icon,
-    LockOpen: Icon,
-    Plus: Icon,
-    Search: Icon,
-    Volume2: Icon,
-    VolumeX: Icon,
-  };
-});
-
 // Expo Router's test mocks replace Reanimated with a partial mock that lacks this hook; restore it.
 jest.requireMock<{ useReducedMotion?: () => boolean }>('react-native-reanimated').useReducedMotion =
   () => true;

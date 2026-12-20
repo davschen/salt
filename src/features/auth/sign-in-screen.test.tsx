@@ -9,8 +9,6 @@ import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { SignInScreen } from './sign-in-screen';
 
-jest.mock('lucide-react-native', () => ({ X: () => null }));
-
 const routes = {
   index: () => null,
   'sign-in': SignInScreen,

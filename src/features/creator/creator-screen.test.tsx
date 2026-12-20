@@ -8,12 +8,6 @@ import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { CreatorScreen } from './creator-screen';
 
-jest.mock('lucide-react-native', () => ({
-  ArrowLeft: () => null,
-  Lock: () => null,
-  LockOpen: () => null,
-}));
-
 const routes = {
   'creator/[id]': CreatorScreen,
   'recipe/[id]': () => null,

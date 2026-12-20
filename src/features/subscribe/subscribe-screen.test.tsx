@@ -9,13 +9,6 @@ import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { SubscribeScreen } from './subscribe-screen';
 
-jest.mock('lucide-react-native', () => {
-  const React = require('react');
-  const { View } = require('react-native');
-  const Icon = (props: object) => React.createElement(View, props);
-  return new Proxy({}, { get: () => Icon });
-});
-
 beforeEach(resetMe);
 
 const routes = { index: () => null, 'subscribe/[id]': SubscribeScreen };

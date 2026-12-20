@@ -10,12 +10,6 @@ import { renderRoutes, resetMe } from '../../../test/render';
 import { CreatorScreen } from './creator-screen';
 import { FollowFlow } from './follow-flow';
 
-jest.mock('lucide-react-native', () => ({
-  ArrowLeft: () => null,
-  Lock: () => null,
-  LockOpen: () => null,
-}));
-
 function CreatorWithFlow() {
   return (
     <>

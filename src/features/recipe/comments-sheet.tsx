@@ -64,38 +64,41 @@ export function CommentsSheet({ recipeId, open, onClose }: CommentsSheetProps) {
           No comments yet. Say something nice.
         </Text>
       ) : (
-        comments.map((c, i) => (
-          <View key={c.id}>
-            {i > 0 ? <Divider strength="subtle" /> : null}
-            <View className="flex-row gap-3 px-5 py-3">
-              <Avatar name={c.name} size="sm" />
-              <View className="flex-1">
-                <View className="flex-row items-baseline gap-2">
-                  <Text variant="label">{c.name}</Text>
-                  <Text variant="caption" tone="subtle">
-                    {timeAgo(c.at)}
-                  </Text>
+        // 8 more above the first comment and below the last, so the list sits off its dividers.
+        <View className="py-2">
+          {comments.map((c, i) => (
+            <View key={c.id}>
+              {i > 0 ? <Divider strength="subtle" /> : null}
+              <View className="flex-row gap-3 px-5 py-3">
+                <Avatar name={c.name} size="sm" />
+                <View className="flex-1">
+                  <View className="flex-row items-baseline gap-2">
+                    <Text variant="label">{c.name}</Text>
+                    <Text variant="caption" tone="subtle">
+                      {timeAgo(c.at)}
+                    </Text>
+                  </View>
+                  <Text>{c.text}</Text>
                 </View>
-                <Text>{c.text}</Text>
+                {me.signedIn && c.userId === me.id ? (
+                  <Menu
+                    variant="plain"
+                    label="Comment options"
+                    items={[
+                      {
+                        icon: Trash2,
+                        symbol: 'trash',
+                        label: 'Delete comment',
+                        tone: 'danger',
+                        onPress: () => confirmDelete(c.id),
+                      },
+                    ]}
+                  />
+                ) : null}
               </View>
-              {me.signedIn && c.userId === me.id ? (
-                <Menu
-                  variant="plain"
-                  label="Comment options"
-                  items={[
-                    {
-                      icon: Trash2,
-                      symbol: 'trash',
-                      label: 'Delete comment',
-                      tone: 'danger',
-                      onPress: () => confirmDelete(c.id),
-                    },
-                  ]}
-                />
-              ) : null}
             </View>
-          </View>
-        ))
+          ))}
+        </View>
       )}
       <Divider />
       <View className="flex-row items-center gap-2 px-5 pt-3">

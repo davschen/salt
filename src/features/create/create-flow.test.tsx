@@ -16,13 +16,6 @@ import { ChaptersScreen } from './chapters-screen';
 import { DetailsScreen } from './details-screen';
 import { useDraft } from './draft-store';
 
-jest.mock('lucide-react-native', () => {
-  const React = require('react');
-  const { View } = require('react-native');
-  const Glyph = () => React.createElement(View);
-  return new Proxy({}, { get: () => Glyph });
-});
-
 jest.mock('react-native-reanimated', () => {
   const { View, Text } = require('react-native');
   const Animated = { View, Text, createAnimatedComponent: (component: unknown) => component };

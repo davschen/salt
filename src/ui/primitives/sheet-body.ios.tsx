@@ -1,7 +1,7 @@
 import { RNHostView } from '@expo/ui';
 import { ScrollView, VStack } from '@expo/ui/swift-ui';
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import { SheetGrabber } from './sheet-grabber';
 
@@ -19,6 +19,9 @@ export function TallSheetBody({
   bottom: number;
   children: ReactNode;
 }) {
+  // Inside SwiftUI's scroll view our content isn't held to the sheet's width, so long lines ran
+  // off the edge instead of wrapping: give it the sheet's width (the screen's, on a phone).
+  const { width } = useWindowDimensions();
   return (
     <VStack spacing={0}>
       <RNHostView matchContents={{ vertical: true }}>
@@ -26,7 +29,10 @@ export function TallSheetBody({
       </RNHostView>
       <ScrollView>
         <RNHostView matchContents={{ vertical: true }}>
-          <View accessibilityLabel={label} className="bg-surface" style={{ paddingBottom: bottom }}>
+          <View
+            accessibilityLabel={label}
+            className="bg-surface"
+            style={{ width, paddingBottom: bottom }}>
             {children}
           </View>
         </RNHostView>

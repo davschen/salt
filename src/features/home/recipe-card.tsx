@@ -1,10 +1,20 @@
-import { Bookmark, CookingPot, Heart, Lock, LockOpen, Volume2, VolumeX } from 'lucide-react-native';
+import {
+  Bookmark,
+  CookingPot,
+  Heart,
+  Lock,
+  LockOpen,
+  MessageCircle,
+  Volume2,
+  VolumeX,
+} from 'lucide-react-native';
 import { Link, useRouter } from 'expo-router';
 import type { VideoPlayer } from 'expo-video';
 import { useRef, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
-import { canWatch, useMe, usePendingUpload, type Recipe } from '@/data';
+import { canWatch, useComments, useMe, usePendingUpload, type Recipe } from '@/data';
+import { useCommentsFlow } from '@/lib/comments-flow';
 import { chapters } from '@/lib/chapters';
 import { timeAgo } from '@/lib/time';
 import { useFollow } from '@/lib/follow-flow';
@@ -49,6 +59,8 @@ function FullCard(p: RecipeCardProps) {
   const saved = me.saved.includes(r.id);
   const following = me.following.includes(r.creator.id);
   const [hearts, setHearts] = useState(0);
+  const { data: comments } = useComments(r.id);
+  const showComments = useCommentsFlow((f) => f.show);
   const player = useRef<VideoPlayer | null>(null);
   const setStartAt = useNowPlaying((s) => s.setStartAt);
   // The full player takes over this card's video, already playing, so it carries on seamlessly.
@@ -157,6 +169,22 @@ function FullCard(p: RecipeCardProps) {
             <Text variant="label" className="font-body-strong">
               {r.likes + (liked ? 1 : 0)}
             </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Comments"
+            onPress={() => {
+              haptic('tap');
+              showComments(r.id);
+            }}
+            hitSlop={4}
+            className="h-11 min-w-11 flex-row items-center gap-1.5">
+            <Icon icon={MessageCircle} size={28} />
+            {comments?.length ? (
+              <Text variant="label" className="font-body-strong">
+                {comments.length}
+              </Text>
+            ) : null}
           </Pressable>
           <Pressable
             accessibilityRole="button"

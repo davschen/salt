@@ -48,7 +48,7 @@ type NameFormProps = {
 };
 
 /**
- * The name field: a heading, the field between two dividers, then the action (and Cancel when
+ * The name field: a heading, the field over a divider, then the action (and Cancel when
  * it's a step inside another drawer). `onSave` rejects to say it didn't work.
  */
 export function NameForm({
@@ -79,7 +79,6 @@ export function NameForm({
     <View className="gap-3 px-5 pt-1">
       <Text variant="heading">{title}</Text>
       <View>
-        <Divider />
         <TextInput
           value={name}
           onChangeText={(v) => {

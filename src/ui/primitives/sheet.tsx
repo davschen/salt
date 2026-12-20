@@ -1,6 +1,7 @@
 import { BottomSheet, RNHostView } from '@expo/ui';
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Keyboard, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
@@ -26,6 +27,9 @@ export type SheetProps = {
 
 export function Sheet({ open, onClose, label, size = 'fit', children }: SheetProps) {
   const insets = useSafeAreaInsets();
+  // With the keyboard up there's no home indicator to clear: the last button sits just above it.
+  const typing = useKeyboardUp();
+  const bottom = typing ? 16 : insets.bottom + 16;
   const surface = useCSSVariable('--color-surface') as string | undefined;
   const tall = size === 'tall';
 
@@ -45,10 +49,29 @@ export function Sheet({ open, onClose, label, size = 'fit', children }: SheetPro
         <RNHostView matchContents={{ vertical: true }}>
           <View accessibilityLabel={label} className="bg-surface">
             <SheetGrabber />
-            <View style={{ paddingBottom: insets.bottom + 16 }}>{children}</View>
+            <View style={{ paddingBottom: bottom }}>{children}</View>
           </View>
         </RNHostView>
       )}
     </BottomSheet>
   );
+}
+
+/** Whether the keyboard is showing (from as it starts to show on iOS, so layout moves with it). */
+function useKeyboardUp() {
+  const [up, setUp] = useState(false);
+  useEffect(() => {
+    const ios = Platform.OS === 'ios';
+    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () =>
+      setUp(true),
+    );
+    const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () =>
+      setUp(false),
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return up;
 }
