@@ -32,15 +32,15 @@ export function RecipeFeed() {
   const creatorId = useNowPlaying((s) => s.creatorId);
   const prefetchCreator = usePrefetchCreator();
   const [index, setIndex] = useState(0);
-  // Opened from a Home card, iOS's zoom lets you swipe down to shrink the video back into it.
-  // That's right on the first video, but further down it would steal the swipe down to the
-  // previous video, so from the second on it is switched off (bounds nothing can start in).
-  usePreventZoomTransitionDismissal(
-    index > 0 ? { unstable_dismissalBoundsRect: { maxX: 0, maxY: 0 } } : undefined,
-  );
-  const { width } = useWindowDimensions();
+  // Opened from a Home card, iOS's zoom adds its own swipe-to-close, which took every swipe
+  // down, even the one meant for the previous video. iOS reads its limits only as the screen
+  // opens, so they can't follow the page: it may start only from the left edge (the edge swipe
+  // back), and a swipe down on the first video is ours (`down` below), the rest the feed's.
+  usePreventZoomTransitionDismissal({ unstable_dismissalBoundsRect: { maxX: 28 } });
+  const { width, height } = useWindowDimensions();
   // How far the video has been dragged sideways: it follows the finger, then finishes or springs back.
   const [dragX] = useState(() => new Animated.Value(0));
+  const [dragY] = useState(() => new Animated.Value(0));
   const firstCreator = recipe?.creator.id;
   useEffect(() => {
     if (!firstCreator) return;
@@ -66,8 +66,10 @@ export function RecipeFeed() {
   // snapped back), so the stack keeps only its edge swipe and this handles the rest of the
   // screen: the video follows the finger; let go to the right to go back, to the left to open
   // the creator, or short of either to spring back. The left edge is left to iOS.
-  const springHome = () =>
+  const springHome = () => {
     Animated.spring(dragX, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
+    Animated.spring(dragY, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
+  };
   const sideways = Gesture.Pan()
     .runOnJS(true)
     .hitSlop({ left: -28 })
@@ -92,10 +94,36 @@ export function RecipeFeed() {
     .onFinalize((_, success) => {
       if (!success) springHome();
     });
+  // Swipe down on the first video (there's none before it): it follows the finger and shrinks,
+  // then goes back (into its card, when opened from Home) or springs back if let go early.
+  const down = Gesture.Pan()
+    .runOnJS(true)
+    .enabled(index === 0)
+    .hitSlop({ left: -28 })
+    .activeOffsetY(20)
+    .failOffsetY(-10)
+    .failOffsetX([-20, 20])
+    .onUpdate(({ translationY }) => dragY.setValue(Math.max(0, translationY)))
+    .onEnd(({ translationY, velocityY }) => {
+      if ((translationY > 120 || velocityY > 800) && router.canGoBack()) router.back();
+      else springHome();
+    })
+    .onFinalize((_, success) => {
+      if (!success) springHome();
+    });
+  const swipes = Gesture.Race(sideways, down);
   const dragged = {
     flex: 1,
     transform: [
       { translateX: dragX },
+      { translateY: dragY },
+      {
+        scale: dragY.interpolate({
+          inputRange: [0, height],
+          outputRange: [1, 0.7],
+          extrapolate: 'clamp',
+        }),
+      },
       {
         scale: dragX.interpolate({
           inputRange: [-width, 0, width],
@@ -108,7 +136,7 @@ export function RecipeFeed() {
 
   if (list.length === 1) {
     return (
-      <GestureDetector gesture={sideways}>
+      <GestureDetector gesture={swipes}>
         <View className="flex-1 bg-scrim">
           <Animated.View style={dragged}>
             <Player recipe={recipe} />
@@ -119,7 +147,7 @@ export function RecipeFeed() {
   }
 
   return (
-    <GestureDetector gesture={sideways}>
+    <GestureDetector gesture={swipes}>
       <View className="flex-1 bg-scrim">
         <Animated.View style={dragged}>
           <OnVideo>

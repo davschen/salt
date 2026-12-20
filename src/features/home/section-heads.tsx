@@ -9,8 +9,18 @@ import { Mark } from './mark';
 export const BANNER = 52;
 /** How far the first head scrolls while its title shrinks into the banner. */
 const HANDOFF = 40;
-/** The hero head's title (title type, 42 tall) centre from the head's top: 24 + claw 96 + 16 + 21. */
-const TITLE_MID = 157;
+/** The hero head's claw centre from the head's top: 24 above, then half of 96. */
+const CLAW_MID = 72;
+/** The hero head's title (title type, 42 tall) centre from the head's top: 24 + claw 96 + 18 + 21. */
+const TITLE_MID = 159;
+/**
+ * Caps fill only the top of their line, so the head's spacing and the banner's centring are
+ * corrected by eye: the title's line sits 18 under the claw and 3 into the line below it, so
+ * the gaps you see either side of the caps match (about 16); and the landed title drops 4.
+ */
+const CAPS_DROP = 4;
+/** How far the head scrolls while its claw shrinks into the banner's (before the title lands). */
+const CLAW_RIDE = 90;
 /** The banner title is the title type at heading size (24 of 44). */
 const SHRUNK = 24 / 44;
 /** Where the banner title starts: the page margin, or after the claw and its gap. */
@@ -73,12 +83,11 @@ export function SectionHead({
       accessibilityRole="header"
       className="items-center px-5 pt-6 pb-2"
       onLayout={(e) => onHeight(e.nativeEvent.layout.height)}>
-      <View className="mb-4">
-        <Mark size={96} colorToken="--color-text" />
-      </View>
+      {/* The claw's place: the banner draws it, so it can shrink into the banner's (see HeroBanner). */}
+      <View className="h-24 w-24" style={{ marginBottom: 18 }} />
       <Animated.View
-        className="mb-2"
         style={{
+          marginBottom: -3,
           opacity: scrollY.interpolate({
             inputRange: [swap - 1, swap],
             outputRange: [1, 0],
@@ -172,18 +181,36 @@ function HeroBanner({ spot, scrollY }: { spot: SectionSpot; scrollY: Animated.Va
           }),
         }}
       />
+      {/* The claw: the head's, riding up with it while it shrinks and drifts left, until it is the
+          banner's, 24 at the margin, before the title arrives beside it. */}
       <Animated.View
-        className="absolute"
+        className="absolute top-0 left-0"
         style={{
-          left: MARGIN,
-          top: (BANNER - 24) / 2,
-          opacity: scrollY.interpolate({
-            inputRange: [pinned, pinned + 16],
-            outputRange: [0, 1],
-            extrapolate: 'clamp',
-          }),
+          transform: [
+            {
+              translateX: scrollY.interpolate({
+                inputRange: [spot.top, spot.top + CLAW_RIDE],
+                outputRange: [width / 2 - 48, MARGIN + 12 - 48],
+                extrapolate: 'clamp',
+              }),
+            },
+            {
+              translateY: scrollY.interpolate({
+                inputRange: [spot.top - 1000, spot.top, spot.top + CLAW_MID - BANNER / 2],
+                outputRange: [CLAW_MID - 48 + 1000, CLAW_MID - 48, BANNER / 2 - 48],
+                extrapolate: 'clamp',
+              }),
+            },
+            {
+              scale: scrollY.interpolate({
+                inputRange: [spot.top, spot.top + CLAW_RIDE],
+                outputRange: [1, 24 / 96],
+                extrapolate: 'clamp',
+              }),
+            },
+          ],
         }}>
-        <Mark size={24} colorToken="--color-text" />
+        <Mark size={96} colorToken="--color-text" />
       </Animated.View>
       <Animated.View
         className="absolute inset-x-0 top-0 items-center"
@@ -212,6 +239,13 @@ function HeroBanner({ spot, scrollY }: { spot: SectionSpot; scrollY: Animated.Va
                 translateX: scrollY.interpolate({
                   inputRange: shrink,
                   outputRange: [0, landX],
+                  extrapolate: 'clamp',
+                }),
+              },
+              {
+                translateY: scrollY.interpolate({
+                  inputRange: shrink,
+                  outputRange: [0, CAPS_DROP],
                   extrapolate: 'clamp',
                 }),
               },
