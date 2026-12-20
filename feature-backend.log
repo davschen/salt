@@ -151,6 +151,10 @@ PASS src/features/creator/follow-flow.test.tsx
 
 PASS src/lib/chapters.test.ts
 PASS src/features/create/upload-status.test.tsx
+PASS src/ui/primitives/sheet.test.tsx
+PASS src/lib/ingredients.test.ts
+PASS src/features/create/use-video-library.test.ts
+PASS src/data/recipes.test.ts
 PASS src/features/profile/edit-profile-sheet.test.tsx
   ● Console
 
@@ -174,10 +178,6 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
-PASS src/ui/primitives/sheet.test.tsx
-PASS src/lib/ingredients.test.ts
-PASS src/features/create/use-video-library.test.ts
-PASS src/data/recipes.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts
 Test Suites: 30 passed, 30 total
 Tests:       300 passed, 300 total
 Snapshots:   0 total
-Time:        22.756 s
+Time:        38.002 s
 Ran all test suites.
