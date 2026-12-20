@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): Home plays only the card most on screen (viewability ≥ 60%); other cards show their poster with no player mounted.
+
 - 2026-12-19 (Claude): Mux leftovers: `video` function `sweep` deletes the caller's own unlinked assets older than an hour; the app calls it on sign-in / app start (`sweepUploads`). Lists all assets each time (fine at our size; revisit past a few hundred). Dashboard refreshed (datasets/progress v27).
 
 - 2026-12-19 (Claude): Publish no longer waits for the upload. `publishRecipe` links a finished

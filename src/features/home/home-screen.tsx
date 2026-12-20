@@ -30,6 +30,14 @@ export function HomeScreen() {
   const [scrollY] = useState(() => new Animated.Value(0));
   // Measured heights (section heads by title, cards by id), to know where each section starts.
   const [heights, setHeights] = useState<Record<string, number>>({});
+  // Only the card most on screen plays its video; the rest show their still frame. A list
+  // needs one unchanging callback for this, hence useState.
+  const [onScreen, setOnScreen] = useState<string | null>(null);
+  const [viewability] = useState(() => ({
+    viewabilityConfig: { itemVisiblePercentThreshold: 60 },
+    onViewableItemsChanged: ({ viewableItems }: { viewableItems: { key: string }[] }) =>
+      setOnScreen(viewableItems[0]?.key ?? null),
+  }));
   const { width } = useWindowDimensions();
   const measure = (key: string) => (h: number) =>
     setHeights((all) => (all[key] === h ? all : { ...all, [key]: h }));
@@ -68,6 +76,8 @@ export function HomeScreen() {
               setScrolled(e.nativeEvent.contentOffset.y > 0),
           })}
           scrollEventThrottle={16}
+          viewabilityConfig={viewability.viewabilityConfig}
+          onViewableItemsChanged={viewability.onViewableItemsChanged}
           renderSectionHeader={({ section }) => (
             <SectionHead
               title={section.title}
@@ -82,6 +92,7 @@ export function HomeScreen() {
             <View className="pb-12" onLayout={(e) => measure(item.id)(e.nativeEvent.layout.height)}>
               <RecipeCard
                 recipe={item}
+                playing={item.id === onScreen}
                 muted={muted}
                 onToggleMute={() => setMuted((m) => !m)}
                 onOpenCooks={() => setCooksFor(item)}
