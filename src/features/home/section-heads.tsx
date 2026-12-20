@@ -4,17 +4,27 @@ import { Text } from '@/ui';
 
 import { Mark } from './mark';
 
-/** The banner's height: a 24 claw and the title, 14 above and below. */
+/** The banner's height: the title, 11 above and below, with the claw beside it. */
 export const BANNER = 52;
-/** How far a section's head scrolls while its claw hands over from in-feed to the banner. */
+/** How far a section's head scrolls while its title shrinks into the banner. */
 const HANDOFF = 40;
+/** The head's title (title type, 42 tall) centre, measured from the head's top: 24 + claw 96 + 8 + 21. */
+const TITLE_MID = 149;
+/** The banner title is the title type at heading size (24 of 44). */
+const SHRUNK = 24 / 44;
+/** The banner claw (24) and its gap (10) to the title, before the shrink. */
+const CLAW = 24 / SHRUNK;
+const CLAW_GAP = 10 / SHRUNK;
 
 export type SectionSpot = { title: string; subtitle: string; top: number; height: number };
 
+/** The scroll offset at which a section's title has shrunk into its banner. */
+const pinnedAt = (spot: { top: number }) => spot.top + TITLE_MID - BANNER / 2;
+
 /**
- * A section's head in the feed (design system 14): the claw, then the serif title, then one
- * muted line, 4 apart, with 24 above and 20 below. As it scrolls up under the top, the claw
- * shrinks, drifts down and fades, handing over to the banner (see `SectionBanners`).
+ * A section's head in the feed (design system 14), centred: the claw (96), the serif title, one
+ * muted line, 8 apart, with 24 above and 20 below. As the title nears the top it hands over to
+ * the banner's copy of it, which shrinks and drifts into place (see `SectionBanners`).
  */
 export function SectionHead({
   title,
@@ -30,50 +40,37 @@ export function SectionHead({
   scrollY: Animated.Value;
   onHeight: (height: number) => void;
 }) {
-  const range = [top, top + HANDOFF];
+  const swap = pinnedAt({ top }) - HANDOFF;
   return (
     <View
       accessibilityRole="header"
-      className="gap-1 px-5 pt-6 pb-5"
+      className="items-center gap-2 px-5 pt-6 pb-5"
       onLayout={(e) => onHeight(e.nativeEvent.layout.height)}>
+      <Mark size={96} colorToken="--color-text" />
       <Animated.View
-        className="self-start"
         style={{
           opacity: scrollY.interpolate({
-            inputRange: [top + 8, top + HANDOFF],
+            inputRange: [swap - 1, swap],
             outputRange: [1, 0],
             extrapolate: 'clamp',
           }),
-          transform: [
-            {
-              translateY: scrollY.interpolate({
-                inputRange: range,
-                outputRange: [0, 20],
-                extrapolate: 'clamp',
-              }),
-            },
-            {
-              scale: scrollY.interpolate({
-                inputRange: range,
-                outputRange: [1, 0.6],
-                extrapolate: 'clamp',
-              }),
-            },
-          ],
         }}>
-        <Mark size={48} colorToken="--color-text" />
+        <Text variant="title" className="text-center">
+          {title}
+        </Text>
       </Animated.View>
-      <Text variant="title">{title}</Text>
-      <Text tone="muted">{subtitle}</Text>
+      <Text tone="muted" className="text-center">
+        {subtitle}
+      </Text>
     </View>
   );
 }
 
 /**
- * The banners pinned under the top bar, one per section: the claw left of the title. A
- * section's banner claw fades in from the right as its in-feed claw fades out; its background
- * then turns solid (the head's title slides under it) and its title fades in. The next section's head pushes it up
- * and away, then hands over to its own banner. Drawn only; taps go to the feed below.
+ * The banners pinned under the top bar, one per section. When a head's title nears the top, the
+ * banner's copy takes its place, then shrinks to heading size and drifts right to make room;
+ * once it has landed, the claw fades in beside it and the banner turns solid. The next
+ * section's head pushes it up and away. Drawn only; taps go to the feed below.
  */
 export function SectionBanners({
   spots,
@@ -90,8 +87,8 @@ export function SectionBanners({
       className="absolute inset-x-0 top-0">
       {spots.map((spot, i) => {
         const next = spots[i + 1];
-        // Solid as soon as its claw has arrived, so the head's title slides under it cleanly.
-        const solidAt = spot.top + HANDOFF - 8;
+        const pinned = pinnedAt(spot);
+        const shrink = [pinned - HANDOFF, pinned];
         const pushed = next
           ? scrollY.interpolate({
               inputRange: [next.top - BANNER, next.top],
@@ -108,43 +105,68 @@ export function SectionBanners({
               className="absolute inset-0 border-b border-background-strong bg-background"
               style={{
                 opacity: scrollY.interpolate({
-                  inputRange: [solidAt, solidAt + 12],
+                  inputRange: [pinned - 12, pinned],
                   outputRange: [0, 1],
                   extrapolate: 'clamp',
                 }),
               }}
             />
-            <View className="flex-1 flex-row items-center gap-2.5 px-5">
+            <Animated.View
+              className="absolute inset-x-0 top-0 items-center"
+              style={{
+                opacity: scrollY.interpolate({
+                  inputRange: [shrink[0] - 1, shrink[0]],
+                  outputRange: [0, 1],
+                  extrapolate: 'clamp',
+                }),
+                transform: [
+                  {
+                    // Rides with the head's title, then stops in the middle of the banner.
+                    translateY: scrollY.interpolate({
+                      inputRange: [pinned - 1000, pinned],
+                      outputRange: [1000 + BANNER / 2 - 21, BANNER / 2 - 21],
+                      extrapolate: 'clamp',
+                    }),
+                  },
+                ],
+              }}>
               <Animated.View
                 style={{
-                  opacity: scrollY.interpolate({
-                    inputRange: [spot.top + 8, spot.top + HANDOFF],
-                    outputRange: [0, 1],
-                    extrapolate: 'clamp',
-                  }),
                   transform: [
                     {
+                      // Half the claw and its gap, so claw and title end up centred together.
                       translateX: scrollY.interpolate({
-                        inputRange: [spot.top + 8, spot.top + HANDOFF],
-                        outputRange: [16, 0],
+                        inputRange: shrink,
+                        outputRange: [0, 17],
+                        extrapolate: 'clamp',
+                      }),
+                    },
+                    {
+                      scale: scrollY.interpolate({
+                        inputRange: shrink,
+                        outputRange: [1, SHRUNK],
                         extrapolate: 'clamp',
                       }),
                     },
                   ],
                 }}>
-                <Mark size={24} colorToken="--color-text" />
+                <Animated.View
+                  className="absolute"
+                  style={{
+                    right: '100%',
+                    marginRight: CLAW_GAP,
+                    top: (42 - CLAW) / 2,
+                    opacity: scrollY.interpolate({
+                      inputRange: [pinned, pinned + 16],
+                      outputRange: [0, 1],
+                      extrapolate: 'clamp',
+                    }),
+                  }}>
+                  <Mark size={CLAW} colorToken="--color-text" />
+                </Animated.View>
+                <Text variant="title">{spot.title}</Text>
               </Animated.View>
-              <Animated.View
-                style={{
-                  opacity: scrollY.interpolate({
-                    inputRange: [solidAt + 8, solidAt + 24],
-                    outputRange: [0, 1],
-                    extrapolate: 'clamp',
-                  }),
-                }}>
-                <Text className="font-display text-heading uppercase">{spot.title}</Text>
-              </Animated.View>
-            </View>
+            </Animated.View>
           </Animated.View>
         );
       })}
