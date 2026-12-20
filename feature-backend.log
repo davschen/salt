@@ -6,7 +6,7 @@
           at Function.assign (<anonymous>)
       at assign (test/setup.ts:93:43)
       at Object.require (test/render.tsx:4:1)
-      at Object.require (src/features/creator/creator-screen.test.tsx:8:1)
+      at Object.require (src/features/profile/profile-screen.test.tsx:11:1)
 
 PASS src/features/search/search-screen.test.tsx
   ● Console
@@ -31,7 +31,7 @@ PASS src/features/search/search-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/search/search-screen.test.tsx:8:1)
 
-PASS src/features/profile/profile-screen.test.tsx
+PASS src/features/creator/creator-screen.test.tsx
   ● Console
 
     console.warn
@@ -52,7 +52,7 @@ PASS src/features/profile/profile-screen.test.tsx
           at Function.assign (<anonymous>)
       at assign (test/setup.ts:93:43)
       at Object.require (test/render.tsx:4:1)
-      at Object.require (src/features/profile/profile-screen.test.tsx:11:1)
+      at Object.require (src/features/creator/creator-screen.test.tsx:8:1)
 
 PASS test/design-rules.test.ts
 PASS src/features/saves/saves-screen.test.tsx
@@ -101,7 +101,6 @@ PASS src/features/auth/sign-in-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/auth/sign-in-screen.test.tsx:9:1)
 
-PASS src/features/create/library-gallery.test.tsx
 PASS src/features/subscribe/subscribe-screen.test.tsx
   ● Console
 
@@ -125,8 +124,7 @@ PASS src/features/subscribe/subscribe-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/subscribe/subscribe-screen.test.tsx:9:1)
 
-PASS src/features/create/upload-status.test.tsx
-PASS src/lib/chapters.test.ts
+PASS src/features/create/library-gallery.test.tsx
 PASS src/features/creator/follow-flow.test.tsx
   ● Console
 
@@ -150,8 +148,10 @@ PASS src/features/creator/follow-flow.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/creator/follow-flow.test.tsx:9:1)
 
-PASS src/ui/primitives/sheet.test.tsx
+PASS src/lib/chapters.test.ts
+PASS src/features/create/upload-status.test.tsx
 PASS src/lib/ingredients.test.ts
+PASS src/ui/primitives/sheet.test.tsx
 PASS src/features/profile/edit-profile-sheet.test.tsx
   ● Console
 
@@ -176,8 +176,8 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
 PASS src/features/create/use-video-library.test.ts
-PASS src/features/create/draft-upload.test.ts
 PASS src/data/recipes.test.ts
+PASS src/features/create/draft-upload.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts
 Test Suites: 30 passed, 30 total
 Tests:       299 passed, 299 total
 Snapshots:   0 total
-Time:        22.204 s
+Time:        34.787 s
 Ran all test suites.
