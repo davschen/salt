@@ -66,7 +66,19 @@ export default function RootLayout() {
               // On iOS each screen of the stack sets the status bar; this follows the app's mode.
               statusBarStyle: isDark ? 'light' : 'dark',
             }}>
-            <Stack.Screen name="(tabs)" />
+            {/* The tabs draw their own top bars, but keep an invisible native bar: popping back to
+                a screen without one made iOS slide the whole bar (back button too) away with the
+                page; with one, the back button fades out in place. */}
+            <Stack.Screen
+              name="(tabs)"
+              options={{
+                headerShown: true,
+                headerTransparent: true,
+                headerTitle: '',
+                headerShadowVisible: false,
+                headerBackVisible: false,
+              }}
+            />
             {/* The recipe player and cook mode are always dark. */}
             <Stack.Screen
               name="recipe/[id]"

@@ -1,11 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, X } from 'lucide-react-native';
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useCreator, useMe } from '@/data';
-import { Avatar, Button, ConfirmButton, Divider, Icon, IconButton, Text } from '@/ui';
+import { useCreator, useCreatorRecipes, useMe, type Recipe } from '@/data';
+import { Avatar, Button, ConfirmButton, Divider, Icon, NativeIconButton, OnVideo, Text, Thumb } from '@/ui';
 
 /** A year costs eight months: annual plans mean one card fee instead of twelve, and fans stay. */
 const YEAR_IN_MONTHS = 8;
@@ -20,6 +20,7 @@ export function SubscribeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { data: creator } = useCreator(id);
+  const { data: recipes = [] } = useCreatorRecipes(id);
   const me = useMe();
   const [plan, setPlan] = useState<'month' | 'year'>('month');
   const [error, setError] = useState('');
@@ -56,18 +57,29 @@ export function SubscribeScreen() {
       className="flex-1 bg-background"
       style={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}>
       <View className="items-end px-5">
-        <IconButton icon={X} label="Close" variant="secondary" onPress={() => router.back()} />
+        <NativeIconButton symbol="xmark" icon={X} label="Close" onPress={() => router.back()} />
       </View>
-      <View className="flex-1 gap-3 px-5 pt-6">
-        <Avatar name={creator.name} size="lg" />
-        <Text variant="title">{creator.name}</Text>
-        <Text tone="muted">
-          {ends
-            ? `Your subscription ends ${endDate}. Everything stays open until then.`
-            : subscribed
-              ? "You're subscribed. Every recipe, full videos and cook mode."
-              : 'Every recipe, full videos and cook mode.'}
-        </Text>
+      {/* Centred like a creator's page (20 between groups, 8 within), with a few of their
+          recipes floating around it. */}
+      <View className="flex-1 justify-center">
+        {recipes.slice(0, SPOTS.length).map((r, i) => (
+          <Floating key={r.id} recipe={r} spot={SPOTS[i]} index={i} />
+        ))}
+        <View className="items-center gap-5 px-10">
+          <Avatar name={creator.name} photo={creator.photo} size="lg" />
+          <View className="items-center gap-2 self-stretch">
+            <Text variant="title" className="text-center">
+              {creator.name}
+            </Text>
+            <Text tone="muted" className="text-center">
+              {ends
+                ? `Your subscription ends ${endDate}. Everything stays open until then.`
+                : subscribed
+                  ? "You're subscribed. Every recipe, full videos and cook mode."
+                  : 'Every recipe, full videos and cook mode.'}
+            </Text>
+          </View>
+        </View>
       </View>
 
       {ends ? null : subscribed ? (
@@ -127,5 +139,101 @@ export function SubscribeScreen() {
         </>
       )}
     </View>
+  );
+}
+
+/**
+ * Where the floating recipes sit around the middle (share of the area's width and height),
+ * how big they are and how they're tilted: two above, two beside, one below.
+ */
+const SPOTS = [
+  { left: '5%', top: '4%', size: 92, turn: -6 },
+  { left: '68%', top: '1%', size: 80, turn: 5 },
+  { left: '1%', top: '64%', size: 76, turn: 4 },
+  { left: '72%', top: '60%', size: 96, turn: -4 },
+  { left: '40%', top: '84%', size: 68, turn: 3 },
+] as const;
+
+/** Seconds as m:ss. */
+const clock = (seconds: number) => {
+  const s = Math.max(0, Math.round(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+/**
+ * One of the creator's recipes drifting gently in place: a square frame with its length in the
+ * corner. Each drifts on its own beat; Reduce Motion holds them still. Drawn only.
+ */
+function Floating({
+  recipe,
+  spot,
+  index,
+}: {
+  recipe: Recipe;
+  spot: (typeof SPOTS)[number];
+  index: number;
+}) {
+  const [drift] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    let loop: Animated.CompositeAnimation | null = null;
+    let live = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then((still) => {
+      if (still || !live) return;
+      const half = 2600 + index * 350;
+      loop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(drift, {
+            toValue: 1,
+            duration: half,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+          Animated.timing(drift, {
+            toValue: 0,
+            duration: half,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+        ]),
+      );
+      loop.start();
+    });
+    return () => {
+      live = false;
+      loop?.stop();
+    };
+  }, [drift, index]);
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      className="absolute overflow-hidden rounded-md bg-secondary"
+      style={{
+        left: spot.left,
+        top: spot.top,
+        width: spot.size,
+        height: spot.size,
+        transform: [
+          { rotate: `${spot.turn}deg` },
+          {
+            translateY: drift.interpolate({
+              inputRange: [0, 1],
+              outputRange: index % 2 ? [-6, 6] : [6, -6],
+            }),
+          },
+        ],
+      }}>
+      <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
+      {/* On-video colours: light text on a dark pill, in either mode. */}
+      <OnVideo>
+        <View className="absolute right-1.5 bottom-1.5 rounded-full bg-scrim/50 px-1.5 py-0.5">
+          <Text variant="caption" className="font-label">
+            {clock(recipe.media.duration)}
+          </Text>
+        </View>
+      </OnVideo>
+    </Animated.View>
   );
 }
