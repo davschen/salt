@@ -2,7 +2,7 @@
 
 import { act } from '@testing-library/react-native';
 
-import { uploaded, useDraft } from './draft-store';
+import { useDraft } from './draft-store';
 
 describe('draft upload', () => {
   beforeEach(() => {
@@ -28,23 +28,6 @@ describe('draft upload', () => {
       jest.advanceTimersByTime(5000);
     });
     expect(useDraft.getState().upload?.id).toMatch(/^sample-upload-/);
-  });
-
-  it('uploaded resolves to the upload id', async () => {
-    useDraft.getState().start({ uri: 'file:///a.mp4', duration: 60, hue: 0 });
-    useDraft.getState().startUpload();
-
-    await act(async () => {
-      jest.advanceTimersByTime(6000);
-    });
-    const id = useDraft.getState().upload?.id;
-    expect(id).toMatch(/^sample-upload-/);
-    await expect(uploaded()).resolves.toBe(id);
-  });
-
-  it('uploaded resolves to null when the clip has no uri', async () => {
-    useDraft.getState().start({ duration: 60, hue: 0 });
-    await expect(uploaded()).resolves.toBeNull();
   });
 
   it('prepare clears the clip and sets preparing, start sets preparing false', async () => {

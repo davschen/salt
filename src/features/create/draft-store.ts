@@ -69,18 +69,6 @@ const stopUpload = () => {
 };
 
 /**
- * Resolves with the upload id once the video is on the server; starts the upload again if it
- * failed. Null when the clip has no file (sample clips).
- */
-export async function uploaded(): Promise<string | null> {
-  const d = useDraft.getState();
-  if (!d.clip?.uri) return null;
-  if (d.upload?.id) return d.upload.id;
-  if (!running || d.upload?.failed) d.startUpload();
-  return running!.done;
-}
-
-/**
  * Publishing before the upload finishes: lets the running upload carry on after the draft is
  * cleared (starting it if it isn't running). Returns the file and the upload's promise, and a
  * way to listen to its progress; null when there's nothing to upload (sample clips).
