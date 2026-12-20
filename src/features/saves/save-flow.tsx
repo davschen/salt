@@ -1,17 +1,19 @@
-import { Plus } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import { useMe } from '@/data';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
 import { useSaveFlow } from '@/lib/save-flow';
-import { Button, Checkbox, Divider, Icon, Sheet, Text } from '@/ui';
+import { Button, haptic, Sheet, Text } from '@/ui';
+
+import { CollectionCard, NewCollectionCard, useCardWidth } from './collection-card';
+import { NameForm } from './name-sheet';
 
 /**
- * Mounted once at the root: the "Saved to All" bar after saving, and the Save to folder drawer
- * (your folders as checkboxes, plus a field to make a new one). State: `@/lib/save-flow`.
+ * Mounted once at the root: the "Saved to All" bar after saving, and the Save to collection
+ * drawer (your collections as the Saves page's cards). State: `@/lib/save-flow`.
  */
 export function SaveFlow() {
   const insets = useSafeAreaInsets();
@@ -37,94 +39,69 @@ export function SaveFlow() {
             className="w-full flex-row items-center justify-between rounded-full border border-secondary-subtle bg-secondary py-1.5 pr-1.5 pl-5"
             style={{ boxShadow: shadow }}>
             <Text variant="label">Saved to All</Text>
-            <Button label="Add to folder" size="sm" onPress={() => openDrawer()} />
+            <Button label="Add to collection" size="sm" onPress={() => openDrawer()} />
           </View>
         </View>
       ) : null}
-      <Sheet open={drawer} onClose={close} label="Save to folder">
+      <Sheet open={drawer} onClose={close} label="Save to collection">
         {recipeId ? <FolderPicker recipeId={recipeId} /> : null}
       </Sheet>
     </>
   );
 }
 
+/**
+ * Your collections as the Saves page's cards: tap one to put the recipe in it or take it out.
+ * New collection names one right here (Cancel goes back), then puts the recipe in it.
+ */
 function FolderPicker({ recipeId }: { recipeId: string }) {
   const folders = useMe((m) => m.folders);
   const toggleInFolder = useMe((m) => m.toggleInFolder);
   const createFolder = useMe((m) => m.createFolder);
-  const placeholder = useCSSVariable('--color-text-subtle') as string;
-  const [name, setName] = useState('');
-  const [why, setWhy] = useState('');
-  const [busy, setBusy] = useState(false);
+  const card = useCardWidth();
+  const [naming, setNaming] = useState(false);
 
-  const create = async () => {
-    setBusy(true);
-    try {
-      const id = await createFolder(name);
-      toggleInFolder(id, recipeId);
-      setName('');
-      setWhy('');
-    } catch {
-      setWhy("Couldn't make the folder. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
+  if (naming)
+    return (
+      <NameForm
+        title="New collection"
+        action="Create"
+        failure="Couldn't make the collection. Try again."
+        onSave={async (name) => {
+          const id = await createFolder(name);
+          toggleInFolder(id, recipeId);
+        }}
+        onDone={() => setNaming(false)}
+        onCancel={() => setNaming(false)}
+      />
+    );
 
   return (
-    <View className="gap-3 pt-1">
+    <View className="gap-1 pt-1">
       <Text variant="heading" className="px-5">
-        Save to folder
+        Save to collection
       </Text>
       <Text tone="muted" className="px-5">
-        {"It's in All. Add it to folders too."}
+        {"It's in All. Add it to collections too."}
       </Text>
-      <View>
-        <Divider />
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerClassName="gap-3 px-5 pt-4">
         {folders.map((f) => (
-          <View key={f.id}>
-            <View className="px-5">
-              <Checkbox
-                label={f.name}
-                checked={f.recipes.includes(recipeId)}
-                onChange={() => toggleInFolder(f.id, recipeId)}
-              />
-            </View>
-            <Divider />
-          </View>
-        ))}
-        <View className="flex-row items-center gap-2 px-5 py-2">
-          <Icon icon={Plus} size={20} tone="muted" />
-          <TextInput
-            value={name}
-            onChangeText={(v) => {
-              setName(v);
-              setWhy('');
+          <CollectionCard
+            key={f.id}
+            folder={f}
+            width={card}
+            selected={f.recipes.includes(recipeId)}
+            onPress={() => {
+              haptic('select');
+              toggleInFolder(f.id, recipeId);
             }}
-            onSubmitEditing={() => name.trim() && void create()}
-            placeholder="New folder, like Weeknight dinners"
-            placeholderTextColor={placeholder}
-            maxLength={40}
-            returnKeyType="done"
-            accessibilityLabel="New folder name"
-            className="flex-1 py-2 font-body text-body text-text"
           />
-          <Button
-            label="Create"
-            size="sm"
-            disabled={!name.trim()}
-            loading={busy}
-            onPressDisabled={() => setWhy('Name the folder first')}
-            onPress={() => void create()}
-          />
-        </View>
-        <Divider />
-      </View>
-      {why ? (
-        <Text variant="label" tone="muted" className="px-5">
-          {why}
-        </Text>
-      ) : null}
+        ))}
+        <NewCollectionCard width={card} onPress={() => setNaming(true)} />
+      </ScrollView>
     </View>
   );
 }

@@ -1,6 +1,6 @@
 import { openSaveDrawer, useSave } from '@/lib/save-flow';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { VideoView } from 'expo-video';
 import {
   Bookmark,
@@ -12,7 +12,7 @@ import {
   Send,
   Trash2,
 } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, LayoutAnimation, Pressable, Share, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
@@ -146,6 +146,22 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
     clip.seek(locked ? Math.min(t, previewEnd - 0.1) : t);
     setSheet(null);
   };
+  // Cook mode covers this screen: the video stops underneath, and carries on when you're back.
+  // (A ref: setting it must not count as a change while this screen still has focus.)
+  const resume = useRef(false);
+  const startCooking = () => {
+    resume.current = clip.playing;
+    clip.pause();
+    router.push(`/cook/${recipe.id}`);
+  };
+  const { play } = clip;
+  useFocusEffect(
+    useCallback(() => {
+      if (!resume.current) return;
+      resume.current = false;
+      play();
+    }, [play]),
+  );
   const chapterBack = () => seek(parts[Math.max(0, current - 1)].start);
   // Past the last chapter there's nowhere to go.
   const chapterOn = () => {
@@ -232,7 +248,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                         size="sm"
                         label="Start cooking"
                         icon={locked ? Lock : Play}
-                        onPress={locked ? subscribe : () => router.push(`/cook/${recipe.id}`)}
+                        onPress={locked ? subscribe : startCooking}
                       />
                     </View>
                     <Text variant="title">{recipe.title}</Text>

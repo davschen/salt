@@ -3,8 +3,8 @@ import { create } from 'zustand';
 import { useMe } from '@/data';
 
 /**
- * Saving, like Instagram: the bookmark saves to All, and a short bar offers "Add to folder",
- * which opens a drawer with your folders. This is the shared state; the bar and drawer live in
+ * Saving, like Instagram: the bookmark saves to All, and a short bar offers "Add to collection",
+ * which opens a drawer with your collections. This is the shared state; the bar and drawer live in
  * the Saves feature (SaveFlow), mounted once at the root.
  */
 type Flow = {
@@ -37,5 +37,5 @@ export function useSave() {
   };
 }
 
-/** Opens the folder drawer for a recipe (long press on a bookmark, or a menu). */
+/** Opens the collection drawer for a recipe (long press on a bookmark, or a menu). */
 export const openSaveDrawer = (recipeId: string) => useSaveFlow.getState().openDrawer(recipeId);

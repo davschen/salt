@@ -1,13 +1,14 @@
 import { useRouter } from 'expo-router';
-import { Bookmark, Plus } from 'lucide-react-native';
+import { Bookmark } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useMe, useRecipes, type Folder } from '@/data';
+import { useMe, useRecipes } from '@/data';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
 import { Button, Divider, Icon, SkeletonGrid, Text, Thumb, useTileWidth } from '@/ui';
 
+import { CollectionCard, NewCollectionCard, useCardWidth } from './collection-card';
 import { NameSheet } from './name-sheet';
 
 /**
@@ -18,9 +19,8 @@ import { NameSheet } from './name-sheet';
 export function SavesScreen() {
   const insets = useSafeAreaInsets();
   const tile = useTileWidth(2);
-  const { width: screen } = useWindowDimensions();
   // Collection cards: two across inside the page margins (20), 12 apart.
-  const card = Math.floor((screen - 40 - 12) / 2);
+  const card = useCardWidth();
   const router = useRouter();
   const saved = useMe((m) => m.saved);
   const folders = useMe((m) => m.folders);
@@ -59,21 +59,7 @@ export function SavesScreen() {
                 onPress={() => router.push(`/saves/${f.id}`)}
               />
             ))}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="New collection"
-              onPress={() => setNaming(true)}
-              style={{ width: card }}
-              className="gap-2">
-              <View
-                className="items-center justify-center rounded-md border border-surface-subtle bg-surface"
-                style={{ height: card }}>
-                <Icon icon={Plus} size={28} tone="muted" />
-              </View>
-              <Text variant="label" tone="muted">
-                New collection
-              </Text>
-            </Pressable>
+            <NewCollectionCard width={card} onPress={() => setNaming(true)} />
           </View>
 
           <Divider />
@@ -104,57 +90,6 @@ export function SavesScreen() {
       )}
       <NewCollectionSheet open={naming} onClose={() => setNaming(false)} />
     </View>
-  );
-}
-
-/**
- * A collection as a card: a square cover of up to four of its recipes' frames (a 2×2 mosaic;
- * empty slots show the plain fill), then its name and count.
- */
-function CollectionCard({
-  folder,
-  width,
-  onPress,
-}: {
-  folder: Folder;
-  width: number;
-  onPress: () => void;
-}) {
-  const { data: recipes = [] } = useRecipes(folder.recipes.slice(0, 4));
-  const n = folder.recipes.length;
-  const countLabel = `${n} ${n === 1 ? 'recipe' : 'recipes'}`;
-  const half = (width - 2) / 2;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${folder.name}, ${countLabel}`}
-      onPress={onPress}
-      style={{ width }}
-      className="gap-2">
-      <View
-        className="flex-row flex-wrap gap-0.5 overflow-hidden rounded-md bg-secondary"
-        style={{ height: width }}>
-        {[0, 1, 2, 3].map((i) => {
-          const r = recipes[i];
-          return (
-            <View
-              key={i}
-              className="overflow-hidden bg-secondary"
-              style={{ width: half, height: half }}>
-              {r ? <Thumb poster={r.media.poster} hue={r.media.hue} /> : null}
-            </View>
-          );
-        })}
-      </View>
-      <View className="gap-0.5">
-        <Text variant="label" numberOfLines={1}>
-          {folder.name}
-        </Text>
-        <Text variant="caption" tone="subtle">
-          {countLabel}
-        </Text>
-      </View>
-    </Pressable>
   );
 }
 
