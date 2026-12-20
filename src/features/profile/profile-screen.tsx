@@ -47,6 +47,9 @@ const APPEARANCE = [
  * The Profile tab, the same for everyone: who you are and your numbers, your recipes, your
  * account (subscriptions, earnings), appearance, then Sign out and Delete account.
  */
+/** The ⋯ badge's 48 box, placed so its centre is on the 96 photo's edge at 45°: 48 + 48·cos 45° − 24. */
+const BADGE_AT = Math.round(48 + 48 * Math.SQRT1_2 - 24);
+
 export function ProfileScreen() {
   const router = useRouter();
   const tile = useTileWidth(3);
@@ -109,11 +112,14 @@ export function ProfileScreen() {
         }}>
         {/* Centred, like a creator's page: 20 between groups, 8 within. */}
         <View className="items-center gap-5 px-5 pb-5">
-          {/* The ⋯ (the system's own button, 48) sits on the photo's corner: its bottom on the
-              photo's bottom edge, its right on the photo's right edge. */}
+          {/* The ⋯ (the system's own button) sits on the photo's edge like a badge: its centre
+              on the circle at the bottom right (45°), on the page colour so the photo doesn't
+              show through it. */}
           <View>
             <Avatar name={name} size="xl" photo={mine?.photo} />
-            <View className="absolute right-0 bottom-0">
+            <View
+              className="absolute items-center justify-center rounded-full bg-background"
+              style={{ left: BADGE_AT, top: BADGE_AT, width: 48, height: 48 }}>
               <ProfileMenu
                 onPhoto={() => void pickPhoto()}
                 onEdit={() => setEditing(true)}

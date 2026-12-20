@@ -1,6 +1,6 @@
 import { TopTabs, useTabAnimation, type MaterialTopTabBarProps } from 'expo-router/js-top-tabs';
 import type { ReactNode } from 'react';
-import { Animated } from 'react-native';
+import { Animated, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
 import { useTabMotion } from '@/lib/tab-motion';
@@ -39,6 +39,8 @@ export function AppTabs() {
         animationEnabled: slide,
         lazy: true,
         lazyPreloadDistance: 1,
+        // A page not drawn yet is the page colour, already a card, not the dark gap.
+        lazyPlaceholder: () => <Placeholder />,
         // What shows between the pages.
         sceneStyle: { backgroundColor: scrim },
       }}>
@@ -77,5 +79,20 @@ function Page({ index, children }: { index: number; children: ReactNode }) {
       }}>
       {children}
     </Animated.View>
+  );
+}
+
+/** A page that hasn't been drawn yet: the page colour, rounded like the cards. */
+function Placeholder() {
+  const background = useCSSVariable('--color-background') as string;
+  return (
+    <View
+      style={{
+        flex: 1,
+        borderRadius: CORNER,
+        borderCurve: 'continuous',
+        backgroundColor: background,
+      }}
+    />
   );
 }

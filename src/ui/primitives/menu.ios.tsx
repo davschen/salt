@@ -5,6 +5,7 @@ import {
   buttonBorderShape,
   buttonStyle,
   controlSize,
+  tint,
   labelStyle,
   clipShape,
   contentShape,
@@ -87,6 +88,8 @@ export function Menu({ items, variant = 'secondary', label = 'More', glass = fal
             buttonBorderShape('circle'),
             labelStyle('iconOnly'),
             controlSize('large'),
+            // Our text colour, not the system blue.
+            tint(text),
             accessibilityLabel(label),
           ]}>
           {options}
