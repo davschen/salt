@@ -13,9 +13,6 @@ const HANDOFF = 40;
 const TITLE_MID = 157;
 /** The banner title is the title type at heading size (24 of 44). */
 const SHRUNK = 24 / 44;
-/** The banner claw (24) and its gap (10) to the title, before the shrink. */
-const CLAW = 24 / SHRUNK;
-const CLAW_GAP = 10 / SHRUNK;
 /** Where the banner title starts: the page margin, or after the claw and its gap. */
 const MARGIN = 20;
 const AFTER_CLAW = MARGIN + 24 + 10;
@@ -74,7 +71,7 @@ export function SectionHead({
   return (
     <View
       accessibilityRole="header"
-      className="items-center px-5 pt-6 pb-5"
+      className="items-center px-5 pt-6 pb-2"
       onLayout={(e) => onHeight(e.nativeEvent.layout.height)}>
       <View className="mb-4">
         <Mark size={96} colorToken="--color-text" />
@@ -118,7 +115,8 @@ export function SectionBanners({
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      className="absolute inset-x-0 top-0">
+      // Clipped to the list, so a banner pushed up and away never draws over the top bar.
+      className="absolute inset-0 overflow-hidden">
       {spots.map((spot, i) => {
         const next = spots[i + 1];
         const pushed = next
@@ -175,6 +173,19 @@ function HeroBanner({ spot, scrollY }: { spot: SectionSpot; scrollY: Animated.Va
         }}
       />
       <Animated.View
+        className="absolute"
+        style={{
+          left: MARGIN,
+          top: (BANNER - 24) / 2,
+          opacity: scrollY.interpolate({
+            inputRange: [pinned, pinned + 16],
+            outputRange: [0, 1],
+            extrapolate: 'clamp',
+          }),
+        }}>
+        <Mark size={24} colorToken="--color-text" />
+      </Animated.View>
+      <Animated.View
         className="absolute inset-x-0 top-0 items-center"
         style={{
           opacity: scrollY.interpolate({
@@ -213,20 +224,6 @@ function HeroBanner({ spot, scrollY }: { spot: SectionSpot; scrollY: Animated.Va
               },
             ],
           }}>
-          <Animated.View
-            className="absolute"
-            style={{
-              right: '100%',
-              marginRight: CLAW_GAP,
-              top: (42 - CLAW) / 2,
-              opacity: scrollY.interpolate({
-                inputRange: [pinned, pinned + 16],
-                outputRange: [0, 1],
-                extrapolate: 'clamp',
-              }),
-            }}>
-            <Mark size={CLAW} colorToken="--color-text" />
-          </Animated.View>
           <Text variant="title">{spot.title}</Text>
         </Animated.View>
       </Animated.View>

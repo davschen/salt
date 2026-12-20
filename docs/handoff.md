@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): Opening a recipe from Home hands the card's expo-video player to the full player (`useClip` `borrow`, via `useNowPlaying.startAt.player`), so nothing reloads or seeks; settings are restored when the player closes. Android may show a blank card after (one surface per player): check there. Home heads: banner layer clipped to the list (a pushed banner drew over the top bar), claw drawn on its own in the banner, hero bottom padding 8.
+
 - 2026-12-19 (Claude): Player sideways swipe now follows the finger (slides and shrinks to 0.85 over the scrim); release finishes (back / creator) or springs back. Not seen on device yet.
 
 - 2026-12-19 (Claude): Reverted the off-screen pause (every Home card loops again; the pause made opening a recipe stall on its poster). Home heads: only the first section has the hero head (claw, 16, title, 8, line); later sections open with just their banner (no claw). Banners left-aligned; the hero title shrinks and drifts left to land after the claw. Profile: "On salt since" in body size; the full-width + tile has radius md like New collection.

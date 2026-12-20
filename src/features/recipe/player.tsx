@@ -54,18 +54,24 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
   const me = useMe();
   const save = useSave();
   const { data: comments = [] } = useComments(recipe.id);
-  // Carry on from where the feed card had got to (read once, when the player opens).
-  const [start] = useState(() => {
+  // Carry on from the feed card (read once, when the player opens): its player, already playing,
+  // so the video never stops; or at least where it had got to.
+  const [handed] = useState(() => {
     const at = useNowPlaying.getState().startAt;
-    return at?.recipeId === recipe.id ? at.time : 0;
+    return at?.recipeId === recipe.id ? at : null;
   });
-  const clip = useClip(recipe.media, { autoplay: active, start });
+  const clip = useClip(recipe.media, {
+    autoplay: active,
+    start: handed?.time ?? 0,
+    borrow: handed?.player,
+  });
   const scrim = useCSSVariable('--color-scrim') as string;
   const [sheet, setSheet] = useState<'comments' | 'edit' | null>(null);
   const remove = useDeleteRecipe();
   const mine = Boolean(me.id) && recipe.creator.id === me.id;
   const [barWidth, setBarWidth] = useState(1);
-  const [showing, setShowing] = useState(false);
+  // A borrowed player already has a frame up: no poster in between.
+  const [showing, setShowing] = useState(Boolean(handed?.player));
   const [fullStep, setFullStep] = useState(false);
   const [hearts, setHearts] = useState(0);
 

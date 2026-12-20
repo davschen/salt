@@ -48,8 +48,9 @@ function FullCard(p: RecipeCardProps) {
   const [hearts, setHearts] = useState(0);
   const player = useRef<VideoPlayer | null>(null);
   const setStartAt = useNowPlaying((s) => s.setStartAt);
-  // The full player carries on from wherever this card's video had got to.
-  const remember = () => setStartAt(r.id, player.current?.currentTime ?? 0);
+  // The full player takes over this card's video, already playing, so it carries on seamlessly.
+  const remember = () =>
+    setStartAt(r.id, player.current?.currentTime ?? 0, player.current ?? undefined);
   const open = () => {
     remember();
     router.push(`/recipe/${r.id}`);

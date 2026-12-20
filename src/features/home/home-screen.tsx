@@ -47,7 +47,7 @@ export function HomeScreen() {
   const spots: SectionSpot[] = [];
   let y = 0;
   for (const section of sections) {
-    const height = heights[`head:${section.title}`] ?? (spots.length ? BANNER : 260);
+    const height = heights[`head:${section.title}`] ?? (spots.length ? BANNER : 248);
     spots.push({
       title: section.title,
       subtitle: section.subtitle,

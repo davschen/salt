@@ -27,7 +27,26 @@ export type ClipOptions = {
   range?: [number, number];
   /** Begin here (seconds) instead of at 0: carrying on from where a feed card had got to. */
   start?: number;
+  /**
+   * Play through this player instead of loading the clip again: a feed card's, already loaded
+   * and playing, so opening the recipe doesn't wait for the video. Given back as it was found
+   * (muted, looping) when this unmounts.
+   */
+  borrow?: VideoPlayer;
 };
+
+type PlayerSettings = Pick<VideoPlayer, 'muted' | 'loop' | 'timeUpdateEventInterval'>;
+
+/** Applies settings to a player and returns the ones it had. */
+function settings(player: VideoPlayer, next: PlayerSettings): PlayerSettings {
+  const was = {
+    muted: player.muted,
+    loop: player.loop,
+    timeUpdateEventInterval: player.timeUpdateEventInterval,
+  };
+  Object.assign(player, next);
+  return was;
+}
 
 /**
  * Plays a clip: a picked video through expo-video, or a sample clip on a simulated clock, behind
@@ -35,19 +54,32 @@ export type ClipOptions = {
  */
 export function useClip(
   clip: Clip | null,
-  { loop = false, autoplay = false, muted = false, range, start = 0 }: ClipOptions = {},
+  { loop = false, autoplay = false, muted = false, range, start = 0, borrow }: ClipOptions = {},
 ): ClipPlayback {
-  const player = useVideoPlayer(clip?.uri ?? null, (p) => {
+  // Read once: a player borrowed at open stays borrowed for this screen's life.
+  const [borrowed] = useState(borrow);
+  const own = useVideoPlayer(borrowed ? null : (clip?.uri ?? null), (p) => {
     p.loop = loop;
     p.muted = muted;
     p.timeUpdateEventInterval = 0.1;
     if (start > 0) p.currentTime = start;
     if (autoplay) p.play();
   });
+  const player = borrowed ?? own;
+  useEffect(() => {
+    if (!borrowed) return;
+    const was = settings(borrowed, { muted, loop, timeUpdateEventInterval: 0.1 });
+    return () => {
+      settings(borrowed, was);
+      borrowed.play();
+    };
+    // Settings are applied once, when the player is borrowed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [borrowed]);
   const real = Boolean(clip?.uri);
   const duration = clip?.duration ?? 0;
-  const [time, setTime] = useState(start);
-  const [playing, setPlaying] = useState(!real && autoplay);
+  const [time, setTime] = useState(borrowed ? borrowed.currentTime : start);
+  const [playing, setPlaying] = useState(borrowed ? borrowed.playing : !real && autoplay);
   const [from, to] = range ?? [0, duration];
   const ranged = Boolean(range);
 
