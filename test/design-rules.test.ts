@@ -78,8 +78,8 @@ describe('Design rules', () => {
   });
 
   // glass.tsx is internal: Badge and IconButton use it; nothing outside the library should.
-  // menu-types is shared by menu.tsx and its iOS version, which index.ts reaches through menu.
-  const INTERNAL = ['glass', 'menu-types'];
+  // The *-types files are shared by a primitive and its iOS version, which index.ts reaches through it.
+  const INTERNAL = ['glass', 'menu-types', 'native-icon-button-types'];
   it('exports every primitive from src/ui/index.ts', () => {
     const primitives = join(SRC, 'ui', 'primitives');
     const index = readFileSync(join(SRC, 'ui', 'index.ts'), 'utf8');

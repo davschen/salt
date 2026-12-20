@@ -125,6 +125,8 @@ jest.mock('@expo/ui/swift-ui', () => {
     if (typeof props.label === 'string') return props.label;
     return nameOf(props.label) ?? nameOf(props.children);
   };
+  // Buttons inside a menu are its items; elsewhere (NativeIconButton) they are plain buttons.
+  const InMenu = React.createContext(false);
   function Menu({
     label,
     modifiers = [],
@@ -144,14 +146,21 @@ jest.mock('@expo/ui/swift-ui', () => {
         accessibilityLabel: (named as string | undefined) ?? nameOf(label),
         onPress: () => setOpen(true),
       }),
-      open ? React.createElement(View, { accessibilityRole: 'menu' }, children) : null,
+      open
+        ? React.createElement(
+            InMenu.Provider,
+            { value: true },
+            React.createElement(View, { accessibilityRole: 'menu' }, children),
+          )
+        : null,
     );
   }
   function Button({ onPress, label }: { onPress: () => void; label?: string }) {
     const title = label;
+    const inMenu = React.useContext(InMenu);
     return React.createElement(
       Pressable,
-      { accessibilityRole: 'menuitem', accessibilityLabel: title, onPress },
+      { accessibilityRole: inMenu ? 'menuitem' : 'button', accessibilityLabel: title, onPress },
       React.createElement(Text, null, title),
     );
   }

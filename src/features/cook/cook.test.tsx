@@ -127,8 +127,9 @@ describe('Cook', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
     expect(screen.getByText('Step 2 of 5')).toBeOnTheScreen();
+    // The words swap in after a short blur and slide.
     expect(
-      screen.getByText(
+      await screen.findByText(
         'Chop onion, pepper and tomato, cook down with vinegar and sugar, then blend into a jam.',
       ),
     ).toBeOnTheScreen();

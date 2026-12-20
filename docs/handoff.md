@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): Player: from the second video on, the zoom's swipe-down-to-close is switched off (`usePreventZoomTransitionDismissal`) so swipe down reaches the previous video; on the first it still shrinks back into the card. Cook mode: slides up full screen (`fullScreenModal`); chapter bars on the video; Next/Back blur (expo-blur overlay), fade and slide the words; Close and Full recipe are system glass buttons (`NativeIconButton` in `@/ui`, SF Symbols xmark / doc.text).
+
 - 2026-12-19 (Claude): Opening a recipe from Home hands the card's expo-video player to the full player (`useClip` `borrow`, via `useNowPlaying.startAt.player`), so nothing reloads or seeks; settings are restored when the player closes. Android may show a blank card after (one surface per player): check there. Home heads: banner layer clipped to the list (a pushed banner drew over the top bar), claw drawn on its own in the banner, hero bottom padding 8.
 
 - 2026-12-19 (Claude): Player sideways swipe now follows the finger (slides and shrinks to 0.85 over the scrim); release finishes (back / creator) or springs back. Not seen on device yet.

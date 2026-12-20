@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, usePreventZoomTransitionDismissal, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -32,6 +32,12 @@ export function RecipeFeed() {
   const creatorId = useNowPlaying((s) => s.creatorId);
   const prefetchCreator = usePrefetchCreator();
   const [index, setIndex] = useState(0);
+  // Opened from a Home card, iOS's zoom lets you swipe down to shrink the video back into it.
+  // That's right on the first video, but further down it would steal the swipe down to the
+  // previous video, so from the second on it is switched off (bounds nothing can start in).
+  usePreventZoomTransitionDismissal(
+    index > 0 ? { unstable_dismissalBoundsRect: { maxX: 0, maxY: 0 } } : undefined,
+  );
   const { width } = useWindowDimensions();
   // How far the video has been dragged sideways: it follows the finger, then finishes or springs back.
   const [dragX] = useState(() => new Animated.Value(0));

@@ -12,6 +12,7 @@ export { ConfirmButton, type ConfirmButtonProps } from './primitives/confirm-but
 export { Divider, type DividerProps } from './primitives/divider';
 export { Icon, type IconProps, type IconSize } from './primitives/icon';
 export { IconButton, type IconButtonProps, type IconButtonVariant } from './primitives/icon-button';
+export { NativeIconButton, type NativeIconButtonProps } from './primitives/native-icon-button';
 export { Skeleton, SkeletonGrid } from './primitives/skeleton';
 export { useTileWidth } from './primitives/grid';
 export { HeartBurst } from './primitives/heart-burst';

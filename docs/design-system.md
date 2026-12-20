@@ -291,6 +291,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | Button | 2026-12-11, in `src/ui` | Every screen (sm, md, lg; primary, secondary; disabled rule built in) |
 | IconButton | 2026-12-11, in `src/ui` | Top bar, tab bar, controls on video (plain, secondary, glass) |
 | Divider | 2026-12-11, in `src/ui` | Every screen (full width; inset only inside an option group) |
+| NativeIconButton | 2026-12-19, in `src/ui`: the system's round icon button on iOS (Liquid Glass on 26, bordered before; `dark` on video), our secondary IconButton elsewhere | Cook mode Close and Full recipe |
 | Sheet | 2026-12-11, in `src/ui`; native since 2026-12-14 (`@expo/ui` BottomSheet: system grabber, swipe and tap outside to close; `size="tall"` for long lists) | Who cooked it, comments, recipe, save to folder, new collection, edit profile, payouts |
 | OnVideo | 2026-12-11, in `src/ui` | Chapters screen: forces the dark token set on video |
 | ConfirmButton | 2026-12-12, in `src/ui` | Sign out (Profile), Cancel subscription |

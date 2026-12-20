@@ -72,7 +72,11 @@ export default function RootLayout() {
               // Swiping right on the video is handled by the player (RecipeFeed); iOS keeps the edge.
               options={{ ...videoHeader, statusBarStyle: 'light' }}
             />
-            <Stack.Screen name="cook/[id]" options={{ statusBarStyle: 'light' }} />
+            {/* Cook mode slides up from the bottom like a drawer, and covers the whole screen. */}
+            <Stack.Screen
+              name="cook/[id]"
+              options={{ statusBarStyle: 'light', presentation: 'fullScreenModal' }}
+            />
             {/* Pushed screens use the native header: system back button, serif title. */}
             <Stack.Screen name="search" options={{ ...header, title: 'SEARCH' }} />
             <Stack.Screen name="saves/[id]" options={{ ...header, title: '' }} />
