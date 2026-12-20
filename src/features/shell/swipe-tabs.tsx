@@ -1,6 +1,6 @@
 import { TopTabs, useTabAnimation, type MaterialTopTabBarProps } from 'expo-router/js-top-tabs';
 import type { ReactNode } from 'react';
-import { Animated, View } from 'react-native';
+import { Animated, useWindowDimensions, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
 import { useTabMotion } from '@/lib/tab-motion';
@@ -22,11 +22,15 @@ const CORNER = 55;
  */
 export function AppTabs() {
   const scrim = useCSSVariable('--color-scrim') as string;
+  // The screen's size up front: until the pager measured itself, a page drawn early (Saves, on
+  // a fresh start) took its content's width and the swipe ran past it into the gap.
+  const { width, height } = useWindowDimensions();
   // On for a moment when a button asks for a one-page slide (see goToGallery).
   const slide = useTabMotion((m) => m.slide);
   return (
     <TopTabs
       tabBarPosition="bottom"
+      initialLayout={{ width, height }}
       tabBar={(props: MaterialTopTabBarProps) => <GlassTabBar {...props} />}
       screenLayout={({ children, route }: { children: ReactNode; route: { name: string } }) => (
         <Page index={PAGES.indexOf(route.name)}>{children}</Page>

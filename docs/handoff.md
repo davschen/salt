@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-20 (Claude): Tab pager gets `initialLayout` (window size): on a fresh start a page drawn before the pager measured itself took its content's width, so swiping to Saves overran into the gap.
+
 - 2026-12-20 (Claude): Profile ⋯: native bordered button tinted with our text colour (`tint`), on a 48 page-coloured disc whose centre is on the photo's edge at 45°. Tab pages not loaded yet show the page colour as a rounded card (`lazyPlaceholder`) instead of the dark gap.
 
 - 2026-12-20 (Claude): Tab pages are rounded cards (55 corner, continuous) that drift 12 apart while swiping over a dark gap (`screenLayout` + `useTabAnimation`, like Instagram). + (Home and Profile) slides to the gallery: instant hop to Home, then a one-page animated jump (`goToGallery`, `useTabMotion` turns `animationEnabled` on briefly). Native ⋯ on Profile uses the bordered system style (glass stayed put inside scrolling content); `glass` prop on Menu for floating use.
