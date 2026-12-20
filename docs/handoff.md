@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): Cook mode: tap the video to pause/play; two players take turns so Back/Next crossfade the video (the back one waits at the next step); `useClip` now counts range plays (`loops`) and follows `muted`, and after two plays of a step the sound goes off (mute button bottom right of the video, SF speaker symbols; unmuting keeps the sound on); step words slide sideways (`Swap` in `@/ui`, shared with the player's step line); edge fades instead of hard cuts; Back/Next are lg. Player: Start cooking 18 more above the title (optical match to the gap under it); rail counts 6 closer to their glyphs.
+
 - 2026-12-19 (Claude): Player: Start cooking above the title, lock icon on paid recipes. Paywall redone: at the end of the free intro the video blurs heavily (expo-blur, 90) and dims (scrim 45%) as it pauses, no play button, then "This video is paid" / "Subscribe to see more" / Subscribe · $x/month. "Watch the intro again" removed per the owner's spec.
 
 - 2026-12-19 (Claude): Swipe down fix, take 2: iOS reads zoom-dismissal bounds only when the screen opens, so switching them per page did nothing. Now fixed from open to the left edge (`maxX: 28`, the edge swipe back); a swipe down on the first video is ours (RNGH pan, follows the finger, then `router.back()` zooms into the card); elsewhere swipe down is the feed's. Home hero: the claw is drawn by the banner layer and shrinks/drifts into the banner claw over the first 90 of scroll; optical spacing (18 under the claw, -3 under the title's line); landed banner title drops 4 (caps sit high in their line).

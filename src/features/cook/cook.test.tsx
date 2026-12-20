@@ -12,13 +12,6 @@ import { renderRoutes, resetMe } from '../../../test/render';
 import { Cook as CookMode } from './cook';
 import { CookScreen } from './cook-screen';
 
-jest.mock('lucide-react-native', () => {
-  function MockIcon() {
-    return null;
-  }
-  return { Camera: MockIcon, X: MockIcon, ScrollText: MockIcon, Minus: MockIcon, Plus: MockIcon };
-});
-
 const originalCooks = JSON.parse(JSON.stringify(SAMPLE_COOKS)) as Record<string, Cook[]>;
 const originalCounts = new Map(SAMPLE_RECIPES.map((r) => [r.id, r.cookCount]));
 const tempIds: string[] = [];
@@ -165,12 +158,19 @@ describe('Cook', () => {
     expect(screen.getByRole('button', { name: 'Skip' })).toBeOnTheScreen();
   });
 
-  it('offers a Replay this step button', async () => {
+  it('pauses and plays the video when you tap it', async () => {
     await renderCook('r-gnocchi');
-    const replay = screen.getByRole('button', { name: 'Replay this step' });
-    expect(replay).toBeOnTheScreen();
-    await fireEvent.press(replay);
-    expect(screen.getByText('Step 1 of 5')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Pause' }));
+    const play = screen.getByRole('button', { name: 'Play' });
+    await fireEvent.press(play);
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
+  });
+
+  it('mutes and unmutes from the button on the video', async () => {
+    await renderCook('r-gnocchi');
+    await fireEvent.press(screen.getByRole('button', { name: 'Mute' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Unmute' }));
+    expect(screen.getByRole('button', { name: 'Mute' })).toBeOnTheScreen();
   });
 
   it('records a cook once per person and goes back when you skip', async () => {
@@ -217,7 +217,8 @@ describe('Cook accessibility', () => {
     await renderCook('r-gnocchi');
     expectAccessiblePressables();
     expect(screen.getByRole('button', { name: 'Close' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Replay this step' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Mute' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Next step' })).toBeEnabled();
   });

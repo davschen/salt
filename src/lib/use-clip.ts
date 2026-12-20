@@ -17,11 +17,14 @@ export type ClipPlayback = {
   seek: (t: number) => void;
   /** Move the playhead by a number of seconds (scrubbing). */
   seekBy: (delta: number) => void;
+  /** Times the range has played through and started over since it was set (cook mode). */
+  loops: number;
 };
 
 export type ClipOptions = {
   loop?: boolean;
   autoplay?: boolean;
+  /** Follows changes, not just the first value. */
   muted?: boolean;
   /** Loop only this part, [start, end] in seconds (cook mode's current step). Jumps to start when it changes. */
   range?: [number, number];
@@ -38,7 +41,7 @@ export type ClipOptions = {
 type PlayerSettings = Pick<VideoPlayer, 'muted' | 'loop' | 'timeUpdateEventInterval'>;
 
 /** Applies settings to a player and returns the ones it had. */
-function settings(player: VideoPlayer, next: PlayerSettings): PlayerSettings {
+function settings(player: VideoPlayer, next: Partial<PlayerSettings>): PlayerSettings {
   const was = {
     muted: player.muted,
     loop: player.loop,
@@ -85,18 +88,31 @@ export function useClip(
 
   // A new range starts at its beginning (state adjusted during render; the real player seeks below).
   const [rangeFrom, setRangeFrom] = useState(from);
+  const [loops, setLoops] = useState(0);
   if (ranged && from !== rangeFrom) {
     setRangeFrom(from);
     setTime(from);
+    setLoops(0);
   }
+  // A range started over: the time jumped from its end back to its start.
+  const [lastTime, setLastTime] = useState(time);
+  if (time !== lastTime) {
+    if (ranged && time <= from + 0.05 && lastTime >= to - 0.5) setLoops((n) => n + 1);
+    setLastTime(time);
+  }
+  useEffect(() => {
+    if (real) settings(player, { muted });
+  }, [real, player, muted]);
   useEffect(() => {
     if (real && ranged) player.seekBy(from - player.currentTime);
   }, [from, real, ranged, player]);
 
   useEventListener(player, 'timeUpdate', (e) => {
     if (!real) return;
-    if (ranged && e.currentTime >= to - 0.05) player.seekBy(from - e.currentTime);
-    else setTime(e.currentTime);
+    if (ranged && e.currentTime >= to - 0.05) {
+      player.seekBy(from - e.currentTime);
+      setTime(from);
+    } else setTime(e.currentTime);
   });
   useEventListener(player, 'playingChange', (e) => {
     if (real) setPlaying(e.isPlaying);
@@ -158,5 +174,6 @@ export function useClip(
     pause,
     seek,
     seekBy,
+    loops,
   };
 }

@@ -40,6 +40,7 @@ import {
   Menu,
   OnVideo,
   SampleMedia,
+  Swap,
   Text,
   Thumb,
 } from '@/ui';
@@ -197,7 +198,9 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                   <View className="flex-1 gap-3">
                     {/* The full recipe (ingredients, every step) lives in cook mode. Locked
                         until you subscribe. */}
-                    <View className="items-start">
+                    {/* 12 + 18: caps start at the top of their line, so the gap you see above
+                        the title matches the one below it (about 29). */}
+                    <View className="items-start" style={{ marginBottom: 18 }}>
                       <Button
                         size="sm"
                         label="Start cooking"
@@ -218,13 +221,21 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                         LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
                         setFullStep((f) => !f);
                       }}
-                      className="min-h-16 gap-1">
-                      <Text variant="caption" tone="muted" className="font-label">
-                        {part?.name}
-                      </Text>
-                      <Text variant="subheading" numberOfLines={fullStep ? undefined : 2}>
-                        {recipe.chapters[current]?.text}
-                      </Text>
+                      className="min-h-16">
+                      {/* A new step swaps in like cook mode's: blur, fade and a slide. */}
+                      <Swap
+                        value={current}
+                        render={(i) => (
+                          <View className="gap-1">
+                            <Text variant="caption" tone="muted" className="font-label">
+                              {parts[i]?.name}
+                            </Text>
+                            <Text variant="subheading" numberOfLines={fullStep ? undefined : 2}>
+                              {recipe.chapters[i]?.text}
+                            </Text>
+                          </View>
+                        )}
+                      />
                     </Pressable>
 
                     {/* The creator, bottom-aligned with the rail beside. */}

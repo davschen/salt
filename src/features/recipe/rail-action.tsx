@@ -34,14 +34,15 @@ export function RailAction({
       accessibilityState={{ selected: on }}
       onPress={onPress}
       onLongPress={onLongPress}
-      className="items-center gap-1">
+      className="items-center">
       {/* Bare glyph on video, 44 across, with a shadow that follows the shape. */}
       <View className="h-11 w-11 items-center justify-center">
         <Icon icon={icon} size={28} filled={on} tone={on && onTone ? onTone : 'text'} shadow />
         {overlay}
       </View>
       {count === undefined ? null : (
-        <Text variant="caption" className="font-label">
+        // Tucked up into the target's padding: half the gap it had (19 to about 9 to the glyph).
+        <Text variant="caption" className="font-label" style={{ marginTop: -6 }}>
           {count}
         </Text>
       )}

@@ -1,9 +1,9 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { VideoView } from 'expo-video';
-import { Camera, FileText, X } from 'lucide-react-native';
+import { Camera, FileText, Play, Volume2, VolumeX, X } from 'lucide-react-native';
 import { useKeepAwake } from 'expo-keep-awake';
-import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { AccessibilityInfo, Animated, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,9 +12,24 @@ import { useMarkCooked, useMe, type Recipe } from '@/data';
 import { chapters } from '@/lib/chapters';
 import { amount } from '@/lib/ingredients';
 import { useClip } from '@/lib/use-clip';
-import { Button, ChapterBar, Divider, NativeIconButton, OnVideo, SampleMedia, Text } from '@/ui';
+import { useCSSVariable } from 'uniwind';
+
+import {
+  Button,
+  ChapterBar,
+  Divider,
+  Icon,
+  NativeIconButton,
+  OnVideo,
+  SampleMedia,
+  Swap,
+  Text,
+} from '@/ui';
 
 import { RecipeSheet } from './recipe-sheet';
+
+/** The video's two players take turns, so a step change can crossfade between them. */
+type Slot = 'a' | 'b';
 
 /**
  * Cook mode: one step at a time, each looping its own part of the video, then a finish view
@@ -26,11 +41,6 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const markCooked = useMarkCooked();
   const me = useMe();
   const [step, setStep] = useState(0);
-  // The step whose words are on screen: it trails `step` while they swap (see `go`).
-  const [shown, setShown] = useState(0);
-  // -1 to 1 through a swap: 0 is settled; the words leave toward one side and arrive from the other.
-  const [swap] = useState(() => new Animated.Value(0));
-  const [blur] = useState(() => Animated.createAnimatedComponent(BlurView));
   const [done, setDone] = useState(false);
   const [reading, setReading] = useState(false);
   // Hands are messy: the screen stays on while cooking.
@@ -43,34 +53,60 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   );
   // Steps only; a recipe that is all intro cooks as one step.
   const steps = recipe.intro && list.length > 1 ? list.slice(1) : list;
-  // Each step loops its own part of the video.
-  const clip = useClip(recipe.media, {
-    autoplay: true,
-    range: [steps[step].start, steps[step].end],
-  });
+  const lastStep = steps.length - 1;
+  const rangeOf = (i: number): [number, number] => [steps[i].start, steps[i].end];
 
-  const chapter = recipe.chapters[steps[shown].index];
+  // Two players over the same video. The front one loops the current step; the back one waits,
+  // paused, at the next step, so Next crossfades at once (Back waits a beat for its seek).
+  const [slots, setSlots] = useState({ a: 0, b: Math.min(1, lastStep), front: 'a' as Slot });
+  const [muted, setMuted] = useState(false);
+  // You turned the sound back on: it stays on.
+  const [keepSound, setKeepSound] = useState(false);
+  const clipA = useClip(recipe.media, { autoplay: true, range: rangeOf(slots.a), muted });
+  const clipB = useClip(recipe.media, { range: rangeOf(slots.b), muted });
+  const front = slots.front === 'a' ? clipA : clipB;
+  const back = slots.front === 'a' ? clipB : clipA;
+  // 0 shows player a, 1 shows player b (it sits on top).
+  const [fade] = useState(() => new Animated.Value(0));
 
-  // Next and Back: the video jumps at once; the words blur, fade and slide out, then the new
-  // ones blur, fade and slide in (up for Next, down for Back). Reduce Motion just swaps them.
+  // After two plays of a step the sound goes off by itself (the mute button shows it).
+  if (!keepSound && !muted && front.loops >= 2) setMuted(true);
+
+  // Next and Back: the video crossfades to the new step; the words blur, fade and slide out
+  // sideways, then the new ones slide in from the other side (from the right for Next).
+  // Reduce Motion just swaps them.
+  // Next and Back: the video crossfades to the new step while the words swap (see Swap).
   const go = (to: number) => {
+    if (to === step) return;
+    const was = front;
+    const next: Slot = slots.front === 'a' ? 'b' : 'a';
+    // The other player becomes the front at once (a quick second tap just turns back again).
     setStep(to);
-    const dir = to > step ? 1 : -1;
+    setSlots((s) => ({ ...s, [next]: to, front: next }));
+    back.play();
+    const target = next === 'b' ? 1 : 0;
+    // Once the new step shows, the old player pauses and waits at the step after it.
+    const settle = ({ finished }: { finished: boolean }) => {
+      if (!finished) return;
+      was.pause();
+      setSlots((s) =>
+        s.front === next ? { ...s, [next === 'a' ? 'b' : 'a']: Math.min(to + 1, lastStep) } : s,
+      );
+    };
     void AccessibilityInfo.isReduceMotionEnabled().then((still) => {
       if (still) {
-        setShown(to);
-        return;
-      }
-      Animated.timing(swap, { toValue: -dir, duration: 140, useNativeDriver: false }).start(() => {
-        setShown(to);
-        swap.setValue(dir);
-        Animated.timing(swap, { toValue: 0, duration: 220, useNativeDriver: false }).start();
-      });
+        fade.setValue(target);
+        settle({ finished: true });
+      } else
+        Animated.timing(fade, {
+          toValue: target,
+          duration: 320,
+          delay: 80,
+          useNativeDriver: true,
+        }).start(settle);
     });
   };
-  const away = swap.interpolate({ inputRange: [-1, 0, 1], outputRange: [1, 0, 1] });
-  const Blur = blur;
-  const last = step === steps.length - 1;
+  const last = step === lastStep;
 
   const finish = (photo: boolean) => {
     markCooked.mutate({ recipeId: recipe.id, name: me.name, photo });
@@ -81,6 +117,18 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'] });
     finish(!result.canceled);
   };
+
+  const video = (clip: typeof clipA) =>
+    clip.player ? (
+      <VideoView
+        player={clip.player}
+        style={{ flex: 1 }}
+        contentFit="cover"
+        nativeControls={false}
+      />
+    ) : (
+      <SampleMedia hue={recipe.media.hue} />
+    );
 
   return (
     <>
@@ -118,78 +166,94 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                 />
               </View>
 
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Replay this step"
-                onPress={() => clip.seek(steps[step].start)}
-                className="mx-5 mt-4 aspect-[4/5] overflow-hidden rounded-lg bg-secondary">
-                {clip.player ? (
-                  <VideoView
-                    player={clip.player}
-                    style={{ flex: 1 }}
-                    contentFit="cover"
-                    nativeControls={false}
+              <View className="mx-5 mt-4 aspect-[4/5] overflow-hidden rounded-lg bg-secondary">
+                {/* Tap to pause or play. */}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={front.playing ? 'Pause' : 'Play'}
+                  onPress={front.toggle}
+                  className="flex-1">
+                  {video(clipA)}
+                  <Animated.View
+                    pointerEvents="none"
+                    className="absolute inset-0"
+                    style={{ opacity: fade }}>
+                    {video(clipB)}
+                  </Animated.View>
+                </Pressable>
+                {!front.playing ? (
+                  <View
+                    pointerEvents="none"
+                    className="absolute inset-0 items-center justify-center">
+                    <View className="h-14 w-14 items-center justify-center rounded-full bg-scrim/40">
+                      <Icon icon={Play} size={28} filled />
+                    </View>
+                  </View>
+                ) : null}
+                <View className="absolute right-3 bottom-6">
+                  <NativeIconButton
+                    symbol={muted ? 'speaker.slash.fill' : 'speaker.wave.2.fill'}
+                    icon={muted ? VolumeX : Volume2}
+                    label={muted ? 'Unmute' : 'Mute'}
+                    dark
+                    onPress={() => {
+                      setKeepSound(muted);
+                      setMuted(!muted);
+                    }}
                   />
-                ) : (
-                  <SampleMedia hue={recipe.media.hue} />
-                )}
+                </View>
                 {/* Every step, the current one filling as it plays. */}
-                <View className="absolute inset-x-3 bottom-2">
+                <View pointerEvents="none" className="absolute inset-x-3 bottom-2">
                   <ChapterBar
                     spans={steps.map((s) => s.end - s.start)}
                     current={step}
                     progress={
-                      (clip.time - steps[step].start) /
+                      (front.time - steps[step].start) /
                       Math.max(0.1, steps[step].end - steps[step].start)
                     }
                   />
                 </View>
-              </Pressable>
-
-              <View className="flex-1">
-                <Animated.View
-                  className="flex-1"
-                  style={{
-                    opacity: away.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
-                    transform: [
-                      {
-                        translateY: swap.interpolate({
-                          inputRange: [-1, 1],
-                          outputRange: [-16, 16],
-                        }),
-                      },
-                    ],
-                  }}>
-                  <ScrollView className="flex-1 px-5 pt-5">
-                    <Text variant="heading">{chapter.text}</Text>
-                    {chapter.ingredients.length ? (
-                      <View className="mt-4">
-                        {chapter.ingredients.map((ing, i) => (
-                          <View key={`${ing.name}-${i}`}>
-                            {i > 0 ? <Divider strength="subtle" /> : null}
-                            <View className="flex-row gap-3 py-2">
-                              <Text tone="muted" className="w-22">
-                                {amount(ing)}
-                              </Text>
-                              <Text className="flex-1">{ing.name}</Text>
-                            </View>
-                          </View>
-                        ))}
-                      </View>
-                    ) : null}
-                  </ScrollView>
-                </Animated.View>
-                {/* The blur in the swap: drawn over the words, clear when settled. */}
-                <Blur
-                  pointerEvents="none"
-                  tint="dark"
-                  intensity={away.interpolate({ inputRange: [0, 1], outputRange: [0, 24] })}
-                  style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
-                />
               </View>
 
-              <View className="flex-row gap-2 px-5 pt-3">
+              {/* The step's words; they swap with a blur and a slide as you go. */}
+              <View className="flex-1">
+                <Swap
+                  className="flex-1"
+                  fill
+                  value={step}
+                  render={(i) => {
+                    const chapter = recipe.chapters[steps[i].index];
+                    return (
+                      <ScrollView
+                        className="flex-1 px-5"
+                        contentContainerStyle={{ paddingTop: FADE, paddingBottom: FADE }}>
+                        <Text variant="heading">{chapter.text}</Text>
+                        {chapter.ingredients.length ? (
+                          <View className="mt-4">
+                            {chapter.ingredients.map((ing, j) => (
+                              <View key={`${ing.name}-${j}`}>
+                                {j > 0 ? <Divider strength="subtle" /> : null}
+                                <View className="flex-row gap-3 py-2">
+                                  <Text tone="muted" className="w-22">
+                                    {amount(ing)}
+                                  </Text>
+                                  <Text className="flex-1">{ing.name}</Text>
+                                </View>
+                              </View>
+                            ))}
+                          </View>
+                        ) : null}
+                      </ScrollView>
+                    );
+                  }}
+                />
+                {/* The words fade out at the top and bottom edges instead of being cut off. */}
+                <EdgeFades />
+              </View>
+
+              <View className="flex-row gap-2 px-5">
                 <Button
+                  size="lg"
                   label="Back"
                   variant="secondary"
                   disabled={step === 0}
@@ -197,6 +261,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                   onPress={() => go(step - 1)}
                 />
                 <Button
+                  size="lg"
                   label={last ? 'Done' : 'Next step'}
                   className="flex-1"
                   onPress={() => (last ? setDone(true) : go(step + 1))}
@@ -214,10 +279,31 @@ export function Cook({ recipe }: { recipe: Recipe }) {
         open={reading}
         onClose={() => setReading(false)}
         onPick={(i) => {
-          setStep(i);
-          setShown(i);
           setReading(false);
+          go(i);
         }}
+      />
+    </>
+  );
+}
+
+/** How tall the fades at the top and bottom of the step's words are. */
+const FADE = 20;
+
+/** Background-coloured fades over the top and bottom edges of the words (on-video colours). */
+function EdgeFades() {
+  const bg = useCSSVariable('--color-background') as string;
+  return (
+    <>
+      <LinearGradient
+        pointerEvents="none"
+        colors={[bg, `${bg}00`]}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: FADE }}
+      />
+      <LinearGradient
+        pointerEvents="none"
+        colors={[`${bg}00`, bg]}
+        style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: FADE }}
       />
     </>
   );

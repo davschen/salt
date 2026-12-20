@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react-native';
+import { act, renderHook } from '@testing-library/react-native';
 import type { VideoPlayer } from 'expo-video';
 
 import { useClip } from './use-clip';
@@ -32,5 +32,23 @@ describe('useClip borrowing a feed card player', () => {
     expect(card.muted).toBe(true);
     expect(card.loop).toBe(true);
     expect(card.play).toHaveBeenCalled();
+  });
+});
+
+describe('useClip counting plays of a range', () => {
+  it('counts each time the range starts over', async () => {
+    jest.useFakeTimers();
+    const { result } = await renderHook(() =>
+      useClip({ duration: 10, hue: 0 }, { autoplay: true, range: [0, 1] }),
+    );
+    expect(result.current.loops).toBe(0);
+    // One tick at a time, as the app renders them.
+    for (let i = 0; i < 23; i++) {
+      await act(async () => {
+        jest.advanceTimersByTime(100);
+      });
+    }
+    expect(result.current.loops).toBe(2);
+    jest.useRealTimers();
   });
 });
