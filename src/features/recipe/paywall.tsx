@@ -1,30 +1,58 @@
-import { Lock } from 'lucide-react-native';
-import { View } from 'react-native';
+import { BlurView } from 'expo-blur';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Animated, View } from 'react-native';
 
 import type { Creator } from '@/data';
-import { Button, Icon, Text } from '@/ui';
+import { Button, Text } from '@/ui';
 
-/** Shown over a paid recipe once its free intro ends. */
-export function Paywall({
-  creator,
-  onSubscribe,
-  onReplay,
-}: {
-  creator: Creator;
-  onSubscribe: () => void;
-  onReplay: () => void;
-}) {
+const AnimatedBlur = Animated.createAnimatedComponent(BlurView);
+
+/**
+ * Shown over a paid recipe once its free intro ends: the video blurs heavily and dims as it
+ * pauses (no pause button), then says it's paid and offers to subscribe.
+ */
+export function Paywall({ creator, onSubscribe }: { creator: Creator; onSubscribe: () => void }) {
+  // 0 to 1 as the video blurs and dims; the words follow in the last part.
+  const [shown] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then((still) => {
+      if (still) shown.setValue(1);
+      else Animated.timing(shown, { toValue: 1, duration: 600, useNativeDriver: false }).start();
+    });
+  }, [shown]);
+
   return (
-    <View className="absolute inset-0 justify-center gap-3 bg-scrim/85 px-5">
-      <Icon icon={Lock} size={28} />
-      <Text variant="title">Keep watching</Text>
-      <Text tone="muted">
-        {`${creator.name} shares paid recipes. Subscribe for $${creator.price} a month to see every step, the full recipe and cook mode.`}
-      </Text>
-      <View className="gap-2 pt-3">
-        <Button size="lg" label={`Subscribe · $${creator.price}/month`} onPress={onSubscribe} />
-        <Button size="lg" variant="secondary" label="Watch the intro again" onPress={onReplay} />
-      </View>
+    <View className="absolute inset-0">
+      <AnimatedBlur
+        pointerEvents="none"
+        tint="dark"
+        intensity={shown.interpolate({ inputRange: [0, 1], outputRange: [0, 90] })}
+        style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+      />
+      <Animated.View
+        pointerEvents="none"
+        className="absolute inset-0 bg-scrim"
+        style={{ opacity: shown.interpolate({ inputRange: [0, 1], outputRange: [0, 0.45] }) }}
+      />
+      <Animated.View
+        accessibilityViewIsModal
+        className="flex-1 items-center justify-center gap-2 px-8"
+        style={{
+          opacity: shown.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 0, 1] }),
+          transform: [
+            { translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) },
+          ],
+        }}>
+        <Text variant="title" className="text-center">
+          This video is paid
+        </Text>
+        <Text tone="muted" className="text-center">
+          Subscribe to see more
+        </Text>
+        <View className="pt-4">
+          <Button label={`Subscribe · $${creator.price}/month`} onPress={onSubscribe} />
+        </View>
+      </Animated.View>
     </View>
   );
 }

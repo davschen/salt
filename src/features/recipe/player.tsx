@@ -2,7 +2,16 @@ import { openSaveDrawer, useSave } from '@/lib/save-flow';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { VideoView } from 'expo-video';
-import { Bookmark, Heart, MessageCircle, Pencil, Play, Send, Trash2 } from 'lucide-react-native';
+import {
+  Bookmark,
+  Heart,
+  Lock,
+  MessageCircle,
+  Pencil,
+  Play,
+  Send,
+  Trash2,
+} from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Alert, LayoutAnimation, Pressable, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -186,6 +195,16 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                     creator, its bottom level with the creator row. */}
                 <View className="flex-row items-end gap-3">
                   <View className="flex-1 gap-3">
+                    {/* The full recipe (ingredients, every step) lives in cook mode. Locked
+                        until you subscribe. */}
+                    <View className="items-start">
+                      <Button
+                        size="sm"
+                        label="Start cooking"
+                        icon={locked ? Lock : Play}
+                        onPress={locked ? subscribe : () => router.push(`/cook/${recipe.id}`)}
+                      />
+                    </View>
                     <Text variant="title">{recipe.title}</Text>
 
                     {/* Tap the step to read it in full; tap again for two lines. */}
@@ -307,30 +326,11 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                     }
                   />
                 </Pressable>
-
-                {/* The full recipe (ingredients, every step) lives in cook mode. */}
-                <View className="items-start">
-                  <Button
-                    size="sm"
-                    label="Start cooking"
-                    icon={Play}
-                    onPress={locked ? subscribe : () => router.push(`/cook/${recipe.id}`)}
-                  />
-                </View>
               </View>
             </>
           )}
 
-          {gated ? (
-            <Paywall
-              creator={recipe.creator}
-              onSubscribe={subscribe}
-              onReplay={() => {
-                clip.seek(0);
-                clip.toggle();
-              }}
-            />
-          ) : null}
+          {gated ? <Paywall creator={recipe.creator} onSubscribe={subscribe} /> : null}
         </View>
       </OnVideo>
 

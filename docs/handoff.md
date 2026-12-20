@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): Player: Start cooking above the title, lock icon on paid recipes. Paywall redone: at the end of the free intro the video blurs heavily (expo-blur, 90) and dims (scrim 45%) as it pauses, no play button, then "This video is paid" / "Subscribe to see more" / Subscribe · $x/month. "Watch the intro again" removed per the owner's spec.
+
 - 2026-12-19 (Claude): Swipe down fix, take 2: iOS reads zoom-dismissal bounds only when the screen opens, so switching them per page did nothing. Now fixed from open to the left edge (`maxX: 28`, the edge swipe back); a swipe down on the first video is ours (RNGH pan, follows the finger, then `router.back()` zooms into the card); elsewhere swipe down is the feed's. Home hero: the claw is drawn by the banner layer and shrinks/drifts into the banner claw over the first 90 of scroll; optical spacing (18 under the claw, -3 under the title's line); landed banner title drops 4 (caps sit high in their line).
 
 - 2026-12-19 (Claude): Player: from the second video on, the zoom's swipe-down-to-close is switched off (`usePreventZoomTransitionDismissal`) so swipe down reaches the previous video; on the first it still shrinks back into the card. Cook mode: slides up full screen (`fullScreenModal`); chapter bars on the video; Next/Back blur (expo-blur overlay), fade and slide the words; Close and Full recipe are system glass buttons (`NativeIconButton` in `@/ui`, SF Symbols xmark / doc.text).
