@@ -34,7 +34,11 @@ export function CreatorScreen({
 
   if (!creator) {
     return (
-      <View accessible accessibilityLabel="Loading" className="flex-1 bg-background">
+      <View
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel="Loading"
+        className="flex-1 bg-background">
         <View className="items-center gap-5 px-5 pb-5" style={{ paddingTop: top }}>
           <Skeleton className="h-24 w-24 rounded-full" />
           <View className="items-center gap-2">

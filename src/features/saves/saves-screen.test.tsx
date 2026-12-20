@@ -115,3 +115,20 @@ describe('Saves edge cases', () => {
     }
   });
 });
+
+describe('Collection cards', () => {
+  it('shows each collection as a card with its name and count, and opens it', async () => {
+    await act(async () =>
+      useMe.setState({
+        saved: ['r-cake', 'r-gnocchi'],
+        folders: [{ id: 'f1', name: 'Weekend', recipes: ['r-cake', 'r-gnocchi'] }],
+      }),
+    );
+    await renderRoutes({ index: SavesScreen, 'saves/[id]': () => null, 'recipe/[id]': () => null });
+    const card = await screen.findByRole('button', { name: 'Weekend, 2 recipes' });
+    expect(screen.getByRole('button', { name: 'New collection' })).toBeOnTheScreen();
+    expectAccessiblePressables();
+    await fireEvent.press(card);
+    expect(screen).toHavePathname('/saves/f1');
+  });
+});

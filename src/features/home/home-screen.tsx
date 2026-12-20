@@ -111,7 +111,11 @@ export function HomeScreen() {
 /** Home before the feed arrives: a section label and two cards, in the cards' own spacing. */
 function FeedSkeleton() {
   return (
-    <View accessible accessibilityLabel="Loading recipes" className="flex-1">
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel="Loading recipes"
+      className="flex-1">
       <View className="gap-1 px-5 pt-6 pb-5">
         <Skeleton className="h-12 w-12 rounded-sm" />
         <Skeleton className="h-10 w-48 rounded-sm" />

@@ -341,6 +341,7 @@ describe('A recipe still uploading', () => {
     );
     expect(await screen.findByText('Upload failed')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeOnTheScreen();
+    expectAccessiblePressables();
     await act(async () => usePendingUploads.setState({ byRecipe: {} }));
   });
 });

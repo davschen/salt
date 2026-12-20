@@ -39,7 +39,11 @@ export function Skeleton({ className, style, ...rest }: ViewProps & { className?
 export function SkeletonGrid({ count = 4 }: { count?: number }) {
   const width = useTileWidth(2);
   return (
-    <View accessible accessibilityLabel="Loading" className="flex-row flex-wrap gap-0.5">
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel="Loading"
+      className="flex-row flex-wrap gap-0.5">
       {Array.from({ length: count }, (_, i) => (
         <Skeleton key={i} className="aspect-[4/5]" style={{ width }} />
       ))}
