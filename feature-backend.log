@@ -1,26 +1,3 @@
-      at warn (node_modules/react-native/Libraries/Utilities/warnOnce.js:27:11)
-      at Object.warnOnce [as DrawerLayoutAndroid] (node_modules/react-native/index.js:47:5)
-      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/mocks/gestureComponents.js:9:25)
-      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/index.js:92:31)
-          at Function.assign (<anonymous>)
-      at assign (test/setup.ts:93:43)
-      at Object.require (test/render.tsx:4:1)
-      at Object.require (src/features/cook/cook.test.tsx:11:1)
-
-PASS test/contrast.test.ts
-PASS src/features/creator/creator-screen.test.tsx
-  ● Console
-
-    console.warn
-      DrawerLayoutAndroid is deprecated and will be removed in a future release. Use 'react-native-drawer-layout' instead. See https://reactnavigation.org/docs/drawer-layout/
-
-    [0m [90m 91 |[39m [90m// Gestures (swipes) aren't simulated in Jest: GestureDetector just draws its child. Swipe logic[39m
-     [90m 92 |[39m [90m// lives in plain functions that tests call directly.[39m
-    [31m[1m>[22m[39m[90m 93 |[39m jest[33m.[39mmock([32m'react-native-gesture-handler'[39m[33m,[39m () [33m=>[39m ({
-     [90m    |[39m                                           [31m[1m^[22m[39m
-     [90m 94 |[39m   [33m...[39mjest[33m.[39mrequireActual([32m'react-native-gesture-handler'[39m)[33m,[39m
-     [90m 95 |[39m   [33mGestureDetector[39m[33m:[39m ({ children }[33m:[39m { children[33m:[39m unknown }) [33m=>[39m children[33m,[39m
-     [90m 96 |[39m }))[33m;[39m[0m
 
       at warn (node_modules/react-native/Libraries/Utilities/warnOnce.js:27:11)
       at Object.warnOnce [as DrawerLayoutAndroid] (node_modules/react-native/index.js:47:5)
@@ -29,7 +6,7 @@ PASS src/features/creator/creator-screen.test.tsx
           at Function.assign (<anonymous>)
       at assign (test/setup.ts:93:43)
       at Object.require (test/render.tsx:4:1)
-      at Object.require (src/features/creator/creator-screen.test.tsx:8:1)
+      at Object.require (src/features/profile/profile-screen.test.tsx:11:1)
 
 PASS src/features/search/search-screen.test.tsx
   ● Console
@@ -54,6 +31,30 @@ PASS src/features/search/search-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/search/search-screen.test.tsx:8:1)
 
+PASS src/features/creator/creator-screen.test.tsx
+  ● Console
+
+    console.warn
+      DrawerLayoutAndroid is deprecated and will be removed in a future release. Use 'react-native-drawer-layout' instead. See https://reactnavigation.org/docs/drawer-layout/
+
+    [0m [90m 91 |[39m [90m// Gestures (swipes) aren't simulated in Jest: GestureDetector just draws its child. Swipe logic[39m
+     [90m 92 |[39m [90m// lives in plain functions that tests call directly.[39m
+    [31m[1m>[22m[39m[90m 93 |[39m jest[33m.[39mmock([32m'react-native-gesture-handler'[39m[33m,[39m () [33m=>[39m ({
+     [90m    |[39m                                           [31m[1m^[22m[39m
+     [90m 94 |[39m   [33m...[39mjest[33m.[39mrequireActual([32m'react-native-gesture-handler'[39m)[33m,[39m
+     [90m 95 |[39m   [33mGestureDetector[39m[33m:[39m ({ children }[33m:[39m { children[33m:[39m unknown }) [33m=>[39m children[33m,[39m
+     [90m 96 |[39m }))[33m;[39m[0m
+
+      at warn (node_modules/react-native/Libraries/Utilities/warnOnce.js:27:11)
+      at Object.warnOnce [as DrawerLayoutAndroid] (node_modules/react-native/index.js:47:5)
+      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/mocks/gestureComponents.js:9:25)
+      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/index.js:92:31)
+          at Function.assign (<anonymous>)
+      at assign (test/setup.ts:93:43)
+      at Object.require (test/render.tsx:4:1)
+      at Object.require (src/features/creator/creator-screen.test.tsx:8:1)
+
+PASS test/design-rules.test.ts
 PASS src/features/saves/saves-screen.test.tsx
   ● Console
 
@@ -77,7 +78,6 @@ PASS src/features/saves/saves-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/saves/saves-screen.test.tsx:9:1)
 
-PASS test/design-rules.test.ts
 PASS src/features/auth/sign-in-screen.test.tsx
   ● Console
 
@@ -124,6 +124,8 @@ PASS src/features/subscribe/subscribe-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/subscribe/subscribe-screen.test.tsx:9:1)
 
+PASS src/features/create/library-gallery.test.tsx
+PASS src/features/create/upload-status.test.tsx
 PASS src/features/creator/follow-flow.test.tsx
   ● Console
 
@@ -147,9 +149,8 @@ PASS src/features/creator/follow-flow.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/creator/follow-flow.test.tsx:9:1)
 
-PASS src/features/create/library-gallery.test.tsx
 PASS src/lib/chapters.test.ts
-PASS src/features/create/upload-status.test.tsx
+PASS src/lib/ingredients.test.ts
 PASS src/ui/primitives/sheet.test.tsx
 PASS src/features/profile/edit-profile-sheet.test.tsx
   ● Console
@@ -174,9 +175,8 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
-PASS src/lib/ingredients.test.ts
-PASS src/features/create/use-video-library.test.ts
 PASS src/features/create/draft-upload.test.ts
+PASS src/features/create/use-video-library.test.ts
 PASS src/data/recipes.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/ui/optical.test.ts
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts
 Test Suites: 30 passed, 30 total
 Tests:       299 passed, 299 total
 Snapshots:   0 total
-Time:        22.639 s
+Time:        34.914 s
 Ran all test suites.
