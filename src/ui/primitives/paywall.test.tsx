@@ -42,13 +42,13 @@ describe('Paywall carried over from a Home card', () => {
     );
     const words = screen.getByText('Subscribe for more');
     // The words' layer is fully opaque from the first frame.
-    let node: { props: { style?: unknown }; parent: unknown } | null = words as never;
+    type Node = { props: { style?: unknown }; parent: Node | null };
+    let node: Node | null = words as unknown as Node;
     let opacity: number | undefined;
     while (node && opacity === undefined) {
-      const style = StyleSheet.flatten(node.props.style as never) as
-        { opacity?: number } | undefined;
+      const style = StyleSheet.flatten(node.props.style as never) as { opacity?: number } | null;
       if (typeof style?.opacity === 'number') opacity = style.opacity;
-      node = node.parent as typeof node;
+      node = node.parent;
     }
     expect(opacity).toBe(1);
   });
