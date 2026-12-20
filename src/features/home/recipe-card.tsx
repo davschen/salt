@@ -19,6 +19,8 @@ import { UploadingCard } from './uploading-card';
 
 export type RecipeCardProps = {
   recipe: Recipe;
+  /** On screen: its video plays. Off screen it waits where it was. */
+  active?: boolean;
   muted: boolean;
   onToggleMute: () => void;
   onOpenCooks: () => void;
@@ -62,6 +64,7 @@ function FullCard(p: RecipeCardProps) {
             r.media.duration,
             r.intro,
           )[1]?.start ?? r.media.duration,
+        creator: r.creator.name,
         price: r.creator.price,
         onSubscribe: guard(() => router.push(`/subscribe/${r.creator.id}`)),
       };
@@ -77,7 +80,7 @@ function FullCard(p: RecipeCardProps) {
         <Pressable accessibilityRole="button" accessibilityLabel={`Open ${r.title}`}>
           <Link.AppleZoom>
             <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
-              <CardMedia media={r.media} playerRef={player} paid={paid} />
+              <CardMedia media={r.media} playerRef={player} paid={paid} active={p.active ?? true} />
               <View className="absolute inset-x-3 bottom-3 flex-row items-end justify-between">
                 <View className="flex-row gap-1.5">
                   {r.access === 'paid' ? (

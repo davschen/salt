@@ -37,10 +37,10 @@ import {
   ChapterBar,
   haptic,
   HeartBurst,
-  Icon,
   Menu,
   OnVideo,
   Paywall,
+  PlayBadge,
   SampleMedia,
   Swap,
   Text,
@@ -156,7 +156,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
     <>
       <OnVideo>
         <View className="flex-1 bg-background">
-          {/* Tap the left third for the chapter before, the right third for the next one, and the
+          {/* Tap the left fifth for the chapter before, the right fifth for the next one, and the
               middle to pause or play. */}
           <Pressable
             accessibilityRole="button"
@@ -170,10 +170,10 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
             }
             onPress={(e) => {
               const x = e.nativeEvent.locationX;
-              if (x < width / 3) {
+              if (x < width / 5) {
                 haptic('select');
                 chapterBack();
-              } else if (x > (width * 2) / 3) {
+              } else if (x > (width * 4) / 5) {
                 haptic('select');
                 chapterOn();
               } else {
@@ -202,13 +202,9 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
               <SampleMedia hue={recipe.media.hue} />
             )}
           </Pressable>
-          {!clip.playing && !gated ? (
-            <View pointerEvents="none" className="absolute inset-x-0 top-[34%] items-center">
-              <View className="h-14 w-14 items-center justify-center rounded-full bg-scrim/40">
-                <Icon icon={Play} size={28} filled />
-              </View>
-            </View>
-          ) : null}
+          <View pointerEvents="none" className="absolute inset-x-0 top-[34%] items-center">
+            <PlayBadge visible={!clip.playing && !gated} />
+          </View>
           <LinearGradient
             pointerEvents="none"
             colors={[`${scrim}00`, `${scrim}B3`, `${scrim}F0`]}
@@ -375,7 +371,13 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
             </>
           )}
 
-          {gated ? <Paywall price={recipe.creator.price} onSubscribe={subscribe} /> : null}
+          {gated ? (
+            <Paywall
+              creator={recipe.creator.name}
+              price={recipe.creator.price}
+              onSubscribe={subscribe}
+            />
+          ) : null}
         </View>
       </OnVideo>
 

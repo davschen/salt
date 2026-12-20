@@ -21,6 +21,9 @@ const List = Animated.createAnimatedComponent(
  * claw over the serif title and a line), which hands over to a banner pinned under the top bar
  * while you're in that section. Full-bleed recipe cards, ending in "Make the next one".
  */
+/** A card counts as on screen when at least half of it shows. */
+const VISIBLE = { itemVisiblePercentThreshold: 50 };
+
 export function HomeScreen() {
   const router = useRouter();
   const { data } = useFeed();
@@ -59,6 +62,15 @@ export function HomeScreen() {
     for (const r of section.data) y += heights[r.id] ?? width * 1.25 + 190;
   }
 
+  // The cards mostly on screen (their videos play; the rest wait). One unchanging callback for
+  // the list, so it lives in state.
+  const [onScreen, setOnScreen] = useState<string[]>([]);
+  const [onViewable] = useState(
+    () =>
+      ({ viewableItems }: { viewableItems: { item?: { id?: string } | null }[] }) =>
+        setOnScreen(viewableItems.flatMap((v) => (v.item?.id ? [v.item.id] : []))),
+  );
+
   return (
     <View className="flex-1 bg-background">
       <TopBar onNew={newRecipe} onSearch={() => router.push('/search')} lined={scrolled} />
@@ -74,6 +86,11 @@ export function HomeScreen() {
               setScrolled(e.nativeEvent.contentOffset.y > 0),
           })}
           scrollEventThrottle={16}
+          // Like Instagram: cards about a screen away are let go, so a video starts over from
+          // the top when you come back to it; nearer ones stay loaded, waiting, until on screen.
+          windowSize={3}
+          viewabilityConfig={VISIBLE}
+          onViewableItemsChanged={onViewable}
           renderSectionHeader={({ section }) => (
             <SectionHead
               title={section.title}
@@ -89,6 +106,8 @@ export function HomeScreen() {
             <View className="pb-12" onLayout={(e) => measure(item.id)(e.nativeEvent.layout.height)}>
               <RecipeCard
                 recipe={item}
+                // Only a card mostly on screen plays its video.
+                active={onScreen.includes(item.id)}
                 muted={muted}
                 onToggleMute={() => setMuted((m) => !m)}
                 onOpenCooks={() => setCooksFor(item)}

@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { VideoView } from 'expo-video';
-import { Camera, FileText, Play, Volume2, VolumeX, X } from 'lucide-react-native';
+import { Camera, FileText, Volume2, VolumeX, X } from 'lucide-react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
@@ -19,9 +19,9 @@ import {
   ChapterBar,
   Divider,
   haptic,
-  Icon,
   NativeIconButton,
   OnVideo,
+  PlayBadge,
   SampleMedia,
   Swap,
   Text,
@@ -187,15 +187,9 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                     {video(clipB)}
                   </Animated.View>
                 </Pressable>
-                {!front.playing ? (
-                  <View
-                    pointerEvents="none"
-                    className="absolute inset-0 items-center justify-center">
-                    <View className="h-14 w-14 items-center justify-center rounded-full bg-scrim/40">
-                      <Icon icon={Play} size={28} filled />
-                    </View>
-                  </View>
-                ) : null}
+                <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
+                  <PlayBadge visible={!front.playing} />
+                </View>
                 {/* Where you are in this step, bottom left. */}
                 <View
                   pointerEvents="none"

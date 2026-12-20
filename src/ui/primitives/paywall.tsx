@@ -13,7 +13,16 @@ const AnimatedBlur = Animated.createAnimatedComponent(BlurView);
  * the video blurs heavily and dims as it stops (no play button), then says it's paid and
  * offers to subscribe at the creator's price. Always on-video colours.
  */
-export function Paywall({ price, onSubscribe }: { price: number; onSubscribe: () => void }) {
+export function Paywall({
+  creator,
+  price,
+  onSubscribe,
+}: {
+  /** The creator's name, as shown on their page. */
+  creator: string;
+  price: number;
+  onSubscribe: () => void;
+}) {
   // 0 to 1 as the video blurs and dims; the words follow in the last part.
   const [shown] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -39,22 +48,23 @@ export function Paywall({ price, onSubscribe }: { price: number; onSubscribe: ()
         />
         <Animated.View
           accessibilityViewIsModal
-          className="flex-1 items-center justify-center gap-2 px-8"
+          className="flex-1 items-center justify-center gap-6 px-8"
           style={{
             opacity: shown.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 0, 1] }),
             transform: [
               { translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) },
             ],
           }}>
-          <Text variant="title" className="text-center">
-            This video is paid
-          </Text>
-          <Text tone="muted" className="text-center">
-            Subscribe to see more
-          </Text>
-          <View className="pt-4">
-            <Button label={`Subscribe · $${price}/month`} onPress={onSubscribe} />
+          {/* The words sit close together (8), further from the button (24). */}
+          <View className="items-center gap-2">
+            <Text variant="title" className="text-center">
+              Subscribe to see more
+            </Text>
+            <Text tone="muted" className="text-center">
+              {`The full video is only available for paid subscribers of ${creator}.`}
+            </Text>
           </View>
+          <Button label={`Subscribe · $${price}/month`} onPress={onSubscribe} />
         </Animated.View>
       </View>
     </OnVideo>

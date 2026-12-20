@@ -14,12 +14,15 @@ export function CardMedia({
   media,
   playerRef,
   paid,
+  active = true,
 }: {
   media: Media;
+  /** On screen: plays. Off screen: waits where it was (it starts over once let go). */
+  active?: boolean;
   /** Holds the card's player, so opening the recipe can carry on from where it got to. */
   playerRef?: RefObject<VideoPlayer | null>;
   /** Locked: where the free intro ends, the creator's price, and how to subscribe. */
-  paid?: { at: number; price: number; onSubscribe: () => void };
+  paid?: { at: number; creator: string; price: number; onSubscribe: () => void };
 }) {
   return media.uri ? (
     <Looping
@@ -28,6 +31,7 @@ export function CardMedia({
       hue={media.hue}
       playerRef={playerRef}
       paid={paid}
+      active={active}
     />
   ) : (
     <SampleMedia hue={media.hue} />
@@ -40,12 +44,14 @@ function Looping({
   hue,
   playerRef,
   paid,
+  active,
 }: {
   uri: string;
+  active: boolean;
   poster?: string;
   hue: number;
   playerRef?: RefObject<VideoPlayer | null>;
-  paid?: { at: number; price: number; onSubscribe: () => void };
+  paid?: { at: number; creator: string; price: number; onSubscribe: () => void };
 }) {
   const [showing, setShowing] = useState(false);
   // Reached the paid mark: stopped, blurred, offering to subscribe.
@@ -55,8 +61,12 @@ function Looping({
     // Paid: no looping past the intro (the video someone not subscribed gets is the intro only).
     p.loop = !paid;
     if (paid) p.timeUpdateEventInterval = 0.25;
-    p.play();
   });
+  // Plays only while on screen (and not stopped at the paid mark).
+  useEffect(() => {
+    if (active && !walled) player.play();
+    else player.pause();
+  }, [active, walled, player]);
   useEventListener(player, 'timeUpdate', (e) => {
     if (paid && !walled && e.currentTime >= paid.at - 0.3) {
       player.pause();
@@ -87,7 +97,9 @@ function Looping({
           <Thumb poster={poster} hue={hue} />
         </View>
       )}
-      {paid && walled ? <Paywall price={paid.price} onSubscribe={paid.onSubscribe} /> : null}
+      {paid && walled ? (
+        <Paywall creator={paid.creator} price={paid.price} onSubscribe={paid.onSubscribe} />
+      ) : null}
     </>
   );
 }

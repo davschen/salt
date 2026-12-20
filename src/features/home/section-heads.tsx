@@ -23,24 +23,27 @@ const CAPS_DROP = 4;
 /** How far the head scrolls while its claw shrinks into the banner's (before the title lands). */
 const CLAW_RIDE = 90;
 
+/** How sharp the settle is: higher eases out harder, with a longer, flatter tail. */
+const TAIL = 4;
+
 /**
- * Scroll-driven, eased: maps `scrollY` from `a` to `b` onto `from` to `to` along a curve that
- * leaves at `lead` times the straight line's speed (1 keeps pace with something that was
- * following the scroll; 0 starts gently) and always settles gently into `to`. Clamped.
+ * Scroll-driven, eased: maps `scrollY` from `a` to `b` onto `from` to `to`. It leaves at `lead`
+ * times the straight line's speed (keep pace with something that was riding the scroll, or 2
+ * for a brisk start) and settles into `to` along a long tail (`TAIL`). Clamped.
+ * f(t) = 1 - (1 - t)^TAIL (1 + (TAIL - lead) t): f'(0) = lead, flat at 1, never backs up.
  */
 function eased(
   scrollY: Animated.Value,
   [a, b]: [number, number],
   [from, to]: [number, number],
-  lead = 0,
+  lead = 2,
 ) {
-  const steps = 12;
+  const steps = 24;
   const inputRange: number[] = [];
   const outputRange: number[] = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
-    // Hermite: starts at slope `lead`, ends at slope 0.
-    const f = (t ** 3 - 2 * t ** 2 + t) * lead + (-2 * t ** 3 + 3 * t ** 2);
+    const f = 1 - (1 - t) ** TAIL * (1 + (TAIL - lead) * t);
     inputRange.push(a + (b - a) * t);
     outputRange.push(from + (to - from) * f);
   }

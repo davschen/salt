@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-20 (Claude): Home: only cards at least half on screen play (`onViewableItemsChanged`, `active` prop); `windowSize={3}` lets cards about a screen away unmount, so their video starts over (Instagram-style); paid cards no longer hit the paywall off screen. Player tap zones now fifths. `PlayBadge` in `@/ui` (player, cook): disc then glyph come into focus on pause, reverse on play. Blur is now `filter: blur` on the content itself (RN 0.88 iOS; `blurBy` in swap.tsx), so Swap and PlayBadge blur only their own drawing, never the video behind (the old BlurView overlay drew a blurred rectangle). Salt Picks easing: `1 - (1-t)^4 (1 + (4-lead) t)`, long tail. Paywall copy: title "Subscribe to see more", line "The full video is only available for paid subscribers of <creator>." (8 between, 24 to the button). Open: an icon above the paywall words (owner choosing).
+
 - 2026-12-20 (Claude): Paywall fix: a non-subscriber's video is the intro only (Mux), which ends a moment before the paid mark, so the player just stopped (play icon). `useClip` now reports `ended`; the player is gated at the mark (-0.3 s) or when the video ends. Paywall moved to `@/ui` (`Paywall({ price, onSubscribe })`, wraps OnVideo). Home cards for locked recipes play the intro once (no loop), then show the same paywall.
 
 - 2026-12-20 (Claude): Salt Picks head-to-banner timing: every part eases in (`eased()` Hermite curves, leaving at scroll speed where it was riding along, settling at slope 0); the title starts 24 after the claw (`TITLE_LAG`) and lands last.

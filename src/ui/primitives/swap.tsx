@@ -1,14 +1,15 @@
-import { BlurView } from 'expo-blur';
 import { useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, LayoutAnimation, View } from 'react-native';
+import { AccessibilityInfo, Animated, LayoutAnimation, Platform, View } from 'react-native';
 
-const AnimatedBlur = Animated.createAnimatedComponent(BlurView);
+/** Blurs a view's own drawing (its words), never what's behind it. Not on the web. */
+export const blurBy = (radius: Animated.AnimatedInterpolation<number>) =>
+  Platform.OS === 'web' ? {} : { filter: [{ blur: radius }] };
 
 /**
  * Swaps what it shows when `value` changes: the old content blurs, fades and slides out to one
  * side while the new one comes in from the other (from the right when `value` goes up). Reduce
  * Motion just swaps. A change in height (more or fewer lines) glides, moving what's around it.
- * Drawn for on-video screens (the blur is dark).
+ * Only the content blurs, not the video or anything else behind it.
  */
 export function Swap({
   value,
@@ -61,19 +62,13 @@ export function Swap({
         className={fill ? 'flex-1' : undefined}
         style={{
           opacity: away.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+          ...blurBy(away.interpolate({ inputRange: [0, 1], outputRange: [0, 8] })),
           transform: [
             { translateX: swap.interpolate({ inputRange: [-1, 1], outputRange: [-24, 24] }) },
           ],
         }}>
         {render(shown)}
       </Animated.View>
-      <AnimatedBlur
-        pointerEvents="none"
-        tint="dark"
-        intensity={away.interpolate({ inputRange: [0, 1], outputRange: [0, 24] })}
-        // Gone when settled: some platforms tint a blur even at no intensity.
-        style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: away }}
-      />
     </View>
   );
 }
