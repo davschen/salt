@@ -120,7 +120,7 @@ PASS src/features/subscribe/subscribe-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/subscribe/subscribe-screen.test.tsx:9:1)
 
-PASS src/features/create/library-gallery.test.tsx
+PASS src/lib/use-clip.test.tsx
 PASS src/features/creator/follow-flow.test.tsx
   ● Console
 
@@ -144,10 +144,11 @@ PASS src/features/creator/follow-flow.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/creator/follow-flow.test.tsx:9:1)
 
+PASS src/features/create/library-gallery.test.tsx
 PASS src/ui/primitives/button.test.tsx
-PASS src/lib/chapters.test.ts
 PASS src/features/create/upload-status.test.tsx
-PASS src/lib/use-clip.test.tsx
+PASS src/lib/chapters.test.ts
+PASS src/lib/ingredients.test.ts
 PASS src/ui/primitives/sheet.test.tsx
 PASS src/features/profile/edit-profile-sheet.test.tsx
   ● Console
@@ -172,12 +173,11 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
-PASS src/lib/ingredients.test.ts
 PASS src/ui/haptics.test.ts
 PASS src/features/create/draft-upload.test.ts
 PASS src/features/create/use-video-library.test.ts
+PASS src/ui/primitives/paywall.test.tsx
 PASS src/data/recipes.test.ts
-PASS src/features/recipe/paywall.test.tsx
 PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
@@ -194,7 +194,7 @@ PASS src/data/pending.test.ts
 
 
 Test Suites: 34 passed, 34 total
-Tests:       310 passed, 310 total
+Tests:       311 passed, 311 total
 Snapshots:   0 total
-Time:        23.931 s
+Time:        28.562 s
 Ran all test suites.
