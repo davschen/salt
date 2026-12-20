@@ -20,6 +20,7 @@ export function Paywall({
   price,
   onSubscribe,
   onPage,
+  already = false,
 }: {
   /** The creator: their name as on their page, and their picture if they have one. */
   creator: { name: string; photo?: string };
@@ -27,14 +28,16 @@ export function Paywall({
   onSubscribe: () => void;
   /** Opens the creator's page. */
   onPage: () => void;
+  /** Already up where the video came from (a Home card at its paid mark): no fade in again. */
+  already?: boolean;
 }) {
   // 0 to 1 as the video blurs and dims; the words follow in the last part.
-  const [shown] = useState(() => new Animated.Value(0));
+  const [shown] = useState(() => new Animated.Value(already ? 1 : 0));
   const still = useReducedMotion();
   useEffect(() => {
-    if (still) shown.setValue(1);
+    if (still || already) shown.setValue(1);
     else Animated.timing(shown, { toValue: 1, duration: 600, useNativeDriver: false }).start();
-  }, [shown, still]);
+  }, [shown, still, already]);
 
   return (
     <OnVideo>

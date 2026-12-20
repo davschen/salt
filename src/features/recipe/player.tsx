@@ -99,6 +99,8 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
   // At the paid mark. Someone not subscribed gets the intro only, which can end a moment
   // before the mark, so its end counts too.
   const gated = locked && (clip.time >= previewEnd - 0.3 || clip.ended);
+  // Opened from a Home card already at its paid mark: the blur carries over, no fade in again.
+  const [arrivedGated] = useState(gated && Boolean(handed?.player));
 
   // Only the page on screen plays: pause when swiped away, play again when back.
   const [wasActive, setWasActive] = useState(active);
@@ -389,6 +391,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
 
           {gated ? (
             <Paywall
+              already={arrivedGated}
               creator={recipe.creator}
               price={recipe.creator.price}
               onSubscribe={subscribe}

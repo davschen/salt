@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { Paywall } from './paywall';
@@ -25,5 +26,30 @@ describe('Paywall', () => {
     expect(onSubscribe).toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'Go to page' }));
     expect(onPage).toHaveBeenCalled();
+  });
+});
+
+describe('Paywall carried over from a Home card', () => {
+  it('starts fully shown, with no fade in', async () => {
+    await render(
+      <Paywall
+        already
+        creator={{ name: 'Kenji' }}
+        price={6}
+        onSubscribe={() => {}}
+        onPage={() => {}}
+      />,
+    );
+    const words = screen.getByText('Subscribe for more');
+    // The words' layer is fully opaque from the first frame.
+    let node: { props: { style?: unknown }; parent: unknown } | null = words as never;
+    let opacity: number | undefined;
+    while (node && opacity === undefined) {
+      const style = StyleSheet.flatten(node.props.style as never) as
+        { opacity?: number } | undefined;
+      if (typeof style?.opacity === 'number') opacity = style.opacity;
+      node = node.parent as typeof node;
+    }
+    expect(opacity).toBe(1);
   });
 });
