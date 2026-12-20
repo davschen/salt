@@ -2,6 +2,7 @@ import { BlurView } from 'expo-blur';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, View } from 'react-native';
 
+import { Avatar } from './avatar';
 import { Button } from './button';
 import { OnVideo } from './on-video';
 import { Text } from './text';
@@ -17,11 +18,14 @@ export function Paywall({
   creator,
   price,
   onSubscribe,
+  onPage,
 }: {
-  /** The creator's name, as shown on their page. */
-  creator: string;
+  /** The creator: their name as on their page, and their picture if they have one. */
+  creator: { name: string; photo?: string };
   price: number;
   onSubscribe: () => void;
+  /** Opens the creator's page. */
+  onPage: () => void;
 }) {
   // 0 to 1 as the video blurs and dims; the words follow in the last part.
   const [shown] = useState(() => new Animated.Value(0));
@@ -55,16 +59,20 @@ export function Paywall({
               { translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) },
             ],
           }}>
-          {/* The words sit close together (8), further from the button (24). */}
+          <Avatar name={creator.name} photo={creator.photo} size="lg" />
+          {/* The words sit close together (8), further from the picture and buttons (24). */}
           <View className="items-center gap-2">
             <Text variant="title" className="text-center">
-              Subscribe to see more
+              Subscribe for more
             </Text>
             <Text tone="muted" className="text-center">
-              {`The full video is only available for paid subscribers of ${creator}.`}
+              {`The full video is only available for paid subscribers of ${creator.name}.`}
             </Text>
           </View>
-          <Button label={`Subscribe · $${price}/month`} onPress={onSubscribe} />
+          <View className="flex-row gap-2">
+            <Button variant="secondary" label="Go to page" onPress={onPage} />
+            <Button label={`Subscribe · $${price}/month`} onPress={onSubscribe} />
+          </View>
         </Animated.View>
       </View>
     </OnVideo>

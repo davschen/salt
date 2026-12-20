@@ -94,7 +94,8 @@ describe('Profile', () => {
 
   it('edits your name from the ⋯ menu', async () => {
     await renderRoutes(routes);
-    await fireEvent.press(await screen.findByRole('button', { name: 'More' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Profile options' }));
+    expect(screen.getByRole('menuitem', { name: 'Upload profile picture' })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('menuitem', { name: 'Edit profile' }));
     await fireEvent.changeText(screen.getByLabelText('Name'), 'Dana');
     await act(async () => {
@@ -167,7 +168,7 @@ describe('Profile', () => {
       .spyOn(Share, 'share')
       .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
     await renderRoutes(routes);
-    await fireEvent.press(await screen.findByRole('button', { name: 'More' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Profile options' }));
     expect(screen.getByRole('menuitem', { name: 'Edit profile' })).toBeOnTheScreen();
     expect(screen.getByRole('menuitem', { name: 'Share profile' })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('menuitem', { name: 'Share profile' }));

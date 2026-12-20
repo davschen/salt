@@ -389,9 +389,10 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
 
           {gated ? (
             <Paywall
-              creator={recipe.creator.name}
+              creator={recipe.creator}
               price={recipe.creator.price}
               onSubscribe={subscribe}
+              onPage={() => router.push(`/creator/${recipe.creator.id}`)}
             />
           ) : null}
         </View>

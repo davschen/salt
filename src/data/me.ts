@@ -52,6 +52,8 @@ type MeActions = {
   renameFolder: (folderId: string, name: string) => Promise<void>;
   /** Changes your name and bio. */
   updateProfile: (name: string, bio: string) => Promise<void>;
+  /** Uploads a picked image as your profile picture (square, from the photo picker). */
+  setPhoto: (uri: string, type?: string) => Promise<void>;
   /**
    * Deletes your account for good: ends your subscriptions and your subscribers', removes your
    * recipes and videos, then signs you out.
@@ -247,6 +249,24 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     set({ name: clean.name });
     queryClient.setQueryData(['creator', get().id], (c: object | undefined) =>
       c ? { ...c, ...clean } : c,
+    );
+    if (live) void queryClient.invalidateQueries();
+  },
+  setPhoto: async (uri, type = 'image/jpeg') => {
+    let photo = uri;
+    if (live) {
+      // Your own folder in the public avatars bucket; a new name each time, so no stale cache.
+      const ext = type.split('/')[1] ?? 'jpg';
+      const path = `${get().id}/${Date.now()}.${ext}`;
+      const body = await (await fetch(uri)).arrayBuffer();
+      const up = await db().storage.from('avatars').upload(path, body, { contentType: type });
+      if (up.error) throw up.error;
+      photo = db().storage.from('avatars').getPublicUrl(path).data.publicUrl;
+      const { error } = await db().from('profiles').update({ photo_url: photo }).eq('id', get().id);
+      if (error) throw error;
+    }
+    queryClient.setQueryData(['creator', get().id], (c: object | undefined) =>
+      c ? { ...c, photo } : c,
     );
     if (live) void queryClient.invalidateQueries();
   },

@@ -37,7 +37,7 @@ export function Menu({ items, top = 52, variant = 'secondary', label = 'More' }:
         <IconButton
           icon={Ellipsis}
           label={label}
-          variant={variant}
+          variant={variant === 'native' ? 'secondary' : variant}
           accessibilityState={{ expanded: open }}
           onPress={() => setOpen(true)}
         />

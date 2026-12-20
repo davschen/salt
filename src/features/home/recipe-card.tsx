@@ -76,8 +76,9 @@ function FullCard(p: RecipeCardProps) {
             r.media.duration,
             r.intro,
           )[1]?.start ?? r.media.duration,
-        creator: r.creator.name,
+        creator: r.creator,
         price: r.creator.price,
+        onPage: () => router.push(`/creator/${r.creator.id}`),
         onSubscribe: guard(() => router.push(`/subscribe/${r.creator.id}`)),
       };
   const open = () => {

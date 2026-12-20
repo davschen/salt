@@ -2,6 +2,10 @@ import { Button, Host, Image, Menu as NativeMenu } from '@expo/ui/swift-ui';
 import {
   accessibilityLabel,
   background,
+  buttonBorderShape,
+  buttonStyle,
+  controlSize,
+  labelStyle,
   clipShape,
   contentShape,
   foregroundStyle,
@@ -12,6 +16,7 @@ import {
   shapes,
 } from '@expo/ui/swift-ui/modifiers';
 import { useAssets } from 'expo-asset';
+import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import type { ComponentProps } from 'react';
 import { useCSSVariable } from 'uniwind';
 
@@ -55,18 +60,39 @@ export function Menu({ items, variant = 'secondary', label = 'More' }: MenuProps
     />
   ) : undefined;
 
+  const options = items.map((item) => (
+    <Button
+      key={item.label}
+      role={item.tone === 'danger' ? 'destructive' : 'default'}
+      systemImage={item.symbol as ComponentProps<typeof Button>['systemImage']}
+      label={item.label}
+      onPress={item.onPress}
+    />
+  ));
+
+  // The system's own round button with the ellipsis symbol (glass on iOS 26).
+  if (variant === 'native')
+    return (
+      <Host matchContents>
+        <NativeMenu
+          label={label}
+          systemImage="ellipsis"
+          modifiers={[
+            buttonStyle(isLiquidGlassAvailable() ? 'glass' : 'bordered'),
+            buttonBorderShape('circle'),
+            labelStyle('iconOnly'),
+            controlSize('large'),
+            accessibilityLabel(label),
+          ]}>
+          {options}
+        </NativeMenu>
+      </Host>
+    );
+
   return (
     <Host matchContents>
       <NativeMenu modifiers={[accessibilityLabel(label)]} label={glyph ?? label}>
-        {items.map((item) => (
-          <Button
-            key={item.label}
-            role={item.tone === 'danger' ? 'destructive' : 'default'}
-            systemImage={item.symbol as ComponentProps<typeof Button>['systemImage']}
-            label={item.label}
-            onPress={item.onPress}
-          />
-        ))}
+        {options}
       </NativeMenu>
     </Host>
   );

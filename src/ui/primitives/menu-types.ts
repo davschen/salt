@@ -21,9 +21,10 @@ export type MenuProps = {
   /** Android and web only: how far below the top safe-area edge the menu opens (default 52). */
   top?: number;
   /**
-   * How the ⋯ looks: `secondary` (or `plain`, `glass`) like IconButton, or `rail`, a bare 28
-   * glyph in a 44 target with a shadow, for the side rail over video.
+   * How the ⋯ looks: `secondary` (or `plain`, `glass`) like IconButton; `rail`, a bare 28
+   * glyph in a 44 target with a shadow, for the side rail over video; or `native`, the system's
+   * own round button (Liquid Glass on iOS 26; secondary elsewhere).
    */
-  variant?: IconButtonVariant | 'rail';
+  variant?: IconButtonVariant | 'rail' | 'native';
   label?: string;
 };

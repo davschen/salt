@@ -1,11 +1,20 @@
+import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { Check, Contrast, Heart, Moon, Plus, Sun, Wallet } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, ScrollView, Share, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useCreator, useCreatorRecipes, useMe, usePendingUpload, type Recipe } from '@/data';
+import {
+  errorText,
+  logEvent,
+  useCreator,
+  useCreatorRecipes,
+  useMe,
+  usePendingUpload,
+  type Recipe,
+} from '@/data';
 import { useAppearance } from '@/lib/appearance';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
 import {
@@ -13,6 +22,7 @@ import {
   Button,
   ConfirmButton,
   Divider,
+  haptic,
   Icon,
   OnVideo,
   ProgressBar,
@@ -46,6 +56,7 @@ export function ProfileScreen() {
   const subscriptions = useMe((m) => m.subscriptions);
   const signOut = useMe((m) => m.signOut);
   const deleteAccount = useMe((m) => m.deleteAccount);
+  const setPhoto = useMe((m) => m.setPhoto);
   const { data: recipes = [] } = useCreatorRecipes(myId);
   const { data: mine } = useCreator(myId);
   const [appearance, setAppearance] = useAppearance();
@@ -64,6 +75,24 @@ export function ProfileScreen() {
   }
 
   const earned = `$${Math.round(earningsThisMonth(mine))}`;
+  // A square crop from the photo library, uploaded as your picture.
+  const pickPhoto = async () => {
+    const picked = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+    const asset = picked.canceled ? null : picked.assets[0];
+    if (!asset) return;
+    try {
+      await setPhoto(asset.uri, asset.mimeType ?? 'image/jpeg');
+      haptic('success');
+    } catch (e) {
+      logEvent('error', 'profile', `photo upload failed: ${errorText(e)}`);
+      Alert.alert('Couldn’t upload your picture', 'Check your connection and try again.');
+    }
+  };
   const joined = mine?.joined
     ? new Date(mine.joined).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
     : null;
@@ -79,11 +108,13 @@ export function ProfileScreen() {
         }}>
         {/* Centred, like a creator's page: 20 between groups, 8 within. */}
         <View className="items-center gap-5 px-5 pb-5">
-          {/* The ⋯ sits on the photo's corner, like a badge. */}
+          {/* The ⋯ (the system's own button) sits on the photo's corner, its bottom on the
+              photo's bottom edge. */}
           <View>
-            <Avatar name={name} size="xl" />
-            <View className="absolute -right-1 -bottom-1">
+            <Avatar name={name} size="xl" photo={mine?.photo} />
+            <View className="absolute right-0 bottom-0">
               <ProfileMenu
+                onPhoto={() => void pickPhoto()}
                 onEdit={() => setEditing(true)}
                 onShare={() =>
                   void Share.share({
