@@ -5,7 +5,17 @@ import { AccessibilityInfo, Animated, Easing, Pressable, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCreator, useCreatorRecipes, useMe, type Recipe } from '@/data';
-import { Avatar, Button, ConfirmButton, Divider, Icon, NativeIconButton, OnVideo, Text, Thumb } from '@/ui';
+import {
+  Avatar,
+  Button,
+  ConfirmButton,
+  Divider,
+  Icon,
+  NativeIconButton,
+  OnVideo,
+  Text,
+  Thumb,
+} from '@/ui';
 
 /** A year costs eight months: annual plans mean one card fee instead of twelve, and fans stay. */
 const YEAR_IN_MONTHS = 8;
