@@ -90,7 +90,10 @@ PASS src/features/creator/follow-flow.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/creator/follow-flow.test.tsx:9:1)
 
+PASS src/lib/use-clip.test.tsx
 PASS src/ui/primitives/sheet.test.tsx
+PASS src/lib/ingredients.test.ts
+PASS src/features/create/draft-upload.test.ts
 PASS src/features/profile/edit-profile-sheet.test.tsx
   ● Console
 
@@ -114,9 +117,6 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
-PASS src/lib/ingredients.test.ts
-PASS src/lib/use-clip.test.tsx
-PASS src/features/create/draft-upload.test.ts
 PASS src/features/create/use-video-library.test.ts
 PASS src/data/recipes.test.ts
 PASS src/features/recipe/paywall.test.tsx
@@ -194,7 +194,7 @@ PASS src/data/pending.test.ts
 
 
 Test Suites: 32 passed, 32 total
-Tests:       301 passed, 301 total
+Tests:       303 passed, 303 total
 Snapshots:   0 total
-Time:        24.459 s
+Time:        21.801 s
 Ran all test suites.
