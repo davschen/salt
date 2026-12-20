@@ -35,8 +35,13 @@ export function HomeScreen() {
   const [onScreen, setOnScreen] = useState<string | null>(null);
   const [viewability] = useState(() => ({
     viewabilityConfig: { itemVisiblePercentThreshold: 60 },
-    onViewableItemsChanged: ({ viewableItems }: { viewableItems: { key: string }[] }) =>
-      setOnScreen(viewableItems[0]?.key ?? null),
+    // Section heads count as items here too: only recipes can play.
+    onViewableItemsChanged: ({ viewableItems }: { viewableItems: { item?: { id?: string } }[] }) =>
+      setOnScreen((now) => {
+        const ids = viewableItems.flatMap((v) => (v.item?.id ? [v.item.id] : []));
+        // Keep the one playing while it's still on screen, so nothing jumps between two.
+        return now && ids.includes(now) ? now : (ids[0] ?? null);
+      }),
   }));
   const { width } = useWindowDimensions();
   const measure = (key: string) => (h: number) =>

@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-19 (Claude): Fix: Home videos flickered and restarted. Off-screen cards now pause (player stays loaded) instead of unmounting, and section heads no longer count as the on-screen item.
+
 - 2026-12-19 (Claude): Home section heads (owner's design): centred, claw 96, 8 between claw, title and line. The title shrinks and drifts into the banner; the banner claw fades in once it lands. Native not yet seen on device. Prototype `prototypes/home` still shows the previous head.
 
 - 2026-12-19 (Claude): Accessibility pass: loading skeletons now have role progressbar; a11y checks added for collection cards and the Home error state (every screen now has one). Tidy: removed unused `uploaded()` from draft-store and the `GRID_GAP` export. Autonomous queue done.

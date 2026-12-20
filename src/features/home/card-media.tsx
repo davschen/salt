@@ -14,12 +14,17 @@ export function CardMedia({
   media: Media;
   /** Holds the card's player, so opening the recipe can carry on from where it got to. */
   playerRef?: RefObject<VideoPlayer | null>;
-  /** Off screen: just the still frame, with no player loaded (saves battery and data). */
+  /** Off screen: paused where it got to (the player stays loaded, so it never restarts). */
   playing?: boolean;
 }) {
-  if (media.uri && !playing) return <Thumb poster={media.poster} hue={media.hue} />;
   return media.uri ? (
-    <Looping uri={media.uri} poster={media.poster} hue={media.hue} playerRef={playerRef} />
+    <Looping
+      uri={media.uri}
+      poster={media.poster}
+      hue={media.hue}
+      playerRef={playerRef}
+      playing={playing}
+    />
   ) : (
     <SampleMedia hue={media.hue} />
   );
@@ -30,8 +35,10 @@ function Looping({
   poster,
   hue,
   playerRef,
+  playing,
 }: {
   uri: string;
+  playing: boolean;
   poster?: string;
   hue: number;
   playerRef?: RefObject<VideoPlayer | null>;
@@ -40,8 +47,11 @@ function Looping({
   const player = useVideoPlayer(uri, (p) => {
     p.muted = true;
     p.loop = true;
-    p.play();
   });
+  useEffect(() => {
+    if (playing) player.play();
+    else player.pause();
+  }, [player, playing]);
   useEffect(() => {
     if (!playerRef) return;
     playerRef.current = player;
