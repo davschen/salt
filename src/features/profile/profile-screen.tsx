@@ -113,12 +113,11 @@ export function ProfileScreen() {
         {/* Centred, like a creator's page: 20 between groups, 8 within. */}
         <View className="items-center gap-5 px-5 pb-5">
           {/* The ⋯ (the system's own button) sits on the photo's edge like a badge: its centre
-              on the circle at the bottom right (45°), on the page colour so the photo doesn't
-              show through it. */}
+              on the circle at the bottom right (45°). */}
           <View>
             <Avatar name={name} size="xl" photo={mine?.photo} />
             <View
-              className="absolute items-center justify-center rounded-full bg-background"
+              className="absolute items-center justify-center"
               style={{ left: BADGE_AT, top: BADGE_AT, width: 48, height: 48 }}>
               <ProfileMenu
                 onPhoto={() => void pickPhoto()}
