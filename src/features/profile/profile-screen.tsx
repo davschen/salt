@@ -15,6 +15,7 @@ import {
   usePendingUpload,
   type Recipe,
 } from '@/data';
+import { goToGallery } from '@/lib/tab-motion';
 import { useAppearance } from '@/lib/appearance';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
 import {
@@ -154,7 +155,7 @@ export function ProfileScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="New recipe"
-            onPress={() => router.navigate('/gallery')}
+            onPress={() => goToGallery(router)}
             style={recipes.length ? { width: tile } : { flex: 1 }}>
             <View
               // Darker than the page in light mode; the lifted surface in dark (already reads well).

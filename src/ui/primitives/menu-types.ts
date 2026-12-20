@@ -23,8 +23,14 @@ export type MenuProps = {
   /**
    * How the ⋯ looks: `secondary` (or `plain`, `glass`) like IconButton; `rail`, a bare 28
    * glyph in a 44 target with a shadow, for the side rail over video; or `native`, the system's
-   * own round button (Liquid Glass on iOS 26; secondary elsewhere).
+   * own round button (secondary elsewhere).
    */
   variant?: IconButtonVariant | 'rail' | 'native';
+  /**
+   * `native` only: Liquid Glass (iOS 26). For floating controls; inside scrolling content the
+   * glass stayed put instead of moving with the page, so the default there is the system's
+   * bordered style.
+   */
+  glass?: boolean;
   label?: string;
 };

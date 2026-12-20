@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Animated, SectionList, useWindowDimensions, View } from 'react-native';
 
 import { useFeed, type Recipe } from '@/data';
+import { goToGallery } from '@/lib/tab-motion';
 import { Skeleton } from '@/ui';
 
 import { CookedSheet } from './cooked-sheet';
@@ -38,7 +39,7 @@ export function HomeScreen() {
     setHeights((all) => (all[key] === h ? all : { ...all, [key]: h }));
 
   const guard = useSignedIn();
-  const newRecipe = guard(() => router.navigate('/gallery'));
+  const newRecipe = guard(() => goToGallery(router));
   const sections = data
     ? [
         { title: 'Salt picks', subtitle: 'Chosen by us this week', data: data.picks },

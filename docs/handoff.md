@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-20 (Claude): Tab pages are rounded cards (55 corner, continuous) that drift 12 apart while swiping over a dark gap (`screenLayout` + `useTabAnimation`, like Instagram). + (Home and Profile) slides to the gallery: instant hop to Home, then a one-page animated jump (`goToGallery`, `useTabMotion` turns `animationEnabled` on briefly). Native ⋯ on Profile uses the bordered system style (glass stayed put inside scrolling content); `glass` prop on Menu for floating use.
+
 - 2026-12-20 (Claude): Native ⋯ (Menu `variant="native"`) now lives in a fixed 48 Host; with matchContents it reported a wide frame and drew centred under the profile photo.
 
 - 2026-12-20 (Claude): Code health pass (assessment: tidy, no refactor needed). Hygiene: `useReducedMotion()` in `@/ui` (cached, follows changes) replaces eight one-off async checks; `timecode` from `@/lib/chapters` replaces two copies; `iconInset` no longer exported; expo-device removed (budget 43).

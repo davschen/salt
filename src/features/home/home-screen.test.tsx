@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 
-import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, within, waitFor } from '@testing-library/react-native';
 
 import { ME, useMe, type Recipe } from '@/data';
 import { SAMPLE_RECIPES } from '@/data/sample';
@@ -197,7 +197,8 @@ describe('Home functionality', () => {
     const newRecipe = screen.getAllByRole('button', { name: 'New recipe' });
     expect(newRecipe).toHaveLength(2);
     await fireEvent.press(newRecipe[1]);
-    expect(screen).toHavePathname('/gallery');
+    // A hop to Home, then a one-page slide to the gallery.
+    await waitFor(() => expect(screen).toHavePathname('/gallery'));
   });
 
   it('opens the gallery from the Make the next one block', async () => {
@@ -206,7 +207,8 @@ describe('Home functionality', () => {
     await fireEvent.press(
       screen.getByRole('button', { name: 'Make the next one: start a new recipe' }),
     );
-    expect(screen).toHavePathname('/gallery');
+    // A hop to Home, then a one-page slide to the gallery.
+    await waitFor(() => expect(screen).toHavePathname('/gallery'));
   });
 
   it('opens search from the top bar', async () => {

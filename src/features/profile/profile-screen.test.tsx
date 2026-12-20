@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Share } from 'react-native';
 
 import { useMe } from '@/data';
@@ -58,7 +58,8 @@ describe('Profile', () => {
   it('opens the gallery from the New recipe tile', async () => {
     await renderRoutes(routes);
     await fireEvent.press(await screen.findByRole('button', { name: 'New recipe' }));
-    expect(screen).toHavePathname('/gallery');
+    // A hop to Home, then a one-page slide to the gallery.
+    await waitFor(() => expect(screen).toHavePathname('/gallery'));
   });
 
   it('opens Subscriptions and Earnings pages', async () => {

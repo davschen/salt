@@ -34,7 +34,7 @@ const ELLIPSIS = require('../../../assets/menu/ellipsis.png') as number;
 /** The system's large round button (glass on iOS 26). */
 const NATIVE_SIZE = 48;
 
-export function Menu({ items, variant = 'secondary', label = 'More' }: MenuProps) {
+export function Menu({ items, variant = 'secondary', label = 'More', glass = false }: MenuProps) {
   const [assets] = useAssets([ELLIPSIS]);
   const text = useCSSVariable('--color-text') as string;
   const onSecondary = useCSSVariable('--color-on-secondary') as string;
@@ -83,7 +83,7 @@ export function Menu({ items, variant = 'secondary', label = 'More' }: MenuProps
           label={label}
           systemImage="ellipsis"
           modifiers={[
-            buttonStyle(isLiquidGlassAvailable() ? 'glass' : 'bordered'),
+            buttonStyle(glass && isLiquidGlassAvailable() ? 'glass' : 'bordered'),
             buttonBorderShape('circle'),
             labelStyle('iconOnly'),
             controlSize('large'),
