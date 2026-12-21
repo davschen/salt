@@ -8,12 +8,12 @@ import { Avatar, Badge, haptic, Text, Thumb } from '@/ui';
 
 import { MEAL_LABEL, type Planned } from './entries';
 
-/** The text under a card's cover: the meal over two lines of title (empty days match it). */
-export const ENTRY_TEXT_HEIGHT = 80;
+/** The text under a card's cover: two lines of title (the meal is on the day's container). */
+export const ENTRY_TEXT_HEIGHT = 60;
 
 /**
- * A planned recipe: square cover, its meal, its title. Subscriber recipes carry the subscriber
- * look (gold border and meal, the creator's avatar on the cover); a locked one (subscription ended) is
+ * A planned recipe: square cover and title (the meal is shown by the day's container). Subscriber recipes carry the subscriber
+ * look (gold border, the creator's avatar on the cover); a locked one (subscription ended) is
  * dimmed under a lock and offers to resubscribe. Tap opens the recipe, or the drawer for
  * `onPress`; long press offers Move and Remove.
  */
@@ -71,14 +71,7 @@ export function EntryCard({
           </View>
         ) : null}
       </View>
-      <View style={{ height: ENTRY_TEXT_HEIGHT }} className="gap-0.5 px-2 pt-2">
-        <Text
-          variant="badge"
-          tone={subscriber && !locked ? 'subscriber' : 'subtle'}
-          className="uppercase"
-          numberOfLines={1}>
-          {entry.day ? MEAL_LABEL[entry.meal] : 'Anytime'}
-        </Text>
+      <View style={{ height: ENTRY_TEXT_HEIGHT }} className="justify-center px-2">
         <Text tone={locked ? 'subtle' : 'text'} numberOfLines={2}>
           {recipe.title}
         </Text>

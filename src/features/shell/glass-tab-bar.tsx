@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { slideTo } from '@/lib/tab-motion';
 import { CalendarPageGlyph, haptic, Icon } from '@/ui';
 
 const TABS: { name: string; label: string; icon: LucideIcon }[] = [
@@ -90,7 +91,8 @@ export function GlassTabBar({ state, navigateToTab, position }: MaterialTopTabBa
                 const key = state.routes[page]?.key;
                 if (!selected && key) {
                   haptic('select');
-                  navigateToTab(key);
+                  // Slide there, as a swipe would, instead of jumping.
+                  slideTo(() => navigateToTab(key));
                 }
               }}
               className="flex-1 items-center justify-center">

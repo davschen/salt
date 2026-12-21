@@ -10,6 +10,7 @@ import {
   daysBetween,
   dayNumber,
   monthStart,
+  MEALS,
   monthTitle,
   today,
   useMe,
@@ -20,7 +21,7 @@ import { useCalendarFlow } from '@/lib/calendar-flow';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
 import { Button, Divider, haptic, Segmented, Text } from '@/ui';
 
-import { onDay, usePlanned, type Planned } from './entries';
+import { MEAL_LABEL, onDay, usePlanned, type Planned } from './entries';
 import { EntryCard, ENTRY_TEXT_HEIGHT } from './entry-card';
 import { groceries, WINDOW_DAYS, type Window } from './grocery';
 import { GroceryHeader, GroceryLines } from './grocery-list';
@@ -34,8 +35,11 @@ const MONTHS_BEFORE = 12;
 const MONTHS_AFTER = 24;
 /** A month page's height: weekday initials and six weeks of 52-high days. */
 const MONTH_HEIGHT = 17 + 4 + 6 * 52;
-/** Page margin of the week view (its columns add 6 each side, for 20 to the cards). */
-const EDGE = 14;
+/** Inside the panel: the week view's margin (its columns add 6 each side). */
+const EDGE = 6;
+/** The calendar panel's distance from the screen's edges, and its border. */
+const PANEL_MARGIN = 12;
+const PANEL_BORDER = 1;
 /** How far the grocery lines fade out under the pinned header. */
 const FADE = 24;
 /** Each column's side padding (px-1.5). */
@@ -77,7 +81,11 @@ export function CalendarScreen() {
   const page = useCSSVariable('--color-background') as string | undefined;
   const days = useRef<FlatList<string>>(null);
   const months = useRef<MonthPagerHandle>(null);
-  const column = (width - EDGE * 2) / 3;
+  // The panel's inside width, shared by three day columns.
+  const inside = width - PANEL_MARGIN * 2 - PANEL_BORDER * 2;
+  const column = (inside - EDGE * 2) / 3;
+  // A card inside a day's container: the column less its gutters and the container's padding.
+  const card = column - GUTTER * 2 - 2 - PAD * 2 + ENTRY_TEXT_HEIGHT;
 
   const toToday = () => {
     setStart(now);
@@ -92,6 +100,7 @@ export function CalendarScreen() {
   const ahead = calendar.filter((e) => e.day && e.day >= now).length;
   const waiting = calendar.filter((e) => !e.day).length;
   const items = groceries(planned, now, WINDOW_DAYS[window]);
+  const height = dayHeight(planned, card);
 
   return (
     <View className="flex-1 bg-background">
@@ -116,14 +125,18 @@ export function CalendarScreen() {
           </Text>
         </View>
 
-        {/* 1: Week / Month */}
-        <View className="px-5 pb-5">
+        <Divider />
+
+        {/* Week / Month */}
+        <View className="px-5 pt-5 pb-5">
           <Segmented label="View" options={VIEWS} value={view} onChange={setView} />
         </View>
 
-        {/* 2: date header with Today, then the days */}
-        <View>
-          <View className="flex-row items-center justify-between gap-3 px-5 pb-3">
+        {/* The calendar itself, on its own rounded panel: date header with Today, then the days */}
+        <View
+          style={{ marginHorizontal: PANEL_MARGIN }}
+          className="overflow-hidden rounded-lg border border-surface-subtle bg-surface pb-3">
+          <View className="flex-row items-center justify-between gap-3 px-4 pt-4 pb-3">
             <Text variant="heading" accessibilityRole="header">
               {monthTitle(view === 'week' ? start : month)}
             </Text>
@@ -150,6 +163,7 @@ export function CalendarScreen() {
                 <DayColumn
                   day={day}
                   width={column}
+                  height={height}
                   today={day === now}
                   entries={onDay(planned, day)}
                 />
@@ -215,6 +229,9 @@ export function CalendarScreen() {
         </View>
 
         {/* The grocery list: its header (copied, pinned, once scrolled to the top), its lines */}
+        <View className="pt-6">
+          <Divider />
+        </View>
         <View onLayout={(e) => setGroceryAt(e.nativeEvent.layout.y)}>
           <GroceryHeader items={items} window={window} onWindow={setWindow} />
         </View>
@@ -240,19 +257,61 @@ export function CalendarScreen() {
   );
 }
 
-/** One day of the week view: its date and weekday, then its recipes in meal order. */
+/** Inside a day's container: padding, the meal label above its cards, and the gaps between. */
+const PAD = 6;
+const LABEL = 16 + 4;
+const CARD_GAP = 6;
+const MEAL_GAP = 10;
+/** A container grows to its day's recipes, up to this many cards tall; past that it scrolls. */
+const MOST_CARDS = 1.75;
+
+/** A day's recipes grouped by meal, in breakfast, lunch, dinner order. */
+const byMeal = (entries: Planned[]) =>
+  MEALS.map((meal) => ({ meal, entries: entries.filter((e) => e.meal === meal) })).filter(
+    (g) => g.entries.length,
+  );
+
+/** How tall a day's container needs to be to show all of it. */
+function naturalHeight(entries: Planned[], card: number) {
+  const groups = byMeal(entries);
+  if (!groups.length) return 0;
+  return (
+    PAD * 2 +
+    groups.reduce(
+      (h, g) => h + LABEL + g.entries.length * card + (g.entries.length - 1) * CARD_GAP,
+      0,
+    ) +
+    (groups.length - 1) * MEAL_GAP
+  );
+}
+
+/**
+ * The height every day's container shares: the tallest day's, between one card (so an empty day
+ * still reads as a slot) and 1.75 cards (past that, a day scrolls inside its container).
+ */
+export function dayHeight(planned: Planned[], card: number) {
+  const days = [...new Set(planned.flatMap((e) => (e.day ? [e.day] : [])))];
+  const tallest = Math.max(0, ...days.map((d) => naturalHeight(onDay(planned, d), card)));
+  const least = PAD * 2 + LABEL + card;
+  const most = PAD * 2 + LABEL + MOST_CARDS * card;
+  return Math.min(most, Math.max(least, tallest));
+}
+
+/** One day of the week view: its date and weekday, then a container with its meals. */
 function DayColumn({
   day,
   width,
+  height,
   today: isToday,
   entries,
 }: {
   day: string;
   width: number;
+  height: number;
   today: boolean;
   entries: Planned[];
 }) {
-  const card = width - GUTTER * 2;
+  const groups = byMeal(entries);
   return (
     <View style={{ width }} className="gap-2 px-1.5">
       <View className="h-8 flex-row items-center gap-1.5">
@@ -268,18 +327,37 @@ function DayColumn({
           {isToday ? 'Today' : weekday(day)}
         </Text>
       </View>
-      {entries.length ? (
-        entries.map((e) => <EntryCard key={e.id} entry={e} />)
-      ) : (
-        // As tall as a card, so an empty day reads as an open slot, not a gap.
-        <View
-          style={{ height: card + ENTRY_TEXT_HEIGHT }}
-          className="items-center justify-center rounded-md border border-secondary-subtle bg-secondary/40 px-2">
-          <Text variant="caption" tone="subtle" className="text-center">
-            Nothing planned
-          </Text>
-        </View>
-      )}
+      <View
+        style={{ height }}
+        className="overflow-hidden rounded-lg border border-secondary-subtle bg-secondary/40">
+        {groups.length ? (
+          <ScrollView
+            nestedScrollEnabled
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ padding: PAD, gap: MEAL_GAP }}>
+            {groups.map((g) => (
+              <View key={g.meal} style={{ gap: CARD_GAP }}>
+                <Text
+                  variant="badge"
+                  tone="subtle"
+                  className="uppercase"
+                  style={{ marginBottom: 4 - CARD_GAP }}>
+                  {MEAL_LABEL[g.meal]}
+                </Text>
+                {g.entries.map((e) => (
+                  <EntryCard key={e.id} entry={e} />
+                ))}
+              </View>
+            ))}
+          </ScrollView>
+        ) : (
+          <View className="flex-1 items-center justify-center px-2">
+            <Text variant="caption" tone="subtle" className="text-center">
+              Nothing planned
+            </Text>
+          </View>
+        )}
+      </View>
     </View>
   );
 }
@@ -305,7 +383,7 @@ function Month({
   const cells = Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i));
 
   return (
-    <View className="px-3.5">
+    <View className="px-2">
       <View className="flex-row">
         {cells.slice(0, 7).map((d) => (
           <Text key={d} variant="caption" tone="subtle" className="flex-1 text-center">

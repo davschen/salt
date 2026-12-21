@@ -12,7 +12,7 @@ test('calendar: week view, anytime and grocery list', async ({ page }, info) => 
   await check(page, info, 'calendar-month', errors);
 
   await page.getByText('Grocery list').scrollIntoViewIfNeeded();
-  await check(page, info, 'calendar-groceries', errors);
+  await check(page, info, 'calendar-groceries', errors, { background: false });
 });
 
 test('calendar: the drawer from Home shows where a recipe is planned', async ({ page }, info) => {
