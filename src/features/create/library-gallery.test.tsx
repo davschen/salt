@@ -47,6 +47,19 @@ describe('LibraryGallery', () => {
     expect(chooseOne).toHaveBeenCalled();
   });
 
+  it('starts the grid with a plus that opens the system picker', async () => {
+    const chooseOne = jest.fn();
+    await render(
+      <LibraryGallery
+        library={library('all', [video('a', 65)])}
+        onPick={jest.fn()}
+        onChooseOne={chooseOne}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Browse all videos' }));
+    expect(chooseOne).toHaveBeenCalled();
+  });
+
   it('with limited access shows only the picked videos and a Manage button', async () => {
     const lib = library('limited', [video('a', 65), video('b', 7)]);
     const pick = jest.fn();

@@ -47,7 +47,6 @@ export function CameraRollScreen({
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const library = useVideoLibrary(live && active);
-  const tile = useTileWidth(3);
   const close = onClose ?? (() => router.back());
   const choose = (clip: Clip) => {
     useDraft.getState().start(clip);
@@ -118,16 +117,7 @@ export function CameraRollScreen({
           </Text>
           <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
             <View className="flex-row flex-wrap gap-0.5">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Browse all videos"
-                onPress={browse}
-                style={{ width: tile }}>
-                {/* Size and centring live on a plain View: native ignores aspect ratio on a pressable. */}
-                <View className="aspect-[9/16] w-full items-center justify-center border border-surface-subtle bg-surface">
-                  <Icon icon={Plus} size={28} />
-                </View>
-              </Pressable>
+              <BrowseTile onPress={browse} />
               {/* A real 12-second file, so the film strip's frames can be checked on the
                   simulator (the iOS screenshot run picks it). */}
               <Tile
@@ -188,6 +178,23 @@ function Tile({
   );
 }
 
+/** The first tile: a plus that opens the system's video picker (all your videos). */
+function BrowseTile({ onPress }: { onPress: () => void }) {
+  const tile = useTileWidth(3);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Browse all videos"
+      onPress={onPress}
+      style={{ width: tile }}>
+      {/* Size and centring live on a plain View: native ignores aspect ratio on a pressable. */}
+      <View className="aspect-[9/16] w-full items-center justify-center border border-surface-subtle bg-surface">
+        <Icon icon={Plus} size={28} />
+      </View>
+    </Pressable>
+  );
+}
+
 /** The real library, by access: asking, all, limited (with Manage) or denied (Settings). */
 export function LibraryGallery({
   library,
@@ -241,33 +248,41 @@ export function LibraryGallery({
         </Text>
       )}
       {videos.length === 0 ? (
-        <Text tone="muted" className="px-5 pt-6">
-          {access === 'limited'
-            ? 'No videos picked yet. Tap Manage to choose some.'
-            : 'No videos on this phone yet.'}
-        </Text>
+        <View className="gap-6">
+          <BrowseTile onPress={onChooseOne} />
+          <Text tone="muted" className="px-5">
+            {access === 'limited'
+              ? 'No videos picked yet. Tap Manage to choose some.'
+              : 'No videos on this phone yet.'}
+          </Text>
+        </View>
       ) : (
         <FlatList
-          data={videos}
-          keyExtractor={(v) => v.id}
+          // The plus comes first, as in the sample gallery.
+          data={[null, ...videos]}
+          keyExtractor={(v) => v?.id ?? 'browse'}
           numColumns={3}
           columnWrapperClassName="gap-0.5"
           contentContainerClassName="gap-0.5"
           contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-          renderItem={({ item }) => (
-            <Tile
-              label={`Video, ${timecode(item.duration)}`}
-              duration={item.duration}
-              onPress={() => onPick(item)}>
-              <Image
-                source={{ uri: item.thumb }}
-                contentFit="cover"
-                recyclingKey={item.id}
-                accessible={false}
-                style={{ flex: 1 }}
-              />
-            </Tile>
-          )}
+          renderItem={({ item }) =>
+            item === null ? (
+              <BrowseTile onPress={onChooseOne} />
+            ) : (
+              <Tile
+                label={`Video, ${timecode(item.duration)}`}
+                duration={item.duration}
+                onPress={() => onPick(item)}>
+                <Image
+                  source={{ uri: item.thumb }}
+                  contentFit="cover"
+                  recyclingKey={item.id}
+                  accessible={false}
+                  style={{ flex: 1 }}
+                />
+              </Tile>
+            )
+          }
         />
       )}
     </>

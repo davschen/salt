@@ -301,6 +301,8 @@ export function CalendarScreen() {
 const PAD = 6;
 /** A meal section's label, with room above it (top padding) and below it. */
 const LABEL_TOP = 6;
+/** The day's weekday and date at the top of its container. */
+const DAY_HEAD = 8 + 17 + 2 + 32 + 4;
 const LABEL = LABEL_TOP + 16 + 4;
 const CARD_GAP = 6;
 const MEAL_GAP = 10;
@@ -339,7 +341,7 @@ export function dayHeight(planned: Planned[], card: number) {
   return Math.min(most, Math.max(least, tallest));
 }
 
-/** One day of the week view: its date and weekday, then a container with its meals. */
+/** One day of the week view: a container with its weekday and date, then its meals. */
 function DayColumn({
   day,
   width,
@@ -355,23 +357,24 @@ function DayColumn({
 }) {
   const groups = byMeal(entries);
   return (
-    <View style={{ width }} className="gap-2 px-1.5">
-      <View className="h-8 flex-row items-center gap-1.5">
-        <View
-          className={`h-8 min-w-8 items-center justify-center rounded-full px-1.5 ${
-            isToday ? 'bg-action' : ''
-          }`}>
-          <Text variant="body-strong" tone={isToday ? 'on-action' : 'text'}>
-            {dayNumber(day)}
-          </Text>
-        </View>
-        <Text variant="caption" tone={isToday ? 'text' : 'subtle'} className="uppercase">
-          {isToday ? 'Today' : weekday(day)}
-        </Text>
-      </View>
+    <View style={{ width }} className="px-1.5">
       <View
-        style={{ height }}
+        style={{ height: height + DAY_HEAD }}
         className="overflow-hidden rounded-lg border border-secondary-subtle bg-secondary/40">
+        {/* The day, centred at the top: weekday over the date (today on the action fill). */}
+        <View style={{ height: DAY_HEAD }} className="items-center justify-end gap-0.5 pb-1">
+          <Text variant="caption" tone={isToday ? 'text' : 'subtle'} className="uppercase">
+            {isToday ? 'Today' : weekday(day)}
+          </Text>
+          <View
+            className={`h-8 min-w-8 items-center justify-center rounded-full px-1.5 ${
+              isToday ? 'bg-action' : ''
+            }`}>
+            <Text variant="body-strong" tone={isToday ? 'on-action' : 'text'}>
+              {dayNumber(day)}
+            </Text>
+          </View>
+        </View>
         {groups.length ? (
           <ScrollView
             nestedScrollEnabled
