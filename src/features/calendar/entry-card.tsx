@@ -8,9 +8,12 @@ import { Avatar, Badge, haptic, Text, Thumb } from '@/ui';
 
 import { MEAL_LABEL, type Planned } from './entries';
 
+/** The text under a card's cover: the meal over two lines of title (empty days match it). */
+export const ENTRY_TEXT_HEIGHT = 80;
+
 /**
  * A planned recipe: square cover, its meal, its title. Subscriber recipes carry the subscriber
- * look (gold border and meal, the creator's avatar); a locked one (subscription ended) is
+ * look (gold border and meal, the creator's avatar on the cover); a locked one (subscription ended) is
  * dimmed under a lock and offers to resubscribe. Tap opens the recipe, or the drawer for
  * `onPress`; long press offers Move and Remove.
  */
@@ -54,6 +57,12 @@ export function EntryCard({
       }`}>
       <View className="aspect-square w-full overflow-hidden">
         <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
+        {subscriber ? (
+          // The creator you subscribe to, on the cover.
+          <View className="absolute top-2 left-2">
+            <Avatar name={recipe.creator.name} photo={recipe.creator.photo} size="xs" />
+          </View>
+        ) : null}
         {locked ? (
           <View className="absolute inset-0 items-center justify-center bg-scrim/50">
             <View>
@@ -62,20 +71,15 @@ export function EntryCard({
           </View>
         ) : null}
       </View>
-      <View className="gap-0.5 px-2 pt-1.5 pb-2">
-        <View className="h-6 flex-row items-center justify-between gap-1">
-          <Text
-            variant="badge"
-            tone={subscriber && !locked ? 'subscriber' : 'subtle'}
-            className="uppercase"
-            numberOfLines={1}>
-            {entry.day ? MEAL_LABEL[entry.meal] : 'Anytime'}
-          </Text>
-          {subscriber ? (
-            <Avatar name={recipe.creator.name} photo={recipe.creator.photo} size="xs" />
-          ) : null}
-        </View>
-        <Text variant="label" tone={locked ? 'subtle' : 'text'} numberOfLines={2}>
+      <View style={{ height: ENTRY_TEXT_HEIGHT }} className="gap-0.5 px-2 pt-2">
+        <Text
+          variant="badge"
+          tone={subscriber && !locked ? 'subscriber' : 'subtle'}
+          className="uppercase"
+          numberOfLines={1}>
+          {entry.day ? MEAL_LABEL[entry.meal] : 'Anytime'}
+        </Text>
+        <Text tone={locked ? 'subtle' : 'text'} numberOfLines={2}>
           {recipe.title}
         </Text>
       </View>

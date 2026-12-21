@@ -45,16 +45,52 @@ export function groceries(planned: Planned[], from: string, days: number): Item[
   return [...items.values()];
 }
 
-/** Ticked-off lines, kept on the phone by ingredient (so they stay ticked across windows). */
-export const useTicks = create<{ ticked: string[]; toggle: (key: string) => void }>()(
+/**
+ * Ticked-off lines and the order you dragged lines into, kept on the phone by ingredient (so
+ * they hold across windows and days).
+ */
+export const useTicks = create<{
+  ticked: string[];
+  order: string[];
+  toggle: (key: string) => void;
+  setOrder: (keys: string[]) => void;
+}>()(
   persist(
     (set, get) => ({
       ticked: [],
+      order: [],
       toggle: (key) => {
         const ticked = get().ticked;
         set({ ticked: ticked.includes(key) ? ticked.filter((k) => k !== key) : [...ticked, key] });
       },
+      // Lines dragged into place come first, in that order; ones not in this list keep theirs.
+      setOrder: (keys) =>
+        set({ order: [...keys, ...get().order.filter((k) => !keys.includes(k))] }),
     }),
     { name: 'salt.grocery-ticks', storage: createJSONStorage(() => AsyncStorage) },
   ),
 );
+
+/**
+ * The list as shown: your dragged order first (lines you never moved keep their place after),
+ * then ticked lines sunk to the bottom, each group in that same order.
+ */
+export function arrange(items: Item[], order: string[], ticked: string[]): Item[] {
+  const rank = (i: Item) => {
+    const at = order.indexOf(i.key);
+    return at === -1 ? order.length + items.indexOf(i) : at;
+  };
+  const sorted = [...items].sort((a, b) => rank(a) - rank(b));
+  return [
+    ...sorted.filter((i) => !ticked.includes(i.key)),
+    ...sorted.filter((i) => ticked.includes(i.key)),
+  ];
+}
+
+/** `keys` with the one at `from` moved to `to`. */
+export function move<T>(keys: T[], from: number, to: number): T[] {
+  const next = [...keys];
+  const [k] = next.splice(from, 1);
+  next.splice(to, 0, k);
+  return next;
+}

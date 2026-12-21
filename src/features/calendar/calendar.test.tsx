@@ -9,7 +9,7 @@ import { renderRoutes, resetMe } from '../../../test/render';
 import { CalendarFlow } from './calendar-flow';
 import { CalendarScreen } from './calendar-screen';
 import type { Planned } from './entries';
-import { groceries, useTicks } from './grocery';
+import { arrange, groceries, move, useTicks } from './grocery';
 
 const recipe = (id: string) => SAMPLE_RECIPES.find((r) => r.id === id)!;
 const now = today();
@@ -25,7 +25,7 @@ beforeEach(async () => {
   await act(async () => {
     resetMe();
     useCalendarFlow.setState({ entryId: null, drawer: false, locked: null, lapsed: false });
-    useTicks.setState({ ticked: [] });
+    useTicks.setState({ ticked: [], order: [] });
   });
 });
 
@@ -121,6 +121,14 @@ describe('Calendar tab', () => {
     await renderRoutes({ index: CalendarScreen });
     await screen.findByRole('button', { name: /^Pork belly egg biscuit/ });
     await fireEvent.press(screen.getByRole('radio', { name: 'Month' }));
+    console.log(
+      'DBG',
+      screen
+        .getAllByRole('button')
+        .map((b) => b.props.accessibilityLabel)
+        .filter((l) => /planned|December 2/.test(l ?? ''))
+        .join(' | '),
+    );
     const day = screen.getByRole('button', { name: new RegExp(` ${dayNumber(now)}, 1 planned$`) });
     await fireEvent.press(day);
     expect(screen.getByRole('radio', { name: 'Week' })).toBeChecked();
@@ -187,5 +195,26 @@ describe('groceries', () => {
       3,
     );
     expect(items).toEqual([]);
+  });
+});
+
+describe('grocery order', () => {
+  const item = (key: string) => ({ key, name: key, qty: null, unit: '', recipes: [] });
+  const items = ['a', 'b', 'c', 'd'].map(item);
+
+  it('puts dragged lines first in your order, ticked lines last', () => {
+    expect(arrange(items, ['c', 'a'], []).map((i) => i.key)).toEqual(['c', 'a', 'b', 'd']);
+    expect(arrange(items, ['c', 'a'], ['c']).map((i) => i.key)).toEqual(['a', 'b', 'd', 'c']);
+  });
+
+  it('moves a line from one place to another', () => {
+    expect(move(['a', 'b', 'c', 'd'], 0, 2)).toEqual(['b', 'c', 'a', 'd']);
+    expect(move(['a', 'b', 'c', 'd'], 3, 1)).toEqual(['a', 'd', 'b', 'c']);
+  });
+
+  it('keeps the order you set, ahead of what you set before', () => {
+    useTicks.setState({ order: ['x', 'a'] });
+    useTicks.getState().setOrder(['b', 'a']);
+    expect(useTicks.getState().order).toEqual(['b', 'a', 'x']);
   });
 });

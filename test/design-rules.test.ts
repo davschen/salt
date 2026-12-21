@@ -86,6 +86,7 @@ describe('Design rules', () => {
     'sheet-body',
     'sheet-grabber',
     'segmented-types',
+    'segmented-pills',
   ];
   it('exports every primitive from src/ui/index.ts', () => {
     const primitives = join(SRC, 'ui', 'primitives');

@@ -4,10 +4,11 @@ import { useCSSVariable } from 'uniwind';
 
 import { haptic } from '../haptics';
 import type { SegmentedProps } from './segmented-types';
+import { SegmentedPills } from './segmented-pills';
 
 export type { SegmentedProps } from './segmented-types';
 
-/** iOS: the system's segmented control, full width; or its pop-up menu button (`look="menu"`). */
+/** iOS: our pill tabs; with `look="menu"`, the system's pop-up menu button. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -17,6 +18,9 @@ export function Segmented<T extends string>({
 }: SegmentedProps<T>) {
   const menu = look === 'menu';
   const text = useCSSVariable('--color-text-muted') as string;
+  // Tabs are ours everywhere; only a setting's pop-up menu is the system's.
+  if (!menu)
+    return <SegmentedPills options={options} value={value} onChange={onChange} label={label} />;
   return (
     <Host
       matchContents={menu ? true : { vertical: true }}

@@ -1,4 +1,3 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,17 +16,26 @@ import {
 } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
-import { Button, Divider, haptic, IconButton, Segmented, Text } from '@/ui';
+import { Button, Divider, haptic, Segmented, Text } from '@/ui';
 
 import { onDay, usePlanned, type Planned } from './entries';
-import { EntryCard } from './entry-card';
-import { GroceryList } from './grocery-list';
+import { EntryCard, ENTRY_TEXT_HEIGHT } from './entry-card';
+import { groceries, WINDOW_DAYS, type Window } from './grocery';
+import { GroceryHeader, GroceryLines } from './grocery-list';
+import { MonthPager, type MonthPagerHandle } from './month-pager';
 
 /** How far back and ahead the week view reaches, in days. */
 const BEFORE = 60;
 const AFTER = 365;
+/** Months the month view swipes through either side of this one. */
+const MONTHS_BEFORE = 12;
+const MONTHS_AFTER = 24;
+/** A month page's height: weekday initials and six weeks of 52-high days. */
+const MONTH_HEIGHT = 17 + 4 + 6 * 52;
 /** Page margin of the week view (its columns add 6 each side, for 20 to the cards). */
 const EDGE = 14;
+/** Each column's side padding (px-1.5). */
+const GUTTER = 6;
 
 type View_ = 'week' | 'month';
 const VIEWS = [
@@ -35,10 +43,15 @@ const VIEWS = [
   { value: 'month' as const, label: 'Month' },
 ];
 
+/** Whole months from `a` to `b` (both month starts, "YYYY-MM-01"). */
+const monthsBetween = (a: string, b: string) =>
+  (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 +
+  (Number(b.slice(5, 7)) - Number(a.slice(5, 7)));
+
 /**
- * Calendar tab (replaces Saves): Week (three days at a time, swipe a day at a time) or Month
- * (a dot per planned recipe; tap a day to see its week), Today, the Anytime row, then the
- * grocery list for what's planned.
+ * Calendar tab (replaces Saves): Week or Month tabs, a date header with Today, three days at a
+ * time (swipe a day at a time) or the month (swipe month to month; tap a day to see its week),
+ * the Anytime row, then the grocery list, whose header pins to the top as you scroll its lines.
  */
 export function CalendarScreen() {
   const insets = useSafeAreaInsets();
@@ -47,21 +60,22 @@ export function CalendarScreen() {
   const openDrawer = useCalendarFlow((f) => f.openDrawer);
   const now = today();
   const first = addDays(now, -BEFORE);
+  const firstMonth = addMonths(monthStart(now), -MONTHS_BEFORE);
   const [view, setView] = useState<View_>('week');
   const [month, setMonth] = useState(monthStart(now));
   // The week view's first column, kept so switching views comes back to it.
   const [start, setStart] = useState(now);
+  const [window, setWindow] = useState<Window>('three');
+  const [dragging, setDragging] = useState(false);
   const days = useRef<FlatList<string>>(null);
+  const months = useRef<MonthPagerHandle>(null);
   const column = (width - EDGE * 2) / 3;
 
-  const goTo = (day: string, animated = true) => {
-    setStart(day);
-    days.current?.scrollToIndex({ index: daysBetween(first, day), animated });
-  };
   const toToday = () => {
+    setStart(now);
     setMonth(monthStart(now));
-    if (view === 'week') goTo(now);
-    else setStart(now);
+    if (view === 'week') days.current?.scrollToIndex({ index: BEFORE, animated: true });
+    else months.current?.go(MONTHS_BEFORE);
   };
 
   const anytime = planned.filter((e) => !e.day);
@@ -69,88 +83,128 @@ export function CalendarScreen() {
   const calendar = useMe((m) => m.calendar);
   const ahead = calendar.filter((e) => e.day && e.day >= now).length;
   const waiting = calendar.filter((e) => !e.day).length;
+  const items = groceries(planned, now, WINDOW_DAYS[window]);
 
   return (
     <View className="flex-1 bg-background">
-      <View className="gap-1 px-5 pb-4" style={{ paddingTop: insets.top + 68 }}>
-        <Text variant="title">Calendar</Text>
-        <Text tone="muted">
-          {ahead ? `${ahead} planned` : 'Nothing planned yet'}
-          {waiting ? ` · ${waiting} anytime` : ''}
-        </Text>
-      </View>
-
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CLEARANCE }}>
-        <View className="flex-row items-center gap-3 px-5 pb-4">
-          <View className="flex-1">
-            <Segmented label="View" options={VIEWS} value={view} onChange={setView} />
-          </View>
-          <Button label="Today" variant="secondary" size="sm" onPress={toToday} />
+      <ScrollView
+        scrollEnabled={!dragging}
+        // The grocery list's header (the fifth child below) pins to the top as you scroll.
+        stickyHeaderIndices={[4]}
+        contentContainerStyle={{
+          paddingTop: insets.top + 68,
+          paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
+        }}>
+        {/* 0: title */}
+        <View className="gap-1 px-5 pb-5">
+          <Text variant="title">Calendar</Text>
+          <Text tone="muted">
+            {ahead ? `${ahead} planned` : 'Nothing planned yet'}
+            {waiting ? ` · ${waiting} anytime` : ''}
+          </Text>
         </View>
 
-        {view === 'week' ? (
-          <FlatList
-            ref={days}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            data={Array.from({ length: BEFORE + AFTER }, (_, i) => addDays(first, i))}
-            keyExtractor={(d) => d}
-            initialScrollIndex={daysBetween(first, start)}
-            getItemLayout={(_, i) => ({ length: column, offset: column * i, index: i })}
-            snapToInterval={column}
-            decelerationRate="fast"
-            contentContainerStyle={{ paddingHorizontal: EDGE }}
-            onMomentumScrollEnd={(e) =>
-              setStart(addDays(first, Math.round(e.nativeEvent.contentOffset.x / column)))
-            }
-            renderItem={({ item: day }) => (
-              <DayColumn
-                day={day}
-                width={column}
-                today={day === now}
-                entries={onDay(planned, day)}
-              />
-            )}
-          />
-        ) : (
-          <Month
-            month={month}
-            planned={planned}
-            today={now}
-            onMonth={(n) => setMonth(addMonths(month, n))}
-            onDay={(day) => {
-              haptic('select');
-              setStart(day);
-              setView('week');
-            }}
-          />
-        )}
+        {/* 1: Week / Month */}
+        <View className="px-5 pb-5">
+          <Segmented label="View" options={VIEWS} value={view} onChange={setView} />
+        </View>
 
-        <View className="gap-3 pt-6">
-          <View className="flex-row items-baseline gap-2 px-5">
-            <Text variant="subheading">Anytime</Text>
-            <Text tone="muted">{waiting}</Text>
+        {/* 2: date header with Today, then the days */}
+        <View>
+          <View className="flex-row items-center justify-between gap-3 px-5 pb-3">
+            <Text variant="heading" accessibilityRole="header">
+              {monthTitle(view === 'week' ? start : month)}
+            </Text>
+            <Button label="Today" variant="secondary" size="sm" onPress={toToday} />
           </View>
-          {anytime.length ? (
-            <ScrollView
+
+          {view === 'week' ? (
+            <FlatList
+              ref={days}
+              extraData={planned}
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerClassName="gap-3 px-5">
-              {anytime.map((e) => (
-                <EntryCard key={e.id} entry={e} width={120} onPress={() => openDrawer(e.id)} />
-              ))}
-            </ScrollView>
+              data={Array.from({ length: BEFORE + AFTER }, (_, i) => addDays(first, i))}
+              keyExtractor={(d) => d}
+              initialScrollIndex={daysBetween(first, start)}
+              getItemLayout={(_, i) => ({ length: column, offset: column * i, index: i })}
+              snapToInterval={column}
+              decelerationRate="fast"
+              contentContainerStyle={{ paddingHorizontal: EDGE }}
+              onMomentumScrollEnd={(e) =>
+                setStart(addDays(first, Math.round(e.nativeEvent.contentOffset.x / column)))
+              }
+              renderItem={({ item: day }) => (
+                <DayColumn
+                  day={day}
+                  width={column}
+                  today={day === now}
+                  entries={onDay(planned, day)}
+                />
+              )}
+            />
           ) : (
-            <Text tone="muted" className="px-5">
-              Recipes you add without a day wait here. Tap one to give it a day.
-            </Text>
+            // One page per month, swiped under your finger; only this month and its neighbours
+            // draw their days.
+            <MonthPager
+              ref={months}
+              height={MONTH_HEIGHT}
+              initialPage={MONTHS_BEFORE + monthsBetween(monthStart(now), month)}
+              onPage={(page) => setMonth(addMonths(firstMonth, page))}>
+              {Array.from({ length: MONTHS_BEFORE + MONTHS_AFTER + 1 }, (_, i) => {
+                const m = addMonths(firstMonth, i);
+                const near = Math.abs(monthsBetween(month, m)) <= 1;
+                return (
+                  <View key={m} collapsable={false}>
+                    {near ? (
+                      <Month
+                        month={m}
+                        planned={planned}
+                        today={now}
+                        onDay={(day) => {
+                          haptic('select');
+                          setStart(day);
+                          setView('week');
+                        }}
+                      />
+                    ) : null}
+                  </View>
+                );
+              })}
+            </MonthPager>
           )}
         </View>
 
+        {/* 3: Anytime, set off by its own line */}
         <View className="pt-6">
-          <Divider />
+          <View className="px-5">
+            <Divider strength="subtle" />
+          </View>
+          <View className="gap-3 pt-5">
+            <View className="flex-row items-baseline gap-2 px-5">
+              <Text variant="subheading">Anytime</Text>
+              <Text tone="muted">{waiting}</Text>
+            </View>
+            {anytime.length ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerClassName="gap-3 px-5">
+                {anytime.map((e) => (
+                  <EntryCard key={e.id} entry={e} width={120} onPress={() => openDrawer(e.id)} />
+                ))}
+              </ScrollView>
+            ) : (
+              <Text tone="muted" className="px-5">
+                Recipes you add without a day wait here. Tap one to give it a day.
+              </Text>
+            )}
+          </View>
         </View>
-        <GroceryList planned={planned} />
+
+        {/* 4: grocery list header (pinned), 5: its lines */}
+        <GroceryHeader items={items} window={window} onWindow={setWindow} />
+        <GroceryLines items={items} window={window} onDragging={setDragging} />
       </ScrollView>
     </View>
   );
@@ -168,6 +222,7 @@ function DayColumn({
   today: boolean;
   entries: Planned[];
 }) {
+  const card = width - GUTTER * 2;
   return (
     <View style={{ width }} className="gap-2 px-1.5">
       <View className="h-8 flex-row items-center gap-1.5">
@@ -186,7 +241,10 @@ function DayColumn({
       {entries.length ? (
         entries.map((e) => <EntryCard key={e.id} entry={e} />)
       ) : (
-        <View className="h-24 items-center justify-center rounded-md border border-dashed border-background-strong px-2">
+        // As tall as a card, so an empty day reads as an open slot, not a gap.
+        <View
+          style={{ height: card + ENTRY_TEXT_HEIGHT }}
+          className="items-center justify-center rounded-md border border-secondary-subtle bg-secondary/40 px-2">
           <Text variant="caption" tone="subtle" className="text-center">
             Nothing planned
           </Text>
@@ -197,20 +255,18 @@ function DayColumn({
 }
 
 /**
- * The month view: weekday initials, then the month's days (with the edges of the months either
- * side), a dot for each planned recipe (gold for subscriber recipes, three at most).
+ * One month: weekday initials, then its days (with the edges of the months either side), a dot
+ * for each planned recipe (gold for subscriber recipes, three at most).
  */
 function Month({
   month,
   planned,
   today: now,
-  onMonth,
   onDay: pick,
 }: {
   month: string;
   planned: Planned[];
   today: string;
-  onMonth: (n: number) => void;
   onDay: (day: string) => void;
 }) {
   const start = weekStart(month);
@@ -220,13 +276,6 @@ function Month({
 
   return (
     <View className="px-3.5">
-      <View className="flex-row items-center justify-between pb-2 pl-1.5">
-        <Text variant="body-strong">{monthTitle(month)}</Text>
-        <View className="flex-row">
-          <IconButton icon={ChevronLeft} label="Previous month" onPress={() => onMonth(-1)} />
-          <IconButton icon={ChevronRight} label="Next month" onPress={() => onMonth(1)} />
-        </View>
-      </View>
       <View className="flex-row">
         {cells.slice(0, 7).map((d) => (
           <Text key={d} variant="caption" tone="subtle" className="flex-1 text-center">
