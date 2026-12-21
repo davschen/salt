@@ -1,12 +1,4 @@
 
-    [0m [90m 91 |[39m [90m// Gestures (swipes) aren't simulated in Jest: GestureDetector just draws its child. Swipe logic[39m
-     [90m 92 |[39m [90m// lives in plain functions that tests call directly.[39m
-    [31m[1m>[22m[39m[90m 93 |[39m jest[33m.[39mmock([32m'react-native-gesture-handler'[39m[33m,[39m () [33m=>[39m ({
-     [90m    |[39m                                           [31m[1m^[22m[39m
-     [90m 94 |[39m   [33m...[39mjest[33m.[39mrequireActual([32m'react-native-gesture-handler'[39m)[33m,[39m
-     [90m 95 |[39m   [33mGestureDetector[39m[33m:[39m ({ children }[33m:[39m { children[33m:[39m unknown }) [33m=>[39m children[33m,[39m
-     [90m 96 |[39m }))[33m;[39m[0m
-
       at warn (node_modules/react-native/Libraries/Utilities/warnOnce.js:27:11)
       at Object.warnOnce [as DrawerLayoutAndroid] (node_modules/react-native/index.js:47:5)
       at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/mocks/gestureComponents.js:9:25)
@@ -39,32 +31,8 @@ PASS src/features/subscribe/subscribe-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/subscribe/subscribe-screen.test.tsx:9:1)
 
-PASS src/features/create/library-gallery.test.tsx
 PASS src/lib/use-clip.test.tsx
-PASS src/features/creator/follow-flow.test.tsx
-  ● Console
-
-    console.warn
-      DrawerLayoutAndroid is deprecated and will be removed in a future release. Use 'react-native-drawer-layout' instead. See https://reactnavigation.org/docs/drawer-layout/
-
-    [0m [90m 91 |[39m [90m// Gestures (swipes) aren't simulated in Jest: GestureDetector just draws its child. Swipe logic[39m
-     [90m 92 |[39m [90m// lives in plain functions that tests call directly.[39m
-    [31m[1m>[22m[39m[90m 93 |[39m jest[33m.[39mmock([32m'react-native-gesture-handler'[39m[33m,[39m () [33m=>[39m ({
-     [90m    |[39m                                           [31m[1m^[22m[39m
-     [90m 94 |[39m   [33m...[39mjest[33m.[39mrequireActual([32m'react-native-gesture-handler'[39m)[33m,[39m
-     [90m 95 |[39m   [33mGestureDetector[39m[33m:[39m ({ children }[33m:[39m { children[33m:[39m unknown }) [33m=>[39m children[33m,[39m
-     [90m 96 |[39m }))[33m;[39m[0m
-
-      at warn (node_modules/react-native/Libraries/Utilities/warnOnce.js:27:11)
-      at Object.warnOnce [as DrawerLayoutAndroid] (node_modules/react-native/index.js:47:5)
-      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/mocks/gestureComponents.js:9:25)
-      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/index.js:92:31)
-          at Function.assign (<anonymous>)
-      at assign (test/setup.ts:93:43)
-      at Object.require (test/render.tsx:4:1)
-      at Object.require (src/features/creator/follow-flow.test.tsx:9:1)
-
-PASS src/features/create/upload-status.test.tsx
+PASS src/features/create/library-gallery.test.tsx
 PASS src/ui/primitives/paywall.test.tsx
   ● Console
 
@@ -124,8 +92,29 @@ PASS src/ui/primitives/paywall.test.tsx
       at TimingAnimation._onUpdate [as onUpdate] (node_modules/react-native/Libraries/Animated/animations/TimingAnimation.js:167:10)
       at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
 
-PASS src/ui/primitives/button.test.tsx
-PASS src/lib/chapters.test.ts
+PASS src/features/creator/follow-flow.test.tsx
+  ● Console
+
+    console.warn
+      DrawerLayoutAndroid is deprecated and will be removed in a future release. Use 'react-native-drawer-layout' instead. See https://reactnavigation.org/docs/drawer-layout/
+
+    [0m [90m 91 |[39m [90m// Gestures (swipes) aren't simulated in Jest: GestureDetector just draws its child. Swipe logic[39m
+     [90m 92 |[39m [90m// lives in plain functions that tests call directly.[39m
+    [31m[1m>[22m[39m[90m 93 |[39m jest[33m.[39mmock([32m'react-native-gesture-handler'[39m[33m,[39m () [33m=>[39m ({
+     [90m    |[39m                                           [31m[1m^[22m[39m
+     [90m 94 |[39m   [33m...[39mjest[33m.[39mrequireActual([32m'react-native-gesture-handler'[39m)[33m,[39m
+     [90m 95 |[39m   [33mGestureDetector[39m[33m:[39m ({ children }[33m:[39m { children[33m:[39m unknown }) [33m=>[39m children[33m,[39m
+     [90m 96 |[39m }))[33m;[39m[0m
+
+      at warn (node_modules/react-native/Libraries/Utilities/warnOnce.js:27:11)
+      at Object.warnOnce [as DrawerLayoutAndroid] (node_modules/react-native/index.js:47:5)
+      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/mocks/gestureComponents.js:9:25)
+      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/index.js:92:31)
+          at Function.assign (<anonymous>)
+      at assign (test/setup.ts:93:43)
+      at Object.require (test/render.tsx:4:1)
+      at Object.require (src/features/creator/follow-flow.test.tsx:9:1)
+
 PASS src/features/profile/edit-profile-sheet.test.tsx
   ● Console
 
@@ -149,9 +138,21 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
-PASS src/lib/ingredients.test.ts
+PASS src/ui/primitives/button.test.tsx
+PASS src/features/create/upload-status.test.tsx
+PASS src/lib/chapters.test.ts
 PASS src/ui/primitives/sheet.test.tsx
+PASS src/lib/ingredients.test.ts
+PASS src/data/calendar.test.ts
+  ● Console
+
+    console.error
+      You called act(async () => ...) without await. This could lead to unexpected testing behaviour, interleaving multiple act calls and mixing their scopes. You should - await act(async () => ...);
+
+      at node_modules/react/cjs/react.development.js:911:21
+
 PASS src/features/create/draft-upload.test.ts
+PASS src/ui/haptics.test.ts
 PASS src/features/saves/save-flow.test.tsx
   ● Console
 
@@ -175,9 +176,8 @@ PASS src/features/saves/save-flow.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/saves/save-flow.test.tsx:7:1)
 
-PASS src/ui/haptics.test.ts
-PASS src/data/recipes.test.ts
 PASS src/features/create/use-video-library.test.ts
+PASS src/data/recipes.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
@@ -193,8 +193,8 @@ PASS src/data/pending.test.ts
           at Generator.throw (<anonymous>)
 
 
-Test Suites: 35 passed, 35 total
-Tests:       314 passed, 314 total
+Test Suites: 37 passed, 37 total
+Tests:       333 passed, 333 total
 Snapshots:   0 total
-Time:        24.918 s
+Time:        36.051 s
 Ran all test suites.
