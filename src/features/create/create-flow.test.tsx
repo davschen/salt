@@ -6,6 +6,8 @@ import { router } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useMe } from '@/data';
+import * as data from '@/data/recipes';
+import { ME } from '@/data/sample';
 
 import { HomeScreen } from '../home';
 import { RecipeFeed } from '../recipe';
@@ -220,6 +222,47 @@ describe('New recipe flow', () => {
     expect(screen).toHavePathname('/');
     expect(await screen.findByRole('link', { name: 'Open Lemon soup' })).toBeOnTheScreen();
     expect(screen.getByText('New on salt')).toBeOnTheScreen();
+  });
+});
+
+describe('Emailing subscribers on publish', () => {
+  afterEach(() => {
+    ME.subscribers = 0;
+    jest.restoreAllMocks();
+  });
+
+  it('hides the toggle when you have no subscribers', async () => {
+    await act(() => start());
+    await renderRoutes(routes, '/create/details');
+    await screen.findByRole('button', { name: 'Publish' });
+    expect(screen.queryByLabelText('Email this to my subscribers')).toBeNull();
+  });
+
+  it('starts at your default, and publishing with it on emails your subscribers', async () => {
+    ME.subscribers = 3;
+    const notify = jest.spyOn(data, 'notifySubscribers');
+    await act(() => start());
+    await act(() => useDraft.setState({ title: 'Lemon soup', access: 'free' }));
+    const view = await renderRoutes(routes, '/create/details');
+    const toggle = await screen.findByLabelText('Email this to my subscribers');
+    expect(toggle.props.value).toBe(true);
+
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Publish' }));
+    await waitFor(() => expect(view.getPathname()).toMatch(/^\/recipe\/r-/));
+    expect(notify).toHaveBeenCalledWith(expect.stringMatching(/^r-/));
+  });
+
+  it("doesn't email when you turn it off, or when your default is off", async () => {
+    ME.subscribers = 3;
+    ME.emailOnPublish = false;
+    const notify = jest.spyOn(data, 'notifySubscribers');
+    await act(() => start());
+    await act(() => useDraft.setState({ title: 'Lemon soup', access: 'free' }));
+    const view = await renderRoutes(routes, '/create/details');
+    expect((await screen.findByLabelText('Email this to my subscribers')).props.value).toBe(false);
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Publish' }));
+    await waitFor(() => expect(view.getPathname()).toMatch(/^\/recipe\/r-/));
+    expect(notify).not.toHaveBeenCalled();
   });
 });
 

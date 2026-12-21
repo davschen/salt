@@ -23,7 +23,7 @@ export function PriceSheet({
 }
 
 function Form({ price, onDone }: { price: number; onDone: () => void }) {
-  const setPricing = useMe((m) => m.setPricing);
+  const setSettings = useMe((m) => m.setSettings);
   const [text, setText] = useState(String(price));
   const [busy, setBusy] = useState(false);
   const [why, setWhy] = useState('');
@@ -33,7 +33,7 @@ function Form({ price, onDone }: { price: number; onDone: () => void }) {
     if (next === null) return;
     setBusy(true);
     try {
-      await setPricing({ price: next });
+      await setSettings({ price: next });
       onDone();
     } catch {
       setWhy("Couldn't save. Check your connection and try again.");

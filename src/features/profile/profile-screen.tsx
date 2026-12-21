@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
-import { Check, Contrast, Heart, Moon, Plus, Sun, Users, Wallet } from 'lucide-react-native';
+import { Check, Contrast, Heart, Mail, Moon, Plus, Sun, Users, Wallet } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -212,6 +212,8 @@ export function ProfileScreen() {
               />
             </>
           ) : null}
+          <RowDivider />
+          <SettingsRow icon={Mail} label="Emails" onPress={() => router.push('/emails')} />
         </Section>
 
         <Section title="Appearance">

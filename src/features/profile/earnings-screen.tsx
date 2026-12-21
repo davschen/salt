@@ -22,9 +22,9 @@ export function EarningsScreen() {
   const payoutsReady = useMe((m) => m.payoutsReady);
   const setUpPayouts = useMe((m) => m.setUpPayouts);
   const { data: mine } = useCreator(myId);
-  const setPricing = useMe((m) => m.setPricing);
+  const setSettings = useMe((m) => m.setSettings);
   const [busy, setBusy] = useState(false);
-  const [pricing, setPricingOpen] = useState(false);
+  const [pricing, setSettingsOpen] = useState(false);
   const price = mine?.price ?? 5;
   const trial = String(mine?.trialDays ?? 0);
   const founding = foundingUntil(mine, today());
@@ -53,7 +53,7 @@ export function EarningsScreen() {
           icon={CircleDollarSign}
           label="Monthly price"
           value={`$${price}`}
-          onPress={() => setPricingOpen(true)}
+          onPress={() => setSettingsOpen(true)}
         />
         <RowDivider />
         <SettingsRow
@@ -72,7 +72,7 @@ export function EarningsScreen() {
               label="Free trial"
               options={TRIAL_OPTIONS}
               value={trial}
-              onChange={(v) => void setPricing({ trialDays: Number(v) }).catch(() => undefined)}
+              onChange={(v) => void setSettings({ trialDays: Number(v) }).catch(() => undefined)}
             />
           }
         />
@@ -105,7 +105,7 @@ export function EarningsScreen() {
           />
         )}
       </View>
-      <PriceSheet open={pricing} onClose={() => setPricingOpen(false)} price={price} />
+      <PriceSheet open={pricing} onClose={() => setSettingsOpen(false)} price={price} />
     </SubPage>
   );
 }

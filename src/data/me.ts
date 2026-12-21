@@ -24,6 +24,10 @@ type MeState = {
   subscriptions: string[];
   /** Creators you've ever subscribed to (their free trial is used up). */
   subscribedBefore: string[];
+  /** Creators whose new-recipe emails you turned off. */
+  emailsOff: string[];
+  /** New-recipe emails from a creator you subscribe to, on or off. */
+  setRecipeEmails: (creatorId: string, on: boolean) => Promise<void>;
   /** Cancelled subscriptions that still run until the date (creator id → ISO date). */
   ending: Record<string, string>;
   /** Stripe can pay you out, so you can publish paid recipes. */
@@ -51,8 +55,15 @@ type MeActions = {
   planEntry: (id: string, change: { day?: string | null; meal?: Meal }) => void;
   /** Takes an entry off your calendar. */
   removeEntry: (id: string) => void;
-  /** Your subscription price (whole dollars, 1 to 100) and free trial (0, 7 or 14 days). */
-  setPricing: (change: { price?: number; trialDays?: number }) => Promise<void>;
+  /**
+   * Your creator settings: subscription price (whole dollars, 1 to 100), free trial (0, 7 or 14
+   * days), and whether publishing emails your subscribers by default.
+   */
+  setSettings: (change: {
+    price?: number;
+    trialDays?: number;
+    emailOnPublish?: boolean;
+  }) => Promise<void>;
   /** Changes your name and bio. */
   updateProfile: (name: string, bio: string) => Promise<void>;
   /** Uploads a picked image as your profile picture (square, from the photo picker). */
@@ -78,6 +89,7 @@ const signedOut = {
   following: [],
   subscriptions: [],
   subscribedBefore: [],
+  emailsOff: [],
   ending: {},
   payoutsReady: false,
   calendar: [],
@@ -115,6 +127,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   following: [],
   subscriptions: [],
   subscribedBefore: [],
+  emailsOff: [],
   ending: {},
   payoutsReady: false,
   calendar: live ? [] : sampleCalendar(),
@@ -249,10 +262,28 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       await db().auth.signOut();
     }
   },
-  setPricing: async (change) => {
+  setRecipeEmails: async (creatorId, on) => {
+    const before = get().emailsOff;
+    set({
+      emailsOff: on ? before.filter((c) => c !== creatorId) : [...new Set([...before, creatorId])],
+    });
+    if (!live) return;
+    const { error } = await db()
+      .from('email_prefs')
+      .upsert(
+        { person_id: get().id, creator_id: creatorId, new_recipes: on },
+        { onConflict: 'person_id,creator_id' },
+      );
+    if (error) {
+      set({ emailsOff: before });
+      throw error;
+    }
+  },
+  setSettings: async (change) => {
     const row = {
       ...(change.price === undefined ? {} : { price_cents: Math.round(change.price) * 100 }),
       ...(change.trialDays === undefined ? {} : { trial_days: change.trialDays }),
+      ...(change.emailOnPublish === undefined ? {} : { email_on_publish: change.emailOnPublish }),
     };
     if (live) {
       const { error } = await db().from('profiles').update(row).eq('id', get().id);
@@ -323,7 +354,7 @@ export async function loadMe(userId: string | null) {
     ((
       await db().from(table).select(key).eq(owner, userId).order('created_at', { ascending: false })
     ).data ?? []) as unknown as Record<string, string>[];
-  const [profile, liked, following, subscriptions, calendar, before] = await Promise.all([
+  const [profile, liked, following, subscriptions, calendar, before, prefs] = await Promise.all([
     db().from('profiles').select('name,payouts_ready').eq('id', userId).maybeSingle(),
     ids('likes', 'recipe_id', 'user_id'),
     ids('follows', 'creator_id', 'follower_id'),
@@ -337,6 +368,7 @@ export async function loadMe(userId: string | null) {
       .eq('owner_id', userId)
       .order('created_at'),
     db().from('past_subscriptions').select('creator_id').eq('fan_id', userId),
+    db().from('email_prefs').select('creator_id').eq('person_id', userId).eq('new_recipes', false),
   ]);
   const entries = (calendar.data ?? []) as {
     id: string;
@@ -360,6 +392,7 @@ export async function loadMe(userId: string | null) {
     following: following.map((r) => r.creator_id),
     subscriptions: subs.map((r) => r.creator_id),
     subscribedBefore: ((before.data ?? []) as { creator_id: string }[]).map((r) => r.creator_id),
+    emailsOff: ((prefs.data ?? []) as { creator_id: string }[]).map((r) => r.creator_id),
     ending: Object.fromEntries(
       subs
         .filter((r) => r.cancel_at_period_end && r.current_period_end)

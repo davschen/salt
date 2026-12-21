@@ -42,7 +42,8 @@ export async function getCreator(id: string): Promise<Creator> {
   await delay();
   const creator = id === ME.id ? ME : SAMPLE_CREATORS.find((c) => c.id === id);
   if (!creator) throw missing('creator', id);
-  return creator;
+  // A copy, like a server answer: changes to the sample (setSettings) then show as new data.
+  return { ...creator };
 }
 
 export async function getCreatorRecipes(creatorId: string): Promise<Recipe[]> {
@@ -67,6 +68,12 @@ export async function search(query: string): Promise<SearchResults> {
     ),
     creators: SAMPLE_CREATORS.filter((c) => has(c.name)),
   };
+}
+
+/** Sample mode sends nothing; it says how many would get the email. */
+export async function notifySubscribers(_recipeId: string): Promise<{ sent: number }> {
+  await delay();
+  return { sent: SAMPLE_SUBSCRIBERS.length };
 }
 
 /** Your own subscribers, newest first (Your subscribers). */

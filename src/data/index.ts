@@ -47,4 +47,4 @@ export {
 export { errorText, logEvent } from './log';
 export { MEALS } from './types';
 export * from './days';
-export { getSubscribersCsv } from './csv-export';
+export { getSubscribersCsv, notifySubscribers } from './csv-export';

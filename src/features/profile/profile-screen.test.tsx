@@ -11,6 +11,7 @@ import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { EarningsScreen } from './earnings-screen';
 import { SubscribersScreen } from './subscribers-screen';
+import { EmailsScreen } from './emails-screen';
 import { ProfileScreen } from './profile-screen';
 import { SubscriptionsScreen } from './subscriptions-screen';
 
@@ -19,6 +20,7 @@ const routes = {
   subscriptions: SubscriptionsScreen,
   earnings: EarningsScreen,
   subscribers: SubscribersScreen,
+  emails: EmailsScreen,
   gallery: () => null,
   'sign-in': () => null,
   'recipe/[id]': () => null,
@@ -223,6 +225,44 @@ describe('Profile', () => {
       const row = await screen.findByRole('button', { name: 'Your subscribers, 0' });
       await fireEvent.press(row);
       expect(screen).toHavePathname('/subscribers');
+    } finally {
+      SAMPLE_RECIPES.splice(SAMPLE_RECIPES.indexOf(mine), 1);
+    }
+  });
+
+  it('turns new-recipe emails off per creator you subscribe to', async () => {
+    await act(() => useMe.setState({ subscriptions: ['c-maria'] }));
+    await renderRoutes(routes, '/emails');
+    const maria = SAMPLE_CREATORS.find((c) => c.id === 'c-maria')!;
+    const toggle = await screen.findByLabelText(`New recipes from ${maria.name}`);
+    expect(toggle.props.value).toBe(true);
+    await act(async () => {
+      fireEvent(toggle, 'valueChange', false);
+    });
+    expect(useMe.getState().emailsOff).toEqual(['c-maria']);
+    expect(screen.getByLabelText(`New recipes from ${maria.name}`).props.value).toBe(false);
+  });
+
+  it('says how emails work when you subscribe to no one', async () => {
+    await renderRoutes(routes, '/emails');
+    expect(await screen.findByText(/you can get an email each time they post/)).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Email subscribers when I post')).toBeNull();
+  });
+
+  it('sets whether posting emails your subscribers, once you have recipes', async () => {
+    const mine = { ...SAMPLE_RECIPES[0], id: 'r-mine', creator: ME };
+    SAMPLE_RECIPES.push(mine);
+    try {
+      await renderRoutes(routes, '/emails');
+      const toggle = await screen.findByLabelText('Email subscribers when I post');
+      expect(toggle.props.value).toBe(true);
+      await act(async () => {
+        fireEvent(toggle, 'valueChange', false);
+      });
+      await waitFor(() =>
+        expect(screen.getByLabelText('Email subscribers when I post').props.value).toBe(false),
+      );
+      expect(ME.emailOnPublish).toBe(false);
     } finally {
       SAMPLE_RECIPES.splice(SAMPLE_RECIPES.indexOf(mine), 1);
     }

@@ -16,6 +16,7 @@ export { NativeIconButton, type NativeIconButtonProps } from './primitives/nativ
 export { Swap } from './primitives/swap';
 export { Segmented, type SegmentedProps } from './primitives/segmented';
 export { CalendarGlyph, CalendarPageGlyph } from './primitives/calendar-glyph';
+export { Toggle } from './primitives/toggle';
 export { Skeleton, SkeletonGrid } from './primitives/skeleton';
 export { useTileWidth } from './primitives/grid';
 export { HeartBurst } from './primitives/heart-burst';

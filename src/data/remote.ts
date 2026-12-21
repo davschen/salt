@@ -27,6 +27,7 @@ type ProfileRow = {
   trial_days?: number;
   fee_percent?: number;
   fee_until?: string | null;
+  email_on_publish?: boolean;
   photo_url: string | null;
   subscribers_count: number;
   created_at?: string;
@@ -52,7 +53,7 @@ type RecipeRow = {
 };
 
 const PROFILE =
-  'id,name,bio,price_cents,trial_days,fee_percent,fee_until,photo_url,subscribers_count,created_at';
+  'id,name,bio,price_cents,trial_days,fee_percent,fee_until,email_on_publish,photo_url,subscribers_count,created_at';
 const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,credit,duration,hue,likes_count,calendar_count,cooks_count,posted_at,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients)`;
 
 const toCreator = (p: ProfileRow): Creator => ({
@@ -64,6 +65,7 @@ const toCreator = (p: ProfileRow): Creator => ({
   trialDays: p.trial_days ?? 0,
   feePercent: p.fee_percent ?? 10,
   feeUntil: p.fee_until ?? null,
+  emailOnPublish: p.email_on_publish ?? true,
   subscribers: p.subscribers_count,
   joined: p.created_at,
 });
@@ -177,6 +179,15 @@ export async function search(query: string): Promise<SearchResults> {
     recipes: (await getRecipes(ids)).sort((a, b) => b.postedAt.localeCompare(a.postedAt)),
     creators: people.filter((p) => posting.some((r) => r.creator_id === p.id)).map(toCreator),
   };
+}
+
+/** Emails your subscribers about a recipe you just published (once per recipe). */
+export async function notifySubscribers(recipeId: string): Promise<{ sent: number }> {
+  const { data, error } = await db().functions.invoke<{ sent: number }>('notify', {
+    body: { recipeId },
+  });
+  if (error) throw error;
+  return data ?? { sent: 0 };
 }
 
 /** Your own subscribers, from the subscribers server function (it adds their emails). */

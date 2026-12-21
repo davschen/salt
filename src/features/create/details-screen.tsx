@@ -1,6 +1,6 @@
 import { VideoView } from 'expo-video';
 import { useRouter } from 'expo-router';
-import { Check, Minus, Plus } from 'lucide-react-native';
+import { Check, Mail, Minus, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -13,7 +13,15 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
-import { errorText, finishUpload, logEvent, useMe, usePublish } from '@/data';
+import {
+  errorText,
+  finishUpload,
+  logEvent,
+  notifySubscribers,
+  useCreator,
+  useMe,
+  usePublish,
+} from '@/data';
 import {
   Button,
   ChapterBar,
@@ -24,6 +32,7 @@ import {
   SampleMedia,
   Sheet,
   Text,
+  Toggle,
 } from '@/ui';
 
 import { chapterAt, chapters as toChapters } from '@/lib/chapters';
@@ -56,6 +65,12 @@ export function DetailsScreen() {
   const [why, setWhy] = useState('');
   const [payoutsSheet, setPayoutsSheet] = useState(false);
   const [payoutsBusy, setPayoutsBusy] = useState(false);
+  const myId = useMe((m) => m.id);
+  const { data: mine } = useCreator(myId);
+  // "Email this to my subscribers": only with subscribers; starts at your saved default.
+  const canEmail = (mine?.subscribers ?? 0) > 0;
+  const [emailChoice, setEmailChoice] = useState<boolean | null>(null);
+  const email = canEmail && (emailChoice ?? mine?.emailOnPublish ?? true);
   // Publish waits here while the video finishes uploading.
 
   if (!draft.clip) return null;
@@ -100,6 +115,12 @@ export function DetailsScreen() {
       );
       if (signedOut) router.push('/sign-in');
       return;
+    }
+    if (email) {
+      // Sent by the server, once per recipe; a failure doesn't hold up publishing.
+      notifySubscribers(published.id).catch((e: unknown) =>
+        logEvent('error', 'notify', errorText(e)),
+      );
     }
     const running = finished ? null : handOffUpload();
     if (running) finishUpload(published.id, running.uri, running.done, running.listen);
@@ -248,6 +269,13 @@ export function DetailsScreen() {
       </ScrollView>
 
       <View className="gap-2 px-5 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
+        {canEmail ? (
+          <View className="min-h-12 flex-row items-center gap-3.5 pb-1">
+            <Icon icon={Mail} size={20} />
+            <Text className="flex-1">Email this to my subscribers</Text>
+            <Toggle label="Email this to my subscribers" value={email} onChange={setEmailChoice} />
+          </View>
+        ) : null}
         {why ? (
           <Text variant="label" tone="muted" className="text-center">
             {why}

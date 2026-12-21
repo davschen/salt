@@ -30,9 +30,10 @@ export function SettingsRow({
   if (!onPress)
     return (
       <View
+        // With a control at the end (a switch, a menu), the control carries the name instead.
         accessible={!trailing}
-        accessibilityRole="text"
-        accessibilityLabel={value ? `${label}, ${value}` : label}
+        accessibilityRole={trailing ? undefined : 'text'}
+        accessibilityLabel={trailing ? undefined : value ? `${label}, ${value}` : label}
         className="min-h-14 flex-row items-center gap-3.5 px-5">
         <Icon icon={icon} size={20} />
         <Text className="flex-1">{label}</Text>

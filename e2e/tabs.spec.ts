@@ -58,3 +58,9 @@ test('subscribers: list and export', async ({ page }, info) => {
   await expect(page.getByRole('button', { name: 'Export as CSV' })).toBeVisible();
   await check(page, info, 'subscribers', errors);
 });
+
+test('emails: new-recipe email settings', async ({ page }, info) => {
+  const errors = await open(page, '/emails');
+  await expect(page.getByText('New recipes from')).toBeVisible();
+  await check(page, info, 'emails', errors);
+});

@@ -16,6 +16,8 @@ export type Creator = {
   trialDays?: number;
   /** salt's fee in percent (0 for founding creators) and its last day; 10% after it. */
   feePercent?: number;
+  /** Default for "Email this to my subscribers" when publishing; on when missing. */
+  emailOnPublish?: boolean;
   feeUntil?: string | null;
 };
 
