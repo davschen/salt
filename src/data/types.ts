@@ -14,6 +14,9 @@ export type Creator = {
   joined?: string;
   /** Days of free trial new subscribers get (0, 7 or 14); none when missing. */
   trialDays?: number;
+  /** salt's fee in percent (0 for founding creators) and its last day; 10% after it. */
+  feePercent?: number;
+  feeUntil?: string | null;
 };
 
 /** A recipe's video: a real file or URL, or (no uri) a sample stand-in tinted by hue. */

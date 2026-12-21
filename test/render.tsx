@@ -40,7 +40,7 @@ export function renderRoutes(
 /** Viewer state back to signed in with nothing liked, followed, subscribed or planned. */
 export function resetMe() {
   // setPricing writes the sample price and trial in sample mode.
-  Object.assign(ME, { price: 5, trialDays: undefined });
+  Object.assign(ME, { price: 5, trialDays: undefined, feePercent: undefined, feeUntil: undefined });
   useMe.setState({
     id: ME.id,
     signedIn: true,

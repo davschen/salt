@@ -5,8 +5,6 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 const key = Deno.env.get('STRIPE_SECRET_KEY');
 export const stripe = key ? new Stripe(key, { httpClient: Stripe.createFetchHttpClient() }) : null;
 
-/** salt keeps 10%; the rest goes to the creator (destination charges). */
-export const FEE_PERCENT = 10;
 /** A year costs eight months, as shown in the app. */
 export const YEAR_IN_MONTHS = 8;
 

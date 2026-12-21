@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   errorText,
   logEvent,
+  today,
   useCreator,
   useCreatorRecipes,
   useMe,
@@ -18,8 +19,10 @@ import {
 import { goToGallery } from '@/lib/tab-motion';
 import { useAppearance } from '@/lib/appearance';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
+import { foundingUntil } from '@/lib/pricing';
 import {
   Avatar,
+  Badge,
   Button,
   ConfirmButton,
   Divider,
@@ -63,6 +66,7 @@ export function ProfileScreen() {
   const setPhoto = useMe((m) => m.setPhoto);
   const { data: recipes = [] } = useCreatorRecipes(myId);
   const { data: mine } = useCreator(myId);
+  const founding = foundingUntil(mine, today());
   const [appearance, setAppearance] = useAppearance();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -134,7 +138,12 @@ export function ProfileScreen() {
             <Text variant="title" numberOfLines={2} className="text-center">
               {name}
             </Text>
-            {joined ? <Text tone="subtle">On salt since {joined}</Text> : null}
+            {joined || founding ? (
+              <View className="flex-row flex-wrap items-center justify-center gap-2">
+                {joined ? <Text tone="subtle">On salt since {joined}</Text> : null}
+                {founding ? <Badge label="Founding · 0% fee" /> : null}
+              </View>
+            ) : null}
             {mine?.bio ? (
               <Text tone="muted" className="text-center">
                 {mine.bio}

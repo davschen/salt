@@ -2,11 +2,11 @@ import { CalendarRange, CircleDollarSign, Gift } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { useCreator, useMe } from '@/data';
-import { TRIALS, YEAR_IN_MONTHS } from '@/lib/pricing';
+import { dateOf, today, useCreator, useMe } from '@/data';
+import { foundingUntil, STANDARD_FEE, TRIALS, YEAR_IN_MONTHS } from '@/lib/pricing';
 import { Button, Segmented, Text } from '@/ui';
 
-import { CREATOR_SHARE, earningsThisMonth } from './earnings';
+import { creatorShare, earningsThisMonth } from './earnings';
 import { PriceSheet } from './price-sheet';
 import { RowDivider, Section, SettingsRow } from './settings-row';
 import { SubPage } from './sub-page';
@@ -27,6 +27,7 @@ export function EarningsScreen() {
   const [pricing, setPricingOpen] = useState(false);
   const price = mine?.price ?? 5;
   const trial = String(mine?.trialDays ?? 0);
+  const founding = foundingUntil(mine, today());
 
   return (
     <SubPage>
@@ -82,7 +83,9 @@ export function EarningsScreen() {
 
       <View className="gap-5 px-5 pt-7">
         <Text tone="muted">
-          {`You keep ${CREATOR_SHARE * 100}% of what subscribers pay, minus card fees. Stripe pays you out to your bank.`}
+          {founding
+            ? `Founding creator: you keep 100% until ${longDate(founding)}, then ${100 - STANDARD_FEE}%, minus card fees. Stripe pays you out to your bank.`
+            : `You keep ${Math.round(creatorShare(mine) * 100)}% of what subscribers pay, minus card fees. Stripe pays you out to your bank.`}
         </Text>
         {payoutsReady ? (
           <Text variant="label" tone="muted">
@@ -106,3 +109,7 @@ export function EarningsScreen() {
     </SubPage>
   );
 }
+
+/** "2027-12-31" → "Dec 31, 2027". */
+const longDate = (day: string) =>
+  dateOf(day).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });

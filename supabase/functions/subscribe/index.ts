@@ -9,13 +9,12 @@ import { withSupabase } from 'npm:@supabase/server';
 import {
   backUrl,
   customerFor,
-  FEE_PERCENT,
   json,
   pricesFor,
   stripe,
   syncSubscription,
 } from '../_shared/stripe.ts';
-import { trialDaysFor } from '../_shared/pricing.ts';
+import { effectiveFee, trialDaysFor } from '../_shared/pricing.ts';
 
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
@@ -54,7 +53,7 @@ export default {
 
     const { data: creator } = await db
       .from('profiles')
-      .select('id,name,price_cents,trial_days,payouts_ready,demo')
+      .select('id,name,price_cents,trial_days,fee_percent,fee_until,payouts_ready,demo')
       .eq('id', creatorId)
       .maybeSingle();
     const { count } = await db
@@ -96,6 +95,12 @@ export default {
       .select('fan_id', { count: 'exact', head: true })
       .match({ fan_id: fan, creator_id: creatorId });
     const trial = trialDaysFor(creator.trial_days ?? 0, Boolean(before));
+    // Founding creators pay 0% until their date; fee-reset moves their subscriptions to 10% after.
+    const fee = effectiveFee(
+      creator.fee_percent ?? 10,
+      creator.fee_until ?? null,
+      new Date().toISOString().slice(0, 10),
+    );
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       customer: await customerFor(stripe, db, fan, ctx.userClaims?.email),
@@ -106,7 +111,7 @@ export default {
         metadata: meta,
         ...(trial ? { trial_period_days: trial } : {}),
         ...(prices.account
-          ? { application_fee_percent: FEE_PERCENT, transfer_data: { destination: prices.account } }
+          ? { application_fee_percent: fee, transfer_data: { destination: prices.account } }
           : {}),
       },
       success_url: backUrl(returnUrl),

@@ -18,3 +18,24 @@ export function parsePrice(text: string): number | null {
 
 /** "7 days free, then " for a trial; "" without one. */
 export const trialLead = (days: number) => (days > 0 ? `${days} days free, then ` : '');
+
+/** salt's usual fee, in percent. */
+export const STANDARD_FEE = 10;
+
+/**
+ * salt's fee from a creator today (the server's rule, in supabase/functions/_shared/pricing.ts):
+ * their own (0 for founding creators) through `feeUntil`, else 10%. Days are "YYYY-MM-DD".
+ */
+export function effectiveFee(
+  creator: { feePercent?: number; feeUntil?: string | null } | undefined,
+  today: string,
+): number {
+  const until = creator?.feeUntil;
+  return until && today <= until ? (creator?.feePercent ?? STANDARD_FEE) : STANDARD_FEE;
+}
+
+/** A founding creator's fee runs out after this day ("YYYY-MM-DD"), or null for everyone else. */
+export const foundingUntil = (
+  creator: { feePercent?: number; feeUntil?: string | null } | undefined,
+  today: string,
+) => (creator?.feeUntil && effectiveFee(creator, today) === 0 ? creator.feeUntil : null);

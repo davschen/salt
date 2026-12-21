@@ -4,7 +4,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Share } from 'react-native';
 
 import { useMe } from '@/data';
-import { SAMPLE_CREATORS } from '@/data/sample';
+import { ME, SAMPLE_CREATORS } from '@/data/sample';
 import { setAppearance } from '@/lib/appearance';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
@@ -163,6 +163,28 @@ describe('Profile', () => {
       fireEvent.press(screen.getByRole('radio', { name: '7 days' }));
     });
     await waitFor(() => expect(screen.getByRole('radio', { name: '7 days' })).toBeChecked());
+  });
+
+  it('shows a founding creator their 0% fee on Earnings and Profile', async () => {
+    Object.assign(ME, { feePercent: 0, feeUntil: '2999-12-31' });
+    await renderRoutes(routes, '/earnings');
+    expect(
+      await screen.findByText(
+        'Founding creator: you keep 100% until Dec 31, 2999, then 90%, minus card fees. Stripe pays you out to your bank.',
+      ),
+    ).toBeOnTheScreen();
+  });
+
+  it('shows the founding badge only while the 0% fee applies', async () => {
+    Object.assign(ME, { feePercent: 0, feeUntil: '2999-12-31' });
+    await renderRoutes(routes, '/');
+    expect(await screen.findByText('Founding · 0% fee')).toBeOnTheScreen();
+  });
+
+  it('shows no founding badge once the date has passed', async () => {
+    Object.assign(ME, { feePercent: 0, feeUntil: '2000-01-01' });
+    await renderRoutes(routes, '/earnings');
+    expect(await screen.findByText(/You keep 90% of what subscribers pay/)).toBeOnTheScreen();
   });
 
   it('sets up payouts from the Earnings page in sample mode', async () => {
