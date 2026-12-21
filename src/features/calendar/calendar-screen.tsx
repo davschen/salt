@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
 
 import {
   addDays,
@@ -34,6 +36,8 @@ const MONTHS_AFTER = 24;
 const MONTH_HEIGHT = 17 + 4 + 6 * 52;
 /** Page margin of the week view (its columns add 6 each side, for 20 to the cards). */
 const EDGE = 14;
+/** How far the grocery lines fade out under the pinned header. */
+const FADE = 24;
 /** Each column's side padding (px-1.5). */
 const GUTTER = 6;
 
@@ -67,6 +71,10 @@ export function CalendarScreen() {
   const [start, setStart] = useState(now);
   const [window, setWindow] = useState<Window>('three');
   const [dragging, setDragging] = useState(false);
+  // Where the grocery list's header sits in the page, and whether it's pinned to the top.
+  const [groceryAt, setGroceryAt] = useState<number | null>(null);
+  const [pinned, setPinned] = useState(false);
+  const page = useCSSVariable('--color-background') as string | undefined;
   const days = useRef<FlatList<string>>(null);
   const months = useRef<MonthPagerHandle>(null);
   const column = (width - EDGE * 2) / 3;
@@ -89,8 +97,12 @@ export function CalendarScreen() {
     <View className="flex-1 bg-background">
       <ScrollView
         scrollEnabled={!dragging}
-        // The grocery list's header (the fifth child below) pins to the top as you scroll.
-        stickyHeaderIndices={[4]}
+        scrollEventThrottle={16}
+        onScroll={(e) => {
+          // Pinned once its own copy reaches the status bar.
+          const now = groceryAt !== null && e.nativeEvent.contentOffset.y >= groceryAt - insets.top;
+          if (now !== pinned) setPinned(now);
+        }}
         contentContainerStyle={{
           paddingTop: insets.top + 68,
           paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
@@ -202,10 +214,28 @@ export function CalendarScreen() {
           </View>
         </View>
 
-        {/* 4: grocery list header (pinned), 5: its lines */}
-        <GroceryHeader items={items} window={window} onWindow={setWindow} />
+        {/* The grocery list: its header (copied, pinned, once scrolled to the top), its lines */}
+        <View onLayout={(e) => setGroceryAt(e.nativeEvent.layout.y)}>
+          <GroceryHeader items={items} window={window} onWindow={setWindow} />
+        </View>
         <GroceryLines items={items} window={window} onDragging={setDragging} />
       </ScrollView>
+
+      {pinned ? (
+        // Outside the scroll view, so the system's scroll-edge blur never reaches it; the lines
+        // fade out beneath it instead of being cut off.
+        <View className="absolute inset-x-0 top-0" style={{ paddingTop: insets.top }}>
+          <View className="absolute inset-x-0 top-0 bg-background" style={{ height: insets.top }} />
+          <GroceryHeader items={items} window={window} onWindow={setWindow} pinned />
+          {page ? (
+            <LinearGradient
+              pointerEvents="none"
+              colors={[page, `${page}00`]}
+              style={{ position: 'absolute', left: 0, right: 0, bottom: -FADE, height: FADE }}
+            />
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }

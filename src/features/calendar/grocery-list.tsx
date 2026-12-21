@@ -33,15 +33,18 @@ export function GroceryHeader({
   items,
   window,
   onWindow,
+  pinned = false,
 }: {
   items: Item[];
   window: Window;
   onWindow: (w: Window) => void;
+  /** Pinned under the status bar: a little less room above. */
+  pinned?: boolean;
 }) {
   const ticked = useTicks((t) => t.ticked);
   const left = items.filter((i) => !ticked.includes(i.key)).length;
   return (
-    <View className="gap-3 bg-background px-5 pt-6 pb-3">
+    <View className={`gap-3 bg-background px-5 pb-3 ${pinned ? 'pt-2' : 'pt-6'}`}>
       <View className="flex-row items-baseline justify-between gap-2">
         <Text variant="heading">Grocery list</Text>
         <Text tone="muted">{items.length ? (left ? `${left} to get` : 'All ticked off') : ''}</Text>

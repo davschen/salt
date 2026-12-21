@@ -24,7 +24,9 @@ export function SegmentedPills<T extends string>({
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
-      className="flex-row gap-1 rounded-full border border-secondary-subtle bg-secondary p-1">
+      // Light: a white (surface) track with the chosen option dark (action). Dark: a secondary
+      // track with the chosen option on surface.
+      className="flex-row gap-1 rounded-full border border-surface-subtle bg-surface p-1 dark:border-secondary-subtle dark:bg-secondary">
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -39,9 +41,12 @@ export function SegmentedPills<T extends string>({
               onChange(o.value);
             }}
             className={`h-10 items-center justify-center rounded-full ${fit ? 'px-4' : 'flex-1'} ${
-              on ? 'bg-surface' : ''
+              on ? 'bg-action dark:bg-surface' : ''
             }`}>
-            <Text variant={on ? 'body-strong' : 'body'} tone={on ? 'text' : 'muted'}>
+            <Text
+              variant={on ? 'body-strong' : 'body'}
+              tone={on ? 'on-action' : 'muted'}
+              className={on ? 'dark:text-text' : undefined}>
               {o.label}
             </Text>
           </Pressable>
