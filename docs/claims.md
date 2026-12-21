@@ -10,4 +10,4 @@ Pushes that change only this file don't publish to Expo or run checks.
 
 | Agent | Area and paths | Branch | Started (Pacific) |
 |---|---|---|---|
-| Claude | Meal calendar (replaces Saves): src/data, src/features/saves, src/features/calendar, supabase/ | feature/backend | 2026-12-20 19:45 |
+| Claude | Creator tools (handoff doc Tasks 1–6): src/features/profile, src/features/subscribe, src/features/create, supabase/ | feature/backend | 2026-12-20 22:30 |
