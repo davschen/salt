@@ -12,6 +12,8 @@ export type Creator = {
   subscribers: number;
   /** When they joined salt (ISO date). */
   joined?: string;
+  /** Days of free trial new subscribers get (0, 7 or 14); none when missing. */
+  trialDays?: number;
 };
 
 /** A recipe's video: a real file or URL, or (no uri) a sample stand-in tinted by hue. */

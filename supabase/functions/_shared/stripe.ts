@@ -130,6 +130,13 @@ export async function syncSubscription(s: Stripe, db: SupabaseClient, id: string
     { onConflict: 'fan_id,creator_id' },
   );
   if (error) throw error;
+  // Remembered after the subscription ends, so the creator's free trial is given once.
+  await db
+    .from('past_subscriptions')
+    .upsert(
+      { fan_id: fan, creator_id: creator },
+      { onConflict: 'fan_id,creator_id', ignoreDuplicates: true },
+    );
   await db
     .from('follows')
     .upsert(

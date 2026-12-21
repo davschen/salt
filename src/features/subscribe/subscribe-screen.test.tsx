@@ -4,6 +4,7 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { testRouter } from 'expo-router/testing-library';
 
 import { useMe } from '@/data';
+import { SAMPLE_CREATORS } from '@/data/sample';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
@@ -32,6 +33,37 @@ describe('Subscribe functionality', () => {
     await fireEvent.press(year);
     expect(month).not.toBeChecked();
     expect(year).toBeChecked();
+  });
+
+  it('offers the creator’s free trial to a fan who hasn’t subscribed before', async () => {
+    const maria = SAMPLE_CREATORS.find((c) => c.id === 'c-maria')!;
+    maria.trialDays = 7;
+    try {
+      await openSubscribe();
+      expect(
+        screen.getByText('7 days free, then billed monthly. Cancel anytime'),
+      ).toBeOnTheScreen();
+      expect(screen.getByText('7 days free, then billed yearly. Save 33%')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Start free trial' })).toBeOnTheScreen();
+    } finally {
+      maria.trialDays = undefined;
+    }
+  });
+
+  it('gives no second trial to a fan who subscribed before', async () => {
+    const maria = SAMPLE_CREATORS.find((c) => c.id === 'c-maria')!;
+    maria.trialDays = 7;
+    await act(() => {
+      useMe.setState({ subscribedBefore: ['c-maria'] });
+    });
+    try {
+      await openSubscribe();
+      expect(screen.getByText('Cancel anytime')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Subscribe' })).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'Start free trial' })).toBeNull();
+    } finally {
+      maria.trialDays = undefined;
+    }
   });
 
   it('subscribes and goes back', async () => {

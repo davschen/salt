@@ -35,7 +35,7 @@ import {
 import { EditProfileSheet } from './edit-profile-sheet';
 import { earningsThisMonth } from './earnings';
 import { ProfileMenu } from './profile-menu';
-import { RowDivider, SettingsRow } from './settings-row';
+import { RowDivider, Section, SettingsRow } from './settings-row';
 
 const APPEARANCE = [
   ['system', 'System', Contrast],
@@ -262,17 +262,6 @@ function Stat({ value, label, divided }: { value: string; label: string; divided
       <Text variant="caption" tone="subtle">
         {label}
       </Text>
-    </View>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <View className="pt-7">
-      <Text variant="label" tone="muted" className="px-5 pb-0.5">
-        {title}
-      </Text>
-      {children}
     </View>
   );
 }

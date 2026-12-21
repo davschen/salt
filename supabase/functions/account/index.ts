@@ -14,7 +14,10 @@ const stripe = key ? new Stripe(key, { httpClient: Stripe.createFetchHttpClient(
 
 const muxReady = Deno.env.get('MUX_TOKEN_ID') && Deno.env.get('MUX_TOKEN_SECRET');
 const mux = muxReady
-  ? new Mux({ tokenId: Deno.env.get('MUX_TOKEN_ID'), tokenSecret: Deno.env.get('MUX_TOKEN_SECRET') })
+  ? new Mux({
+      tokenId: Deno.env.get('MUX_TOKEN_ID'),
+      tokenSecret: Deno.env.get('MUX_TOKEN_SECRET'),
+    })
   : null;
 
 export default {

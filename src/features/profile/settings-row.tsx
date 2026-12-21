@@ -22,10 +22,24 @@ export function SettingsRow({
   value?: string;
   /** Replaces the chevron. */
   trailing?: ReactNode;
-  onPress: () => void;
+  /** Leave out for a row that only shows a value (no chevron, not a button). */
+  onPress?: () => void;
   role?: 'button' | 'radio';
   checked?: boolean;
 }) {
+  if (!onPress)
+    return (
+      <View
+        accessible={!trailing}
+        accessibilityRole="text"
+        accessibilityLabel={value ? `${label}, ${value}` : label}
+        className="min-h-14 flex-row items-center gap-3.5 px-5">
+        <Icon icon={icon} size={20} />
+        <Text className="flex-1">{label}</Text>
+        {value ? <Text tone="subtle">{value}</Text> : null}
+        {trailing}
+      </View>
+    );
   return (
     <Pressable
       accessibilityRole={role}
@@ -44,4 +58,16 @@ export function SettingsRow({
 /** Between rows: subtle, from the icon to the chevron. */
 export function RowDivider() {
   return <View className="mx-5 h-px bg-background-subtle" />;
+}
+
+/** A titled group of rows (Account, Appearance, Price): its label 28 below what's above. */
+export function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View className="pt-7">
+      <Text variant="label" tone="muted" className="px-5 pb-0.5">
+        {title}
+      </Text>
+      {children}
+    </View>
+  );
 }

@@ -1,5 +1,6 @@
 // Subscribing, done on the server so the app can't grant itself access.
-// POST { creatorId, plan: 'month' | 'year', returnUrl } → { url } of Stripe Checkout to open,
+// POST { creatorId, plan: 'month' | 'year', returnUrl } → { url } of Stripe Checkout to open
+//   (with the creator's free trial for fans who haven't subscribed to them before),
 //   or, while STRIPE_SECRET_KEY isn't set, grants a free sample subscription → { subscribed }.
 // DELETE { creatorId } → cancels: at the end of the paid period with Stripe, at once for samples.
 // Access itself is written by stripe-webhook from Stripe's events.
@@ -14,6 +15,7 @@ import {
   stripe,
   syncSubscription,
 } from '../_shared/stripe.ts';
+import { trialDaysFor } from '../_shared/pricing.ts';
 
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
@@ -52,7 +54,7 @@ export default {
 
     const { data: creator } = await db
       .from('profiles')
-      .select('id,name,price_cents,payouts_ready,demo')
+      .select('id,name,price_cents,trial_days,payouts_ready,demo')
       .eq('id', creatorId)
       .maybeSingle();
     const { count } = await db
@@ -68,6 +70,12 @@ export default {
         .insert({ fan_id: fan, creator_id: creatorId, plan, sample: true });
       if (error) return json({ error: error.message }, 500);
       await db
+        .from('past_subscriptions')
+        .upsert(
+          { fan_id: fan, creator_id: creatorId },
+          { onConflict: 'fan_id,creator_id', ignoreDuplicates: true },
+        );
+      await db
         .from('follows')
         .upsert(
           { follower_id: fan, creator_id: creatorId },
@@ -82,6 +90,12 @@ export default {
     if (!prices.account && !creator.demo)
       return json({ error: "This creator can't take payments yet" }, 400);
     const meta = { fan_id: fan, creator_id: creatorId };
+    // One free trial per fan and creator: anyone who has subscribed before pays from day one.
+    const { count: before } = await db
+      .from('past_subscriptions')
+      .select('fan_id', { count: 'exact', head: true })
+      .match({ fan_id: fan, creator_id: creatorId });
+    const trial = trialDaysFor(creator.trial_days ?? 0, Boolean(before));
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       customer: await customerFor(stripe, db, fan, ctx.userClaims?.email),
@@ -90,6 +104,7 @@ export default {
       metadata: meta,
       subscription_data: {
         metadata: meta,
+        ...(trial ? { trial_period_days: trial } : {}),
         ...(prices.account
           ? { application_fee_percent: FEE_PERCENT, transfer_data: { destination: prices.account } }
           : {}),

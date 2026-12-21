@@ -22,6 +22,8 @@ type MeState = {
   following: string[];
   /** Creator ids. */
   subscriptions: string[];
+  /** Creators you've ever subscribed to (their free trial is used up). */
+  subscribedBefore: string[];
   /** Cancelled subscriptions that still run until the date (creator id → ISO date). */
   ending: Record<string, string>;
   /** Stripe can pay you out, so you can publish paid recipes. */
@@ -49,6 +51,8 @@ type MeActions = {
   planEntry: (id: string, change: { day?: string | null; meal?: Meal }) => void;
   /** Takes an entry off your calendar. */
   removeEntry: (id: string) => void;
+  /** Your subscription price (whole dollars, 1 to 100) and free trial (0, 7 or 14 days). */
+  setPricing: (change: { price?: number; trialDays?: number }) => Promise<void>;
   /** Changes your name and bio. */
   updateProfile: (name: string, bio: string) => Promise<void>;
   /** Uploads a picked image as your profile picture (square, from the photo picker). */
@@ -73,6 +77,7 @@ const signedOut = {
   liked: [],
   following: [],
   subscriptions: [],
+  subscribedBefore: [],
   ending: {},
   payoutsReady: false,
   calendar: [],
@@ -109,6 +114,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   liked: [],
   following: [],
   subscriptions: [],
+  subscribedBefore: [],
   ending: {},
   payoutsReady: false,
   calendar: live ? [] : sampleCalendar(),
@@ -199,9 +205,12 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       if (!get().subscriptions.includes(id)) throw new Error('Not subscribed');
       return;
     }
-    const { subscriptions, following } = get();
+    const { subscriptions, following, subscribedBefore } = get();
     set({
       subscriptions: subscriptions.includes(id) ? subscriptions : [...subscriptions, id],
+      subscribedBefore: subscribedBefore.includes(id)
+        ? subscribedBefore
+        : [...subscribedBefore, id],
       following: following.includes(id) ? following : [id, ...following],
     });
   },
@@ -239,6 +248,23 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       await forgetCache();
       await db().auth.signOut();
     }
+  },
+  setPricing: async (change) => {
+    const row = {
+      ...(change.price === undefined ? {} : { price_cents: Math.round(change.price) * 100 }),
+      ...(change.trialDays === undefined ? {} : { trial_days: change.trialDays }),
+    };
+    if (live) {
+      const { error } = await db().from('profiles').update(row).eq('id', get().id);
+      if (error) throw error;
+    } else {
+      // Sample data stands in for the server: keep the change there too.
+      Object.assign(ME, change);
+    }
+    queryClient.setQueryData(['creator', get().id], (c: object | undefined) =>
+      c ? { ...c, ...change } : c,
+    );
+    void queryClient.invalidateQueries({ queryKey: ['creator', get().id] });
   },
   updateProfile: async (name, bio) => {
     const clean = { name: name.trim().slice(0, 60), bio: bio.trim().slice(0, 300) };
@@ -297,7 +323,7 @@ export async function loadMe(userId: string | null) {
     ((
       await db().from(table).select(key).eq(owner, userId).order('created_at', { ascending: false })
     ).data ?? []) as unknown as Record<string, string>[];
-  const [profile, liked, following, subscriptions, calendar] = await Promise.all([
+  const [profile, liked, following, subscriptions, calendar, before] = await Promise.all([
     db().from('profiles').select('name,payouts_ready').eq('id', userId).maybeSingle(),
     ids('likes', 'recipe_id', 'user_id'),
     ids('follows', 'creator_id', 'follower_id'),
@@ -310,6 +336,7 @@ export async function loadMe(userId: string | null) {
       .select('id,recipe_id,day,meal,created_at')
       .eq('owner_id', userId)
       .order('created_at'),
+    db().from('past_subscriptions').select('creator_id').eq('fan_id', userId),
   ]);
   const entries = (calendar.data ?? []) as {
     id: string;
@@ -332,6 +359,7 @@ export async function loadMe(userId: string | null) {
     liked: liked.map((r) => r.recipe_id),
     following: following.map((r) => r.creator_id),
     subscriptions: subs.map((r) => r.creator_id),
+    subscribedBefore: ((before.data ?? []) as { creator_id: string }[]).map((r) => r.creator_id),
     ending: Object.fromEntries(
       subs
         .filter((r) => r.cancel_at_period_end && r.current_period_end)

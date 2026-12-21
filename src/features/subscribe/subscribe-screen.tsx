@@ -5,6 +5,7 @@ import { Animated, Easing, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { timecode } from '@/lib/chapters';
+import { trialLead, YEAR_IN_MONTHS } from '@/lib/pricing';
 import { useCreator, useCreatorRecipes, useMe, type Recipe } from '@/data';
 import {
   Avatar,
@@ -18,9 +19,6 @@ import {
   Thumb,
   useReducedMotion,
 } from '@/ui';
-
-/** A year costs eight months: annual plans mean one card fee instead of twelve, and fans stay. */
-const YEAR_IN_MONTHS = 8;
 
 /**
  * /subscribe/[id] (modal): subscribe to a creator, monthly or yearly, or cancel. Payment happens
@@ -45,12 +43,19 @@ export function SubscribeScreen() {
     ? new Date(ends).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
     : '';
   const yearly = creator.price * YEAR_IN_MONTHS;
+  // The creator's free trial, once per fan: not for anyone who has subscribed to them before.
+  const trial = me.subscribedBefore.includes(id) ? 0 : (creator.trialDays ?? 0);
+  const lead = trialLead(trial);
   const plans = [
-    { key: 'month' as const, label: `$${creator.price} a month`, note: 'Cancel anytime' },
+    {
+      key: 'month' as const,
+      label: `$${creator.price} a month`,
+      note: lead ? `${lead}billed monthly. Cancel anytime` : 'Cancel anytime',
+    },
     {
       key: 'year' as const,
       label: `$${yearly} a year`,
-      note: `Save ${Math.round((1 - YEAR_IN_MONTHS / 12) * 100)}%`,
+      note: `${lead ? `${lead}billed yearly. ` : ''}Save ${Math.round((1 - YEAR_IN_MONTHS / 12) * 100)}%`,
     },
   ];
   // Closes once the server confirms; a failure stays here and says so.
@@ -133,7 +138,7 @@ export function SubscribeScreen() {
           <View className="gap-2 px-5 pt-4">
             <Button
               size="lg"
-              label="Subscribe"
+              label={trial ? 'Start free trial' : 'Subscribe'}
               loading={busy}
               onPress={done(() => me.subscribe(id, plan))}
             />

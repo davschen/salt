@@ -101,6 +101,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Phone logs for debugging (`client_logs`) | done (frames, upload, gallery, publish errors; agents read them with SQL) |
 | Account deletion (required by Apple) | first pass: `account` server function deployed; untested on a real account |
 | Sign in with Apple and Google | not started |
+| Creator tools (handoff doc 2026-12-20, 6 tasks) | in progress: Task 1 done, owner to review (Earnings: monthly price editor $1–$100, yearly shown at 8×, free trial None / 7 / 14 days; Subscribe page trial copy and "Start free trial"; checkout adds `trial_period_days`; one trial per fan and creator via `past_subscriptions`). Sandbox checkout with a trial still to try from the app. Next: Task 2, founding creator fee |
 | Web pages for SEO | not started |
 | Moderation basics (reports, takedown) | not started |
 

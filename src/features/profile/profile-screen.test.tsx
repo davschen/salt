@@ -129,6 +129,42 @@ describe('Profile', () => {
     expect(screen.queryByRole('button', { name: 'Set up payouts' })).toBeNull();
   });
 
+  it('sets the monthly price within $1 to $100 and shows the yearly one', async () => {
+    await renderRoutes(routes, '/earnings');
+    const monthly = await screen.findByRole('button', { name: 'Monthly price, $5' });
+    expect(screen.getByLabelText('Yearly price, $40')).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        'New prices apply to new subscribers. Current subscribers keep their price.',
+      ),
+    ).toBeOnTheScreen();
+
+    await fireEvent.press(monthly);
+    const field = screen.getByLabelText('Monthly price in dollars');
+    await fireEvent.changeText(field, '101');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('Enter a price from $1 to $100.')).toBeOnTheScreen();
+    await fireEvent.changeText(field, '0');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('Enter a price from $1 to $100.')).toBeOnTheScreen();
+
+    await fireEvent.changeText(field, '12');
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    });
+    expect(await screen.findByRole('button', { name: 'Monthly price, $12' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Yearly price, $96')).toBeOnTheScreen();
+  });
+
+  it('offers a free trial of none, 7 or 14 days', async () => {
+    await renderRoutes(routes, '/earnings');
+    expect(await screen.findByRole('radio', { name: 'None' })).toBeChecked();
+    await act(async () => {
+      fireEvent.press(screen.getByRole('radio', { name: '7 days' }));
+    });
+    await waitFor(() => expect(screen.getByRole('radio', { name: '7 days' })).toBeChecked());
+  });
+
   it('sets up payouts from the Earnings page in sample mode', async () => {
     await renderRoutes(routes, '/earnings');
     const setUp = await screen.findByRole('button', { name: 'Set up payouts' });

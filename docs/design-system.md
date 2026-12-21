@@ -318,7 +318,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | Skeleton, SkeletonGrid | 2026-12-19, in `src/ui` | Loading states: Home feed cards, Saves and collection grids, creator page (breathes; still with Reduce Motion) |
 | Thumb | 2026-12-19, in `src/ui` | A recipe's poster frame from Mux (disk-cached), or the sample stand-in: Saves, collections, creator tiles |
 | Menu | 2026-12-19, in `src/ui` (second use) | Profile ⋯ (edit, share), your own recipe ⋯ on video (edit details, delete in danger) |
-| Segmented | 2026-12-20, in `src/ui`: a segmented control; the system's own on iOS (SwiftUI Picker, segmented), a `secondary` pill track with the chosen option on `surface` elsewhere | Calendar (Week / Month, Shopping for), add drawer (Breakfast / Lunch / Dinner) |
+| Segmented | 2026-12-20, in `src/ui`: a segmented control; the system's own on iOS (SwiftUI Picker, segmented), a `secondary` pill track with the chosen option on `surface` elsewhere | Calendar (Week / Month, Shopping for), add drawer (Breakfast / Lunch / Dinner); `look="menu"` (iOS pop-up button in a settings row): Earnings free trial |
 | CalendarGlyph, CalendarPageGlyph | 2026-12-20, in `src/ui`: Lucide-style glyphs for `Icon`. CalendarGlyph: a calendar with a plus; filled, a solid calendar with its header line and a check cut out (it's on your calendar). CalendarPageGlyph: the Calendar tab | Calendar-add button (Home card, player rail), tab bar |
 | SampleMedia, SamplePhoto | 2026-12-11, in `src/ui` (temporary) | Stand-in video and photos for sample data; remove with it |
 

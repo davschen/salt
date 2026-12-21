@@ -15,7 +15,10 @@ export function Segmented<T extends string>({
   value,
   onChange,
   label,
+  look = 'segmented',
 }: SegmentedProps<T>) {
+  // In a list row (`menu`), the options size to their words instead of sharing the width.
+  const fit = look === 'menu';
   return (
     <View
       accessibilityRole="radiogroup"
@@ -34,7 +37,9 @@ export function Segmented<T extends string>({
               haptic('select');
               onChange(o.value);
             }}
-            className={`h-8 flex-1 items-center justify-center rounded-full ${on ? 'bg-surface' : ''}`}>
+            className={`h-8 items-center justify-center rounded-full ${fit ? 'px-3' : 'flex-1'} ${
+              on ? 'bg-surface' : ''
+            }`}>
             <Text variant="label" tone={on ? 'text' : 'muted'}>
               {o.label}
             </Text>
