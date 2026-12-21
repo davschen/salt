@@ -1,5 +1,13 @@
 import { useRef, useState } from 'react';
-import { FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { ChevronDown } from 'lucide-react-native';
+import {
+  FlatList,
+  LayoutAnimation,
+  Pressable,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
@@ -19,7 +27,7 @@ import {
 } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
-import { Button, Divider, haptic, Segmented, Text } from '@/ui';
+import { Button, Divider, haptic, Icon, Segmented, Text, useReducedMotion } from '@/ui';
 
 import { MEAL_LABEL, onDay, usePlanned, type Planned } from './entries';
 import { EntryCard, ENTRY_TEXT_HEIGHT } from './entry-card';
@@ -33,13 +41,15 @@ const AFTER = 365;
 /** Months the month view swipes through either side of this one. */
 const MONTHS_BEFORE = 12;
 const MONTHS_AFTER = 24;
-/** A month page's height: weekday initials and six weeks of 52-high days. */
-const MONTH_HEIGHT = 17 + 4 + 6 * 52;
+/** A month page's height: room above, weekday initials and six weeks of 52-high days. */
+const MONTH_HEIGHT = 12 + 17 + 4 + 6 * 52;
 /** Inside the panel: the week view's margin (its columns add 6 each side). */
 const EDGE = 6;
 /** The calendar panel's distance from the screen's edges, and its border. */
 const PANEL_MARGIN = 12;
 const PANEL_BORDER = 1;
+/** Days the week view shows at once. */
+const DAYS_SHOWN = 2.5;
 /** How far the grocery lines fade out under the pinned header. */
 const FADE = 24;
 /** Each column's side padding (px-1.5). */
@@ -75,6 +85,8 @@ export function CalendarScreen() {
   const [start, setStart] = useState(now);
   const [window, setWindow] = useState<Window>('three');
   const [dragging, setDragging] = useState(false);
+  const [anytimeOpen, setAnytimeOpen] = useState(false);
+  const still = useReducedMotion();
   // Where the grocery list's header sits in the page, and whether it's pinned to the top.
   const [groceryAt, setGroceryAt] = useState<number | null>(null);
   const [pinned, setPinned] = useState(false);
@@ -83,7 +95,8 @@ export function CalendarScreen() {
   const months = useRef<MonthPagerHandle>(null);
   // The panel's inside width, shared by three day columns.
   const inside = width - PANEL_MARGIN * 2 - PANEL_BORDER * 2;
-  const column = (inside - EDGE * 2) / 3;
+  // Two and a half days show, so the next one peeks in to say the row swipes.
+  const column = (inside - EDGE) / DAYS_SHOWN;
   // A card inside a day's container: the column less its gutters and the container's padding.
   const card = column - GUTTER * 2 - 2 - PAD * 2 + ENTRY_TEXT_HEIGHT;
 
@@ -101,6 +114,10 @@ export function CalendarScreen() {
   const waiting = calendar.filter((e) => !e.day).length;
   const items = groceries(planned, now, WINDOW_DAYS[window]);
   const height = dayHeight(planned, card);
+  const todayShown =
+    view === 'week'
+      ? daysBetween(start, now) >= 0 && daysBetween(start, now) < Math.floor(DAYS_SHOWN)
+      : month === monthStart(now);
 
   return (
     <View className="flex-1 bg-background">
@@ -128,7 +145,7 @@ export function CalendarScreen() {
         <Divider />
 
         {/* Week / Month */}
-        <View className="px-5 pt-5 pb-5">
+        <View className="px-5 pt-5 pb-3">
           <Segmented label="View" options={VIEWS} value={view} onChange={setView} />
         </View>
 
@@ -140,7 +157,15 @@ export function CalendarScreen() {
             <Text variant="heading" accessibilityRole="header">
               {monthTitle(view === 'week' ? start : month)}
             </Text>
-            <Button label="Today" variant="secondary" size="sm" onPress={toToday} />
+            {/* Primary while today is out of sight; disabled when it's showing. */}
+            <Button
+              label="Today"
+              variant="primary"
+              size="sm"
+              disabled={todayShown}
+              onPressDisabled={() => undefined}
+              onPress={toToday}
+            />
           </View>
 
           {view === 'week' ? (
@@ -206,12 +231,27 @@ export function CalendarScreen() {
           <View className="px-5">
             <Divider strength="subtle" />
           </View>
-          <View className="gap-3 pt-5">
-            <View className="flex-row items-baseline gap-2 px-5">
+          <View className="gap-3 pt-2">
+            {/* Collapsed to start: a tap shows the recipes waiting for a day. */}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: anytimeOpen }}
+              accessibilityLabel={`Anytime, ${waiting}`}
+              onPress={() => {
+                haptic('select');
+                if (!still) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                setAnytimeOpen((o) => !o);
+              }}
+              className="min-h-12 flex-row items-center gap-2 px-5">
               <Text variant="subheading">Anytime</Text>
-              <Text tone="muted">{waiting}</Text>
-            </View>
-            {anytime.length ? (
+              <Text tone="muted" className="flex-1">
+                {waiting}
+              </Text>
+              <View style={{ transform: [{ rotate: anytimeOpen ? '180deg' : '0deg' }] }}>
+                <Icon icon={ChevronDown} size={20} tone="muted" />
+              </View>
+            </Pressable>
+            {!anytimeOpen ? null : anytime.length ? (
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -259,7 +299,9 @@ export function CalendarScreen() {
 
 /** Inside a day's container: padding, the meal label above its cards, and the gaps between. */
 const PAD = 6;
-const LABEL = 16 + 4;
+/** A meal section's label, with room above it (top padding) and below it. */
+const LABEL_TOP = 6;
+const LABEL = LABEL_TOP + 16 + 4;
 const CARD_GAP = 6;
 const MEAL_GAP = 10;
 /** A container grows to its day's recipes, up to this many cards tall; past that it scrolls. */
@@ -341,7 +383,7 @@ function DayColumn({
                   variant="badge"
                   tone="subtle"
                   className="uppercase"
-                  style={{ marginBottom: 4 - CARD_GAP }}>
+                  style={{ marginTop: LABEL_TOP, marginBottom: 4 - CARD_GAP }}>
                   {MEAL_LABEL[g.meal]}
                 </Text>
                 {g.entries.map((e) => (
@@ -383,7 +425,7 @@ function Month({
   const cells = Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i));
 
   return (
-    <View className="px-2">
+    <View className="px-2 pt-3">
       <View className="flex-row">
         {cells.slice(0, 7).map((d) => (
           <Text key={d} variant="caption" tone="subtle" className="flex-1 text-center">

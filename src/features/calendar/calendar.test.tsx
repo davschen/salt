@@ -102,6 +102,9 @@ describe('Calendar tab', () => {
         name: `Pork belly egg biscuit. Dinner, ${shortDate(now)}`,
       }),
     ).toBeOnTheScreen();
+    // Anytime starts collapsed.
+    expect(screen.queryByRole('button', { name: 'No-water keema curry. Anytime' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Anytime, 1' }));
     expect(screen.getByRole('button', { name: 'No-water keema curry. Anytime' })).toBeOnTheScreen();
     expect(screen.getByText('Grocery list')).toBeOnTheScreen();
     expect(screen.getByRole('radio', { name: 'Next 3 days' })).toBeChecked();

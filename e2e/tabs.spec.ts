@@ -44,7 +44,7 @@ test('profile: signed out', async ({ page }, info) => {
 test('earnings: price and free trial', async ({ page }, info) => {
   const errors = await open(page, '/earnings');
   await expect(page.getByText('Monthly price')).toBeVisible();
-  await page.getByRole('radio', { name: '7 days' }).click();
+  await page.getByRole('button', { name: 'Free trial, None' }).click();
   await check(page, info, 'earnings-price', errors);
 
   await page.getByRole('button', { name: 'Monthly price, $5' }).click();

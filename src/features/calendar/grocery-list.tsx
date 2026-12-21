@@ -44,12 +44,24 @@ export function GroceryHeader({
   const ticked = useTicks((t) => t.ticked);
   const left = items.filter((i) => !ticked.includes(i.key)).length;
   return (
-    <View className={`gap-3 bg-background px-5 pb-3 ${pinned ? 'pt-2' : 'pt-6'}`}>
-      <View className="flex-row items-baseline justify-between gap-2">
+    <View
+      className={`flex-row items-center justify-between gap-3 bg-background px-5 pb-3 ${
+        pinned ? 'pt-2' : 'pt-6'
+      }`}>
+      <View className="flex-1 gap-0.5">
         <Text variant="heading">Grocery list</Text>
-        <Text tone="muted">{items.length ? (left ? `${left} to get` : 'All ticked off') : ''}</Text>
+        <Text tone="muted">
+          {items.length ? (left ? `${left} to get` : 'All ticked off') : 'Nothing to get'}
+        </Text>
       </View>
-      <Segmented label="Shopping for" options={WINDOWS} value={window} onChange={onWindow} />
+      {/* What to shop for: the window's name with a chevron; a tap opens the choices. */}
+      <Segmented
+        look="menu"
+        label="Shopping for"
+        options={WINDOWS}
+        value={window}
+        onChange={onWindow}
+      />
     </View>
   );
 }
