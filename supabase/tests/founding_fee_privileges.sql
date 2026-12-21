@@ -1,3 +1,4 @@
+-- (also a quick way to re-run supabase-deploy: any change under supabase/ deploys)
 -- Creators can read salt's fee but never set it. Run with the Supabase connector or SQL editor;
 -- every column should read as shown (checked 2026-12-20).
 select has_column_privilege('authenticated','public.profiles','fee_percent','UPDATE') as fee_percent_update, -- false
