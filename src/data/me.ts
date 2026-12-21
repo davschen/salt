@@ -4,6 +4,7 @@ import { create } from 'zustand';
 
 import { db, live } from './backend';
 import { forgetCache, queryClient } from './cache';
+import { errorText, logEvent } from './log';
 import { ME, sampleCalendar } from './sample';
 import type { CalendarEntry, Meal, Recipe } from './types';
 
@@ -53,10 +54,10 @@ type MeActions = {
   /** Renames one of your collections; rejects (and puts the old name back) if it can't. */
   renameFolder: (folderId: string, name: string) => Promise<void>;
   /**
-   * Puts a recipe on your calendar in Anytime and resolves with the entry's id. Shows at once;
-   * rejects (and takes it off again) if it can't be saved.
+   * Puts a recipe on your calendar in Anytime and returns the entry's id. Shows at once; if it
+   * can't be saved it comes off again.
    */
-  addToCalendar: (recipeId: string) => Promise<string>;
+  addToCalendar: (recipeId: string) => string;
   /** Moves an entry to a day (null: back to Anytime) or another meal. */
   planEntry: (id: string, change: { day?: string | null; meal?: Meal }) => void;
   /** Takes an entry off your calendar. */
@@ -93,9 +94,9 @@ const signedOut = {
   calendar: [],
 };
 
-/** Entries just added, still being saved: their real id, once it comes back. */
-const saving = new Map<string, Promise<string>>();
-const realId = async (id: string) => (saving.has(id) ? await saving.get(id)! : id);
+/** Entries added in this session keep the id they were shown with; this maps it to the database's. */
+const serverIds = new Map<string, Promise<string>>();
+const realId = async (id: string) => (serverIds.has(id) ? await serverIds.get(id)! : id);
 
 async function call<T>(fn: string, method: 'GET' | 'POST' | 'DELETE', body?: object) {
   const { data, error } = await db().functions.invoke<T>(fn, { method, body });
@@ -145,17 +146,18 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       : db().from(t.table).insert(row);
     void write.then(({ error }) => error && set({ [list]: before, folders }));
   },
-  addToCalendar: async (recipeId) => {
-    const temp = `new-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  addToCalendar: (recipeId) => {
+    const id = `new-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const entry: CalendarEntry = {
-      id: temp,
+      id,
       recipeId,
       day: null,
       meal: 'dinner',
       createdAt: new Date().toISOString(),
     };
     set({ calendar: [...get().calendar, entry] });
-    if (!live) return temp;
+    if (!live) return id;
+    // The screen keeps this id; writes use the database's once it's back (see realId).
     const write = (async () => {
       const { data, error } = await db()
         .from('calendar_entries')
@@ -165,18 +167,13 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       if (error) throw error;
       return (data as { id: string }).id;
     })();
-    saving.set(temp, write);
-    try {
-      const id = await write;
-      // Swap in the real id, keeping any day or meal chosen meanwhile (planEntry waits for it).
-      set({ calendar: get().calendar.map((e) => (e.id === temp ? { ...e, id } : e)) });
-      return id;
-    } catch (e) {
-      set({ calendar: get().calendar.filter((x) => x.id !== temp) });
-      throw e;
-    } finally {
-      saving.delete(temp);
-    }
+    serverIds.set(id, write);
+    write.catch((e: unknown) => {
+      serverIds.delete(id);
+      set({ calendar: get().calendar.filter((x) => x.id !== id) });
+      logEvent('error', 'calendar', `add failed: ${errorText(e)}`);
+    });
+    return id;
   },
   planEntry: (id, change) => {
     const before = get().calendar;

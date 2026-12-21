@@ -24,8 +24,8 @@ describe('calendar', () => {
 
   it('adds a recipe to Anytime, plans it on a day and meal, and removes it', async () => {
     let id = '';
-    await act(async () => {
-      id = await useMe.getState().addToCalendar('r-gnocchi');
+    act(() => {
+      id = useMe.getState().addToCalendar('r-gnocchi');
     });
     expect(useMe.getState().calendar).toEqual([
       expect.objectContaining({ id, recipeId: 'r-gnocchi', day: null, meal: 'dinner' }),

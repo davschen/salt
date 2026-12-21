@@ -14,6 +14,7 @@ export { Icon, type IconProps, type IconSize } from './primitives/icon';
 export { IconButton, type IconButtonProps, type IconButtonVariant } from './primitives/icon-button';
 export { NativeIconButton, type NativeIconButtonProps } from './primitives/native-icon-button';
 export { Swap } from './primitives/swap';
+export { Segmented, type SegmentedProps } from './primitives/segmented';
 export { Skeleton, SkeletonGrid } from './primitives/skeleton';
 export { useTileWidth } from './primitives/grid';
 export { HeartBurst } from './primitives/heart-burst';

@@ -164,9 +164,47 @@ jest.mock('@expo/ui/swift-ui', () => {
       React.createElement(Text, null, title),
     );
   }
+  type MockPickerOption = React.ReactElement<{
+    children: string;
+    modifiers?: { name: string; args: unknown[] }[];
+  }>;
+  // The segmented picker: one radio per option (its value comes from the option's tag modifier).
+  function Picker({
+    selection,
+    onSelectionChange,
+    children,
+  }: {
+    selection: unknown;
+    onSelectionChange: (v: unknown) => void;
+    children: React.ReactElement<{
+      children: string;
+      modifiers?: { name: string; args: unknown[] }[];
+    }>[];
+  }) {
+    return React.createElement(
+      View,
+      { accessibilityRole: 'radiogroup' },
+      React.Children.map(children, (child: MockPickerOption) => {
+        const value = child.props.modifiers?.find((m: { name: string }) => m.name === 'tag')
+          ?.args[0];
+        return React.createElement(
+          Pressable,
+          {
+            accessibilityRole: 'radio',
+            accessibilityLabel: child.props.children,
+            accessibilityState: { checked: value === selection },
+            onPress: () => onSelectionChange(value),
+          },
+          React.createElement(Text, null, child.props.children),
+        );
+      }),
+    );
+  }
   return {
     Host: Plain,
     RNHostView: Plain,
+    Picker,
+    Text: ({ children }: { children: string }) => React.createElement(Text, null, children),
     VStack: Plain,
     ScrollView: Plain,
     Menu,

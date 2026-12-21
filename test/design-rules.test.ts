@@ -85,6 +85,7 @@ describe('Design rules', () => {
     'native-icon-button-types',
     'sheet-body',
     'sheet-grabber',
+    'segmented-types',
   ];
   it('exports every primitive from src/ui/index.ts', () => {
     const primitives = join(SRC, 'ui', 'primitives');
