@@ -190,11 +190,10 @@ function FullCard(p: RecipeCardProps) {
             hitSlop={4}
             className="h-11 min-w-11 flex-row items-center gap-1.5">
             <Icon icon={MessageCircle} size={28} />
-            {comments?.length ? (
-              <Text variant="label" className="font-body-strong">
-                {comments.length}
-              </Text>
-            ) : null}
+            {/* 0 too, like the like count, so the row reads the same on every card. */}
+            <Text variant="label" className="font-body-strong">
+              {comments?.length ?? 0}
+            </Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"

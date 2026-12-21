@@ -72,6 +72,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-21 (Claude): Home cards show the comment count even at 0, like the like count.
 - 2026-12-21 (Claude): Calendar page header (title, counts and its line) stays put above the scrolling page; the grocery header pins right under it (overlay inside the scroll area, shown once its in-page copy reaches the top). Note: the 2026-12-21 merge of main into feature/backend brought back older AGENTS.md, docs/README.md and docs/handoff.md; restored from feature/backend.
 - 2026-12-21 (Claude): Week view: each day's weekday and date sit centred at the top of its container (weekday over date). Gallery: the plus tile (opens the system video picker) is back as the first tile of the real library grid, and shows above the empty-library line too.
 - 2026-12-21 (Claude): The "Subscribe to … to add this" bar sits 12 above the tab bar (`tabBarTop` in `@/lib/layout`, shared with the tab bar), slides up from below the screen, and slides back down after 5 s or when swiped down.
