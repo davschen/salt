@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
 import { Check, GripVertical } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Pressable, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useCSSVariable } from 'uniwind';
 
 import { amount } from '@/lib/ingredients';
-import { Button, Divider, haptic, Icon, Segmented, Text } from '@/ui';
+import { Button, Divider, haptic, Icon, Segmented, Text, useReducedMotion } from '@/ui';
 
 import { arrange, move, useTicks, type Item, type Window } from './grocery';
 
@@ -156,11 +156,7 @@ export function GroceryLines({
           });
         return (
           <GestureDetector key={item.key} gesture={pan}>
-            <Animated.View
-              style={{
-                zIndex: dragging ? 1 : 0,
-                transform: [{ translateY: dragging ? dy : shift }],
-              }}>
+            <Moving shift={shift} active={drag !== null} lifted={dragging} dy={dy}>
               <Line
                 item={item}
                 done={ticked.includes(item.key)}
@@ -171,11 +167,52 @@ export function GroceryLines({
                   toggle(item.key);
                 }}
               />
-            </Animated.View>
+            </Moving>
           </GestureDetector>
         );
       })}
     </View>
+  );
+}
+
+/**
+ * A line's place while another is dragged: it glides out of the way (and back) as the dragged
+ * line passes; the dragged one follows the finger. When the drag ends the list has its new
+ * order, so every line snaps to rest at once.
+ */
+function Moving({
+  shift,
+  active,
+  lifted,
+  dy,
+  children,
+}: {
+  shift: number;
+  active: boolean;
+  lifted: boolean;
+  dy: Animated.Value;
+  children: ReactNode;
+}) {
+  const [y] = useState(() => new Animated.Value(0));
+  const still = useReducedMotion();
+  useEffect(() => {
+    if (!active || still) {
+      y.setValue(active ? shift : 0);
+      return;
+    }
+    const glide = Animated.spring(y, {
+      toValue: shift,
+      useNativeDriver: false,
+      speed: 24,
+      bounciness: 0,
+    });
+    glide.start();
+    return () => glide.stop();
+  }, [shift, active, still, y]);
+  return (
+    <Animated.View style={{ zIndex: lifted ? 1 : 0, transform: [{ translateY: lifted ? dy : y }] }}>
+      {children}
+    </Animated.View>
   );
 }
 
