@@ -1,10 +1,9 @@
           at Function.assign (<anonymous>)
       at assign (test/setup.ts:93:43)
       at Object.require (test/render.tsx:4:1)
-      at Object.require (src/features/search/search-screen.test.tsx:8:1)
+      at Object.require (src/features/auth/sign-in-screen.test.tsx:9:1)
 
-PASS test/design-rules.test.ts
-PASS src/features/auth/sign-in-screen.test.tsx
+PASS src/features/home/home-screen.test.tsx (5.775 s)
   ● Console
 
     console.warn
@@ -25,8 +24,12 @@ PASS src/features/auth/sign-in-screen.test.tsx
           at Function.assign (<anonymous>)
       at assign (test/setup.ts:93:43)
       at Object.require (test/render.tsx:4:1)
-      at Object.require (src/features/auth/sign-in-screen.test.tsx:9:1)
+      at Object.require (src/features/home/home-screen.test.tsx:9:1)
 
+PASS test/design-rules.test.ts
+PASS src/features/create/library-gallery.test.tsx
+PASS supabase/functions/_shared/subscribers.test.ts
+PASS src/lib/use-clip.test.tsx
 PASS src/features/subscribe/subscribe-screen.test.tsx
   ● Console
 
@@ -50,7 +53,7 @@ PASS src/features/subscribe/subscribe-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/subscribe/subscribe-screen.test.tsx:10:1)
 
-PASS supabase/functions/_shared/subscribers.test.ts
+PASS supabase/functions/_shared/notify.test.ts
 PASS src/features/creator/follow-flow.test.tsx
   ● Console
 
@@ -74,9 +77,6 @@ PASS src/features/creator/follow-flow.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/creator/follow-flow.test.tsx:9:1)
 
-PASS src/lib/use-clip.test.tsx
-PASS supabase/functions/_shared/notify.test.ts
-PASS src/features/create/library-gallery.test.tsx
 PASS src/ui/primitives/paywall.test.tsx
   ● Console
 
@@ -136,9 +136,8 @@ PASS src/ui/primitives/paywall.test.tsx
       at TimingAnimation._onUpdate [as onUpdate] (node_modules/react-native/Libraries/Animated/animations/TimingAnimation.js:167:10)
       at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
 
-PASS src/features/create/upload-status.test.tsx
 PASS src/ui/primitives/button.test.tsx
-PASS src/lib/chapters.test.ts
+PASS src/features/create/upload-status.test.tsx
 PASS src/features/profile/edit-profile-sheet.test.tsx
   ● Console
 
@@ -162,8 +161,9 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
-PASS src/ui/primitives/sheet.test.tsx
+PASS src/lib/chapters.test.ts
 PASS src/lib/ingredients.test.ts
+PASS src/ui/primitives/sheet.test.tsx
 PASS src/data/calendar.test.ts
   ● Console
 
@@ -173,9 +173,9 @@ PASS src/data/calendar.test.ts
       at node_modules/react/cjs/react.development.js:911:21
 
 PASS src/lib/pricing.test.ts
+PASS supabase/functions/_shared/pricing.test.ts
 PASS src/features/create/draft-upload.test.ts
 PASS src/ui/haptics.test.ts
-PASS supabase/functions/_shared/pricing.test.ts
 PASS src/features/create/use-video-library.test.ts
 PASS src/data/recipes.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts
 Test Suites: 39 passed, 39 total
 Tests:       361 passed, 361 total
 Snapshots:   0 total
-Time:        29.296 s
+Time:        38.042 s
 Ran all test suites.
