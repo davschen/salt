@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { TAB_BAR_HEIGHT, tabBarBottom } from '@/lib/layout';
 import { slideTo } from '@/lib/tab-motion';
 import { CalendarPageGlyph, haptic, Icon } from '@/ui';
 
@@ -14,7 +15,6 @@ const TABS: { name: string; label: string; icon: LucideIcon }[] = [
   { name: 'calendar', label: 'Calendar', icon: CalendarPageGlyph },
   { name: 'profile', label: 'Profile', icon: User },
 ];
-const BAR_HEIGHT = 62;
 const INSET = 4;
 
 /**
@@ -47,7 +47,7 @@ export function GlassTabBar({ state, navigateToTab, position }: MaterialTopTabBa
       pointerEvents={state.index < FIRST ? 'none' : 'box-none'}
       className="absolute inset-x-0 bottom-0 items-center"
       style={{
-        paddingBottom: Math.max(insets.bottom - 8, 12),
+        paddingBottom: tabBarBottom(insets.bottom),
         opacity: shown,
         transform: [
           { translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) },
@@ -57,7 +57,7 @@ export function GlassTabBar({ state, navigateToTab, position }: MaterialTopTabBa
         accessibilityRole="tablist"
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         className="w-[62%] flex-row overflow-hidden rounded-full"
-        style={{ height: BAR_HEIGHT }}>
+        style={{ height: TAB_BAR_HEIGHT }}>
         {glass ? (
           <GlassView glassEffectStyle="regular" isInteractive style={StyleSheet.absoluteFill} />
         ) : (
