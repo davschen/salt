@@ -121,19 +121,8 @@ export function CalendarScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView
-        scrollEnabled={!dragging}
-        scrollEventThrottle={16}
-        onScroll={(e) => {
-          // Pinned once its own copy reaches the status bar.
-          const now = groceryAt !== null && e.nativeEvent.contentOffset.y >= groceryAt - insets.top;
-          if (now !== pinned) setPinned(now);
-        }}
-        contentContainerStyle={{
-          paddingTop: insets.top + 68,
-          paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
-        }}>
-        {/* 0: title */}
+      {/* The page's header stays put; everything below scrolls under its line. */}
+      <View style={{ paddingTop: insets.top + 68 }}>
         <View className="gap-1 px-5 pb-5">
           <Text variant="title">Calendar</Text>
           <Text tone="muted">
@@ -141,158 +130,167 @@ export function CalendarScreen() {
             {waiting ? ` · ${waiting} anytime` : ''}
           </Text>
         </View>
-
         <Divider />
-
-        {/* Week / Month */}
-        <View className="px-5 pt-5 pb-3">
-          <Segmented label="View" options={VIEWS} value={view} onChange={setView} />
-        </View>
-
-        {/* The calendar itself, on its own rounded panel: date header with Today, then the days */}
-        <View
-          style={{ marginHorizontal: PANEL_MARGIN }}
-          className="overflow-hidden rounded-lg border border-surface-subtle bg-surface pb-3">
-          <View className="flex-row items-center justify-between gap-3 px-4 pt-4 pb-3">
-            <Text variant="heading" accessibilityRole="header">
-              {monthTitle(view === 'week' ? start : month)}
-            </Text>
-            {/* Primary while today is out of sight; disabled when it's showing. */}
-            <Button
-              label="Today"
-              variant="primary"
-              size="sm"
-              disabled={todayShown}
-              onPressDisabled={() => undefined}
-              onPress={toToday}
-            />
+      </View>
+      <View className="flex-1">
+        <ScrollView
+          scrollEnabled={!dragging}
+          scrollEventThrottle={16}
+          onScroll={(e) => {
+            // Pinned under the page header once its own copy reaches it.
+            const now = groceryAt !== null && e.nativeEvent.contentOffset.y >= groceryAt;
+            if (now !== pinned) setPinned(now);
+          }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CLEARANCE }}>
+          {/* Week / Month */}
+          <View className="px-5 pt-5 pb-3">
+            <Segmented label="View" options={VIEWS} value={view} onChange={setView} />
           </View>
 
-          {view === 'week' ? (
-            <FlatList
-              ref={days}
-              extraData={planned}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              data={Array.from({ length: BEFORE + AFTER }, (_, i) => addDays(first, i))}
-              keyExtractor={(d) => d}
-              initialScrollIndex={daysBetween(first, start)}
-              getItemLayout={(_, i) => ({ length: column, offset: column * i, index: i })}
-              snapToInterval={column}
-              decelerationRate="fast"
-              contentContainerStyle={{ paddingHorizontal: EDGE }}
-              onMomentumScrollEnd={(e) =>
-                setStart(addDays(first, Math.round(e.nativeEvent.contentOffset.x / column)))
-              }
-              renderItem={({ item: day }) => (
-                <DayColumn
-                  day={day}
-                  width={column}
-                  height={height}
-                  today={day === now}
-                  entries={onDay(planned, day)}
-                />
-              )}
-            />
-          ) : (
-            // One page per month, swiped under your finger; only this month and its neighbours
-            // draw their days.
-            <MonthPager
-              ref={months}
-              height={MONTH_HEIGHT}
-              initialPage={MONTHS_BEFORE + monthsBetween(monthStart(now), month)}
-              onPage={(page) => setMonth(addMonths(firstMonth, page))}>
-              {Array.from({ length: MONTHS_BEFORE + MONTHS_AFTER + 1 }, (_, i) => {
-                const m = addMonths(firstMonth, i);
-                const near = Math.abs(monthsBetween(month, m)) <= 1;
-                return (
-                  <View key={m} collapsable={false}>
-                    {near ? (
-                      <Month
-                        month={m}
-                        planned={planned}
-                        today={now}
-                        onDay={(day) => {
-                          haptic('select');
-                          setStart(day);
-                          setView('week');
-                        }}
-                      />
-                    ) : null}
-                  </View>
-                );
-              })}
-            </MonthPager>
-          )}
-        </View>
-
-        {/* 3: Anytime, set off by its own line */}
-        <View className="pt-6">
-          <View className="px-5">
-            <Divider strength="subtle" />
-          </View>
-          <View className="gap-3 pt-2">
-            {/* Collapsed to start: a tap shows the recipes waiting for a day. */}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: anytimeOpen }}
-              accessibilityLabel={`Anytime, ${waiting}`}
-              onPress={() => {
-                haptic('select');
-                if (!still) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-                setAnytimeOpen((o) => !o);
-              }}
-              className="min-h-12 flex-row items-center gap-2 px-5">
-              <Text variant="subheading">Anytime</Text>
-              <Text tone="muted" className="flex-1">
-                {waiting}
+          {/* The calendar itself, on its own rounded panel: date header with Today, then the days */}
+          <View
+            style={{ marginHorizontal: PANEL_MARGIN }}
+            className="overflow-hidden rounded-lg border border-surface-subtle bg-surface pb-3">
+            <View className="flex-row items-center justify-between gap-3 px-4 pt-4 pb-3">
+              <Text variant="heading" accessibilityRole="header">
+                {monthTitle(view === 'week' ? start : month)}
               </Text>
-              <View style={{ transform: [{ rotate: anytimeOpen ? '180deg' : '0deg' }] }}>
-                <Icon icon={ChevronDown} size={20} tone="muted" />
-              </View>
-            </Pressable>
-            {!anytimeOpen ? null : anytime.length ? (
-              <ScrollView
+              {/* Primary while today is out of sight; disabled when it's showing. */}
+              <Button
+                label="Today"
+                variant="primary"
+                size="sm"
+                disabled={todayShown}
+                onPressDisabled={() => undefined}
+                onPress={toToday}
+              />
+            </View>
+
+            {view === 'week' ? (
+              <FlatList
+                ref={days}
+                extraData={planned}
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerClassName="gap-3 px-5">
-                {anytime.map((e) => (
-                  <EntryCard key={e.id} entry={e} width={120} onPress={() => openDrawer(e.id)} />
-                ))}
-              </ScrollView>
+                data={Array.from({ length: BEFORE + AFTER }, (_, i) => addDays(first, i))}
+                keyExtractor={(d) => d}
+                initialScrollIndex={daysBetween(first, start)}
+                getItemLayout={(_, i) => ({ length: column, offset: column * i, index: i })}
+                snapToInterval={column}
+                decelerationRate="fast"
+                contentContainerStyle={{ paddingHorizontal: EDGE }}
+                onMomentumScrollEnd={(e) =>
+                  setStart(addDays(first, Math.round(e.nativeEvent.contentOffset.x / column)))
+                }
+                renderItem={({ item: day }) => (
+                  <DayColumn
+                    day={day}
+                    width={column}
+                    height={height}
+                    today={day === now}
+                    entries={onDay(planned, day)}
+                  />
+                )}
+              />
             ) : (
-              <Text tone="muted" className="px-5">
-                Recipes you add without a day wait here. Tap one to give it a day.
-              </Text>
+              // One page per month, swiped under your finger; only this month and its neighbours
+              // draw their days.
+              <MonthPager
+                ref={months}
+                height={MONTH_HEIGHT}
+                initialPage={MONTHS_BEFORE + monthsBetween(monthStart(now), month)}
+                onPage={(page) => setMonth(addMonths(firstMonth, page))}>
+                {Array.from({ length: MONTHS_BEFORE + MONTHS_AFTER + 1 }, (_, i) => {
+                  const m = addMonths(firstMonth, i);
+                  const near = Math.abs(monthsBetween(month, m)) <= 1;
+                  return (
+                    <View key={m} collapsable={false}>
+                      {near ? (
+                        <Month
+                          month={m}
+                          planned={planned}
+                          today={now}
+                          onDay={(day) => {
+                            haptic('select');
+                            setStart(day);
+                            setView('week');
+                          }}
+                        />
+                      ) : null}
+                    </View>
+                  );
+                })}
+              </MonthPager>
             )}
           </View>
-        </View>
 
-        {/* The grocery list: its header (copied, pinned, once scrolled to the top), its lines */}
-        <View className="pt-6">
-          <Divider />
-        </View>
-        <View onLayout={(e) => setGroceryAt(e.nativeEvent.layout.y)}>
-          <GroceryHeader items={items} window={window} onWindow={setWindow} />
-        </View>
-        <GroceryLines items={items} window={window} onDragging={setDragging} />
-      </ScrollView>
+          {/* 3: Anytime, set off by its own line */}
+          <View className="pt-6">
+            <View className="px-5">
+              <Divider strength="subtle" />
+            </View>
+            <View className="gap-3 pt-2">
+              {/* Collapsed to start: a tap shows the recipes waiting for a day. */}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: anytimeOpen }}
+                accessibilityLabel={`Anytime, ${waiting}`}
+                onPress={() => {
+                  haptic('select');
+                  if (!still) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                  setAnytimeOpen((o) => !o);
+                }}
+                className="min-h-12 flex-row items-center gap-2 px-5">
+                <Text variant="subheading">Anytime</Text>
+                <Text tone="muted" className="flex-1">
+                  {waiting}
+                </Text>
+                <View style={{ transform: [{ rotate: anytimeOpen ? '180deg' : '0deg' }] }}>
+                  <Icon icon={ChevronDown} size={20} tone="muted" />
+                </View>
+              </Pressable>
+              {!anytimeOpen ? null : anytime.length ? (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerClassName="gap-3 px-5">
+                  {anytime.map((e) => (
+                    <EntryCard key={e.id} entry={e} width={120} onPress={() => openDrawer(e.id)} />
+                  ))}
+                </ScrollView>
+              ) : (
+                <Text tone="muted" className="px-5">
+                  Recipes you add without a day wait here. Tap one to give it a day.
+                </Text>
+              )}
+            </View>
+          </View>
 
-      {pinned ? (
-        // Outside the scroll view, so the system's scroll-edge blur never reaches it; the lines
-        // fade out beneath it instead of being cut off.
-        <View className="absolute inset-x-0 top-0" style={{ paddingTop: insets.top }}>
-          <View className="absolute inset-x-0 top-0 bg-background" style={{ height: insets.top }} />
-          <GroceryHeader items={items} window={window} onWindow={setWindow} pinned />
-          {page ? (
-            <LinearGradient
-              pointerEvents="none"
-              colors={[page, `${page}00`]}
-              style={{ position: 'absolute', left: 0, right: 0, bottom: -FADE, height: FADE }}
-            />
-          ) : null}
-        </View>
-      ) : null}
+          {/* The grocery list: its header (copied, pinned, once scrolled to the top), its lines */}
+          <View className="pt-6">
+            <Divider />
+          </View>
+          <View onLayout={(e) => setGroceryAt(e.nativeEvent.layout.y)}>
+            <GroceryHeader items={items} window={window} onWindow={setWindow} />
+          </View>
+          <GroceryLines items={items} window={window} onDragging={setDragging} />
+        </ScrollView>
+
+        {pinned ? (
+          // Outside the scroll view, under the page header; the lines fade out beneath it instead
+          // of being cut off.
+          <View className="absolute inset-x-0 top-0">
+            <GroceryHeader items={items} window={window} onWindow={setWindow} pinned />
+            {page ? (
+              <LinearGradient
+                pointerEvents="none"
+                colors={[page, `${page}00`]}
+                style={{ position: 'absolute', left: 0, right: 0, bottom: -FADE, height: FADE }}
+              />
+            ) : null}
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
