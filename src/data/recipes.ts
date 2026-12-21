@@ -149,6 +149,7 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
     postedAt: new Date().toISOString(),
     likes: 0,
     saves: 0,
+    onCalendars: 0,
     cookCount: 0,
   };
   SAMPLE_RECIPES.unshift(recipe);

@@ -35,6 +35,8 @@ export type Recipe = {
   postedAt: string;
   likes: number;
   saves: number;
+  /** How many people have it on their calendar (shown to its creator). */
+  onCalendars: number;
   cookCount: number;
   serves: number;
   /** With an intro, chapter 0 is "Intro" and the rest are Step 1, 2...; without, Step 1, 2, 3... */
@@ -52,5 +54,22 @@ export type Cook = { id: string; name: string; cookedAt: string; photo: boolean 
 export type Comment = { id: string; userId?: string; name: string; text: string; at: string };
 
 export type Feed = { picks: Recipe[]; latest: Recipe[] };
+
+export type Meal = 'breakfast' | 'lunch' | 'dinner';
+/** The meals in the order a day shows them. */
+export const MEALS: Meal[] = ['breakfast', 'lunch', 'dinner'];
+
+/**
+ * A recipe on your calendar: on a day and meal, or with no day yet ("Anytime"). A recipe can be
+ * on several days; a day can hold several recipes.
+ */
+export type CalendarEntry = {
+  id: string;
+  recipeId: string;
+  /** "2026-12-22"; null is Anytime. */
+  day: string | null;
+  meal: Meal;
+  createdAt: string;
+};
 
 export type SearchResults = { recipes: Recipe[]; creators: Creator[] };

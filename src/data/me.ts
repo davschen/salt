@@ -4,8 +4,8 @@ import { create } from 'zustand';
 
 import { db, live } from './backend';
 import { forgetCache, queryClient } from './cache';
-import { ME } from './sample';
-import type { Recipe } from './types';
+import { ME, sampleCalendar } from './sample';
+import type { CalendarEntry, Meal, Recipe } from './types';
 
 /**
  * The person using the app: who they are and what they've liked, saved, followed and subscribed
@@ -28,6 +28,8 @@ type MeState = {
   folders: Folder[];
   /** Stripe can pay you out, so you can publish paid recipes. */
   payoutsReady: boolean;
+  /** Your meal calendar: recipes on days, and in Anytime (no day). */
+  calendar: CalendarEntry[];
 };
 
 export type Folder = { id: string; name: string; recipes: string[] };
@@ -50,6 +52,15 @@ type MeActions = {
   deleteFolder: (folderId: string) => void;
   /** Renames one of your collections; rejects (and puts the old name back) if it can't. */
   renameFolder: (folderId: string, name: string) => Promise<void>;
+  /**
+   * Puts a recipe on your calendar in Anytime and resolves with the entry's id. Shows at once;
+   * rejects (and takes it off again) if it can't be saved.
+   */
+  addToCalendar: (recipeId: string) => Promise<string>;
+  /** Moves an entry to a day (null: back to Anytime) or another meal. */
+  planEntry: (id: string, change: { day?: string | null; meal?: Meal }) => void;
+  /** Takes an entry off your calendar. */
+  removeEntry: (id: string) => void;
   /** Changes your name and bio. */
   updateProfile: (name: string, bio: string) => Promise<void>;
   /** Uploads a picked image as your profile picture (square, from the photo picker). */
@@ -79,7 +90,12 @@ const signedOut = {
   ending: {},
   folders: [],
   payoutsReady: false,
+  calendar: [],
 };
+
+/** Entries just added, still being saved: their real id, once it comes back. */
+const saving = new Map<string, Promise<string>>();
+const realId = async (id: string) => (saving.has(id) ? await saving.get(id)! : id);
 
 async function call<T>(fn: string, method: 'GET' | 'POST' | 'DELETE', body?: object) {
   const { data, error } = await db().functions.invoke<T>(fn, { method, body });
@@ -112,6 +128,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   ending: {},
   folders: [],
   payoutsReady: false,
+  calendar: live ? [] : sampleCalendar(),
   toggle: (list, id) => {
     const before = get()[list];
     set({ [list]: flip(before, id) });
@@ -127,6 +144,71 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       ? db().from(t.table).delete().match(row)
       : db().from(t.table).insert(row);
     void write.then(({ error }) => error && set({ [list]: before, folders }));
+  },
+  addToCalendar: async (recipeId) => {
+    const temp = `new-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const entry: CalendarEntry = {
+      id: temp,
+      recipeId,
+      day: null,
+      meal: 'dinner',
+      createdAt: new Date().toISOString(),
+    };
+    set({ calendar: [...get().calendar, entry] });
+    if (!live) return temp;
+    const write = (async () => {
+      const { data, error } = await db()
+        .from('calendar_entries')
+        .insert({ owner_id: get().id, recipe_id: recipeId })
+        .select('id')
+        .single();
+      if (error) throw error;
+      return (data as { id: string }).id;
+    })();
+    saving.set(temp, write);
+    try {
+      const id = await write;
+      // Swap in the real id, keeping any day or meal chosen meanwhile (planEntry waits for it).
+      set({ calendar: get().calendar.map((e) => (e.id === temp ? { ...e, id } : e)) });
+      return id;
+    } catch (e) {
+      set({ calendar: get().calendar.filter((x) => x.id !== temp) });
+      throw e;
+    } finally {
+      saving.delete(temp);
+    }
+  },
+  planEntry: (id, change) => {
+    const before = get().calendar;
+    set({ calendar: before.map((e) => (e.id === id ? { ...e, ...change } : e)) });
+    if (!live) return;
+    void (async () => {
+      try {
+        const real = await realId(id);
+        const { error } = await db().from('calendar_entries').update(change).eq('id', real);
+        if (error) throw error;
+      } catch {
+        set({
+          calendar: get().calendar.map((e) =>
+            e.id === id ? (before.find((b) => b.id === id) ?? e) : e,
+          ),
+        });
+      }
+    })();
+  },
+  removeEntry: (id) => {
+    const before = get().calendar;
+    set({ calendar: before.filter((e) => e.id !== id) });
+    if (!live) return;
+    void (async () => {
+      try {
+        const real = await realId(id);
+        const { error } = await db().from('calendar_entries').delete().eq('id', real);
+        if (error) throw error;
+      } catch {
+        set({ calendar: before });
+      }
+    })();
   },
   createFolder: async (name) => {
     const clean = name.trim().slice(0, 40);
@@ -297,7 +379,7 @@ export async function loadMe(userId: string | null) {
     ((
       await db().from(table).select(key).eq(owner, userId).order('created_at', { ascending: false })
     ).data ?? []) as unknown as Record<string, string>[];
-  const [profile, liked, saved, following, subscriptions, folders] = await Promise.all([
+  const [profile, liked, saved, following, subscriptions, folders, calendar] = await Promise.all([
     db().from('profiles').select('name,payouts_ready').eq('id', userId).maybeSingle(),
     ids('likes', 'recipe_id', 'user_id'),
     ids('saves', 'recipe_id', 'user_id'),
@@ -311,7 +393,19 @@ export async function loadMe(userId: string | null) {
       .select('id,name,folder_items(recipe_id,created_at)')
       .eq('owner_id', userId)
       .order('created_at'),
+    db()
+      .from('calendar_entries')
+      .select('id,recipe_id,day,meal,created_at')
+      .eq('owner_id', userId)
+      .order('created_at'),
   ]);
+  const entries = (calendar.data ?? []) as {
+    id: string;
+    recipe_id: string;
+    day: string | null;
+    meal: Meal;
+    created_at: string;
+  }[];
   const folderRows = (folders.data ?? []) as {
     id: string;
     name: string;
@@ -337,6 +431,13 @@ export async function loadMe(userId: string | null) {
         .filter((r) => r.cancel_at_period_end && r.current_period_end)
         .map((r) => [r.creator_id, r.current_period_end as string]),
     ),
+    calendar: entries.map((e) => ({
+      id: e.id,
+      recipeId: e.recipe_id,
+      day: e.day,
+      meal: e.meal,
+      createdAt: e.created_at,
+    })),
     folders: folderRows.map((f) => ({
       id: f.id,
       name: f.name,

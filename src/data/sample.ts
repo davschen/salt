@@ -1,6 +1,7 @@
 import { parseIngredient } from '@/lib/ingredients';
 
-import type { Chapter, Comment, Cook, Creator, Recipe } from './types';
+import { dayOf } from './days';
+import type { CalendarEntry, Chapter, Comment, Cook, Creator, Recipe } from './types';
 
 /**
  * Sample data with early-days numbers (a new app: tens of likes, a handful of cooks). Times are
@@ -55,7 +56,7 @@ export const SAMPLE_CREATORS: Creator[] = [
 ];
 const [maria, theo, priya, kenji, ana] = SAMPLE_CREATORS;
 
-const base = { saves: 0, pick: false, intro: true, serves: 4 };
+const base = { saves: 0, onCalendars: 0, pick: false, intro: true, serves: 4 };
 
 export const SAMPLE_RECIPES: Recipe[] = [
   {
@@ -70,6 +71,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
     postedAt: ago(48),
     likes: 34,
     saves: 11,
+    onCalendars: 11,
     cookCount: 5,
     serves: 2,
     credit: 'Video: Lee Kum Kee Kitchen, CC BY 3.0',
@@ -122,6 +124,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
     postedAt: ago(5),
     likes: 9,
     saves: 3,
+    onCalendars: 3,
     cookCount: 1,
     serves: 2,
     credit: "Video: Chef's Roll, CC BY 3.0",
@@ -173,6 +176,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
     postedAt: ago(26),
     likes: 12,
     saves: 4,
+    onCalendars: 4,
     cookCount: 2,
     serves: 6,
     credit: 'Video: Bigkotech, CC BY-SA 4.0',
@@ -220,6 +224,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
     postedAt: ago(72),
     likes: 58,
     saves: 17,
+    onCalendars: 17,
     cookCount: 8,
     serves: 2,
     credit: 'Video: Ryuji’s Buzz Recipes, CC BY 4.0',
@@ -248,6 +253,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
     postedAt: ago(96),
     likes: 6,
     saves: 2,
+    onCalendars: 2,
     cookCount: 0,
     serves: 2,
     credit: 'Video: Ryuji’s Buzz Recipes, CC BY 4.0',
@@ -293,6 +299,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
     postedAt: ago(170),
     likes: 21,
     saves: 9,
+    onCalendars: 9,
     cookCount: 3,
     serves: 10,
     credit: 'Video: RG72, CC BY-SA 4.0',
@@ -370,3 +377,16 @@ export const SAMPLE_COMMENTS: Record<string, Comment[]> = {
     comment('m4', 'Dev Shah', 'Salting the wrap instead of the rice changed my lunches.', 30),
   ],
 };
+
+/** A sample calendar around today: a few dinners this week, a lunch, and one in Anytime. */
+export function sampleCalendar(): CalendarEntry[] {
+  const at = (n: number) => dayOf(new Date(Date.now() + n * 86_400_000));
+  const made = new Date().toISOString();
+  return [
+    { id: 'e-1', recipeId: 'r-gnocchi', day: at(0), meal: 'dinner', createdAt: made },
+    { id: 'e-2', recipeId: 'r-corn', day: at(1), meal: 'lunch', createdAt: made },
+    { id: 'e-3', recipeId: 'r-dal', day: at(1), meal: 'dinner', createdAt: made },
+    { id: 'e-4', recipeId: 'r-gnocchi', day: at(4), meal: 'dinner', createdAt: made },
+    { id: 'e-5', recipeId: 'r-dal', day: null, meal: 'dinner', createdAt: made },
+  ];
+}

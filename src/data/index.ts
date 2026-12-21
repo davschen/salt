@@ -22,12 +22,14 @@ export { ME } from './sample';
 export { DataProvider } from './provider';
 export type {
   Access,
+  CalendarEntry,
   Chapter,
   Comment,
   Cook,
   Creator,
   Feed,
   Ingredient,
+  Meal,
   Media,
   Recipe,
   SearchResults,
@@ -41,3 +43,5 @@ export {
   type PendingUpload,
 } from './pending';
 export { errorText, logEvent } from './log';
+export { MEALS } from './types';
+export * from './days';
