@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { haptic, Icon, Text, type HapticKind, type TextTone } from '@/ui';
 
-/** A side-rail action on video: a bare 28 glyph in a 44 target over its count; on (liked, saved) the glyph fills. */
+/** A side-rail action on video: a bare 28 glyph in a 44 target over its count; on (liked, on your calendar) the glyph fills. */
 export function RailAction({
   icon,
   label,

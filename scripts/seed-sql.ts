@@ -39,7 +39,7 @@ for (const name of people) {
 
 for (const r of SAMPLE_RECIPES) {
   out.push(
-    `insert into public.recipes (id, creator_id, title, description, access, pick, serves, intro, credit, duration, hue, demo, posted_at, likes_count, saves_count) values (${id(r.id)}, ${id(r.creator.id)}, ${q(r.title)}, ${q(r.description)}, ${q(r.access)}, ${r.pick}, ${r.serves}, ${r.intro}, ${r.credit ? q(r.credit) : 'null'}, ${r.media.duration}, ${r.media.hue}, true, ${ago(r.postedAt)}, ${r.likes}, ${r.saves});`,
+    `insert into public.recipes (id, creator_id, title, description, access, pick, serves, intro, credit, duration, hue, demo, posted_at, likes_count) values (${id(r.id)}, ${id(r.creator.id)}, ${q(r.title)}, ${q(r.description)}, ${q(r.access)}, ${r.pick}, ${r.serves}, ${r.intro}, ${r.credit ? q(r.credit) : 'null'}, ${r.media.duration}, ${r.media.hue}, true, ${ago(r.postedAt)}, ${r.likes});`,
   );
   const video = media[r.id];
   if (video) {

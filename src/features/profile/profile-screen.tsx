@@ -72,7 +72,7 @@ export function ProfileScreen() {
     return (
       <View className="flex-1 gap-3 bg-background px-5" style={{ paddingTop: insets.top + 24 }}>
         <Text variant="title">Profile</Text>
-        <Text tone="muted">Sign in to post recipes, follow creators and keep your saves.</Text>
+        <Text tone="muted">Sign in to post recipes, follow creators and plan your meals.</Text>
         <Button label="Sign in" className="self-start" onPress={() => router.push('/sign-in')} />
       </View>
     );

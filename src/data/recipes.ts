@@ -24,7 +24,7 @@ export async function getRecipe(id: string): Promise<Recipe> {
   return recipe;
 }
 
-/** Recipes by id, in the order given (Saves). Ids that no longer exist are skipped. */
+/** Recipes by id, in the order given (the calendar). Ids that no longer exist are skipped. */
 export async function getRecipes(ids: string[]): Promise<Recipe[]> {
   await delay();
   return ids.flatMap((id) => SAMPLE_RECIPES.filter((r) => r.id === id));
@@ -148,7 +148,6 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
     pick: false,
     postedAt: new Date().toISOString(),
     likes: 0,
-    saves: 0,
     onCalendars: 0,
     cookCount: 0,
   };

@@ -1,7 +1,7 @@
 // Deletes the signed-in person's account for good (App Store rule 5.1.1(v)).
 // DELETE → { deleted: true }. In order: end every paid subscription they pay or receive (no more
 // charges either way), delete their videos on Mux, delete their profile (the database removes
-// their recipes, saves, likes, follows, comments and folders with it), then the sign-in itself.
+// their recipes, calendar, likes, follows and comments with it), then the sign-in itself.
 import { withSupabase } from 'npm:@supabase/server';
 import Mux from 'npm:@mux/mux-node@15';
 import Stripe from 'npm:stripe@18';

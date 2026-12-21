@@ -136,7 +136,6 @@ const row = (over: Record<string, unknown> = {}) => ({
   duration: 100,
   hue: 5,
   likes_count: 10,
-  saves_count: 3,
   cooks_count: 7,
   posted_at: '2026-01-01T00:00:00Z',
   creator: profile(),
@@ -153,7 +152,6 @@ beforeEach(() => {
     signedIn: true,
     name: 'You',
     liked: [],
-    saved: [],
     following: [],
     subscriptions: [],
     payoutsReady: false,
@@ -216,12 +214,11 @@ describe('getRecipe', () => {
     expect(fake.calls.some((c) => c.method === 'invoke')).toBe(false);
   });
 
-  it('subtracts my own like and save from the counts', async () => {
-    useMe.setState({ liked: ['r1'], saved: ['r1'] });
-    fake.state.query = rows(row({ likes_count: 10, saves_count: 4 }));
+  it('subtracts my own like from the count', async () => {
+    useMe.setState({ liked: ['r1'] });
+    fake.state.query = rows(row({ likes_count: 10 }));
     const recipe = await getRecipe('r1');
     expect(recipe.likes).toBe(9);
-    expect(recipe.saves).toBe(3);
   });
 
   it('throws when no row comes back', async () => {

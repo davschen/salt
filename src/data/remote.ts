@@ -32,7 +32,6 @@ type RecipeRow = {
   duration: number;
   hue: number;
   likes_count: number;
-  saves_count: number;
   calendar_count: number;
   cooks_count: number;
   posted_at: string;
@@ -41,7 +40,7 @@ type RecipeRow = {
 };
 
 const PROFILE = 'id,name,bio,price_cents,photo_url,subscribers_count,created_at';
-const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,credit,duration,hue,likes_count,saves_count,calendar_count,cooks_count,posted_at,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients)`;
+const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,credit,duration,hue,likes_count,calendar_count,cooks_count,posted_at,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients)`;
 
 const toCreator = (p: ProfileRow): Creator => ({
   id: p.id,
@@ -59,7 +58,7 @@ async function video<T>(body: object): Promise<T> {
   return data as T;
 }
 
-/** Counts exclude your own like and save: screens add those from your live state. */
+/** The like count excludes your own like: screens add it from your live state. */
 function toRecipe(r: RecipeRow): Recipe {
   const me = useMe.getState();
   return {
@@ -71,7 +70,6 @@ function toRecipe(r: RecipeRow): Recipe {
     pick: r.pick,
     postedAt: r.posted_at,
     likes: r.likes_count - Number(me.liked.includes(r.id)),
-    saves: r.saves_count - Number(me.saved.includes(r.id)),
     onCalendars: r.calendar_count ?? 0,
     cookCount: r.cooks_count,
     serves: r.serves,

@@ -34,7 +34,7 @@ export function Skeleton({ className, style, ...rest }: ViewProps & { className?
   );
 }
 
-/** A two-column grid of 4:5 tiles while recipes load (Saves, collections, profile, creator). */
+/** A two-column grid of 4:5 tiles while recipes load (profile, creator). */
 export function SkeletonGrid({ count = 4 }: { count?: number }) {
   const width = useTileWidth(2);
   return (

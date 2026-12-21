@@ -6,7 +6,7 @@ import { useTileWidth } from './grid';
 import { Thumb } from './thumb';
 
 /**
- * Half-width tile for two-column grids (Saves, creator pages): 4:5 media with an optional badge,
+ * Half-width tile for two-column grids (creator pages, Profile): 4:5 media with an optional badge,
  * then the title and an optional caption. Put tiles in a `flex-row flex-wrap gap-0.5` View.
  */
 export type MediaTileProps = {

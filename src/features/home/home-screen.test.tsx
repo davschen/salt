@@ -31,7 +31,6 @@ function addRecipe(overrides: Partial<Recipe> & Pick<Recipe, 'id' | 'title'>) {
     postedAt: new Date().toISOString(),
     pick: true,
     likes: 0,
-    saves: 0,
     cookCount: 0,
     ...overrides,
   });

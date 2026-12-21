@@ -13,7 +13,6 @@ import { useCSSVariable, useUniwind } from 'uniwind';
 import { FollowFlow } from '@/features/creator';
 import { CalendarFlow } from '@/features/calendar';
 import { CommentsFlow } from '@/features/recipe';
-import { SaveFlow } from '@/features/saves';
 import { DataProvider } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
 import { useNativeHeader, useVideoHeader } from '@/lib/native-header';
@@ -93,7 +92,6 @@ export default function RootLayout() {
             />
             {/* Pushed screens use the native header: system back button, serif title. */}
             <Stack.Screen name="search" options={{ ...header, title: 'SEARCH' }} />
-            <Stack.Screen name="saves/[id]" options={{ ...header, title: '' }} />
             {/* Opened by swiping left on a video: swipe right anywhere to go back to it. */}
             <Stack.Screen
               name="creator/[id]"
@@ -102,7 +100,6 @@ export default function RootLayout() {
             <Stack.Screen name="subscriptions" options={{ ...header, title: 'SUBSCRIPTIONS' }} />
             <Stack.Screen name="earnings" options={{ ...header, title: 'EARNINGS' }} />
           </Stack>
-          <SaveFlow />
           <CalendarFlow />
           <CommentsFlow />
           <FollowFlow />

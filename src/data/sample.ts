@@ -56,7 +56,7 @@ export const SAMPLE_CREATORS: Creator[] = [
 ];
 const [maria, theo, priya, kenji, ana] = SAMPLE_CREATORS;
 
-const base = { saves: 0, onCalendars: 0, pick: false, intro: true, serves: 4 };
+const base = { onCalendars: 0, pick: false, intro: true, serves: 4 };
 
 export const SAMPLE_RECIPES: Recipe[] = [
   {
@@ -70,7 +70,6 @@ export const SAMPLE_RECIPES: Recipe[] = [
     pick: true,
     postedAt: ago(48),
     likes: 34,
-    saves: 11,
     onCalendars: 11,
     cookCount: 5,
     serves: 2,
@@ -123,7 +122,6 @@ export const SAMPLE_RECIPES: Recipe[] = [
     pick: true,
     postedAt: ago(5),
     likes: 9,
-    saves: 3,
     onCalendars: 3,
     cookCount: 1,
     serves: 2,
@@ -175,7 +173,6 @@ export const SAMPLE_RECIPES: Recipe[] = [
     access: 'free',
     postedAt: ago(26),
     likes: 12,
-    saves: 4,
     onCalendars: 4,
     cookCount: 2,
     serves: 6,
@@ -223,7 +220,6 @@ export const SAMPLE_RECIPES: Recipe[] = [
     access: 'paid',
     postedAt: ago(72),
     likes: 58,
-    saves: 17,
     onCalendars: 17,
     cookCount: 8,
     serves: 2,
@@ -252,7 +248,6 @@ export const SAMPLE_RECIPES: Recipe[] = [
     access: 'free',
     postedAt: ago(96),
     likes: 6,
-    saves: 2,
     onCalendars: 2,
     cookCount: 0,
     serves: 2,
@@ -298,7 +293,6 @@ export const SAMPLE_RECIPES: Recipe[] = [
     access: 'paid',
     postedAt: ago(170),
     likes: 21,
-    saves: 9,
     onCalendars: 9,
     cookCount: 3,
     serves: 10,

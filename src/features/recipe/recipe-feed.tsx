@@ -58,7 +58,7 @@ export function RecipeFeed() {
 
   const all = feed ? [...feed.picks, ...feed.latest] : [];
   const at = all.findIndex((r) => r.id === recipe.id);
-  // From the feed: carry on from this recipe. From elsewhere (Saves, a creator): it, then the feed.
+  // From the feed: carry on from this recipe. From elsewhere (the calendar, a creator): it, then the feed.
   const list: Recipe[] =
     at >= 0 ? [recipe, ...all.slice(at + 1)] : [recipe, ...all.filter((r) => r.id !== recipe.id)];
 

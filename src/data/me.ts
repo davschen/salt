@@ -9,31 +9,26 @@ import { ME, sampleCalendar } from './sample';
 import type { CalendarEntry, Meal, Recipe } from './types';
 
 /**
- * The person using the app: who they are and what they've liked, saved, followed and subscribed
- * to. Every screen reads this one store, so a like on Home shows on the recipe and in Saves.
+ * The person using the app: who they are, what they've liked, followed and subscribed to, and
+ * their meal calendar. Every screen reads this one store, so a like on Home shows on the recipe.
  * Changes show at once; when live, they're written to Supabase and undone if that fails.
  */
-type Lists = 'liked' | 'saved' | 'following';
+type Lists = 'liked' | 'following';
 type MeState = {
   id: string;
   signedIn: boolean;
   name: string;
   liked: string[];
-  saved: string[];
   following: string[];
   /** Creator ids. */
   subscriptions: string[];
   /** Cancelled subscriptions that still run until the date (creator id → ISO date). */
   ending: Record<string, string>;
-  /** Your Saves folders, oldest first; each holds saved recipe ids, newest first. */
-  folders: Folder[];
   /** Stripe can pay you out, so you can publish paid recipes. */
   payoutsReady: boolean;
   /** Your meal calendar: recipes on days, and in Anytime (no day). */
   calendar: CalendarEntry[];
 };
-
-export type Folder = { id: string; name: string; recipes: string[] };
 
 type MeActions = {
   toggle: (list: Lists, id: string) => void;
@@ -45,14 +40,6 @@ type MeActions = {
   signOut: () => Promise<void>;
   /** Opens Stripe's onboarding (sample: done at once); resolves with whether payouts are ready. */
   setUpPayouts: () => Promise<boolean>;
-  /** Makes a folder and resolves with its id. */
-  createFolder: (name: string) => Promise<string>;
-  /** Puts a recipe in a folder or takes it out. Adding also saves it (folders hold saves). */
-  toggleInFolder: (folderId: string, recipeId: string) => void;
-  /** Deletes a folder; its recipes stay saved in All. */
-  deleteFolder: (folderId: string) => void;
-  /** Renames one of your collections; rejects (and puts the old name back) if it can't. */
-  renameFolder: (folderId: string, name: string) => Promise<void>;
   /**
    * Puts a recipe on your calendar in Anytime and returns the entry's id. Shows at once; if it
    * can't be saved it comes off again.
@@ -78,18 +65,15 @@ const flip = (list: string[], id: string) =>
 
 const TABLES = {
   liked: { table: 'likes', key: 'recipe_id', owner: 'user_id' },
-  saved: { table: 'saves', key: 'recipe_id', owner: 'user_id' },
   following: { table: 'follows', key: 'creator_id', owner: 'follower_id' },
 } as const;
 
 const signedOut = {
   signedIn: false,
   liked: [],
-  saved: [],
   following: [],
   subscriptions: [],
   ending: {},
-  folders: [],
   payoutsReady: false,
   calendar: [],
 };
@@ -123,28 +107,21 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   signedIn: !live,
   name: live ? '' : 'You',
   liked: [],
-  saved: [],
   following: [],
   subscriptions: [],
   ending: {},
-  folders: [],
   payoutsReady: false,
   calendar: live ? [] : sampleCalendar(),
   toggle: (list, id) => {
     const before = get()[list];
     set({ [list]: flip(before, id) });
-    // Unsaving takes the recipe out of every folder (the database does the same).
-    const folders = get().folders;
-    if (list === 'saved' && before.includes(id)) {
-      set({ folders: folders.map((f) => ({ ...f, recipes: f.recipes.filter((r) => r !== id) })) });
-    }
     if (!live) return;
     const t = TABLES[list];
     const row = { [t.key]: id, [t.owner]: get().id };
     const write = before.includes(id)
       ? db().from(t.table).delete().match(row)
       : db().from(t.table).insert(row);
-    void write.then(({ error }) => error && set({ [list]: before, folders }));
+    void write.then(({ error }) => error && set({ [list]: before }));
   },
   addToCalendar: (recipeId) => {
     const id = `new-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -206,62 +183,6 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
         set({ calendar: before });
       }
     })();
-  },
-  createFolder: async (name) => {
-    const clean = name.trim().slice(0, 40);
-    if (!live) {
-      const id = `f-${Date.now()}`;
-      set({ folders: [...get().folders, { id, name: clean, recipes: [] }] });
-      return id;
-    }
-    const { data, error } = await db()
-      .from('folders')
-      .insert({ owner_id: get().id, name: clean })
-      .select('id')
-      .single();
-    if (error) throw error;
-    const id = (data as { id: string }).id;
-    set({ folders: [...get().folders, { id, name: clean, recipes: [] }] });
-    return id;
-  },
-  toggleInFolder: (folderId, recipeId) => {
-    const { folders, saved } = get();
-    const folder = folders.find((f) => f.id === folderId);
-    if (!folder) return;
-    const inside = folder.recipes.includes(recipeId);
-    set({
-      folders: folders.map((f) =>
-        f.id === folderId ? { ...f, recipes: flip(f.recipes, recipeId) } : f,
-      ),
-    });
-    if (!inside && !saved.includes(recipeId)) get().toggle('saved', recipeId);
-    if (!live) return;
-    const row = { folder_id: folderId, recipe_id: recipeId };
-    const write = inside
-      ? db().from('folder_items').delete().match(row)
-      : db().from('folder_items').insert(row);
-    void write.then(({ error }) => error && set({ folders }));
-  },
-  deleteFolder: (folderId) => {
-    const folders = get().folders;
-    set({ folders: folders.filter((f) => f.id !== folderId) });
-    if (!live) return;
-    void db()
-      .from('folders')
-      .delete()
-      .eq('id', folderId)
-      .then(({ error }) => error && set({ folders }));
-  },
-  renameFolder: async (folderId, name) => {
-    const folders = get().folders;
-    const trimmed = name.trim();
-    set({ folders: folders.map((f) => (f.id === folderId ? { ...f, name: trimmed } : f)) });
-    if (!live) return;
-    const { error } = await db().from('folders').update({ name: trimmed }).eq('id', folderId);
-    if (error) {
-      set({ folders });
-      throw error;
-    }
   },
   subscribe: async (id, plan = 'month') => {
     if (live) {
@@ -376,20 +297,14 @@ export async function loadMe(userId: string | null) {
     ((
       await db().from(table).select(key).eq(owner, userId).order('created_at', { ascending: false })
     ).data ?? []) as unknown as Record<string, string>[];
-  const [profile, liked, saved, following, subscriptions, folders, calendar] = await Promise.all([
+  const [profile, liked, following, subscriptions, calendar] = await Promise.all([
     db().from('profiles').select('name,payouts_ready').eq('id', userId).maybeSingle(),
     ids('likes', 'recipe_id', 'user_id'),
-    ids('saves', 'recipe_id', 'user_id'),
     ids('follows', 'creator_id', 'follower_id'),
     db()
       .from('subscriptions')
       .select('creator_id,cancel_at_period_end,current_period_end')
       .eq('fan_id', userId),
-    db()
-      .from('folders')
-      .select('id,name,folder_items(recipe_id,created_at)')
-      .eq('owner_id', userId)
-      .order('created_at'),
     db()
       .from('calendar_entries')
       .select('id,recipe_id,day,meal,created_at')
@@ -403,11 +318,6 @@ export async function loadMe(userId: string | null) {
     meal: Meal;
     created_at: string;
   }[];
-  const folderRows = (folders.data ?? []) as {
-    id: string;
-    name: string;
-    folder_items: { recipe_id: string; created_at: string }[];
-  }[];
   const me = profile.data as { name: string; payouts_ready: boolean } | null;
   const subs = (subscriptions.data ?? []) as {
     creator_id: string;
@@ -420,7 +330,6 @@ export async function loadMe(userId: string | null) {
     name: me?.name ?? '',
     payoutsReady: me?.payouts_ready ?? false,
     liked: liked.map((r) => r.recipe_id),
-    saved: saved.map((r) => r.recipe_id),
     following: following.map((r) => r.creator_id),
     subscriptions: subs.map((r) => r.creator_id),
     ending: Object.fromEntries(
@@ -434,13 +343,6 @@ export async function loadMe(userId: string | null) {
       day: e.day,
       meal: e.meal,
       createdAt: e.created_at,
-    })),
-    folders: folderRows.map((f) => ({
-      id: f.id,
-      name: f.name,
-      recipes: [...f.folder_items]
-        .sort((a, b) => b.created_at.localeCompare(a.created_at))
-        .map((i) => i.recipe_id),
     })),
   });
 }

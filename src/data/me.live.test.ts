@@ -141,7 +141,6 @@ beforeEach(() => {
     signedIn: true,
     name: 'You',
     liked: [],
-    saved: [],
     following: [],
     subscriptions: [],
     ending: {},
@@ -358,7 +357,6 @@ describe('loadMe', () => {
   it('clears the viewer lists when there is no user', async () => {
     useMe.setState({
       liked: ['x'],
-      saved: ['x'],
       following: ['x'],
       subscriptions: ['x'],
       name: 'Old',
@@ -370,7 +368,6 @@ describe('loadMe', () => {
     expect(state.name).toBe('');
     expect(state.signedIn).toBe(false);
     expect(state.liked).toEqual([]);
-    expect(state.saved).toEqual([]);
     expect(state.following).toEqual([]);
     expect(state.subscriptions).toEqual([]);
   });
@@ -385,7 +382,12 @@ describe('loadMe', () => {
     fake.state.byTable = {
       profiles: [{ data: { name: 'Ann' }, error: null }],
       likes: [{ data: [{ recipe_id: 'r1' }, { recipe_id: 'r2' }], error: null }],
-      saves: [{ data: [{ recipe_id: 'r3' }], error: null }],
+      calendar_entries: [
+        {
+          data: [{ id: 'e1', recipe_id: 'r3', day: null, meal: 'dinner', created_at: 'x' }],
+          error: null,
+        },
+      ],
       follows: [{ data: [{ creator_id: 'c1' }], error: null }],
       subscriptions: [{ data: [{ creator_id: 'c2' }], error: null }],
     };
@@ -395,7 +397,9 @@ describe('loadMe', () => {
     expect(state.signedIn).toBe(true);
     expect(state.name).toBe('Ann');
     expect(state.liked).toEqual(['r1', 'r2']);
-    expect(state.saved).toEqual(['r3']);
+    expect(state.calendar).toEqual([
+      { id: 'e1', recipeId: 'r3', day: null, meal: 'dinner', createdAt: 'x' },
+    ]);
     expect(state.following).toEqual(['c1']);
     expect(state.subscriptions).toEqual(['c2']);
   });
@@ -432,11 +436,10 @@ describe('loadMe', () => {
 
 describe('signOut', () => {
   it('clears the lists and calls auth.signOut', async () => {
-    useMe.setState({ liked: ['x'], saved: ['x'], following: ['x'], subscriptions: ['x'] });
+    useMe.setState({ liked: ['x'], following: ['x'], subscriptions: ['x'] });
     await useMe.getState().signOut();
     const state = useMe.getState();
     expect(state.liked).toEqual([]);
-    expect(state.saved).toEqual([]);
     expect(state.following).toEqual([]);
     expect(state.subscriptions).toEqual([]);
     expect(called('signOut')).toBeDefined();

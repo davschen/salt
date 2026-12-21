@@ -23,7 +23,7 @@ const MAX_AGE = 5 * 60 * 60_000;
 const keep = (q: Query) => KEPT.has(String(q.queryKey[0])) && q.state.status === 'success';
 
 /**
- * Opens with last time's data, so Home, Saves and Profile show something at once, then
+ * Opens with last time's data, so Home and Profile show something at once, then
  * refreshes in the background. Saves the cache again a moment after it changes.
  */
 export async function restoreCache(client: QueryClient) {

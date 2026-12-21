@@ -37,14 +37,13 @@ export function renderRoutes(
   return renderRouter(routes, { initialUrl, wrapper: Providers, ...options });
 }
 
-/** Viewer state back to signed in with nothing liked, saved, followed or subscribed. */
+/** Viewer state back to signed in with nothing liked, followed, subscribed or planned. */
 export function resetMe() {
   useMe.setState({
     id: ME.id,
     signedIn: true,
     name: 'You',
     liked: [],
-    saved: [],
     following: [],
     subscriptions: [],
     ending: {},

@@ -34,7 +34,6 @@ export type Recipe = {
   pick: boolean;
   postedAt: string;
   likes: number;
-  saves: number;
   /** How many people have it on their calendar (shown to its creator). */
   onCalendars: number;
   cookCount: number;

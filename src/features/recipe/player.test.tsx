@@ -191,7 +191,6 @@ describe('Recipe edge cases', () => {
       id: 'r-zero',
       title: 'Zero recipe',
       likes: 0,
-      saves: 0,
       access: 'free',
     });
     await renderRoutes(routes, '/recipe/r-zero');
