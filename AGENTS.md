@@ -77,7 +77,7 @@ previews use it). Without it the app talks to Supabase.
 
 ```
 src/app/            routes only (Expo Router); each file renders a feature screen
-src/features/<x>/   screens, parts and logic for one feature (home, create, recipe, saves, profile...)
+src/features/<x>/   screens, parts and logic for one feature (home, create, recipe, calendar, profile...)
 src/ui/             the design library, imported only as `@/ui`; never imports app code
 src/data/           data layer: types, Supabase calls (remote.ts), sample data, Query hooks, `me` store
 src/lib/            small app-wide helpers (chapters, appearance, native headers, save flow)
@@ -212,8 +212,9 @@ payments, remind the owner they can do it themselves and never ask for the value
   registry in `docs/design-system.md`.
 - Navigation is native: system stack headers and back buttons (`src/lib/native-header.ts`),
   native search field, native sheets (`Sheet` in `@/ui` wraps `@expo/ui` BottomSheet), native
-  tab bar (`expo-router/native-tabs`, `src/features/shell/native-tabs.tsx`); never a round back
-  button.
+  menus on iOS (`Menu` in `@/ui`); never a round back button. The main pages are a swipeable
+  pager (`expo-router/js-top-tabs`, `src/features/shell/swipe-tabs.tsx`: gallery | Home | Calendar |
+  Profile) with our floating bar on Apple's Liquid Glass (`glass-tab-bar.tsx`, expo-glass-effect).
 - Over video, use the `OnVideo` scope (always-dark tokens).
 
 ## App code gotchas
@@ -224,6 +225,10 @@ payments, remind the owner they can do it themselves and never ask for the value
 - `KeyboardAvoidingView` with `behavior="padding"` overwrites its own `paddingBottom`.
 - Expo Go runs only Expo's bundled native modules. A library with custom native code needs a
   development build: tell the owner before adding one.
+- Bugs that only show on a phone: the app records errors (and a few info notes) with
+  `logEvent(kind, area, message, detail)` from `@/data` into `public.client_logs`, for signed-in
+  people. Read them with SQL (Supabase connector or CLI), newest first. Add a `logEvent` where a
+  device-only failure could hide; never log personal data.
 - Tests: `test/setup.ts` mocks lucide icons and draws a screen's own `<Stack.Screen options>`
   inline (headerRight, search field) because native headers don't render in Jest.
 
