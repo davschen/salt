@@ -68,29 +68,27 @@ export function SubscribeScreen() {
     <View
       className="flex-1 bg-background"
       style={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}>
-      <View className="items-end px-5">
+      <View className="items-start px-5">
         <NativeIconButton symbol="xmark" icon={X} label="Close" onPress={() => router.back()} />
       </View>
-      {/* Centred like a creator's page (20 between groups, 8 within), with a few of their
-          recipes floating around it. */}
+      {/* Centred, with a few of their recipes floating around it. */}
       <View className="flex-1 justify-center">
         {recipes.slice(0, SPOTS.length).map((r, i) => (
           <Floating key={r.id} recipe={r} spot={SPOTS[i]} index={i} />
         ))}
-        <View className="items-center gap-5 px-10">
+        {/* Photo, name and line share one gap (12). */}
+        <View className="items-center gap-3 px-10">
           <Avatar name={creator.name} photo={creator.photo} size="lg" />
-          <View className="items-center gap-2 self-stretch">
-            <Text variant="title" className="text-center">
-              {creator.name}
-            </Text>
-            <Text tone="muted" className="text-center">
-              {ends
-                ? `Your subscription ends ${endDate}. Everything stays open until then.`
-                : subscribed
-                  ? "You're subscribed. Every recipe, full videos and cook mode."
-                  : 'Every recipe, full videos and cook mode.'}
-            </Text>
-          </View>
+          <Text variant="title" className="self-stretch text-center">
+            {creator.name}
+          </Text>
+          <Text tone="muted" className="self-stretch text-center">
+            {ends
+              ? `Your subscription ends ${endDate}. Everything stays open until then.`
+              : subscribed
+                ? "You're subscribed. Every recipe, full videos and cook mode."
+                : 'Every recipe, full videos and cook mode.'}
+          </Text>
         </View>
       </View>
 

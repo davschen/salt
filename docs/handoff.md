@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-20 (Claude): Subscribe page: close top left; photo, name and line share one 12 gap.
+
 - 2026-12-20 (Claude): Paywall carries over from a Home card into the full player (`already`: starts fully blurred and shown when the borrowed video arrives at the paid mark).
 
 - 2026-12-20 (Claude): Tab pages all drawn at launch (`lazy: false`): the first swipe into Saves on a fresh start loaded it mid-swipe and the pager settled past it. Until first visited (`useVisited` in `@/lib/first-visit`), Saves and Profile show only fixed parts and skeletons (`SavesTab`, `ProfileTab`) and fetch nothing; the gallery already waited. If it still overshoots, next suspect is the invisible tabs header.
