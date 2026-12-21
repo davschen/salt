@@ -1,7 +1,18 @@
 import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
-import { Check, Contrast, Heart, Mail, Moon, Plus, Sun, Users, Wallet } from 'lucide-react-native';
+import {
+  Check,
+  Contrast,
+  Heart,
+  Import,
+  Mail,
+  Moon,
+  Plus,
+  Sun,
+  Users,
+  Wallet,
+} from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -67,6 +78,7 @@ export function ProfileScreen() {
   const { data: recipes = [] } = useCreatorRecipes(myId);
   const { data: mine } = useCreator(myId);
   const founding = foundingUntil(mine, today());
+  const payoutsReady = useMe((m) => m.payoutsReady);
   const [appearance, setAppearance] = useAppearance();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -209,6 +221,16 @@ export function ProfileScreen() {
                 label="Your subscribers"
                 value={String(mine?.subscribers ?? 0)}
                 onPress={() => router.push('/subscribers')}
+              />
+            </>
+          ) : null}
+          {payoutsReady ? (
+            <>
+              <RowDivider />
+              <SettingsRow
+                icon={Import}
+                label="Import paying fans"
+                onPress={() => router.push('/import')}
               />
             </>
           ) : null}

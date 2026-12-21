@@ -10,6 +10,7 @@ export function usePlanned(): Planned[] {
   const calendar = useMe((m) => m.calendar);
   const myId = useMe((m) => m.id);
   const subscriptions = useMe((m) => m.subscriptions);
+  const linked = useMe((m) => m.linked);
   const ids = useMemo(() => [...new Set(calendar.map((e) => e.recipeId))].sort(), [calendar]);
   const { data } = useRecipes(ids);
   return useMemo(() => {
@@ -17,10 +18,15 @@ export function usePlanned(): Planned[] {
     return calendar.flatMap((e) => {
       const recipe = byId.get(e.recipeId);
       if (!recipe) return [];
-      const subscriber = recipe.access === 'paid' && recipe.creator.id !== myId;
-      return [{ ...e, recipe, subscriber, locked: !canWatch(recipe, { id: myId, subscriptions }) }];
+      // The gold subscriber look is for fans who pay on salt, not Substack-linked ones.
+      const subscriber =
+        recipe.access === 'paid' &&
+        recipe.creator.id !== myId &&
+        subscriptions.includes(recipe.creator.id);
+      const locked = !canWatch(recipe, { id: myId, subscriptions, linked });
+      return [{ ...e, recipe, subscriber, locked }];
     });
-  }, [calendar, data, myId, subscriptions]);
+  }, [calendar, data, myId, subscriptions, linked]);
 }
 
 /** A day's entries in breakfast, lunch, dinner order (then by when they were added). */

@@ -13,6 +13,7 @@ import type {
   Recipe,
   SearchResults,
   Subscriber,
+  ImportResult,
 } from './types';
 
 /**
@@ -179,6 +180,19 @@ export async function search(query: string): Promise<SearchResults> {
     recipes: (await getRecipes(ids)).sort((a, b) => b.postedAt.localeCompare(a.postedAt)),
     creators: people.filter((p) => posting.some((r) => r.creator_id === p.id)).map(toCreator),
   };
+}
+
+/** Imports your Substack paid subscriber list (the 90-day bridge). */
+export async function importSubstack(csv: string): Promise<ImportResult> {
+  const { data, error } = await db().functions.invoke<ImportResult>('import-substack', {
+    body: { csv },
+  });
+  if (error) {
+    // The server says why (no paying rows, payouts not set up) in its answer.
+    const said = await (error as { context?: Response }).context?.json?.().catch(() => null);
+    throw new Error(said?.error ?? error.message);
+  }
+  return data!;
 }
 
 /** Emails your subscribers about a recipe you just published (once per recipe). */

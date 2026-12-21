@@ -80,6 +80,18 @@ export type CalendarEntry = {
 
 export type SearchResults = { recipes: Recipe[]; creators: Creator[] };
 
+/** What a Substack import did (Import paying fans). */
+export type ImportResult = {
+  /** Paying subscribers found in the file. */
+  paid: number;
+  /** Of those, how many already have a salt account. */
+  matched: number;
+  added: number;
+  removed: number;
+  /** When the free bridge ends for everyone on the list (ISO). */
+  expiresAt: string;
+};
+
 /** Someone who subscribes to you, as you see them (Your subscribers). */
 export type Subscriber = {
   name: string;

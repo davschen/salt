@@ -17,7 +17,7 @@ export {
   useSearch,
   useSubscribers,
 } from './hooks';
-export { canWatch, useMe } from './me';
+export { canWatch, linkedUntil, useMe } from './me';
 export type { NewRecipe } from './recipes';
 export { ME } from './sample';
 export { DataProvider } from './provider';
@@ -35,6 +35,7 @@ export type {
   Recipe,
   SearchResults,
   Subscriber,
+  ImportResult,
 } from './types';
 export { live } from './backend';
 export {
@@ -47,4 +48,4 @@ export {
 export { errorText, logEvent } from './log';
 export { MEALS } from './types';
 export * from './days';
-export { getSubscribersCsv, notifySubscribers } from './csv-export';
+export { getSubscribersCsv, importSubstack, notifySubscribers } from './csv-export';

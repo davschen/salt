@@ -7,7 +7,17 @@ import {
   SAMPLE_SUBSCRIBERS,
 } from './sample';
 import { subscribersCsv } from '../../supabase/functions/_shared/subscribers';
-import type { Comment, Cook, Creator, Feed, Recipe, SearchResults, Subscriber } from './types';
+import { bridgeEnd, paidEmails } from '../../supabase/functions/_shared/substack';
+import type {
+  Comment,
+  Cook,
+  Creator,
+  Feed,
+  ImportResult,
+  Recipe,
+  SearchResults,
+  Subscriber,
+} from './types';
 
 /**
  * The data functions screens read through hooks.ts. Today they answer from sample data after a
@@ -67,6 +77,21 @@ export async function search(query: string): Promise<SearchResults> {
       ),
     ),
     creators: SAMPLE_CREATORS.filter((c) => has(c.name)),
+  };
+}
+
+/** Sample mode reads the file the same way and pretends none of the fans use salt yet. */
+export async function importSubstack(csv: string): Promise<ImportResult> {
+  await delay();
+  const paid = paidEmails(csv);
+  if (!paid.length)
+    throw new Error('No paying subscribers found. Upload the paid list from Substack.');
+  return {
+    paid: paid.length,
+    matched: 0,
+    added: paid.length,
+    removed: 0,
+    expiresAt: bridgeEnd(new Date()).toISOString(),
   };
 }
 

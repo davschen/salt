@@ -24,6 +24,11 @@ type MeState = {
   subscriptions: string[];
   /** Creators you've ever subscribed to (their free trial is used up). */
   subscribedBefore: string[];
+  /**
+   * Creators whose paid recipes you can open through their Substack import (90-day bridge):
+   * creator id → when it ends (ISO). Not a subscription: no subscriber look, no billing.
+   */
+  linked: Record<string, string>;
   /** Creators whose new-recipe emails you turned off. */
   emailsOff: string[];
   /** New-recipe emails from a creator you subscribe to, on or off. */
@@ -90,6 +95,7 @@ const signedOut = {
   subscriptions: [],
   subscribedBefore: [],
   emailsOff: [],
+  linked: {},
   ending: {},
   payoutsReady: false,
   calendar: [],
@@ -128,6 +134,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   subscriptions: [],
   subscribedBefore: [],
   emailsOff: [],
+  linked: {},
   ending: {},
   payoutsReady: false,
   calendar: live ? [] : sampleCalendar(),
@@ -354,22 +361,28 @@ export async function loadMe(userId: string | null) {
     ((
       await db().from(table).select(key).eq(owner, userId).order('created_at', { ascending: false })
     ).data ?? []) as unknown as Record<string, string>[];
-  const [profile, liked, following, subscriptions, calendar, before, prefs] = await Promise.all([
-    db().from('profiles').select('name,payouts_ready').eq('id', userId).maybeSingle(),
-    ids('likes', 'recipe_id', 'user_id'),
-    ids('follows', 'creator_id', 'follower_id'),
-    db()
-      .from('subscriptions')
-      .select('creator_id,cancel_at_period_end,current_period_end')
-      .eq('fan_id', userId),
-    db()
-      .from('calendar_entries')
-      .select('id,recipe_id,day,meal,created_at')
-      .eq('owner_id', userId)
-      .order('created_at'),
-    db().from('past_subscriptions').select('creator_id').eq('fan_id', userId),
-    db().from('email_prefs').select('creator_id').eq('person_id', userId).eq('new_recipes', false),
-  ]);
+  const [profile, liked, following, subscriptions, calendar, before, prefs, links] =
+    await Promise.all([
+      db().from('profiles').select('name,payouts_ready').eq('id', userId).maybeSingle(),
+      ids('likes', 'recipe_id', 'user_id'),
+      ids('follows', 'creator_id', 'follower_id'),
+      db()
+        .from('subscriptions')
+        .select('creator_id,cancel_at_period_end,current_period_end')
+        .eq('fan_id', userId),
+      db()
+        .from('calendar_entries')
+        .select('id,recipe_id,day,meal,created_at')
+        .eq('owner_id', userId)
+        .order('created_at'),
+      db().from('past_subscriptions').select('creator_id').eq('fan_id', userId),
+      db()
+        .from('email_prefs')
+        .select('creator_id')
+        .eq('person_id', userId)
+        .eq('new_recipes', false),
+      db().rpc('my_linked_memberships'),
+    ]);
   const entries = (calendar.data ?? []) as {
     id: string;
     recipe_id: string;
@@ -393,6 +406,12 @@ export async function loadMe(userId: string | null) {
     subscriptions: subs.map((r) => r.creator_id),
     subscribedBefore: ((before.data ?? []) as { creator_id: string }[]).map((r) => r.creator_id),
     emailsOff: ((prefs.data ?? []) as { creator_id: string }[]).map((r) => r.creator_id),
+    linked: Object.fromEntries(
+      ((links.data ?? []) as { creator_id: string; expires_at: string }[]).map((r) => [
+        r.creator_id,
+        r.expires_at,
+      ]),
+    ),
     ending: Object.fromEntries(
       subs
         .filter((r) => r.cancel_at_period_end && r.current_period_end)
@@ -409,7 +428,22 @@ export async function loadMe(userId: string | null) {
 }
 
 /** Free recipes, your own, and recipes by creators you subscribe to play in full. */
-export const canWatch = (recipe: Recipe, me: { id: string; subscriptions: string[] }) =>
+export const canWatch = (
+  recipe: Recipe,
+  me: { id: string; subscriptions: string[]; linked?: Record<string, string> },
+  now = Date.now(),
+) =>
   recipe.access === 'free' ||
   recipe.creator.id === me.id ||
-  me.subscriptions.includes(recipe.creator.id);
+  me.subscriptions.includes(recipe.creator.id) ||
+  linkedUntil(me, recipe.creator.id, now) !== null;
+
+/** When your Substack bridge to a creator ends (ISO), or null if you have none running. */
+export function linkedUntil(
+  me: { linked?: Record<string, string> },
+  creatorId: string,
+  now = Date.now(),
+): string | null {
+  const until = me.linked?.[creatorId];
+  return until && Date.parse(until) > now ? until : null;
+}

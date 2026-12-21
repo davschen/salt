@@ -134,6 +134,17 @@ describe('Calendar tab', () => {
     expect(screen.getByRole('radio', { name: 'Week' })).toBeChecked();
   });
 
+  it('opens a Substack-linked fan’s paid entries without the subscriber look', async () => {
+    const chicken = recipe('r-chicken');
+    useMe.setState({
+      linked: { [chicken.creator.id]: '2999-01-01T00:00:00Z' },
+      calendar: [entry('e1', 'r-chicken', now)],
+    });
+    await renderRoutes({ index: CalendarScreen });
+    const card = await screen.findByRole('button', { name: new RegExp(`^${chicken.title}`) });
+    expect(card.props.accessibilityLabel).not.toMatch(/Subscriber recipe|Locked/);
+  });
+
   it('points to Home when nothing is planned', async () => {
     await renderRoutes({ index: CalendarScreen });
     expect(await screen.findByText('Nothing planned yet')).toBeOnTheScreen();

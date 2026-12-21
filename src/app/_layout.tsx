@@ -101,6 +101,7 @@ export default function RootLayout() {
             <Stack.Screen name="earnings" options={{ ...header, title: 'EARNINGS' }} />
             <Stack.Screen name="subscribers" options={{ ...header, title: 'YOUR SUBSCRIBERS' }} />
             <Stack.Screen name="emails" options={{ ...header, title: 'EMAILS' }} />
+            <Stack.Screen name="import" options={{ ...header, title: 'IMPORT PAYING FANS' }} />
           </Stack>
           <CalendarFlow />
           <CommentsFlow />

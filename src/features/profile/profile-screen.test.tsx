@@ -12,8 +12,15 @@ import { renderRoutes, resetMe } from '../../../test/render';
 import { EarningsScreen } from './earnings-screen';
 import { SubscribersScreen } from './subscribers-screen';
 import { EmailsScreen } from './emails-screen';
+import { ImportScreen } from './import-screen';
 import { ProfileScreen } from './profile-screen';
 import { SubscriptionsScreen } from './subscriptions-screen';
+
+// The system file picker (Import paying fans): each test hands it a file.
+jest.mock('expo-file-system', () => ({
+  ...jest.requireActual('expo-file-system'),
+  File: { pickFileAsync: jest.fn() },
+}));
 
 const routes = {
   index: ProfileScreen,
@@ -21,6 +28,7 @@ const routes = {
   earnings: EarningsScreen,
   subscribers: SubscribersScreen,
   emails: EmailsScreen,
+  import: ImportScreen,
   gallery: () => null,
   'sign-in': () => null,
   'recipe/[id]': () => null,
@@ -266,6 +274,49 @@ describe('Profile', () => {
     } finally {
       SAMPLE_RECIPES.splice(SAMPLE_RECIPES.indexOf(mine), 1);
     }
+  });
+
+  it('imports a Substack paid list and shows the counts and the bridge end', async () => {
+    const csv =
+      'Email,Subscription type\nann@example.com,Paid\nbo@example.com,Free\ncy@example.com,Founding\n';
+    const { File } = jest.requireMock('expo-file-system') as {
+      File: { pickFileAsync: jest.Mock };
+    };
+    File.pickFileAsync.mockResolvedValueOnce({
+      canceled: false,
+      result: { text: async () => csv },
+    });
+    await renderRoutes(routes, '/import');
+    await act(async () => {
+      fireEvent.press(await screen.findByRole('button', { name: 'Upload Substack list' }));
+    });
+    expect(await screen.findByText('Paying subscribers found')).toBeOnTheScreen();
+    expect(screen.getAllByText('2')).toHaveLength(2); // found, added
+    expect(screen.getByText(/^Free on salt until /)).toBeOnTheScreen();
+  });
+
+  it('says why when the file has no paying subscribers', async () => {
+    const { File } = jest.requireMock('expo-file-system') as {
+      File: { pickFileAsync: jest.Mock };
+    };
+    File.pickFileAsync.mockResolvedValueOnce({
+      canceled: false,
+      result: { text: async () => 'Email,Subscription type\nbo@example.com,Free\n' },
+    });
+    await renderRoutes(routes, '/import');
+    await act(async () => {
+      fireEvent.press(await screen.findByRole('button', { name: 'Upload Substack list' }));
+    });
+    expect(
+      await screen.findByText('No paying subscribers found. Upload the paid list from Substack.'),
+    ).toBeOnTheScreen();
+  });
+
+  it('shows Import paying fans only once payouts are set up', async () => {
+    await act(() => useMe.setState({ payoutsReady: false }));
+    await renderRoutes(routes, '/');
+    await screen.findByText('Subscribers');
+    expect(screen.queryByRole('button', { name: 'Import paying fans' })).toBeNull();
   });
 
   it('sets up payouts from the Earnings page in sample mode', async () => {

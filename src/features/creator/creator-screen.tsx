@@ -3,7 +3,7 @@ import { Lock, LockOpen } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useCreator, useCreatorRecipes, useMe } from '@/data';
+import { dateOf, linkedUntil, useCreator, useCreatorRecipes, useMe } from '@/data';
 import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
 import { Avatar, Badge, Button, Divider, MediaTile, Skeleton, SkeletonGrid, Text } from '@/ui';
@@ -55,6 +55,8 @@ export function CreatorScreen({
 
   const following = me.following.includes(id);
   const subscribed = me.subscriptions.includes(id);
+  // A paying Substack fan the creator imported: free here until the bridge ends.
+  const bridge = subscribed ? null : linkedUntil(me, id);
 
   return (
     <ScrollView
@@ -82,7 +84,23 @@ export function CreatorScreen({
           // Subscribing includes following, so a subscriber sees one control. Subscribe shows only
           // once the creator has something paid to offer.
           <View className="flex-row justify-center gap-2">
-            {subscribed ? (
+            {bridge ? (
+              <View className="items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  label="Member via Substack"
+                  onPress={() => router.push(`/subscribe/${id}`)}
+                />
+                <Text variant="caption" tone="subtle">
+                  {`Free on salt until ${dateOf(bridge.slice(0, 10)).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  })}`}
+                </Text>
+              </View>
+            ) : subscribed ? (
               <Button
                 size="sm"
                 variant="secondary"

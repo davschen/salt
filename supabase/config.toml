@@ -37,3 +37,7 @@ verify_jwt = false
 [functions.unsubscribe]
 # Opened from an email with no session; the link's token is signed.
 verify_jwt = false
+
+[functions.import-substack]
+# @supabase/server checks the user's session itself.
+verify_jwt = false

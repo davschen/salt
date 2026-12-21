@@ -49,6 +49,14 @@ describe('Creator page', () => {
     expect(screen).toHavePathname('/recipe/r-chicken');
   });
 
+  it('shows a Substack-linked fan their membership and when it ends', async () => {
+    await act(() => useMe.setState({ linked: { 'c-maria': '2999-03-21T12:00:00Z' } }));
+    await renderRoutes(routes, '/creator/c-maria');
+    expect(await screen.findByRole('button', { name: 'Member via Substack' })).toBeOnTheScreen();
+    expect(screen.getByText('Free on salt until Mar 21, 2999')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Subscribe ·/ })).toBeNull();
+  });
+
   it('toggles follow and unfollow', async () => {
     await renderRoutes(routes, '/creator/c-maria');
 
