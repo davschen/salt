@@ -59,14 +59,13 @@ describe('Recipe functionality', () => {
     expect(await screen.findByText('Intro')).toBeOnTheScreen();
   });
 
-  it('shows the like, comments and save rail with counts and toggles them', async () => {
+  it('shows the like, comments and calendar rail and toggles them', async () => {
     await renderRoutes(routes, '/recipe/r-gnocchi');
     const like = await screen.findByRole('button', { name: 'Like' });
     expect(within(like).getByText('9')).toBeOnTheScreen();
     const comments = screen.getByRole('button', { name: 'Comments' });
     expect(within(comments).getByText('0')).toBeOnTheScreen();
-    const save = screen.getByRole('button', { name: 'Save' });
-    expect(within(save).getByText('3')).toBeOnTheScreen();
+    const add = screen.getByRole('button', { name: 'Add to calendar' });
 
     await fireEvent.press(like);
     expect(screen.getByRole('button', { name: 'Unlike' })).toBeSelected();
@@ -74,9 +73,8 @@ describe('Recipe functionality', () => {
       within(screen.getByRole('button', { name: 'Unlike' })).getByText('10'),
     ).toBeOnTheScreen();
 
-    await fireEvent.press(save);
-    expect(screen.getByRole('button', { name: 'Unsave' })).toBeSelected();
-    expect(within(screen.getByRole('button', { name: 'Unsave' })).getByText('4')).toBeOnTheScreen();
+    await fireEvent.press(add);
+    expect(screen.getByRole('button', { name: 'On your calendar' })).toBeSelected();
   });
 
   it('lists comments and posts a new one', async () => {
@@ -127,7 +125,7 @@ describe('Recipe accessibility', () => {
     const like = await screen.findByRole('button', { name: 'Like' });
     expect(like).not.toBeSelected();
     expect(screen.getByRole('button', { name: 'Comments' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Save' })).not.toBeSelected();
+    expect(screen.getByRole('button', { name: 'Add to calendar' })).not.toBeSelected();
     await fireEvent.press(like);
     expect(screen.getByRole('button', { name: 'Unlike' })).toBeSelected();
   });
@@ -202,7 +200,6 @@ describe('Recipe edge cases', () => {
     expect(
       within(screen.getByRole('button', { name: 'Comments' })).getByText('0'),
     ).toBeOnTheScreen();
-    expect(within(screen.getByRole('button', { name: 'Save' })).getByText('0')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Comments' }));
     expect(await screen.findByText('No comments yet. Say something nice.')).toBeOnTheScreen();
     expect(screen.getByText('Comments')).toBeOnTheScreen();

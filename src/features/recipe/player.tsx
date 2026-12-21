@@ -1,17 +1,8 @@
-import { openSaveDrawer, useSave } from '@/lib/save-flow';
+import { addToCalendar, useOnCalendar } from '@/lib/calendar-flow';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { VideoView } from 'expo-video';
-import {
-  Bookmark,
-  Heart,
-  Lock,
-  MessageCircle,
-  Pencil,
-  Play,
-  Send,
-  Trash2,
-} from 'lucide-react-native';
+import { Heart, Lock, MessageCircle, Pencil, Play, Send, Trash2 } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, LayoutAnimation, Pressable, Share, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -35,6 +26,7 @@ import {
   Avatar,
   Button,
   ChapterBar,
+  CalendarGlyph,
   haptic,
   HeartBurst,
   Menu,
@@ -63,7 +55,6 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
   const guard = useSignedIn();
   const follow = useFollow();
   const me = useMe();
-  const save = useSave();
   const { data: comments = [] } = useComments(recipe.id);
   // Carry on from the feed card (read once, when the player opens): its player, already playing,
   // so the video never stops; or at least where it had got to.
@@ -116,7 +107,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
   }, [gated, clip]);
 
   const liked = me.liked.includes(recipe.id);
-  const saved = me.saved.includes(recipe.id);
+  const planned = useOnCalendar(recipe.id);
   const following = me.following.includes(recipe.creator.id);
   const subscribe = guard(() => router.push(`/subscribe/${recipe.creator.id}`));
   const confirmDelete = () =>
@@ -329,13 +320,20 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                       onPress={() => setSheet('comments')}
                     />
                     <RailAction
-                      icon={Bookmark}
-                      label={saved ? 'Unsave' : 'Save'}
-                      count={recipe.saves + (saved ? 1 : 0)}
-                      on={saved}
-                      haptic="select"
-                      onPress={guard(() => save(recipe.id))}
-                      onLongPress={guard(() => openSaveDrawer(recipe.id))}
+                      icon={CalendarGlyph}
+                      label={
+                        locked
+                          ? 'Add to calendar (subscribers only)'
+                          : planned
+                            ? 'On your calendar'
+                            : 'Add to calendar'
+                      }
+                      on={planned}
+                      tone={locked ? 'subtle' : 'text'}
+                      haptic={null}
+                      onPress={guard(() =>
+                        haptic(addToCalendar(recipe) === 'locked' ? 'warning' : 'select'),
+                      )}
                     />
                     {/* The share sheet; the link joins the message once recipe web pages exist. */}
                     <RailAction

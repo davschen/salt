@@ -1,0 +1,60 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+
+import { addDays, type Recipe } from '@/data';
+
+import type { Planned } from './entries';
+
+export type Window = 'today' | 'three' | 'week';
+/** Days each "Shopping for" choice covers, from today. "This week" is the next 7 days. */
+export const WINDOW_DAYS: Record<Window, number> = { today: 1, three: 3, week: 7 };
+
+/** One line of the list: an ingredient, its total (null: no amount), and the recipes it's for. */
+export type Item = {
+  key: string;
+  name: string;
+  qty: number | null;
+  unit: string;
+  recipes: Recipe[];
+};
+
+/**
+ * What to buy for the dated entries from `from` over `days` days (Anytime and locked entries left
+ * out). The same ingredient in the same unit adds up into one line, whichever recipes it's for;
+ * anything else stays its own line under its recipe. Lines keep the order they first appear.
+ */
+export function groceries(planned: Planned[], from: string, days: number): Item[] {
+  const until = addDays(from, days);
+  const items = new Map<string, Item>();
+  for (const e of planned) {
+    if (!e.day || e.day < from || e.day >= until || e.locked) continue;
+    for (const ing of e.recipe.chapters.flatMap((c) => c.ingredients)) {
+      const name = ing.name.trim();
+      if (!name) continue;
+      const key = `${name.toLowerCase()}|${ing.unit.toLowerCase()}|${ing.qty === null ? '-' : '#'}`;
+      const item = items.get(key);
+      if (!item) {
+        items.set(key, { key, name, qty: ing.qty, unit: ing.unit, recipes: [e.recipe] });
+        continue;
+      }
+      if (item.qty !== null && ing.qty !== null) item.qty += ing.qty;
+      if (!item.recipes.some((r) => r.id === e.recipe.id)) item.recipes.push(e.recipe);
+    }
+  }
+  return [...items.values()];
+}
+
+/** Ticked-off lines, kept on the phone by ingredient (so they stay ticked across windows). */
+export const useTicks = create<{ ticked: string[]; toggle: (key: string) => void }>()(
+  persist(
+    (set, get) => ({
+      ticked: [],
+      toggle: (key) => {
+        const ticked = get().ticked;
+        set({ ticked: ticked.includes(key) ? ticked.filter((k) => k !== key) : [...ticked, key] });
+      },
+    }),
+    { name: 'salt.grocery-ticks', storage: createJSONStorage(() => AsyncStorage) },
+  ),
+);

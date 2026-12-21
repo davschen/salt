@@ -19,6 +19,7 @@ export const TONE_VAR: Record<TextTone, string> = {
   subtle: '--color-text-subtle',
   danger: '--color-danger',
   like: '--color-like',
+  subscriber: '--color-subscriber',
   'on-action': '--color-on-action',
   'on-secondary': '--color-on-secondary',
   'on-glass': '--color-on-glass',

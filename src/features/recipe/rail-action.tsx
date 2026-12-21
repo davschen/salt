@@ -13,6 +13,7 @@ export function RailAction({
   onPress,
   onLongPress,
   onTone,
+  tone = 'text',
   overlay,
   haptic: feel = 'tap',
 }: {
@@ -25,6 +26,8 @@ export function RailAction({
   onLongPress?: () => void;
   /** The glyph's colour when on (the liked heart is `like` red). */
   onTone?: TextTone;
+  /** The glyph's colour when off: `subtle` for an action you can't take yet (a tap says why). */
+  tone?: TextTone;
   /** Drawn over the glyph (the like's burst of hearts). */
   overlay?: ReactNode;
   /** What the tap feels like: a light tap unless given; `null` for none (see `haptic`). */
@@ -43,7 +46,7 @@ export function RailAction({
       className="items-center">
       {/* Bare glyph on video, 44 across, with a shadow that follows the shape. */}
       <View className="h-11 w-11 items-center justify-center">
-        <Icon icon={icon} size={28} filled={on} tone={on && onTone ? onTone : 'text'} shadow />
+        <Icon icon={icon} size={28} filled={on} tone={on && onTone ? onTone : tone} shadow />
         {overlay}
       </View>
       {count === undefined ? null : (

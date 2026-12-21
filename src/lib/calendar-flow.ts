@@ -13,9 +13,11 @@ type Flow = {
   drawer: boolean;
   /** A paid recipe's creator, while the "subscribe to add" bar shows. */
   locked: Creator | null;
+  /** The bar is for an entry whose subscription ended ("Resubscribe"), not a new add. */
+  lapsed: boolean;
   openDrawer: (entryId: string) => void;
   close: () => void;
-  showLocked: (creator: Creator) => void;
+  showLocked: (creator: Creator, lapsed?: boolean) => void;
   hideLocked: () => void;
 };
 
@@ -23,9 +25,10 @@ export const useCalendarFlow = create<Flow>()((set) => ({
   entryId: null,
   drawer: false,
   locked: null,
+  lapsed: false,
   openDrawer: (entryId) => set({ entryId, drawer: true, locked: null }),
   close: () => set({ drawer: false }),
-  showLocked: (creator) => set({ locked: creator }),
+  showLocked: (creator, lapsed = false) => set({ locked: creator, lapsed }),
   hideLocked: () => set({ locked: null }),
 }));
 

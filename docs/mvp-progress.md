@@ -84,7 +84,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Search | done | done |
 | Comments and I made this photos | done | done |
 | Saves: folders on top, All grid, save-to-folder drawer | first pass (owner to review) | first pass (folders in the database, private to their owner) |
-| Meal calendar (replaces Saves; PRD 2026-12-20) | in progress | step 1 of 7: clickable prototype (calendar-add button, add drawer, Calendar tab week and month, Anytime, grocery list), owner to review; app work waits for approval |
+| Meal calendar (replaces Saves; PRD 2026-12-20) | in progress | steps 1–6 done, owner to review: prototype approved; `calendar_entries` (saves copied to Anytime); calendar-add button on Home cards and the player rail (locked on paid recipes without a subscription, with a Subscribe bar); add drawer (meal, week strip, tap to plan/move/unplan); Calendar tab (Week, Month, Today, Anytime, long press Move/Remove, subscriber look); grocery list (Today / Next 3 days / This week, merged lines, ticks kept on the phone). Next: step 7 (creator "on calendars" stat, Community wording), then remove Saves and its tables |
 | Profile: subscriptions, earnings, settings | done (prototype: https://claude.ai/artifact/LNmTnJqc49JSb4ptwSjfR9) | first pass (owner to review); Personal info, Notifications, Privacy, Help, legal links not built yet |
 
 ## Backend features

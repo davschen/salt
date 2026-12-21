@@ -101,17 +101,26 @@ describe('Home functionality', () => {
     expect(useMe.getState().liked).toContain('r-gnocchi');
   });
 
-  it('saves a recipe and marks it selected', async () => {
+  it('adds a recipe to the calendar (in Anytime) and marks it selected', async () => {
     await renderHome();
 
-    const save = screen.getAllByRole('button', { name: 'Save' })[0];
-    expect(save).not.toBeSelected();
+    const add = screen.getAllByRole('button', { name: 'Add to calendar' })[0];
+    expect(add).not.toBeSelected();
 
-    await fireEvent.press(save);
+    await fireEvent.press(add);
 
-    const unsave = screen.getAllByRole('button', { name: 'Unsave' })[0];
-    expect(unsave).toBeSelected();
-    expect(useMe.getState().saved).toContain('r-gnocchi');
+    expect(screen.getAllByRole('button', { name: 'On your calendar' })[0]).toBeSelected();
+    expect(useMe.getState().calendar).toEqual([
+      expect.objectContaining({ recipeId: 'r-gnocchi', day: null, meal: 'dinner' }),
+    ]);
+  });
+
+  it('won’t add a paid recipe without a subscription, and says why', async () => {
+    await renderHome();
+    const locked = screen.getAllByRole('button', { name: 'Add to calendar (subscribers only)' })[0];
+    expect(locked).toBeDisabled();
+    await fireEvent.press(locked);
+    expect(useMe.getState().calendar).toEqual([]);
   });
 
   it('follows a creator, showing Following, and unfollows again', async () => {
@@ -247,17 +256,20 @@ describe('Home accessibility', () => {
     expect(screen.getByRole('link', { name: 'Open Pork belly egg biscuit' })).toBeOnTheScreen();
     expect(screen.getByRole('link', { name: /Theo cooks/ })).toBeOnTheScreen();
     expect(screen.getAllByRole('button', { name: 'Like' })[0]).toBeOnTheScreen();
-    expect(screen.getAllByRole('button', { name: 'Save' })[0]).toBeOnTheScreen();
+    expect(screen.getAllByRole('button', { name: 'Add to calendar' })[0]).toBeOnTheScreen();
     expect(screen.getAllByRole('button', { name: 'Who cooked it' })[0]).toBeOnTheScreen();
     expect(screen.getAllByRole('button', { name: 'Turn sound on' })[0]).toBeOnTheScreen();
   });
 
-  it('reports like and save as selected toggles', async () => {
-    useMe.setState({ liked: ['r-gnocchi'], saved: ['r-gnocchi'] });
+  it('reports like and on-calendar as selected toggles', async () => {
+    useMe.setState({
+      liked: ['r-gnocchi'],
+      calendar: [{ id: 'e1', recipeId: 'r-gnocchi', day: null, meal: 'dinner', createdAt: '' }],
+    });
     await renderHome();
 
     expect(screen.getAllByRole('button', { name: 'Unlike' })[0]).toBeSelected();
-    expect(screen.getAllByRole('button', { name: 'Unsave' })[0]).toBeSelected();
+    expect(screen.getAllByRole('button', { name: 'On your calendar' })[0]).toBeSelected();
   });
 
   it('labels every pressable while the cooked-it sheet is open', async () => {

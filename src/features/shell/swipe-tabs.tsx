@@ -8,21 +8,21 @@ import { useTabMotion } from '@/lib/tab-motion';
 import { GlassTabBar } from './glass-tab-bar';
 
 /** The pages in order, left to right. */
-const PAGES = ['gallery', 'index', 'saves', 'profile'];
+const PAGES = ['gallery', 'index', 'calendar', 'profile'];
 /** The dark gap between pages while swiping, like Instagram's. */
 const GAP = 12;
 /** About an iPhone's screen corner, so at rest the page's corners sit on the screen's. */
 const CORNER = 55;
 
 /**
- * The app's main pages side by side, like Instagram: the gallery (new recipe), Home, Saves and
+ * The app's main pages side by side, like Instagram: the gallery (new recipe), Home, Calendar and
  * Profile. Pages slide under your finger as rounded cards with a dark gap between them (taps
  * on the bar switch at once); the floating glass bar's highlight follows along. The gallery has
  * no tab: you reach it by swiping right from Home or with +.
  */
 export function AppTabs() {
   const scrim = useCSSVariable('--color-scrim') as string;
-  // The screen's size up front: until the pager measured itself, a page drawn early (Saves, on
+  // The screen's size up front: until the pager measured itself, a page drawn early (Calendar, on
   // a fresh start) took its content's width and the swipe ran past it into the gap.
   const { width, height } = useWindowDimensions();
   // On for a moment when a button asks for a one-page slide (see goToGallery).
@@ -41,7 +41,7 @@ export function AppTabs() {
         // animated jump across several pages (Profile's + to the gallery) left the pages it
         // passed blank on iOS (the pager draws only its neighbours mid-flight).
         animationEnabled: slide,
-        // Every page drawn at launch: loading one in the middle of a swipe (Saves, on a fresh
+        // Every page drawn at launch: loading one in the middle of a swipe (Calendar, on a fresh
         // start) left the pager settled past it. Until first visited, a page is only its fixed
         // parts and skeletons (useVisited); the gallery waits for its first visit too.
         lazy: false,
@@ -50,7 +50,7 @@ export function AppTabs() {
       }}>
       <TopTabs.Screen name="gallery" />
       <TopTabs.Screen name="index" />
-      <TopTabs.Screen name="saves" />
+      <TopTabs.Screen name="calendar" />
       <TopTabs.Screen name="profile" />
     </TopTabs>
   );

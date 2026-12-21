@@ -25,6 +25,7 @@ export type TextTone =
   | 'subtle'
   | 'danger'
   | 'like'
+  | 'subscriber'
   | 'on-action'
   | 'on-secondary'
   | 'on-glass'
@@ -52,6 +53,7 @@ const TONE: Record<TextTone, string> = {
   subtle: 'text-text-subtle',
   danger: 'text-danger',
   like: 'text-like',
+  subscriber: 'text-subscriber',
   'on-action': 'text-on-action',
   'on-secondary': 'text-on-secondary',
   'on-glass': 'text-on-glass',

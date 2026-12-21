@@ -130,6 +130,16 @@ describe('Contrast (WCAG 2.1)', () => {
       );
     });
 
+    // The subscriber look (meal calendar, 2026-12-20): gold labels on pages and on the gold tint.
+    it.each(['background', 'surface', 'subscriber-fill'])(
+      'subscriber on %s is at least 4.5:1',
+      (background) => {
+        expect(
+          contrast(token(theme, 'subscriber'), token(theme, background)),
+        ).toBeGreaterThanOrEqual(4.5);
+      },
+    );
+
     it('on-secondary on secondary is at least 4.5:1', () => {
       expect(
         contrast(token(theme, 'on-secondary'), token(theme, 'secondary')),

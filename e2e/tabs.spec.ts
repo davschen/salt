@@ -2,27 +2,26 @@ import { expect, test } from '@playwright/test';
 
 import { check, open } from './visual';
 
-test('saves: empty state', async ({ page }, info) => {
-  const errors = await open(page, '/saves');
-  await expect(page.getByText('Keep recipes for later')).toBeVisible();
-  await check(page, info, 'saves-empty', errors);
+test('calendar: week view, anytime and grocery list', async ({ page }, info) => {
+  const errors = await open(page, '/calendar');
+  await expect(page.getByText('Pork belly egg biscuit').first()).toBeVisible();
+  await expect(page.getByText('Grocery list')).toBeVisible();
+  await check(page, info, 'calendar-week', errors);
+
+  await page.getByRole('radio', { name: 'Month' }).click();
+  await check(page, info, 'calendar-month', errors);
+
+  await page.getByText('Grocery list').scrollIntoViewIfNeeded();
+  await check(page, info, 'calendar-groceries', errors);
 });
 
-test('saves: with saved recipes', async ({ page }, info) => {
+test('calendar: the drawer from Home shows where a recipe is planned', async ({ page }, info) => {
   const errors = await open(page, '/');
   await expect(page.getByText('Salt picks').first()).toBeVisible();
-
-  await page.getByRole('button', { name: 'Save', exact: true }).first().click();
-  await expect(page.getByRole('button', { name: 'Unsave', exact: true })).toHaveCount(1);
-  await page.getByRole('button', { name: 'Save', exact: true }).first().click();
-  await expect(page.getByRole('button', { name: 'Unsave', exact: true })).toHaveCount(2);
-
-  // The web stand-in of the native tab bar drops hidden labels: Saves is the second tab.
-  await page.getByRole('tab').nth(1).click();
-  await expect(page.getByText('2 recipes')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Pork belly egg biscuit' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Crispy fried chicken cutlet' })).toBeVisible();
-  await check(page, info, 'saves-with-items', errors);
+  // The sample calendar already holds the free recipes: the button opens the drawer there.
+  await page.getByRole('button', { name: 'On your calendar', exact: true }).first().click();
+  await expect(page.getByText(/^(Dinner|Lunch|Breakfast) · /)).toBeVisible();
+  await check(page, info, 'calendar-drawer', errors, { background: false });
 });
 
 test('profile: top and bottom', async ({ page }, info) => {

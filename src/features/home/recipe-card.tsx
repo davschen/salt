@@ -1,5 +1,4 @@
 import {
-  Bookmark,
   CookingPot,
   Heart,
   Lock,
@@ -20,8 +19,18 @@ import { timeAgo } from '@/lib/time';
 import { useFollow } from '@/lib/follow-flow';
 import { useNowPlaying } from '@/lib/now-playing';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { openSaveDrawer, useSave } from '@/lib/save-flow';
-import { Avatar, Badge, Button, haptic, HeartBurst, Icon, IconButton, Text } from '@/ui';
+import { addToCalendar, useOnCalendar } from '@/lib/calendar-flow';
+import {
+  Avatar,
+  Badge,
+  Button,
+  CalendarGlyph,
+  haptic,
+  HeartBurst,
+  Icon,
+  IconButton,
+  Text,
+} from '@/ui';
 
 import { CardMedia } from './card-media';
 import { Mark } from './mark';
@@ -54,9 +63,9 @@ function FullCard(p: RecipeCardProps) {
   const guard = useSignedIn();
   const follow = useFollow();
   const me = useMe();
-  const save = useSave();
   const liked = me.liked.includes(r.id);
-  const saved = me.saved.includes(r.id);
+  const planned = useOnCalendar(r.id);
+  const unlocked = canWatch(r, me);
   const following = me.following.includes(r.creator.id);
   const [hearts, setHearts] = useState(0);
   const { data: comments } = useComments(r.id);
@@ -199,17 +208,30 @@ function FullCard(p: RecipeCardProps) {
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={saved ? 'Unsave' : 'Save'}
-            accessibilityState={{ selected: saved }}
-            onPress={guard(() => save(r.id))}
-            onLongPress={guard(() => openSaveDrawer(r.id))}
+            accessibilityLabel={calendarLabel(planned, unlocked)}
+            accessibilityState={{ selected: planned, disabled: !unlocked }}
+            onPress={guard(() => haptic(addToCalendar(r) === 'locked' ? 'warning' : 'select'))}
             hitSlop={4}
             className="h-11 w-11 items-end justify-center">
-            {/* Icon flush right, so it lines up with the Follow button above. */}
-            <Icon icon={Bookmark} size={28} filled={saved} />
+            {/* Icon flush right, so it lines up with the Follow button above. Locked paid recipes
+                show it in the disabled tone; a tap says why. */}
+            <Icon
+              icon={CalendarGlyph}
+              size={28}
+              filled={planned}
+              tone={unlocked ? 'text' : 'subtle'}
+            />
           </Pressable>
         </View>
       </View>
     </View>
   );
 }
+
+/** The calendar-add button's spoken name. */
+export const calendarLabel = (planned: boolean, unlocked: boolean) =>
+  !unlocked
+    ? 'Add to calendar (subscribers only)'
+    : planned
+      ? 'On your calendar'
+      : 'Add to calendar';

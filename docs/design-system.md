@@ -48,6 +48,16 @@ The food videos supply most of the color; espresso brown is the single action co
 mode and cream is the action color in dark mode. Iterated on the "Salt design canvas"
 artifact and synced to the app on 2026-12-10.
 
+### 15. Subscriber look (meal calendar, 2026-12-20)
+Paid recipes you're subscribed to carry a gold accent wherever they're planned, so subscriptions
+feel like something you have. Tokens: `subscriber` (gold, for labels, borders and dots; 4.5:1 on
+background, surface and its fill) and `subscriber-fill` with `-subtle` and `-strong` borders.
+- Calendar cards: 2 border in `subscriber`, the meal label in `subscriber`, the creator's xs
+  avatar beside it. Add-drawer covers: 2 `subscriber` ring. Month dots: `subscriber`.
+  Grocery tags: the recipe name in `subscriber`.
+- Locked (subscription ended): no gold; the cover is dimmed under a `scrim` at 50% with a dark
+  Locked badge, the title in `text-subtle`. Tapping offers Resubscribe.
+
 ## Light and dark mode
 Salt supports both a light theme (warm cream) and a dark theme (deep warm brown).
 
@@ -308,6 +318,8 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | Skeleton, SkeletonGrid | 2026-12-19, in `src/ui` | Loading states: Home feed cards, Saves and collection grids, creator page (breathes; still with Reduce Motion) |
 | Thumb | 2026-12-19, in `src/ui` | A recipe's poster frame from Mux (disk-cached), or the sample stand-in: Saves, collections, creator tiles |
 | Menu | 2026-12-19, in `src/ui` (second use) | Profile ⋯ (edit, share), your own recipe ⋯ on video (edit details, delete in danger) |
+| Segmented | 2026-12-20, in `src/ui`: a segmented control; the system's own on iOS (SwiftUI Picker, segmented), a `secondary` pill track with the chosen option on `surface` elsewhere | Calendar (Week / Month, Shopping for), add drawer (Breakfast / Lunch / Dinner) |
+| CalendarGlyph, CalendarPageGlyph | 2026-12-20, in `src/ui`: Lucide-style glyphs for `Icon`. CalendarGlyph: a calendar with a plus; filled, a solid calendar with its header line and a check cut out (it's on your calendar). CalendarPageGlyph: the Calendar tab | Calendar-add button (Home card, player rail), tab bar |
 | SampleMedia, SamplePhoto | 2026-12-11, in `src/ui` (temporary) | Stand-in video and photos for sample data; remove with it |
 
 **Avatar.** A circle showing the person's photo; without one, their initials in Instrument Serif

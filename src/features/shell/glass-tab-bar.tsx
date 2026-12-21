@@ -1,16 +1,16 @@
 import type { MaterialTopTabBarProps } from 'expo-router/js-top-tabs';
 import { BlurView } from 'expo-blur';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
-import { Bookmark, House, User, type LucideIcon } from 'lucide-react-native';
+import { House, User, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { haptic, Icon } from '@/ui';
+import { CalendarPageGlyph, haptic, Icon } from '@/ui';
 
 const TABS: { name: string; label: string; icon: LucideIcon }[] = [
   { name: 'index', label: 'Home', icon: House },
-  { name: 'saves', label: 'Saves', icon: Bookmark },
+  { name: 'calendar', label: 'Calendar', icon: CalendarPageGlyph },
   { name: 'profile', label: 'Profile', icon: User },
 ];
 const BAR_HEIGHT = 62;

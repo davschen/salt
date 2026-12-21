@@ -50,12 +50,12 @@ appId: com.davchen.salt
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 08-search
-- openLink: salt://saves
+- openLink: salt://calendar
 - tapOn:
     text: "Open"
     optional: true
 - waitForAnimationToEnd
-- takeScreenshot: 09-saves
+- takeScreenshot: 09-calendar
 - openLink: salt://profile
 - tapOn:
     text: "Open"

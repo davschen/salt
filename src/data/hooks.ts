@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 
 import { source } from './source';
 import type { Feed, Recipe } from './types';
@@ -29,6 +35,8 @@ export function useRecipes(ids: string[]) {
   return useQuery({
     queryKey: ['recipes', ids],
     queryFn: async () => seed(client, await source.getRecipes(ids)),
+    // When the list grows (a recipe added to the calendar), keep showing the rest meanwhile.
+    placeholderData: keepPreviousData,
   });
 }
 
