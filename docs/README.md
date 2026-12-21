@@ -11,7 +11,6 @@ which GitHub renders and agents can read as text.
 | [product-brief.md](product-brief.md) | What salt is, who it's for, v1 decisions and open questions |
 | [information-architecture.md](information-architecture.md) | Tabs, screens, access rules, notifications, metrics |
 | [mvp-progress.md](mvp-progress.md) | Progress tracker until MVP launch (source of truth) |
-| [claims.md](claims.md) | Which agent is working on what right now |
 | [handoff.md](handoff.md) | Where things stand, session log, open questions (update every session) |
 | [frontend-conventions.md](frontend-conventions.md) | How app code is organized: folders, design library, data, state, naming, checks |
 | [design-system.md](design-system.md) | Every visual rule, tokens and the component registry |

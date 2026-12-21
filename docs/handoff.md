@@ -4,7 +4,7 @@ For any agent picking up this project. Read `AGENTS.md` first (rules, stack, wor
 this file, then `docs/mvp-progress.md`. Update this file at the end of every session: the current
 state, a dated line in "Session log", and the open questions.
 
-Last updated: 2026-12-14 (Grok).
+Last updated: 2026-12-13 (Claude).
 
 ## Current state
 
@@ -13,14 +13,12 @@ everything since: the Supabase backend, payments, video, and every screen change
 It is NOT merged; the owner reviews in Expo Go (every push publishes there) and says "ship it".
 
 **App (Expo, on `feature/backend`).** Every MVP screen exists: Home feed, recipe player with
-paywall, recipe and comments sheets, subscribe, cook mode, creator page, search, Calendar
-(meal planning with a grocery list; replaces Saves), Profile, sign-in, and the new-recipe flow (camera roll, chapters, details, publish).
+paywall, recipe and comments sheets, subscribe, cook mode, creator page, search, Saves with
+folders, Profile, sign-in, and the new-recipe flow (camera roll, chapters, details, publish).
 Recent work, newest first:
-- Meal calendar (PRD steps 2–6): calendar-add button, add drawer, Calendar tab, grocery list. See the session log.
-- Native navigation, parts 1 and 2 of 3: system headers and back buttons on pushed screens
-  (`src/lib/native-header.ts`), native search field, transparent headers over video; every
-  sheet is now the platform's own (`@expo/ui` BottomSheet in `src/ui/primitives/sheet.tsx`).
-  Part 3 done: the tab bar is the native one (`src/features/shell/native-tabs.tsx`), icon-only; the owner chose one piece at a time, with
+- Native navigation, part 1 of 3: system headers and back buttons on pushed screens
+  (`src/lib/native-header.ts`), native search field, transparent headers over video. Parts 2
+  (native sheets) and 3 (native tab bar) are next; the owner chose one piece at a time, with
   serif titles in headers and salt colours kept.
 - New recipe: picking a video opens the chapters screen at once with a skeleton and a
   "Preparing your video" bar; the video then uploads to Mux in the background with a progress
@@ -33,7 +31,7 @@ Recent work, newest first:
   profile, stats row, recipe grid, Subscriptions and Earnings pages, Appearance checklist,
   Sign out, Delete account (`account` Edge Function).
 - App icon: the claw mark on brown (`assets/salt.icon`, Android adaptive icon, splash).
-- Saves: Collections as profile-style rows (name + count + chevron → collection grid); All is a two-column thumbnail grid only. Save flow still says "folder" in places.
+- Saves: folders (Instagram-style "Saved to All" bar, then "Add to folder" sheet).
 
 **Backend.** Supabase project `ljgnbqcrkiwjvvelshoc`; migrations in `supabase/migrations`
 (file versions match the remote history). Edge Functions: `subscribe`, `stripe-webhook`,
@@ -57,9 +55,6 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Open questions for the owner
 
-- Film strip thumbnails: fixed on the simulator; confirm on the owner's phone (`client_logs`,
-  area `frames`, shows what happened).
-
 - Ship `feature/backend` to main.
 - Home: the floating tab bar covers the first card's title, and the gap between cards is about
   100pt. Waiting on the owner's call (may be solved by the native tab bar).
@@ -71,234 +66,6 @@ Native iPhone screenshots via `[shots]` commits.
   workflow (until added, backend deploys need Claude's Supabase connector or the Supabase CLI).
 
 ## Session log
-
-- 2026-12-21 (Claude): The "Subscribe to … to add this" bar sits 12 above the tab bar (`tabBarTop` in `@/lib/layout`, shared with the tab bar), slides up from below the screen, and slides back down after 5 s or when swiped down.
-- 2026-12-21 (Claude): Owner tweaks: tabs' chosen pill slides between options (spring; instant with reduced motion; measured per option, so it fits `menu` rows too). Week view shows 2.5 days; meal sections have room above their label. Anytime is a collapsible row (closed to start). Grocery header: title with "N to get" under it, "Shopping for" as a value-with-chevron menu on the right (`Segmented look="menu"`: iOS's pop-up; elsewhere a tap moves to the next choice). Today is primary while today is out of view and disabled when it's showing. Less space under Week/Month; room above the month's weekday letters.
-- 2026-12-21 (Claude): Owner tweaks: chosen tab is a step darker than its track (light `secondary` on `surface`; dark `background` on `secondary`). Week view: each day is a rounded container (`secondary/40`) with meal labels inside and cards without the meal; every container shares the tallest day's height, from one card up to 1.75 cards, after which a day scrolls inside its container. Calendar on its own rounded `surface` panel (12 from the edges); full-bleed dividers under the page title and above the grocery list. Tab bar taps now slide to the page like a swipe (`slideTo` in `@/lib/tab-motion`), since all pages are mounted at launch.
-- 2026-12-21 (Claude): Owner tweaks: tabs (`SegmentedPills`) in light mode are a white (`surface`) track with the chosen tab dark (`action`, `on-action` text); dark mode unchanged. The grocery header now pins as its own copy outside the page's scroll view (below the status bar, shown once the in-page header reaches it), because inside the scroll view iOS's scroll-edge blur blurred it; a 24pt fade under it softens the lines scrolling beneath.
-- 2026-12-21 (Claude): Creator tools Task 5, Substack bridge. Tables `substack_bridges` (one per creator: first import, end = +90 days, never extended) and `linked_memberships` (lowercase emails; only the creator reads theirs; only the function writes). `private.linked_to(creator)` (caller's verified auth email on an unexpired row) is now part of `private.can_watch`, so the calendar insert rule and video access follow it. `public.my_linked_memberships()` gives the app `useMe.linked` (creator → end); `canWatch` and `linkedUntil` use it; linked fans get no gold subscriber look. `import-substack` (creator with payouts only; keeps paid/founding/monthly/yearly/annual rows, skips free/comp/gift; deletes fans missing from a re-upload; counts found/already on salt/added/removed) with logic in `_shared/substack.ts` (Jest-tested; the sample source imports it too). App: `/import` (`ImportScreen`, system file picker via expo-file-system `File.pickFileAsync`), Profile row "Import paying fans" when payouts are set up, creator page "Member via Substack" + "Free on salt until …".
-- 2026-12-21 (Claude): Calendar polish from the owner: `Segmented` is our pill tabs on every platform now (bigger: 40 high, body text); iOS's own control only for `look="menu"`. Week/Month on their own row; date header (heading size, month of the view) with Today for both views; months swipe in a native pager (`month-pager.tsx`, web shows one page); empty days as tall as a card, solid border, `secondary/40` fill; Anytime set off by a subtle line; card titles regular weight with the meal tight above, creator avatar on the cover; grocery list: no "Shopping for" label, no recipe names, header pinned (ScrollView `stickyHeaderIndices`), press-and-hold to drag lines into your own order (kept on the phone, `useTicks.order`). **Open:** the `supabase-deploy` workflow's `SUPABASE_ACCESS_TOKEN` is now refused ("Invalid access token"); the `recipe_emails` migration went in through the connector, but the `notify` and `unsubscribe` functions aren't deployed until the owner replaces that GitHub secret.
-- 2026-12-21 (Claude): Creator tools Task 4, new-recipe emails. Tables `email_prefs` (own rows), `recipe_emails` (server only; one row per emailed recipe, claimed before sending so a retry or double tap sends nothing), `profiles.email_on_publish`. Functions `notify` (POST { recipeId }, creator only; Resend batch API in 100s; with no `RESEND_API_KEY` it logs "would email N" without addresses; cover is a 60-day signed Mux thumbnail; link `salt://recipe/<id>`) and `unsubscribe` (GET ?t=, HMAC-signed with `UNSUBSCRIBE_SECRET` or the project secret key; Supabase serves function pages as plain text, so the confirmation is text, not HTML). Logic in `_shared/notify.ts` (Jest-tested). App: `Toggle` in `@/ui` (native Switch), toggle above Publish (only with subscribers), `/emails` (`EmailsScreen`), `useMe.emailsOff`/`setRecipeEmails`, `setPricing` renamed `setSettings`. Tests now share the app's query cache (`test/render.tsx` clears it per render), so the store's cache updates show in tests as in the app. Note: Resend's test sender only delivers to the Resend account's own address until salt has a domain; email apps may not open `salt://` links.
-- 2026-12-20 (Claude): Creator tools Task 3. `subscribers` Edge Function (GET, own subscribers only, emails via admin auth; `?format=csv`); its logic and CSV in `_shared/subscribers.ts` (Jest-tested: header, quoting, formula defusing, never another creator's list). The app imports that file for sample-mode CSV (`src/data/recipes.ts`). `/subscribers` (`SubscribersScreen`), Profile Account row under Earnings when you have recipes. iOS exports a real `.csv` file through the share sheet; elsewhere the text. **Privacy:** added a sentence to `docs/legal/privacy.md` (creators see subscribers' names and emails); owner to copy it into the published Claude Doc. Sample: ME has 3 sample subscribers on the page but `subscribers: 0` on the profile (kept so other tests and screenshots don't change).
-- 2026-12-20 (Claude): Creator tools Task 2, founding creator fee. **Owner: to make someone a founding creator, run in the Supabase SQL editor `select private.make_founding('<creator id>', '2027-12-31');`** (0% until that day, 10% from the next). Columns `profiles.fee_percent` (0–10, default 10) and `fee_until`, no update grant for creators. `subscribe` uses `effectiveFee` (`_shared/pricing.ts`; the app's copy is in `@/lib/pricing`). `fee-reset` function, run daily 07:17 UTC by pg_cron (`founding-fee-reset`), sets `application_fee_percent` 10 on an expired founder's Stripe subscriptions, then their `fee_percent` to 10; it only applies fees already due, so it needs no auth. Profile fee columns are readable by everyone (profiles are public), not just the creator.
-- 2026-12-20 (Claude): Creator tools Task 1 (doc https://claude.ai/artifact/KtAxc5DHmiKwjdmXaAczs7): `profiles.trial_days` (0/7/14, creators may update), `public.past_subscriptions` (every fan–creator pair that ever subscribed, written by `subscribe` and `syncSubscription`, backfilled; fans read their own → `useMe.subscribedBefore`). `subscribe` sets `subscription_data.trial_period_days` via `_shared/pricing.ts` `trialDaysFor` (Jest-tested). App: `@/lib/pricing` (YEAR_IN_MONTHS shared with the subscribe page, `parsePrice`), `useMe.setPricing`, Earnings Price section + `PriceSheet`, `Section` moved to `settings-row.tsx`, `SettingsRow` without `onPress` is a read-only row, `Segmented look="menu"` (iOS pop-up button).
-- 2026-12-20 (Claude): Meal calendar PRD steps 2–6 in the app. Data: `calendar_entries` (migration 20261221034425; saves copied to Anytime), `useMe.calendar` with `addToCalendar` (returns the entry id at once; the database id follows), `planEntry`, `removeEntry`. `@/lib/calendar-flow` (store + `addToCalendar(recipe)` → locked / open / added). `src/features/calendar/`: `CalendarFlow` at the root (add drawer + Subscribe bar), `CalendarTab` (route `(tabs)/calendar`, replaces Saves in the pager and tab bar), `GroceryList` (ticks persisted in AsyncStorage `salt.grocery-ticks`). New in `@/ui`: `Segmented` (native on iOS), `CalendarGlyph`, `CalendarPageGlyph`, `subscriber` tokens and text tone. Then Saves removed: screens, bar, drawer, folders code, and (migration 20261221042314, after the app stopped reading them) the `saves`, `folders`, `folder_items` tables and `recipes.saves_count`. `public.bump_count` still has an unused `saves` branch; harmless. Native checks to do on a phone: the segmented pickers, the drawer's week paging inside the sheet, the long-press action sheet.
-- 2026-12-20 (Claude): Meal calendar PRD (Claude Doc CuE9jRUhik9wufM34BaKa1) step 1: prototype `prototypes/calendar/` (artifact 265115be…, recorded in CLAUDE.md). Defaults taken for its open questions, all in the prototype for review: week starts Sunday; "This week" = the next 7 days; Shopping for starts on Next 3 days; Anytime stays off the grocery list; a free recipe made paid follows the lapsed-subscription rule; subscriber look = gold border, creator avatar and "Subscriber" badge, gold mini cards and tags. Next (after approval): data (calendar_entries + migration), then the app steps in the PRD's order.
-
-- 2026-12-20 (Claude): Subscribe page: close top left; photo, name and line share one 12 gap.
-
-- 2026-12-20 (Claude): Paywall carries over from a Home card into the full player (`already`: starts fully blurred and shown when the borrowed video arrives at the paid mark).
-
-- 2026-12-20 (Claude): Tab pages all drawn at launch (`lazy: false`): the first swipe into Saves on a fresh start loaded it mid-swipe and the pager settled past it. Until first visited (`useVisited` in `@/lib/first-visit`), Saves and Profile show only fixed parts and skeletons (`SavesTab`, `ProfileTab`) and fetch nothing; the gallery already waited. If it still overshoots, next suspect is the invisible tabs header.
-
-- 2026-12-20 (Claude): Profile ⋯: page-coloured ring removed (owner); just the native bordered button with its centre on the photo's edge.
-
-- 2026-12-20 (Claude): Tab pager gets `initialLayout` (window size): on a fresh start a page drawn before the pager measured itself took its content's width, so swiping to Saves overran into the gap.
-
-- 2026-12-20 (Claude): Profile ⋯: native bordered button tinted with our text colour (`tint`), on a 48 page-coloured disc whose centre is on the photo's edge at 45°. Tab pages not loaded yet show the page colour as a rounded card (`lazyPlaceholder`) instead of the dark gap.
-
-- 2026-12-20 (Claude): Tab pages are rounded cards (55 corner, continuous) that drift 12 apart while swiping over a dark gap (`screenLayout` + `useTabAnimation`, like Instagram). + (Home and Profile) slides to the gallery: instant hop to Home, then a one-page animated jump (`goToGallery`, `useTabMotion` turns `animationEnabled` on briefly). Native ⋯ on Profile uses the bordered system style (glass stayed put inside scrolling content); `glass` prop on Menu for floating use.
-
-- 2026-12-20 (Claude): Native ⋯ (Menu `variant="native"`) now lives in a fixed 48 Host; with matchContents it reported a wide frame and drew centred under the profile photo.
-
-- 2026-12-20 (Claude): Code health pass (assessment: tidy, no refactor needed). Hygiene: `useReducedMotion()` in `@/ui` (cached, follows changes) replaces eight one-off async checks; `timecode` from `@/lib/chapters` replaces two copies; `iconInset` no longer exported; expo-device removed (budget 43).
-
-- 2026-12-20 (Claude): Profile ⋯ is the system glass button (Menu `variant="native"`), pinned to the photo's bottom-right; "Upload profile picture" (expo-image-picker square crop to the new public `avatars` bucket, own-folder RLS, `photo_url`; `useMe.setPhoto`). Paywall: creator avatar on top, "Subscribe for more", Go to page (secondary) + Subscribe (primary). Tabs get an invisible native header (transparent, no title/back) so swipe-back fades the back button in place: check Home's + and search and the gallery's Next still take taps. Subscribe page: centred creator block (20/8), up to five of their recipes floating (square, tilted, length pill, gentle drift; still with Reduce Motion), native close.
-
-- 2026-12-20 (Claude): Profile header centred (photo with the ⋯ as a corner badge, name, On salt since, bio, stats each centred; 20 between groups, 8 within); the + tile is `secondary` in light, `surface` in dark. Tab pager: `animationEnabled: false` (taps switch at once, swipes still slide); an animated jump across pages (Profile's + to the gallery) left Home blank on iOS. Not verified on device.
-
-- 2026-12-20 (Claude): Collection page: sans title (`useSansHeaderTitle`), ⋯ in the header to Rename (NameSheet) or Delete (Alert); migration `folder_rename` grants update(name). Save drawer: the Saves page's cards (`collection-card.tsx`, shared) in a horizontal row, tap to toggle (check badge), New names one in the same drawer with Cancel (`NameForm`); "folder" wording is now "collection". Start cooking pauses the player and resumes on return. Comments sheet: content held to the sheet's width so comments wrap (SwiftUI ScrollView didn't constrain it), 8 more above the first / below the last. Home card: comment button with count, opens the comments sheet (`CommentsFlow` at the root, `@/lib/comments-flow`). Sheets drop the home-indicator padding while the keyboard is up. Tests: local lucide mocks removed (the shared proxy covers every icon). Open: back button slides with the page on swipe-back to a tab (UIKit hides the bar with the outgoing page because tabs have no native header); owner to choose a fix.
-
-- 2026-12-20 (Claude): Home: only cards at least half on screen play (`onViewableItemsChanged`, `active` prop); `windowSize={3}` lets cards about a screen away unmount, so their video starts over (Instagram-style); paid cards no longer hit the paywall off screen. Player tap zones now fifths. `PlayBadge` in `@/ui` (player, cook): disc then glyph come into focus on pause, reverse on play. Blur is now `filter: blur` on the content itself (RN 0.88 iOS; `blurBy` in swap.tsx), so Swap and PlayBadge blur only their own drawing, never the video behind (the old BlurView overlay drew a blurred rectangle). Salt Picks easing: `1 - (1-t)^4 (1 + (4-lead) t)`, long tail. Paywall copy: title "Subscribe to see more", line "The full video is only available for paid subscribers of <creator>." (8 between, 24 to the button). Open: an icon above the paywall words (owner choosing).
-
-- 2026-12-20 (Claude): Paywall fix: a non-subscriber's video is the intro only (Mux), which ends a moment before the paid mark, so the player just stopped (play icon). `useClip` now reports `ended`; the player is gated at the mark (-0.3 s) or when the video ends. Paywall moved to `@/ui` (`Paywall({ price, onSubscribe })`, wraps OnVideo). Home cards for locked recipes play the intro once (no loop), then show the same paywall.
-
-- 2026-12-20 (Claude): Salt Picks head-to-banner timing: every part eases in (`eased()` Hermite curves, leaving at scroll speed where it was riding along, settling at slope 0); the title starts 24 after the claw (`TITLE_LAG`) and lands last.
-
-- 2026-12-20 (Claude): Haptics (expo-haptics; categories in design-system section 8; Buttons by variant, rail, tabs, checkbox, cook, player tap zones, deletes, publish; like = medium + 10 soft taps over 480 ms from HeartBurst). `Swap` animates height changes (LayoutAnimation) so lines above glide. Tests now run on a 393x852 screen (`Dimensions.set` in test/setup). Paywall verified on web (paid demo recipes: Salt onigiri, Tandoor lavash, Crispy fried chicken cutlet); owner couldn't see it on device; open question.
-
-- 2026-12-20 (Claude): Last cook step now loops (`useClip` restarts the range on `playToEnd`: the video ended before the near-end check fired). Cook timestamp moved bottom left. Player: tap left third = previous chapter, right third = next (none past the last), middle = pause; also as accessibility actions.
-
-- 2026-12-20 (Claude): Pressed state for Button and IconButton (`usePressed` in `src/ui/press.ts`: scale 0.97 + `scrim/10` overlay; my choice, owner to review). Tall sheets, take 2: on iOS the content now sits in SwiftUI's own ScrollView (`sheet-body.ios.tsx`), with the grabber pinned above it; an RN ScrollView inside the SwiftUI sheet lost its drags to the sheet. Android/web keep the RN ScrollView (`sheet-body.tsx`). Not verified on device.
-
-- 2026-12-20 (Claude): Sheets: tall sheets now scroll on iOS (the SwiftUI sheet sized RNHostView to its content; `sheet-fill.ios.ts` adds `frame(maxHeight: .infinity)`). Grabber is ours on every sheet (system one hidden; it can't be moved): 36x5 `surface-strong`, 10 from the top, 16 to content.
-
-- 2026-12-20 (Claude): Exact step starts: `useClip` now seeks absolutely (`currentTime =`, exact tolerance by default) instead of `seekBy(from - time)`, which landed early because the video kept playing between reading the time and seeking; looping steps check time every 0.05 s and loop 0.08 s before the end. Back/Next always seek the incoming player to the step start (it kept its old spot when its slot already held that step). Cook mode: step time (m:ss / m:ss) beside the mute button.
-
-- 2026-12-19 (Claude): Cook mode: tap the video to pause/play; two players take turns so Back/Next crossfade the video (the back one waits at the next step); `useClip` now counts range plays (`loops`) and follows `muted`, and after two plays of a step the sound goes off (mute button bottom right of the video, SF speaker symbols; unmuting keeps the sound on); step words slide sideways (`Swap` in `@/ui`, shared with the player's step line); edge fades instead of hard cuts; Back/Next are lg. Player: Start cooking 18 more above the title (optical match to the gap under it); rail counts 6 closer to their glyphs.
-
-- 2026-12-19 (Claude): Player: Start cooking above the title, lock icon on paid recipes. Paywall redone: at the end of the free intro the video blurs heavily (expo-blur, 90) and dims (scrim 45%) as it pauses, no play button, then "This video is paid" / "Subscribe to see more" / Subscribe · $x/month. "Watch the intro again" removed per the owner's spec.
-
-- 2026-12-19 (Claude): Swipe down fix, take 2: iOS reads zoom-dismissal bounds only when the screen opens, so switching them per page did nothing. Now fixed from open to the left edge (`maxX: 28`, the edge swipe back); a swipe down on the first video is ours (RNGH pan, follows the finger, then `router.back()` zooms into the card); elsewhere swipe down is the feed's. Home hero: the claw is drawn by the banner layer and shrinks/drifts into the banner claw over the first 90 of scroll; optical spacing (18 under the claw, -3 under the title's line); landed banner title drops 4 (caps sit high in their line).
-
-- 2026-12-19 (Claude): Player: from the second video on, the zoom's swipe-down-to-close is switched off (`usePreventZoomTransitionDismissal`) so swipe down reaches the previous video; on the first it still shrinks back into the card. Cook mode: slides up full screen (`fullScreenModal`); chapter bars on the video; Next/Back blur (expo-blur overlay), fade and slide the words; Close and Full recipe are system glass buttons (`NativeIconButton` in `@/ui`, SF Symbols xmark / doc.text).
-
-- 2026-12-19 (Claude): Opening a recipe from Home hands the card's expo-video player to the full player (`useClip` `borrow`, via `useNowPlaying.startAt.player`), so nothing reloads or seeks; settings are restored when the player closes. Android may show a blank card after (one surface per player): check there. Home heads: banner layer clipped to the list (a pushed banner drew over the top bar), claw drawn on its own in the banner, hero bottom padding 8.
-
-- 2026-12-19 (Claude): Player sideways swipe now follows the finger (slides and shrinks to 0.85 over the scrim); release finishes (back / creator) or springs back. Not seen on device yet.
-
-- 2026-12-19 (Claude): Reverted the off-screen pause (every Home card loops again; the pause made opening a recipe stall on its poster). Home heads: only the first section has the hero head (claw, 16, title, 8, line); later sections open with just their banner (no claw). Banners left-aligned; the hero title shrinks and drifts left to land after the claw. Profile: "On salt since" in body size; the full-width + tile has radius md like New collection.
-
-- 2026-12-19 (Claude): Fix: Home videos flickered and restarted. Off-screen cards now pause (player stays loaded) instead of unmounting, and section heads no longer count as the on-screen item.
-
-- 2026-12-19 (Claude): Home section heads (owner's design): centred, claw 96, 8 between claw, title and line. The title shrinks and drifts into the banner; the banner claw fades in once it lands. Native not yet seen on device. Prototype `prototypes/home` still shows the previous head.
-
-- 2026-12-19 (Claude): Accessibility pass: loading skeletons now have role progressbar; a11y checks added for collection cards and the Home error state (every screen now has one). Tidy: removed unused `uploaded()` from draft-store and the `GRID_GAP` export. Autonomous queue done.
-
-- 2026-12-19 (Claude): Home plays only the card most on screen (viewability ≥ 60%); other cards show their poster with no player mounted.
-
-- 2026-12-19 (Claude): Mux leftovers: `video` function `sweep` deletes the caller's own unlinked assets older than an hour; the app calls it on sign-in / app start (`sweepUploads`). Lists all assets each time (fine at our size; revisit past a few hundred). Dashboard refreshed (datasets/progress v27).
-
-- 2026-12-19 (Claude): Publish no longer waits for the upload. `publishRecipe` links a finished
-  upload; a running one is handed off (`handOffUpload` in the draft store → `finishUpload` in
-  `src/data/pending.ts`), which tracks progress, links it with `attachVideo` when it lands and
-  refreshes. Until then the recipe shows only to its creator (`list()` hides video-less recipes
-  from others) as `UploadingCard` on Home (small, faded, progress; Try again on failure) and a
-  faded tile with a bar on Profile. Lives for this run of the app: if the app is killed mid-upload
-  the recipe stays video-less (only its creator sees it) and needs deleting. `ProgressBar` in `@/ui`.
-
-- 2026-12-19 (Claude): Saves collections are cards (owner picked "mosaic"): 2×2 mosaic of the first four recipes' posters, name, count; + New collection as a card.
-
-- 2026-12-19 (Claude): Profile ⋯ moved in line with the name (top padding 52 keeps the name in place); + runs full width inside the margins while you have no recipes. Saves title moved down to the Profile name's height (insets + 68) with its counts in body muted, 4 under it.
-
-- 2026-12-19 (Claude): feed card → player uses Apple's zoom transition (`Link.AppleZoom`, iOS 18+; a plain push elsewhere; Jest draws its child), and the player starts where the card's video was (`useNowPlaying.startAt`, `useClip({ start })`). The card's media is now a link (role link).
-
-- 2026-12-19 (Claude): Home section heads + pinned banners (`features/home/section-heads.tsx`): positions come from measured head and card heights (`onLayout`, cards not yet drawn estimated at width × 1.25 + 190); all motion is interpolated from one native-driven scroll value.
-
-- 2026-12-19 (Claude): correction: commit 2700277 said swipe-left-to-creator and full-screen
-  back were in, but a failed shell step meant only the pager removal landed. Now: iOS's
-  full-screen back swipe on the player fought the vertical feed pager (started, then snapped
-  back), so `RecipeFeed` has its own RNGH pan (left edge excluded, decided on release:
-  `sidewaysSwipe`): right goes back, left pushes the creator; `creator/[id]` keeps the native
-  full-screen back swipe. Jest: GestureDetector is mocked to draw its child; tests render inside
-  GestureHandlerRootView. Also: step text expand/collapse animates (LayoutAnimation), heart
-  burst 21 hearts, feed card action row 6 lower on iOS.
-
-- 2026-12-19 (Claude): deleting your recipe leaves the player at once; `useDeleteRecipe` removes it from cached feed/recipes/creator lists optimistically and restores them if the delete fails.
-
-- 2026-12-19 (Claude): swipe-back fixed by removing the horizontal recipe pager (its pager view
-  took every sideways swipe, so `fullScreenGestureEnabled` only worked from the edge).
-  `/recipe/[id]` is one screen again (`RecipeFeed`); a leftward-only RNGH pan pushes
-  `/creator/<creator on screen>`; `recipe/[id]` and `creator/[id]` both use iOS's full-screen
-  back gesture, so swiping right anywhere goes back, following the finger.
-
-- 2026-12-19 (Claude): liked hearts are `like` red (new token, #E5343F / #FF4752) and fire `HeartBurst` (7 filled hearts arcing left and fading; RN Animated, native driver).
-
-- 2026-12-19 (Claude): iOS menu items use SF Symbols (`MenuItem.symbol`): our PNG icons came out at their pixel size (too big) and didn't turn red on destructive items. Feed card rows evened out on iOS (title gets +6 above, -16 below: Instrument Serif sits low in its line box on iOS; measured from the owner's screenshot).
-
-- 2026-12-19 (Claude): Home section headlines built as the owner approved in the prototype (`SectionHead` in home-screen: claw 64, title over subtitle 2 apart; sticky grey bar removed).
-
-- 2026-12-19 (Claude): tap the step text in the player to show it in full / two lines. Home
-  prototype: owner picked "serif headline + claw" for Salt picks / New on salt; mocked in the
-  prototype (subtitles "Chosen by us this week" / "Fresh from creators"), waiting for approval
-  before building. The Home prototype's dark mode is now explicit rules (no light-dark()).
-
-- 2026-12-19 (Claude): delete your own comments (⋯ in the comments sheet, confirm, no edit;
-  `Comment.userId`, `deleteComment`; RLS already allowed it). Creator page header centred on two
-  spacing values (20 between groups, 8 inside). Test leak fixed: Alert button presses must be
-  `await act(async ...)` or later tests in the file render nothing.
-
-- 2026-12-19 (Claude): ⋯ on your own recipe moved into the side rail (native trigger drawn by
-  SwiftUI, styled like the rail icons; the RN-drawn trigger never received taps on a phone, same
-  fix for Profile). Rail bottom-aligned with the creator row (creator moved into the left column).
-  Swipe right anywhere on the player goes back (`fullScreenGestureEnabled` on `recipe/[id]`).
-  Video credits removed from the UI at the owner's request; **launch blocker** added to the
-  tracker: remove demo recipes and their Mux videos before any public release.
-
-- 2026-12-19 (Claude): grids use exact point widths (`useTileWidth` in `@/ui`): percent widths plus the 2pt gap overflowed a 393pt phone by about 1pt, so Saves (and possibly profile, gallery, creator) wrapped to one column on iPhone while the web check looked fine. The chapters screen no longer shows upload progress; only a failed upload shows (tap to retry). Publish still waits with its own progress.
-- 2026-12-19 (Claude): **Follow drawer.** Every Follow button now goes through `useFollow` (`src/lib/follow-flow.ts`): it follows at once, then `FollowFlow` (`features/creator/follow-flow.tsx`, mounted at the root next to SaveFlow) opens a sheet: "You're following X", Subscribe · $X/month (opens /subscribe) or Not now. Shown only when the creator has a paid recipe and you aren't subscribed, once per creator per app session (in memory, not saved). Tests: `follow-flow.test.tsx`, e2e `people.spec.ts`. Owner to review on the phone.
-
-- 2026-12-19 (Claude): **iOS screenshot runs are out until 2027-01-01**: the EAS free plan's monthly iOS builds are used up (every `[shots]` run since da7ba14 says build-failed for that reason, not a code error). Don't add `[shots]` until then, or the owner upgrades EAS. Native libraries added today (react-native-pager-view 9.0.7, expo-glass-effect, @expo/ui) are the versions Expo Go SDK 58 bundles.
-
-- 2026-12-19 (Claude): the full recipe sheet moved from the player to cook mode (`features/cook/recipe-sheet.tsx`, opened by the scroll icon in cook's top bar; picking a step jumps there). The player's bottom row is just Start cooking; the licence credit sits under the creator row.
-
-- 2026-12-19 (Claude): caching (`src/data/cache.ts`: 60 s stale, 24 h kept, feed/recipe/creator
-  queries saved to AsyncStorage for 5 h and restored at launch, cleared on sign-out; lists seed
-  `['recipe', id]`; `usePrefetchCreator`). Loading: `Skeleton`/`SkeletonGrid` in `@/ui`, poster
-  frames (`Thumb`) under videos until `onFirstFrameRender`.
-
-- 2026-12-19 (Claude): `/recipe/[id]` is now a folder: `_layout` = `RecipePager` (shell; js-top-tabs,
-  no bar) with `index` = `RecipeFeed` (vertical `react-native-pager-view` of the feed, only ±1
-  pages mounted, `Player active`) and `creator` = `NowPlayingCreator` (follows `useNowPlaying`).
-  The stack's back button tint flips per page. Web gets one recipe (`feed-pager.web.tsx`); Jest
-  mocks the pager to its first page.
-
-- 2026-12-19 (Claude): Saves shows real poster frames (`media.poster` from the `play` action, `Thumb` in `@/ui`), a true two-column grid (tiles were `w-1/2` plus a gap, so they wrapped to one column), an empty All state, and New collection with a trailing plus.
-
-- 2026-12-19 (Claude): tabs are now a pager (`expo-router/js-top-tabs` + react-native-tab-view /
-  pager-view): the gallery is page 0 (route `(tabs)/gallery`, no tab; `+` navigates to
-  `/gallery`), then Home, Saves, Profile. Our own floating bar uses real Liquid Glass on iOS 26
-  (`GlassView`), blur before. Replaces the native tab bar and the release-only swipe. Native
-  iOS menus (`menu.ios.tsx`, SwiftUI Menu with template PNG icons from `scripts/menu-icons.mjs`).
-  Spacing guides (design system 14). Dependency budget raised to 43.
-
-- 2026-12-19 (Claude): sideways swipes between tabs (`src/lib/tab-swipe.tsx`, a pan that only
-  starts once the finger moves sideways; each tab feature exports a `<Name>Tab` wrapper because
-  route files must stay single re-exports). Native tabs can't page interactively, so a swipe
-  switches tab on release (no drag-along). Home → right swipe pushes the gallery (already slides
-  in from the left); the gallery → left swipe goes back.
-
-- 2026-12-19 (Claude): edit/delete for your own published recipes (⋯ level with the back button,
-  only for the creator; `Menu` promoted to `@/ui`; `video` function `delete` action removes the row
-  and the Mux asset). Rail moved down beside the title stack; share icon is `Send`. Note: a failed
-  publish still deletes the recipe row but leaves its Mux asset (see the 10-asset cap).
-
-- 2026-12-19 (Claude): demo recipes rewritten around six real Commons clips (CC BY / BY-SA,
-  credited via the new `recipes.credit` column, shown under the description in the recipe
-  sheet). Videos go to Mux through the one-off `demo-media` function (verify_jwt off, only
-  touches the six demo recipes without video; stub it once done) driven by the `media`
-  workflow (`scripts/media/ingest.py`, `call.py`). Mux free plan caps at 10 assets: the owner approved
-  deleting 7 abandoned test uploads, and all six demo videos are now on Mux and linked
-  (`scripts/demo-media.json` keeps the ids so `seed-sql.ts` re-seeds with video). `demo-media` is
-  now a 410 stub. Open: every picked-but-unpublished video still leaves a Mux asset behind, so the
-  10-asset cap will fill again (clean up abandoned uploads, or move to a paid Mux plan). The live
-  demo rows were updated in place (chapters upserted by position, nothing deleted) so saves,
-  likes and follows survived.
-
-- 2026-12-17 (Claude): every upload failed (phone log: NSURLErrorDomain -1 from the Mux upload).
-  The gallery gave the uploader the video's place inside the Photos library, which the
-  out-of-process uploader can't read. `videoFile()` now copies it into the app cache first.
-
-- 2026-12-17 (Claude): gallery fix from the owner's phone: thumbnails were blank because
-  expo-media-library's iOS ids already start with `ph://` and we added another; lengths were
-  milliseconds read as seconds ("1111:35"). Both fixed in `use-video-library.ts`, with a test.
-
-- 2026-12-16 (Claude, unsupervised queue): automatic `check` workflow on every push (results on
-  `ci/check-log`); claims board `docs/claims.md`; eas-update skips workflow-only pushes;
-  `public.client_logs` + `logEvent()` in `@/data` (frames, upload, gallery, publish); a real
-  12-second sample clip so the iOS screenshot run exercises film-strip frames; Stripe sandbox
-  verified through the API (subscription, payment, webhook, cancel; test product archived, the
-  test customer and one demo follow are left over, harmless); DeepSeek tests for sheet, upload
-  status, draft upload; welcome prototype dark mode fixed for the phone viewer. iOS screenshots
-  showed the film strip empty with a real clip (reproduced!) and, before iOS 26, the native tab
-  bar see-through over Home; tab bar fixed, `js-log.txt` added to the screenshot run to see why
-  frames fail. Cause found in expo-video's iOS code: asked before the video loads, it returns an
-  empty list (not an error), and `useFrames` took that as done. Now retries; confirmed on the
-  simulator (try 2: 4/4 frames). The screens build shows a `frames:` debug line (EXPO_PUBLIC_DEBUG).
-
-- 2026-12-16 (Claude): dashboard fix: `scripts/progress-json.py` now keeps only the status word
-  ("done (Stripe-hosted)" becomes done, with the rest in notes; "first pass" shows as in
-  progress). Mux publish confirmed working (first real recipe with video), tracker updated.
-
-- 2026-12-14 (Claude): real video gallery on the new-recipe screen (`expo-media-library`): asks
-  for access once; with limited access only the picked videos show, with Manage; with none,
-  Open Settings or choose one video with the system picker. Library videos upload as the
-  original file (no 1080p conversion), so uploads are bigger than through the picker.
-
-- 2026-12-14 (Claude): found why publish failed ("Couldn't publish"): the server's secret-key
-  role (service_role) had no rights on the core tables, so every server function that touches
-  them was refused (video attach, Stripe webhook, payouts, account deletion). Fixed by the
-  `service_role_grants` migration. Publish, checkout and payouts need a retest on the phone.
-
-- 2026-12-14 (Claude): native sheets (part 2): `Sheet` now wraps `@expo/ui` BottomSheet; Jest
-  mocks it in `test/setup.ts`; web e2e search check reduced (the web search field is a stand-in).
-
-- 2026-12-14 (Grok): Saves Collections list (profile rows) + All grid forced to two columns
-  (`w-1/2`); collection detail matches thumbnail grid; user-facing "folder" → "collection" on
-  Saves screens. Waiting on eas-update before calling it live in Expo Go.
-
-- 2026-12-13 (another agent, via the owner): Saves All grid shows thumbnails only, no titles.
-  Pushed with one failing test, which Claude updated.
 
 - 2026-12-13 (Claude): profile rebuild, app icon, film strip track, background upload with
   skeleton, describe-chapter layout, native navigation part 1, handoff docs for any agent
