@@ -71,6 +71,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-20 (Claude): Meal calendar PRD (Claude Doc CuE9jRUhik9wufM34BaKa1) step 1: prototype `prototypes/calendar/` (artifact 265115be…, recorded in CLAUDE.md). Defaults taken for its open questions, all in the prototype for review: week starts Sunday; "This week" = the next 7 days; Shopping for starts on Next 3 days; Anytime stays off the grocery list; a free recipe made paid follows the lapsed-subscription rule; subscriber look = gold border, creator avatar and "Subscriber" badge, gold mini cards and tags. Next (after approval): data (calendar_entries + migration), then the app steps in the PRD's order.
+
 - 2026-12-20 (Claude): Subscribe page: close top left; photo, name and line share one 12 gap.
 
 - 2026-12-20 (Claude): Paywall carries over from a Home card into the full player (`already`: starts fully blurred and shown when the borrowed video arrives at the paid mark).

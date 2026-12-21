@@ -84,6 +84,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Search | done | done |
 | Comments and I made this photos | done | done |
 | Saves: folders on top, All grid, save-to-folder drawer | first pass (owner to review) | first pass (folders in the database, private to their owner) |
+| Meal calendar (replaces Saves; PRD 2026-12-20) | in progress | step 1 of 7: clickable prototype (calendar-add button, add drawer, Calendar tab week and month, Anytime, grocery list), owner to review; app work waits for approval |
 | Profile: subscriptions, earnings, settings | done (prototype: https://claude.ai/artifact/LNmTnJqc49JSb4ptwSjfR9) | first pass (owner to review); Personal info, Notifications, Privacy, Help, legal links not built yet |
 
 ## Backend features
