@@ -4,7 +4,16 @@ import { db, must, myId } from './backend';
 import { useMe } from './me';
 import type { NewRecipe } from './recipes';
 import { sortCooks } from './recipes';
-import type { Chapter, Comment, Cook, Creator, Feed, Recipe, SearchResults } from './types';
+import type {
+  Chapter,
+  Comment,
+  Cook,
+  Creator,
+  Feed,
+  Recipe,
+  SearchResults,
+  Subscriber,
+} from './types';
 
 /**
  * The same functions as recipes.ts, answered by Supabase. Paid steps simply don't come back
@@ -168,6 +177,25 @@ export async function search(query: string): Promise<SearchResults> {
     recipes: (await getRecipes(ids)).sort((a, b) => b.postedAt.localeCompare(a.postedAt)),
     creators: people.filter((p) => posting.some((r) => r.creator_id === p.id)).map(toCreator),
   };
+}
+
+/** Your own subscribers, from the subscribers server function (it adds their emails). */
+export async function getSubscribers(): Promise<Subscriber[]> {
+  const { data, error } = await db().functions.invoke<{ subscribers: Subscriber[] }>(
+    'subscribers',
+    { method: 'GET' },
+  );
+  if (error) throw error;
+  return data?.subscribers ?? [];
+}
+
+/** Your subscribers as a CSV file's text. */
+export async function getSubscribersCsv(): Promise<string> {
+  const { data, error } = await db().functions.invoke<string>('subscribers?format=csv', {
+    method: 'GET',
+  });
+  if (error) throw error;
+  return typeof data === 'string' ? data : '';
 }
 
 export async function getCooks(recipeId: string): Promise<Cook[]> {

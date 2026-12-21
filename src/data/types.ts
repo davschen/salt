@@ -77,3 +77,13 @@ export type CalendarEntry = {
 };
 
 export type SearchResults = { recipes: Recipe[]; creators: Creator[] };
+
+/** Someone who subscribes to you, as you see them (Your subscribers). */
+export type Subscriber = {
+  name: string;
+  email: string;
+  plan: 'month' | 'year';
+  /** ISO date-time. */
+  startedAt: string;
+  source: 'salt' | 'substack';
+};

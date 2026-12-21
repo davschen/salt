@@ -52,6 +52,10 @@ export function usePrefetchCreator() {
   };
 }
 
+/** Your own subscribers (creators only; loads when `enabled`). */
+export const useSubscribers = (enabled = true) =>
+  useQuery({ queryKey: ['subscribers'], queryFn: () => source.getSubscribers(), enabled });
+
 export const useCreator = (id: string) =>
   useQuery({
     queryKey: ['creator', id],

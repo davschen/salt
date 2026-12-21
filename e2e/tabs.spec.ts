@@ -51,3 +51,10 @@ test('earnings: price and free trial', async ({ page }, info) => {
   await expect(page.getByLabel('Monthly price in dollars')).toBeVisible();
   await check(page, info, 'earnings-price-sheet', errors, { background: false });
 });
+
+test('subscribers: list and export', async ({ page }, info) => {
+  const errors = await open(page, '/subscribers');
+  await expect(page.getByText('ana.ruiz@example.com')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Export as CSV' })).toBeVisible();
+  await check(page, info, 'subscribers', errors);
+});

@@ -1,7 +1,7 @@
 import { parseIngredient } from '@/lib/ingredients';
 
 import { dayOf } from './days';
-import type { CalendarEntry, Chapter, Comment, Cook, Creator, Recipe } from './types';
+import type { CalendarEntry, Chapter, Comment, Cook, Creator, Recipe, Subscriber } from './types';
 
 /**
  * Sample data with early-days numbers (a new app: tens of likes, a handful of cooks). Times are
@@ -16,6 +16,31 @@ const ch = (start: number, text: string, ...ings: string[]): Chapter => ({
 });
 
 export const ME: Creator = { id: 'c-you', name: 'You', bio: '', price: 5, subscribers: 0 };
+
+/** Your sample subscribers (Your subscribers, CSV export). */
+export const SAMPLE_SUBSCRIBERS: Subscriber[] = [
+  {
+    name: 'Ana Ruiz',
+    email: 'ana.ruiz@example.com',
+    plan: 'year',
+    startedAt: '2026-12-14T09:00:00Z',
+    source: 'salt',
+  },
+  {
+    name: 'Ben Okafor',
+    email: 'ben@example.com',
+    plan: 'month',
+    startedAt: '2026-12-02T18:30:00Z',
+    source: 'salt',
+  },
+  {
+    name: 'Chloé Martin',
+    email: 'chloe.m@example.com',
+    plan: 'month',
+    startedAt: '2026-11-21T12:00:00Z',
+    source: 'salt',
+  },
+];
 
 export const SAMPLE_CREATORS: Creator[] = [
   {

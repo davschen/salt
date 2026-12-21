@@ -4,12 +4,13 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Share } from 'react-native';
 
 import { useMe } from '@/data';
-import { ME, SAMPLE_CREATORS } from '@/data/sample';
+import { ME, SAMPLE_CREATORS, SAMPLE_RECIPES } from '@/data/sample';
 import { setAppearance } from '@/lib/appearance';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { EarningsScreen } from './earnings-screen';
+import { SubscribersScreen } from './subscribers-screen';
 import { ProfileScreen } from './profile-screen';
 import { SubscriptionsScreen } from './subscriptions-screen';
 
@@ -17,6 +18,7 @@ const routes = {
   index: ProfileScreen,
   subscriptions: SubscriptionsScreen,
   earnings: EarningsScreen,
+  subscribers: SubscribersScreen,
   gallery: () => null,
   'sign-in': () => null,
   'recipe/[id]': () => null,
@@ -185,6 +187,45 @@ describe('Profile', () => {
     Object.assign(ME, { feePercent: 0, feeUntil: '2000-01-01' });
     await renderRoutes(routes, '/earnings');
     expect(await screen.findByText(/You keep 90% of what subscribers pay/)).toBeOnTheScreen();
+  });
+
+  it('lists your subscribers and exports them as a CSV file', async () => {
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+    await renderRoutes(routes, '/subscribers');
+    expect(
+      await screen.findByLabelText('Ana Ruiz, ana.ruiz@example.com, Yearly, since Dec 2026'),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('3')).toBeOnTheScreen();
+    expectAccessiblePressables();
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Export as CSV' }));
+    });
+    await waitFor(() => expect(share).toHaveBeenCalled());
+    expect(share.mock.calls[0][0]).toMatchObject({
+      url: expect.stringMatching(/subscribers\.csv$/),
+    });
+    share.mockRestore();
+  });
+
+  it('shows Your subscribers only to creators who have posted', async () => {
+    await renderRoutes(routes, '/');
+    await screen.findByText('Subscribers');
+    expect(screen.queryByRole('button', { name: /^Your subscribers/ })).toBeNull();
+  });
+
+  it('opens Your subscribers once you have posted a recipe', async () => {
+    const mine = { ...SAMPLE_RECIPES[0], id: 'r-mine', creator: ME };
+    SAMPLE_RECIPES.push(mine);
+    try {
+      await renderRoutes(routes, '/');
+      const row = await screen.findByRole('button', { name: 'Your subscribers, 0' });
+      await fireEvent.press(row);
+      expect(screen).toHavePathname('/subscribers');
+    } finally {
+      SAMPLE_RECIPES.splice(SAMPLE_RECIPES.indexOf(mine), 1);
+    }
   });
 
   it('sets up payouts from the Earnings page in sample mode', async () => {

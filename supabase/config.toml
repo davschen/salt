@@ -25,3 +25,7 @@ verify_jwt = false
 [functions.fee-reset]
 # Called by pg_cron with no session; it only applies founding fees that have run out.
 verify_jwt = false
+
+[functions.subscribers]
+# @supabase/server checks the user's session itself.
+verify_jwt = false

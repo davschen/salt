@@ -1,5 +1,13 @@
-import { ME, SAMPLE_COMMENTS, SAMPLE_COOKS, SAMPLE_CREATORS, SAMPLE_RECIPES } from './sample';
-import type { Comment, Cook, Creator, Feed, Recipe, SearchResults } from './types';
+import {
+  ME,
+  SAMPLE_COMMENTS,
+  SAMPLE_COOKS,
+  SAMPLE_CREATORS,
+  SAMPLE_RECIPES,
+  SAMPLE_SUBSCRIBERS,
+} from './sample';
+import { subscribersCsv } from '../../supabase/functions/_shared/subscribers';
+import type { Comment, Cook, Creator, Feed, Recipe, SearchResults, Subscriber } from './types';
 
 /**
  * The data functions screens read through hooks.ts. Today they answer from sample data after a
@@ -59,6 +67,18 @@ export async function search(query: string): Promise<SearchResults> {
     ),
     creators: SAMPLE_CREATORS.filter((c) => has(c.name)),
   };
+}
+
+/** Your own subscribers, newest first (Your subscribers). */
+export async function getSubscribers(): Promise<Subscriber[]> {
+  await delay();
+  return SAMPLE_SUBSCRIBERS;
+}
+
+/** Your subscribers as a CSV file's text. */
+export async function getSubscribersCsv(): Promise<string> {
+  await delay();
+  return subscribersCsv(SAMPLE_SUBSCRIBERS);
 }
 
 /** Everyone who cooked a recipe: people who posted a photo first, newest first within each. */

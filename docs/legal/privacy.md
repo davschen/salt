@@ -35,6 +35,8 @@ We use your information to run your account, show you recipes, unlock what you'v
 | Apple and Google | Sign-in, if you choose them, and app distribution |
 | Expo | App updates and error reports |
 
+**Creators you subscribe to** see your name and email address, your plan and when you subscribed, and can export them, so they can keep in touch with their subscribers.
+
 We may also share information when the law requires it, to protect people's safety or salt's rights, or as part of a merger or sale of salt, in which case this policy keeps applying to your data.
 
 ## Your choices and rights
