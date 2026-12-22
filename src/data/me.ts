@@ -57,7 +57,10 @@ type MeActions = {
    */
   addToCalendar: (recipeId: string) => string;
   /** Moves an entry to a day (null: back to Anytime) or another meal. */
-  planEntry: (id: string, change: { day?: string | null; meal?: Meal }) => void;
+  planEntry: (
+    id: string,
+    change: { day?: string | null; meal?: Meal; readyAt?: string | null },
+  ) => void;
   /** Takes an entry off your calendar. */
   removeEntry: (id: string) => void;
   /**
@@ -178,14 +181,17 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     });
     return id;
   },
-  planEntry: (id, change) => {
+  planEntry: (id, { readyAt = null, ...change }) => {
     const before = get().calendar;
-    set({ calendar: before.map((e) => (e.id === id ? { ...e, ...change } : e)) });
+    set({ calendar: before.map((e) => (e.id === id ? { ...e, ...change, readyAt } : e)) });
     if (!live) return;
     void (async () => {
       try {
         const real = await realId(id);
-        const { error } = await db().from('calendar_entries').update(change).eq('id', real);
+        const { error } = await db()
+          .from('calendar_entries')
+          .update({ ...change, ready_at: readyAt })
+          .eq('id', real);
         if (error) throw error;
       } catch {
         set({
@@ -372,7 +378,7 @@ export async function loadMe(userId: string | null) {
         .eq('fan_id', userId),
       db()
         .from('calendar_entries')
-        .select('id,recipe_id,day,meal,created_at')
+        .select('id,recipe_id,day,meal,ready_at,created_at')
         .eq('owner_id', userId)
         .order('created_at'),
       db().from('past_subscriptions').select('creator_id').eq('fan_id', userId),
@@ -388,6 +394,7 @@ export async function loadMe(userId: string | null) {
     recipe_id: string;
     day: string | null;
     meal: Meal;
+    ready_at: string | null;
     created_at: string;
   }[];
   const me = profile.data as { name: string; payouts_ready: boolean } | null;
@@ -422,6 +429,7 @@ export async function loadMe(userId: string | null) {
       recipeId: e.recipe_id,
       day: e.day,
       meal: e.meal,
+      readyAt: e.ready_at,
       createdAt: e.created_at,
     })),
   });

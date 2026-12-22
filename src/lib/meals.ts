@@ -1,4 +1,4 @@
-import type { Meal } from '@/data';
+import { dayOf, MEALS, type CalendarEntry, type Meal } from '@/data';
 
 export const MEAL_LABEL = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' } as const;
 
@@ -16,3 +16,14 @@ export const momentOn = (day: string, minutes: number) => {
 };
 
 export const mealAt = (day: string, meal: Meal) => momentOn(day, MEAL_TIME[meal]);
+
+/** The meal of its day nearest to a time. */
+export const nearestMeal = (at: number) => {
+  const day = dayOf(new Date(at));
+  const off = (m: Meal) => Math.abs(mealAt(day, m) - at);
+  return MEALS.reduce((best, m) => (off(m) < off(best) ? m : best));
+};
+
+/** When a planned recipe should be ready: its own time, else its meal's. Null in Anytime. */
+export const readyOf = ({ day, meal, readyAt }: Pick<CalendarEntry, 'day' | 'meal' | 'readyAt'>) =>
+  day === null ? null : readyAt ? new Date(readyAt).getTime() : mealAt(day, meal);

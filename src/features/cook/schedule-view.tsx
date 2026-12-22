@@ -16,7 +16,7 @@ import {
 } from '@/data';
 import { dayAndTime, momentName, planFor } from '@/lib/cook-plan';
 import type { Cooking } from '@/lib/cooks';
-import { MEAL_LABEL, mealAt, momentOn } from '@/lib/meals';
+import { MEAL_LABEL, mealAt, momentOn, nearestMeal, readyOf } from '@/lib/meals';
 import { momentId, type Moment } from '@/lib/schedule';
 import { clock } from '@/lib/timers';
 import { Button, Divider, haptic, IconButton, NativeIconButton, Segmented, Text } from '@/ui';
@@ -55,7 +55,7 @@ export function ScheduleView({
     if (cooking?.readyAt && cooking.readyAt > now) return cooking.readyAt;
     // The next time it's on your calendar, else the first dinner it can make.
     const planned = calendar
-      .flatMap((e) => (e.recipeId === recipe.id && e.day ? [mealAt(e.day, e.meal)] : []))
+      .flatMap((e) => (e.recipeId === recipe.id ? [readyOf(e) ?? 0] : []))
       .sort((x, y) => x - y)
       .find((at) => at > now);
     return (
@@ -79,11 +79,6 @@ export function ScheduleView({
     setPins({});
     setMoving(null);
   };
-  // The meal nearest the time chosen.
-  const meal = MEALS.reduce((best, m) =>
-    Math.abs(mealAt(day, m) - ready) < Math.abs(mealAt(day, best) - ready) ? m : best,
-  );
-
   const moved = (m: Moment, by: number) => ({ ...pins, [momentId(m)]: m.at + by * 60_000 });
   const canMove = (m: Moment, by: number) =>
     planFor(recipe, cooking, now, { ready, pins: moved(m, by), exact: true }) !== null;
@@ -108,7 +103,7 @@ export function ScheduleView({
         />
       </View>
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
-        <Text variant="title" className="px-5 pt-4 pb-4">
+        <Text variant="title" className="px-5 pt-6 pb-4">
           When should it be ready?
         </Text>
         <ScrollView
@@ -143,7 +138,7 @@ export function ScheduleView({
           <Segmented<Meal>
             label="Meal"
             options={MEAL_OPTIONS}
-            value={meal}
+            value={nearestMeal(ready)}
             onChange={(m) => choose(mealAt(day, m))}
           />
         </View>

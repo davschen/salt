@@ -8,7 +8,7 @@ import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { CalendarFlow } from './calendar-flow';
 import { CalendarScreen } from './calendar-screen';
-import type { Planned } from './entries';
+import { planOf, prepOn, type Planned } from './entries';
 import { arrange, groceries, move, useTicks } from './grocery';
 
 const recipe = (id: string) => SAMPLE_RECIPES.find((r) => r.id === id)!;
@@ -229,5 +229,62 @@ describe('grocery order', () => {
     useTicks.setState({ order: ['x', 'a'] });
     useTicks.getState().setOrder(['b', 'a']);
     expect(useTicks.getState().order).toEqual(['b', 'a', 'x']);
+  });
+});
+
+describe('a 72-hour pizza', () => {
+  // The 26th of December 2026 is a Saturday.
+  const SAT = '2026-12-26';
+  const at = (day: number, h: number) => new Date(2026, 11, day, h).getTime();
+  const planned = (e: ReturnType<typeof entry>): Planned => {
+    const p = { ...e, recipe: recipe('r-pizza'), locked: false, subscriber: false };
+    return { ...p, plan: planOf(p, undefined) };
+  };
+  afterEach(() => jest.useRealTimers());
+
+  it('for Saturday puts mixing and flour on Wednesday', () => {
+    jest.useFakeTimers({ now: at(22, 12) });
+    const list = [planned(entry('e1', 'r-pizza', SAT))];
+    expect(prepOn(list, '2026-12-23').map((p) => p.name)).toEqual(['Mix dough', 'Ball dough']);
+    expect(new Date(prepOn(list, '2026-12-23')[0].at)).toEqual(new Date(2026, 11, 23, 20, 10));
+    expect(prepOn(list, SAT)).toEqual([]);
+    const names = (from: string, days: number) => groceries(list, from, days).map((i) => i.name);
+    expect(names('2026-12-22', 1)).toEqual([]);
+    expect(names('2026-12-22', 2)).toEqual(['bread flour', 'water']);
+    expect(names('2026-12-24', 3)).toEqual(['tomatoes', 'mozzarella']);
+  });
+
+  it('keeps its days once it’s under way', () => {
+    jest.useFakeTimers({ now: at(25, 12) });
+    const list = [planned(entry('e1', 'r-pizza', SAT))];
+    expect(prepOn(list, '2026-12-23')).toHaveLength(2);
+  });
+
+  it('can’t be planned for Friday or Saturday on Thursday evening, and offers Sunday', async () => {
+    jest.useFakeTimers({ now: at(24, 18) });
+    useMe.setState({ calendar: [entry('e1', 'r-pizza', null)] });
+    await renderRoutes({ index: CalendarFlow });
+    await act(async () => {
+      useCalendarFlow.getState().openDrawer('e1');
+      await jest.advanceTimersByTimeAsync(1000);
+    });
+    const day = (name: string) => screen.getByRole('button', { name });
+    expect(day('Fri, Dec 25, can’t be ready by then')).toBeOnTheScreen();
+    expect(day('Sun, Dec 27')).toBeOnTheScreen();
+    await fireEvent.press(day('Sat, Dec 26, can’t be ready by then'));
+    expect(useMe.getState().calendar[0].day).toBeNull();
+    expect(
+      screen.getByText(
+        'It can’t be ready for dinner on Sat, Dec 26. The earliest is Sun 10:50 AM.',
+      ),
+    ).toBeOnTheScreen();
+    await fireEvent.press(day('Use Sun 10:50 AM'));
+    expect(useMe.getState().calendar[0]).toMatchObject({
+      ...{ day: '2026-12-27', meal: 'lunch' },
+      readyAt: new Date(2026, 11, 27, 10, 50).toISOString(),
+    });
+    // Moving it goes back to the meal's usual time.
+    await fireEvent.press(day('Mon, Dec 28'));
+    expect(useMe.getState().calendar[0]).toMatchObject({ day: '2026-12-28', readyAt: null });
   });
 });

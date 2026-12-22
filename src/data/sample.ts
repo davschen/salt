@@ -443,6 +443,48 @@ export const SAMPLE_RECIPES: Recipe[] = [
       }),
     ],
   },
+  {
+    ...base,
+    id: 'r-pizza',
+    title: '72-hour pizza',
+    description: 'Three days in the fridge do the work: a crust with real flavour.',
+    creator: ana,
+    access: 'free',
+    postedAt: ago(420),
+    likes: 9,
+    cookCount: 0,
+    serves: 4,
+    media: { duration: 80, hue: 4 },
+    chapters: [
+      ch(0, 'Mix it on Wednesday, eat it on Saturday.'),
+      timed(ch(6, 'Mix the dough until smooth, then cover.', '600 g bread flour', '390 g water'), {
+        label: 'Dough',
+        verb: 'Mix',
+        handsOn: 20,
+        rounds: [[60, 60, 120]],
+        needs: [],
+      }),
+      timed(ch(22, 'Shape four balls and put them in the fridge for three days.'), {
+        ...{ label: 'Dough', verb: 'Ball', handsOn: 15, needs: [1] },
+        rounds: [[66 * 60, 60 * 60, 72 * 60]],
+      }),
+      timed(ch(38, 'Take them out to lose their chill.'), {
+        ...{ label: 'Dough', verb: 'Warm', handsOn: 5, needs: [2] },
+        rounds: [[120, 120, 180]],
+      }),
+      timed(ch(50, 'Heat the oven as hot as it goes, with a steel inside.'), {
+        ...{ label: 'Oven', verb: 'Heat', handsOn: 5, needs: [3] },
+        rounds: [[45, 45, 60]],
+      }),
+      timed(ch(62, 'Stretch, top and bake, one at a time.', '400 g tomatoes', '250 g mozzarella'), {
+        label: 'Pizza',
+        verb: 'Bake',
+        handsOn: 20,
+        rounds: [],
+        needs: [4],
+      }),
+    ],
+  },
 ];
 
 const cook = (id: string, name: string, hours: number, photo: boolean): Cook => ({

@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { addDays, type Recipe } from '@/data';
+import { addDays, dayOf, type Recipe } from '@/data';
 
 import { unitLabel } from '@/lib/ingredients';
 
@@ -22,16 +22,20 @@ export type Item = {
 };
 
 /**
- * What to buy for the dated entries from `from` over `days` days (Anytime and locked entries left
- * out). The same ingredient in the same unit adds up into one line, whichever recipes it's for;
+ * What to buy for what you'll cook from `from` over `days` days (Anytime and locked entries left
+ * out): each ingredient on the day it goes in, which for a slow dough is days before the meal. The same ingredient in the same unit adds up into one line, whichever recipes it's for;
  * anything else stays its own line under its recipe. Lines keep the order they first appear.
  */
 export function groceries(planned: Planned[], from: string, days: number): Item[] {
   const until = addDays(from, days);
   const items = new Map<string, Item>();
   for (const e of planned) {
-    if (!e.day || e.day < from || e.day >= until || e.locked) continue;
-    for (const ing of e.recipe.chapters.flatMap((c) => c.ingredients)) {
+    if (!e.day || e.locked) continue;
+    const needed = e.recipe.chapters.flatMap((c, i) => {
+      const day = dayNeeded(e, i);
+      return day >= from && day < until ? c.ingredients : [];
+    });
+    for (const ing of needed) {
       const name = ing.name.trim();
       if (!name) continue;
       const key = `${name.toLowerCase()}|${unitLabel(ing.unit, 1)}|${ing.qty === null ? '-' : '#'}`;
@@ -45,6 +49,13 @@ export function groceries(planned: Planned[], from: string, days: number): Item[
     }
   }
   return [...items.values()];
+}
+
+/** The day a chapter's ingredients go in: its step's first moment (the intro's: the very first). */
+function dayNeeded({ day, plan }: Planned, chapter: number): string {
+  if (!plan?.moments.length) return day!;
+  const m = plan.moments.find((x) => x.step === chapter) ?? plan.moments[0];
+  return dayOf(new Date(m.at));
 }
 
 /**

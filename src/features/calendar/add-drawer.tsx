@@ -11,6 +11,7 @@ import {
 
 import {
   addDays,
+  dayOf,
   daysBetween,
   dayNumber,
   monthDay,
@@ -22,7 +23,9 @@ import {
   type Meal,
 } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
-import { MEAL_LABEL } from '@/lib/meals';
+import { dayAndTime, isLong, planFor } from '@/lib/cook-plan';
+import { MEAL_LABEL, mealAt, nearestMeal, readyOf } from '@/lib/meals';
+import { clock } from '@/lib/timers';
 import { Button, haptic, Segmented, Swap, Text, Thumb, useReducedMotion } from '@/ui';
 
 import { onDay, usePlanned, type Planned } from './entries';
@@ -61,10 +64,33 @@ export function AddDrawer({ entryId }: { entryId: string }) {
       : 0,
   );
   const [week, setWeek] = useState(first);
+  const [minute] = useState(() => Math.floor(Date.now() / 60_000) * 60_000);
+
+  // A day it can't be ready by was tapped: the earliest that works, offered.
+  const [offer, setOffer] = useState<{ day: string; meal: Meal; ready: number } | null>(null);
 
   if (!entry) return null;
 
-  const move = (change: { day?: string | null; meal?: Meal }) => {
+  // Slow recipes can't be ready any day; until the recipe has loaded, every day can be tapped.
+  const item = planned.find((e) => e.id === entryId);
+  const planAt = (day: string, meal: Meal, exact: boolean) =>
+    item && isLong(item.recipe.chapters)
+      ? planFor(item.recipe, undefined, minute, { ready: mealAt(day, meal), pins: {}, exact })
+      : undefined;
+  const cant = (day: string, meal: Meal) => planAt(day, meal, true) === null;
+  /** Plans it there, or offers the earliest time it can be ready. */
+  const place = (day: string, meal: Meal) => {
+    if (cant(day, meal)) {
+      const ready = planAt(day, meal, false)?.ready;
+      if (ready) setOffer({ day, meal, ready });
+      return;
+    }
+    move({ day, meal });
+  };
+  const start = entry.day ? item?.plan?.moments[0]?.at : undefined;
+
+  const move = (change: { day?: string | null; meal?: Meal; readyAt?: string }) => {
+    setOffer(null);
     if (!still) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     planEntry(entry.id, change);
   };
@@ -88,7 +114,11 @@ export function AddDrawer({ entryId }: { entryId: string }) {
           )}
         />
         <Text tone="muted">
-          {entry.day ? 'Tap the day again to move it to Anytime' : 'Tap a day to plan it'}
+          {start
+            ? `Start ${dayAndTime(start, minute)}, ready at ${clock(readyOf(entry)!)}`
+            : entry.day
+              ? 'Tap the day again to move it to Anytime'
+              : 'Tap a day to plan it'}
         </Text>
       </View>
 
@@ -97,7 +127,7 @@ export function AddDrawer({ entryId }: { entryId: string }) {
           label="Meal"
           options={MEAL_OPTIONS}
           value={entry.meal}
-          onChange={(meal) => move({ meal })}
+          onChange={(meal) => (entry.day ? place(entry.day, meal) : move({ meal }))}
         />
       </View>
 
@@ -126,18 +156,41 @@ export function AddDrawer({ entryId }: { entryId: string }) {
                 width={cell}
                 today={day === now}
                 past={day < now}
+                cant={day >= now && entry.day !== day && cant(day, entry.meal)}
                 here={entry.day === day}
                 entries={onDay(planned, day)}
                 placing={entry.id}
                 onPress={() => {
                   haptic('select');
-                  move({ day: entry.day === day ? null : day });
+                  if (entry.day === day) move({ day: null });
+                  else place(day, entry.meal);
                 }}
               />
             ))}
           </View>
         )}
       />
+
+      {offer ? (
+        <View className="gap-3 px-5 pt-5">
+          <Text accessibilityLiveRegion="polite">
+            {`It can’t be ready for ${MEAL_LABEL[offer.meal].toLowerCase()} on ${shortDate(offer.day)}. The earliest is ${dayAndTime(offer.ready, minute)}.`}
+          </Text>
+          <Button
+            size="sm"
+            variant="secondary"
+            className="self-start"
+            label={`Use ${dayAndTime(offer.ready, minute)}`}
+            onPress={() =>
+              move({
+                day: dayOf(new Date(offer.ready)),
+                meal: nearestMeal(offer.ready),
+                readyAt: new Date(offer.ready).toISOString(),
+              })
+            }
+          />
+        </View>
+      ) : null}
 
       <View className="px-5 pt-5">
         <Button label="Done" size="lg" onPress={close} />
@@ -165,6 +218,7 @@ function DayCell({
   width,
   today: isToday,
   past,
+  cant,
   here,
   entries,
   placing,
@@ -174,6 +228,8 @@ function DayCell({
   width: number;
   today: boolean;
   past: boolean;
+  /** It can't be ready by then: greyed, and tapping offers when it can. */
+  cant: boolean;
   here: boolean;
   entries: Planned[];
   placing: string;
@@ -183,7 +239,7 @@ function DayCell({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${shortDate(day)}${isToday ? ', today' : ''}${
+      accessibilityLabel={`${shortDate(day)}${isToday ? ', today' : ''}${cant ? ', can’t be ready by then' : ''}${
         entries.length ? `, ${entries.length} planned` : ''
       }`}
       accessibilityState={{ selected: here, disabled: past }}
@@ -197,8 +253,8 @@ function DayCell({
         {weekday(day).slice(0, 1)}
       </Text>
       <View
-        className={`h-7 w-7 items-center justify-center rounded-full ${isToday ? 'bg-action' : ''}`}>
-        <Text variant="label" tone={isToday ? 'on-action' : past ? 'subtle' : 'text'}>
+        className={`h-7 w-7 items-center justify-center rounded-full ${isToday ? (cant ? 'bg-action/40' : 'bg-action') : ''}`}>
+        <Text variant="label" tone={isToday ? 'on-action' : past || cant ? 'subtle' : 'text'}>
           {dayNumber(day)}
         </Text>
       </View>

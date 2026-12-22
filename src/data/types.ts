@@ -95,6 +95,8 @@ export type CalendarEntry = {
   /** "2026-12-22"; null is Anytime. */
   day: string | null;
   meal: Meal;
+  /** When it should be ready (ISO), if not at the meal's usual time. */
+  readyAt?: string | null;
   createdAt: string;
 };
 

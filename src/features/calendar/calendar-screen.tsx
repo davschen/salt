@@ -9,12 +9,14 @@ import {
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import {
   addDays,
   addMonths,
+  dayOf,
   daysBetween,
   dayNumber,
   monthStart,
@@ -23,14 +25,16 @@ import {
   today,
   useMe,
   weekday,
+  weekdayName,
   weekStart,
 } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
 import { MEAL_LABEL } from '@/lib/meals';
+import { clock } from '@/lib/timers';
 import { useTabBarClearance } from '@/lib/layout';
 import { Button, Divider, haptic, Icon, Segmented, Text, useReducedMotion } from '@/ui';
 
-import { onDay, usePlanned, type Planned } from './entries';
+import { onDay, prepOn, usePlanned, type Planned, type Prep } from './entries';
 import { EntryCard, ENTRY_TEXT_HEIGHT } from './entry-card';
 import { groceries, WINDOW_DAYS, type Window } from './grocery';
 import { GroceryHeader, GroceryLines } from './grocery-list';
@@ -191,6 +195,7 @@ export function CalendarScreen() {
                     height={height}
                     today={day === now}
                     entries={onDay(planned, day)}
+                    prep={prepOn(planned, day)}
                   />
                 )}
               />
@@ -306,6 +311,8 @@ const DAY_HEAD = 8 + 17 + 2 + 32 + 4;
 const LABEL = LABEL_TOP + 16 + 4;
 const CARD_GAP = 6;
 const MEAL_GAP = 10;
+/** A piece of earlier work: its name, time, and two lines saying what it's for. */
+const PREP_HEIGHT = 92;
 /** A container grows to its day's recipes, up to this many cards tall; past that it scrolls. */
 const MOST_CARDS = 1.75;
 
@@ -316,11 +323,13 @@ const byMeal = (entries: Planned[]) =>
   );
 
 /** How tall a day's container needs to be to show all of it. */
-function naturalHeight(entries: Planned[], card: number) {
+function naturalHeight(entries: Planned[], prep: number, card: number) {
   const groups = byMeal(entries);
-  if (!groups.length) return 0;
+  const ahead = prep ? LABEL + prep * PREP_HEIGHT + (prep - 1) * CARD_GAP : 0;
+  if (!groups.length) return prep ? PAD * 2 + ahead : 0;
   return (
     PAD * 2 +
+    (prep ? ahead + MEAL_GAP : 0) +
     groups.reduce(
       (h, g) => h + LABEL + g.entries.length * card + (g.entries.length - 1) * CARD_GAP,
       0,
@@ -334,8 +343,17 @@ function naturalHeight(entries: Planned[], card: number) {
  * still reads as a slot) and 1.75 cards (past that, a day scrolls inside its container).
  */
 export function dayHeight(planned: Planned[], card: number) {
-  const days = [...new Set(planned.flatMap((e) => (e.day ? [e.day] : [])))];
-  const tallest = Math.max(0, ...days.map((d) => naturalHeight(onDay(planned, d), card)));
+  const days = [
+    ...new Set(
+      planned.flatMap((e) =>
+        e.day ? [e.day, ...(e.plan?.moments ?? []).map((m) => dayOf(new Date(m.at)))] : [],
+      ),
+    ),
+  ];
+  const tallest = Math.max(
+    0,
+    ...days.map((d) => naturalHeight(onDay(planned, d), prepOn(planned, d).length, card)),
+  );
   const least = PAD * 2 + LABEL + card;
   const most = PAD * 2 + LABEL + MOST_CARDS * card;
   return Math.min(most, Math.max(least, tallest));
@@ -348,12 +366,15 @@ function DayColumn({
   height,
   today: isToday,
   entries,
+  prep,
 }: {
   day: string;
   width: number;
   height: number;
   today: boolean;
   entries: Planned[];
+  /** Work here for recipes on later days. */
+  prep: Prep[];
 }) {
   const groups = byMeal(entries);
   return (
@@ -375,11 +396,25 @@ function DayColumn({
             </Text>
           </View>
         </View>
-        {groups.length ? (
+        {groups.length || prep.length ? (
           <ScrollView
             nestedScrollEnabled
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ padding: PAD, gap: MEAL_GAP }}>
+            {prep.length ? (
+              <View style={{ gap: CARD_GAP }}>
+                <Text
+                  variant="badge"
+                  tone="subtle"
+                  className="uppercase"
+                  style={{ marginTop: LABEL_TOP, marginBottom: 4 - CARD_GAP }}>
+                  Get ahead
+                </Text>
+                {prep.map((p) => (
+                  <PrepCard key={`${p.entry.id}-${p.at}`} {...p} />
+                ))}
+              </View>
+            ) : null}
             {groups.map((g) => (
               <View key={g.meal} style={{ gap: CARD_GAP }}>
                 <Text
@@ -404,6 +439,30 @@ function DayColumn({
         )}
       </View>
     </View>
+  );
+}
+
+/** Work for a later day's recipe: "Mix dough", 8:10 PM, "for Saturday’s pizza". Opens cook mode. */
+function PrepCard({ entry, name, at }: Prep) {
+  const { recipe } = entry;
+  const line = `For ${weekdayName(entry.day!)}’s ${recipe.title}`;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${name}, ${clock(at)}. ${line}`}
+      onPress={() => router.push(`/cook/${recipe.id}`)}
+      style={{ height: PREP_HEIGHT }}
+      className="justify-center gap-0.5 rounded-md border border-surface-subtle bg-surface px-2">
+      <Text variant="label" numberOfLines={1}>
+        {name}
+      </Text>
+      <Text variant="caption" className="tabular-nums">
+        {clock(at)}
+      </Text>
+      <Text variant="caption" tone="muted" numberOfLines={2}>
+        {line}
+      </Text>
+    </Pressable>
   );
 }
 
