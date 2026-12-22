@@ -16,6 +16,7 @@ import { renderRoutes, resetMe } from '../../../test/render';
 import { CameraRollScreen } from './camera-roll-screen';
 import { ChaptersScreen } from './chapters-screen';
 import { DetailsScreen } from './details-screen';
+import { useDrafts } from '@/lib/drafts';
 import { useDraft } from './draft-store';
 
 jest.mock('react-native-reanimated', () => {
@@ -204,6 +205,57 @@ describe('New recipe flow', () => {
     await act(() => useDraft.getState().describe(20, 'Mix'));
     // Step 2 runs to the end of the video: nothing left up to the last split, so Done.
     expect(screen.getByRole('button', { name: 'Done' })).toBeOnTheScreen();
+  });
+
+  describe('closing before publishing', () => {
+    const open = async (path = '/create') => {
+      await renderRoutes(routes, path);
+      if (path === '/create')
+        await fireEvent.press(screen.getByRole('button', { name: 'Sample video, 3:24' }));
+      return screen.findByLabelText(/^Describe /);
+    };
+    const close = () => fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    beforeEach(() => useDrafts.setState({ drafts: [] }));
+
+    it('goes back to the gallery and keeps no draft of a video nothing was done to', async () => {
+      await open();
+      await close();
+      expect(screen).toHavePathname('/create');
+      expect(useDrafts.getState().drafts).toEqual([]);
+    });
+
+    it('saves your work as a draft, which opens again as you left it and saves over itself', async () => {
+      const words = await open();
+      await fireEvent.changeText(words, 'Biscuits');
+      await close();
+      expect(screen).toHavePathname('/create');
+      await waitFor(() => expect(useDrafts.getState().drafts).toHaveLength(1));
+      const [draft] = useDrafts.getState().drafts;
+      expect(draft).toMatchObject({ owner: useMe.getState().id, duration: 204 });
+
+      await act(() => useDraft.getState().reset());
+      await act(async () => router.push(`/create/chapters?draft=${draft.id}`));
+      await fireEvent.changeText(await screen.findByDisplayValue('Biscuits'), 'Best biscuits');
+      await close();
+      await waitFor(() =>
+        expect(Object.values(useDrafts.getState().drafts[0].text)).toEqual(['Best biscuits']),
+      );
+      expect(useDrafts.getState().drafts).toHaveLength(1);
+    });
+
+    it('takes a draft off your profile once it is published', async () => {
+      const words = await open();
+      await fireEvent.changeText(words, 'Biscuits');
+      await close();
+      await waitFor(() => expect(useDrafts.getState().drafts).toHaveLength(1));
+      const [draft] = useDrafts.getState().drafts;
+      await act(async () => router.push(`/create/chapters?draft=${draft.id}`));
+      await screen.findByDisplayValue('Biscuits');
+      await act(() => useDraft.setState({ title: 'Biscuits' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+      await fireEvent.press(await screen.findByRole('button', { name: 'Publish' }));
+      expect(useDrafts.getState().drafts).toEqual([]);
+    });
   });
 
   it('keeps Publish disabled until a title and says why when tapped', async () => {

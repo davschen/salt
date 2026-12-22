@@ -30,6 +30,7 @@ import {
 import { chapterAt, chapters as toChapters } from '@/lib/chapters';
 import { useClip } from '@/lib/use-clip';
 
+import { publishDraft } from '@/lib/drafts';
 import { handOffUpload, useDraft } from './draft-store';
 
 /** Why Publish is disabled, or ''. */
@@ -83,6 +84,7 @@ export function DetailsScreen() {
       return;
     }
     // Straight to Home, which scrolls to the new post; saving and uploading go on behind it.
+    const saved = draft.savedId ? publishDraft(draft.savedId) : null;
     publishPost({
       creator: mine ?? { id: myId, name: myName, bio: '', price: 0, subscribers: 0 },
       upload: handOffUpload(),
@@ -111,12 +113,13 @@ export function DetailsScreen() {
         })),
       },
       // Subscribers hear once there's a video to watch. Sent by the server, once per recipe.
-      onLive: email
-        ? (id) =>
-            void notifySubscribers(id).catch((e: unknown) =>
-              logEvent('error', 'notify', errorText(e)),
-            )
-        : undefined,
+      onLive: (id) => {
+        saved?.done();
+        if (email)
+          void notifySubscribers(id).catch((e: unknown) =>
+            logEvent('error', 'notify', errorText(e)),
+          );
+      },
     });
     haptic('success');
     router.dismissTo('/');

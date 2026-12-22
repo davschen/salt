@@ -92,3 +92,24 @@ test('create: Publish goes to Home at the uploading post', async ({ page }, info
   await expect(page.getByText('Uploading…')).toBeInViewport({ ratio: 1 });
   await check(page, info, 'home-uploading', errors);
 });
+
+test('create: closing saves a draft, shown in Profile', async ({ page }, info) => {
+  const errors = await open(page, '/gallery');
+  await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
+  await page.getByLabel('Describe Intro').fill('Lemon soup.');
+  await page.getByRole('button', { name: 'Done' }).last().click();
+  await page.waitForTimeout(400);
+  await check(page, info, 'create-close', errors, { background: false });
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.getByText('Draft saved in your profile')).toBeInViewport({ ratio: 1 });
+  await page.waitForTimeout(600);
+  await check(page, info, 'draft-toast', errors);
+  await page.getByRole('button', { name: 'View' }).click();
+  const tile = page.getByRole('button', { name: 'Draft, Lemon soup.', exact: true });
+  await expect(tile).toBeVisible();
+  await tile.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await check(page, info, 'profile-draft', errors);
+  await tile.click();
+  await expect(page.getByLabel('Describe Intro')).toHaveValue('Lemon soup.');
+});

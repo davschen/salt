@@ -15,7 +15,9 @@ import { CalendarFlow } from '@/features/calendar';
 import { CommentsFlow, EditFlow } from '@/features/recipe';
 import { DataProvider } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
+import { TAB_BAR_CLEARANCE } from '@/lib/layout';
 import { useNativeHeader, useVideoHeader } from '@/lib/native-header';
+import { ToastHost } from '@/ui';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -85,6 +87,8 @@ export default function RootLayout() {
               // Swiping right on the video is handled by the player (RecipeFeed); iOS keeps the edge.
               options={{ ...videoHeader, statusBarStyle: 'light' }}
             />
+            {/* A recipe in the making closes only with its ✕, never by a swipe. */}
+            <Stack.Screen name="create" options={{ gestureEnabled: false }} />
             {/* Cook mode slides up from the bottom like a drawer, and covers the whole screen. */}
             <Stack.Screen
               name="cook/[id]"
@@ -107,6 +111,7 @@ export default function RootLayout() {
           <CommentsFlow />
           <EditFlow />
           <FollowFlow />
+          <ToastHost above={TAB_BAR_CLEARANCE} />
         </ThemeProvider>
       </DataProvider>
     </GestureHandlerRootView>

@@ -44,7 +44,7 @@ reach only the owner's email until salt has a domain). Stripe sandbox account
 **Not yet verified end to end:** a real publish through Mux on the phone, a Stripe sandbox
 checkout and payout, account deletion on a real account, native headers on a real phone.
 
-**Tests.** `npm run check`: 420 Jest tests. `npm run test:e2e`: Playwright visual checks.
+**Tests.** `npm run check`: 427 Jest tests. `npm run test:e2e`: Playwright visual checks.
 Native iPhone screenshots via `[shots]` commits.
 
 ## Where things are
@@ -72,6 +72,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-22 (Claude): Leaving a recipe in the making: the chapters header has an ✕ instead of back, and it's the only way out (swipe back off on `create`, Android back swallowed). Closing saves a draft on the phone (`src/lib/drafts.ts`: record in AsyncStorage, video moved to documents/drafts; not synced between phones) and says so with the new `toast()` (`ToastHost` at the root). A video with nothing done to it isn't kept. Drafts lead "Your recipes" on Profile (`draft-tile.tsx`): tap to carry on, ⋯ to delete; carrying on uploads the video again. Not covered: the app being closed mid-edit (nothing is saved until ✕). Not yet tried on a phone.
 - 2026-12-22 (Claude): The divider above "Add another" belongs to that pinned field, not to the last ingredient, so it stays put while rows scroll.
 - 2026-12-22 (Claude): Took Split out of describing (the owner's call): only Next or Done there; splitting happens on the main view, with the film strip.
 - 2026-12-22 (Claude): Chapter words: the description and ingredient rows scroll together (`ChapterFields` in `ingredient-list.tsx`); the add field, unit question and amount editor stay pinned under them. The description is never cut to one line any more, and the video's least height is 25% of the screen whichever field you're in.

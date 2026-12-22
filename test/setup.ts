@@ -42,7 +42,7 @@ jest.mock(
 );
 
 // Native headers are drawn by the OS, so tests never see them. A screen's own
-// <Stack.Screen options> (no name) is drawn inline here instead: its headerRight, and its
+// <Stack.Screen options> (no name) is drawn inline here instead: its headerLeft and headerRight, and its
 // native search field as a TextInput, so tests can press Next or type a search.
 jest.mock('expo-router', () => {
   const actual = jest.requireActual('expo-router');
@@ -50,6 +50,7 @@ jest.mock('expo-router', () => {
   const { TextInput } = jest.requireActual('react-native');
   type MockOptions = {
     headerShown?: boolean;
+    headerLeft?: (props: object) => unknown;
     headerRight?: (props: object) => unknown;
     headerSearchBarOptions?: {
       placeholder?: string;
@@ -62,6 +63,7 @@ jest.mock('expo-router', () => {
     return React.createElement(
       React.Fragment,
       null,
+      options.headerLeft?.({}) ?? null,
       options.headerRight?.({}) ?? null,
       search
         ? React.createElement(TextInput, {

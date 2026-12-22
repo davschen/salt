@@ -1,11 +1,12 @@
 /// <reference types="jest" />
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { Share } from 'react-native';
+import { Alert, Share } from 'react-native';
 
 import { useMe } from '@/data';
 import { ME, SAMPLE_CREATORS, SAMPLE_RECIPES } from '@/data/sample';
 import { setAppearance } from '@/lib/appearance';
+import { useDrafts } from '@/lib/drafts';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
@@ -30,6 +31,7 @@ const routes = {
   emails: EmailsScreen,
   import: ImportScreen,
   gallery: () => null,
+  'create/chapters': () => null,
   'sign-in': () => null,
   'recipe/[id]': () => null,
   'subscribe/[id]': () => null,
@@ -49,6 +51,35 @@ afterEach(() => {
 });
 
 describe('Profile', () => {
+  it('lists your drafts first: tap to carry on, or delete from the menu', async () => {
+    const draft = {
+      ...{ id: 'd1', savedAt: 0, duration: 10, hue: 0, intro: true, marks: [0] },
+      ...{ text: { '0.00': 'Lemon soup.' }, ingredients: {}, title: '', description: '' },
+      ...{ serves: 2, access: 'free' as const },
+    };
+    useDrafts.setState({
+      drafts: [
+        { ...draft, owner: ME.id },
+        { ...draft, id: 'd2', owner: 'someone', title: 'Not mine' },
+      ],
+    });
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderRoutes(routes);
+    expect(await screen.findByText(/· 1 draft$/)).toBeOnTheScreen();
+    expect(screen.queryByText('Not mine')).toBeNull();
+    expectAccessiblePressables();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Options for draft, Lemon soup.' }));
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Delete draft' }));
+    await act(async () => alert.mock.calls[0][2]?.[1].onPress?.());
+    expect(screen.queryByText('Lemon soup.')).toBeNull();
+
+    await act(() => useDrafts.setState({ drafts: [{ ...draft, owner: ME.id }] }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Draft, Lemon soup.' }));
+    expect(screen).toHavePathname('/create/chapters');
+    await act(() => useDrafts.setState({ drafts: [] }));
+  });
+
   it('shows Sign in when signed out and opens the sign-in screen', async () => {
     useMe.setState({ signedIn: false });
     await renderRoutes(routes);

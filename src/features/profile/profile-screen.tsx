@@ -30,6 +30,7 @@ import {
 import { goToGallery } from '@/lib/tab-motion';
 import { useAppearance } from '@/lib/appearance';
 import { TAB_BAR_CLEARANCE } from '@/lib/layout';
+import { deleteDraftsOf, useDrafts } from '@/lib/drafts';
 import { foundingUntil } from '@/lib/pricing';
 import {
   Avatar,
@@ -46,6 +47,7 @@ import {
   useTileWidth,
 } from '@/ui';
 
+import { DraftTile } from './draft-tile';
 import { EditProfileSheet } from './edit-profile-sheet';
 import { earningsThisMonth } from './earnings';
 import { ProfileMenu } from './profile-menu';
@@ -77,6 +79,10 @@ export function ProfileScreen() {
   const setPhoto = useMe((m) => m.setPhoto);
   const { data: recipes = [] } = useCreatorRecipes(myId);
   const { data: mine } = useCreator(myId);
+  // Kept on this phone, ahead of what you've published.
+  const saved = useDrafts((s) => s.drafts);
+  const drafts = saved.filter((d) => d.owner === myId);
+  const filled = recipes.length + drafts.length > 0;
   const founding = foundingUntil(mine, today());
   const payoutsReady = useMe((m) => m.payoutsReady);
   const [appearance, setAppearance] = useAppearance();
@@ -174,22 +180,30 @@ export function ProfileScreen() {
           <Text variant="label">Your recipes</Text>
           <Text variant="caption" tone="subtle">
             {recipes.length} {recipes.length === 1 ? 'recipe' : 'recipes'}
+            {drafts.length ? ` · ${drafts.length} ${drafts.length === 1 ? 'draft' : 'drafts'}` : ''}
           </Text>
         </View>
         {/* With no recipes yet, + runs full width (inside the page margins), as tall as a tile. */}
-        <View className={`flex-row flex-wrap gap-0.5 ${recipes.length ? '' : 'px-5'}`}>
+        <View className={`flex-row flex-wrap gap-0.5 ${filled ? '' : 'px-5'}`}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="New recipe"
             onPress={() => goToGallery(router)}
-            style={recipes.length ? { width: tile } : { flex: 1 }}>
+            style={filled ? { width: tile } : { flex: 1 }}>
             <View
               // Darker than the page in light mode; the lifted surface in dark (already reads well).
-              className={`w-full items-center justify-center border border-secondary-subtle bg-secondary dark:border-surface-subtle dark:bg-surface ${recipes.length ? '' : 'rounded-md'}`}
+              className={`w-full items-center justify-center border border-secondary-subtle bg-secondary dark:border-surface-subtle dark:bg-surface ${filled ? '' : 'rounded-md'}`}
               style={{ height: Math.round(tile * 1.25) }}>
               <Icon icon={Plus} size={28} tone="muted" />
             </View>
           </Pressable>
+          {drafts.map((d) => (
+            <DraftTile
+              key={d.id}
+              draft={d}
+              onPress={() => router.push(`/create/chapters?draft=${d.id}`)}
+            />
+          ))}
           {recipes.map((recipe) => (
             <RecipeTile
               key={recipe.id}
@@ -278,6 +292,7 @@ export function ProfileScreen() {
               setDeleting(true);
               setDeleteError('');
               deleteAccount()
+                .then(() => deleteDraftsOf(myId))
                 .catch(() => setDeleteError("Couldn't delete your account. Try again."))
                 .finally(() => setDeleting(false));
             }}

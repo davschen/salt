@@ -4,6 +4,7 @@ import { errorText, logEvent, uploadVideo, type Access, type Preview } from '@/d
 
 import { addMark, chapterKey, removeMark } from '@/lib/chapters';
 
+import { draftVideo, saveDraft, type SavedDraft } from '@/lib/drafts';
 import type { Clip } from '@/lib/use-clip';
 
 import type { Line } from './ingredient-list';
@@ -14,6 +15,8 @@ export type { Clip };
 export type Upload = { progress: number; id: string | null; failed: boolean };
 
 type Draft = {
+  /** The saved draft this is, once it has been closed and opened again. */
+  savedId?: string;
   clip: Clip | null;
   /** The picker is open or the phone is still preparing the picked video. */
   preparing: boolean;
@@ -37,6 +40,8 @@ type Actions = {
   /** Opens the chapters screen before the video is ready: it shows a skeleton until `start`. */
   prepare: () => void;
   start: (clip: Clip) => void;
+  /** Carries on with a saved draft. */
+  resume: (saved: SavedDraft) => void;
   /** Uploads the clip's file in the background, tracking progress in `upload`. */
   startUpload: () => void;
   split: (t: number) => void;
@@ -49,6 +54,7 @@ type Actions = {
 };
 
 const blank: Draft = {
+  savedId: undefined,
   clip: null,
   preparing: false,
   upload: null,
@@ -105,6 +111,18 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
     stopUpload();
     set({ ...blank, clip });
   },
+  resume: (saved) => {
+    stopUpload();
+    const { id, duration, hue, intro, marks, text, ingredients } = saved;
+    const { title, description, serves, access } = saved;
+    set({
+      ...blank,
+      savedId: id,
+      clip: { uri: draftVideo(saved), duration, hue },
+      ...{ intro, marks, text, ingredients, title, description, serves, access },
+    });
+    get().startUpload();
+  },
   startUpload: () => {
     const uri = get().clip?.uri;
     if (!uri) return;
@@ -146,3 +164,31 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
     set(blank);
   },
 }));
+
+/** Whether there's anything to keep: a video just picked, with nothing done to it, isn't. */
+const begun = (d: Draft) =>
+  Boolean(d.savedId || d.title.trim() || d.description.trim()) ||
+  d.marks.length > 1 ||
+  !d.intro ||
+  Object.values(d.text).some((t) => t.trim()) ||
+  Object.values(d.ingredients).some((lines) => lines.length);
+
+/**
+ * Closing before publishing: stops the upload and keeps the recipe as a draft. Resolves with
+ * whether there was anything to keep; the draft in progress is cleared once the screen has gone.
+ */
+export async function closeDraft(owner: string): Promise<boolean> {
+  const d = useDraft.getState();
+  const { clip, intro, marks, text, ingredients, title, description, serves, access } = d;
+  stopUpload();
+  // Not at once: the screen is still sliding away. Skipped if another recipe has begun.
+  setTimeout(() => {
+    if (useDraft.getState().clip === clip) useDraft.getState().reset();
+  }, 500);
+  if (!clip || !begun(d)) return false;
+  await saveDraft({
+    ...{ id: d.savedId, owner, uri: clip.uri, duration: clip.duration, hue: clip.hue },
+    ...{ intro, marks, text, ingredients, title, description, serves, access },
+  });
+  return true;
+}

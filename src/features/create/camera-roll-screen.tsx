@@ -66,6 +66,7 @@ export function CameraRollScreen({
       useDraft.getState().startUpload();
     } catch (e) {
       logEvent('error', 'gallery', errorText(e));
+      if (!useDraft.getState().preparing) return; // closed meanwhile
       draft.reset();
       router.back();
     }

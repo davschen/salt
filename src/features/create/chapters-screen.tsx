@@ -1,8 +1,9 @@
 import { VideoView } from 'expo-video';
-import { Stack, useRouter } from 'expo-router';
-import { Maximize2, Minimize2, Play, Scissors } from 'lucide-react-native';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Maximize2, Minimize2, Play, Scissors, X } from 'lucide-react-native';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
+  BackHandler,
   Keyboard,
   KeyboardAvoidingView,
   LayoutAnimation,
@@ -14,7 +15,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Checkbox, Icon, IconButton, OnVideo, SampleMedia, Text } from '@/ui';
+import { Button, Checkbox, Icon, IconButton, OnVideo, SampleMedia, Text, toast } from '@/ui';
 
 import {
   askFor,
@@ -27,7 +28,9 @@ import {
   timecode,
 } from '@/lib/chapters';
 import { useClip } from '@/lib/use-clip';
-import { useDraft } from './draft-store';
+import { useMe } from '@/data';
+import { useDrafts } from '@/lib/drafts';
+import { closeDraft, useDraft } from './draft-store';
 import { FRAME_STEP, Filmstrip } from './filmstrip';
 import { ChapterFields, useIngredientEntry } from './ingredient-list';
 import { PreparingSkeleton, UploadBar } from './upload-status';
@@ -50,6 +53,13 @@ export function ChaptersScreen() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const draft = useDraft();
+  const myId = useMe((m) => m.id);
+  // Opened from Profile: carry on with that draft.
+  const { draft: draftId } = useLocalSearchParams<{ draft?: string }>();
+  useEffect(() => {
+    const saved = useDrafts.getState().drafts.find((d) => d.id === draftId);
+    if (saved) useDraft.getState().resume(saved);
+  }, [draftId]);
   const clip = useClip(draft.clip);
   const { frames, note: framesNote } = useFrames(clip.player, clip.duration, FRAME_STEP);
   // The middle frame (as the server's cover) stands in for the video while it uploads.
@@ -77,7 +87,52 @@ export function ChaptersScreen() {
     draft.listIngredients(chapter.start, lines),
   );
 
-  if (!draft.clip) return draft.preparing ? <PreparingSkeleton /> : null;
+  const close = () => {
+    if (Keyboard.isVisible()) Keyboard.dismiss();
+    clip.pause();
+    closeDraft(myId).then(
+      (kept) => {
+        if (!kept) return;
+        // Opened from Profile, you're back there already.
+        if (draftId) toast('Draft saved');
+        else
+          toast('Draft saved in your profile', {
+            label: 'View',
+            onPress: () => router.navigate('/profile'),
+          });
+      },
+      () => toast('Couldn’t save the draft'),
+    );
+    router.back();
+  };
+  // Closing is only ever the ✕: no swipe (the stack's options), and Android's back does nothing
+  // here but leave full screen.
+  useFocusEffect(
+    useCallback(() => {
+      const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        setFull(false);
+        return true;
+      });
+      return () => back.remove();
+    }, [setFull]),
+  );
+  const closeHeader = {
+    headerBackVisible: false,
+    // The header is drawn outside the screen, so its buttons take the always-dark colours here.
+    headerLeft: () => (
+      <OnVideo>
+        <IconButton icon={X} label="Close" iconSize={24} onPress={close} />
+      </OnVideo>
+    ),
+  };
+
+  if (!draft.clip)
+    return draft.preparing ? (
+      <>
+        <Stack.Screen options={closeHeader} />
+        <PreparingSkeleton />
+      </>
+    ) : null;
 
   const say = (line: string) => {
     setWhy(line);
@@ -221,15 +276,18 @@ export function ChaptersScreen() {
             screen. */}
         <Stack.Screen
           options={{
+            ...closeHeader,
             headerShown: !describing && !full,
             headerRight: () => (
-              <Button
-                label="Next"
-                size="sm"
-                disabled={Boolean(reason)}
-                onPressDisabled={next}
-                onPress={next}
-              />
+              <OnVideo>
+                <Button
+                  label="Next"
+                  size="sm"
+                  disabled={Boolean(reason)}
+                  onPressDisabled={next}
+                  onPress={next}
+                />
+              </OnVideo>
             ),
           }}
         />
