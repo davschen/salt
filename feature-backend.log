@@ -1,4 +1,3 @@
-
       at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
       at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
       at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
@@ -155,8 +154,9 @@
       at node_modules/react/cjs/react.development.js:923:21
 
 PASS src/ui/primitives/button.test.tsx
-PASS supabase/functions/_shared/substack.test.ts
+PASS src/features/create/upload-status.test.tsx
 PASS src/data/timing-read.test.ts
+PASS supabase/functions/_shared/substack.test.ts
 PASS src/ui/primitives/sheet.test.tsx
 PASS src/lib/pricing.test.ts
 PASS src/data/calendar.test.ts
@@ -177,7 +177,7 @@ PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
 PASS src/ui/primitives/avatar.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
-PASS src/data/pending.test.ts (5.223 s)
+PASS src/data/pending.test.ts (5.205 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.223 s)
 Test Suites: 50 passed, 50 total
 Tests:       584 passed, 584 total
 Snapshots:   0 total
-Time:        44.661 s
+Time:        45.028 s
 Ran all test suites.
