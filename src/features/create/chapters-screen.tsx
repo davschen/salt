@@ -13,7 +13,6 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useCSSVariable } from 'uniwind';
 
 import { Button, Checkbox, Icon, IconButton, OnVideo, SampleMedia, Text } from '@/ui';
 
@@ -30,14 +29,12 @@ import {
 import { useClip } from '@/lib/use-clip';
 import { useDraft } from './draft-store';
 import { FRAME_STEP, Filmstrip } from './filmstrip';
-import { IngredientList, useIngredientEntry } from './ingredient-list';
+import { ChapterFields, useIngredientEntry } from './ingredient-list';
 import { PreparingSkeleton, UploadBar } from './upload-status';
 import { useFrames } from './use-frames';
 
-/** The video card's least height, as a share of the screen's: while describing, and while adding
- * ingredients (which need room for a couple of rows above the keyboard). */
-const DESCRIBE_VIDEO = 0.26;
-const LISTING_VIDEO = 0.2;
+/** The video card's least height, as a share of the screen's. */
+const LEAST_VIDEO = 0.25;
 /** From the status bar to the video card: the native header (44) and a little air. */
 const HEADER = 52;
 
@@ -65,7 +62,6 @@ export function ChaptersScreen() {
   const [editing, setEditing] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [why, setWhy] = useState('');
-  const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
 
   // The whole video, over the whole screen.
   const [full, setFull] = useState(false);
@@ -76,7 +72,6 @@ export function ChaptersScreen() {
   const chapter = list[shown];
   const describing = editing !== null;
   // Its ingredients (an intro has none).
-  const [listing, setListing] = useState(false);
   const hasIngredients = chapter?.name !== 'Intro';
   const entry = useIngredientEntry((chapter && draft.ingredients[chapter.key]) || [], (lines) =>
     draft.listIngredients(chapter.start, lines),
@@ -93,7 +88,6 @@ export function ChaptersScreen() {
   const compose = (index: number | null) => {
     LayoutAnimation.configureNext(LayoutAnimation.create(280, 'easeInEaseOut', 'opacity'));
     setEditing(index);
-    setListing(false);
   };
   /** Opens a chapter's words with the cursor in them (once the screen has switched to it). */
   const focus = (index: number) => {
@@ -125,13 +119,11 @@ export function ChaptersScreen() {
     focus(index);
   };
   // Tapping into the words or the ingredients: describe the chapter showing.
-  const begin = (ingredients: boolean) => {
-    if (!describing) {
-      clip.play();
-      setSelected(null);
-      compose(shown);
-    }
-    setListing(ingredients);
+  const begin = () => {
+    if (describing) return;
+    clip.play();
+    setSelected(null);
+    compose(shown);
   };
 
   const split = () => {
@@ -176,7 +168,7 @@ export function ChaptersScreen() {
               ? undefined
               : {
                   marginTop: insets.top + (describing ? 12 : HEADER),
-                  minHeight: height * (listing ? LISTING_VIDEO : DESCRIBE_VIDEO),
+                  minHeight: height * LEAST_VIDEO,
                 }
           }>
           <View
@@ -251,8 +243,8 @@ export function ChaptersScreen() {
             className={describing ? 'shrink gap-2 pb-3' : 'gap-3'}
             style={describing ? undefined : { paddingBottom: insets.bottom + 12 }}>
             {/* The chapter's words. One height while you watch, so the video doesn't change size
-                from chapter to chapter; while describing they grow, then scroll inside
-                themselves once the video is at its least height. */}
+                from chapter to chapter; while describing they grow, then scroll
+                together once the video is at its least height. */}
             <View className={`gap-2 px-5 ${describing ? 'shrink' : 'h-47'}`}>
               <View className="h-6 flex-row items-center justify-between gap-3">
                 <Text variant="label" tone="muted">
@@ -266,19 +258,15 @@ export function ChaptersScreen() {
                   />
                 ) : null}
               </View>
-              <TextInput
-                ref={words}
-                multiline
-                accessibilityLabel={`Describe ${chapter.name}`}
-                onFocus={() => begin(false)}
-                value={draft.text[chapter.key] ?? ''}
-                onChangeText={(v) => draft.describe(chapter.start, v)}
+              <ChapterFields
+                name={chapter.name}
                 placeholder={askFor(chapter)}
-                placeholderTextColor={placeholder}
-                // As big as the step text in cook-along mode; one line while adding ingredients.
-                className={`font-heading text-heading text-text ${listing ? 'h-8 shrink-0' : 'max-h-30 min-h-15 shrink'}`}
+                text={draft.text[chapter.key] ?? ''}
+                onText={(v) => draft.describe(chapter.start, v)}
+                words={words}
+                entry={hasIngredients ? entry : null}
+                onStart={begin}
               />
-              {hasIngredients ? <IngredientList entry={entry} onStart={() => begin(true)} /> : null}
               {!describing && list.length === 1 ? (
                 <Text variant="caption" tone="subtle" className="mt-auto">
                   Play, and tap Split where each step starts.

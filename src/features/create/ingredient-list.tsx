@@ -1,5 +1,12 @@
 import { Trash2 } from 'lucide-react-native';
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
@@ -48,7 +55,21 @@ export function useIngredientEntry(lines: Line[], save: (lines: Line[]) => void)
     return { all, left: left.length > 0 };
   };
 
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
+  const drop = (at: number) => save(lines.filter((_, i) => i !== at));
+  /** Back into the field as text. */
+  const retype = (at: number) => {
+    if (typed.trim()) return;
+    setTyped(ingredientLine(lines[at]));
+    drop(at);
+    setOpen(null);
+    setTimeout(() => field.current?.focus(), 0);
+  };
+
   return {
+    field,
+    drop,
+    retype,
     lines,
     typed,
     setTyped,
@@ -69,94 +90,169 @@ export function useIngredientEntry(lines: Line[], save: (lines: Line[]) => void)
 }
 
 /**
- * A step's ingredients: type a line, return, and it sorts itself into a row, the name left and
- * the amount right, as on the grocery list. No amount means "As needed". A bare number on
- * something nobody counts asks for its unit in one tap. Tap an amount to change it, a name to
- * retype the line. The rows scroll once the room runs out; the field and any question stay put.
+ * A chapter's words: its description, then (for a step) its ingredients, scrolling together. The
+ * field that adds an ingredient, and any question about one, stay put below, above the keyboard.
+ *
+ * Type an ingredient, return, and it sorts itself into a row, the name left and the amount
+ * right, as on the grocery list. No amount means "As needed". A bare number on something nobody
+ * counts asks for its unit in one tap. Tap an amount to change it, a name to retype the line.
  */
-export function IngredientList({
+export function ChapterFields({
+  name,
+  placeholder: prompt,
+  text,
+  onText,
+  words,
   entry,
   onStart,
 }: {
-  entry: ReturnType<typeof useIngredientEntry>;
-  /** The field or a row was tapped: the screen makes room for the rows. */
+  /** The chapter's name ("Intro", "Step 2"). */
+  name: string;
+  placeholder: string;
+  text: string;
+  onText: (text: string) => void;
+  /** The description's field, to put the cursor in it. */
+  words: RefObject<ComponentRef<typeof TextInput> | null>;
+  /** Its ingredients; none for an intro. */
+  entry: ReturnType<typeof useIngredientEntry> | null;
+  /** A field or a row was tapped: the screen makes room for the keyboard. */
   onStart: () => void;
 }) {
-  const { lines, typed, setTyped, open, setOpen, add, save } = entry;
-  const field = useRef<ComponentRef<typeof TextInput>>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
+  const count = entry?.lines.length ?? 0;
+  const open = entry?.open ?? null;
+  /** Heights: the description (rows start under it) and the scrolling part. */
+  const [top, setTop] = useState(0);
+  const [room, setRoom] = useState(0);
+  const atEnd = useRef(true);
+
+  // A new chapter shows from its top; a new row, or one being changed, comes into view.
+  const was = useRef({ name, count });
+  useEffect(() => {
+    const before = was.current;
+    was.current = { name, count };
+    if (before.name !== name) scroll.current?.scrollTo({ y: 0, animated: false });
+    else if (open !== null) scroll.current?.scrollTo({ y: top + open * ROW, animated: true });
+    else if (count > before.count) scroll.current?.scrollToEnd({ animated: true });
+    // `top` is read, not watched: typing the description mustn't scroll to a row.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name, open, count]);
+
+  return (
+    <View className="shrink">
+      <ScrollView
+        ref={scroll}
+        className="grow-0"
+        style={{ minHeight: ROW }}
+        onLayout={(e) => setRoom(e.nativeEvent.layout.height)}
+        keyboardShouldPersistTaps="always"
+        showsVerticalScrollIndicator={false}>
+        <View
+          className={entry ? 'border-b border-background-subtle pb-2' : ''}
+          onLayout={(e) => {
+            const { height } = e.nativeEvent.layout;
+            // Typing at the end past the room left: the new line stays in view.
+            if (height > top && atEnd.current && words.current?.isFocused())
+              scroll.current?.scrollTo({ y: Math.max(0, height - room), animated: false });
+            setTop(height);
+          }}>
+          <TextInput
+            ref={words}
+            multiline
+            scrollEnabled={false}
+            accessibilityLabel={`Describe ${name}`}
+            onFocus={onStart}
+            onSelectionChange={(e) => {
+              atEnd.current = e.nativeEvent.selection.end >= text.length;
+            }}
+            value={text}
+            onChangeText={onText}
+            placeholder={prompt}
+            placeholderTextColor={placeholder}
+            // As big as the step text in cook-along mode.
+            className="min-h-15 web:field-sizing-content font-heading text-heading text-text"
+          />
+        </View>
+        {entry ? <Rows entry={entry} onStart={onStart} /> : null}
+      </ScrollView>
+      {entry ? (
+        <AddField
+          entry={entry}
+          onStart={() => {
+            onStart();
+            scroll.current?.scrollToEnd({ animated: true });
+          }}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+type PartProps = { entry: ReturnType<typeof useIngredientEntry>; onStart: () => void };
+
+/** The ingredients as rows. */
+function Rows({ entry, onStart }: PartProps) {
+  const { lines, open, setOpen, retype } = entry;
+  return (
+    <>
+      {lines.map((line, i) => (
+        <View
+          key={i}
+          className="flex-row items-center border-b border-background-subtle"
+          style={{ height: ROW }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Retype ${line.name}`}
+            onPress={() => {
+              onStart();
+              retype(i);
+            }}
+            className="h-full flex-1 justify-center">
+            <Text numberOfLines={1}>{capital(line.name)}</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Amount of ${line.name}, ${amount(line) || 'as needed'}`}
+            accessibilityState={{ expanded: open === i }}
+            onPress={() => {
+              haptic('select');
+              onStart();
+              setOpen(open === i ? null : i);
+            }}
+            className="h-full min-w-11 items-end justify-center pl-3">
+            {asks(line) || open === i ? (
+              <View className="rounded-full border border-secondary-subtle bg-secondary px-2.5 py-1">
+                <Text variant="label">
+                  {asks(line) ? 'Pick a unit' : amount(line) || 'As needed'}
+                </Text>
+              </View>
+            ) : (
+              <Text variant="label" tone={line.qty === null ? 'subtle' : 'text'}>
+                {amount(line) || 'As needed'}
+              </Text>
+            )}
+          </Pressable>
+        </View>
+      ))}
+    </>
+  );
+}
+
+/** Adds an ingredient; or, for the row that's open, asks for its unit or changes its amount. */
+function AddField({ entry, onStart }: PartProps) {
+  const { lines, typed, setTyped, open, setOpen, add, save, drop, retype, field } = entry;
   const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
   const opened = open === null ? undefined : lines[open];
   const units = opened ? asks(opened) : null;
   const changing = opened && !units;
   const draft = parseIngredient(typed);
-
   const count = lines.length;
-  useEffect(() => {
-    if (open === null) scroll.current?.scrollToEnd({ animated: true });
-    else scroll.current?.scrollTo({ y: open * ROW, animated: true });
-  }, [open, count]);
-
   const change = (patch: Partial<Line>) =>
     save(lines.map((l, i) => (i === open ? { ...l, ...patch } : l)));
-  const drop = (at: number) => save(lines.filter((_, i) => i !== at));
-  /** Back into the field as text. */
-  const retype = (at: number) => {
-    if (typed.trim()) return;
-    setTyped(ingredientLine(lines[at]));
-    drop(at);
-    setOpen(null);
-    setTimeout(() => field.current?.focus(), 0);
-  };
 
   return (
-    <View
-      className="shrink border-t border-background-subtle"
-      // Room for the field (or the amount editor) and a row or two, whatever else is on screen.
-      style={{ minHeight: ROW * (1 + (opened ? 2 : Math.min(count, 2))) }}>
-      <ScrollView
-        ref={scroll}
-        className="grow-0"
-        keyboardShouldPersistTaps="always"
-        showsVerticalScrollIndicator={false}>
-        {lines.map((line, i) => (
-          <View
-            key={i}
-            className="flex-row items-center border-b border-background-subtle"
-            style={{ height: ROW }}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Retype ${line.name}`}
-              onPress={() => retype(i)}
-              className="h-full flex-1 justify-center">
-              <Text numberOfLines={1}>{capital(line.name)}</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Amount of ${line.name}, ${amount(line) || 'as needed'}`}
-              accessibilityState={{ expanded: open === i }}
-              onPress={() => {
-                haptic('select');
-                onStart();
-                setOpen(open === i ? null : i);
-              }}
-              className="h-full min-w-11 items-end justify-center pl-3">
-              {asks(line) || open === i ? (
-                <View className="rounded-full border border-secondary-subtle bg-secondary px-2.5 py-1">
-                  <Text variant="label">
-                    {asks(line) ? 'Pick a unit' : amount(line) || 'As needed'}
-                  </Text>
-                </View>
-              ) : (
-                <Text variant="label" tone={line.qty === null ? 'subtle' : 'text'}>
-                  {amount(line) || 'As needed'}
-                </Text>
-              )}
-            </Pressable>
-          </View>
-        ))}
-      </ScrollView>
-
+    <>
       {opened && units ? (
         <Chips>
           {units.map((unit) => (
@@ -228,7 +324,7 @@ export function IngredientList({
           ) : null}
         </View>
       )}
-    </View>
+    </>
   );
 }
 

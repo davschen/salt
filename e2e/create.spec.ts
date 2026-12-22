@@ -53,10 +53,13 @@ test('create: ingredients sort into rows that scroll, and the video keeps its he
   await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
   await page.getByLabel('Describe Intro').click();
   await page.getByRole('checkbox', { name: 'Video has an introduction' }).click();
+  await page
+    .getByLabel('Describe Step 1')
+    .fill('Bring a big pot of well salted water to the boil and cook the pasta until just firm.');
   const field = page.getByLabel('Add an ingredient');
   await field.fill('1 1/2 cups flour\n2 eggs\neel, 4\nsalt\npepper\noil\nlemon');
   const video = await page.getByRole('button', { name: 'Play or pause' }).boundingBox();
-  expect(video!.height).toBeGreaterThanOrEqual(540 * 0.2 - 1);
+  expect(video!.height).toBeGreaterThanOrEqual(540 * 0.25 - 1);
   await expect(page.getByRole('button', { name: 'Done' })).toBeInViewport({ ratio: 1 });
   await expect(field).toBeInViewport({ ratio: 1 });
   await check(page, info, 'create-ingredients', errors, { background: false });
