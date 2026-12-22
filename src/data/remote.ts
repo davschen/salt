@@ -279,7 +279,7 @@ export async function addComment(input: { recipeId: string; name: string; text: 
 
 /**
  * Streams a video file from the phone straight to Mux (any size, never held in memory),
- * reporting progress from 0 to 1. Resolves with the upload's id, for `publishRecipe`.
+ * reporting progress from 0 to 1. Resolves with the upload's id, for `attachVideo`.
  */
 export function uploadVideo(
   uri: string,
@@ -304,10 +304,7 @@ export function uploadVideo(
   })();
 }
 
-/**
- * Publishes the recipe, then streams its video from the phone straight to Mux (no size limit, no
- * copy in memory) and links it. If the video can't be linked, the recipe is removed again.
- */
+/** Saves a new recipe with its chapters. Its video is linked by `attachVideo` once uploaded. */
 export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
   const uid = await myId();
   const { id } = must(
@@ -326,17 +323,18 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
       .select('id')
       .single(),
   ) as { id: string };
-  must(
-    await db()
-      .from('chapters')
-      .insert(input.chapters.map((c, position) => ({ recipe_id: id, position, ...c }))),
-  );
-  // A finished upload is linked now; one still running is linked by `attachVideo` when it lands.
-  if (input.uploadId) await video({ action: 'attach', recipeId: id, uploadId: input.uploadId });
+  const { error } = await db()
+    .from('chapters')
+    .insert(input.chapters.map((c, position) => ({ recipe_id: id, position, ...c })));
+  if (error) {
+    // Half a recipe is no recipe: take it back, so trying again doesn't leave two.
+    await deleteRecipe(id).catch(() => undefined);
+    throw error;
+  }
   return getRecipe(id);
 }
 
-/** Links a finished upload to your recipe (for videos still uploading when you published). */
+/** Links a finished upload to your recipe. */
 export async function attachVideo(recipeId: string, uploadId: string) {
   await video({ action: 'attach', recipeId, uploadId });
 }

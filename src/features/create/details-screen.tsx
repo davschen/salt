@@ -13,15 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
-import {
-  errorText,
-  finishUpload,
-  logEvent,
-  notifySubscribers,
-  useCreator,
-  useMe,
-  usePublish,
-} from '@/data';
+import { errorText, logEvent, notifySubscribers, publishPost, useCreator, useMe } from '@/data';
 import {
   Button,
   ChapterBar,
@@ -36,7 +28,6 @@ import {
 } from '@/ui';
 
 import { chapterAt, chapters as toChapters } from '@/lib/chapters';
-import { parseIngredients } from '@/lib/ingredients';
 import { useClip } from '@/lib/use-clip';
 
 import { handOffUpload, useDraft } from './draft-store';
@@ -60,18 +51,18 @@ export function DetailsScreen() {
   const payoutsReady = useMe((m) => m.payoutsReady);
   const setUpPayouts = useMe((m) => m.setUpPayouts);
   const clip = useClip(draft.clip, { loop: true, autoplay: true, muted: true });
-  const publish = usePublish();
   const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
   const [why, setWhy] = useState('');
   const [payoutsSheet, setPayoutsSheet] = useState(false);
   const [payoutsBusy, setPayoutsBusy] = useState(false);
   const myId = useMe((m) => m.id);
+  const myName = useMe((m) => m.name);
+  const signedIn = useMe((m) => m.signedIn);
   const { data: mine } = useCreator(myId);
   // "Email this to my subscribers": only with subscribers; starts at your saved default.
   const canEmail = (mine?.subscribers ?? 0) > 0;
   const [emailChoice, setEmailChoice] = useState<boolean | null>(null);
   const email = canEmail && (emailChoice ?? mine?.emailOnPublish ?? true);
-  // Publish waits here while the video finishes uploading.
 
   if (!draft.clip) return null;
   const media = draft.clip;
@@ -80,21 +71,23 @@ export function DetailsScreen() {
   const paid = draft.access === 'paid';
   const reason = publishReason(draft.title, paid, payoutsReady);
 
-  const submit = async () => {
+  const submit = () => {
     if (reason) {
       setWhy(reason);
       if (reason === 'Set up payouts first') setPayoutsSheet(true);
       return;
     }
-    let published;
-    // Publish at once. A finished upload is linked now; one still running finishes in the
-    // background, and until then the recipe shows (to you) as a small, faded post with its
-    // progress.
-    const finished = useDraft.getState().upload?.id ?? undefined;
-    try {
-      setWhy('');
-      published = await publish.mutateAsync({
-        uploadId: finished,
+    if (!signedIn) {
+      setWhy('Sign in to publish');
+      router.push('/sign-in');
+      return;
+    }
+    // Straight to Home, which scrolls to the new post; saving and uploading go on behind it.
+    publishPost({
+      creator: mine ?? { id: myId, name: myName, bio: '', price: 0, subscribers: 0 },
+      upload: handOffUpload(),
+      preview: draft.preview,
+      input: {
         title: draft.title,
         // No description field: the intro's sentence (if any) says what the recipe is.
         description:
@@ -106,31 +99,28 @@ export function DetailsScreen() {
         chapters: list.map((c) => ({
           start: c.start,
           text: draft.text[c.key] ?? '',
-          ingredients: parseIngredients(draft.ingredients[c.key] ?? ''),
+          // An intro has none (its step may have had some before it became the intro).
+          ingredients:
+            c.name === 'Intro'
+              ? []
+              : (draft.ingredients[c.key] ?? []).map(({ qty, unit, name }) => ({
+                  qty,
+                  unit,
+                  name,
+                })),
         })),
-      });
-    } catch (e) {
-      logEvent('error', 'publish', errorText(e));
-      const signedOut = e instanceof Error && e.message === 'Sign in first';
-      setWhy(
-        signedOut ? 'Sign in to publish' : "Couldn't publish. Check your connection and try again.",
-      );
-      if (signedOut) router.push('/sign-in');
-      return;
-    }
-    if (email) {
-      // Sent by the server, once per recipe; a failure doesn't hold up publishing.
-      notifySubscribers(published.id).catch((e: unknown) =>
-        logEvent('error', 'notify', errorText(e)),
-      );
-    }
-    const running = finished ? null : handOffUpload();
-    if (running) finishUpload(published.id, running.uri, running.done, running.listen);
-    draft.reset();
+      },
+      // Subscribers hear once there's a video to watch. Sent by the server, once per recipe.
+      onLive: email
+        ? (id) =>
+            void notifySubscribers(id).catch((e: unknown) =>
+              logEvent('error', 'notify', errorText(e)),
+            )
+        : undefined,
+    });
     haptic('success');
-    // Land on Home: a finished recipe opens playing; one still uploading shows in the feed.
     router.dismissTo('/');
-    if (!running) router.push(`/recipe/${published.id}`);
+    draft.reset();
   };
 
   const input = 'font-body text-body text-text';
@@ -272,7 +262,6 @@ export function DetailsScreen() {
         ) : null}
         <Button
           label="Publish"
-          loading={publish.isPending}
           size="lg"
           disabled={Boolean(reason)}
           onPressDisabled={submit}

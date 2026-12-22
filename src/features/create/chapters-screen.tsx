@@ -1,7 +1,7 @@
 import { VideoView } from 'expo-video';
 import { Stack, useRouter } from 'expo-router';
 import { Play, Scissors } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   LayoutAnimation,
@@ -29,11 +29,14 @@ import {
 import { useClip } from '@/lib/use-clip';
 import { useDraft } from './draft-store';
 import { FRAME_STEP, Filmstrip } from './filmstrip';
+import { IngredientList, useIngredientEntry } from './ingredient-list';
 import { PreparingSkeleton, UploadBar } from './upload-status';
 import { useFrames } from './use-frames';
 
-/** The video card's least height while describing, as a share of the screen's. */
+/** The video card's least height, as a share of the screen's: while describing, and while adding
+ * ingredients (which need room for a couple of rows above the keyboard). */
 const DESCRIBE_VIDEO = 0.26;
+const LISTING_VIDEO = 0.2;
 
 /**
  * New recipe, step 2: one pass through the video. Split cuts a new chapter at the playhead and
@@ -47,12 +50,25 @@ export function ChaptersScreen() {
   const draft = useDraft();
   const clip = useClip(draft.clip);
   const { frames, note: framesNote } = useFrames(clip.player, clip.duration, FRAME_STEP);
+  // The middle frame (as the server's cover) stands in for the video while it uploads.
+  useEffect(() => {
+    const middle = frames[Math.floor(frames.length / 2)];
+    if (middle) useDraft.setState({ preview: middle.image });
+  }, [frames]);
   const list = toChapters(draft.marks, clip.duration, draft.intro);
   const current = chapterAt(list, clip.time);
   const [editing, setEditing] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [why, setWhy] = useState('');
   const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
+
+  // The ingredients of the step being described (an intro has none).
+  const [listing, setListing] = useState(false);
+  const step = editing === null ? undefined : list[editing];
+  const hasIngredients = step !== undefined && step.name !== 'Intro';
+  const entry = useIngredientEntry((step && draft.ingredients[step.key]) || [], (lines) => {
+    if (step) draft.listIngredients(step.start, lines);
+  });
 
   if (!draft.clip) return draft.preparing ? <PreparingSkeleton /> : null;
 
@@ -66,7 +82,16 @@ export function ChaptersScreen() {
   const compose = (index: number | null) => {
     LayoutAnimation.configureNext(LayoutAnimation.create(280, 'easeInEaseOut', 'opacity'));
     setEditing(index);
+    setListing(false);
   };
+
+  /** Leaves the step being described, unless an ingredient still needs something. */
+  const leave = (go: () => void) => () => {
+    const missing = hasIngredients ? entry.settle() : '';
+    if (missing) say(missing);
+    else go();
+  };
+  const unsettled = hasIngredients && entry.unsettled;
 
   // Describing plays the video on: from the chapter's start if it isn't already playing there.
   const edit = (index: number) => {
@@ -126,7 +151,10 @@ export function ChaptersScreen() {
           style={
             editing === null
               ? undefined
-              : { marginTop: insets.top + 12, minHeight: height * DESCRIBE_VIDEO }
+              : {
+                  marginTop: insets.top + 12,
+                  minHeight: height * (listing ? LISTING_VIDEO : DESCRIBE_VIDEO),
+                }
           }>
           <View
             className={
@@ -241,8 +269,8 @@ export function ChaptersScreen() {
             </View>
           </View>
         ) : (
-          // Gives way to the video: past the room left, each field scrolls inside itself (and
-          // follows the cursor) instead of growing.
+          // Gives way to the video: past the room left, the description and the ingredients scroll
+          // inside themselves instead of growing.
           <View className="shrink gap-2 bg-background px-5 pb-3">
             <View className="flex-row items-center justify-between gap-3">
               <Text variant="label" tone="muted">
@@ -258,35 +286,47 @@ export function ChaptersScreen() {
             </View>
             <TextInput
               autoFocus
+              onFocus={() => setListing(false)}
               multiline
               value={draft.text[list[editing].key] ?? ''}
               onChangeText={(v) => draft.describe(list[editing].start, v)}
               placeholder={askFor(list[editing])}
               placeholderTextColor={placeholder}
-              // As big as the step text in cook-along mode.
-              className="max-h-30 min-h-15 shrink font-heading text-heading text-text"
+              // As big as the step text in cook-along mode; one line while adding ingredients.
+              className={`font-heading text-heading text-text ${listing ? 'h-8 shrink-0' : 'max-h-30 min-h-15 shrink'}`}
             />
-            {list[editing].name === 'Intro' ? null : (
-              <TextInput
-                multiline
-                value={draft.ingredients[list[editing].key] ?? ''}
-                onChangeText={(v) => draft.listIngredients(list[editing].start, v)}
-                placeholder="Ingredients for this step, one per line (optional)"
-                placeholderTextColor={placeholder}
-                className="min-h-11 shrink border-t border-background-subtle pt-2 font-body text-body text-text"
-              />
-            )}
+            {hasIngredients ? (
+              <IngredientList entry={entry} onStart={() => setListing(true)} />
+            ) : null}
             <View className="flex-row items-center gap-2">
               <Text variant="caption" tone="subtle" className="flex-1 tabular-nums">
                 {timecode(clip.time)} / {timecode(clip.duration)}
               </Text>
               {/* Split while describing too: cut at the playhead and describe what's due. */}
-              <Button label="Split" size="sm" variant="secondary" icon={Scissors} onPress={split} />
+              <Button
+                label="Split"
+                size="sm"
+                variant="secondary"
+                icon={Scissors}
+                onPress={leave(split)}
+              />
               {/* Next while a chapter up to the last split still needs words; then Done. */}
               {following >= 0 ? (
-                <Button label="Next" size="sm" onPress={() => compose(following)} />
+                <Button
+                  label="Next"
+                  size="sm"
+                  disabled={unsettled}
+                  onPressDisabled={leave(() => {})}
+                  onPress={leave(() => compose(following))}
+                />
               ) : (
-                <Button label="Done" size="sm" onPress={() => compose(null)} />
+                <Button
+                  label="Done"
+                  size="sm"
+                  disabled={unsettled}
+                  onPressDisabled={leave(() => {})}
+                  onPress={leave(() => compose(null))}
+                />
               )}
             </View>
           </View>

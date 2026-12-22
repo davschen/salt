@@ -1,9 +1,9 @@
 import { useSignedIn } from '@/lib/use-signed-in';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, SectionList, useWindowDimensions, View } from 'react-native';
 
-import { useFeed, type Recipe } from '@/data';
+import { jumped, useFeed, usePendingUploads, type Recipe } from '@/data';
 import { goToGallery } from '@/lib/tab-motion';
 import { Skeleton } from '@/ui';
 
@@ -40,10 +40,21 @@ export function HomeScreen() {
 
   const guard = useSignedIn();
   const newRecipe = guard(() => goToGallery(router));
+  // Your posts the server's list doesn't have yet lead "New on salt".
+  const byRecipe = usePendingUploads((s) => s.byRecipe);
+  const listed = new Set(data ? [...data.picks, ...data.latest].map((r) => r.id) : []);
+  const posting = Object.values(byRecipe)
+    .map((post) => post.recipe)
+    .filter((r) => !listed.has(r.id))
+    .reverse();
   const sections = data
     ? [
         { title: 'Salt picks', subtitle: 'Chosen by us this week', data: data.picks },
-        { title: 'New on salt', subtitle: 'Fresh from creators', data: data.latest },
+        {
+          title: 'New on salt',
+          subtitle: 'Fresh from creators',
+          data: [...posting, ...data.latest],
+        },
       ].filter((s) => s.data.length > 0)
     : [];
   // Each section's top in the scrolled content: the heads and cards before it (cards not yet
@@ -63,6 +74,36 @@ export function HomeScreen() {
     for (const r of section.data) y += heights[r.id] ?? width * 1.25 + 190;
   }
 
+  // Just published: scroll to the post, its top right under the pinned banner. The list only
+  // knows the height of cards it has drawn, so this repeats as they're measured, until all the
+  // cards above are (or you scroll yourself).
+  const list = useRef<SectionList<Recipe, { title: string; subtitle: string }>>(null);
+  const jumpTo = usePendingUploads((s) => s.jumpTo);
+  const target = sections.findIndex((s) => s.data.some((r) => r.id === jumpTo));
+  const before = target < 0 ? [] : sections.slice(0, target).flatMap((s) => s.data);
+  const own = target < 0 ? [] : sections[target].data;
+  const above = own.slice(
+    0,
+    own.findIndex((r) => r.id === jumpTo),
+  );
+  const jumpY =
+    target < 0
+      ? null
+      : above.reduce(
+          (sum, r) => sum + (heights[r.id] ?? 0),
+          spots[target].top + spots[target].height - BANNER,
+        );
+  const settled =
+    target >= 0 && jumpTo !== null && [...before, ...above].every((r) => heights[r.id]);
+  const [contentHeight, setContentHeight] = useState(0);
+  useEffect(() => {
+    if (jumpY === null) return;
+    list.current?.getScrollResponder()?.scrollTo({ y: jumpY, animated: false });
+    if (!settled) return;
+    const done = setTimeout(jumped, 600);
+    return () => clearTimeout(done);
+  }, [jumpY, settled, contentHeight]);
+
   // The cards mostly on screen (their videos play; the rest wait). One unchanging callback for
   // the list, so it lives in state.
   const [onScreen, setOnScreen] = useState<string[]>([]);
@@ -78,6 +119,9 @@ export function HomeScreen() {
       {data ? null : <FeedSkeleton />}
       <View className="flex-1" style={data ? undefined : { display: 'none' }}>
         <List
+          ref={list}
+          onContentSizeChange={(_w, h) => setContentHeight(h)}
+          onScrollBeginDrag={jumped}
           sections={sections}
           keyExtractor={(r) => r.id}
           stickySectionHeadersEnabled={false}

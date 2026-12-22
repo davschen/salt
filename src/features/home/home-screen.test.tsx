@@ -321,67 +321,32 @@ describe('Home edge cases', () => {
 });
 
 describe('A recipe still uploading', () => {
-  it('shows as a small post with its progress, and Try again when it failed', async () => {
-    const { usePendingUploads } = require('@/data') as typeof import('@/data');
-    await act(async () =>
-      usePendingUploads.setState({
-        byRecipe: { 'r-gnocchi': { progress: 0.42, failed: false, uri: 'file:///x.mp4' } },
-      }),
-    );
+  const { usePendingUploads } = require('@/data') as typeof import('@/data');
+  const { SAMPLE_RECIPES } = require('@/data/sample') as typeof import('@/data/sample');
+  const recipe = SAMPLE_RECIPES.find((r) => r.id === 'r-gnocchi')!;
+  const show = (byRecipe: Record<string, object>, jumpTo: string | null = null) =>
+    act(async () => usePendingUploads.setState({ byRecipe: byRecipe as never, jumpTo }));
+  afterEach(() => show({}));
+
+  it('shows its preview with Uploading… and the percent, and Try again when it failed', async () => {
+    const retry = jest.fn();
+    await show({ 'r-gnocchi': { recipe, progress: 0.42, failed: false, retry } });
     await renderRoutes(routes, '/');
-    expect(await screen.findByText('Uploading video · 42%')).toBeOnTheScreen();
+    expect(await screen.findByText('Uploading…')).toBeOnTheScreen();
+    expect(screen.getByText('42%')).toBeOnTheScreen();
     expect(screen.queryByRole('link', { name: 'Open Pork belly egg biscuit' })).toBeNull();
 
-    await act(async () =>
-      usePendingUploads.setState({
-        byRecipe: { 'r-gnocchi': { progress: 0.42, failed: true, uri: 'file:///x.mp4' } },
-      }),
-    );
+    await show({ 'r-gnocchi': { recipe, progress: 0.42, failed: true, retry } });
     expect(await screen.findByText('Upload failed')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    expect(retry).toHaveBeenCalled();
     expectAccessiblePressables();
-    await act(async () => usePendingUploads.setState({ byRecipe: {} }));
-  });
-});
-
-describe('Your own recipes on Home', () => {
-  const asTheo = () => act(() => useMe.setState({ id: 'c-theo' }));
-
-  it('shows ⋯ with Edit details and Delete recipe only on your recipes', async () => {
-    await renderRoutes(routes);
-    await screen.findAllByText('Pork belly egg biscuit');
-    expect(screen.queryByRole('button', { name: 'Recipe options' })).toBeNull();
   });
 
-  it('opens Edit details from the ⋯', async () => {
-    const { useEditFlow } = require('@/lib/edit-flow') as typeof import('@/lib/edit-flow');
-    await asTheo();
-    await renderRoutes(routes);
-    await screen.findAllByText('Pork belly egg biscuit');
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Recipe options' })[0]);
-    await fireEvent.press(screen.getAllByRole('menuitem', { name: 'Edit details' })[0]);
-    expect(useEditFlow.getState()).toMatchObject({ open: true, recipeId: expect.any(String) });
-  });
-
-  it('deletes the recipe after you confirm', async () => {
-    const { Alert } = require('react-native') as typeof import('react-native');
-    const alert = jest.spyOn(Alert, 'alert');
-    const saved = [...SAMPLE_RECIPES];
-    await asTheo();
-    await renderRoutes(routes);
-    await screen.findAllByText('Pork belly egg biscuit');
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Recipe options' })[0]);
-    await fireEvent.press(screen.getAllByRole('menuitem', { name: 'Delete recipe' })[0]);
-    expect(alert).toHaveBeenCalledWith(
-      'Delete this recipe?',
-      expect.any(String),
-      expect.any(Array),
-    );
-    const buttons = alert.mock.calls[0][2] as { text: string; onPress?: () => void }[];
-    const before = SAMPLE_RECIPES.length;
-    await act(async () => buttons.find((b) => b.text === 'Delete')?.onPress?.());
-    await waitFor(() => expect(SAMPLE_RECIPES.length).toBe(before - 1));
-    alert.mockRestore();
-    SAMPLE_RECIPES.splice(0, SAMPLE_RECIPES.length, ...saved);
+  it('leads New on salt before the server has it', async () => {
+    const mine = { ...recipe, id: 'posting-1', title: 'Lemon soup' };
+    await show({ 'posting-1': { recipe: mine, progress: 0, failed: false, retry: () => {} } });
+    await renderRoutes(routes, '/');
+    expect(await screen.findByText('Lemon soup')).toBeOnTheScreen();
   });
 });

@@ -5,7 +5,7 @@ import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/rea
 import { router } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { useMe } from '@/data';
+import { useMe, usePendingUploads } from '@/data';
 import * as data from '@/data/recipes';
 import { ME } from '@/data/sample';
 
@@ -55,6 +55,7 @@ const start = (clip = { duration: 120, hue: 0 }) => useDraft.getState().start(cl
 
 beforeEach(() => {
   resetMe();
+  usePendingUploads.setState({ byRecipe: {}, jumpTo: null });
   useDraft.getState().reset();
 });
 
@@ -131,19 +132,49 @@ describe('New recipe flow', () => {
     await renderRoutes(routes, '/create/chapters');
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Describe Intro' }));
-    expect(
-      screen.queryByPlaceholderText('Ingredients for this step, one per line (optional)'),
-    ).toBeNull();
+    expect(screen.queryByLabelText('Add an ingredient')).toBeNull();
     await act(() => useDraft.getState().describe(0, 'Biscuits for breakfast'));
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
 
     await fireEvent.press(screen.getByRole('button', { name: 'Step 1' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Describe Step 1' }));
-    const ingredients = screen.getByPlaceholderText(
-      'Ingredients for this step, one per line (optional)',
-    );
-    await fireEvent.changeText(ingredients, '2 eggs\n1 tsp salt');
-    expect(useDraft.getState().ingredients['50.00']).toBe('2 eggs\n1 tsp salt');
+    const field = screen.getByLabelText('Add an ingredient');
+    const saved = () => useDraft.getState().ingredients['50.00'];
+
+    // Return sorts the line into a row; pasted lines become a row each.
+    await fireEvent.changeText(field, '1 1/2 cups flour');
+    expect(screen.getByText('1½ cups')).toBeOnTheScreen();
+    await fireEvent(field, 'submitEditing');
+    await fireEvent.changeText(field, '2 eggs\nSalt to taste');
+    expect(saved()).toEqual([
+      { qty: 1.5, unit: 'cup', name: 'flour' },
+      { qty: 2, unit: '', name: 'eggs' },
+      { qty: null, unit: '', name: 'Salt' },
+    ]);
+    expect(screen.getByText('As needed')).toBeOnTheScreen();
+
+    // A number that can't stand alone asks for its unit before Done, even if not returned yet.
+    await fireEvent.changeText(field, '2 pasta');
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByText('Pick a unit for pasta')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Done' })).toBeDisabled();
+    await fireEvent.press(screen.getByRole('button', { name: 'cups' }));
+    expect(saved()[3]).toEqual({ qty: 2, unit: 'cup', name: 'pasta' });
+
+    // Tap an amount to change it, a name to retype the line.
+    await fireEvent.press(screen.getByRole('button', { name: 'Amount of eggs, 2' }));
+    await fireEvent.changeText(screen.getByLabelText('How much eggs'), '3');
+    expect(saved()[1].qty).toBe(3);
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove eggs' }));
+    expect(saved()).toHaveLength(3);
+    await fireEvent.press(screen.getByRole('button', { name: 'Retype pasta' }));
+    expect(screen.getByDisplayValue('2 cups pasta')).toBeOnTheScreen();
+    expectAccessiblePressables();
+
+    // Done keeps the line still being typed.
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(saved()).toHaveLength(3);
+    expect(screen.queryByLabelText('Add an ingredient')).toBeNull();
   });
 
   it('starts with the first chapter without words, and Next walks through them', async () => {
@@ -220,7 +251,7 @@ describe('New recipe flow', () => {
           '0.00': 'Whisk everything together.',
           '20.00': 'Simmer until glossy.',
         },
-        ingredients: { '20.00': '2 eggs\n1½ tsp salt' },
+        ingredients: { '20.00': [{ qty: 2, unit: '', name: 'eggs' }] },
         access: 'free',
       }),
     );
@@ -228,15 +259,15 @@ describe('New recipe flow', () => {
     await screen.findByText('Title *');
 
     await userEvent.setup().press(screen.getByRole('button', { name: 'Publish' }));
-    await waitFor(() => expect(view.getPathname()).toMatch(/^\/recipe\/r-/));
+    // Home at once, with the post there while it's saved; then it opens like any recipe.
+    expect(view.getPathname()).toBe('/');
     expect(await screen.findByText('Lemon soup')).toBeOnTheScreen();
-
+    await fireEvent.press(
+      await screen.findByRole('link', { name: 'Open Lemon soup' }, { timeout: 4000 }),
+    );
     // The player shows the chapter on screen; the full recipe lives in cook mode.
-    expect(screen.getAllByText('Whisk everything together.').length).toBeGreaterThan(0);
-
+    expect((await screen.findAllByText('Whisk everything together.')).length).toBeGreaterThan(0);
     await act(() => router.back());
-    expect(screen).toHavePathname('/');
-    expect(await screen.findByRole('link', { name: 'Open Lemon soup' })).toBeOnTheScreen();
     expect(screen.getByText('New on salt')).toBeOnTheScreen();
   });
 });
@@ -264,8 +295,8 @@ describe('Emailing subscribers on publish', () => {
     expect(toggle.props.value).toBe(true);
 
     await userEvent.setup().press(screen.getByRole('button', { name: 'Publish' }));
-    await waitFor(() => expect(view.getPathname()).toMatch(/^\/recipe\/r-/));
-    expect(notify).toHaveBeenCalledWith(expect.stringMatching(/^r-/));
+    expect(view.getPathname()).toBe('/');
+    await waitFor(() => expect(notify).toHaveBeenCalledWith(expect.stringMatching(/^r-/)));
   });
 
   it("doesn't email when you turn it off, or when your default is off", async () => {
@@ -277,7 +308,10 @@ describe('Emailing subscribers on publish', () => {
     const view = await renderRoutes(routes, '/create/details');
     expect((await screen.findByLabelText('Email this to my subscribers')).props.value).toBe(false);
     await userEvent.setup().press(screen.getByRole('button', { name: 'Publish' }));
-    await waitFor(() => expect(view.getPathname()).toMatch(/^\/recipe\/r-/));
+    expect(view.getPathname()).toBe('/');
+    await waitFor(() =>
+      expect(Object.keys(usePendingUploads.getState().byRecipe).length === 0).toBe(true),
+    );
     expect(notify).not.toHaveBeenCalled();
   });
 });

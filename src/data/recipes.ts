@@ -159,10 +159,7 @@ export async function addComment(input: { recipeId: string; name: string; text: 
 export type NewRecipe = Pick<
   Recipe,
   'title' | 'description' | 'access' | 'serves' | 'intro' | 'chapters' | 'media'
-> & {
-  /** The video, already uploaded with `uploadVideo` while the creator worked. */
-  uploadId?: string;
-};
+>;
 
 /** Sample only: pretends to upload over a few seconds, reporting progress from 0 to 1. */
 export function uploadVideo(

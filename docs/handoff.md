@@ -4,7 +4,7 @@ For any agent picking up this project. Read `AGENTS.md` first (rules, stack, wor
 this file, then `docs/mvp-progress.md`. Update this file at the end of every session: the current
 state, a dated line in "Session log", and the open questions.
 
-Last updated: 2026-12-14 (Grok).
+Last updated: 2026-12-22 (Claude).
 
 ## Current state
 
@@ -24,7 +24,7 @@ Recent work, newest first:
   serif titles in headers and salt colours kept.
 - New recipe: picking a video opens the chapters screen at once with a skeleton and a
   "Preparing your video" bar; the video then uploads to Mux in the background with a progress
-  bar (`uploadVideo` in `src/data`), and Publish waits for it. Describing a chapter shrinks the
+  bar (`uploadVideo` in `src/data`), and carries on after Publish (`publishPost`). Describing a chapter shrinks the
   video into a card above the field (as in the recipe-creation prototype); the description uses
   `subheading` type.
 - Film strip: one continuous track of frames cut into chapters.
@@ -44,7 +44,7 @@ reach only the owner's email until salt has a domain). Stripe sandbox account
 **Not yet verified end to end:** a real publish through Mux on the phone, a Stripe sandbox
 checkout and payout, account deletion on a real account, native headers on a real phone.
 
-**Tests.** `npm run check`: 263 Jest tests. `npm run test:e2e`: Playwright visual checks.
+**Tests.** `npm run check`: 418 Jest tests. `npm run test:e2e`: Playwright visual checks.
 Native iPhone screenshots via `[shots]` commits.
 
 ## Where things are
@@ -72,6 +72,9 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-22 (Claude): Cook mode: sound still goes off after two plays, and each new step brings it back unless you muted it yourself (turning it back on yourself still keeps it on); only the front player is heard. Closing part-way keeps your step on the phone (`features/cook/place.ts`, 48 hours, forgotten when you finish): next time it opens on that step, paused, with a native alert, Start over or Resume.
+- 2026-12-22 (Claude): Publish goes to Home at once and scrolls to the post. `publishPost` in `src/data/pending.ts` saves the recipe, waits for the upload and links the video in the background; Try again carries on from the step that failed; if chapters can't be saved the recipe is taken back. The uploading card is feed-sized: blurred middle frame, "Uploading…" and percent in a bar over a thin white strip (`ProgressBar strip`). A finished upload no longer opens the recipe; you land on Home either way. The subscriber email now goes out once the video is linked (before, it could arrive before anyone could watch).
+- 2026-12-22 (Claude): Ingredients, option A (the owner's pick): `features/create/ingredient-list.tsx`, parser in `@/lib/ingredients` (units normalised, trailing amounts, words, ranges take the larger number). The draft holds rows, not text. Differences from the prototype: the unit question and amount editor sit at the bottom where the field is, so the keyboard never hides them, and unit choices scroll sideways. While adding ingredients the description shows one line and the video may shrink to 20% of the screen. Not yet tried on a phone: return, paste and backspace with the iOS keyboard.
 - 2026-12-22 (Claude): Describing a chapter: the video card is never shorter than 26% of the screen; the description (up to 4 lines) and ingredients scroll inside themselves once the room runs out. The video starts right under the status bar (the header is hidden there) and "Video has an introduction" sits beside the chapter's name. Ingredient entry format: options in `prototypes/ingredients`, owner to pick before it's built.
 - 2026-12-22 (Claude): Film strip: chapter pieces, track and playhead are all pinned to the bottom at 48 high, so their edges line up; the playhead no longer runs into the chapter name.
 - 2026-12-22 (Claude): Creation tweaks: the video keeps playing while you describe a chapter (from that chapter's start if needed); tapping it toggles play; Split (with the timecode) is in the composer too. Film strip: a full-width track behind it, chapters as separate rounded pieces 4 apart, selection outlined over the whole piece. Details: no description field (the published description is the intro's sentence), tapping the preview toggles play, the title's return key says Done, and dragging down on the page pulls the keyboard down (`keyboardDismissMode="interactive"`).

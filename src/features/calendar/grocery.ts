@@ -4,6 +4,8 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { addDays, type Recipe } from '@/data';
 
+import { unitLabel } from '@/lib/ingredients';
+
 import type { Planned } from './entries';
 
 export type Window = 'today' | 'three' | 'week';
@@ -32,7 +34,7 @@ export function groceries(planned: Planned[], from: string, days: number): Item[
     for (const ing of e.recipe.chapters.flatMap((c) => c.ingredients)) {
       const name = ing.name.trim();
       if (!name) continue;
-      const key = `${name.toLowerCase()}|${ing.unit.toLowerCase()}|${ing.qty === null ? '-' : '#'}`;
+      const key = `${name.toLowerCase()}|${unitLabel(ing.unit, 1)}|${ing.qty === null ? '-' : '#'}`;
       const item = items.get(key);
       if (!item) {
         items.set(key, { key, name, qty: ing.qty, unit: ing.unit, recipes: [e.recipe] });

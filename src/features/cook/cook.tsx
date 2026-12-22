@@ -4,8 +4,8 @@ import { VideoView } from 'expo-video';
 import { Camera, FileText, Volume2, VolumeX, X } from 'lucide-react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState } from 'react';
-import { Animated, Pressable, ScrollView, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Alert, Animated, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMarkCooked, useMe, type Recipe } from '@/data';
@@ -28,6 +28,7 @@ import {
   useReducedMotion,
 } from '@/ui';
 
+import { placeIn, usePlaces } from './place';
 import { RecipeSheet } from './recipe-sheet';
 
 /** The video's two players take turns, so a step change can crossfade between them. */
@@ -42,7 +43,6 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const insets = useSafeAreaInsets();
   const markCooked = useMarkCooked();
   const me = useMe();
-  const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
   const [reading, setReading] = useState(false);
   // Hands are messy: the screen stays on while cooking.
@@ -56,28 +56,45 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   // Steps only; a recipe that is all intro cooks as one step.
   const steps = recipe.intro && list.length > 1 ? list.slice(1) : list;
   const lastStep = steps.length - 1;
+  // Closed part-way last time: it opens on that step, waiting, and asks (below).
+  const [resumeAt] = useState(() => placeIn(recipe.id, steps.length));
+  const [step, setStep] = useState(resumeAt);
+  const { keep, forget } = usePlaces.getState();
   const rangeOf = (i: number): [number, number] => [steps[i].start, steps[i].end];
 
   // Two players over the same video. The front one loops the current step; the back one waits,
   // paused, at the next step, so Next crossfades at once (Back waits a beat for its seek).
-  const [slots, setSlots] = useState({ a: 0, b: Math.min(1, lastStep), front: 'a' as Slot });
+  const [slots, setSlots] = useState({
+    a: resumeAt,
+    b: Math.min(resumeAt + 1, lastStep),
+    front: 'a' as Slot,
+  });
   const [muted, setMuted] = useState(false);
+  // You muted it yourself: new steps stay silent too.
+  const [silenced, setSilenced] = useState(false);
   // You turned the sound back on: it stays on.
   const [keepSound, setKeepSound] = useState(false);
-  const clipA = useClip(recipe.media, { autoplay: true, range: rangeOf(slots.a), muted });
-  const clipB = useClip(recipe.media, { range: rangeOf(slots.b), muted });
+  // Only the front player is heard, so a step fading out doesn't talk over the next.
+  const clipA = useClip(recipe.media, {
+    autoplay: resumeAt === 0,
+    range: rangeOf(slots.a),
+    muted: muted || slots.front !== 'a',
+  });
+  const clipB = useClip(recipe.media, {
+    range: rangeOf(slots.b),
+    muted: muted || slots.front !== 'b',
+  });
   const front = slots.front === 'a' ? clipA : clipB;
   const back = slots.front === 'a' ? clipB : clipA;
   // 0 shows player a, 1 shows player b (it sits on top).
   const [fade] = useState(() => new Animated.Value(0));
   const still = useReducedMotion();
 
-  // After two plays of a step the sound goes off by itself (the mute button shows it).
-  if (!keepSound && !muted && front.loops >= 2) setMuted(true);
+  // After two plays of a step the sound goes off by itself (the mute button shows it); the next
+  // step brings it back. `heard`: plays this player had already counted when the step began.
+  const [heard, setHeard] = useState(0);
+  if (!keepSound && !muted && front.loops - heard >= 2) setMuted(true);
 
-  // Next and Back: the video crossfades to the new step; the words blur, fade and slide out
-  // sideways, then the new ones slide in from the other side (from the right for Next).
-  // Reduce Motion just swaps them.
   // Next and Back: the video crossfades to the new step while the words swap (see Swap).
   const go = (to: number) => {
     if (to === step) return;
@@ -85,6 +102,10 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     const next: Slot = slots.front === 'a' ? 'b' : 'a';
     // The other player becomes the front at once (a quick second tap just turns back again).
     setStep(to);
+    if (to > 0) keep(recipe.id, to);
+    else forget(recipe.id);
+    if (!silenced) setMuted(false);
+    setHeard(slots[next] === to ? back.loops : 0);
     setSlots((s) => ({ ...s, [next]: to, front: next }));
     // Always from the very start of the step, wherever that player last stopped.
     back.seek(steps[to].start);
@@ -110,6 +131,16 @@ export function Cook({ recipe }: { recipe: Recipe }) {
       }).start(settle);
   };
   const last = step === lastStep;
+
+  useEffect(() => {
+    if (!resumeAt) return;
+    Alert.alert(`Pick up at step ${resumeAt + 1}?`, 'You stopped there last time.', [
+      { text: 'Start over', onPress: () => go(0) },
+      { text: 'Resume', isPreferred: true, onPress: () => front.play() },
+    ]);
+    // Asked once, as it opens; nothing else can be tapped until it's answered.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const finish = (photo: boolean) => {
     markCooked.mutate({ recipeId: recipe.id, name: me.name, photo });
@@ -208,6 +239,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                     haptic="select"
                     onPress={() => {
                       setKeepSound(muted);
+                      setSilenced(!muted);
                       setMuted(!muted);
                     }}
                   />
@@ -276,7 +308,11 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                   label={last ? 'Done' : 'Next step'}
                   haptic={last ? 'success' : 'commit'}
                   className="flex-1"
-                  onPress={() => (last ? setDone(true) : go(step + 1))}
+                  onPress={() => {
+                    if (!last) return go(step + 1);
+                    forget(recipe.id);
+                    setDone(true);
+                  }}
                 />
               </View>
             </>

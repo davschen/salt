@@ -1,10 +1,12 @@
 import { create } from 'zustand';
 
-import { errorText, logEvent, uploadVideo, type Access } from '@/data';
+import { errorText, logEvent, uploadVideo, type Access, type Preview } from '@/data';
 
 import { addMark, chapterKey, removeMark } from '@/lib/chapters';
 
 import type { Clip } from '@/lib/use-clip';
+
+import type { Line } from './ingredient-list';
 
 export type { Clip };
 
@@ -16,12 +18,14 @@ type Draft = {
   /** The picker is open or the phone is still preparing the picked video. */
   preparing: boolean;
   upload: Upload | null;
+  /** A frame of the video, for the blurred preview while it uploads after publishing. */
+  preview?: Preview;
   intro: boolean;
   marks: number[];
   /** Chapter descriptions keyed by chapter start (chapterKey). */
   text: Record<string, string>;
-  /** Each step's ingredients as typed, one per line, keyed the same way. */
-  ingredients: Record<string, string>;
+  /** Each step's ingredients, keyed the same way. */
+  ingredients: Record<string, Line[]>;
   title: string;
   description: string;
   serves: number;
@@ -38,7 +42,7 @@ type Actions = {
   split: (t: number) => void;
   unsplit: (index: number) => void;
   describe: (start: number, value: string) => void;
-  listIngredients: (start: number, value: string) => void;
+  listIngredients: (start: number, lines: Line[]) => void;
   setIntro: (intro: boolean) => void;
   set: (patch: Partial<Pick<Draft, 'title' | 'description' | 'serves' | 'access'>>) => void;
   reset: () => void;
@@ -48,6 +52,7 @@ const blank: Draft = {
   clip: null,
   preparing: false,
   upload: null,
+  preview: undefined,
   intro: true,
   marks: [0],
   text: {},
@@ -70,11 +75,12 @@ const stopUpload = () => {
 
 /**
  * Publishing before the upload finishes: lets the running upload carry on after the draft is
- * cleared (starting it if it isn't running). Returns the file and the upload's promise, and a
- * way to listen to its progress; null when there's nothing to upload (sample clips).
+ * cleared (starting it if it isn't running). Returns the file, how far it is, the upload's
+ * promise (settled if it has finished) and a way to listen to its progress; null when there's nothing to upload (sample clips).
  */
 export function handOffUpload(): {
   uri: string;
+  progress: number;
   done: Promise<string>;
   listen: (onProgress: (fraction: number) => void) => void;
 } | null {
@@ -85,7 +91,8 @@ export function handOffUpload(): {
   const r = running;
   if (!r) return null;
   running = null; // the next draft (or reset) mustn't stop it
-  return { uri, done: r.done, listen: (fn) => handedOff.set(r.controller, fn) };
+  const progress = useDraft.getState().upload?.progress ?? 0;
+  return { uri, progress, done: r.done, listen: (fn) => handedOff.set(r.controller, fn) };
 }
 
 export const useDraft = create<Draft & Actions>()((set, get) => ({
@@ -130,8 +137,8 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
   split: (t) => set((d) => ({ marks: addMark(d.marks, t, d.clip?.duration ?? 0) })),
   unsplit: (index) => set((d) => ({ marks: removeMark(d.marks, index) })),
   describe: (start, value) => set((d) => ({ text: { ...d.text, [chapterKey(start)]: value } })),
-  listIngredients: (start, value) =>
-    set((d) => ({ ingredients: { ...d.ingredients, [chapterKey(start)]: value } })),
+  listIngredients: (start, lines) =>
+    set((d) => ({ ingredients: { ...d.ingredients, [chapterKey(start)]: lines } })),
   setIntro: (intro) => set({ intro }),
   set: (patch) => set(patch),
   reset: () => {

@@ -8,7 +8,6 @@ export {
   usePrefetchCreator,
   useFeed,
   useMarkCooked,
-  usePublish,
   useUpdateRecipe,
   useDeleteRecipe,
   uploadVideo,
@@ -39,11 +38,12 @@ export type {
 } from './types';
 export { live } from './backend';
 export {
-  finishUpload,
-  retryUpload,
+  jumped,
+  publishPost,
   usePendingUpload,
   usePendingUploads,
   type PendingUpload,
+  type Preview,
 } from './pending';
 export { errorText, logEvent } from './log';
 export { MEALS } from './types';

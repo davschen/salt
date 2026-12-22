@@ -1,6 +1,7 @@
 /// <reference types="jest" />
 
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 import { testRouter } from 'expo-router/testing-library';
 
 import { useMe } from '@/data';
@@ -11,6 +12,7 @@ import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { Cook as CookMode } from './cook';
 import { CookScreen } from './cook-screen';
+import { usePlaces } from './place';
 
 const originalCooks = JSON.parse(JSON.stringify(SAMPLE_COOKS)) as Record<string, Cook[]>;
 const originalCounts = new Map(SAMPLE_RECIPES.map((r) => [r.id, r.cookCount]));
@@ -91,6 +93,7 @@ async function settle(ms = 1000) {
 }
 
 beforeEach(() => {
+  usePlaces.setState({ places: {} });
   resetMe();
   restoreSampleData();
 });
@@ -292,6 +295,87 @@ describe('Cook edge cases', () => {
       `/cook/${recipe.id}`,
     );
     expect(screen.getByText('Step 1 of 1')).toBeOnTheScreen();
+  });
+});
+
+describe('Sound', () => {
+  afterEach(() => jest.useRealTimers());
+  const shortSteps = () =>
+    addTempRecipe({
+      chapters: [chapter(0, 'One.'), chapter(4, 'Two.'), chapter(8, 'Three.')],
+      media: { duration: 12, hue: 0 },
+    });
+  const next = () => fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
+
+  it('goes off after two plays, and each new step brings it back', async () => {
+    jest.useFakeTimers();
+    await renderCook(shortSteps().id);
+    expect(screen.getByRole('button', { name: 'Mute' })).toBeOnTheScreen();
+    for (let i = 0; i < 90; i += 1) await settle(100);
+    expect(screen.getByRole('button', { name: 'Unmute' })).toBeOnTheScreen();
+    await next();
+    expect(screen.getByRole('button', { name: 'Mute' })).toBeOnTheScreen();
+    // Back before the crossfade ends: that step already played twice, and is heard again.
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('button', { name: 'Mute' })).toBeOnTheScreen();
+  });
+
+  it('stays off on new steps when you muted it yourself', async () => {
+    await renderCook(shortSteps().id);
+    await fireEvent.press(screen.getByRole('button', { name: 'Mute' }));
+    await next();
+    expect(screen.getByRole('button', { name: 'Unmute' })).toBeOnTheScreen();
+  });
+});
+
+describe('Picking up where you left off', () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  beforeEach(() => alert.mockClear());
+  const answer = async (text: string) => {
+    const button = alert.mock.calls[0][2]?.find((b) => b.text === text);
+    await act(async () => button?.onPress?.());
+  };
+  const open = async () => {
+    await testRouter.push('/cook/r-gnocchi');
+    await screen.findByText(/Step \d+ of \d+/);
+  };
+  const closeAtStep3 = async () => {
+    await renderRoutes({ index: () => null, 'cook/[id]': CookScreen });
+    await open();
+    expect(alert).not.toHaveBeenCalled();
+    await pressNext(1, 3);
+    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+  };
+
+  it('offers the step you closed on, and resumes there', async () => {
+    await closeAtStep3();
+    await open();
+    expect(alert).toHaveBeenCalledWith('Pick up at step 3?', expect.any(String), expect.any(Array));
+    expect(screen.getByRole('button', { name: 'Play' })).toBeOnTheScreen();
+    await answer('Resume');
+    expect(screen.getByText('Step 3 of 5')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
+  });
+
+  it('starts over when you ask, and forgets the place', async () => {
+    await closeAtStep3();
+    await open();
+    await answer('Start over');
+    expect(screen.getByText('Step 1 of 5')).toBeOnTheScreen();
+    expect(usePlaces.getState().places).toEqual({});
+  });
+
+  it('forgets the place once you finish', async () => {
+    await renderCook('r-gnocchi');
+    await cookToFinish(5, 'Done');
+    expect(usePlaces.getState().places).toEqual({});
+  });
+
+  it("doesn't ask two days later", async () => {
+    usePlaces.setState({ places: { 'r-gnocchi': { step: 2, at: Date.now() - 50 * 3_600_000 } } });
+    await renderCook('r-gnocchi');
+    expect(alert).not.toHaveBeenCalled();
+    expect(screen.getByText('Step 1 of 5')).toBeOnTheScreen();
   });
 });
 

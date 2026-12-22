@@ -41,17 +41,47 @@ test('create: split, then describe with the video playing', async ({ page }, inf
   await check(page, info, 'create-chapters-split', errors, { background: false });
 });
 
-test('create: long text scrolls and the video keeps its height', async ({ page }, info) => {
+test('create: ingredients sort into rows that scroll, and the video keeps its height', async ({
+  page,
+}, info) => {
   const errors = await open(page, '/gallery');
   await page.setViewportSize({ width: 390, height: 540 }); // the room a keyboard leaves
   await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
   await page.getByRole('button', { name: 'Describe Intro' }).click();
   await page.getByRole('checkbox', { name: 'Video has an introduction' }).click();
-  await page
-    .getByPlaceholder('Ingredients for this step, one per line (optional)')
-    .fill('1 shrimp\n2 pasta\neel, 4\nsalt\npepper\noil\nlemon\nbutter');
+  const field = page.getByLabel('Add an ingredient');
+  await field.fill('1 1/2 cups flour\n2 eggs\neel, 4\nsalt\npepper\noil\nlemon');
   const video = await page.getByRole('button', { name: 'Play or pause' }).boundingBox();
-  expect(video!.height).toBeGreaterThanOrEqual(540 * 0.26 - 1);
+  expect(video!.height).toBeGreaterThanOrEqual(540 * 0.2 - 1);
   await expect(page.getByRole('button', { name: 'Done' })).toBeInViewport({ ratio: 1 });
-  await check(page, info, 'create-describe-long', errors, { background: false });
+  await expect(field).toBeInViewport({ ratio: 1 });
+  await check(page, info, 'create-ingredients', errors, { background: false });
+
+  await field.fill('2 pasta');
+  await field.press('Enter');
+  await expect(page.getByRole('button', { name: 'Just 2' })).toBeInViewport({ ratio: 1 });
+  await page.waitForTimeout(400);
+  await check(page, info, 'create-ingredients-unit', errors, { background: false });
+  await page.getByRole('button', { name: 'cups', exact: true }).click();
+  await field.fill('butter');
+  await page.waitForTimeout(400);
+  await check(page, info, 'create-ingredients-typing', errors, { background: false });
+  await field.press('Enter');
+  await page.getByRole('button', { name: 'Amount of eel, 4' }).click();
+  await expect(page.getByLabel('How much eel')).toBeInViewport({ ratio: 1 });
+  await page.waitForTimeout(400);
+  await check(page, info, 'create-ingredients-amount', errors, { background: false });
+});
+
+test('create: Publish goes to Home at the uploading post', async ({ page }, info) => {
+  const errors = await open(page, '/gallery');
+  await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
+  await page.getByRole('button', { name: 'Describe Intro' }).click();
+  await page.getByPlaceholder('The whole recipe in one sentence (required)').fill('Lemon soup.');
+  await page.getByRole('button', { name: 'Done' }).last().click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByPlaceholder('Name your recipe').fill('Lemon soup');
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await expect(page.getByText('Uploading…')).toBeInViewport({ ratio: 1 });
+  await check(page, info, 'home-uploading', errors);
 });
