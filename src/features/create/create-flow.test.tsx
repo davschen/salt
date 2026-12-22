@@ -134,6 +134,7 @@ describe('New recipe flow', () => {
     expect(
       screen.queryByPlaceholderText('Ingredients for this step, one per line (optional)'),
     ).toBeNull();
+    await act(() => useDraft.getState().describe(0, 'Biscuits for breakfast'));
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
 
     await fireEvent.press(screen.getByRole('button', { name: 'Step 1' }));
@@ -143,6 +144,21 @@ describe('New recipe flow', () => {
     );
     await fireEvent.changeText(ingredients, '2 eggs\n1 tsp salt');
     expect(useDraft.getState().ingredients['50.00']).toBe('2 eggs\n1 tsp salt');
+  });
+
+  it('starts with the first chapter without words, and Next walks through them', async () => {
+    await act(() => start());
+    await act(() => useDraft.setState({ marks: [0, 20, 40] }));
+    await renderRoutes(routes, '/create/chapters');
+
+    // Tapping the panel opens the intro first: nothing before the playhead has words yet.
+    await fireEvent.press(await screen.findByRole('button', { name: 'Describe Intro' }));
+    await act(() => useDraft.getState().describe(0, 'Biscuits'));
+    // Step 1 (up to the last split) still needs words: Next, not Done.
+    await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+    await act(() => useDraft.getState().describe(20, 'Mix'));
+    // Step 2 runs to the end of the video: nothing left up to the last split, so Done.
+    expect(screen.getByRole('button', { name: 'Done' })).toBeOnTheScreen();
   });
 
   it('keeps Publish disabled until a title and says why when tapped', async () => {

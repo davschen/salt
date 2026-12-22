@@ -19,7 +19,9 @@ import {
   askFor,
   chapterAt,
   chapters as toChapters,
+  describeAfterSplit,
   firstUndescribed,
+  firstUndescribedUpTo,
   nextReason,
   timecode,
 } from '@/lib/chapters';
@@ -73,8 +75,10 @@ export function ChaptersScreen() {
       say('Too close to another split');
       return;
     }
-    // Describe the chapter that just ended at the split.
-    edit(chapterAt(list, clip.time));
+    // Describe the first chapter before the split still without words; if they all have
+    // some, the chapter the split just started.
+    const after = toChapters(useDraft.getState().marks, clip.duration, draft.intro);
+    edit(describeAfterSplit(after, useDraft.getState().text, clip.time));
   };
 
   const reason = nextReason(list, draft.text);
@@ -88,6 +92,9 @@ export function ChaptersScreen() {
     router.push('/create/details');
   };
 
+  // While describing: the next chapter up to the last split still without words, if any.
+  const following =
+    editing === null ? -1 : firstUndescribedUpTo(list, draft.text, list.length - 2, editing);
   const shown = editing ?? current;
   const chapter = list[shown];
   const text = draft.text[chapter.key] ?? '';
@@ -153,7 +160,11 @@ export function ChaptersScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Describe ${chapter.name}`}
-              onPress={() => edit(shown)}
+              // An earlier chapter still without words comes first.
+              onPress={() => {
+                const earlier = firstUndescribedUpTo(list, draft.text, shown - 1);
+                edit(earlier >= 0 ? earlier : shown);
+              }}
               className="gap-1 px-5">
               <Text variant="label" tone="muted">
                 {chapter.name}
@@ -247,7 +258,12 @@ export function ChaptersScreen() {
                 />
               ) : null}
               <View className="flex-1" />
-              <Button label="Done" size="sm" onPress={() => compose(null)} />
+              {/* Next while a chapter up to the last split still needs words; then Done. */}
+              {following >= 0 ? (
+                <Button label="Next" size="sm" onPress={() => compose(following)} />
+              ) : (
+                <Button label="Done" size="sm" onPress={() => compose(null)} />
+              )}
             </View>
           </View>
         )}

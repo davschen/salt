@@ -47,6 +47,34 @@ export function firstUndescribed(list: Chapter[], text: Record<string, string>):
   return list.findIndex((c) => !(text[c.key] ?? '').trim());
 }
 
+/**
+ * The first chapter, at or before `upto`, still without a description (other than `skip`), or
+ * -1. The composer works through these in order.
+ */
+export function firstUndescribedUpTo(
+  list: Chapter[],
+  text: Record<string, string>,
+  upto: number,
+  skip = -1,
+): number {
+  return list.findIndex((c, i) => i <= upto && i !== skip && !(text[c.key] ?? '').trim());
+}
+
+/**
+ * Which chapter to describe after a split at `time` (`list` is the chapters after the split):
+ * the first one before the split you haven't described yet, else the new chapter the split
+ * just started.
+ */
+export function describeAfterSplit(
+  list: Chapter[],
+  text: Record<string, string>,
+  time: number,
+): number {
+  const started = chapterAt(list, time);
+  const earlier = firstUndescribedUpTo(list, text, started - 1);
+  return earlier >= 0 ? earlier : started;
+}
+
 /** Why Next is disabled on the chapters screen, or '' when every chapter is described. */
 export function nextReason(list: Chapter[], text: Record<string, string>): string {
   const i = firstUndescribed(list, text);

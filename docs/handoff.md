@@ -72,6 +72,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-22 (Claude): Chapters: after a split the composer opens the first chapter before the split still without words, else the chapter the split just started (fixes the intro reopening after it had text). Tapping the panel also starts at an earlier undescribed chapter. In the composer, the button reads Next while a chapter up to the last split still needs words (`firstUndescribedUpTo`, `describeAfterSplit` in `@/lib/chapters`), then Done.
 - 2026-12-22 (Claude): Describing a chapter: the video is a 2:3 card centred above the field (as tall as the room left), and the description is typed at the heading size cook-along mode uses.
 - 2026-12-21 (Claude): Home cards of your own recipes have a ⋯ (plain `Menu`) in place of Follow: Edit details opens the edit sheet through `@/lib/edit-flow` (`EditFlow` mounted at the root, beside `CommentsFlow`); Delete recipe confirms, as in the player.
 - 2026-12-21 (Claude): Grocery list motion: ticking strikes the name through left to right (260 ms), then the line glides to the bottom while the rest close up (FLIP by row index in `Moving`); a released drag settles into its place before the order changes.
