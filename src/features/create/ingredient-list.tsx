@@ -149,7 +149,7 @@ export function ChapterFields({
         keyboardShouldPersistTaps="always"
         showsVerticalScrollIndicator={false}>
         <View
-          className={entry ? 'border-b border-background-subtle pb-2' : ''}
+          className={entry ? 'pb-2' : ''}
           onLayout={(e) => {
             const { height } = e.nativeEvent.layout;
             // Typing at the end past the room left: the new line stays in view.
@@ -199,7 +199,7 @@ function Rows({ entry, onStart }: PartProps) {
       {lines.map((line, i) => (
         <View
           key={i}
-          className="flex-row items-center border-b border-background-subtle"
+          className="flex-row items-center border-t border-background-subtle"
           style={{ height: ROW }}>
           <Pressable
             accessibilityRole="button"
@@ -252,7 +252,8 @@ function AddField({ entry, onStart }: PartProps) {
     save(lines.map((l, i) => (i === open ? { ...l, ...patch } : l)));
 
   return (
-    <>
+    // Its own divider on top, so it stays put while the rows scroll under it.
+    <View className="shrink-0 border-t border-background-subtle">
       {opened && units ? (
         <Chips>
           {units.map((unit) => (
@@ -324,7 +325,7 @@ function AddField({ entry, onStart }: PartProps) {
           ) : null}
         </View>
       )}
-    </>
+    </View>
   );
 }
 
