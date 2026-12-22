@@ -97,24 +97,31 @@ export function ChaptersScreen() {
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1 bg-background">
-        {/* Video, tap to play or pause. While describing it is a rounded card above the field;
-            tapping it then closes the field. */}
+        {/* Video, tap to play or pause. While describing it is a rounded 2:3 card, centred above
+            the field, as tall as the room left; tapping it then closes the field. */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={editing === null ? 'Play or pause' : 'Close description'}
           onPress={editing === null ? clip.toggle : () => compose(null)}
-          className={editing === null ? 'flex-1' : 'mx-5 mb-4 flex-1 overflow-hidden rounded-lg'}
+          className={editing === null ? 'flex-1' : 'mb-4 flex-1 items-center'}
           style={editing === null ? undefined : { marginTop: insets.top + 64 }}>
-          {clip.player ? (
-            <VideoView
-              player={clip.player}
-              style={{ flex: 1 }}
-              contentFit="cover"
-              nativeControls={false}
-            />
-          ) : (
-            <SampleMedia hue={draft.clip.hue} />
-          )}
+          <View
+            className={
+              editing === null
+                ? 'flex-1 self-stretch'
+                : 'aspect-[2/3] h-full overflow-hidden rounded-lg'
+            }>
+            {clip.player ? (
+              <VideoView
+                player={clip.player}
+                style={{ flex: 1 }}
+                contentFit="cover"
+                nativeControls={false}
+              />
+            ) : (
+              <SampleMedia hue={draft.clip.hue} />
+            )}
+          </View>
           {!clip.playing && editing === null ? (
             <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
               <Icon icon={Play} size={28} tone="on-glass-dark" filled />
@@ -218,7 +225,8 @@ export function ChaptersScreen() {
               onChangeText={(v) => draft.describe(list[editing].start, v)}
               placeholder={askFor(list[editing])}
               placeholderTextColor={placeholder}
-              className="min-h-18 font-heading text-subheading text-text"
+              // As big as the step text in cook-along mode.
+              className="min-h-18 font-heading text-heading text-text"
             />
             {list[editing].name === 'Intro' ? null : (
               <TextInput
