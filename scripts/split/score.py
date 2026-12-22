@@ -2,11 +2,11 @@
 
 A cut counts when a step starts within 2 seconds of where it really does. The pass mark (the
 owner's): 8 in 10 cuts, and the number of steps off by one at most. Settings come from score.json."""
-import json, os, subprocess, sys, traceback
+import json, os, traceback
 from concurrent.futures import ThreadPoolExecutor
 
 from split import split
-from videos import STEP, VIDEOS, difference, fetch, hard_cuts, seconds, tiny
+from videos import VIDEOS, difference, fetch, frames, hard_cuts, seconds, tiny
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ["OUT"]
@@ -18,13 +18,8 @@ CLOSE = 2.0
 
 def prepare(name):
     path = fetch(name, "/tmp/videos")
-    folder = f"/tmp/frames/{name}"
-    os.makedirs(folder, exist_ok=True)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-vf", f"fps={1 / STEP}:round=up,scale=240:-2",
-                    "-q:v", "3", f"{folder}/%04d.jpg"], check=True, stderr=subprocess.DEVNULL)
     small = tiny(path)
-    frames = [(i * STEP, f"{folder}/{f}") for i, f in enumerate(sorted(os.listdir(folder)))]
-    return {"frames": frames, "cuts": [c for c, _ in hard_cuts(small)], "length": seconds(path),
+    return {"frames": frames(path, f"/tmp/frames/{name}"), "cuts": [c for c, _ in hard_cuts(small)], "length": seconds(path),
             "changes": [round(difference(a, b), 3) for a, b in zip(small, small[1:])]}
 
 

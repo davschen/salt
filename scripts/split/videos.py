@@ -3,7 +3,7 @@ Also what a phone would do with one: small frames every half second, and where t
 import json, os, subprocess, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PICKS = json.load(open(os.path.join(HERE, "../media/picks.json")))
+PICKS = json.load(open(os.path.join(HERE, "../media/picks.json"))) + json.load(open(os.path.join(HERE, "longer.json")))
 UA = {"User-Agent": "salt-app-media/1.0 (https://github.com/davschen/salt)"}
 # name -> (title starts with, seconds kept). The first six are the app's demo recipes.
 VIDEOS = {
@@ -19,6 +19,10 @@ VIDEOS = {
     "prawns": ("蒜蓉粉絲蒸蝦", 40),
     "ganache": ("Ganache", 45),
     "pasta": ("How to make pasta sauce", 59),
+    # Two and a half minutes each.
+    "hollandaise": ("The Food Lab - How To Make 1-Minute", 153),
+    "berrycake": ("Easy Berry Cake", 147),
+    "tortilla": ("Patata tortilla", 159),
 }
 STEP = 0.5  # seconds between frames
 W, H = 48, 48  # what the comparison sees
@@ -79,19 +83,16 @@ def hard_cuts(frames):
     for i, v in enumerate(d):
         near = sorted(d[max(0, i - 4):i] + d[i + 1:i + 5])
         usual = near[len(near) // 2] if near else 0
-        if v > 0.3 and v > usual * 1.6 and v == max(d[max(0, i - 1):i + 2]):
+        # Fast editing hides itself in `usual`; a change this big is a cut whatever is around it.
+        if v > 0.45 or (v > 0.3 and v > usual * 1.6):
             # The cut is somewhere between the two frames: say the middle.
             cuts.append([round((i + 0.5) * STEP, 2), round(v, 2)])
     return cuts
 
 
-def grid(path, out, times_from, every, count, columns, width):
-    """One picture of `count` frames from `times_from`, `every` seconds apart, each with its time."""
-    font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-    label = (f"drawtext=fontfile={font}:text='%{{eif\\:trunc(t+{times_from})\\:d}}.%{{eif\\:mod(trunc((t+{times_from})*10+0.5)\\,10)\\:d}}':"
-             "x=4:y=4:fontsize=20:fontcolor=white:box=1:boxcolor=black@0.8:boxborderw=4")
-    rows = -(-count // columns)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(times_from), "-i", path, "-vf",
-                    f"fps={1 / every}:round=up,scale={width}:-2,{label},tile={columns}x{rows}", "-frames:v", "1",
-                    "-q:v", "5", out], check=True)
-    return out
+def frames(path, folder, width=240):
+    """[(time, jpeg)] every STEP seconds, read in one go so each frame's time is exact."""
+    os.makedirs(folder, exist_ok=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-vf", f"fps={1 / STEP}:round=up,scale={width}:-2",
+                    "-q:v", "3", f"{folder}/%04d.jpg"], check=True, stderr=subprocess.DEVNULL)
+    return [(i * STEP, f"{folder}/{f}") for i, f in enumerate(sorted(os.listdir(folder)))]

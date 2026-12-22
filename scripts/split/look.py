@@ -1,15 +1,15 @@
-"""Every video as sheets of frames half a second apart, and its hard cuts: to label by eye."""
-import json, os, sys
+"""Videos as sheets of labelled frames, and their hard cuts: to say by eye where each step starts.
+Which ones: look.json."""
+import json, os
+
+from split import sheet
 from videos import *
 
 out = os.environ["OUT"]
 os.makedirs("/tmp/videos", exist_ok=True)
-info = {}
-for name in VIDEOS:
+for name in json.load(open(os.path.join(HERE, "look.json"))):
     path = fetch(name, "/tmp/videos")
-    length = seconds(path)
-    info[name] = {"seconds": length, "cuts": hard_cuts(tiny(path))}
-    print(name, info[name], flush=True)
-    for n in range(0, int((length - 0.6) / 0.5) + 1, 40):
-        grid(path, f"{out}/{name}-{n // 40}.jpg", n * 0.5, 0.5, 40, 10, 150)
-json.dump(info, open(f"{out}/cuts.json", "w"), indent=1)
+    print(name, seconds(path), hard_cuts(tiny(path)), flush=True)
+    seen = frames(path, f"/tmp/frames/{name}")[::2]
+    for n in range(0, len(seen), 80):
+        open(f"{out}/{name}-{n // 80}.jpg", "wb").write(sheet(seen[n:n + 80], 10, 150))
