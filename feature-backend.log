@@ -21,7 +21,7 @@ PASS src/features/search/search-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/search/search-screen.test.tsx:8:1)
 
-PASS src/features/home/home-screen.test.tsx
+PASS src/features/home/home-screen.test.tsx (6.324 s)
   ● Console
 
     console.warn
@@ -44,7 +44,6 @@ PASS src/features/home/home-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/home/home-screen.test.tsx:9:1)
 
-PASS test/design-rules.test.ts
 PASS src/features/auth/sign-in-screen.test.tsx
   ● Console
 
@@ -68,6 +67,7 @@ PASS src/features/auth/sign-in-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/auth/sign-in-screen.test.tsx:9:1)
 
+PASS test/design-rules.test.ts
 PASS src/features/subscribe/subscribe-screen.test.tsx
   ● Console
 
@@ -92,8 +92,8 @@ PASS src/features/subscribe/subscribe-screen.test.tsx
       at Object.require (src/features/subscribe/subscribe-screen.test.tsx:10:1)
 
 PASS src/lib/ingredients.test.ts
-PASS src/lib/chapters.test.ts
 PASS src/features/create/library-gallery.test.tsx
+PASS src/lib/chapters.test.ts
 PASS supabase/functions/_shared/subscribers.test.ts
 PASS src/lib/use-clip.test.tsx
 PASS src/features/creator/follow-flow.test.tsx
@@ -167,8 +167,8 @@ PASS src/data/calendar.test.ts
 
 PASS src/lib/pricing.test.ts
 PASS src/features/create/draft-upload.test.ts
-PASS supabase/functions/_shared/pricing.test.ts
 PASS src/data/linked.test.ts
+PASS supabase/functions/_shared/pricing.test.ts
 PASS src/ui/haptics.test.ts
 PASS src/features/create/use-video-library.test.ts
 PASS src/data/recipes.test.ts
@@ -177,7 +177,7 @@ PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
 PASS src/ui/primitives/avatar.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
-PASS src/data/pending.test.ts (5.153 s)
+PASS src/data/pending.test.ts (5.247 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.153 s)
 Test Suites: 42 passed, 42 total
 Tests:       427 passed, 427 total
 Snapshots:   0 total
-Time:        29.363 s
+Time:        45.193 s
 Ran all test suites.
