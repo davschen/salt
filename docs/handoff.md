@@ -44,7 +44,7 @@ reach only the owner's email until salt has a domain). Stripe sandbox account
 **Not yet verified end to end:** a real publish through Mux on the phone, a Stripe sandbox
 checkout and payout, account deletion on a real account, native headers on a real phone.
 
-**Tests.** `npm run check`: 427 Jest tests. `npm run test:e2e`: Playwright visual checks.
+**Tests.** `npm run check`: 485 Jest tests. `npm run test:e2e`: Playwright visual checks.
 Native iPhone screenshots via `[shots]` commits.
 
 ## Where things are
@@ -72,6 +72,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-22 (Claude): Cook mode Task 5, timers. Logic in `src/lib/timers.ts` (pure and tested), parts in `features/cook/{steps,timer-pill,timers-sheet,alarm}.tsx`. `CookAlarm` sits in the root layout and loops `assets/sounds/timer.wav` with `expo-audio` (plays on silent) until a finished timer is tapped, or 2 minutes. Next in a recipe with timing goes to the next step that can start, else back to the timer; without timing nothing changed. "Skip timer" sits on the video where the clip's time was. Tests play the focaccia start to finish. The alarm sound, silent mode and pulse not yet tried on a phone; with the app closed nothing rings until Task 6.
 - 2026-12-22 (Claude): Cook mode Task 4: the `timing` Edge Function reads captions with DeepSeek (`deepseek-flash`, JSON, thinking off); prompt and checks in `supabase/functions/_shared/timing.ts`. A wait nobody stated is 0, which is what the details screen asks about ("How long after the last fold?"). Without the key, or on any failure, every step is null and publishing goes on. Details lists timed steps (`timing-section.tsx`), tap to edit; what you change stays yours when captions are read again. **Needs the owner:** the Supabase function secret `DEEPSEEK_API_KEY`; the real model's answers are untested until then (the preview uses a small stand-in).
 - 2026-12-22 (Claude): Cook mode Task 3: `chapters.timing` (nullable jsonb, migration `20261222173000`), type `Timing`, helpers in `src/lib/timing.ts` (total time as a critical path, "1 h 5 min"). Null timing changes nothing. Sample data has a focaccia (four folds, a prep step that needs nothing); the Overview shows the total when there's timing.
 - 2026-12-22 (Claude): Cook mode Task 2: `/cook/[id]` opens on the Overview (`features/cook/overview.tsx`; `cook.tsx` holds the three views, `steps.tsx` the player). Intro loops silent until tapped, a still when there's no intro, only the title once started; ingredients include the intro's; Start over and Stop cooking live there; the resume alert and the recipe sheet are gone. Step stills come from the video function's `stills` action (time inside the signed params, `watchable` checked), each with its own cache key. Total time waits for Task 3's data. Real stills not yet seen on a phone.

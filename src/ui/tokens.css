@@ -119,6 +119,13 @@
   --color-glass-dark-subtle: rgba(255, 255, 255, 0.16);
   --color-on-glass-dark: #f4ece0;
 
+  /* Timers in cook mode: the last minute turns to `due`, zero is `over`. The same in light and
+     dark, on any timer. Text on them is picked by contrast (src/lib/timers.ts). */
+  --color-timer-due: #e8743b;
+  --color-timer-over: #c9301f;
+  --color-on-timer-dark: #1f1a17;
+  --color-on-timer-light: #f4ece0;
+
   /* Scrim behind sheets and modals, drawn at 42% opacity. */
   --color-scrim: #140e0a;
 

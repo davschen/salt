@@ -32,6 +32,8 @@ import {
   Thumb,
 } from '@/ui';
 
+import { TimerPill, useNow } from './timer-pill';
+
 /**
  * The whole recipe on one screen, and where you are in it: what cook mode opens on. Before you
  * start, the intro plays at the top (silent until tapped); once cooking it's down to the title,
@@ -69,6 +71,9 @@ export function Overview({
   const ingredients = recipe.chapters.flatMap((c) => c.ingredients);
   const factor = serves / recipe.serves;
   const total = totalTime(recipe.chapters);
+  const timers = cooking?.timers ?? [];
+  const now = useNow(timers.length > 0);
+  const onTimer = started && timers.some((t) => t.step === steps[current].index);
 
   return (
     <View className="flex-1 bg-background">
@@ -150,6 +155,7 @@ export function Overview({
         {steps.map((step, i) => {
           const done = cooking?.finished.includes(step.index) ?? false;
           const text = recipe.chapters[step.index]?.text;
+          const timer = timers.find((t) => t.step === step.index);
           return (
             <Pressable
               key={step.key}
@@ -174,7 +180,8 @@ export function Overview({
                   {text}
                 </Text>
               </View>
-              <View className="w-5">{done ? <Icon icon={Check} size={20} /> : null}</View>
+              {timer ? <TimerPill timer={timer} now={now} /> : null}
+              {done ? <Icon icon={Check} size={20} /> : null}
             </Pressable>
           );
         })}
@@ -207,7 +214,13 @@ export function Overview({
         style={{ paddingBottom: insets.bottom + 12 }}>
         <Button
           size="lg"
-          label={started ? `Back to ${stepName(steps[current])}` : `Go to ${stepName(steps[0])}`}
+          label={
+            onTimer
+              ? 'Back to timer'
+              : started
+                ? `Back to ${stepName(steps[current])}`
+                : `Go to ${stepName(steps[0])}`
+          }
           onPress={() => onStep(started ? current : 0)}
         />
       </View>

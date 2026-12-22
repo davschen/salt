@@ -41,9 +41,13 @@
           "photosPermission": "salt shows your videos so you can pick one for a new recipe.",
           "savePhotosPermission": false,
           "isAccessMediaLocationEnabled": false,
-          "granularPermissions": [
-            "video"
-          ]
+          "granularPermissions": ["video"]
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false
         }
       ]
     ],

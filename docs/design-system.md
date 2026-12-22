@@ -252,6 +252,17 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
   a faint, wide shadow instead (0 4px 24px, espresso at 40%). This is the one place a shadow
   isn't a layer, because video gives no reliable contrast.
 
+### 10b. Timers (cook mode, 2026-12-22)
+- One colour rule for every timer, pill and full-size alike: `secondary` until the last minute,
+  then a gradual change over 60 seconds to `timer-due` (#E8743B), then `timer-over` (#C9301F) at
+  zero. Nothing else in the app uses these two.
+- Text and ring are `on-timer-light` (cream) or `on-timer-dark` (ink), whichever reads better on
+  the fill at that moment: cream on dark, ink on orange, cream on red (`timerColors` in
+  `src/lib/timers.ts`).
+- The clock icon wiggles in the last minute and the pill pulses at zero until tapped; with
+  reduced motion only the colour changes.
+- Under an hour a timer counts down ("4:10"); longer, it says when it's ready ("3:45 PM").
+
 ### 11. Icon sizes (four, no others)
 | Size | Stroke | Use |
 |---|---|---|
@@ -312,6 +323,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | Sheet | 2026-12-11, in `src/ui`; native since 2026-12-14 (`@expo/ui` BottomSheet: system grabber, swipe and tap outside to close; `size="tall"` for long lists) | Who cooked it, comments, recipe, save to folder, new collection, edit profile, payouts |
 | OnVideo | 2026-12-11, in `src/ui` | Chapters screen: forces the dark token set on video |
 | ConfirmButton | 2026-12-12, in `src/ui` | Sign out (Profile), Cancel subscription |
+| TimerPill, DoneBanner | 2026-12-22, in `src/features/cook`: a running timer (36 high, emptying ring, label, time) and what it opens into at zero. Colours in "Timers" | Cook mode (moves to `src/ui` with its second home) |
 | ChapterBar | 2026-12-12, in `src/ui` | Recipe view, new recipe details |
 | MediaTile | 2026-12-12, in `src/ui` | Saves, creator page |
 | Checkbox | 2026-12-13, in `src/ui` | New recipe steps (intro), Save to folder drawer |

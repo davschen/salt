@@ -2,17 +2,19 @@ import * as ImagePicker from 'expo-image-picker';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
 import { Camera } from 'lucide-react-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMarkCooked, useMe, type Recipe } from '@/data';
 import { chapters } from '@/lib/chapters';
 import { forgetCook, updateCook, useCooking, withItem } from '@/lib/cooks';
+import { hearTimers } from '@/lib/timers';
 import { Button, OnVideo, Text } from '@/ui';
 
 import { Overview } from './overview';
-import { Steps } from './steps';
+import { Steps, type StepsHandle } from './steps';
+import { bySoonest, TimersSheet } from './timers-sheet';
 
 /**
  * Cook mode: the Overview (the whole recipe, and where you are in it), the steps one at a time,
@@ -41,6 +43,11 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const serves = cooking?.serves ?? recipe.serves;
   const keep = (change: Parameters<typeof updateCook>[2]) =>
     updateCook(recipe.id, recipe.serves, change);
+  const player = useRef<StepsHandle>(null);
+  const [sheet, setSheet] = useState(false);
+  const timers = bySoonest(cooking?.timers ?? []);
+  const nameOf = (position: number) =>
+    steps.find((s) => s.index === position)?.name.toLowerCase() ?? '';
   const goTo = (step: number) => {
     keep(() => ({ step: steps[step].index }));
     setView('steps');
@@ -58,53 +65,76 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   };
 
   return (
-    <OnVideo>
-      {view === 'overview' ? (
-        <Overview
-          recipe={recipe}
-          steps={steps}
-          cooking={cooking}
-          current={at}
-          serves={serves}
-          onServes={(n) => keep(() => ({ serves: n }))}
-          onStep={goTo}
-          onClose={() => router.back()}
-          onStartOver={() => forgetCook(recipe.id)}
-          onStop={() => {
-            forgetCook(recipe.id);
-            router.back();
-          }}
-        />
-      ) : view === 'steps' ? (
-        <Steps
-          recipe={recipe}
-          steps={steps}
-          initial={Math.max(0, at)}
-          factor={serves / recipe.serves}
-          onStep={(step) => keep(() => ({ step: steps[step].index }))}
-          onFinished={(step) =>
-            keep((c) => ({ finished: withItem(c.finished, steps[step].index) }))
-          }
-          onOverview={() => setView('overview')}
-          onDone={() => setView('done')}
-          onClose={() => router.back()}
-        />
-      ) : (
-        <View
-          className="flex-1 justify-center gap-5 bg-background px-5"
-          style={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }}>
-          <Text variant="display">Nice.</Text>
-          <Text tone="muted">Add a photo of what you made? It shows first on the recipe.</Text>
-          <Button size="lg" label="Add a photo" icon={Camera} onPress={addPhoto} />
-          <Button size="lg" variant="secondary" label="Skip" onPress={() => finish(false)} />
-          <Button
-            size="lg"
-            variant="secondary"
-            label="Back to steps"
-            onPress={() => setView('steps')}
+    <>
+      <OnVideo>
+        {view === 'overview' ? (
+          <Overview
+            recipe={recipe}
+            steps={steps}
+            cooking={cooking}
+            current={at}
+            serves={serves}
+            onServes={(n) => keep(() => ({ serves: n }))}
+            onStep={goTo}
+            onClose={() => router.back()}
+            onStartOver={() => forgetCook(recipe.id)}
+            onStop={() => {
+              forgetCook(recipe.id);
+              router.back();
+            }}
           />
-        </View>
-      )}
-    </OnVideo>
+        ) : view === 'steps' ? (
+          <Steps
+            recipe={recipe}
+            steps={steps}
+            ref={player}
+            initial={Math.max(0, at)}
+            cooking={cooking}
+            timers={timers}
+            onTimers={() => {
+              hearTimers();
+              setSheet(true);
+            }}
+            factor={serves / recipe.serves}
+            onStep={(step) => keep(() => ({ step: steps[step].index }))}
+            onFinished={(step) =>
+              keep((c) => ({ finished: withItem(c.finished, steps[step].index) }))
+            }
+            onOverview={() => setView('overview')}
+            onDone={() => setView('done')}
+            onClose={() => router.back()}
+          />
+        ) : (
+          <View
+            className="flex-1 justify-center gap-5 bg-background px-5"
+            style={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }}>
+            <Text variant="display">Nice.</Text>
+            <Text tone="muted">Add a photo of what you made? It shows first on the recipe.</Text>
+            <Button size="lg" label="Add a photo" icon={Camera} onPress={addPhoto} />
+            <Button size="lg" variant="secondary" label="Skip" onPress={() => finish(false)} />
+            <Button
+              size="lg"
+              variant="secondary"
+              label="Back to steps"
+              onPress={() => setView('steps')}
+            />
+          </View>
+        )}
+      </OnVideo>
+      {/* Sheets follow the app theme, so this one sits outside OnVideo. */}
+      <TimersSheet
+        recipeId={recipe.id}
+        timers={timers}
+        stepName={nameOf}
+        open={sheet && timers.length > 0}
+        onClose={() => setSheet(false)}
+        onStep={(position) => {
+          setSheet(false);
+          const step = steps.findIndex((s) => s.index === position);
+          if (view === 'steps') player.current?.go(step);
+          else goTo(step);
+        }}
+      />
+    </>
   );
 }
