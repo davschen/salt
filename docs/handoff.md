@@ -44,7 +44,7 @@ reach only the owner's email until salt has a domain). Stripe sandbox account
 **Not yet verified end to end:** a real publish through Mux on the phone, a Stripe sandbox
 checkout and payout, account deletion on a real account, native headers on a real phone.
 
-**Tests.** `npm run check`: 418 Jest tests. `npm run test:e2e`: Playwright visual checks.
+**Tests.** `npm run check`: 420 Jest tests. `npm run test:e2e`: Playwright visual checks.
 Native iPhone screenshots via `[shots]` commits.
 
 ## Where things are
@@ -72,6 +72,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-22 (Claude): Chapters screen: watching and describing are now one layout. The video is always a 2:3 card, and the chapter's name, description (heading size) and ingredients are the same mounted fields in both; tapping into them only hides the film strip and header to make room for the keyboard. While watching, the words area has one height (188), so the video doesn't resize from chapter to chapter. A full screen button in the card's corner (our own, not the system player) shows the whole frame, uncropped. Tapping the words now describes the chapter you tapped, rather than jumping to an earlier one without words; Split and both Next buttons still go to the first missing one.
 - 2026-12-22 (Claude): Cook mode servings: `serves` moved from the Full recipe sheet up to `Cook`, so step amounts scale too; saved with your place for resuming (Start over resets it). Amounts written inside a step's sentence don't scale.
 - 2026-12-22 (Claude): Cook mode: sound still goes off after two plays, and each new step brings it back unless you muted it yourself (turning it back on yourself still keeps it on); only the front player is heard. Closing part-way keeps your step on the phone (`features/cook/place.ts`, 48 hours, forgotten when you finish): next time it opens on that step, paused, with a native alert, Start over or Resume.
 - 2026-12-22 (Claude): Publish goes to Home at once and scrolls to the post. `publishPost` in `src/data/pending.ts` saves the recipe, waits for the upload and links the video in the background; Try again carries on from the step that failed; if chapters can't be saved the recipe is taken back. The uploading card is feed-sized: blurred middle frame, "Uploading…" and percent in a bar over a thin white strip (`ProgressBar strip`). A finished upload no longer opens the recipe; you land on Home either way. The subscriber email now goes out once the video is linked (before, it could arrive before anyone could watch).

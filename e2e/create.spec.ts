@@ -10,10 +10,14 @@ test('create: camera roll, chapters, details and details with Paid selected', as
   await check(page, info, 'create-camera-roll', errors);
 
   await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
-  await expect(page.getByRole('button', { name: 'Describe Intro' })).toBeVisible();
+  await expect(page.getByLabel('Describe Intro')).toBeVisible();
   await check(page, info, 'create-chapters', errors, { background: false });
+  await page.getByRole('button', { name: 'Full screen' }).click();
+  await page.waitForTimeout(400);
+  await check(page, info, 'create-full-screen', errors, { background: false });
+  await page.getByRole('button', { name: 'Close full screen' }).click();
 
-  await page.getByRole('button', { name: 'Describe Intro' }).click();
+  await page.getByLabel('Describe Intro').click();
   await page
     .getByPlaceholder('The whole recipe in one sentence (required)')
     .fill('Whisk everything together.');
@@ -30,7 +34,7 @@ test('create: camera roll, chapters, details and details with Paid selected', as
 test('create: split, then describe with the video playing', async ({ page }, info) => {
   const errors = await open(page, '/gallery');
   await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
-  await expect(page.getByRole('button', { name: 'Describe Intro' })).toBeVisible();
+  await expect(page.getByLabel('Describe Intro')).toBeVisible();
   await page.getByRole('button', { name: 'Play or pause' }).click();
   await page.waitForTimeout(5000);
   await page.getByRole('button', { name: 'Split' }).first().click();
@@ -47,7 +51,7 @@ test('create: ingredients sort into rows that scroll, and the video keeps its he
   const errors = await open(page, '/gallery');
   await page.setViewportSize({ width: 390, height: 540 }); // the room a keyboard leaves
   await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
-  await page.getByRole('button', { name: 'Describe Intro' }).click();
+  await page.getByLabel('Describe Intro').click();
   await page.getByRole('checkbox', { name: 'Video has an introduction' }).click();
   const field = page.getByLabel('Add an ingredient');
   await field.fill('1 1/2 cups flour\n2 eggs\neel, 4\nsalt\npepper\noil\nlemon');
@@ -76,7 +80,7 @@ test('create: ingredients sort into rows that scroll, and the video keeps its he
 test('create: Publish goes to Home at the uploading post', async ({ page }, info) => {
   const errors = await open(page, '/gallery');
   await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
-  await page.getByRole('button', { name: 'Describe Intro' }).click();
+  await page.getByLabel('Describe Intro').click();
   await page.getByPlaceholder('The whole recipe in one sentence (required)').fill('Lemon soup.');
   await page.getByRole('button', { name: 'Done' }).last().click();
   await page.getByRole('button', { name: 'Next' }).click();

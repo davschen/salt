@@ -60,24 +60,27 @@ export function PreparingSkeleton() {
   const insets = useSafeAreaInsets();
   return (
     <View className="flex-1 bg-background">
-      <View className="flex-1 items-center justify-center bg-secondary">
-        <View
-          accessible
-          accessibilityRole="progressbar"
-          accessibilityLabel="Preparing your video"
-          className="w-48 gap-2">
-          <Text variant="label" tone="muted" className="text-center">
-            Preparing your video
-          </Text>
-          <Bar fraction={null} />
+      <View className="mb-4 flex-1 items-center" style={{ marginTop: insets.top + 52 }}>
+        <View className="aspect-[2/3] h-full rounded-lg bg-secondary" />
+        <View className="absolute inset-0 items-center justify-center">
+          <View
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel="Preparing your video"
+            className="w-48 gap-2">
+            <Text variant="label" tone="muted" className="text-center">
+              Preparing your video
+            </Text>
+            <Bar fraction={null} />
+          </View>
         </View>
       </View>
-      <View className="gap-3 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
-        <View className="gap-2 px-5">
+      <View className="gap-3" style={{ paddingBottom: insets.bottom + 12 }}>
+        <View className="h-47 gap-3 px-5 pt-1">
           <View className="h-3.5 w-16 rounded-full bg-secondary" />
-          <View className="h-4 w-60 rounded-full bg-secondary" />
+          <View className="h-6 w-60 rounded-full bg-secondary" />
+          <View className="h-6 w-48 rounded-full bg-secondary" />
         </View>
-        <View className="mx-5 h-5 w-48 rounded-full bg-secondary" />
         <View className="mt-6 ml-[50%] h-12 rounded-sm bg-secondary" />
         <View className="flex-row items-center justify-between px-5">
           <View className="h-3.5 w-20 rounded-full bg-secondary" />

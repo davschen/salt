@@ -79,7 +79,7 @@ export function IngredientList({
   onStart,
 }: {
   entry: ReturnType<typeof useIngredientEntry>;
-  /** The field was tapped: the screen makes room for the rows. */
+  /** The field or a row was tapped: the screen makes room for the rows. */
   onStart: () => void;
 }) {
   const { lines, typed, setTyped, open, setOpen, add, save } = entry;
@@ -137,6 +137,7 @@ export function IngredientList({
               accessibilityState={{ expanded: open === i }}
               onPress={() => {
                 haptic('select');
+                onStart();
                 setOpen(open === i ? null : i);
               }}
               className="h-full min-w-11 items-end justify-center pl-3">

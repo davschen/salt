@@ -69,7 +69,7 @@ describe('New recipe flow', () => {
     expect(screen.getByText('New recipe')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Sample video, 3:24' }));
     expect(screen).toHavePathname('/create/chapters');
-    expect(await screen.findByRole('button', { name: 'Describe Intro' })).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Describe Intro')).toBeOnTheScreen();
   });
 
   it('keeps Next disabled until every chapter is described, then says which and opens it', async () => {
@@ -96,7 +96,7 @@ describe('New recipe flow', () => {
     jest.useFakeTimers();
     await act(() => start());
     await renderRoutes(routes, '/create/chapters');
-    await screen.findByRole('button', { name: 'Describe Intro' });
+    await screen.findByLabelText('Describe Intro');
 
     await fireEvent.press(screen.getByLabelText('Play or pause'));
     await act(async () => {
@@ -115,13 +115,13 @@ describe('New recipe flow', () => {
 
     const intro = await screen.findByRole('checkbox', { name: 'Video has an introduction' });
     expect(intro).toBeChecked();
-    expect(screen.getByRole('button', { name: 'Describe Intro' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Describe Intro')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Step 1' })).toBeOnTheScreen();
 
     await fireEvent.press(intro);
     expect(screen.getByRole('checkbox', { name: 'Video has an introduction' })).not.toBeChecked();
-    expect(screen.queryByRole('button', { name: 'Describe Intro' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Describe Step 1' })).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Describe Intro')).toBeNull();
+    expect(screen.getByLabelText('Describe Step 1')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Step 1' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Step 2' })).toBeOnTheScreen();
   });
@@ -131,13 +131,13 @@ describe('New recipe flow', () => {
     await act(() => useDraft.setState({ marks: [0, 50] }));
     await renderRoutes(routes, '/create/chapters');
 
-    await fireEvent.press(await screen.findByRole('button', { name: 'Describe Intro' }));
+    await fireEvent(await screen.findByLabelText('Describe Intro'), 'focus');
     expect(screen.queryByLabelText('Add an ingredient')).toBeNull();
     await act(() => useDraft.getState().describe(0, 'Biscuits for breakfast'));
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
 
     await fireEvent.press(screen.getByRole('button', { name: 'Step 1' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Describe Step 1' }));
+    await fireEvent(screen.getByLabelText('Describe Step 1'), 'focus');
     const field = screen.getByLabelText('Add an ingredient');
     const saved = () => useDraft.getState().ingredients['50.00'];
 
@@ -174,7 +174,20 @@ describe('New recipe flow', () => {
     // Done keeps the line still being typed.
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
     expect(saved()).toHaveLength(3);
-    expect(screen.queryByLabelText('Add an ingredient')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
+    expect(screen.getByLabelText('Add an ingredient')).toBeOnTheScreen();
+  });
+
+  it('shows the video full screen and back, with your words kept', async () => {
+    await act(() => start());
+    await renderRoutes(routes, '/create/chapters');
+    await fireEvent.changeText(await screen.findByLabelText('Describe Intro'), 'Biscuits');
+    await fireEvent.press(screen.getByRole('button', { name: 'Full screen' }));
+    expect(screen.queryByLabelText('Describe Intro')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
+    expectAccessiblePressables();
+    await fireEvent.press(screen.getByRole('button', { name: 'Close full screen' }));
+    expect(screen.getByDisplayValue('Biscuits')).toBeOnTheScreen();
   });
 
   it('starts with the first chapter without words, and Next walks through them', async () => {
@@ -183,7 +196,7 @@ describe('New recipe flow', () => {
     await renderRoutes(routes, '/create/chapters');
 
     // Tapping the panel opens the intro first: nothing before the playhead has words yet.
-    await fireEvent.press(await screen.findByRole('button', { name: 'Describe Intro' }));
+    await fireEvent(await screen.findByLabelText('Describe Intro'), 'focus');
     await act(() => useDraft.getState().describe(0, 'Biscuits'));
     // Step 1 (up to the last split) still needs words: Next, not Done.
     await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
@@ -327,7 +340,7 @@ describe('New recipe accessibility', () => {
   it('exposes the chapter controls with roles, labels and states', async () => {
     await act(() => start());
     await renderRoutes(routes, '/create/chapters');
-    await screen.findByRole('button', { name: 'Describe Intro' });
+    await screen.findByLabelText('Describe Intro');
 
     expect(screen.getByRole('button', { name: 'Split' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
@@ -337,14 +350,14 @@ describe('New recipe accessibility', () => {
   it('labels every pressable on chapters', async () => {
     await act(() => start());
     await renderRoutes(routes, '/create/chapters');
-    await screen.findByRole('button', { name: 'Describe Intro' });
+    await screen.findByLabelText('Describe Intro');
     expectAccessiblePressables();
   });
 
   it('labels every pressable in the chapter composer', async () => {
     await act(() => start());
     await renderRoutes(routes, '/create/chapters');
-    await fireEvent.press(await screen.findByRole('button', { name: 'Describe Intro' }));
+    await fireEvent(await screen.findByLabelText('Describe Intro'), 'focus');
     expectAccessiblePressables();
   });
 
@@ -380,12 +393,12 @@ describe('New recipe edge cases', () => {
   it('refuses a split at the very start and keeps the single zero-time chapter', async () => {
     await act(() => start());
     await renderRoutes(routes, '/create/chapters');
-    await screen.findByRole('button', { name: 'Describe Intro' });
+    await screen.findByLabelText('Describe Intro');
     expect(screen.getByText('0:00 / 2:00')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Split' }));
     expect(screen.getByText('Too close to another split')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Describe Intro' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Describe Intro')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Step 1' })).toBeNull();
   });
 
