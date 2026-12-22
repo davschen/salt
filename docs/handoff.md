@@ -72,6 +72,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-22 (Claude): Cook mode and time, the owner's brief (10 tasks, in the claim; each ships on its own). Task 1 done: cooks are saved in `src/lib/cooks.ts` (one record per recipe: step, repeats done, servings, finished steps, timers with end times, ready time), with no expiry; steps are chapter positions. A cook ends on Add a photo, Skip or starting over, not on Done, and the finish screen has "Back to steps".
 - 2026-12-22 (Claude): Ingredients: one way to edit. Tapping a row puts it in the field as text and dims it on the list; return replaces it, an emptied line removes it, tapping another row finishes the first. The amount editor (number field, unit chips, trash) is gone; only the unit question for a bare number ("2 pasta") remains.
 - 2026-12-22 (Claude): Chapter words: pulling down drags the keyboard away (`keyboardDismissMode="interactive"`, as on details), and a keyboard that goes away ends describing like Done, unless an ingredient's amount is open or still needs a unit.
 - 2026-12-22 (Claude): "Delete Step N" on the chapters screen is now "Unsplit" (it joins the step to the one before; the joined step's own words no longer show).

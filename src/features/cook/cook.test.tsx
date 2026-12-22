@@ -10,9 +10,9 @@ import { SAMPLE_COOKS, SAMPLE_RECIPES } from '@/data/sample';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
+import { useCooks } from '@/lib/cooks';
 import { Cook as CookMode } from './cook';
 import { CookScreen } from './cook-screen';
-import { usePlaces } from './place';
 
 const originalCooks = JSON.parse(JSON.stringify(SAMPLE_COOKS)) as Record<string, Cook[]>;
 const originalCounts = new Map(SAMPLE_RECIPES.map((r) => [r.id, r.cookCount]));
@@ -93,7 +93,7 @@ async function settle(ms = 1000) {
 }
 
 beforeEach(() => {
-  usePlaces.setState({ places: {} });
+  useCooks.setState({ cooks: {} });
   resetMe();
   restoreSampleData();
 });
@@ -362,20 +362,29 @@ describe('Picking up where you left off', () => {
     await open();
     await answer('Start over');
     expect(screen.getByText('Step 1 of 5')).toBeOnTheScreen();
-    expect(usePlaces.getState().places).toEqual({});
+    expect(useCooks.getState().cooks['r-gnocchi']).toMatchObject({ step: 1, finished: [] });
   });
 
-  it('forgets the place once you finish', async () => {
-    await renderCook('r-gnocchi');
+  it('ends the cook only on Add a photo or Skip: Done can go back to the steps', async () => {
+    await renderRoutes({ index: () => null, 'cook/[id]': CookScreen });
+    await open();
     await cookToFinish(5, 'Done');
-    expect(usePlaces.getState().places).toEqual({});
+    expect(useCooks.getState().cooks['r-gnocchi'].finished).toHaveLength(5);
+    await fireEvent.press(screen.getByRole('button', { name: 'Back to steps' }));
+    expect(screen.getByText('Step 5 of 5')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Skip' }));
+    expect(useCooks.getState().cooks).toEqual({});
   });
 
-  it("doesn't ask two days later", async () => {
-    usePlaces.setState({ places: { 'r-gnocchi': { step: 2, at: Date.now() - 50 * 3_600_000 } } });
+  it('is still there three days later, with its servings and repeats', async () => {
+    const cook = { step: 3, rounds: { 3: 2 }, serves: 6, finished: [1, 2], timers: [] };
+    useCooks.setState({
+      cooks: { 'r-gnocchi': { ...cook, readyAt: null, at: Date.now() - 72 * 3_600_000 } },
+    });
     await renderCook('r-gnocchi');
-    expect(alert).not.toHaveBeenCalled();
-    expect(screen.getByText('Step 1 of 5')).toBeOnTheScreen();
+    expect(screen.getByText('Step 3 of 5')).toBeOnTheScreen();
+    expect(useCooks.getState().cooks['r-gnocchi']).toMatchObject(cook);
   });
 });
 

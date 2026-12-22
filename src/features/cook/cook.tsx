@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMarkCooked, useMe, type Recipe } from '@/data';
 import { chapters, timecode } from '@/lib/chapters';
 import { amount } from '@/lib/ingredients';
+import { forgetCook, updateCook, useCooks, withItem } from '@/lib/cooks';
 import { useClip } from '@/lib/use-clip';
 import { useCSSVariable } from 'uniwind';
 
@@ -28,7 +29,6 @@ import {
   useReducedMotion,
 } from '@/ui';
 
-import { placeIn, usePlaces } from './place';
 import { RecipeSheet } from './recipe-sheet';
 
 /** The video's two players take turns, so a step change can crossfade between them. */
@@ -56,13 +56,18 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   // Steps only; a recipe that is all intro cooks as one step.
   const steps = recipe.intro && list.length > 1 ? list.slice(1) : list;
   const lastStep = steps.length - 1;
-  // Closed part-way last time: it opens on that step, waiting, and asks (below).
-  const [place] = useState(() => placeIn(recipe.id, steps.length));
-  const resumeAt = place?.step ?? 0;
+  // Closed part-way last time: it opens on that step, waiting, and asks (below). A recipe that
+  // has lost steps since opens at the start.
+  const [saved] = useState(() => useCooks.getState().cooks[recipe.id]);
+  const resumeAt = Math.max(
+    0,
+    steps.findIndex((s) => s.index === saved?.step),
+  );
   // How many you're cooking for, set in the full recipe: scales every amount, steps included.
-  const [serves, setServes] = useState(place?.serves ?? recipe.serves);
+  const [serves, setServes] = useState(saved?.serves ?? recipe.serves);
   const [step, setStep] = useState(resumeAt);
-  const { keep, forget } = usePlaces.getState();
+  const keep = (change: Parameters<typeof updateCook>[2]) =>
+    updateCook(recipe.id, recipe.serves, change);
   const rangeOf = (i: number): [number, number] => [steps[i].start, steps[i].end];
 
   // Two players over the same video. The front one loops the current step; the back one waits,
@@ -105,8 +110,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     const next: Slot = slots.front === 'a' ? 'b' : 'a';
     // The other player becomes the front at once (a quick second tap just turns back again).
     setStep(to);
-    if (to > 0) keep(recipe.id, to, serves);
-    else forget(recipe.id);
+    keep(() => ({ step: steps[to].index }));
     if (!silenced) setMuted(false);
     setHeard(slots[next] === to ? back.loops : 0);
     setSlots((s) => ({ ...s, [next]: to, front: next }));
@@ -134,6 +138,12 @@ export function Cook({ recipe }: { recipe: Recipe }) {
       }).start(settle);
   };
   const last = step === lastStep;
+  // Being on a step is what makes it a cook.
+  useEffect(() => {
+    updateCook(recipe.id, recipe.serves, () => ({ step: steps[step].index }));
+    // Once, as it opens; `go` keeps it up to date.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!resumeAt) return;
@@ -146,6 +156,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
         {
           text: 'Start over',
           onPress: () => {
+            forgetCook(recipe.id);
             setServes(recipe.serves);
             go(0);
           },
@@ -158,6 +169,8 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   }, []);
 
   const finish = (photo: boolean) => {
+    // Only now is the cook over: Done can still go back to the steps.
+    forgetCook(recipe.id);
     markCooked.mutate({ recipeId: recipe.id, name: me.name, photo });
     router.back();
   };
@@ -191,6 +204,12 @@ export function Cook({ recipe }: { recipe: Recipe }) {
               <Text tone="muted">Add a photo of what you made? It shows first on the recipe.</Text>
               <Button size="lg" label="Add a photo" icon={Camera} onPress={addPhoto} />
               <Button size="lg" variant="secondary" label="Skip" onPress={() => finish(false)} />
+              <Button
+                size="lg"
+                variant="secondary"
+                label="Back to steps"
+                onPress={() => setDone(false)}
+              />
             </View>
           ) : (
             <>
@@ -324,9 +343,9 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                   haptic={last ? 'success' : 'commit'}
                   className="flex-1"
                   onPress={() => {
-                    if (!last) return go(step + 1);
-                    forget(recipe.id);
-                    setDone(true);
+                    keep((c) => ({ finished: withItem(c.finished, steps[step].index) }));
+                    if (last) setDone(true);
+                    else go(step + 1);
                   }}
                 />
               </View>
@@ -343,7 +362,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
         serves={serves}
         onServes={(n) => {
           setServes(n);
-          if (step > 0) keep(recipe.id, step, n);
+          keep(() => ({ serves: n }));
         }}
         onClose={() => setReading(false)}
         onPick={(i) => {
