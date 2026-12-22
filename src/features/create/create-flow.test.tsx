@@ -3,6 +3,7 @@
 import 'react-native-gesture-handler/jestSetup';
 import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { Keyboard } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useMe, usePendingUploads } from '@/data';
@@ -160,6 +161,33 @@ describe('New recipe flow', () => {
     expect(saved()).toHaveLength(3);
     expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
     expect(screen.getByLabelText('Add an ingredient')).toBeOnTheScreen();
+  });
+
+  it('goes back to the main view when the keyboard is dragged away, keeping a typed line', async () => {
+    const hide: (() => void)[] = [];
+    jest.spyOn(Keyboard, 'addListener').mockImplementation(((name: string, fn: () => void) => {
+      if (name === 'keyboardWillHide') hide.push(fn);
+      return { remove: () => {} };
+    }) as never);
+    await act(() => start());
+    await act(() => useDraft.setState({ intro: false }));
+    await renderRoutes(routes, '/create/chapters');
+    const field = await screen.findByLabelText('Add an ingredient');
+    const dragAway = () => act(async () => hide.forEach((fn) => fn()));
+
+    await fireEvent(field, 'focus');
+    await fireEvent.changeText(field, '2 pasta');
+    await dragAway();
+    // It still needs a unit: the question stays up.
+    expect(screen.getByText('Pick a unit for pasta')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Done' })).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'cups' }));
+    await fireEvent.changeText(screen.getByLabelText('Add an ingredient'), 'salt');
+    await dragAway();
+    expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
+    expect(useDraft.getState().ingredients['0.00']).toHaveLength(2);
+    jest.restoreAllMocks();
   });
 
   it('shows the video full screen and back, with your words kept', async () => {

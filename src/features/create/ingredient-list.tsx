@@ -147,6 +147,10 @@ export function ChapterFields({
         style={{ minHeight: ROW }}
         onLayout={(e) => setRoom(e.nativeEvent.layout.height)}
         keyboardShouldPersistTaps="always"
+        // Pull down past the keyboard's edge and it follows your finger away, even when the
+        // words are too short to scroll.
+        keyboardDismissMode="interactive"
+        alwaysBounceVertical
         showsVerticalScrollIndicator={false}>
         <View
           className={entry ? 'pb-2' : ''}

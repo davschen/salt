@@ -5,6 +5,7 @@ import { Scissors, X } from 'lucide-react-native';
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   type ComponentRef,
@@ -83,6 +84,8 @@ export function ChaptersScreen() {
 
   // The whole video, over the whole screen.
   const [full, setFull] = useState(false);
+  /** When the cursor last moved to another chapter's words: the keyboard can blink away then. */
+  const moved = useRef(0);
   const words = useRef<ComponentRef<typeof TextInput>>(null);
 
   // The chapter whose words show: the one being described, else the one at the playhead.
@@ -136,14 +139,6 @@ export function ChaptersScreen() {
     ...barItem('Left', <IconButton icon={X} label="Close" variant="glass" bar onPress={close} />),
   };
 
-  if (!draft.clip)
-    return draft.preparing ? (
-      <>
-        <Stack.Screen options={closeHeader} />
-        <PreparingSkeleton />
-      </>
-    ) : null;
-
   const say = (line: string) => {
     setWhy(line);
     setTimeout(() => setWhy(''), 2500);
@@ -154,9 +149,35 @@ export function ChaptersScreen() {
     LayoutAnimation.configureNext(LayoutAnimation.create(280, 'easeInEaseOut', 'opacity'));
     setEditing(index);
   };
+
+  // The keyboard put away (dragged down, or Android's back) ends describing, like Done. Not while
+  // an amount is open: that has buttons, and no keyboard until you type one.
+  const putAway = useEffectEvent(() => {
+    if (!describing || entry.open !== null || Date.now() - moved.current < 500) return;
+    const missing = hasIngredients ? entry.settle() : '';
+    if (missing) say(missing);
+    else compose(null);
+  });
+  useEffect(() => {
+    const hide = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => putAway(),
+    );
+    return () => hide.remove();
+  }, []);
+
+  if (!draft.clip)
+    return draft.preparing ? (
+      <>
+        <Stack.Screen options={closeHeader} />
+        <PreparingSkeleton />
+      </>
+    ) : null;
+
   /** Opens a chapter's words with the cursor in them (once the screen has switched to it). */
   const focus = (index: number) => {
     compose(index);
+    moved.current = Date.now();
     setTimeout(() => words.current?.focus(), 0);
   };
   const finish = () => {
