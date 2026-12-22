@@ -403,7 +403,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
       timed(
         ch(44, 'Tip it into an oiled pan and leave it to fill the corners.', '3 tbsp olive oil'),
         {
-          label: 'Proof',
+          label: 'Dough',
           verb: 'Pan',
           handsOn: 5,
           rounds: [[75, 60, 90]],
@@ -435,7 +435,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
         },
       ),
       timed(ch(84, 'Lift it onto a rack and let it cool before you cut it.'), {
-        label: 'Cooling',
+        label: 'Focaccia',
         verb: 'Cool',
         handsOn: 5,
         rounds: [[20, 20, 40]],

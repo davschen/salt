@@ -7,14 +7,15 @@ import { noticesOf, syncNotices } from '@/lib/notices';
 import { useOpenCook } from '@/lib/open-cook';
 import { hearTimers } from '@/lib/timers';
 
-// With the app open, the alarm and the banner say it instead.
+// With the app open, a timer rings and shows for itself; a schedule's reminder still needs saying.
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: false,
-    shouldShowList: false,
-    shouldPlaySound: false,
-    shouldSetBadge: false,
-  }),
+  handleNotification: async ({ request }) => {
+    const show = !request.content.data?.timer;
+    return {
+      ...{ shouldShowBanner: show, shouldShowList: show, shouldPlaySound: show },
+      shouldSetBadge: false,
+    };
+  },
 });
 
 /** Keeps the phone's notifications in step with the timers, and opens the step one is about. */

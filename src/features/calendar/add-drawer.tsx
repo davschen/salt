@@ -22,9 +22,10 @@ import {
   type Meal,
 } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
+import { MEAL_LABEL } from '@/lib/meals';
 import { Button, haptic, Segmented, Swap, Text, Thumb, useReducedMotion } from '@/ui';
 
-import { MEAL_LABEL, onDay, usePlanned, type Planned } from './entries';
+import { onDay, usePlanned, type Planned } from './entries';
 
 /** How many weeks ahead the drawer's strip reaches (half a year). */
 const WEEKS = 26;

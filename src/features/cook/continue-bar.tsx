@@ -6,11 +6,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useRecipe, type Recipe } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
+import { firstStep } from '@/lib/cook-plan';
 import { barCook, useCookBar, type BarCook } from '@/lib/cook-bar';
 import { useCookStore } from '@/lib/cooks';
 import { aboveTabBar, COOK_BAR_HEIGHT } from '@/lib/layout';
 import { useOpenCook } from '@/lib/open-cook';
-import { doneLine, hearTimers, left, timeLeft } from '@/lib/timers';
+import { clock, doneLine, hearTimers, left, timeLeft } from '@/lib/timers';
 import { repeats } from '@/lib/timing';
 import { Text, useReducedMotion } from '@/ui';
 
@@ -37,8 +38,8 @@ function Loaded(props: BarCook & { now: number }) {
   return recipe ? <Bar {...props} recipe={recipe} /> : null;
 }
 
-/** What to say: the timer if there is one, else the step you're on. */
-export function barLine({ cook, timer }: BarCook, recipe: Recipe, now: number) {
+/** What to say: the timer or the scheduled step if there is one, else the step you're on. */
+export function barLine({ cook, timer, reminder }: BarCook, recipe: Recipe, now: number) {
   const { chapters } = recipe;
   if (timer) {
     if (left(timer, now) > 0) return `${timer.label} ${timeLeft(timer, now)}`;
@@ -47,12 +48,18 @@ export function barLine({ cook, timer }: BarCook, recipe: Recipe, now: number) {
       ? `Time to ${timing.verb.toLowerCase()}`
       : doneLine(timer, chapters);
   }
-  const first = recipe.intro && chapters.length > 1 ? 1 : 0;
+  if (reminder) {
+    const verb = chapters[reminder.step]?.timing?.verb.toLowerCase();
+    return reminder.at > now || !verb
+      ? `${reminder.title}, ${clock(reminder.at)}`
+      : `Time to ${verb}`;
+  }
+  const first = firstStep(recipe);
   return `Step ${(cook.step ?? first) - first + 1} of ${chapters.length - first}`;
 }
 
 function Bar({ recipe, now, ...current }: BarCook & { recipe: Recipe; now: number }) {
-  const { recipeId, cook, timer } = current;
+  const { recipeId, cook, timer, reminder } = current;
   const insets = useSafeAreaInsets();
   const openCook = useOpenCook();
   const { fill, ink } = useTimerColors(timer ? left(timer, now) : Infinity, '--color-surface');
@@ -83,7 +90,7 @@ function Bar({ recipe, now, ...current }: BarCook & { recipe: Recipe; now: numbe
         accessibilityLabel={`Continue cooking ${recipe.title}. ${line}`}
         onPress={() => {
           hearTimers();
-          openCook(recipeId, timer?.step ?? cook.step ?? 0);
+          openCook(recipeId, timer?.step ?? reminder?.step ?? cook.step ?? 0);
         }}
         className="flex-row items-center gap-3 rounded-lg border border-surface-subtle pr-3 pl-3.5 shadow-float"
         style={{ height: COOK_BAR_HEIGHT, backgroundColor: fill }}>

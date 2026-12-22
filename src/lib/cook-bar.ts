@@ -1,34 +1,38 @@
 import { create } from 'zustand';
 
-import type { Cooking, CookTimer } from './cooks';
-import { left } from './timers';
+import type { Cooking, CookTimer, Reminder } from './cooks';
 
 const HOUR = 3_600_000;
 
-/** The cook the Continue bar is about, and its timer when that's what matters. */
-export type BarCook = { recipeId: string; cook: Cooking; timer?: CookTimer };
+/** The cook the Continue bar is about, and its timer or reminder when that's what matters. */
+export type BarCook = {
+  recipeId: string;
+  cook: Cooking;
+  timer?: CookTimer;
+  reminder?: Reminder;
+};
 
 /**
- * Which cook to continue: the timer that's done or ends soonest, if that's within the hour, else
- * the cook you last had open, for three hours. A longer wait (dough overnight) doesn't hold the
- * bar the whole time: it comes back for the last hour. Null: no bar.
+ * Which cook to continue: the timer or scheduled step that's due or comes soonest, if that's
+ * within the hour, else the cook you last had open, for three hours. A longer wait (dough
+ * overnight) doesn't hold the bar the whole time: it comes back for the last hour. Null: no bar.
  */
 export function barCook(cooks: Record<string, Cooking>, now: number): BarCook | null {
-  const started = Object.entries(cooks)
-    .filter(([, cook]) => cook.step !== null)
-    .map(([recipeId, cook]) => ({ recipeId, cook }));
-  const timed = started
-    .flatMap((c) => c.cook.timers.map((timer) => ({ ...c, timer })))
-    // One that ended hours ago was left behind.
-    .filter(
-      ({ timer }) =>
-        timer.paused === undefined && left(timer, now) <= HOUR && left(timer, now) > -3 * HOUR,
-    )
-    .sort((a, b) => a.timer.endsAt - b.timer.endsAt);
-  const recent = started
-    .filter(({ cook }) => now - cook.at < 3 * HOUR)
+  const all = Object.entries(cooks).map(([recipeId, cook]) => ({ recipeId, cook }));
+  const due = all
+    .flatMap((c) => [
+      ...c.cook.timers
+        .filter((t) => t.paused === undefined)
+        .map((timer) => ({ ...c, timer, at: timer.endsAt })),
+      ...(c.cook.reminders ?? []).map((reminder) => ({ ...c, reminder, at: reminder.at })),
+    ])
+    // One that came hours ago was left behind.
+    .filter(({ at }) => at - now <= HOUR && at - now > -3 * HOUR)
+    .sort((a, b) => a.at - b.at);
+  const recent = all
+    .filter(({ cook }) => cook.step !== null && now - cook.at < 3 * HOUR)
     .sort((a, b) => b.cook.at - a.cook.at);
-  return timed[0] ?? recent[0] ?? null;
+  return due[0] ?? recent[0] ?? null;
 }
 
 /** Whether the bar shows, so the pages under it leave room at the bottom. */

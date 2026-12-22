@@ -2,6 +2,7 @@ import { VideoView } from 'expo-video';
 import {
   Check,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   Minus,
   Plus,
@@ -16,7 +17,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStills, type Recipe } from '@/data';
 import type { Chapter as Part } from '@/lib/chapters';
 import type { Cooking } from '@/lib/cooks';
+import { dayAndTime, needsSchedule } from '@/lib/cook-plan';
 import { amount } from '@/lib/ingredients';
+import type { Schedule } from '@/lib/schedule';
 import { duration, totalTime } from '@/lib/timing';
 import { useClip } from '@/lib/use-clip';
 import {
@@ -32,7 +35,7 @@ import {
   Thumb,
 } from '@/ui';
 
-import { TimerPill, useNow } from './timer-pill';
+import { TimerPill } from './timer-pill';
 
 /**
  * The whole recipe on one screen, and where you are in it: what cook mode opens on. Before you
@@ -44,8 +47,11 @@ export function Overview({
   steps,
   cooking,
   current,
+  plan: whole,
+  now,
   serves,
   onServes,
+  onSchedule,
   onStep,
   onClose,
   onStartOver,
@@ -56,8 +62,13 @@ export function Overview({
   cooking: Cooking | undefined;
   /** The step you're on (an index into `steps`), or -1 before you've started. */
   current: number;
+  /** When to do what, for a recipe long enough to need it. */
+  plan: Schedule | null;
+  now: number;
   serves: number;
   onServes: (serves: number) => void;
+  /** Opens the schedule, to pick when it's ready. */
+  onSchedule: () => void;
   onStep: (step: number) => void;
   onClose: () => void;
   onStartOver: () => void;
@@ -72,7 +83,11 @@ export function Overview({
   const factor = serves / recipe.serves;
   const total = totalTime(recipe.chapters);
   const timers = cooking?.timers ?? [];
-  const now = useNow(timers.length > 0);
+  // Before you start, a recipe that runs into the night needs a time to be ready first.
+  const schedule = needsSchedule(cooking, whole, now);
+  const plan = schedule ? null : whole;
+  const wanted = cooking?.readyAt;
+  const late = plan && wanted && plan.ready - wanted >= 60_000;
   const onTimer = started && timers.some((t) => t.step === steps[current].index);
 
   return (
@@ -116,6 +131,27 @@ export function Overview({
           />
         </View>
 
+        {plan ? (
+          <>
+            <Divider />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityHint="Opens the schedule"
+              onPress={onSchedule}
+              className="min-h-14 flex-row items-center gap-3 px-5 py-3">
+              <View className="flex-1">
+                <Text>{`Ready at ${dayAndTime(plan.ready, now)}`}</Text>
+                {late || !wanted ? (
+                  <Text variant="caption" tone="muted">
+                    {late ? `Instead of ${dayAndTime(wanted, now)}` : 'If you start now'}
+                  </Text>
+                ) : null}
+              </View>
+              <Icon icon={ChevronRight} size={20} tone="muted" />
+            </Pressable>
+          </>
+        ) : null}
+
         {ingredients.length ? (
           <>
             <Divider />
@@ -156,11 +192,14 @@ export function Overview({
           const done = cooking?.finished.includes(step.index) ?? false;
           const text = recipe.chapters[step.index]?.text;
           const timer = timers.find((t) => t.step === step.index);
+          // When it's next needed; a running timer says it better.
+          const next = timer ? undefined : plan?.moments.find((m) => m.step === step.index);
+          const at = next && recipe.chapters[step.index].timing ? dayAndTime(next.at, now) : '';
           return (
             <Pressable
               key={step.key}
               accessibilityRole="button"
-              accessibilityLabel={`${step.name}${done ? ', done' : ''}. ${text}`}
+              accessibilityLabel={`${step.name}${done ? ', done' : ''}${at ? `, ${at}` : ''}. ${text}`}
               accessibilityState={{ selected: i === current }}
               onPress={() => onStep(i)}
               className={`flex-row items-center gap-3 px-5 py-2.5 ${i === current ? 'bg-secondary' : ''}`}>
@@ -174,7 +213,7 @@ export function Overview({
               </View>
               <View className="flex-1 gap-0.5">
                 <Text variant="label" tone={i === current ? 'text' : 'muted'}>
-                  {step.name}
+                  {at ? `${step.name} · ${at}` : step.name}
                 </Text>
                 <Text numberOfLines={2} tone={done && i !== current ? 'muted' : 'text'}>
                   {text}
@@ -215,13 +254,15 @@ export function Overview({
         <Button
           size="lg"
           label={
-            onTimer
-              ? 'Back to timer'
-              : started
-                ? `Back to ${stepName(steps[current])}`
-                : `Go to ${stepName(steps[0])}`
+            schedule
+              ? 'Set schedule'
+              : onTimer
+                ? 'Back to timer'
+                : started
+                  ? `Back to ${stepName(steps[current])}`
+                  : `Go to ${stepName(steps[0])}`
           }
-          onPress={() => onStep(started ? current : 0)}
+          onPress={() => (schedule ? onSchedule() : onStep(started ? current : 0))}
         />
       </View>
     </View>

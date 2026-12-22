@@ -93,3 +93,24 @@ test('cook: the Continue bar on the main pages', async ({ page }, info) => {
   await page.getByRole('button', { name: /^Continue cooking/ }).click();
   await expect(page.getByText('Step 2 of 6')).toBeVisible();
 });
+
+test('cook: setting a schedule', async ({ page }, info) => {
+  await page.clock.install({ time: new Date('2026-12-22T20:00:00') });
+  const errors = await open(page, '/cook/r-focaccia');
+  const shot = async (name: string) => {
+    await page.waitForTimeout(700);
+    await check(page, info, name, errors, { background: false });
+  };
+  await shot('schedule-first');
+  await page.getByRole('button', { name: 'Set schedule' }).click();
+  await shot('schedule-top');
+  await page.getByRole('button', { name: 'Pan dough, 4:40 PM' }).click();
+  await shot('schedule-set');
+  await page.getByText('Breakfast').click();
+  await shot('schedule-cant');
+  await page.getByText('Dinner').click();
+  await page.getByRole('button', { name: 'Set schedule' }).click();
+  await expect(page.getByText('Ready at Wed 7:00 PM')).toBeVisible();
+  await page.getByText(/^Step 5 · /).scrollIntoViewIfNeeded();
+  await shot('schedule-overview');
+});

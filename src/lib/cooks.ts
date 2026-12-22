@@ -26,6 +26,9 @@ export type CookTimer = {
   heard?: true;
 };
 
+/** Something to be reminded of: work whose time comes with no timer running for it. */
+export type Reminder = { step: number; at: number; title: string; body: string };
+
 export type Cooking = {
   /** The step you're on; null until you've gone to one (only the servings are set). */
   step: number | null;
@@ -36,6 +39,10 @@ export type Cooking = {
   timers: CookTimer[];
   /** When you want it ready (ms since 1970). */
   readyAt: number | null;
+  /** Starts you moved by hand in the schedule (`momentId` → ms). */
+  pins?: Record<string, number>;
+  /** You agreed on a schedule: what's next in it, for the phone to remind you of. */
+  reminders?: Reminder[];
   /** When it was last open. */
   at: number;
 };

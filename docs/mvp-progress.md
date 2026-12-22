@@ -75,7 +75,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Creator page | done | done |
 | Follow → subscribe drawer | in progress | first pass, owner to review: Follow (Home card, player, creator page) follows at once, then a drawer offers Subscribe · $X/month or Not now (keeps the follow). Only for creators with paid recipes, once per creator per session, never on unfollow |
 | Cook mode | done | done; 2026-12-22, owner to review: sound returns on each new step, and closing part-way offers to resume, servings scale the steps too |
-| Cook mode and time (owner's brief 2026-12-22, 10 tasks) | in progress | Tasks 1–7 (save the whole cook, Overview, timing data, reading captions: needs `DEEPSEEK_API_KEY` in Supabase, timers with an alarm, notifications, Continue bar) built, owner to review; next: schedule, calendar; loud alarms wait for the owner |
+| Cook mode and time (owner's brief 2026-12-22, 10 tasks) | in progress | Tasks 1–8 (save the whole cook, Overview, timing data, reading captions: needs `DEEPSEEK_API_KEY` in Supabase, timers with an alarm, notifications, Continue bar, schedule) built, owner to review; next: calendar; loud alarms wait for the owner |
 | New recipe: publish while uploading | in progress | second pass, owner to review: Publish goes straight to Home at your post: blurred preview, "Uploading…", percent and a thin strip until the video is in |
 | New recipe: upload | done | done (real gallery with full or limited access; background upload; first real recipe published with its video) |
 | New recipe: step marker | done | done |

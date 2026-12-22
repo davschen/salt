@@ -8,13 +8,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMarkCooked, useMe, type Recipe } from '@/data';
 import { chapters } from '@/lib/chapters';
+import { isLong, planFor, remindersOf } from '@/lib/cook-plan';
 import { forgetCook, touchCook, updateCook, useCooking, withItem } from '@/lib/cooks';
 import { useCookJump } from '@/lib/open-cook';
 import { hearTimers } from '@/lib/timers';
 import { Button, OnVideo, Text } from '@/ui';
 
 import { Overview } from './overview';
+import { ScheduleView } from './schedule-view';
 import { Steps, type StepsHandle } from './steps';
+import { useNow } from './timer-pill';
 import { bySoonest, TimersSheet } from './timers-sheet';
 
 /**
@@ -29,7 +32,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const name = useMe((m) => m.name);
   const cooking = useCooking(recipe.id);
   // Sent here for one step (a notification, the bar): straight to it, not the Overview.
-  const [view, setView] = useState<'overview' | 'steps' | 'done'>(() =>
+  const [view, setView] = useState<'overview' | 'schedule' | 'steps' | 'done'>(() =>
     useCookJump.getState().to?.recipeId === recipe.id ? 'steps' : 'overview',
   );
   // Opening and closing both count as being here (the Continue bar shows for hours after).
@@ -55,6 +58,20 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const player = useRef<StepsHandle>(null);
   const [sheet, setSheet] = useState(false);
   const timers = bySoonest(cooking?.timers ?? []);
+  // Clock times, to the minute; a long recipe's plan moves on as you do.
+  const ticking = useNow(timers.length > 0 || isLong(recipe.chapters));
+  const now = Math.floor(ticking / 60_000) * 60_000;
+  const plan = planFor(recipe, cooking, now);
+  // What's next in an agreed schedule, kept up with what's been done.
+  const reminders = cooking?.reminders && plan ? remindersOf(recipe, cooking, plan) : undefined;
+  const upcoming = JSON.stringify(reminders);
+  useEffect(() => {
+    if (upcoming) updateCook(recipe.id, recipe.serves, () => ({ reminders: JSON.parse(upcoming) }));
+  }, [recipe, upcoming]);
+  /** The first work done on a long recipe settles when it'll be ready. */
+  const onWork = () => {
+    if (plan && !cooking?.readyAt) keep(() => ({ readyAt: plan.ready }));
+  };
   const nameOf = (position: number) =>
     steps.find((s) => s.index === position)?.name.toLowerCase() ?? '';
   const goTo = (step: number) => {
@@ -102,7 +119,10 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             steps={steps}
             cooking={cooking}
             current={at}
+            plan={plan}
+            now={timers.length ? ticking : now}
             serves={serves}
+            onSchedule={() => setView('schedule')}
             onServes={(n) => keep(() => ({ serves: n }))}
             onStep={goTo}
             onClose={() => router.back()}
@@ -110,6 +130,18 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             onStop={() => {
               forgetCook(recipe.id);
               router.back();
+            }}
+          />
+        ) : view === 'schedule' ? (
+          <ScheduleView
+            recipe={recipe}
+            cooking={cooking}
+            now={now}
+            onClose={() => setView('overview')}
+            onAgree={(readyAt, pins) => {
+              // The effect above fills in the reminders.
+              keep(() => ({ readyAt, pins, reminders: [] }));
+              setView('overview');
             }}
           />
         ) : view === 'steps' ? (
@@ -126,6 +158,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             }}
             factor={serves / recipe.serves}
             onStep={(step) => keep(() => ({ step: steps[step].index }))}
+            onWork={onWork}
             onFinished={(step) =>
               keep((c) => ({ finished: withItem(c.finished, steps[step].index) }))
             }

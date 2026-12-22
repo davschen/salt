@@ -4,9 +4,10 @@ import { router } from 'expo-router';
 
 import { shortDate, useMe } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
+import { MEAL_LABEL } from '@/lib/meals';
 import { Avatar, Badge, haptic, Text, Thumb } from '@/ui';
 
-import { MEAL_LABEL, type Planned } from './entries';
+import { type Planned } from './entries';
 
 /** The text under a card's cover: two lines of title (the meal is on the day's container). */
 export const ENTRY_TEXT_HEIGHT = 60;

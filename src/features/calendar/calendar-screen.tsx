@@ -26,10 +26,11 @@ import {
   weekStart,
 } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
+import { MEAL_LABEL } from '@/lib/meals';
 import { useTabBarClearance } from '@/lib/layout';
 import { Button, Divider, haptic, Icon, Segmented, Text, useReducedMotion } from '@/ui';
 
-import { MEAL_LABEL, onDay, usePlanned, type Planned } from './entries';
+import { onDay, usePlanned, type Planned } from './entries';
 import { EntryCard, ENTRY_TEXT_HEIGHT } from './entry-card';
 import { groceries, WINDOW_DAYS, type Window } from './grocery';
 import { GroceryHeader, GroceryLines } from './grocery-list';

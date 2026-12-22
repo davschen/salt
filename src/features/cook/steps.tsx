@@ -57,6 +57,7 @@ export function Steps({
   timers,
   factor,
   onStep,
+  onWork,
   onFinished,
   onTimers,
   onOverview,
@@ -75,6 +76,8 @@ export function Steps({
   /** Servings you're cooking for over the recipe's own: scales every amount. */
   factor: number;
   onStep: (step: number) => void;
+  /** Something is about to be marked done, or a timer started. */
+  onWork: () => void;
   /** Next step or Done was tapped on this step. */
   onFinished: (step: number) => void;
   /** Opens the Timers sheet. */
@@ -188,12 +191,14 @@ export function Steps({
           ? 'Back to timer'
           : `Go to ${steps[target - first].name.toLowerCase()}`;
   const goNext = () => {
+    onWork();
     onFinished(step);
     if (target === null) onDone();
     else go(target - first);
   };
   /** This round is over: the next one, or the next step. */
   const endRound = () => {
+    onWork();
     hearTimers();
     setEnlarged(false);
     finishRound(recipe.id, at, rounds.length);
@@ -205,6 +210,7 @@ export function Steps({
     round + 1 < rounds.length ? `${timing?.verb} ${round + 2} of ${rounds.length}` : nextLabel;
   const wait = rounds[round]?.wait ?? 0;
   const start = () => {
+    onWork();
     setEnlarged(false);
     front.pause();
     const of = { step: at, round, label: timing!.label };

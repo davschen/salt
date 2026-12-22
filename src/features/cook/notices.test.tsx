@@ -94,9 +94,11 @@ it('asks at the first timer, not before, and timers run without a yes', async ()
   jest
     .mocked(Notifications.getPermissionsAsync)
     .mockResolvedValue({ status: 'undetermined', granted: false } as never);
-  jest
-    .mocked(Notifications.requestPermissionsAsync)
-    .mockResolvedValue({ status: 'denied', granted: false } as never);
+  jest.mocked(Notifications.requestPermissionsAsync).mockImplementation(async () => {
+    const no = { status: 'denied', granted: false } as never;
+    jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue(no);
+    return no;
+  });
   await open();
   await press('Go to step 1');
   expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();

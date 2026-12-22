@@ -15,12 +15,14 @@ export type Notice = {
   body: string;
   recipeId: string;
   step: number;
+  /** A timer's end, which the open app rings for itself. */
+  timer: boolean;
 };
 
-/** What should be waiting to go off: one for each running timer. */
+/** What should be waiting to go off: each running timer, and what's next in an agreed schedule. */
 export const noticesOf = (cooks: Record<string, Cooking>, now: number): Notice[] =>
-  Object.entries(cooks).flatMap(([recipeId, cook]) =>
-    cook.timers
+  Object.entries(cooks).flatMap(([recipeId, cook]) => [
+    ...cook.timers
       .filter((t) => t.paused === undefined && t.endsAt > now)
       .map((t) => ({
         // The end time is in the id: a timer moved is a new notice, and the old one goes.
@@ -29,8 +31,15 @@ export const noticesOf = (cooks: Record<string, Cooking>, now: number): Notice[]
         ...t.notice,
         recipeId,
         step: t.step,
+        timer: true,
       })),
-  );
+    ...(cook.reminders ?? [])
+      .filter((r) => r.at > now)
+      .map((r) => ({
+        ...{ id: `cook:${recipeId}:do-${r.step}:${r.at}`, recipeId, timer: false },
+        ...r,
+      })),
+  ]);
 
 const CHANNEL = 'timers';
 
@@ -64,7 +73,7 @@ async function sync(wanted: Notice[]) {
         title: n.title,
         body: n.body,
         sound: true,
-        data: { recipeId: n.recipeId, step: n.step },
+        data: { recipeId: n.recipeId, step: n.step, timer: n.timer },
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
