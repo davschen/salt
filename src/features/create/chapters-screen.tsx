@@ -313,14 +313,7 @@ export function ChaptersScreen() {
                   }}
                 />
               ) : null}
-              <Button
-                label="Split"
-                size="sm"
-                variant={describing ? 'secondary' : 'primary'}
-                icon={Scissors}
-                onPress={() => leave(split)}
-              />
-              {/* Next while a chapter up to the last split still needs words; then Done. */}
+              {/* Describing has one way on: Next while a chapter up to the last split still needs words; then Done. */}
               {describing ? (
                 <Button
                   label={following >= 0 ? 'Next' : 'Done'}
@@ -329,7 +322,9 @@ export function ChaptersScreen() {
                   onPressDisabled={() => leave(() => {})}
                   onPress={() => leave(() => (following >= 0 ? focus(following) : finish()))}
                 />
-              ) : null}
+              ) : (
+                <Button label="Split" size="sm" icon={Scissors} onPress={split} />
+              )}
             </View>
           </View>
         )}

@@ -72,6 +72,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-22 (Claude): Took Split out of describing (the owner's call): only Next or Done there; splitting happens on the main view, with the film strip.
 - 2026-12-22 (Claude): Chapter words: the description and ingredient rows scroll together (`ChapterFields` in `ingredient-list.tsx`); the add field, unit question and amount editor stay pinned under them. The description is never cut to one line any more, and the video's least height is 25% of the screen whichever field you're in.
 - 2026-12-22 (Claude): Chapters screen: watching and describing are now one layout. The video is always a 2:3 card, and the chapter's name, description (heading size) and ingredients are the same mounted fields in both; tapping into them only hides the film strip and header to make room for the keyboard. While watching, the words area has one height (188), so the video doesn't resize from chapter to chapter. A full screen button in the card's corner (our own, not the system player) shows the whole frame, uncropped. Tapping the words now describes the chapter you tapped, rather than jumping to an earlier one without words; Split and both Next buttons still go to the first missing one.
 - 2026-12-22 (Claude): Cook mode servings: `serves` moved from the Full recipe sheet up to `Cook`, so step amounts scale too; saved with your place for resuming (Start over resets it). Amounts written inside a step's sentence don't scale.

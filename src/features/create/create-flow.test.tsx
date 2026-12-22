@@ -198,7 +198,8 @@ describe('New recipe flow', () => {
     // Tapping the panel opens the intro first: nothing before the playhead has words yet.
     await fireEvent(await screen.findByLabelText('Describe Intro'), 'focus');
     await act(() => useDraft.getState().describe(0, 'Biscuits'));
-    // Step 1 (up to the last split) still needs words: Next, not Done.
+    // Splitting is for the main view. Step 1 (up to the last split) still needs words: Next, not Done.
+    expect(screen.queryByRole('button', { name: 'Split' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
     await act(() => useDraft.getState().describe(20, 'Mix'));
     // Step 2 runs to the end of the video: nothing left up to the last split, so Done.
