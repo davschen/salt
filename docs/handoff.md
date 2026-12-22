@@ -44,7 +44,7 @@ reach only the owner's email until salt has a domain). Stripe sandbox account
 **Not yet verified end to end:** a real publish through Mux on the phone, a Stripe sandbox
 checkout and payout, account deletion on a real account, native headers on a real phone.
 
-**Tests.** `npm run check`: 583 Jest tests. `npm run test:e2e`: Playwright visual checks.
+**Tests.** `npm run check`: 584 Jest tests. `npm run test:e2e`: Playwright visual checks.
 Native iPhone screenshots via `[shots]` commits.
 
 ## Where things are
@@ -72,6 +72,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-22 (Claude): Cook mode: on a waiting step, the big video had no way back to the timer. Its own timer's pill (first in the row) now swaps back; other pills still open the Timers sheet.
 - 2026-12-22 (Claude): Every `withSupabase` function refused signed-in people with 401 (subscribe, payouts, account, subscribers, notify, import-substack, timing): `ctx.userClaims` has the person's id as `id`, not `sub` (that's in `ctx.jwtClaims`). Fixed in all seven. Nothing type-checks the Edge Functions in CI, which would have caught it. The owner added `DEEPSEEK_API_KEY`; a failed timing read is now in `client_logs`. Checkout, payouts, account deletion and the subscriber list need a retest on the phone.
 - 2026-12-22 (Claude): Cook mode Task 9, calendar and groceries. Migration `20261222190000_calendar_ready_at` (nullable `ready_at`, update granted). Without it a meal is ready at 9:00 AM, 12:30 PM or 7:00 PM (`src/lib/meals.ts`); moving an entry clears it. The add drawer greys days a slow recipe can't make for that meal; tapping one offers the earliest that works, saved with its time. Earlier work shows on its own day under "Get ahead" (my wording) and opens cook mode; nothing is stored, `planOf` in `features/calendar/entries.ts` works it out. Groceries count each ingredient on the day it goes in; an intro's ingredients count on the first day. Sample data has a 72-hour pizza. The owner's brief is done but for Task 10 (loud alarms, Lock Screen), which waits for an Apple developer account.
 - 2026-12-22 (Claude): Cook mode Task 8, the schedule. `schedule()` in `src/lib/schedule.ts` is pure: it works out every possible start (waits' ranges, quiet hours 10:30 PM to 7:00 AM), then picks, backwards from the ready time when on time, forwards from now when late so later rests shrink first; steps off the longest path go into its rests. All the brief's test cases pass, plus 72 mixed ones. `src/lib/cook-plan.ts` applies it to a cook (over 2 hours only). Overview shows "Ready at …" and each step's time; a cook that would run into the night asks for "Set schedule" first (`schedule-view.tsx`). Agreed cooks keep `readyAt`, `pins` (moved starts) and `reminders` (what's next with no timer), which the notifications and the Continue bar read. My choices: someone already cooking within 3 hours of the end isn't told to wait for morning; 15-minute nudges; the first work on a long recipe fixes its ready time, so "Instead of 7:00 PM" means something.

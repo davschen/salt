@@ -40,6 +40,10 @@ test('cook: timers, from starting one to it being done', async ({ page }, info) 
   await page.getByRole('button', { name: 'Start 45 min' }).click();
   await expect(page.getByText('While you wait')).toBeVisible();
   await shot('timer-running');
+  await page.getByRole('button', { name: 'Show the video' }).click();
+  await shot('timer-video');
+  await page.getByRole('button', { name: /^Dough, / }).click();
+  await expect(page.getByRole('button', { name: 'Show the video' })).toBeVisible();
 
   await page.getByRole('button', { name: /^Step 4\. / }).click();
   await expect(page.getByText('Step 4 of 6')).toBeVisible();

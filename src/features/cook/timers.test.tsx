@@ -93,6 +93,19 @@ it('plays the focaccia from start to finish', async () => {
   expect(screen.getByText('Nice.')).toBeTruthy();
 });
 
+it('swaps between the timer and the video, both ways', async () => {
+  await open();
+  await press('Go to step 1');
+  await press('Start 45 min');
+  await press('Show the video');
+  expect(screen.queryByText('Finish early')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Show the video' })).toBeNull();
+  // Its pill, on the big video, is the way back.
+  await press(/^Dough, 4/);
+  expect(screen.getByRole('button', { name: 'Show the video' })).toBeTruthy();
+  expect(screen.queryByText('Timers')).toBeNull();
+});
+
 describe('several timers', () => {
   const timer = (step: number, label: string, ms: number): CookTimer => ({
     ...{

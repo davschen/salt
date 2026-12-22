@@ -114,10 +114,13 @@ function Pulse({ on, children }: { on: boolean; children: ReactNode }) {
 export function TimerPill({
   timer,
   now,
+  hint,
   onPress,
 }: {
   timer: CookTimer;
   now: number;
+  /** What tapping does, for screen readers. */
+  hint?: string;
   /** None: only shows the time (a step's row in the Overview, which says which it is). */
   onPress?: () => void;
 }) {
@@ -145,6 +148,7 @@ export function TimerPill({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${timer.label}, ${ms <= 0 ? 'done' : time}`}
+        accessibilityHint={hint}
         hitSlop={4}
         onPress={onPress}>
         {pill}

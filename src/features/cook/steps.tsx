@@ -129,7 +129,8 @@ export function Steps({
 
   // Next and Back: the video crossfades to the new step while the words swap (see Swap).
   const go = (to: number) => {
-    if (to === step) return;
+    // Already here (its row in the Timers sheet): back from the big video to its timer.
+    if (to === step) return setEnlarged(false);
     const was = front;
     const next: Slot = slots.front === 'a' ? 'b' : 'a';
     // The other player becomes the front at once (a quick second tap just turns back again).
@@ -177,9 +178,11 @@ export function Steps({
   const rang = timer ? left(timer, now) <= 0 : false;
   const waiting = Boolean(timer) && !rang;
   const small = waiting && !enlarged;
-  const others = timers.filter((t) => t !== timer || (waiting && enlarged));
-  const ringing = others.find((t) => t !== timer && !t.heard && left(t, now) <= 0);
-  const pills = others.filter((t) => t !== ringing);
+  const others = timers.filter((t) => t !== timer);
+  // Under the big video this step's own timer is a pill too, always first: the way back to it.
+  const own = waiting && enlarged ? timer : undefined;
+  const ringing = others.find((t) => !t.heard && left(t, now) <= 0);
+  const pills = [...(own ? [own] : []), ...others.filter((t) => t !== ringing)];
 
   const target = nextStep(chapters, cooking, at, first);
   const nextLabel =
@@ -375,7 +378,17 @@ export function Steps({
                 }}
               />
             ) : null}
-            <Pills timers={pills} now={now} onPress={onTimers} />
+            <Pills
+              timers={pills}
+              own={own}
+              now={now}
+              onPress={onTimers}
+              onOwn={() => {
+                haptic('tap');
+                front.pause();
+                setEnlarged(false);
+              }}
+            />
           </View>
         )}
       </View>
@@ -507,22 +520,35 @@ function EdgeFades() {
   );
 }
 
-/** The soonest two timers as pills, then how many more; any of them opens the Timers sheet. */
+/**
+ * Two timers as pills, then how many more. They open the Timers sheet, but for this step's `own`,
+ * which swaps the big video back for the timer.
+ */
 function Pills({
   timers,
+  own,
   now,
   onPress,
+  onOwn,
 }: {
   timers: CookTimer[];
+  own?: CookTimer;
   now: number;
   onPress: () => void;
+  onOwn: () => void;
 }) {
   const more = timers.length - 2;
   if (!timers.length) return null;
   return (
     <View className="flex-row justify-center gap-1.5">
       {timers.slice(0, 2).map((t) => (
-        <TimerPill key={t.id} timer={t} now={now} onPress={onPress} />
+        <TimerPill
+          key={t.id}
+          timer={t}
+          now={now}
+          hint={t === own ? 'Shows the timer' : 'Opens your timers'}
+          onPress={t === own ? onOwn : onPress}
+        />
       ))}
       {more > 0 ? (
         <Pressable
