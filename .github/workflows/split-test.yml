@@ -1,0 +1,45 @@
+# Temporary (docs/tasks/split-video.md, Task 2): tests splitting a recipe video into steps with an
+# AI model. Runs scripts/split/<script in scripts/split/run> on a push to the split-test branch;
+# the results go to ci/split-test under <run id>/. Delete with the branch once the owner decides.
+name: split-test
+
+on:
+  push:
+    branches: [split-test]
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/videos
+          key: split-videos-1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
+      - name: Run
+        env:
+          OUT: /tmp/out
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          mkdir -p "$OUT"
+          set -o pipefail
+          python3 scripts/split/$(cat scripts/split/run) 2>&1 | tee "$OUT/run.log"
+      - name: Publish the results
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          dir=/tmp/pub
+          git clone -q --depth 1 --branch ci/split-test "$url" $dir 2>/dev/null || { mkdir -p $dir && cd $dir && git init -q && git checkout -q -b ci/split-test && cd - >/dev/null; }
+          mkdir -p "$dir/$GITHUB_RUN_ID" && cp -r /tmp/out/. "$dir/$GITHUB_RUN_ID/"
+          printf '{"run":"%s","commit":"%s","status":"%s"}\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" "${{ job.status }}" > $dir/latest.json
+          cd $dir
+          git config user.name salt-bot
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "split-test ($GITHUB_RUN_ID)" && git push -q "$url" HEAD:ci/split-test

@@ -31,3 +31,4 @@ coverage/
 .oc/log.txt
 preview/
 e2e/results/
+__pycache__/
