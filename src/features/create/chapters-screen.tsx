@@ -84,8 +84,8 @@ export function ChaptersScreen() {
 
   // The whole video, over the whole screen.
   const [full, setFull] = useState(false);
-  /** When the cursor last moved to another chapter's words: the keyboard can blink away then. */
-  const moved = useRef(0);
+  /** The cursor is moving to another chapter's words: the keyboard can blink away meanwhile. */
+  const moving = useRef(false);
   const words = useRef<ComponentRef<typeof TextInput>>(null);
 
   // The chapter whose words show: the one being described, else the one at the playhead.
@@ -153,7 +153,7 @@ export function ChaptersScreen() {
   // The keyboard put away (dragged down, or Android's back) ends describing, like Done. Not while
   // an amount is open: that has buttons, and no keyboard until you type one.
   const putAway = useEffectEvent(() => {
-    if (!describing || entry.open !== null || Date.now() - moved.current < 500) return;
+    if (!describing || entry.open !== null || moving.current) return;
     const missing = hasIngredients ? entry.settle() : '';
     if (missing) say(missing);
     else compose(null);
@@ -177,7 +177,8 @@ export function ChaptersScreen() {
   /** Opens a chapter's words with the cursor in them (once the screen has switched to it). */
   const focus = (index: number) => {
     compose(index);
-    moved.current = Date.now();
+    moving.current = true;
+    setTimeout(() => (moving.current = false), 500);
     setTimeout(() => words.current?.focus(), 0);
   };
   const finish = () => {
