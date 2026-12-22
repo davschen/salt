@@ -26,7 +26,7 @@ import {
   weekStart,
 } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
-import { TAB_BAR_CLEARANCE } from '@/lib/layout';
+import { useTabBarClearance } from '@/lib/layout';
 import { Button, Divider, haptic, Icon, Segmented, Text, useReducedMotion } from '@/ui';
 
 import { MEAL_LABEL, onDay, usePlanned, type Planned } from './entries';
@@ -73,6 +73,7 @@ const monthsBetween = (a: string, b: string) =>
  */
 export function CalendarScreen() {
   const insets = useSafeAreaInsets();
+  const clearance = useTabBarClearance();
   const { width } = useWindowDimensions();
   const planned = usePlanned();
   const openDrawer = useCalendarFlow((f) => f.openDrawer);
@@ -141,7 +142,7 @@ export function CalendarScreen() {
             const now = groceryAt !== null && e.nativeEvent.contentOffset.y >= groceryAt;
             if (now !== pinned) setPinned(now);
           }}
-          contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CLEARANCE }}>
+          contentContainerStyle={{ paddingBottom: insets.bottom + clearance }}>
           {/* Week / Month */}
           <View className="px-5 pt-5 pb-3">
             <Segmented label="View" options={VIEWS} value={view} onChange={setView} />

@@ -62,3 +62,34 @@ test('cook: timers, from starting one to it being done', async ({ page }, info) 
   await expect(page.getByText('Reference from video')).toBeVisible();
   await shot('timer-done');
 });
+
+test('cook: the Continue bar on the main pages', async ({ page }, info) => {
+  await page.clock.install({ time: new Date('2026-12-22T15:00:00') });
+  const errors = await open(page, '/');
+  const cook = {
+    ...{ step: 3, rounds: {}, serves: 8, finished: [1, 2], timers: [] as object[] },
+    ...{ readyAt: null, at: new Date('2026-12-22T14:50:00').getTime() },
+  };
+  const load = async (timers: object[], url: string) => {
+    await page.evaluate(
+      (state) => localStorage.setItem('salt.cooks', JSON.stringify({ state, version: 0 })),
+      { cooks: { 'r-focaccia': { ...cook, timers } } },
+    );
+    await page.goto(url);
+    await page.waitForTimeout(1500);
+  };
+  const timer = (step: number, round: number, ms: number, label: string) => ({
+    ...{ id: 't', step, round, label, total: 45 * 60_000, notice: { title: '', body: '' } },
+    endsAt: new Date('2026-12-22T15:00:00').getTime() + ms,
+  });
+  await load([], '/');
+  await expect(page.getByText('Step 3 of 6')).toBeVisible();
+  await check(page, info, 'bar-step', errors);
+  await load([timer(1, 0, 20 * 60_000, 'Dough')], '/calendar');
+  await check(page, info, 'bar-timer', errors);
+  await load([timer(2, 1, -1000, 'Dough')], '/profile');
+  await expect(page.getByText('Time to fold')).toBeVisible();
+  await check(page, info, 'bar-done', errors);
+  await page.getByRole('button', { name: /^Continue cooking/ }).click();
+  await expect(page.getByText('Step 2 of 6')).toBeVisible();
+});

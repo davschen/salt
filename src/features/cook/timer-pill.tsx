@@ -14,16 +14,22 @@ export function useNow(on = true) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!on) return;
-    const id = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(id);
+    const tick = () => setNow(Date.now());
+    // At once too: it may have been off for hours.
+    const first = setTimeout(tick, 0);
+    const id = setInterval(tick, 250);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
   }, [on]);
   return now;
 }
 
-/** A timer's fill and text colour right now (see `timerColors`). */
-export function useTimerColors(ms: number) {
+/** A timer's fill and text colour right now (see `timerColors`), from its `resting` fill. */
+export function useTimerColors(ms: number, resting = '--color-secondary') {
   const [rest, due, over, dark, light] = useCSSVariable([
-    '--color-secondary',
+    resting,
     '--color-timer-due',
     '--color-timer-over',
     '--color-on-timer-dark',
@@ -38,7 +44,7 @@ const R = (SIZE - STROKE) / 2;
 const ROUND = 2 * Math.PI * R;
 
 /** The ring that empties as the time goes, a clock inside; it wiggles in the last minute. */
-function Ring({ timer, now, ink }: { timer: CookTimer; now: number; ink: string }) {
+export function Ring({ timer, now, ink }: { timer: CookTimer; now: number; ink: string }) {
   const ms = left(timer, now);
   const still = useReducedMotion();
   const [turn] = useState(() => new Animated.Value(0));

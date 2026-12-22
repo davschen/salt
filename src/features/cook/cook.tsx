@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMarkCooked, useMe, type Recipe } from '@/data';
 import { chapters } from '@/lib/chapters';
-import { forgetCook, updateCook, useCooking, withItem } from '@/lib/cooks';
+import { forgetCook, touchCook, updateCook, useCooking, withItem } from '@/lib/cooks';
 import { useCookJump } from '@/lib/open-cook';
 import { hearTimers } from '@/lib/timers';
 import { Button, OnVideo, Text } from '@/ui';
@@ -32,6 +32,11 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const [view, setView] = useState<'overview' | 'steps' | 'done'>(() =>
     useCookJump.getState().to?.recipeId === recipe.id ? 'steps' : 'overview',
   );
+  // Opening and closing both count as being here (the Continue bar shows for hours after).
+  useEffect(() => {
+    touchCook(recipe.id);
+    return () => touchCook(recipe.id);
+  }, [recipe.id]);
   // Hands are messy: the screen stays on while cooking.
   useKeepAwake();
 

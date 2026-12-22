@@ -5,7 +5,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
-import { tabBarTop } from '@/lib/layout';
+import { aboveTabBar } from '@/lib/layout';
 import { useCalendarFlow } from '@/lib/calendar-flow';
 import { Avatar, Button, Sheet, Text, useReducedMotion } from '@/ui';
 
@@ -27,9 +27,6 @@ export function CalendarFlow() {
   );
 }
 
-/** The bar's gap above the tab bar. */
-const GAP = 12;
-
 /**
  * "Subscribe to … to add this": slides up from below the screen to just above the tab bar,
  * goes back down by itself after a few seconds, on Subscribe, or when swiped down.
@@ -39,7 +36,7 @@ function LockedBar() {
   const shadow = useCSSVariable('--shadow-float') as string | undefined;
   const still = useReducedMotion();
   const { locked, lapsed, hideLocked } = useCalendarFlow();
-  const bottom = tabBarTop(insets.bottom) + GAP;
+  const bottom = aboveTabBar(insets.bottom);
   const [height, setHeight] = useState(120);
   const [y] = useState(() => new Animated.Value(0));
   const away = height + bottom + 24;

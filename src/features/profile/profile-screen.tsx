@@ -29,7 +29,7 @@ import {
 } from '@/data';
 import { goToGallery } from '@/lib/tab-motion';
 import { useAppearance } from '@/lib/appearance';
-import { TAB_BAR_CLEARANCE } from '@/lib/layout';
+import { useTabBarClearance } from '@/lib/layout';
 import { deleteDraftsOf, useDrafts } from '@/lib/drafts';
 import { foundingUntil } from '@/lib/pricing';
 import {
@@ -70,6 +70,7 @@ export function ProfileScreen() {
   const router = useRouter();
   const tile = useTileWidth(3);
   const insets = useSafeAreaInsets();
+  const clearance = useTabBarClearance();
   const signedIn = useMe((m) => m.signedIn);
   const name = useMe((m) => m.name);
   const myId = useMe((m) => m.id);
@@ -130,7 +131,7 @@ export function ProfileScreen() {
         contentContainerStyle={{
           // The name stays where it was when the ⋯ sat on its own row above it.
           paddingTop: insets.top + 24,
-          paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
+          paddingBottom: insets.bottom + clearance,
         }}>
         {/* Centred, like a creator's page: 20 between groups, 8 within. */}
         <View className="items-center gap-5 px-5 pb-5">

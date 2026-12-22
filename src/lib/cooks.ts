@@ -77,6 +77,12 @@ export function updateCook(
   });
 }
 
+/** Seen just now; nothing if there's no cook. */
+export const touchCook = (recipeId: string) => {
+  const cook = useCookStore.getState().cooks[recipeId];
+  if (cook) updateCook(recipeId, cook.serves, () => ({}));
+};
+
 /** Finished, or Stop cooking: nothing is kept. */
 export const forgetCook = (recipeId: string) =>
   useCookStore.setState((s) => {

@@ -12,11 +12,11 @@ import { useCSSVariable, useUniwind } from 'uniwind';
 
 import { FollowFlow } from '@/features/creator';
 import { CalendarFlow } from '@/features/calendar';
-import { CookAlarm, CookNotices } from '@/features/cook';
+import { ContinueBar, CookAlarm, CookNotices } from '@/features/cook';
 import { CommentsFlow, EditFlow } from '@/features/recipe';
 import { DataProvider } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
-import { TAB_BAR_CLEARANCE } from '@/lib/layout';
+import { useTabBarClearance } from '@/lib/layout';
 import { useNativeHeader, useVideoHeader } from '@/lib/native-header';
 import { ToastHost } from '@/ui';
 
@@ -39,6 +39,7 @@ export default function RootLayout() {
   const isDark = theme === 'dark';
   const header = useNativeHeader();
   const videoHeader = useVideoHeader();
+  const clearance = useTabBarClearance();
 
   useEffect(() => {
     restoreAppearance().finally(() => setThemeRestored(true));
@@ -112,9 +113,10 @@ export default function RootLayout() {
           <CommentsFlow />
           <EditFlow />
           <FollowFlow />
+          <ContinueBar />
           <CookAlarm />
           <CookNotices />
-          <ToastHost above={TAB_BAR_CLEARANCE} />
+          <ToastHost above={clearance} />
         </ThemeProvider>
       </DataProvider>
     </GestureHandlerRootView>
