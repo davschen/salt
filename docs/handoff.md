@@ -75,6 +75,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-22 (Claude): Split video Task 2: the splitter test is done and waiting for the owner's decision, results in `docs/split-video-results.md` (92% of cuts with a written recipe; 81% without, and the step count is off too often). Test code in `scripts/split/`, run by the temporary `split-test` workflow. **Don't start Tasks 3 to 7 before the owner decides.** Still to come: the time a real phone takes to read frames, logged when a video is picked.
 - 2026-12-22 (Claude): Split video Task 1 (`docs/tasks/split-video.md`): paid previews are the first 10 seconds, or half of a video under 20, with or without an intro. One rule, `supabase/functions/_shared/preview.ts`, used by the `play` action (Mux enforces it) and by the player and Home cards. Who can read step text hasn't changed. Edge Functions can be type-checked from a copy outside the repo: `npx deno check <function>/index.ts`.
 - 2026-12-22 (Claude): Added the owner's brief `docs/tasks/split-video.md` for the next builder (docs only, no code).
 - 2026-12-22 (Claude): Jest's limit is 30 s a test (`testTimeout`): on a slow machine the long cook test passed 5 s and failed the ones after it. New "fast lane" for small changes in `AGENTS.md`, after the owner asked for speed.

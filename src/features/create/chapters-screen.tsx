@@ -43,6 +43,7 @@ import { FRAME_STEP, Filmstrip } from './filmstrip';
 import { ExpandableVideo } from './expandable-video';
 import { ChapterFields, useIngredientEntry } from './ingredient-list';
 import { PreparingSkeleton, UploadBar } from './upload-status';
+import { measureFrames } from './measure-frames';
 import { useFrames } from './use-frames';
 
 /** The video card's least height, as a share of the screen's. */
@@ -71,6 +72,13 @@ export function ChaptersScreen() {
   }, [draftId]);
   const clip = useClip(draft.clip);
   const { frames, note: framesNote } = useFrames(clip.player, clip.duration, FRAME_STEP);
+  // After the strip's own frames, so it isn't slowed down.
+  const { player } = clip;
+  const uri = draft.clip?.uri;
+  const ready = frames.length > 0;
+  useEffect(() => {
+    if (ready && player && uri) void measureFrames(player, uri, clip.duration);
+  }, [ready, player, uri, clip.duration]);
   // The middle frame (as the server's cover) stands in for the video while it uploads.
   useEffect(() => {
     const middle = frames[Math.floor(frames.length / 2)];

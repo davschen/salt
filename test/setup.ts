@@ -56,6 +56,10 @@ jest.mock('expo-notifications', () => {
     SchedulableTriggerInputTypes: { DATE: 'date' },
   };
 });
+jest.mock('expo-image-manipulator', () => ({
+  ImageManipulator: { manipulate: jest.fn() },
+  SaveFormat: { JPEG: 'jpeg' },
+}));
 jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })),
 }));
