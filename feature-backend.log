@@ -10,6 +10,7 @@
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/auth/sign-in-screen.test.tsx:9:1)
 
+PASS src/features/create/library-gallery.test.tsx
 PASS src/features/subscribe/subscribe-screen.test.tsx
   ● Console
 
@@ -33,9 +34,6 @@ PASS src/features/subscribe/subscribe-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/subscribe/subscribe-screen.test.tsx:10:1)
 
-PASS src/features/create/library-gallery.test.tsx
-PASS src/lib/ingredients.test.ts
-PASS src/lib/chapters.test.ts
 PASS src/features/creator/follow-flow.test.tsx
   ● Console
 
@@ -59,6 +57,8 @@ PASS src/features/creator/follow-flow.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/creator/follow-flow.test.tsx:9:1)
 
+PASS src/lib/ingredients.test.ts
+PASS src/lib/chapters.test.ts
 PASS supabase/functions/_shared/subscribers.test.ts
 PASS src/lib/use-clip.test.tsx
 PASS src/features/create/draft-upload.test.ts
@@ -154,10 +154,11 @@ PASS src/ui/primitives/paywall.test.tsx
       at TimingAnimation._onUpdate [as onUpdate] (node_modules/react-native/Libraries/Animated/animations/TimingAnimation.js:167:10)
       at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
 
+PASS src/ui/primitives/button.test.tsx
 PASS src/features/create/upload-status.test.tsx
 PASS supabase/functions/_shared/substack.test.ts
-PASS src/ui/primitives/button.test.tsx
 PASS src/ui/primitives/sheet.test.tsx
+PASS src/lib/pricing.test.ts
 PASS src/data/calendar.test.ts
   ● Console
 
@@ -166,7 +167,6 @@ PASS src/data/calendar.test.ts
 
       at node_modules/react/cjs/react.development.js:911:21
 
-PASS src/lib/pricing.test.ts
 PASS supabase/functions/_shared/pricing.test.ts
 PASS src/data/linked.test.ts
 PASS src/ui/haptics.test.ts
@@ -177,7 +177,7 @@ PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
 PASS src/ui/primitives/avatar.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
-PASS src/data/pending.test.ts (5.278 s)
+PASS src/data/pending.test.ts (5.258 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.278 s)
 Test Suites: 42 passed, 42 total
 Tests:       429 passed, 429 total
 Snapshots:   0 total
-Time:        38.699 s
+Time:        37.792 s
 Ran all test suites.
