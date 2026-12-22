@@ -74,10 +74,12 @@ test('create: ingredients sort into rows that scroll, and the video keeps its he
   await page.waitForTimeout(400);
   await check(page, info, 'create-ingredients-typing', errors, { background: false });
   await field.press('Enter');
-  await page.getByRole('button', { name: 'Amount of eel, 4' }).click();
-  await expect(page.getByLabel('How much eel')).toBeInViewport({ ratio: 1 });
+  await page.getByRole('button', { name: 'Edit eel, 4' }).click();
+  await expect(page.getByLabel('Change the ingredient')).toHaveValue('4 eel');
+  await page.waitForTimeout(500);
+  await expect(page.getByRole('button', { name: 'Edit eel, 4' })).toBeInViewport({ ratio: 1 });
   await page.waitForTimeout(400);
-  await check(page, info, 'create-ingredients-amount', errors, { background: false });
+  await check(page, info, 'create-ingredients-edit', errors, { background: false });
 });
 
 test('create: Publish goes to Home at the uploading post', async ({ page }, info) => {

@@ -150,10 +150,9 @@ export function ChaptersScreen() {
     setEditing(index);
   };
 
-  // The keyboard put away (dragged down, or Android's back) ends describing, like Done. Not while
-  // an amount is open: that has buttons, and no keyboard until you type one.
+  // The keyboard put away (dragged down, or Android's back) ends describing, like Done.
   const putAway = useEffectEvent(() => {
-    if (!describing || entry.open !== null || moving.current) return;
+    if (!describing || moving.current) return;
     const missing = hasIngredients ? entry.settle() : '';
     if (missing) say(missing);
     else compose(null);

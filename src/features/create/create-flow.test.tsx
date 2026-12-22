@@ -146,19 +146,30 @@ describe('New recipe flow', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'cups' }));
     expect(saved()[3]).toEqual({ qty: 2, unit: 'cup', name: 'pasta' });
 
-    // Tap an amount to change it, a name to retype the line.
-    await fireEvent.press(screen.getByRole('button', { name: 'Amount of eggs, 2' }));
-    await fireEvent.changeText(screen.getByLabelText('How much eggs'), '3');
-    expect(saved()[1].qty).toBe(3);
-    await fireEvent.press(screen.getByRole('button', { name: 'Remove eggs' }));
-    expect(saved()).toHaveLength(3);
-    await fireEvent.press(screen.getByRole('button', { name: 'Retype pasta' }));
+    // Tapping a row puts it in the field, and it stays on the list until it's changed.
+    const edit = (row: string) =>
+      fireEvent.press(screen.getByRole('button', { name: `Edit ${row}` }));
+    const change = (text: string) =>
+      fireEvent.changeText(screen.getByLabelText('Change the ingredient'), text);
+    await edit('eggs, 2');
+    expect(screen.getByDisplayValue('2 eggs')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Edit eggs, 2' })).toBeSelected();
+    expect(saved()).toHaveLength(4);
+    await change('3 duck eggs');
+    // Tapping another row finishes this one first.
+    await edit('pasta, 2 cups');
+    expect(saved()[1]).toEqual({ qty: 3, unit: '', name: 'duck eggs' });
     expect(screen.getByDisplayValue('2 cups pasta')).toBeOnTheScreen();
     expectAccessiblePressables();
+    // Emptied, it goes.
+    await change('');
+    await fireEvent(screen.getByLabelText('Change the ingredient'), 'submitEditing');
+    expect(saved()).toHaveLength(3);
+    await fireEvent.changeText(screen.getByLabelText('Add an ingredient'), 'basil');
 
     // Done keeps the line still being typed.
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
-    expect(saved()).toHaveLength(3);
+    expect(saved()).toHaveLength(4);
     expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
     expect(screen.getByLabelText('Add an ingredient')).toBeOnTheScreen();
   });

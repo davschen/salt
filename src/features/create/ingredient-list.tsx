@@ -1,4 +1,3 @@
-import { Trash2 } from 'lucide-react-native';
 import {
   useEffect,
   useRef,
@@ -17,12 +16,10 @@ import {
   ingredientLine,
   parseIngredient,
   parseIngredients,
-  parseQty,
-  UNIT_CHOICES,
   unitLabel,
   unitsFor,
 } from '@/lib/ingredients';
-import { Button, haptic, IconButton, Text } from '@/ui';
+import { Button, haptic, Text } from '@/ui';
 
 /** `counted`: the creator said a bare number is right ("Just 2"). */
 export type Line = Ingredient & { counted?: true };
@@ -33,57 +30,64 @@ const capital = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 
 const ROW = 44;
 
-/** What the ingredients list is up to: the line being typed and the row whose amount is open. */
+/** What the ingredients list is up to: the line in the field, and the row it's changing, if any. */
 export function useIngredientEntry(lines: Line[], save: (lines: Line[]) => void) {
   const [typed, setTyped] = useState('');
-  const [open, setOpen] = useState<number | null>(null);
-  const missing = (all: Line[]) => {
-    const at = all.findIndex((l) => asks(l));
-    return at < 0 ? null : at;
-  };
-
-  /** Turns what's typed (or several pasted lines) into rows. An amount with no name stays. */
-  const add = (text: string) => {
-    const all = [...lines, ...parseIngredients(text)];
-    const left = text.split('\n').filter((l) => l.trim() && !parseIngredient(l).name);
-    if (all.length > lines.length) {
-      haptic('select');
-      save(all);
-    }
-    setTyped(left.join(' ').trim());
-    setOpen(missing(all));
-    return { all, left: left.length > 0 };
-  };
-
+  const [editing, setEditing] = useState<number | null>(null);
   const field = useRef<ComponentRef<typeof TextInput>>(null);
-  const drop = (at: number) => save(lines.filter((_, i) => i !== at));
-  /** Back into the field as text. */
-  const retype = (at: number) => {
-    if (typed.trim()) return;
-    setTyped(ingredientLine(lines[at]));
-    drop(at);
-    setOpen(null);
-    setTimeout(() => field.current?.focus(), 0);
+  const missing = (all: Line[]) => all.findIndex((l) => asks(l));
+
+  /**
+   * Puts what's typed on the list: in place of the row being changed, else at the end (several
+   * pasted lines become a row each). A row emptied out goes. An amount with no name stays put.
+   */
+  const add = (text: string): { all: Line[]; left: boolean } => {
+    const old = editing === null ? undefined : lines[editing];
+    const left = text.split('\n').filter((l) => l.trim() && !parseIngredient(l).name);
+    if (left.length || (!text.trim() && !old)) return { all: lines, left: left.length > 0 };
+    // Still "Just 2" if the line came back as it was.
+    const next = parseIngredients(text).map((l): Line =>
+      old?.counted && l.qty === old.qty && l.name === old.name && !l.unit ? old : l,
+    );
+    const all = [...lines];
+    all.splice(editing ?? lines.length, old ? 1 : 0, ...next);
+    haptic('select');
+    save(all);
+    setTyped('');
+    setEditing(null);
+    return { all, left: false };
   };
 
   return {
     field,
-    drop,
-    retype,
     lines,
     typed,
     setTyped,
-    open,
-    setOpen,
+    editing,
     add,
-    save,
-    unsettled: missing(lines) !== null,
+    /** A tapped row goes back into the field as you'd type it, and stays on the list, dimmed. */
+    edit: (at: number) => {
+      if (at === editing) return;
+      const { all, left } = add(typed);
+      // An amount with no name yet: nothing to keep it under, so it's finished first.
+      if (left) return;
+      const line = lines[at];
+      // The line just finished may have gone, or become several.
+      setEditing(all.indexOf(line));
+      setTyped(ingredientLine(line));
+      setTimeout(() => field.current?.focus(), 0);
+    },
+    /** The answer to a bare number: its unit, or that the number is right. */
+    answer: (at: number, patch: Partial<Line>) =>
+      save(lines.map((l, i) => (i === at ? { ...l, ...patch } : l))),
+    /** The first row whose number needs a unit, unless you're changing it. */
+    asking: missing(lines) === editing ? -1 : missing(lines),
+    unsettled: missing(lines) >= 0,
     /** Before leaving the step: keeps a line still being typed. Says what's missing, or ''. */
     settle: () => {
-      const { all, left } = typed.trim() ? add(typed) : { all: lines, left: false };
+      const { all, left } = add(typed);
       const at = missing(all);
-      setOpen(at);
-      if (at !== null) return `Pick a unit for ${all[at].name}`;
+      if (at >= 0) return `Pick a unit for ${all[at].name}`;
       return left ? 'Name the ingredient' : '';
     },
   };
@@ -95,7 +99,8 @@ export function useIngredientEntry(lines: Line[], save: (lines: Line[]) => void)
  *
  * Type an ingredient, return, and it sorts itself into a row, the name left and the amount
  * right, as on the grocery list. No amount means "As needed". A bare number on something nobody
- * counts asks for its unit in one tap. Tap an amount to change it, a name to retype the line.
+ * counts asks for its unit in one tap. Tapping a row changes it the way it was made: as a line in
+ * the field.
  */
 export function ChapterFields({
   name,
@@ -121,7 +126,7 @@ export function ChapterFields({
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
   const count = entry?.lines.length ?? 0;
-  const open = entry?.open ?? null;
+  const open = entry?.editing ?? null;
   /** Heights: the description (rows start under it) and the scrolling part. */
   const [top, setTop] = useState(0);
   const [room, setRoom] = useState(0);
@@ -185,7 +190,8 @@ export function ChapterFields({
           entry={entry}
           onStart={() => {
             onStart();
-            scroll.current?.scrollToEnd({ animated: true });
+            // Adding goes at the end; changing a row keeps that row in view (above).
+            if (open === null) scroll.current?.scrollToEnd({ animated: true });
           }}
         />
       ) : null}
@@ -195,140 +201,111 @@ export function ChapterFields({
 
 type PartProps = { entry: ReturnType<typeof useIngredientEntry>; onStart: () => void };
 
-/** The ingredients as rows. */
+/** The ingredients as rows; the one being changed is dimmed. */
 function Rows({ entry, onStart }: PartProps) {
-  const { lines, open, setOpen, retype } = entry;
+  const { lines, editing, edit } = entry;
   return (
     <>
-      {lines.map((line, i) => (
-        <View
-          key={i}
-          className="flex-row items-center border-t border-background-subtle"
-          style={{ height: ROW }}>
+      {lines.map((line, i) => {
+        const off = i === editing;
+        return (
           <Pressable
+            key={i}
             accessibilityRole="button"
-            accessibilityLabel={`Retype ${line.name}`}
-            onPress={() => {
-              onStart();
-              retype(i);
-            }}
-            className="h-full flex-1 justify-center">
-            <Text numberOfLines={1}>{capital(line.name)}</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Amount of ${line.name}, ${amount(line) || 'as needed'}`}
-            accessibilityState={{ expanded: open === i }}
+            accessibilityLabel={`Edit ${line.name}, ${amount(line) || 'as needed'}`}
+            accessibilityState={{ selected: off }}
             onPress={() => {
               haptic('select');
               onStart();
-              setOpen(open === i ? null : i);
+              edit(i);
             }}
-            className="h-full min-w-11 items-end justify-center pl-3">
-            {asks(line) || open === i ? (
+            className="flex-row items-center gap-3 border-t border-background-subtle"
+            style={{ height: ROW }}>
+            <Text numberOfLines={1} tone={off ? 'subtle' : 'text'} className="flex-1">
+              {capital(line.name)}
+            </Text>
+            {asks(line) && !off ? (
               <View className="rounded-full border border-secondary-subtle bg-secondary px-2.5 py-1">
-                <Text variant="label">
-                  {asks(line) ? 'Pick a unit' : amount(line) || 'As needed'}
-                </Text>
+                <Text variant="label">Pick a unit</Text>
               </View>
             ) : (
-              <Text variant="label" tone={line.qty === null ? 'subtle' : 'text'}>
+              <Text variant="label" tone={off || line.qty === null ? 'subtle' : 'text'}>
                 {amount(line) || 'As needed'}
               </Text>
             )}
           </Pressable>
-        </View>
-      ))}
+        );
+      })}
     </>
   );
 }
 
-/** Adds an ingredient; or, for the row that's open, asks for its unit or changes its amount. */
+/** The field that adds a line or changes the row you tapped, under any question about a unit. */
 function AddField({ entry, onStart }: PartProps) {
-  const { lines, typed, setTyped, open, setOpen, add, save, drop, retype, field } = entry;
+  const { lines, typed, setTyped, editing, add, edit, asking, answer, field } = entry;
   const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
-  const opened = open === null ? undefined : lines[open];
-  const units = opened ? asks(opened) : null;
-  const changing = opened && !units;
+  const asked = lines[asking];
+  const units = asked ? asks(asked) : null;
   const draft = parseIngredient(typed);
   const count = lines.length;
-  const change = (patch: Partial<Line>) =>
-    save(lines.map((l, i) => (i === open ? { ...l, ...patch } : l)));
 
   return (
     // Its own divider on top, so it stays put while the rows scroll under it.
     <View className="shrink-0 border-t border-background-subtle">
-      {opened && units ? (
+      {asked && units ? (
         <Chips>
           {units.map((unit) => (
             <Button
               key={unit}
               size="sm"
               variant="secondary"
-              label={unitLabel(unit, opened.qty!)}
-              onPress={() => {
-                change({ unit });
-                setOpen(null);
-              }}
+              label={unitLabel(unit, asked.qty!)}
+              onPress={() => answer(asking, { unit })}
             />
           ))}
           <Button
             size="sm"
             variant="secondary"
-            label={`Just ${formatQty(opened.qty!)}`}
-            onPress={() => {
-              change({ counted: true });
-              setOpen(null);
-            }}
-          />
-          <Button
-            size="sm"
-            variant="secondary"
-            label="Other"
-            onPress={() => change({ counted: true })}
+            label={`Just ${formatQty(asked.qty!)}`}
+            onPress={() => answer(asking, { counted: true })}
           />
         </Chips>
       ) : null}
-
-      {changing ? (
-        <AmountEditor
-          key={open}
-          line={opened}
-          onChange={change}
-          onClose={() => setOpen(null)}
-          onRemove={() => {
-            drop(open!);
-            setOpen(null);
+      <View className="flex-row items-center gap-3" style={{ height: ROW }}>
+        {/* Multiline only so that pasted lines arrive as lines; return adds the row. */}
+        <TextInput
+          ref={field}
+          multiline
+          submitBehavior="submit"
+          returnKeyType="next"
+          value={typed}
+          onChangeText={(text) => (text.includes('\n') ? add(text) : setTyped(text))}
+          onSubmitEditing={() => add(typed)}
+          onKeyPress={(e) => {
+            if (e.nativeEvent.key !== 'Backspace' || typed) return;
+            // Once more on an empty line: the row goes, or the last one comes back to change.
+            if (editing !== null) add('');
+            else if (count) edit(count - 1);
           }}
+          onFocus={onStart}
+          accessibilityLabel={editing === null ? 'Add an ingredient' : 'Change the ingredient'}
+          placeholder={
+            editing !== null
+              ? `Return removes ${lines[editing].name}`
+              : count
+                ? 'Add another'
+                : 'Add an ingredient, like 2 cups flour'
+          }
+          placeholderTextColor={placeholder}
+          className="h-11 flex-1 py-2.5 font-body text-body text-text"
         />
-      ) : (
-        <View className="shrink-0 flex-row items-center gap-3" style={{ height: ROW }}>
-          {/* Multiline only so that pasted lines arrive as lines; return adds the row. */}
-          <TextInput
-            ref={field}
-            multiline
-            submitBehavior="submit"
-            returnKeyType="next"
-            value={typed}
-            onChangeText={(text) => (text.includes('\n') ? add(text) : setTyped(text))}
-            onSubmitEditing={() => add(typed)}
-            onKeyPress={(e) => {
-              if (e.nativeEvent.key === 'Backspace' && !typed && count) retype(count - 1);
-            }}
-            onFocus={onStart}
-            accessibilityLabel="Add an ingredient"
-            placeholder={count ? 'Add another' : 'Add an ingredient, like 2 cups flour'}
-            placeholderTextColor={placeholder}
-            className="h-11 flex-1 py-2.5 font-body text-body text-text"
-          />
-          {/* How the line will sort, where its amount will land. */}
-          {draft.name ? (
-            <Text variant="label" tone="subtle">
-              {amount(draft) || 'As needed'}
-            </Text>
-          ) : null}
-        </View>
-      )}
+        {/* How the line will sort, where its amount will land. */}
+        {draft.name ? (
+          <Text variant="label" tone="subtle">
+            {amount(draft) || 'As needed'}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -344,85 +321,6 @@ function Chips({ children }: { children: ReactNode }) {
         contentContainerClassName="items-center gap-2 px-5">
         {children}
       </ScrollView>
-    </View>
-  );
-}
-
-/** The amount of one row: a number, "As needed" or a unit (which closes it), and Remove. */
-function AmountEditor({
-  line,
-  onChange,
-  onClose,
-  onRemove,
-}: {
-  line: Line;
-  onChange: (patch: Partial<Line>) => void;
-  onClose: () => void;
-  onRemove: () => void;
-}) {
-  const [text, setText] = useState(line.qty === null ? '' : formatQty(line.qty));
-  const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
-  const none = () => {
-    setText('');
-    onChange({ qty: null, unit: '' });
-  };
-  const pick = (unit: string) => {
-    onChange({ unit, qty: line.qty ?? 1, counted: true });
-    onClose();
-  };
-  return (
-    <View className="shrink-0">
-      <View className="flex-row items-center gap-2" style={{ height: ROW }}>
-        {/* Which row this is: the rows above may have scrolled. */}
-        <Text numberOfLines={1} className="mr-1 flex-1">
-          {capital(line.name)}
-        </Text>
-        <TextInput
-          value={text}
-          onChangeText={(value) => {
-            setText(value);
-            const qty = parseQty(value);
-            if (qty !== null) onChange({ qty, counted: true });
-          }}
-          onBlur={() => {
-            if (parseQty(text) === null) none();
-          }}
-          keyboardType="numbers-and-punctuation"
-          returnKeyType="done"
-          onSubmitEditing={onClose}
-          selectTextOnFocus
-          accessibilityLabel={`How much ${line.name}`}
-          placeholder="Amount"
-          placeholderTextColor={placeholder}
-          className="h-9 w-20 rounded-sm bg-secondary px-3 font-body text-body text-text"
-        />
-        <Button
-          size="sm"
-          variant={line.qty === null ? 'primary' : 'secondary'}
-          accessibilityState={{ selected: line.qty === null }}
-          label="As needed"
-          onPress={() => {
-            none();
-            onClose();
-          }}
-        />
-        <IconButton icon={Trash2} iconSize={20} label={`Remove ${line.name}`} onPress={onRemove} />
-      </View>
-      <Chips>
-        {['', ...UNIT_CHOICES].map((unit) => {
-          const on = line.qty !== null && line.unit === unit;
-          return (
-            <Button
-              key={unit}
-              size="sm"
-              variant={on ? 'primary' : 'secondary'}
-              accessibilityState={{ selected: on }}
-              label={unit ? unitLabel(unit, line.qty ?? 1) : 'No unit'}
-              onPress={() => pick(unit)}
-            />
-          );
-        })}
-      </Chips>
     </View>
   );
 }

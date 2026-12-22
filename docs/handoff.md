@@ -72,6 +72,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-22 (Claude): Ingredients: one way to edit. Tapping a row puts it in the field as text and dims it on the list; return replaces it, an emptied line removes it, tapping another row finishes the first. The amount editor (number field, unit chips, trash) is gone; only the unit question for a bare number ("2 pasta") remains.
 - 2026-12-22 (Claude): Chapter words: pulling down drags the keyboard away (`keyboardDismissMode="interactive"`, as on details), and a keyboard that goes away ends describing like Done, unless an ingredient's amount is open or still needs a unit.
 - 2026-12-22 (Claude): "Delete Step N" on the chapters screen is now "Unsplit" (it joins the step to the one before; the joined step's own words no longer show).
 - 2026-12-22 (Claude): Chapters video full screen (`features/create/expandable-video.tsx`, Reanimated): a clipping box grows from the card, the native video inside is only scaled (resizing it under LayoutAnimation made it jump to the corner); drag down or the button springs it back. Film strip: when a drag slows under 70 pt/s or rests 140 ms it stretches 6x around the playhead (haptic), back to normal over 900 pt/s or on release. Checked by `e2e/motion.spec.ts`. Jest uses `test/reanimated.ts` (Reanimated's own mock doesn't load there). Not yet tried on a phone.

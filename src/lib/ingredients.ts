@@ -31,22 +31,6 @@ const UNITS = new Map(
 /** "Tablespoons" → "tbsp"; '' when it isn't a unit salt knows. */
 const unitOf = (word = '') => UNITS.get(word.toLowerCase().replace(/\.$/, '')) ?? '';
 
-/** The units offered when changing an amount, most used first. */
-export const UNIT_CHOICES = [
-  'g',
-  'ml',
-  'tsp',
-  'tbsp',
-  'cup',
-  'oz',
-  'lb',
-  'clove',
-  'can',
-  'slice',
-  'bunch',
-  'pinch',
-];
-
 /** A unit as it reads after an amount: "2 cups", "½ cup", "3 pinches", "200 g". */
 export function unitLabel(unit: string, qty: number): string {
   const one = unitOf(unit) || unit;
@@ -71,7 +55,7 @@ const TRAILING = new RegExp(`^(.+?)[,:x×\\-–\\s]+(${AMOUNT})\\s*([a-zA-Z]+\\.
 const RANGE = new RegExp(`^${AMOUNT}\\s*(?:-|–|to|or)\\s*(?=${AMOUNT}(?:\\s|[a-zA-Z]))`, 'i');
 
 /** "1½" → 1.5; null when there's no amount in it (or it's 0). */
-export function parseQty(text: string): number | null {
+function parseQty(text: string): number | null {
   let sum = 0;
   const rest = text
     .trim()
