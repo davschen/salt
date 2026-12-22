@@ -46,6 +46,8 @@ export type ButtonProps = Omit<PressableProps, 'children' | 'disabled'> & {
    * label, taps are ignored, and screen readers hear "busy".
    */
   loading?: boolean;
+  /** Only to match a system control beside it; otherwise `size` says. */
+  height?: number;
   /** Layout classes only (margins, self alignment, width). */
   className?: string;
   /** What the tap feels like (see `haptic`); by variant unless given: primary commit, secondary
@@ -62,6 +64,7 @@ const HAPTIC: Record<ButtonVariant, HapticKind> = {
 export function Button({
   label,
   size = 'md',
+  height,
   variant = 'primary',
   icon,
   disabled = false,
@@ -106,6 +109,7 @@ export function Button({
         paddingLeft: icon ? opticalPadding(s.pad, s.icon) : s.pad,
         paddingRight: s.pad,
         transform: [{ scale: press.pressed ? PRESSED_SCALE : 1 }],
+        ...(height !== undefined && { height }),
       }}
       {...rest}
       onPressIn={press.onPressIn}

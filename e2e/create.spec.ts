@@ -83,6 +83,12 @@ test('create: ingredients sort into rows that scroll, and the video keeps its he
 });
 
 test('create: Publish goes to Home at the uploading post', async ({ page }, info) => {
+  // The sample upload's 200 ms ticks, ten times slower: it was sometimes over before we looked.
+  await page.addInitScript(() => {
+    const every = window.setInterval;
+    window.setInterval = ((f: TimerHandler, ms?: number) =>
+      every(f, ms === 200 ? 2000 : ms)) as typeof window.setInterval;
+  });
   const errors = await open(page, '/gallery');
   await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
   await page.getByLabel('Describe Intro').click();

@@ -5,6 +5,7 @@ import * as Notifications from 'expo-notifications';
 import { Text } from 'react-native';
 
 import { useCookStore } from '@/lib/cooks';
+import { addMinute } from '@/lib/timers';
 
 import { renderRoutes, resetMe } from '../../../test/render';
 import { CookScreen } from './cook-screen';
@@ -74,7 +75,8 @@ it('follows a timer: pause, a minute more, finishing early and stopping', async 
   });
   expect(waiting()[0].trigger.date).toBe(from + 45 * MIN);
 
-  await press('+1 min');
+  await act(async () => addMinute(ID, '1-0'));
+  await settle();
   expect(waiting().map((n) => n.trigger.date)).toEqual([from + 46 * MIN]);
   await press('Pause');
   expect(waiting()).toHaveLength(0);

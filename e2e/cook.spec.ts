@@ -44,6 +44,9 @@ test('cook: timers, from starting one to it being done', async ({ page }, info) 
   const card = page.getByTestId('cook-card');
   expect((await card.boundingBox())?.width).toBe(page.viewportSize()!.width - 40);
   await page.getByRole('button', { name: 'Show the video' }).click();
+  await page.waitForTimeout(120);
+  await page.screenshot({ path: info.outputPath(`timer-between-${info.project.name}.png`) });
+  await page.waitForTimeout(700);
   expect((await card.boundingBox())?.width).toBe(page.viewportSize()!.width - 40);
   await shot('timer-video');
   await page.getByRole('button', { name: /^Dough, / }).click();

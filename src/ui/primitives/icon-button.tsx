@@ -29,7 +29,7 @@ export type IconButtonProps = Omit<PressableProps, 'children' | 'disabled'> & {
   label: string;
   variant?: IconButtonVariant;
   iconSize?: IconSize;
-  /** `glass` only: 44 across, as the system's own header buttons. */
+  /** 44 across, as the system's own header buttons, or where it's the one thing to tap. */
   bar?: boolean;
   filled?: boolean;
   /** Disabled (design system section 8): secondary fill, subtle icon; still takes taps for onPressDisabled. */
@@ -78,7 +78,7 @@ export function IconButton({
       }}
       // Visual 36 (30 on media); hit area 44, the iOS minimum.
       hitSlop={bar ? 0 : variant === 'glass' ? 7 : 4}
-      className={`items-center justify-center rounded-full ${variant === 'glass' ? glass : 'h-9 w-9 border'} ${v.box} ${className ?? ''}`}
+      className={`items-center justify-center rounded-full ${variant === 'glass' ? glass : bar ? 'h-11 w-11 border' : 'h-9 w-9 border'} ${v.box} ${className ?? ''}`}
       style={{ transform: [{ scale: press.pressed ? PRESSED_SCALE : 1 }] }}
       {...rest}
       onPressIn={press.onPressIn}

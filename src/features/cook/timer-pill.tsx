@@ -103,7 +103,8 @@ export function Ring({ timer, now, ink }: { timer: CookTimer; now: number; ink: 
         ],
       }}>
       <Progress size={SIZE} stroke={STROKE} part={partLeft(timer, now)} ink={ink} />
-      <View className="absolute inset-0 items-center justify-center">
+      {/* Up a touch: the stopwatch's dial, not its button, belongs in the middle. */}
+      <View className="absolute inset-0 items-center justify-center pb-0.75">
         <TimerIcon size={14} color={ink} strokeWidth={2.25} />
       </View>
     </Animated.View>

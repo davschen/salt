@@ -11,7 +11,8 @@ import {
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from 'react';
-import { Animated, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Animated, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import Reanimated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
@@ -42,6 +43,7 @@ import {
   Divider,
   haptic,
   Icon,
+  IconButton,
   NativeIconButton,
   PlayBadge,
   SampleMedia,
@@ -51,6 +53,18 @@ import {
 } from '@/ui';
 
 import { DoneBanner, partLeft, Progress, TimerPill, useNow, useTimerColors } from './timer-pill';
+
+/** The video's height over its width; the timer's card is square. */
+const TALL = 1.25;
+/** The small video on the timer: its width, corners, and distance from the card's edges. */
+const THUMB = 48;
+const THUMB_RADIUS = 8;
+const CORNER = 16;
+/** Between the two: a soft landing, no bounce (the words below move with the card). */
+const SWAP = { mass: 1, damping: 30, stiffness: 240, overshootClamping: true };
+
+/** The close button's height: iOS's own large glass circle, or our stand-in for it. */
+const CLOSE_SIZE = Platform.OS === 'ios' ? 46 : 36;
 
 /** The video's two players take turns, so a step change can crossfade between them. */
 type Slot = 'a' | 'b';
@@ -238,6 +252,30 @@ export function Steps({
       },
     });
   };
+  // The swap between the two: one value moves the card's height, the video and what's on top.
+  const swap = useSharedValue(small ? 1 : 0);
+  useEffect(() => {
+    const to = small ? 1 : 0;
+    swap.set(still ? to : withSpring(to, SWAP));
+  }, [small, still, swap]);
+  const frame = useAnimatedStyle(() => ({ height: card * (TALL - (TALL - 1) * swap.get()) }));
+  // The video keeps its size and is scaled into the corner: resizing a native video jumps.
+  const shrunk = useAnimatedStyle(() => {
+    const t = swap.get();
+    const scale = 1 + (THUMB / card - 1) * t;
+    return {
+      borderRadius: (THUMB_RADIUS / scale) * t,
+      transform: [
+        { translateX: CORNER * t },
+        { translateY: (card - THUMB * TALL - CORNER) * t },
+        { scale },
+      ],
+    };
+  });
+  const panel = useAnimatedStyle(() => ({ opacity: swap.get() }));
+  const corner = useAnimatedStyle(() => ({ opacity: Math.max(0, swap.get() * 4 - 3) }));
+  const controls = useAnimatedStyle(() => ({ opacity: Math.max(0, 1 - swap.get() * 2) }));
+
   // It's time: the video is back, to look at while you do the next round.
   const wasRang = useRef(rang);
   const replay = useEffectEvent(() => front.play());
@@ -266,34 +304,49 @@ export function Steps({
       style={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }}>
       <View className="flex-row items-center px-5">
         <NativeIconButton symbol="xmark" icon={X} label="Close" dark onPress={onClose} />
-        <Text variant="label" tone="muted" className="flex-1 text-center">
-          {`Step ${step + 1} of ${steps.length}`}
-        </Text>
-        <Button label="Overview" size="sm" variant="secondary" onPress={onOverview} />
+        <View className="flex-1" />
+        <Button
+          label="Overview"
+          size="bar"
+          variant="secondary"
+          height={CLOSE_SIZE}
+          onPress={onOverview}
+        />
+        {/* Centred on the phone, whatever the buttons' widths. */}
+        <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
+          <Text variant="label" tone="muted">
+            Cook mode
+          </Text>
+        </View>
       </View>
 
-      <View
+      <Reanimated.View
         testID="cook-card"
         // Sized outright: from an aspect ratio alone, iOS made it narrower than the screen's padding.
-        style={{ width: card, height: small ? card : card * 1.25 }}
+        style={[{ width: card }, frame]}
         className="mt-4 self-center overflow-hidden rounded-lg bg-secondary">
-        {small && timer ? (
-          <WaitPanel
-            recipeId={recipe.id}
-            timer={timer}
-            now={now}
-            size={card}
-            title={
-              rounds.length > 1 ? `${timing?.verb} ${round + 1} of ${rounds.length}` : timer.label
-            }
-          />
+        {/* Under the video, which covers it as it grows. */}
+        {waiting && timer ? (
+          <Reanimated.View
+            className="absolute inset-0"
+            style={panel}
+            pointerEvents={small ? 'auto' : 'none'}
+            accessibilityElementsHidden={!small}
+            importantForAccessibility={small ? 'auto' : 'no-hide-descendants'}>
+            <WaitPanel
+              recipeId={recipe.id}
+              timer={timer}
+              now={now}
+              size={card}
+              title={
+                rounds.length > 1 ? `${timing?.verb} ${round + 1} of ${rounds.length}` : timer.label
+              }
+            />
+          </Reanimated.View>
         ) : null}
-        <View
-          className={
-            small
-              ? 'absolute bottom-4 left-4 h-15 w-12 overflow-hidden rounded-sm'
-              : 'absolute inset-0'
-          }>
+        <Reanimated.View
+          className="absolute top-0 left-0 overflow-hidden"
+          style={[{ width: card, height: card * TALL, transformOrigin: 'top left' }, shrunk]}>
           {/* Tap to pause or play. */}
           <Pressable
             accessibilityRole="button"
@@ -317,15 +370,20 @@ export function Steps({
           </Pressable>
           <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
             <PlayBadge visible={!front.playing && !small} />
-            {small ? (
-              <View className="h-7 w-7 items-center justify-center rounded-full bg-scrim/40">
-                <Icon icon={Maximize2} size={16} />
-              </View>
-            ) : null}
           </View>
-        </View>
+        </Reanimated.View>
+        {waiting ? (
+          <Reanimated.View
+            pointerEvents="none"
+            className="absolute bottom-4 left-4 items-center justify-center"
+            style={[{ width: THUMB, height: THUMB * TALL }, corner]}>
+            <View className="h-7 w-7 items-center justify-center rounded-full bg-scrim/40">
+              <Icon icon={Maximize2} size={16} />
+            </View>
+          </Reanimated.View>
+        ) : null}
         {small ? null : (
-          <>
+          <Reanimated.View pointerEvents="box-none" className="absolute inset-0" style={controls}>
             {/* Where you are in this step, bottom left. Not on a timed step: two times would be one
             too many. */}
             {rounds.length ? (
@@ -382,11 +440,11 @@ export function Steps({
                 }
               />
             </View>
-          </>
+          </Reanimated.View>
         )}
         {/* Timers of other steps, top centre: a banner when one has just finished. */}
         {small ? null : (
-          <View className="absolute inset-x-3 top-3 gap-2">
+          <Reanimated.View className="absolute inset-x-3 top-3 gap-2" style={controls}>
             {ringing ? (
               <DoneBanner
                 key={ringing.id}
@@ -412,9 +470,9 @@ export function Steps({
                 setEnlarged(false);
               }}
             />
-          </View>
+          </Reanimated.View>
         )}
-      </View>
+      </Reanimated.View>
 
       {/* The step's words; they swap with a blur and a slide as you go. */}
       <View className="flex-1">
@@ -428,15 +486,6 @@ export function Steps({
               <ScrollView
                 className="flex-1 px-5"
                 contentContainerStyle={{ paddingTop: FADE, paddingBottom: FADE }}>
-                {i === step &&
-                (rang || (rounds.length > 1 && round < rounds.length)) &&
-                !waiting ? (
-                  <Text variant="label" tone="muted" className="mb-1">
-                    {rang && timer
-                      ? doneLine(timer, chapters)
-                      : `${timing?.verb} ${round + 1} of ${rounds.length}`}
-                  </Text>
-                ) : null}
                 {i === step && waiting ? (
                   <Meanwhile
                     steps={meanwhile(chapters, cooking, at, first).map((n) => ({
@@ -446,6 +495,26 @@ export function Steps({
                     }))}
                   />
                 ) : null}
+                {/* Which step, and in a repeated one which time (or that its wait is over). */}
+                <View className="mb-1 flex-row gap-1.5">
+                  <Text variant="label" tone="muted">
+                    {`Step ${i + 1} of ${steps.length}`}
+                  </Text>
+                  {i === step &&
+                  (rang || (rounds.length > 1 && round < rounds.length)) &&
+                  !waiting ? (
+                    <>
+                      <Text variant="label" tone="muted">
+                        ·
+                      </Text>
+                      <Text variant="label" tone="muted">
+                        {rang && timer
+                          ? doneLine(timer, chapters)
+                          : `${timing?.verb} ${round + 1} of ${rounds.length}`}
+                      </Text>
+                    </>
+                  ) : null}
+                </View>
                 <Text variant="heading">{chapter.text}</Text>
                 {chapter.ingredients.length ? (
                   <View className="mt-4">
@@ -587,6 +656,16 @@ function Pills({
   );
 }
 
+/**
+ * The time's line at Instrument Serif's own height (68 at 1.3). Squeezed to `display`'s 62, iOS
+ * draws the digits 13 higher than the web does, onto the label. The digits take 17 to 68 of it;
+ * the margins leave 14 clear above and below them.
+ */
+const TIME = {
+  ...{ lineHeight: 88, paddingTop: 0, marginTop: -3, marginBottom: -6, marginLeft: 0 },
+  fontVariant: ['tabular-nums' as const],
+};
+
 /** A square card where the video was, while the step waits: a ring that empties around the time. */
 function WaitPanel({
   recipeId,
@@ -606,10 +685,10 @@ function WaitPanel({
   const { fill, ink } = useTimerColors(ms, '--color-surface');
   const paused = timer.paused !== undefined;
   const long = ms >= 3_600_000 && !paused;
-  // What's left of the card above the row of controls (60 high, 16 around, 12 between).
-  const ring = size - 60 - 16 * 2 - 12;
+  // As large as it can be with the small video and Pause in the corners beneath it.
+  const ring = size * 0.76;
   return (
-    <View className="flex-1 items-center justify-between p-4" style={{ backgroundColor: fill }}>
+    <View className="flex-1 items-center justify-center" style={{ backgroundColor: fill }}>
       <View className="items-center justify-center" style={{ width: ring, height: ring }}>
         <View className="absolute inset-0">
           <Progress size={ring} stroke={8} part={partLeft(timer, now)} ink={ink} />
@@ -617,7 +696,7 @@ function WaitPanel({
         <Text variant="label" numberOfLines={1} style={{ color: ink }}>
           {long ? 'Ready at' : title}
         </Text>
-        <Text variant="display" className="mt-2 mb-1 tabular-nums" style={{ color: ink }}>
+        <Text variant="display" numberOfLines={1} style={[TIME, { color: ink }]}>
           {timeLeft(timer, now)}
         </Text>
         <Text variant="caption" numberOfLines={1} style={{ color: ink }}>
@@ -628,24 +707,14 @@ function WaitPanel({
               : `Ready at ${clock(timer.endsAt)}`}
         </Text>
       </View>
-      {/* The small video sits bottom left; the same width on the right keeps Pause in the middle. */}
-      <View className="h-15 w-full flex-row items-center">
-        <View className="flex-1" />
-        <Button
-          size="sm"
-          variant="secondary"
+      <View className="absolute right-4 bottom-4">
+        <IconButton
           icon={paused ? Play : Pause}
           label={paused ? 'Resume' : 'Pause'}
+          variant="secondary"
+          bar
           onPress={() => (paused ? resumeTimer : pauseTimer)(recipeId, timer.id)}
         />
-        <View className="flex-1 items-end">
-          <Button
-            size="sm"
-            variant="secondary"
-            label="+1 min"
-            onPress={() => addMinute(recipeId, timer.id)}
-          />
-        </View>
       </View>
     </View>
   );

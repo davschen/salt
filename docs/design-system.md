@@ -263,7 +263,8 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
   reduced motion only the colour changes.
 - The full-size timer is a square card on `surface`, as wide as the video it stands in for (the
   screen less 20 either side): an 8-thick ring that empties, its label, the time in `display` and
-  when it's ready inside; under it the small video (left), Pause (middle), +1 min (right).
+  when it's ready inside, 14 apart; the small video and an icon-only Pause (44) in the bottom
+  corners. Swapping with the video, the video shrinks into its corner and grows back.
 - Under an hour a timer counts down ("4:10"); longer, it says when it's ready ("3:45 PM").
 
 ### 11. Icon sizes (four, no others)
