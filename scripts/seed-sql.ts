@@ -49,7 +49,7 @@ for (const r of SAMPLE_RECIPES) {
   }
   r.chapters.forEach((ch, i) => {
     out.push(
-      `insert into public.chapters (recipe_id, position, start, text, ingredients) values (${id(r.id)}, ${i}, ${ch.start}, ${q(ch.text)}, ${q(JSON.stringify(ch.ingredients))}::jsonb);`,
+      `insert into public.chapters (recipe_id, position, start, text, ingredients, timing) values (${id(r.id)}, ${i}, ${ch.start}, ${q(ch.text)}, ${q(JSON.stringify(ch.ingredients))}::jsonb, ${ch.timing ? `${q(JSON.stringify(ch.timing))}::jsonb` : 'null'});`,
     );
   });
   for (const c of SAMPLE_COOKS[r.id] ?? []) {

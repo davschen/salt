@@ -17,6 +17,7 @@ import { useStills, type Recipe } from '@/data';
 import type { Chapter as Part } from '@/lib/chapters';
 import type { Cooking } from '@/lib/cooks';
 import { amount } from '@/lib/ingredients';
+import { duration, totalTime } from '@/lib/timing';
 import { useClip } from '@/lib/use-clip';
 import {
   Button,
@@ -67,6 +68,7 @@ export function Overview({
   // The intro's too: often that's where the whole list is.
   const ingredients = recipe.chapters.flatMap((c) => c.ingredients);
   const factor = serves / recipe.serves;
+  const total = totalTime(recipe.chapters);
 
   return (
     <View className="flex-1 bg-background">
@@ -81,7 +83,10 @@ export function Overview({
         )}
         <View className="gap-1 px-5 pt-4 pb-3">
           <Text variant="title">{recipe.title}</Text>
-          <Text tone="muted">{steps.length === 1 ? '1 step' : `${steps.length} steps`}</Text>
+          <Text tone="muted">
+            {steps.length === 1 ? '1 step' : `${steps.length} steps`}
+            {total ? ` · ${duration(total)}` : ''}
+          </Text>
         </View>
 
         <View className="flex-row items-center gap-3 px-5 py-3">

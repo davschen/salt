@@ -81,7 +81,7 @@ describe('Home functionality', () => {
     await renderHome();
 
     expect(screen.getAllByText('Paid')).toHaveLength(3);
-    expect(screen.getAllByText('Free')).toHaveLength(3);
+    expect(screen.getAllByText('Free')).toHaveLength(4);
     expect(screen.getAllByText('Pick')).toHaveLength(2);
   });
 
@@ -133,7 +133,7 @@ describe('Home functionality', () => {
     expect(useMe.getState().following).toContain('c-theo');
 
     await fireEvent.press(following);
-    expect(screen.getAllByRole('button', { name: 'Follow' })).toHaveLength(6);
+    expect(screen.getAllByRole('button', { name: 'Follow' })).toHaveLength(7);
   });
 
   it('hides Follow on your own recipes', async () => {
@@ -183,7 +183,7 @@ describe('Home functionality', () => {
   it('says Be the first to cook it, and No one yet, when nothing was cooked', async () => {
     await renderHome();
 
-    expect(screen.getByText('Be the first to cook it')).toBeOnTheScreen();
+    expect(screen.getAllByText('Be the first to cook it')).toHaveLength(2);
 
     await fireEvent.press(screen.getAllByRole('button', { name: 'Who cooked it' })[4]);
     expect(await screen.findByText('No one yet')).toBeOnTheScreen();
@@ -192,9 +192,9 @@ describe('Home functionality', () => {
   it('toggles the volume button label for every card', async () => {
     await renderHome();
 
-    expect(screen.getAllByRole('button', { name: 'Turn sound on' })).toHaveLength(6);
+    expect(screen.getAllByRole('button', { name: 'Turn sound on' })).toHaveLength(7);
     await fireEvent.press(screen.getAllByRole('button', { name: 'Turn sound on' })[0]);
-    expect(screen.getAllByRole('button', { name: 'Turn sound off' })).toHaveLength(6);
+    expect(screen.getAllByRole('button', { name: 'Turn sound off' })).toHaveLength(7);
   });
 
   it('opens the gallery from the end block and from its button', async () => {

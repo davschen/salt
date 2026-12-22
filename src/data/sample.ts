@@ -1,7 +1,16 @@
 import { parseIngredient } from '@/lib/ingredients';
 
 import { dayOf } from './days';
-import type { CalendarEntry, Chapter, Comment, Cook, Creator, Recipe, Subscriber } from './types';
+import type {
+  CalendarEntry,
+  Chapter,
+  Comment,
+  Cook,
+  Creator,
+  Recipe,
+  Subscriber,
+  Timing,
+} from './types';
 
 /**
  * Sample data with early-days numbers (a new app: tens of likes, a handful of cooks). Times are
@@ -13,6 +22,23 @@ const ch = (start: number, text: string, ...ings: string[]): Chapter => ({
   start,
   text,
   ingredients: ings.map(parseIngredient),
+});
+
+/** Adds timing, written in minutes: each round is [wait, min, max]. */
+const timed = (
+  chapter: Chapter,
+  t: Omit<Timing, 'rounds'> & { rounds: [wait: number, min?: number, max?: number][] },
+): Chapter => ({
+  ...chapter,
+  timing: {
+    ...t,
+    handsOn: t.handsOn * 60,
+    rounds: t.rounds.map(([wait, min, max]) => ({
+      wait: wait * 60,
+      ...(min && { min: min * 60 }),
+      ...(max && { max: max * 60 }),
+    })),
+  },
 });
 
 export const ME: Creator = { id: 'c-you', name: 'You', bio: '', price: 5, subscribers: 0 };
@@ -335,6 +361,86 @@ export const SAMPLE_RECIPES: Recipe[] = [
       ch(14, 'Lean into the tandoor and slap the sheet flat onto the hot wall.'),
       ch(20, 'While it bakes, stretch the next sheet by tossing it from hand to hand.'),
       ch(36, 'Hook the bread out once it blisters and stack it under a cloth to stay soft.'),
+    ],
+  },
+  {
+    ...base,
+    id: 'r-focaccia',
+    title: 'Same-day focaccia',
+    description: 'Four easy folds, no kneading, and a crust that crackles. Mostly waiting.',
+    creator: ana,
+    access: 'free',
+    postedAt: ago(400),
+    likes: 6,
+    cookCount: 0,
+    serves: 8,
+    media: { duration: 96, hue: 12 },
+    chapters: [
+      ch(0, 'A wet dough, four folds and a hot oven: focaccia by dinner.'),
+      timed(
+        ch(
+          8,
+          'Mix flour, water, yeast and salt until no dry flour is left, then cover.',
+          '500 g bread flour',
+          '400 g water',
+          '1 tsp instant yeast',
+          '2 tsp salt',
+        ),
+        { label: 'Dough', verb: 'Mix', handsOn: 15, rounds: [[45, 45, 60]], needs: [] },
+      ),
+      timed(ch(28, 'Stretch and fold once every 45 minutes, 4 times, then rest it an hour.'), {
+        label: 'Dough',
+        verb: 'Fold',
+        handsOn: 5,
+        rounds: [
+          [45, 45, 60],
+          [45, 45, 60],
+          [45, 45, 60],
+          [60, 60, 120],
+        ],
+        needs: [1],
+      }),
+      timed(
+        ch(44, 'Tip it into an oiled pan and leave it to fill the corners.', '3 tbsp olive oil'),
+        {
+          label: 'Proof',
+          verb: 'Pan',
+          handsOn: 5,
+          rounds: [[75, 60, 90]],
+          needs: [2],
+        },
+      ),
+      timed(
+        ch(
+          56,
+          'Crush the garlic into warm oil with the rosemary.',
+          '2 cloves garlic',
+          '4 tbsp olive oil',
+          '1 sprig rosemary',
+        ),
+        { label: 'Garlic oil', verb: 'Mix', handsOn: 5, rounds: [], needs: [] },
+      ),
+      timed(
+        ch(
+          68,
+          'Pour over the oil, dimple with wet fingers, and bake until deep gold.',
+          '1 pinch flaky salt',
+        ),
+        {
+          label: 'Focaccia',
+          verb: 'Bake',
+          handsOn: 10,
+          rounds: [[25]],
+          needs: [3, 4],
+        },
+      ),
+      timed(ch(84, 'Lift it onto a rack and let it cool before you cut it.'), {
+        label: 'Cooling',
+        verb: 'Cool',
+        handsOn: 5,
+        rounds: [[20, 20, 40]],
+        needs: [5],
+      }),
     ],
   },
 ];

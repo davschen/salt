@@ -29,7 +29,27 @@ export type Media = { uri?: string; poster?: string; duration: number; hue: numb
 export type Ingredient = { qty: number | null; unit: string; name: string };
 
 /** A chapter of the video: where it starts (seconds), its one line, and what goes in at that step. */
-export type Chapter = { start: number; text: string; ingredients: Ingredient[] };
+export type Chapter = {
+  start: number;
+  text: string;
+  ingredients: Ingredient[];
+  /** How long it takes and waits; none when it's just something to do. */
+  timing?: Timing | null;
+};
+
+/** A step's timing: hands-on work, then a wait, once or several times over. */
+export type Timing = {
+  /** What's waiting, on its timer: "Pasta". */
+  label: string;
+  /** What you do each time, for "Fold 2 of 4": "Fold". */
+  verb: string;
+  /** Seconds of work, each time. */
+  handsOn: number;
+  /** The wait after each time, in seconds, and how far it can stretch. None: no wait at all. */
+  rounds: { wait: number; min?: number; max?: number }[];
+  /** Chapter positions that must finish first. */
+  needs: number[];
+};
 
 export type Recipe = {
   id: string;

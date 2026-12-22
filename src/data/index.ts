@@ -34,6 +34,7 @@ export type {
   Meal,
   Media,
   Recipe,
+  Timing,
   SearchResults,
   Subscriber,
   ImportResult,
