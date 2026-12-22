@@ -1,5 +1,6 @@
 import { VideoView } from 'expo-video';
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import type { NativeStackNavigationOptions } from 'expo-router';
 import { Maximize2, Minimize2, Play, Scissors, X } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
@@ -116,14 +117,21 @@ export function ChaptersScreen() {
       return () => back.remove();
     }, [setFull]),
   );
-  const closeHeader = {
+  // A dark ✕ on our own light glass circle, like the full screen button. iOS puts header buttons
+  // on a glass of its own, light or dark as it sees fit, so that's turned off here.
+  const closeButton = (
+    <View className="h-11 w-11 items-center justify-center">
+      <IconButton icon={X} label="Close" variant="glass" onPress={close} />
+    </View>
+  );
+  const closeHeader: NativeStackNavigationOptions = {
     headerBackVisible: false,
-    // The header is drawn outside the screen, so its buttons take the always-dark colours here.
-    headerLeft: () => (
-      <OnVideo>
-        <IconButton icon={X} label="Close" iconSize={24} onPress={close} />
-      </OnVideo>
-    ),
+    headerLeft: () => closeButton,
+    ...(Platform.OS === 'ios' && {
+      unstable_headerLeftItems: () => [
+        { type: 'custom', element: closeButton, hidesSharedBackground: true },
+      ],
+    }),
   };
 
   if (!draft.clip)

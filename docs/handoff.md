@@ -72,6 +72,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-22 (Claude): The chapters ✕ is a dark icon on our light glass circle in both modes; iOS's own header glass is off for it (`hidesSharedBackground`), since it can turn light under a light icon. The web preview doesn't draw that glass, so check header buttons on a phone.
 - 2026-12-22 (Claude): Leaving a recipe in the making: the chapters header has an ✕ instead of back, and it's the only way out (swipe back off on `create`, Android back swallowed). Closing saves a draft on the phone (`src/lib/drafts.ts`: record in AsyncStorage, video moved to documents/drafts; not synced between phones) and says so with the new `toast()` (`ToastHost` at the root). A video with nothing done to it isn't kept. Drafts lead "Your recipes" on Profile (`draft-tile.tsx`): tap to carry on, ⋯ to delete; carrying on uploads the video again. Not covered: the app being closed mid-edit (nothing is saved until ✕). Not yet tried on a phone.
 - 2026-12-22 (Claude): The divider above "Add another" belongs to that pinned field, not to the last ingredient, so it stays put while rows scroll.
 - 2026-12-22 (Claude): Took Split out of describing (the owner's call): only Next or Done there; splitting happens on the main view, with the film strip.
