@@ -8,6 +8,9 @@ Last updated: 2026-12-22 (Claude).
 
 ## Current state
 
+**Next up (owner's brief, 2026-12-22): `docs/tasks/split-video.md`.** Salt splits a new recipe's video
+and writes its steps. Do the tasks in order, and stop after Task 2 to show the owner the results.
+
 **Branches. If you cloned `main`, check out `feature/backend` now (`git fetch origin feature/backend && git checkout -b feature/backend FETCH_HEAD`): it is where all current work lives.** `main` holds the app up to the first merged build. `feature/backend` holds
 everything since: the Supabase backend, payments, video, and every screen change listed below.
 It is NOT merged; the owner reviews in Expo Go (every push publishes there) and says "ship it".
@@ -72,6 +75,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-22 (Claude): Added the owner's brief `docs/tasks/split-video.md` for the next builder (docs only, no code).
 - 2026-12-22 (Claude): Jest's limit is 30 s a test (`testTimeout`): on a slow machine the long cook test passed 5 s and failed the ones after it. New "fast lane" for small changes in `AGENTS.md`, after the owner asked for speed.
 - 2026-12-22 (Claude): Tracker: new go-live blocker, remove test recipes posted from real accounts (docs only, no code).
 - 2026-12-22 (Claude): Cook steps, the owner's notes: "Cook mode" centred on the phone in the header, "Step 3 of 6" above the words, Overview as tall as the ✕ (46 on iOS), Pause icon-only at the bottom right, no +1 min while a step waits (still in the Timers sheet and once it's done), and an animated swap between video and timer (Reanimated, video only scaled). `display` text on iOS sits about 13 pt higher in its line than on web, because its line height is under the font's own: where something sits close above it, give it a full line height as `TIME` does in `steps.tsx`. `Text`'s serif style also overrides top-margin classes.
