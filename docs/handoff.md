@@ -72,6 +72,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-21 (Claude): Grocery list motion: ticking strikes the name through left to right (260 ms), then the line glides to the bottom while the rest close up (FLIP by row index in `Moving`); a released drag settles into its place before the order changes.
 - 2026-12-21 (Claude): Home cards show the comment count even at 0, like the like count.
 - 2026-12-21 (Claude): Calendar page header (title, counts and its line) stays put above the scrolling page; the grocery header pins right under it (overlay inside the scroll area, shown once its in-page copy reaches the top). Note: the 2026-12-21 merge of main into feature/backend brought back older AGENTS.md, docs/README.md and docs/handoff.md; restored from feature/backend.
 - 2026-12-21 (Claude): Week view: each day's weekday and date sit centred at the top of its container (weekday over date). Gallery: the plus tile (opens the system video picker) is back as the first tile of the real library grid, and shows above the empty-library line too.

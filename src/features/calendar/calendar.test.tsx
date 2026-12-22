@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { addDays, dayNumber, shortDate, today, useMe, type Meal, type Recipe } from '@/data';
 import { addToCalendar, useCalendarFlow } from '@/lib/calendar-flow';
@@ -110,13 +110,12 @@ describe('Calendar tab', () => {
     expect(screen.getByRole('radio', { name: 'Next 3 days' })).toBeChecked();
     expectAccessiblePressables();
 
-    // Ticking a line keeps it, ticked, at the bottom.
+    // Ticking a line strikes it through, then it sinks, ticked, to the bottom.
     const lines = screen.getAllByRole('checkbox');
     expect(lines.length).toBeGreaterThan(1);
     await fireEvent.press(lines[0]);
-    const after = screen.getAllByRole('checkbox');
-    expect(after.at(-1)).toBeChecked();
-    expect(useTicks.getState().ticked).toHaveLength(1);
+    await waitFor(() => expect(useTicks.getState().ticked).toHaveLength(1));
+    expect(screen.getAllByRole('checkbox').at(-1)).toBeChecked();
   });
 
   it('opens a day from the month view in the week view', async () => {

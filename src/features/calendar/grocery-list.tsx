@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Check, GripVertical } from 'lucide-react-native';
-import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, Pressable, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Animated, Easing, Pressable, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useCSSVariable } from 'uniwind';
 
@@ -89,6 +89,9 @@ export function GroceryLines({
   // The line being dragged, where it started and the place it's over now.
   const [drag, setDrag] = useState<{ from: number; over: number } | null>(null);
   const [dy] = useState(() => new Animated.Value(0));
+  // After a tick, lines glide to their new places; after a drag they're already there.
+  const [glide, setGlide] = useState(false);
+  const still = useReducedMotion();
 
   if (!shown.length)
     return (
@@ -115,20 +118,31 @@ export function GroceryLines({
     return [first, last] as const;
   };
 
+  // On release the line settles into its new place, then the list takes the new order.
   const drop = (from: number, over: number) => {
-    if (over !== from) {
-      setOrder(
-        move(
-          shown.map((x) => x.key),
-          from,
-          over,
-        ),
-      );
-      haptic('commit');
-    }
-    dy.setValue(0);
-    setDrag(null);
-    onDragging(false);
+    setDrag({ from, over });
+    const settle = () => {
+      if (over !== from) {
+        setOrder(
+          move(
+            shown.map((x) => x.key),
+            from,
+            over,
+          ),
+        );
+        haptic('commit');
+      }
+      dy.setValue(0);
+      setDrag(null);
+      onDragging(false);
+    };
+    if (still) return settle();
+    Animated.spring(dy, {
+      toValue: (over - from) * ROW,
+      useNativeDriver: false,
+      speed: 20,
+      bounciness: 0,
+    }).start(settle);
   };
 
   return (
@@ -149,6 +163,7 @@ export function GroceryLines({
           .runOnJS(true)
           .activateAfterLongPress(250)
           .onStart(() => {
+            setGlide(false);
             haptic('select');
             onDragging(true);
             setDrag({ from: i, over: i });
@@ -161,21 +176,29 @@ export function GroceryLines({
           .onEnd((e) =>
             drop(i, Math.max(first, Math.min(last, Math.round(i + e.translationY / ROW)))),
           )
-          .onFinalize(() => {
+          // Cancelled (not released): back to where it was.
+          .onFinalize((_, released) => {
+            if (released) return;
             dy.setValue(0);
             setDrag(null);
             onDragging(false);
           });
         return (
           <GestureDetector key={item.key} gesture={pan}>
-            <Moving shift={shift} active={drag !== null} lifted={dragging} dy={dy}>
+            <Moving
+              index={i}
+              glide={glide}
+              shift={shift}
+              active={drag !== null}
+              lifted={dragging}
+              dy={dy}>
               <Line
                 item={item}
                 done={ticked.includes(item.key)}
                 lifted={dragging}
                 divider={i > 0 && !dragging}
                 onPress={() => {
-                  haptic('select');
+                  setGlide(true);
                   toggle(item.key);
                 }}
               />
@@ -193,12 +216,18 @@ export function GroceryLines({
  * order, so every line snaps to rest at once.
  */
 function Moving({
+  index,
+  glide,
   shift,
   active,
   lifted,
   dy,
   children,
 }: {
+  /** Its place in the list now. */
+  index: number;
+  /** Glide from its last place to this one (after a tick) instead of jumping. */
+  glide: boolean;
   shift: number;
   active: boolean;
   lifted: boolean;
@@ -221,14 +250,42 @@ function Moving({
     glide.start();
     return () => glide.stop();
   }, [shift, active, still, y]);
+  // A ticked line sinks to the bottom and the rest close up: each starts where it was and
+  // glides to its new place.
+  const was = useRef<number | null>(null);
+  const [far, setFar] = useState(false);
+  useEffect(() => {
+    const from = was.current;
+    was.current = index;
+    if (from === null || from === index || !glide || active || still) return;
+    y.setValue((from - index) * ROW);
+    const travel = Animated.spring(y, {
+      toValue: 0,
+      useNativeDriver: false,
+      speed: 14,
+      bounciness: 0,
+    });
+    // The line that moves furthest (the ticked one) passes over the others.
+    const lead = Math.abs(from - index) > 1;
+    if (lead) setFar(true);
+    travel.start(() => lead && setFar(false));
+    return () => travel.stop();
+  }, [index, glide, active, still, y]);
   return (
-    <Animated.View style={{ zIndex: lifted ? 1 : 0, transform: [{ translateY: lifted ? dy : y }] }}>
+    <Animated.View
+      style={{ zIndex: lifted || far ? 1 : 0, transform: [{ translateY: lifted ? dy : y }] }}>
       {children}
     </Animated.View>
   );
 }
 
-/** One line: the box, the ingredient, its amount, and the drag grip. */
+/** How long the line takes to strike through a ticked item before it sinks. */
+const STRIKE_MS = 260;
+
+/**
+ * One line: the box, the ingredient, its amount, and the drag grip. Ticking it draws a line
+ * through the name from left to right, then hands over (the line sinks to the bottom).
+ */
 function Line({
   item,
   done,
@@ -243,15 +300,45 @@ function Line({
   onPress: () => void;
 }) {
   const shadow = useCSSVariable('--shadow-float') as string | undefined;
+  const still = useReducedMotion();
   const qty = amount(item);
   const name = item.name.charAt(0).toUpperCase() + item.name.slice(1);
+  // How far the strike has crossed the name (0 to 1), and the name's width.
+  const [strike] = useState(() => new Animated.Value(done ? 1 : 0));
+  const [nameWidth, setNameWidth] = useState(0);
+  const [ticking, setTicking] = useState(false);
+  const checked = done || ticking;
+
+  // Ticked or unticked from elsewhere (another window): show it as it is.
+  useEffect(() => {
+    if (!ticking) strike.setValue(done ? 1 : 0);
+  }, [done, ticking, strike]);
+
+  const press = () => {
+    haptic('select');
+    if (done || still) {
+      onPress();
+      return;
+    }
+    setTicking(true);
+    Animated.timing(strike, {
+      toValue: 1,
+      duration: STRIKE_MS,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start(() => {
+      setTicking(false);
+      onPress();
+    });
+  };
+
   return (
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: done }}
       accessibilityLabel={`${qty ? `${qty} ` : ''}${item.name}`}
       accessibilityHint="Press and hold to drag it into place"
-      onPress={onPress}
+      onPress={press}
       style={[{ height: ROW }, lifted ? { boxShadow: shadow } : null]}
       className={`flex-row items-center gap-3 pr-3 pl-5 ${lifted ? 'bg-surface' : 'bg-background'}`}>
       {divider ? (
@@ -261,18 +348,31 @@ function Line({
       ) : null}
       <View
         className={`h-5.5 w-5.5 items-center justify-center rounded-sm border ${
-          done ? 'border-action-subtle bg-action' : 'border-secondary-strong'
+          checked ? 'border-action-subtle bg-action' : 'border-secondary-strong'
         }`}>
-        {done ? <Icon icon={Check} size={16} tone="on-action" /> : null}
+        {checked ? <Icon icon={Check} size={16} tone="on-action" /> : null}
       </View>
-      <Text
-        tone={done ? 'subtle' : 'text'}
-        numberOfLines={1}
-        className={`flex-1 ${done ? 'line-through' : ''}`}>
-        {name}
-      </Text>
+      <View className="flex-1 flex-row">
+        <View className="shrink justify-center">
+          <Text
+            tone={checked ? 'subtle' : 'text'}
+            numberOfLines={1}
+            onLayout={(e) => setNameWidth(e.nativeEvent.layout.width)}>
+            {name}
+          </Text>
+          {/* The strike: drawn across the name as it's ticked. */}
+          <Animated.View
+            pointerEvents="none"
+            className="absolute left-0 h-px bg-text-subtle"
+            style={{
+              top: '50%',
+              width: strike.interpolate({ inputRange: [0, 1], outputRange: [0, nameWidth] }),
+            }}
+          />
+        </View>
+      </View>
       {qty ? (
-        <Text variant="label" tone={done ? 'subtle' : 'muted'}>
+        <Text variant="label" tone={checked ? 'subtle' : 'muted'}>
           {qty}
         </Text>
       ) : null}
