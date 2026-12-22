@@ -1,0 +1,2516 @@
+[
+ {
+  "run": "1s frames",
+  "video": "chicken",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   3,
+   30.25,
+   33.25,
+   48.25
+  ],
+  "found": [
+   2.75,
+   30.75,
+   33.25,
+   48.25
+  ],
+  "hits": 4,
+  "cuts": 4,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Mix marinade ingredients onto the chicken in the bowl",
+    "start": 2.75
+   },
+   {
+    "text": "Mix well and refrigerate for three hours",
+    "start": 30.75
+   },
+   {
+    "text": "Season starch and press each thigh in firmly",
+    "start": 33.25
+   },
+   {
+    "text": "Fry until golden, drain, and dust with pepper",
+    "start": 48.25
+   }
+  ],
+  "shots": "Intro shows raw chicken thighs on a board until 2.75; then the chicken goes into a bowl and the marinade ingredients are added one by one through 30.75; the chicken is mixed and left to marinate until 33.25; a new bowl is seasoned and the chicken is coated in starch through 46.25; it is fried, drained, and plated from 48.25 to the end.",
+  "used": {
+   "calls": 1,
+   "input": 2036,
+   "output": 186,
+   "cached": 0,
+   "seconds": 1.6153340339660645
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "biscuit",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   0,
+   9.25,
+   24.75,
+   27.25,
+   30.75
+  ],
+  "found": [
+   0.0,
+   9.25,
+   22.75,
+   27.25,
+   30.75
+  ],
+  "hits": 4,
+  "cuts": 4,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Score and season pork belly, roast, slice thick",
+    "start": 0.0
+   },
+   {
+    "text": "Brown chorizo, cook down onion and pepper, blend jam",
+    "start": 9.25
+   },
+   {
+    "text": "Mash cheddar, mayonnaise and pimentos into spread",
+    "start": 22.75
+   },
+   {
+    "text": "Fry the eggs sunny side up",
+    "start": 27.25
+   },
+   {
+    "text": "Split biscuits, spread, stack pork and egg, press",
+    "start": 30.75
+   }
+  ],
+  "shots": "Score and season pork belly, roast, then slice; brown chorizo and cook down onion-pepper mix, blend to jam; mash cheddar spread; fry eggs; split biscuits, spread, stack pork and egg, press.",
+  "used": {
+   "calls": 1,
+   "input": 1757,
+   "output": 171,
+   "cached": 0,
+   "seconds": 1.5236268043518066
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "soup",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   4.25,
+   7.25,
+   11.25,
+   22.75
+  ],
+  "found": [
+   4.25,
+   7.25,
+   11.25,
+   22.75
+  ],
+  "hits": 4,
+  "cuts": 4,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Boil cow skin, then add stockfish",
+    "start": 4.25
+   },
+   {
+    "text": "Add blended cocoyam and ogiri, then red oil",
+    "start": 7.25
+   },
+   {
+    "text": "Season with salt, stock cubes, crayfish and pepper",
+    "start": 11.25
+   },
+   {
+    "text": "Add washed bitterleaf, breaking it by hand, and simmer",
+    "start": 22.75
+   }
+  ],
+  "shots": "Intro shows the finished soup, title and ingredients until 4.25; boiling cow skin and stockfish 4.25-7.25; blended cocoyam and ogiri 7.25-8.75; red oil 8.75-11.25; salt 11.25-14.75; stock cubes 14.75-20.75; crayfish and pepper 20.75-22.75; bitterleaf added and broken by hand 22.75-47.0.",
+  "used": {
+   "calls": 1,
+   "input": 2627,
+   "output": 212,
+   "cached": 0,
+   "seconds": 1.6827712059020996
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "onigiri",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   7.5,
+   14,
+   25.5,
+   42.25
+  ],
+  "found": [
+   5.25,
+   13.75,
+   28.25,
+   42.25
+  ],
+  "hits": 2,
+  "cuts": 4,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Salt the rice generously from high up",
+    "start": 5.25
+   },
+   {
+    "text": "Fluff with a fork to release steam",
+    "start": 13.75
+   },
+   {
+    "text": "Gather film and shape a triangle lightly",
+    "start": 28.25
+   },
+   {
+    "text": "Wrap in nori, unwrap film, and eat",
+    "start": 42.25
+   }
+  ],
+  "shots": "Intro talk and rice in bowl 0-5.25; salt from high up 5.25-13.75; fluff with fork 13.75-28.25; gather film and shape triangle 28.25-42.25; wrap nori, unwrap film, eat 42.25-55.7",
+  "used": {
+   "calls": 1,
+   "input": 3090,
+   "output": 166,
+   "cached": 0,
+   "seconds": 1.645972490310669
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "curry",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   1.25,
+   6.25,
+   14.25,
+   23.25
+  ],
+  "found": [
+   1.25,
+   6.25,
+   14.25,
+   21.75
+  ],
+  "hits": 4,
+  "cuts": 4,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Chop onion, add mince and tomatoes",
+    "start": 1.25
+   },
+   {
+    "text": "Add seasonings and mix",
+    "start": 6.25
+   },
+   {
+    "text": "Add roux and butter, microwave",
+    "start": 14.25
+   },
+   {
+    "text": "Mix, serve over rice with egg",
+    "start": 21.75
+   }
+  ],
+  "shots": "Title and finished dish 0–1.25; onion chopped 1.25–3.75; mince and tomatoes added 3.75–6.25; seasonings and mixing 6.25–14.25; roux, butter, wrap and microwave 14.25–18.75; drinking while it cooks 18.75–21.75; unwrap and mix 21.75–25.75; plate, egg yolk, parsley and close-up 25.75–31.75; end card 31.75–32.9.",
+  "used": {
+   "calls": 1,
+   "input": 2033,
+   "output": 210,
+   "cached": 0,
+   "seconds": 1.682527780532837
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "lavash",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   0,
+   14,
+   22,
+   35.75
+  ],
+  "found": [
+   0.0,
+   15.0,
+   19.0,
+   35.5
+  ],
+  "hits": 2,
+  "cuts": 3,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Stretch the rolled dough over the cushion, right to the edges.",
+    "start": 0.0
+   },
+   {
+    "text": "Lean into the tandoor and slap the sheet flat onto the hot wall.",
+    "start": 15.0
+   },
+   {
+    "text": "While it bakes, stretch the next sheet by tossing it from hand to hand.",
+    "start": 19.0
+   },
+   {
+    "text": "Hook the bread out once it blisters.",
+    "start": 35.5
+   }
+  ],
+  "shots": "0-14 the baker stretches the first dough sheet over the cushion; 15-18 she leans into the tandoor and slaps it onto the wall; 19-34 she tosses and stretches the next sheet while the first bakes; 35-42 she hooks the blistered bread out; 43-47 she sets it down and starts the next sheet",
+  "used": {
+   "calls": 2,
+   "input": 5576,
+   "output": 227,
+   "cached": 128,
+   "seconds": 2.81298828125
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "ugandan",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   4.75,
+   14.75,
+   23.75,
+   32.25,
+   39.25,
+   49.25
+  ],
+  "found": [
+   4.75,
+   14.75,
+   23.75,
+   32.25,
+   39.25,
+   49.25
+  ],
+  "hits": 6,
+  "cuts": 6,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Boil the cowpea leaves together with the peeled beans",
+    "start": 4.75
+   },
+   {
+    "text": "Add the sliced tomatoes",
+    "start": 14.75
+   },
+   {
+    "text": "Add the sliced onions",
+    "start": 23.75
+   },
+   {
+    "text": "Let everything boil together",
+    "start": 32.25
+   },
+   {
+    "text": "Add the groundnut paste",
+    "start": 39.25
+   },
+   {
+    "text": "Stir well until it thickens",
+    "start": 49.25
+   }
+  ],
+  "shots": "0-4.75 intro showing cowpea leaves; 4.75-14.75 leaves boiling with beans; 14.75-23.75 tomatoes added; 23.75-32.25 onions added; 32.25-39.25 mixture boiling; 39.25-49.25 groundnut paste added; 49.25-64.25 stirring to thicken; 64.25-67.75 finished dish; 67.75-72 outro",
+  "used": {
+   "calls": 1,
+   "input": 2942,
+   "output": 224,
+   "cached": 128,
+   "seconds": 1.3820807933807373
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "applesauce",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   0,
+   5.25,
+   12.25,
+   14.25,
+   16.25
+  ],
+  "found": [
+   0.0,
+   5.25,
+   11.25,
+   15.25,
+   17.75
+  ],
+  "hits": 4,
+  "cuts": 4,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Tie the pork and rub it with spices",
+    "start": 0.0
+   },
+   {
+    "text": "Sear on every side, then roast",
+    "start": 5.25
+   },
+   {
+    "text": "Blitz the apples and strain the sauce",
+    "start": 11.25
+   },
+   {
+    "text": "Slice apples and cook them in butter",
+    "start": 15.25
+   },
+   {
+    "text": "Slice pork and plate with sauce and apples",
+    "start": 17.75
+   }
+  ],
+  "shots": "0-2.75 tying the pork, 2.75-3.75 rubbing spices, 3.75-5.25 tied roast, 5.25-9.75 searing in pan, 9.75-11.25 roasting, 11.25-15.25 apples blitzed and strained, 15.25-17.75 slicing and cooking apples, 17.75-21.75 slicing pork and plating, 21.75-26 finished dish",
+  "used": {
+   "calls": 1,
+   "input": 1263,
+   "output": 216,
+   "cached": 128,
+   "seconds": 1.472602367401123
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "mealprep",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   3.25,
+   12.75,
+   20.5,
+   27.75,
+   32.25
+  ],
+  "found": [
+   3.25,
+   14.75,
+   20.75,
+   27.75,
+   32.25
+  ],
+  "hits": 5,
+  "cuts": 5,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Put beef and seasonings in slow cooker, set time",
+    "start": 3.25
+   },
+   {
+    "text": "Microwave frozen corn for 3 to 4 minutes",
+    "start": 14.75
+   },
+   {
+    "text": "Microwave rice pouch for a minute or two",
+    "start": 20.75
+   },
+   {
+    "text": "Shred cooked meat with two forks",
+    "start": 27.75
+   },
+   {
+    "text": "Fill the tortillas",
+    "start": 32.25
+   }
+  ],
+  "shots": "Intro shows the kitchen and host until 3.25; beef is seasoned and placed in the slow cooker 3.25–12.75; the cooker is set and closed 12.75–14.75; corn goes in the microwave 14.75–20.75; the rice pouch is microwaved 20.75–27.75; the cooked beef is shredded 27.75–32.25; tortillas are filled and eaten 32.25–40.0.",
+  "used": {
+   "calls": 1,
+   "input": 1289,
+   "output": 219,
+   "cached": 128,
+   "seconds": 1.4136326313018799
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "prawns",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   4.25,
+   7.25,
+   9.75,
+   14.75,
+   22.25,
+   26.25,
+   32.25
+  ],
+  "found": [
+   4.25,
+   7.25,
+   9.75,
+   14.75,
+   22.25,
+   26.25,
+   32.25
+  ],
+  "hits": 7,
+  "cuts": 7,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Soak vermicelli in warm water",
+    "start": 4.25
+   },
+   {
+    "text": "Chop garlic and chili",
+    "start": 7.25
+   },
+   {
+    "text": "Heat oil and pour over garlic and chili",
+    "start": 9.75
+   },
+   {
+    "text": "Trim prawns, slit backs, remove veins",
+    "start": 14.75
+   },
+   {
+    "text": "Lay prawns on vermicelli, spoon garlic over",
+    "start": 22.25
+   },
+   {
+    "text": "Steam over medium heat 5-6 minutes",
+    "start": 26.25
+   },
+   {
+    "text": "Pour soy sauce, finish with spring onion",
+    "start": 32.25
+   }
+  ],
+  "shots": "0-4 ingredient list intro; 4.25-7.25 vermicelli soaking in bowl; 7.25-9.75 garlic and chili chopped on board; 9.75-11.75 oil heated and poured over garlic/chili; 11.75-14.75 garlic mixture in bowl; 14.75-22.25 prawns trimmed and slit; 22.25-26.25 prawns laid on vermicelli with garlic; 26.25-29.75 steaming in wok; 29.75-32.25 lid on, then cooked prawns plated; 32.25-36.25 soy sauce poured over; 36.25-40 spring onion sprinkled and dish shown",
+  "used": {
+   "calls": 1,
+   "input": 1095,
+   "output": 316,
+   "cached": 128,
+   "seconds": 1.8582687377929688
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "ganache",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   0,
+   7,
+   18.75
+  ],
+  "found": [
+   0.0,
+   6.75,
+   18.75
+  ],
+  "hits": 2,
+  "cuts": 2,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Break up the chocolate and melt it gently.",
+    "start": 0.0
+   },
+   {
+    "text": "Pour in the first third of the warm cream and stir from the middle.",
+    "start": 6.75
+   },
+   {
+    "text": "Add more cream and keep stirring until smooth and glossy.",
+    "start": 18.75
+   }
+  ],
+  "shots": "0-6.75 hands break chocolate into a pot on the stove; 6.75-18.75 dark shot then cream poured into the pot and stirred; 18.75-44.9 more cream added and stirred until glossy.",
+  "used": {
+   "calls": 1,
+   "input": 1186,
+   "output": 128,
+   "cached": 128,
+   "seconds": 1.2650079727172852
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "pasta",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   0,
+   13.5,
+   21.5,
+   48.25
+  ],
+  "found": [
+   0.0,
+   14.0,
+   21.25,
+   48.25
+  ],
+  "hits": 3,
+  "cuts": 3,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Fry the garlic in olive oil.",
+    "start": 0.0
+   },
+   {
+    "text": "Add the chopped tomatoes.",
+    "start": 14.0
+   },
+   {
+    "text": "Add the herbs and spices and cook it down.",
+    "start": 21.25
+   },
+   {
+    "text": "Stir in the cheese.",
+    "start": 48.25
+   }
+  ],
+  "shots": "0-14 garlic frying in oil, 15-21 chopped tomatoes added, 22-24 herbs and spices on a plate, 25-47 herbs and spices added and sauce cooked down, 48-58 cheese stirred in",
+  "used": {
+   "calls": 2,
+   "input": 1903,
+   "output": 153,
+   "cached": 256,
+   "seconds": 1.8483664989471436
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "chicken",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   3,
+   30.25,
+   33.25,
+   48.25
+  ],
+  "found": [
+   2.75,
+   33.25,
+   46.25,
+   48.25,
+   52.75
+  ],
+  "hits": 3,
+  "cuts": 4,
+  "count_off": 1,
+  "steps": [
+   {
+    "text": "Marinate chicken with sauces, egg, garlic and starch",
+    "start": 2.75
+   },
+   {
+    "text": "Mix dry coating of starch, seasoning and five-spice",
+    "start": 33.25
+   },
+   {
+    "text": "Coat marinated chicken in dry flour mixture",
+    "start": 46.25
+   },
+   {
+    "text": "Deep fry cutlets until golden and crispy",
+    "start": 48.25
+   },
+   {
+    "text": "Plate fried cutlets and sprinkle seasoning",
+    "start": 52.75
+   }
+  ],
+  "shots": "0-2.75 raw chicken on board; 2.75-30.75 chicken in bowl with soy, seasoning, sesame oil, egg, garlic, water, wine, starch, mixed; 30.75-33.25 marinated chicken in bowl; 33.25-46.25 dry coating mix in bowl; 46.25-48.25 chicken pressed into coating; 48.25-52.75 deep frying; 52.75-59 plated fried cutlets with seasoning",
+  "used": {
+   "calls": 1,
+   "input": 1948,
+   "output": 227,
+   "cached": 1664,
+   "seconds": 2.3084187507629395
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "biscuit",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   0,
+   9.25,
+   24.75,
+   27.25,
+   30.75
+  ],
+  "found": [
+   0.0,
+   6.75,
+   9.25,
+   17.25,
+   27.25,
+   32.25
+  ],
+  "hits": 3,
+  "cuts": 4,
+  "count_off": 1,
+  "steps": [
+   {
+    "text": "Score, season and roast pork belly",
+    "start": 0.0
+   },
+   {
+    "text": "Slice roasted pork belly into strips",
+    "start": 6.75
+   },
+   {
+    "text": "Blend chili paste and chop aromatics",
+    "start": 9.25
+   },
+   {
+    "text": "Simmer sauce and glaze pork",
+    "start": 17.25
+   },
+   {
+    "text": "Fry eggs and toast biscuits",
+    "start": 27.25
+   },
+   {
+    "text": "Assemble biscuit sandwich and serve",
+    "start": 32.25
+   }
+  ],
+  "shots": "0-1 score pork belly skin; 2-3 place on rack and season; 4-6 roasted pork belly; 7-9 slice into strips; 10-12 blend chili paste; 13-15 chop aromatics in processor; 16-17 mix aromatics; 18-22 add sauce and simmer; 23-24 blend into glaze; 25-27 toss pork in glaze; 28-30 fry eggs; 31-32 toast biscuits; 33-36 assemble on plate; 37-42 top with egg and serve",
+  "used": {
+   "calls": 1,
+   "input": 1677,
+   "output": 245,
+   "cached": 1408,
+   "seconds": 1.6973819732666016
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "soup",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   4.25,
+   7.25,
+   11.25,
+   22.75
+  ],
+  "found": [
+   4.25,
+   7.25,
+   8.75,
+   20.5,
+   22.75
+  ],
+  "hits": 3,
+  "cuts": 4,
+  "count_off": 1,
+  "steps": [
+   {
+    "text": "Boil pot with stockfish to soften",
+    "start": 4.25
+   },
+   {
+    "text": "Add blended ede and okpenyi to the pot",
+    "start": 7.25
+   },
+   {
+    "text": "Add red oil, salt and seasonings",
+    "start": 8.75
+   },
+   {
+    "text": "Add crayfish and pepper",
+    "start": 20.5
+   },
+   {
+    "text": "Add and squeeze in bitterleaf, then serve",
+    "start": 22.75
+   }
+  ],
+  "shots": "0-0.75 pot of yellow oil; 0.75-4.25 title card and ingredient shots (bitterleaf, stockfish, pepper); 4.25-7.25 boiling pot with stockfish; 7.25-8.75 adding blended ede and okpenyi; 8.75-11.25 adding red oil; 11.25-14.75 adding salt; 14.75-22.75 adding Maggi, crayfish and pepper; 22.75-31.25 adding bitterleaf to the pot; 31.25-47.0 hands squeezing and adding more bitterleaf, final pot",
+  "used": {
+   "calls": 2,
+   "input": 3790,
+   "output": 272,
+   "cached": 2432,
+   "seconds": 2.7583932876586914
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "onigiri",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   7.5,
+   14,
+   25.5,
+   42.25
+  ],
+  "found": [
+   5.25,
+   13.75,
+   28.25,
+   42.25
+  ],
+  "hits": 2,
+  "cuts": 4,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Sprinkle salt over the rice",
+    "start": 5.25
+   },
+   {
+    "text": "Press and shape rice into a triangle",
+    "start": 13.75
+   },
+   {
+    "text": "Wrap and firm the onigiri",
+    "start": 28.25
+   },
+   {
+    "text": "Wrap with nori and serve",
+    "start": 42.25
+   }
+  ],
+  "shots": "0-5.25 intro talking and showing rice; 5.25-9.25 sprinkling salt on rice; 9.25-13.75 shaking salt from red shaker; 13.75-18.25 pressing rice with spoon; 18.25-28.25 shaping rice on plastic wrap; 28.25-34.25 wrapping and pressing into triangle; 34.25-42.25 shaping and smoothing on counter; 42.25-48.25 wrapping and adding nori; 48.25-55.7 showing and eating finished onigiri",
+  "used": {
+   "calls": 1,
+   "input": 3035,
+   "output": 212,
+   "cached": 2816,
+   "seconds": 1.5302884578704834
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "curry",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   1.25,
+   6.25,
+   14.25,
+   23.25
+  ],
+  "found": [
+   1.25,
+   6.25,
+   14.25,
+   23.5,
+   25.75
+  ],
+  "hits": 4,
+  "cuts": 4,
+  "count_off": 1,
+  "steps": [
+   {
+    "text": "Chop onion and add mince and tomato to container",
+    "start": 1.25
+   },
+   {
+    "text": "Season with garlic, sugar, sauces, salt, pepper and mix",
+    "start": 6.25
+   },
+   {
+    "text": "Add curry roux and butter, cover and microwave",
+    "start": 14.25
+   },
+   {
+    "text": "Uncover and stir the curry",
+    "start": 23.5
+   },
+   {
+    "text": "Plate rice and curry, top with egg yolk and parsley",
+    "start": 25.75
+   }
+  ],
+  "shots": "0-1.25 finished dish title; 1.25-3.75 chop onion; 3.75-6.25 add mince and tomato to container; 6.25-14.25 grate garlic, add sugar, sauces, salt, pepper, mix; 14.25-17.75 add curry roux and butter, cover; 17.75-18.75 microwave 600W 12 min; 18.75-23.75 pour and drink beer while waiting; 23.75-25.75 uncover and stir curry; 25.75-27.75 plate rice and curry; 27.75-31.75 add egg yolk and parsley, close-up; 31.75-32.9 end card",
+  "used": {
+   "calls": 2,
+   "input": 3186,
+   "output": 304,
+   "cached": 1792,
+   "seconds": 4.477945327758789
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "lavash",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   0,
+   14,
+   22,
+   35.75
+  ],
+  "found": [
+   0.0,
+   14.5,
+   17.5,
+   35.5,
+   41.0
+  ],
+  "hits": 2,
+  "cuts": 3,
+  "count_off": 1,
+  "steps": [
+   {
+    "text": "Knead and stretch the dough on the cushion",
+    "start": 0.0
+   },
+   {
+    "text": "Slap the dough onto the tandoor wall",
+    "start": 14.5
+   },
+   {
+    "text": "Pull the baked lavash out and fold it",
+    "start": 17.5
+   },
+   {
+    "text": "Lift the second bread from the tandoor",
+    "start": 35.5
+   },
+   {
+    "text": "Show the finished lavash and set it down",
+    "start": 41.0
+   }
+  ],
+  "shots": "0-14 woman kneads and stretches dough on a cushion; 15-19 she slaps it onto the tandoor wall; 20-34 she pulls the baked lavash out and folds it; 35-41 she reaches into the tandoor and lifts out a second bread; 42-47 she shows the finished lavash and sets it down",
+  "used": {
+   "calls": 2,
+   "input": 6385,
+   "output": 245,
+   "cached": 2432,
+   "seconds": 2.790445327758789
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "ugandan",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   4.75,
+   14.75,
+   23.75,
+   32.25,
+   39.25,
+   49.25
+  ],
+  "found": [
+   4.75,
+   14.75,
+   23.75,
+   39.25,
+   49.25
+  ],
+  "hits": 5,
+  "cuts": 6,
+  "count_off": -1,
+  "steps": [
+   {
+    "text": "Boil cowpea leaves with peeled beans",
+    "start": 4.75
+   },
+   {
+    "text": "Add sliced tomatoes to the pot",
+    "start": 14.75
+   },
+   {
+    "text": "Add sliced onions and let boil",
+    "start": 23.75
+   },
+   {
+    "text": "Add groundnut paste and stir in",
+    "start": 39.25
+   },
+   {
+    "text": "Stir and simmer until thickened and ready",
+    "start": 49.25
+   }
+  ],
+  "shots": "0-4.75 cowpea leaves shown in a basin (intro); 4.75-11.75 leaves boiling with peeled beans in a pot; 11.75-14.75 steam over the pot; 14.75-23.75 sliced tomatoes tipped in from a green bowl; 23.75-32.25 sliced onions tipped in from a clear bowl; 32.25-34.75 mixture boiling; 34.75-39.25 pot boiling with a wooden spoon; 39.25-49.25 groundnut paste added from a bowl and stirred; 49.25-64.25 stirring to mix and thicken; 64.25-67.75 final stir, meal ready; 67.75-72 green thumbs-up outro",
+  "used": {
+   "calls": 1,
+   "input": 2900,
+   "output": 272,
+   "cached": 2688,
+   "seconds": 1.6163911819458008
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "applesauce",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   0,
+   5.25,
+   12.25,
+   14.25,
+   16.25
+  ],
+  "found": [
+   0.0,
+   2.75,
+   5.25,
+   11.25,
+   15.25,
+   17.75
+  ],
+  "hits": 4,
+  "cuts": 4,
+  "count_off": 1,
+  "steps": [
+   {
+    "text": "Tie the pork roast with kitchen twine",
+    "start": 0.0
+   },
+   {
+    "text": "Rub spice mix over the tied roast",
+    "start": 2.75
+   },
+   {
+    "text": "Sear the roast in a hot pan",
+    "start": 5.25
+   },
+   {
+    "text": "Roast the pork in the oven",
+    "start": 11.25
+   },
+   {
+    "text": "Slice apples and cook them in a pan",
+    "start": 15.25
+   },
+   {
+    "text": "Slice roast and plate with sauce and apples",
+    "start": 17.75
+   }
+  ],
+  "shots": "0-2.75 tying the pork roast with twine; 2.75-3.75 rubbing spice mix onto the meat; 3.75-5.25 tied roast resting on tray; 5.25-9.75 searing the roast in a hot pan; 9.75-11.25 roast browning in the pan; 11.25-15.25 roast in the oven; 15.25-17.75 slicing apples and cooking them in a pan; 17.75-21.75 slicing the roast and plating with sauce; 21.75-26.0 finished dish with apple slices and sauce",
+  "used": {
+   "calls": 1,
+   "input": 1205,
+   "output": 268,
+   "cached": 896,
+   "seconds": 1.6329457759857178
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "mealprep",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   3.25,
+   12.75,
+   20.5,
+   27.75,
+   32.25
+  ],
+  "found": [
+   3.25,
+   12.75,
+   27.75,
+   32.25,
+   35.75
+  ],
+  "hits": 4,
+  "cuts": 5,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Cut beef and place in slow cooker",
+    "start": 3.25
+   },
+   {
+    "text": "Add seasoning and cook on low",
+    "start": 12.75
+   },
+   {
+    "text": "Shred cooked beef with forks",
+    "start": 27.75
+   },
+   {
+    "text": "Fill tortillas with beef and cheese",
+    "start": 32.25
+   },
+   {
+    "text": "Eat the tacos",
+    "start": 35.75
+   }
+  ],
+  "shots": "0-3.25 kitchen intro, man walks in; 3.25-7.75 title card and cutting board with beef; 7.75-9.25 recipe card over beef; 9.25-12.75 beef into slow cooker, lid on, buttons pressed; 12.75-14.75 bag of seasoning opened; 14.75-17.25 seasoning poured over beef; 17.25-20.75 lid on, slow cooker running; 20.75-22.75 seasoning packet shown; 22.75-27.75 slow cooker cooking, lid lifted; 27.75-32.25 beef shredded with forks on board; 32.25-35.75 tortilla topped with beef and cheese; 35.75-40 man eats taco and gives thumbs up",
+  "used": {
+   "calls": 1,
+   "input": 1232,
+   "output": 279,
+   "cached": 1024,
+   "seconds": 1.6977953910827637
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "prawns",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   4.25,
+   7.25,
+   9.75,
+   14.75,
+   22.25,
+   26.25,
+   32.25
+  ],
+  "found": [
+   4.25,
+   7.25,
+   11.75,
+   14.75,
+   17.75,
+   22.25,
+   26.25,
+   32.25
+  ],
+  "hits": 7,
+  "cuts": 7,
+  "count_off": 1,
+  "steps": [
+   {
+    "text": "Soak vermicelli in warm water",
+    "start": 4.25
+   },
+   {
+    "text": "Chop garlic and chili",
+    "start": 7.25
+   },
+   {
+    "text": "Fry garlic and chili in oil",
+    "start": 11.75
+   },
+   {
+    "text": "Mince prawns and mix with garlic",
+    "start": 14.75
+   },
+   {
+    "text": "Split prawns along the back",
+    "start": 17.75
+   },
+   {
+    "text": "Arrange vermicelli and prawns on plate",
+    "start": 22.25
+   },
+   {
+    "text": "Steam prawns in wok",
+    "start": 26.25
+   },
+   {
+    "text": "Drizzle soy sauce and garnish with scallion",
+    "start": 32.25
+   }
+  ],
+  "shots": "0-4 ingredients list; 4-7 soak vermicelli in warm water; 7-10 chop garlic and chili; 10-14 fry garlic and chili in oil; 14-17 mince prawns and mix with garlic; 17-22 split prawns along the back; 22-26 lay vermicelli and prawns on plate; 26-29 steam in wok; 29-32 lid on, steaming; 32-36 drizzle soy sauce; 36-40 garnish with scallion and serve",
+  "used": {
+   "calls": 1,
+   "input": 1007,
+   "output": 286,
+   "cached": 768,
+   "seconds": 1.5709714889526367
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "ganache",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   0,
+   7,
+   18.75
+  ],
+  "found": [
+   0.0,
+   6.75,
+   18.75
+  ],
+  "hits": 2,
+  "cuts": 2,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Set pot of water on stove and stir",
+    "start": 0.0
+   },
+   {
+    "text": "Stir chocolate while pouring in cream",
+    "start": 6.75
+   },
+   {
+    "text": "Add remaining cream and stir until smooth",
+    "start": 18.75
+   }
+  ],
+  "shots": "0-6.75 hands set a pot of water on the stove and stir it; 6.75-18.75 dark shot then a bowl of chocolate is stirred while cream is poured in; 18.75-44.9 more cream is added and the ganache is stirred until smooth",
+  "used": {
+   "calls": 1,
+   "input": 1155,
+   "output": 130,
+   "cached": 896,
+   "seconds": 1.0644681453704834
+  }
+ },
+ {
+  "run": "1s frames",
+  "video": "pasta",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   0,
+   13.5,
+   21.5,
+   48.25
+  ],
+  "found": [
+   0.0,
+   14.0,
+   21.25,
+   39.0,
+   48.25
+  ],
+  "hits": 3,
+  "cuts": 3,
+  "count_off": 1,
+  "steps": [
+   {
+    "text": "Heat oil and garlic in a pan",
+    "start": 0.0
+   },
+   {
+    "text": "Add chopped tomatoes and cook down",
+    "start": 14.0
+   },
+   {
+    "text": "Stir in herbs and spices",
+    "start": 21.25
+   },
+   {
+    "text": "Simmer the sauce",
+    "start": 39.0
+   },
+   {
+    "text": "Add cream and stir through",
+    "start": 48.25
+   }
+  ],
+  "shots": "0-13 oil and garlic in a pan; 14-21 chopped tomatoes added and cooked; 22-24 a bowl of herbs and spices shown; 25-38 herbs and spices stirred into the sauce; 39-47 sauce simmering and stirred; 48-58 cream added and stirred in.",
+  "used": {
+   "calls": 2,
+   "input": 2173,
+   "output": 189,
+   "cached": 1152,
+   "seconds": 2.236361503601074
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "chicken",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   3,
+   30.25,
+   33.25,
+   48.25
+  ],
+  "found": [
+   2.75,
+   30.75,
+   33.25,
+   46.25
+  ],
+  "hits": 4,
+  "cuts": 4,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Season chicken in bowl with marinade ingredients",
+    "start": 2.75
+   },
+   {
+    "text": "Mix well and marinate three hours",
+    "start": 30.75
+   },
+   {
+    "text": "Season starch and press chicken in firmly",
+    "start": 33.25
+   },
+   {
+    "text": "Fry until golden, drain, dust with pepper",
+    "start": 46.25
+   }
+  ],
+  "shots": "Intro shows raw chicken thighs on a board until 2.75; then the chicken goes into a bowl and seasonings are added one by one through 30.75; it is mixed and left to marinate until 33.25; a second bowl is seasoned and the chicken is coated in starch until 46.25; it is fried, drained, plated and dusted until the end.",
+  "used": {
+   "calls": 1,
+   "input": 2036,
+   "output": 175,
+   "cached": 1792,
+   "seconds": 1.422874927520752
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "biscuit",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   0,
+   9.25,
+   24.75,
+   27.25,
+   30.75
+  ],
+  "found": [
+   1.25,
+   9.25,
+   22.75,
+   27.25,
+   30.75
+  ],
+  "hits": 4,
+  "cuts": 4,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Score, season, roast and slice the pork belly",
+    "start": 1.25
+   },
+   {
+    "text": "Cook chorizo, onion and pepper into a jam",
+    "start": 9.25
+   },
+   {
+    "text": "Mash cheddar, mayonnaise and pimentos into a spread",
+    "start": 22.75
+   },
+   {
+    "text": "Fry the eggs sunny side up",
+    "start": 27.25
+   },
+   {
+    "text": "Split biscuits, spread, stack pork and egg, press",
+    "start": 30.75
+   }
+  ],
+  "shots": "Intro shows the finished dish and ingredients until 1.25; scoring and seasoning the pork belly, roasting it, and slicing it run from 1.25 to 9.25; the chorizo, onion and pepper jam is made from 9.25 to 22.75; the cheddar spread is mashed from 22.75 to 27.25; the eggs are fried from 27.25 to 30.75; the biscuits are split, spread, stacked and pressed from 30.75 to the end.",
+  "used": {
+   "calls": 1,
+   "input": 1757,
+   "output": 234,
+   "cached": 1536,
+   "seconds": 1.3831348419189453
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "soup",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   4.25,
+   7.25,
+   11.25,
+   22.75
+  ],
+  "found": [
+   4.25,
+   7.25,
+   11.25,
+   22.75
+  ],
+  "hits": 4,
+  "cuts": 4,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Boil cow skin, then add stockfish",
+    "start": 4.25
+   },
+   {
+    "text": "Add blended cocoyam and ogiri, then red oil",
+    "start": 7.25
+   },
+   {
+    "text": "Season with salt, stock cubes, crayfish and pepper",
+    "start": 11.25
+   },
+   {
+    "text": "Add washed bitterleaf, breaking it by hand, and simmer",
+    "start": 22.75
+   }
+  ],
+  "shots": "Intro shows the finished soup, title and ingredients until 4.25; boiling cow skin and stockfish 4.25-7.25; blended cocoyam and ogiri added 7.25-8.75; red oil 8.75-11.25; salt 11.25-14.75; stock cubes 14.75-20; crayfish and pepper 20-22.75; bitterleaf added and broken by hand 22.75-47.",
+  "used": {
+   "calls": 1,
+   "input": 2627,
+   "output": 207,
+   "cached": 2432,
+   "seconds": 1.5289239883422852
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "onigiri",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   7.5,
+   14,
+   25.5,
+   42.25
+  ],
+  "found": [
+   5.25,
+   13.75,
+   28.25,
+   42.25
+  ],
+  "hits": 2,
+  "cuts": 4,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Salt the rice generously from high up",
+    "start": 5.25
+   },
+   {
+    "text": "Fluff with a fork so steam escapes",
+    "start": 13.75
+   },
+   {
+    "text": "Gather film and shape a triangle",
+    "start": 28.25
+   },
+   {
+    "text": "Wrap in nori, unwrap film, eat warm",
+    "start": 42.25
+   }
+  ],
+  "shots": "Intro talk and salt shaker at 0-5.25; salt sprinkled over rice 5.25-9.25; more salt and shaker set down 9.25-13.75; fork fluffing 13.75-28.25; film gathered and triangle shaped 28.25-42.25; nori wrapped, film removed, eaten 42.25-55.7.",
+  "used": {
+   "calls": 1,
+   "input": 3090,
+   "output": 181,
+   "cached": 2944,
+   "seconds": 1.4752368927001953
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "curry",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   1.25,
+   6.25,
+   14.25,
+   23.25
+  ],
+  "found": [
+   1.25,
+   6.25,
+   14.25,
+   23.75
+  ],
+  "hits": 4,
+  "cuts": 4,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Chop onion, add mince and tomatoes",
+    "start": 1.25
+   },
+   {
+    "text": "Add seasonings and mix",
+    "start": 6.25
+   },
+   {
+    "text": "Top with roux and butter, microwave",
+    "start": 14.25
+   },
+   {
+    "text": "Mix, serve over rice with egg and parsley",
+    "start": 23.75
+   }
+  ],
+  "shots": "0-1.25 finished dish title; 1.25-3.75 onion chopped; 3.75-6.25 mince and tomatoes added to container; 6.25-14.25 garlic, sugar, sauces, salt, pepper added and mixed; 14.25-17.75 roux and butter added, wrap; 17.75-18.75 microwave text; 18.75-23.75 drinking while heating; 23.75-25.75 unwrap and mix; 25.75-29.25 plated over rice with egg yolk; 29.25-31.75 parsley and close-up; 31.75-32.9 end card",
+  "used": {
+   "calls": 1,
+   "input": 2033,
+   "output": 241,
+   "cached": 1792,
+   "seconds": 2.1453332901000977
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "lavash",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   0,
+   14,
+   22,
+   35.75
+  ],
+  "found": [
+   0.0,
+   15.0,
+   19.0,
+   35.0
+  ],
+  "hits": 2,
+  "cuts": 3,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Stretch the rolled dough over the cushion",
+    "start": 0.0
+   },
+   {
+    "text": "Lean into the tandoor and slap the sheet",
+    "start": 15.0
+   },
+   {
+    "text": "Stretch the next sheet by tossing it",
+    "start": 19.0
+   },
+   {
+    "text": "Hook the bread out once it blisters",
+    "start": 35.0
+   }
+  ],
+  "shots": "0-14 the baker stretches the first dough over the cushion; 15-18 she leans into the tandoor and slaps it on the wall; 19-34 she tosses and stretches the next sheet; 35-41 she hooks the baked bread out; 42-47 she shows the finished bread and sets the next dough down",
+  "used": {
+   "calls": 1,
+   "input": 2590,
+   "output": 157,
+   "cached": 2432,
+   "seconds": 1.6263818740844727
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "ugandan",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   4.75,
+   14.75,
+   23.75,
+   32.25,
+   39.25,
+   49.25
+  ],
+  "found": [
+   4.75,
+   14.75,
+   23.75,
+   32.25,
+   39.25,
+   49.25
+  ],
+  "hits": 6,
+  "cuts": 6,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Boil the cowpea leaves together with the peeled beans.",
+    "start": 4.75
+   },
+   {
+    "text": "Add the sliced tomatoes.",
+    "start": 14.75
+   },
+   {
+    "text": "Add the sliced onions.",
+    "start": 23.75
+   },
+   {
+    "text": "Let everything boil together.",
+    "start": 32.25
+   },
+   {
+    "text": "Add the groundnut paste.",
+    "start": 39.25
+   },
+   {
+    "text": "Stir well until it thickens.",
+    "start": 49.25
+   }
+  ],
+  "shots": "0-4.75 intro showing cowpea leaves; 4.75-14.75 leaves boiling with peeled beans; 14.75-23.75 adding sliced tomatoes; 23.75-32.25 adding sliced onions; 32.25-39.25 mixture boiling; 39.25-49.25 adding groundnut paste; 49.25-67.75 stirring until thickened and ready; 67.75-72 outro graphic.",
+  "used": {
+   "calls": 1,
+   "input": 2942,
+   "output": 218,
+   "cached": 2688,
+   "seconds": 2.1516056060791016
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "applesauce",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   0,
+   5.25,
+   12.25,
+   14.25,
+   16.25
+  ],
+  "found": [
+   0.0,
+   5.25,
+   11.25,
+   15.25,
+   17.75
+  ],
+  "hits": 4,
+  "cuts": 4,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Tie the pork and rub it all over with the spices.",
+    "start": 0.0
+   },
+   {
+    "text": "Sear on every side until deep brown, then roast.",
+    "start": 5.25
+   },
+   {
+    "text": "Blitz the apples and strain them for the sauce.",
+    "start": 11.25
+   },
+   {
+    "text": "Slice more apples and cook them in butter.",
+    "start": 15.25
+   },
+   {
+    "text": "Slice the pork and plate it over the sauce with the apples.",
+    "start": 17.75
+   }
+  ],
+  "shots": "0-2.75 tying the pork, 2.75-3.75 rubbing spices, 3.75-5.25 tied roast, 5.25-11.25 searing in pan, 11.25-15.25 roasting, 15.25-17.75 slicing and cooking apples, 17.75-21.75 slicing pork and plating, 21.75-26 finished dish",
+  "used": {
+   "calls": 1,
+   "input": 1263,
+   "output": 214,
+   "cached": 1024,
+   "seconds": 1.3015785217285156
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "mealprep",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   3.25,
+   12.75,
+   20.5,
+   27.75,
+   32.25
+  ],
+  "found": [
+   7.75,
+   12.75,
+   20.75,
+   27.75,
+   32.25
+  ],
+  "hits": 4,
+  "cuts": 5,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Put beef and seasonings in slow cooker, set time",
+    "start": 7.75
+   },
+   {
+    "text": "Microwave frozen corn for 3 to 4 minutes",
+    "start": 12.75
+   },
+   {
+    "text": "Microwave rice pouch for a minute or two",
+    "start": 20.75
+   },
+   {
+    "text": "Shred cooked meat with two forks",
+    "start": 27.75
+   },
+   {
+    "text": "Fill the tortillas",
+    "start": 32.25
+   }
+  ],
+  "shots": "0-3.25 intro walking into kitchen; 3.25-7.75 showing ingredients and beef on counter; 7.75-12.75 putting beef and seasonings in slow cooker and setting it; 12.75-14.75 corn bag into microwave; 14.75-20.75 microwave running; 20.75-22.75 rice pouch shown; 22.75-27.75 rice microwaving; 27.75-32.25 shredding beef with forks; 32.25-35.75 filling tortillas; 35.75-40 eating and thumbs up",
+  "used": {
+   "calls": 1,
+   "input": 1289,
+   "output": 246,
+   "cached": 1152,
+   "seconds": 2.2795112133026123
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "prawns",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   4.25,
+   7.25,
+   9.75,
+   14.75,
+   22.25,
+   26.25,
+   32.25
+  ],
+  "found": [
+   4.25,
+   7.25,
+   9.75,
+   14.75,
+   22.25,
+   26.25,
+   32.25
+  ],
+  "hits": 7,
+  "cuts": 7,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Soak the vermicelli in warm water",
+    "start": 4.25
+   },
+   {
+    "text": "Chop the garlic and chili",
+    "start": 7.25
+   },
+   {
+    "text": "Heat oil and pour over garlic and chili",
+    "start": 9.75
+   },
+   {
+    "text": "Trim prawns, slit backs and remove veins",
+    "start": 14.75
+   },
+   {
+    "text": "Lay prawns on vermicelli and spoon garlic over",
+    "start": 22.25
+   },
+   {
+    "text": "Steam over medium heat for 5 to 6 minutes",
+    "start": 26.25
+   },
+   {
+    "text": "Pour over soy sauce and finish with spring onion",
+    "start": 32.25
+   }
+  ],
+  "shots": "0-4 ingredient list, 4-7 vermicelli soaking, 7-9.75 garlic and chili chopped, 9.75-14.75 oil heated and poured over aromatics, 14.75-22.25 prawns trimmed and slit, 22.25-26.25 prawns laid on vermicelli with garlic, 26.25-29.75 steaming, 29.75-32.25 lid lifted and dish plated, 32.25-40 soy sauce and spring onion added, finished dish shown",
+  "used": {
+   "calls": 1,
+   "input": 1095,
+   "output": 281,
+   "cached": 896,
+   "seconds": 1.4874427318572998
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "ganache",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   0,
+   7,
+   18.75
+  ],
+  "found": [
+   0.0,
+   6.75,
+   18.75
+  ],
+  "hits": 2,
+  "cuts": 2,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Break up the chocolate and melt it gently.",
+    "start": 0.0
+   },
+   {
+    "text": "Pour in the first third of the warm cream and stir.",
+    "start": 6.75
+   },
+   {
+    "text": "Add more cream and keep stirring until smooth.",
+    "start": 18.75
+   }
+  ],
+  "shots": "0-6.75 breaking chocolate into a pot on the stove; 6.75-18.75 pouring the first third of the cream into the melted chocolate and stirring; 18.75-44.9 adding the remaining cream in portions and stirring until glossy",
+  "used": {
+   "calls": 1,
+   "input": 1186,
+   "output": 128,
+   "cached": 1024,
+   "seconds": 1.1077854633331299
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "pasta",
+  "recipe": true,
+  "round": 0,
+  "truth": [
+   0,
+   13.5,
+   21.5,
+   48.25
+  ],
+  "found": [
+   0.0,
+   15.0,
+   21.25,
+   48.25
+  ],
+  "hits": 3,
+  "cuts": 3,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Fry the garlic in olive oil.",
+    "start": 0.0
+   },
+   {
+    "text": "Add the chopped tomatoes.",
+    "start": 15.0
+   },
+   {
+    "text": "Add the herbs and spices and cook it down.",
+    "start": 21.25
+   },
+   {
+    "text": "Stir in the cheese.",
+    "start": 48.25
+   }
+  ],
+  "shots": "0-14 garlic frying in oil, 15-20 chopped tomatoes added, 21-24 herbs and spices on a plate, 25-47 herbs stirred in and sauce cooked down, 48-58 cheese stirred in",
+  "used": {
+   "calls": 1,
+   "input": 1254,
+   "output": 129,
+   "cached": 1024,
+   "seconds": 1.0120670795440674
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "chicken",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   3,
+   30.25,
+   33.25,
+   48.25
+  ],
+  "found": [
+   2.75,
+   33.25,
+   46.25,
+   48.25,
+   52.75
+  ],
+  "hits": 3,
+  "cuts": 4,
+  "count_off": 1,
+  "steps": [
+   {
+    "text": "Marinate chicken with seasonings, egg, garlic and starch",
+    "start": 2.75
+   },
+   {
+    "text": "Mix dry coating of starch, pepper and five-spice",
+    "start": 33.25
+   },
+   {
+    "text": "Coat marinated chicken in the dry mix",
+    "start": 46.25
+   },
+   {
+    "text": "Deep-fry cutlets until golden and crispy",
+    "start": 48.25
+   },
+   {
+    "text": "Plate fried cutlets and sprinkle seasoning",
+    "start": 52.75
+   }
+  ],
+  "shots": "0-2.75 raw chicken on board; 2.75-30.75 chicken in bowl with soy, powder, pepper, sesame oil, egg, garlic, water, wine, starch, mixed; 30.75-33.25 marinated chicken in bowl; 33.25-46.25 dry coating bowl built with pepper, powder, starch, five-spice; 46.25-48.25 chicken pressed into coating; 48.25-52.75 deep-fried in oil; 52.75-59 finished cutlets plated and seasoned",
+  "used": {
+   "calls": 1,
+   "input": 1948,
+   "output": 243,
+   "cached": 1792,
+   "seconds": 1.6158530712127686
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "biscuit",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   0,
+   9.25,
+   24.75,
+   27.25,
+   30.75
+  ],
+  "found": [
+   0.0,
+   6.75,
+   9.25,
+   15.25,
+   22.75,
+   27.25,
+   32.25
+  ],
+  "hits": 4,
+  "cuts": 4,
+  "count_off": 2,
+  "steps": [
+   {
+    "text": "Score and season pork belly, then fry",
+    "start": 0.0
+   },
+   {
+    "text": "Slice fried pork belly",
+    "start": 6.75
+   },
+   {
+    "text": "Cook red beans and chop vegetables",
+    "start": 9.25
+   },
+   {
+    "text": "Mix vegetables with beans, add liquid, simmer and blend",
+    "start": 15.25
+   },
+   {
+    "text": "Stir sauce into rice",
+    "start": 22.75
+   },
+   {
+    "text": "Fry eggs and toast biscuit",
+    "start": 27.25
+   },
+   {
+    "text": "Assemble biscuit with pork, rice and egg",
+    "start": 32.25
+   }
+  ],
+  "shots": "0-1 score pork belly skin; 2-3 place on rack and season; 4-6 fried pork belly; 7-9 slice pork belly; 10-12 cook and mash red beans; 13-15 chop vegetables in processor; 16-17 mix vegetables with beans; 18-22 add liquid and simmer; 23-24 blend into sauce; 25-27 stir sauce into rice; 28-30 fry two eggs; 31-32 toast biscuit halves; 33-36 assemble on plate; 37-42 top with egg and press, yolk runs.",
+  "used": {
+   "calls": 1,
+   "input": 1677,
+   "output": 275,
+   "cached": 1536,
+   "seconds": 1.9798753261566162
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "soup",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   4.25,
+   7.25,
+   11.25,
+   22.75
+  ],
+  "found": [
+   4.25,
+   7.25,
+   8.75,
+   14.75,
+   26.25
+  ],
+  "hits": 2,
+  "cuts": 4,
+  "count_off": 1,
+  "steps": [
+   {
+    "text": "Boil pot with stockfish to soften",
+    "start": 4.25
+   },
+   {
+    "text": "Add blended ede and okpenyi to the pot",
+    "start": 7.25
+   },
+   {
+    "text": "Pour in red oil and add salt",
+    "start": 8.75
+   },
+   {
+    "text": "Season with Maggi, crayfish and pepper",
+    "start": 14.75
+   },
+   {
+    "text": "Add bitterleaf and stir into the soup",
+    "start": 26.25
+   }
+  ],
+  "shots": "0-0.75 pot of yellow palm oil; 0.75-4.25 title card and ingredient shots (bitterleaf, stockfish, pepper); 4.25-7.25 boiling pot with stockfish; 7.25-8.75 adding blended ede and okpenyi; 8.75-11.25 pouring red oil; 11.25-14.75 adding salt; 14.75-22.75 adding Maggi, crayfish and pepper; 22.75-26.25 pot of yellow soup; 26.25-31.25 bitterleaf in the pot; 31.25-47 hands adding more bitterleaf and stirring",
+  "used": {
+   "calls": 1,
+   "input": 2565,
+   "output": 263,
+   "cached": 2431,
+   "seconds": 1.632648229598999
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "onigiri",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   7.5,
+   14,
+   25.5,
+   42.25
+  ],
+  "found": [
+   5.25,
+   9.25,
+   13.75,
+   18.25,
+   42.25,
+   48.25
+  ],
+  "hits": 3,
+  "cuts": 4,
+  "count_off": 2,
+  "steps": [
+   {
+    "text": "Sprinkle salt over the rice",
+    "start": 5.25
+   },
+   {
+    "text": "Shake salt from the red shaker",
+    "start": 9.25
+   },
+   {
+    "text": "Spoon rice into a mound",
+    "start": 13.75
+   },
+   {
+    "text": "Shape rice into a triangle with plastic wrap",
+    "start": 18.25
+   },
+   {
+    "text": "Wrap the onigiri in nori",
+    "start": 42.25
+   },
+   {
+    "text": "Show and eat the finished onigiri",
+    "start": 48.25
+   }
+  ],
+  "shots": "0-5.25 intro talking with rice and salt; 5.25-9.25 sprinkling salt on rice; 9.25-13.75 shaking salt from red shaker; 13.75-18.25 spooning rice into a mound; 18.25-28.25 shaping rice with spoon and plastic wrap; 28.25-34.25 wrapping and pressing into a triangle; 34.25-42.25 shaping and smoothing the onigiri; 42.25-48.25 wrapping in nori; 48.25-55.7 showing and eating the finished onigiri",
+  "used": {
+   "calls": 1,
+   "input": 3035,
+   "output": 264,
+   "cached": 2816,
+   "seconds": 2.4375431537628174
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "curry",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   1.25,
+   6.25,
+   14.25,
+   23.25
+  ],
+  "found": [
+   1.25,
+   6.25,
+   14.25,
+   18.75,
+   23.75,
+   25.75
+  ],
+  "hits": 4,
+  "cuts": 4,
+  "count_off": 2,
+  "steps": [
+   {
+    "text": "Chop onion and add to minced beef with tomato",
+    "start": 1.25
+   },
+   {
+    "text": "Season with garlic, sugar, sauces, salt, pepper and mix",
+    "start": 6.25
+   },
+   {
+    "text": "Add curry roux and butter, cover and microwave",
+    "start": 14.25
+   },
+   {
+    "text": "Pour and drink beer while it heats",
+    "start": 18.75
+   },
+   {
+    "text": "Uncover and stir the curry",
+    "start": 23.75
+   },
+   {
+    "text": "Plate rice and curry, top with egg yolk and parsley",
+    "start": 25.75
+   }
+  ],
+  "shots": "0-1.25 finished dish title; 1.25-3.75 chop onion; 3.75-6.25 mince and tomato into container; 6.25-14.25 grate garlic, add sugar, sauces, salt, pepper, mix; 14.25-17.75 add curry roux and butter, cover; 17.75-18.75 microwave 12 min; 18.75-23.75 pour and drink beer; 23.75-25.75 uncover and stir curry; 25.75-27.75 plate rice and curry; 27.75-31.75 add egg yolk and parsley, close-up; 31.75-32.9 end card",
+  "used": {
+   "calls": 1,
+   "input": 1958,
+   "output": 298,
+   "cached": 1792,
+   "seconds": 1.84952974319458
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "lavash",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   0,
+   14,
+   22,
+   35.75
+  ],
+  "found": [
+   0.0,
+   15.0,
+   20.0,
+   35.0,
+   42.0
+  ],
+  "hits": 3,
+  "cuts": 3,
+  "count_off": 1,
+  "steps": [
+   {
+    "text": "Knead and stretch the dough on the cushion",
+    "start": 0.0
+   },
+   {
+    "text": "Slap the dough onto the tandoor wall",
+    "start": 15.0
+   },
+   {
+    "text": "Pull the baked lavash out and fold it",
+    "start": 20.0
+   },
+   {
+    "text": "Lift the second bread from the tandoor",
+    "start": 35.0
+   },
+   {
+    "text": "Show the finished lavash and set it down",
+    "start": 42.0
+   }
+  ],
+  "shots": "0-14 woman kneads and stretches dough on a cushion; 15-19 she slaps it onto the tandoor wall; 20-34 she pulls the baked lavash out and folds it; 35-41 she reaches into the tandoor and lifts out the second bread; 42-47 she shows the finished lavash and sets it down",
+  "used": {
+   "calls": 1,
+   "input": 2537,
+   "output": 184,
+   "cached": 2304,
+   "seconds": 1.5104119777679443
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "ugandan",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   4.75,
+   14.75,
+   23.75,
+   32.25,
+   39.25,
+   49.25
+  ],
+  "found": [
+   4.75,
+   14.75,
+   23.75,
+   39.25,
+   49.25
+  ],
+  "hits": 5,
+  "cuts": 6,
+  "count_off": -1,
+  "steps": [
+   {
+    "text": "Boil cowpea leaves with peeled beans",
+    "start": 4.75
+   },
+   {
+    "text": "Add sliced tomatoes to the pot",
+    "start": 14.75
+   },
+   {
+    "text": "Add sliced onions and let it boil",
+    "start": 23.75
+   },
+   {
+    "text": "Stir in groundnut paste",
+    "start": 39.25
+   },
+   {
+    "text": "Stir to mix and thicken, then serve",
+    "start": 49.25
+   }
+  ],
+  "shots": "0-4.75 raw cowpea leaves in a basin (intro); 4.75-11.75 leaves boiling with peeled beans; 11.75-14.75 steam over the pot; 14.75-23.75 sliced tomatoes tipped in; 23.75-32.25 sliced onions added; 32.25-34.75 mixture boiling; 34.75-39.25 pot stirred with a wooden spoon; 39.25-49.25 groundnut paste added and stirred in; 49.25-64.25 stirring to mix and thicken; 64.25-67.75 final stir, dish ready; 67.75-72 thumbs-up outro",
+  "used": {
+   "calls": 1,
+   "input": 2900,
+   "output": 259,
+   "cached": 2688,
+   "seconds": 1.5773828029632568
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "applesauce",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   0,
+   5.25,
+   12.25,
+   14.25,
+   16.25
+  ],
+  "found": [
+   0.0,
+   2.75,
+   5.25,
+   11.25,
+   15.25,
+   17.75
+  ],
+  "hits": 4,
+  "cuts": 4,
+  "count_off": 1,
+  "steps": [
+   {
+    "text": "Tie the pork roast with twine",
+    "start": 0.0
+   },
+   {
+    "text": "Rub spice mix over the roast",
+    "start": 2.75
+   },
+   {
+    "text": "Sear the roast in a hot pan",
+    "start": 5.25
+   },
+   {
+    "text": "Roast the pork in the oven",
+    "start": 11.25
+   },
+   {
+    "text": "Peel and cook apples for sauce",
+    "start": 15.25
+   },
+   {
+    "text": "Slice roast and plate with applesauce",
+    "start": 17.75
+   }
+  ],
+  "shots": "0-2.75 tying the pork roast with twine; 2.75-3.75 rubbing spice mix onto the meat; 3.75-5.25 tied roast resting on the board; 5.25-9.75 searing the roast in a hot pan; 9.75-11.25 browned roast in the pan; 11.25-15.25 roast in the oven; 15.25-17.75 peeling and cooking apple slices in a pan; 17.75-21.75 slicing the roast and plating with sauce and apples; 21.75-26 finished dish close-ups",
+  "used": {
+   "calls": 1,
+   "input": 1205,
+   "output": 261,
+   "cached": 1024,
+   "seconds": 1.6240463256835938
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "mealprep",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   3.25,
+   12.75,
+   20.5,
+   27.75,
+   32.25
+  ],
+  "found": [
+   7.75,
+   12.75,
+   17.25,
+   27.75,
+   32.25
+  ],
+  "hits": 3,
+  "cuts": 5,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Place raw beef into slow cooker and close lid",
+    "start": 7.75
+   },
+   {
+    "text": "Add seasoning packet to slow cooker",
+    "start": 12.75
+   },
+   {
+    "text": "Cook beef in slow cooker",
+    "start": 17.25
+   },
+   {
+    "text": "Shred cooked beef with two forks",
+    "start": 27.75
+   },
+   {
+    "text": "Fill tortilla with beef and eat tacos",
+    "start": 32.25
+   }
+  ],
+  "shots": "0-3.25 man walks into kitchen; 3.25-7.75 title card and raw beef on counter; 7.75-9.25 recipe card; 9.25-12.75 beef into slow cooker and lid on; 12.75-14.75 bag of seasoning; 14.75-17.25 slow cooker set on counter; 17.25-20.75 seasoning packet opened; 20.75-22.75 packet shown; 22.75-27.75 slow cooker cooking; 27.75-32.25 beef shredded with forks; 32.25-35.75 tortilla topped with beef; 35.75-40 man eats taco and gives thumbs up",
+  "used": {
+   "calls": 1,
+   "input": 1232,
+   "output": 266,
+   "cached": 1024,
+   "seconds": 1.6981947422027588
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "prawns",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   4.25,
+   7.25,
+   9.75,
+   14.75,
+   22.25,
+   26.25,
+   32.25
+  ],
+  "found": [
+   4.25,
+   7.25,
+   11.75,
+   14.75,
+   17.75,
+   22.25,
+   26.25,
+   32.25
+  ],
+  "hits": 7,
+  "cuts": 7,
+  "count_off": 1,
+  "steps": [
+   {
+    "text": "Soak vermicelli in warm water",
+    "start": 4.25
+   },
+   {
+    "text": "Chop garlic and chili",
+    "start": 7.25
+   },
+   {
+    "text": "Fry garlic and chili in oil",
+    "start": 11.75
+   },
+   {
+    "text": "Mince prawns and mix with garlic",
+    "start": 14.75
+   },
+   {
+    "text": "Split prawns along the back",
+    "start": 17.75
+   },
+   {
+    "text": "Arrange vermicelli and prawns on plate",
+    "start": 22.25
+   },
+   {
+    "text": "Steam prawns in wok",
+    "start": 26.25
+   },
+   {
+    "text": "Drizzle soy sauce and garnish with scallion",
+    "start": 32.25
+   }
+  ],
+  "shots": "0-4 ingredients list; 4-7 soak vermicelli in warm water; 7-10 chop garlic and chili; 10-14 fry garlic and chili in oil; 14-17 mince prawns and mix with garlic; 17-22 split prawns along the back; 22-26 lay vermicelli and prawns on plate; 26-29 steam in wok; 29-32 lid on, steaming; 32-36 drizzle soy sauce; 36-40 garnish with scallion and serve",
+  "used": {
+   "calls": 1,
+   "input": 1007,
+   "output": 286,
+   "cached": 768,
+   "seconds": 1.621826171875
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "ganache",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   0,
+   7,
+   18.75
+  ],
+  "found": [
+   0.0,
+   6.75,
+   18.75
+  ],
+  "hits": 2,
+  "cuts": 2,
+  "count_off": 0,
+  "steps": [
+   {
+    "text": "Set pot of water on stove and stir",
+    "start": 0.0
+   },
+   {
+    "text": "Pour cream over chocolate and stir",
+    "start": 6.75
+   },
+   {
+    "text": "Add remaining cream and stir until glossy",
+    "start": 18.75
+   }
+  ],
+  "shots": "0-6.75 hands set a pot of water on the stove and stir it; 6.75-18.75 dark chocolate is stirred in a bowl while cream is poured in; 18.75-44.9 cream is added and the mixture is stirred until glossy.",
+  "used": {
+   "calls": 1,
+   "input": 1155,
+   "output": 125,
+   "cached": 1021,
+   "seconds": 1.3252670764923096
+  }
+ },
+ {
+  "run": "1s, no second look",
+  "video": "pasta",
+  "recipe": false,
+  "round": 0,
+  "truth": [
+   0,
+   13.5,
+   21.5,
+   48.25
+  ],
+  "found": [
+   0.0,
+   13.0,
+   21.25,
+   34.0,
+   48.25
+  ],
+  "hits": 3,
+  "cuts": 3,
+  "count_off": 1,
+  "steps": [
+   {
+    "text": "Toast seeds and spices in the pan",
+    "start": 0.0
+   },
+   {
+    "text": "Add chopped red pepper and cook down",
+    "start": 13.0
+   },
+   {
+    "text": "Add herb and spice mix, stir in liquid",
+    "start": 21.25
+   },
+   {
+    "text": "Simmer the sauce, stirring occasionally",
+    "start": 34.0
+   },
+   {
+    "text": "Add white pieces and stir the finished sauce",
+    "start": 48.25
+   }
+  ],
+  "shots": "0-21 toasting seeds and spices in a pan, then adding chopped red pepper and cooking it down; 21-48 adding a bowl of herbs and spices, stirring in liquid, and simmering the sauce; 48-59 adding white pieces and stirring the finished sauce.",
+  "used": {
+   "calls": 1,
+   "input": 1229,
+   "output": 163,
+   "cached": 1024,
+   "seconds": 1.3029825687408447
+  }
+ }
+]

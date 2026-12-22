@@ -1,0 +1,72 @@
+
+== 1s frames, with the recipe (0 failed)
+chicken    4/4  steps 4 of 4  real [3, 30.25, 33.25, 48.25]  found [2.75, 30.75, 33.25, 48.25]
+biscuit    4/4  steps 5 of 5  real [0, 9.25, 24.75, 27.25, 30.75]  found [0.0, 9.25, 22.75, 27.25, 30.75]
+soup       4/4  steps 4 of 4  real [4.25, 7.25, 11.25, 22.75]  found [4.25, 7.25, 11.25, 22.75]
+onigiri    2/4  steps 4 of 4  real [7.5, 14, 25.5, 42.25]  found [5.25, 13.75, 28.25, 42.25]
+curry      4/4  steps 4 of 4  real [1.25, 6.25, 14.25, 23.25]  found [1.25, 6.25, 14.25, 21.75]
+lavash     2/3  steps 4 of 4  real [0, 14, 22, 35.75]  found [0.0, 15.0, 19.0, 35.5]
+ugandan    6/6  steps 6 of 6  real [4.75, 14.75, 23.75, 32.25, 39.25, 49.25]  found [4.75, 14.75, 23.75, 32.25, 39.25, 49.25]
+applesauce 4/4  steps 5 of 5  real [0, 5.25, 12.25, 14.25, 16.25]  found [0.0, 5.25, 11.25, 15.25, 17.75]
+mealprep   5/5  steps 5 of 5  real [3.25, 12.75, 20.5, 27.75, 32.25]  found [3.25, 14.75, 20.75, 27.75, 32.25]
+prawns     7/7  steps 7 of 7  real [4.25, 7.25, 9.75, 14.75, 22.25, 26.25, 32.25]  found [4.25, 7.25, 9.75, 14.75, 22.25, 26.25, 32.25]
+ganache    2/2  steps 3 of 3  real [0, 7, 18.75]  found [0.0, 6.75, 18.75]
+pasta      3/3  steps 4 of 4  real [0, 13.5, 21.5, 48.25]  found [0.0, 14.0, 21.25, 48.25]
+demos: 20/23 = 87% of cuts; count within one on 6/6
+others: 27/27 = 100% of cuts; count within one on 6/6
+all: 47/50 = 94% of cuts; count within one on 12/12
+a video: calls 1.2, input 2233.1, output 202.3, cached 85.3, seconds 1.7
+
+== 1s frames, no recipe (0 failed)
+chicken    3/4  steps 5 of 4  real [3, 30.25, 33.25, 48.25]  found [2.75, 33.25, 46.25, 48.25, 52.75]
+biscuit    3/4  steps 6 of 5  real [0, 9.25, 24.75, 27.25, 30.75]  found [0.0, 6.75, 9.25, 17.25, 27.25, 32.25]
+soup       3/4  steps 5 of 4  real [4.25, 7.25, 11.25, 22.75]  found [4.25, 7.25, 8.75, 20.5, 22.75]
+onigiri    2/4  steps 4 of 4  real [7.5, 14, 25.5, 42.25]  found [5.25, 13.75, 28.25, 42.25]
+curry      4/4  steps 5 of 4  real [1.25, 6.25, 14.25, 23.25]  found [1.25, 6.25, 14.25, 23.5, 25.75]
+lavash     2/3  steps 5 of 4  real [0, 14, 22, 35.75]  found [0.0, 14.5, 17.5, 35.5, 41.0]
+ugandan    5/6  steps 5 of 6  real [4.75, 14.75, 23.75, 32.25, 39.25, 49.25]  found [4.75, 14.75, 23.75, 39.25, 49.25]
+applesauce 4/4  steps 6 of 5  real [0, 5.25, 12.25, 14.25, 16.25]  found [0.0, 2.75, 5.25, 11.25, 15.25, 17.75]
+mealprep   4/5  steps 5 of 5  real [3.25, 12.75, 20.5, 27.75, 32.25]  found [3.25, 12.75, 27.75, 32.25, 35.75]
+prawns     7/7  steps 8 of 7  real [4.25, 7.25, 9.75, 14.75, 22.25, 26.25, 32.25]  found [4.25, 7.25, 11.75, 14.75, 17.75, 22.25, 26.25, 32.25]
+ganache    2/2  steps 3 of 3  real [0, 7, 18.75]  found [0.0, 6.75, 18.75]
+pasta      3/3  steps 5 of 4  real [0, 13.5, 21.5, 48.25]  found [0.0, 14.0, 21.25, 39.0, 48.25]
+demos: 17/23 = 74% of cuts; count within one on 6/6
+others: 25/27 = 93% of cuts; count within one on 6/6
+all: 42/50 = 84% of cuts; count within one on 12/12
+a video: calls 1.3, input 2474.4, output 244.1, cached 1664.0, seconds 2.1
+
+== 1s, no second look, with the recipe (0 failed)
+chicken    4/4  steps 4 of 4  real [3, 30.25, 33.25, 48.25]  found [2.75, 30.75, 33.25, 46.25]
+biscuit    4/4  steps 5 of 5  real [0, 9.25, 24.75, 27.25, 30.75]  found [1.25, 9.25, 22.75, 27.25, 30.75]
+soup       4/4  steps 4 of 4  real [4.25, 7.25, 11.25, 22.75]  found [4.25, 7.25, 11.25, 22.75]
+onigiri    2/4  steps 4 of 4  real [7.5, 14, 25.5, 42.25]  found [5.25, 13.75, 28.25, 42.25]
+curry      4/4  steps 4 of 4  real [1.25, 6.25, 14.25, 23.25]  found [1.25, 6.25, 14.25, 23.75]
+lavash     2/3  steps 4 of 4  real [0, 14, 22, 35.75]  found [0.0, 15.0, 19.0, 35.0]
+ugandan    6/6  steps 6 of 6  real [4.75, 14.75, 23.75, 32.25, 39.25, 49.25]  found [4.75, 14.75, 23.75, 32.25, 39.25, 49.25]
+applesauce 4/4  steps 5 of 5  real [0, 5.25, 12.25, 14.25, 16.25]  found [0.0, 5.25, 11.25, 15.25, 17.75]
+mealprep   4/5  steps 5 of 5  real [3.25, 12.75, 20.5, 27.75, 32.25]  found [7.75, 12.75, 20.75, 27.75, 32.25]
+prawns     7/7  steps 7 of 7  real [4.25, 7.25, 9.75, 14.75, 22.25, 26.25, 32.25]  found [4.25, 7.25, 9.75, 14.75, 22.25, 26.25, 32.25]
+ganache    2/2  steps 3 of 3  real [0, 7, 18.75]  found [0.0, 6.75, 18.75]
+pasta      3/3  steps 4 of 4  real [0, 13.5, 21.5, 48.25]  found [0.0, 15.0, 21.25, 48.25]
+demos: 20/23 = 87% of cuts; count within one on 6/6
+others: 26/27 = 96% of cuts; count within one on 6/6
+all: 46/50 = 92% of cuts; count within one on 12/12
+a video: calls 1.0, input 1930.2, output 200.9, cached 1728.0, seconds 1.6
+
+== 1s, no second look, no recipe (0 failed)
+chicken    3/4  steps 5 of 4  real [3, 30.25, 33.25, 48.25]  found [2.75, 33.25, 46.25, 48.25, 52.75]
+biscuit    4/4  steps 7 of 5  real [0, 9.25, 24.75, 27.25, 30.75]  found [0.0, 6.75, 9.25, 15.25, 22.75, 27.25, 32.25]
+soup       2/4  steps 5 of 4  real [4.25, 7.25, 11.25, 22.75]  found [4.25, 7.25, 8.75, 14.75, 26.25]
+onigiri    3/4  steps 6 of 4  real [7.5, 14, 25.5, 42.25]  found [5.25, 9.25, 13.75, 18.25, 42.25, 48.25]
+curry      4/4  steps 6 of 4  real [1.25, 6.25, 14.25, 23.25]  found [1.25, 6.25, 14.25, 18.75, 23.75, 25.75]
+lavash     3/3  steps 5 of 4  real [0, 14, 22, 35.75]  found [0.0, 15.0, 20.0, 35.0, 42.0]
+ugandan    5/6  steps 5 of 6  real [4.75, 14.75, 23.75, 32.25, 39.25, 49.25]  found [4.75, 14.75, 23.75, 39.25, 49.25]
+applesauce 4/4  steps 6 of 5  real [0, 5.25, 12.25, 14.25, 16.25]  found [0.0, 2.75, 5.25, 11.25, 15.25, 17.75]
+mealprep   3/5  steps 5 of 5  real [3.25, 12.75, 20.5, 27.75, 32.25]  found [7.75, 12.75, 17.25, 27.75, 32.25]
+prawns     7/7  steps 8 of 7  real [4.25, 7.25, 9.75, 14.75, 22.25, 26.25, 32.25]  found [4.25, 7.25, 11.75, 14.75, 17.75, 22.25, 26.25, 32.25]
+ganache    2/2  steps 3 of 3  real [0, 7, 18.75]  found [0.0, 6.75, 18.75]
+pasta      3/3  steps 5 of 4  real [0, 13.5, 21.5, 48.25]  found [0.0, 13.0, 21.25, 34.0, 48.25]
+demos: 19/23 = 83% of cuts; count within one on 3/6
+others: 24/27 = 89% of cuts; count within one on 6/6
+all: 43/50 = 86% of cuts; count within one on 9/12
+a video: calls 1.0, input 1870.7, output 240.6, cached 1685.0, seconds 1.7
