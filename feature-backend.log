@@ -1,200 +1,200 @@
-                      [0m9 ingredients[0m
-                    [36m</Text>[39m
-                  [36m</View>[39m
-                  [36m<View />[39m
-                  [36m<View[39m
-                    [33maccessibilityLabel[39m=[32m"Step 1. Mix flour, water, yeast and salt until no dry flour is left, then cover."[39m
-                    [33maccessibilityRole[39m=[32m"button"[39m
-                    [33maccessibilityState[39m=[32m{
-                      {
-                        "selected": false,
-                      }
-                    }[39m
-                    [33maccessible[39m=[32m{true}[39m
-                  [36m>[39m
-                    [36m<View>[39m
-                      [36m<View />[39m
-                    [36m</View>[39m
-                    [36m<View>[39m
-                      [36m<Text>[39m
-                        [0mStep 1[0m
-                      [36m</Text>[39m
-                      [36m<Text>[39m
-                        [0mMix flour, water, yeast and salt until no dry flour is left, then cover.[0m
-                      [36m</Text>[39m
-                    [36m</View>[39m
-                  [36m</View>[39m
-                  [36m<View[39m
-                    [33maccessibilityLabel[39m=[32m"Step 2. Stretch and fold once every 45 minutes, 4 times, then rest it an hour."[39m
-                    [33maccessibilityRole[39m=[32m"button"[39m
-                    [33maccessibilityState[39m=[32m{
-                      {
-                        "selected": false,
-                      }
-                    }[39m
-                    [33maccessible[39m=[32m{true}[39m
-                  [36m>[39m
-                    [36m<View>[39m
-                      [36m<View />[39m
-                    [36m</View>[39m
-                    [36m<View>[39m
-                      [36m<Text>[39m
-                        [0mStep 2[0m
-                      [36m</Text>[39m
-                      [36m<Text>[39m
-                        [0mStretch and fold once every 45 minutes, 4 times, then rest it an hour.[0m
-                      [36m</Text>[39m
-                    [36m</View>[39m
-                  [36m</View>[39m
-                  [36m<View[39m
-                    [33maccessibilityLabel[39m=[32m"Step 3. Tip it into an oiled pan and leave it to fill the corners."[39m
-                    [33maccessibilityRole[39m=[32m"button"[39m
-                    [33maccessibilityState[39m=[32m{
-                      {
-                        "selected": false,
-                      }
-                    }[39m
-                    [33maccessible[39m=[32m{true}[39m
-                  [36m>[39m
-                    [36m<View>[39m
-                      [36m<View />[39m
-                    [36m</View>[39m
-                    [36m<View>[39m
-                      [36m<Text>[39m
-                        [0mStep 3[0m
-                      [36m</Text>[39m
-                      [36m<Text>[39m
-                        [0mTip it into an oiled pan and leave it to fill the corners.[0m
-                      [36m</Text>[39m
-                    [36m</View>[39m
-                  [36m</View>[39m
-                  [36m<View[39m
-                    [33maccessibilityLabel[39m=[32m"Step 4. Crush the garlic into warm oil with the rosemary."[39m
-                    [33maccessibilityRole[39m=[32m"button"[39m
-                    [33maccessibilityState[39m=[32m{
-                      {
-                        "selected": false,
-                      }
-                    }[39m
-                    [33maccessible[39m=[32m{true}[39m
-                  [36m>[39m
-                    [36m<View>[39m
-                      [36m<View />[39m
-                    [36m</View>[39m
-                    [36m<View>[39m
-                      [36m<Text>[39m
-                        [0mStep 4[0m
-                      [36m</Text>[39m
-                      [36m<Text>[39m
-                        [0mCrush the garlic into warm oil with the rosemary.[0m
-                      [36m</Text>[39m
-                    [36m</View>[39m
-                  [36m</View>[39m
-                  [36m<View[39m
-                    [33maccessibilityLabel[39m=[32m"Step 5. Pour over the oil, dimple with wet fingers, and bake until deep gold."[39m
-                    [33maccessibilityRole[39m=[32m"button"[39m
-                    [33maccessibilityState[39m=[32m{
-                      {
-                        "selected": false,
-                      }
-                    }[39m
-                    [33maccessible[39m=[32m{true}[39m
-                  [36m>[39m
-                    [36m<View>[39m
-                      [36m<View />[39m
-                    [36m</View>[39m
-                    [36m<View>[39m
-                      [36m<Text>[39m
-                        [0mStep 5[0m
-                      [36m</Text>[39m
-                      [36m<Text>[39m
-                        [0mPour over the oil, dimple with wet fingers, and bake until deep gold.[0m
-                      [36m</Text>[39m
-                    [36m</View>[39m
-                  [36m</View>[39m
-                  [36m<View[39m
-                    [33maccessibilityLabel[39m=[32m"Step 6. Lift it onto a rack and let it cool before you cut it."[39m
-                    [33maccessibilityRole[39m=[32m"button"[39m
-                    [33maccessibilityState[39m=[32m{
-                      {
-                        "selected": false,
-                      }
-                    }[39m
-                    [33maccessible[39m=[32m{true}[39m
-                  [36m>[39m
-                    [36m<View>[39m
-                      [36m<View />[39m
-                    [36m</View>[39m
-                    [36m<View>[39m
-                      [36m<Text>[39m
-                        [0mStep 6[0m
-                      [36m</Text>[39m
-                      [36m<Text>[39m
-                        [0mLift it onto a rack and let it cool before you cut it.[0m
-                      [36m</Text>[39m
-                    [36m</View>[39m
-                  [36m</View>[39m
-                [36m</View>[39m
-              [36m</RCTScrollView>[39m
-              [36m<View>[39m
-                [36m<View[39m
-                  [33maccessibilityLabel[39m=[32m"Close"[39m
-                  [33maccessibilityRole[39m=[32m"button"[39m
-                  [33maccessible[39m=[32m{true}[39m
-                [36m>[39m
-                  [36m<Text>[39m
-                    [0mClose[0m
-                  [36m</Text>[39m
-                [36m</View>[39m
-              [36m</View>[39m
-              [36m<View>[39m
-                [36m<View[39m
-                  [33maccessibilityLabel[39m=[32m"Set schedule"[39m
-                  [33maccessibilityRole[39m=[32m"button"[39m
-                  [33maccessibilityState[39m=[32m{
-                    {
-                      "busy": false,
-                      "disabled": false,
-                    }
-                  }[39m
-                  [33maccessible[39m=[32m{true}[39m
-                [36m>[39m
-                  [36m<View[39m
-                    [33mimportantForAccessibility[39m=[32m"auto"[39m
-                  [36m>[39m
-                    [36m<Text>[39m
-                      [0mSet schedule[0m
-                    [36m</Text>[39m
-                  [36m</View>[39m
-                [36m</View>[39m
-              [36m</View>[39m
-            [36m</View>[39m
-          [36m</RNCSafeAreaView>[39m
-        [36m</RNCSafeAreaProvider>[39m
-      [36m</RNCSafeAreaProvider>[39m
-    [36m</View>[39m
 
-    [0m [90m 29 |[39m   })[33m;[39m
-     [90m 30 |[39m [36mconst[39m press [33m=[39m [36masync[39m (name[33m:[39m string [33m|[39m [33mRegExp[39m) [33m=>[39m {
-    [31m[1m>[22m[39m[90m 31 |[39m   [36mawait[39m fireEvent[33m.[39mpress(screen[33m.[39mgetByRole([32m'button'[39m[33m,[39m { name }))[33m;[39m
-     [90m    |[39m                                [31m[1m^[22m[39m
-     [90m 32 |[39m   [36mawait[39m settle()[33m;[39m
-     [90m 33 |[39m }[33m;[39m
-     [90m 34 |[39m[0m
+      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
+      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
+      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
+      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
+      at performSyncWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:3535:7)
+      at flushSyncWorkAcrossRoots_impl (node_modules/react-reconciler/cjs/react-reconciler.development.js:3377:21)
+      at processRootScheduleInMicrotask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3416:9)
+      at node_modules/react-reconciler/cjs/react-reconciler.development.js:3555:17
+      at node_modules/test-renderer/src/reconciler/scheduling.ts:66:7
+      at runJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:1042:22)
+      at runPostLoopJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2325:13)
+      at doTickInner (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2477:17)
+      at Immediate.nextPromiseTick [as _onImmediate] (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2458:25)
 
-      at getByRole (src/features/cook/notices.test.tsx:31:32)
-      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
-      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
-      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
-      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
-      at apply (src/features/cook/notices.test.tsx:30:12)
-      at Object.press (src/features/cook/notices.test.tsx:103:9)
-      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
-      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+    console.warn
+      "0" is not a valid color or brush
+
+      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
+      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
+      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
+      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
+      at performSyncWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:3535:7)
+      at flushSyncWorkAcrossRoots_impl (node_modules/react-reconciler/cjs/react-reconciler.development.js:3377:21)
+      at processRootScheduleInMicrotask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3416:9)
+      at node_modules/react-reconciler/cjs/react-reconciler.development.js:3555:17
+      at node_modules/test-renderer/src/reconciler/scheduling.ts:66:7
+      at runJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:1042:22)
+      at runPostLoopJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2325:13)
+      at doTickInner (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2477:17)
+      at Immediate.nextPromiseTick [as _onImmediate] (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2458:25)
+
+    console.warn
+      "0" is not a valid color or brush
+
+      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
+      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
+      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
+      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
+      at performSyncWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:3535:7)
+      at flushSyncWorkAcrossRoots_impl (node_modules/react-reconciler/cjs/react-reconciler.development.js:3377:21)
+      at processRootScheduleInMicrotask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3416:9)
+      at node_modules/react-reconciler/cjs/react-reconciler.development.js:3555:17
+      at node_modules/test-renderer/src/reconciler/scheduling.ts:66:7
+      at runJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:1042:22)
+      at runPostLoopJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2325:13)
+      at doTickInner (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2477:17)
+      at Immediate.nextPromiseTick [as _onImmediate] (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2458:25)
+
+    console.warn
+      "0" is not a valid color or brush
+
+      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
+      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
+      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
+      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
+      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at node_modules/react/cjs/react.development.js:923:21
+
+    console.warn
+      "0" is not a valid color or brush
+
+      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
+      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
+      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
+      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
+      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at node_modules/react/cjs/react.development.js:923:21
+
+    console.warn
+      "0" is not a valid color or brush
+
+      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
+      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
+      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
+      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
+      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at node_modules/react/cjs/react.development.js:923:21
+
+    console.warn
+      "0" is not a valid color or brush
+
+      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
+      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
+      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
+      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
+      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at node_modules/react/cjs/react.development.js:923:21
+
+PASS src/ui/primitives/button.test.tsx
+PASS src/data/timing-read.test.ts
+PASS supabase/functions/_shared/substack.test.ts
+PASS src/ui/primitives/sheet.test.tsx
+PASS src/lib/pricing.test.ts
+PASS src/data/calendar.test.ts
+  ● Console
+
+    console.error
+      You called act(async () => ...) without await. This could lead to unexpected testing behaviour, interleaving multiple act calls and mixing their scopes. You should - await act(async () => ...);
+
+      at node_modules/react/cjs/react.development.js:911:21
+
+PASS supabase/functions/_shared/pricing.test.ts
+PASS src/data/linked.test.ts
+PASS src/ui/haptics.test.ts
+PASS src/data/recipes.test.ts
+PASS src/features/create/use-video-library.test.ts
+PASS src/ui/primitives/heart-burst.test.tsx
+PASS src/ui/optical.test.ts
+PASS src/lib/time.test.ts
+PASS src/ui/primitives/avatar.test.ts
+PASS src/features/recipe/recipe-feed.test.ts
+PASS src/data/pending.test.ts (5.144 s)
+  ● Console
+
+    console.log
+      [salt:error] [upload] background: network
+
+      at log (src/data/log.ts:19:11)
+          at Generator.throw (<anonymous>)
+
+    console.log
+      [salt:error] [publish] background: offline
+
+      at log (src/data/log.ts:19:11)
+          at Generator.throw (<anonymous>)
 
 
-Test Suites: 2 failed, 48 passed, 50 total
-Tests:       3 failed, 580 passed, 583 total
+Test Suites: 50 passed, 50 total
+Tests:       583 passed, 583 total
 Snapshots:   0 total
-Time:        35.326 s
+Time:        31.188 s
 Ran all test suites.
