@@ -72,6 +72,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-22 (Claude): Tracker: new go-live blocker, remove test recipes posted from real accounts (docs only, no code).
 - 2026-12-22 (Claude): Cook mode timer card redone after the owner's note that it looked unbalanced: square, centred, a large ring that empties. The video/timer card is sized in points: from `aspect-[…]` alone iOS made it narrower than its padding. `allowsVideoFrameAnalysis={false}` on every `VideoView` (iOS put its Live Text button on paused videos); do the same on new ones.
 - 2026-12-22 (Claude): Cook mode: on a waiting step, the big video had no way back to the timer. Its own timer's pill (first in the row) now swaps back; other pills still open the Timers sheet.
 - 2026-12-22 (Claude): Every `withSupabase` function refused signed-in people with 401 (subscribe, payouts, account, subscribers, notify, import-substack, timing): `ctx.userClaims` has the person's id as `id`, not `sub` (that's in `ctx.jwtClaims`). Fixed in all seven. Nothing type-checks the Edge Functions in CI, which would have caught it. The owner added `DEEPSEEK_API_KEY`; a failed timing read is now in `client_logs`. Checkout, payouts, account deletion and the subscriber list need a retest on the phone.
