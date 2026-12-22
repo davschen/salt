@@ -17,6 +17,7 @@ import { renderRoutes, resetMe } from '../../../test/render';
 import { CameraRollScreen } from './camera-roll-screen';
 import { ChaptersScreen } from './chapters-screen';
 import { DetailsScreen } from './details-screen';
+import { source } from '@/data/source';
 import { useDrafts } from '@/lib/drafts';
 import { useDraft } from './draft-store';
 
@@ -227,6 +228,75 @@ describe('New recipe flow', () => {
     await act(() => useDraft.getState().describe(20, 'Mix'));
     // Step 2 runs to the end of the video: nothing left up to the last split, so Done.
     expect(screen.getByRole('button', { name: 'Done' })).toBeOnTheScreen();
+  });
+
+  describe('timers read from the steps', () => {
+    const FOLDS = 'Stretch and fold once every 45 minutes, repeat 4 times';
+    const button = (name: string | RegExp) => screen.getByRole('button', { name });
+    const openDetails = async () => {
+      await act(() => start());
+      await act(() =>
+        useDraft.setState({
+          marks: [0, 20, 60],
+          text: { '0.00': 'Focaccia', '20.00': 'Mix it all', '60.00': FOLDS },
+          title: 'Focaccia',
+        }),
+      );
+      await renderRoutes(routes, '/create/details');
+      await screen.findByText('Timers');
+    };
+    const folds = () => useDraft.getState().timing['60.00'].timing;
+
+    it('finds four folds, asks about the last rest, and takes the answer', async () => {
+      await openDetails();
+      expect(screen.getByText('Fold, rest 45 min, 4 times')).toBeOnTheScreen();
+      expect(folds()?.rounds.map((r) => r.wait)).toEqual([2700, 2700, 2700, 0]);
+      expect(screen.getByText('How long after the last fold?')).toBeOnTheScreen();
+      expectAccessiblePressables();
+      await fireEvent.press(button('1 h'));
+      expect(screen.getByText('Fold, rest 45 min, 4 times, then 1 h')).toBeOnTheScreen();
+      expect(screen.queryByText('How long after the last fold?')).toBeNull();
+    });
+
+    it('changes a timer from its row, and can take it away', async () => {
+      await openDetails();
+      const row = /^Step 2, Fold/;
+      await fireEvent.press(button(row));
+      await fireEvent.press(button('Fewer times'));
+      await fireEvent.changeText(screen.getByLabelText('Wait after the last'), 'a while');
+      await fireEvent.press(button('Save'));
+      expect(screen.getByText(/Write times like/)).toBeOnTheScreen();
+      await fireEvent.changeText(screen.getByLabelText('Wait after the last'), '1h 30');
+      await fireEvent.press(button('Save'));
+      expect(folds()?.rounds.map((r) => r.wait)).toEqual([2700, 2700, 5400]);
+
+      await fireEvent.press(button(row));
+      await fireEvent.press(button('No timer for this step'));
+      await fireEvent.press(button('Tap again to remove the timer'));
+      expect(folds()).toBeNull();
+      expect(screen.queryByText('Timers')).toBeNull();
+    });
+
+    it('publishes with the timing, or without it when it can’t be read', async () => {
+      const save = jest.spyOn(source, 'publishRecipe');
+      await openDetails();
+      await fireEvent.press(button('No wait'));
+      await fireEvent.press(button('Publish'));
+      const sent = save.mock.calls[0][0].chapters;
+      expect(sent.map((c) => c.timing?.rounds.length ?? null)).toEqual([null, null, 4]);
+      save.mockRestore();
+    });
+
+    it('never holds up publishing', async () => {
+      jest.spyOn(source, 'readTiming').mockReturnValue(new Promise(() => {}));
+      const save = jest.spyOn(source, 'publishRecipe');
+      await act(() => start());
+      await act(() => useDraft.setState({ title: 'Quick' }));
+      await renderRoutes(routes, '/create/details');
+      await fireEvent.press(await screen.findByRole('button', { name: 'Publish' }));
+      expect(save.mock.calls[0][0].chapters[0].timing).toBeNull();
+      jest.restoreAllMocks();
+    });
   });
 
   describe('closing before publishing', () => {

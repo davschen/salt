@@ -1,6 +1,14 @@
 import { create } from 'zustand';
 
-import { discardUpload, errorText, logEvent, uploadVideo, type Access, type Preview } from '@/data';
+import {
+  discardUpload,
+  errorText,
+  logEvent,
+  uploadVideo,
+  type Access,
+  type Preview,
+  type Timing,
+} from '@/data';
 
 import { addMark, chapterKey, removeMark } from '@/lib/chapters';
 
@@ -29,6 +37,10 @@ type Draft = {
   text: Record<string, string>;
   /** Each step's ingredients, keyed the same way. */
   ingredients: Record<string, Line[]>;
+  /** Each step's timing, keyed the same way: read from the words, or `mine` once you've changed it. */
+  timing: Record<string, StepTiming>;
+  /** The words `timing` was read from. */
+  timingOf: string;
   title: string;
   description: string;
   serves: number;
@@ -36,7 +48,11 @@ type Draft = {
   /** Sample only: payouts are set up in the backend later. */
 };
 
+type StepTiming = { timing: Timing | null; mine?: true };
+
 type Actions = {
+  /** Takes the timing read from the chapters' words, in order; yours stays where you changed it. */
+  setRead: (of: string, read: (Timing | null)[]) => void;
   /** Opens the chapters screen before the video is ready: it shows a skeleton until `start`. */
   prepare: () => void;
   start: (clip: Clip) => void;
@@ -63,6 +79,8 @@ const blank: Draft = {
   marks: [0],
   text: {},
   ingredients: {},
+  timing: {},
+  timingOf: '',
   title: '',
   description: '',
   serves: 4,
@@ -118,13 +136,13 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
   },
   resume: (saved) => {
     stopUpload();
-    const { id, duration, hue, intro, marks, text, ingredients } = saved;
+    const { id, duration, hue, intro, marks, text, ingredients, timing = {} } = saved;
     const { title, description, serves, access } = saved;
     set({
       ...blank,
       savedId: id,
       clip: { uri: draftVideo(saved), duration, hue },
-      ...{ intro, marks, text, ingredients, title, description, serves, access },
+      ...{ intro, marks, text, ingredients, timing, title, description, serves, access },
     });
     get().startUpload();
   },
@@ -162,6 +180,27 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
   describe: (start, value) => set((d) => ({ text: { ...d.text, [chapterKey(start)]: value } })),
   listIngredients: (start, lines) =>
     set((d) => ({ ingredients: { ...d.ingredients, [chapterKey(start)]: lines } })),
+  setRead: (of, read) =>
+    set((d) => ({
+      // Nothing found could be a failed read: try again next time.
+      timingOf: read.some(Boolean) ? of : '',
+      timing: Object.fromEntries(
+        read.map((t, i): [string, StepTiming] => {
+          const key = chapterKey(d.marks[i] ?? 0);
+          const was = d.timing[key];
+          // Steps may have moved since you changed this one: what it needs comes from the new read.
+          return [
+            key,
+            was?.mine
+              ? {
+                  mine: true,
+                  timing: was.timing && { ...was.timing, needs: t?.needs ?? was.timing.needs },
+                }
+              : { timing: t },
+          ];
+        }),
+      ),
+    })),
   setIntro: (intro) => set({ intro }),
   set: (patch) => set(patch),
   reset: () => {
@@ -184,7 +223,7 @@ const begun = (d: Draft) =>
  */
 export async function closeDraft(owner: string): Promise<boolean> {
   const d = useDraft.getState();
-  const { clip, intro, marks, text, ingredients, title, description, serves, access } = d;
+  const { clip, intro, marks, text, ingredients, timing, title, description, serves, access } = d;
   stopUpload();
   // Not at once: the screen is still sliding away. Skipped if another recipe has begun.
   setTimeout(() => {
@@ -193,7 +232,7 @@ export async function closeDraft(owner: string): Promise<boolean> {
   if (!clip || !begun(d)) return false;
   await saveDraft({
     ...{ id: d.savedId, owner, uri: clip.uri, duration: clip.duration, hue: clip.hue },
-    ...{ intro, marks, text, ingredients, title, description, serves, access },
+    ...{ intro, marks, text, ingredients, timing, title, description, serves, access },
   });
   return true;
 }

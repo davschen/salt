@@ -247,7 +247,7 @@ payments, remind the owner they can do it themselves and never ask for the value
   `supabase db push` / `supabase functions deploy` yourself.
 - Function secrets (set by the owner in Supabase, never in code): `STRIPE_SECRET_KEY`,
   `STRIPE_WEBHOOK_SECRET`, `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_SIGNING_KEY_ID`,
-  `MUX_SIGNING_KEY_PRIVATE`. GitHub secrets: `EXPO_TOKEN`, `DEEPSEEK_API_KEY`, the Supabase ones.
+  `MUX_SIGNING_KEY_PRIVATE`, `DEEPSEEK_API_KEY` (reads timing from captions). GitHub secrets: `EXPO_TOKEN`, `DEEPSEEK_API_KEY`, the Supabase ones.
 - Demo content comes from `src/data/sample.ts` via `scripts/seed-sql.ts`; remove before launch
   with `delete from public.profiles where demo;`.
 

@@ -33,6 +33,7 @@ import { chapterAt, chapters as toChapters } from '@/lib/chapters';
 import { useClip } from '@/lib/use-clip';
 
 import { publishDraft } from '@/lib/drafts';
+import { TimingSection } from './timing-section';
 import { handOffUpload, useDraft } from './draft-store';
 
 /** Why Publish is disabled, or ''. */
@@ -103,6 +104,7 @@ export function DetailsScreen() {
         chapters: list.map((c) => ({
           start: c.start,
           text: draft.text[c.key] ?? '',
+          timing: draft.timing[c.key]?.timing ?? null,
           // An intro has none (its step may have had some before it became the intro).
           ingredients:
             c.name === 'Intro'
@@ -253,6 +255,7 @@ export function DetailsScreen() {
             />
           </View>
         ) : null}
+        <TimingSection list={list} />
         <Divider />
         <View className="h-6" />
       </ScrollView>

@@ -115,3 +115,20 @@ test('create: closing saves a draft, shown in Profile', async ({ page }, info) =
   await tile.click();
   await expect(page.getByLabel('Describe Intro')).toHaveValue('Lemon soup.');
 });
+
+test('create: details lists the timers read from the steps', async ({ page }, info) => {
+  const errors = await open(page, '/gallery');
+  await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
+  await page.getByRole('checkbox', { name: 'Video has an introduction' }).click();
+  await page
+    .getByLabel('Describe Step 1')
+    .fill('Stretch and fold once every 45 minutes, repeat 4 times');
+  await page.getByRole('button', { name: 'Done' }).last().click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByText('How long after the last fold?').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  await check(page, info, 'create-timers', errors);
+  await page.getByRole('button', { name: /^Step 1, Fold/ }).click();
+  await page.waitForTimeout(600);
+  await check(page, info, 'create-timer-edit', errors, { background: false });
+});

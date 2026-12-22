@@ -41,3 +41,7 @@ verify_jwt = false
 [functions.import-substack]
 # @supabase/server checks the user's session itself.
 verify_jwt = false
+
+[functions.timing]
+# @supabase/server checks the user's session itself.
+verify_jwt = false

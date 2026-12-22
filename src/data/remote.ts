@@ -14,6 +14,7 @@ import type {
   SearchResults,
   Subscriber,
   ImportResult,
+  Timing,
 } from './types';
 
 /**
@@ -200,6 +201,14 @@ export async function importSubstack(csv: string): Promise<ImportResult> {
     throw new Error(said?.error ?? error.message);
   }
   return data!;
+}
+
+/** Each step's timing, read from the captions; nulls when it can't be. Never throws. */
+export async function readTiming(title: string, texts: string[]): Promise<(Timing | null)[]> {
+  const { data } = await db()
+    .functions.invoke<{ timing: (Timing | null)[] }>('timing', { body: { title, chapters: texts } })
+    .catch(() => ({ data: null }));
+  return data?.timing?.length === texts.length ? data.timing : texts.map(() => null);
 }
 
 /** Emails your subscribers about a recipe you just published (once per recipe). */

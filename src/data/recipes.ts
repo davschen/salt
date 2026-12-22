@@ -17,6 +17,7 @@ import type {
   Recipe,
   SearchResults,
   Subscriber,
+  Timing,
 } from './types';
 
 /**
@@ -236,6 +237,30 @@ export async function deleteComment(id: string) {
 /** Sample only: nothing to link (sample recipes have no real video). */
 export async function attachVideo(_recipeId: string, _uploadId: string) {
   await delay();
+}
+
+/**
+ * Sample only: a stand-in for the server's reading, enough for "every 45 minutes, 4 times" and
+ * "for 10 minutes".
+ */
+export async function readTiming(_title: string, texts: string[]): Promise<(Timing | null)[]> {
+  await delay();
+  return texts.map((text, i) => {
+    const found = text.match(/(every|for) (\d+) (min|hour)/i);
+    if (!found) return null;
+    const wait = Number(found[2]) * (found[3].toLowerCase() === 'min' ? 60 : 3600);
+    const times = Number(text.match(/(\d+) times/i)?.[1] ?? 1);
+    const verb = text.trim().split(/\W/)[0];
+    return {
+      label: `${verb[0].toUpperCase()}${verb.slice(1).toLowerCase()}`,
+      verb: /fold/i.test(text) ? 'Fold' : verb,
+      handsOn: 300,
+      rounds: Array.from({ length: times }, (_, n) => ({
+        wait: found[1].toLowerCase() === 'every' && n === times - 1 ? 0 : wait,
+      })),
+      needs: i > 0 ? [i - 1] : [],
+    };
+  });
 }
 
 /** Sample only: no video, so no stills (the stand-in picture shows). */

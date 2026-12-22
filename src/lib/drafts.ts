@@ -3,7 +3,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { errorText, logEvent, type Access, type Ingredient } from '@/data';
+import { errorText, logEvent, type Access, type Ingredient, type Timing } from '@/data';
 
 /**
  * Recipes you started and closed before publishing, on this phone: the create feature saves and
@@ -23,6 +23,8 @@ export type SavedDraft = {
   marks: number[];
   text: Record<string, string>;
   ingredients: Record<string, (Ingredient & { counted?: true })[]>;
+  /** None in drafts from before timers. */
+  timing?: Record<string, { timing: Timing | null; mine?: true }>;
   title: string;
   description: string;
   serves: number;

@@ -127,3 +127,5 @@ export function useDeleteRecipe() {
 export const uploadVideo = source.uploadVideo;
 /** Deletes an upload that won't be published. */
 export const discardUpload = (id: string) => source.discardUpload(id);
+/** Each step's timing, read from what you wrote; nulls when it can't be. */
+export const readTiming = (title: string, texts: string[]) => source.readTiming(title, texts);
