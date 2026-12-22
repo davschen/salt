@@ -1,5 +1,4 @@
 import { Minus, Plus } from 'lucide-react-native';
-import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import type { Recipe } from '@/data';
@@ -17,6 +16,8 @@ export function RecipeSheet({
   parts,
   current,
   open,
+  serves,
+  onServes,
   onClose,
   onPick,
 }: {
@@ -24,11 +25,13 @@ export function RecipeSheet({
   parts: Part[];
   current: number;
   open: boolean;
+  /** How many you're cooking for; cook mode scales the steps by it too. */
+  serves: number;
+  onServes: (serves: number) => void;
   onClose: () => void;
   /** Go to this part (an index into `parts`). */
   onPick: (part: number) => void;
 }) {
-  const [serves, setServes] = useState(recipe.serves);
   const factor = serves / recipe.serves;
   const ingredients = recipe.chapters.flatMap((c) => c.ingredients);
   return (
@@ -48,7 +51,7 @@ export function RecipeSheet({
             variant="secondary"
             iconSize={16}
             disabled={serves <= 1}
-            onPress={() => setServes(Math.max(1, serves - 1))}
+            onPress={() => onServes(Math.max(1, serves - 1))}
           />
           <Text variant="body-strong" className="w-6 text-center">
             {serves}
@@ -58,7 +61,7 @@ export function RecipeSheet({
             label="More servings"
             variant="secondary"
             iconSize={16}
-            onPress={() => setServes(serves + 1)}
+            onPress={() => onServes(serves + 1)}
           />
         </View>
       </View>

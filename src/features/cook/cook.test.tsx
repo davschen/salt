@@ -400,12 +400,38 @@ describe('Full recipe in cook mode', () => {
     expect(screen.getByText('Step 3 of 5')).toBeOnTheScreen();
   });
 
+  it('scales the amounts on the steps too, and keeps them when you resume', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderRoutes({ index: () => null, 'cook/[id]': CookScreen });
+    await testRouter.push('/cook/r-gnocchi');
+    expect(await screen.findByText('500 g')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Full recipe' }));
+    const more = await screen.findByRole('button', { name: 'More servings' });
+    for (let i = 0; i < baseRecipe.serves; i += 1) await fireEvent.press(more);
+    // On the step behind the sheet, and in the sheet's own list.
+    expect(screen.getAllByText('1000 g')).toHaveLength(2);
+    expect(screen.queryByText('500 g')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Go to Step 2' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    await testRouter.push('/cook/r-gnocchi');
+    expect((await screen.findAllByText('120 ml')).length).toBeGreaterThan(0);
+    expect(alert).toHaveBeenCalledWith(
+      'Pick up at step 2?',
+      `You stopped there last time, cooking for ${baseRecipe.serves * 2}.`,
+      expect.any(Array),
+    );
+    // Starting over goes back to the recipe's own amounts.
+    await act(async () => alert.mock.calls.at(-1)?.[2]?.[0].onPress?.());
+    expect(await screen.findByText('500 g')).toBeOnTheScreen();
+  });
+
   it('scales amounts with servings and stops at one', async () => {
     await openRecipe('r-cake');
     expect(screen.getByText('10')).toBeOnTheScreen();
     const more = screen.getByRole('button', { name: 'More servings' });
     for (let i = 0; i < 10; i += 1) await fireEvent.press(more);
-    expect(screen.getByText('2 tsp')).toBeOnTheScreen();
+    expect(screen.getAllByText('2 tsp').length).toBeGreaterThan(0);
     const fewer = screen.getByRole('button', { name: 'Fewer servings' });
     for (let i = 0; i < 20; i += 1) await fireEvent.press(fewer);
     expect(screen.getByRole('button', { name: 'Fewer servings' })).toBeDisabled();

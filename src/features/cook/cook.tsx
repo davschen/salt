@@ -57,7 +57,10 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const steps = recipe.intro && list.length > 1 ? list.slice(1) : list;
   const lastStep = steps.length - 1;
   // Closed part-way last time: it opens on that step, waiting, and asks (below).
-  const [resumeAt] = useState(() => placeIn(recipe.id, steps.length));
+  const [place] = useState(() => placeIn(recipe.id, steps.length));
+  const resumeAt = place?.step ?? 0;
+  // How many you're cooking for, set in the full recipe: scales every amount, steps included.
+  const [serves, setServes] = useState(place?.serves ?? recipe.serves);
   const [step, setStep] = useState(resumeAt);
   const { keep, forget } = usePlaces.getState();
   const rangeOf = (i: number): [number, number] => [steps[i].start, steps[i].end];
@@ -102,7 +105,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     const next: Slot = slots.front === 'a' ? 'b' : 'a';
     // The other player becomes the front at once (a quick second tap just turns back again).
     setStep(to);
-    if (to > 0) keep(recipe.id, to);
+    if (to > 0) keep(recipe.id, to, serves);
     else forget(recipe.id);
     if (!silenced) setMuted(false);
     setHeard(slots[next] === to ? back.loops : 0);
@@ -134,10 +137,22 @@ export function Cook({ recipe }: { recipe: Recipe }) {
 
   useEffect(() => {
     if (!resumeAt) return;
-    Alert.alert(`Pick up at step ${resumeAt + 1}?`, 'You stopped there last time.', [
-      { text: 'Start over', onPress: () => go(0) },
-      { text: 'Resume', isPreferred: true, onPress: () => front.play() },
-    ]);
+    Alert.alert(
+      `Pick up at step ${resumeAt + 1}?`,
+      serves === recipe.serves
+        ? 'You stopped there last time.'
+        : `You stopped there last time, cooking for ${serves}.`,
+      [
+        {
+          text: 'Start over',
+          onPress: () => {
+            setServes(recipe.serves);
+            go(0);
+          },
+        },
+        { text: 'Resume', isPreferred: true, onPress: () => front.play() },
+      ],
+    );
     // Asked once, as it opens; nothing else can be tapped until it's answered.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -277,7 +292,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                                 {j > 0 ? <Divider strength="subtle" /> : null}
                                 <View className="flex-row gap-3 py-2">
                                   <Text tone="muted" className="w-22">
-                                    {amount(ing)}
+                                    {amount(ing, serves / recipe.serves)}
                                   </Text>
                                   <Text className="flex-1">{ing.name}</Text>
                                 </View>
@@ -325,6 +340,11 @@ export function Cook({ recipe }: { recipe: Recipe }) {
         parts={steps}
         current={step}
         open={reading}
+        serves={serves}
+        onServes={(n) => {
+          setServes(n);
+          if (step > 0) keep(recipe.id, step, n);
+        }}
         onClose={() => setReading(false)}
         onPick={(i) => {
           setReading(false);
