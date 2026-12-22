@@ -56,9 +56,10 @@ export function ChaptersScreen() {
     setTimeout(() => setWhy(''), 2500);
   };
 
-  // The video shrinks into a card above the composer (and grows back), as in the prototype.
+  // The video moves into a card above the composer (and back); the panel and the composer
+  // cross-fade at full size (opacity only, never scaled).
   const compose = (index: number | null) => {
-    LayoutAnimation.configureNext(LayoutAnimation.create(300, 'easeInEaseOut', 'scaleXY'));
+    LayoutAnimation.configureNext(LayoutAnimation.create(280, 'easeInEaseOut', 'opacity'));
     setEditing(index);
   };
 
