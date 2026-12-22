@@ -1,0 +1,70 @@
+{
+  "_": "Where each step really starts, labelled by eye from frames half a second apart (2026-12-22), before any model saw the videos. `steps`: [start in seconds, the step as a creator might write it]. The first six are the app's demos; their steps here say what the footage shows, which the app's own didn't always.",
+  "chicken": {"title": "Crispy fried chicken cutlet", "steps": [
+    [3, "Mix the marinade right on the chicken: soy, chicken powder, white pepper, sesame oil, ginger juice, garlic, sugar, egg white, water, Shaoxing wine and a spoon of starch."],
+    [30.25, "Mix well and leave it in the fridge for three hours."],
+    [33.25, "Season the starch with white pepper, chicken powder and five spice, then press each thigh in firmly."],
+    [48.25, "Fry until deep golden, drain, and dust with white pepper and chili powder."]]},
+  "biscuit": {"title": "Pork belly egg biscuit", "steps": [
+    [0, "Score and season the pork belly, roast until the skin puffs, then slice it thick."],
+    [9.25, "Brown the chorizo, add the blitzed onion and pepper, cook down with vinegar and stock, then blend into a jam."],
+    [24.75, "Mash cheddar, mayonnaise and pimentos into a spread."],
+    [27.25, "Fry the eggs sunny side up."],
+    [30.75, "Split the biscuits, spread, stack the pork and egg, and press."]]},
+  "soup": {"title": "Bitterleaf soup", "steps": [
+    [4.25, "Boil the cow skin until soft, then add the stockfish."],
+    [7.25, "Add the blended cocoyam and ogiri, then the red palm oil."],
+    [11.25, "Season with salt, stock cubes, crayfish and pepper."],
+    [22.75, "When it boils, add the washed bitterleaf, breaking it up by hand, and simmer a few minutes."]]},
+  "onigiri": {"title": "Salt onigiri", "steps": [
+    [7.5, "Salt the rice generously from high up so it lands evenly."],
+    [14, "Fluff with a fork so the steam escapes and the grains stay separate."],
+    [25.5, "Gather the film and shape a triangle with light pressure. Don't squeeze."],
+    [42.25, "Wrap in nori, unwrap the film, and eat it warm."]]},
+  "curry": {"title": "No-water keema curry", "steps": [
+    [1.25, "Chop half an onion finely and put it in a container with the mince and half a can of tomatoes."],
+    [6.25, "Add grated garlic, sugar, Worcestershire, salt and pepper, and mix."],
+    [14.25, "Top with curry roux and butter, cover with wrap, and microwave 12 minutes at 600 W."],
+    [23.25, "Mix well, spoon over rice, and finish with an egg yolk and parsley."]]},
+  "lavash": {"title": "Tandoor lavash", "steps": [
+    [0, "Stretch the rolled dough over the cushion, right to the edges."],
+    [14, "Lean into the tandoor and slap the sheet flat onto the hot wall."],
+    [22, "While it bakes, stretch the next sheet by tossing it from hand to hand."],
+    [35.75, "Hook the bread out once it blisters."]]},
+  "ugandan": {"title": "Cowpea leaves with peeled beans", "steps": [
+    [4.75, "Boil the cowpea leaves together with the peeled beans."],
+    [14.75, "Add the sliced tomatoes."],
+    [23.75, "Add the sliced onions."],
+    [32.25, "Let everything boil together."],
+    [39.25, "Add the groundnut paste."],
+    [49.25, "Stir well until it thickens."]]},
+  "applesauce": {"title": "Pork roast with fresh applesauce", "steps": [
+    [0, "Tie the pork and rub it all over with the spices."],
+    [5.25, "Sear on every side until deep brown, then roast."],
+    [12.25, "Blitz the apples and strain them for the sauce."],
+    [14.25, "Slice more apples and cook them in butter."],
+    [16.25, "Slice the pork and plate it over the sauce with the apples."]]},
+  "mealprep": {"title": "Slow cooker shredded beef tacos", "steps": [
+    [3.25, "Put the beef and seasonings in the slow cooker, close it and set the time."],
+    [12.75, "Microwave the frozen corn for 3 to 4 minutes."],
+    [20.5, "Microwave the rice pouch for a minute or two."],
+    [27.75, "Once the meat is cooked, shred it with two forks."],
+    [32.25, "Fill the tortillas."]]},
+  "prawns": {"title": "Steamed garlic prawns with vermicelli", "steps": [
+    [4.25, "Soak the vermicelli in warm water for 15 minutes."],
+    [7.25, "Chop the garlic and chili."],
+    [9.75, "Heat the oil and pour it over the garlic and chili."],
+    [14.75, "Trim the prawns, slit the backs and take out the veins."],
+    [22.25, "Lay the prawns on the vermicelli and spoon the garlic over."],
+    [26.25, "Steam over medium heat for 5 to 6 minutes."],
+    [32.25, "Pour over the soy sauce and finish with spring onion."]]},
+  "ganache": {"title": "Chocolate ganache", "steps": [
+    [0, "Break up the chocolate and melt it gently."],
+    [7, "Pour in the first third of the warm cream and stir from the middle."],
+    [18.75, "Add more cream and keep stirring until smooth and glossy."]]},
+  "pasta": {"title": "Pasta sauce", "steps": [
+    [0, "Fry the garlic in olive oil."],
+    [13.5, "Add the chopped tomatoes."],
+    [21.5, "Add the herbs and spices and cook it down."],
+    [48.25, "Stir in the cheese."]]}
+}

@@ -1,0 +1,4 @@
+{"rounds": 1, "runs": [
+  {"name": "1s frames", "model": "deepseek-flash", "settings": {"every": 1.0}},
+  {"name": "1s, no second look", "model": "deepseek-flash", "settings": {"every": 1.0, "closer": false}}
+]}

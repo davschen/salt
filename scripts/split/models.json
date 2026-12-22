@@ -1,0 +1,7 @@
+{
+  "deepseek-flash": {
+    "url": "https://api.deepseek.com/chat/completions",
+    "key": "DEEPSEEK_API_KEY",
+    "body": {"model": "deepseek-flash", "thinking": {"type": "disabled"}, "temperature": 0, "max_tokens": 3000}
+  }
+}
