@@ -28,3 +28,14 @@ test('subscribe: plans', async ({ page }, info) => {
   await expect(page.getByText('$5 a month')).toBeVisible();
   await check(page, info, 'subscribe', errors);
 });
+
+test('recipe: a paid video stops after 10 seconds', async ({ page }, info) => {
+  await page.clock.install();
+  const errors = await open(page, '/recipe/r-chicken');
+  await page.clock.runFor(6000);
+  await expect(page.getByText('Subscribe for more')).toHaveCount(0);
+  await page.clock.runFor(6000);
+  await expect(page.getByText('Subscribe for more')).toBeVisible();
+  await page.waitForTimeout(800);
+  await check(page, info, 'recipe-paywall', errors, { background: false });
+});

@@ -8,6 +8,8 @@ import { Alert, LayoutAnimation, Pressable, Share, useWindowDimensions, View } f
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
+import { previewEnd } from '../../../supabase/functions/_shared/preview';
+
 import {
   canWatch,
   errorText,
@@ -46,8 +48,8 @@ import { RailAction } from './rail-action';
 /**
  * A recipe is its video; the words ride on top. Full-screen player (always the dark token set)
  * with the creator and title, the playing chapter's line, the chapter bar, a side rail for like,
- * comments and save, and the recipe and comments in sheets. Paid recipes play their intro free,
- * then ask to subscribe.
+ * comments and save, and the recipe and comments in sheets. Paid recipes play their first
+ * seconds free, then ask to subscribe.
  */
 export function Player({ recipe, active = true }: { recipe: Recipe; active?: boolean }) {
   const router = useRouter();
@@ -86,10 +88,10 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
   const current = chapterAt(parts, clip.time);
   const part = parts[current];
   const locked = !canWatch(recipe, me);
-  const previewEnd = parts[1]?.start ?? clip.duration;
-  // At the paid mark. Someone not subscribed gets the intro only, which can end a moment
+  const paidFrom = previewEnd(clip.duration);
+  // At the paid mark. Someone not subscribed gets the preview only, which can end a moment
   // before the mark, so its end counts too.
-  const gated = locked && (clip.time >= previewEnd - 0.3 || clip.ended);
+  const gated = locked && (clip.time >= paidFrom - 0.3 || clip.ended);
   // Opened from a Home card already at its paid mark: the blur carries over, no fade in again.
   const [arrivedGated] = useState(gated && Boolean(handed?.player));
 
@@ -101,7 +103,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
     else clip.pause();
   }
 
-  // Stop at the end of the free intro.
+  // Stop at the end of the free preview.
   useEffect(() => {
     if (gated && clip.playing) clip.pause();
   }, [gated, clip]);
@@ -136,7 +138,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
       ],
     );
   const seek = (t: number) => {
-    clip.seek(locked ? Math.min(t, previewEnd - 0.1) : t);
+    clip.seek(locked ? Math.min(t, paidFrom - 0.1) : t);
     setSheet(null);
   };
   // Cook mode covers this screen: the video stops underneath, and carries on when you're back.

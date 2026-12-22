@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ME, useMe } from '@/data';
 import { queryClient } from '@/data/cache';
+import { SAMPLE_RECIPES } from '@/data/sample';
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -43,6 +44,18 @@ export function renderRoutes(
 ) {
   freshCache();
   return renderRouter(routes, { initialUrl, wrapper: Providers, ...options });
+}
+
+/** `renderRoutes` with these recipes loaded already, for tests on a pretend clock. */
+export function renderLoaded(
+  routes: Record<string, ComponentType>,
+  initialUrl: string,
+  ids: string[],
+) {
+  freshCache();
+  for (const r of SAMPLE_RECIPES)
+    if (ids.includes(r.id)) queryClient.setQueryData(['recipe', r.id], r);
+  return renderRouter(routes, { initialUrl, wrapper: Providers });
 }
 
 /** Viewer state back to signed in with nothing liked, followed, subscribed or planned. */

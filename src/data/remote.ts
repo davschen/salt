@@ -116,7 +116,7 @@ function toRecipe(r: RecipeRow): Recipe {
 
 const recipes = () => db().from('recipes').select(RECIPE).order('posted_at', { ascending: false });
 
-/** Recipes, with short-lived signed Mux links for those that have a video (intro only if locked). */
+/** Recipes, with short-lived signed Mux links for those that have a video (a preview only if locked). */
 async function list(query: PromiseLike<{ data: unknown; error: { message: string } | null }>) {
   let rows = must((await query) as { data: RecipeRow[] | null; error: { message: string } | null });
   // A recipe whose video is still uploading shows only to its creator.

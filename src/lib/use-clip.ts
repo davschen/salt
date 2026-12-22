@@ -20,7 +20,7 @@ export type ClipPlayback = {
   /** Times the range has played through and started over since it was set (cook mode). */
   loops: number;
   /** Played to the end of the video and stopped (until it plays again). A paid recipe's video
-   * for someone not subscribed is the intro only, so this is also how its paid mark shows. */
+   * for someone not subscribed is a preview only, so this is also how its paid mark shows. */
   ended: boolean;
 };
 

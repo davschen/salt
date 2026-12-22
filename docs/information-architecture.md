@@ -30,7 +30,7 @@ recipes, with a lock badge on paid ones. Show the paid catalog size ("142 paid r
 
 ## Recipe page
 - **Full-screen video.** Swipe up for a sheet with ingredients and steps.
-- **Overview, visible to everyone (even signed out):** the creator's intro segment plus a
+- **Overview, visible to everyone (even signed out):** the first 10 seconds of the video (half, if it is under 20) plus a
   "no-recipe recipe": the ingredient names without quantities. Generated from the
   structured ingredient list by dropping quantities, so creators enter it once.
 - **Comments button** on the video opens its own sheet (comments and "I made this" photos),

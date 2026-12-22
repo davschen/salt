@@ -6,7 +6,7 @@ import { useMe } from '@/data';
 import { SAMPLE_COMMENTS, SAMPLE_RECIPES } from '@/data/sample';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
-import { renderRoutes, resetMe } from '../../../test/render';
+import { renderLoaded, renderRoutes, resetMe } from '../../../test/render';
 import { RecipeFeed } from './recipe-feed';
 
 const reanimated = require('react-native-reanimated') as { useReducedMotion: () => boolean };
@@ -107,6 +107,18 @@ describe('Recipe functionality', () => {
     await screen.findByText('Crispy fried chicken cutlet');
     await fireEvent.press(screen.getByRole('button', { name: 'Start cooking' }));
     expect(screen).toHavePathname('/subscribe/c-maria');
+  });
+
+  it('plays the first 10 seconds of a paid recipe, past the intro, then asks to subscribe', async () => {
+    jest.useFakeTimers();
+    await renderLoaded(routes, '/recipe/r-chicken', ['r-chicken']);
+    const play = (ms: number) => act(async () => void (await jest.advanceTimersByTimeAsync(ms)));
+    // The intro ends at 4 seconds; the preview doesn't.
+    await play(8000);
+    expect(screen.queryByText('Subscribe for more')).toBeNull();
+    await play(3000);
+    expect(screen.getByText('Subscribe for more')).toBeOnTheScreen();
+    jest.useRealTimers();
   });
 
   it('opens cook mode for a subscriber and hides follow', async () => {

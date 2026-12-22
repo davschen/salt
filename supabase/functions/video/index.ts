@@ -2,7 +2,7 @@
 //   upload            → { id, url }: a Mux direct-upload URL the app PUTs the file to (any size).
 //   attach            { recipeId, uploadId } → { ok }: links the finished upload to your recipe.
 //   play              { ids } → { [recipeId]: { stream, poster } }: short-lived signed links.
-//                     Full video if you may watch it; otherwise the intro only, enforced by Mux.
+//                     Full video if you may watch it; otherwise a short preview, enforced by Mux.
 //   delete            { recipeId } → { ok }: removes your recipe and its video on Mux.
 //   sweep             → { deleted }: removes your own videos that no recipe uses and are over an
 //                     hour old (picked but never published, or lost when the app closed). Mux's
@@ -11,6 +11,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import Mux from 'npm:@mux/mux-node@15';
 
 import { admin } from '../_shared/admin.ts';
+import { previewEnd } from '../_shared/preview.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const key = (name: string, legacy: string) =>
@@ -28,10 +29,8 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 type Row = {
   id: string;
-  creator_id: string;
-  intro: boolean;
+  duration: number;
   mux_playback_id: string | null;
-  chapters: { position: number; start: number }[];
 };
 
 /** Someone's videos that belong to a recipe of theirs. Throws rather than guess: anything not in it can be deleted. */
@@ -174,37 +173,25 @@ Deno.serve(async (req) => {
       const ids: string[] = Array.isArray(body.ids) ? body.ids.slice(0, 100) : [];
       if (!ids.length) return json({});
       const [{ data: rows }, { data: full }] = await Promise.all([
-        admin
-          .from('recipes')
-          .select('id,creator_id,intro,mux_playback_id,chapters(position,start)')
-          .in('id', ids),
+        admin.from('recipes').select('id,duration,mux_playback_id').in('id', ids),
         asCaller.rpc('watchable', { ids }),
       ]);
       const open = new Set((full ?? []) as string[]);
-      const out: Record<string, { stream?: string; poster: string }> = {};
+      const out: Record<string, { stream: string; poster: string }> = {};
       for (const r of (rows ?? []) as Row[]) {
         const pid = r.mux_playback_id;
         if (!pid) continue;
         const poster = await mux.jwt.signPlaybackId(pid, { type: 'thumbnail', expiration: '1d' });
-        const entry: { stream?: string; poster: string } = {
+        // Locked: the first seconds only, with or without an intro.
+        const token = await mux.jwt.signPlaybackId(pid, {
+          type: 'video',
+          expiration: '6h',
+          params: open.has(r.id) ? undefined : { asset_end_time: String(previewEnd(r.duration)) },
+        });
+        out[r.id] = {
+          stream: `https://stream.mux.com/${pid}.m3u8?token=${token}`,
           poster: `https://image.mux.com/${pid}/thumbnail.jpg?token=${poster}`,
         };
-        // Locked: the intro only (it ends where step 1 starts). No intro, no free preview.
-        const introEnd = r.chapters.find((c) => c.position === 1)?.start;
-        const params = open.has(r.id)
-          ? undefined
-          : r.intro && introEnd
-            ? { asset_end_time: String(introEnd) }
-            : null;
-        if (params !== null) {
-          const token = await mux.jwt.signPlaybackId(pid, {
-            type: 'video',
-            expiration: '6h',
-            params,
-          });
-          entry.stream = `https://stream.mux.com/${pid}.m3u8?token=${token}`;
-        }
-        out[r.id] = entry;
       }
       return json(out);
     }
@@ -227,7 +214,7 @@ Deno.serve(async (req) => {
       const chapters = [...r.chapters].sort((a, b) => a.position - b.position);
       const out: Record<number, string> = {};
       for (const [i, c] of chapters.entries()) {
-        // Locked: the intro only, as when playing.
+        // Locked: the intro's still only.
         if (!open && !(r.intro && c.position === 0)) continue;
         const middle = (c.start + (chapters[i + 1]?.start ?? r.duration)) / 2;
         const token = await mux.jwt.signPlaybackId(pid, {

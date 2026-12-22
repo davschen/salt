@@ -26,7 +26,6 @@ import {
 } from '@/data';
 import { useCommentsFlow } from '@/lib/comments-flow';
 import { useEditFlow } from '@/lib/edit-flow';
-import { chapters } from '@/lib/chapters';
 import { timeAgo } from '@/lib/time';
 import { useFollow } from '@/lib/follow-flow';
 import { useNowPlaying } from '@/lib/now-playing';
@@ -45,6 +44,7 @@ import {
   Text,
 } from '@/ui';
 
+import { previewEnd } from '../../../supabase/functions/_shared/preview';
 import { CardMedia } from './card-media';
 import { Mark } from './mark';
 import { UploadingCard } from './uploading-card';
@@ -92,12 +92,7 @@ function FullCard(p: RecipeCardProps) {
   const paid = canWatch(r, me)
     ? undefined
     : {
-        at:
-          chapters(
-            r.chapters.map((c) => c.start),
-            r.media.duration,
-            r.intro,
-          )[1]?.start ?? r.media.duration,
+        at: previewEnd(r.media.duration),
         creator: r.creator,
         price: r.creator.price,
         onPage: () => router.push(`/creator/${r.creator.id}`),

@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import type { Media } from '@/data';
 import { Paywall, SampleMedia, Thumb } from '@/ui';
 
-/** A locked recipe: where the free intro ends, who to subscribe to and how. */
+/** A locked recipe: where the free preview ends, who to subscribe to and how. */
 type Paid = {
   at: number;
   creator: { name: string; photo?: string };
@@ -17,7 +17,7 @@ type Paid = {
 
 /**
  * A card's media: the real video looping muted (its poster until it draws), or the stand-in.
- * A paid recipe you don't subscribe to plays its intro once, then shows the paywall.
+ * A paid recipe you don't subscribe to plays its preview once, then shows the paywall.
  */
 export function CardMedia({
   media,
@@ -30,7 +30,7 @@ export function CardMedia({
   active?: boolean;
   /** Holds the card's player, so opening the recipe can carry on from where it got to. */
   playerRef?: RefObject<VideoPlayer | null>;
-  /** Locked: where the free intro ends, the creator's price, and how to subscribe. */
+  /** Locked: where the free preview ends, the creator's price, and how to subscribe. */
   paid?: Paid;
 }) {
   return media.uri ? (
@@ -67,7 +67,7 @@ function Looping({
   const [walled, setWalled] = useState(false);
   const player = useVideoPlayer(uri, (p) => {
     p.muted = true;
-    // Paid: no looping past the intro (the video someone not subscribed gets is the intro only).
+    // Paid: no looping past the preview (all that someone not subscribed gets).
     p.loop = !paid;
     if (paid) p.timeUpdateEventInterval = 0.25;
   });
