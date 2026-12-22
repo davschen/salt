@@ -13,6 +13,7 @@ export {
   discardUpload,
   uploadVideo,
   useRecipe,
+  useStills,
   useRecipes,
   useSearch,
   useSubscribers,

@@ -238,6 +238,11 @@ export async function attachVideo(_recipeId: string, _uploadId: string) {
   await delay();
 }
 
+/** Sample only: no video, so no stills (the stand-in picture shows). */
+export async function getStills(_recipeId: string): Promise<Record<number, string>> {
+  return {};
+}
+
 /** Sample only: nothing to delete. */
 export async function discardUpload(_uploadId: string) {}
 

@@ -30,6 +30,10 @@ export function useFeed() {
 export const useRecipe = (id: string) =>
   useQuery({ queryKey: ['recipe', id], queryFn: () => source.getRecipe(id) });
 
+/** A still for each step (by chapter position), for cook mode's Overview. */
+export const useStills = (id: string) =>
+  useQuery({ queryKey: ['stills', id], queryFn: () => source.getStills(id) });
+
 export function useRecipes(ids: string[]) {
   const client = useQueryClient();
   return useQuery({

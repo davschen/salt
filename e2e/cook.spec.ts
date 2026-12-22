@@ -4,11 +4,18 @@ import { check, open } from './visual';
 
 test('cook: a step and the finish view', async ({ page }, info) => {
   const errors = await open(page, '/cook/r-gnocchi');
+  await expect(page.getByRole('button', { name: 'Go to step 1' })).toBeVisible();
+  await check(page, info, 'cook-overview', errors, { background: false });
+  await page.getByRole('button', { name: 'Go to step 1' }).click();
   await expect(page.getByText('Step 1 of 5')).toBeVisible();
   await check(page, info, 'cook-step', errors, { background: false });
 
   for (let i = 0; i < 4; i += 1) await page.getByRole('button', { name: 'Next step' }).click();
   await expect(page.getByText('Step 5 of 5')).toBeVisible();
+  await page.getByRole('button', { name: 'Overview' }).click();
+  await page.waitForTimeout(400);
+  await check(page, info, 'cook-overview-started', errors, { background: false });
+  await page.getByRole('button', { name: 'Back to step 5' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
 
   await expect(page.getByText('Nice.')).toBeVisible();

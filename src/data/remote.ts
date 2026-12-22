@@ -346,6 +346,10 @@ export async function attachVideo(recipeId: string, uploadId: string) {
   await video({ action: 'attach', recipeId, uploadId });
 }
 
+/** A signed still from the middle of each step, by chapter position; only steps you may watch. */
+export const getStills = (recipeId: string) =>
+  video<Record<number, string>>({ action: 'stills', id: recipeId });
+
 /** Deletes a finished upload you closed without publishing. Never throws: a sweep gets the rest. */
 export async function discardUpload(uploadId: string) {
   await video({ action: 'discard', uploadId }).catch(() => undefined);

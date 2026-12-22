@@ -36,7 +36,7 @@ export type Cooking = {
   at: number;
 };
 
-export const useCooks = create<{ cooks: Record<string, Cooking> }>()(
+export const useCookStore = create<{ cooks: Record<string, Cooking> }>()(
   persist(() => ({ cooks: {} as Record<string, Cooking> }), {
     name: 'salt.cooks',
     storage: createJSONStorage(() => AsyncStorage),
@@ -46,12 +46,12 @@ export const useCooks = create<{ cooks: Record<string, Cooking> }>()(
 /** Whether saved cooks have been read from the phone: until then, "none" might be wrong. */
 export const useCooksReady = () =>
   useSyncExternalStore(
-    (changed) => useCooks.persist.onFinishHydration(changed),
-    () => useCooks.persist.hasHydrated(),
+    (changed) => useCookStore.persist.onFinishHydration(changed),
+    () => useCookStore.persist.hasHydrated(),
   );
 
 export const useCooking = (recipeId: string): Cooking | undefined =>
-  useCooks((s) => s.cooks[recipeId]);
+  useCookStore((s) => s.cooks[recipeId]);
 
 /** Changes a recipe's cook, starting its record if it has none. */
 export function updateCook(
@@ -59,7 +59,7 @@ export function updateCook(
   serves: number,
   change: (cook: Cooking) => Partial<Cooking>,
 ) {
-  useCooks.setState((s) => {
+  useCookStore.setState((s) => {
     const cook = s.cooks[recipeId] ?? {
       step: null,
       rounds: {},
@@ -75,7 +75,7 @@ export function updateCook(
 
 /** Finished, or Stop cooking: nothing is kept. */
 export const forgetCook = (recipeId: string) =>
-  useCooks.setState((s) => {
+  useCookStore.setState((s) => {
     const { [recipeId]: _, ...cooks } = s.cooks;
     return { cooks };
   });

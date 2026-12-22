@@ -209,6 +209,37 @@ Deno.serve(async (req) => {
       return json(out);
     }
 
+    // A still from the middle of each step, for cook mode's Overview. The time is part of what's
+    // signed, so a still can't be turned into another moment of a paid video.
+    if (body.action === 'stills') {
+      const id = String(body.id);
+      const [{ data: r }, { data: full }] = await Promise.all([
+        admin
+          .from('recipes')
+          .select('intro,duration,mux_playback_id,chapters(position,start)')
+          .eq('id', id)
+          .maybeSingle(),
+        asCaller.rpc('watchable', { ids: [id] }),
+      ]);
+      const pid = r?.mux_playback_id;
+      if (!r || !pid) return json({});
+      const open = ((full ?? []) as string[]).includes(id);
+      const chapters = [...r.chapters].sort((a, b) => a.position - b.position);
+      const out: Record<number, string> = {};
+      for (const [i, c] of chapters.entries()) {
+        // Locked: the intro only, as when playing.
+        if (!open && !(r.intro && c.position === 0)) continue;
+        const middle = (c.start + (chapters[i + 1]?.start ?? r.duration)) / 2;
+        const token = await mux.jwt.signPlaybackId(pid, {
+          type: 'thumbnail',
+          expiration: '1d',
+          params: { time: middle.toFixed(1), width: '240' },
+        });
+        out[c.position] = `https://image.mux.com/${pid}/thumbnail.jpg?token=${token}`;
+      }
+      return json(out);
+    }
+
     return json({ error: 'Unknown action' }, 400);
   } catch (e) {
     console.error(body.action, e);
