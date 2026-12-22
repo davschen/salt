@@ -79,7 +79,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | New recipe: upload | done | done (real gallery with full or limited access; background upload; first real recipe published with its video) |
 | New recipe: step marker | done | done |
 | New recipe: drafts | in progress | first pass, owner to review: ✕ is the only way out, unfinished recipes save as drafts in Profile with a toast |
-| New recipe: chapters screen, one layout | in progress | built, owner to review: 2:3 video with a full screen button, big description text, the same fields watching and describing, description and ingredients scroll together, Split only on the main view |
+| New recipe: chapters screen, one layout | in progress | built, owner to review: 2:3 video with a full screen button, big description text, the same fields watching and describing, description and ingredients scroll together, Split only on the main view, full screen springs back when dragged down, film strip stretches for precise drags |
 | Payouts setup | done (Stripe-hosted) | done |
 | Home feed (Salt picks, New on salt) | done | done |
 | Profile: My content and metrics | done | done |

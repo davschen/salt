@@ -84,7 +84,11 @@
     ],
     "setupFiles": [
       "./test/setup.ts"
-    ]
+    ],
+    "moduleNameMapper": {
+      "^react-native-reanimated$": "<rootDir>/test/reanimated-main.ts",
+      "^react-native-reanimated/mock$": "<rootDir>/test/reanimated.ts"
+    }
   },
   "private": true
 }

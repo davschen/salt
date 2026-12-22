@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import { logEvent } from '@/data';
-import { SampleMedia, Text } from '@/ui';
+import { haptic, SampleMedia, Text, useReducedMotion } from '@/ui';
 
 import type { Chapter } from '@/lib/chapters';
 
@@ -12,6 +12,12 @@ import type { Frame } from './use-frames';
 
 /** Filmstrip pixels per second of video. */
 const PPS = 8;
+/** How many times longer the strip gets for a precise drag. */
+const FINE = 6;
+/** Thumb speeds (points a second): slower than this the strip lengthens, faster than this it's
+ * back to normal. In between it stays as it is, so it doesn't flicker. */
+const SLOW = 70;
+const FAST = 900;
 /** Width of one frame in the strip (a 9:16 frame at the strip's 48pt height). */
 export const FRAME_WIDTH = 27;
 /** Seconds between frames, so they sit edge to edge. */
@@ -23,7 +29,8 @@ const GAP = 4;
  * The video as a strip of frames that slides along a track under a fixed playhead, cut into
  * rounded chapter pieces:
  * drag to scrub, tap a chapter to select it. The chapter under the playhead has its name in
- * full-strength text.
+ * full-strength text. When your thumb slows or rests during a drag, the strip stretches out
+ * around the playhead, so the same movement covers far less time; let go and it's back.
  */
 export function Filmstrip({
   chapters,
@@ -52,6 +59,22 @@ export function Filmstrip({
   const { width } = useWindowDimensions();
   // A drag that ends on a chapter must not count as a tap on it (that jumped to its start).
   const [dragged, setDragged] = useState(false);
+  const [holding, setHolding] = useState(false);
+  const [fine, setFine] = useState(false);
+  const zoom = useEased(fine ? FINE : 1);
+  const pps = PPS * zoom;
+  const slowDown = () => {
+    if (fine) return;
+    haptic('select');
+    setFine(true);
+  };
+  const rest = useEffectEvent(slowDown);
+  // A thumb held still sends nothing, so stillness is the time not having moved for a moment.
+  useEffect(() => {
+    if (!holding) return;
+    const still = setTimeout(() => rest(), 140);
+    return () => clearTimeout(still);
+  }, [holding, time]);
   const pan = Gesture.Pan()
     .runOnJS(true)
     .minDistance(4)
@@ -61,7 +84,16 @@ export function Filmstrip({
     })
     .onChange((e) => {
       if (!dragged) setDragged(true);
-      onScrub(-e.changeX / PPS);
+      if (!holding) setHolding(true);
+      const speed = Math.abs(e.velocityX);
+      // Not on the first move: every drag starts slow.
+      if (holding && speed < SLOW) slowDown();
+      else if (speed > FAST && fine) setFine(false);
+      onScrub(-e.changeX / pps);
+    })
+    .onFinalize(() => {
+      setHolding(false);
+      setFine(false);
     });
 
   const total = chapters.length ? chapters[chapters.length - 1].end : 0;
@@ -85,14 +117,14 @@ export function Filmstrip({
         />
         <View
           className="absolute top-0 bottom-0"
-          style={{ left: 0, transform: [{ translateX: width / 2 - time * PPS }] }}>
+          style={{ left: 0, transform: [{ translateX: width / 2 - time * pps }] }}>
           {/* Each chapter is its own rounded piece of the strip, a small gap between them; its
               name above; outlined, the full height of the piece, when selected. */}
           {chapters.map((c, k) => {
-            const left = c.start * PPS + (k ? GAP / 2 : 0);
+            const left = c.start * pps + (k ? GAP / 2 : 0);
             const w = Math.max(
               8,
-              (c.end - c.start) * PPS - (k ? GAP / 2 : 0) - (k < chapters.length - 1 ? GAP / 2 : 0),
+              (c.end - c.start) * pps - (k ? GAP / 2 : 0) - (k < chapters.length - 1 ? GAP / 2 : 0),
             );
             const on = k === current;
             return (
@@ -116,27 +148,39 @@ export function Filmstrip({
                   className="absolute inset-x-0 bottom-0 h-12 overflow-hidden rounded-sm bg-secondary">
                   {stills
                     .filter((f) => f.time + FRAME_STEP > c.start && f.time < c.end)
+                    // Only what's on screen, or about to be: there are many when stretched.
+                    .filter((f) => Math.abs(f.time - time) * pps < width + FRAME_WIDTH * zoom)
                     .map((f) => (
                       <View
                         key={f.time}
                         className="absolute top-0 bottom-0 overflow-hidden"
                         style={{
-                          left: (f.time - c.start) * PPS - (k ? GAP / 2 : 0),
-                          width: FRAME_WIDTH,
+                          left: (f.time - c.start) * pps - (k ? GAP / 2 : 0),
+                          width: FRAME_WIDTH * zoom,
                         }}>
-                        {f.image ? (
-                          <Image
-                            source={f.image}
-                            contentFit="cover"
-                            accessible={false}
-                            style={{ flex: 1 }}
-                            onError={(e) => logEvent('error', 'frames', `image: ${e.error}`)}
-                          />
-                        ) : (
-                          <SampleMedia
-                            hue={(hue ?? 0) + ((Math.round(f.time / FRAME_STEP) * 37) % 90) - 45}
-                          />
-                        )}
+                        {/* Stretched, the frame repeats rather than being blown up. */}
+                        {Array.from({ length: Math.ceil(zoom) }, (_, n) => (
+                          <View
+                            key={n}
+                            className="absolute top-0 bottom-0 overflow-hidden"
+                            style={{ left: n * FRAME_WIDTH, width: FRAME_WIDTH }}>
+                            {f.image ? (
+                              <Image
+                                source={f.image}
+                                contentFit="cover"
+                                accessible={false}
+                                style={{ flex: 1 }}
+                                onError={(e) => logEvent('error', 'frames', `image: ${e.error}`)}
+                              />
+                            ) : (
+                              <SampleMedia
+                                hue={
+                                  (hue ?? 0) + ((Math.round(f.time / FRAME_STEP) * 37) % 90) - 45
+                                }
+                              />
+                            )}
+                          </View>
+                        ))}
                       </View>
                     ))}
                   {selected === k ? (
@@ -158,4 +202,23 @@ export function Filmstrip({
       </View>
     </GestureDetector>
   );
+}
+
+/** Follows `target`, easing to it over a moment (at once with Reduce Motion). */
+function useEased(target: number) {
+  const still = useReducedMotion();
+  const [value, setValue] = useState(target);
+  const from = useEffectEvent(() => value);
+  useEffect(() => {
+    const start = from();
+    if (start === target) return;
+    const began = Date.now();
+    let frame = requestAnimationFrame(function step() {
+      const t = still ? 1 : Math.min(1, (Date.now() - began) / 220);
+      setValue(start + (target - start) * (1 - (1 - t) ** 3));
+      if (t < 1) frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [target, still]);
+  return value;
 }

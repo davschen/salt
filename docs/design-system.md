@@ -308,7 +308,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | NativeIconButton | 2026-12-19, in `src/ui`: the system's round icon button on iOS (Liquid Glass on 26, bordered before; `dark` on video), our secondary IconButton elsewhere | Cook mode Close and Full recipe |
 | Swap | 2026-12-19, in `src/ui`: swaps content when a value changes (blur, fade, 24 slide; from the right when it goes up); dark blur, for on-video screens | Cook mode step, player step line |
 | Paywall | 2026-12-20, in `src/ui`: over a paid video at the end of its free intro: heavy blur and dim as it stops, then "Subscribe to see more" (title), "The full video is only available for paid subscribers of <creator>." (muted, 8 under), Subscribe · $price/month (24 under) | Player, Home card |
-| PlayBadge | 2026-12-20, in `src/ui`: the play button over a paused video; disc then glyph come into focus (blur 10 to 0, fade, slight scale) on pause, reverse on play | Player, cook mode |
+| PlayBadge | 2026-12-20, in `src/ui`: the play button over a paused video; disc then glyph come into focus (blur 10 to 0, fade, slight scale) on pause, reverse on play | Player, cook mode, new recipe (chapters, details) |
 | Sheet | 2026-12-11, in `src/ui`; native since 2026-12-14 (`@expo/ui` BottomSheet: system grabber, swipe and tap outside to close; `size="tall"` for long lists) | Who cooked it, comments, recipe, save to folder, new collection, edit profile, payouts |
 | OnVideo | 2026-12-11, in `src/ui` | Chapters screen: forces the dark token set on video |
 | ConfirmButton | 2026-12-12, in `src/ui` | Sign out (Profile), Cancel subscription |

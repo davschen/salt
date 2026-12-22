@@ -1,7 +1,7 @@
 import { VideoView } from 'expo-video';
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import type { NativeStackNavigationOptions } from 'expo-router';
-import { Maximize2, Minimize2, Play, Scissors, X } from 'lucide-react-native';
+import { Scissors, X } from 'lucide-react-native';
 import {
   useCallback,
   useEffect,
@@ -16,14 +16,13 @@ import {
   KeyboardAvoidingView,
   LayoutAnimation,
   Platform,
-  Pressable,
   TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Checkbox, Icon, IconButton, OnVideo, SampleMedia, Text, toast } from '@/ui';
+import { Button, Checkbox, IconButton, OnVideo, PlayBadge, SampleMedia, Text, toast } from '@/ui';
 
 import {
   askFor,
@@ -40,6 +39,7 @@ import { useMe } from '@/data';
 import { useDrafts } from '@/lib/drafts';
 import { closeDraft, useDraft } from './draft-store';
 import { FRAME_STEP, Filmstrip } from './filmstrip';
+import { ExpandableVideo } from './expandable-video';
 import { ChapterFields, useIngredientEntry } from './ingredient-list';
 import { PreparingSkeleton, UploadBar } from './upload-status';
 import { useFrames } from './use-frames';
@@ -59,7 +59,7 @@ const HEADER = 56;
 export function ChaptersScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { height } = useWindowDimensions();
   const draft = useDraft();
   const myId = useMe((m) => m.id);
   // Opened from Profile: carry on with that draft.
@@ -114,15 +114,12 @@ export function ChaptersScreen() {
     router.back();
   };
   // Closing is only ever the ✕: no swipe (the stack's options), and Android's back does nothing
-  // here but leave full screen.
+  // here (it closes full screen first, see ExpandableVideo).
   useFocusEffect(
     useCallback(() => {
-      const back = BackHandler.addEventListener('hardwareBackPress', () => {
-        setFull(false);
-        return true;
-      });
+      const back = BackHandler.addEventListener('hardwareBackPress', () => true);
       return () => back.remove();
-    }, [setFull]),
+    }, []),
   );
   // The header's buttons, 44 tall like the system's. iOS puts them on a glass of its own (a light
   // ring round Next, and light under a light ✕), so that's turned off: the ✕ is dark on ours.
@@ -227,62 +224,34 @@ export function ChaptersScreen() {
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1 bg-background">
-        {/* The video, tap to play or pause: a rounded 2:3 card as tall as the room left, or the
-            whole frame over the whole screen. */}
+        {/* The video, tap to play or pause: a rounded 2:3 card as tall as the room left. Full
+            screen it grows over everything else here. */}
         <View
-          className={full ? 'flex-1' : 'mb-4 flex-1 items-center justify-center'}
-          style={
-            full
-              ? undefined
-              : {
-                  marginTop: insets.top + (describing ? 12 : HEADER),
-                  minHeight: height * LEAST_VIDEO,
-                }
-          }>
-          <View
-            className={
-              full ? 'flex-1 self-stretch' : 'aspect-[2/3] h-full overflow-hidden rounded-lg'
-            }
-            // Never wider than the page (with the keyboard down there's height to spare).
-            style={full ? undefined : { maxHeight: (width - 40) * 1.5 }}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Play or pause"
-              onPress={clip.toggle}
-              className="flex-1">
-              {clip.player ? (
+          className="z-10 mb-4 flex-1 items-center justify-center"
+          style={{
+            marginTop: insets.top + (describing ? 12 : HEADER),
+            minHeight: height * LEAST_VIDEO,
+          }}>
+          <ExpandableVideo
+            aspect={frames[0] ? frames[0].image.width / frames[0].image.height : 9 / 16}
+            canExpand={!describing}
+            full={full}
+            onFull={setFull}
+            onPress={clip.toggle}
+            overlay={<PlayBadge visible={!clip.playing} />}
+            video={
+              clip.player ? (
                 <VideoView
                   player={clip.player}
                   style={{ flex: 1 }}
-                  contentFit={full ? 'contain' : 'cover'}
+                  contentFit="cover"
                   nativeControls={false}
                 />
               ) : (
                 <SampleMedia hue={draft.clip.hue} />
-              )}
-            </Pressable>
-            {!clip.playing ? (
-              <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
-                <Icon icon={Play} size={28} tone="on-glass-dark" filled />
-              </View>
-            ) : null}
-            {describing ? null : (
-              <View className="absolute right-3" style={{ bottom: full ? insets.bottom + 12 : 12 }}>
-                <IconButton
-                  icon={full ? Minimize2 : Maximize2}
-                  iconSize={16}
-                  variant="glass"
-                  label={full ? 'Close full screen' : 'Full screen'}
-                  onPress={() => {
-                    LayoutAnimation.configureNext(
-                      LayoutAnimation.create(280, 'easeInEaseOut', 'opacity'),
-                    );
-                    setFull(!full);
-                  }}
-                />
-              </View>
-            )}
-          </View>
+              )
+            }
+          />
         </View>
 
         {/* The native header carries Back and Next; it hides while describing and in full
@@ -310,96 +279,98 @@ export function ChaptersScreen() {
           <UploadBar upload={draft.upload} onRetry={draft.startUpload} />
         )}
 
-        {full ? null : (
-          <View
-            className={describing ? 'shrink gap-2 pb-3' : 'gap-3'}
-            style={describing ? undefined : { paddingBottom: insets.bottom + 12 }}>
-            {/* The chapter's words. One height while you watch, so the video doesn't change size
+        <View
+          accessibilityElementsHidden={full}
+          importantForAccessibility={full ? 'no-hide-descendants' : 'auto'}
+          className={describing ? 'shrink gap-2 pb-3' : 'gap-3'}
+          style={describing ? undefined : { paddingBottom: insets.bottom + 12 }}>
+          {/* The chapter's words. One height while you watch, so the video doesn't change size
                 from chapter to chapter; while describing they grow, then scroll
                 together once the video is at its least height. */}
-            <View className={`gap-2 px-5 ${describing ? 'shrink' : 'h-47'}`}>
-              <View className="h-6 flex-row items-center justify-between gap-3">
-                <Text variant="label" tone="muted">
-                  {chapter.name}
-                </Text>
-                {shown === 0 ? (
-                  <Checkbox
-                    label="Video has an introduction"
-                    checked={draft.intro}
-                    onChange={draft.setIntro}
-                  />
-                ) : null}
-              </View>
-              <ChapterFields
-                name={chapter.name}
-                placeholder={askFor(chapter)}
-                text={draft.text[chapter.key] ?? ''}
-                onText={(v) => draft.describe(chapter.start, v)}
-                words={words}
-                entry={hasIngredients ? entry : null}
-                onStart={begin}
-              />
-              {!describing && list.length === 1 ? (
-                <Text variant="caption" tone="subtle" className="mt-auto">
-                  Play, and tap Split where each step starts.
-                </Text>
-              ) : null}
-            </View>
-
-            {describing ? null : (
-              <>
-                <Filmstrip
-                  chapters={list}
-                  frames={frames}
-                  hue={draft.clip?.uri ? undefined : draft.clip?.hue}
-                  time={clip.time}
-                  current={current}
-                  selected={selected}
-                  onScrubStart={clip.pause}
-                  onScrub={clip.seekBy}
-                  onSelect={(k) => {
-                    clip.seek(list[k].start);
-                    setSelected(k === selected ? null : k);
-                  }}
-                />
-                {process.env.EXPO_PUBLIC_DEBUG === '1' ? (
-                  <Text variant="caption" tone="subtle" className="px-5">
-                    {`frames: ${framesNote}`}
-                  </Text>
-                ) : null}
-              </>
-            )}
-
-            <View className="flex-row items-center gap-2 px-5">
-              <Text variant="caption" tone="subtle" className="flex-1 tabular-nums">
-                {timecode(clip.time)} / {timecode(clip.duration)}
+          <View className={`gap-2 px-5 ${describing ? 'shrink' : 'h-47'}`}>
+            <View className="h-6 flex-row items-center justify-between gap-3">
+              <Text variant="label" tone="muted">
+                {chapter.name}
               </Text>
-              {!describing && selected !== null && selected > 0 ? (
-                <Button
-                  label={`Delete ${list[selected].name}`}
-                  size="sm"
-                  variant="secondary"
-                  onPress={() => {
-                    draft.unsplit(selected);
-                    setSelected(null);
-                  }}
+              {shown === 0 ? (
+                <Checkbox
+                  label="Video has an introduction"
+                  checked={draft.intro}
+                  onChange={draft.setIntro}
                 />
               ) : null}
-              {/* Describing has one way on: Next while a chapter up to the last split still needs words; then Done. */}
-              {describing ? (
-                <Button
-                  label={following >= 0 ? 'Next' : 'Done'}
-                  size="sm"
-                  disabled={unsettled}
-                  onPressDisabled={() => leave(() => {})}
-                  onPress={() => leave(() => (following >= 0 ? focus(following) : finish()))}
-                />
-              ) : (
-                <Button label="Split" size="sm" icon={Scissors} onPress={split} />
-              )}
             </View>
+            <ChapterFields
+              name={chapter.name}
+              placeholder={askFor(chapter)}
+              text={draft.text[chapter.key] ?? ''}
+              onText={(v) => draft.describe(chapter.start, v)}
+              words={words}
+              entry={hasIngredients ? entry : null}
+              onStart={begin}
+            />
+            {!describing && list.length === 1 ? (
+              <Text variant="caption" tone="subtle" className="mt-auto">
+                Play, and tap Split where each step starts.
+              </Text>
+            ) : null}
           </View>
-        )}
+
+          {describing ? null : (
+            <>
+              <Filmstrip
+                chapters={list}
+                frames={frames}
+                hue={draft.clip?.uri ? undefined : draft.clip?.hue}
+                time={clip.time}
+                current={current}
+                selected={selected}
+                onScrubStart={clip.pause}
+                onScrub={clip.seekBy}
+                onSelect={(k) => {
+                  clip.seek(list[k].start);
+                  setSelected(k === selected ? null : k);
+                }}
+              />
+              {process.env.EXPO_PUBLIC_DEBUG === '1' ? (
+                <Text variant="caption" tone="subtle" className="px-5">
+                  {`frames: ${framesNote}`}
+                </Text>
+              ) : null}
+            </>
+          )}
+
+          <View className="flex-row items-center gap-2 px-5">
+            <Text variant="caption" tone="subtle" className="flex-1 tabular-nums">
+              {timecode(clip.time)} / {timecode(clip.duration)}
+            </Text>
+            {!describing && selected !== null && selected > 0 ? (
+              <Button
+                // Joins the step back to the one before it.
+                label="Unsplit"
+                accessibilityLabel={`Unsplit ${list[selected].name}`}
+                size="sm"
+                variant="secondary"
+                onPress={() => {
+                  draft.unsplit(selected);
+                  setSelected(null);
+                }}
+              />
+            ) : null}
+            {/* Describing has one way on: Next while a chapter up to the last split still needs words; then Done. */}
+            {describing ? (
+              <Button
+                label={following >= 0 ? 'Next' : 'Done'}
+                size="sm"
+                disabled={unsettled}
+                onPressDisabled={() => leave(() => {})}
+                onPress={() => leave(() => (following >= 0 ? focus(following) : finish()))}
+              />
+            ) : (
+              <Button label="Split" size="sm" icon={Scissors} onPress={split} />
+            )}
+          </View>
+        </View>
 
         {why ? (
           <View

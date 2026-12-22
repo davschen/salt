@@ -268,3 +268,14 @@ jest.mock('expo-haptics', () => ({
   },
   NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
 }));
+
+// Measuring a view answers with a card in the middle of the screen (natively: where it is).
+{
+  const { default: methods } = jest.requireActual(
+    '@react-native/jest-preset/jest/MockNativeMethods',
+  ) as { default: { measureInWindow: jest.Mock } };
+  methods.measureInWindow.mockImplementation(
+    (done: (x: number, y: number, width: number, height: number) => void) =>
+      done(66, 110, 260, 390),
+  );
+}

@@ -19,23 +19,6 @@ import { DetailsScreen } from './details-screen';
 import { useDrafts } from '@/lib/drafts';
 import { useDraft } from './draft-store';
 
-jest.mock('react-native-reanimated', () => {
-  const { View, Text } = require('react-native');
-  const Animated = { View, Text, createAnimatedComponent: (component: unknown) => component };
-  return {
-    __esModule: true,
-    default: Animated,
-    useReducedMotion: () => false,
-    useSharedValue: (value: unknown) => ({ value }),
-    useHandler: () => ({ context: {}, doDependenciesDiffer: false }),
-    useEvent: () => () => {},
-    setGestureState: () => {},
-    isSharedValue: (value: unknown) => Boolean(value && typeof value === 'object'),
-    useComposedEventHandler: () => () => {},
-    useAnimatedStyle: (style: () => unknown) => style(),
-  };
-});
-
 function ChaptersRoute() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -188,7 +171,7 @@ describe('New recipe flow', () => {
     expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
     expectAccessiblePressables();
     await fireEvent.press(screen.getByRole('button', { name: 'Close full screen' }));
-    expect(screen.getByDisplayValue('Biscuits')).toBeOnTheScreen();
+    expect(await screen.findByDisplayValue('Biscuits')).toBeOnTheScreen();
   });
 
   it('starts with the first chapter without words, and Next walks through them', async () => {

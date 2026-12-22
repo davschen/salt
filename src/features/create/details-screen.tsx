@@ -25,6 +25,8 @@ import {
   Sheet,
   Text,
   Toggle,
+  OnVideo,
+  PlayBadge,
 } from '@/ui';
 
 import { chapterAt, chapters as toChapters } from '@/lib/chapters';
@@ -150,6 +152,11 @@ export function DetailsScreen() {
             ) : (
               <SampleMedia hue={draft.clip.hue} />
             )}
+            <OnVideo>
+              <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
+                <PlayBadge visible={!clip.playing} />
+              </View>
+            </OnVideo>
           </View>
           <View className="w-[44%]">
             <ChapterBar
