@@ -49,7 +49,8 @@ beforeEach(() => {
   resetMe();
   useCookStore.setState({ cooks: {} });
   phone.scheduled.clear();
-  jest.useFakeTimers();
+  // Midday: in the evening the focaccia asks for a schedule first.
+  jest.useFakeTimers({ now: new Date(2026, 11, 22, 12) });
   jest.mocked(Notifications.requestPermissionsAsync).mockClear();
   jest.mocked(Notifications.scheduleNotificationAsync).mockClear();
 });

@@ -34,7 +34,8 @@ const Screen = () => (
 beforeEach(() => {
   resetMe();
   useCookStore.setState({ cooks: {} });
-  jest.useFakeTimers();
+  // Midday: in the evening the focaccia asks for a schedule first.
+  jest.useFakeTimers({ now: new Date(2026, 11, 22, 12) });
   jest.mocked(createAudioPlayer).mockClear();
 });
 afterEach(() => jest.useRealTimers());
