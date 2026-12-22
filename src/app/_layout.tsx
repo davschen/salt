@@ -12,7 +12,7 @@ import { useCSSVariable, useUniwind } from 'uniwind';
 
 import { FollowFlow } from '@/features/creator';
 import { CalendarFlow } from '@/features/calendar';
-import { CommentsFlow } from '@/features/recipe';
+import { CommentsFlow, EditFlow } from '@/features/recipe';
 import { DataProvider } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
 import { useNativeHeader, useVideoHeader } from '@/lib/native-header';
@@ -105,6 +105,7 @@ export default function RootLayout() {
           </Stack>
           <CalendarFlow />
           <CommentsFlow />
+          <EditFlow />
           <FollowFlow />
         </ThemeProvider>
       </DataProvider>

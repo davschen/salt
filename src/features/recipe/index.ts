@@ -1,2 +1,2 @@
 export { RecipeFeed } from './recipe-feed';
-export { CommentsFlow } from './comments-flow';
+export { CommentsFlow, EditFlow } from './comments-flow';

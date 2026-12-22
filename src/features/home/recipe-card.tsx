@@ -4,16 +4,28 @@ import {
   Lock,
   LockOpen,
   MessageCircle,
+  Pencil,
+  Trash2,
   Volume2,
   VolumeX,
 } from 'lucide-react-native';
 import { Link, useRouter } from 'expo-router';
 import type { VideoPlayer } from 'expo-video';
 import { useRef, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Alert, Platform, Pressable, View } from 'react-native';
 
-import { canWatch, useComments, useMe, usePendingUpload, type Recipe } from '@/data';
+import {
+  canWatch,
+  errorText,
+  logEvent,
+  useComments,
+  useDeleteRecipe,
+  useMe,
+  usePendingUpload,
+  type Recipe,
+} from '@/data';
 import { useCommentsFlow } from '@/lib/comments-flow';
+import { useEditFlow } from '@/lib/edit-flow';
 import { chapters } from '@/lib/chapters';
 import { timeAgo } from '@/lib/time';
 import { useFollow } from '@/lib/follow-flow';
@@ -29,6 +41,7 @@ import {
   HeartBurst,
   Icon,
   IconButton,
+  Menu,
   Text,
 } from '@/ui';
 
@@ -90,6 +103,30 @@ function FullCard(p: RecipeCardProps) {
         onPage: () => router.push(`/creator/${r.creator.id}`),
         onSubscribe: guard(() => router.push(`/subscribe/${r.creator.id}`)),
       };
+  const showEdit = useEditFlow((f) => f.show);
+  const remove = useDeleteRecipe();
+  const confirmDelete = () =>
+    Alert.alert(
+      'Delete this recipe?',
+      'The video, chapters, likes and comments go with it. This can’t be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          // It leaves Home at once; if the delete fails, it comes back and you're told.
+          onPress: () => {
+            haptic('warning');
+            remove.mutate(r.id, {
+              onError: (e) => {
+                logEvent('error', 'recipe', `delete failed: ${errorText(e)}`);
+                Alert.alert('Couldn’t delete', 'Check your connection and try again.');
+              },
+            });
+          },
+        },
+      ],
+    );
   const open = () => {
     remember();
     router.push(`/recipe/${r.id}`);
@@ -141,7 +178,28 @@ function FullCard(p: RecipeCardProps) {
           <Text variant="caption" tone="subtle" className="flex-1" numberOfLines={1}>
             · {timeAgo(r.postedAt)}
           </Text>
-          {r.creator.id === me.id ? null : (
+          {r.creator.id === me.id ? (
+            // Your own recipe: edit its details or delete it.
+            <Menu
+              variant="plain"
+              label="Recipe options"
+              items={[
+                {
+                  icon: Pencil,
+                  symbol: 'pencil',
+                  label: 'Edit details',
+                  onPress: () => showEdit(r.id),
+                },
+                {
+                  icon: Trash2,
+                  symbol: 'trash',
+                  label: 'Delete recipe',
+                  tone: 'danger',
+                  onPress: confirmDelete,
+                },
+              ]}
+            />
+          ) : (
             <Button
               label={following ? 'Following' : 'Follow'}
               accessibilityState={{ selected: following }}

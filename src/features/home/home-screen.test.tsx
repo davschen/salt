@@ -343,3 +343,45 @@ describe('A recipe still uploading', () => {
     await act(async () => usePendingUploads.setState({ byRecipe: {} }));
   });
 });
+
+describe('Your own recipes on Home', () => {
+  const asTheo = () => act(() => useMe.setState({ id: 'c-theo' }));
+
+  it('shows ⋯ with Edit details and Delete recipe only on your recipes', async () => {
+    await renderRoutes(routes);
+    await screen.findAllByText('Pork belly egg biscuit');
+    expect(screen.queryByRole('button', { name: 'Recipe options' })).toBeNull();
+  });
+
+  it('opens Edit details from the ⋯', async () => {
+    const { useEditFlow } = require('@/lib/edit-flow') as typeof import('@/lib/edit-flow');
+    await asTheo();
+    await renderRoutes(routes);
+    await screen.findAllByText('Pork belly egg biscuit');
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Recipe options' })[0]);
+    await fireEvent.press(screen.getAllByRole('menuitem', { name: 'Edit details' })[0]);
+    expect(useEditFlow.getState()).toMatchObject({ open: true, recipeId: expect.any(String) });
+  });
+
+  it('deletes the recipe after you confirm', async () => {
+    const { Alert } = require('react-native') as typeof import('react-native');
+    const alert = jest.spyOn(Alert, 'alert');
+    const saved = [...SAMPLE_RECIPES];
+    await asTheo();
+    await renderRoutes(routes);
+    await screen.findAllByText('Pork belly egg biscuit');
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Recipe options' })[0]);
+    await fireEvent.press(screen.getAllByRole('menuitem', { name: 'Delete recipe' })[0]);
+    expect(alert).toHaveBeenCalledWith(
+      'Delete this recipe?',
+      expect.any(String),
+      expect.any(Array),
+    );
+    const buttons = alert.mock.calls[0][2] as { text: string; onPress?: () => void }[];
+    const before = SAMPLE_RECIPES.length;
+    await act(async () => buttons.find((b) => b.text === 'Delete')?.onPress?.());
+    await waitFor(() => expect(SAMPLE_RECIPES.length).toBe(before - 1));
+    alert.mockRestore();
+    SAMPLE_RECIPES.splice(0, SAMPLE_RECIPES.length, ...saved);
+  });
+});

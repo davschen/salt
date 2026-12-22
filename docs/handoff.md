@@ -72,6 +72,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-21 (Claude): Home cards of your own recipes have a ⋯ (plain `Menu`) in place of Follow: Edit details opens the edit sheet through `@/lib/edit-flow` (`EditFlow` mounted at the root, beside `CommentsFlow`); Delete recipe confirms, as in the player.
 - 2026-12-21 (Claude): Grocery list motion: ticking strikes the name through left to right (260 ms), then the line glides to the bottom while the rest close up (FLIP by row index in `Moving`); a released drag settles into its place before the order changes.
 - 2026-12-21 (Claude): Home cards show the comment count even at 0, like the like count.
 - 2026-12-21 (Claude): Calendar page header (title, counts and its line) stays put above the scrolling page; the grocery header pins right under it (overlay inside the scroll area, shown once its in-page copy reaches the top). Note: the 2026-12-21 merge of main into feature/backend brought back older AGENTS.md, docs/README.md and docs/handoff.md; restored from feature/backend.
