@@ -72,6 +72,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-22 (Claude): Jest's limit is 30 s a test (`testTimeout`): on a slow machine the long cook test passed 5 s and failed the ones after it. New "fast lane" for small changes in `AGENTS.md`, after the owner asked for speed.
 - 2026-12-22 (Claude): Tracker: new go-live blocker, remove test recipes posted from real accounts (docs only, no code).
 - 2026-12-22 (Claude): Cook steps, the owner's notes: "Cook mode" centred on the phone in the header, "Step 3 of 6" above the words, Overview as tall as the ✕ (46 on iOS), Pause icon-only at the bottom right, no +1 min while a step waits (still in the Timers sheet and once it's done), and an animated swap between video and timer (Reanimated, video only scaled). `display` text on iOS sits about 13 pt higher in its line than on web, because its line height is under the font's own: where something sits close above it, give it a full line height as `TIME` does in `steps.tsx`. `Text`'s serif style also overrides top-margin classes.
 - 2026-12-22 (Claude): Cook mode timer card redone after the owner's note that it looked unbalanced: square, centred, a large ring that empties. The video/timer card is sized in points: from `aspect-[…]` alone iOS made it narrower than its padding. `allowsVideoFrameAnalysis={false}` on every `VideoView` (iOS put its Live Text button on paused videos); do the same on new ones.

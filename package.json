@@ -77,6 +77,7 @@
     "test:e2e": "EXPO_PUBLIC_DATA=sample expo export --platform web --output-dir dist && playwright test -c e2e"
   },
   "jest": {
+    "testTimeout": 30000,
     "preset": "jest-expo",
     "testPathIgnorePatterns": [
       "/node_modules/",

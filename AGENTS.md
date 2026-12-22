@@ -121,6 +121,21 @@ mutating state).
 5. **Merge to main only with the owner's approval** ("ship it") for anything they can see.
    Squash-merge. Pure hygiene (config, tooling, docs) can merge without asking.
 
+### Small changes: the fast lane (owner, 2026-12-22: "can we speed this up?")
+
+For tweaks to screens that exist (spacing, copy, a moved button, an animation), aim for about 10
+minutes from message to live:
+
+1. Make every tweak in the message in one pass. Run `npx tsc --noEmit`, `npx eslint` and the Jest
+   tests of the feature you touched, not the whole suite.
+2. One web export, one Playwright run of that screen's test, one look at the screenshots.
+3. Push. The `check` workflow runs everything on a clean machine while Expo publishes.
+4. As soon as `eas-update` has your commit, tell the owner. Fix flaky tests, tooling and other
+   things they can't see after that, never before.
+
+Not for money, sign-in, user data, migrations, server functions or shared `@/ui` parts used all
+over: those get the full run below.
+
 ### Definition of done (every change, every agent)
 
 - [ ] `npm run check` passes; UI changes also looked at in light and dark (Playwright screenshots
