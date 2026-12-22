@@ -121,3 +121,5 @@ export function useDeleteRecipe() {
 
 /** Uploads a picked video in the background; see `uploadVideo` in remote.ts. */
 export const uploadVideo = source.uploadVideo;
+/** Deletes an upload that won't be published. */
+export const discardUpload = (id: string) => source.discardUpload(id);

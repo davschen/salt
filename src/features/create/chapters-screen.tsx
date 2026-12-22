@@ -2,7 +2,14 @@ import { VideoView } from 'expo-video';
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import type { NativeStackNavigationOptions } from 'expo-router';
 import { Maximize2, Minimize2, Play, Scissors, X } from 'lucide-react-native';
-import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactElement,
+} from 'react';
 import {
   BackHandler,
   Keyboard,
@@ -39,8 +46,8 @@ import { useFrames } from './use-frames';
 
 /** The video card's least height, as a share of the screen's. */
 const LEAST_VIDEO = 0.25;
-/** From the status bar to the video card: the native header (44) and a little air. */
-const HEADER = 52;
+/** From the status bar to the video card: the native header (44) and some air. */
+const HEADER = 56;
 
 /**
  * New recipe, step 2: one pass through the video. The video is a 2:3 card (full screen from its
@@ -117,21 +124,19 @@ export function ChaptersScreen() {
       return () => back.remove();
     }, [setFull]),
   );
-  // A dark ✕ on our own light glass circle, like the full screen button. iOS puts header buttons
-  // on a glass of its own, light or dark as it sees fit, so that's turned off here.
-  const closeButton = (
-    <View className="h-11 w-11 items-center justify-center">
-      <IconButton icon={X} label="Close" variant="glass" onPress={close} />
-    </View>
-  );
+  // The header's buttons, 44 tall like the system's. iOS puts them on a glass of its own (a light
+  // ring round Next, and light under a light ✕), so that's turned off: the ✕ is dark on ours.
+  const barItem = (side: 'Left' | 'Right', element: ReactElement) =>
+    Platform.OS === 'ios'
+      ? {
+          [`unstable_header${side}Items`]: () => [
+            { type: 'custom', element, hidesSharedBackground: true },
+          ],
+        }
+      : { [`header${side}`]: () => element };
   const closeHeader: NativeStackNavigationOptions = {
     headerBackVisible: false,
-    headerLeft: () => closeButton,
-    ...(Platform.OS === 'ios' && {
-      unstable_headerLeftItems: () => [
-        { type: 'custom', element: closeButton, hidesSharedBackground: true },
-      ],
-    }),
+    ...barItem('Left', <IconButton icon={X} label="Close" variant="glass" bar onPress={close} />),
   };
 
   if (!draft.clip)
@@ -286,16 +291,17 @@ export function ChaptersScreen() {
           options={{
             ...closeHeader,
             headerShown: !describing && !full,
-            headerRight: () => (
+            ...barItem(
+              'Right',
               <OnVideo>
                 <Button
                   label="Next"
-                  size="sm"
+                  size="bar"
                   disabled={Boolean(reason)}
                   onPressDisabled={next}
                   onPress={next}
                 />
-              </OnVideo>
+              </OnVideo>,
             ),
           }}
         />

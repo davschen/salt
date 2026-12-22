@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { errorText, logEvent, uploadVideo, type Access, type Preview } from '@/data';
+import { discardUpload, errorText, logEvent, uploadVideo, type Access, type Preview } from '@/data';
 
 import { addMark, chapterKey, removeMark } from '@/lib/chapters';
 
@@ -76,6 +76,11 @@ const handedOff = new WeakMap<AbortController, (fraction: number) => void>();
 
 const stopUpload = () => {
   running?.controller.abort();
+  // Already finished: the video has no recipe to go to, so it comes off the server too.
+  running?.done.then(
+    (id) => void discardUpload(id),
+    () => undefined,
+  );
   running = null;
 };
 

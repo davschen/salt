@@ -2,7 +2,9 @@
 
 import { act } from '@testing-library/react-native';
 
-import { useDraft } from './draft-store';
+import { source } from '@/data/source';
+
+import { handOffUpload, useDraft } from './draft-store';
 
 describe('draft upload', () => {
   beforeEach(() => {
@@ -28,6 +30,23 @@ describe('draft upload', () => {
       jest.advanceTimersByTime(5000);
     });
     expect(useDraft.getState().upload?.id).toMatch(/^sample-upload-/);
+  });
+
+  it('deletes a finished upload that is closed, not one handed off to publishing', async () => {
+    const discard = jest.spyOn(source, 'discardUpload');
+    const upload = async () => {
+      useDraft.getState().start({ uri: 'file:///a.mp4', duration: 60, hue: 0 });
+      useDraft.getState().startUpload();
+      await act(async () => jest.advanceTimersByTime(6000));
+    };
+    await upload();
+    handOffUpload();
+    await act(async () => useDraft.getState().reset());
+    expect(discard).not.toHaveBeenCalled();
+
+    await upload();
+    await act(async () => useDraft.getState().reset());
+    expect(discard).toHaveBeenCalledWith(expect.stringMatching(/^sample-upload-/));
   });
 
   it('prepare clears the clip and sets preparing, start sets preparing false', async () => {

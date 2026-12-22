@@ -238,5 +238,8 @@ export async function attachVideo(_recipeId: string, _uploadId: string) {
   await delay();
 }
 
+/** Sample only: nothing to delete. */
+export async function discardUpload(_uploadId: string) {}
+
 /** Sample only: nothing to clear. */
 export async function sweepUploads() {}

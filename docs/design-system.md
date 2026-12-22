@@ -198,7 +198,9 @@ Heights are fixed tokens so controls line up across screens.
 | badge | 30 | 12 | badge: 13 / 16, weight 600 | pill |
 | icon-button | 36 | — | 20px icon | circle |
 | icon-button on media (glass) | 30 | — | 20px icon | circle, matches badge height |
+| icon-button in a header (glass, `bar`) | 44 | — | 24px icon | circle, matches the system's header buttons |
 | button-sm | 36 | 14 | label size, button weight | pill |
+| button-bar | 44 | 18 | body size, button weight | pill, in a native header |
 | button-md | 48 | 20 | body size, button weight | pill |
 | button-lg | 56 | 24 | body size, button weight | pill |
 | input | 48 | 14 | body | radius md |

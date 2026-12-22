@@ -8,7 +8,8 @@ import { PRESSED_SCALE, usePressed } from '../press';
 import { Icon, TONE_VAR, type IconSize } from './icon';
 import { Text, type TextTone } from './text';
 
-export type ButtonSize = 'sm' | 'md' | 'lg';
+/** `bar`: in a native header, as tall as the system's own round buttons (44). */
+export type ButtonSize = 'sm' | 'bar' | 'md' | 'lg';
 /** `danger`: a secondary pill with the label in danger, for destructive actions. */
 export type ButtonVariant = 'primary' | 'secondary' | 'danger';
 
@@ -18,6 +19,7 @@ const SIZE: Record<
   { box: string; pad: number; text: 'button-sm' | 'button'; icon: IconSize }
 > = {
   sm: { box: 'h-9', pad: 14, text: 'button-sm', icon: 16 },
+  bar: { box: 'h-11', pad: 18, text: 'button', icon: 16 },
   md: { box: 'h-12', pad: 20, text: 'button', icon: 16 },
   lg: { box: 'h-14', pad: 24, text: 'button', icon: 20 },
 };

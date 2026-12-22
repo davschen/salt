@@ -34,6 +34,37 @@ type Row = {
   chapters: { position: number; start: number }[];
 };
 
+/** Someone's videos that belong to a recipe of theirs. Throws rather than guess: anything not in it can be deleted. */
+async function linkedAssets(userId: string): Promise<Set<string>> {
+  const { data, error } = await admin
+    .from('recipes')
+    .select('mux_asset_id')
+    .eq('creator_id', userId)
+    .not('mux_asset_id', 'is', null);
+  if (error) throw error;
+  return new Set(data.map((r) => r.mux_asset_id as string));
+}
+
+/**
+ * Deletes someone's own videos that no recipe uses and that are at least `age` seconds old (a
+ * newer one may still be on its way to a recipe). Returns how many went.
+ */
+async function clearLeftovers(userId: string, age: number): Promise<number> {
+  const linked = await linkedAssets(userId);
+  const before = Date.now() / 1000 - age;
+  let deleted = 0;
+  for await (const asset of mux.video.assets.list({ limit: 100 })) {
+    if (asset.passthrough !== userId || linked.has(asset.id)) continue;
+    if (Number(asset.created_at) > before) continue;
+    // Two sweeps can meet: one already gone mustn't stop the rest.
+    await mux.video.assets.delete(asset.id).then(
+      () => deleted++,
+      (e) => console.warn('leftover', asset.id, e?.status),
+    );
+  }
+  return deleted;
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   const auth = req.headers.get('Authorization') ?? '';
@@ -49,15 +80,35 @@ Deno.serve(async (req) => {
   try {
     if (body.action === 'upload') {
       if (!user) return json({ error: 'Sign in first' }, 401);
-      const upload = await mux.video.uploads.create({
-        cors_origin: '*',
-        new_asset_settings: {
-          playback_policy: ['signed'],
-          passthrough: user.id,
-          video_quality: 'basic',
-        },
+      const start = () =>
+        mux.video.uploads.create({
+          cors_origin: '*',
+          new_asset_settings: {
+            playback_policy: ['signed'],
+            passthrough: user.id,
+            video_quality: 'basic',
+          },
+        });
+      // The Mux plan holds a set number of videos. When it's full, your own leftovers make room.
+      const upload = await start().catch(async (e) => {
+        if (!String(e?.message ?? e).includes('limited to')) throw e;
+        const cleared = await clearLeftovers(user.id, 600);
+        console.warn('upload: Mux plan full, cleared', cleared);
+        return cleared ? start() : null;
       });
+      if (!upload) return json({ error: 'Video storage is full' }, 507);
       return json({ id: upload.id, url: upload.url });
+    }
+
+    // Closed before publishing: an upload that already finished has no recipe to go to.
+    if (body.action === 'discard') {
+      if (!user) return json({ error: 'Sign in first' }, 401);
+      const assetId = (await mux.video.uploads.retrieve(String(body.uploadId))).asset_id;
+      if (!assetId) return json({ ok: true });
+      const asset = await mux.video.assets.retrieve(assetId);
+      if (asset.passthrough !== user.id) return json({ error: 'Not your upload' }, 403);
+      if (!(await linkedAssets(user.id)).has(assetId)) await mux.video.assets.delete(assetId);
+      return json({ ok: true });
     }
 
     if (body.action === 'attach') {
@@ -114,19 +165,7 @@ Deno.serve(async (req) => {
 
     if (body.action === 'sweep') {
       if (!user) return json({ error: 'Sign in first' }, 401);
-      const { data: used } = await admin
-        .from('recipes')
-        .select('mux_asset_id')
-        .not('mux_asset_id', 'is', null);
-      const linked = new Set((used ?? []).map((r) => r.mux_asset_id));
-      const hourAgo = Date.now() / 1000 - 3600;
-      let deleted = 0;
-      for await (const asset of mux.video.assets.list({ limit: 100 })) {
-        if (asset.passthrough !== user.id || linked.has(asset.id)) continue;
-        if (Number(asset.created_at) > hourAgo) continue; // may still be on its way to a recipe
-        await mux.video.assets.delete(asset.id);
-        deleted++;
-      }
+      const deleted = await clearLeftovers(user.id, 3600);
       if (deleted) console.log('sweep', user.id, deleted);
       return json({ deleted });
     }

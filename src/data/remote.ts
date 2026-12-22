@@ -73,7 +73,14 @@ const toCreator = (p: ProfileRow): Creator => ({
 
 async function video<T>(body: object): Promise<T> {
   const { data, error } = await db().functions.invoke<T>('video', { body });
-  if (error) throw error;
+  if (error) {
+    // The server's own words when it sent some, not just "non-2xx status code".
+    const said = await (error as { context?: Response }).context
+      ?.json()
+      .then((b: { error?: string }) => b.error)
+      .catch(() => undefined);
+    throw said ? new Error(said) : error;
+  }
   return data as T;
 }
 
@@ -337,6 +344,11 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
 /** Links a finished upload to your recipe. */
 export async function attachVideo(recipeId: string, uploadId: string) {
   await video({ action: 'attach', recipeId, uploadId });
+}
+
+/** Deletes a finished upload you closed without publishing. Never throws: a sweep gets the rest. */
+export async function discardUpload(uploadId: string) {
+  await video({ action: 'discard', uploadId }).catch(() => undefined);
 }
 
 /** Changes your recipe's title and description (row-level security allows only your own). */

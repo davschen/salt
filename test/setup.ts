@@ -51,6 +51,8 @@ jest.mock('expo-router', () => {
   type MockOptions = {
     headerShown?: boolean;
     headerLeft?: (props: object) => unknown;
+    unstable_headerLeftItems?: (props: object) => { element?: unknown }[];
+    unstable_headerRightItems?: (props: object) => { element?: unknown }[];
     headerRight?: (props: object) => unknown;
     headerSearchBarOptions?: {
       placeholder?: string;
@@ -65,6 +67,10 @@ jest.mock('expo-router', () => {
       null,
       options.headerLeft?.({}) ?? null,
       options.headerRight?.({}) ?? null,
+      // iOS header items (our own buttons without the system's glass).
+      ...[options.unstable_headerLeftItems, options.unstable_headerRightItems].map(
+        (items) => items?.({})[0]?.element ?? null,
+      ),
       search
         ? React.createElement(TextInput, {
             placeholder: search.placeholder,
