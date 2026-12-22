@@ -26,3 +26,17 @@ test('create: camera roll, chapters, details and details with Paid selected', as
   await expect(page.getByText('Paid recipes need payouts set up first.')).toBeVisible();
   await check(page, info, 'create-details-paid', errors);
 });
+
+test('create: split, then describe with the video playing', async ({ page }, info) => {
+  const errors = await open(page, '/gallery');
+  await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
+  await expect(page.getByRole('button', { name: 'Describe Intro' })).toBeVisible();
+  await page.getByRole('button', { name: 'Play or pause' }).click();
+  await page.waitForTimeout(5000);
+  await page.getByRole('button', { name: 'Split' }).first().click();
+  await expect(page.getByPlaceholder('The whole recipe in one sentence (required)')).toBeVisible();
+  await check(page, info, 'create-describe', errors, { background: false });
+  await page.getByRole('button', { name: 'Done' }).last().click();
+  await page.getByRole('button', { name: 'Step 1' }).click();
+  await check(page, info, 'create-chapters-split', errors, { background: false });
+});

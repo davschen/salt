@@ -62,8 +62,14 @@ export function ChaptersScreen() {
     setEditing(index);
   };
 
+  // Describing plays the video on: from the chapter's start if it isn't already playing there.
   const edit = (index: number) => {
-    clip.pause();
+    const target = toChapters(useDraft.getState().marks, clip.duration, useDraft.getState().intro)[
+      index
+    ];
+    if (target && (clip.time < target.start - 0.05 || clip.time >= target.end))
+      clip.seek(target.start);
+    clip.play();
     setSelected(null);
     compose(index);
   };
@@ -105,11 +111,11 @@ export function ChaptersScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1 bg-background">
         {/* Video, tap to play or pause. While describing it is a rounded 2:3 card, centred above
-            the field, as tall as the room left; tapping it then closes the field. */}
+            the field, as tall as the room left, and keeps playing. */}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={editing === null ? 'Play or pause' : 'Close description'}
-          onPress={editing === null ? clip.toggle : () => compose(null)}
+          accessibilityLabel="Play or pause"
+          onPress={clip.toggle}
           className={editing === null ? 'flex-1' : 'mb-4 flex-1 items-center'}
           style={editing === null ? undefined : { marginTop: insets.top + 64 }}>
           <View
@@ -129,7 +135,7 @@ export function ChaptersScreen() {
               <SampleMedia hue={draft.clip.hue} />
             )}
           </View>
-          {!clip.playing && editing === null ? (
+          {!clip.playing ? (
             <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
               <Icon icon={Play} size={28} tone="on-glass-dark" filled />
             </View>
@@ -249,15 +255,19 @@ export function ChaptersScreen() {
                 className="min-h-11 border-t border-background-subtle pt-2 font-body text-body text-text"
               />
             )}
+            {editing === 0 ? (
+              <Checkbox
+                label="Video has an introduction"
+                checked={draft.intro}
+                onChange={draft.setIntro}
+              />
+            ) : null}
             <View className="flex-row items-center gap-2">
-              {editing === 0 ? (
-                <Checkbox
-                  label="Video has an introduction"
-                  checked={draft.intro}
-                  onChange={draft.setIntro}
-                />
-              ) : null}
-              <View className="flex-1" />
+              <Text variant="caption" tone="subtle" className="flex-1 tabular-nums">
+                {timecode(clip.time)} / {timecode(clip.duration)}
+              </Text>
+              {/* Split while describing too: cut at the playhead and describe what's due. */}
+              <Button label="Split" size="sm" variant="secondary" icon={Scissors} onPress={split} />
               {/* Next while a chapter up to the last split still needs words; then Done. */}
               {following >= 0 ? (
                 <Button label="Next" size="sm" onPress={() => compose(following)} />

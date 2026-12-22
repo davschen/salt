@@ -49,8 +49,8 @@ function publishReason(title: string, paid: boolean, payoutsReady: boolean): str
 }
 
 /**
- * New recipe, step 3: details. A looping preview with the chapter bar (tap it to go back to
- * chapters), then borderless rows with full-width dividers: title, description, serves and who
+ * New recipe, step 3: details. A looping preview with the chapter bar (tap it to pause or
+ * play), then borderless rows with full-width dividers: title, serves and who
  * can watch.
  */
 export function DetailsScreen() {
@@ -96,7 +96,9 @@ export function DetailsScreen() {
       published = await publish.mutateAsync({
         uploadId: finished,
         title: draft.title,
-        description: draft.description,
+        // No description field: the intro's sentence (if any) says what the recipe is.
+        description:
+          draft.description || (draft.intro ? (draft.text[list[0]?.key] ?? '').trim() : ''),
         access: draft.access,
         serves: draft.serves,
         intro: draft.intro,
@@ -137,12 +139,12 @@ export function DetailsScreen() {
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       className="flex-1 bg-background">
-      <ScrollView keyboardShouldPersistTaps="handled">
-        {/* Preview and chapter bar: tap to go back to chapters */}
+      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
+        {/* Preview and chapter bar: tap to pause or play */}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Edit chapters"
-          onPress={() => router.back()}
+          accessibilityLabel="Play or pause"
+          onPress={clip.toggle}
           className="items-center gap-3 pt-2 pb-5">
           <View className="aspect-[9/16] w-[44%] overflow-hidden rounded-lg bg-secondary">
             {clip.player ? (
@@ -181,21 +183,8 @@ export function DetailsScreen() {
             }}
             placeholder="Name your recipe"
             placeholderTextColor={placeholder}
+            returnKeyType="done"
             className={input}
-          />
-        </View>
-        <Divider />
-        <View className="gap-1 px-5 py-3.5">
-          <Text variant="label" tone="muted">
-            Description
-          </Text>
-          <TextInput
-            multiline
-            value={draft.description}
-            onChangeText={(description) => draft.set({ description })}
-            placeholder="What makes it good, in a line or two"
-            placeholderTextColor={placeholder}
-            className={`${input} min-h-11`}
           />
         </View>
         <Divider />
