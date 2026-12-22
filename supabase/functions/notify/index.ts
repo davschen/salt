@@ -31,7 +31,7 @@ async function cover(playbackId: string | null) {
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
     if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
-    const me = ctx.userClaims?.sub;
+    const me = ctx.userClaims?.id;
     if (!me) return json({ error: 'Sign in first' }, 401);
     const { recipeId } = (await req.json().catch(() => ({}))) as { recipeId?: string };
     if (!recipeId) return json({ error: 'recipeId is required' }, 400);

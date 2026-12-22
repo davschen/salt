@@ -12,7 +12,7 @@ const json = (body: unknown, status = 200) => Response.json(body, { status });
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
     if (req.method !== 'GET') return json({ error: 'Use GET' }, 405);
-    const me = ctx.userClaims?.sub;
+    const me = ctx.userClaims?.id;
     if (!me) return json({ error: 'Sign in first' }, 401);
 
     let rows: SubscriberRow[];

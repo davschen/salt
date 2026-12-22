@@ -8,7 +8,7 @@ import { backUrl, billing, json, stripe } from '../_shared/stripe.ts';
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
     if (!stripe) return json({ error: 'Payments are not set up yet' }, 503);
-    const me = ctx.userClaims?.sub;
+    const me = ctx.userClaims?.id;
     if (!me) return json({ error: 'Sign in first' }, 401);
     const db = ctx.supabaseAdmin;
     const b = await billing(db, me);

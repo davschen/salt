@@ -20,7 +20,7 @@ export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
     if (req.method !== 'POST' && req.method !== 'DELETE')
       return json({ error: 'Method not allowed' }, 405);
-    const fan = ctx.userClaims?.sub;
+    const fan = ctx.userClaims?.id;
     const { creatorId, plan, returnUrl } = await req.json().catch(() => ({}));
     if (!fan || typeof creatorId !== 'string') return json({ error: 'creatorId is required' }, 400);
     if (creatorId === fan) return json({ error: "You can't subscribe to yourself" }, 400);

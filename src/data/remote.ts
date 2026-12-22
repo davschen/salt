@@ -1,6 +1,7 @@
 import * as FileSystem from 'expo-file-system/legacy';
 
 import { db, must, myId } from './backend';
+import { errorText, logEvent } from './log';
 import { useMe } from './me';
 import type { NewRecipe } from './recipes';
 import { sortCooks } from './recipes';
@@ -205,9 +206,11 @@ export async function importSubstack(csv: string): Promise<ImportResult> {
 
 /** Each step's timing, read from the captions; nulls when it can't be. Never throws. */
 export async function readTiming(title: string, texts: string[]): Promise<(Timing | null)[]> {
-  const { data } = await db()
+  const { data, error } = await db()
     .functions.invoke<{ timing: (Timing | null)[] }>('timing', { body: { title, chapters: texts } })
-    .catch(() => ({ data: null }));
+    .catch((e: unknown) => ({ data: null, error: e }));
+  // Publishing goes on without it, so nobody would notice otherwise.
+  if (error) logEvent('error', 'timing', errorText(error));
   return data?.timing?.length === texts.length ? data.timing : texts.map(() => null);
 }
 

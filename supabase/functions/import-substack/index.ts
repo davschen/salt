@@ -15,7 +15,7 @@ const MAX_BYTES = 8 * 1024 * 1024;
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
     if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
-    const me = ctx.userClaims?.sub;
+    const me = ctx.userClaims?.id;
     if (!me) return json({ error: 'Sign in first' }, 401);
     const { csv } = (await req.json().catch(() => ({}))) as { csv?: string };
     if (typeof csv !== 'string' || !csv.trim()) return json({ error: 'Send the CSV as csv' }, 400);

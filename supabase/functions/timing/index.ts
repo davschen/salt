@@ -11,7 +11,7 @@ const json = (body: unknown, status = 200) => Response.json(body, { status });
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
     if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
-    if (!ctx.userClaims?.sub) return json({ error: 'Sign in first' }, 401);
+    if (!ctx.userClaims?.id) return json({ error: 'Sign in first' }, 401);
     const body = await req.json().catch(() => null);
     const texts: unknown = body?.chapters;
     if (!Array.isArray(texts) || texts.length > MAX_CHAPTERS)

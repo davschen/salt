@@ -23,7 +23,7 @@ const mux = muxReady
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
     if (req.method !== 'DELETE') return json({ error: 'Use DELETE' }, 405);
-    const me = ctx.userClaims?.sub;
+    const me = ctx.userClaims?.id;
     if (!me) return json({ error: 'Sign in first' }, 401);
 
     const { data: subs, error: subsError } = await admin
