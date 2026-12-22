@@ -1,10 +1,4 @@
 
-      at Object.log (src/features/calendar/calendar.test.tsx:126:13)
-
-PASS test/design-rules.test.ts
-PASS src/features/auth/sign-in-screen.test.tsx
-  ● Console
-
     console.warn
       DrawerLayoutAndroid is deprecated and will be removed in a future release. Use 'react-native-drawer-layout' instead. See https://reactnavigation.org/docs/drawer-layout/
 
@@ -23,8 +17,10 @@ PASS src/features/auth/sign-in-screen.test.tsx
           at Function.assign (<anonymous>)
       at assign (test/setup.ts:93:43)
       at Object.require (test/render.tsx:4:1)
-      at Object.require (src/features/auth/sign-in-screen.test.tsx:9:1)
+      at Object.require (src/features/home/home-screen.test.tsx:9:1)
 
+PASS src/features/create/library-gallery.test.tsx
+PASS src/lib/ingredients.test.ts
 PASS src/features/subscribe/subscribe-screen.test.tsx
   ● Console
 
@@ -48,11 +44,6 @@ PASS src/features/subscribe/subscribe-screen.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/subscribe/subscribe-screen.test.tsx:10:1)
 
-PASS src/lib/chapters.test.ts
-PASS supabase/functions/_shared/subscribers.test.ts
-PASS src/lib/use-clip.test.tsx
-PASS src/features/create/library-gallery.test.tsx
-PASS supabase/functions/_shared/notify.test.ts
 PASS src/features/creator/follow-flow.test.tsx
   ● Console
 
@@ -76,6 +67,10 @@ PASS src/features/creator/follow-flow.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/creator/follow-flow.test.tsx:9:1)
 
+PASS src/lib/chapters.test.ts
+PASS supabase/functions/_shared/subscribers.test.ts
+PASS src/lib/use-clip.test.tsx
+PASS supabase/functions/_shared/notify.test.ts
 PASS src/ui/primitives/paywall.test.tsx
   ● Console
 
@@ -158,11 +153,10 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
+PASS src/features/create/upload-status.test.tsx
 PASS supabase/functions/_shared/substack.test.ts
 PASS src/ui/primitives/button.test.tsx
 PASS src/ui/primitives/sheet.test.tsx
-PASS src/features/create/upload-status.test.tsx
-PASS src/lib/ingredients.test.ts
 PASS src/data/calendar.test.ts
   ● Console
 
@@ -176,25 +170,31 @@ PASS src/features/create/draft-upload.test.ts
 PASS src/data/linked.test.ts
 PASS supabase/functions/_shared/pricing.test.ts
 PASS src/ui/haptics.test.ts
-PASS src/data/recipes.test.ts
 PASS src/features/create/use-video-library.test.ts
+PASS src/data/recipes.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
 PASS src/ui/primitives/avatar.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
-PASS src/data/pending.test.ts
+PASS src/data/pending.test.ts (5.219 s)
   ● Console
 
     console.log
-      [salt:error] [upload] background upload failed: network
+      [salt:error] [upload] background: network
+
+      at log (src/data/log.ts:19:11)
+          at Generator.throw (<anonymous>)
+
+    console.log
+      [salt:error] [publish] background: offline
 
       at log (src/data/log.ts:19:11)
           at Generator.throw (<anonymous>)
 
 
 Test Suites: 41 passed, 41 total
-Tests:       383 passed, 383 total
+Tests:       418 passed, 418 total
 Snapshots:   0 total
-Time:        38.31 s
+Time:        39.766 s
 Ran all test suites.
