@@ -1,0 +1,40 @@
+chicken {'seconds': 59.0, 'cuts': [[2.75, 0.44], [30.75, 0.41], [33.25, 0.42], [46.25, 0.49], [48.25, 0.7], [50.75, 0.5], [52.75, 0.81], [53.75, 0.41], [54.75, 0.49], [57.25, 0.76]]}
+[opus @ 0x55840b3b7780] Error parsing Opus packet header.
+biscuit {'seconds': 42.007, 'cuts': [[1.25, 0.56], [3.25, 0.45], [4.75, 0.42], [6.75, 0.59], [9.25, 0.67], [10.75, 0.54], [12.25, 0.61], [15.25, 0.54], [17.25, 0.51], [19.25, 0.4], [20.75, 0.39], [22.75, 0.54], [27.25, 0.64], [28.25, 0.71], [29.75, 0.62], [30.75, 0.63], [32.25, 0.63], [34.25, 0.58], [36.25, 0.64], [38.25, 0.56]]}
+soup {'seconds': 47.0, 'cuts': [[0.75, 0.78], [4.25, 0.56], [7.25, 0.48], [8.75, 0.41], [11.25, 0.47], [14.75, 0.39], [22.75, 0.44], [26.25, 0.38], [31.25, 0.38]]}
+[opus @ 0x558833bacb00] Error parsing Opus packet header.
+onigiri {'seconds': 55.712, 'cuts': [[5.25, 0.33], [6.75, 0.57], [9.25, 0.34], [13.75, 0.53], [18.25, 0.48], [19.25, 0.3], [28.25, 0.49], [31.75, 0.38], [32.75, 0.48], [34.25, 0.51], [39.25, 0.38], [42.25, 0.44], [44.75, 0.44], [48.25, 0.44], [50.75, 0.46], [54.25, 0.45], [55.25, 0.37]]}
+[opus @ 0x5644e218ab00] Error parsing Opus packet header.
+curry {'seconds': 32.851, 'cuts': [[1.25, 0.7], [3.75, 0.53], [6.25, 0.38], [7.75, 0.31], [14.25, 0.34], [17.75, 0.89], [18.75, 0.86], [21.75, 0.75], [25.75, 0.65], [27.75, 0.46], [29.25, 0.51], [30.25, 0.74], [31.75, 0.76]]}
+lavash {'seconds': 47.8, 'cuts': []}
+[opus @ 0x561b95df0dc0] Error parsing Opus packet header.
+ugandan {'seconds': 72.007, 'cuts': [[4.75, 0.35], [11.75, 0.95], [14.75, 0.5], [23.75, 0.53], [32.25, 0.61], [34.75, 0.72], [39.25, 0.42], [49.25, 0.39], [64.25, 0.31], [67.75, 0.67]]}
+[opus @ 0x560139515780] Error parsing Opus packet header.
+applesauce {'seconds': 26.026, 'cuts': [[2.75, 0.51], [3.75, 0.64], [5.25, 0.73], [6.75, 0.61], [7.75, 0.47], [8.75, 0.59], [9.75, 0.5], [11.25, 0.46], [15.25, 0.68], [17.75, 0.67], [21.75, 0.55], [24.25, 0.58]]}
+[opus @ 0x564ca76b4180] Error parsing Opus packet header.
+mealprep {'seconds': 40.007, 'cuts': [[3.25, 0.57], [7.75, 0.74], [9.25, 0.69], [12.75, 0.82], [14.75, 0.97], [17.25, 0.63], [18.75, 0.33], [20.75, 0.55], [22.75, 0.58], [24.75, 0.64], [25.75, 0.31], [27.75, 0.77], [29.75, 0.64], [31.25, 0.46], [32.25, 0.73], [35.75, 0.67], [38.25, 0.33]]}
+[mjpeg @ 0x7fc2e801ebc0] Non full-range YUV is non-standard, set strict_std_compliance to at most unofficial to use it.
+[mjpeg @ 0x564ce9d38e00] ff_frame_thread_encoder_init failed
+[vost#0:0/mjpeg @ 0x564ce9d7f840] [enc:mjpeg @ 0x564ce9e5c180] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.
+[vf#0:0 @ 0x564ce9d391c0] Error sending frames to consumers: Invalid argument
+[vf#0:0 @ 0x564ce9d391c0] Task finished with error code: -22 (Invalid argument)
+[vf#0:0 @ 0x564ce9d391c0] Terminating thread with return code -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x564ce9d7f840] [enc:mjpeg @ 0x564ce9e5c180] Could not open encoder before EOF
+[vost#0:0/mjpeg @ 0x564ce9d7f840] Task finished with error code: -22 (Invalid argument)
+[vost#0:0/mjpeg @ 0x564ce9d7f840] Terminating thread with return code -22 (Invalid argument)
+[out#0/image2 @ 0x564ce9d72900] Nothing was written into output file, because at least one of its streams received no packets.
+Traceback (most recent call last):
+  File "/home/runner/work/salt/salt/scripts/split/look.py", line 14, in <module>
+    grid(path, f"{out}/{name}-{n // 40}.jpg", n * 0.5, 0.5, 40, 10, 150)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/salt/salt/scripts/split/videos.py", line 94, in grid
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(times_from), "-i", path, "-vf",
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"fps={1 / every}:round=up,scale={width}:-2,{label},tile={columns}x{rows}", "-frames:v", "1",
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    "-q:v", "5", out], check=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['ffmpeg', '-v', 'error', '-y', '-ss', '40.0', '-i', '/tmp/videos/mealprep.mp4', '-vf', "fps=2.0:round=up,scale=150:-2,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='%{eif\\:trunc(t+40.0)\\:d}.%{eif\\:mod(trunc((t+40.0)*10+0.5)\\,10)\\:d}':x=4:y=4:fontsize=20:fontcolor=white:box=1:boxcolor=black@0.8:boxborderw=4,tile=10x4", '-frames:v', '1', '-q:v', '5', '/tmp/out/mealprep-2.jpg']' returned non-zero exit status 234.
