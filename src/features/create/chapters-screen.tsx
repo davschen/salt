@@ -8,6 +8,7 @@ import {
   Platform,
   Pressable,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,6 +32,9 @@ import { FRAME_STEP, Filmstrip } from './filmstrip';
 import { PreparingSkeleton, UploadBar } from './upload-status';
 import { useFrames } from './use-frames';
 
+/** The video card's least height while describing, as a share of the screen's. */
+const DESCRIBE_VIDEO = 0.26;
+
 /**
  * New recipe, step 2: one pass through the video. Split cuts a new chapter at the playhead and
  * opens the description for the chapter you just watched. Next stays disabled until every
@@ -39,6 +43,7 @@ import { useFrames } from './use-frames';
 export function ChaptersScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const draft = useDraft();
   const clip = useClip(draft.clip);
   const { frames, note: framesNote } = useFrames(clip.player, clip.duration, FRAME_STEP);
@@ -118,7 +123,11 @@ export function ChaptersScreen() {
           accessibilityLabel="Play or pause"
           onPress={clip.toggle}
           className={editing === null ? 'flex-1' : 'mb-4 flex-1 items-center'}
-          style={editing === null ? undefined : { marginTop: insets.top + 64 }}>
+          style={
+            editing === null
+              ? undefined
+              : { marginTop: insets.top + 12, minHeight: height * DESCRIBE_VIDEO }
+          }>
           <View
             className={
               editing === null
@@ -232,10 +241,21 @@ export function ChaptersScreen() {
             </View>
           </View>
         ) : (
-          <View className="gap-2 bg-background px-5 pb-3">
-            <Text variant="label" tone="muted">
-              {list[editing].name}
-            </Text>
+          // Gives way to the video: past the room left, each field scrolls inside itself (and
+          // follows the cursor) instead of growing.
+          <View className="shrink gap-2 bg-background px-5 pb-3">
+            <View className="flex-row items-center justify-between gap-3">
+              <Text variant="label" tone="muted">
+                {list[editing].name}
+              </Text>
+              {editing === 0 ? (
+                <Checkbox
+                  label="Video has an introduction"
+                  checked={draft.intro}
+                  onChange={draft.setIntro}
+                />
+              ) : null}
+            </View>
             <TextInput
               autoFocus
               multiline
@@ -244,7 +264,7 @@ export function ChaptersScreen() {
               placeholder={askFor(list[editing])}
               placeholderTextColor={placeholder}
               // As big as the step text in cook-along mode.
-              className="min-h-18 font-heading text-heading text-text"
+              className="max-h-30 min-h-15 shrink font-heading text-heading text-text"
             />
             {list[editing].name === 'Intro' ? null : (
               <TextInput
@@ -253,16 +273,9 @@ export function ChaptersScreen() {
                 onChangeText={(v) => draft.listIngredients(list[editing].start, v)}
                 placeholder="Ingredients for this step, one per line (optional)"
                 placeholderTextColor={placeholder}
-                className="min-h-11 border-t border-background-subtle pt-2 font-body text-body text-text"
+                className="min-h-11 shrink border-t border-background-subtle pt-2 font-body text-body text-text"
               />
             )}
-            {editing === 0 ? (
-              <Checkbox
-                label="Video has an introduction"
-                checked={draft.intro}
-                onChange={draft.setIntro}
-              />
-            ) : null}
             <View className="flex-row items-center gap-2">
               <Text variant="caption" tone="subtle" className="flex-1 tabular-nums">
                 {timecode(clip.time)} / {timecode(clip.duration)}

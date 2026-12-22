@@ -40,3 +40,18 @@ test('create: split, then describe with the video playing', async ({ page }, inf
   await page.getByRole('button', { name: 'Step 1' }).click();
   await check(page, info, 'create-chapters-split', errors, { background: false });
 });
+
+test('create: long text scrolls and the video keeps its height', async ({ page }, info) => {
+  const errors = await open(page, '/gallery');
+  await page.setViewportSize({ width: 390, height: 540 }); // the room a keyboard leaves
+  await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
+  await page.getByRole('button', { name: 'Describe Intro' }).click();
+  await page.getByRole('checkbox', { name: 'Video has an introduction' }).click();
+  await page
+    .getByPlaceholder('Ingredients for this step, one per line (optional)')
+    .fill('1 shrimp\n2 pasta\neel, 4\nsalt\npepper\noil\nlemon\nbutter');
+  const video = await page.getByRole('button', { name: 'Play or pause' }).boundingBox();
+  expect(video!.height).toBeGreaterThanOrEqual(540 * 0.26 - 1);
+  await expect(page.getByRole('button', { name: 'Done' })).toBeInViewport({ ratio: 1 });
+  await check(page, info, 'create-describe-long', errors, { background: false });
+});
