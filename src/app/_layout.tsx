@@ -12,7 +12,7 @@ import { useCSSVariable, useUniwind } from 'uniwind';
 
 import { FollowFlow } from '@/features/creator';
 import { CalendarFlow } from '@/features/calendar';
-import { CookAlarm } from '@/features/cook';
+import { CookAlarm, CookNotices } from '@/features/cook';
 import { CommentsFlow, EditFlow } from '@/features/recipe';
 import { DataProvider } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
@@ -113,6 +113,7 @@ export default function RootLayout() {
           <EditFlow />
           <FollowFlow />
           <CookAlarm />
+          <CookNotices />
           <ToastHost above={TAB_BAR_CLEARANCE} />
         </ThemeProvider>
       </DataProvider>

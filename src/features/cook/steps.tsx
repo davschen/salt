@@ -207,7 +207,15 @@ export function Steps({
   const start = () => {
     setEnlarged(false);
     front.pause();
-    startTimer(recipe.id, at, round, timing!.label, wait * 1000);
+    const of = { step: at, round, label: timing!.label };
+    startTimer(recipe.id, {
+      ...of,
+      ms: wait * 1000,
+      notice: {
+        title: doneLine(of, chapters),
+        body: `${recipe.title}, ${steps[step].name.toLowerCase()}`,
+      },
+    });
   };
   // It's time: the video is back, to look at while you do the next round.
   const wasRang = useRef(rang);

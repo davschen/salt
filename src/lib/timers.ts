@@ -33,16 +33,13 @@ const change = (recipeId: string, timerId: string, to: (t: CookTimer) => CookTim
 /** Starts the wait after a step's current repeat, from now: not from when the last one ended. */
 export function startTimer(
   recipeId: string,
-  step: number,
-  round: number,
-  label: string,
-  ms: number,
+  { ms, ...of }: Pick<CookTimer, 'step' | 'round' | 'label' | 'notice'> & { ms: number },
 ) {
   const timer: CookTimer = {
-    id: `${step}-${round}`,
-    ...{ step, round, label, total: ms, endsAt: Date.now() + ms },
+    id: `${of.step}-${of.round}`,
+    ...{ ...of, total: ms, endsAt: Date.now() + ms },
   };
-  updateCook(recipeId, (c) => ({ timers: [...c.timers.filter((t) => t.step !== step), timer] }));
+  updateCook(recipeId, (c) => ({ timers: [...c.timers.filter((t) => t.step !== of.step), timer] }));
 }
 
 export const pauseTimer = (recipeId: string, id: string) =>
@@ -149,7 +146,10 @@ export function timeLeft(t: CookTimer, now: number): string {
 }
 
 /** What to do when a timer's done: "Time for fold 3", or "Pasta's done" after the last. */
-export function doneLine(t: CookTimer, chapters: Chapter[]): string {
+export function doneLine(
+  t: Pick<CookTimer, 'step' | 'round' | 'label'>,
+  chapters: Chapter[],
+): string {
   const timing = chapters[t.step]?.timing;
   return timing && t.round + 1 < repeats(timing)
     ? `Time for ${timing.verb.toLowerCase()} ${t.round + 2}`

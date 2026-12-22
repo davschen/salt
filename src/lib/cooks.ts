@@ -20,6 +20,8 @@ export type CookTimer = {
   endsAt: number;
   /** Paused, with this much left (ms); `endsAt` means nothing until it goes on. */
   paused?: number;
+  /** What the phone's notification says when it ends. */
+  notice: { title: string; body: string };
   /** It rang, and someone tapped it. */
   heard?: true;
 };

@@ -2,13 +2,14 @@ import * as ImagePicker from 'expo-image-picker';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
 import { Camera } from 'lucide-react-native';
-import { useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMarkCooked, useMe, type Recipe } from '@/data';
 import { chapters } from '@/lib/chapters';
 import { forgetCook, updateCook, useCooking, withItem } from '@/lib/cooks';
+import { useCookJump } from '@/lib/open-cook';
 import { hearTimers } from '@/lib/timers';
 import { Button, OnVideo, Text } from '@/ui';
 
@@ -27,7 +28,10 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const markCooked = useMarkCooked();
   const name = useMe((m) => m.name);
   const cooking = useCooking(recipe.id);
-  const [view, setView] = useState<'overview' | 'steps' | 'done'>('overview');
+  // Sent here for one step (a notification, the bar): straight to it, not the Overview.
+  const [view, setView] = useState<'overview' | 'steps' | 'done'>(() =>
+    useCookJump.getState().to?.recipeId === recipe.id ? 'steps' : 'overview',
+  );
   // Hands are messy: the screen stays on while cooking.
   useKeepAwake();
 
@@ -52,6 +56,26 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     keep(() => ({ step: steps[step].index }));
     setView('steps');
   };
+
+  /** To a step from outside the player: on the steps it crossfades there, else it opens them. */
+  const jump = (position: number) => {
+    const step = steps.findIndex((s) => s.index === position);
+    if (step < 0) return;
+    if (view === 'steps') player.current?.go(step);
+    else goTo(step);
+  };
+  const asked = useEffectEvent(() => {
+    const { to } = useCookJump.getState();
+    if (to?.recipeId !== recipe.id) return;
+    useCookJump.setState({ to: null });
+    setSheet(false);
+    jump(to.step);
+  });
+  useEffect(() => {
+    // Opened for a step: the player starts on it already.
+    if (useCookJump.getState().to) useCookJump.setState({ to: null });
+    return useCookJump.subscribe(() => asked());
+  }, []);
 
   const finish = (photo: boolean) => {
     // Only now is the cook over: Done can still go back to the steps.
@@ -130,9 +154,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
         onClose={() => setSheet(false)}
         onStep={(position) => {
           setSheet(false);
-          const step = steps.findIndex((s) => s.index === position);
-          if (view === 'steps') player.current?.go(step);
-          else goTo(step);
+          jump(position);
         }}
       />
     </>

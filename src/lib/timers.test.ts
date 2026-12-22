@@ -31,28 +31,41 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
+const start = (round: number, ms: number) =>
+  startTimer('r', {
+    step: 2,
+    round,
+    label: 'Dough',
+    notice: { title: '', body: '' },
+    ms,
+  });
+
 describe('a timer', () => {
   it('counts from its end time, so time away is counted too', () => {
-    startTimer('r', 2, 0, 'Dough', 45 * MIN);
+    start(0, 45 * MIN);
     expect(timer()).toMatchObject({ step: 2, round: 0, endsAt: NOW + 45 * MIN });
     jest.setSystemTime(NOW + 30 * MIN);
     expect(left(timer(), Date.now())).toBe(15 * MIN);
   });
 
   it('pauses, takes a minute more, and goes on', () => {
-    startTimer('r', 2, 0, 'Dough', 10 * MIN);
+    start(0, 10 * MIN);
     jest.setSystemTime(NOW + 4 * MIN);
     pauseTimer('r', timer().id);
     jest.setSystemTime(NOW + 60 * MIN);
     addMinute('r', timer().id);
     expect(left(timer(), Date.now())).toBe(7 * MIN);
     resumeTimer('r', timer().id);
-    expect(timer()).toMatchObject({ endsAt: NOW + 67 * MIN, total: 11 * MIN });
+    expect(timer()).toMatchObject({
+      endsAt: NOW + 67 * MIN,
+      notice: { title: '', body: '' },
+      total: 11 * MIN,
+    });
     expect(timer().paused).toBeUndefined();
   });
 
   it('stops ringing once tapped, and +1 min from zero starts it again', () => {
-    startTimer('r', 2, 0, 'Dough', MIN);
+    start(0, MIN);
     jest.setSystemTime(NOW + 5 * MIN);
     hearTimers();
     expect(timer().heard).toBe(true);
@@ -63,7 +76,15 @@ describe('a timer', () => {
 
   it('shows a countdown under an hour, and when it’s ready before that', () => {
     const t = (ms: number): CookTimer => ({
-      ...{ id: '', step: 1, round: 0, label: 'Dough', total: ms, endsAt: NOW + ms },
+      ...{
+        id: '',
+        step: 1,
+        round: 0,
+        label: 'Dough',
+        notice: { title: '', body: '' },
+        total: ms,
+        endsAt: NOW + ms,
+      },
     });
     expect(timeLeft(t(4 * MIN + 10_000), NOW)).toBe('4:10');
     expect(timeLeft(t(-5000), NOW)).toBe('0:00');
@@ -92,7 +113,7 @@ describe('the focaccia, steps in order', () => {
 
   it('counts four folds, then the step is finished', () => {
     for (const n of [1, 2, 3, 4]) {
-      startTimer('r', 2, n - 1, 'Dough', MIN);
+      start(n - 1, MIN);
       expect(doneLine(timer(), chapters)).toBe(n < 4 ? `Time for fold ${n + 1}` : 'Dough’s done');
       finishRound('r', 2, 4);
       expect(cook()).toMatchObject({ rounds: { 2: n }, timers: [], finished: n < 4 ? [] : [2] });

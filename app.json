@@ -18,6 +18,7 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -44,6 +45,7 @@
           "granularPermissions": ["video"]
         }
       ],
+      "expo-notifications",
       [
         "expo-audio",
         {

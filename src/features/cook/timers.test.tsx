@@ -94,7 +94,15 @@ it('plays the focaccia from start to finish', async () => {
 
 describe('several timers', () => {
   const timer = (step: number, label: string, ms: number): CookTimer => ({
-    ...{ id: `${step}-0`, step, round: 0, label, total: ms, endsAt: Date.now() + ms },
+    ...{
+      id: `${step}-0`,
+      step,
+      round: 0,
+      label,
+      notice: { title: '', body: '' },
+      total: ms,
+      endsAt: Date.now() + ms,
+    },
   });
   const start = async (timers: CookTimer[]) => {
     useCookStore.setState({

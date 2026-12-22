@@ -20,6 +20,42 @@ jest.mock('expo-audio', () => ({
   setAudioModeAsync: jest.fn(async () => {}),
   createAudioPlayer: jest.fn(() => ({ play: jest.fn(), pause: jest.fn(), remove: jest.fn() })),
 }));
+// The phone's own notifications: a list of what's waiting (`scheduled`), and the last one tapped.
+jest.mock('expo-notifications', () => {
+  const { useSyncExternalStore } = jest.requireActual('react');
+  const scheduled = new Map<string, { identifier: string }>();
+  const heard = new Set<() => void>();
+  let last: unknown = null;
+  const tap = (response: unknown) => {
+    last = response;
+    heard.forEach((f) => f());
+  };
+  return {
+    scheduled,
+    tap,
+    setNotificationHandler: jest.fn(),
+    setNotificationChannelAsync: jest.fn(async () => {}),
+    getPermissionsAsync: jest.fn(async () => ({ status: 'granted', granted: true })),
+    requestPermissionsAsync: jest.fn(async () => ({ status: 'granted', granted: true })),
+    getAllScheduledNotificationsAsync: jest.fn(async () => [...scheduled.values()]),
+    scheduleNotificationAsync: jest.fn(async (n: { identifier: string }) => {
+      scheduled.set(n.identifier, n);
+    }),
+    cancelScheduledNotificationAsync: jest.fn(async (id: string) => scheduled.delete(id)),
+    clearLastNotificationResponse: () => tap(null),
+    useLastNotificationResponse: () =>
+      useSyncExternalStore(
+        (f: () => void) => {
+          heard.add(f);
+          return () => heard.delete(f);
+        },
+        () => last,
+      ),
+    PermissionStatus: { UNDETERMINED: 'undetermined' },
+    AndroidImportance: { MAX: 5 },
+    SchedulableTriggerInputTypes: { DATE: 'date' },
+  };
+});
 jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })),
 }));
