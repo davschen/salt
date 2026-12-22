@@ -40,7 +40,11 @@ test('cook: timers, from starting one to it being done', async ({ page }, info) 
   await page.getByRole('button', { name: 'Start 45 min' }).click();
   await expect(page.getByText('While you wait')).toBeVisible();
   await shot('timer-running');
+  // Full width, less the screen's padding, as a timer and as a video.
+  const card = page.getByTestId('cook-card');
+  expect((await card.boundingBox())?.width).toBe(page.viewportSize()!.width - 40);
   await page.getByRole('button', { name: 'Show the video' }).click();
+  expect((await card.boundingBox())?.width).toBe(page.viewportSize()!.width - 40);
   await shot('timer-video');
   await page.getByRole('button', { name: /^Dough, / }).click();
   await expect(page.getByRole('button', { name: 'Show the video' })).toBeVisible();
@@ -65,6 +69,23 @@ test('cook: timers, from starting one to it being done', async ({ page }, info) 
   await page.getByRole('button', { name: 'Go to step 1' }).click();
   await expect(page.getByText('Reference from video')).toBeVisible();
   await shot('timer-done');
+});
+
+test('cook: a long wait says when it is ready', async ({ page }, info) => {
+  await page.clock.install({ time: new Date('2026-12-22T10:00:00') });
+  const errors = await open(page, '/');
+  await page.evaluate((at) => {
+    const t = { id: '3-0', step: 3, round: 0, label: 'Dough', total: 4_500_000 };
+    const timer = { ...t, endsAt: at + 4_200_000, notice: { title: '', body: '' } };
+    const cook = { step: 3, rounds: {}, serves: 8, finished: [1, 2], timers: [timer], at };
+    const state = { cooks: { 'r-focaccia': { ...cook, readyAt: null } } };
+    localStorage.setItem('salt.cooks', JSON.stringify({ state, version: 0 }));
+  }, new Date('2026-12-22T10:00:00').getTime());
+  await page.goto('/cook/r-focaccia');
+  await page.waitForTimeout(1200);
+  await page.getByRole('button', { name: 'Back to timer' }).click();
+  await page.waitForTimeout(700);
+  await check(page, info, 'timer-long', errors, { background: false });
 });
 
 test('cook: the Continue bar on the main pages', async ({ page }, info) => {

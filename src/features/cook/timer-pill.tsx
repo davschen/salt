@@ -40,8 +40,39 @@ export function useTimerColors(ms: number, resting = '--color-secondary') {
 
 const SIZE = 26;
 const STROKE = 2.5;
-const R = (SIZE - STROKE) / 2;
-const ROUND = 2 * Math.PI * R;
+
+/** How much of a timer is left, 1 to 0. */
+export const partLeft = (timer: CookTimer, now: number) =>
+  Math.max(0, Math.min(1, left(timer, now) / Math.max(1, timer.total)));
+
+/** A ring that empties, clockwise from the top. */
+export function Progress({
+  size,
+  stroke,
+  part,
+  ink,
+}: {
+  size: number;
+  stroke: number;
+  part: number;
+  ink: string;
+}) {
+  const r = (size - stroke) / 2;
+  const round = 2 * Math.PI * r;
+  const circle = { cx: size / 2, cy: size / 2, r, stroke: ink, strokeWidth: stroke, fill: 'none' };
+  return (
+    <Svg width={size} height={size}>
+      <Circle {...circle} strokeOpacity={0.2} />
+      <Circle
+        {...circle}
+        strokeDasharray={`${round * part} ${round}`}
+        // A round end would still show as a dot with nothing left.
+        strokeLinecap={part > 0 ? 'round' : 'butt'}
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
+      />
+    </Svg>
+  );
+}
 
 /** The ring that empties as the time goes, a clock inside; it wiggles in the last minute. */
 export function Ring({ timer, now, ink }: { timer: CookTimer; now: number; ink: string }) {
@@ -62,7 +93,6 @@ export function Ring({ timer, now, ink }: { timer: CookTimer; now: number; ink: 
       turn.setValue(0);
     };
   }, [wiggles, turn]);
-  const part = Math.max(0, Math.min(1, ms / Math.max(1, timer.total)));
   return (
     <Animated.View
       style={{
@@ -72,18 +102,7 @@ export function Ring({ timer, now, ink }: { timer: CookTimer; now: number; ink: 
           { rotate: turn.interpolate({ inputRange: [-1, 1], outputRange: ['-14deg', '14deg'] }) },
         ],
       }}>
-      <Svg width={SIZE} height={SIZE}>
-        <Circle
-          {...{ cx: SIZE / 2, cy: SIZE / 2, r: R, stroke: ink, strokeWidth: STROKE, fill: 'none' }}
-          strokeOpacity={0.25}
-        />
-        <Circle
-          {...{ cx: SIZE / 2, cy: SIZE / 2, r: R, stroke: ink, strokeWidth: STROKE, fill: 'none' }}
-          strokeDasharray={`${ROUND * part} ${ROUND}`}
-          strokeLinecap="round"
-          transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
-        />
-      </Svg>
+      <Progress size={SIZE} stroke={STROKE} part={partLeft(timer, now)} ink={ink} />
       <View className="absolute inset-0 items-center justify-center">
         <TimerIcon size={14} color={ink} strokeWidth={2.25} />
       </View>

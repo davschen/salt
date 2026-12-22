@@ -95,6 +95,8 @@ function Looping({
   return (
     <>
       <VideoView
+        // No Live Text button over a paused frame (iOS).
+        allowsVideoFrameAnalysis={false}
         player={player}
         style={{ position: 'absolute', inset: 0 }}
         contentFit="cover"

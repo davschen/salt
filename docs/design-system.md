@@ -261,6 +261,9 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
   `src/lib/timers.ts`).
 - The clock icon wiggles in the last minute and the pill pulses at zero until tapped; with
   reduced motion only the colour changes.
+- The full-size timer is a square card on `surface`, as wide as the video it stands in for (the
+  screen less 20 either side): an 8-thick ring that empties, its label, the time in `display` and
+  when it's ready inside; under it the small video (left), Pause (middle), +1 min (right).
 - Under an hour a timer counts down ("4:10"); longer, it says when it's ready ("3:45 PM").
 
 ### 11. Icon sizes (four, no others)

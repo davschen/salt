@@ -146,6 +146,8 @@ export function DetailsScreen() {
           <View className="aspect-[9/16] w-[44%] overflow-hidden rounded-lg bg-secondary">
             {clip.player ? (
               <VideoView
+                // No Live Text button over a paused frame (iOS).
+                allowsVideoFrameAnalysis={false}
                 player={clip.player}
                 style={{ flex: 1 }}
                 contentFit="cover"

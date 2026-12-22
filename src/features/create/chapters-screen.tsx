@@ -263,6 +263,8 @@ export function ChaptersScreen() {
             video={
               clip.player ? (
                 <VideoView
+                  // No Live Text button over a paused frame (iOS).
+                  allowsVideoFrameAnalysis={false}
                   player={clip.player}
                   style={{ flex: 1 }}
                   contentFit="cover"

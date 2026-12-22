@@ -1,8 +1,17 @@
 import { VideoView } from 'expo-video';
-import { ChevronRight, Pause, Play, Timer, Volume2, VolumeX, X } from 'lucide-react-native';
+import {
+  ChevronRight,
+  Maximize2,
+  Pause,
+  Play,
+  Timer,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from 'react';
-import { Animated, Pressable, ScrollView, View } from 'react-native';
+import { Animated, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
@@ -12,6 +21,7 @@ import type { Cooking, CookTimer } from '@/lib/cooks';
 import { amount } from '@/lib/ingredients';
 import {
   addMinute,
+  clock,
   finishRound,
   doneLine,
   hearTimers,
@@ -40,7 +50,7 @@ import {
   useReducedMotion,
 } from '@/ui';
 
-import { DoneBanner, TimerPill, useNow, useTimerColors } from './timer-pill';
+import { DoneBanner, partLeft, Progress, TimerPill, useNow, useTimerColors } from './timer-pill';
 
 /** The video's two players take turns, so a step change can crossfade between them. */
 type Slot = 'a' | 'b';
@@ -87,6 +97,8 @@ export function Steps({
   onClose: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  // The video or timer card: the screen's width, less 20 either side.
+  const card = useWindowDimensions().width - 40;
   const lastStep = steps.length - 1;
   const [step, setStep] = useState(initial);
   const rangeOf = (i: number): [number, number] => [steps[i].start, steps[i].end];
@@ -237,6 +249,8 @@ export function Steps({
   const video = (clip: typeof clipA) =>
     clip.player ? (
       <VideoView
+        // No Live Text button over a paused frame (iOS).
+        allowsVideoFrameAnalysis={false}
         player={clip.player}
         style={{ flex: 1 }}
         contentFit="cover"
@@ -259,12 +273,16 @@ export function Steps({
       </View>
 
       <View
-        className={`mx-5 mt-4 overflow-hidden rounded-lg bg-secondary ${small ? 'aspect-[4/3]' : 'aspect-[4/5]'}`}>
+        testID="cook-card"
+        // Sized outright: from an aspect ratio alone, iOS made it narrower than the screen's padding.
+        style={{ width: card, height: small ? card : card * 1.25 }}
+        className="mt-4 self-center overflow-hidden rounded-lg bg-secondary">
         {small && timer ? (
           <WaitPanel
             recipeId={recipe.id}
             timer={timer}
             now={now}
+            size={card}
             title={
               rounds.length > 1 ? `${timing?.verb} ${round + 1} of ${rounds.length}` : timer.label
             }
@@ -273,7 +291,7 @@ export function Steps({
         <View
           className={
             small
-              ? 'absolute top-3 right-3 h-20 w-16 overflow-hidden rounded-sm'
+              ? 'absolute bottom-4 left-4 h-15 w-12 overflow-hidden rounded-sm'
               : 'absolute inset-0'
           }>
           {/* Tap to pause or play. */}
@@ -299,6 +317,11 @@ export function Steps({
           </Pressable>
           <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
             <PlayBadge visible={!front.playing && !small} />
+            {small ? (
+              <View className="h-7 w-7 items-center justify-center rounded-full bg-scrim/40">
+                <Icon icon={Maximize2} size={16} />
+              </View>
+            ) : null}
           </View>
         </View>
         {small ? null : (
@@ -564,41 +587,50 @@ function Pills({
   );
 }
 
-/** Where the video was, while the step waits: the countdown, or when it'll be ready. */
+/** A square card where the video was, while the step waits: a ring that empties around the time. */
 function WaitPanel({
   recipeId,
   timer,
   now,
+  size,
   title,
 }: {
   recipeId: string;
   timer: CookTimer;
   now: number;
+  /** The card's side. */
+  size: number;
   title: string;
 }) {
   const ms = left(timer, now);
-  const { fill, ink } = useTimerColors(ms);
+  const { fill, ink } = useTimerColors(ms, '--color-surface');
   const paused = timer.paused !== undefined;
   const long = ms >= 3_600_000 && !paused;
+  // What's left of the card above the row of controls (60 high, 16 around, 12 between).
+  const ring = size - 60 - 16 * 2 - 12;
   return (
-    <View className="flex-1 justify-between p-4" style={{ backgroundColor: fill }}>
-      <Text variant="label" style={{ color: ink }} className="pr-20">
-        {title}
-      </Text>
-      <View>
-        {long ? (
-          <Text variant="label" style={{ color: ink }}>
-            Ready at
-          </Text>
-        ) : null}
-        <Text variant="display" className="tabular-nums" style={{ color: ink }}>
+    <View className="flex-1 items-center justify-between p-4" style={{ backgroundColor: fill }}>
+      <View className="items-center justify-center" style={{ width: ring, height: ring }}>
+        <View className="absolute inset-0">
+          <Progress size={ring} stroke={8} part={partLeft(timer, now)} ink={ink} />
+        </View>
+        <Text variant="label" numberOfLines={1} style={{ color: ink }}>
+          {long ? 'Ready at' : title}
+        </Text>
+        <Text variant="display" className="mt-2 mb-1 tabular-nums" style={{ color: ink }}>
           {timeLeft(timer, now)}
         </Text>
-        {long ? (
-          <Text variant="label" style={{ color: ink }}>{`${duration(ms / 1000)} left`}</Text>
-        ) : null}
+        <Text variant="caption" numberOfLines={1} style={{ color: ink }}>
+          {paused
+            ? 'Paused'
+            : long
+              ? `${title}, ${duration(ms / 1000)} left`
+              : `Ready at ${clock(timer.endsAt)}`}
+        </Text>
       </View>
-      <View className="flex-row gap-2">
+      {/* The small video sits bottom left; the same width on the right keeps Pause in the middle. */}
+      <View className="h-15 w-full flex-row items-center">
+        <View className="flex-1" />
         <Button
           size="sm"
           variant="secondary"
@@ -606,12 +638,14 @@ function WaitPanel({
           label={paused ? 'Resume' : 'Pause'}
           onPress={() => (paused ? resumeTimer : pauseTimer)(recipeId, timer.id)}
         />
-        <Button
-          size="sm"
-          variant="secondary"
-          label="+1 min"
-          onPress={() => addMinute(recipeId, timer.id)}
-        />
+        <View className="flex-1 items-end">
+          <Button
+            size="sm"
+            variant="secondary"
+            label="+1 min"
+            onPress={() => addMinute(recipeId, timer.id)}
+          />
+        </View>
       </View>
     </View>
   );

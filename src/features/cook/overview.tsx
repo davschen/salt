@@ -298,6 +298,8 @@ function Hero({ recipe, introEnd }: { recipe: Recipe; introEnd: number }) {
       <View className="aspect-square w-full overflow-hidden bg-secondary">
         {clip.player ? (
           <VideoView
+            // No Live Text button over a paused frame (iOS).
+            allowsVideoFrameAnalysis={false}
             player={clip.player}
             style={{ flex: 1 }}
             contentFit="cover"
