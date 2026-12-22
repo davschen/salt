@@ -101,7 +101,7 @@ export function Filmstrip({
                   variant="badge"
                   tone={on ? 'text' : 'subtle'}
                   numberOfLines={1}
-                  className="mb-1 pl-1.5">
+                  className="absolute inset-x-0 top-0 pl-1.5">
                   {c.name}
                 </Text>
                 <Pressable
@@ -112,7 +112,8 @@ export function Filmstrip({
                     if (dragged) setDragged(false);
                     else onSelect(k);
                   }}
-                  className="h-12 overflow-hidden rounded-sm bg-secondary">
+                  // Pinned to the bottom like the track and playhead, so all three share their edges.
+                  className="absolute inset-x-0 bottom-0 h-12 overflow-hidden rounded-sm bg-secondary">
                   {stills
                     .filter((f) => f.time + FRAME_STEP > c.start && f.time < c.end)
                     .map((f) => (
@@ -151,7 +152,7 @@ export function Filmstrip({
         </View>
         <View
           pointerEvents="none"
-          className="absolute top-3 bottom-0 w-0.5 rounded-full bg-text"
+          className="absolute bottom-0 h-12 w-0.5 rounded-full bg-text"
           style={{ left: width / 2 - 1 }}
         />
       </View>
