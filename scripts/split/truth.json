@@ -66,5 +66,27 @@
     [0, "Fry the garlic in olive oil."],
     [13.5, "Add the chopped tomatoes."],
     [21.5, "Add the herbs and spices and cook it down."],
-    [48.25, "Stir in the cheese."]]}
+    [48.25, "Stir in the cheese."]]},
+  "hollandaise": {"title": "One-minute hollandaise", "steps": [
+    [92.75, "Put an egg yolk, a little water, lemon juice and salt in the blender cup."],
+    [99.75, "Melt the butter until it's hot and pour it into a jug."],
+    [110.75, "Run the hand blender and drizzle in the hot butter until thick."],
+    [124.75, "Serve at once over asparagus or poached eggs."]]},
+  "berrycake": {"title": "Easy berry cake with lemon whipped cream", "steps": [
+    [16, "Grease and flour a cake pan."],
+    [20, "Beat the butter and sugar until fluffy, then add the eggs and vanilla."],
+    [47.75, "Mix in the flour, baking powder and salt, then the milk."],
+    [65.5, "Fold in the berries by hand."],
+    [77.5, "Spread it in the pan, sprinkle with sugar, and bake at 350 F for 35 to 45 minutes. Cool on a rack."],
+    [100, "Whip the cream with lemon zest, lemon juice and sugar."],
+    [118.75, "Slice and serve with the cream and more berries."]]},
+  "tortilla": {"title": "Spanish potato tortilla", "steps": [
+    [16, "Peel the potatoes and cut them into small pieces."],
+    [47.75, "Fry the potatoes in plenty of oil until soft."],
+    [75.75, "Lift them out and drain them."],
+    [83.75, "Crack the eggs into a bowl and beat them."],
+    [104.75, "Stir the potatoes into the eggs."],
+    [116.75, "Pour it all into the hot pan and let it set."],
+    [126.75, "Cover with a plate, flip, and slide it back to cook the other side."],
+    [149.5, "Turn it out onto a plate."]]}
 }

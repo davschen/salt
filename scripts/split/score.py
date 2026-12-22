@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ["OUT"]
 TRUTH = json.load(open(os.path.join(HERE, "truth.json")))
 RUNS = json.load(open(os.path.join(HERE, "score.json")))
-DEMOS = list(VIDEOS)[:6]
+DEMOS, SHORT, LONG = list(VIDEOS)[:6], list(VIDEOS)[6:12], list(VIDEOS)[12:]
 CLOSE = 2.0
 
 
@@ -75,7 +75,7 @@ for run in RUNS["runs"]:
         for x in ok:
             print(f"{x['video']:<11}{x['hits']}/{x['cuts']}  steps {len(x['found'])} of {len(x['truth'])}  "
                   f"real {x['truth']}  found {x['found']}")
-        for label, group in (("demos", DEMOS), ("others", [n for n in names if n not in DEMOS]), ("all", names)):
+        for label, group in (("demos", DEMOS), ("other short ones", SHORT), ("longer", LONG), ("all", names)):
             g = [x for x in ok if x["video"] in group]
             if g:
                 h, c = sum(x["hits"] for x in g), sum(x["cuts"] for x in g)
