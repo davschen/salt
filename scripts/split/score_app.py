@@ -24,4 +24,7 @@ if not os.path.exists("/tmp/prepared/all.json"):  # kept between runs by the wor
                      "words": [{"start": round(w.start, 2), "end": round(w.end, 2), "text": w.word.strip()} for c in cues for w in c.words]}
     json.dump(out, open("/tmp/prepared/all.json", "w"))
 out = json.load(open("/tmp/prepared/all.json"))
+os.makedirs("/tmp/videos", exist_ok=True)
+for name in VIDEOS:  # the pictures are kept between runs, not always the videos
+    fetch(name, "/tmp/videos")
 sys.exit(subprocess.run(["npx", "-y", "deno", "run", "-A", f"{HERE}/score_app.ts"]).returncode)

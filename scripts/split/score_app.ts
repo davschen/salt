@@ -2,6 +2,7 @@
 // Ingredients (ingredients.json: what goes in, by eye and ear, as patterns): how many of them were
 // found, and how many names match none.
 import { askAI, streamLines } from '../../supabase/functions/_shared/ai.ts';
+import { lookQuestion, readLook, type Seen } from '../../supabase/functions/_shared/look.ts';
 import { splitLines } from '../../supabase/functions/_shared/split-stream.ts';
 import { cuesFrom, type Cue, type Word } from '../../supabase/functions/_shared/split-video.ts';
 
@@ -29,7 +30,7 @@ Deno.writeTextFileSync(
   JSON.stringify(Object.fromEntries(Object.entries(videos).map(([n, v]) => [n, v.cues])), null, 1),
 );
 const goesIn: Record<string, string[]> = here('ingredients.json');
-const ROUNDS = 5;
+const ROUNDS = Number(Deno.env.get('ROUNDS') ?? 5);
 /** Names for what's being compared; `run` says what each does. */
 const WAYS = ['app'];
 
@@ -74,6 +75,35 @@ async function patiently<T>(go: () => Promise<T>): Promise<T> {
     }
 }
 
+/** What a video shows, from pictures big enough to read, as the phone sends them. */
+const looks = new Map<string, Promise<Seen[]>>();
+export const lookAt = (file: string, length: number) => {
+  if (!looks.has(file))
+    looks.set(
+      file,
+      (async () => {
+        const dir = await Deno.makeTempDir();
+        await new Deno.Command('ffmpeg', {
+          args: ['-v', 'error', '-i', file, '-t', String(length), '-vf']
+            .concat(["fps=1:round=up,scale='if(gt(iw,ih),850,-2)':'if(gt(iw,ih),-2,850)'"])
+            .concat(['-q:v', '6', `${dir}/%04d.jpg`]),
+        }).output();
+        const all = [...Deno.readDirSync(dir)]
+          .map((f) => f.name)
+          .sort()
+          .map((f, time) => ({ time, jpeg: base64(`${dir}/${f}`) }));
+        const parts = Array.from({ length: Math.ceil(all.length / 15) }, (_, i) =>
+          all.slice(i * 15, i * 15 + 15),
+        );
+        const seen = await Promise.all(
+          parts.map((p) => patiently(() => askAI(lookQuestion(p)).then(readLook))),
+        );
+        return seen.flat();
+      })(),
+    );
+  return looks.get(file)!;
+};
+
 async function run({ name, recipe, way }: (typeof jobs)[number]) {
   const v = videos[name];
   const real = truth[name].steps.map(([t]) => t);
@@ -81,8 +111,11 @@ async function run({ name, recipe, way }: (typeof jobs)[number]) {
     frames: v.frames
       .filter((_, i) => i % 2 === 0)
       .map(([time, path]) => ({ time, jpeg: base64(path) })),
-    ...{ length: v.length, leftover: [], cues: v.cues, title: recipe ? truth[name].title : '' },
-    written: recipe ? truth[name].steps.map(([, text]) => ({ text, ingredients: [] })) : [],
+    ...{ length: v.length, cues: v.cues, title: recipe ? truth[name].title : '' },
+    seen: await lookAt(`/tmp/videos/${name}.mp4`, v.length),
+    recipe: recipe
+      ? { text: truth[name].steps.map(([, text]) => text).join('\n'), ingredients: [] }
+      : null,
   };
   const got = await patiently(async () => {
     const began = Date.now();
@@ -113,7 +146,7 @@ async function run({ name, recipe, way }: (typeof jobs)[number]) {
     ...score(
       real,
       got.steps.map((s) => s.start),
-      recipe,
+      false,
     ),
     right: patterns.filter((g) => names.some((n) => g.test(n))).length,
     all: patterns.length,
@@ -157,4 +190,67 @@ for (const r of rows.filter((x) => x.way === 'none: app'))
   console.log(
     `${r.name}: ${r.hits}/${r.cuts} (${r.off}) real ${truth[r.name].steps.map(([t]) => t)} found ${r.steps.map((s) => s.start)}`,
   );
+// Silent videos with the recipe written on screen, read by eye.
+for (const { name, url, keep } of here('silent.json') as {
+  name: string;
+  url: string;
+  keep: number;
+}[]) {
+  const file = `/tmp/${name}.src`;
+  await new Deno.Command('curl', {
+    args: [
+      '-sSL',
+      '--retry',
+      '4',
+      '-A',
+      'salt-app-media/1.0 (https://github.com/davschen/salt)',
+      '-o',
+      file,
+      url,
+    ],
+  }).output();
+  const seen = await lookAt(file, keep);
+  console.log(`\n== ${name}\n${seen.map((l) => `  ${l.at} [${l.text}] ${l.shows}`).join('\n')}`);
+  const dir = await Deno.makeTempDir();
+  await new Deno.Command('ffmpeg', {
+    args: [
+      '-v',
+      'error',
+      '-i',
+      file,
+      '-t',
+      String(keep),
+      '-vf',
+      'fps=1:round=up,scale=200:-2',
+      `${dir}/%04d.jpg`,
+    ],
+  }).output();
+  const frames = [...Deno.readDirSync(dir)]
+    .map((f) => f.name)
+    .sort()
+    .map((f, time) => ({ time, jpeg: base64(`${dir}/${f}`) }));
+  const pasted = name === 'chicken' && {
+    text: 'Crispy chicken cutlets\n2 chicken thighs, 1 tbsp soy sauce, 1 tsp chicken powder, 1 tsp sesame oil, 1 egg white, 100 g potato starch, chili powder\nMarinate the chicken for 3 hours. Coat and deep fry until golden.',
+    ingredients: [
+      { qty: 2, unit: '', name: 'chicken thighs' },
+      { qty: 1, unit: 'tbsp', name: 'soy sauce' },
+      { qty: 1, unit: 'tsp', name: 'chicken powder' },
+      { qty: 1, unit: 'tsp', name: 'sesame oil' },
+      { qty: 1, unit: '', name: 'egg white' },
+      { qty: 100, unit: 'g', name: 'potato starch' },
+      { qty: null, unit: '', name: 'chili powder' },
+    ],
+  };
+  for (const recipe of pasted ? [null, pasted] : [null]) {
+    const video = { frames, length: frames.length, title: '', cues: [], seen, recipe };
+    const began = Date.now();
+    console.log(recipe ? '-- with a short caption' : '-- steps');
+    for await (const l of splitLines(video, { lines: streamLines, ask: askAI }))
+      if (l.type === 'step')
+        console.log(
+          `  ${l.start} ${l.text} | ${l.ingredients.map((i) => `${i.guess ? '~' : ''}${i.qty ?? ''} ${i.unit} ${i.name}`).join(', ')}`,
+        );
+    console.log(`  ${Date.now() - began} ms`);
+  }
+}
 Deno.writeTextFileSync(`${Deno.env.get('OUT')}/log.json`, JSON.stringify(rows, null, 1));

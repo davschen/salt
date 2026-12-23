@@ -1,24 +1,23 @@
 // Splits a new recipe's video into steps (_shared/split-stream.ts), from the phone's small frames
-// and what `hear` heard, so it doesn't wait for the upload.
-// POST { frames, length, title, written, leftover, cues } → a stream of SplitLine objects, one JSON
+// and what `hear` heard and `look` saw, so it doesn't wait for the upload.
+// POST { frames, length, title, cues, seen, recipe } → a stream of SplitLine objects, one JSON
 // object a line. The last is `done` or `failed`. Nothing the creator wrote or said is logged.
 import { withSupabase } from 'npm:@supabase/server';
 
 import { askAI, hasAI, streamLines } from '../_shared/ai.ts';
-import { cleanList } from '../_shared/read-recipe.ts';
+import { seenFrom } from '../_shared/look.ts';
+import { cleanList, MAX_RECIPE } from '../_shared/read-recipe.ts';
 import { splitLines, type SplitLine } from '../_shared/split-stream.ts';
-import { MAX_FRAMES, type Cue, type Frame, type Written } from '../_shared/split-video.ts';
+import { MAX_FRAMES, type Cue, type Frame } from '../_shared/split-video.ts';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const isNumber = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
 const words = (t: unknown, most: number) => (typeof t === 'string' ? t.slice(0, most) : '');
-/** At most 40 steps, each with its words and ingredients. */
-const stepsIn = (raw: unknown): (Written & Record<string, unknown>)[] =>
-  (Array.isArray(raw) ? raw : []).slice(0, 40).map((s) => ({
-    ...s,
-    text: words(s?.text, 500),
-    ingredients: cleanList(s?.ingredients, null, true),
-  }));
+/** What the creator pasted, and its ingredients. */
+const recipeIn = (raw: Record<string, unknown> | null | undefined) =>
+  typeof raw?.text === 'string' && raw.text.trim()
+    ? { text: raw.text.slice(0, MAX_RECIPE), ingredients: cleanList(raw.ingredients, null) }
+    : null;
 
 /** Lines of the voiceover, as `hear` gave them. */
 const cuesIn = (raw: unknown): Cue[] =>
@@ -44,9 +43,11 @@ export default {
     const began = Date.now();
     const video = {
       ...{ frames, length: body.length, title: words(body.title, 100) },
-      written: stepsIn(body.written).filter((w) => w.text.trim()),
-      leftover: cleanList(body.leftover, null),
       cues: cuesIn(body.cues),
+      seen: (Array.isArray(body.seen) ? body.seen : [])
+        .slice(0, 600)
+        .flatMap((s: unknown) => seenFrom(s) ?? []),
+      recipe: recipeIn(body.recipe),
     };
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
