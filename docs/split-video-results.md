@@ -69,6 +69,21 @@ The second look gets the count right about twice as often and loses a few real c
 4 seconds. The last one is what's used: as good as before within the noise, and the wait is hidden behind
 "Got the recipe written down?". Still open (Task 7): the count without losing those cuts.
 
+## The exact moment (2026-12-23), what the app does after the split
+
+Pictures are a second apart, so a start was up to a second off even at the right shot. `_shared/tighten.ts`
+halves the gap round a shot change four times, or goes to the pause before the sentence in a long take. No
+AI. Tried on 240 earlier answers (`score_exact.ts`, 552 cuts each row), with the marked answers first moved
+to the real shot change: they were up to half a second off themselves.
+
+| | Within 2 s | Within 0.5 s | Within 0.2 s |
+|---|---|---|---|
+| With a recipe | 91% to 92% | 56% to 63% | 17% to 55% |
+| Without | 76%, same | 50% to 53% | 18% to 48% |
+
+What's left is mostly starts at the wrong shot, which this can't fix. Not tried: one more question about
+the doubtful ones.
+
 ## The first test (2026-12-22)
 
 **With a written recipe it passes. Without one it finds enough cuts but gets the number of steps
