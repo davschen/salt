@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Salt prototype: reporting and blocking</title>
+<meta name="claude:search" content="A clickable phone prototype of reporting and blocking in a recipe video app. A fan reports a recipe, comment or person with a reason, or blocks someone, and sees a list of blocked people. The app's owner sees the reports and takes a post down or keeps it. Cream and espresso palette with serif capitals, light and dark.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* IDEA: nothing new to learn. Every way in is the app's own menu, every question its own sheet. */
+:root{--sans:Inter,system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif;color-scheme:light;
+--bg:#F4ECE0;--bg-s:#E6DED3;--bg-x:#C4BCB3;--sf:#FBF6EE;--sf-s:#EDE8E1;--sc:#DDD6CC;--sc-s:#D0C9C0;
+--ac:#4A3426;--ac-s:#3F2C21;--ac-x:#715F51;--tx:#1F1A17;--mu:#5A524C;--sb:#6B635C;--on-ac:#F4ECE0;--on-sc:#1F1A17;--dg:#A1281E;
+--gl:rgba(251,246,238,.72);--gl-s:rgba(255,255,255,.45);--outer:#E6DED3}
+/* Dark: chosen in the page, or the system's when the page hasn't chosen (plain rules, no light-dark()) */
+:root[data-theme=dark]{color-scheme:dark;
+--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sf:#241F1B;--sf-s:#2E2924;--sc:#332C26;--sc-s:#3C352E;
+--ac:#E9DFD1;--ac-s:#DDD2C4;--ac-x:#AFA193;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B;--on-sc:#F4ECE0;--dg:#F08A7E;
+--gl:rgba(31,26,23,.66);--gl-s:rgba(255,255,255,.16);--outer:#26221E}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;
+--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sf:#241F1B;--sf-s:#2E2924;--sc:#332C26;--sc-s:#3C352E;
+--ac:#E9DFD1;--ac-s:#DDD2C4;--ac-x:#AFA193;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B;--on-sc:#F4ECE0;--dg:#F08A7E;
+--gl:rgba(31,26,23,.66);--gl-s:rgba(255,255,255,.16);--outer:#26221E}}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--outer);color:var(--tx);font:400 16px/22px var(--sans);letter-spacing:-.48px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;align-items:center}
+p,h1,h2{margin:0}button,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--ac-x);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.ctl{display:flex;gap:6px;padding:8px 12px 4px;justify-content:center;flex-wrap:wrap}
+.ctl button{height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--sc-s);background:var(--bg);font-weight:500;font-size:14px}
+.ctl button[aria-pressed=true]{background:var(--ac);color:var(--on-ac);border-color:var(--ac-s)}
+.hint{font-size:13px;line-height:17px;letter-spacing:-.13px;color:var(--sb);text-align:center;padding:0 20px 8px}
+.phone{position:relative;width:100%;max-width:430px;flex:1;min-height:560px;overflow:hidden;background:var(--bg)}
+@media (min-width:600px) and (min-height:900px){.phone{flex:none;width:390px;height:800px;border-radius:44px;box-shadow:inset 0 0 0 1px var(--bg-x)}}
+</style>
+<div class="ctl" role="group" aria-label="Prototype controls">
+  <button id="fan" aria-pressed="true">As a fan</button><button id="owner" aria-pressed="false">As you, the owner</button>
+  <button data-th="light" aria-pressed="false">Light</button><button data-th="dark" aria-pressed="false">Dark</button>
+</div>
+<p class="hint">Tap any ⋯ to start. The people and reports are samples.</p>
+<div class="phone">
+<style>
+.scr{position:absolute;inset:0;overflow-y:auto;padding-bottom:32px}
+.t{font:400 44px/42px var(--serif);letter-spacing:-1.3px;text-transform:uppercase;margin-left:-.045em}
+.h{font-weight:500;font-size:20px;line-height:24px;letter-spacing:-1px}
+.l{font-weight:600;font-size:14px;line-height:18px;letter-spacing:-.28px}
+.c{font-size:13px;line-height:17px;letter-spacing:-.13px;color:var(--sb)}.mu{color:var(--mu)}
+.div{height:1px;background:var(--bg-x)}.sub{height:1px;background:var(--bg-s)}
+.btn{height:48px;padding:0 20px;border-radius:99px;border:1px solid var(--sc-s);background:var(--sc);color:var(--on-sc);font-weight:500}
+.sm{height:36px;padding:0 14px;font-size:14px;letter-spacing:-.28px;position:relative}.sm::after{content:'';position:absolute;inset:-4px 0}
+.pri{background:var(--ac);color:var(--on-ac);border-color:var(--ac-s)}.dg{color:var(--dg)}
+.off{background:var(--sc);color:var(--sb);border-color:var(--sc-s)}
+.ib{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;border-radius:99px;padding:0;flex:none}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}.ib svg{width:24px;height:24px}
+.av{width:32px;height:32px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);display:grid;place-items:center;font:400 16px/1 var(--serif);color:var(--on-sc);flex:none}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:8px}.bar h1{font:400 26px/30px var(--serif);letter-spacing:-.6px;text-transform:uppercase}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:8px 20px;border:0;background:none;text-align:left}.row>span:first-of-type{flex:1}
+/* the video, always the dark tokens */
+.vid{background:radial-gradient(circle at 50% 36%,#F2D7A6,#C47A3A 27%,transparent 27.4%),linear-gradient(#8A5A34,#3B2416 90%)}
+.on{color:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--ac:#E9DFD1;--on-ac:#2A211B;--ac-s:#DDD2C4;--sc:#332C26;--sc-s:#3C352E;--on-sc:#F4ECE0}
+.play{padding:0 20px 20px;display:flex;align-items:flex-end;overflow:hidden;background-image:linear-gradient(transparent 38%,#140e0ab3 58%,#140e0af0),radial-gradient(circle at 50% 36%,#F2D7A6,#C47A3A 27%,transparent 27.4%),linear-gradient(#8A5A34,#3B2416)}
+.play>div:first-of-type{flex:1;display:grid;gap:12px;justify-items:start}.rail{display:grid;gap:12px;justify-items:center;margin-right:-8px}.rail svg{width:28px;height:28px}.rail b{display:block;font-weight:600;font-size:13px;line-height:14px;margin-top:-4px;text-align:center}
+.play .back{position:absolute;left:8px;top:8px}
+.id{display:grid;justify-items:center;gap:12px;padding:4px 20px 20px;text-align:center}.id .av{width:96px;height:96px;font-size:46px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}.grid div{aspect-ratio:1}
+/* report rows */
+.rep{align-items:flex-start;padding:16px 20px}.pic{width:64px;height:80px;border-radius:8px;flex:none;display:grid;place-items:center}.pic.no{background:var(--sc);color:var(--on-sc)}
+.cnt{background:var(--ac);color:var(--on-ac);border-radius:99px;min-width:24px;height:24px;padding:0 7px;font-weight:600;font-size:13px;line-height:24px;text-align:center}
+</style>
+<main id="view"></main>
+<style>
+.scrim{position:absolute;inset:0;background:#140e0a6b;border:0;width:100%;z-index:2;animation:f .2s}
+.sheet{position:absolute;inset:auto 0 0;z-index:3;background:var(--sf);border-top:1px solid var(--sf-s);border-radius:28px 28px 0 0;padding:26px 0 20px;max-height:92%;overflow-y:auto;animation:u .28s cubic-bezier(.2,.8,.2,1)}
+.sheet::before{content:'';position:absolute;top:10px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:9px;background:var(--bg-x)}
+.sheet .p{padding:0 20px;display:grid;gap:10px}.sheet .sub{background:var(--sf-s);margin:0 20px}.sheet .row{min-height:52px}
+.rad{width:22px;height:22px;border-radius:99px;border:1.5px solid var(--bg-x);flex:none}[aria-checked=true] .rad{border:7px solid var(--ac)}
+textarea{width:100%;border:0;background:none;resize:none;padding:14px 20px;font-size:16px;outline-offset:-4px}textarea::placeholder{color:var(--sb)}
+.menu{position:absolute;z-index:3;width:236px;background:var(--sf);border:1px solid var(--sf-s);border-radius:20px;padding:4px 0;box-shadow:0 8px 32px rgba(31,26,23,.16);animation:f .15s;color:var(--tx)}.menu .row{min-height:48px}.menu .sub{margin:0 16px;background:var(--sf-s)}
+.alert{position:absolute;z-index:3;left:50%;top:50%;width:300px;translate:-50% -50%;background:var(--sf);border:1px solid var(--sf-s);border-radius:28px;padding:22px 16px 16px;text-align:center;display:grid;gap:8px;animation:f .15s}.alert .btn{width:100%}
+.alert p{padding:0 6px 6px}
+.toast{position:absolute;left:50%;bottom:28px;translate:-50% 0;z-index:4;background:var(--sf);border:1px solid var(--sf-s);border-radius:99px;padding:12px 20px;box-shadow:0 8px 32px rgba(31,26,23,.16);white-space:nowrap;display:flex;gap:14px}.toast button{border:0;background:none;padding:0;text-decoration:underline}
+.cm{display:flex;gap:12px;padding:12px 8px 12px 20px;align-items:flex-start}.cm>div{flex:1}.cm .ib{margin:-6px 0}
+@keyframes f{from{opacity:0}}@keyframes u{from{translate:0 100%}}
+</style>
+<div id="over"></div>
+<div id="say" role="status"></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s),P={x:'M18 6 6 18M6 6l12 12',back:'m15 18-6-6 6-6',go:'m9 18 6-6-6-6',flag:'M4 22V4s1-1 4-1 5 2 8 2 4-1 4-1v11s-1 1-4 1-5-2-8-2-4 1-4 1',ban:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M5.6 5.6l12.8 12.8',heart:'M20.8 5.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 1 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8',talk:'M7.9 20A9 9 0 1 0 4 16.1L2 22z',cal:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M12 13v5M9.500 15.500h5',send:'M22 2 11 13M22 2l-7 20-4-9-9-4z',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0'};
+const i=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`,dots='<svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:3"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>';
+const ini=n=>n.split(' ').slice(0,2).map(w=>w[0].toUpperCase()).join('');
+const maria={kind:'person',name:'Maria’s kitchen',who:'Maria’s kitchen'},ben={kind:'comment',name:'comment',who:'Ben Ortiz'},dish={kind:'recipe',name:'recipe',who:'Maria’s kitchen'};
+const WHY={recipe:['It’s someone else’s video','It’s spam, or not a recipe','The food could make someone ill','Nudity or violence','Hate or harassment','Something else'],
+comment:['Hate or harassment','It’s spam','The advice could hurt someone','Something else'],
+person:['They’re pretending to be someone','They post other people’s videos','Hate or harassment','It’s a fake or spam account','Something else']};
+let at='player',blocked=[],reports,pays=true,openRep=null,last=null;
+const fresh=()=>[
+ {id:1,kind:'recipe',title:'Crispy fried chicken cutlet',by:'Maria’s kitchen',ago:'12 min ago',list:[['It’s someone else’s video','Ana Ruiz','This is from the Serious Eats channel.'],['It’s someone else’s video','Kenji M.',''],['It’s spam, or not a recipe','Priya S.','']]},
+ {id:2,kind:'comment',title:'“Learn to cook before you post, idiot.”',by:'Ben Ortiz',ago:'2 hr ago',list:[['Hate or harassment','Theo cooks','']]},
+ {id:3,kind:'person',title:'Gordon R official',by:'Gordon R official',ago:'Yesterday',list:[['They’re pretending to be someone','Ana Ruiz',''],['They’re pretending to be someone','You','']]}];
+reports=fresh();
+const top=(t,right='')=>`<div class="bar"><button class="ib" data-go="back" aria-label="Back">${i('back')}</button><h1>${t}</h1>${right||'<span style="width:44px"></span>'}</div>`;
+const gone=n=>blocked.includes(n);
+const V={
+player:()=>gone(maria.who)?`<div class="scr" style="display:grid;place-content:center;gap:16px;text-align:center;padding:32px;justify-items:center"><p class="h">You’ve blocked ${maria.who}</p><p class="mu">Their recipes, comments and page are hidden from you, and yours from them.</p><button class="btn" data-go="blockedlist">See who you’ve blocked</button></div>`:
+`<div class="scr play on"><button class="ib back" data-go="creator" aria-label="Back">${i('back')}</button><div><button class="btn sm pri">Start cooking</button><h1 class="t">Crispy fried chicken cutlet</h1><div><p class="l mu">Intro</p><p class="h">Thin, crunchy and done in twenty minutes.</p></div><button data-go="creator" style="display:flex;gap:10px;align-items:center;border:0;background:none;padding:0;min-height:44px"><span class="av">MK</span><span class="l">${maria.who}</span></button></div>
+<div class="rail"><button class="ib" aria-label="Like">${i('heart')}</button><b>48</b><button class="ib" aria-label="Comments" data-do="comments">${i('talk')}</button><b>3</b><button class="ib" aria-label="Add to calendar">${i('cal')}</button><button class="ib" aria-label="Share">${i('send')}</button><button class="ib" aria-label="Recipe options" data-menu="recipe">${dots}</button></div></div>`,
+creator:()=>gone(maria.who)?V.player():`<div class="scr"><div class="bar"><button class="ib" data-go="player" aria-label="Back">${i('back')}</button><button class="ib" data-menu="person" aria-label="More">${dots}</button></div><div class="id"><span class="av">MK</span><h1 class="t" style="margin:0">${maria.who}</h1><p class="mu">Crunchy things, mostly.</p><p class="c">12 recipes · 340 subscribers</p><button class="btn sm">Subscribed</button></div><div class="div"></div><div class="grid"><div class="vid"></div><div class="vid"></div><div class="vid"></div><div class="vid"></div></div></div>`,
+blockedlist:()=>`<div class="scr">${top('Blocked people')}<div class="div"></div>${blocked.length?blocked.map(n=>`<div class="row"><span style="display:flex;gap:12px;align-items:center"><span class="av">${ini(n)}</span>${n}</span><button class="btn sm" data-un="${n}">Unblock</button></div>`).join('<div class="sub"></div>'):'<p class="mu" style="padding:20px">You haven’t blocked anyone.</p>'}</div>`,
+profile:()=>`<div class="scr" style="padding-top:28px"><div style="padding:0 20px 20px"><h1 class="t">David Chen</h1><p class="c" style="padding-top:6px">On salt since Dec 2026</p></div><div class="div"></div><button class="row" data-go="reports">${i('flag')}<span>Reports<br><span class="c">Only you see this</span></span>${reports.length?`<span class="cnt">${reports.length}</span>`:'<span class="c">None</span>'}${i('go')}</button><div class="sub" style="margin:0 20px"></div><button class="row" data-go="blockedlist">${i('ban')}<span>Blocked people</span>${i('go')}</button></div>`,
+reports:()=>`<div class="scr">${top('Reports')}<div class="div"></div>${reports.length?reports.map(r=>`<button class="row rep" data-rep="${r.id}">${r.kind==='recipe'?'<span class="pic vid" style="flex:none"></span>':`<span class="pic no" style="flex:none">${i(r.kind==='comment'?'talk':'user')}</span>`}<span style="flex:1;display:grid;gap:4px"><span style="font-weight:500">${r.title}</span><span class="c">${r.kind==='person'?'Account':`${r.kind==='recipe'?'Recipe':'Comment'} by ${r.by}`} · ${r.ago}</span><span class="l">${r.list.length===1?'1 report':r.list.length+' reports'} · ${r.list[0][0]}</span></span></button>`).join('<div class="sub"></div>'):'<p class="mu" style="padding:20px">Nothing to look at. New reports show up here.</p>'}</div>`};
+const draw=()=>{$('#view').innerHTML=V[at]()};
+const shut=()=>{$('#over').innerHTML=''};
+const over=h=>{$('#over').innerHTML=`<button class="scrim" aria-label="Close" data-shut></button>${h}`};
+let timer;const say=(t,undo)=>{$('#say').innerHTML=`<div class="toast">${t}${undo?'<button data-undo>Undo</button>':''}</div>`;last=undo;clearTimeout(timer);timer=setTimeout(()=>{$('#say').innerHTML=''},5000)};
+const menu=(it,style)=>{const under=it===ben?$('.sheet').outerHTML:'';over(`${under}<div class="menu" role="menu" style="${style}"><button class="row" role="menuitem" data-report="${it.kind}">${i('flag')}<span>Report ${it.kind==='person'?'this person':'this '+it.kind}</span></button><div class="sub"></div><button class="row dg" role="menuitem" data-block="${it.who}">${i('ban')}<span>Block ${it.who}</span></button></div>`)};
+const thing=k=>({recipe:dish,person:maria,comment:ben})[k];
+const comments=()=>over(`<div class="sheet" role="dialog" aria-label="Comments"><p class="h" style="padding:0 20px 12px">Comments</p><div class="div"></div>${[['Ana Ruiz','2 hr','Made this twice this week already.'],['Ben Ortiz','3 hr','Learn to cook before you post, idiot.'],['Theo cooks','1 day','The double dredge is the trick.']].filter(c=>!gone(c[0])).map(c=>`<div class="cm"><span class="av">${ini(c[0])}</span><div><p><span class="l">${c[0]}</span> <span class="c">${c[1]}</span></p><p>${c[2]}</p></div><button class="ib" aria-label="Options for ${c[0]}’s comment" ${c[0]==='Ben Ortiz'?'data-menu="comment"':'data-only'}>${dots}</button></div>`).join('<div class="sub"></div>')}</div>`);
+const report=k=>{const it=thing(k);over(`<div class="sheet" role="dialog" aria-label="Report"><div class="p" style="gap:4px;padding-bottom:10px"><p class="h">What’s wrong with this ${k==='person'?'account':k}?</p><p class="mu">${it.who} won’t know you reported it.</p></div><div role="radiogroup" aria-label="Reason">${WHY[k].map(w=>`<button class="row" role="radio" aria-checked="false" data-why><span>${w}</span><span class="rad"></span></button>`).join('<div class="sub"></div>')}</div><div class="sub" style="margin:0"></div><textarea id="note" rows="2" maxlength="300" aria-label="Anything to add" placeholder="Anything to add? (optional)"></textarea><div class="p"><button class="btn off" id="sendit" data-send="${k}">Send report</button><p class="c" id="miss" hidden style="text-align:center">Pick a reason first</p></div></div>`)};
+const sent=k=>{const w=thing(k).who;over(`<div class="sheet" role="dialog" aria-label="Report sent"><div class="p"><p class="h">Thanks. We’ll take a look.</p><p class="mu">If it breaks salt’s rules, it comes down. You can also stop seeing ${w}.</p><button class="btn pri" data-shut style="margin-top:6px">Done</button><button class="btn dg" data-block="${w}">Block ${w}</button></div></div>`)};
+const ask=(h,p,yes,attr)=>over(`<div class="alert" role="alertdialog" aria-label="${h}"><p class="h" style="padding-bottom:0">${h}</p><p class="mu">${p}</p><button class="btn dg" ${attr}>${yes}</button><button class="btn" data-shut>Cancel</button></div>`);
+const detail=id=>{const r=reports.find(x=>x.id==id);openRep=r;over(`<div class="sheet" role="dialog" aria-label="Report"><div class="p" style="gap:4px;padding-bottom:12px"><p class="h">${r.title}</p><p class="c">${r.kind==='person'?'Account':`By ${r.by}`} · ${r.ago}</p></div><div class="div"></div>${r.list.map(l=>`<div style="padding:12px 20px"><p style="font-weight:500">${l[0]}</p><p class="c">${l[1]}</p>${l[2]?`<p class="mu" style="padding-top:4px">${l[2]}</p>`:''}</div>`).join('<div class="sub"></div>')}<div class="div"></div><div class="p" style="padding-top:16px">${r.kind==='person'?'':`<button class="btn" data-soon>See the ${r.kind}</button>`}<button class="btn dg" data-down>${r.kind==='person'?'Suspend account':'Take it down'}</button><button class="btn pri" data-keep>Keep it</button></div></div>`)};
+const settle=msg=>{const was=reports;reports=reports.filter(x=>x!==openRep);shut();draw();say(msg,()=>{reports=was;draw()})};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='fan'||b.id==='owner'){const o=b.id==='owner';$('#fan').ariaPressed=!o;$('#owner').ariaPressed=o;at=o?'profile':'player';if(!o){blocked=[]}else reports=fresh();$('#say').innerHTML='';shut();return draw()}
+ if(d.th){document.documentElement.dataset.theme=d.th;document.querySelectorAll('[data-th]').forEach(x=>x.ariaPressed=x===b);return}
+ if('shut'in d)return shut();
+ if(d.go){at=d.go==='back'?(at==='reports'||$('#owner').ariaPressed==='true'?'profile':'player'):d.go;shut();return draw()}
+ if(d.do)return comments();
+ if(d.menu)return menu(thing(d.menu),d.menu==='recipe'?'right:16px;bottom:76px':d.menu==='person'?'right:12px;top:56px':'right:16px;bottom:16px');
+ if('only'in d||'soon'in d)return say(('soon'in d)?'Opens it in the app':'Same menu as on Ben’s comment');
+ if(d.report)return report(d.report);
+ if('why'in d){document.querySelectorAll('[data-why]').forEach(x=>x.ariaChecked=x===b);$('#sendit').className='btn pri';$('#miss').hidden=true;return}
+ if(d.send){if(!document.querySelector('[data-why][aria-checked=true]')){$('#miss').hidden=false;return}return sent(d.send)}
+ if(d.block)return ask(`Block ${d.block}?`,`You won’t see each other’s recipes, comments or page. They aren’t told.${d.block===maria.who?' Your $5 a month subscription is cancelled, so you won’t be charged again.':''}`,'Block',`data-yes="${d.block}"`);
+ if(d.yes){blocked.push(d.yes);shut();draw();return say(`${d.yes} blocked`,()=>{blocked=blocked.filter(x=>x!==d.yes);draw()})}
+ if(d.un){blocked=blocked.filter(x=>x!==d.un);draw();return say(`${d.un} unblocked`)}
+ if(d.rep)return detail(d.rep);
+ if('down'in d)return openRep.kind==='person'?ask(`Suspend ${openRep.by}?`,'Everything they posted is hidden, and they can’t post. You can undo this later.','Suspend','data-sure'):ask('Take it down?',`Nobody sees it any more. ${openRep.by} sees that salt took it down, and why.`,'Take it down','data-sure');
+ if('sure'in d)return settle(openRep.kind==='person'?'Account suspended':'Taken down');
+ if('keep'in d)return settle('Kept. Report closed');
+ if('undo'in d){last?.();$('#say').innerHTML=''}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+draw();
+}
+</script>
+</body>
+</html>

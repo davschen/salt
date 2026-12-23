@@ -8,6 +8,9 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 
 **Quality decides.** Speed and cost only break ties (owner, 2026-12-23).
 
+**The frontend is waiting (2026-12-23):** pages of recipes for Home, a creator's page and search (Task 8, second
+point) are all it can build until the owner answers about reporting. If a good moment comes, do that point early.
+
 ## Small fixes
 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next

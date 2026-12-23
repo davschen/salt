@@ -19,7 +19,7 @@ Nothing right now.
 
 - Apple requires both for apps where people post. Report a recipe, comment or person with a reason; block a
   person so you no longer see each other; and somewhere the owner can see reports and take a post down.
-- There's no design. Show the owner a quick mock first.
+- The mock is with the owner since 2026-12-23: https://claude.ai/artifact/Vzoxmu7hR7uwfcx5pFQphR (`prototypes/safety/`). Build once they've picked.
 
 ## 4. Home past 60 recipes
 
