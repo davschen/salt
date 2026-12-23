@@ -1,9 +1,19 @@
 import { addToCalendar, useOnCalendar } from '@/lib/calendar-flow';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useFocusEffect, useRouter, type Href } from 'expo-router';
+import { Stack, useFocusEffect, useRouter, type Href } from 'expo-router';
 import { Heart, Lock, MessageCircle, Pencil, Play, Send, Trash2 } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, LayoutAnimation, Pressable, Share, useWindowDimensions, View } from 'react-native';
+import {
+  Alert,
+  LayoutAnimation,
+  Pressable,
+  Share,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
+import Reanimated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
@@ -43,6 +53,7 @@ import {
 import { CommentsSheet } from './comments-sheet';
 import { Credit } from './credit';
 import { RailAction } from './rail-action';
+import { HOLD, useHold } from './use-hold';
 
 /**
  * A recipe is its video; the words ride on top. Full-screen player (always the dark token set)
@@ -120,6 +131,8 @@ export function Player({
     if (gated && clip.playing) clip.pause();
   }, [gated, clip]);
 
+  const { gesture, rest, holding, fast } = useHold(clip, active && !gated && !clip.scrubbing);
+
   const liked = me.liked.includes(recipe.id);
   const planned = useOnCalendar(recipe.id);
   const following = me.following.includes(recipe.creator.id);
@@ -189,244 +202,277 @@ export function Player({
         <View className={over ? 'flex-1' : 'flex-1 bg-background'}>
           {/* Tap the left fifth for the chapter before, the right fifth for the next one, and the
               middle to pause or play. */}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Play or pause"
-            accessibilityActions={[
-              { name: 'previous', label: 'Previous chapter' },
-              { name: 'next', label: 'Next chapter' },
-            ]}
-            onAccessibilityAction={(e) =>
-              e.nativeEvent.actionName === 'previous' ? chapterBack() : chapterOn()
-            }
-            onPress={(e) => {
-              const x = e.nativeEvent.locationX;
-              if (x < width / 5) {
-                haptic('select');
-                chapterBack();
-              } else if (x > (width * 4) / 5) {
-                haptic('select');
-                chapterOn();
-              } else {
-                haptic('tap');
-                clip.toggle();
+          <GestureDetector gesture={gesture()}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Play or pause"
+              // A hold is its own thing (`useHold`), so letting go of one isn't a tap.
+              delayLongPress={HOLD}
+              onLongPress={() => {}}
+              accessibilityActions={[
+                { name: 'previous', label: 'Previous chapter' },
+                { name: 'next', label: 'Next chapter' },
+              ]}
+              onAccessibilityAction={(e) =>
+                e.nativeEvent.actionName === 'previous' ? chapterBack() : chapterOn()
               }
-            }}
-            className="absolute inset-0">
-            {over ? null : (
-              <Video
-                player={clip.player}
-                poster={recipe.media.poster}
-                drawn={Boolean(handed?.player)}
-              />
-            )}
-          </Pressable>
-          <View pointerEvents="none" className="absolute inset-x-0 top-[34%] items-center">
-            <PlayBadge visible={!clip.playing && !gated && !clip.scrubbing} />
-          </View>
-          <LinearGradient
-            pointerEvents="none"
-            colors={[`${scrim}00`, `${scrim}B3`, `${scrim}F0`]}
-            locations={[0, 0.34, 1]}
-            style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '62%' }}
-          />
+              onPress={(e) => {
+                const x = e.nativeEvent.locationX;
+                if (x < width / 5) {
+                  haptic('select');
+                  chapterBack();
+                } else if (x > (width * 4) / 5) {
+                  haptic('select');
+                  chapterOn();
+                } else {
+                  haptic('tap');
+                  clip.toggle();
+                }
+              }}
+              className="absolute inset-0">
+              {over ? null : (
+                <Video
+                  player={clip.player}
+                  poster={recipe.media.poster}
+                  drawn={Boolean(handed?.player)}
+                />
+              )}
+            </Pressable>
+          </GestureDetector>
+          <Reanimated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, rest]}>
+            <View pointerEvents="none" className="absolute inset-x-0 top-[34%] items-center">
+              <PlayBadge visible={!clip.playing && !gated && !clip.scrubbing} />
+            </View>
+            <LinearGradient
+              pointerEvents="none"
+              colors={[`${scrim}00`, `${scrim}B3`, `${scrim}F0`]}
+              locations={[0, 0.34, 1]}
+              style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '62%' }}
+            />
 
-          {/* While the paywall is up, only the video and the way back stay. */}
-          {gated ? null : (
-            <>
-              <View
-                className="absolute inset-x-0 bottom-0 gap-3 px-5"
-                style={{ paddingBottom: insets.bottom + 16 }}>
-                {/* Spacing on video (design system 14): 12 between every block of this stack;
+            {/* While the paywall is up, only the video and the way back stay. */}
+            {gated ? null : (
+              <>
+                <View
+                  pointerEvents="box-none"
+                  className="absolute inset-x-0 bottom-0 gap-3 px-5"
+                  style={{ paddingBottom: insets.bottom + 16 }}>
+                  {/* Spacing on video (design system 14): 12 between every block of this stack;
                     4 inside the chapter line. The rail sits beside the title, chapter line and
                     creator, its bottom level with the creator row. */}
-                <View className="flex-row items-end gap-3">
-                  <View className="flex-1 gap-3">
-                    {/* The full recipe (ingredients, every step) lives in cook mode. Locked
+                  <View pointerEvents="box-none" className="flex-row items-end gap-3">
+                    <View pointerEvents="box-none" className="flex-1 gap-3">
+                      {/* The full recipe (ingredients, every step) lives in cook mode. Locked
                         until you subscribe. */}
-                    {/* 12 + 18: caps start at the top of their line, so the gap you see above
+                      {/* 12 + 18: caps start at the top of their line, so the gap you see above
                         the title matches the one below it (about 29). */}
-                    <View className="items-start" style={{ marginBottom: 18 }}>
-                      <Button
-                        size="sm"
-                        label="Start cooking"
-                        icon={locked ? Lock : Play}
-                        onPress={preview ? undefined : locked ? subscribe : startCooking}
-                      />
-                    </View>
-                    <Text variant="title">{recipe.title}</Text>
-
-                    {/* Tap the step to read it in full; tap again for two lines. A locked recipe
-                        without an intro has no words to show but what it is. */}
-                    {part ? null : (
-                      <Text variant="subheading" numberOfLines={2} className="min-h-16">
-                        {recipe.description}
-                      </Text>
-                    )}
-                    {part ? (
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityHint={fullStep ? 'Shows less' : 'Shows the whole step'}
-                        accessibilityState={{ expanded: fullStep }}
-                        accessibilityLiveRegion="polite"
-                        onPress={() => {
-                          // The text and everything above it glide to the new height.
-                          LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-                          setFullStep((f) => !f);
-                        }}
-                        className="min-h-16">
-                        {/* A new step swaps in like cook mode's: blur, fade and a slide. */}
-                        <Swap
-                          value={current}
-                          // Two lines are always the same height; the whole step may not be.
-                          glide={fullStep}
-                          render={(i) => (
-                            <View className="gap-1">
-                              <Text variant="caption" tone="muted" className="font-label">
-                                {parts[i]?.name}
-                              </Text>
-                              <Text variant="subheading" numberOfLines={fullStep ? undefined : 2}>
-                                {recipe.chapters[i]?.text}
-                              </Text>
-                            </View>
-                          )}
-                        />
-                      </Pressable>
-                    ) : null}
-
-                    {/* The creator and any video credit, bottom-aligned with the rail beside. */}
-                    <View className="flex-row items-center gap-2.5">
-                      <Pressable
-                        accessibilityRole="link"
-                        accessibilityLabel={`${recipe.creator.name}'s page`}
-                        disabled={preview}
-                        onPress={() => router.push(`/creator/${recipe.creator.id}`)}
-                        className="shrink flex-row items-center gap-2.5">
-                        <Avatar name={recipe.creator.name} size="sm" />
-                        <Text variant="label" numberOfLines={1} className="shrink">
-                          {recipe.creator.name}
-                        </Text>
-                      </Pressable>
-                      {recipe.creator.id === me.id ||
-                      me.subscriptions.includes(recipe.creator.id) ? null : (
+                      <View
+                        pointerEvents="box-none"
+                        className="items-start"
+                        style={{ marginBottom: 18 }}>
                         <Button
                           size="sm"
-                          label={following ? 'Following' : 'Follow'}
-                          accessibilityState={{ selected: following }}
-                          variant={following ? 'primary' : 'secondary'}
-                          onPress={guard(() => follow(recipe.creator.id))}
+                          label="Start cooking"
+                          icon={locked ? Lock : Play}
+                          onPress={preview ? undefined : locked ? subscribe : startCooking}
+                        />
+                      </View>
+                      <GestureDetector gesture={gesture()}>
+                        <View className="gap-3">
+                          <Text variant="title">{recipe.title}</Text>
+
+                          {/* Tap the step to read it in full; tap again for two lines. A locked recipe
+                        without an intro has no words to show but what it is. */}
+                          {part ? null : (
+                            <Text variant="subheading" numberOfLines={2} className="min-h-16">
+                              {recipe.description}
+                            </Text>
+                          )}
+                          {part ? (
+                            <Pressable
+                              accessibilityRole="button"
+                              accessibilityHint={fullStep ? 'Shows less' : 'Shows the whole step'}
+                              accessibilityState={{ expanded: fullStep }}
+                              accessibilityLiveRegion="polite"
+                              delayLongPress={HOLD}
+                              onLongPress={() => {}}
+                              onPress={() => {
+                                // The text and everything above it glide to the new height.
+                                LayoutAnimation.configureNext(
+                                  LayoutAnimation.Presets.easeInEaseOut,
+                                );
+                                setFullStep((f) => !f);
+                              }}
+                              className="min-h-16">
+                              {/* A new step swaps in like cook mode's: blur, fade and a slide. */}
+                              <Swap
+                                value={current}
+                                // Two lines are always the same height; the whole step may not be.
+                                glide={fullStep}
+                                render={(i) => (
+                                  <View className="gap-1">
+                                    <Text variant="caption" tone="muted" className="font-label">
+                                      {parts[i]?.name}
+                                    </Text>
+                                    <Text
+                                      variant="subheading"
+                                      numberOfLines={fullStep ? undefined : 2}>
+                                      {recipe.chapters[i]?.text}
+                                    </Text>
+                                  </View>
+                                )}
+                              />
+                            </Pressable>
+                          ) : null}
+                        </View>
+                      </GestureDetector>
+
+                      {/* The creator and any video credit, bottom-aligned with the rail beside. */}
+                      <View className="flex-row items-center gap-2.5">
+                        <Pressable
+                          accessibilityRole="link"
+                          accessibilityLabel={`${recipe.creator.name}'s page`}
+                          disabled={preview}
+                          onPress={() => router.push(`/creator/${recipe.creator.id}`)}
+                          className="shrink flex-row items-center gap-2.5">
+                          <Avatar name={recipe.creator.name} size="sm" />
+                          <Text variant="label" numberOfLines={1} className="shrink">
+                            {recipe.creator.name}
+                          </Text>
+                        </Pressable>
+                        {recipe.creator.id === me.id ||
+                        me.subscriptions.includes(recipe.creator.id) ? null : (
+                          <Button
+                            size="sm"
+                            label={following ? 'Following' : 'Follow'}
+                            accessibilityState={{ selected: following }}
+                            variant={following ? 'primary' : 'secondary'}
+                            onPress={guard(() => follow(recipe.creator.id))}
+                          />
+                        )}
+                      </View>
+                      {recipe.takenDown === undefined ? null : (
+                        <Text variant="label">
+                          {`Salt took this down${recipe.takenDown ? `: ${recipe.takenDown}` : ''}. Only you see it.`}
+                        </Text>
+                      )}
+                      {recipe.credit ? <Credit>{recipe.credit}</Credit> : null}
+                    </View>
+                    <View className="gap-4" pointerEvents={preview ? 'none' : 'auto'}>
+                      <RailAction
+                        icon={Heart}
+                        label={liked ? 'Unlike' : 'Like'}
+                        count={recipe.likes + (liked ? 1 : 0)}
+                        on={liked}
+                        onTone="like"
+                        overlay={<HeartBurst fire={hearts} />}
+                        // Liking is felt through the burst; unliking is a plain tick.
+                        haptic={liked ? 'select' : null}
+                        onPress={guard(() => {
+                          if (!liked) setHearts((n) => n + 1);
+                          me.toggle('liked', recipe.id);
+                        })}
+                      />
+                      <RailAction
+                        icon={MessageCircle}
+                        label="Comments"
+                        count={comments.length}
+                        onPress={() => setSheet('comments')}
+                      />
+                      <RailAction
+                        icon={CalendarGlyph}
+                        label={
+                          locked
+                            ? 'Add to calendar (subscribers only)'
+                            : planned
+                              ? 'On your calendar'
+                              : 'Add to calendar'
+                        }
+                        on={planned}
+                        tone={locked ? 'subtle' : 'text'}
+                        haptic={null}
+                        onPress={guard(() =>
+                          haptic(addToCalendar(recipe) === 'locked' ? 'warning' : 'select'),
+                        )}
+                      />
+                      {/* The share sheet; the link joins the message once recipe web pages exist. */}
+                      <RailAction
+                        icon={Send}
+                        label="Share"
+                        onPress={() =>
+                          Share.share({
+                            message: `${recipe.title} by ${recipe.creator.name} on salt`,
+                          })
+                        }
+                      />
+                      {/* Your own recipe: edit or delete it. */}
+                      {mine ? (
+                        <Menu
+                          variant="rail"
+                          label="Recipe options"
+                          items={[
+                            {
+                              icon: Pencil,
+                              symbol: 'pencil',
+                              label: 'Edit',
+                              onPress: () => cover(`/create/overview?edit=${recipe.id}`),
+                            },
+                            {
+                              icon: Trash2,
+                              symbol: 'trash',
+                              label: 'Delete recipe',
+                              tone: 'danger',
+                              onPress: confirmDelete,
+                            },
+                          ]}
+                        />
+                      ) : preview ? null : (
+                        // Someone else's: report it, or block them.
+                        <Menu
+                          variant="rail"
+                          label="Recipe options"
+                          items={safetyItems(
+                            { kind: 'recipe', id: recipe.id, who: recipe.creator },
+                            guard,
+                          )}
                         />
                       )}
                     </View>
-                    {recipe.takenDown === undefined ? null : (
-                      <Text variant="label">
-                        {`Salt took this down${recipe.takenDown ? `: ${recipe.takenDown}` : ''}. Only you see it.`}
-                      </Text>
-                    )}
-                    {recipe.credit ? <Credit>{recipe.credit}</Credit> : null}
                   </View>
-                  <View className="gap-4" pointerEvents={preview ? 'none' : 'auto'}>
-                    <RailAction
-                      icon={Heart}
-                      label={liked ? 'Unlike' : 'Like'}
-                      count={recipe.likes + (liked ? 1 : 0)}
-                      on={liked}
-                      onTone="like"
-                      overlay={<HeartBurst fire={hearts} />}
-                      // Liking is felt through the burst; unliking is a plain tick.
-                      haptic={liked ? 'select' : null}
-                      onPress={guard(() => {
-                        if (!liked) setHearts((n) => n + 1);
-                        me.toggle('liked', recipe.id);
-                      })}
-                    />
-                    <RailAction
-                      icon={MessageCircle}
-                      label="Comments"
-                      count={comments.length}
-                      onPress={() => setSheet('comments')}
-                    />
-                    <RailAction
-                      icon={CalendarGlyph}
-                      label={
-                        locked
-                          ? 'Add to calendar (subscribers only)'
-                          : planned
-                            ? 'On your calendar'
-                            : 'Add to calendar'
-                      }
-                      on={planned}
-                      tone={locked ? 'subtle' : 'text'}
-                      haptic={null}
-                      onPress={guard(() =>
-                        haptic(addToCalendar(recipe) === 'locked' ? 'warning' : 'select'),
-                      )}
-                    />
-                    {/* The share sheet; the link joins the message once recipe web pages exist. */}
-                    <RailAction
-                      icon={Send}
-                      label="Share"
-                      onPress={() =>
-                        Share.share({
-                          message: `${recipe.title} by ${recipe.creator.name} on salt`,
-                        })
-                      }
-                    />
-                    {/* Your own recipe: edit or delete it. */}
-                    {mine ? (
-                      <Menu
-                        variant="rail"
-                        label="Recipe options"
-                        items={[
-                          {
-                            icon: Pencil,
-                            symbol: 'pencil',
-                            label: 'Edit',
-                            onPress: () => cover(`/create/overview?edit=${recipe.id}`),
-                          },
-                          {
-                            icon: Trash2,
-                            symbol: 'trash',
-                            label: 'Delete recipe',
-                            tone: 'danger',
-                            onPress: confirmDelete,
-                          },
-                        ]}
-                      />
-                    ) : preview ? null : (
-                      // Someone else's: report it, or block them.
-                      <Menu
-                        variant="rail"
-                        label="Recipe options"
-                        items={safetyItems(
-                          { kind: 'recipe', id: recipe.id, who: recipe.creator },
-                          guard,
-                        )}
-                      />
-                    )}
-                  </View>
-                </View>
 
-                <ChapterBar
-                  spans={part ? parts.map((p) => p.end - p.start) : [clip.duration]}
-                  current={current}
-                  clock={clip.clock}
-                  scrub={{
-                    room: 'below',
-                    onStart: () => {
-                      hold(true);
-                      clip.scrub.start();
-                    },
-                    // Past the end of the preview is the same as reaching it.
-                    onMove: (t) => (past(t) ? letGo(paidFrom - 0.1) : clip.scrub.to(t)),
-                    onEnd: (t) => letGo(past(t) ? paidFrom - 0.1 : t),
-                    label: (t) =>
-                      [parts[chapterAt(parts, t)]?.name, timecode(t)].filter(Boolean).join(' · '),
-                  }}
-                />
+                  <ChapterBar
+                    spans={part ? parts.map((p) => p.end - p.start) : [clip.duration]}
+                    current={current}
+                    clock={clip.clock}
+                    scrub={{
+                      room: 'below',
+                      onStart: () => {
+                        hold(true);
+                        clip.scrub.start();
+                      },
+                      // Past the end of the preview is the same as reaching it.
+                      onMove: (t) => (past(t) ? letGo(paidFrom - 0.1) : clip.scrub.to(t)),
+                      onEnd: (t) => letGo(past(t) ? paidFrom - 0.1 : t),
+                      label: (t) =>
+                        [parts[chapterAt(parts, t)]?.name, timecode(t)].filter(Boolean).join(' · '),
+                    }}
+                  />
+                </View>
+              </>
+            )}
+          </Reanimated.View>
+          {/* The only thing that stays, while you hold a side. */}
+          {fast ? (
+            <View
+              pointerEvents="none"
+              className="absolute inset-x-0 items-center"
+              style={{ top: insets.top + 8 }}>
+              <View className="rounded-full bg-scrim/60 px-3 py-1.5">
+                <Text variant="label">2×</Text>
               </View>
-            </>
-          )}
+            </View>
+          ) : null}
+          {over || !holding ? null : <Stack.Screen options={{ headerBackVisible: false }} />}
 
           {gated ? (
             <Paywall

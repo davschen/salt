@@ -3,6 +3,8 @@ import { useVideoPlayer, type VideoPlayer } from 'expo-video';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 
+import { useFreshLinks } from './fresh-links';
+
 /** A video to play: a real file or URL, or (no uri) a sample stand-in on a simulated clock. */
 export type Clip = {
   uri?: string;
@@ -32,6 +34,8 @@ export type ClipPlayback = {
   scrub: { start: () => void; to: (t: number) => void; end: (t: number) => void };
   /** A finger is moving it. */
   scrubbing: boolean;
+  /** Twice as fast, at the same pitch, or as it was. */
+  hurry: (on: boolean) => void;
   /** Move the playhead by a number of seconds. */
   seekBy: (delta: number) => void;
   /** Times the range has played through and started over since it was set (cook mode). */
@@ -130,6 +134,7 @@ export function useClip(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [borrowed]);
   const real = Boolean(clip?.uri);
+  useFreshLinks(player, clip?.uri, autoplay);
   const duration = clip?.duration ?? 0;
   const [time, drawTime] = useState(borrowed ? borrowed.currentTime : start);
   const clock = useSharedValue(time);
@@ -152,6 +157,8 @@ export function useClip(
     drawTime(from);
     setLoops(0);
   }
+  /** A sample clip at twice the speed. */
+  const [fast, setFast] = useState(false);
   const [scrubbing, setScrubbing] = useState(false);
   const wasPlaying = useRef(false);
   /** Back to the start of the range. A late tick from before the jump isn't another play. */
@@ -197,7 +204,7 @@ export function useClip(
 
   // Sample clips: advance a clock while "playing"; stop (or loop) at the end.
   const tick = useEffectEvent(() => {
-    const next = at.current + 0.1;
+    const next = at.current + (fast ? 0.2 : 0.1);
     if (next < to) return setTime(next);
     if (loop || ranged) return startOver();
     setPlaying(false);
@@ -229,6 +236,10 @@ export function useClip(
     if (real) player.play();
     else setPlaying(true);
     setEnded(false);
+  };
+  const hurry = (on: boolean) => {
+    if (real) Object.assign(player, { playbackRate: on ? 2 : 1, preservesPitch: true });
+    else setFast(on);
   };
   // Never quite the end, where the video stops or its step starts over.
   const inside = (t: number) => Math.max(from, Math.min(t, to - 0.15));
@@ -275,6 +286,7 @@ export function useClip(
     seekBy,
     scrub,
     scrubbing,
+    hurry,
     loops,
     ended,
   };

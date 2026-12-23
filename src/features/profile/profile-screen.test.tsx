@@ -195,6 +195,8 @@ describe('Profile', () => {
     ).toBeOnTheScreen();
 
     await fireEvent.press(monthly);
+    expect(screen.queryByLabelText('Monthly price in dollars')).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Custom' }));
     const field = screen.getByLabelText('Monthly price in dollars');
     await fireEvent.changeText(field, '101');
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
@@ -203,7 +205,7 @@ describe('Profile', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     expect(screen.getByText('Enter a price from $1 to $100.')).toBeOnTheScreen();
 
-    await fireEvent.changeText(field, '12');
+    await fireEvent.press(screen.getByRole('radio', { name: '$12' }));
     await act(async () => {
       fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     });

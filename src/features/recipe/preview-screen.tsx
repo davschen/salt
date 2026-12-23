@@ -24,8 +24,8 @@ const SPRING = { duration: 420, dampingRatio: 1 };
 
 /**
  * Opened from the video at the top of the new recipe, which grows into it underneath: see
- * `grown`. Swipe down, ‹ or Android's back shrinks it into the top again; drag it right and it's
- * in your hand.
+ * `grown`. Drag it right or down and it's in your hand, and flies home when you let go; ‹ or
+ * Android's back shrinks it into the top again.
  */
 function Over() {
   const recipe = usePreview((p) => p.recipe)!;
@@ -57,29 +57,14 @@ function Over() {
     return () => back.remove();
   }, [leave]);
 
-  const down = Gesture.Pan()
-    .enabled(!scrubbing && !leaving)
-    .activeOffsetY(20)
-    .failOffsetY(-10)
-    .failOffsetX([-20, 20])
-    .onUpdate(({ translationY }) => {
-      grown.set(1 - Math.min(1, Math.max(0, translationY / travel)));
-      pushed.set(grown.get());
-    })
-    .onEnd(({ translationY, velocityY }) => {
-      if (translationY > 120 || velocityY > 800) scheduleOnRN(leave);
-      else growTo(1);
-    })
-    .onFinalize((_, success) => {
-      if (!success && grown.get() < 1) growTo(1);
-    });
-  // To the right, the video comes loose: it follows the finger and gets smaller, over the recipe it
-  // came from. Let go and it glides back into its place there; a tiny, slow drag goes nowhere.
-  const right = Gesture.Pan()
+  // Dragged right or down, the video comes loose: it follows the finger and gets smaller, over the
+  // recipe it came from. Let go and it glides back into its place there; a tiny, slow drag goes nowhere.
+  const drag = Gesture.Pan()
     .enabled(!scrubbing && !leaving && settled)
     .activeOffsetX(16)
-    .failOffsetX(-10)
-    .failOffsetY([-16, 16])
+    .activeOffsetY(16)
+    .failOffsetX(-12)
+    .failOffsetY(-12)
     .onStart(() => {
       // Still covered, so nobody sees it come back.
       pushed.set(0);
@@ -90,8 +75,10 @@ function Over() {
       const far = Math.hypot(Math.max(0, translationX), translationY) / width;
       loose.scale.set(1 - 0.45 * Math.min(1, far));
     })
-    .onEnd(({ translationX, velocityX, velocityY }) => {
-      const home = translationX > width * 0.2 || (translationX > 20 && velocityX > 500);
+    .onEnd(({ translationX, translationY, velocityX, velocityY }) => {
+      const right = translationX > width * 0.2 || (translationX > 20 && velocityX > 500);
+      const down = translationY > width * 0.25 || (translationY > 20 && velocityY > 500);
+      const home = right || down;
       loose.x.set(withSpring(0, { ...SPRING, velocity: velocityX }));
       loose.y.set(withSpring(0, { ...SPRING, velocity: velocityY }));
       if (home) {
@@ -114,7 +101,7 @@ function Over() {
       interpolate(loose.scale.get(), [0.97, 1], [0, 1], 'clamp'),
   }));
   return (
-    <GestureDetector gesture={Gesture.Race(right, down)}>
+    <GestureDetector gesture={drag}>
       <Animated.View style={{ flex: 1 }}>
         <Animated.View style={words}>
           <Player recipe={recipe} preview over />

@@ -3,9 +3,16 @@ import { TextInput, View } from 'react-native';
 
 import { useMe } from '@/data';
 import { MAX_PRICE, MIN_PRICE, parsePrice } from '@/lib/pricing';
-import { Button, Divider, Sheet, Text } from '@/ui';
+import { Button, Divider, Segmented, Sheet, Text } from '@/ui';
 
-/** Monthly price: whole dollars from $1 to $100. */
+const PRICES = [5, 8, 12];
+const CUSTOM = 'custom';
+const OPTIONS = [
+  ...PRICES.map((p) => ({ value: String(p), label: `$${p}` })),
+  { value: CUSTOM, label: 'Custom' },
+];
+
+/** Monthly price: one of a few, or your own, in whole dollars from $1 to $100. */
 export function PriceSheet({
   open,
   onClose,
@@ -24,10 +31,14 @@ export function PriceSheet({
 
 function Form({ price, onDone }: { price: number; onDone: () => void }) {
   const setSettings = useMe((m) => m.setSettings);
-  const [text, setText] = useState(String(price));
+  const [choice, setChoice] = useState(PRICES.includes(price) ? String(price) : CUSTOM);
+  const [text, setText] = useState(PRICES.includes(price) ? '' : String(price));
+  /** The keyboard comes when you pick Custom, not by opening on it. */
+  const [picked, setPicked] = useState(false);
+  const custom = choice === CUSTOM;
   const [busy, setBusy] = useState(false);
   const [why, setWhy] = useState('');
-  const next = parsePrice(text);
+  const next = parsePrice(custom ? text : choice);
 
   const save = async () => {
     if (next === null) return;
@@ -46,31 +57,49 @@ function Form({ price, onDone }: { price: number; onDone: () => void }) {
     <View className="gap-3 pt-1">
       <View className="gap-1 px-5">
         <Text variant="heading">Monthly price</Text>
-        <Text tone="muted">{`Whole dollars, from $${MIN_PRICE} to $${MAX_PRICE}.`}</Text>
+        <Text tone="muted">
+          {custom
+            ? `Whole dollars, from $${MIN_PRICE} to $${MAX_PRICE}.`
+            : 'What a subscriber pays you each month.'}
+        </Text>
       </View>
-      <View>
-        <Divider />
-        <View className="flex-row items-center gap-1 px-5 py-3">
-          <Text variant="stat" tone="muted">
-            $
-          </Text>
-          <TextInput
-            value={text}
-            onChangeText={(v) => {
-              setText(v.replace(/[^\d]/g, '').slice(0, 3));
-              setWhy('');
-            }}
-            keyboardType="number-pad"
-            autoFocus
-            accessibilityLabel="Monthly price in dollars"
-            className="min-w-0 flex-1 py-1 font-body text-stat text-text"
-          />
-          <Text tone="subtle" className="shrink-0">
-            a month
-          </Text>
+      <View className="px-5">
+        <Segmented
+          label="Monthly price"
+          options={OPTIONS}
+          value={choice}
+          onChange={(v) => {
+            setChoice(v);
+            setPicked(true);
+            setWhy('');
+          }}
+        />
+      </View>
+      {custom ? (
+        <View>
+          <Divider />
+          <View className="flex-row items-center gap-1 px-5 py-3">
+            <Text variant="stat" tone="muted">
+              $
+            </Text>
+            <TextInput
+              value={text}
+              onChangeText={(v) => {
+                setText(v.replace(/[^\d]/g, '').slice(0, 3));
+                setWhy('');
+              }}
+              keyboardType="number-pad"
+              autoFocus={picked}
+              accessibilityLabel="Monthly price in dollars"
+              className="min-w-0 flex-1 py-1 font-body text-stat text-text"
+            />
+            <Text tone="subtle" className="shrink-0">
+              a month
+            </Text>
+          </View>
+          <Divider />
         </View>
-        <Divider />
-      </View>
+      ) : null}
       {why ? (
         <Text variant="label" tone="muted" className="px-5">
           {why}
