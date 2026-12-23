@@ -18,29 +18,7 @@ checking, usually for a minute.
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **The play icon flashes in the middle of a playing video** when you tap to the chapter before or after, and when you hold the middle (owner,
-  2026-12-23; the rest of holding "works great"). `PlayBadge` shows whenever `clip.playing` is false, and that goes false for a moment on every
-  jump and on a hold's freeze. It should show only when someone paused: let `useClip` say `paused`, set by `pause` and `toggle` and cleared by
-  `play`, never by the player's own ups and downs, and not by a hold or a scrub. Same badge in cook mode and on the step screen. Then
-  `coming` after a jump (below) has its own sign.
-
-- **The clock by a step's seconds: smaller and filled** (owner, 2026-12-23). About 12, a solid disc with the hands cut out, drawn as a glyph
-  like `CalendarGlyph` (lucide's own clock filled in is just a dot). Same colour as the seconds.
-- **You can't feel a step's start snap to a cut** (owner, 2026-12-23, "at least in the split step view"). It does settle: 0.7 s after they let go
-  (`client_logs` 246), with `select`, our faintest tick, when the finger has already left the phone.
-  - **Want:** feel it while dragging, in Adjust and in Split. Close to a cut the bar sticks to it with a clear light tap (`tap`), stays while the
-    finger moves a little, and comes free when it moves on. Let go on a cut and you're done: nothing moves afterwards.
-  - So the cuts have to be known before the finger comes down. My guess: when the screen opens, take the rough ones for this stretch from the
-    pictures we already have (`hardCuts` on the draft's `seen`) and make them exact in the background (`tighten`, about 0.2 s each). Let go
-    before that's ready, or with no pictures (a posted recipe)? Today's way, with the same clear tap.
-  - Two cuts very close together: only stick to one if there's room to drag between them. It must never feel stuck.
-- **A video can be 10 minutes at most** (owner, 2026-12-23). Picking a longer one says so at once, before anything is read or uploaded, and
-  stays in the gallery: "Videos can be up to 10 minutes. Trim it in Photos, then pick it again." A few seconds over is fine (10:05).
-  The number is in `supabase/functions/_shared/longest.ts` (`tooLong(seconds)`), as for the server. Drafts and posted recipes that are longer already keep working.
-- **Light mode's brown becomes dark mode's background colour** (owner, 2026-12-23). In light: `--color-action: #1a1613`, `--color-action-subtle: #26221e`,
-  `--color-action-strong: #4a4641` (dark's `background`, `-subtle` and `-strong`; measured against the fill they're 1.14 and 1.92, as our borders should be).
-  Dark mode stays as it is. The table in `docs/design-system.md` ("espresso in light") and `design-canvas/Main.dc.html` go with it. The app icon, the
-  splash screen and the logo keep the brown. Look at the calendar, where `action-strong` marks a day's own recipes next to the gold ones.
+Nothing else yet.
 
 ## Next: skipping ahead without a wait
 

@@ -36,8 +36,8 @@ test('hold: only the video, frozen in the middle, twice as fast at a side', asyn
   await page.screenshot({ path: info.outputPath(`hold-side-${info.project.name}.png`) });
   await page.mouse.up();
   await expect(page.getByText('2×')).toBeHidden();
-  // Not a tap too: still in the intro, not a chapter on.
-  await expect(page.getByText('Intro', { exact: true })).toBeVisible();
+  // Not a tap too: at most the intro ran out, not a chapter on.
+  await expect(page.getByText(/^(Intro|Step 1)$/)).toBeVisible();
   // Over the words as well.
   const box = (await title.boundingBox())!;
   await page.mouse.move(box.x + 100, box.y + 20);

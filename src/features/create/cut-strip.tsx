@@ -5,6 +5,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { timecode } from '@/lib/chapters';
 import { haptic, Text, Thumb } from '@/ui';
 
+import { roomy, stuckOn } from './use-cuts';
 import { usePictures } from './use-pictures';
 
 /** A picture's width on the strip, about. */
@@ -24,6 +25,7 @@ export function CutStrip({
   at,
   least,
   most,
+  cuts,
   names,
   onGrab,
   onMove,
@@ -36,6 +38,8 @@ export function CutStrip({
   at: number;
   least: number;
   most: number;
+  /** Where the shot changes: the bar sticks to these. */
+  cuts: number[];
   /** What's left of the bar, and what's right of it. */
   names: [string, string];
   onGrab: () => void;
@@ -52,7 +56,20 @@ export function CutStrip({
   const [held, setHeld] = useState<number | null>(null);
   const x = ((at - from) / (to - from)) * width;
   const within = (t: number) => Math.max(least, Math.min(most, t));
-  const move = (t: number) => onMove(within(t));
+  const perSecond = width / (to - from);
+  const near = roomy(
+    cuts.filter((c) => c >= least && c <= most),
+    perSecond,
+  );
+  /** The cut the bar is on, under the finger. */
+  const [stuck, setStuck] = useState<number | null>(null);
+  const drag = (t: number) => {
+    const on = stuckOn(within(t), stuck, near, perSecond);
+    if (on !== null && on !== stuck) haptic('tap');
+    setStuck(on);
+    const next = on ?? within(t);
+    if (next !== at) onMove(next);
+  };
 
   // Anywhere on the strip takes the bar along; it's a small thing to hit.
   const pan = Gesture.Pan()
@@ -61,10 +78,12 @@ export function CutStrip({
     .onStart(() => {
       haptic('select');
       setHeld(at);
+      // Already on a cut: nothing to feel yet.
+      setStuck(near.find((c) => Math.abs(c - at) < 0.01) ?? null);
       onGrab();
     })
     .onUpdate((e) => {
-      if (held !== null) move(held + (e.translationX / width) * (to - from));
+      if (held !== null) drag(held + (e.translationX / width) * (to - from));
     })
     .onFinalize(() => {
       if (held !== null) onDrop(at);
@@ -116,9 +135,10 @@ export function CutStrip({
           accessibilityValue={{ text: timecode(at) }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={(e) => {
-            const to = at + (e.nativeEvent.actionName === 'increment' ? NUDGE : -NUDGE);
-            move(to);
-            onDrop(within(to));
+            const to = within(at + (e.nativeEvent.actionName === 'increment' ? NUDGE : -NUDGE));
+            const next = near.find((c) => c !== at && Math.abs(c - to) < NUDGE / 2) ?? to;
+            onMove(next);
+            onDrop(next);
           }}
           className="absolute top-5 bottom-0 w-11 items-center justify-center"
           style={{ left: x - 22 }}>

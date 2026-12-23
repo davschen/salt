@@ -5,10 +5,10 @@ import { useCSSVariable } from 'uniwind';
 import type { TextTone } from './text';
 
 /**
- * The four icon sizes (design system section 11). Every icon is drawn on a 24 grid with a
+ * The icon sizes (design system section 11); 12 only for a solid glyph beside a caption. Every icon is drawn on a 24 grid with a
  * 1.5 stroke, so the stroke scales with the size: 16 → 1px, 20 → 1.25, 24 → 1.5, 28 → 1.75.
  */
-export type IconSize = 16 | 20 | 24 | 28;
+export type IconSize = 12 | 16 | 20 | 24 | 28;
 
 const STROKE = 1.5;
 

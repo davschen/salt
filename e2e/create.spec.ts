@@ -217,3 +217,12 @@ test('edit: a posted recipe on the same screen', async ({ page }, info) => {
   await page.waitForTimeout(700);
   await check(page, info, 'edit-saved', errors, { background: false });
 });
+
+test('create: a video that is too long', async ({ page }, info) => {
+  const errors = await open(page, '/gallery');
+  await page.getByRole('button', { name: 'Sample video, 10:11' }).click();
+  await expect(page.getByText(/^Videos can be up to 10 minutes/)).toBeVisible();
+  await page.waitForTimeout(500);
+  await check(page, info, 'create-too-long', errors, { background: false });
+  await expect(page).toHaveURL(/gallery/);
+});

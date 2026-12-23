@@ -22,9 +22,13 @@ export type ClipPlayback = {
   clock: SharedValue<number>;
   duration: number;
   playing: boolean;
+  /** Someone paused it. `playing` also goes false for a moment on every jump. */
+  paused: boolean;
   toggle: () => void;
   play: () => void;
   pause: () => void;
+  /** Stands still for as long as it's held, then goes on as it was. Not a pause. */
+  freeze: (on: boolean) => void;
   seek: (t: number) => void;
   /**
    * Following a finger: paused meanwhile, roughly at first and exactly at the end, where it plays
@@ -145,6 +149,9 @@ export function useClip(
     drawTime((drawn) => (redraw && redraw(drawn) === redraw(t) ? drawn : t));
   };
   const [playing, setPlaying] = useState(borrowed ? borrowed.playing : !real && autoplay);
+  const [paused, setPaused] = useState(
+    borrowed ? !borrowed.playing && borrowed.status !== 'loading' : !autoplay,
+  );
   const [from, to] = range ?? [0, duration];
   const ranged = Boolean(range);
 
@@ -227,14 +234,26 @@ export function useClip(
     if (real) player.seekBy(delta);
     setTime(clamp(at.current + delta));
   };
-  const pause = () => {
+  const stop = () => {
     if (real) player.pause();
     else setPlaying(false);
   };
-  const play = () => {
+  const go = () => {
     if (real) player.play();
     else setPlaying(true);
     setEnded(false);
+  };
+  const pause = () => {
+    setPaused(true);
+    stop();
+  };
+  const play = () => {
+    setPaused(false);
+    go();
+  };
+  const freeze = (on: boolean) => {
+    if (on) stop();
+    else if (!paused && !ended) go();
   };
   const hurry = (on: boolean) => {
     if (real) Object.assign(player, { playbackRate: on ? 2 : 1, preservesPitch: true });
@@ -244,9 +263,9 @@ export function useClip(
   const inside = (t: number) => Math.max(from, Math.min(t, to - 0.15));
   const scrub = {
     start: () => {
-      wasPlaying.current = playing;
+      wasPlaying.current = !paused && !ended;
       setScrubbing(true);
-      pause();
+      stop();
       // The player goes to the latest place asked for once it has reached the one before.
       if (real) Object.assign(player, { seekTolerance: ROUGH, scrubbingModeOptions: FOLLOWING });
     },
@@ -255,21 +274,17 @@ export function useClip(
       if (real) Object.assign(player, { seekTolerance: EXACT, scrubbingModeOptions: {} });
       seek(inside(t));
       setScrubbing(false);
-      if (wasPlaying.current) play();
+      if (wasPlaying.current) go();
     },
   };
   const toggle = () => {
-    if (real) {
-      if (player.playing) player.pause();
-      else {
-        if (at.current >= duration - 0.05) player.replay();
-        else player.play();
-      }
-    } else {
-      if (!playing && at.current >= duration - 0.05) setTime(0);
-      setPlaying((p) => !p);
-      setEnded(false);
-    }
+    // On its way to another place it isn't `playing`, but nobody paused it.
+    const loading = real && player.status === 'loading';
+    if (real ? player.playing || (loading && !paused) : playing) return pause();
+    const over = at.current >= duration - 0.05;
+    if (over && real) player.replay();
+    else if (over) setTime(0);
+    play();
   };
 
   return {
@@ -278,6 +293,8 @@ export function useClip(
     clock,
     duration,
     playing,
+    paused,
+    freeze,
     toggle,
     play,
     pause,

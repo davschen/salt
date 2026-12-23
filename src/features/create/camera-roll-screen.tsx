@@ -7,12 +7,17 @@ import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorText, live, logEvent } from '@/data';
-import { Button, Icon, IconButton, OnVideo, Placeholder, Text, useTileWidth } from '@/ui';
+import { Button, Icon, IconButton, OnVideo, Placeholder, Text, toast, useTileWidth } from '@/ui';
 
 import { timecode } from '@/lib/chapters';
 import { dropVideo, keepVideo } from '@/lib/drafts';
+import { tooLong } from '../../../supabase/functions/_shared/longest';
 import { useDraft, type Clip } from './draft-store';
 import { useVideoLibrary, videoFile, type LibraryVideo } from './use-video-library';
+
+/** Said at once, before anything is read or sent. */
+const sayTooLong = () =>
+  toast('Videos can be up to 10 minutes. Trim it in Photos, then pick it again.');
 
 const SAMPLE_FILE = require('../../../assets/sample/clip.mp4') as number;
 
@@ -38,6 +43,7 @@ export function CameraRollScreen({
   const library = useVideoLibrary(live && active);
   const close = onClose ?? (() => router.back());
   const choose = (clip: Clip) => {
+    if (tooLong(clip.duration)) return sayTooLong();
     useDraft.getState().start(clip);
     router.push('/create/overview');
   };
@@ -45,6 +51,7 @@ export function CameraRollScreen({
   // A library video can take a moment to become a file (iCloud download, edits applied), so the
   // next screen opens first.
   const pick = async (video: LibraryVideo) => {
+    if (tooLong(video.duration)) return sayTooLong();
     const draft = useDraft.getState();
     draft.prepare();
     router.push('/create/overview');
@@ -82,9 +89,11 @@ export function CameraRollScreen({
       asset = null;
     }
     if (!useDraft.getState().preparing) return; // left the screen meanwhile
-    if (!asset) {
+    const seconds = (asset?.duration ?? 0) / 1000;
+    if (!asset || tooLong(seconds)) {
       draft.reset();
       router.back();
+      if (asset) sayTooLong();
       return;
     }
     const uri = await keepVideo(asset.uri).catch((e: unknown) => {
@@ -92,7 +101,7 @@ export function CameraRollScreen({
       return asset.uri;
     });
     if (!useDraft.getState().preparing) return dropVideo(uri);
-    draft.start({ uri, duration: (asset.duration ?? 0) / 1000 || 60 });
+    draft.start({ uri, duration: seconds || 60 });
     useDraft.getState().startUpload();
   };
 

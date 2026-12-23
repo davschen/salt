@@ -48,6 +48,8 @@ describe('Design rules', () => {
 
       for (const pattern of patterns) {
         for (const match of source.matchAll(pattern)) {
+          // The owner's one smaller glyph, solid, beside a caption (2026-12-23).
+          if (match[0] === '<Icon icon={ClockGlyph} size={12}') continue;
           const sizes = resolveIconSizes(match[1], source);
           if (sizes === 'typed') continue;
           if (!sizes || sizes.some((size) => !ICON_SIZES.includes(size))) {

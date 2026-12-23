@@ -177,7 +177,7 @@ export function Player({
   // (A ref: setting it must not count as a change while this screen still has focus.)
   const resume = useRef(false);
   const cover = (href: Href) => {
-    resume.current = clip.playing;
+    resume.current = !clip.paused && !clip.ended;
     clip.pause();
     router.push(href);
   };
@@ -241,7 +241,7 @@ export function Player({
           </GestureDetector>
           <Reanimated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, rest]}>
             <View pointerEvents="none" className="absolute inset-x-0 top-[34%] items-center">
-              <PlayBadge visible={!clip.playing && !gated && !clip.scrubbing} />
+              <PlayBadge visible={(clip.paused || clip.ended) && !gated && !clip.scrubbing} />
             </View>
             <LinearGradient
               pointerEvents="none"

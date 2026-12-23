@@ -127,7 +127,7 @@ Semantic tokens; text contrast checked against WCAG AA (4.5:1 for normal text).
 | background | #F4ECE0 | #1A1613 | App background |
 | surface | #FBF6EE | #241F1B | Cards, sheets |
 | secondary | #DDD6CC | #332C26 | Secondary buttons, segmented controls, media placeholders |
-| action | #4A3426 | #E9DFD1 | Primary buttons, paid badge (espresso in light, cream in dark) |
+| action | #1A1613 | #E9DFD1 | Primary buttons, paid badge (dark mode's background in light, cream in dark; the owner, 2026-12-23) |
 | on-action | #F4ECE0 | #2A211B | Text on action (9.9:1 light) |
 | on-secondary | #1F1A17 | #F4ECE0 | Text on secondary |
 | text | #1F1A17 | #F4ECE0 | Primary text |
@@ -151,7 +151,7 @@ secondary pill with its label and icon in `danger`. Never a danger-filled pill.
 | background | #E6DED3 / #C4BCB3 | #26221E / #4A4641 |
 | surface | #EDE8E1 / #C9C4BE | #2E2924 / #514C46 |
 | secondary | #D0C9C0 / #B0A9A1 | #3C352E / #5D564E |
-| action | #3F2C21 / #715F51 | #DDD2C4 / #AFA193 |
+| action | #26221E / #4A4641 | #DDD2C4 / #AFA193 |
 
 Classes: `border-surface-subtle` for an outline, `h-px bg-surface-strong` for a divider.
 
@@ -280,7 +280,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
   size (12, 18, 22, 26): round to the nearest of the four.
 - Selected or on states fill the shape rather than thickening the stroke.
 - In the app: Lucide with `strokeWidth={1.5}` and `absoluteStrokeWidth` off (its default),
-  wrapped in one Icon component that only accepts 16, 20, 24 or 28.
+  wrapped in one Icon component that only accepts 16, 20, 24 or 28 (and 12, for a solid glyph beside a caption).
 - Logos and filled glyphs (the claw mark, the play triangle) are not icons and keep their own
   sizes.
 - App icon (from "Logo · claw" on the canvas): the claw mark in cream `#F4ECE0` at 59% of the
@@ -316,7 +316,8 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | Avatar | 2026-12-10; in `src/ui` 2026-12-11 | Home feed cards, recipe view (creator row, comments) |
 | Badge | 2026-12-11, in `src/ui` | Home feed cards, recipe creation (camera roll) |
 | Text | 2026-12-11, in `src/ui` | Every screen (type styles and tones; serif inset built in) |
-| Icon | 2026-12-11, in `src/ui` | Every screen (sizes 16, 20, 24, 28 only) |
+| Icon | 2026-12-11, in `src/ui` | Every screen (sizes 16, 20, 24, 28 only; 12 for ClockGlyph) |
+| ClockGlyph | 2026-12-23, in `src/ui`: a solid disc with its hands cut out, for a length of time | A step's seconds (new recipe) |
 | Button | 2026-12-11, in `src/ui` | Every screen (sm, md, lg; primary, secondary; disabled rule built in) |
 | IconButton | 2026-12-11, in `src/ui` | Top bar, tab bar, controls on video (plain, secondary, glass) |
 | Divider | 2026-12-11, in `src/ui` | Every screen (full width; inset only inside an option group) |
