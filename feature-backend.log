@@ -151,10 +151,10 @@
       at node_modules/react/cjs/react.development.js:923:21
 
 PASS src/ui/primitives/paywall.test.tsx
-PASS src/ui/primitives/button.test.tsx
 PASS src/features/create/upload-status.test.tsx
-PASS supabase/functions/_shared/substack.test.ts
+PASS src/ui/primitives/button.test.tsx
 PASS src/data/timing-read.test.ts
+PASS supabase/functions/_shared/substack.test.ts
 PASS src/ui/primitives/sheet.test.tsx
 PASS src/lib/pricing.test.ts
 PASS src/data/calendar.test.ts
@@ -166,18 +166,18 @@ PASS src/data/calendar.test.ts
       at node_modules/react/cjs/react.development.js:911:21
 
 PASS src/lib/steps.test.ts
-PASS src/data/linked.test.ts
 PASS supabase/functions/_shared/pricing.test.ts
+PASS src/data/linked.test.ts
 PASS src/ui/haptics.test.ts
-PASS src/features/create/use-video-library.test.ts
 PASS src/data/recipes.test.ts
+PASS src/features/create/use-video-library.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
 PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/preview.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
-PASS src/data/pending.test.ts (5.169 s)
+PASS src/data/pending.test.ts (5.192 s)
   ● Console
 
     console.log
@@ -193,8 +193,8 @@ PASS src/data/pending.test.ts (5.169 s)
           at Generator.throw (<anonymous>)
 
 
-Test Suites: 52 passed, 52 total
-Tests:       591 passed, 591 total
+Test Suites: 53 passed, 53 total
+Tests:       600 passed, 600 total
 Snapshots:   0 total
-Time:        32.443 s
+Time:        39.843 s
 Ran all test suites.
