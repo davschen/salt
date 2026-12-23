@@ -1,10 +1,9 @@
 import { useEventListener } from 'expo';
-import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
+import { useVideoPlayer, type VideoPlayer } from 'expo-video';
 import { useEffect, useState, type RefObject } from 'react';
-import { View } from 'react-native';
 
 import type { Media } from '@/data';
-import { Paywall, SampleMedia, Thumb } from '@/ui';
+import { Paywall, Thumb, Video } from '@/ui';
 
 /** A locked recipe: where the free preview ends, who to subscribe to and how. */
 type Paid = {
@@ -16,7 +15,7 @@ type Paid = {
 };
 
 /**
- * A card's media: the real video looping muted (its poster until it draws), or the stand-in.
+ * A card's media: the real video looping muted (its poster until it draws), or the placeholder.
  * A paid recipe you don't subscribe to plays its preview once, then shows the paywall.
  */
 export function CardMedia({
@@ -37,20 +36,18 @@ export function CardMedia({
     <Looping
       uri={media.uri}
       poster={media.poster}
-      hue={media.hue}
       playerRef={playerRef}
       paid={paid}
       active={active}
     />
   ) : (
-    <SampleMedia hue={media.hue} />
+    <Thumb poster={media.poster} />
   );
 }
 
 function Looping({
   uri,
   poster,
-  hue,
   playerRef,
   paid,
   active,
@@ -58,11 +55,9 @@ function Looping({
   uri: string;
   active: boolean;
   poster?: string;
-  hue: number;
   playerRef?: RefObject<VideoPlayer | null>;
   paid?: Paid;
 }) {
-  const [showing, setShowing] = useState(false);
   // Reached the paid mark: stopped, blurred, offering to subscribe.
   const [walled, setWalled] = useState(false);
   const player = useVideoPlayer(uri, (p) => {
@@ -94,20 +89,7 @@ function Looping({
   }, [player, playerRef]);
   return (
     <>
-      <VideoView
-        // No Live Text button over a paused frame (iOS).
-        allowsVideoFrameAnalysis={false}
-        player={player}
-        style={{ position: 'absolute', inset: 0 }}
-        contentFit="cover"
-        nativeControls={false}
-        onFirstFrameRender={() => setShowing(true)}
-      />
-      {showing ? null : (
-        <View pointerEvents="none" className="absolute inset-0">
-          <Thumb poster={poster} hue={hue} />
-        </View>
-      )}
+      <Video player={player} poster={poster} />
       {paid && walled ? (
         <Paywall
           creator={paid.creator}

@@ -13,42 +13,7 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **The ⋯ drops down the page by dozens of points** (owner, 2026-12-23). When a new screen opens or a screen redraws,
-  **every ⋯ on it drops at once.** Not reproduced yet; found by reading the code.
-  - **Most likely, do this first:** each native ⋯ is its own SwiftUI view, attached to the screen's view controller
-    again every time it joins the window (`didMoveToWindow` in expo-modules-core's `SwiftUIHostingView.swift`). iOS then
-    hands it the screen's safe area, and SwiftUI puts that inside the button: the dots move down by the height of the
-    status bar (up to 59), or more with a header, while the button's box stays put. All of them get it at the same
-    moment, which is what the owner sees. Expo's own `MenuView` sets `ignoreSafeArea="all"` on its `Host` for this
-    (`@expo/ui` changelog, #46721). None of ours do: add it to both in `menu.ios.tsx`, and to `native-icon-button.ios.tsx`
-    and `segmented.ios.tsx`, which would do the same. If one of those was placed to make up for it, fix its place too.
-  - **Second, in the same change:** the ⋯ picture loads late on every mount (`useAssets`), so each button first draws
-    its label as text and `matchContents` takes that size, then changes. We know the sizes (36, and 44 on the rail):
-    give the `Host` that fixed size with `alignment="center"` instead of `matchContents`, load the picture once for the
-    app, and never draw the label in its place.
-  - **Check it on iOS,** before and after, on a screen with several ⋯ (the new-recipe overview): open it, go to another
-    screen and back, switch tabs and back, change a step so it redraws, bring up the keyboard. Then Home, comments,
-    Profile and the player. The menu must still open from the dots themselves.
-  - If they still move, log each `Host`'s place, its content's size and its safe area when it happens, and tell the
-    owner what you found.
-- **Editing the recipe's title is buggy** (owner, 2026-12-23): caps must be how it looks, never what's stored.
-  - Why: on iOS, `uppercase` on a `TextInput` rewrites the text itself. React Native hands the capitals back in
-    `onChangeText`, so one keystroke turns the whole title into capitals, and the cursor jumps because the text no
-    longer matches.
-  - Fix: `assets/fonts/SaltDisplayCaps-Regular.ttf` is Instrument Serif with small letters drawn as capitals (same
-    shapes, widths and spacing, checked in Chrome; made by `scripts/caps-font.py`). Load it with the other fonts, use
-    it for the title field in `create/overview-screen.tsx`, and take `uppercase` off. Same for any other field in caps.
-  - Text you can't edit keeps `uppercase` as it is. Add a rule that fails on `uppercase` on a `TextInput`.
-  - Check on iOS: type in the middle of a title, delete, paste, accept an autocorrect, use an accent. The cursor stays
-    put and what's saved has the case you typed.
-- **Never show the brown stand-in** (`SampleMedia`, the brown background with a cream circle; `SamplePhoto` too), anywhere
-  (owner, 2026-12-23). Wherever a picture or video hasn't loaded, or there is none: a plain gray box (`secondary`
-  fill) with an image icon in the middle (`text-subtle`), and the picture fades in over it. Step thumbnails first, then
-  Home, the player, cook mode, search, profile, drafts, calendar, subscribe and the camera roll.
-  - Over full-screen video use the always-dark tokens (`OnVideo`), so it doesn't flash light before the video starts.
-  - Sample data shows it as well. Then delete the stand-ins and their colour tokens.
-- **The play icon on the step thumbnails (new-recipe screen):** the solid, filled triangle, with no circle behind it. Same corner. Look at
-  it on a pale picture (rice, flour): if it gets lost, tell the owner rather than adding something behind it.
+Nothing right now.
 
 ## 2. Drag the chapter bar to scrub
 

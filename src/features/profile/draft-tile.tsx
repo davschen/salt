@@ -6,7 +6,7 @@ import { Alert, Pressable, View } from 'react-native';
 
 import { errorText, logEvent } from '@/data';
 import { deleteDraft, draftVideo, type SavedDraft } from '@/lib/drafts';
-import { Badge, Menu, OnVideo, SampleMedia, Text, useTileWidth } from '@/ui';
+import { Badge, Menu, OnVideo, Placeholder, Text, useTileWidth } from '@/ui';
 
 /** Stills already taken this run, by draft. */
 const stills = new Map<string, VideoThumbnail>();
@@ -59,13 +59,18 @@ export function DraftTile({ draft, onPress }: { draft: SavedDraft; onPress: () =
   return (
     <View style={{ width: tile }}>
       <Pressable accessibilityRole="button" accessibilityLabel={`Draft, ${name}`} onPress={onPress}>
-        <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
-          {still ? (
-            <Image source={still} contentFit="cover" accessible={false} style={{ flex: 1 }} />
-          ) : draft.file ? null : (
-            <SampleMedia hue={draft.hue} />
-          )}
-          <OnVideo>
+        <OnVideo>
+          <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
+            <Placeholder />
+            {still ? (
+              <Image
+                source={still}
+                contentFit="cover"
+                transition={150}
+                accessible={false}
+                style={{ position: 'absolute', inset: 0 }}
+              />
+            ) : null}
             <View className="absolute top-1.5 left-1.5">
               <Badge label="Draft" tone="dark" />
             </View>
@@ -75,8 +80,8 @@ export function DraftTile({ draft, onPress }: { draft: SavedDraft; onPress: () =
               className="absolute right-1.5 bottom-1.5 left-1.5">
               {name}
             </Text>
-          </OnVideo>
-        </View>
+          </View>
+        </OnVideo>
       </Pressable>
       <View className="absolute top-1.5 right-1.5">
         <Menu

@@ -343,7 +343,8 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | Segmented | 2026-12-20, in `src/ui`: our segmented tabs on every platform, 40 high, body text: the chosen option a step darker than its track: light mode `secondary` on a white (`surface`) track, dark mode `background` on a `secondary` track (the owner prefers these to iOS's own) | Calendar (Week / Month, Shopping for), add drawer (Breakfast / Lunch / Dinner); `look="menu"` (iOS pop-up button in a settings row): Earnings free trial |
 | CalendarGlyph, CalendarPageGlyph | 2026-12-20, in `src/ui`: Lucide-style glyphs for `Icon`. CalendarGlyph: a calendar with a plus; filled, a solid calendar with its header line and a check cut out (it's on your calendar). CalendarPageGlyph: the Calendar tab | Calendar-add button (Home card, player rail), tab bar |
 | Toggle | 2026-12-21, in `src/ui`: the platform's switch, on in `action` (knob `on-action`), off track `secondary-strong`; the trailing part of a list row | Publish (Email this to my subscribers), Emails page |
-| SampleMedia, SamplePhoto | 2026-12-11, in `src/ui` (temporary) | Stand-in video and photos for sample data; remove with it |
+| Placeholder | 2026-12-23, in `src/ui` | Wherever a picture or video hasn't loaded, or there is none: a plain `secondary` box with an image icon (`text-subtle`). Under light text (tiles with a title or a time on them) and over full-screen video it sits in `OnVideo`, so it's the dark one. `Thumb` and `Video` draw it themselves |
+| Video | 2026-12-23, in `src/ui` | Every video: its poster or the placeholder until the first frame, then a short fade |
 
 **Avatar.** A circle showing the person's photo; without one, their initials in Instrument Serif
 caps on the `secondary` fill with its `subtle` border and `on-secondary` text. Two initials

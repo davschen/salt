@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp, Film, Play, Scissors } from 'lucide-react-native';
+import { Fragment } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
@@ -22,7 +23,6 @@ export function OverviewStep({
   before,
   after,
   picture,
-  hue,
   editable,
   editing,
   onEdit,
@@ -37,7 +37,6 @@ export function OverviewStep({
   before?: Chapter;
   after?: Chapter;
   picture: string | undefined;
-  hue: number;
   /** Not while Salt is still finding steps: what's next to it isn't settled. */
   editable: boolean;
   /** The ingredient being changed, by its place in the step's list. */
@@ -90,6 +89,7 @@ export function OverviewStep({
     },
   ];
   const { ingredients } = step;
+  const Scope = picture ? OnVideo : Fragment;
 
   return (
     <View className="flex-row gap-3 px-5 py-4">
@@ -102,12 +102,13 @@ export function OverviewStep({
           onOpen(false);
         }}>
         <StepPicture>
-          <Thumb poster={picture} cacheKey={picture?.slice(-60)} hue={hue} />
-          <OnVideo>
-            <View className="absolute right-1 bottom-1 h-6 w-6 items-center justify-center rounded-full bg-scrim/60">
-              <Icon icon={Play} size={16} />
+          <Thumb poster={picture} cacheKey={picture?.slice(-60)} />
+          {/* Light on a picture, dark on the box that's there without one. */}
+          <Scope>
+            <View className="absolute right-1 bottom-1 h-6 w-6 items-center justify-center">
+              <Icon icon={Play} size={16} filled />
             </View>
-          </OnVideo>
+          </Scope>
         </StepPicture>
       </Pressable>
       {/* Everything about it shares one left edge, its ingredients too. */}

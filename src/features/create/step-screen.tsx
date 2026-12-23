@@ -1,4 +1,3 @@
-import { VideoView } from 'expo-video';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -7,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MIN_CHAPTER, timecode } from '@/lib/chapters';
 import { chaptersOf } from '@/lib/steps';
 import { useClip } from '@/lib/use-clip';
-import { Button, ChapterBar, OnVideo, PlayBadge, SampleMedia, Text, toast } from '@/ui';
+import { Button, ChapterBar, OnVideo, PlayBadge, Text, toast, Video } from '@/ui';
 
 import { CutStrip } from './cut-strip';
 import { useDraft } from './draft-store';
@@ -87,18 +86,7 @@ export function StepScreen() {
           onPress={clip.toggle}
           style={{ flex: 1, marginTop: insets.top + HEADER }}>
           <View className="mx-5 flex-1 overflow-hidden rounded-lg">
-            {clip.player ? (
-              <VideoView
-                // No Live Text button over a paused frame (iOS).
-                allowsVideoFrameAnalysis={false}
-                player={clip.player}
-                style={{ flex: 1 }}
-                contentFit="cover"
-                nativeControls={false}
-              />
-            ) : (
-              <SampleMedia hue={video.hue} />
-            )}
+            <Video player={clip.player} />
             <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
               <PlayBadge visible={!clip.playing && !held} />
             </View>
@@ -151,7 +139,6 @@ export function StepScreen() {
                 least={(doing === 'splitting' ? part.start : before.start) + MIN_CHAPTER}
                 most={part.end - MIN_CHAPTER}
                 names={doing === 'splitting' ? [part.name, next] : [before.name, part.name]}
-                hue={video.uri ? undefined : video.hue}
                 onGrab={() => {
                   setHeld(true);
                   clip.pause();

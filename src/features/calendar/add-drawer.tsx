@@ -269,7 +269,7 @@ function DayCell({
                   ? 'border-2 border-subscriber'
                   : 'border border-surface-subtle'
             }`}>
-            <Thumb poster={e.recipe.media.poster} hue={e.recipe.media.hue} />
+            <Thumb poster={e.recipe.media.poster} />
           </View>
         ))}
         {extra > 0 ? (

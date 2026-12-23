@@ -93,7 +93,7 @@ export function SearchScreen() {
                       onPress={() => router.push(`/recipe/${r.id}`)}
                       className="flex-row items-center gap-3 px-5 py-3">
                       <View className="h-17.5 w-14 overflow-hidden rounded-sm bg-secondary">
-                        <Thumb poster={r.media.poster} hue={r.media.hue} />
+                        <Thumb poster={r.media.poster} />
                       </View>
                       <View className="flex-1">
                         <Text variant="label" numberOfLines={2}>

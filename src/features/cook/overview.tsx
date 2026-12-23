@@ -196,7 +196,6 @@ export function Overview({
                       poster={stills?.[step.index]}
                       // The same address but for its token: each step's own place in the video.
                       cacheKey={`still-${recipe.id}-${step.start}`}
-                      hue={recipe.media.hue + i * 24 - 40}
                     />
                   </StepPicture>
                 }
@@ -269,7 +268,7 @@ function Hero({ recipe, introEnd }: { recipe: Recipe; introEnd: number }) {
     return <RecipeHero clip={recipe.media} until={introEnd} what="the intro" />;
   return (
     <View className="aspect-square w-full overflow-hidden bg-secondary">
-      <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
+      <Thumb poster={recipe.media.poster} />
     </View>
   );
 }

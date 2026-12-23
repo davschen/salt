@@ -36,6 +36,12 @@ module.exports = [
           selector: "Property[key.name='shadowColor']",
           message: 'Use a shadow token, not a raw shadow.',
         },
+        {
+          selector:
+            "JSXOpeningElement[name.name='TextInput'] JSXAttribute[name.name='className'] :matches(Literal[value=/\\buppercase\\b/], TemplateElement[value.raw=/\\buppercase\\b/])",
+          message:
+            'iOS changes the text itself: use the font-display-caps font for a field in caps.',
+        },
       ],
       'no-restricted-imports': [
         'error',

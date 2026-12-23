@@ -70,6 +70,8 @@
 @theme {
   /* Fonts: one family name per loaded weight (React Native needs the exact face). */
   --font-display: 'InstrumentSerif_400Regular';
+  /* The same with small letters drawn as capitals, for fields: `uppercase` would change the text. */
+  --font-display-caps: 'SaltDisplayCaps_400Regular';
   --font-heading: 'Inter_500Medium';
   --font-body: 'Inter_400Regular';
   --font-body-strong: 'Inter_500Medium';
@@ -128,12 +130,6 @@
 
   /* Scrim behind sheets and modals, drawn at 42% opacity. */
   --color-scrim: #140e0a;
-
-  /* Sample media: stand-in "video" for sample recipes until real video exists. Remove with them. */
-  --color-sample-light: #f2d7a6;
-  --color-sample-mid: #c47a3a;
-  --color-sample-deep: #8a5a34;
-  --color-sample-dark: #3b2416;
 
   /* Controls on video carry a faint wide shadow instead of a gradient (section 10). */
   --shadow-on-media: 0 4px 24px rgba(74, 52, 38, 0.4);

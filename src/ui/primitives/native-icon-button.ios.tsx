@@ -23,7 +23,7 @@ export function NativeIconButton({
   haptic: feel = 'tap',
 }: NativeIconButtonProps) {
   return (
-    <Host matchContents colorScheme={dark ? 'dark' : undefined}>
+    <Host ignoreSafeArea="all" matchContents colorScheme={dark ? 'dark' : undefined}>
       <Button
         systemImage={symbol as ComponentProps<typeof Button>['systemImage']}
         label={label}

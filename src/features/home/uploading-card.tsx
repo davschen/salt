@@ -24,7 +24,7 @@ export function UploadingCard({ recipe, upload }: { recipe: Recipe; upload: Pend
               accessible={false}
             />
           ) : (
-            <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
+            <Thumb poster={recipe.media.poster} />
           )}
           <BlurView
             pointerEvents="none"

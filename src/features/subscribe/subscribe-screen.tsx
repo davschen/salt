@@ -228,7 +228,7 @@ function Floating({
           },
         ],
       }}>
-      <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
+      <Thumb poster={recipe.media.poster} />
       {/* On-video colours: light text on a dark pill, in either mode. */}
       <OnVideo>
         <View className="absolute right-1.5 bottom-1.5 rounded-full bg-scrim/50 px-1.5 py-0.5">

@@ -23,6 +23,7 @@ export function Segmented<T extends string>({
     return <SegmentedPills options={options} value={value} onChange={onChange} label={label} />;
   return (
     <Host
+      ignoreSafeArea="all"
       matchContents={menu ? true : { vertical: true }}
       style={menu ? undefined : { alignSelf: 'stretch' }}>
       <Picker

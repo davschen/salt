@@ -1,4 +1,3 @@
-import { VideoView } from 'expo-video';
 import {
   ChevronRight,
   Maximize2,
@@ -47,10 +46,10 @@ import {
   IngredientLine,
   NativeIconButton,
   PlayBadge,
-  SampleMedia,
   Swap,
   Text,
   useReducedMotion,
+  Video,
 } from '@/ui';
 
 import { DoneBanner, partLeft, Progress, TimerPill, useNow, useTimerColors } from './timer-pill';
@@ -285,19 +284,7 @@ export function Steps({
     wasRang.current = rang;
   }, [rang]);
 
-  const video = (clip: typeof clipA) =>
-    clip.player ? (
-      <VideoView
-        // No Live Text button over a paused frame (iOS).
-        allowsVideoFrameAnalysis={false}
-        player={clip.player}
-        style={{ flex: 1 }}
-        contentFit="cover"
-        nativeControls={false}
-      />
-    ) : (
-      <SampleMedia hue={recipe.media.hue} />
-    );
+  const video = (clip: typeof clipA) => <Video player={clip.player} />;
 
   return (
     <View
