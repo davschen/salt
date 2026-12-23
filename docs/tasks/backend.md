@@ -13,7 +13,8 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing now.
+- **Say which build the phone runs** in `client_logs`: `app_version` is always 1.0.0, so we can't tell a bug from an app that hasn't been reopened (it was
+  that on 2026-12-23, with the cuts). The commit's first 7 letters, put in by `eas-update.yml` (an `EXPO_PUBLIC_` variable, say).
 
 ## 4. Learn from the owner's edits
 

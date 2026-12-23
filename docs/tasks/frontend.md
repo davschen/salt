@@ -18,7 +18,10 @@ checking, usually for a minute.
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing else yet.
+- **The cuts come too late to feel** if you drag soon after a step opens: finding 8 of them took 3.5 s on the owner's phone (`client_logs` 289), one after
+  the other. They work once they're there (the owner, 2026-12-23: "it works now"). **Want:** ready within about half a second. My guess: all the rough cuts
+  in one `tighten` round, which moved 13 steps in 0.5 s, minding that it leaves two less than a second apart where they were. Until a cut is
+  exact, the bar can stick to the rough one if it's already close enough; it must not move under the finger when the exact one arrives.
 
 ## Next: one way in and out of a video
 
