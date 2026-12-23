@@ -38,10 +38,6 @@
       at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
       at node_modules/react/cjs/react.development.js:923:21
 
-PASS supabase/functions/_shared/notify.test.ts
-PASS src/data/tighten.test.ts
-PASS src/lib/cooks.test.ts
-PASS src/data/timing-read.test.ts
 PASS src/features/profile/edit-profile-sheet.test.tsx
   ● Console
 
@@ -65,6 +61,10 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
+PASS supabase/functions/_shared/notify.test.ts
+PASS src/data/tighten.test.ts
+PASS src/lib/cooks.test.ts
+PASS src/data/timing-read.test.ts
 PASS src/ui/primitives/paywall.test.tsx
   ● Console
 
@@ -124,9 +124,10 @@ PASS src/ui/primitives/paywall.test.tsx
       at TimingAnimation._onUpdate [as onUpdate] (node_modules/react-native/Libraries/Animated/animations/TimingAnimation.js:167:10)
       at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
 
-PASS src/features/create/upload-status.test.tsx
 PASS src/ui/primitives/button.test.tsx
 PASS src/data/rework.test.ts
+PASS src/features/create/upload-status.test.tsx
+PASS supabase/functions/_shared/substack.test.ts
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
@@ -151,7 +152,6 @@ PASS src/features/create/exact-cuts.test.ts
       at log (src/data/log.ts:19:11)
           at Generator.throw (<anonymous>)
 
-PASS supabase/functions/_shared/substack.test.ts
 PASS src/ui/primitives/sheet.test.tsx
 PASS src/data/calendar.test.ts
   ● Console
@@ -177,7 +177,7 @@ PASS src/features/recipe/recipe-feed.test.ts
 PASS src/lib/time.test.ts
 PASS src/lib/preview.test.ts
 PASS src/ui/primitives/avatar.test.ts
-PASS src/data/pending.test.ts (5.183 s)
+PASS src/data/pending.test.ts (5.193 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.183 s)
 Test Suites: 67 passed, 67 total
 Tests:       715 passed, 715 total
 Snapshots:   0 total
-Time:        33.88 s
+Time:        48.928 s
 Ran all test suites.
