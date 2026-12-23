@@ -46,6 +46,9 @@ verify_jwt = false
 # @supabase/server checks the user's session itself.
 verify_jwt = false
 
+[functions.split-video]
+verify_jwt = false
+
 [functions.read-recipe]
 # @supabase/server checks the user's session itself.
 verify_jwt = false

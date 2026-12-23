@@ -18,6 +18,9 @@ import type { Clip } from '@/lib/use-clip';
 
 export type { Clip };
 
+/** What Salt filled in, for the line that says so. */
+export type Made = { steps: boolean; ingredients: boolean };
+
 /** The picked video's trip to the server, which runs while you work on chapters and details. */
 export type Upload = { progress: number; id: string | null; failed: boolean };
 
@@ -39,6 +42,14 @@ type Draft = {
   reading: 'reading' | 'done' | 'not-recipe' | 'failed' | null;
   /** The recipe's ingredients that no step uses (all of them, when it had no steps). */
   leftover: StepLine[];
+  /**
+   * Salt splitting the video for you (`split-for-me.ts`): once, when the chapters open. After
+   * Next it's `settled`, and Salt changes nothing more by itself.
+   */
+  auto: 'waiting' | 'working' | 'done' | 'failed' | 'settled';
+  /** Steps found, still to drop onto the strip. */
+  dropping: Step[];
+  made: Made | null;
   /** The words the steps' timing was read from. */
   timingOf: string;
   title: string;
@@ -65,6 +76,11 @@ type Actions = {
   stopReading: () => void;
   /** On to the video without what's in the box. */
   skipRecipe: () => void;
+  settleSteps: () => void;
+  /** You're about to change this step: it's yours now. */
+  touch: (id: string) => void;
+  /** Answers "you say 2 tsp in the video": use what you said, or keep what you wrote. */
+  answer: (id: string, use: boolean) => void;
   split: (t: number) => void;
   unsplit: (index: number) => void;
   describe: (id: string, text: string) => void;
@@ -87,6 +103,9 @@ const blank: Draft = {
   recipe: '',
   reading: null,
   leftover: [],
+  auto: 'waiting',
+  dropping: [],
+  made: null,
   timingOf: '',
   title: '',
   description: '',
@@ -95,7 +114,7 @@ const blank: Draft = {
 };
 
 /** A number with no unit in a recipe is meant ("2 eggs"): nothing to ask. */
-const meant = (line: Ingredient): StepLine =>
+export const meant = (line: Ingredient): StepLine =>
   line.qty !== null && !line.unit ? { ...line, counted: true } : line;
 
 const change = (steps: Step[], id: string, patch: Partial<Step>) =>
@@ -105,7 +124,9 @@ const change = (steps: Step[], id: string, patch: Partial<Step>) =>
  * Ingredients no step uses go on the first step there is to put them on (an intro has none), so
  * nothing you pasted is lost.
  */
-function settle(d: Draft): Pick<Draft, 'steps' | 'leftover'> {
+export function settle(
+  d: Pick<Draft, 'steps' | 'leftover' | 'intro'>,
+): Pick<Draft, 'steps' | 'leftover'> {
   const first = placed(d.steps)[d.intro ? 1 : 0];
   if (!first || !d.leftover.length) return { steps: d.steps, leftover: d.leftover };
   const ingredients = [...first.ingredients, ...d.leftover];
@@ -174,12 +195,13 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
     stopUpload();
     stopReader();
     const { id, duration, hue, intro, steps } = saved;
-    const { title, description, serves, access, recipe = '', leftover = [] } = saved;
+    const { title, description, serves, access, recipe = '', leftover = [], toSplit } = saved;
     set({
       ...blank,
       savedId: id,
       clip: { uri: draftVideo(saved), duration, hue },
       ...{ intro, steps, title, description, serves, access, recipe, leftover },
+      auto: toSplit ? 'waiting' : 'settled',
     });
     get().startUpload();
   },
@@ -269,6 +291,20 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
     stopReader();
     set((d) => ({ recipe: '', reading: null, leftover: [], steps: placed(d.steps) }));
   },
+  settleSteps: () =>
+    set((d) => ({ auto: 'settled', made: null, dropping: [], steps: [...d.steps, ...d.dropping] })),
+  touch: (id) => set((d) => ({ steps: change(d.steps, id, { touched: true, says: undefined }) })),
+  answer: (id, use) =>
+    set((d) => ({
+      steps: d.steps.map((s) => {
+        if (s.id !== id || !s.says) return s;
+        const { line, qty, unit } = s.says;
+        const ingredients = use
+          ? s.ingredients.map((l, i) => (i === line ? meant({ name: l.name, qty, unit }) : l))
+          : s.ingredients;
+        return { ...s, ingredients, touched: true, says: undefined };
+      }),
+    })),
   split: (t) => set((d) => settle({ ...d, steps: splitAt(d.steps, t, d.clip?.duration ?? 0) })),
   unsplit: (index) => set((d) => ({ steps: unsplitAt(d.steps, index) })),
   describe: (id, text) => set((d) => ({ steps: change(d.steps, id, { text, touched: true }) })),
@@ -315,9 +351,12 @@ const begun = (d: Draft) =>
  */
 export async function closeDraft(owner: string): Promise<{ kept: boolean; again: boolean }> {
   if (useDraft.getState().reading === 'reading') useDraft.getState().stopReading();
+  // Cuts still on their way in come along.
+  useDraft.setState((s) => ({ steps: [...s.steps, ...s.dropping], dropping: [] }));
   const d = useDraft.getState();
   const { clip, intro, steps, title, description, serves, access, recipe, leftover } = d;
   const again = Boolean(d.savedId);
+  const split = d.auto === 'done' || d.auto === 'settled' || placed(steps).length > 1;
   stopUpload();
   // Not at once: the screen is still sliding away. Skipped if another recipe has begun.
   setTimeout(() => {
@@ -326,7 +365,17 @@ export async function closeDraft(owner: string): Promise<{ kept: boolean; again:
   if (!clip || !begun(d)) return { kept: false, again };
   await saveDraft({
     ...{ id: d.savedId, owner, uri: clip.uri, duration: clip.duration, hue: clip.hue },
-    ...{ intro, steps, title, description, serves, access, recipe, leftover },
+    ...{
+      intro,
+      steps,
+      title,
+      description,
+      serves,
+      access,
+      recipe,
+      leftover,
+      ...(!split && { toSplit: true }),
+    },
   });
   return { kept: true, again };
 }

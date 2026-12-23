@@ -169,6 +169,11 @@ test('create: paste a recipe, and it becomes steps', async ({ page }, info) => {
   await expect(page.getByText('Step 2')).toBeVisible();
   await check(page, info, 'create-recipe-reading', errors);
   await expect(page.getByLabel('Describe Intro')).toBeVisible();
-  await page.waitForTimeout(500);
-  await check(page, info, 'create-recipe-chapters', errors, { background: false });
+  await expect(page.getByText('Splitting your video')).toBeVisible();
+  await check(page, info, 'create-splitting', errors, { background: false });
+  await expect(page.getByText('We split your video.')).toBeVisible();
+  await check(page, info, 'create-split-done', errors, { background: false });
+  await page.getByRole('button', { name: 'Step 2' }).click();
+  await expect(page.getByText('Check this cut')).toBeVisible();
+  await check(page, info, 'create-split-check', errors, { background: false });
 });

@@ -21,6 +21,10 @@ export type Step = {
   timing: StepTiming | null;
   /** You changed it yourself, so Salt leaves it alone. */
   touched: boolean;
+  /** Where it starts is Salt's best guess. */
+  check?: true;
+  /** You say another amount in the video than you wrote, for the ingredient at `line`. */
+  says?: { line: number; qty: number; unit: string };
 };
 
 let made = 0;
@@ -62,9 +66,9 @@ export function splitAt(steps: Step[], t: number, duration: number): Step[] {
   const marks = placed(steps).map((s) => s.start);
   if (addMark(marks, t, duration) === marks) return steps;
   const next = waiting(steps)[0];
-  if (next) return steps.map((s) => (s.id === next.id ? { ...s, start: t } : s));
+  if (next) return steps.map((s) => (s.id === next.id ? { ...s, start: t, touched: true } : s));
   const before = steps.findLastIndex((s) => s.start !== null && s.start < t);
-  return steps.toSpliced(before + 1, 0, newStep(t));
+  return steps.toSpliced(before + 1, 0, newStep(t, { touched: true }));
 }
 
 /** Takes away the cut that starts chapter `index`, and that step. Never the first. */

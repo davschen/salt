@@ -2,24 +2,14 @@
 // words and pictures and get text back; prompts and the checks on answers live with each function
 // and don't depend on the provider. To move to another model, change this file only.
 
+import type { Question } from './ask.ts';
+
+export type { Question };
+
 const PROVIDER = {
   url: 'https://api.deepseek.com/chat/completions',
   key: 'DEEPSEEK_API_KEY',
   model: 'deepseek-flash',
-};
-
-/** Something to show the model: words, or a JPEG as base64. */
-export type Part = string | { jpeg: string };
-
-export type Question = {
-  /** What it's for and how to answer. Never holds anything a person wrote. */
-  system: string;
-  parts: Part[];
-  maxTokens: number;
-  /** Milliseconds, for the whole answer. */
-  timeout: number;
-  /** The answer is one JSON object. */
-  json?: boolean;
 };
 
 export const hasAI = () => Boolean(Deno.env.get(PROVIDER.key));

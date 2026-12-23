@@ -1,4 +1,14 @@
-# Splitter test results (Task 2 of `docs/tasks/split-video.md`), 2026-12-22
+# Splitter test results
+
+**The app's own version** (`supabase/functions/_shared/split-video.ts`, scored by
+`scripts/split/score_app.py`, 2026-12-22): it sends frames one by one instead of in grids, reviews the
+number of steps, and then checks against the voiceover (Whisper here, Mux captions in the app).
+Same 15 videos. With a recipe 87% of cuts within 2 s (1 round). Without one 78%, and the number of steps
+within one on 25 of 30 (exact on 12), up from 17 of 30 before the second pass. Hollandaise's 90-second
+talking intro ends within 1.5 s of the right place only because of the voiceover. The prompts were
+adjusted on these same videos, so expect a little worse on new ones.
+
+## The first test (Task 2 of `docs/tasks/split-video.md`), 2026-12-22
 
 **With a written recipe it passes. Without one it finds enough cuts but gets the number of steps
 wrong too often.** The owner decides what happens next; Tasks 3 to 7 haven't started.

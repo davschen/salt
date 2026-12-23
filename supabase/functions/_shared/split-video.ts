@@ -1,4 +1,4 @@
-import type { Question, Part } from './ai.ts';
+import type { Part, Question } from './ask.ts';
 import { tinyJpeg, type Tiny } from './jpeg.ts';
 import { cleanList, numbersIn, type Ingredient } from './read-recipe.ts';
 
@@ -23,13 +23,18 @@ export type Split = {
   steps: SplitStep[];
   /** Ingredients of the creator's list that no step took. */
   leftover: Ingredient[];
+  /** What it looks like they're making, when they haven't said. */
+  title: string;
+  description: string;
 };
+/** A step after the voiceover: `of` says which of the steps before it's made of. */
+export type HeardStep = SplitStep & { of: number[] };
 export type Ask = (question: Question) => Promise<string>;
 export type Cue = { start: number; end: number; text: string };
 /** The video says another amount than the recipe. */
 export type Differs = { step: number; ingredient: number; qty: number; unit: string };
 
-export const MAX_FRAMES = 480;
+export const MAX_FRAMES = 400;
 const MAX_STEPS = 30;
 /** Seconds: a step this short is joined to its neighbour when it's part of the same stage. */
 const SHORT = 4;
@@ -109,8 +114,8 @@ export function hardCuts(frames: Frame[]): number[] {
 }
 
 /** In order, inside the video, and on the hard cut when one is right there. */
-function tidy(steps: SplitStep[], cuts: number[], length: number): SplitStep[] {
-  const out: SplitStep[] = [];
+function tidy<T extends SplitStep>(steps: T[], cuts: number[], length: number): T[] {
+  const out: T[] = [];
   for (const s of steps) {
     const near = cuts.reduce<number | null>(
       (best, c) => (best === null || Math.abs(c - s.start) < Math.abs(best - s.start) ? c : best),
@@ -183,7 +188,7 @@ export async function splitVideo(video: Video, ask: Ask): Promise<Split> {
           `The creator listed these ingredients. Put each on the step where it goes in.\n${numbered(spare)}`,
         ]
       : []),
-    `Answer with JSON only: {"shots": "one line on what happens when, with times", "steps": [{${about}}]}`,
+    `Answer with JSON only: {${title ? '' : '"title": "the dish, in a few words", "description": "the dish in one short sentence, as its cook would introduce it", '}"shots": "one line on what happens when, with times", "steps": [{${about}}]}`,
   ].join('\n\n');
   const said = parse(await ask(question([...opening, task])));
 
@@ -228,7 +233,12 @@ export async function splitVideo(video: Video, ask: Ask): Promise<Split> {
   }
   steps = tidy(steps, cuts, length);
   steps = tidy(await closer(steps, video, cuts, (p) => ask(question(p))), cuts, length);
-  return { steps, leftover: video.leftover.filter((_, i) => !taken.has(i)) };
+  return {
+    steps,
+    leftover: video.leftover.filter((_, i) => !taken.has(i)),
+    title: line(said.title).slice(0, 80),
+    description: line(said.description),
+  };
 }
 
 /** What the model saw going in. Amounts are on trust here: they're read off the picture. */
@@ -341,12 +351,13 @@ Read the whole voiceover first. Then find where the cook starts instructing: the
 
 /** Uses the voiceover: where the instructing starts, then steps, words and amounts to match. */
 export async function listen(
-  now: { steps: SplitStep[]; written: boolean; listed: boolean; length: number; cuts?: number[] },
+  now: { steps: SplitStep[]; written: boolean; listed: boolean; length: number },
   cues: Cue[],
   ask: Ask,
-): Promise<{ steps: SplitStep[]; differs: Differs[]; instructing: number | null }> {
+): Promise<{ steps: HeardStep[]; differs: Differs[]; instructing: number | null }> {
   const { steps, written, listed, length } = now;
-  const same = { steps, differs: [], instructing: null };
+  const alone = steps.map((s, i) => ({ ...s, of: [i] }));
+  const same = { steps: alone, differs: [], instructing: null };
   const heard = cues.filter((c) => c.text.trim());
   if (!heard.length || !steps.length) return same;
   const voice = heard
@@ -383,7 +394,7 @@ export async function listen(
   const complete =
     answers && said.follows !== false && (!written || answers.length === steps.length);
 
-  let out = steps;
+  let out: HeardStep[] = alone;
   if (complete)
     out = answers.map((g, i) => {
       const from = g.of.map((n) => steps[n]);
@@ -393,6 +404,7 @@ export async function listen(
       return {
         ...joined,
         ingredients: heardIn.length ? heardIn : joined.ingredients,
+        of: g.of,
       };
     });
   // The first step starts with the instructing, whatever the pictures showed before it.
@@ -413,5 +425,22 @@ export async function listen(
     if (heardAmount.qty === wrote.qty && heardAmount.unit === wrote.unit) return [];
     return [{ step, ingredient, qty: heardAmount.qty, unit: heardAmount.unit }];
   });
-  return { steps: tidy(out, now.cuts ?? [], length), differs, instructing };
+  return { steps: tidy(out, [], length), differs, instructing };
+}
+
+/** The lines of a WebVTT captions file. */
+export function cuesOf(vtt: string): Cue[] {
+  const seconds = (t: string) => t.split(':').reduce((sum, n) => sum * 60 + Number(n), 0);
+  return vtt.split(/\r?\n\r?\n/).flatMap((block) => {
+    const lines = block.split(/\r?\n/);
+    const at = lines.findIndex((l) => l.includes('-->'));
+    if (at < 0) return [];
+    const [start, end] = lines[at].split('-->').map((t) => seconds(t.trim().split(' ')[0]));
+    const text = lines
+      .slice(at + 1)
+      .join(' ')
+      .replace(/<[^>]+>/g, '')
+      .trim();
+    return text && Number.isFinite(start) && Number.isFinite(end) ? [{ start, end, text }] : [];
+  });
 }

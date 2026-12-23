@@ -1,3 +1,4 @@
+import type { Video } from '../../supabase/functions/_shared/split-video';
 import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import {
   keepPreviousData,
@@ -8,7 +9,7 @@ import {
 } from '@tanstack/react-query';
 
 import { source } from './source';
-import type { Feed, Recipe } from './types';
+import type { ToHear, Feed, Recipe } from './types';
 
 /** Lists carry whole recipes: put each in the cache, so opening one shows it at once. */
 function seed(client: QueryClient, recipes: Recipe[]) {
@@ -131,5 +132,8 @@ export const discardUpload = (id: string) => source.discardUpload(id);
 /** Reads a pasted recipe; its title, steps and ingredients come one line at a time. */
 export const readRecipe = (text: string, onLine: (line: RecipeLine) => void, signal: AbortSignal) =>
   source.readRecipe(text, onLine, signal);
+/** Splits a new recipe's video into steps; see `splitVideo` in remote.ts. */
+export const splitVideo = (video: Video) => source.splitVideo(video);
+export const listenTo = (video: ToHear) => source.listenTo(video);
 /** Each step's timing, read from what you wrote; nulls when it can't be. */
 export const readTiming = (title: string, texts: string[]) => source.readTiming(title, texts);

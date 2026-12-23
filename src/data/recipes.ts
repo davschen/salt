@@ -7,9 +7,12 @@ import {
   SAMPLE_SUBSCRIBERS,
 } from './sample';
 import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
+import type { Split, Video } from '../../supabase/functions/_shared/split-video';
 import { subscribersCsv } from '../../supabase/functions/_shared/subscribers';
 import { bridgeEnd, paidEmails } from '../../supabase/functions/_shared/substack';
 import type {
+  Heard,
+  ToHear,
   Comment,
   Cook,
   Creator,
@@ -293,6 +296,21 @@ export async function readRecipe(
   }
   if (ingredients.length) await say({ type: 'leftover', ingredients });
   await say({ type: 'done' });
+}
+
+/** Sample only: a stand-in for the server's split: what you wrote, evenly spread. */
+export async function splitVideo({ length, written, leftover }: Video): Promise<Split> {
+  await new Promise((next) => setTimeout(next, 1500));
+  const part = length / (written.length + 1);
+  return {
+    steps: written.map((w, i) => ({ ...w, start: part * (i + 1), sure: i !== 1 })),
+    ...{ leftover, title: '', description: '' },
+  };
+}
+
+/** Sample only: no voiceover to hear. */
+export async function listenTo(_video: ToHear): Promise<Heard> {
+  return { state: 'silent' };
 }
 
 /** Sample only: no video, so no stills (the stand-in picture shows). */

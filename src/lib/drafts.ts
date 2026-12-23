@@ -27,6 +27,8 @@ export type SavedDraft = {
   leftover?: StepLine[];
   /** What was typed in the recipe box, while it hasn't been made into steps. */
   recipe?: string;
+  /** Closed before Salt had split the video. */
+  toSplit?: true;
   title: string;
   description: string;
   serves: number;

@@ -18,7 +18,10 @@ import type {
   Subscriber,
   ImportResult,
   Timing,
+  ToHear,
+  Heard,
 } from './types';
+import type { Split, Video } from '../../supabase/functions/_shared/split-video';
 
 /**
  * The same functions as recipes.ts, answered by Supabase. Paid steps simply don't come back
@@ -249,6 +252,25 @@ export async function readRecipe(
     for (const line of lines) if (line.trim()) onLine(JSON.parse(line) as RecipeLine);
     if (done) return;
   }
+}
+
+/** Splits a video into steps from small frames of it. */
+export async function splitVideo(video: Video): Promise<Split> {
+  const { data, error } = await db().functions.invoke<Split>('split-video', {
+    body: { action: 'split', ...video },
+  });
+  if (error) throw error;
+  if (!data?.steps?.length) throw new Error('No steps');
+  return data;
+}
+
+/** What the voiceover of an uploaded video changes about its steps; ask until it isn't `waiting`. */
+export async function listenTo(video: ToHear): Promise<Heard> {
+  const { data, error } = await db().functions.invoke<Heard>('split-video', {
+    body: { action: 'listen', ...video },
+  });
+  if (error) throw error;
+  return data ?? { state: 'silent' };
 }
 
 /** Emails your subscribers about a recipe you just published (once per recipe). */

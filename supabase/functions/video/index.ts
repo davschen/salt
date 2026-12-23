@@ -135,6 +135,12 @@ Deno.serve(async (req) => {
         return json({ error: 'Not your upload' }, 403);
       }
       const playback = asset.playback_ids?.find((p) => p.policy === 'signed')?.id;
+      // Captions `split-video` asked for and never got to read: they'd give away paid steps.
+      for (const track of asset.tracks ?? [])
+        if (track.type === 'text' && track.id)
+          await mux.video.assets
+            .deleteTrack(assetId, track.id)
+            .catch((e) => console.error('delete captions', assetId, e?.status));
       const { error } = await admin
         .from('recipes')
         .update({ mux_asset_id: assetId, mux_playback_id: playback })

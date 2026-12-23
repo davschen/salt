@@ -1,11 +1,6 @@
 // See score_app.py. A cut counts when a step starts within 2 seconds of where it really does.
 import { askAI, type Question } from '../../supabase/functions/_shared/ai.ts';
-import {
-  hardCuts,
-  listen,
-  splitVideo,
-  type Cue,
-} from '../../supabase/functions/_shared/split-video.ts';
+import { listen, splitVideo, type Cue } from '../../supabase/functions/_shared/split-video.ts';
 
 type Prepared = {
   length: number;
@@ -92,7 +87,6 @@ async function run({ name, recipe, small }: (typeof jobs)[number]) {
         written: recipe,
         listed: false,
         length: v.length,
-        cuts: hardCuts(frames),
       },
       v.cues,
       ask,

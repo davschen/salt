@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Checkbox, OnVideo, PlayBadge, SampleMedia, Text } from '@/ui';
+import { Button, Checkbox, OnVideo, PlayBadge, SampleMedia, Text, useReducedMotion } from '@/ui';
 
 import {
   askFor,
@@ -24,16 +24,17 @@ import {
   nextReason,
   timecode,
 } from '@/lib/chapters';
-import { chaptersOf, waiting, wordsOf } from '@/lib/steps';
+import { amount } from '@/lib/ingredients';
+import { chaptersOf, waiting, wordsOf, type Step } from '@/lib/steps';
 import { useClip } from '@/lib/use-clip';
 import { useDrafts } from '@/lib/drafts';
 import { barItem, useCloseDraft } from './close-draft';
-import { useDraft } from './draft-store';
+import { useDraft, type Made } from './draft-store';
+import { splitForMe } from './split-for-me';
 import { FRAME_STEP, Filmstrip } from './filmstrip';
 import { ExpandableVideo } from './expandable-video';
 import { ChapterFields, useIngredientEntry } from './ingredient-list';
 import { PreparingSkeleton, UploadBar } from './upload-status';
-import { measureFrames } from './measure-frames';
 import { useFrames } from './use-frames';
 
 /** The video card's least height, as a share of the screen's. */
@@ -41,8 +42,46 @@ const LEAST_VIDEO = 0.25;
 /** From the status bar to the video card: the native header (44) and some air. */
 const HEADER = 56;
 
+/** What Salt did, in one line: "We split your video, wrote the steps and added ingredients." */
+function madeLine({ steps, ingredients }: Made) {
+  const did = [
+    'split your video',
+    ...(steps ? ['wrote the steps'] : []),
+    ...(ingredients ? ['added ingredients'] : []),
+  ];
+  const last = did.length > 1 ? ` and ${did.pop()}` : '';
+  return `We ${did.join(', ')}${last}.`;
+}
+
+/** The recipe and the video give different amounts of something: which is right? */
+function Said({
+  says,
+  line,
+  onAnswer,
+}: {
+  says: NonNullable<Step['says']>;
+  line: Step['ingredients'][number];
+  onAnswer: (use: boolean) => void;
+}) {
+  const said = amount({ ...says, name: '' });
+  return (
+    <View className="mt-auto gap-2">
+      <Text variant="label" numberOfLines={1}>{`${line.name}: you say ${said} in the video`}</Text>
+      <View className="flex-row gap-2">
+        <Button size="sm" label={`Use ${said}`} onPress={() => onAnswer(true)} />
+        <Button
+          size="sm"
+          variant="secondary"
+          label={`Keep ${amount(line)}`}
+          onPress={() => onAnswer(false)}
+        />
+      </View>
+    </View>
+  );
+}
+
 /**
- * New recipe, step 2: one pass through the video. The video is a 2:3 card (full screen from its
+ * New recipe, step 3: one pass through the video. The video is a 2:3 card (full screen from its
  * corner) over the words of the chapter you're on, the film strip and Split. Tapping the words
  * makes room for the keyboard: the same fields stay, the strip and the header step aside. Split
  * cuts a new chapter at the playhead and goes to the words of the chapter you just watched. Next
@@ -61,13 +100,12 @@ export function ChaptersScreen() {
   }, [draftId]);
   const clip = useClip(draft.clip);
   const { frames, note: framesNote } = useFrames(clip.player, clip.duration, FRAME_STEP);
-  // After the strip's own frames, so it isn't slowed down.
-  const { player } = clip;
-  const uri = draft.clip?.uri;
-  const ready = frames.length > 0;
+  // Salt's first go at the steps.
+  const still = useReducedMotion();
+  const picked = Boolean(draft.clip);
   useEffect(() => {
-    if (ready && player && uri) void measureFrames(player, uri, clip.duration);
-  }, [ready, player, uri, clip.duration]);
+    if (picked) void splitForMe(still);
+  }, [picked, still]);
   // The middle frame (as the server's cover) stands in for the video while it uploads.
   useEffect(() => {
     const middle = frames[Math.floor(frames.length / 2)];
@@ -91,12 +129,15 @@ export function ChaptersScreen() {
   // The chapter whose words show: the one being described, else the one at the playhead.
   const shown = editing ?? current;
   const chapter = list[shown];
+  // Undefined for a moment while a draft opens; read here so nothing below needs the chapter then.
+  const key = chapter?.key ?? '';
   const describing = editing !== null;
-  const step = draft.steps.find((s) => s.id === chapter?.key);
+  const working = draft.auto === 'working';
+  const step = draft.steps.find((s) => s.id === key);
   // Its ingredients (an intro has none).
   const hasIngredients = chapter?.name !== 'Intro';
   const entry = useIngredientEntry(step?.ingredients ?? [], (lines) =>
-    draft.listIngredients(chapter.key, lines),
+    draft.listIngredients(key, lines),
   );
 
   const closeHeader = useCloseDraft({ glass: true, onClose: clip.pause });
@@ -108,6 +149,8 @@ export function ChaptersScreen() {
 
   // The fields glide to make room for the keyboard (and back), always at full size.
   const compose = (index: number | null) => {
+    const theirs = index === null ? undefined : list[index]?.key;
+    if (theirs) draft.touch(theirs);
     LayoutAnimation.configureNext(LayoutAnimation.create(280, 'easeInEaseOut', 'opacity'));
     setEditing(index);
   };
@@ -196,6 +239,7 @@ export function ChaptersScreen() {
       return;
     }
     clip.pause();
+    draft.settleSteps();
     router.push('/create/details');
   };
 
@@ -284,19 +328,34 @@ export function ChaptersScreen() {
                   checked={draft.intro}
                   onChange={draft.setIntro}
                 />
+              ) : step?.check && !step.touched ? (
+                <Text variant="caption" tone="muted">
+                  Check this cut
+                </Text>
               ) : null}
             </View>
             <ChapterFields
               name={chapter.name}
               placeholder={askFor(chapter)}
-              text={text[chapter.key] ?? ''}
-              onText={(v) => draft.describe(chapter.key, v)}
+              text={text[key] ?? ''}
+              onText={(v) => draft.describe(key, v)}
               words={words}
               entry={hasIngredients ? entry : null}
               onStart={begin}
             />
-            {!describing && (toPlace || list.length === 1) ? (
+            {describing ? null : step?.says ? (
+              <Said
+                says={step.says}
+                line={step.ingredients[step.says.line]}
+                onAnswer={(use) => draft.answer(step.id, use)}
+              />
+            ) : working || (draft.made && selected === null) ? (
+              <Text variant="label" className="mt-auto" accessibilityLiveRegion="polite">
+                {working ? 'Splitting your video' : madeLine(draft.made!)}
+              </Text>
+            ) : toPlace || list.length === 1 ? (
               <Text variant="caption" tone="subtle" numberOfLines={2} className="mt-auto">
+                {draft.auto === 'failed' ? 'We couldn’t split this one. ' : ''}
                 {toPlace
                   ? `Tap Split where this starts: ${toPlace.text}`
                   : 'Play, and tap Split where each step starts.'}
