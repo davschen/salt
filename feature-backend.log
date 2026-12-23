@@ -6,67 +6,9 @@
       at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
       at node_modules/react/cjs/react.development.js:923:21
 
-    console.warn
-      "0" is not a valid color or brush
-
-      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
-      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
-      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
-      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
-      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
-      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
-      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
-      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
-      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
-      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
-      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
-      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
-      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
-      at node_modules/react/cjs/react.development.js:923:21
-
-    console.warn
-      "0" is not a valid color or brush
-
-      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
-      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
-      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
-      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
-      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
-      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
-      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
-      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
-      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
-      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
-      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
-      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
-      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
-      at node_modules/react/cjs/react.development.js:923:21
-
-PASS src/lib/timing.test.ts
-PASS src/features/create/read-frames.test.ts
-  ● Console
-
-    console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":30,"encodeMs":2,"ms":3,"big":0,"kilobytes":0}
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"encodeMs":1,"ms":2,"big":0,"kilobytes":0}
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":3,"ms":3,"big":0,"kilobytes":0}
-
-      at log (src/data/log.ts:19:11)
-
 PASS supabase/functions/_shared/notify.test.ts
 PASS src/features/create/draft-upload.test.ts
+PASS src/data/tighten.test.ts
 PASS src/features/profile/edit-profile-sheet.test.tsx
   ● Console
 
@@ -90,19 +32,76 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
-PASS src/data/tighten.test.ts
 PASS src/lib/cooks.test.ts
 PASS src/data/rework.test.ts
 PASS src/data/timing-read.test.ts
 PASS src/ui/primitives/paywall.test.tsx
-PASS src/ui/primitives/button.test.tsx
+  ● Console
+
+    console.error
+      An update to Animated(View) inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      at node_modules/react-reconciler/cjs/react-reconciler.development.js:17864:19
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:17863:9)
+      at scheduleUpdateOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:15445:11)
+      at dispatchReducerAction (node_modules/react-reconciler/cjs/react-reconciler.development.js:6963:13)
+      at Object.scheduleUpdate [as current] (node_modules/react-native/src/private/animated/createAnimatedPropsHook.js:128:20)
+      at AnimatedProps._callback (node_modules/react-native/src/private/animated/createAnimatedPropsHook.js:68:36)
+      at AnimatedProps._callback [as update] (node_modules/react-native/Libraries/Animated/nodes/AnimatedProps.js:238:10)
+      at update (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:66:31)
+          at Set.forEach (<anonymous>)
+      at forEach (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:66:10)
+      at AnimatedValue.flushValue [as _updateValue] (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:310:7)
+      at TimingAnimation._updateValue [as _onUpdate] (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:270:14)
+      at TimingAnimation._onUpdate [as onUpdate] (node_modules/react-native/Libraries/Animated/animations/TimingAnimation.js:167:10)
+      at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
+
+    console.error
+      An update to Animated(View) inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      at node_modules/react-reconciler/cjs/react-reconciler.development.js:17864:19
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:17863:9)
+      at scheduleUpdateOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:15445:11)
+      at dispatchReducerAction (node_modules/react-reconciler/cjs/react-reconciler.development.js:6963:13)
+      at Object.scheduleUpdate [as current] (node_modules/react-native/src/private/animated/createAnimatedPropsHook.js:128:20)
+      at AnimatedProps._callback (node_modules/react-native/src/private/animated/createAnimatedPropsHook.js:68:36)
+      at AnimatedProps._callback [as update] (node_modules/react-native/Libraries/Animated/nodes/AnimatedProps.js:238:10)
+      at update (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:66:31)
+          at Set.forEach (<anonymous>)
+      at forEach (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:66:10)
+      at AnimatedValue.flushValue [as _updateValue] (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:310:7)
+      at TimingAnimation._updateValue [as _onUpdate] (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:270:14)
+      at TimingAnimation._onUpdate [as onUpdate] (node_modules/react-native/Libraries/Animated/animations/TimingAnimation.js:167:10)
+      at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
+
 PASS src/features/create/upload-status.test.tsx
+PASS src/ui/primitives/button.test.tsx
 PASS src/lib/edits.test.ts
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
     console.log
-      [salt:info] [exact] moved 2 of 5 {"ms":2}
+      [salt:info] [exact] moved 2 of 5 {"ms":0}
 
       at log (src/data/log.ts:19:11)
 
@@ -158,26 +157,27 @@ PASS src/features/recipe/zoom-close.test.tsx
       at Object.require (src/features/recipe/zoom-close.test.tsx:6:1)
 
 PASS src/lib/pricing.test.ts
-PASS src/features/recipe/recipe-feed.test.ts
 PASS src/ui/scrub.test.ts
+PASS src/features/recipe/recipe-feed.test.ts
+PASS supabase/functions/_shared/pricing.test.ts
 PASS src/data/linked.test.ts
 PASS src/ui/haptics.test.ts
-PASS supabase/functions/_shared/pricing.test.ts
 PASS src/data/ready.test.ts
 PASS src/lib/more.test.ts
 PASS src/data/preview.test.ts
-PASS src/features/create/use-video-library.test.ts
 PASS src/data/trail.test.ts
+PASS src/features/create/use-video-library.test.ts
 PASS src/data/payout-needs.test.ts
 PASS src/features/create/use-cuts.test.ts
+PASS src/features/recipe/step-words.test.ts
 PASS src/data/recipes.test.ts
-PASS src/data/longest.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
+PASS src/data/longest.test.ts
 PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
 PASS src/lib/preview.test.ts
 PASS src/ui/primitives/avatar.test.ts
-PASS src/data/pending.test.ts (5.263 s)
+PASS src/data/pending.test.ts (5.21 s)
   ● Console
 
     console.log
@@ -193,8 +193,8 @@ PASS src/data/pending.test.ts (5.263 s)
           at Generator.throw (<anonymous>)
 
 
-Test Suites: 77 passed, 77 total
-Tests:       754 passed, 754 total
+Test Suites: 78 passed, 78 total
+Tests:       756 passed, 756 total
 Snapshots:   0 total
-Time:        56.643 s
+Time:        43.766 s
 Ran all test suites.
