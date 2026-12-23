@@ -46,11 +46,3 @@ Nothing limits how often one account can call the AI or upload, so one person co
 - Limit `split-video`, `hear`, `read-recipe`, `rework`, `timing` and video uploads per account per day,
   far above what a real creator would do. Suggest numbers, with what the worst case would cost.
 - Someone who hits a limit gets a plain sentence and keeps their work.
-
-## 7. Paid recipes stay locked, checked every time
-
-- Nothing checks this automatically: the step 1 gap was found by reading the code. Add a check that runs on
-  every change to the backend and fails loudly.
-- As a signed-out viewer, a fan without a subscription, a subscriber, someone whose subscription ended and
-  the creator: who can read the steps, ingredients and amounts, and who gets the full video, with and
-  without an intro. Search and stills too.

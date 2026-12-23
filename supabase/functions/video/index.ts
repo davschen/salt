@@ -16,7 +16,7 @@ import Mux from 'npm:@mux/mux-node@15';
 
 import { admin } from '../_shared/admin.ts';
 import { emailSubscribers } from '../_shared/email-recipe.ts';
-import { previewEnd } from '../_shared/preview.ts';
+import { stillsAt, streamParams } from '../_shared/preview.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const key = (name: string, legacy: string) =>
@@ -234,11 +234,10 @@ Deno.serve(async (req) => {
         // Your own, just posted: links that don't work yet would only show a gray box.
         if (!r.video_ready_at && !(r.mux_asset_id && (await ready(r.id, r.mux_asset_id)))) continue;
         const poster = await mux.jwt.signPlaybackId(pid, { type: 'thumbnail', expiration: '1d' });
-        // Locked: the first seconds only, with or without an intro.
         const token = await mux.jwt.signPlaybackId(pid, {
           type: 'video',
           expiration: '6h',
-          params: open.has(r.id) ? undefined : { asset_end_time: String(previewEnd(r.duration)) },
+          params: streamParams(open.has(r.id), r.duration),
         });
         out[r.id] = {
           stream: `https://stream.mux.com/${pid}.m3u8?token=${token}`,
@@ -265,18 +264,14 @@ Deno.serve(async (req) => {
       const pid = r?.mux_playback_id;
       if (!r || !seen || !pid) return json({});
       const open = ((full ?? []) as string[]).includes(id);
-      const chapters = [...r.chapters].sort((a, b) => a.position - b.position);
       const out: Record<number, string> = {};
-      for (const [i, c] of chapters.entries()) {
-        // Locked: the intro's still only.
-        if (!open && !(r.intro && c.position === 0)) continue;
-        const middle = (c.start + (chapters[i + 1]?.start ?? r.duration)) / 2;
+      for (const [position, middle] of stillsAt(open, r)) {
         const token = await mux.jwt.signPlaybackId(pid, {
           type: 'thumbnail',
           expiration: '1d',
           params: { time: middle.toFixed(1), width: '240' },
         });
-        out[c.position] = `https://image.mux.com/${pid}/thumbnail.jpg?token=${token}`;
+        out[position] = `https://image.mux.com/${pid}/thumbnail.jpg?token=${token}`;
       }
       return json(out);
     }

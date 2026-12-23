@@ -52,6 +52,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "^1.66.0",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
@@ -74,7 +75,8 @@
     "format": "prettier --write src",
     "format:check": "prettier --check src",
     "test": "jest",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
+    "test:db": "node scripts/test-db.mjs",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test:db && npm test",
     "export:web": "expo export --platform web",
     "test:e2e": "EXPO_PUBLIC_DATA=sample expo export --platform web --output-dir dist && playwright test -c e2e"
   },

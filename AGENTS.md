@@ -62,7 +62,8 @@ Everyone else is a **lead agent**: read on.
 
 ```bash
 npm ci                         # install
-npm run check                  # typecheck + lint + prettier + jest: run before every commit
+npm run check                  # typecheck + lint + prettier + database + jest: run before every commit
+npm run test:db                # migrations and supabase/tests in a local database (3 seconds)
 npx tsc --noEmit               # typecheck only
 npx jest src/features/<name>   # one feature's tests
 npm run test:e2e               # web export with sample data + Playwright visual checks (light and dark)
