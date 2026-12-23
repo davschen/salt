@@ -303,7 +303,14 @@ export async function splitVideo({ length, written, leftover }: Video): Promise<
   await new Promise((next) => setTimeout(next, 1500));
   const part = length / (written.length + 1);
   return {
-    steps: written.map((w, i) => ({ ...w, start: part * (i + 1), sure: i !== 1 })),
+    steps: written.map((w, i) => ({
+      ...{ ...w, start: part * (i + 1), sure: i !== 1 },
+      // What the pictures would add when no ingredients were written.
+      ingredients:
+        written.some((x) => x.ingredients.length) || leftover.length
+          ? w.ingredients
+          : [{ qty: 2, unit: 'tbsp', name: 'olive oil', guess: true as const }],
+    })),
     ...{ leftover, title: '', description: '' },
   };
 }

@@ -177,3 +177,18 @@ test('create: paste a recipe, and it becomes steps', async ({ page }, info) => {
   await expect(page.getByText('Check this cut')).toBeVisible();
   await check(page, info, 'create-split-check', errors, { background: false });
 });
+
+test('create: estimated amounts are marked, and off until you say so', async ({ page }, info) => {
+  const errors = await open(page, '/gallery');
+  await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
+  await page.getByLabel('Your recipe').fill('Garlic oil\nWarm the oil.\nAdd the garlic.');
+  await page.getByRole('button', { name: 'Make steps' }).click();
+  await expect(page.getByText('We split your video and added ingredients.')).toBeVisible();
+  await page.getByRole('button', { name: 'Step 1' }).click();
+  await expect(page.getByText('About 2 tbsp')).toBeVisible();
+  await check(page, info, 'create-estimates', errors, { background: false });
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('Use estimated amounts')).toBeVisible();
+  await page.getByText('Who can watch').scrollIntoViewIfNeeded();
+  await check(page, info, 'create-estimates-details', errors);
+});
