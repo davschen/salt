@@ -27,6 +27,16 @@ commit, then take the line out.
     back; in comments, with the keyboard up; Profile and the player. The menu must still open from the dots themselves.
   - If it still moves, log the `Host`'s place and its content's size when it happens, and tell the owner what you found.
 
+- **Editing the recipe's title is buggy** (owner, 2026-12-23): caps must be how it looks, never what's stored.
+  - Why: on iOS, `uppercase` on a `TextInput` rewrites the text itself. React Native hands the capitals back in
+    `onChangeText`, so one keystroke turns the whole title into capitals, and the cursor jumps because the text no
+    longer matches.
+  - Fix: `assets/fonts/SaltDisplayCaps-Regular.ttf` is Instrument Serif with small letters drawn as capitals (same
+    shapes, widths and spacing, checked in Chrome; made by `scripts/caps-font.py`). Load it with the other fonts, use
+    it for the title field in `create/overview-screen.tsx`, and take `uppercase` off. Same for any other field in caps.
+  - Text you can't edit keeps `uppercase` as it is. Add a rule that fails on `uppercase` on a `TextInput`.
+  - Check on iOS: type in the middle of a title, delete, paste, accept an autocorrect, use an accent. The cursor stays
+    put and what's saved has the case you typed.
 - **Never show the brown stand-in** (`SampleMedia`, the brown background with a cream circle; `SamplePhoto` too), anywhere
   (owner, 2026-12-23). Wherever a picture or video hasn't loaded, or there is none: a plain gray box (`secondary`
   fill) with an image icon in the middle (`text-subtle`), and the picture fades in over it. Step thumbnails first, then
