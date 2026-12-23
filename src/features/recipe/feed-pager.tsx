@@ -3,10 +3,13 @@ import PagerView from 'react-native-pager-view';
 
 /** The feed's vertical pager (native): one full-screen page per recipe, following your finger. */
 export function FeedPager({
+  first,
   onPage,
   still,
   children,
 }: {
+  /** The page it opens on. */
+  first: number;
   /** Swipes don't turn the page for now. */
   still: boolean;
   onPage: (i: number) => void;
@@ -16,7 +19,7 @@ export function FeedPager({
     <PagerView
       style={{ flex: 1 }}
       orientation="vertical"
-      initialPage={0}
+      initialPage={first}
       overdrag
       scrollEnabled={!still}
       onPageSelected={(e) => onPage(e.nativeEvent.position)}>
