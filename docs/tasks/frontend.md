@@ -13,6 +13,9 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **"Set up payouts" on Earnings fails silently** (owner, 2026-12-23). The server's error is swallowed
+  (`.catch(() => undefined)` in `earnings-screen.tsx`). Say it under the button, as the sheet on the new-recipe screen does: "Couldn't
+  reach Stripe. Try again." The backend builder is fixing the error itself.
 - **The big title turns into the small one at the top gradually as you scroll** (owner, 2026-12-23). Today the bar pops in all at
   once (`past` in `overview-screen.tsx`). Tie it to the finger: stop halfway and it's halfway, scroll back and it undoes itself.
   My guess at how: as the big title reaches the top it shrinks a little and fades while sliding under the bar, and the bar's

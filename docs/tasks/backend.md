@@ -35,6 +35,15 @@ screens can start; the server can follow. Names are a suggestion.
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Setting up payouts is broken: do this first** (owner, 2026-12-23: "the button does nothing"). `payouts` answered 500 at 19:50
+  UTC. Stripe refuses `stripe.accounts.create` for new Connect integrations and wants Accounts v2 (`POST /v2/core/accounts`):
+  country US, Express dashboard, the platform collects fees and carries losses, a recipient that can receive transfers. Its
+  error in the function log shows the whole request. Check it against Stripe's own docs; `npm:stripe@18` may be too old for it.
+  - Everything after it has to work with such an account too: the onboarding link, `ready` in `payouts`, checkout's transfer to the
+    creator with our 10%, and what `safety` and the webhook do.
+  - No account was ever made for a real person (`billing.stripe_account_id` is empty), so there's nothing to move over.
+  - Try it in the sandbox to the end: onboarding with Stripe's test details, then a test subscription that pays the creator. Until
+    then no paid recipe can be posted. Log a failure in `client_logs` with Stripe's reason.
 - **(From the frontend) `Media.hue`** isn't used by any screen any more; drop it when convenient.
 
 ## 3. No new demo videos after all
