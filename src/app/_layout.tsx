@@ -29,6 +29,7 @@ export default function RootLayout() {
   const pathname = usePathname();
   const [fontsLoaded] = useFonts({
     InstrumentSerif_400Regular,
+    SaltDisplayCaps_400Regular: require('../../assets/fonts/SaltDisplayCaps-Regular.ttf'),
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,

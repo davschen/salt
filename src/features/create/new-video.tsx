@@ -1,5 +1,4 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { VideoView } from 'expo-video';
 import { Volume2, VolumeX } from 'lucide-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated as Fade, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -12,7 +11,7 @@ import Animated, {
 import { useCSSVariable } from 'uniwind';
 
 import { useClip, type Clip } from '@/lib/use-clip';
-import { haptic, Icon, OnVideo, SampleMedia } from '@/ui';
+import { haptic, Icon, OnVideo, Video } from '@/ui';
 
 /** Where the video is: in the middle while you're asked for the recipe, a thumbnail beside the
  * keyboard, or across the top. */
@@ -84,18 +83,7 @@ export function NewVideo({
             frame,
           ]}>
           <Animated.View style={[{ width, height: full }, inside]}>
-            {clip.player ? (
-              <VideoView
-                // No Live Text button over a paused frame (iOS).
-                allowsVideoFrameAnalysis={false}
-                player={clip.player}
-                style={{ flex: 1 }}
-                contentFit="cover"
-                nativeControls={false}
-              />
-            ) : (
-              <SampleMedia hue={video.hue} />
-            )}
+            <Video player={clip.player} />
           </Animated.View>
         </Animated.View>
         <Pressable

@@ -7,7 +7,7 @@ import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorText, live, logEvent } from '@/data';
-import { Button, Icon, IconButton, SampleMedia, Text, useTileWidth } from '@/ui';
+import { Button, Icon, IconButton, OnVideo, Placeholder, Text, useTileWidth } from '@/ui';
 
 import { timecode } from '@/lib/chapters';
 import { dropVideo, keepVideo } from '@/lib/drafts';
@@ -134,17 +134,15 @@ export function CameraRollScreen({
                   void Asset.fromModule(SAMPLE_FILE)
                     .downloadAsync()
                     .then((a) => choose({ uri: a.localUri ?? a.uri, duration: 12, hue: 0 }))
-                }>
-                <SampleMedia hue={200} />
-              </Tile>
+                }
+              />
               {SAMPLE_ROLL.map(([duration, hue], i) => (
                 <Tile
                   key={i}
                   label={`Sample video, ${timecode(duration)}`}
                   duration={duration}
-                  onPress={() => choose({ duration, hue })}>
-                  <SampleMedia hue={hue} />
-                </Tile>
+                  onPress={() => choose({ duration, hue })}
+                />
               ))}
             </View>
           </ScrollView>
@@ -164,7 +162,8 @@ function Tile({
   label: string;
   duration: number;
   onPress: () => void;
-  children: React.ReactNode;
+  /** The picture; none for sample videos. */
+  children?: React.ReactNode;
 }) {
   const tile = useTileWidth(3);
   return (
@@ -173,14 +172,18 @@ function Tile({
       accessibilityLabel={label}
       onPress={onPress}
       style={{ width: tile }}>
-      <View className="aspect-[9/16] w-full overflow-hidden bg-secondary">
-        {children}
-        <View className="absolute right-1.5 bottom-1.5">
-          <Text variant="badge" tone="on-glass-dark">
-            {timecode(duration)}
-          </Text>
+      {/* Its length is light: so is what shows under it before the picture comes. */}
+      <OnVideo>
+        <View className="aspect-[9/16] w-full overflow-hidden bg-secondary">
+          <Placeholder />
+          {children}
+          <View className="absolute right-1.5 bottom-1.5">
+            <Text variant="badge" tone="on-glass-dark">
+              {timecode(duration)}
+            </Text>
+          </View>
         </View>
-      </View>
+      </OnVideo>
     </Pressable>
   );
 }
@@ -285,7 +288,8 @@ export function LibraryGallery({
                   contentFit="cover"
                   recyclingKey={item.id}
                   accessible={false}
-                  style={{ flex: 1 }}
+                  transition={150}
+                  style={{ position: 'absolute', inset: 0 }}
                 />
               </Tile>
             )

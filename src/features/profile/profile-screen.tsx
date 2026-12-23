@@ -339,18 +339,19 @@ function RecipeTile({ recipe, onPress }: { recipe: Recipe; onPress: () => void }
           <ProgressBar fraction={upload.progress} label={`Uploading ${recipe.title}`} />
         </View>
       ) : null}
-      <View
-        className={`aspect-[4/5] w-full justify-end overflow-hidden bg-secondary ${upload ? 'opacity-50' : ''}`}>
-        <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
-        <OnVideo>
+      {/* Its title is light: so is what shows under it before the picture comes. */}
+      <OnVideo>
+        <View
+          className={`aspect-[4/5] w-full justify-end overflow-hidden bg-secondary ${upload ? 'opacity-50' : ''}`}>
+          <Thumb poster={recipe.media.poster} />
           <Text
             variant="label"
             numberOfLines={2}
             className="absolute right-1.5 bottom-1.5 left-1.5">
             {recipe.title}
           </Text>
-        </OnVideo>
-      </View>
+        </View>
+      </OnVideo>
     </Pressable>
   );
 }

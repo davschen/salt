@@ -4,6 +4,12 @@
 // the backticks, then score it (docs/split-video-results.md) before it ships.
 // The owner agrees every rule. Suggest one with an example from a real video, don't just add it.
 
+/** Writing down what a video shows. */
+export const SEEING = `You write down what a cooking video shows, for someone who can't see it.
+- A new line only when the words on screen change, or something different is being done.
+- Copy every word on screen exactly, amounts, times and temperatures above all. Leave out logos, watermarks and account names.
+- Name foods as precisely as the picture allows, going by the whole dish, and say "unclear" rather than guess. Count what can be counted, and say about how much goes in.`;
+
 /** What a step is. */
 export const STEP = `A step is one stage of the cooking that the viewer does, usually several shots long: "make the marinade", "coat the chicken", "fry". A new step starts when the work moves on to a different stage: another part of the dish (the sauce, the filling, the topping), from preparing to cooking, from one way of cooking to another, from cooking to serving.`;
 
@@ -27,16 +33,26 @@ export const SPEECH = `When the cook tells the viewer how to make this dish, the
 - Step 1 starts where the first instruction starts, and everything before it is the intro, even when the pictures already show cooking. This beats every other sign. "Hey guys, today I'm making smash burgers. Start by toasting your buns": step 1 starts at "Start by". "Preheat your oven" is an instruction. "You'll need two eggs" is not: listing ingredients or tools is the intro, and so are "today we're making" and "I'm going to show you".
 - Every later step starts with the sentence that gives its instruction, if that begins just before its shot, so a loop never opens in the middle of one. If they do it first and talk after, it starts at its shot.`;
 
+/** What's written on screen. */
+export const ON_SCREEN = `Words on screen are the creator's own. When no voice tells how to make the dish, they come first as a voice would: they decide the steps, what goes in, how much, how long and how hot. What's seen fills in the rest.`;
+
+/** How long a step lasts. */
+export const HOW_LONG = `Go by what the cook does, not by how long it's on screen: in a fast video a whole stage can take two seconds, and in a slow one a minute.`;
+
+/** When there's a pasted recipe. */
+export const PASTED = `The creator's own recipe comes first of all: its words, its amounts and its order win over what's said, written on screen or seen. It doesn't decide how many steps there are.
+- When its method is short, or leaves something out that the video shows, fill that in from the video.
+- Where the video clearly shows two stages in one of its steps, make two. Where two of its steps are one stage, keep them apart only if the video shows both.
+- A stage of it that the video doesn't show goes into the words of the step before.`;
+
 /** The words of a step: when nobody speaks, and when the cook does. */
-export const WORDS_SEEN = `what to do, as a cook would write it for others: an instruction under 100 characters, in English unless the video's own words are in another language. Only what you can see; no times or temperatures unless they're written on screen.`;
+export const WORDS_SEEN = `what to do, as a cook would write it for others: an instruction under 100 characters, in English unless the video's own words are in another language. Only what's written on screen, with its times and temperatures, and what you can see.`;
 export const WORDS_SAID = `what to do, as the cook says it, tidied into an instruction under 100 characters, in the language they speak, with the times, temperatures and signs of doneness they give. Where they say nothing about it, what you see. Never add what's neither said nor shown.`;
+
+export const WORDS_PASTED = `what to do, in the words of the creator's recipe where it covers this, tidied into an instruction under 120 characters, with the times, temperatures and signs of doneness it gives. Where it says nothing about it, what's said, written on screen or seen.`;
 
 /** What goes in, and how much. */
 export const INGREDIENTS = `everything to eat that goes in during that step (no string, foil or tools), each on the step where it first goes in, by its plain name ("soy sauce", "minced garlic"), the cook's own name for it if they say one. Take your best guess when it isn't certain. "qty" and "unit" are the amount the cook says or, if they don't, the amount written on screen, with "guess": false. If there is neither, estimate it with "guess": true, by how much you see go in, next to the pan, the bowl or a hand, and not by what the dish takes for a usual number of people: a round, everyday amount in tsp, tbsp, cup, g, ml or clove, or "" for things you count. Null and "" only for what nobody measures (salt and pepper to taste, water for boiling, oil for deep-frying, a garnish).`;
-
-/** How many steps, looked at once more: what's a new stage and what isn't. */
-export const NEW_STAGE = `another part of the dish (the sauce, the filling, the topping), or from preparing to cooking, or from one way of cooking to another, or from cooking to serving.`;
-export const SERVING_AGAIN = `serving, topping, slicing or showing the finished dish, after the first of those`;
 
 /** A pasted recipe: its steps, and what goes in at each. */
 export const PASTED_STEPS = `- Only steps the text describes. No method in the text means no step lines at all: put every ingredient in leftover.

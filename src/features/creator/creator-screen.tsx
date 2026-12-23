@@ -142,7 +142,6 @@ export function CreatorScreen({
           {recipes.map((recipe) => (
             <MediaTile
               key={recipe.id}
-              hue={recipe.media.hue}
               poster={recipe.media.poster}
               title={recipe.title}
               badge={

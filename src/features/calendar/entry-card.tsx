@@ -57,7 +57,7 @@ export function EntryCard({
         subscriber && !locked ? 'border-2 border-subscriber' : 'border border-surface-subtle'
       }`}>
       <View className="aspect-square w-full overflow-hidden">
-        <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
+        <Thumb poster={recipe.media.poster} />
         {subscriber ? (
           // The creator you subscribe to, on the cover.
           <View className="absolute top-2 left-2">

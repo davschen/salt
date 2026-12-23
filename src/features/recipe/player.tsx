@@ -1,7 +1,6 @@
 import { addToCalendar, useOnCalendar } from '@/lib/calendar-flow';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
-import { VideoView } from 'expo-video';
 import { Heart, Lock, MessageCircle, Pencil, Play, Send, Trash2 } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, LayoutAnimation, Pressable, Share, useWindowDimensions, View } from 'react-native';
@@ -35,10 +34,9 @@ import {
   OnVideo,
   Paywall,
   PlayBadge,
-  SampleMedia,
   Swap,
   Text,
-  Thumb,
+  Video,
 } from '@/ui';
 
 import { CommentsSheet } from './comments-sheet';
@@ -84,8 +82,6 @@ export function Player({
   const mine = Boolean(me.id) && recipe.creator.id === me.id;
   const [barWidth, setBarWidth] = useState(1);
   const { width } = useWindowDimensions();
-  // A borrowed player already has a frame up: no poster in between.
-  const [showing, setShowing] = useState(Boolean(handed?.player));
   const [fullStep, setFullStep] = useState(false);
   const [hearts, setHearts] = useState(0);
 
@@ -203,27 +199,11 @@ export function Player({
               }
             }}
             className="absolute inset-0">
-            {clip.player ? (
-              <>
-                <VideoView
-                  // No Live Text button over a paused frame (iOS).
-                  allowsVideoFrameAnalysis={false}
-                  player={clip.player}
-                  style={{ flex: 1 }}
-                  contentFit="cover"
-                  nativeControls={false}
-                  onFirstFrameRender={() => setShowing(true)}
-                />
-                {/* The poster frame until the video draws, so the screen is never blank. */}
-                {showing ? null : (
-                  <View pointerEvents="none" className="absolute inset-0">
-                    <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
-                  </View>
-                )}
-              </>
-            ) : (
-              <SampleMedia hue={recipe.media.hue} />
-            )}
+            <Video
+              player={clip.player}
+              poster={recipe.media.poster}
+              drawn={Boolean(handed?.player)}
+            />
           </Pressable>
           <View pointerEvents="none" className="absolute inset-x-0 top-[34%] items-center">
             <PlayBadge visible={!clip.playing && !gated} />

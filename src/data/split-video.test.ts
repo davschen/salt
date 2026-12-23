@@ -91,6 +91,38 @@ describe('splitting without a written recipe', () => {
   });
 });
 
+describe('when the cook talks', () => {
+  const cues = [
+    { start: 0, end: 5, text: 'Hey guys, today I’m making smash burgers.' },
+    { start: 6, end: 9, text: 'Start by toasting your buns.' },
+    { start: 14, end: 19, text: 'Now roll the beef into balls.' },
+    { start: 25, end: 27, text: 'That’s how my dad did it.' },
+  ];
+  const told = (n: number, start: number, line: number | null) => ({
+    ...step(n, start, 'Do.'),
+    line,
+  });
+  const starts = async (kind: string, ...steps: unknown[]) =>
+    (await split({ cues }, [{ type: 'voice', kind }, ...steps])).steps.map((s) => s.start);
+
+  it('starts step 1 at the first instruction, whatever the pictures show', async () => {
+    expect(await starts('recipe', told(1, 2, 2))).toEqual([5.7]);
+    expect(await starts('recipe', told(1, 11, 2))).toEqual([5.7]);
+  });
+
+  it('starts a later step with its sentence when that begins just before its shot', async () => {
+    // 15.5 is in the middle of it; 21 is after it; 13 is before it, in a pause.
+    expect(await starts('recipe', told(1, 6, 2), told(2, 15.5, 3))).toEqual([5.7, 13.7]);
+    expect(await starts('recipe', told(1, 6, 2), told(2, 21, 3))).toEqual([5.7, 21]);
+    expect(await starts('recipe', told(1, 6, 2), told(2, 12, 3))).toEqual([5.7, 12]);
+    expect(await starts('recipe', told(1, 6, 2), told(2, 26, null))).toEqual([5.7, 26]);
+  });
+
+  it('goes by the pictures when the voice gives no instructions', async () => {
+    expect(await starts('other', told(1, 2, 2), told(2, 15.5, 3))).toEqual([2, 15.5]);
+  });
+});
+
 describe('splitting by the steps you wrote', () => {
   const flour = { qty: 300, unit: 'g', name: 'flour' };
   const written = [
@@ -120,7 +152,7 @@ describe('splitting by the steps you wrote', () => {
     const differs = (qty: number) => ({ type: 'differs', number: 1, qty, unit: 'g' });
     const answer = [step(1, 3, ''), step(2, 20, '')];
     const heard = await split({ written, cues }, [...answer, differs(250)]);
-    expect(said(heard.asked[0])).toContain('(3.0 to 6.0) Now 250 grams of flour.');
+    expect(said(heard.asked[0])).toContain('(3.0 to 5.0) Now 250 grams of flour.');
     expect(heard.got).toContainEqual({
       ...{ type: 'differs', step: 0, ingredient: 0, qty: 250, unit: 'g' },
     });

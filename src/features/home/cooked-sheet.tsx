@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { useCooks, type Recipe } from '@/data';
 import { timeAgo } from '@/lib/time';
-import { Avatar, Divider, SamplePhoto, Sheet, Text } from '@/ui';
+import { Avatar, Divider, Placeholder, Sheet, Text } from '@/ui';
 
 /**
  * Who cooked it: everyone who finished the recipe in cook mode, with when; people who posted a
@@ -38,7 +38,7 @@ export function CookedSheet({ recipe, onClose }: { recipe: Recipe | null; onClos
               </View>
               {c.photo ? (
                 <View className="h-16 w-13 overflow-hidden rounded-sm">
-                  <SamplePhoto />
+                  <Placeholder iconSize={20} />
                 </View>
               ) : null}
             </View>

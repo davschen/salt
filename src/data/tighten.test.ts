@@ -37,3 +37,11 @@ it('never puts steps on top of each other, or trips over a picture it can’t ge
   const none = async (times: number[]) => times.map(() => null);
   expect(await tighten([0, 13], frames, [], [12.5], none)).toEqual([0, 13]);
 });
+
+it('never moves a start that’s at a sentence into it, for a shot change nearby', async () => {
+  const at = (time: number) => ({ time, jpeg: '' });
+  const read = jest.fn(async () => []);
+  const cues = [{ start: 10, end: 14, text: 'Now the sauce.' }];
+  expect(await tighten([0, 9.7], [at(9), at(10), at(11)], cues, [10.5], read)).toEqual([0, 9.7]);
+  expect(read).not.toHaveBeenCalled();
+});

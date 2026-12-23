@@ -10,7 +10,6 @@ import { Thumb } from './thumb';
  * then the title and an optional caption. Put tiles in a `flex-row flex-wrap gap-0.5` View.
  */
 export type MediaTileProps = {
-  hue: number;
   /** The video's poster frame, when it has one. */
   poster?: string;
   title: string;
@@ -20,7 +19,7 @@ export type MediaTileProps = {
   onPress: () => void;
 };
 
-export function MediaTile({ hue, poster, title, caption, badge, onPress }: MediaTileProps) {
+export function MediaTile({ poster, title, caption, badge, onPress }: MediaTileProps) {
   const width = useTileWidth(2);
   return (
     <Pressable
@@ -29,7 +28,7 @@ export function MediaTile({ hue, poster, title, caption, badge, onPress }: Media
       onPress={onPress}
       style={{ width }}>
       <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
-        <Thumb poster={poster} hue={hue} />
+        <Thumb poster={poster} />
         {badge ? <View className="absolute bottom-2 left-2">{badge}</View> : null}
       </View>
       <View className="gap-0.5 px-5 pt-2 pb-4">

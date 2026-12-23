@@ -421,7 +421,7 @@ function Overview({ edit }: { edit?: string }) {
                   scrollEnabled={false}
                   submitBehavior="blurAndSubmit"
                   returnKeyType="done"
-                  className="web:field-sizing-content py-0 font-display text-title text-text uppercase"
+                  className="web:field-sizing-content py-0 font-display-caps text-title text-text"
                 />
                 <TextInput
                   value={draft.description}
@@ -514,7 +514,6 @@ function Overview({ edit }: { edit?: string }) {
                       before={list[i - 1]}
                       after={list[i + 1]}
                       picture={pictureAt(part.start)}
-                      hue={clip.hue + i * 24 - 40}
                       editable={!working}
                       editing={editing?.id === part.key ? editing.line : null}
                       onEdit={(line) => {

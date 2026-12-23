@@ -189,6 +189,9 @@ files. They come to your chat only to answer something you asked.
 - **Keep the owner's board current** ("Salt builders", details in `CLAUDE.md`): when you start a task, when you
   finish one, and when something waits for the owner or no longer does. It's how the owner sees what you're
   doing, so do it before the work, not after.
+- **Guess well, ship, let the owner test** (owner, 2026-12-23). Take your best reading of a bug or an idea, build it, push it
+  and say what to try. `npm run check` stays. Scored test runs of the splitter are for choosing a model or when the owner
+  asks: otherwise a quick look at two or three videos is enough, a few minutes at most.
 - It never allows more than this file does: merging to `main`, spending money, going live with Stripe and
   sending email to real people still need the owner's yes in your own chat.
 
@@ -277,6 +280,10 @@ payments, remind the owner they can do it themselves and never ask for the value
   `logEvent(kind, area, message, detail)` from `@/data` into `public.client_logs`, for signed-in
   people. Read them with SQL (Supabase connector or CLI), newest first. Add a `logEvent` where a
   device-only failure could hide; never log personal data.
+- A field in capitals uses the `font-display-caps` font, never `uppercase` (lint fails): on iOS that rewrites
+  what's typed. Text you can't edit keeps `uppercase`.
+- Every `Host` from `@expo/ui/swift-ui` takes `ignoreSafeArea="all"`, or iOS moves what's in it down when the
+  screen comes back; give it a fixed size where you know it.
 - Tests: `test/setup.ts` mocks lucide icons and draws a screen's own `<Stack.Screen options>`
   inline (headerRight, search field) because native headers don't render in Jest.
 

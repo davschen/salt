@@ -1,10 +1,9 @@
-import { Image } from 'expo-image';
 import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import { timecode } from '@/lib/chapters';
-import { haptic, SampleMedia, Text } from '@/ui';
+import { haptic, Text, Thumb } from '@/ui';
 
 import { usePictures } from './use-pictures';
 
@@ -26,7 +25,6 @@ export function CutStrip({
   least,
   most,
   names,
-  hue,
   onGrab,
   onMove,
   onDrop,
@@ -40,8 +38,6 @@ export function CutStrip({
   most: number;
   /** What's left of the bar, and what's right of it. */
   names: [string, string];
-  /** Sample clips have no pictures: their stand-in shows. */
-  hue?: number;
   onGrab: () => void;
   onMove: (time: number) => void;
   onDrop: () => void;
@@ -98,16 +94,7 @@ export function CutStrip({
                     key={t}
                     className="absolute top-0 bottom-0"
                     style={{ left: left - piece.left, width: wide }}>
-                    {uri ? (
-                      <Image
-                        source={{ uri }}
-                        contentFit="cover"
-                        accessible={false}
-                        style={{ flex: 1 }}
-                      />
-                    ) : hue === undefined ? null : (
-                      <SampleMedia hue={hue + ((t * 37) % 90) - 45} />
-                    )}
+                    <Thumb poster={uri} cacheKey={uri?.slice(-60)} iconSize={16} />
                   </View>
                 );
               })}

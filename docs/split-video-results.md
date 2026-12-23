@@ -141,3 +141,27 @@ them on Salt's own steps for our test videos; four are recipes with their own st
 - Letting it think first got the same marks and took 6 to 9 seconds.
 - The rules were tuned on these same recipes, so new ones will do a little worse.
 - "White pepper" in the chicken video isn't scored: the recipe says marinade, but the cook also sprinkles it at the end.
+
+## The cook's words come first (2026-12-23)
+
+The rules agreed with the owner, all in `supabase/functions/_shared/rules.ts`. 14 videos, 5 rounds, talking and silent apart
+from now on. "Talking" is only where the cook gives instructions for the dish: biscuit, pasta, hollandaise. Their answers
+were marked again by the rules (the biscuit's sauce is XO sauce, pasta had no tomato paste step). ugandan is left out: it
+names what's in the pot, and its steps can be counted in several ways. The test now gives sentences, as `hear` does.
+
+| | | Cuts within 2 s | Right number of steps | Within one | Starts inside a sentence |
+|---|---|---|---|---|---|
+| Talking, no recipe | before | 56 of 60 | 8 of 15 | 15 | 41 |
+| | after | **60 of 60** | 8 of 15 | 15 | 25 |
+| Talking, with a recipe | before | 55 of 60 | (given) | | 45 |
+| | after | **60 of 60** | | | 15 |
+| Silent, no recipe | before | 199 of 260 | 22 of 55 | 48 | |
+| | after | **211 of 260** | 16 of 55 | 44 | |
+| Silent, with a recipe | before | 237 of 260 | (given) | | |
+| | after | **240 of 260** | | | |
+
+- Asking first what the voice does ("recipe" or "other") is what made it safe: without it, general tips over a silent
+  video (mealprep) were taken as instructions, and silent videos fell to 72%.
+- Most of what still starts inside a sentence is pasta, where 28 seconds are one sentence.
+- The number of steps in silent videos got a little worse. That's next, in "Faster, where quality holds".
+- Three talking videos are few, and the rules were tuned on them. The eight new demos are the real check.

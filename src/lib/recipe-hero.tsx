@@ -1,9 +1,8 @@
-import { VideoView } from 'expo-video';
 import { Volume2, VolumeX } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { haptic, Icon, SampleMedia } from '@/ui';
+import { haptic, Icon, Video } from '@/ui';
 
 import { useClip, type Clip } from './use-clip';
 
@@ -30,18 +29,7 @@ export function RecipeHero({
         setMuted(!muted);
       }}>
       <View className="aspect-square w-full overflow-hidden bg-secondary">
-        {clip.player ? (
-          <VideoView
-            // No Live Text button over a paused frame (iOS).
-            allowsVideoFrameAnalysis={false}
-            player={clip.player}
-            style={{ flex: 1 }}
-            contentFit="cover"
-            nativeControls={false}
-          />
-        ) : (
-          <SampleMedia hue={video.hue} />
-        )}
+        <Video player={clip.player} />
         <View className="absolute right-3 bottom-3 h-7.5 w-7.5 items-center justify-center rounded-full bg-scrim/40">
           <Icon icon={muted ? VolumeX : Volume2} size={16} />
         </View>
