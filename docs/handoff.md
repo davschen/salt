@@ -69,9 +69,7 @@ Native iPhone screenshots via `[shots]` commits.
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
 - Try (frontend): reporting and blocking. ⋯ on someone else's recipe, comment or page; Profile has Blocked people and, only for you, Reports.
-- Try (backend): new recipes, three ways: a silent video with words on screen, one where you talk, and a short pasted caption. Are the steps right, and is the wait no longer?
 - Veto (backend): suspending a creator pauses what their subscribers pay until it's undone.
-- Check (backend): the owner's account was found by name in the `safety` migration; if Reports doesn't show in Profile, it wasn't.
 
 ## Open questions for the owner
 
@@ -90,6 +88,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-23 (Claude, backend): Types and sample data for notifications and what was taken down, all in `@/data`: `useTakenDown`, `restore` in `useSettleReport`, `useNews`, `useHasNews`, `markNewsSeen`, `savePushToken`, `Comment.replyTo`, `addComment({ ..., replyTo })`, and on `useMe` `newsOff`, `setNews`, `quiet`, `setQuiet`. On a phone they answer empty until the server follows. The owner role moved to the account the owner uses (the name matched an unused one first).
 - 2026-12-23 (Claude, frontend): The owner approved the notifications mock as it is (a bell on Home, asking after a follow, new recipes from everyone you follow) and a list of what was taken down in Reports. Both need the data layer first: the request is at the top of `docs/tasks/backend.md`.
 - 2026-12-23 (Claude, frontend): Mock of notifications (`prototypes/notifications/`), waiting for the owner. My picks: a bell on Home beside Search; the question in the drawer you already get after following someone, with the phone's own question only after a yes; no second question for whoever said yes for a cook timer. Differs from `information-architecture.md`: new recipes come from people you follow, not only those you pay. Needs work beyond the screens: comments have no replies yet, turning off one person needs a place on their page's ⋯, and the server has to send them.
 - 2026-12-23 (Claude, backend): Every ingredient gets an amount when nothing was pasted: said, on screen, seen, else what's usual for the food you see, marked as a guess. Only water for boiling and oil for deep-frying may stay blank. An amount written as "1/2" or in quotes is read too (it was dropped). `client_logs` area `split` now has `ingredients` and `unmeasured`.
