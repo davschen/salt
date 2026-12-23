@@ -89,7 +89,11 @@ export const useCooks = (recipeId: string | null) =>
   });
 
 export const useComments = (recipeId: string) =>
-  useQuery({ queryKey: ['comments', recipeId], queryFn: () => source.getComments(recipeId) });
+  useQuery({
+    queryKey: ['comments', recipeId],
+    queryFn: () => source.getComments(recipeId),
+    enabled: Boolean(recipeId),
+  });
 
 /** Writes refresh every cached read: sample data is small, and it keeps counts honest. */
 function useWrite<T, R>(fn: (input: T) => Promise<R>) {

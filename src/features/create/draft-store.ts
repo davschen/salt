@@ -52,8 +52,6 @@ type Draft = {
   described: boolean;
   serves: number;
   access: Access;
-  /** Publish the amounts Salt estimated too; otherwise those say "As needed". */
-  estimates: boolean;
   /** Sample only: payouts are set up in the backend later. */
 };
 
@@ -81,9 +79,7 @@ type Actions = {
   /** Your own timing for a step; null: no timer. */
   setTiming: (id: string, timing: Timing | null) => void;
   setIntro: (intro: boolean) => void;
-  set: (
-    patch: Partial<Pick<Draft, 'title' | 'description' | 'serves' | 'access' | 'estimates'>>,
-  ) => void;
+  set: (patch: Partial<Pick<Draft, 'title' | 'description' | 'serves' | 'access'>>) => void;
   reset: () => void;
 };
 
@@ -107,7 +103,6 @@ const blank: Draft = {
   described: false,
   serves: 4,
   access: 'free',
-  estimates: false,
 };
 
 /** A number with no unit in a recipe is meant ("2 eggs"): nothing to ask. */
@@ -117,17 +112,11 @@ export const meant = (line: StepLine): StepLine =>
 const change = (steps: Step[], id: string, patch: Partial<Step>) =>
   steps.map((s) => (s.id === id ? { ...s, ...patch } : s));
 
-/**
- * Ingredients no step uses go on the first step there is to put them on (an intro has none), so
- * nothing you pasted is lost.
- */
-export function settle(
-  d: Pick<Draft, 'steps' | 'leftover' | 'intro'>,
-): Pick<Draft, 'steps' | 'leftover'> {
+/** The steps as they're published: ingredients nobody placed go on the first there is. */
+export function homeless(d: Pick<Draft, 'steps' | 'leftover' | 'intro'>): Step[] {
   const first = placed(d.steps)[d.intro ? 1 : 0];
-  if (!first || !d.leftover.length) return { steps: d.steps, leftover: d.leftover };
-  const ingredients = [...first.ingredients, ...d.leftover];
-  return { steps: change(d.steps, first.id, { ingredients }), leftover: [] };
+  if (!first || !d.leftover.length) return d.steps;
+  return change(d.steps, first.id, { ingredients: [...first.ingredients, ...d.leftover] });
 }
 
 /** The recipe being created. Used only by the create feature. */
@@ -235,13 +224,9 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
         return { ...s, ingredients, touched: true, says: undefined };
       }),
     })),
-  split: (t) => set((d) => settle({ ...d, steps: splitAt(d.steps, t, d.clip?.duration ?? 0) })),
+  split: (t) => set((d) => ({ steps: splitAt(d.steps, t, d.clip?.duration ?? 0) })),
   move: (id, t) => set((d) => ({ steps: moveCut(d.steps, id, t, d.clip?.duration ?? 0) })),
-  merge: (from, into) =>
-    set((d) => {
-      const made = merge(d, from, into);
-      return { ...made, ...settle(made) };
-    }),
+  merge: (from, into) => set((d) => merge(d, from, into)),
   describe: (id, text) => set((d) => ({ steps: change(d.steps, id, { text, touched: true }) })),
   listIngredients: (id, ingredients) =>
     set((d) => ({ steps: change(d.steps, id, { ingredients, touched: true }) })),
@@ -264,7 +249,17 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
         }),
       };
     }),
-  setIntro: (intro) => set((d) => ({ intro, ...settle({ ...d, intro }) })),
+  setIntro: (intro) =>
+    set((d) => {
+      // Nothing goes in during an intro: what the step had asks for another.
+      const first = placed(d.steps)[0];
+      if (!intro || !first) return { intro };
+      return {
+        intro,
+        steps: change(d.steps, first.id, { ingredients: [], touched: true }),
+        leftover: [...d.leftover, ...first.ingredients],
+      };
+    }),
   set: (patch) =>
     set({
       ...patch,
@@ -281,7 +276,8 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
 const begun = (d: Draft) =>
   Boolean(d.savedId || d.title.trim() || d.description.trim()) ||
   d.steps.length > 1 ||
-  !d.intro ||
+  // Failing, Salt takes the intro away itself.
+  (!d.intro && d.auto !== 'failed') ||
   d.steps.some((s) => s.text.trim() || s.ingredients.length);
 
 /**

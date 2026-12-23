@@ -1,9 +1,4 @@
-import type {
-  Cue,
-  Differs,
-  HeardStep,
-  Written,
-} from '../../supabase/functions/_shared/split-video';
+import type { Cue } from '../../supabase/functions/_shared/split-video';
 
 /** Shared data types. When Supabase arrives, these describe its rows as the app sees them. */
 

@@ -5,122 +5,92 @@ import { useCSSVariable } from 'uniwind';
 
 import { readTiming, type Timing } from '@/data';
 import type { Chapter } from '@/lib/chapters';
-import { wordsOf } from '@/lib/steps';
+import { wordsOf, type Step } from '@/lib/steps';
 import { askWait, describeTiming, duration, parseDuration, repeats } from '@/lib/timing';
 import { Button, ConfirmButton, Divider, haptic, Icon, IconButton, Sheet, Text } from '@/ui';
 
 import { useDraft } from './draft-store';
+import { Chips } from './ingredient-row';
 
-/**
- * The timers cook mode will offer, read from what you wrote: each step that waits, its words and
- * its timing. Tap one to change it; what the words leave out is asked right there. Publishing
- * never waits for any of this.
- */
-export function TimingSection({ list }: { list: Chapter[] }) {
-  const { steps, title, setTiming } = useDraft();
+/** How long after your last change the steps' timing is read again. */
+const SETTLED = 900;
+
+/** Reads each step's timing from its words, whenever they've changed and Salt isn't writing. */
+export function useTimings(list: Chapter[], ready: boolean) {
+  const { steps } = useDraft();
   const text = wordsOf(steps);
-  const [editing, setEditing] = useState<string | null>(null);
   const texts = list.map((c) => (c.name === 'Intro' ? '' : (text[c.key] ?? '')));
-  // What was read, so coming back with the same words doesn't read them again.
+  // What was read, so the same words aren't read again.
   const reading = JSON.stringify(texts);
-
   useEffect(() => {
-    if (useDraft.getState().timingOf === reading) return;
+    if (!ready || useDraft.getState().timingOf === reading) return;
     let live = true;
-    void readTiming(title, JSON.parse(reading) as string[]).then((read) => {
-      if (live) useDraft.getState().setRead(reading, read);
-    });
+    const wait = setTimeout(() => {
+      const { title } = useDraft.getState();
+      void readTiming(title, JSON.parse(reading) as string[]).then((read) => {
+        if (live) useDraft.getState().setRead(reading, read);
+      });
+    }, SETTLED);
     return () => {
       live = false;
+      clearTimeout(wait);
     };
-    // The title only helps; typing it mustn't read again.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reading]);
+  }, [reading, ready]);
+}
 
-  const timed = list.flatMap((c) => {
-    const entry = steps.find((s) => s.id === c.key)?.timing;
-    return entry?.timing?.rounds.length
-      ? [{ chapter: c, timing: entry.timing, mine: entry.mine }]
-      : [];
-  });
-  const open = timed.find((t) => t.chapter.key === editing);
-  if (!timed.length) return null;
-
+/**
+ * The timer cook mode will offer for a step, read from its words. Tap it to change it; what the
+ * words leave out is asked right there. Publishing never waits for any of this.
+ */
+export function StepTimer({ step, name }: { step: Step; name: string }) {
+  const setTiming = useDraft((d) => d.setTiming);
+  const [editing, setEditing] = useState(false);
+  const t = step.timing?.timing;
+  if (!t?.rounds.length) return null;
+  // Answered "No wait": nothing left to ask.
+  const question = step.timing?.mine ? null : askWait(t);
   return (
     <>
-      <Divider />
-      <View className="gap-1 px-5 pt-3.5 pb-1">
-        <Text variant="label" tone="muted">
-          Timers
-        </Text>
-        <Text variant="caption" tone="subtle">
-          Read from your steps. Tap one to change it.
-        </Text>
-      </View>
-      {timed.map(({ chapter, timing: t, mine }, k) => {
-        // Answered "No wait": nothing left to ask.
-        const question = mine ? null : askWait(t);
-        return (
-          <View key={chapter.key}>
-            {k > 0 ? <Divider strength="subtle" inset={20} /> : null}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${chapter.name}, ${describeTiming(t)}`}
-              accessibilityHint="Changes this timer"
-              onPress={() => setEditing(chapter.key)}
-              className="gap-1 px-5 py-3">
-              <Text variant="label" tone="muted">
-                {chapter.name}
-              </Text>
-              <Text numberOfLines={2}>{text[chapter.key]}</Text>
-              <View className="flex-row items-center gap-1.5">
-                <Icon icon={Timer} size={16} tone="muted" />
-                <Text variant="label">{describeTiming(t)}</Text>
-              </View>
-            </Pressable>
-            {question ? (
-              <View className="gap-2 px-5 pb-3.5">
-                <Text variant="label">{question}</Text>
-                <View className="flex-row flex-wrap gap-2">
-                  {[...new Set([t.rounds[0].wait || 1800, 3600, 0])].map((wait) => (
-                    <Button
-                      key={wait}
-                      size="sm"
-                      variant="secondary"
-                      label={wait ? duration(wait) : 'No wait'}
-                      onPress={() =>
-                        setTiming(chapter.key, {
-                          ...t,
-                          rounds: t.rounds.map((r) => (r.wait ? r : { wait })),
-                        })
-                      }
-                    />
-                  ))}
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    label="Other"
-                    onPress={() => setEditing(chapter.key)}
-                  />
-                </View>
-              </View>
-            ) : null}
-          </View>
-        );
-      })}
-
-      <Sheet open={Boolean(open)} onClose={() => setEditing(null)} label="Edit timer">
-        {open ? (
-          <Form
-            key={open.chapter.key}
-            name={open.chapter.name}
-            timing={open.timing}
-            onSave={(next) => {
-              setTiming(open.chapter.key, next);
-              setEditing(null);
-            }}
-          />
-        ) : null}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${name} timer, ${describeTiming(t)}`}
+        accessibilityHint="Changes this timer"
+        onPress={() => setEditing(true)}
+        className="min-h-11 flex-row items-center gap-1.5">
+        <Icon icon={Timer} size={16} tone="muted" />
+        <Text variant="label">{describeTiming(t)}</Text>
+      </Pressable>
+      {question ? (
+        <View className="gap-2 pb-2.5">
+          <Text variant="label">{question}</Text>
+          <Chips>
+            {[...new Set([t.rounds[0].wait || 1800, 3600, 0])].map((wait) => (
+              <Button
+                key={wait}
+                size="sm"
+                variant="secondary"
+                label={wait ? duration(wait) : 'No wait'}
+                onPress={() =>
+                  setTiming(step.id, {
+                    ...t,
+                    rounds: t.rounds.map((r) => (r.wait ? r : { wait })),
+                  })
+                }
+              />
+            ))}
+            <Button size="sm" variant="secondary" label="Other" onPress={() => setEditing(true)} />
+          </Chips>
+        </View>
+      ) : null}
+      <Sheet open={editing} onClose={() => setEditing(false)} label="Edit timer">
+        <Form
+          name={name}
+          timing={t}
+          onSave={(next) => {
+            setTiming(step.id, next);
+            setEditing(false);
+          }}
+        />
       </Sheet>
     </>
   );

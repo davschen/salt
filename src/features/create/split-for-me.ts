@@ -65,7 +65,7 @@ const inTime = <T>(answer: Promise<T>, late: T) =>
 
 /** Never throws. Does nothing unless the draft is waiting for it. */
 export async function splitForMe() {
-  const { clip, auto, steps, leftover, title } = useDraft.getState();
+  const { clip, auto, steps, leftover, title, titled } = useDraft.getState();
   if (auto !== 'waiting' || !clip) return;
   const written = waiting(steps);
   useDraft.setState({ auto: 'working', phase: 'listening' });
@@ -108,7 +108,8 @@ export async function splitForMe() {
     const ask = () =>
       splitVideo(
         {
-          ...{ frames, cues, length: clip.duration, title, leftover: leftover.map(plain) },
+          ...{ frames, cues, length: clip.duration, leftover: leftover.map(plain) },
+          title: titled ? title : '',
           written: written.map(({ text, ingredients }) => ({
             ...{ text, ingredients: ingredients.map(plain) },
           })),
@@ -117,8 +118,8 @@ export async function splitForMe() {
           if (!mine()) return;
           if (line.type === 'recipe')
             useDraft.setState((d) => ({
-              title: d.title || line.title,
-              description: d.description || line.description,
+              title: d.titled ? d.title : line.title,
+              description: d.described ? d.description : line.description,
             }));
           else if (line.type === 'step') {
             first ||= since();
@@ -164,7 +165,7 @@ export async function splitForMe() {
     logEvent('error', 'split', errorText(e), { framesMs, voiceMs, first, ms: since() });
     if (!mine()) return;
     // What came stays; the rest is yours to split.
-    useDraft.setState({ auto: 'failed' });
+    useDraft.setState((d) => ({ auto: 'failed', ...(!ids.length && { intro: false }) }));
   } finally {
     // Used; a few megabytes for nothing otherwise.
     if (reading?.uri === clip.uri) reading = null;

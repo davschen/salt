@@ -7,9 +7,9 @@ export default function CreateLayout() {
   const videoHeader = useVideoHeader();
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="chapters" options={{ ...videoHeader, gestureEnabled: false }} />
-      <Stack.Screen name="recipe" options={{ ...header, title: '', gestureEnabled: false }} />
-      <Stack.Screen name="details" options={{ ...header, title: '' }} />
+      <Stack.Screen name="overview" options={{ ...header, title: '', gestureEnabled: false }} />
+      <Stack.Screen name="step" options={videoHeader} />
+      <Stack.Screen name="preview" options={videoHeader} />
     </Stack>
   );
 }

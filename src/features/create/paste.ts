@@ -13,7 +13,7 @@ type Pasted = {
   leftover: StepLine[];
 };
 
-const words = (name: string) => name.toLowerCase().match(/\p{L}{3,}/gu) ?? [];
+const words = (name: string): string[] => name.toLowerCase().match(/\p{L}{3,}/gu) ?? [];
 /** "All-purpose flour" is what a step calls "flour". */
 const alike = (a: Ingredient, b: Ingredient) =>
   words(a.name).some((w) => words(b.name).includes(w));
@@ -46,11 +46,11 @@ export async function pasteRecipe(text: string, signal: AbortSignal): Promise<st
   if (end === 'not-recipe') return 'That doesn’t look like a recipe. Check it, or write your own.';
   // Cut short: half a recipe would look like all of it.
   if (end !== 'done') return 'That didn’t go through. Your recipe is still here.';
-  use(pasted);
+  place(pasted);
   return '';
 }
 
-function use({ title, description, serves, steps, leftover }: Pasted) {
+function place({ title, description, serves, steps, leftover }: Pasted) {
   const d = useDraft.getState();
   const about = {
     title: d.titled ? d.title : title || d.title,
