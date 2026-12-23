@@ -21,6 +21,16 @@ publish_files after list_files for whole files).
   https://claude.ai/artifact/LypBTWLbV35qAZayq7v5xV. After updating `docs/mvp-progress.md`:
   `python3 scripts/progress-json.py > /home/claude/progress.json`, upload_asset it, then db_write
   a merge on `datasets/progress` (with ifVersion) pointing `source.url` at the new blob.
+- Builders' board "Salt builders" (what each builder is doing, live on the owner's phone): slug
+  08ea1b2a-c37d-4959-8c40-09836fbc54d1, https://claude.ai/artifact/26r5pxvHTzbX4fcJ8qLH7W (page source
+  `docs/board/`). Don't republish the page to update it. `db_get` your own document, `builders/backend` or
+  `builders/frontend`, then `db_write` a `merge` with `ifVersion`, changing only these fields:
+  - `now`: `{task, note, since}`, or null when you've nothing to do. `next`: the rest of your task file, in order.
+  - `waiting`: `[{text, kind, at}]`, `kind` is `try` (ready to try) or `decide` (needs an answer). Take an item
+    out once the owner has dealt with it.
+  - `done`: newest first, `[{text, at}]`, the last 10.
+  - `at`: now. All times are ISO, in UTC, from `date -u +%FT%TZ`.
+  Write for the owner: a few plain words about what they'll notice, no file names or jargon.
 - Web preview "Salt preview": slug 8663c10f-dadd-4259-bb83-5819bdfec0e9,
   https://claude.ai/artifact/HbWcLqtWPGUFY6UT37ZsdS. Build with `scripts/build-preview.sh preview`,
   screenshot light and dark with Playwright (Chrome at /usr/bin/google-chrome), then publish_files

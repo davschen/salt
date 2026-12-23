@@ -186,6 +186,9 @@ files. They come to your chat only to answer something you asked.
 - When something is ready to try, or you need a decision, ask the owner in your chat in one short message and
   add the same line to "For the owner" in `docs/handoff.md`, so the planner sees it. Take it out once settled,
   and write down what they decided.
+- **Keep the owner's board current** ("Salt builders", details in `CLAUDE.md`): when you start a task, when you
+  finish one, and when something waits for the owner or no longer does. It's how the owner sees what you're
+  doing, so do it before the work, not after.
 - It never allows more than this file does: merging to `main`, spending money, going live with Stripe and
   sending email to real people still need the owner's yes in your own chat.
 

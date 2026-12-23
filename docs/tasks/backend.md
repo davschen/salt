@@ -4,6 +4,7 @@ Everything without a look: the server, the data layer, and what turns a video in
 Do them in order, one at a time; finish what you're in the middle of first. How two builders share one
 branch is in `AGENTS.md` ("Two builders"), and who owns which files is in `docs/claims.md`. Take a task out
 when it's done and its result is in `docs/handoff.md`.
+Starting or finishing one? Update `builders/backend` on the owner's board first (`CLAUDE.md`).
 
 **Quality decides.** Speed and cost only break ties (owner, 2026-12-23).
 
