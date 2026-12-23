@@ -41,6 +41,15 @@ const frameAt = (name: string, time: number) => {
 console.log(
   'MARKED ANSWERS: time, the biggest change within 1 s and how big (0.3 and up is a cut)',
 );
+// The workflow keeps the pictures between runs, not always the videos.
+const got = await new Deno.Command('/usr/bin/python3', {
+  args: [
+    '-c',
+    'import os\nfrom videos import VIDEOS, fetch\nos.makedirs("/tmp/videos", exist_ok=True)\nfor n in VIDEOS: fetch(n, "/tmp/videos")',
+  ],
+  cwd: new URL('.', import.meta.url).pathname,
+}).output();
+if (!got.success) console.log(new TextDecoder().decode(got.stderr).slice(-500));
 const exact: Record<string, number[]> = {};
 for (const name of Object.keys(videos)) {
   const said: string[] = [];
@@ -52,6 +61,11 @@ for (const name of Object.keys(videos)) {
     }
     const times = Array.from({ length: 41 }, (_, i) => t - 1 + i * 0.05).filter((x) => x > 0);
     const f = (await Promise.all(times.map((x) => frameAt(name, x)))).filter((x) => x !== null);
+    if (f.length < 2) {
+      console.log('NO PICTURES', name, t);
+      exact[name].push(t);
+      continue;
+    }
     const change = f
       .slice(1)
       .map((b, i) => ({ at: b.time, d: difference(tinyOf(f[i]), tinyOf(b)) }));
