@@ -2,6 +2,8 @@
 // salt collects the payments and passes the creator's share on, so an account only has to receive
 // transfers (a "recipient").
 // POST { returnUrl } → { ready } when payouts work, else { ready: false, url } to continue onboarding.
+// POST { embed: true } → { ready, secret, key } for Stripe's onboarding inside the app: a session for
+//   this once, never kept or logged, and salt's publishable key (null until it's set).
 // GET → { ready } after checking Stripe again (the app calls this when the creator comes back).
 import { withSupabase } from 'npm:@supabase/server';
 
@@ -23,7 +25,11 @@ export default {
             contact_email: ctx.userClaims?.email,
             display_name: who?.name || undefined,
             dashboard: 'express',
-            identity: { country: 'us' },
+            // What we know already, so there's less to type.
+            identity: {
+              ...{ country: 'us', entity_type: 'individual' },
+              individual: { email: ctx.userClaims?.email },
+            },
             defaults: {
               // Stripe asks for a website or this: few creators have one.
               profile: { product_description: 'Recipe videos on salt' },
@@ -55,7 +61,16 @@ export default {
       await db.from('profiles').update({ payouts_ready: ready }).eq('id', me);
       if (ready || req.method !== 'POST') return json({ ready });
 
-      const { returnUrl } = await req.json().catch(() => ({}));
+      const { returnUrl, embed } = await req.json().catch(() => ({}));
+      if (embed) {
+        const key = Deno.env.get('STRIPE_PUBLISHABLE_KEY') ?? null;
+        if (!key) return json({ ready, secret: null, key });
+        const session = await stripe.accountSessions.create({
+          account,
+          components: { account_onboarding: { enabled: true } },
+        });
+        return json({ ready, secret: session.client_secret, key });
+      }
       const link = await stripe.v2.core.accountLinks.create({
         account,
         use_case: {

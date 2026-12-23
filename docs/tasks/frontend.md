@@ -41,6 +41,10 @@ The owner, 2026-12-23. In the full-screen player: Home's feed, a recipe, and the
 
 ## Then: Stripe's sign-up inside salt
 
+(Backend, 2026-12-23) `payoutSession()` in `@/data` gives `{ secret, key }`, a new secret each time it's asked, or null: then `setUpPayouts()`
+opens Stripe's page. It's null until the owner adds `STRIPE_PUBLISHABLE_KEY` in Supabase. After the sign-up closes, `setUpPayouts()`'s GET says
+whether they're ready. A legal name isn't filled in: a creator's name here often isn't one.
+
 The owner disliked Stripe's page on their phone (2026-12-23). Show Stripe's embedded sign-up in our app instead: `ConnectAccountOnboarding`
 from `@stripe/stripe-react-native` (with `react-native-webview`; `npx expo install` picks the versions, and Expo Go has both).
 Docs: https://docs.stripe.com/connect/get-started-connect-embedded-components?platform=react-native

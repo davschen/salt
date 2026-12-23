@@ -181,6 +181,7 @@ Two Claude chats build at the same time. The **backend builder** follows `docs/t
 **Your task file is your standing order from the owner.** You don't need a new message for each task.
 The owner gives all feedback and preferences to a third Claude chat, the **planner**, which keeps both task
 files. They come to your chat only to answer something you asked.
+
 - Pull and read it again each time you finish a task, and start the next one.
 - When it's empty, or everything left waits for the owner or the other builder, say so in one line. Then, if
   you can schedule a message to yourself, check again in an hour, between 8 am and 10 pm Pacific, and do
@@ -306,7 +307,7 @@ payments, remind the owner they can do it themselves and never ask for the value
   `SUPABASE_DB_PASSWORD`, added by the owner. With the Supabase CLI and a token you can also run
   `supabase db push` / `supabase functions deploy` yourself.
 - Function secrets (set by the owner in Supabase, never in code): `STRIPE_SECRET_KEY`,
-  `STRIPE_WEBHOOK_SECRET`, `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_SIGNING_KEY_ID`,
+  `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY`, `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_SIGNING_KEY_ID`,
   `MUX_SIGNING_KEY_PRIVATE`, `DEEPSEEK_API_KEY` (recipes, splitting, timing), `ASSEMBLYAI_API_KEY` (writes out a video's sound). GitHub secrets: `EXPO_TOKEN`, `DEEPSEEK_API_KEY`, the Supabase ones.
 - Demo content comes from `src/data/sample.ts` via `scripts/seed-sql.ts`; remove before launch
   with `delete from public.profiles where demo;`.

@@ -78,7 +78,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll slowly and watch the title go into the header.
 - Decide (backend): are the daily limits right (60 videos a day, at worst about $19 for one person)? They're on already.
 - Try (backend): post a recipe. Its video should show right away, with no gray box, and stay when it's ready.
-- Try (backend): set up payouts, with Stripe's test details (phone 000 000 0000, code 000000, SSN 000-00-0000, the test bank it offers).
+- Do (backend): add Stripe's publishable key (test mode) in Supabase as `STRIPE_PUBLISHABLE_KEY`.
 - Veto (backend): suspending a creator pauses what their subscribers pay until it's undone.
 
 ## Open questions for the owner
@@ -98,6 +98,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-23 (Claude, backend): Stripe's sign-up inside salt, the server's part: `payoutSession()` in `@/data` (function `payouts`, `{ embed: true }`). Not tried against Stripe yet: it waits for `STRIPE_PUBLISHABLE_KEY` in Supabase, and until then Stripe's own page opens. The owner went through that page on their phone: payouts are on.
 - 2026-12-23 (Claude, planner): **The step's words change as smoothly over a playing video as over a paused one.** While a video played, every tick (10 a second, 20 in cook mode) redrew the whole screen, and `Swap` ran on that same JS thread. Now `useClip` takes `redraw` (the screen redraws only when that changes) and gives a `clock` (a shared value) that the chapter bar fills from by itself; and `Swap` runs on the UI thread. It also asked for a `LayoutAnimation` each time, which animates anything else that changes at that moment; the player only does that now while a step is shown in full (`glide`). Same timing as before (140 out, 220 in). Measured in the web build while playing: a new position every frame, 17 ms the longest gap. When adding something to the player that depends on the time, read `clock` or add it to `redraw`.
 - 2026-12-23 (Claude, planner): **Swiping back to the previous video no longer closes the player.** Two causes. (1) iOS's own swipe-to-close, part of the zoom from a Home card, was never limited: `usePreventZoomTransitionDismissal` (expo-router 58.0.35) skips its work on the first pass, when it doesn't know yet that there's a zoom, and doesn't list that in its effect's dependencies, so fixed limits never reach iOS. `CloseFromEdgeOnly` goes up one pass later, before anything is drawn; `zoom-close.test.tsx` checks what iOS is handed. (2) The player only held the videos after the one you opened. It now holds the whole feed and opens at its place, and pages never move while you watch (`inPlace`). Swipe down closes only on the feed's very first video. Not seen on a phone yet.
 - 2026-12-23 (Claude, backend): **Daily limits for each account** on what costs salt money: uploads, splitting, listening, looking, pasted recipes, rewriting and timers. Numbers, and what the worst day costs (about $19), are in `docs/limits.md`; the owner still has to say yes to them. Over one, you read a sentence and keep your draft. My words: "That’s all Salt can do for you today. Your work is saved here: carry on tomorrow."

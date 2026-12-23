@@ -198,3 +198,6 @@ export type Subscriber = {
 };
 
 export type { Cue, Seen };
+
+/** What Stripe's sign-up inside the app needs: never keep or log the secret. */
+export type PayoutSession = { secret: string; key: string };

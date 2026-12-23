@@ -164,6 +164,8 @@ export async function markNewsSeen() {
   await source.markNewsSeen();
 }
 /** This phone's Expo push token, once they've said yes to notifications. */
+/** For Stripe's sign-up inside the app; null: open Stripe's own page (`setUpPayouts`). */
+export const payoutSession = () => source.payoutSession();
 export const savePushToken = (token: string) => source.savePushToken(token);
 /** Keep it, take it down, or undo either; or bring back what was taken down. */
 export const useSettleReport = () => useWrite(source.settleReport);

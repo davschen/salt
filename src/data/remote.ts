@@ -30,6 +30,7 @@ import type {
   Timing,
   Cue,
   NewReport,
+  PayoutSession,
   News,
   Page,
   Reported,
@@ -267,6 +268,18 @@ export async function search(
     ...{ recipes: some, next },
     creators: people.filter((p) => posting.some((r) => r.creator_id === p.id)).map(toCreator),
   };
+}
+
+/**
+ * For Stripe's sign-up inside the app: a secret that works once, and salt's publishable key. Null
+ * when there's nothing to set up, or it can't be had: then `setUpPayouts` opens Stripe's own page.
+ */
+export async function payoutSession(): Promise<PayoutSession | null> {
+  const { data, error } = await db().functions.invoke<Partial<PayoutSession>>('payouts', {
+    body: { embed: true },
+  });
+  if (error) throw error;
+  return data?.secret && data.key ? { secret: data.secret, key: data.key } : null;
 }
 
 /** Reports a recipe, comment or person to salt. They aren't told. */
