@@ -19,6 +19,11 @@ commit, then take the line out.
 - **No last line with a single word or sign on it** (same screenshot: "(⋯)." alone). Shorten that note to one line: "To mute one person,
   use ⋯ on their page." And for all text: `lineBreakStrategyIOS="push-out"` and Android's `textBreakStrategy="balanced"` in our `Text`, so
   it doesn't come back elsewhere. Check that nothing important wraps worse.
+- **Black corners behind the player as you pull it back to Home** (owner's screenshot, 2026-12-23). Each tab's page is a rounded card on
+  a dark fill (`sceneStyle` and `CORNER` in `swipe-tabs.tsx`), meant for the gap when you swipe between tabs. At rest the phone's own
+  corners hide it, but iOS shrinks the whole of Home behind the player, and the dark shows. Show the dark only while a swipe between tabs
+  is under way: page colour at rest, dark as soon as `position` leaves a whole number. Look at every way back that shrinks the page behind
+  it, in light and dark.
 - **Preview and Publish come back gradually once the keyboard is gone** (owner, 2026-12-23). Today they pop in. Fade and rise in about a
   quarter of a second, after the keyboard has fully left; leaving may be quicker. Keep them mounted, lying over the end of the list
   with that much room below its last line, so the list never changes height and nothing jumps.
