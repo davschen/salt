@@ -1,8 +1,8 @@
 // See score_app.py. A cut counts when a step starts within 2 seconds of where it really does.
 // Ingredients (ingredients.json: what goes in, by eye and ear, as patterns): how many of them were
 // found, and how many names match none.
-import { streamLines } from '../../supabase/functions/_shared/ai.ts';
-import { splitter } from '../../supabase/functions/_shared/split-stream.ts';
+import { askAI, streamLines } from '../../supabase/functions/_shared/ai.ts';
+import { splitLines } from '../../supabase/functions/_shared/split-stream.ts';
 import type { Cue } from '../../supabase/functions/_shared/split-video.ts';
 
 type Prepared = {
@@ -17,7 +17,7 @@ const videos: Record<string, Prepared> = JSON.parse(
 );
 const truth: Record<string, { title: string; steps: [number, string][] }> = here('truth.json');
 const goesIn: Record<string, string[]> = here('ingredients.json');
-const ROUNDS = 3;
+const ROUNDS = 5;
 /** Names for what's being compared; `run` says what each does. */
 const WAYS = ['app'];
 
@@ -75,20 +75,23 @@ async function run({ name, recipe, way }: (typeof jobs)[number]) {
   const got = await patiently(async () => {
     const began = Date.now();
     const since = () => (Date.now() - began) / 1000;
-    const { question, line, end } = splitter(video);
     const steps: Step[] = [];
     let first = 0;
     let answer = '';
-    for await (const l of streamLines(question)) {
-      answer += `${l}\n`;
-      for (const said of line(l)) {
-        if (said.type === 'step') {
-          first ||= since();
-          steps.push(said);
-        }
+    let ended = '';
+    const lines = async function* (q: Parameters<typeof streamLines>[0]) {
+      for await (const l of streamLines(q)) {
+        answer += `${l}\n`;
+        yield l;
       }
+    };
+    for await (const said of splitLines(video, { lines, ask: askAI })) {
+      ended = said.type;
+      if (said.type !== 'step') continue;
+      first ||= since();
+      steps.push(said);
     }
-    if (end().type === 'failed') console.log('INCOMPLETE', name, way, answer.slice(0, 300));
+    if (ended !== 'done') console.log('INCOMPLETE', name, way, answer.slice(0, 300));
     return { steps, first, seconds: since(), answer };
   });
   const names = got.steps.flatMap((s) => s.ingredients.map((i) => i.name.toLowerCase()));

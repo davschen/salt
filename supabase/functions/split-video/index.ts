@@ -4,9 +4,9 @@
 // object a line. The last is `done` or `failed`. Nothing the creator wrote or said is logged.
 import { withSupabase } from 'npm:@supabase/server';
 
-import { hasAI, streamLines } from '../_shared/ai.ts';
+import { askAI, hasAI, streamLines } from '../_shared/ai.ts';
 import { cleanList } from '../_shared/read-recipe.ts';
-import { splitter, type SplitLine } from '../_shared/split-stream.ts';
+import { splitLines, type SplitLine } from '../_shared/split-stream.ts';
 import { MAX_FRAMES, type Cue, type Frame, type Written } from '../_shared/split-video.ts';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
@@ -42,12 +42,12 @@ export default {
       return json({ error: 'Send the video’s frames' }, 400);
 
     const began = Date.now();
-    const { question, line, end } = splitter({
+    const video = {
       ...{ frames, length: body.length, title: words(body.title, 100) },
       written: stepsIn(body.written).filter((w) => w.text.trim()),
       leftover: cleanList(body.leftover, null),
       cues: cuesIn(body.cues),
-    });
+    };
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
       async start(controller) {
@@ -61,15 +61,13 @@ export default {
         let first = 0;
         let steps = 0;
         try {
-          for await (const said of streamLines(question))
-            for (const l of line(said)) {
-              if (l.type === 'step') {
-                steps++;
-                first ||= Date.now() - began;
-              }
-              send(l);
+          for await (const said of splitLines(video, { lines: streamLines, ask: askAI })) {
+            if (said.type === 'step') {
+              steps++;
+              first ||= Date.now() - began;
             }
-          send(end());
+            send(said);
+          }
           const all = Date.now() - began;
           console.log('split', frames.length, 'frames', steps, 'steps, first', first, 'all', all);
         } catch (e) {
