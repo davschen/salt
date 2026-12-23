@@ -7,6 +7,7 @@ import { withSupabase } from 'npm:@supabase/server';
 import { askAI, hasAI } from '../_shared/ai.ts';
 import { seenFrom, seenLines } from '../_shared/look.ts';
 import { MAX_CAPTION, MAX_CHAPTERS, PROMPT, readAnswer } from '../_shared/timing.ts';
+import { tooMuch } from '../_shared/limits.ts';
 
 // deno-lint-ignore no-explicit-any
 const list = (raw: unknown): any[] => (Array.isArray(raw) ? raw.slice(0, 600) : []);
@@ -27,6 +28,8 @@ export default {
       console.warn('timing: no key for the model');
       return json({ timing: none });
     }
+    const enough = await tooMuch(ctx.userClaims.id, 'timing');
+    if (enough) return enough;
     try {
       const said = await askAI({
         system: PROMPT,

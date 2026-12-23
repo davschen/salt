@@ -1,6 +1,7 @@
 import {
   errorText,
   hearSound,
+  Limited,
   logEvent,
   lookAt,
   splitVideo,
@@ -234,7 +235,7 @@ export async function splitForMe() {
     // A dropped request: once more.
     const again = () =>
       ask().catch((e: unknown) => {
-        if (!mine()) throw e;
+        if (!mine() || e instanceof Limited) throw e;
         logEvent('info', 'split', `trying again: ${errorText(e)}`);
         return ask();
       });
@@ -266,7 +267,12 @@ export async function splitForMe() {
         check: true,
       }));
       const steps = [...placed(d.steps), ...spread];
-      return { auto: 'failed', steps, ...(steps.length === 1 && { intro: false }) };
+      return {
+        auto: 'failed',
+        limited: e instanceof Limited,
+        steps,
+        ...(steps.length === 1 && { intro: false }),
+      };
     });
   }
 }

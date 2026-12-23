@@ -5,6 +5,7 @@ import { withSupabase } from 'npm:@supabase/server';
 
 import { cuesFrom } from '../_shared/split-video.ts';
 import { canHear, writeOut } from '../_shared/voice.ts';
+import { tooMuch } from '../_shared/limits.ts';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 /** Twenty minutes at a phone's best sound. */
@@ -19,6 +20,8 @@ export default {
     const sound = await req.arrayBuffer();
     if (!sound.byteLength) return json({ error: 'Send the sound' }, 400);
     if (sound.byteLength > MOST) return json({ error: 'Too long' }, 413);
+    const enough = await tooMuch(ctx.userClaims.id, 'hear');
+    if (enough) return enough;
     const began = Date.now();
     try {
       const words = await writeOut(new Blob([sound], { type: 'audio/aac' }));

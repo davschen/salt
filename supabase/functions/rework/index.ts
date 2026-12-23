@@ -11,6 +11,7 @@ import { cleanList } from '../_shared/read-recipe.ts';
 import { placeIngredients, placingFrom } from '../_shared/place.ts';
 import { mergeWords, splitWords } from '../_shared/rework.ts';
 import type { Cue, Frame } from '../_shared/split-video.ts';
+import { tooMuch } from '../_shared/limits.ts';
 
 /** The phone sends fewer. */
 const MOST = 60;
@@ -24,6 +25,8 @@ export default {
     if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
     if (!ctx.userClaims?.id) return json({ error: 'Sign in first' }, 401);
     if (!hasAI()) return json({ error: 'Not available' }, 503);
+    const enough = await tooMuch(ctx.userClaims.id, 'rework');
+    if (enough) return enough;
     const { merge, split, place } = await req.json().catch(() => ({}));
     const began = Date.now();
     try {

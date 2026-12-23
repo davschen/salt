@@ -109,7 +109,11 @@ export function UploadBar({ upload, onRetry }: { upload: Upload | null; onRetry:
       className="absolute inset-x-5 gap-1.5 rounded-md bg-glass-dark px-3 py-2"
       style={{ top: insets.top + 56 }}>
       <Text variant="badge" tone="on-glass-dark">
-        {upload.failed ? 'Upload failed. Tap to try again' : `Uploading video · ${percent}%`}
+        {upload.limited
+          ? 'That’s a lot of videos for one day. Try again tomorrow'
+          : upload.failed
+            ? 'Upload failed. Tap to try again'
+            : `Uploading video · ${percent}%`}
       </Text>
       {upload.failed ? null : <Bar fraction={upload.progress} onVideo />}
     </Pressable>

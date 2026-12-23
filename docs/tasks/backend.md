@@ -38,11 +38,3 @@ commit, then take the line out.
   earlier quick way was taken out while a crash was being found. Also measure whether the video playing
   meanwhile slows it.
 - Get the number of steps right without losing real cuts under 4 seconds (`docs/split-video-results.md`).
-
-## 6. Limits on use
-
-Nothing limits how often one account can call the AI or upload, so one person could run up the bill.
-
-- Limit `split-video`, `hear`, `read-recipe`, `rework`, `timing` and video uploads per account per day,
-  far above what a real creator would do. Suggest numbers, with what the worst case would cost.
-- Someone who hits a limit gets a plain sentence and keeps their work.

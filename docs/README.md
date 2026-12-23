@@ -13,6 +13,7 @@ which GitHub renders and agents can read as text.
 | [mvp-progress.md](mvp-progress.md) | Progress tracker until MVP launch (source of truth) |
 | [claims.md](claims.md) | Which agent is working on what right now |
 | [handoff.md](handoff.md) | Where things stand, session log, open questions (update every session) |
+| [limits.md](limits.md) | What one account may use in a day, and what that could cost |
 | [frontend-conventions.md](frontend-conventions.md) | How app code is organized: folders, design library, data, state, naming, checks |
 | [design-system.md](design-system.md) | Every visual rule, tokens and the component registry |
 | [diagrams/sitemap.md](diagrams/sitemap.md) | Map of every screen and how they connect |

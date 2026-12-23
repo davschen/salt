@@ -27,6 +27,7 @@ import { useCSSVariable } from 'uniwind';
 import {
   allDone,
   errorText,
+  Limited,
   logEvent,
   notifySubscribers,
   publishPost,
@@ -532,11 +533,12 @@ function Overview({ edit }: { edit?: string }) {
             {!working && auto === 'failed' ? (
               <View className="gap-3 px-5 pt-3.5">
                 <Text>
-                  We couldn’t finish this one. Write it below, split the video yourself, or let us
-                  try again.
+                  {draft.limited
+                    ? new Limited().message
+                    : 'We couldn’t finish this one. Write it below, split the video yourself, or let us try again.'}
                 </Text>
                 {/* Trying again starts over, so not once you've changed something. */}
-                {draft.steps.some((s) => s.touched) ? null : (
+                {draft.limited || draft.steps.some((s) => s.touched) ? null : (
                   <Button
                     label="Try again"
                     variant="secondary"

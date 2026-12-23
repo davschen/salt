@@ -6,6 +6,7 @@ import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import { FUNCTIONS, db, must, myId, KEY } from './backend';
 import { errorText, logEvent } from './log';
 import { PUSH_TOKEN, useMe } from './me';
+import { failure, Limited } from './limit';
 import { heldMedia, whenReady } from './ready';
 import type {
   NewComment,
@@ -99,6 +100,7 @@ const toCreator = (p: ProfileRow): Creator => ({
 async function video<T>(body: object): Promise<T> {
   const { data, error } = await db().functions.invoke<T>('video', { body });
   if (error) {
+    if ((error as { context?: Response }).context?.status === 429) throw new Limited();
     // The server's own words when it sent some, not just "non-2xx status code".
     const said = await (error as { context?: Response }).context
       ?.json()
@@ -374,7 +376,7 @@ async function stream<Line>(
     body: JSON.stringify(body),
     signal,
   });
-  if (!answer.ok || !answer.body) throw new Error(`${name} ${answer.status}`);
+  if (!answer.ok || !answer.body) throw failure(name, answer.status);
   const reader = answer.body.getReader();
   const decoder = new TextDecoder();
   let left = '';

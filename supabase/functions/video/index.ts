@@ -16,6 +16,7 @@ import Mux from 'npm:@mux/mux-node@15';
 
 import { admin } from '../_shared/admin.ts';
 import { emailSubscribers } from '../_shared/email-recipe.ts';
+import { tooMuch } from '../_shared/limits.ts';
 import { stillsAt, streamParams } from '../_shared/preview.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
@@ -109,6 +110,8 @@ Deno.serve(async (req) => {
   try {
     if (body.action === 'upload') {
       if (!user) return json({ error: 'Sign in first' }, 401);
+      const enough = await tooMuch(user.id, 'upload');
+      if (enough) return enough;
       const start = () =>
         mux.video.uploads.create({
           cors_origin: '*',

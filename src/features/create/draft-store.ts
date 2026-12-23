@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import {
   discardUpload,
   errorText,
+  Limited,
   logEvent,
   uploadVideo,
   type Access,
@@ -29,7 +30,13 @@ import type { SmallFrame } from './read-frames';
 export type { Clip };
 
 /** The picked video's trip to the server, which runs while you work on chapters and details. */
-export type Upload = { progress: number; id: string | null; failed: boolean };
+export type Upload = {
+  progress: number;
+  id: string | null;
+  failed: boolean;
+  /** Too many today: trying again won't help. */
+  limited?: boolean;
+};
 
 type Draft = {
   /** The posted recipe being changed (`edit-post.ts`); none for a new one. */
@@ -49,6 +56,8 @@ type Draft = {
   leftover: StepLine[];
   /** Salt filling in the recipe (`split-for-me.ts`), once for a video. After that only you do. */
   auto: 'waiting' | 'working' | 'done' | 'failed';
+  /** It failed because you've had your day's worth of Salt's help. */
+  limited: boolean;
   /** "Got the recipe written down?" is answered. Until then what Salt finds isn't shown. */
   asked: boolean;
   /** What you pasted or typed there. */
@@ -125,6 +134,7 @@ const blank: Draft = {
   steps: [],
   leftover: [],
   auto: 'waiting',
+  limited: false,
   asked: false,
   raw: '',
   matching: false,
@@ -268,7 +278,7 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
       (id) => mine({ id, progress: 1 }),
       (e: unknown) => {
         if (!controller.signal.aborted) logEvent('error', 'upload', errorText(e));
-        mine({ failed: true });
+        mine({ failed: true, limited: e instanceof Limited });
       },
     );
   },

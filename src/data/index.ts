@@ -35,6 +35,7 @@ export {
   savePushToken,
   useSettleReport,
 } from './hooks';
+export { Limited } from './limit';
 export { forgetEdits, keepEdits } from './edits';
 export { canWatch, linkedUntil, useMe } from './me';
 export type { NewRecipe, SavedRecipe } from './recipes';

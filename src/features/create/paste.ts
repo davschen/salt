@@ -1,4 +1,4 @@
-import { errorText, logEvent, placeIngredients, readRecipe } from '@/data';
+import { errorText, Limited, logEvent, placeIngredients, readRecipe } from '@/data';
 import { newStep, placed, type Step, type StepLine } from '@/lib/steps';
 
 import { meant, useDraft } from './draft-store';
@@ -41,6 +41,7 @@ export async function readPasted(text: string): Promise<Pasted | string> {
     await steady(read);
   } catch (e) {
     logEvent('error', 'recipe', errorText(e));
+    if (e instanceof Limited) return e.message;
     end = 'failed';
   }
   if (end === 'not-recipe') return 'That doesn’t look like a recipe. Check it, or skip this.';
