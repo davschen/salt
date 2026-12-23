@@ -1,85 +1,98 @@
 # New recipe: one overview you check, edit and publish
 
-Owner's brief, 2026-12-22, approved in chat: build it without a prototype and show light and dark
-screenshots. Work on `feature/backend`, follow "Definition of done" in `AGENTS.md`, and ship one task
-at a time, in order. Delete this file when every task is done. Where this differs from anything built
-earlier for new recipes, this wins.
+Owner's brief, 2026-12-22. **The owner approved the prototype on 2026-12-23: build what it shows.**
+`prototypes/recipe-overview/index.html`, live at https://claude.ai/artifact/2QCcVPq4oEq8HAW1BCcUje.
+Its ✕ menu ("Look around") is only for the prototype; in the app ✕ closes and saves the draft, as now.
+Its video is stills, its words are samples and its waits are shortened.
 
-**The flow:** pick a video, and Salt opens an overview of the finished recipe, filling itself in. The
-creator checks it, edits anything, and publishes from there. Two screens instead of four. Splitting
-and playback become tools they open only to fix something.
+Work on `feature/backend`, follow "Definition of done" in `AGENTS.md`, and ship one task at a time, in
+order. Show light and dark screenshots. Delete this file when every task is done. Where this differs
+from anything built earlier for new recipes, this wins.
 
-## 1. Move to Claude Haiku, if it holds up
+**The flow:** pick a video. It stays at the top while Salt asks for the written recipe (paste, type or
+skip). The steps land below it, and the page becomes the overview, where the creator checks, edits and
+publishes. It's one screen throughout. Splitting and playback are tools they open only to fix something.
 
-- Run only Claude Haiku (`claude-haiku-5-5`) on the same test videos, two ways: one call with the
-  pictures and the transcript together (the owner's idea), and the passes the app makes now. Don't run
-  DeepSeek again: its scores are in `docs/split-video-results.md`.
-- Ask for the answer one step per line, so it can be shown as it's written (Task 3).
-- **Plan first, then write.** A model that writes step by step can't go back and merge two steps. So the
-  first line of its answer is the plan: where the intro ends and when each step starts. The steps follow,
-  one per line, and must match it. Score the one call with and without the plan line.
-- Compare cuts within 2 seconds, step count, right and wrong ingredients, cost, seconds per video,
-  and seconds until the first step is ready.
-- **If either way scores about as well as DeepSeek (within 3 points on cuts, no worse on step count),
-  switch the app to it,** the faster one if both do. The owner prefers Haiku, so there's no need to ask.
-  If neither does, stay on DeepSeek and show the owner the numbers.
-- The owner has added `ANTHROPIC_API_KEY` to GitHub and Supabase. The `split-test` workflow passes only
-  the DeepSeek key today, so add this one. Anthropic's request format differs: read its current docs.
-  In the app, only `_shared/ai.ts` should need to know the provider.
-- Check `read-recipe` and `timing` too, since they use the same file.
+**Two rules from the owner:**
 
-## 2. Close a gap in paid recipes
+- **Quality decides. Speed and cost only break ties.** Never give up accuracy to be faster.
+- **Never show a reshuffle.** Steps land once, already right. Nothing on screen moves, merges or
+  disappears unless the creator does it.
 
-- The policy "the intro is free; other steps need access" frees `position = 0`. On a paid recipe with
-  no intro, position 0 is step 1, so anyone can read its words, ingredients and amounts. Free it only
-  when the recipe has an intro. Check what locked screens and search show afterwards.
-- Ingredient names on paid recipes stay locked too, as the database does now: for some creators the
-  names are the secret. Update `docs/product-brief.md` and `docs/information-architecture.md`, which
-  say everyone sees the names.
+## 1. Choose the model: done
 
-## 3. The overview screen
+Claude Haiku scored below DeepSeek, so salt stays on DeepSeek (`docs/split-video-results.md`). See Task 7
+for what's still to settle about how it's asked.
 
-- Replaces the paste, chapters and details screens (`src/app/create/recipe`, `chapters`, `details`).
-  It opens as soon as a video is picked.
-- It looks like the Overview fans see in cook mode, so what the creator checks is what fans get. Move
-  the shared parts to `@/ui` or `@/lib`; features can't import each other.
-- Top to bottom: intro or cover, title, description, servings, free or paid, ingredients, then the
-  steps with thumbnail, words, ingredients and timing. Keep everything the details screen does now:
-  emailing subscribers, payout setup and timing edits. Publishing before the upload finishes works as
-  it does now.
-- **Ingredients belong to steps.** The list at the top gathers them all, and each row says which step
-  it's from. It's the main place to check them, because for paid recipes they're what fans pay for.
-  Editing a row changes it in both places. Adding one at the top asks "Which step uses this?"
-- Keep the marks that exist on steps: "Check this cut", and where the video and the recipe disagree.
-- **Tap any text to edit it in place.** Ingredients use the existing entry fields.
-- **Show the work as it happens** (see "While Salt works" below). The creator can already type a title.
-  Never change anything they've touched.
-- **Publish** is pinned at the bottom. If Salt is still working, tapping it says "Almost done".
-- **Preview** opens the full video player as fans will see it, then comes back here.
-- If Salt fails or there's no connection: keep the video as a single step, and offer Try again. The
-  creator can split, write or paste from there.
-- Saved drafts open here. Convert old ones, so nobody loses work.
+## 2. Close a gap in paid recipes: done
 
-### While Salt works
+## 3. The new-recipe screen
+
+One screen replaces the paste, chapters and details screens (`src/app/create/recipe`, `chapters`,
+`details`). It opens as soon as a video is picked. **The video never leaves; only what's under it changes.**
+
+### First: "Got the recipe written down?"
+
+- The video plays silently, centred, about 40% of the screen's height. Below: "Paste it and your amounts
+  will be exact. Notes or an Instagram caption work too." Buttons: **Paste recipe**, and under it
+  **Type it** and **Skip**.
+- **Salt works in the background from the moment the video is picked:** it hears, watches and splits
+  while the creator decides. So Skip has little or nothing left to wait for.
+- **Paste recipe** drops the text in without opening the keyboard. It shows the first lines with "Show
+  all", and the buttons become Clear and **Continue**. Tapping the text edits it.
+- **Type it** shrinks the video to a thumbnail above the text box, so it stays in view with the keyboard up.
+- Then Salt splits for real:
+  - **Text with steps:** split again with those steps. The earlier split is thrown away, never shown.
+  - **Ingredients only:** keep Salt's own steps and put in the real amounts.
+  - **Skip:** use Salt's own split, once its number of steps has been reviewed.
+- iPhones pause an app when its user leaves, and the creator may leave to copy their recipe. Listening
+  and watching must carry on where they stopped when they come back.
+- Playing the video while its frames are read may slow the reading. Measure it on the phone. If it does,
+  show a still frame until the reading is done.
+
+### Then: the steps land
 
 The owner's rule: never leave the creator waiting with nothing moving. Everything shown is real, never
 a timed animation or a made-up percentage.
 
-- **At once:** the video plays silently at the top, with placeholder rows for the steps below.
-- **Listening:** when the words come back (1 to 2 seconds), show a few of them passing by, in quotes, so
-  the creator sees Salt heard them. Skip this for a silent video.
-- **Watching:** the frames land one by one on a thin strip under the video as the phone reads them.
-- **Writing:** stream the model's answer and add each step the moment it's whole: thumbnail, words, then
-  its ingredients. The list at the top grows with them.
-- One status line says which part it's on: "Listening to your video", "Watching for steps", "Writing
-  step 3". It ends on "7 steps ready. Check the amounts."
-- To make that possible, the call that writes the steps answers one JSON object per line, in order, like
-  `read-recipe`, and each line is checked before it's shown. The plan line gives the
-  number of rows and their thumbnails straight away, before any words. If the split still needs several calls,
-  stream the last one. A step on screen never moves or disappears by itself.
+- **Listening** (on the first screen, over the video): when the words come back, show a few passing by,
+  in quotes, so the creator sees Salt heard them. Skip this for a silent video.
+- **Watching** (same place): the frames land one by one on a thin strip as the phone reads them.
+- **Writing:** the video goes full width and a little shorter. Title and rows are below, with
+  placeholders for the steps. Each step appears the moment it's whole: thumbnail, words, ingredients.
+  The ingredient count grows with them.
+- One status line on the video says which part it's on: "Listening to your video", "Watching for steps",
+  "Matching your recipe to the video", "Writing step 3 of 7". It ends on "7 steps ready. Check the
+  amounts.", or "Amounts are from your recipe" after pasting, then fades.
+- Nothing from Salt's own split shows before its number of steps is final (Task 7). After that a step
+  never moves or disappears by itself.
 - A light haptic as each step lands. With reduced motion, rows appear without moving. VoiceOver hears
   the start and the end, not every row.
 - Past 15 seconds: "Still going. Longer videos take a bit more time."
+- The creator can already type a title. Never change anything they've touched.
+
+### Last: the overview
+
+- It looks like the Overview fans see in cook mode, so what the creator checks is what fans get. Move
+  the shared parts to `@/ui` or `@/lib`; features can't import each other.
+- Top to bottom: video, title, description, Serves, "Who can cook it" (Everyone / Subscribers), the
+  ingredients row, then the steps. Keep everything the details screen does now: emailing subscribers,
+  payout setup and timing edits. Publishing before the upload finishes works as it does now.
+- Once the video has scrolled away, a bar at the top holds ✕ and the title.
+- **Ingredients show in both places and are edited in one: the step.**
+  - **Above the steps, one closed row:** "15 ingredients", with **4 to check** when there are guesses.
+    It opens to the full list as fans see it, repeats added up, each row saying which step it's from.
+    Tapping a row goes to that step. Nothing is edited in the list.
+  - **In each step, all of its ingredients**, never cut short, with Add ingredient. Tap one to edit it in
+    place with the existing entry fields.
+- Each step: thumbnail, words, its timer if it has one (tap to change it), ingredients, and ⋯.
+- Keep the marks that exist on steps: "Check this cut", and where the video and the recipe disagree.
+- **Tap any text to edit it in place.**
+- **Preview** and **Publish** are pinned at the bottom. Preview opens the full video player as fans will
+  see it, then comes back here. If Salt is still working, tapping either says "Almost done".
+- If Salt fails or there's no connection: keep the video as a single step, and offer Try again. The
+  creator can split, write or paste from there.
+- Saved drafts open here. Convert old ones, so nobody loses work.
 
 ## 4. Fix a step
 
@@ -92,25 +105,45 @@ a timed animation or a made-up percentage.
   the moment, then "Split here"). Merging joins words and ingredients in order, with Undo.
 - Keep a way to say the first part is or isn't an intro, in the same menu.
 
-## 5. Paste, as a button
+## 5. Paste later, from the overview
 
-- **Paste my recipe** sits above the ingredients. It uses `read-recipe` as it is.
-- What's pasted replaces Salt's guesses. What the creator typed stays.
-- If the pasted text has steps and the creator hasn't changed any, split again with those steps, which
-  scores better. Otherwise fill in the ingredients only.
+- After a Skip, a card under the ingredients row says "Have it written down? Get exact amounts." with
+  **Paste recipe**. It goes away once a recipe has been pasted. It uses `read-recipe` as it is.
+- If the pasted text has steps, ask "Use your written steps too?": **Just the ingredients** or **Use my
+  steps too**. Never change the steps without asking. If it has none, fill in the ingredients.
+- What's pasted replaces Salt's guesses. What the creator typed stays. Undo brings everything back.
 - Ingredients that fit no step show as "Which step uses these?"
 
 ## 6. Guessed amounts never slip through
 
 - Guesses stay marked ("About 2 tbsp") until the creator confirms or changes them.
+- **4 to check** opens the first guess in its step, ready to edit, with **Looks right**. Confirming goes
+  straight to the next one. After the last: "All amounts checked".
 - Tapping Publish with unchecked guesses asks once: "4 amounts are guesses. Check them?" with **Check
   them** (goes to the first), **Use them** and **Publish without amounts** ("As needed").
 - This replaces the "Use estimated amounts" switch.
 
 ## 7. Make the split faster
 
-- What the creator feels is the time to the first step on screen: aim for under 8 seconds. The one call
-  needs the words and the pictures first. They're read side by side, so the pictures set the pace.
+- **Only where quality holds.** If a faster way scores worse on cuts, step count or ingredients, don't use it.
+- **Keep the second look at the number of steps.** Run it before anything shows, then stream the words
+  while the cuts are fine-tuned (Task 8). With a pasted recipe the number is known, so stream straight away.
+- **DeepSeek answering one line at a time looks good** (`ci/split-test` run 51271957781, 2 rounds, no
+  plan line, against what the app does now):
+
+  | | Cuts within 2 s | Count within one (exact) | Ingredients, wrong | Seconds, to first step |
+  |---|---|---|---|---|
+  | With a recipe, now | 124/138 | given | 203, 1 | 4.4, 4.4 |
+  | With a recipe, by line | 129/138 | given | 219, 11 | 2.9, 1.5 |
+  | Without, now | 107/138 | 24/30 (13) | 212, 9 | 7.1, 7.1 |
+  | Without, by line | 112/138 | 26/30 (6) | 212, 3 | 4.1, 2.1 |
+
+  Two things to fix before switching: more wrong ingredients with a recipe, and fewer exact counts
+  without one, which the second look should bring back. Score it with that look included.
+- Runs differ by a few points, so compare the finalists over at least 5 rounds. Luck shouldn't pick.
+- What the creator feels is the wait after Continue or Skip. The pictures and the words are read while
+  they're on the first screen, so most of it should be over by then. If they tap at once, aim for the
+  first step within 8 seconds of picking the video.
 - **Reading pictures didn't get faster with half as many:** 157 frames took 7.1 seconds and 79 took 7.8
   (`client_logs` ids 50 and 54). Find out why. The film strip was reading its own frames at the same
   time (ids 52 and 53), so they may be competing. Also try fewer frames where the picture hardly
@@ -135,7 +168,7 @@ when Salt picked the right moment.
 - **When Salt isn't sure of the moment itself:** one more question at most, for all the doubtful cuts
   together, with closer frames and the words either side. This is for cuts that are in the wrong place,
   which halving the gap can't fix.
-- Start as soon as the plan line arrives. A cut may shift by a second or so without being shown. Never
+- Start as soon as the number of steps is settled. A cut may shift by a second or so without being shown. Never
   move one the creator has touched, or any after they've opened that step, previewed or published.
 - **Score it stricter:** report cuts within 0.5 seconds as well as within 2, before and after. First
   check the marked answers are that exact themselves, against the real shot changes.
@@ -143,5 +176,6 @@ when Salt picked the right moment.
 
 ## Tests to include
 
-A video with no speech; no connection; publishing with unchecked guesses, free and paid; pasting after
+A video with no speech; no connection; leaving to copy a recipe and coming back; Skip tapped at once;
+pasting only ingredients; pasting steps; publishing with unchecked guesses, free and paid; pasting after
 editing; reopening an old draft; a paid recipe with no intro, seen signed out; merging down to one step.

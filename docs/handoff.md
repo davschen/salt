@@ -8,8 +8,9 @@ Last updated: 2026-12-22 (Claude).
 
 ## Current state
 
-**Next up (owner's brief, 2026-12-22): `docs/tasks/recipe-overview.md`.** One overview replaces the
-paste, chapters and details screens. Do the tasks in order.
+**Next up: `docs/tasks/recipe-overview.md`, Task 3.** One screen replaces the paste, chapters and
+details screens. The owner approved its prototype on 2026-12-23 (`prototypes/recipe-overview/`), and the
+brief was rewritten to match: read it again if you read it before then.
 
 **Just built (2026-12-22): Salt splits a new recipe's video.** Tasks 1 to 7 of the owner's brief are
 done; Task 8 (hear the sound before the upload) is built and worked on the owner's iPhone (19 seconds for a 79-second video); the owner is reviewing on their phone. See the session log and `docs/split-video-results.md`.
@@ -55,7 +56,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Where things are
 
-- Prototypes: `prototypes/{home,recipe-creation,recipe-view,welcome,profile}/index.html`.
+- Prototypes: `prototypes/{home,recipe-creation,recipe-overview,recipe-view,welcome,profile}/index.html`.
 - Design canvas: `design-canvas/` (`Logo-claw.dc.html` has the final mark and wordmark).
 - Legal drafts: `docs/legal/terms.md`, `docs/legal/privacy.md` (placeholders in [BRACKETS];
   the owner edits the originals in Claude's app, links in `CLAUDE.md`).
@@ -78,6 +79,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-23 (Claude): The owner approved a prototype of the new-recipe overview (`prototypes/recipe-overview/`), and `docs/tasks/recipe-overview.md` now matches it. What changed: the paste question is back, on the same screen as the video, while Salt works behind it; steps land once, never reshuffled; ingredients are edited only in their step, with a closed "15 ingredients · 4 to check" row above; quality decides and speed breaks ties, so the second look at the number of steps stays. Tasks 1 and 2 marked done. Docs and prototype only, no app code.
 - 2026-12-23 (Claude): `docs/tasks/recipe-overview.md` Task 1: Claude Haiku 5.5 doesn't reach DeepSeek on cuts (best 114/138 with a recipe, 101/138 without; the bar is 3 points), so salt stays on DeepSeek. It's far faster (first step at about 2 s) and one word in `_shared/ai.ts` (`AI_PROVIDER`) switches to it. Numbers in `docs/split-video-results.md`. Task 2: only an intro is free (`20261223070000_free_intro_only.sql`); a paid recipe without one shows its description where the step's words go. No recipe was exposed: every paid one has an intro.
 - 2026-12-23 (Claude): First real split on the owner's iPhone (79-second video, 7 steps, "looked great"): 19.2 s of waiting. The split is now one question with the pictures and the voiceover in it, then the count review when no steps were written (`once` in `_shared/split-video.ts`), instead of up to four: same scores, the model's part 7.1 s instead of about 12 without a recipe, 4.4 with one. `listen` stays only for scoring. Reading frames is still 6 to 8 s; half as many didn't help.
 - 2026-12-23 (Claude): Checked `docs/tasks/recipe-overview.md` with the owner: Haiku first (switch if it holds up), how ingredients work, speed last. Removed `docs/tasks/split-video.md` (all done, and it contradicted the new flow; it's in git history). New go-live blocker: the privacy policy must name the AI services. Docs only.
