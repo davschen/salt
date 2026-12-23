@@ -1,7 +1,3 @@
-      "0" is not a valid color or brush
-
-      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
-      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
       at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
       at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
       at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
@@ -155,6 +151,10 @@
       at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
       at node_modules/react/cjs/react.development.js:923:21
 
+PASS src/ui/primitives/button.test.tsx
+PASS src/features/create/upload-status.test.tsx
+PASS supabase/functions/_shared/substack.test.ts
+PASS src/data/timing-read.test.ts
 PASS src/ui/primitives/sheet.test.tsx
 PASS src/data/calendar.test.ts
   ● Console
@@ -177,7 +177,7 @@ PASS src/lib/time.test.ts
 PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/preview.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
-PASS src/data/pending.test.ts (5.167 s)
+PASS src/data/pending.test.ts (5.168 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.167 s)
 Test Suites: 55 passed, 55 total
 Tests:       638 passed, 638 total
 Snapshots:   0 total
-Time:        32.161 s
+Time:        32.203 s
 Ran all test suites.
