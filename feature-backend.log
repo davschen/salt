@@ -27,8 +27,6 @@
       at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
       at node_modules/react/cjs/react.development.js:923:21
 
-PASS supabase/functions/_shared/notify.test.ts
-PASS src/lib/cooks.test.ts
 PASS src/features/profile/edit-profile-sheet.test.tsx
   ● Console
 
@@ -52,6 +50,8 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
+PASS supabase/functions/_shared/notify.test.ts
+PASS src/lib/cooks.test.ts
 PASS src/ui/primitives/paywall.test.tsx
   ● Console
 
@@ -111,9 +111,10 @@ PASS src/ui/primitives/paywall.test.tsx
       at TimingAnimation._onUpdate [as onUpdate] (node_modules/react-native/Libraries/Animated/animations/TimingAnimation.js:167:10)
       at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
 
-PASS src/ui/primitives/button.test.tsx
 PASS src/features/create/upload-status.test.tsx
+PASS src/ui/primitives/button.test.tsx
 PASS src/data/rework.test.ts
+PASS src/data/timing-read.test.ts
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
@@ -133,23 +134,22 @@ PASS src/features/create/exact-cuts.test.ts
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:error] [exact] no {"ms":0}
+      [salt:error] [exact] no {"ms":1}
 
       at log (src/data/log.ts:19:11)
           at Generator.throw (<anonymous>)
 
-PASS src/data/timing-read.test.ts
 PASS supabase/functions/_shared/substack.test.ts
 PASS src/features/create/read-frames.test.ts
   ● Console
 
     console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":30,"quickMs":1,"encodeMs":1,"ms":1,"kilobytes":0}
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":30,"quickMs":2,"encodeMs":1,"ms":2,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"quickMs":1,"encodeMs":1,"ms":2,"kilobytes":0}
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"quickMs":5,"encodeMs":4,"ms":5,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
@@ -165,8 +165,8 @@ PASS src/data/calendar.test.ts
 
 PASS src/features/create/read-sound.test.ts
 PASS src/lib/pricing.test.ts
-PASS src/data/linked.test.ts
 PASS supabase/functions/_shared/pricing.test.ts
+PASS src/data/linked.test.ts
 PASS src/ui/haptics.test.ts
 PASS src/data/trail.test.ts
 PASS src/features/create/use-video-library.test.ts
@@ -177,7 +177,7 @@ PASS src/lib/time.test.ts
 PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/preview.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
-PASS src/data/pending.test.ts (5.168 s)
+PASS src/data/pending.test.ts (5.184 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.168 s)
 Test Suites: 64 passed, 64 total
 Tests:       683 passed, 683 total
 Snapshots:   0 total
-Time:        35.002 s
+Time:        38.46 s
 Ran all test suites.
