@@ -69,13 +69,9 @@ Native iPhone screenshots via `[shots]` commits.
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
 - Try (frontend): reporting and blocking. ⋯ on someone else's recipe, comment or page; Profile has Blocked people and, only for you, Reports.
-- Try (frontend): drag the bar under a video, in the player, cook mode and a step of a new recipe. Best with a long step, a very short one, and a recipe with 10 steps. Say if the picture can't keep up with your finger.
 - Try (backend): new recipes, three ways: a silent video with words on screen, one where you talk, and a short pasted caption. Are the steps right, and is the wait no longer?
-- Try (frontend): the ⋯ buttons stay put. Go around the app (new recipe, Home, Profile, the player), leave and come back, bring up the keyboard. If one still drops, say where. Couldn't be checked before you: iPhone simulator builds are used up until January 1.
-- Try (backend): paste a recipe with butter used twice; each ingredient should land on its step, the butter divided.
 - Veto (backend): suspending a creator pauses what their subscribers pay until it's undone.
 - Check (backend): the owner's account was found by name in the `safety` migration; if Reports doesn't show in Profile, it wasn't.
-- Try (frontend): edit one of your posted recipes, from ⋯ → Edit in the player or on Home. Change some words, move a start, Save.
 
 ## Open questions for the owner
 
@@ -94,6 +90,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-23 (Claude, planner): The owner tried the scrub bar, the ⋯ fix, editing a posted recipe and pasted butter: all good. Missing amounts without a pasted recipe went to backend; a mock of notifications to frontend.
 - 2026-12-23 (Claude, frontend): Reporting and blocking, as in the approved mock (`features/safety`, `lib/safety-flow.tsx`, routes `/blocked` and `/reports`). Every ⋯ on something that isn't yours has Report and Block (`safetyItems`). From the comments, that sheet closes before the report opens: iOS shows one at a time. My choices beyond the mock: no Undo after a block that ended a subscription, since it wouldn't bring it back; "See their page" on a reported account; a line on your own recipe when salt took it down, with the reason; a line on Profile when your account is suspended. **Undoing a take-down or a suspension is only offered right after it, for a few seconds: nothing lists what's been taken down.** Seen: in the web preview the ⋯ in a sheet opened over a video is nearly invisible in light mode (its icon follows the video's colours); check it on a phone.
 - 2026-12-23 (Claude, backend): `Creator.hasPaid`, known on a creator's own page, decides whether Subscribe is offered there and in the follow drawer.
 - 2026-12-23 (Claude, frontend): Three fixes from the owner. No question about how long to wait: a timer shows only when there's a wait (`askWait` is gone). The play icon on a step's picture has the side icons' soft shadow (the owner's answer). Step pictures are named by their video and time, kept in memory only, and a new video starts with none. Also lists a page at a time: Home, the player's feed, search and a creator's page load more as you near the end; Home's "Make the next one" comes after the last. **On your own Profile it's a "Show more" button (my choice)**, because your account rows are under the recipes. Not caught: whether a creator has any paid recipe (Subscribe on their page, the follow drawer) is judged from the recipes loaded so far.

@@ -15,3 +15,14 @@ commit, then take the line out.
 
 Nothing right now.
 
+## Next: a mock of notifications
+
+The last big screen the app is missing. Mock only: the owner approves it before anything is built.
+
+- **Want:** people come back to Salt because something happened. `docs/information-architecture.md` ("Notifications") lists
+  which ones. Show where they're found in the app, how each kind looks, what it opens, how you turn kinds off, and the
+  moment Salt asks to send them (never at first launch; when it's clearly useful, like after following someone).
+- Cook timers already ask for this permission: don't ask twice.
+- One prototype, `prototypes/notifications/`, light and dark, published like the others. Where there's a real choice (a tab, a
+  bell on Home, or in Profile), show your pick and say why in a line.
+- **Done when** it's on the owner's board to approve.

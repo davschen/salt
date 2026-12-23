@@ -13,6 +13,18 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Every ingredient gets an amount when nothing was pasted** (owner, 2026-12-23, after trying a 63-second talking video:
+  amounts were missing). If it isn't said or on screen, guess it from the pictures and keep it marked as a guess. Do this
+  before the eight videos. They tried it just before the two transcripts went in, but the rule there is the same. Likely
+  causes, not proven:
+  - Today's rewrite of `INGREDIENTS` in `rules.ts` went from "how much you see and what this dish usually takes" to how much
+    you see, "and **not**" what the dish takes. When it can't judge from small pictures, it now has nothing to go on and
+    says null. Make it: judge by the pictures first (the pan, the bowl, a hand); if they don't show it, what's usual for the
+    amount of food you see. Never blank.
+  - The way out at the end ("null for what nobody measures: salt and pepper, a garnish…") is wide. Only water for boiling
+    and oil for deep-frying may stay blank. Salt is "1 pinch", a garnish "1 tbsp".
+  - `ingredient()` in `read-recipe.ts` takes `qty` only as a number, so "1/2" or "0.5" in quotes becomes no amount. Read those too.
+  Also log how many ingredients came without an amount (`client_logs`, area `split`), so we can see it next time.
 - **(From the frontend) `Media.hue`** isn't used by any screen any more; drop it when convenient.
 
 ## 3. Eight new demo videos, split by the agent and left alone
@@ -31,7 +43,7 @@ They replace the old demos. The owner approved all eight. Each is CC BY 3.0 on W
 | Squashed potatoes and egg | Washington Square News | `Pan-fried Squashed Potatoes with Sunny Side Up Egg.webm` |
 
 - Give each the same treatment as a video picked on the phone and skipped past "Got the recipe written
-  down?": the same small pictures, `hear`, the split, the second look, then the exact cuts.
+  down?": the same small pictures, `hear`, the split, then the exact cuts.
 - **Don't correct anything by hand,** the title, words and amounts included. The point is for the owner to
   see and edit what Salt really makes.
 - Post them on the **owner's own account** (David Chen), all free, with the `credit` filled in
