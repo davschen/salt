@@ -50,6 +50,25 @@ The bar was within 3 points of DeepSeek on cuts and no worse on the count. Only 
 got there, and it takes 11 seconds. Putting the voiceover's sentences between the pictures they're said
 over didn't help (83% and 64%).
 
+## DeepSeek a line at a time (2026-12-23), what the app does now
+
+15 videos, 5 rounds each, so a point here is worth more than in the tables above. "Now" is what the app
+did before (3 rounds of the short ones).
+
+| | Cuts within 2 s | Count within one (exact) | Ingredients found, wrong | Seconds to the end |
+|---|---|---|---|---|
+| With a recipe, before | 90% | given | 80%, 1 a round | 4.4 |
+| **With a recipe, by line** | 315/345, 91% | given | 544/635, 18 in all | 3.0 (first step 1.5) |
+| Without, before | 78% | 80% (43%) | 83%, 5 a round | 7.1 |
+| Without, by line, no second look | 278/345, 81% | 62/75 (16) | 530/635, 9 in all | 4.6 |
+| Without, second look | 253/345, 73% | 70/75 (35) | 534/635, 16 in all | 6.0 |
+| Without, second look told "sometimes too many" | 250/345, 72% | 67/75 (29) | 529/635, 16 in all | 6.5 |
+| **Without, says what happens first, second look** | 262/345, 76% | 65/75 (29) | 523/635, 21 in all | 8.0 |
+
+The second look gets the count right about twice as often and loses a few real cuts, mostly steps under
+4 seconds. The last one is what's used: as good as before within the noise, and the wait is hidden behind
+"Got the recipe written down?". Still open (Task 7): the count without losing those cuts.
+
 ## The first test (2026-12-22)
 
 **With a written recipe it passes. Without one it finds enough cuts but gets the number of steps

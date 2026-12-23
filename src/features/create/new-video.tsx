@@ -3,7 +3,7 @@ import { VideoView } from 'expo-video';
 import { Volume2, VolumeX } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { ReduceMotion, useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 
 import { useClip, type Clip } from '@/lib/use-clip';
@@ -41,8 +41,7 @@ export function NewVideo({
   }[place];
   const left = place === 'typing' ? 20 : (width - box.width) / 2;
   const style = useAnimatedStyle(() => {
-    const to = (value: number) =>
-      withTiming(value, { duration: 450, reduceMotion: ReduceMotion.System });
+    const to = (value: number) => withTiming(value, { duration: 450 });
     return {
       width: to(box.width),
       height: to(box.height),

@@ -19,8 +19,6 @@ export type Video = {
   written: Written[];
   /** Ingredients the creator listed that no written step uses yet. */
   leftover: Ingredient[];
-  /** Being tried. */
-  way?: string;
 };
 
 export type SplitLine =
@@ -99,7 +97,8 @@ export function splitter(video: Video) {
       : []),
   ];
   const lines = [
-    ...(video.way === 'shots' && !written.length
+    // Thinking it through first gives better cuts; the second look reads it too.
+    ...(!written.length
       ? ['{"type":"shots", "text": one line on what happens when, with times}']
       : []),
     ...(title
@@ -266,10 +265,7 @@ export async function* splitLines(video: Video, { lines, ask }: Asks): AsyncGene
   const last = end();
   if (last.type === 'done') {
     // Without it the first look stands.
-    const steps =
-      video.way === 'alone'
-        ? found
-        : await review(found, video.length, ask, shots, video.way).catch(() => found);
+    const steps = await review(found, shots, video.length, ask).catch(() => found);
     yield* steps.map((s, index) => ({ ...s, index }));
   }
   yield last;
@@ -304,10 +300,10 @@ function join(steps: Found[], text: string): Found {
 /** The second look (the owner's): is each of these really a step of its own? */
 async function review(
   steps: Found[],
+  /** What happens when, as the first look told it. */
+  shots: string,
   length: number,
   ask: (question: Question) => Promise<string>,
-  shots = '',
-  way = '',
 ): Promise<Found[]> {
   if (steps.length < 2) return steps;
   const lasts = (i: number) => (steps[i + 1]?.start ?? length) - steps[i].start;
@@ -316,7 +312,7 @@ async function review(
     await ask({
       ...{ system: SYSTEM_REVIEW, maxTokens: 3000, timeout: 60_000, json: true },
       parts: [
-        `Someone split a ${length.toFixed(0)}-second video into these steps, ${way === 'neutral' ? 'sometimes too many' : 'usually too many'}.\n${numbered(list)}
+        `Someone split a ${length.toFixed(0)}-second video into these steps, usually too many.\n${numbered(list)}
 
 ${shots && `What happens: ${line(shots, 1500)}\n\n`}Go through them in order. Is each one a new stage of the cooking, or still the stage before it? Still the same stage:
 - the next thing going into the same bowl or pan, and mixing, beating or stirring what's in it
