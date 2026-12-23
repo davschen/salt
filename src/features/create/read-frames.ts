@@ -1,8 +1,7 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { createVideoPlayer, type VideoPlayer, type VideoThumbnail } from 'expo-video';
-import { Platform } from 'react-native';
 
-import { logEvent } from '@/data';
+import { logEvent, underWay } from '@/data';
 
 import { steady } from './steady';
 
@@ -13,8 +12,6 @@ const MOST = 360;
 const WIDTH = 200;
 /** Read a few at a time, so a phone never holds them all. */
 const BATCH = 12;
-/** Seconds between pictures that are worth filling. */
-const GAP = 1.6;
 
 /**
  * Small pictures of a video, one a second, for the server to split it by. Each has the time
@@ -31,51 +28,25 @@ export async function readFrames(
   try {
     await ready(player);
     const step = Math.max(1, duration / MOST);
-    const began = Date.now();
-    let frames: SmallFrame[] = [];
-    let encoding = 0;
-    /** Reads these moments; `quick` takes the nearest picture before each that's stored whole. */
-    const read = async (times: number[], quick: boolean) => {
-      for (let i = 0; i < times.length; i += BATCH) {
-        const some = times.slice(i, i + BATCH);
-        // Left midway, it carries on from here when you're back.
-        const images = await steady(() =>
-          player.generateThumbnailsAsync(
-            // iOS insists on exact pictures, which it has to work out from the ones before, unless
-            // one of the moments is past the end (expo-video's VideoThumbnailGenerator.swift).
-            quick ? [...some, duration + 1] : some,
-            { maxWidth: WIDTH },
-          ),
-        );
-        const since = Date.now();
-        const small = await Promise.all(images.map(encoded));
-        encoding += Date.now() - since;
-        const all = [...frames, ...small.filter((f) => f.jpeg)].sort((a, b) => a.time - b.time);
-        frames = all.filter((f, k) => k === 0 || f.time > all[k - 1].time);
-        onFrames(frames);
-      }
-    };
     const times = Array.from({ length: Math.ceil(duration / step) }, (_, i) => i * step);
-    let quickMs = 0;
-    if (Platform.OS === 'ios') {
-      await read(times, true).catch((e: unknown) =>
-        logEvent('info', 'split', `quick: ${String(e)}`),
+    const began = Date.now();
+    const frames: SmallFrame[] = [];
+    for (let i = 0; i < times.length; i += BATCH) {
+      void underWay(`reading pictures from ${i} of ${times.length}`);
+      // Left midway, it carries on from here when you're back.
+      const images = await steady(() =>
+        player.generateThumbnailsAsync(times.slice(i, i + BATCH), { maxWidth: WIDTH }),
       );
-      quickMs = Date.now() - began;
+      // One after another: all at once is a suspect in a crash (2026-12-23).
+      for (const image of images) {
+        const small = await encoded(image);
+        if (small.jpeg && small.time > (frames.at(-1)?.time ?? -1)) frames.push(small);
+      }
+      onFrames([...frames]);
     }
-    const quick = frames.length;
-    // What's missing after that: everything elsewhere, and on iOS only where they're far apart.
-    const near = (t: number) => {
-      const before = frames.findLast((f) => f.time <= t)?.time ?? -step;
-      const after = frames.find((f) => f.time > t)?.time ?? duration;
-      return after - before <= Math.max(GAP, step * GAP) || t - before < step / 2;
-    };
-    await read(
-      times.filter((t) => !near(t)),
-      false,
-    );
+    void underWay('pictures read');
     logEvent('info', 'split', `read ${frames.length} of ${times.length} frames`, {
-      ...{ duration, quick, quickMs, encodeMs: encoding, ms: Date.now() - began },
+      ...{ duration, ms: Date.now() - began },
       kilobytes: Math.round(frames.reduce((n, f) => n + f.jpeg.length, 0) / 1000),
     });
     if (!frames.length) throw new Error('No frames');
@@ -91,8 +62,10 @@ export async function picturesAt(uri: string, times: number[]): Promise<SmallFra
   try {
     await ready(player);
     const images = await player.generateThumbnailsAsync(times, { maxWidth: WIDTH });
-    const small = await Promise.all(images.map(encoded));
-    return small.map((f, i) => ({ ...f, time: times[i] }));
+    const frames: SmallFrame[] = [];
+    for (const [i, image] of images.entries())
+      frames.push({ ...(await encoded(image)), time: times[i] });
+    return frames;
   } finally {
     player.release();
   }

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { waiting } from '@/lib/steps';
-import { Swap, Text } from '@/ui';
+import { Text } from '@/ui';
 
 import { useDraft } from './draft-store';
 
@@ -64,16 +64,9 @@ export function Working({ steps }: { steps: number }) {
           Still going. Longer videos take a bit more time.
         </Text>
       ) : more === null ? (
-        <View className="h-4.5">
-          <Swap
-            value={Math.min(line, said.length)}
-            render={(n) => (
-              <Text variant="label" tone="muted" numberOfLines={1}>
-                {said[n] ? `“${said[n]}”` : ''}
-              </Text>
-            )}
-          />
-        </View>
+        <Text variant="label" tone="muted" numberOfLines={1}>
+          {said[line] ? `“${said[line]}”` : ' '}
+        </Text>
       ) : (
         <Text variant="label" tone="muted">
           {more}

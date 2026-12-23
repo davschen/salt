@@ -1,4 +1,4 @@
-import { errorText, hearSound, logEvent, splitVideo, type Cue } from '@/data';
+import { errorText, hearSound, logEvent, splitVideo, underWay, type Cue } from '@/data';
 import { newStep, placed, waiting, type Step, type StepLine } from '@/lib/steps';
 
 import { meant, useDraft, type Clip } from './draft-store';
@@ -44,6 +44,7 @@ async function voiceIn(uri: string, duration: number): Promise<Cue[]> {
   try {
     const sound = await readSound(uri);
     const copied = Date.now() - began;
+    void underWay('sound copied');
     if (!sound) return [];
     const cues = await steady(() => hearSound(sound.bytes));
     logEvent('info', 'sound', `heard ${cues.length} sentences`, {
@@ -115,6 +116,7 @@ export async function splitForMe() {
     voiceMs = since();
     if (!mine()) return;
     useDraft.setState({ phase: 'watching' });
+    void underWay('asking for the steps');
 
     const ask = () =>
       splitVideo(
@@ -178,6 +180,7 @@ export async function splitForMe() {
         ...{ duration: clip.duration, framesMs, voiceMs, first, ms: since() },
         ...{ sentences: cues.length, steps: ids.length },
       });
+    void underWay('steps ready');
     useDraft.setState({ auto: 'done' });
   } catch (e) {
     logEvent('error', 'split', errorText(e), { framesMs, voiceMs, first, ms: since() });

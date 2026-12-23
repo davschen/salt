@@ -17,10 +17,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import {
+  allDone,
   errorText,
   logEvent,
   notifySubscribers,
   publishPost,
+  underWay,
   useCreator,
   useMe,
   type Creator,
@@ -107,6 +109,12 @@ export function OverviewScreen() {
   useEffect(() => {
     if (clip) void splitForMe();
   }, [clip, auto]);
+
+  const opened = Boolean(clip);
+  useEffect(() => {
+    if (opened) void underWay('new recipe opened');
+    return () => void allDone();
+  }, [opened]);
 
   const working = matching || auto === 'working' || auto === 'waiting';
   // Only what's settled shows: nothing of Salt's own before you've answered.
@@ -289,7 +297,7 @@ export function OverviewScreen() {
       <ScrollView
         ref={scroll}
         // What comes in above (an ingredient, a longer title) doesn't move the step you're reading.
-        maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
+        maintainVisibleContentPosition={asked && working ? { minIndexForVisible: 0 } : undefined}
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
