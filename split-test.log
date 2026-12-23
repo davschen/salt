@@ -1,16 +1,200 @@
+      at NewVideo (src/features/create/new-video.tsx:43:33)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19204:20)
+      at renderWithHooks (node_modules/react-reconciler/cjs/react-reconciler.development.js:5549:22)
+      at updateFunctionComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:7969:19)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9591:18)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15620:35)
+      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at node_modules/react/cjs/react.development.js:923:21
 
-> salt@1.0.0 check
-> npm run typecheck && npm run lint && npm run format:check && npm test
+  ● Publishing › previews it in the player, with nothing to like or cook, and comes back
+
+    TypeError: Cannot read properties of undefined (reading 'System')
+
+    [0m [90m 43 |[39m   [36mconst[39m style [33m=[39m useAnimatedStyle(() [33m=>[39m {
+     [90m 44 |[39m     [36mconst[39m to [33m=[39m (value[33m:[39m number) [33m=>[39m
+    [31m[1m>[22m[39m[90m 45 |[39m       withTiming(value[33m,[39m { duration[33m:[39m [35m450[39m[33m,[39m reduceMotion[33m:[39m [33mReduceMotion[39m[33m.[39m[33mSystem[39m })[33m;[39m
+     [90m    |[39m                                                                     [31m[1m^[22m[39m
+     [90m 46 |[39m     [36mreturn[39m {
+     [90m 47 |[39m       width[33m:[39m to(box[33m.[39mwidth)[33m,[39m
+     [90m 48 |[39m       height[33m:[39m to(box[33m.[39mheight)[33m,[39m[0m
+
+      at System (src/features/create/new-video.tsx:45:69)
+      at to (src/features/create/new-video.tsx:47:14)
+      at style (test/reanimated.ts:24:56)
+      at NewVideo (src/features/create/new-video.tsx:43:33)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19204:20)
+      at renderWithHooks (node_modules/react-reconciler/cjs/react-reconciler.development.js:5549:22)
+      at updateFunctionComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:7969:19)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9591:18)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15620:35)
+      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at node_modules/react/cjs/react.development.js:923:21
+
+  ● Closing before publishing › keeps no draft of a video nothing was done to
+
+    TypeError: Cannot read properties of undefined (reading 'System')
+
+    [0m [90m 43 |[39m   [36mconst[39m style [33m=[39m useAnimatedStyle(() [33m=>[39m {
+     [90m 44 |[39m     [36mconst[39m to [33m=[39m (value[33m:[39m number) [33m=>[39m
+    [31m[1m>[22m[39m[90m 45 |[39m       withTiming(value[33m,[39m { duration[33m:[39m [35m450[39m[33m,[39m reduceMotion[33m:[39m [33mReduceMotion[39m[33m.[39m[33mSystem[39m })[33m;[39m
+     [90m    |[39m                                                                     [31m[1m^[22m[39m
+     [90m 46 |[39m     [36mreturn[39m {
+     [90m 47 |[39m       width[33m:[39m to(box[33m.[39mwidth)[33m,[39m
+     [90m 48 |[39m       height[33m:[39m to(box[33m.[39mheight)[33m,[39m[0m
+
+      at System (src/features/create/new-video.tsx:45:69)
+      at to (src/features/create/new-video.tsx:47:14)
+      at style (test/reanimated.ts:24:56)
+      at NewVideo (src/features/create/new-video.tsx:43:33)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19204:20)
+      at renderWithHooks (node_modules/react-reconciler/cjs/react-reconciler.development.js:5549:22)
+      at updateFunctionComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:7969:19)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9591:18)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15620:35)
+      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at node_modules/react/cjs/react.development.js:923:21
+
+  ● Closing before publishing › saves a draft, which opens as you left it, saves over itself and goes once published
+
+    TypeError: Cannot read properties of undefined (reading 'System')
+
+    [0m [90m 43 |[39m   [36mconst[39m style [33m=[39m useAnimatedStyle(() [33m=>[39m {
+     [90m 44 |[39m     [36mconst[39m to [33m=[39m (value[33m:[39m number) [33m=>[39m
+    [31m[1m>[22m[39m[90m 45 |[39m       withTiming(value[33m,[39m { duration[33m:[39m [35m450[39m[33m,[39m reduceMotion[33m:[39m [33mReduceMotion[39m[33m.[39m[33mSystem[39m })[33m;[39m
+     [90m    |[39m                                                                     [31m[1m^[22m[39m
+     [90m 46 |[39m     [36mreturn[39m {
+     [90m 47 |[39m       width[33m:[39m to(box[33m.[39mwidth)[33m,[39m
+     [90m 48 |[39m       height[33m:[39m to(box[33m.[39mheight)[33m,[39m[0m
+
+      at System (src/features/create/new-video.tsx:45:69)
+      at to (src/features/create/new-video.tsx:47:14)
+      at style (test/reanimated.ts:24:56)
+      at NewVideo (src/features/create/new-video.tsx:43:33)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19204:20)
+      at renderWithHooks (node_modules/react-reconciler/cjs/react-reconciler.development.js:5549:22)
+      at updateFunctionComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:7969:19)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9591:18)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15620:35)
+      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at node_modules/react/cjs/react.development.js:923:21
+
+  ● Closing before publishing › opens a draft from before the overview, with its intro’s words as the description
+
+    TypeError: Cannot read properties of undefined (reading 'System')
+
+    [0m [90m 43 |[39m   [36mconst[39m style [33m=[39m useAnimatedStyle(() [33m=>[39m {
+     [90m 44 |[39m     [36mconst[39m to [33m=[39m (value[33m:[39m number) [33m=>[39m
+    [31m[1m>[22m[39m[90m 45 |[39m       withTiming(value[33m,[39m { duration[33m:[39m [35m450[39m[33m,[39m reduceMotion[33m:[39m [33mReduceMotion[39m[33m.[39m[33mSystem[39m })[33m;[39m
+     [90m    |[39m                                                                     [31m[1m^[22m[39m
+     [90m 46 |[39m     [36mreturn[39m {
+     [90m 47 |[39m       width[33m:[39m to(box[33m.[39mwidth)[33m,[39m
+     [90m 48 |[39m       height[33m:[39m to(box[33m.[39mheight)[33m,[39m[0m
+
+      at System (src/features/create/new-video.tsx:45:69)
+      at to (src/features/create/new-video.tsx:47:14)
+      at style (test/reanimated.ts:24:56)
+      at NewVideo (src/features/create/new-video.tsx:43:33)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19204:20)
+      at renderWithHooks (node_modules/react-reconciler/cjs/react-reconciler.development.js:5549:22)
+      at updateFunctionComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:7969:19)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9591:18)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15620:35)
+      at performSyncWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:3535:7)
+      at flushSyncWorkAcrossRoots_impl (node_modules/react-reconciler/cjs/react-reconciler.development.js:3377:21)
+      at flushPassiveEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:17576:9)
+      at node_modules/react-reconciler/cjs/react-reconciler.development.js:17057:13
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at node_modules/react/cjs/react.development.js:923:21
+
+  ● New recipe accessibility › labels every pressable on the overview and reports its states
+
+    TypeError: Cannot read properties of undefined (reading 'System')
+
+    [0m [90m 43 |[39m   [36mconst[39m style [33m=[39m useAnimatedStyle(() [33m=>[39m {
+     [90m 44 |[39m     [36mconst[39m to [33m=[39m (value[33m:[39m number) [33m=>[39m
+    [31m[1m>[22m[39m[90m 45 |[39m       withTiming(value[33m,[39m { duration[33m:[39m [35m450[39m[33m,[39m reduceMotion[33m:[39m [33mReduceMotion[39m[33m.[39m[33mSystem[39m })[33m;[39m
+     [90m    |[39m                                                                     [31m[1m^[22m[39m
+     [90m 46 |[39m     [36mreturn[39m {
+     [90m 47 |[39m       width[33m:[39m to(box[33m.[39mwidth)[33m,[39m
+     [90m 48 |[39m       height[33m:[39m to(box[33m.[39mheight)[33m,[39m[0m
+
+      at System (src/features/create/new-video.tsx:45:69)
+      at to (src/features/create/new-video.tsx:47:14)
+      at style (test/reanimated.ts:24:56)
+      at NewVideo (src/features/create/new-video.tsx:43:33)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19204:20)
+      at renderWithHooks (node_modules/react-reconciler/cjs/react-reconciler.development.js:5549:22)
+      at updateFunctionComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:7969:19)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9591:18)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15620:35)
+      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at node_modules/react/cjs/react.development.js:923:21
+
+  ● Video upload › shows a skeleton while the phone prepares the video, then uploads it quietly
+
+    TypeError: Cannot read properties of undefined (reading 'System')
+
+    [0m [90m 43 |[39m   [36mconst[39m style [33m=[39m useAnimatedStyle(() [33m=>[39m {
+     [90m 44 |[39m     [36mconst[39m to [33m=[39m (value[33m:[39m number) [33m=>[39m
+    [31m[1m>[22m[39m[90m 45 |[39m       withTiming(value[33m,[39m { duration[33m:[39m [35m450[39m[33m,[39m reduceMotion[33m:[39m [33mReduceMotion[39m[33m.[39m[33mSystem[39m })[33m;[39m
+     [90m    |[39m                                                                     [31m[1m^[22m[39m
+     [90m 46 |[39m     [36mreturn[39m {
+     [90m 47 |[39m       width[33m:[39m to(box[33m.[39mwidth)[33m,[39m
+     [90m 48 |[39m       height[33m:[39m to(box[33m.[39mheight)[33m,[39m[0m
+
+      at System (src/features/create/new-video.tsx:45:69)
+      at to (src/features/create/new-video.tsx:47:14)
+      at style (test/reanimated.ts:24:56)
+      at NewVideo (src/features/create/new-video.tsx:43:33)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19204:20)
+      at renderWithHooks (node_modules/react-reconciler/cjs/react-reconciler.development.js:5549:22)
+      at updateFunctionComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:7969:19)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9591:18)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15620:35)
+      at performSyncWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:3535:7)
+      at flushSyncWorkAcrossRoots_impl (node_modules/react-reconciler/cjs/react-reconciler.development.js:3377:21)
+      at processRootScheduleInMicrotask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3416:9)
+      at node_modules/react-reconciler/cjs/react-reconciler.development.js:3545:11
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at node_modules/react/cjs/react.development.js:923:21
 
 
-> salt@1.0.0 typecheck
-> tsc --noEmit
-
-src/data/split-video.test.ts(5,3): error TS2305: Module '"../../supabase/functions/_shared/split-video"' has no exported member 'listen'.
-src/data/split-video.test.ts(6,3): error TS2305: Module '"../../supabase/functions/_shared/split-video"' has no exported member 'splitVideo'.
-src/data/split-video.test.ts(7,8): error TS2305: Module '"../../supabase/functions/_shared/split-video"' has no exported member 'Video'.
-src/data/split-video.test.ts(76,27): error TS7006: Parameter 's' implicitly has an 'any' type.
-src/data/split-video.test.ts(78,27): error TS7006: Parameter 's' implicitly has an 'any' type.
-src/data/split-video.test.ts(79,35): error TS7006: Parameter 's' implicitly has an 'any' type.
-src/data/split-video.test.ts(96,27): error TS7006: Parameter 's' implicitly has an 'any' type.
-src/data/split-video.test.ts(181,27): error TS7006: Parameter 's' implicitly has an 'any' type.
+Test Suites: 1 failed, 54 passed, 55 total
+Tests:       37 failed, 588 passed, 625 total
+Snapshots:   0 total
+Time:        45.958 s
+Ran all test suites.
