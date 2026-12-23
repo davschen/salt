@@ -1,180 +1,26 @@
-      [salt:info] [rework] merged {"ms":0}
 
-      at log (src/data/log.ts:19:11)
+> salt@1.0.0 check
+> npm run typecheck && npm run lint && npm run format:check && npm test
 
-    console.log
-      [salt:info] [create] new recipe opened
 
-      at log (src/data/log.ts:19:11)
+> salt@1.0.0 typecheck
+> tsc --noEmit
 
-    console.log
-      [salt:error] [rework] merged: offline {"ms":0}
 
-      at log (src/data/log.ts:19:11)
-          at Generator.throw (<anonymous>)
+> salt@1.0.0 lint
+> eslint src
 
-    console.log
-      [salt:info] [create] new recipe opened
 
-      at log (src/data/log.ts:19:11)
+> salt@1.0.0 format:check
+> prettier --check src
 
-    console.log
-      [salt:info] [create] new recipe opened
+Checking formatting...
+All matched files use Prettier code style!
 
-      at log (src/data/log.ts:19:11)
+> salt@1.0.0 test
+> jest
 
-    console.log
-      [salt:info] [rework] split {"ms":0}
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [split] trying again: offline
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:error] [split] offline {"framesMs":0,"voiceMs":0,"first":0,"ms":0}
-
-      at log (src/data/log.ts:19:11)
-          at Generator.throw (<anonymous>)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [create] new recipe opened
-
-      at log (src/data/log.ts:19:11)
-
-PASS src/features/creator/creator-screen.test.tsx
+PASS src/features/profile/profile-screen.test.tsx (23.419 s)
   ● Console
 
     console.warn
@@ -195,6 +41,58 @@ PASS src/features/creator/creator-screen.test.tsx
           at Function.assign (<anonymous>)
       at assign (test/setup.ts:145:43)
       at Object.require (test/render.tsx:4:1)
-      at Object.require (src/features/creator/creator-screen.test.tsx:8:1)
+      at Object.require (src/features/profile/profile-screen.test.tsx:13:1)
 
-PASS src/data/split-video.test.ts
+    console.log
+      [salt:error] [import] No paying subscribers found. Upload the paid list from Substack.
+
+      at log (src/data/log.ts:19:11)
+          at Generator.throw (<anonymous>)
+
+PASS src/features/cook/cook.test.tsx (24.633 s)
+  ● Console
+
+    console.warn
+      DrawerLayoutAndroid is deprecated and will be removed in a future release. Use 'react-native-drawer-layout' instead. See https://reactnavigation.org/docs/drawer-layout/
+
+    [0m [90m 143 |[39m [90m// Gestures (swipes) aren't simulated in Jest: GestureDetector just draws its child. Swipe logic[39m
+     [90m 144 |[39m [90m// lives in plain functions that tests call directly.[39m
+    [31m[1m>[22m[39m[90m 145 |[39m jest[33m.[39mmock([32m'react-native-gesture-handler'[39m[33m,[39m () [33m=>[39m ({
+     [90m     |[39m                                           [31m[1m^[22m[39m
+     [90m 146 |[39m   [33m...[39mjest[33m.[39mrequireActual([32m'react-native-gesture-handler'[39m)[33m,[39m
+     [90m 147 |[39m   [33mGestureDetector[39m[33m:[39m ({ children }[33m:[39m { children[33m:[39m unknown }) [33m=>[39m children[33m,[39m
+     [90m 148 |[39m }))[33m;[39m[0m
+
+      at warn (node_modules/react-native/Libraries/Utilities/warnOnce.js:27:11)
+      at Object.warnOnce [as DrawerLayoutAndroid] (node_modules/react-native/index.js:47:5)
+      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/mocks/gestureComponents.js:9:25)
+      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/index.js:92:31)
+          at Function.assign (<anonymous>)
+      at assign (test/setup.ts:145:43)
+      at Object.require (test/render.tsx:4:1)
+      at Object.require (src/features/cook/cook.test.tsx:11:1)
+
+PASS src/data/me.live.test.ts
+PASS src/features/recipe/player.test.tsx
+  ● Console
+
+    console.warn
+      DrawerLayoutAndroid is deprecated and will be removed in a future release. Use 'react-native-drawer-layout' instead. See https://reactnavigation.org/docs/drawer-layout/
+
+    [0m [90m 143 |[39m [90m// Gestures (swipes) aren't simulated in Jest: GestureDetector just draws its child. Swipe logic[39m
+     [90m 144 |[39m [90m// lives in plain functions that tests call directly.[39m
+    [31m[1m>[22m[39m[90m 145 |[39m jest[33m.[39mmock([32m'react-native-gesture-handler'[39m[33m,[39m () [33m=>[39m ({
+     [90m     |[39m                                           [31m[1m^[22m[39m
+     [90m 146 |[39m   [33m...[39mjest[33m.[39mrequireActual([32m'react-native-gesture-handler'[39m)[33m,[39m
+     [90m 147 |[39m   [33mGestureDetector[39m[33m:[39m ({ children }[33m:[39m { children[33m:[39m unknown }) [33m=>[39m children[33m,[39m
+     [90m 148 |[39m }))[33m;[39m[0m
+
+      at warn (node_modules/react-native/Libraries/Utilities/warnOnce.js:27:11)
+      at Object.warnOnce [as DrawerLayoutAndroid] (node_modules/react-native/index.js:47:5)
+      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/mocks/gestureComponents.js:9:25)
+      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/index.js:92:31)
+          at Function.assign (<anonymous>)
+      at assign (test/setup.ts:145:43)
+      at Object.require (test/render.tsx:4:1)
+      at Object.require (src/features/recipe/player.test.tsx:11:1)
+
