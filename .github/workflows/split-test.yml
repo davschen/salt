@@ -21,6 +21,10 @@ jobs:
         with:
           path: /tmp/videos
           key: split-videos-2
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/prepared
+          key: split-prepared-1
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core python3-pil >/dev/null
       - run: /usr/bin/python3 -c "import PIL"
       - name: Run

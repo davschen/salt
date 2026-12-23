@@ -8,15 +8,17 @@ import { listen, splitVideo, type Cue } from '../../supabase/functions/_shared/s
 type Prepared = {
   length: number;
   frames: [number, string][];
-  big: [number, string][];
+
   cues: Cue[];
 };
 const here = (name: string) => JSON.parse(Deno.readTextFileSync(new URL(name, import.meta.url)));
-const videos: Record<string, Prepared> = JSON.parse(Deno.readTextFileSync('/tmp/prepared.json'));
+const videos: Record<string, Prepared> = JSON.parse(
+  Deno.readTextFileSync('/tmp/prepared/all.json'),
+);
 const truth: Record<string, { title: string; steps: [number, string][] }> = here('truth.json');
 const goesIn: Record<string, string[]> = here('ingredients.json');
 const ROUNDS = 2;
-const WAYS = ['plan, words beside', 'plan, words apart', 'no plan, words beside'];
+const WAYS = ['plan, words beside', 'plan, words apart', 'no plan, words apart'];
 
 const base64 = (path: string) => {
   let s = '';
@@ -63,7 +65,7 @@ async function run({ name, recipe, way }: (typeof jobs)[number]) {
   const v = videos[name];
   const real = truth[name].steps.map(([t]) => t);
   const video = {
-    frames: (way.includes('big') ? v.big : v.frames)
+    frames: v.frames
       .filter((_, i) => i % 2 === 0)
       .map(([time, path]) => ({ time, jpeg: base64(path) })),
     ...{ length: v.length, leftover: [], cues: v.cues, title: recipe ? truth[name].title : '' },
