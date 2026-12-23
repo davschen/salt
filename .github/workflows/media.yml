@@ -26,11 +26,12 @@ jobs:
         env:
           OUT: /tmp/out
           SCRIPT: ${{ inputs.script }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
           mkdir -p "$OUT"
           case "$SCRIPT" in *..*|/*|*/*) echo "bad script name"; exit 1;; esac
           set -o pipefail
-          python3 "scripts/media/$SCRIPT" 2>&1 | tee "$OUT/run.log"
+          case "$SCRIPT" in *.ts) npx -y deno run -A "scripts/media/$SCRIPT" 2>&1 | tee "$OUT/run.log" ;; *) python3 "scripts/media/$SCRIPT" 2>&1 | tee "$OUT/run.log" ;; esac
       - name: Publish the output
         if: always()
         env:
