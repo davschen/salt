@@ -8,6 +8,14 @@ Starting or finishing one? Update `builders/frontend` on the owner's board first
 For the new-recipe screen, what the owner said since (`docs/handoff.md`, session log) wins over
 `prototypes/recipe-overview/`.
 
+## Small fixes
+
+Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
+commit, then take the line out.
+
+- **"Add ingredient" (new recipe, in each step):** the plus goes on the right-hand side of the row, lined up with
+  the right edge of the amounts above it. The words stay on the left. (`AddIngredient` in `ingredient-row.tsx`.)
+
 ## 2. Edit a posted recipe
 
 Today only the title and description of a posted recipe can be changed. The owner is about to get eight

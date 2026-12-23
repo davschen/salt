@@ -8,6 +8,13 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 
 **Quality decides.** Speed and cost only break ties (owner, 2026-12-23).
 
+## Small fixes
+
+Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
+commit, then take the line out.
+
+None right now.
+
 ## Next, before the rest: put pasted ingredients in the right steps
 
 The owner, 2026-12-23: pasting reads the recipe cleanly, but spreads the ingredients over the steps "in a
