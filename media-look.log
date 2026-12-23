@@ -1,0 +1,21 @@
+
+> salt@1.0.0 check
+> npm run typecheck && npm run lint && npm run format:check && npm test
+
+
+> salt@1.0.0 typecheck
+> tsc --noEmit
+
+scripts/media/look.ts(5,13): error TS2304: Cannot find name 'Deno'.
+scripts/media/look.ts(5,41): error TS2304: Cannot find name 'Deno'.
+scripts/media/look.ts(6,25): error TS2304: Cannot find name 'Deno'.
+scripts/media/look.ts(7,60): error TS2304: Cannot find name 'Deno'.
+scripts/media/look.ts(8,58): error TS2304: Cannot find name 'Deno'.
+scripts/media/look.ts(35,13): error TS2304: Cannot find name 'Deno'.
+scripts/media/look.ts(37,18): error TS2304: Cannot find name 'Deno'.
+scripts/media/look.ts(57,11): error TS2304: Cannot find name 'Deno'.
+scripts/media/look.ts(58,11): error TS2304: Cannot find name 'Deno'.
+scripts/media/look.ts(61,3): error TS2304: Cannot find name 'Deno'.
+supabase/functions/_shared/ai.ts(70,28): error TS2304: Cannot find name 'Deno'.
+supabase/functions/_shared/ai.ts(72,36): error TS2304: Cannot find name 'Deno'.
+supabase/functions/_shared/ai.ts(80,29): error TS2304: Cannot find name 'Deno'.
