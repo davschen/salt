@@ -1,0 +1,90 @@
+
+== grilled-cheese: Classic Grilled Cheese Sandwich (269 s, 50 sentences)
+  0 A crisp, buttery sourdough grilled cheese with medium cheddar, extra sharp cheddar and aged Gouda. | 
+  11.34 Start with your favorite bread; I use homemade sourdough sandwich loaf, but any loaf will do. | 2 slice sourdough bread
+  20.86 Use medium cheddar, extra sharp cheddar and aged Gouda. | 1  block medium cheddar, 1  block extra sharp cheddar, 1  block aged Gouda
+  28.88 Lay the grater on its side in a tray and grate with your body weight; remove any rind first. | 
+  76.38 Butter both slices of bread, covering the entire slice. | ~2 tbsp butter
+  110.38 In a nonstick skillet over medium-low heat, place 1 slice butter side down and cover with all the cheese. | 
+  145.67 Top with the other slice, butter side up, and cover the skillet with a lid. | 
+  172.68 After a few minutes take the lid off and check the bottom isn't burning; about 8 minutes total. | 
+  227 Slide the sandwich onto a board and cut it in half. | 
+  243.25 Pull the halves apart for a little cheese pull and serve. | 
+POSTED grilled-cheese 288e66c7-0367-4bb7-93ac-41be8a6d4602
+
+== pork-noodles: Spicy Noodle Soup (153 s, 32 sentences)
+  0 A classic Shanghainese bowl of noodles in spicy broth topped with chili-fried ground pork and green onion. | 
+  29.81 Heat a pan with oil and ginger, then add 7 oz ground pork. |   oil,   ginger, 7 oz ground pork
+  35.1 Add 1 tbsp cooking wine to get rid of the meat smell. | 1 tbsp cooking wine
+  40.85 Cook until the meat turns white, then add dark soy sauce, regular soy sauce and oyster sauce. | 1 tbsp dark soy sauce, 2 tbsp soy sauce, 1 tbsp oyster sauce
+  56.09 Add 2 tbsp laoganma chili sauce and stir it into the meat. | 2 tbsp laoganma chili sauce
+  97.29 Add salt, sugar and water, then cook it to a boil. | 0.25 tsp salt, 1 tsp sugar, 100 ml water
+  108.98 Take out the ginger slices and prepare some noodles. |   noodles
+  120.42 Pour the topping over the noodles and garnish with green onion. |   green onion
+POSTED pork-noodles 5d6a11fc-9f34-4bef-88ab-27c9ed52fb86
+
+== hollandaise: 1-Minute Hollandaise (153 s, 24 sentences)
+  0 A foolproof blender hollandaise made by drizzling hot butter into egg yolk, ready in about a minute. | 
+  91.31 Combine egg yolk, a teaspoon of water, a teaspoon of lemon juice and a pinch of salt in the blender cup | 1  egg yolk, 1 tsp water, 1 tsp lemon juice, 1 pinch salt
+  98.31 Melt a stick of butter on the stovetop until hot and bubbling, about 220°F | 1 stick butter
+  109 Start the hand blender in the cup and slowly drizzle in the hot butter until smooth and creamy | 
+  129.45 Store in a small lidded pot in a warm spot near the stove, and use within a couple of hours | 
+FAILED hollandaise upload 502: 400 {"error":{"type":"invalid_parameters","messages":["Free plan is limited to 10 assets, you cannot create direct uploads while exceeding this limit"]}}
+
+== eggplant-curry: Maldivian Eggplant Curry (Bashi Hiki Riha) (85 s, 14 sentences)
+  0 A healthy, flavorful Maldivian curry of eggplant simmered with onions, spices and coconut milk. | 
+  13.27 Add 1 tablespoon coconut oil to a pan over high heat. | 1 tbsp coconut oil
+  19.32 Add onions, garlic, curry leaves, chilies, ginger and mustard seeds; toss till fragrant and onions begin to brown. | 1  onion, 3 clove garlic, 7  curry leaves, 2  green chilies, 1 tsp grated ginger, 1 tsp mustard seeds
+  32.12 Add the eggplant and lightly stir. | 2  eggplant
+  35.2 Add curry powder, chili powder, turmeric, salt and dried fish; stir so spices are evenly distributed. | 1 tbsp curry powder, 1 tsp chili powder, 1 tsp turmeric, 1 tsp salt, 0.25 cup dried fish pieces
+  49.06 Pour about a cup of water, cover and cook till the eggplant is tender, about 10 minutes. | 1 cup water
+  60.17 Add the coconut milk, turn to low heat and simmer about 2 minutes more. | 0.5 cup coconut milk
+  68.02 Serve the eggplant curry with rice or Maldivian flatbread (rushee). | 
+FAILED eggplant-curry upload 502: 400 {"error":{"type":"invalid_parameters","messages":["Free plan is limited to 10 assets, you cannot create direct uploads while exceeding this limit"]}}
+
+== mango-curry: Maldivian Mango Curry (Ambu Riha) (131 s, 28 sentences)
+  0 Ripe mangoes simmered in a spiced onion and dried fish curry with coconut milk, served with rice. | 
+  12.09 Wash and peel the 4 ripe mangoes. | 4  ripe mangoes
+  14.42 Slice 1 medium onion, green chilies, 5 garlic cloves and grate 1 tsp ginger. | 1  medium onion, 3  green chilies, 5 clove garlic, 1 tsp grated ginger
+  60.51 In a large pan, fry the onion, garlic, ginger, chilies, cinnamon bark, cloves and curry leaves till the onions are lightly browned. |   oil, 1  medium onion, 5 clove garlic, 1 tsp grated ginger, 3  green chilies, 2  cinnamon bark, 3 clove cloves, 10  curry leaves
+  71.07 Add the fish flakes and the spices, then the peeled mangoes. | 0.5 cup dried fish flakes, 1 tbsp curry powder, 1 tbsp paprika, 1 tsp turmeric powder, 4  ripe mangoes
+  77.32 Mix everything around, add the salt and about a cup and a half of water. | 1.5 tsp salt, 1.5 cup water
+  85.24 Stir, bring to a boil, then turn down to a medium flame and cover. | 
+  93.16 Once the mangoes are soft, add the coconut milk and cook for about 5 minutes more. | 0.5 cup thick coconut milk
+  102.7 Serve the mango curry with rice. | 1 cup rice
+FAILED mango-curry upload 502: 400 {"error":{"type":"invalid_parameters","messages":["Free plan is limited to 10 assets, you cannot create direct uploads while exceeding this limit"]}}
+
+== beef-kebabs: Beef kebabs (268 s, 50 sentences)
+  0 Fluffy deep-fried beef kebabs with onion, herbs and spices, coated in flour and egg and fried in several coats. | 
+  43.59 Beat the eggs in a bowl with a fork. | 4  eggs
+  47.47 Fry the onions in a little oil until translucent, then add garlic and ginger and fry. | 1 tbsp oil, 2  onions, 1 tbsp garlic and ginger paste
+  65.81 Add the spices and cook for about a minute to release their flavor, then set aside. | 1 tsp paprika, 1 tsp black pepper, 1 tsp cumin, 1 pinch garam masala
+  77.25 Season the ground beef with salt, add the fried onions and coriander, and mix with a spoon then your hands. | 500 g ground beef, 1 pinch salt, 1 cup coriander
+  132.69 With wet hands, mold the beef mixture into cylindrical kebab shapes. | 
+  148.88 Coat each kebab in flour, then in the beaten egg. | 1 cup flour
+  168.81 Deep fry the kebabs briefly to bind the egg, then coat in egg again and fry a second time. |   oil for deep-frying
+  200.29 Coat the kebabs in egg once more and deep fry a final time until completely cooked. | 
+  221.43 Serve the fluffy golden kebabs and slice one to show the filling. | 
+FAILED beef-kebabs upload 502: 400 {"error":{"type":"invalid_parameters","messages":["Free plan is limited to 10 assets, you cannot create direct uploads while exceeding this limit"]}}
+
+== pork-jowl: Slow-roasted pork jowl with matsuyaki glaze (89 s, 15 sentences)
+  0 Slow-roasted pork jowl glazed in Okinawan brown sugar soy sauce, served over glazed shiitakes, turnips and green onion with sudachi gel. | 
+  3.06 Brine the pork jowl for 1 hour, dust with salt, set over herbs and spices, and roast at 350°F for 30 minutes. | 1 pinch salt, 1 tbsp herbs and spices
+  12.19 Lower the oven to about 180°F and roast slowly for another 3.5 to 4 hours. | 
+  18.96 Trim the pork jowl and place it skin side down in a sauté pan with turnips. | 1  pork jowl, ~6  turnips
+  25.72 Make the matsuyaki sauce: Okinawan brown sugar, double brew soy sauce, chilies, kombu and kinome; reduce to a syrup. | 2 tbsp Okinawan brown sugar, 1 cup double brew soy sauce, 2  chilies, 1  kombu, 1 tbsp kinome
+  38.41 Turn over the pork jowl and glaze it with the matsuyaki sauce. | 1 cup matsuyaki sauce
+  43.79 Glaze the shiitakes in Okinawan brown sugar, chilies and double brew soy sauce; simmer, glazing and flipping halfway. | ~6  shiitakes, 2 tbsp Okinawan brown sugar, 2  chilies, 1 cup double brew soy sauce
+  55.19 Plate the soy-glazed mushrooms, roasted turnips and grilled green onion bottoms; add dots of sudachi gel and spruce tip. | ~6  soy-glazed mushrooms, ~6  roasted turnips, 4  grilled green onion bottoms, 2 tsp sudachi gel, 1 tbsp spruce tip
+  73.08 Place the pork jowl on top of the vegetables; cover with sansho powder, sesame seeds and spray with yuzu juice. | 1  pork jowl, 1 pinch sansho powder, 1 tbsp sesame seeds, 1  spray yuzu juice
+FAILED pork-jowl upload 502: 400 {"error":{"type":"invalid_parameters","messages":["Free plan is limited to 10 assets, you cannot create direct uploads while exceeding this limit"]}}
+
+== squashed-potatoes: Fried Egg on Crispy Fingerling Potatoes (270 s, 80 sentences)
+  0 A quick breakfast of pan-seared smashed fingerling potatoes topped with a sunny-side egg, sautéed red pepper, watercress and avocado. | 
+  57.85 Take a boiled fingerling potato and smash it with your hand into a little pancake; smash about 5. | 5  fingerling potatoes
+  69.23 Pan sear the potatoes in a good amount of olive oil, turning the heat down; flip carefully with chopsticks and a spatula. | 3 tbsp olive oil
+  136.38 In the same oil, quickly sauté the minced red bell pepper for about 1–2 minutes, keeping it a little soft. | 1  red bell pepper
+  147.44 Melt one pat of butter in a hot pan, crack in an egg and fry sunny-side up until the whites set; slide it over the potatoes. | 1  pat butter, 1  egg
+  196.46 Chop the watercress; halve the avocado, whack out the pit with the knife and slice it; scatter both over the dish. | 1 handful watercress, 1  avocado
+FAILED squashed-potatoes upload 502: 400 {"error":{"type":"invalid_parameters","messages":["Free plan is limited to 10 assets, you cannot create direct uploads while exceeding this limit"]}}
+failed: hollandaise, eggplant-curry, mango-curry, beef-kebabs, pork-jowl, squashed-potatoes
