@@ -39,7 +39,7 @@ export async function mergeWords(texts: string[], ask: Ask): Promise<string> {
       ...{ system: SYSTEM, maxTokens: 400, timeout: 20_000, json: true },
       parts: [
         `These two steps of a recipe became one step:\n1. ${texts[0]}\n2. ${texts[1]}\n
-Write them as one short instruction, in their language and in the order things are done. Say each thing once, and keep every time, temperature, amount and sign of doneness. Add nothing. Stay under 140 characters if you can do that without leaving anything out.
+Write them as one short instruction, in their language. Step 1 is done first, then step 2, even if that seems odd: never change the order. Say each thing once, and keep every time, temperature, amount and sign of doneness. Add nothing. Stay under 140 characters if you can do that without leaving anything out.
 {"text": string}`,
       ],
     }),
@@ -75,7 +75,7 @@ export async function splitWords(step: Halves, ask: Ask): Promise<[Half, Half] |
         `PART 2, from ${at.toFixed(1)} to ${to.toFixed(1)}:`,
         ...during(at, to),
         `${listed ? `The step's ingredients:\n${listed}\n\n` : ''}For each part give:
-- "text": what to do in that part only, as an instruction under 100 characters, in the language of the step (or of the voiceover). Use the step's own words for what belongs to that part, with their times and temperatures. The two parts mustn't say the same thing. Add nothing that's neither said nor shown.
+- "text": what to do in that part only, as an instruction under 100 characters, in ${step.text.trim() ? 'the language the whole step above is written in, even if the voiceover or the pictures use another' : 'the language of the voiceover, or English'}. Use the step's own words for what belongs to that part, with their times and temperatures. The two parts mustn't say the same thing. Add nothing that's neither said nor shown.
 - "uses": the numbers of the listed ingredients that go in during that part. Each number goes in one part.
 - "new": anything else to eat that plainly goes in during that part and isn't listed (usually none): {"qty": number or null, "unit": string, "name": string}, the amount as said, or your estimate for about 4 people in tsp, tbsp, cup, g, ml or clove.
 {"parts": [{"text": string, "uses": [numbers], "new": []}, {"text": string, "uses": [numbers], "new": []}]}`,

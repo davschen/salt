@@ -47,6 +47,8 @@ type Draft = {
   written: Step[];
   /** The amounts are from your recipe. */
   pasted: boolean;
+  /** The steps Salt is writing again, after a merge or a split. */
+  reworking: string[];
   /** What it's on while it works. */
   phase: 'listening' | 'watching' | 'writing';
   /** The first few things said in the video, once heard. */
@@ -106,6 +108,7 @@ const blank: Draft = {
   matching: false,
   written: [],
   pasted: false,
+  reworking: [],
   phase: 'listening',
   said: [],
   seen: [],
@@ -239,7 +242,8 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
   split: (t) => set((d) => ({ steps: splitAt(d.steps, t, d.clip?.duration ?? 0) })),
   move: (id, t) => set((d) => ({ steps: moveCut(d.steps, id, t, d.clip?.duration ?? 0) })),
   merge: (from, into) => set((d) => merge(d, from, into)),
-  describe: (id, text) => set((d) => ({ steps: change(d.steps, id, { text, touched: true }) })),
+  describe: (id, text) =>
+    set((d) => ({ steps: change(d.steps, id, { text, touched: true, typed: true }) })),
   listIngredients: (id, ingredients) =>
     set((d) => ({ steps: change(d.steps, id, { ingredients, touched: true }) })),
   setTiming: (id, timing) =>

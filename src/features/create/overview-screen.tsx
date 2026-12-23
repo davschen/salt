@@ -57,6 +57,7 @@ import { OverviewStep } from './overview-step';
 import { matchRecipe, skipRecipe } from './paste';
 import { PasteLater } from './paste-later';
 import { PayoutsSheet } from './payouts-sheet';
+import { mergeSteps } from './rework';
 import { splitForMe, tryAgain } from './split-for-me';
 import { useTimings } from './step-timer';
 import { PreparingSkeleton, UploadBar } from './upload-status';
@@ -170,17 +171,18 @@ export function OverviewScreen() {
   const paid = draft.access === 'paid';
   const blank = parts.find((p) => !stepOf(p).text.trim());
   const unit = parts.flatMap((p) => stepOf(p).ingredients).find(unsettled);
-  const reason = working
-    ? 'Almost done'
-    : !draft.title.trim()
-      ? 'Add a title first'
-      : blank
-        ? `Describe ${blank.name} first`
-        : unit
-          ? `Pick a unit for ${unit.name}`
-          : paid && !me.payoutsReady
-            ? 'Set up payouts first'
-            : '';
+  const reason =
+    working || (blank && draft.reworking.includes(blank.key))
+      ? 'Almost done'
+      : !draft.title.trim()
+        ? 'Add a title first'
+        : blank
+          ? `Describe ${blank.name} first`
+          : unit
+            ? `Pick a unit for ${unit.name}`
+            : paid && !me.payoutsReady
+              ? 'Set up payouts first'
+              : '';
   const guesses = parts.flatMap((p) => stepOf(p).ingredients).filter((l) => l.guess).length;
 
   /** Scrolls so that this rests `below` the bar at the top. */
@@ -270,13 +272,9 @@ export function OverviewScreen() {
     router.push('/create/preview');
   };
   const mergeStep = (index: number, by: -1 | 1) => {
-    const { steps: had, intro, leftover } = useDraft.getState();
-    draft.merge(index, index + by);
+    const undo = mergeSteps(index, index + by);
     setEditing(null);
-    toast('Steps merged', {
-      label: 'Undo',
-      onPress: () => useDraft.setState({ steps: had, intro, leftover }),
-    });
+    toast('Steps merged', { label: 'Undo', onPress: undo });
   };
   const proceed = async () => {
     Keyboard.dismiss();

@@ -24,6 +24,8 @@ export type Step = {
   timing: StepTiming | null;
   /** You changed it yourself, so Salt leaves it alone. */
   touched: boolean;
+  /** Its words are what you typed here, which Salt never rewrites. */
+  typed?: true;
   /** Where it starts is Salt's best guess. */
   check?: true;
   /** You say another amount in the video than you wrote, for the ingredient at `line`. */
@@ -86,6 +88,31 @@ export function moveCut(steps: Step[], id: string, t: number, duration: number):
   return steps.map((s) => (s.id === id ? { ...s, start, touched: true, check: undefined } : s));
 }
 
+/** The same ingredient twice is one, added up when both have the same unit. */
+export function addUp(lines: StepLine[]): StepLine[] {
+  const out: StepLine[] = [];
+  for (const line of lines) {
+    const name = line.name.trim().toLowerCase();
+    const at = out.findIndex(
+      (l) =>
+        l.name.trim().toLowerCase() === name &&
+        (l.qty === null || line.qty === null || l.unit === line.unit),
+    );
+    if (at < 0) {
+      out.push(line);
+      continue;
+    }
+    const had = out[at];
+    const qty = had.qty === null ? line.qty : line.qty === null ? had.qty : had.qty + line.qty;
+    out[at] = {
+      ...(had.qty === null ? line : had),
+      ...{ name: had.name, qty },
+      ...((had.guess || line.guess) && { guess: true }),
+    };
+  }
+  return out;
+}
+
 type Made = { steps: Step[]; intro: boolean; leftover: StepLine[] };
 /**
  * Joins chapter `from` to the one before or after it: one step, with the words and ingredients of
@@ -107,7 +134,8 @@ export function merge({ steps, intro, leftover }: Made, from: number, into: numb
   const joined: Step = {
     ...a,
     text: [a.text.trim(), b.text.trim()].filter(Boolean).join(' '),
-    ingredients: [...a.ingredients, ...b.ingredients],
+    ingredients: addUp([...a.ingredients, ...b.ingredients]),
+    ...((a.typed || b.typed) && { typed: true }),
     // Read again from the words of both.
     timing: null,
     says: undefined,

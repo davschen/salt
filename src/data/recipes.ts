@@ -7,6 +7,7 @@ import {
   SAMPLE_SUBSCRIBERS,
 } from './sample';
 import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
+import type { Half, Halves } from '../../supabase/functions/_shared/rework';
 import type { SplitLine, Video } from '../../supabase/functions/_shared/split-stream';
 import type { Written } from '../../supabase/functions/_shared/split-video';
 import { subscribersCsv } from '../../supabase/functions/_shared/subscribers';
@@ -359,6 +360,23 @@ export async function splitVideo(
       ingredients: leftover.length && !written.length ? [] : step.ingredients,
     });
   await say({ type: 'done', leftover });
+}
+
+/** Sample only: joined with "then". */
+export async function mergeWords([one, two]: [string, string]): Promise<string> {
+  await new Promise((next) => setTimeout(next, 900));
+  return `${one.replace(/\.$/, '')}, then ${two.charAt(0).toLowerCase()}${two.slice(1)}`;
+}
+
+/** Sample only: the words' two halves, and the last ingredient in the second. */
+export async function splitWords({ text, ingredients }: Halves): Promise<[Half, Half] | null> {
+  await new Promise((next) => setTimeout(next, 900));
+  const [one, ...rest] = text.replace(/\.$/, '').split(/,? and /);
+  const all = ingredients.map((_, n) => n);
+  return [
+    { text: `${one}.`, kept: all.slice(0, -1), added: [] },
+    { text: `${rest.join(' and ') || 'Mix well'}.`, kept: all.slice(-1), added: [] },
+  ];
 }
 
 /** Sample only: nothing is said. */

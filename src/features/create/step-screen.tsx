@@ -11,6 +11,7 @@ import { Button, OnVideo, PlayBadge, SampleMedia, Text, toast } from '@/ui';
 
 import { CutStrip } from './cut-strip';
 import { useDraft } from './draft-store';
+import { splitStep } from './rework';
 
 /** From the status bar to the video: the native header (44) and some air. */
 const HEADER = 56;
@@ -23,7 +24,7 @@ export function StepScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { id, split } = useLocalSearchParams<{ id: string; split?: string }>();
-  const { clip: video, steps, intro, move, split: splitAt } = useDraft();
+  const { clip: video, steps, intro, move } = useDraft();
   const list = chaptersOf(steps, video?.duration ?? 0, intro);
   const index = list.findIndex((c) => c.key === id);
   const part = list[index];
@@ -50,10 +51,9 @@ export function StepScreen() {
   };
   const done = () => {
     if (doing === 'splitting') {
-      const was = { steps, intro };
-      splitAt(bar);
+      const undo = splitStep(part.key, bar, part.end);
       router.back();
-      return toast('Split in two', { label: 'Undo', onPress: () => useDraft.setState(was) });
+      return toast('Split in two', { label: 'Undo', onPress: undo });
     }
     move(part.key, bar);
     watch();

@@ -13,6 +13,8 @@ export {
   discardUpload,
   readRecipe,
   splitVideo,
+  mergeWords,
+  splitWords,
   hearSound,
   readTiming,
   uploadVideo,
