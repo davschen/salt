@@ -13,16 +13,6 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **"Set up payouts" on Earnings fails silently** (owner, 2026-12-23). The server's error is swallowed
-  (`.catch(() => undefined)` in `earnings-screen.tsx`). Say it under the button, as the sheet on the new-recipe screen does: "Couldn't
-  reach Stripe. Try again." The backend builder is fixing the error itself.
-- **The big title turns into the small one at the top gradually as you scroll** (owner, 2026-12-23). Today the bar pops in all at
-  once (`past` in `overview-screen.tsx`). Tie it to the finger: stop halfway and it's halfway, scroll back and it undoes itself.
-  My guess at how: as the big title reaches the top it shrinks a little and fades while sliding under the bar, and the bar's
-  background, its line and the small title fade in over the same distance. They're two different fonts, so blend them rather than
-  stretch one into the other. A title of two or three lines starts when its last line gets there. It has to stay smooth
-  on the phone with a long list of steps, so run it off the scroll position natively, not by re-rendering the screen.
-
 ## Next: the video at the top opens into the preview
 
 New-recipe screen, the owner, 2026-12-23. Do it right after the small fixes; the title-into-header one shares its scrolling.
@@ -50,12 +40,7 @@ What to watch for:
 
 **Done when** the owner has flicked, pulled halfway, pulled all the way, tapped, and come back, on their phone.
 
-## 1. Taken down, in Reports
-
-- The owner said yes on 2026-12-23: in Reports, a list of what they've taken down and who they've suspended, each with a way to
-  bring it back. Waiting for `useTakenDown()` and `restore` (top of `docs/tasks/backend.md`).
-
-## 2. Notifications
+## 1. Notifications
 
 - **The owner approved the mock on 2026-12-23:** https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4 (`prototypes/notifications/`). Build it like that: the
   bell on Home beside Search, the list, the switches, the question in the drawer after a follow, and Reply on comments.

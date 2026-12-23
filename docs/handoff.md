@@ -68,7 +68,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
-- Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll until the small title shows.
+- Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll slowly and watch the title go into the header.
 - Veto (backend): suspending a creator pauses what their subscribers pay until it's undone.
 
 ## Open questions for the owner
@@ -88,6 +88,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-23 (Claude, frontend): On the new-recipe screen the big title turns into the header's small one with the scroll (`create/title-to-header.ts`, an `Animated` value on the native driver, no redrawing until it's more than half over, when the ✕ changes its fill). It starts when the title's last line reaches the header. Reports has "Taken down" under what's open: Put back, or Bring back for a person, each asks first (`useTakenDown`, `restore`). Earnings says "Couldn't reach Stripe. Try again." under Set up payouts when that fails, and logs it.
 - 2026-12-23 (Claude, frontend): The owner's five fixes on the new-recipe screen. Preview and Publish go while any text is edited (`create/writing.ts`: a field says so, with 150 ms between two fields, and the keyboard hiding ends it). An ingredient being changed is the same row, tinted `background-subtle` from edge to edge under the picture; ✓ and Add are secondary. A step says "Step 3", a clock and "4 sec" (caption, subtle), then "Check this cut" in full colour. The caps font's descent is 120 (`scripts/caps-font.py`), so the cursor sits by the letters; the space moved from above the title to below it, which also leaves room for Q and J. The small title is now the native header's own, level with the ✕. The clock is 16, the smallest of our icon sizes. Check on a phone: the cursor, and that nothing moves when an ingredient opens.
 - 2026-12-23 (Claude, backend): Types and sample data for notifications and what was taken down, all in `@/data`: `useTakenDown`, `restore` in `useSettleReport`, `useNews`, `useHasNews`, `markNewsSeen`, `savePushToken`, `Comment.replyTo`, `addComment({ ..., replyTo })`, and on `useMe` `newsOff`, `setNews`, `quiet`, `setQuiet`. On a phone they answer empty until the server follows. The owner role moved to the account the owner uses (the name matched an unused one first).
 - 2026-12-23 (Claude, frontend): The owner approved the notifications mock as it is (a bell on Home, asking after a follow, new recipes from everyone you follow) and a list of what was taken down in Reports. Both need the data layer first: the request is at the top of `docs/tasks/backend.md`.

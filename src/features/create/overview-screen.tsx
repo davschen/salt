@@ -53,7 +53,7 @@ import { handOffUpload, homeless, useDraft } from './draft-store';
 import { editPost, postChanged, savedPost } from './edit-post';
 import { GuessesSheet } from './guesses-sheet';
 import { unsettled, type Reveal } from './ingredient-row';
-import { NewVideo, TALL } from './new-video';
+import { NewVideo } from './new-video';
 import { Leftovers, Row } from './overview-parts';
 import { OverviewStep } from './overview-step';
 import { matchRecipe, skipRecipe } from './paste';
@@ -63,6 +63,7 @@ import { mergeSteps } from './rework';
 import { splitForMe, tryAgain } from './split-for-me';
 import { useTimings } from './step-timer';
 import { PreparingSkeleton, UploadBar } from './upload-status';
+import { useTitleToHeader } from './title-to-header';
 import { usePictures } from './use-pictures';
 import { videoFile } from './use-video-library';
 import { ready, Working } from './working';
@@ -113,8 +114,18 @@ function Overview({ edit }: { edit?: string }) {
   const subtle = useCSSVariable('--color-text-subtle') as string | undefined;
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
-  /** The video is out of sight: a bar takes over the top. */
+  /** The title has gone into the header, more than half. */
   const [past, setPast] = useState(false);
+  const turning = useTitleToHeader(under);
+  const { scrollY, turn } = turning;
+  const { asked: answered } = draft;
+  useEffect(() => {
+    const id = scrollY.addListener(({ value }) => {
+      offset.current = value;
+      setPast(answered && value > turn);
+    });
+    return () => scrollY.removeListener(id);
+  }, [scrollY, turn, answered]);
   const [why, setWhy] = useState('');
   const [typing, setTyping] = useState(false);
   const [sheet, setSheet] = useState<'payouts' | 'guesses' | null>(null);
@@ -385,16 +396,20 @@ function Overview({ edit }: { edit?: string }) {
         options={{
           ...close,
           headerTitleAlign: 'center',
-          headerTitle: past
-            ? () => (
+          headerTitle: () =>
+            asked ? (
+              <Animated.View
+                style={turning.small}
+                accessibilityElementsHidden={!past}
+                importantForAccessibility={past ? 'auto' : 'no-hide-descendants'}>
                 <Text variant="label" numberOfLines={1} style={{ maxWidth: width - 144 }}>
                   {draft.title || 'New recipe'}
                 </Text>
-              )
-            : '',
+              </Animated.View>
+            ) : null,
         }}
       />
-      <ScrollView
+      <Animated.ScrollView
         ref={scroll}
         // What comes in above (an ingredient, a longer title) doesn't move the step you're reading.
         maintainVisibleContentPosition={asked && working ? { minIndexForVisible: 0 } : undefined}
@@ -402,10 +417,9 @@ function Overview({ edit }: { edit?: string }) {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         scrollEventThrottle={16}
-        onScroll={(e) => {
-          offset.current = e.nativeEvent.contentOffset.y;
-          setPast(asked && offset.current > height * TALL - under);
-        }}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: turning.scrollY } } }], {
+          useNativeDriver: true,
+        })}
         contentContainerClassName="pb-6">
         <NewVideo clip={clip} place={asked ? 'top' : typing ? 'typing' : 'asking'} under={under}>
           {edit || typing || (asked && quiet) || (asked && auto === 'failed') ? null : (
@@ -432,39 +446,47 @@ function Overview({ edit }: { edit?: string }) {
                 )}
               </View>
             ) : null}
-            <Appear>
-              <View className="px-5 pt-6 pb-5">
-                <TextInput
-                  value={draft.title}
-                  {...writing}
-                  onChangeText={(title) => {
-                    draft.set({ title });
-                    setWhy('');
-                  }}
-                  accessibilityLabel="Title"
-                  placeholder="Title"
-                  placeholderTextColor={subtle}
-                  multiline
-                  scrollEnabled={false}
-                  submitBehavior="blurAndSubmit"
-                  returnKeyType="done"
-                  className="web:field-sizing-content pt-0 pb-2 font-display-caps text-title text-text"
-                />
-                <TextInput
-                  value={draft.description}
-                  {...writing}
-                  onChangeText={(description) => draft.set({ description })}
-                  accessibilityLabel="Description"
-                  placeholder="Describe it in a sentence"
-                  placeholderTextColor={subtle}
-                  multiline
-                  scrollEnabled={false}
-                  submitBehavior="blurAndSubmit"
-                  returnKeyType="done"
-                  className="web:field-sizing-content py-0 font-body text-body text-text-muted"
-                />
-              </View>
-            </Appear>
+            <View onLayout={(e) => turning.setTop(e.nativeEvent.layout.y)}>
+              <Appear>
+                <View className="px-5 pt-6 pb-5">
+                  <Animated.View
+                    style={turning.big}
+                    onLayout={({ nativeEvent: { layout: l } }) =>
+                      turning.setEnd(l.y + l.height - 8)
+                    }>
+                    <TextInput
+                      value={draft.title}
+                      {...writing}
+                      onChangeText={(title) => {
+                        draft.set({ title });
+                        setWhy('');
+                      }}
+                      accessibilityLabel="Title"
+                      placeholder="Title"
+                      placeholderTextColor={subtle}
+                      multiline
+                      scrollEnabled={false}
+                      submitBehavior="blurAndSubmit"
+                      returnKeyType="done"
+                      className="web:field-sizing-content pt-0 pb-2 font-display-caps text-title text-text"
+                    />
+                  </Animated.View>
+                  <TextInput
+                    value={draft.description}
+                    {...writing}
+                    onChangeText={(description) => draft.set({ description })}
+                    accessibilityLabel="Description"
+                    placeholder="Describe it in a sentence"
+                    placeholderTextColor={subtle}
+                    multiline
+                    scrollEnabled={false}
+                    submitBehavior="blurAndSubmit"
+                    returnKeyType="done"
+                    className="web:field-sizing-content py-0 font-body text-body text-text-muted"
+                  />
+                </View>
+              </Appear>
+            </View>
             <Row>
               <Text className="flex-1">Serves</Text>
               <IconButton
@@ -581,12 +603,13 @@ function Overview({ edit }: { edit?: string }) {
             onTrouble={setWhy}
           />
         )}
-      </ScrollView>
+      </Animated.ScrollView>
       <UploadBar upload={draft.upload} onRetry={draft.startUpload} />
-      {past ? (
-        <View
+      {asked ? (
+        <Animated.View
+          pointerEvents="none"
           className="absolute inset-x-0 top-0 border-b border-background-subtle bg-background"
-          style={{ height: under }}
+          style={[{ height: under }, turning.bar]}
         />
       ) : null}
 
