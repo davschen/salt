@@ -68,17 +68,11 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
-- Try (planner): let a recipe play through a few steps, then the same in cook mode with Next: the words should change as smoothly as when it's paused.
-- Try (planner): open a video from Home that isn't the first, swipe down for the one before it, then up and down a few times. Then pull from the left edge to close.
 - Try (frontend): notifications. The bell on Home, Tell me after following someone, and Reply on a comment. A real one needs someone else: ask a friend to follow, post or reply.
 - Try (frontend), once their sandbox account is unlinked (backend, small fixes): Set up payouts inside salt, with Stripe's test details.
 - Try (frontend): hold a video in the player: the middle, each side, then swipe right after. And Monthly price in Earnings.
-- Try (frontend): publish a recipe: no gray box after 100%.
-- Try (frontend): the new-recipe page. Flick to the top from far down (it bounces), pull from the top, drag the preview right or down, slowly, fast and halfway. Does the whole video play at the top now?
 - Try (frontend): watch a step, Adjust when step starts, and let go near a cut: it lands on it.
-- Try (frontend): on the same screen, type in a step and drag the keyboard down slowly: the page is behind it.
 - Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll slowly and watch the title go into the header.
-- Try (backend): post a recipe. Its video should show right away, with no gray box, and stay when it's ready.
 - Veto (backend): suspending a creator pauses what their subscribers pay until it's undone.
 
 ## Open questions for the owner
@@ -98,6 +92,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-23 (Claude, planner): The owner approved on their phone: swiping back to the previous video, the step words over a playing video, the bounce and dragging the preview back, the page behind the keyboard, and a posted video showing at once. Holding a video too, except that the play icon flashes.
 - 2026-12-23 (Claude, planner): Daily limits lowered to 20 videos a person, at worst about $7 a day (the owner said yes; migration `lower_limits`, `docs/limits.md`). Uploads stay at 60: a draft opened again uploads again.
 - 2026-12-23 (Claude, backend): Stripe's sign-up inside salt, the server's part: `payoutSession()` in `@/data` (function `payouts`, `{ embed: true }`). Not tried against Stripe yet: it waits for `STRIPE_PUBLISHABLE_KEY` in Supabase, and until then Stripe's own page opens. The owner went through that page on their phone: payouts are on.
 - 2026-12-23 (Claude, planner): **The step's words change as smoothly over a playing video as over a paused one.** While a video played, every tick (10 a second, 20 in cook mode) redrew the whole screen, and `Swap` ran on that same JS thread. Now `useClip` takes `redraw` (the screen redraws only when that changes) and gives a `clock` (a shared value) that the chapter bar fills from by itself; and `Swap` runs on the UI thread. It also asked for a `LayoutAnimation` each time, which animates anything else that changes at that moment; the player only does that now while a step is shown in full (`glide`). Same timing as before (140 out, 220 in). Measured in the web build while playing: a new position every frame, 17 ms the longest gap. When adding something to the player that depends on the time, read `clock` or add it to `redraw`.
