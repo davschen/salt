@@ -1,26 +1,3 @@
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
-      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
-      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
-      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
-      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
-      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
-      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
-      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
-      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
-      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
-      at performSyncWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:3535:7)
-      at flushSyncWorkAcrossRoots_impl (node_modules/react-reconciler/cjs/react-reconciler.development.js:3377:21)
-      at processRootScheduleInMicrotask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3416:9)
-      at node_modules/react-reconciler/cjs/react-reconciler.development.js:3555:17
-      at node_modules/test-renderer/src/reconciler/scheduling.ts:66:7
-      at runJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:1042:22)
-      at runPostLoopJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2325:13)
-      at doTickInner (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2477:17)
-      at Immediate.nextPromiseTick [as _onImmediate] (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2458:25)
-
-    console.warn
-      "0" is not a valid color or brush
-
       at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
       at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
       at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
@@ -86,9 +63,15 @@
       at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
       at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
       at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
-      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
-      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
-      at node_modules/react/cjs/react.development.js:923:21
+      at performSyncWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:3535:7)
+      at flushSyncWorkAcrossRoots_impl (node_modules/react-reconciler/cjs/react-reconciler.development.js:3377:21)
+      at processRootScheduleInMicrotask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3416:9)
+      at node_modules/react-reconciler/cjs/react-reconciler.development.js:3555:17
+      at node_modules/test-renderer/src/reconciler/scheduling.ts:66:7
+      at runJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:1042:22)
+      at runPostLoopJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2325:13)
+      at doTickInner (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2477:17)
+      at Immediate.nextPromiseTick [as _onImmediate] (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2458:25)
 
     console.warn
       "0" is not a valid color or brush
@@ -150,11 +133,28 @@
       at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
       at node_modules/react/cjs/react.development.js:923:21
 
-PASS src/ui/primitives/paywall.test.tsx
-PASS src/features/create/upload-status.test.tsx
-PASS src/ui/primitives/button.test.tsx
-PASS supabase/functions/_shared/substack.test.ts
+    console.warn
+      "0" is not a valid color or brush
+
+      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
+      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
+      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
+      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
+      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at node_modules/react/cjs/react.development.js:923:21
+
 PASS src/data/timing-read.test.ts
+PASS supabase/functions/_shared/substack.test.ts
 PASS src/ui/primitives/sheet.test.tsx
 PASS src/data/calendar.test.ts
   ● Console
@@ -164,8 +164,8 @@ PASS src/data/calendar.test.ts
 
       at node_modules/react/cjs/react.development.js:911:21
 
-PASS src/lib/pricing.test.ts
 PASS src/features/create/read-sound.test.ts
+PASS src/lib/pricing.test.ts
 PASS src/data/linked.test.ts
 PASS supabase/functions/_shared/pricing.test.ts
 PASS src/ui/haptics.test.ts
@@ -177,7 +177,7 @@ PASS src/lib/time.test.ts
 PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/preview.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
-PASS src/data/pending.test.ts (5.161 s)
+PASS src/data/pending.test.ts (5.141 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.161 s)
 Test Suites: 55 passed, 55 total
 Tests:       638 passed, 638 total
 Snapshots:   0 total
-Time:        32.184 s
+Time:        29.908 s
 Ran all test suites.
