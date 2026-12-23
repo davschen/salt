@@ -1,0 +1,40 @@
+
+=== owner paste (ingredients only)
+  {"type":"recipe","title":"","description":"","serves":null}
+  {"type":"leftover","ingredients":[{"qty":350,"unit":"g","name":"bread flour"},{"qty":150,"unit":"g","name":"all purpose flour"},{"qty":12.5,"unit":"g","name":"salt"},{"qty":0.3,"unit":"g","name":"instant dry yeast"},{"qty":310,"unit":"g","name":"cold water"},{"qty":10,"unit":"g","name":"olive oil"},{"qty":10,"unit":"g","name":"sugar (omit if using open flame oven outdoor)"}]}
+  {"type":"done"} first line 584 ms, all 1184 ms
+
+=== caption with method
+  {"type":"recipe","title":"Crispy Chili Oil Eggs","description":"","serves":null}
+  {"type":"step","text":"Heat the chili oil in a pan on medium until it sizzles.","ingredients":[{"qty":1.5,"unit":"tbsp","name":"chili oil"}]}
+  {"type":"step","text":"Crack in the eggs and baste with the oil about 3 min, until whites are set and edges crispy.","ingredients":[{"qty":2,"unit":"","name":"eggs"}]}
+  {"type":"step","text":"Toast the bread.","ingredients":[{"qty":1,"unit":"slice","name":"sourdough"}]}
+  {"type":"step","text":"Smear on the yogurt, put the eggs on top and add the salt.","ingredients":[{"qty":null,"unit":"","name":"greek yogurt"},{"qty":1,"unit":"pinch","name":"flaky salt"}]}
+  {"type":"done"} first line 628 ms, all 1649 ms
+
+=== pizza notes
+  {"type":"recipe","title":"72 hr dough","description":"Makes three 12-inch pizzas.","serves":null}
+  {"type":"step","text":"Mix flour, water and yeast, rest 30 min.","ingredients":[{"qty":500,"unit":"g","name":"flour"},{"qty":325,"unit":"g","name":"water"},{"qty":0.5,"unit":"g","name":"yeast"}]}
+  {"type":"step","text":"Add salt, knead 5 mins.","ingredients":[{"qty":12,"unit":"g","name":"salt"}]}
+  {"type":"step","text":"Bulk 2 hrs at room temp, then fridge 72 hours.","ingredients":[]}
+  {"type":"step","text":"Ball up, 280g each. Let come to room temp 2 hrs.","ingredients":[]}
+  {"type":"step","text":"Preheat oven with steel to 550F for an hour. Stretch, top with sauce and mozz, bake 6-7 min until leopard spots.","ingredients":[{"qty":null,"unit":"","name":"sauce"},{"qty":null,"unit":"","name":"mozz"}]}
+  {"type":"done"} first line 668 ms, all 1689 ms
+
+=== not a recipe
+  SKIPPED {"type":"not-recipe"}
+  {"type":"not-recipe"} first line 0 ms, all 423 ms
+
+=== instructions inside
+  {"type":"recipe","title":"Garlic butter pasta","description":"","serves":null}
+  {"type":"step","text":"Boil 200g spaghetti for 9 minutes.","ingredients":[{"qty":200,"unit":"g","name":"spaghetti"}]}
+  {"type":"step","text":"Melt 50g butter with 3 cloves garlic.","ingredients":[{"qty":50,"unit":"g","name":"butter"},{"qty":3,"unit":"clove","name":"garlic"}]}
+  {"type":"step","text":"Toss the garlic butter together with the pasta.","ingredients":[]}
+  {"type":"done"} first line 648 ms, all 841 ms
+
+=== no amounts
+  {"type":"recipe","title":"Nonna's sauce","description":"Slow-cooked tomatoes with garlic and basil, tossed through pasta with loads of parmesan.","serves":null}
+  {"type":"step","text":"Slow cook tomatoes with garlic and basil for hours.","ingredients":[{"qty":null,"unit":"","name":"tomatoes"},{"qty":null,"unit":"","name":"garlic"},{"qty":null,"unit":"","name":"basil"}]}
+  {"type":"step","text":"Toss through pasta.","ingredients":[{"qty":null,"unit":"","name":"pasta"}]}
+  {"type":"step","text":"Serve with loads of parmesan.","ingredients":[{"qty":null,"unit":"","name":"parmesan"}]}
+  {"type":"done"} first line 855 ms, all 1413 ms
