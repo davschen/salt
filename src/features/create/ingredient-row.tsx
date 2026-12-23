@@ -163,9 +163,14 @@ export function AddIngredient({
         accessibilityRole="button"
         accessibilityLabel={`Add ingredient to ${name}`}
         onPress={() => setNth(1)}
-        className="min-h-11 flex-row items-center gap-1.5">
-        <Icon icon={Plus} size={16} tone="muted" />
-        <Text tone="muted">Add ingredient</Text>
+        className="min-h-11 flex-row items-center gap-3">
+        <Text tone="muted" className="flex-1">
+          Add ingredient
+        </Text>
+        {/* Out by the air in the icon, so the plus itself ends where the amounts do. */}
+        <View className="-mr-0.75">
+          <Icon icon={Plus} size={16} tone="muted" />
+        </View>
       </Pressable>
     </>
   );

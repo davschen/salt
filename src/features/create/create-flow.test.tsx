@@ -4,12 +4,12 @@ import 'react-native-gesture-handler/jestSetup';
 import * as Clipboard from 'expo-clipboard';
 import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { AppState } from 'react-native';
+import { Alert, AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { useMe, usePendingUploads } from '@/data';
+import { useMe, usePendingUploads, type Recipe } from '@/data';
 import * as data from '@/data/recipes';
-import { ME } from '@/data/sample';
+import { ME, SAMPLE_RECIPES } from '@/data/sample';
 import { source } from '@/data/source';
 import { draftScreen, useDrafts } from '@/lib/drafts';
 import { newStep, type StepLine } from '@/lib/steps';
@@ -250,6 +250,9 @@ describe('A new recipe', () => {
 
   it('splits the video by the steps you paste, whatever Salt had found', async () => {
     const salt = answering();
+    jest
+      .spyOn(source, 'placeIngredients')
+      .mockResolvedValue({ steps: [[flour], []], leftover: [], open: false });
     reads(
       { type: 'recipe', title: 'Bread', description: 'Plain bread.', serves: 8 },
       { type: 'step', text: 'Mix.', ingredients: [flour] },
@@ -266,6 +269,7 @@ describe('A new recipe', () => {
     expect(screen.getByText(/Enjoy\./)).toBeOnTheScreen();
     await press('Continue');
     expect(await screen.findByText('Matching your recipe to the video')).toBeOnTheScreen();
+    await waitFor(() => expect(salt.ask).toHaveBeenCalledTimes(2));
     expect(useDraft.getState().title).toBe('Bread');
     expect(salt.ask.mock.lastCall![0].title).toBe('Bread');
     expect(salt.ask.mock.lastCall![0].written).toMatchObject([
@@ -289,6 +293,36 @@ describe('A new recipe', () => {
     ]);
     expect(useDraft.getState().serves).toBe(8);
     expect(screen.queryByText(/^Have it written down/)).toBeNull();
+  });
+
+  it('waits for what Salt sees only when an ingredient is divided and nobody says how', async () => {
+    const salt = answering();
+    const butter = (qty: number) => ({ qty, unit: 'tbsp', name: 'butter' });
+    const place = jest
+      .spyOn(source, 'placeIngredients')
+      .mockResolvedValueOnce({ steps: [[butter(6)], []], leftover: [], open: true })
+      .mockResolvedValueOnce({
+        ...{ steps: [[{ ...butter(4), guess: true }], [{ ...butter(2), guess: true }]] },
+        ...{ leftover: [], open: true },
+      });
+    reads(
+      { type: 'step', text: 'Fry.', ingredients: [butter(6)] },
+      { type: 'step', text: 'Glaze.', ingredients: [] },
+      { type: 'done' },
+    );
+    await pickVideo();
+    copy('6 tbsp butter\nFry.\nGlaze.');
+    await press('Paste here');
+    await press('Continue');
+    await waitFor(() => expect(place).toHaveBeenCalledTimes(1));
+    expect(place.mock.lastCall![0].seen).toEqual([]);
+    await salt.say(...lines);
+    await salt.finish();
+    await waitFor(() => expect(place).toHaveBeenCalledTimes(2));
+    expect(place.mock.lastCall![0].seen).not.toEqual([]);
+    await waitFor(() =>
+      expect(useDraft.getState().written.map((s) => s.ingredients[0].qty)).toEqual([4, 2]),
+    );
   });
 
   it('gives your steps a place when the video can’t be matched', async () => {
@@ -406,7 +440,8 @@ describe('A new recipe', () => {
       expect(await screen.findByText('Use your written steps too?')).toBeOnTheScreen();
       await press(choice);
       await waitFor(() => expect(salt.ask).toHaveBeenCalledTimes(asks));
-      if (!asks) return expect(stepAt(20)).toMatchObject({ ingredients: [{ qty: 3 }] });
+      if (!asks)
+        return waitFor(() => expect(stepAt(20)).toMatchObject({ ingredients: [{ qty: 3 }] }));
       await salt.say({
         ...{ type: 'step', index: 0, start: 9, sure: true, text: 'Whisk.', ingredients: [] },
       });
@@ -415,6 +450,16 @@ describe('A new recipe', () => {
       expect(words()).toHaveLength(2);
       await press('Undo');
       expect(words()).toHaveLength(3);
+    });
+
+    it('keeps what was there and says so when the ingredients can’t be placed', async () => {
+      jest.spyOn(source, 'placeIngredients').mockRejectedValue(new Error('offline'));
+      reads({ type: 'leftover', ingredients: [flour] }, { type: 'done' });
+      await open();
+      await later();
+      expect(await screen.findByText(/^We couldn’t match your ingredients/)).toBeOnTheScreen();
+      expect(stepAt(20).ingredients).toEqual([eggs]);
+      expect(screen.queryByText(/^Which step uses/)).toBeNull();
     });
 
     it('says when it isn’t a recipe, changing nothing', async () => {
@@ -890,5 +935,136 @@ describe('Video upload', () => {
     useDraft.getState().reset();
     await act(async () => jest.advanceTimersByTime(6000));
     expect(useDraft.getState().upload).toBeNull();
+  });
+});
+
+describe('Editing a posted recipe', () => {
+  const seed = JSON.stringify(SAMPLE_RECIPES);
+  const posted = () => SAMPLE_RECIPES.find((r) => r.id === 'r-gnocchi')!;
+  beforeEach(() => {
+    posted().creator = ME;
+  });
+  const edit = async () => {
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Recipe options' }));
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Edit' }));
+    await screen.findByRole('button', { name: 'Save' });
+  };
+  /** The buttons of the question the ✕ asks. */
+  const asks = () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    return async (answer: string) => {
+      await press('Close');
+      const buttons = alert.mock.calls.at(-1)?.[2];
+      await act(() => buttons?.find((b) => b.text === answer)?.onPress?.());
+    };
+  };
+  afterEach(() => {
+    SAMPLE_RECIPES.splice(0, SAMPLE_RECIPES.length, ...JSON.parse(seed));
+  });
+
+  it('opens filled in, with nothing that only a new recipe needs', async () => {
+    const split = jest.spyOn(source, 'splitVideo');
+    const upload = jest.spyOn(source, 'uploadVideo');
+    await edit();
+    expect(screen.getByLabelText('Title')).toHaveDisplayValue('Pork belly egg biscuit');
+    expect(screen.getByLabelText('Step 1, what to do')).toHaveDisplayValue(
+      posted().chapters[1].text,
+    );
+    for (const name of ['Publish', 'Paste recipe', 'Skip'])
+      expect(screen.queryByRole('button', { name })).toBeNull();
+    expect(screen.queryByLabelText('Email this to my subscribers')).toBeNull();
+    expect(split).not.toHaveBeenCalled();
+    expect(upload).not.toHaveBeenCalled();
+    expectAccessiblePressables();
+  });
+
+  it('saves everything about it, and nothing else changes', async () => {
+    const before = JSON.parse(JSON.stringify(posted())) as Recipe;
+    await edit();
+    await fireEvent.changeText(screen.getByLabelText('Title'), ' Breakfast biscuit ');
+    await fireEvent.changeText(screen.getByLabelText('Step 1, what to do'), 'Score the skin.');
+    await press('More servings');
+    await press('Save');
+    await waitFor(() => expect(posted().title).toBe('Breakfast biscuit'));
+    const { title, chapters, serves, ...rest } = posted();
+    const { title: _t, chapters: were, serves: served, ...had } = before;
+    expect(title).toBe('Breakfast biscuit');
+    expect(serves).toBe(served + 1);
+    expect(rest).toEqual(had);
+    expect(chapters[1]).toEqual({ ...were[1], text: 'Score the skin.', timing: null });
+    expect(chapters.map((c) => [c.start, c.ingredients])).toEqual(
+      were.map((c) => [c.start, c.ingredients]),
+    );
+    await waitFor(() => expect(screen).toHavePathname('/recipe/r-gnocchi'));
+  });
+
+  it('merges steps', async () => {
+    const count = posted().chapters.length;
+    await edit();
+    await pick('Step 2', 'Merge with step 1');
+    await waitFor(() => expect(useDraft.getState().reworking).toEqual([]));
+    await press('Save');
+    await waitFor(() => expect(posted().chapters).toHaveLength(count - 1));
+  });
+
+  it('closes at once when nothing changed', async () => {
+    const alert = jest.spyOn(Alert, 'alert');
+    await edit();
+    await press('Close');
+    await waitFor(() => expect(screen).toHavePathname('/recipe/r-gnocchi'));
+    expect(alert).not.toHaveBeenCalled();
+    expect(useDrafts.getState().drafts).toEqual([]);
+  });
+
+  it('asks before throwing changes away', async () => {
+    const answer = asks();
+    await edit();
+    await fireEvent.changeText(screen.getByLabelText('Title'), 'Other');
+    await answer('Keep editing');
+    expect(screen.getByLabelText('Title')).toHaveDisplayValue('Other');
+    await answer('Discard');
+    await waitFor(() => expect(screen).toHavePathname('/recipe/r-gnocchi'));
+    expect(posted().title).toBe('Pork belly egg biscuit');
+  });
+
+  it('saves from the ✕, unless something is missing', async () => {
+    const answer = asks();
+    await edit();
+    await fireEvent.changeText(screen.getByLabelText('Title'), ' ');
+    await answer('Save');
+    expect(screen.getByText('Add a title first')).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText('Title'), 'Other');
+    await answer('Save');
+    await waitFor(() => expect(posted().title).toBe('Other'));
+  });
+
+  it('keeps your changes when saving fails', async () => {
+    jest.spyOn(source, 'saveRecipe').mockRejectedValue(new Error('offline'));
+    await edit();
+    await fireEvent.changeText(screen.getByLabelText('Title'), 'Other');
+    await press('Save');
+    expect(
+      await screen.findByText('Couldn’t save. Check your connection and try again.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText('Title')).toHaveDisplayValue('Other');
+  });
+
+  it('asks about amounts that are still guesses', async () => {
+    posted().chapters[1].ingredients = [oil];
+    await edit();
+    expect(screen.getByText('1 ingredient to check')).toBeOnTheScreen();
+    await press('Save');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Save without amounts' }));
+    await waitFor(() =>
+      expect(posted().chapters[1].ingredients).toEqual([{ qty: null, unit: '', name: 'oil' }]),
+    );
+  });
+
+  it('never opens someone else’s', async () => {
+    await renderRoutes(routes, '/');
+    await act(() => router.push('/create/overview?edit=r-salmon'));
+    await waitFor(() => expect(screen).toHavePathname('/'));
+    expect(useDraft.getState().clip).toBeNull();
   });
 });

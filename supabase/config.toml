@@ -59,3 +59,7 @@ verify_jwt = false
 [functions.rework]
 # @supabase/server checks the user's session itself.
 verify_jwt = false
+
+[functions.safety]
+# @supabase/server checks the user's session itself.
+verify_jwt = false

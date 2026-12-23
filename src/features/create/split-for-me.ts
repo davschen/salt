@@ -68,14 +68,14 @@ export const heardIn = ({ uri, duration }: { uri: string; duration: number }): P
       ? Promise.resolve([])
       : voiceIn(uri, duration);
 
-const plain = ({ qty, unit, name, guess }: StepLine): StepLine => ({
+export const plain = ({ qty, unit, name, guess }: StepLine): StepLine => ({
   ...{ qty, unit, name },
   ...(guess && { guess }),
 });
 /** How long the voiceover may keep you waiting after the pictures. */
 const LATE = 10_000;
 /** `late` once it has taken too long. */
-const inTime = <T>(answer: Promise<T>, late: T) =>
+export const inTime = <T>(answer: Promise<T>, late: T) =>
   Promise.race([answer, new Promise<T>((next) => setTimeout(() => next(late), LATE))]);
 
 /** The split that's running. Another one, for the steps you pasted, takes over from it. */

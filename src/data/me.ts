@@ -37,6 +37,12 @@ type MeState = {
   ending: Record<string, string>;
   /** Stripe can pay you out, so you can publish paid recipes. */
   payoutsReady: boolean;
+  /** You run salt: you see what's reported. The database decides, not the app. */
+  owner: boolean;
+  /** Salt suspended your account: nobody sees what you posted, and you can't post. */
+  suspended: boolean;
+  /** People you've blocked, newest first: neither of you sees the other. */
+  blocked: { id: string; name: string }[];
   /** Your meal calendar: recipes on days, and in Anytime (no day). */
   calendar: CalendarEntry[];
 };
@@ -45,6 +51,13 @@ type MeActions = {
   toggle: (list: Lists, id: string) => void;
   subscribe: (creatorId: string, plan?: 'month' | 'year') => Promise<void>;
   unsubscribe: (creatorId: string) => Promise<void>;
+  /**
+   * Hides you from each other everywhere, and cancels what either of you pays the other, at once
+   * and without a refund. Throws, with nothing blocked, if that fails.
+   */
+  block: (person: { id: string; name: string }) => Promise<void>;
+  /** Brings them back; not a subscription that ended with the block. */
+  unblock: (id: string) => Promise<void>;
   /** Emails a sign-in code. The name is used only when the account is new. */
   sendCode: (email: string, name: string) => Promise<void>;
   verifyCode: (email: string, code: string, name: string) => Promise<void>;
@@ -101,6 +114,9 @@ const signedOut = {
   linked: {},
   ending: {},
   payoutsReady: false,
+  owner: false,
+  suspended: false,
+  blocked: [],
   calendar: [],
 };
 
@@ -140,6 +156,9 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   linked: {},
   ending: {},
   payoutsReady: false,
+  owner: !live,
+  suspended: false,
+  blocked: [],
   calendar: live ? [] : sampleCalendar(),
   toggle: (list, id) => {
     const before = get()[list];
@@ -249,6 +268,31 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       return;
     }
     set({ subscriptions: get().subscriptions.filter((x) => x !== id) });
+  },
+  block: async ({ id, name }) => {
+    if (live) await call('safety', 'POST', { block: id });
+    const without = (list: string[]) => list.filter((x) => x !== id);
+    set((me) => ({
+      blocked: [{ id, name }, ...me.blocked.filter((b) => b.id !== id)],
+      subscriptions: without(me.subscriptions),
+      following: without(me.following),
+    }));
+    // What's saved on the phone goes too, not only what the server would leave out.
+    queryClient.removeQueries({ type: 'inactive' });
+    await queryClient.invalidateQueries();
+  },
+  unblock: async (id) => {
+    const before = get().blocked;
+    set({ blocked: before.filter((b) => b.id !== id) });
+    if (live) {
+      const row = { blocker_id: get().id, blocked_id: id };
+      const { error } = await db().from('blocks').delete().match(row);
+      if (error) {
+        set({ blocked: before });
+        throw error;
+      }
+    }
+    void queryClient.invalidateQueries();
   },
   sendCode: async (email, name) => {
     if (!live) return;
@@ -367,7 +411,7 @@ export async function loadMe(userId: string | null) {
     ((
       await db().from(table).select(key).eq(owner, userId).order('created_at', { ascending: false })
     ).data ?? []) as unknown as Record<string, string>[];
-  const [profile, liked, following, subscriptions, calendar, before, prefs, links] =
+  const [profile, liked, following, subscriptions, calendar, before, prefs, links, safety] =
     await Promise.all([
       db().from('profiles').select('name,payouts_ready').eq('id', userId).maybeSingle(),
       ids('likes', 'recipe_id', 'user_id'),
@@ -388,6 +432,7 @@ export async function loadMe(userId: string | null) {
         .eq('person_id', userId)
         .eq('new_recipes', false),
       db().rpc('my_linked_memberships'),
+      db().rpc('my_safety'),
     ]);
   const entries = (calendar.data ?? []) as {
     id: string;
@@ -408,6 +453,9 @@ export async function loadMe(userId: string | null) {
     signedIn: true,
     name: me?.name ?? '',
     payoutsReady: me?.payouts_ready ?? false,
+    ...((safety.data as Pick<MeState, 'owner' | 'suspended' | 'blocked'> | null) ?? {
+      ...{ owner: false, suspended: false, blocked: [] },
+    }),
     liked: liked.map((r) => r.recipe_id),
     following: following.map((r) => r.creator_id),
     subscriptions: subs.map((r) => r.creator_id),

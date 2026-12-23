@@ -69,7 +69,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Recipe: swipe through the feed | in progress | first pass, owner to review: full-screen player is a vertical pager of your feed (swipe up for the next, only the visible one plays); swipe left opens the creator's page; swipe right anywhere goes back (system gesture, follows your finger) |
 | Home: section headlines | in progress | owner's design, first pass to review: in-feed head (claw over title over line) hands off to a pinned banner (claw left of title) with the claw animation; next section pushes it away |
 | Comments: delete your own | in progress | first pass, owner to review: ⋯ on your own comments → Delete (confirm). No editing |
-| Recipe: edit and delete your own | in progress | first pass, owner to review: ⋯ on your own recipe → edit title/description, delete (confirm; removes the Mux video). Chapter editing not yet |
+| Recipe: edit and delete your own | in progress | second pass, owner to review: ⋯ on your own recipe → Edit opens the new-recipe screen filled in (everything but the video can change), with Save; delete (confirm; removes the Mux video) |
 | Recipe: ingredients and steps sheet | done | done (moved 2026-12-19 from the player to cook mode: "Full recipe" in cook's top bar; tapping a step goes to it. The player shows the video credit under the creator) |
 | Sign-up wall and paywall | done | done |
 | Creator page | done | done |
@@ -113,7 +113,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Automatic check that paid recipes stay locked | not started: `docs/tasks/backend.md` Task 7 |
 | Creator tools (handoff doc 2026-12-20, 6 tasks) | in progress: Task 1 done, owner to review (Earnings: monthly price editor $1–$100, yearly shown at 8×, free trial None / 7 / 14 days; Subscribe page trial copy and "Start free trial"; checkout adds `trial_period_days`; one trial per fan and creator via `past_subscriptions`). Sandbox checkout with a trial still to try from the app. Task 2 done, owner to review (founding fee: `profiles.fee_percent`/`fee_until`, owner-only `private.make_founding`, checkout uses the effective fee, daily `fee-reset` moves expired founders' Stripe subscriptions to 10%, Earnings line and Profile badge). Task 3 done, owner to review (`subscribers` server function: the caller's own subscribers with emails, `?format=csv`; Profile row "Your subscribers" for creators who have posted; `/subscribers` page with count, list and Export as CSV to the share sheet; privacy draft sentence). Task 4 done, owner to review (`notify` emails a new recipe once to subscribers who haven't opted out, logs instead of sending until `RESEND_API_KEY` is set; signed `unsubscribe` link; "Email this to my subscribers" toggle above Publish; `/emails` page with per-creator switches and the creator default). Owner step: set `RESEND_API_KEY` (and later a salt sender domain). Task 5 done, owner to review (Substack paying-fan import: `linked_memberships` + `substack_bridges`, paid access via `private.linked_to` in `can_watch` (calendar rule included), `import-substack` function, `/import` page, "Member via Substack" on the creator page). Next: Task 6, subscriber sources and cancellations |
 | Web pages for SEO | not started |
-| Moderation basics (reports, takedown) | not started |
+| Moderation basics (reports, blocking, takedown) | in progress: mock approved 2026-12-23, screens wait for the data layer (https://claude.ai/artifact/Vzoxmu7hR7uwfcx5pFQphR) |
 
 ## Launch
 | Item | Status |

@@ -181,3 +181,27 @@ test('create: closing saves a draft, shown in Profile', async ({ page }, info) =
   await tile.click();
   await expect(page.getByLabel('Title')).toHaveValue('No-water keema curry');
 });
+
+test('edit: a posted recipe on the same screen', async ({ page }, info) => {
+  const errors = await pick(page);
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await page.getByRole('button', { name: 'Use them' }).click();
+  await expect(page.getByText('Uploading…')).toBeHidden({ timeout: 20_000 });
+  await page.getByText('No-water keema curry').first().click();
+  // Home has a ⋯ too, until the player has covered it.
+  await expect(page.getByRole('slider', { name: 'Chapters' })).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.getByRole('button', { name: 'Recipe options' }).last().click();
+  await page.waitForTimeout(400);
+  await check(page, info, 'edit-menu', errors, { background: false });
+  await page.getByText('Edit', { exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+  await page.waitForTimeout(700);
+  await check(page, info, 'edit-overview', errors, { background: false });
+  await page.getByLabel('Title').fill('Keema curry, no water');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Changes saved')).toBeVisible();
+  await expect(page.getByLabel('Title')).toBeHidden();
+  await page.waitForTimeout(700);
+  await check(page, info, 'edit-saved', errors, { background: false });
+});

@@ -1,6 +1,6 @@
 import { addToCalendar, useOnCalendar } from '@/lib/calendar-flow';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import { VideoView } from 'expo-video';
 import { Heart, Lock, MessageCircle, Pencil, Play, Send, Trash2 } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -43,7 +43,6 @@ import {
 
 import { CommentsSheet } from './comments-sheet';
 import { Credit } from './credit';
-import { EditRecipeSheet } from './edit-recipe-sheet';
 import { RailAction } from './rail-action';
 
 /**
@@ -80,7 +79,7 @@ export function Player({
     borrow: handed?.player,
   });
   const scrim = useCSSVariable('--color-scrim') as string;
-  const [sheet, setSheet] = useState<'comments' | 'edit' | null>(null);
+  const [sheet, setSheet] = useState<'comments' | null>(null);
   const remove = useDeleteRecipe();
   const mine = Boolean(me.id) && recipe.creator.id === me.id;
   const [barWidth, setBarWidth] = useState(1);
@@ -151,14 +150,15 @@ export function Player({
     clip.seek(locked ? Math.min(t, paidFrom - 0.1) : t);
     setSheet(null);
   };
-  // Cook mode covers this screen: the video stops underneath, and carries on when you're back.
+  // Cook mode (and editing) covers this screen: the video stops underneath, and carries on when you're back.
   // (A ref: setting it must not count as a change while this screen still has focus.)
   const resume = useRef(false);
-  const startCooking = () => {
+  const cover = (href: Href) => {
     resume.current = clip.playing;
     clip.pause();
-    router.push(`/cook/${recipe.id}`);
+    router.push(href);
   };
+  const startCooking = () => cover(`/cook/${recipe.id}`);
   const { play } = clip;
   useFocusEffect(
     useCallback(() => {
@@ -378,8 +378,8 @@ export function Player({
                           {
                             icon: Pencil,
                             symbol: 'pencil',
-                            label: 'Edit details',
-                            onPress: () => setSheet('edit'),
+                            label: 'Edit',
+                            onPress: () => cover(`/create/overview?edit=${recipe.id}`),
                           },
                           {
                             icon: Trash2,
@@ -426,9 +426,6 @@ export function Player({
       </OnVideo>
 
       {/* Sheets follow the app theme, so they sit outside OnVideo. */}
-      {mine ? (
-        <EditRecipeSheet recipe={recipe} open={sheet === 'edit'} onClose={() => setSheet(null)} />
-      ) : null}
       {preview ? null : (
         <CommentsSheet
           recipeId={recipe.id}

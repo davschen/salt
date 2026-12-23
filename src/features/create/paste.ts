@@ -1,11 +1,14 @@
-import { errorText, logEvent, readRecipe, type Ingredient } from '@/data';
+import { errorText, logEvent, placeIngredients, readRecipe } from '@/data';
 import { newStep, placed, type Step, type StepLine } from '@/lib/steps';
+import { toast } from '@/ui';
 
 import { meant, useDraft } from './draft-store';
-import { splitForMe } from './split-for-me';
+import { heardIn, inTime, plain, splitForMe } from './split-for-me';
 import { steady } from './steady';
 
 export type Pasted = {
+  /** As it was written. */
+  text: string;
   title: string;
   description: string;
   serves: number | null;
@@ -14,17 +17,12 @@ export type Pasted = {
   leftover: StepLine[];
 };
 
-const words = (name: string): string[] => name.toLowerCase().match(/\p{L}{3,}/gu) ?? [];
-/** "All-purpose flour" is what a step calls "flour". */
-const alike = (a: Ingredient, b: Ingredient) =>
-  words(a.name).some((w) => words(b.name).includes(w));
-
 /** Reads a written recipe; or says, in words for its creator, why it couldn't. */
 export async function readPasted(text: string): Promise<Pasted | string> {
   let pasted: Pasted;
   let end = 'failed';
   const read = () => {
-    pasted = { title: '', description: '', serves: null, steps: [], leftover: [] };
+    pasted = { text, title: '', description: '', serves: null, steps: [], leftover: [] };
     end = 'failed';
     return readRecipe(
       text,
@@ -63,11 +61,68 @@ const about = ({ title, description, serves }: Pasted) => {
   };
 };
 
-/** Splits the video again by the steps you wrote. What was there makes way for them. */
-export function withSteps(pasted: Pasted) {
-  const { steps, leftover } = pasted;
+type At = { text: string; ingredients: StepLine[]; yours?: boolean };
+/** Where each ingredient goes, seeing it all at once; null when that can't be had. */
+async function places(pasted: Pasted, steps: At[], seen: At[] = []) {
+  const { clip } = useDraft.getState();
+  const began = Date.now();
+  const bare = ({ text, ingredients, yours }: At) => ({
+    ...{ text, ingredients: ingredients.map(plain) },
+    ...(yours && { yours }),
+  });
+  try {
+    const cues = clip?.uri ? await inTime(heardIn({ ...clip, uri: clip.uri }), []) : [];
+    const answer = await steady(() =>
+      placeIngredients({
+        ...{ recipe: pasted.text, steps: steps.map(bare), seen: seen.map(bare), cues },
+        ingredients: [...pasted.steps.flatMap((s) => s.ingredients), ...pasted.leftover].map(plain),
+      }),
+    );
+    const count = answer.steps.reduce((n, s) => n + (s?.length ?? 0), 0);
+    logEvent('info', 'recipe', `placed ${count}, left ${answer.leftover.length}`, {
+      ms: Date.now() - began,
+    });
+    return answer;
+  } catch (e) {
+    logEvent('error', 'recipe', `places: ${errorText(e)}`, { ms: Date.now() - began });
+    return null;
+  }
+}
+
+/** The steps Salt found, without the intro. */
+const cooking = () => {
+  const { steps, intro } = useDraft.getState();
+  return intro ? placed(steps).slice(1) : placed(steps);
+};
+
+/**
+ * Splits the video again by the steps you wrote, each with its ingredients. What was there makes
+ * way for them.
+ */
+export async function withSteps(pasted: Pasted) {
+  const { clip } = useDraft.getState();
+  const own = pasted.steps.map((s) => ({ text: s.text, ingredients: [] }));
+  const over = splitIsOver();
+  let put = await places(pasted, own, over ? cooking() : []);
+  // How much goes in when can only be seen: worth waiting for what Salt sees.
+  if (put?.open && !over) {
+    await splitOver();
+    put = (await places(pasted, own, cooking())) ?? put;
+  }
+  if (useDraft.getState().clip !== clip) return;
+  // Where reading it had put them is a fair start.
+  if (!put) toast('We couldn’t check your ingredients. See that each is on the right step.');
+  const steps = pasted.steps.map((s, i) => ({
+    text: s.text,
+    ingredients: put ? (put.steps[i] ?? []).map(meant) : s.ingredients,
+  }));
   useDraft.setState((d) => ({
-    ...{ ...about(pasted), leftover, auto: 'waiting' },
+    ...about(pasted),
+    ...{
+      leftover: put ? put.leftover.map(meant) : pasted.leftover,
+      auto: 'waiting',
+      matching: false,
+    },
     // Your recipe's own name and words, which Salt's mustn't replace.
     titled: d.titled || Boolean(pasted.title),
     described: d.described || Boolean(pasted.description),
@@ -77,45 +132,39 @@ export function withSteps(pasted: Pasted) {
 }
 
 /**
- * Puts your ingredients in place of Salt's guesses, each on the step that uses it; the steps, and
+ * Puts your ingredients in place of Salt's guesses, each on the steps that use it; the steps, and
  * whatever you changed yourself, stay. Those that fit no step are left over, to be asked about.
+ * Says what went wrong, or ''.
  */
-export function withAmounts(pasted: Pasted) {
-  const d = useDraft.getState();
-  const there = placed(d.steps);
-  const cooking = d.intro ? there.slice(1) : there;
-  const yours = cooking.filter((s) => s.touched).flatMap((s) => s.ingredients);
-  const rest = [...pasted.steps.flatMap((s) => s.ingredients), ...pasted.leftover].filter(
-    (i) => !yours.some((had) => alike(i, had)),
+export async function withAmounts(pasted: Pasted): Promise<string> {
+  const were = cooking();
+  const put = await places(
+    pasted,
+    were.map((s) => ({ text: s.text, ingredients: s.ingredients, yours: s.touched })),
   );
-  const take = (fits: (i: StepLine) => boolean) => {
-    const some = rest.filter(fits);
-    some.forEach((i) => rest.splice(rest.indexOf(i), 1));
-    return some;
-  };
-  const free = cooking.filter((s) => !s.touched);
-  // Where Salt saw it go in; failing that, where the step's words mention it.
-  const seen = new Map(
-    free.map((s) => [s.id, take((i) => s.ingredients.some((had) => alike(i, had)))]),
-  );
-  const fill = (s: Step): Step => {
-    const mine = seen.get(s.id);
-    if (!mine) return s;
-    const named = take(
-      (i) => cooking.length === 1 || words(i.name).some((w) => words(s.text).includes(w)),
-    );
-    return { ...s, ingredients: [...mine, ...named], says: undefined };
-  };
-  useDraft.setState({ ...about(pasted), steps: d.steps.map(fill), leftover: rest });
+  if (!put) return 'We couldn’t match your ingredients to the steps. Try again in a moment.';
+  useDraft.setState((d) => {
+    const leftover = [...put.leftover];
+    const steps = d.steps.map((s): Step => {
+      const mine = put.steps[were.findIndex((w) => w.id === s.id)];
+      if (!mine) return s;
+      if (!s.touched) return { ...s, ingredients: mine.map(meant), says: undefined };
+      // You changed it meanwhile: you'll be asked where these go.
+      leftover.push(...mine);
+      return s;
+    });
+    return { ...about(pasted), steps, leftover: leftover.map(meant) };
+  });
+  return '';
 }
 
+const splitIsOver = () => !['waiting', 'working'].includes(useDraft.getState().auto);
 /** Once Salt's own split is over, however it went. */
 const splitOver = () =>
   new Promise<void>((resolve) => {
-    const over = () => !['waiting', 'working'].includes(useDraft.getState().auto);
-    if (over()) return resolve();
+    if (splitIsOver()) return resolve();
     const stop = useDraft.subscribe(() => {
-      if (!over()) return;
+      if (!splitIsOver()) return;
       stop();
       resolve();
     });
@@ -137,14 +186,14 @@ export async function matchRecipe(raw: string): Promise<string> {
   }
   if (pasted.steps.length) {
     void withSteps(pasted);
-    useDraft.setState({ matching: false });
     return '';
   }
   await splitOver();
   if (useDraft.getState().clip !== clip) return '';
-  withAmounts(pasted);
-  useDraft.setState({ matching: false });
-  return '';
+  const wrong = await withAmounts(pasted);
+  if (useDraft.getState().clip !== clip) return '';
+  useDraft.setState({ matching: false, ...(wrong && { asked: false }) });
+  return wrong;
 }
 
 /** Skip: Salt's own steps, which it has been finding since you picked the video. */

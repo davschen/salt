@@ -123,3 +123,21 @@ its salting starts at about 7.5, not 2; soup's first step starts at 4.25, not 2.
 intro either. The test uses corrected steps (`scripts/split/truth.json`); the app's demos are unchanged.
 
 **Time on a real phone to read the frames:** the app logs it to `client_logs` (area `split`).
+
+## Pasted ingredients on the right steps (2026-12-23)
+
+`scripts/split/score_place.ts` on 13 pasted recipes (`place_cases.ts`), 5 rounds. Nine are lists with no steps, six of
+them on Salt's own steps for our test videos; four are recipes with their own steps. Marked by hand.
+
+| | Before: shared words, or where reading put it | One question to DeepSeek |
+|---|---|---|
+| A list with no steps, on the right step | 310 of 450 (69%) | 450 of 450 |
+| A full recipe, on the right step | 165 of 170 (97%) | 170 of 170 |
+| Divided amounts right | 15 of 45 | 45 of 45 |
+| Seconds, middle and slowest | none | 0.9 and 1.4 |
+
+- What helped: the recipe's own headings outrank what was seen; "listed on more than one line" is divided already; writing
+  the sum out ("400 g: half is 200, then 100, leaves 100"); and doing the proportions in code, from the amounts Salt saw.
+- Letting it think first got the same marks and took 6 to 9 seconds.
+- The rules were tuned on these same recipes, so new ones will do a little worse.
+- "White pepper" in the chicken video isn't scored: the recipe says marinade, but the cook also sprinkles it at the end.

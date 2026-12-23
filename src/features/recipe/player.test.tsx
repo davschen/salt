@@ -337,27 +337,13 @@ describe('Your own recipe', () => {
     expect(screen.queryByRole('button', { name: 'Recipe options' })).toBeNull();
   });
 
-  it('edits the title and description', async () => {
+  it('opens on the new-recipe screen from Edit', async () => {
     await asTheo();
-    await renderRoutes(routes, '/recipe/r-gnocchi');
-    await screen.findByText('Pork belly egg biscuit');
-    await fireEvent.press(screen.getByRole('button', { name: 'Recipe options' }));
-    await fireEvent.press(screen.getByRole('menuitem', { name: 'Edit details' }));
-    await fireEvent.changeText(screen.getByLabelText('Title'), 'Breakfast biscuit');
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Save' }).at(-1)!);
-    expect(await screen.findByText('Breakfast biscuit')).toBeOnTheScreen();
-    expect(SAMPLE_RECIPES.find((r) => r.id === 'r-gnocchi')?.title).toBe('Breakfast biscuit');
-  });
-
-  it('won’t save an empty title', async () => {
-    await asTheo();
-    await renderRoutes(routes, '/recipe/r-gnocchi');
-    await screen.findByText('Pork belly egg biscuit');
-    await fireEvent.press(screen.getByRole('button', { name: 'Recipe options' }));
-    await fireEvent.press(screen.getByRole('menuitem', { name: 'Edit details' }));
-    await fireEvent.changeText(screen.getByLabelText('Title'), '  ');
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Save' }).at(-1)!);
-    expect(screen.getByText('Add a title first')).toBeOnTheScreen();
+    await renderRoutes({ ...routes, 'create/overview': () => null }, '/recipe/r-gnocchi');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Recipe options' }));
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Edit' }));
+    expect(screen).toHavePathname('/create/overview');
+    expect(screen).toHaveSearchParams({ edit: 'r-gnocchi' });
   });
 
   it('deletes the recipe after you confirm', async () => {

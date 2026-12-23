@@ -176,7 +176,8 @@ Deno.serve(async (req) => {
       const ids: string[] = Array.isArray(body.ids) ? body.ids.slice(0, 100) : [];
       if (!ids.length) return json({});
       const [{ data: rows }, { data: full }] = await Promise.all([
-        admin.from('recipes').select('id,duration,mux_playback_id').in('id', ids),
+        // As the caller: what's hidden from them has no preview either.
+        asCaller.from('recipes').select('id,duration,mux_playback_id').in('id', ids),
         asCaller.rpc('watchable', { ids }),
       ]);
       const open = new Set((full ?? []) as string[]);
@@ -203,16 +204,18 @@ Deno.serve(async (req) => {
     // signed, so a still can't be turned into another moment of a paid video.
     if (body.action === 'stills') {
       const id = String(body.id);
-      const [{ data: r }, { data: full }] = await Promise.all([
+      const [{ data: r }, { data: seen }, { data: full }] = await Promise.all([
+        // Every step's start, also those the caller can't read: an intro's still is from inside it.
         admin
           .from('recipes')
           .select('intro,duration,mux_playback_id,chapters(position,start)')
           .eq('id', id)
           .maybeSingle(),
+        asCaller.from('recipes').select('id').eq('id', id).maybeSingle(),
         asCaller.rpc('watchable', { ids: [id] }),
       ]);
       const pid = r?.mux_playback_id;
-      if (!r || !pid) return json({});
+      if (!r || !seen || !pid) return json({});
       const open = ((full ?? []) as string[]).includes(id);
       const chapters = [...r.chapters].sort((a, b) => a.position - b.position);
       const out: Record<number, string> = {};

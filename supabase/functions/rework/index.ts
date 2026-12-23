@@ -1,11 +1,13 @@
 // Writes a step of a new recipe again (_shared/rework.ts).
 // POST { merge: [text, text] } → { text }, '' if it's better left as it was
+// POST { place: Placing } → { placed }: a pasted recipe's ingredients on the steps; null if it can't
 // POST { split: { frames, cues, from, at, to, text, ingredients } } → { halves }, null likewise
 // Nothing the creator wrote or said is logged.
 import { withSupabase } from 'npm:@supabase/server';
 
 import { askAI, hasAI } from '../_shared/ai.ts';
 import { cleanList } from '../_shared/read-recipe.ts';
+import { placeIngredients, placingFrom } from '../_shared/place.ts';
 import { mergeWords, splitWords } from '../_shared/rework.ts';
 import type { Cue, Frame } from '../_shared/split-video.ts';
 
@@ -21,7 +23,7 @@ export default {
     if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
     if (!ctx.userClaims?.id) return json({ error: 'Sign in first' }, 401);
     if (!hasAI()) return json({ error: 'Not available' }, 503);
-    const { merge, split } = await req.json().catch(() => ({}));
+    const { merge, split, place } = await req.json().catch(() => ({}));
     const began = Date.now();
     try {
       if (merge) {
@@ -31,6 +33,14 @@ export default {
         const text = await mergeWords(texts, askAI);
         console.log('merge', Boolean(text), Date.now() - began);
         return json({ text });
+      }
+      if (place) {
+        const placing = placingFrom(place);
+        if (!placing) return json({ error: 'Send steps and ingredients' }, 400);
+        const placed = await placeIngredients(placing, askAI);
+        const { length } = placing.ingredients;
+        console.log('place', length, Boolean(placed), Date.now() - began);
+        return json({ placed, count: length });
       }
       const { from, at, to } = split ?? {};
       if (!isNumber(from) || !isNumber(at) || !isNumber(to) || !(from < at && at < to))

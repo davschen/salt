@@ -56,11 +56,17 @@ export default {
       .select('id,name,price_cents,trial_days,fee_percent,fee_until,payouts_ready,demo')
       .eq('id', creatorId)
       .maybeSingle();
+    // As the fan sees it: a creator who's blocked or suspended isn't there.
+    const { data: seen } = await ctx.supabase
+      .from('profiles')
+      .select('id')
+      .eq('id', creatorId)
+      .maybeSingle();
     const { count } = await db
       .from('recipes')
       .select('id', { count: 'exact', head: true })
       .match({ creator_id: creatorId, access: 'paid' });
-    if (!creator || !count)
+    if (!creator || !seen || !count)
       return json({ error: 'This creator has nothing to subscribe to yet' }, 400);
 
     if (!stripe) {

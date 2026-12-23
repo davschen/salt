@@ -79,6 +79,8 @@ export type Recipe = {
   media: Media;
   /** Who made the video, when it isn't the creator's own (licensed demo clips). */
   credit?: string;
+  /** Salt took it down, and why: only its creator still sees it. */
+  takenDown?: string;
 };
 
 /** Someone who finished the recipe in cook mode; some post a photo of what they made. */
@@ -107,6 +109,29 @@ export type CalendarEntry = {
   readyAt?: string | null;
   createdAt: string;
 };
+
+/** What can be reported. */
+export type ReportKind = 'recipe' | 'comment' | 'person';
+export type NewReport = { kind: ReportKind; id: string; reason: string; note: string };
+/** A reported thing with all its reports, as only salt's owner sees it. */
+export type Reported = {
+  kind: ReportKind;
+  id: string;
+  /** The recipe's title, the comment's words, or the person's name. */
+  title: string;
+  by: { id: string; name: string };
+  /** The recipe to open: itself, or the one the comment is on. */
+  recipeId?: string;
+  poster?: string;
+  /** The newest report. */
+  at: string;
+  reports: { reason: string; by: string; note: string; at: string }[];
+};
+/** `keep` closes its reports; `takeDown` hides it too (a person: suspends them). */
+export type Settle = { kind: ReportKind; id: string; action: 'keep' | 'takeDown' | 'undo' };
+
+/** Some recipes, newest first. `next` gets the ones after them; null: that's all. */
+export type Page = { recipes: Recipe[]; next: string | null };
 
 export type SearchResults = { recipes: Recipe[]; creators: Creator[] };
 

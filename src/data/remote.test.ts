@@ -23,6 +23,7 @@ jest.mock('./backend', () => {
     'order',
     'limit',
     'match',
+    'or',
     'insert',
     'delete',
     'upsert',
@@ -160,10 +161,10 @@ beforeEach(() => {
 
 describe('getFeed', () => {
   it('splits picks and latest and maps snake_case rows', async () => {
-    fake.state.query = rows(
-      row({ id: 'a', pick: true, likes_count: 5, cooks_count: 2 }),
-      row({ id: 'b', pick: false }),
-    );
+    fake.state.byTable.recipes = [
+      rows(row({ id: 'a', pick: true, likes_count: 5, cooks_count: 2 })),
+      rows(row({ id: 'b', pick: false })),
+    ];
     const feed = await getFeed();
     expect(feed.picks.map((r) => r.id)).toEqual(['a']);
     expect(feed.latest.map((r) => r.id)).toEqual(['b']);
@@ -174,6 +175,26 @@ describe('getFeed', () => {
     expect(recipe.likes).toBe(5);
     expect(recipe.cookCount).toBe(2);
     expect(recipe.postedAt).toBe('2026-01-01T00:00:00Z');
+  });
+});
+
+describe('pages', () => {
+  const many = (n: number) =>
+    rows(...Array.from({ length: n }, (_, i) => row({ id: `r${i}`, mux_playback_id: null })));
+
+  it('says where the next one starts, counting recipes that aren’t shown', async () => {
+    fake.state.byTable.recipes = [many(0), many(20)];
+    const first = await getFeed();
+    expect(first.recipes).toEqual([]);
+    expect(first.next).toBe('2026-01-01T00:00:00Z|r19');
+    fake.state.byTable.recipes = [many(3)];
+    fake.calls.length = 0;
+    expect((await getFeed(first.next)).next).toBeNull();
+    expect(fake.calls.find((c) => c.method === 'or')?.args).toEqual([
+      'posted_at.lt."2026-01-01T00:00:00Z",and(posted_at.eq."2026-01-01T00:00:00Z",id.lt.r19)',
+    ]);
+    // Picks came with the first.
+    expect(fake.calls.filter((c) => c.method === 'from')).toHaveLength(1);
   });
 });
 
@@ -242,12 +263,12 @@ describe('getRecipes', () => {
 
 describe('search', () => {
   it('returns empty results without any call for a blank query', async () => {
-    expect(await search('')).toEqual({ recipes: [], creators: [] });
+    expect(await search('')).toEqual({ recipes: [], creators: [], next: null });
     expect(fake.calls.length).toBe(0);
   });
 
   it('calls rpc and only lists people who have recipes', async () => {
-    fake.state.rpc = { data: ['r1', 'r2'], error: null };
+    fake.state.rpc = { data: ['r2', 'r1'], error: null };
     fake.state.byTable = {
       profiles: [
         {
@@ -259,7 +280,6 @@ describe('search', () => {
         },
       ],
       recipes: [
-        { data: [{ creator_id: 'c1' }], error: null },
         {
           data: [
             row({ id: 'r1', posted_at: '2026-01-01T00:00:00Z' }),
@@ -267,6 +287,7 @@ describe('search', () => {
           ],
           error: null,
         },
+        { data: [{ creator_id: 'c1' }], error: null },
       ],
     };
     const results = await search(' miso ');

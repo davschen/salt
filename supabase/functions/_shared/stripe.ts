@@ -107,7 +107,14 @@ export async function syncSubscription(s: Stripe, db: SupabaseClient, id: string
   const fan = sub.metadata.fan_id;
   const creator = sub.metadata.creator_id;
   if (!fan || !creator) return;
-  if (!KEEPS_ACCESS.has(sub.status)) {
+  // Blocked while they were paying (the checkout was still open): it ends here.
+  const { count: blocked } = await db
+    .from('blocks')
+    .select('blocker_id', { count: 'exact', head: true })
+    .in('blocker_id', [fan, creator])
+    .in('blocked_id', [fan, creator]);
+  if (blocked && KEEPS_ACCESS.has(sub.status)) await s.subscriptions.cancel(id);
+  if (blocked || !KEEPS_ACCESS.has(sub.status)) {
     await db.from('subscriptions').delete().eq('stripe_subscription_id', sub.id);
     return;
   }
