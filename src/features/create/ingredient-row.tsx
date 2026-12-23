@@ -14,6 +14,8 @@ import {
 import type { StepLine } from '@/lib/steps';
 import { Button, Divider, haptic, Icon, IconButton, IngredientLine, Text } from '@/ui';
 
+import { writing } from './writing';
+
 /** The units to offer when a line's number can't stand alone ("2 pasta"), else null. */
 const asks = (line: StepLine) => (line.counted ? null : unitsFor(line));
 /** Whether it still needs an answer before it reads right. */
@@ -210,36 +212,47 @@ function LineField({
   const reveal = useRef(onReveal);
   useEffect(() => {
     if (box.current) reveal.current(box.current);
+    // It opens with the cursor in it, which isn't always told. However it closes (tapped elsewhere,
+    // ✓, or the next one opening), it's over.
+    writing.onFocus();
+    return writing.onBlur;
   }, []);
   return (
-    <View
-      ref={box}
-      className="-mx-3 min-h-14 flex-row items-center gap-2 rounded-md bg-secondary pr-2 pl-3">
-      <TextInput
-        // Several lines only so that a pasted list arrives as lines; return is done.
-        multiline
-        submitBehavior="submit"
-        returnKeyType="done"
-        autoFocus
-        value={typed}
-        onChangeText={setTyped}
-        onSubmitEditing={() => end(onDone)}
-        onBlur={() => end(onLeave)}
-        accessibilityLabel={label}
-        placeholder={placeholder}
-        placeholderTextColor={subtle}
-        className="web:field-sizing-content flex-1 py-2.5 font-body text-body text-text"
+    <View ref={box}>
+      {/* The row itself, only a little darker, from edge to edge of the screen: under the step's
+          picture, and nothing moves. 24 and 5: the picture and margins either side of the list. */}
+      <View
+        pointerEvents="none"
+        className="absolute inset-y-0 -right-5 -left-24 bg-background-subtle"
       />
-      {add ? (
-        <Button size="sm" label="Add" onPress={() => end(onDone)} />
-      ) : (
-        <IconButton
-          icon={Check}
-          label="Looks right"
-          variant="primary"
-          onPress={() => end(onDone)}
+      <Divider strength="subtle" />
+      <View className="min-h-11 flex-row items-center gap-3">
+        <TextInput
+          // Several lines only so that a pasted list arrives as lines; return is done.
+          multiline
+          submitBehavior="submit"
+          returnKeyType="done"
+          autoFocus
+          value={typed}
+          onChangeText={setTyped}
+          onSubmitEditing={() => end(onDone)}
+          onBlur={() => end(onLeave)}
+          accessibilityLabel={label}
+          placeholder={placeholder}
+          placeholderTextColor={subtle}
+          className="web:field-sizing-content flex-1 py-2 font-body text-body text-text"
         />
-      )}
+        {add ? (
+          <Button size="sm" variant="secondary" label="Add" onPress={() => end(onDone)} />
+        ) : (
+          <IconButton
+            icon={Check}
+            label="Looks right"
+            variant="secondary"
+            onPress={() => end(onDone)}
+          />
+        )}
+      </View>
     </View>
   );
 }

@@ -68,6 +68,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
+- Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll until the small title shows.
 - Try (frontend): reporting and blocking. ⋯ on someone else's recipe, comment or page; Profile has Blocked people and, only for you, Reports.
 - Veto (backend): suspending a creator pauses what their subscribers pay until it's undone.
 
@@ -88,6 +89,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-23 (Claude, frontend): The owner's five fixes on the new-recipe screen. Preview and Publish go while any text is edited (`create/writing.ts`: a field says so, with 150 ms between two fields, and the keyboard hiding ends it). An ingredient being changed is the same row, tinted `background-subtle` from edge to edge under the picture; ✓ and Add are secondary. A step says "Step 3", a clock and "4 sec" (caption, subtle), then "Check this cut" in full colour. The caps font's descent is 120 (`scripts/caps-font.py`), so the cursor sits by the letters; the space moved from above the title to below it, which also leaves room for Q and J. The small title is now the native header's own, level with the ✕. The clock is 16, the smallest of our icon sizes. Check on a phone: the cursor, and that nothing moves when an ingredient opens.
 - 2026-12-23 (Claude, backend): Types and sample data for notifications and what was taken down, all in `@/data`: `useTakenDown`, `restore` in `useSettleReport`, `useNews`, `useHasNews`, `markNewsSeen`, `savePushToken`, `Comment.replyTo`, `addComment({ ..., replyTo })`, and on `useMe` `newsOff`, `setNews`, `quiet`, `setQuiet`. On a phone they answer empty until the server follows. The owner role moved to the account the owner uses (the name matched an unused one first).
 - 2026-12-23 (Claude, frontend): The owner approved the notifications mock as it is (a bell on Home, asking after a follow, new recipes from everyone you follow) and a list of what was taken down in Reports. Both need the data layer first: the request is at the top of `docs/tasks/backend.md`.
 - 2026-12-23 (Claude, frontend): Mock of notifications (`prototypes/notifications/`), waiting for the owner. My picks: a bell on Home beside Search; the question in the drawer you already get after following someone, with the phone's own question only after a yes; no second question for whoever said yes for a cook timer. Differs from `information-architecture.md`: new recipes come from people you follow, not only those you pay. Needs work beyond the screens: comments have no replies yet, turning off one person needs a place on their page's ⋯, and the server has to send them.

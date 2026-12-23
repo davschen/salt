@@ -66,6 +66,7 @@ import { PreparingSkeleton, UploadBar } from './upload-status';
 import { usePictures } from './use-pictures';
 import { videoFile } from './use-video-library';
 import { ready, Working } from './working';
+import { useWriting, writing } from './writing';
 
 /** How far below the top a field you're changing comes to rest. */
 const FIELD = 200;
@@ -104,7 +105,7 @@ function Posted({ id }: { id: string }) {
 function Overview({ edit }: { edit?: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const under = useContext(HeaderHeightContext) || insets.top + 52;
   const draft = useDraft();
   const me = useMe();
@@ -139,6 +140,16 @@ function Overview({ edit }: { edit?: string }) {
     });
   }, [draftId, router]);
   const saving = useSaveRecipe();
+  const typingText = useWriting((w) => w.on);
+  // A field that goes while you're in it (its step is merged away) may not say so: the keyboard does.
+  useEffect(() => {
+    const over = () => useWriting.setState({ on: false });
+    const hid = Keyboard.addListener('keyboardDidHide', writing.onBlur);
+    return () => {
+      hid.remove();
+      over();
+    };
+  }, []);
   // Salt starts the moment there's a video, while you're still deciding.
   const { clip, auto, asked, matching, raw } = draft;
   useEffect(() => {
@@ -369,7 +380,20 @@ function Overview({ edit }: { edit?: string }) {
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       className="flex-1 bg-background">
-      <Stack.Screen options={close} />
+      {/* The title is the header's own, so it's level with the ✕. */}
+      <Stack.Screen
+        options={{
+          ...close,
+          headerTitleAlign: 'center',
+          headerTitle: past
+            ? () => (
+                <Text variant="label" numberOfLines={1} style={{ maxWidth: width - 144 }}>
+                  {draft.title || 'New recipe'}
+                </Text>
+              )
+            : '',
+        }}
+      />
       <ScrollView
         ref={scroll}
         // What comes in above (an ingredient, a longer title) doesn't move the step you're reading.
@@ -409,9 +433,10 @@ function Overview({ edit }: { edit?: string }) {
               </View>
             ) : null}
             <Appear>
-              <View className="px-5 pt-8 pb-5">
+              <View className="px-5 pt-6 pb-5">
                 <TextInput
                   value={draft.title}
+                  {...writing}
                   onChangeText={(title) => {
                     draft.set({ title });
                     setWhy('');
@@ -423,10 +448,11 @@ function Overview({ edit }: { edit?: string }) {
                   scrollEnabled={false}
                   submitBehavior="blurAndSubmit"
                   returnKeyType="done"
-                  className="web:field-sizing-content py-0 font-display-caps text-title text-text"
+                  className="web:field-sizing-content pt-0 pb-2 font-display-caps text-title text-text"
                 />
                 <TextInput
                   value={draft.description}
+                  {...writing}
                   onChangeText={(description) => draft.set({ description })}
                   accessibilityLabel="Description"
                   placeholder="Describe it in a sentence"
@@ -559,60 +585,60 @@ function Overview({ edit }: { edit?: string }) {
       <UploadBar upload={draft.upload} onRetry={draft.startUpload} />
       {past ? (
         <View
-          className="absolute inset-x-0 top-0 justify-end border-b border-background-subtle bg-background px-16 pb-3"
-          style={{ height: under }}>
-          <Text variant="label" numberOfLines={1} className="text-center">
-            {draft.title || 'New recipe'}
-          </Text>
-        </View>
+          className="absolute inset-x-0 top-0 border-b border-background-subtle bg-background"
+          style={{ height: under }}
+        />
       ) : null}
 
-      <View
-        className={`gap-2 bg-background px-5 pt-3 ${asked ? 'border-t border-background-subtle' : ''}`}
-        style={{ paddingBottom: insets.bottom + 12 }}>
-        {why ? (
-          <Text
-            variant="label"
-            tone="muted"
-            className="text-center"
-            accessibilityLiveRegion="polite">
-            {why}
-          </Text>
-        ) : null}
-        {asked ? (
-          <View className="flex-row gap-2">
-            <Button
-              label="Preview"
-              size="lg"
-              variant="secondary"
-              disabled={working || !parts.length}
-              onPressDisabled={() => setWhy('Almost done')}
-              onPress={preview}
+      {/* Out of the way while you type. */}
+      {asked && typingText ? null : (
+        <View
+          className={`gap-2 bg-background px-5 pt-3 ${asked ? 'border-t border-background-subtle' : ''}`}
+          style={{ paddingBottom: insets.bottom + 12 }}>
+          {why ? (
+            <Text
+              variant="label"
+              tone="muted"
+              className="text-center"
+              accessibilityLiveRegion="polite">
+              {why}
+            </Text>
+          ) : null}
+          {asked ? (
+            <View className="flex-row gap-2">
+              <Button
+                label="Preview"
+                size="lg"
+                variant="secondary"
+                disabled={working || !parts.length}
+                onPressDisabled={() => setWhy('Almost done')}
+                onPress={preview}
+              />
+              <Button
+                label={edit ? 'Save' : 'Publish'}
+                size="lg"
+                loading={saving.isPending}
+                className="flex-1"
+                disabled={Boolean(reason)}
+                onPressDisabled={submit}
+                onPress={submit}
+              />
+            </View>
+          ) : (
+            <AskButtons
+              raw={raw}
+              onRaw={(text) => {
+                useDraft.setState({ raw: text });
+                setWhy('');
+              }}
+              typing={typing}
+              onTyping={setTyping}
+              onContinue={() => void proceed()}
+              onSkip={skip}
             />
-            <Button
-              label={edit ? 'Save' : 'Publish'}
-              size="lg"
-              loading={saving.isPending}
-              className="flex-1"
-              disabled={Boolean(reason)}
-              onPressDisabled={submit}
-              onPress={submit}
-            />
-          </View>
-        ) : (
-          <AskButtons
-            raw={raw}
-            onRaw={(text) => {
-              useDraft.setState({ raw: text });
-              setWhy('');
-            }}
-            typing={typing}
-            onTyping={setTyping}
-            onContinue={() => void proceed()}
-            onSkip={skip}
-          />
-        )}
-      </View>
+          )}
+        </View>
+      )}
 
       <PayoutsSheet open={sheet === 'payouts'} onClose={() => setSheet(null)} onTrouble={setWhy} />
       <GuessesSheet

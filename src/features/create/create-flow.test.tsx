@@ -155,7 +155,7 @@ describe('A new recipe', () => {
     expect(screen.getByText('2 steps ready')).toBeOnTheScreen();
     expect(screen.getByText('Check the amounts')).toBeOnTheScreen();
     expect(screen.getByDisplayValue('Omelette')).toBeOnTheScreen();
-    expect(screen.getByText(/ · Check this cut$/)).toBeOnTheScreen();
+    expect(screen.getByText('Check this cut')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Start' })).toBeOnTheScreen();
     expect(salt.ask).toHaveBeenCalledTimes(1);
     expect(words()).toEqual([
@@ -756,7 +756,9 @@ describe('Publishing', () => {
     // Return on a row makes its amount yours, and opens the next guess.
     await press('about 2 tbsp oil');
     await fireEvent(screen.getByLabelText('Change oil'), 'submitEditing');
-    await press('Publish');
+    // Publish is back once you're out of that one.
+    await fireEvent(screen.getByLabelText('Change soy sauce'), 'blur');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Publish' }));
     expect(save).not.toHaveBeenCalled();
     expect(await screen.findByText('2 amounts are guesses. Check them?')).toBeOnTheScreen();
     await press(choice);
@@ -933,6 +935,32 @@ describe('Video upload', () => {
     useDraft.getState().reset();
     await act(async () => jest.advanceTimersByTime(6000));
     expect(useDraft.getState().upload).toBeNull();
+  });
+});
+
+describe('While you type', () => {
+  it('Preview and Publish step aside, also from one field to the next', async () => {
+    await open();
+    const focus = (label: string) => fireEvent(screen.getByLabelText(label), 'focus');
+    const blur = (label: string) => fireEvent(screen.getByLabelText(label), 'blur');
+    const publish = () => screen.queryByRole('button', { name: 'Publish' });
+    expect(publish()).toBeOnTheScreen();
+    await focus('Title');
+    expect(publish()).toBeNull();
+    await blur('Title');
+    await focus('Step 1, what to do');
+    await act(async () => jest.advanceTimersByTime(400));
+    expect(publish()).toBeNull();
+    await blur('Step 1, what to do');
+    await waitFor(() => expect(publish()).toBeOnTheScreen());
+  });
+
+  it('come back when an ingredient is closed', async () => {
+    await open();
+    await press('2 eggs');
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+    await press('Looks right');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Publish' })).toBeOnTheScreen());
   });
 });
 
