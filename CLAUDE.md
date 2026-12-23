@@ -36,7 +36,7 @@ publish_files after list_files for whole files).
   - Profile: 9ce7a77b-d420-4060-9e75-1b84f2d208f0, https://claude.ai/artifact/LNmTnJqc49JSb4ptwSjfR9
   - Meal calendar (PRD: https://claude.ai/artifact/CuE9jRUhik9wufM34BaKa1): 265115be-39b6-4412-8fd4-c56979483eb9, https://claude.ai/artifact/5jRpC7VHvm2eM7TxZDbtHW
   - Adding ingredients (two options; the owner picked A, built in the app): e6bee7a6-1ef9-4a4d-a7ca-fe4855cc48c4, https://claude.ai/artifact/VVd23Kd3PS6nQpXcc9HFmu
-  - New recipe overview (approved 2026-12-23; brief `docs/tasks/recipe-overview.md`): 0b5666c5-786a-494f-9786-08248fac0d5d, https://claude.ai/artifact/2QCcVPq4oEq8HAW1BCcUje
+  - New recipe overview (approved 2026-12-23, built; later feedback in `docs/handoff.md` wins): 0b5666c5-786a-494f-9786-08248fac0d5d, https://claude.ai/artifact/2QCcVPq4oEq8HAW1BCcUje
   Record new prototypes here and in `docs/mvp-progress.md`.
 - Prototype pages: the owner's phone viewer doesn't support CSS `light-dark()`; use explicit
   `:root[data-theme=dark]` rules plus a `prefers-color-scheme` media query.

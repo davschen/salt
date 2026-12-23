@@ -8,8 +8,11 @@ Last updated: 2026-12-22 (Claude).
 
 ## Current state
 
+**Two builders from 2026-12-23** (`AGENTS.md`, "Two builders"): backend `docs/tasks/backend.md`, frontend
+`docs/tasks/frontend.md`.
+
 **Just built (2026-12-23): the new-recipe screen**, from the owner's approved prototype
-(`docs/tasks/recipe-overview.md`, Tasks 3 to 6); owner to review on their phone. **Next: Tasks 7 and 8.**
+(`prototypes/recipe-overview/`) and their feedback since; owner still reviewing on their phone.
 
 **Just built (2026-12-22): Salt splits a new recipe's video.** Tasks 1 to 7 of the owner's brief are
 done; Task 8 (hear the sound before the upload) is built and worked on the owner's iPhone (19 seconds for a 79-second video); the owner is reviewing on their phone. See the session log and `docs/split-video-results.md`.
@@ -78,6 +81,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-23 (Claude): Task lists for the two builders, with the owner: `docs/tasks/backend.md` and `docs/tasks/frontend.md`. The backend one holds the rules agreed for the splitter (the words come first, step 1 starts at the first instruction, where amounts come from) and eight talking videos the owner approved to replace the demos; they go on the owner's account untouched, the owner edits them, and those edits become the test's right answers. Removed `docs/tasks/recipe-overview.md`: Tasks 1 to 6 and 8 are built, and what's left of Task 7 is in the backend list. Docs only, no code.
 - 2026-12-23 (Claude, backend): Two chats now share `feature/backend`: this one has the backend and the logic without a look, the other every screen (`docs/claims.md`). The quick picture reading is back (whole stored pictures first, exact ones only for gaps over 1.6 s), encoding one at a time; the crash of this morning came with and without it, so it wasn't the cause. To compare on a phone: `client_logs` "read N of M frames", `quick`, `quickMs`, `encodeMs`, `ms`, against 6.6 to 7.3 s for the 79-second video.
 - 2026-12-23 (Claude): Visual pass on the new recipe screen from the owner's feedback, which now wins over the prototype where they differ: Skip alone at the bottom; a taller video; quiet rows above the steps (Serves, Subscribers only, email, Paste recipe, "N ingredients to check" with Start); the gathered ingredients list is gone; a step's ingredients share its words' left edge, its length sits by its name; the step screen has the chapter bar, a play button on the video again, and one bar between two rounded pieces.
 - 2026-12-23 (Claude): Task 8, the exact cuts: after the split `create/exact-cuts.ts` moves each start to the exact shot change or sentence, in the background, on the phone, without AI (`docs/split-video-results.md`). Steps you changed, watched or previewed stay. To check on a phone: how long it takes (`client_logs`, area `exact`). Left out: a second question about doubtful cuts. Task 7 (reading pictures faster, 7 s of the 12) is what's left of `docs/tasks/recipe-overview.md`.

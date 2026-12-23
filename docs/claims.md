@@ -14,4 +14,4 @@ Pushes that change only this file don't publish to Expo or run checks.
 
 Free for the frontend chat (the owner split the work, 2026-12-23): every screen, `src/ui`, `src/app`, `e2e`,
 `prototypes` and `design-canvas`. Both work on `feature/backend`, so fetch and rebase before each push. Need something
-from the other side? Say so in `docs/handoff.md` rather than changing its files.
+from the other side? Add it to their task file (`docs/tasks/`) rather than changing their files.
