@@ -57,7 +57,7 @@ export function NewsSettingsScreen() {
         </View>
       ))}
       <Text variant="caption" tone="subtle" className="px-5 pt-4">
-        To hear less from one person, turn them off on their page (⋯).
+        To mute one person, use ⋯ on their page.
       </Text>
     </ScrollView>
   );

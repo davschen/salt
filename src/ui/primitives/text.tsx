@@ -77,6 +77,9 @@ export function Text({ variant = 'body', tone = 'text', className, style, ...res
     <RNText
       className={`${VARIANT[variant]} ${TONE[tone]} ${className ?? ''}`}
       style={serif ? [serifStyle(serif), style] : style}
+      // No last line with a single word on it.
+      lineBreakStrategyIOS="push-out"
+      textBreakStrategy="balanced"
       {...rest}
     />
   );

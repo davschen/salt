@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Animated } from 'react-native';
+import { interpolate, useAnimatedStyle } from 'react-native-reanimated';
+
+import { grown, scrollY } from '@/lib/preview';
 
 /** One line of the big title. */
 const LINE = 42;
@@ -10,33 +12,30 @@ const LINE = 42;
  * is over once that line has gone under it. Runs without redrawing the screen.
  */
 export function useTitleToHeader(under: number) {
-  const [scrollY] = useState(() => new Animated.Value(0));
   /** Where its part of the page starts, and where its letters end in there. */
   const [top, setTop] = useState<number>();
   const [end, setEnd] = useState<number>();
   // Far away until both are measured.
   const to = top === undefined || end === undefined ? 10_000 : top + end - under;
-  const over = (from: number, until: number, [a, b]: [number, number]) =>
-    scrollY.interpolate({
-      inputRange: [to - LINE * (1 - from), to - LINE * (1 - until)],
-      outputRange: [a, b],
-      extrapolate: 'clamp',
-    });
-  return {
-    scrollY,
-    setTop,
-    setEnd,
-    /** From here on it's more header than title. */
-    turn: to - LINE / 2,
-    big: {
-      opacity: over(0, 0.8, [1, 0]),
-      transform: [{ translateY: over(0, 1, [0, LINE / 4]) }, { scale: over(0, 1, [1, 0.8]) }],
-      transformOrigin: 'bottom center',
-    },
-    bar: { opacity: over(0, 1, [0, 1]) },
-    small: {
-      opacity: over(0.4, 1, [0, 1]),
-      transform: [{ translateY: over(0.4, 1, [8, 0]) }],
-    },
+  /** How far along it is, 0 to 1. */
+  const along = (y: number) => {
+    'worklet';
+    return interpolate(y, [to - LINE, to], [0, 1], 'clamp');
   };
+  const big = useAnimatedStyle(() => {
+    const t = along(scrollY.get());
+    return {
+      opacity: interpolate(t, [0, 0.8], [1, 0], 'clamp'),
+      transform: [{ translateY: (t * LINE) / 4 }, { scale: 1 - 0.2 * t }],
+      transformOrigin: 'bottom center',
+    };
+  });
+  // Neither shows over the preview.
+  const bar = useAnimatedStyle(() => ({ opacity: along(scrollY.get()) * (1 - grown.get()) }));
+  const small = useAnimatedStyle(() => {
+    const t = interpolate(along(scrollY.get()), [0.4, 1], [0, 1], 'clamp');
+    return { opacity: t * (1 - grown.get()), transform: [{ translateY: 8 * (1 - t) }] };
+  });
+  /** From `turn` on it's more header than title. */
+  return { setTop, setEnd, turn: to - LINE / 2, big, bar, small };
 }

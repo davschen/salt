@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter, type NativeStackNavigationOptions } from 'expo-router';
-import { X } from 'lucide-react-native';
+import { ChevronLeft, X } from 'lucide-react-native';
 import { useCallback } from 'react';
 import { BackHandler, Keyboard } from 'react-native';
 
@@ -15,11 +15,14 @@ import { closeDraft } from './draft-store';
  */
 export function useCloseDraft({
   glass,
+  back = false,
   onClose,
   instead,
 }: {
   /** Over video. */
   glass: boolean;
+  /** The preview is open over it, and this shows through: it means back. */
+  back?: boolean;
   onClose?: () => void;
   /** Closing something that isn't a draft (a posted recipe): this, and nothing else. */
   instead?: () => void;
@@ -56,7 +59,7 @@ export function useCloseDraft({
     ...barItem(
       'Left',
       <IconButton
-        icon={X}
+        icon={back ? ChevronLeft : X}
         label="Close"
         variant={glass ? 'glass' : 'secondary'}
         bar

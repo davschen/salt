@@ -1,6 +1,6 @@
 import { TopTabs, useTabAnimation, type MaterialTopTabBarProps } from 'expo-router/js-top-tabs';
 import type { ReactNode } from 'react';
-import { Animated, useWindowDimensions } from 'react-native';
+import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
 import { useTabMotion } from '@/lib/tab-motion';
@@ -64,24 +64,41 @@ function Page({ index, children }: { index: number; children: ReactNode }) {
   const { position } = useTabAnimation();
   const background = useCSSVariable('--color-background') as string;
   return (
-    <Animated.View
-      style={{
-        flex: 1,
-        overflow: 'hidden',
-        borderRadius: CORNER,
-        borderCurve: 'continuous',
-        backgroundColor: background,
-        transform: [
+    <View style={{ flex: 1 }}>
+      {/* Behind the corners, the page's own colour at rest: iOS shrinks the whole page behind a
+        recipe you pull back, and dark ones would show. Gone as soon as a swipe begins. */}
+      <Animated.View
+        style={[
+          StyleSheet.absoluteFill,
           {
-            translateX: position.interpolate({
-              inputRange: [index - 1, index, index + 1],
-              outputRange: [GAP, 0, -GAP],
+            backgroundColor: background,
+            opacity: position.interpolate({
+              inputRange: [index - 0.02, index - 0.002, index + 0.002, index + 0.02],
+              outputRange: [0, 1, 1, 0],
               extrapolate: 'clamp',
             }),
           },
-        ],
-      }}>
-      {children}
-    </Animated.View>
+        ]}
+      />
+      <Animated.View
+        style={{
+          flex: 1,
+          overflow: 'hidden',
+          borderRadius: CORNER,
+          borderCurve: 'continuous',
+          backgroundColor: background,
+          transform: [
+            {
+              translateX: position.interpolate({
+                inputRange: [index - 1, index, index + 1],
+                outputRange: [GAP, 0, -GAP],
+                extrapolate: 'clamp',
+              }),
+            },
+          ],
+        }}>
+        {children}
+      </Animated.View>
+    </View>
   );
 }

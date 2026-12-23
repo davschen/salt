@@ -21,7 +21,17 @@ import Animated, {
 import { useCSSVariable } from 'uniwind';
 
 import { logEvent } from '@/data';
-import { grown, TALL, usePreview } from '@/lib/preview';
+import {
+  grown,
+  loose,
+  pushAt,
+  pushed,
+  scrollY,
+  settle,
+  sizeAt,
+  TALL,
+  usePreview,
+} from '@/lib/preview';
 import { useClip, type Clip, type ClipPlayback } from '@/lib/use-clip';
 import { haptic, Icon, OnVideo, Video } from '@/ui';
 
@@ -69,8 +79,9 @@ export function NewVideo({
   useFocusEffect(useCallback(() => player?.play(), [player]));
   useEffect(() => usePreview.setState({ player }), [player]);
   useEffect(() => {
-    grown.set(0);
-    return () => grown.set(0);
+    settle();
+    scrollY.set(0);
+    return settle;
   }, []);
   const [shape, setShape] = useState(PHONE);
   useEffect(() => {
@@ -100,16 +111,33 @@ export function NewVideo({
   const r = useGlide(box.radius);
   const top = place === 'top';
   const travel = height * (1 - TALL);
-  // Where it is now: its own place, or on its way to the full screen.
+  const settled = usePreview((p) => p.settled);
+  // The screen it moves on. It stays with the page as you scroll; on the way to the preview, and in
+  // a bounce, it takes back what the page moves, so it ends up exactly on the phone's own screen.
+  // And it's what's in your hand when you drag the preview to the right.
+  const stage = useAnimatedStyle(() => {
+    if (!top)
+      return { borderRadius: 0, transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }] };
+    const y = scrollY.get();
+    const back =
+      Math.max(0, y) * sizeAt(travel, grown.get(), scrollY.get()) -
+      Math.max(0, -y) -
+      pushAt(travel, pushed.get(), scrollY.get());
+    const scale = loose.scale.get();
+    return {
+      borderRadius: Math.min(28, (1 - scale) * 200) / scale,
+      transform: [{ translateX: loose.x.get() }, { translateY: back + loose.y.get() }, { scale }],
+    };
+  });
+  // Where it is on there: its own place, or on its way to all of it.
   const frame = useAnimatedStyle(() => {
-    const g = top ? grown.get() : 0;
+    const g = top ? sizeAt(travel, grown.get(), scrollY.get()) : 0;
     const to = (from: number, all: number) => from + (all - from) * g;
     return {
       borderRadius: (to(r.get(), 0) * width) / w.get(),
       transform: [
         { translateX: to(x.get(), width / 2) - width / 2 },
-        // The list slides down with everything in it (`Pushed`): the video stays.
-        { translateY: to(y.get(), height / 2) - full / 2 - g * travel },
+        { translateY: to(y.get(), height / 2) - full / 2 },
         { scaleX: to(w.get(), width) / width },
         { scaleY: to(h.get(), height) / full },
       ],
@@ -117,7 +145,7 @@ export function NewVideo({
   });
   // Covers the frame at any size, and undoes the frame's stretch so the picture keeps its shape.
   const inside = useAnimatedStyle(() => {
-    const g = top ? grown.get() : 0;
+    const g = top ? sizeAt(travel, grown.get(), scrollY.get()) : 0;
     const wide = w.get() + (width - w.get()) * g;
     const high = h.get() + (height - h.get()) * g;
     const scale = Math.max(wide / whole.width, high / whole.height);
@@ -136,23 +164,33 @@ export function NewVideo({
   return (
     <View className="z-10" style={{ height: box.top + box.height }}>
       <OnVideo>
+        {/* What the video leaves behind when you drag it off. */}
+        {settled ? (
+          <View className="absolute inset-x-0 top-0 bg-background" style={{ height: box.height }} />
+        ) : null}
         <Animated.View
           pointerEvents="none"
           style={[
-            { position: 'absolute', top: 0, left: 0, width, height: full, overflow: 'hidden' },
-            frame,
+            { position: 'absolute', top: 0, left: 0, width, height, overflow: 'hidden' },
+            stage,
           ]}>
           <Animated.View
             style={[
-              {
-                position: 'absolute',
-                left: (width - whole.width) / 2,
-                top: (full - whole.height) / 2,
-                ...whole,
-              },
-              inside,
+              { position: 'absolute', top: 0, left: 0, width, height: full, overflow: 'hidden' },
+              frame,
             ]}>
-            <Video player={clip.player} />
+            <Animated.View
+              style={[
+                {
+                  position: 'absolute',
+                  left: (width - whole.width) / 2,
+                  top: (full - whole.height) / 2,
+                  ...whole,
+                },
+                inside,
+              ]}>
+              <Video player={clip.player} />
+            </Animated.View>
           </Animated.View>
         </Animated.View>
         <Pressable

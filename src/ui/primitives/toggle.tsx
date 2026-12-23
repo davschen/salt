@@ -23,6 +23,8 @@ export function Toggle({
   const knob = useCSSVariable('--color-on-action') as string | undefined;
   return (
     <Switch
+      // React Native puts it at the top of its row by itself.
+      style={{ alignSelf: 'center' }}
       accessibilityLabel={label}
       value={value}
       onValueChange={(v) => {
