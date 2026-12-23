@@ -2,6 +2,8 @@
  * Jest setup for screen tests: stand-ins for native modules that don't run under Jest.
  * Uniwind classes are kept as-is (no styles under Jest); tests check behaviour and accessibility.
  */
+import { Image } from 'react-native';
+
 jest.mock('expo-video', () => {
   const player = {
     play: jest.fn(),
@@ -16,6 +18,17 @@ jest.mock('expo-video', () => {
     VideoView: () => null,
   };
 });
+// A picture's size comes from the phone.
+Object.assign(Image, { getSize: () => {} });
+// Its second thread doesn't exist here: run at once.
+jest.mock('react-native-worklets', () => ({
+  scheduleOnRN: (run: (...args: unknown[]) => void, ...args: unknown[]) => run(...args),
+}));
+// With worklets there, gestures reach for a part of the phone that isn't.
+jest.mock(
+  '../node_modules/react-native-gesture-handler/lib/module/handlers/gestures/installUIRuntimeBindings',
+  () => ({ installUIRuntimeBindings: () => {} }),
+);
 jest.mock('expo-audio', () => ({
   setAudioModeAsync: jest.fn(async () => {}),
   createAudioPlayer: jest.fn(() => ({ play: jest.fn(), pause: jest.fn(), remove: jest.fn() })),
@@ -75,6 +88,7 @@ jest.mock('uniwind', () => ({
   Uniwind: { setTheme: jest.fn() },
 }));
 jest.mock('@react-native-async-storage/async-storage', () =>
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 

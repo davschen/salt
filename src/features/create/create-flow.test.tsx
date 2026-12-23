@@ -46,7 +46,7 @@ const routes = {
   'create/index': CameraRollScreen,
   'create/overview': withGestures(OverviewScreen),
   'create/step': withGestures(StepScreen),
-  'create/preview': PreviewScreen,
+  'create/preview': withGestures(PreviewScreen),
 };
 
 const video = { uri: 'file:///clip.mp4', duration: 120, hue: 0 };
@@ -815,6 +815,22 @@ describe('Publishing', () => {
       if (on) expect(notify).toHaveBeenCalledWith(expect.stringMatching(/^r-/));
       else expect(notify).not.toHaveBeenCalled();
     });
+  });
+
+  it('grows the video at the top into the preview, and back', async () => {
+    await open();
+    await press('Preview your video');
+    expect(screen).toHavePathname('/create/preview');
+    expect(await screen.findByRole('button', { name: 'Play or pause' })).toBeOnTheScreen();
+    await press('Close preview');
+    await waitFor(() => expect(screen).toHavePathname('/create/overview'));
+  });
+
+  it('says it’s not ready yet when the video is tapped too soon', async () => {
+    await open({ auto: 'working', steps: [] });
+    await press('Preview your video');
+    expect(await screen.findByText('Almost done')).toBeOnTheScreen();
+    expect(screen).toHavePathname('/create/overview');
   });
 
   it('previews it in the player, with nothing to like or cook, and comes back', async () => {

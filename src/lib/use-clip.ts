@@ -104,6 +104,9 @@ export function useClip(
     const was = settings(borrowed, { muted, loop, timeUpdateEventInterval: 0.1 });
     return () => {
       settings(borrowed, was);
+      // Watched to its end, where play alone does nothing.
+      if (borrowed.duration > 0 && borrowed.currentTime >= borrowed.duration - 0.1)
+        seekTo(borrowed, 0);
       borrowed.play();
     };
     // Settings are applied once, when the player is borrowed.
