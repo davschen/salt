@@ -96,7 +96,7 @@ export function numbersIn(text: string): number[] {
 
 const KNOWN = new Set(UNITS.split(' '));
 
-function ingredient(raw: unknown, said: number[]): Ingredient | null {
+function ingredient(raw: unknown, said: number[] | null): Ingredient | null {
   const i = raw as Partial<Record<keyof Ingredient, unknown>> | null;
   let name = words(i?.name, 120);
   if (!name) return null;
@@ -106,11 +106,12 @@ function ingredient(raw: unknown, said: number[]): Ingredient | null {
   // An amount nobody wrote is worse than none.
   // ("Pinch of salt" is one pinch without a number.)
   const one = n === 1 && /^(pinch|dash|handful|bunch)$/.test(unit);
-  const qty = n !== null && (one || said.some((s) => Math.abs(s - n) < 0.011)) ? n : null;
+  const qty = n !== null && (one || !said || said.some((s) => Math.abs(s - n) < 0.011)) ? n : null;
   return { qty, unit: qty === null ? '' : unit, name };
 }
 
-const list = (raw: unknown, said: number[]) =>
+/** An answer's ingredients, checked. Amounts not among the numbers `said` go; null trusts them all. */
+export const cleanList = (raw: unknown, said: number[] | null) =>
   Array.isArray(raw)
     ? raw
         .slice(0, MAX_LIST)
@@ -151,10 +152,10 @@ export function recipeReader(source: string) {
         if (!step) return null;
         steps += 1;
         any = true;
-        return { type: 'step', text: step, ingredients: list(raw.ingredients, said) };
+        return { type: 'step', text: step, ingredients: cleanList(raw.ingredients, said) };
       }
       if (raw?.type === 'leftover' && started) {
-        const ingredients = list(raw.ingredients, said);
+        const ingredients = cleanList(raw.ingredients, said);
         if (!ingredients.length) return null;
         any = true;
         return { type: 'leftover', ingredients };
