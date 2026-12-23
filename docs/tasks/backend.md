@@ -114,6 +114,8 @@ They replace the old demos. The owner approved all eight. Each is CC BY 3.0 on W
   see and edit what Salt really makes.
 - Post them on the **owner's own account** (David Chen), all free, with the `credit` filled in
   ("Video: Serious Eats, CC BY 3.0") and guessed amounts still marked as guesses. Email nobody.
+  The player shows the credit under the creator. End it with the video's short Commons address
+  (`https://commons.wikimedia.org/?curid=<page id>`) and the words become a link to it; the address isn't shown.
 - **Keep Salt's first version** of each in the repo (`scripts/split/firsts/`), to compare with later.
 - **Remove the old demos:** the recipes, their creators and their Mux videos. Keep one, the paid
   **Crispy fried chicken cutlet** (Maria's kitchen), so the owner can still check the paywall. Post the new

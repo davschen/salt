@@ -7,12 +7,6 @@ first. Take a task out when it's done and its result is in `docs/handoff.md`.
 For the new-recipe screen, what the owner said since (`docs/handoff.md`, session log) wins over
 `prototypes/recipe-overview/`.
 
-## 1. Credit on free-licensed videos
-
-- The licence requires a visible credit, and the app loads `credit` but shows it nowhere. Show it by the
-  creator's name in the player, small and quiet, only when there is one, and make it a link when it has
-  one. It's needed before the eight new demo videos (`docs/tasks/backend.md` Task 3) go in.
-
 ## 2. Edit a posted recipe
 
 Today only the title and description of a posted recipe can be changed. The owner is about to get eight

@@ -42,6 +42,7 @@ import {
 } from '@/ui';
 
 import { CommentsSheet } from './comments-sheet';
+import { Credit } from './credit';
 import { EditRecipeSheet } from './edit-recipe-sheet';
 import { RailAction } from './rail-action';
 
@@ -295,7 +296,7 @@ export function Player({
                       </Pressable>
                     ) : null}
 
-                    {/* The creator, bottom-aligned with the rail beside. */}
+                    {/* The creator and any video credit, bottom-aligned with the rail beside. */}
                     <View className="flex-row items-center gap-2.5">
                       <Pressable
                         accessibilityRole="link"
@@ -319,6 +320,7 @@ export function Player({
                         />
                       )}
                     </View>
+                    {recipe.credit ? <Credit>{recipe.credit}</Credit> : null}
                   </View>
                   <View className="gap-4" pointerEvents={preview ? 'none' : 'auto'}>
                     <RailAction

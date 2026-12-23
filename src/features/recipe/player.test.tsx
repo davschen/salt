@@ -2,6 +2,8 @@
 
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 
+import { Linking } from 'react-native';
+
 import { useMe } from '@/data';
 import { SAMPLE_COMMENTS, SAMPLE_RECIPES } from '@/data/sample';
 
@@ -47,6 +49,30 @@ describe('Recipe functionality', () => {
         'Roast pork belly until it crackles, then stack it on a biscuit with jam, cheese and an egg.',
       ),
     ).toBeOnTheScreen();
+  });
+
+  it('credits a licensed video, as a link when the credit has an address', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const recipe = SAMPLE_RECIPES.find((r) => r.id === 'r-gnocchi')!;
+    recipe.credit = 'Video: Serious Eats, CC BY 3.0 https://commons.wikimedia.org/?curid=1';
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    await fireEvent.press(
+      await screen.findByRole('link', { name: 'Video: Serious Eats, CC BY 3.0' }),
+    );
+    expect(openURL).toHaveBeenCalledWith('https://commons.wikimedia.org/?curid=1');
+    openURL.mockRestore();
+  });
+
+  it('shows a credit without an address as plain words, and none when there is none', async () => {
+    const recipe = SAMPLE_RECIPES.find((r) => r.id === 'r-gnocchi')!;
+    const view = await renderRoutes(routes, '/recipe/r-gnocchi');
+    expect(await screen.findByText(recipe.credit!)).toBeOnTheScreen();
+    expect(screen.queryByRole('link', { name: recipe.credit })).toBeNull();
+    await view.unmount();
+    delete recipe.credit;
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    expect(await screen.findByText('Theo cooks')).toBeOnTheScreen();
+    expect(screen.queryByText(/^Video:/)).toBeNull();
   });
 
   it('goes a chapter on from the right third and back from the left third', async () => {
