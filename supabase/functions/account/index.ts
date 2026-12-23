@@ -4,7 +4,7 @@
 // their recipes, calendar, likes, follows and comments with it), then the sign-in itself.
 import { withSupabase } from 'npm:@supabase/server';
 import Mux from 'npm:@mux/mux-node@15';
-import Stripe from 'npm:stripe@18';
+import Stripe from 'npm:stripe@23';
 
 import { admin } from '../_shared/admin.ts';
 

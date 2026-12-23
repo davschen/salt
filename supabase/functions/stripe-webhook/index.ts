@@ -1,6 +1,6 @@
 // Stripe tells us about payments here. Every event is verified, applied once, and the
 // subscription is re-read from Stripe, so duplicate or out-of-order events can't leave stale access.
-import Stripe from 'npm:stripe@18';
+import Stripe from 'npm:stripe@23';
 
 import { admin as db } from '../_shared/admin.ts';
 import { json, stripe, syncSubscription } from '../_shared/stripe.ts';

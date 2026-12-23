@@ -1,24 +1,12 @@
-// One-off: puts the eight demo videos on the owner's account (docs/tasks/backend.md, Task 3), and
-// takes the old demos away. Remove once done. Only this repository's split-test workflow can call
-// it: it brings GitHub's own signed token, so there's no key to keep anywhere.
+// One-off: rehearses payouts in Stripe's sandbox (docs/tasks/backend.md). Remove once done. Only
+// this repository's split-test workflow can call it: it brings GitHub's own signed token.
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5';
-import Mux from 'npm:@mux/mux-node@15';
 
-import { admin } from '../_shared/admin.ts';
-import { cuesFrom } from '../_shared/split-video.ts';
-import { writeOut } from '../_shared/voice.ts';
+import { stripe } from '../_shared/stripe.ts';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const GITHUB = 'https://token.actions.githubusercontent.com';
 const keys = createRemoteJWKSet(new URL(`${GITHUB}/.well-known/jwks`));
-/** The owner, and what stays of the old demos: Maria's paid chicken, to check the paywall with. */
-const OWNER = 'a85ff5f8-c7fa-48c3-a2ba-7a384bdfc682';
-const KEPT_RECIPE = 'e1d72026-7307-a5d4-1484-9387f5c7a8b1';
-const mux = new Mux({
-  tokenId: Deno.env.get('MUX_TOKEN_ID'),
-  tokenSecret: Deno.env.get('MUX_TOKEN_SECRET'),
-});
-
 async function allowed(req: Request) {
   const token = (req.headers.get('x-github') ?? '').trim();
   try {
@@ -29,93 +17,163 @@ async function allowed(req: Request) {
   }
 }
 
+/** An account like a creator's with its onboarding link; then one that's verified, paid through. */
+async function tryPayouts() {
+  if (!stripe || !Deno.env.get('STRIPE_SECRET_KEY')?.startsWith('sk_test_'))
+    throw new Error('Not the sandbox');
+  const v2 = stripe.v2.core;
+  const said: Record<string, unknown> = {};
+  const shared = {
+    contact_email: 'rehearsal@example.com',
+    display_name: 'Rehearsal',
+    defaults: {
+      responsibilities: {
+        fees_collector: 'application' as const,
+        losses_collector: 'application' as const,
+      },
+    },
+    configuration: {
+      recipient: { capabilities: { stripe_balance: { stripe_transfers: { requested: true } } } },
+    },
+  };
+  const include = ['configuration.recipient' as const, 'requirements' as const];
+  const open: string[] = [];
+  try {
+    const express = await v2.accounts.create({
+      ...shared,
+      dashboard: 'express',
+      identity: { country: 'us' },
+      include,
+    });
+    open.push(express.id);
+    const link = await v2.accountLinks.create({
+      account: express.id,
+      use_case: {
+        type: 'account_onboarding',
+        account_onboarding: {
+          refresh_url: 'https://example.com/back',
+          return_url: 'https://example.com/back',
+        },
+      },
+    });
+    said.express = {
+      transfers: express.configuration?.recipient?.capabilities?.stripe_balance?.stripe_transfers,
+      link: new URL(link.url).host,
+    };
+
+    const full = await v2.accounts.create({
+      ...shared,
+      dashboard: 'none',
+      identity: {
+        country: 'us',
+        entity_type: 'individual',
+        individual: {
+          given_name: 'Jenny',
+          surname: 'Rosen',
+          email: 'rehearsal@example.com',
+          phone: '+10000000000',
+          date_of_birth: { day: 1, month: 1, year: 1901 },
+          address: {
+            line1: 'address_full_match',
+            city: 'San Francisco',
+            state: 'CA',
+            postal_code: '94111',
+            country: 'us',
+          },
+          id_numbers: [{ type: 'us_ssn', value: '000000000' }],
+        },
+        attestations: {
+          terms_of_service: {
+            account: { date: new Date().toISOString(), ip: '8.8.8.8', user_agent: 'rehearsal' },
+          },
+        },
+      },
+      include,
+    });
+    open.push(full.id);
+    let now = full;
+    const status = () =>
+      now.configuration?.recipient?.capabilities?.stripe_balance?.stripe_transfers?.status;
+    for (let i = 0; i < 20 && status() !== 'active'; i++) {
+      await new Promise((r) => setTimeout(r, 2000));
+      now = (await v2.accounts.retrieve(full.id, { include })) as typeof full;
+    }
+    said.verified = {
+      transfers: status(),
+      left: now.requirements?.entries?.map((e) => e.description),
+    };
+
+    const customer = await stripe.customers.create({
+      payment_method: 'pm_card_visa',
+      invoice_settings: { default_payment_method: 'pm_card_visa' },
+    });
+    const product = await stripe.products.create({ name: 'Rehearsal' });
+    const sub = await stripe.subscriptions.create({
+      customer: customer.id,
+      items: [
+        {
+          price_data: {
+            currency: 'usd',
+            product: product.id,
+            unit_amount: 1000,
+            recurring: { interval: 'month' },
+          },
+        },
+      ],
+      application_fee_percent: 10,
+      transfer_data: { destination: full.id },
+    });
+    const { data: charges } = await stripe.charges.list({
+      customer: customer.id,
+      expand: ['data.transfer'],
+    });
+    const c = charges[0];
+    said.paid = {
+      status: sub.status,
+      amount: c?.amount,
+      fee: c?.application_fee_amount,
+      to: (typeof c?.transfer === 'object' ? c.transfer?.destination : c?.transfer) === full.id,
+      balance: (await stripe.balance.retrieve({}, { stripeAccount: full.id })).pending,
+    };
+    const paused = await stripe.subscriptions.update(sub.id, {
+      pause_collection: { behavior: 'void' },
+    });
+    const on = await stripe.subscriptions.update(sub.id, { pause_collection: '' });
+    said.paused = [paused.pause_collection?.behavior, on.pause_collection];
+    said.cancelled = (await stripe.subscriptions.cancel(sub.id)).status;
+    said.payouts = (
+      await stripe.payouts.list({ limit: 1 }, { stripeAccount: full.id })
+    ).data.length;
+    await stripe.customers.del(customer.id);
+    const checkout = await stripe.checkout.sessions.create({
+      mode: 'subscription',
+      line_items: [
+        {
+          price_data: {
+            currency: 'usd',
+            product: product.id,
+            unit_amount: 1000,
+            recurring: { interval: 'month' },
+          },
+          quantity: 1,
+        },
+      ],
+      subscription_data: { application_fee_percent: 10, transfer_data: { destination: full.id } },
+      success_url: 'https://example.com/back',
+    });
+    said.checkout = checkout.status;
+    await stripe.checkout.sessions.expire(checkout.id);
+  } catch (e) {
+    said.failed = String((e as Error).message).slice(0, 1500);
+  }
+  return { ...said, made: open };
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST' || !(await allowed(req))) return json({ error: 'No' }, 403);
   const action = new URL(req.url).searchParams.get('do');
   try {
-    if (action === 'hear')
-      return json({
-        cues: cuesFrom(await writeOut(new Blob([await req.arrayBuffer()], { type: 'audio/aac' }))),
-      });
-    const body = await req.json().catch(() => ({}));
-    if (action === 'upload') {
-      const upload = await mux.video.uploads.create({
-        cors_origin: '*',
-        new_asset_settings: {
-          playback_policy: ['signed'],
-          passthrough: OWNER,
-          video_quality: 'basic',
-        },
-      });
-      return json({ id: upload.id, url: upload.url });
-    }
-    if (action === 'post') {
-      const { recipe, chapters, uploadId } = body;
-      const { data: there } = await admin
-        .from('recipes')
-        .select('id')
-        .match({ creator_id: OWNER, credit: recipe.credit })
-        .maybeSingle();
-      if (there) return json({ id: there.id, already: true });
-      let assetId: string | undefined;
-      for (let i = 0; i < 40 && !assetId; i++) {
-        assetId = (await mux.video.uploads.retrieve(uploadId)).asset_id ?? undefined;
-        if (!assetId) await new Promise((r) => setTimeout(r, 1500));
-      }
-      if (!assetId) return json({ error: 'Upload not finished' }, 409);
-      const asset = await mux.video.assets.retrieve(assetId);
-      const { data, error } = await admin
-        .from('recipes')
-        .insert({
-          ...{ title: recipe.title, description: recipe.description, credit: recipe.credit },
-          ...{ intro: recipe.intro, duration: recipe.duration, serves: 4, access: 'free', hue: 0 },
-          ...{ creator_id: OWNER, mux_asset_id: assetId },
-          mux_playback_id: asset.playback_ids?.find((p) => p.policy === 'signed')?.id,
-        })
-        .select('id')
-        .single();
-      if (error) throw error;
-      const rows = chapters.map((c: object, position: number) => ({
-        ...{ ...c, position, recipe_id: data.id },
-      }));
-      const { error: failed } = await admin.from('chapters').insert(rows);
-      if (failed) {
-        await admin.from('recipes').delete().eq('id', data.id);
-        throw failed;
-      }
-      return json({ id: data.id });
-    }
-    // The owner's yes, in chat, 2026-12-23: the old demos, their creators and videos, for good.
-    if (action === 'remove-old') {
-      const { data: old, error } = await admin
-        .from('recipes')
-        .select('id,title,creator_id,mux_asset_id')
-        .eq('demo', true)
-        .neq('id', KEPT_RECIPE);
-      if (error) throw error;
-      const { data: kept } = await admin
-        .from('recipes')
-        .select('creator_id')
-        .eq('id', KEPT_RECIPE)
-        .single();
-      const gone: string[] = [];
-      for (const r of old ?? []) {
-        const { error: failed } = await admin.from('recipes').delete().eq('id', r.id);
-        if (failed) throw failed;
-        if (r.mux_asset_id) await mux.video.assets.delete(r.mux_asset_id);
-        gone.push(r.title);
-      }
-      const makers = [...new Set((old ?? []).map((r) => r.creator_id))].filter(
-        (id) => id !== kept!.creator_id,
-      );
-      const { error: left } = await admin
-        .from('profiles')
-        .delete()
-        .in('id', makers)
-        .eq('demo', true);
-      if (left) throw left;
-      return json({ gone, creators: makers.length });
-    }
+    if (action === 'try-payouts') return json(await tryPayouts());
     return json({ error: 'Unknown' }, 400);
   } catch (e) {
     console.error('demo-media', action, (e as Error).message);

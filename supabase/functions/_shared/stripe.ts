@@ -1,5 +1,5 @@
 // Stripe helpers shared by the payment functions. Sandbox or live is decided by STRIPE_SECRET_KEY.
-import Stripe from 'npm:stripe@18';
+import Stripe from 'npm:stripe@23';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
 const key = Deno.env.get('STRIPE_SECRET_KEY');
