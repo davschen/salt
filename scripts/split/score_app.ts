@@ -15,7 +15,14 @@ const here = (name: string) => JSON.parse(Deno.readTextFileSync(new URL(name, im
 const videos: Record<string, Prepared> = JSON.parse(
   Deno.readTextFileSync('/tmp/prepared/all.json'),
 );
-const truth: Record<string, { title: string; steps: [number, string][] }> = here('truth.json');
+type At = number | [from: number, to: number];
+const truth: Record<string, { title: string; talks?: true; skip?: true; steps: [At, string][] }> =
+  here('truth.json');
+const off = (real: At, found = -99) => {
+  const [from, to] = [real].flat() as number[];
+  return Math.max(0, from - found, found - (to ?? from));
+};
+const early = (real: At) => ([real].flat() as number[])[0];
 for (const v of Object.values(videos)) v.cues = cuesFrom(v.words);
 Deno.writeTextFileSync(
   `${Deno.env.get('OUT')}/cues.json`,
@@ -31,15 +38,15 @@ const base64 = (path: string) => {
   for (const b of Deno.readFileSync(path)) s += String.fromCharCode(b);
   return btoa(s);
 };
-const score = (real: number[], found: number[], placed: boolean) => {
+const score = (real: At[], found: number[], placed: boolean) => {
   const left = [...found];
   const hits = real.filter((t, i) => {
-    const at = placed ? i : left.findIndex((f) => Math.abs(f - t) <= 2);
-    const ok = placed ? Math.abs((found[i] ?? -99) - t) <= 2 : at >= 0;
+    const at = placed ? i : left.findIndex((f) => off(t, f) <= 2);
+    const ok = placed ? off(t, found[i]) <= 2 : at >= 0;
     if (ok && !placed) left.splice(at, 1);
-    return ok && t > 0;
+    return ok && early(t) > 0;
   }).length;
-  return { hits, cuts: real.filter((t) => t > 0).length, off: found.length - real.length };
+  return { hits, cuts: real.filter((t) => early(t) > 0).length, off: found.length - real.length };
 };
 type Step = { start: number; text: string; ingredients: { name: string }[] };
 type Row = ReturnType<typeof score> & {
@@ -113,7 +120,8 @@ async function run({ name, recipe, way }: (typeof jobs)[number]) {
     wrong: names.filter((n) => !patterns.some((g) => g.test(n))),
   });
 }
-const jobs = Object.keys(videos).flatMap((name) =>
+const names = Object.keys(videos).filter((n) => !truth[n].skip);
+const jobs = names.flatMap((name) =>
   WAYS.flatMap((way) =>
     [true, false].flatMap((recipe) =>
       Array.from({ length: ROUNDS }, () => ({ name, recipe, way })),
@@ -127,15 +135,24 @@ await Promise.all(
       await run(job).catch((e) => console.log('FAILED', job!.name, job!.way, e.message));
   }),
 );
+/** Opens in the middle of a sentence (one that went on for over a third of a second). */
+const inside = (r: Row) =>
+  r.steps.filter((s) =>
+    videos[r.name].cues.some((c) => s.start > c.start + 0.35 && s.start < c.end - 0.35),
+  ).length;
 const middle = (n: number[]) => n.sort((a, b) => a - b)[n.length >> 1]?.toFixed(1);
-for (const way of [...new Set(rows.map((r) => r.way))].sort()) {
-  const mine = rows.filter((r) => r.way === way);
-  const sum = (of: (r: Row) => number) => mine.reduce((n, r) => n + of(r), 0);
-  const [hits, cuts] = [sum((r) => r.hits), sum((r) => r.cuts)];
-  console.log(
-    `${way.padEnd(23)} cuts ${hits}/${cuts} ${Math.round((100 * hits) / cuts)}% | count exact ${mine.filter((r) => !r.off).length}, within one ${mine.filter((r) => Math.abs(r.off) <= 1).length} of ${mine.length} | ingredients ${sum((r) => r.right)}/${sum((r) => r.all)}, wrong ${sum((r) => r.wrong.length)} | seconds ${middle(mine.map((r) => r.seconds))}, first step ${middle(mine.map((r) => r.first))}, slowest ${Math.max(...mine.map((r) => r.seconds)).toFixed(1)}`,
-  );
-}
+for (const talks of [true, false])
+  for (const way of [...new Set(rows.map((r) => r.way))].sort()) {
+    const mine = rows.filter((r) => r.way === way && Boolean(truth[r.name].talks) === talks);
+    const firsts = mine.filter(
+      (r) => off(truth[r.name].steps[0][0], r.steps[0]?.start) <= 0.5,
+    ).length;
+    const sum = (of: (r: Row) => number) => mine.reduce((n, r) => n + of(r), 0);
+    const [hits, cuts] = [sum((r) => r.hits), sum((r) => r.cuts)];
+    console.log(
+      `${`${talks ? 'talking' : 'silent'}, ${way}`.padEnd(24)} cuts ${hits}/${cuts} ${Math.round((100 * hits) / cuts)}% | step 1 within half a second ${firsts}, starts inside a sentence ${talks ? sum(inside) : '-'} | count exact ${mine.filter((r) => !r.off).length}, within one ${mine.filter((r) => Math.abs(r.off) <= 1).length} of ${mine.length} | ingredients ${sum((r) => r.right)}/${sum((r) => r.all)}, wrong ${sum((r) => r.wrong.length)} | seconds ${middle(mine.map((r) => r.seconds))}, first step ${middle(mine.map((r) => r.first))}, slowest ${Math.max(...mine.map((r) => r.seconds)).toFixed(1)}`,
+    );
+  }
 for (const r of rows.filter((x) => x.way === 'none: app'))
   console.log(
     `${r.name}: ${r.hits}/${r.cuts} (${r.off}) real ${truth[r.name].steps.map(([t]) => t)} found ${r.steps.map((s) => s.start)}`,

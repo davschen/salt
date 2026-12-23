@@ -120,7 +120,7 @@ describe('splitting by the steps you wrote', () => {
     const differs = (qty: number) => ({ type: 'differs', number: 1, qty, unit: 'g' });
     const answer = [step(1, 3, ''), step(2, 20, '')];
     const heard = await split({ written, cues }, [...answer, differs(250)]);
-    expect(said(heard.asked[0])).toContain('3.0: Now 250 grams of flour.');
+    expect(said(heard.asked[0])).toContain('(3.0 to 6.0) Now 250 grams of flour.');
     expect(heard.got).toContainEqual({
       ...{ type: 'differs', step: 0, ingredient: 0, qty: 250, unit: 'g' },
     });
