@@ -30,9 +30,9 @@ recipes, with a lock badge on paid ones. Show the paid catalog size ("142 paid r
 
 ## Recipe page
 - **Full-screen video.** Swipe up for a sheet with ingredients and steps.
-- **Overview, visible to everyone (even signed out):** the first 10 seconds of the video (half, if it is under 20) plus a
-  "no-recipe recipe": the ingredient names without quantities. Generated from the
-  structured ingredient list by dropping quantities, so creators enter it once.
+- **Overview, visible to everyone (even signed out):** the first 10 seconds of the video (half, if it is under 20) plus the
+  title, description and the creator's intro, if there is one. On a paid recipe the steps and the
+  ingredients, names included, need a subscription (owner, 2026-12-22).
 - **Comments button** on the video opens its own sheet (comments and "I made this" photos),
   like TikTok.
 - **"Start cooking" button** opens cook mode.

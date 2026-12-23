@@ -98,8 +98,8 @@ export function splitter(video: Video, { plan = true } = {}) {
         ]),
     ...(plan
       ? [
-          `{"type":"plan","shots": what happens when, a few words for each stage, with times, "intro": seconds the intro lasts, "starts": [when each step starts, in seconds], "unsure": [numbers of the steps you had to guess the start of]}
-   Think here, before you write any step: you can't change the plan afterwards. Check that every start is a new stage by the rules above, and not in the intro.`,
+          `{"type":"plan","intro": {"until": seconds, "why": "what shows or says that the cooking starts there"} or null if there's none, "steps": [{"step": 1, "does": ${written.length ? '"the written step, in two or three words"' : '"the stage, in two or three words"'}, "start": seconds, "sure": true or false}]}
+   Think here, before you write anything else: you can't change the plan afterwards. ${written.length ? `Exactly ${written.length} steps, numbered as they are above; the intro isn't one of them.` : 'Every step is a new stage by the rules above; the intro isn’t one of them.'} Look for the first picture that shows each one, and check what's said around it. "sure" is false if you had to guess.`,
         ]
       : []),
     ...(stepLines
@@ -183,10 +183,11 @@ export function splitter(video: Video, { plan = true } = {}) {
       ];
     }
     if (raw.type === 'plan' && !planned) {
-      let said = (Array.isArray(raw.starts) ? raw.starts : []).filter(isTime);
-      if (!said.length) return [];
+      const planLines = (Array.isArray(raw.steps) ? raw.steps : []).filter((s) => isTime(s?.start));
+      if (!planLines.length) return [];
       planned = true;
-      const unsure = new Set(Array.isArray(raw.unsure) ? raw.unsure.map(Number) : []);
+      let said: number[] = planLines.map((s) => s.start);
+      const unsure = new Set(planLines.flatMap((s, i) => (s.sure === false ? [i + 1] : [])));
       if (written.length) {
         // Every step gets a place, if only a guess: evenly over what's left.
         said = said.slice(0, written.length);

@@ -19,8 +19,9 @@ engines (creator and recipe pages exist on the web for SEO). No algorithmic feed
 
 ## Free vs. paid
 - Creators choose per recipe: **free**, or **paid**.
-- Everyone, even signed out, sees a recipe's overview: the creator's intro plus ingredient
-  names without quantities. Video previews are 10 seconds, then a sign-up wall (signed out)
+- Everyone, even signed out, sees a recipe's overview: title, description, creator and,
+  if the video has one, the creator's intro. A paid recipe's ingredients (names too) and steps stay
+  locked: for some creators the names are the secret. Video previews are 10 seconds, then a sign-up wall (signed out)
   or paywall (paid recipe). Full rules: `information-architecture.md`.
 - Paid value: exclusive recipes, and full versions of clips posted free elsewhere.
 

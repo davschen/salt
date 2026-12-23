@@ -109,6 +109,19 @@ describe('Recipe functionality', () => {
     expect(screen).toHavePathname('/subscribe/c-maria');
   });
 
+  it('shows what a locked recipe without an intro is, and none of its steps', async () => {
+    const recipe = SAMPLE_RECIPES.find((r) => r.id === 'r-chicken')!;
+    // As the server answers: no chapters, since the first is a paid step.
+    jest.replaceProperty(recipe, 'intro', false);
+    jest.replaceProperty(recipe, 'chapters', []);
+    await renderRoutes(routes, '/recipe/r-chicken');
+    await screen.findByText('Crispy fried chicken cutlet');
+    expect(screen.getByText(recipe.description)).toBeOnTheScreen();
+    expect(screen.queryByText(/^Step/)).toBeNull();
+    expectAccessiblePressables();
+    jest.restoreAllMocks();
+  });
+
   it('plays the first 10 seconds of a paid recipe, past the intro, then asks to subscribe', async () => {
     jest.useFakeTimers();
     await renderLoaded(routes, '/recipe/r-chicken', ['r-chicken']);
