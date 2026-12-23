@@ -1,0 +1,24 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Traceback (most recent call last):
+  File "/home/runner/work/salt/salt/scripts/split/score_app.py", line 18, in <module>
+    cues, info = model.transcribe(path, vad_filter=True)
+                 ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/py/faster_whisper/transcribe.py", line 876, in transcribe
+    audio = decode_audio(audio, sampling_rate=sampling_rate)
+  File "/tmp/py/faster_whisper/audio.py", line 52, in decode_audio
+    for frame in frames:
+                 ^^^^^^
+  File "/tmp/py/faster_whisper/audio.py", line 107, in _resample_frames
+    for frame in itertools.chain(frames, [None]):
+                 ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/tmp/py/faster_whisper/audio.py", line 94, in _group_frames
+    for frame in frames:
+                 ^^^^^^
+  File "/tmp/py/faster_whisper/audio.py", line 84, in _ignore_invalid_frames
+    yield next(iterator)
+          ~~~~^^^^^^^^^^
+  File "av/container/input.pyx", line 215, in decode
+  File "av/container/input.pyx", line 148, in demux
+    streams = self.streams.get(*args, **kwargs)
+  File "av/container/streams.pyx", line 130, in av.container.streams.StreamContainer.get
+IndexError: tuple index out of range
