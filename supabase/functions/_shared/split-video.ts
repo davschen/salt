@@ -221,7 +221,7 @@ export async function splitVideo(video: Video, ask: Ask): Promise<Split> {
     steps.sort((a, b) => a.start - b.start);
     steps = tidy(steps, cuts, length);
     // The second pass (the owner's): is each of these really a step of its own?
-    steps = await review(steps, opening, String(said.shots ?? ''), (p) => ask(question(p)));
+    steps = await review(steps, String(said.shots ?? ''), length, (p) => ask(question(p)));
   }
   steps = tidy(steps, cuts, length);
   steps = tidy(await closer(steps, video, cuts, (p) => ask(question(p))), cuts, length);
@@ -241,14 +241,10 @@ function join(steps: SplitStep[], text: string): SplitStep {
 }
 
 /** Reads an answer that groups steps; null when it isn't one that accounts for them in order. */
-function groups(
-  raw: unknown,
-  steps: SplitStep[],
-): { of: number[]; text: string; start?: number }[] | null {
+function groups(raw: unknown, steps: SplitStep[]): { of: number[]; text: string }[] | null {
   const said = rows(raw).map((g) => ({
     of: (Array.isArray(g.of) ? g.of : []).map((n) => Number(n) - 1),
     text: line(g.text),
-    ...(isTime(g.start) && { start: g.start }),
   }));
   const all = said.flatMap((g) => g.of);
   const inOrder = all.every((n, i) => steps[n] && (i === 0 || n > all[i - 1]));
@@ -257,33 +253,44 @@ function groups(
 
 async function review(
   steps: SplitStep[],
-  opening: Part[],
   shots: string,
+  length: number,
   ask: (parts: Part[]) => Promise<string>,
 ): Promise<SplitStep[]> {
   if (steps.length < 2) return steps;
-  const list = steps.map((s, i) => `${s.start} to ${steps[i + 1]?.start ?? 'the end'}: ${s.text}`);
+  const list = steps.map((s, i) => {
+    const lasts = Math.round((steps[i + 1]?.start ?? length) - s.start);
+    return `at ${s.start}, for ${lasts} s: ${s.text}`;
+  });
   const said = parse(
     await ask([
-      ...opening,
-      `Someone split this video into these steps.\n${numbered(list)}\n${shots && `What happens: ${line(shots)}\n`}
-Check that it's the right number of steps. The usual mistakes:
-- The intro counted as steps: quick shots of the dish or of cooking before the real start, often out of order or shown again later. Leave those out: they belong to no step.
-- One stage cut into several: adding things to one bowl or pan, one after another; the same thing from another angle; stirring, then still stirring.
-- Showing the finished dish as a step of its own: join it to the last one.
-Leave alone what is right: a different stage of the cooking stays its own step, however short.
+      `Someone split a ${length.toFixed(0)}-second video into these steps, usually too many.\n${numbered(list)}
+${shots && `What happens: ${line(shots)}`}
 
-Answer with JSON only, every step you keep, in order: {"steps": [{"of": [the numbers above that make it up], "text": "the step, reworded only if you joined some"}]}`,
+Go through them in order. Is each one a new stage of the cooking, or still the stage before it? Still the same stage:
+- the next thing going into the same bowl or pan, and mixing, beating or stirring what's in it
+- fetching, measuring, greasing or heating something only to use it right away
+- cutting up one thing in several ways, or the same work from another angle
+- covering, waiting, draining, cooling or unwrapping what was just cooked
+- serving, topping, slicing or showing the finished dish, after the first of those
+A new stage: another part of the dish (the sauce, the filling, the topping), or from preparing to cooking, or from one way of cooking to another, or from cooking to serving.
+A step that shows the finished dish or a quick preview before the real start is no step: use "none".
+
+Answer with JSON only: {"each": [{"step": number, "is": "new" or "same" or "none", "text": "only on a new one that the next ones join: the whole stage in one instruction under 120 characters"}]}`,
     ]),
   );
-  const kept = groups(said.steps, steps);
-  if (!kept) return steps;
-  return kept.map((g) =>
-    join(
-      g.of.map((n) => steps[n]),
-      g.of.length > 1 ? g.text : '',
-    ),
-  );
+  const each = rows(said.each);
+  if (each.length !== steps.length) return steps;
+  const out: { of: SplitStep[]; text: string }[] = [];
+  steps.forEach((step, i) => {
+    const { is, text } = each[i];
+    if (is === 'none') {
+      // Only an opening can be left out; anywhere else it's part of what came before.
+      out.at(-1)?.of.push(step);
+    } else if (is === 'same' && out.length) out.at(-1)!.of.push(step);
+    else out.push({ of: [step], text: line(text) });
+  });
+  return out.length ? out.map((g) => join(g.of, g.of.length > 1 ? g.text : '')) : steps;
 }
 
 /** Steps that begin inside a long shot: every frame around the guess, one question for all. */
@@ -352,12 +359,12 @@ export async function listen(
         `The voiceover of a ${length.toFixed(0)}-second video:\n<voiceover>\n${voice}\n</voiceover>`,
         `The steps now, from the pictures alone:\n${numbered(list)}`,
         written
-          ? `The creator wrote these steps, so their number, order and words stay. Give each one its start: move it only if the voiceover clearly begins that step somewhere else.`
-          : `Make it the right number of steps. Leave out any that end before the instructing starts, and join ones the cook talks about as one thing. Split none. Reword each from what the cook says: an instruction under 100 characters, in the language they speak, with the times, temperatures and signs of doneness they give. Never add what they don't say or the list doesn't show. Move a start only if the voiceover clearly begins that step somewhere else.`,
+          ? 'The creator wrote these steps: they stay as they are.'
+          : `First, does the cook describe the work in these steps as it happens? If they mostly talk about something else, "follows" is false and "steps" is []. If they do: leave out any that end before the instructing starts, and join neighbours only when the cook talks about them as one thing. Split none. Reword each from what the cook says about it: an instruction under 100 characters, in the language they speak, with the times, temperatures and signs of doneness they give. If they say nothing about it, keep its words. The steps' times come from the pictures and stay, so match by what's done, not only by when it's said.`,
         listed
-          ? `The creator wrote the ingredients. If the cook says a different amount for one, put it in "differs". Only a plain contradiction, not rounding or another unit for the same amount.`
-          : `For each step, give its ingredients: what's in the brackets, corrected and added to from what the cook says goes in. "qty" and "unit" only as they say them (tsp, tbsp, cup, g, ml, clove...), else null and "".`,
-        `Answer with JSON only: {"instructing": seconds or null, "steps": [{"of": [numbers of the steps above it's made of], "start": seconds${written ? '' : ', "text": string'}${listed ? '' : ', "ingredients": [{"qty": number or null, "unit": string, "name": string}]'}}]${listed ? ', "differs": [{"step": number, "ingredient": number in brackets, "qty": number, "unit": string}]' : ''}}`,
+          ? `The creator wrote the ingredients in the brackets. If the cook says a different amount for one, put it in "differs". Only a plain contradiction, not rounding or another unit for the same amount.`
+          : `${written ? 'Answer every step in "steps". ' : ''}For each step, give its ingredients: what's in the brackets, corrected and added to from what the cook says goes in. "qty" and "unit" only as they say them (tsp, tbsp, cup, g, ml, clove...), else null and "".`,
+        `Answer with JSON only: {"instructing": seconds or null${written ? '' : ', "follows": true or false'}${written && listed ? '' : `, "steps": [{"of": [numbers of the steps above it's made of]${written ? '' : ', "text": string'}${listed ? '' : ', "ingredients": [{"qty": number or null, "unit": string, "name": string}]'}}]`}${listed ? ', "differs": [{"step": number, "ingredient": number in brackets, "qty": number, "unit": string}]' : ''}}`,
       ],
     }),
   );
@@ -366,7 +373,8 @@ export async function listen(
     : null;
   const spoken = numbersIn(voice);
   const answers = groups(said.steps, steps);
-  const complete = answers && (!written || answers.length === steps.length);
+  const complete =
+    answers && said.follows !== false && (!written || answers.length === steps.length);
 
   let out = steps;
   if (complete)
@@ -377,7 +385,6 @@ export async function listen(
       const joined = join(from, written ? from[0].text : g.text);
       return {
         ...joined,
-        start: g.start ?? joined.start,
         ingredients: heardIn.length ? heardIn : joined.ingredients,
       };
     });
@@ -388,7 +395,7 @@ export async function listen(
       out = out.slice(Math.max(0, real));
     }
     const next = out[1]?.start ?? length;
-    if (Math.abs(out[0].start - instructing) > 1.5 && instructing < next - 0.5)
+    if (instructing > out[0].start + 1.5 && instructing < next - 0.5)
       out = [{ ...out[0], start: instructing }, ...out.slice(1)];
   }
   const differs = (listed ? rows(said.differs) : []).flatMap((d): Differs[] => {
