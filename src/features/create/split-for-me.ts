@@ -58,6 +58,10 @@ async function voiceIn(uri: string, duration: number): Promise<Cue[]> {
   }
 }
 
+/** What's said in the video, heard now if it wasn't yet. */
+export const heardIn = ({ uri, duration }: { uri: string; duration: number }): Promise<Cue[]> =>
+  reading?.uri === uri ? reading.voice : voiceIn(uri, duration);
+
 const plain = ({ qty, unit, name, guess }: StepLine): StepLine => ({
   ...{ qty, unit, name },
   ...(guess && { guess }),

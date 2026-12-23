@@ -20,6 +20,7 @@ import type {
   Timing,
   Cue,
 } from './types';
+import type { Half, Halves } from '../../supabase/functions/_shared/rework';
 import type { SplitLine, Video } from '../../supabase/functions/_shared/split-stream';
 
 /**
@@ -261,6 +262,23 @@ export const readRecipe = (text: string, onLine: (line: RecipeLine) => void, sig
 /** Splits a video into steps from small frames of it and what's said. */
 export const splitVideo = (video: Video, onLine: (line: SplitLine) => void, signal: AbortSignal) =>
   stream('split-video', video, onLine, signal);
+
+async function rework<Answer>(body: Record<string, unknown>): Promise<Answer> {
+  const { data, error } = await db().functions.invoke<Answer>('rework', { body, timeout: 40_000 });
+  if (error) throw error;
+  return data!;
+}
+
+/** Two steps' words as one instruction; '' when they're better left as they are. */
+export const mergeWords = async (merge: [string, string]) =>
+  (await rework<{ text: string }>({ merge })).text;
+
+/** What happens in each half of a split step; null when that couldn't be told. */
+export async function splitWords(split: Halves): Promise<[Half, Half] | null> {
+  const { halves, count } = await rework<{ halves: [Half, Half] | null; count: number }>({ split });
+  // It goes by their place in the list: only good if the server kept them all.
+  return count === split.ingredients.length ? halves : null;
+}
 
 /** What's said in a new recipe's video, from its sound (an .aac file). */
 export async function hearSound(sound: Uint8Array<ArrayBuffer>): Promise<Cue[]> {

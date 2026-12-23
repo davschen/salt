@@ -60,7 +60,8 @@ export function OverviewStep({
   /** Joins it to the one before (-1) or after (1). */
   onMerge: (by: -1 | 1) => void;
 }) {
-  const { describe, listIngredients, answer, setIntro } = useDraft();
+  const { describe, listIngredients, answer, setIntro, reworking } = useDraft();
+  const busy = reworking.includes(step.id);
   const subtle = useCSSVariable('--color-text-subtle') as string | undefined;
   const intro = part.name === 'Intro';
   const mergeWith = (other: Chapter) =>
@@ -125,7 +126,11 @@ export function OverviewStep({
           name={part.name}
           aside={
             <>
-              {step.check && !step.touched ? (
+              {busy ? (
+                <Text variant="caption" tone="muted" accessibilityLiveRegion="polite">
+                  Salt is writing…
+                </Text>
+              ) : step.check && !step.touched ? (
                 <Text variant="caption" tone="muted">
                   Check this cut
                 </Text>
@@ -145,7 +150,7 @@ export function OverviewStep({
                 accessibilityLabel={`${part.name}, what to do`}
                 value={step.text}
                 onChangeText={(text) => describe(step.id, text)}
-                placeholder="What happens in this step?"
+                placeholder={busy ? '' : 'What happens in this step?'}
                 placeholderTextColor={subtle}
                 className="web:field-sizing-content font-body text-body text-text"
               />

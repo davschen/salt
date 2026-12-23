@@ -1,3 +1,4 @@
+import type { Halves } from '../../supabase/functions/_shared/rework';
 import type { SplitLine, Video } from '../../supabase/functions/_shared/split-stream';
 import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import {
@@ -139,6 +140,9 @@ export const readRecipe = (text: string, onLine: (line: RecipeLine) => void, sig
 /** Splits a new recipe's video into steps; see `splitVideo` in remote.ts. */
 export const splitVideo = (video: Video, onLine: (line: SplitLine) => void, signal: AbortSignal) =>
   source.splitVideo(video, onLine, signal);
+/** Writes a step again after a merge or a split; see remote.ts. */
+export const mergeWords = (texts: [string, string]) => source.mergeWords(texts);
+export const splitWords = (step: Halves) => source.splitWords(step);
 export const hearSound = (sound: Uint8Array<ArrayBuffer>) => source.hearSound(sound);
 /** Each step's timing, read from what you wrote; nulls when it can't be. */
 export const readTiming = (title: string, texts: string[]) => source.readTiming(title, texts);

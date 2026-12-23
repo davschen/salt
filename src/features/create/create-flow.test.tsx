@@ -57,6 +57,7 @@ const soy: StepLine = { qty: 1, unit: 'tbsp', name: 'soy sauce', guess: true };
 /** Steps starting here, with these words and ingredients. */
 const cut = (starts: number[], words: string[] = [], lines: StepLine[][] = []) =>
   starts.map((at, i) => newStep(at, { text: words[i] ?? '', ingredients: lines[i] ?? [] }));
+const frames = (n: number) => Array.from({ length: n }, (_, time) => ({ time, jpeg: 'x' }));
 const stepAt = (at: number) => useDraft.getState().steps.find((s) => s.start === at)!;
 const words = () => useDraft.getState().steps.map((s) => [s.start, s.text]);
 type Patch = Partial<ReturnType<typeof useDraft.getState>>;
@@ -541,6 +542,96 @@ describe('Checking the recipe', () => {
     await act(() => useDraft.getState().listIngredients(stepAt(0).id, [oil]));
     await pick('Step 1', 'This is an intro');
     expect(screen.getByText('Which step uses oil?')).toBeOnTheScreen();
+  });
+});
+
+describe('Salt writing a step again', () => {
+  const real = { clip: { uri: 'file:///a.mp4', duration: 120, hue: 0 }, seen: frames(120) };
+  /** Answers when you say so. */
+  const later = <T,>() => {
+    let answer = (_: T) => {};
+    return {
+      promise: new Promise<T>((r) => (answer = r)),
+      say: (t: T) => act(async () => answer(t)),
+    };
+  };
+  beforeEach(() => {
+    jest.spyOn(sound, 'readSound').mockResolvedValue(null);
+  });
+
+  it('puts two merged steps in one instruction, and adds up what is in both', async () => {
+    const words = later<string>();
+    const ask = jest.spyOn(source, 'mergeWords').mockReturnValue(words.promise);
+    await open({ steps: cut([0, 20, 60], ['', 'Mix.', 'Rest it.'], [[], [oil], [oil, eggs]]) });
+    await pick('Step 2', 'Merge with step 1');
+    expect(ask).toHaveBeenCalledWith(['Mix.', 'Rest it.']);
+    expect(screen.getByDisplayValue('Mix. Rest it.')).toBeOnTheScreen();
+    expect(screen.getByText('Salt is writing…')).toBeOnTheScreen();
+    await words.say('Mix, then rest it.');
+    expect(screen.getByDisplayValue('Mix, then rest it.')).toBeOnTheScreen();
+    expect(screen.queryByText('Salt is writing…')).toBeNull();
+    expect(stepAt(20).ingredients).toEqual([{ ...oil, qty: 4 }, eggs]);
+    await press('Undo');
+    expect(screen.getByDisplayValue('Rest it.')).toBeOnTheScreen();
+  });
+
+  it.each(['Undo', 'typing'])('leaves it alone after %s', async (how) => {
+    const words = later<string>();
+    jest.spyOn(source, 'mergeWords').mockReturnValue(words.promise);
+    await open();
+    await pick('Step 2', 'Merge with step 1');
+    if (how === 'Undo') await press('Undo');
+    else await fireEvent.changeText(screen.getByLabelText('Step 1, what to do'), 'My words.');
+    await words.say('Beat and simmer.');
+    expect(screen.queryByDisplayValue('Beat and simmer.')).toBeNull();
+    expect(stepAt(20).text).toBe(how === 'Undo' ? 'Beat the eggs.' : 'My words.');
+  });
+
+  it('doesn’t ask about words you typed, and keeps the join when it can’t be reached', async () => {
+    const ask = jest.spyOn(source, 'mergeWords').mockRejectedValue(new Error('offline'));
+    await open();
+    await pick('Step 2', 'Merge with step 1');
+    await waitFor(() => expect(screen.queryByText('Salt is writing…')).toBeNull());
+    expect(stepAt(20).text).toBe('Beat the eggs. Simmer.');
+    await press('Undo');
+    await fireEvent.changeText(screen.getByLabelText('Step 2, what to do'), 'Simmer low.');
+    await pick('Step 2', 'Merge with step 1');
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(stepAt(20).text).toBe('Beat the eggs. Simmer low.');
+  });
+
+  it('writes both halves of a split step and shares out its ingredients', async () => {
+    const halves = later<Awaited<ReturnType<typeof source.splitWords>>>();
+    const ask = jest.spyOn(source, 'splitWords').mockReturnValue(halves.promise);
+    await open({
+      ...real,
+      steps: cut([0, 20, 60], ['', 'Beat, then fry.', 'Eat.'], [[], [eggs, oil], []]),
+    });
+    await pick('Step 1', 'Split this step');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Split here' }));
+    await waitFor(() => expect(ask).toHaveBeenCalled());
+    const sent = ask.mock.calls[0][0];
+    expect(sent).toMatchObject({ from: 20, at: 40, to: 60, text: 'Beat, then fry.' });
+    expect(sent.frames.length).toBeLessThanOrEqual(40);
+    expect(sent.frames.every((f) => f.time >= 19.9 && f.time < 60)).toBe(true);
+    await press('Publish');
+    expect(screen.getByText('Almost done')).toBeOnTheScreen();
+    await halves.say([
+      { text: 'Beat the eggs.', kept: [0], added: [] },
+      {
+        text: 'Fry them.',
+        kept: [1],
+        added: [{ qty: 1, unit: 'tbsp', name: 'butter', guess: true }],
+      },
+    ]);
+    expect(stepAt(20)).toMatchObject({ text: 'Beat the eggs.', ingredients: [eggs] });
+    expect(stepAt(40)).toMatchObject({ text: 'Fry them.' });
+    expect(stepAt(40).ingredients).toEqual([
+      oil,
+      { qty: 1, unit: 'tbsp', name: 'butter', guess: true },
+    ]);
+    await press('Undo');
+    expect(stepAt(20)).toMatchObject({ text: 'Beat, then fry.', ingredients: [eggs, oil] });
   });
 });
 

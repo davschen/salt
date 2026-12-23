@@ -76,6 +76,11 @@ test('create: the overview, top to bottom', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Step 2 options' }).click();
   await page.waitForTimeout(400);
   await check(page, info, 'create-step-menu', errors, { background: false });
+  await page.getByText('Merge with step 1').click();
+  await expect(page.getByText('Salt is writing…')).toBeVisible();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: info.outputPath(`merging-${info.project.name}.png`) });
+  await expect(page.getByText('Salt is writing…')).toBeHidden();
 });
 
 test('create: checking the guesses one by one', async ({ page }, info) => {
