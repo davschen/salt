@@ -109,6 +109,8 @@ export default {
     );
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
+      // On by default in new Stripe accounts, and can't pass money on to a creator.
+      managed_payments: { enabled: false },
       customer: await customerFor(stripe, db, fan, ctx.userClaims?.email),
       line_items: [{ price: plan === 'year' ? prices.year : prices.month, quantity: 1 }],
       client_reference_id: fan,

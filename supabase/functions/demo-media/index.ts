@@ -149,6 +149,7 @@ async function tryPayouts() {
     await stripe.customers.del(customer.id);
     const checkout = await stripe.checkout.sessions.create({
       mode: 'subscription',
+      managed_payments: { enabled: false },
       line_items: [
         {
           price_data: {
@@ -168,7 +169,7 @@ async function tryPayouts() {
   } catch (e) {
     said.failed = String((e as Error).message).slice(0, 1500);
   }
-  for (const id of ['acct_1UpwFPRpdommRQ9F', 'acct_1UpwFVRpdoUbVdLP', ...open])
+  for (const id of open)
     await v2.accounts
       .close(id, { applied_configurations: ['recipient'] })
       .catch((e) => (said[`left open ${id}`] = (e as Error).message.slice(0, 200)));

@@ -13,6 +13,12 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Switches sit too high in their rows** (owner's screenshot of notification settings, 2026-12-23). React Native gives its own `Switch`
+  `alignSelf: 'flex-start'`, which beats the row's `items-center`. Fix it once in `toggle.tsx` (`style={{ alignSelf: 'center' }}`), and
+  look at the other places it's used: serves and email on the new recipe, Emails, the follow drawer.
+- **No last line with a single word or sign on it** (same screenshot: "(⋯)." alone). Shorten that note to one line: "To mute one person,
+  use ⋯ on their page." And for all text: `lineBreakStrategyIOS="push-out"` and Android's `textBreakStrategy="balanced"` in our `Text`, so
+  it doesn't come back elsewhere. Check that nothing important wraps worse.
 - **Preview and Publish come back gradually once the keyboard is gone** (owner, 2026-12-23). Today they pop in. Fade and rise in about a
   quarter of a second, after the keyboard has fully left; leaving may be quicker. Keep them mounted, lying over the end of the list
   with that much room below its last line, so the list never changes height and nothing jumps.
