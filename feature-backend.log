@@ -97,8 +97,8 @@ PASS src/ui/primitives/paywall.test.tsx
       at TimingAnimation._onUpdate [as onUpdate] (node_modules/react-native/Libraries/Animated/animations/TimingAnimation.js:167:10)
       at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
 
-PASS src/features/create/upload-status.test.tsx
 PASS src/ui/primitives/button.test.tsx
+PASS src/features/create/upload-status.test.tsx
 PASS src/data/rework.test.ts
 PASS src/lib/edits.test.ts
 PASS supabase/functions/_shared/substack.test.ts
@@ -106,7 +106,7 @@ PASS src/features/create/exact-cuts.test.ts
   ● Console
 
     console.log
-      [salt:info] [exact] moved 2 of 5 {"ms":1}
+      [salt:info] [exact] moved 2 of 5 {"ms":0}
 
       at log (src/data/log.ts:19:11)
 
@@ -161,23 +161,23 @@ PASS src/features/recipe/zoom-close.test.tsx
       at Object.require (src/features/recipe/zoom-close.test.tsx:6:1)
 
 PASS src/lib/pricing.test.ts
-PASS src/ui/scrub.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
+PASS src/ui/scrub.test.ts
 PASS src/data/linked.test.ts
 PASS supabase/functions/_shared/pricing.test.ts
-PASS src/data/ready.test.ts
 PASS src/ui/haptics.test.ts
+PASS src/data/ready.test.ts
 PASS src/lib/more.test.ts
 PASS src/data/preview.test.ts
 PASS src/features/create/use-video-library.test.ts
 PASS src/data/trail.test.ts
 PASS src/data/recipes.test.ts
-PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/ui/optical.test.ts
+PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/lib/time.test.ts
-PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/preview.test.ts
-PASS src/data/pending.test.ts (5.199 s)
+PASS src/ui/primitives/avatar.test.ts
+PASS src/data/pending.test.ts (5.202 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.199 s)
 Test Suites: 74 passed, 74 total
 Tests:       746 passed, 746 total
 Snapshots:   0 total
-Time:        39.66 s
+Time:        47.619 s
 Ran all test suites.
