@@ -14,6 +14,7 @@ import { FollowFlow } from '@/features/creator';
 import { CalendarFlow } from '@/features/calendar';
 import { ContinueBar, CookAlarm, CookNotices } from '@/features/cook';
 import { CommentsFlow } from '@/features/recipe';
+import { SafetyFlow } from '@/features/safety';
 import { DataProvider, reportCrash } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
 import { useTabBarClearance } from '@/lib/layout';
@@ -112,10 +113,13 @@ export default function RootLayout() {
             <Stack.Screen name="earnings" options={{ ...header, title: 'EARNINGS' }} />
             <Stack.Screen name="subscribers" options={{ ...header, title: 'YOUR SUBSCRIBERS' }} />
             <Stack.Screen name="emails" options={{ ...header, title: 'EMAILS' }} />
+            <Stack.Screen name="blocked" options={{ ...header, title: 'BLOCKED PEOPLE' }} />
+            <Stack.Screen name="reports" options={{ ...header, title: 'REPORTS' }} />
             <Stack.Screen name="import" options={{ ...header, title: 'IMPORT PAYING FANS' }} />
           </Stack>
           <CalendarFlow />
           <CommentsFlow />
+          <SafetyFlow />
           <FollowFlow />
           <ContinueBar />
           <CookAlarm />

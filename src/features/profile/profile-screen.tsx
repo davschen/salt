@@ -2,8 +2,10 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import {
+  Ban,
   Check,
   Contrast,
+  Flag,
   Heart,
   Import,
   Mail,
@@ -25,6 +27,7 @@ import {
   useCreatorRecipes,
   useMe,
   usePendingUpload,
+  useReports,
   type Recipe,
 } from '@/data';
 import { goToGallery } from '@/lib/tab-motion';
@@ -82,6 +85,10 @@ export function ProfileScreen() {
   const posted = useCreatorRecipes(myId);
   const { data: recipes = [], total } = posted;
   const { data: mine } = useCreator(myId);
+  // You run salt.
+  const owner = useMe((m) => m.owner);
+  const { data: reports = [] } = useReports(owner);
+  const suspended = useMe((m) => m.suspended);
   // Kept on this phone, ahead of what you've published.
   const saved = useDrafts((s) => s.drafts);
   const drafts = saved.filter((d) => d.owner === myId);
@@ -178,6 +185,11 @@ export function ProfileScreen() {
           </View>
         </View>
         <Divider />
+        {suspended ? (
+          <Text className="px-5 pt-5">
+            Your account is suspended. Nobody sees what you posted, and you can’t post for now.
+          </Text>
+        ) : null}
 
         <View className="flex-row items-baseline justify-between px-5 pt-5 pb-3">
           <Text variant="label">Your recipes</Text>
@@ -260,6 +272,19 @@ export function ProfileScreen() {
           ) : null}
           <RowDivider />
           <SettingsRow icon={Mail} label="Emails" onPress={() => router.push('/emails')} />
+          <RowDivider />
+          <SettingsRow icon={Ban} label="Blocked people" onPress={() => router.push('/blocked')} />
+          {owner ? (
+            <>
+              <RowDivider />
+              <SettingsRow
+                icon={Flag}
+                label="Reports"
+                value={reports.length ? String(reports.length) : 'None'}
+                onPress={() => router.push('/reports')}
+              />
+            </>
+          ) : null}
         </Section>
 
         <Section title="Appearance">

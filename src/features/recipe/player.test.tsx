@@ -323,7 +323,7 @@ describe('Deleting your comment', () => {
     alert.mockRestore();
   });
 
-  it('shows no ⋯ on other people’s comments', async () => {
+  it('offers no Delete on other people’s comments', async () => {
     await act(() => useMe.setState({ subscriptions: ['c-maria'] }));
     await renderRoutes(routes, '/recipe/r-chicken');
     await screen.findByText('Crispy fried chicken cutlet');
@@ -351,10 +351,12 @@ describe('Step text', () => {
 describe('Your own recipe', () => {
   const asTheo = () => act(() => useMe.setState({ id: 'c-theo' }));
 
-  it('shows the options button only to the recipe’s creator', async () => {
+  it('offers to edit and delete only to the recipe’s creator', async () => {
     await renderRoutes(routes, '/recipe/r-gnocchi');
-    await screen.findByText('Pork belly egg biscuit');
-    expect(screen.queryByRole('button', { name: 'Recipe options' })).toBeNull();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Recipe options' }));
+    expect(screen.getByRole('menuitem', { name: 'Report this recipe' })).toBeOnTheScreen();
+    expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Delete recipe' })).toBeNull();
   });
 
   it('opens on the new-recipe screen from Edit', async () => {

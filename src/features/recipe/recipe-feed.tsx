@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react';
 import { Animated, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
-import { useFeed, usePrefetchCreator, useRecipe, type Recipe } from '@/data';
+import { useFeed, useMe, usePrefetchCreator, useRecipe, type Recipe } from '@/data';
 import { loadMore } from '@/lib/more';
 import { useNowPlaying } from '@/lib/now-playing';
+import { BlockedNote } from '@/lib/safety-flow';
 import { OnVideo } from '@/ui';
 
 import { FeedPager } from './feed-pager';
@@ -35,6 +36,7 @@ export function RecipeFeed() {
   const prefetchCreator = usePrefetchCreator();
   // Dragging the chapter bar: every other swipe waits.
   const scrubbing = useNowPlaying((s) => s.scrubbing);
+  const blocked = useMe((m) => m.blocked);
   const [index, setIndex] = useState(0);
   // Opened from a Home card, iOS's zoom adds its own swipe-to-close, which took every swipe
   // down, even the one meant for the previous video. iOS reads its limits only as the screen
@@ -59,6 +61,13 @@ export function RecipeFeed() {
       </OnVideo>
     );
   }
+
+  if (blocked.some((b) => b.id === recipe.creator.id))
+    return (
+      <OnVideo>
+        <BlockedNote name={recipe.creator.name} />
+      </OnVideo>
+    );
 
   const all = feed ? [...feed.picks, ...feed.latest] : [];
   const at = all.findIndex((r) => r.id === recipe.id);

@@ -4,6 +4,7 @@ import { Alert, TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
 import { errorText, logEvent, useAddComment, useComments, useDeleteComment, useMe } from '@/data';
+import { safetyItems } from '@/lib/safety-flow';
 import { timeAgo } from '@/lib/time';
 import { useSignedIn } from '@/lib/use-signed-in';
 import { Avatar, Button, Divider, haptic, Menu, Sheet, Text } from '@/ui';
@@ -94,7 +95,17 @@ export function CommentsSheet({ recipeId, open, onClose }: CommentsSheetProps) {
                       },
                     ]}
                   />
-                ) : null}
+                ) : (
+                  <Menu
+                    variant="plain"
+                    label={`Options for ${c.name}’s comment`}
+                    items={safetyItems(
+                      { kind: 'comment', id: c.id, who: { id: c.userId, name: c.name } },
+                      guard,
+                      onClose,
+                    )}
+                  />
+                )}
               </View>
             </View>
           ))}

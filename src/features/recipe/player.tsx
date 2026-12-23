@@ -20,6 +20,7 @@ import {
 } from '@/data';
 import { chapterAt, chapters, timecode } from '@/lib/chapters';
 import { useNowPlaying } from '@/lib/now-playing';
+import { safetyItems } from '@/lib/safety-flow';
 import { useClip } from '@/lib/use-clip';
 import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
@@ -307,6 +308,11 @@ export function Player({
                         />
                       )}
                     </View>
+                    {recipe.takenDown === undefined ? null : (
+                      <Text variant="label">
+                        {`Salt took this down${recipe.takenDown ? `: ${recipe.takenDown}` : ''}. Only you see it.`}
+                      </Text>
+                    )}
                     {recipe.credit ? <Credit>{recipe.credit}</Credit> : null}
                   </View>
                   <View className="gap-4" pointerEvents={preview ? 'none' : 'auto'}>
@@ -377,7 +383,17 @@ export function Player({
                           },
                         ]}
                       />
-                    ) : null}
+                    ) : preview ? null : (
+                      // Someone else's: report it, or block them.
+                      <Menu
+                        variant="rail"
+                        label="Recipe options"
+                        items={safetyItems(
+                          { kind: 'recipe', id: recipe.id, who: recipe.creator },
+                          guard,
+                        )}
+                      />
+                    )}
                   </View>
                 </View>
 
