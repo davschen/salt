@@ -24,6 +24,10 @@ commit, then take the line out.
   corners hide it, but iOS shrinks the whole of Home behind the player, and the dark shows. Show the dark only while a swipe between tabs
   is under way: page colour at rest, dark as soon as `position` leaves a whole number. Look at every way back that shrinks the page behind
   it, in light and dark.
+- **After the upload reaches 100%, the post looks like any other,** playing from the phone's own copy, while Mux still gets it ready (about
+  a minute). No more gray box after publishing. The backend builder keeps it in `usePendingUploads` until it's ready (small fixes in
+  `docs/tasks/backend.md`); the card is yours. If a video's links fail anywhere else, ask for them again once or twice instead of leaving
+  the gray box.
 - **Preview and Publish come back gradually once the keyboard is gone** (owner, 2026-12-23). Today they pop in. Fade and rise in about a
   quarter of a second, after the keyboard has fully left; leaving may be quicker. Keep them mounted, lying over the end of the list
   with that much room below its last line, so the list never changes height and nothing jumps.
