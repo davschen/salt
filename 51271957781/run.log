@@ -1,0 +1,16 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[opus @ 0x55a1781c3780] Error parsing Opus packet header.
+[0;93m2026-12-23 07:04:12.114782562 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[opus @ 0x5584a8c92b00] Error parsing Opus packet header.
+[opus @ 0x556bd8d94b00] Error parsing Opus packet header.
+[opus @ 0x563296272dc0] Error parsing Opus packet header.
+[opus @ 0x5586f6cfe780] Error parsing Opus packet header.
+[opus @ 0x56050e912180] Error parsing Opus packet header.
+INCOMPLETE tortilla plan, words beside {"type":"recipe","title":"Patata tortilla","description":"A classic Spanish potato omelette with onion, fried potatoes and beaten eggs."}
+{"type":"plan","intro":{"until":13.1,"why":"The video opens on the finished tortilla and the cook lists the ingredients before saying to peel the potatoes."},"ste
+none: no plan, words apart cuts 112/138 81% | count exact 6, within one 26 of 30 | ingredients 212/254, wrong 3 | seconds 4.1, first step 2.1, slowest 6.2
+none: plan, words apart cuts 108/138 78% | count exact 3, within one 26 of 30 | ingredients 216/254, wrong 18 | seconds 6.0, first step 3.8, slowest 8.0
+none: plan, words beside cuts 102/138 74% | count exact 11, within one 28 of 30 | ingredients 213/254, wrong 22 | seconds 6.1, first step 3.8, slowest 8.5
+recipe: no plan, words apart cuts 129/138 93% | count exact 30, within one 30 of 30 | ingredients 219/254, wrong 11 | seconds 2.9, first step 1.5, slowest 4.5
+recipe: plan, words apart cuts 126/138 91% | count exact 30, within one 30 of 30 | ingredients 225/254, wrong 13 | seconds 4.5, first step 3.0, slowest 5.9
+recipe: plan, words beside cuts 127/138 92% | count exact 30, within one 30 of 30 | ingredients 224/254, wrong 7 | seconds 4.2, first step 3.1, slowest 6.2
