@@ -3,12 +3,12 @@
 // found, and how many names match none.
 import { askAI, streamLines } from '../../supabase/functions/_shared/ai.ts';
 import { splitLines } from '../../supabase/functions/_shared/split-stream.ts';
-import type { Cue } from '../../supabase/functions/_shared/split-video.ts';
+import { cuesFrom, type Cue, type Word } from '../../supabase/functions/_shared/split-video.ts';
 
 type Prepared = {
   length: number;
   frames: [number, string][];
-
+  words: Word[];
   cues: Cue[];
 };
 const here = (name: string) => JSON.parse(Deno.readTextFileSync(new URL(name, import.meta.url)));
@@ -16,6 +16,11 @@ const videos: Record<string, Prepared> = JSON.parse(
   Deno.readTextFileSync('/tmp/prepared/all.json'),
 );
 const truth: Record<string, { title: string; steps: [number, string][] }> = here('truth.json');
+for (const v of Object.values(videos)) v.cues = cuesFrom(v.words);
+Deno.writeTextFileSync(
+  `${Deno.env.get('OUT')}/cues.json`,
+  JSON.stringify(Object.fromEntries(Object.entries(videos).map(([n, v]) => [n, v.cues])), null, 1),
+);
 const goesIn: Record<string, string[]> = here('ingredients.json');
 const ROUNDS = 5;
 /** Names for what's being compared; `run` says what each does. */
