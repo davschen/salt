@@ -197,9 +197,13 @@ export async function getRecipes(ids: string[]): Promise<Recipe[]> {
 }
 
 export async function getCreator(id: string): Promise<Creator> {
-  const row = must(await db().from('profiles').select(PROFILE).eq('id', id).maybeSingle());
+  const [profile, paid] = await Promise.all([
+    db().from('profiles').select(PROFILE).eq('id', id).maybeSingle(),
+    db().from('recipes').select('id').eq('creator_id', id).eq('access', 'paid').limit(1),
+  ]);
+  const row = must(profile);
   if (!row) throw new Error(`No creator with id ${id}`);
-  return toCreator(row as ProfileRow);
+  return { ...toCreator(row as ProfileRow), hasPaid: Boolean(must(paid).length) };
 }
 
 export async function getCreatorRecipes(

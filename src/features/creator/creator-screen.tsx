@@ -143,7 +143,7 @@ export function CreatorScreen({
                   variant={following ? 'primary' : 'secondary'}
                   onPress={guard(() => follow(id))}
                 />
-                {recipes.some((r) => r.access === 'paid') ? (
+                {creator.hasPaid ? (
                   <Button
                     size="sm"
                     label={`Subscribe · $${creator.price}/month`}

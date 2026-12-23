@@ -90,7 +90,8 @@ export async function getCreator(id: string): Promise<Creator> {
   const creator = id === ME.id ? ME : SAMPLE_CREATORS.find((c) => c.id === id);
   if (!creator || hidden(id)) throw missing('creator', id);
   // A copy, like a server answer: changes to the sample (setSettings) then show as new data.
-  return { ...creator };
+  const hasPaid = visible().some((r) => r.creator.id === id && r.access === 'paid');
+  return { ...creator, hasPaid };
 }
 
 /** `total`: how many they've posted, on every page. */

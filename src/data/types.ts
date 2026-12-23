@@ -22,6 +22,8 @@ export type Creator = {
   /** Default for "Email this to my subscribers" when publishing; on when missing. */
   emailOnPublish?: boolean;
   feeUntil?: string | null;
+  /** Has posted something paid, so there's something to subscribe to. Known on their own page. */
+  hasPaid?: boolean;
 };
 
 /** A recipe's video: a real file or URL, or (no uri) a sample stand-in tinted by hue. */
