@@ -15,8 +15,10 @@ os.makedirs("/tmp/videos", exist_ok=True)
 out = {}
 for name in VIDEOS:
     path = fetch(name, "/tmp/videos")
-    cues, info = model.transcribe(path, vad_filter=True)
-    out[name] = {"length": seconds(path), "frames": frames(path, f"/tmp/frames/{name}", 200), "language": info.language,
+    sound = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", path],
+                           capture_output=True, text=True).stdout.strip()
+    cues, info = model.transcribe(path, vad_filter=True) if sound else ([], None)
+    out[name] = {"length": seconds(path), "frames": frames(path, f"/tmp/frames/{name}", 200), "language": info and info.language,
                  "cues": [{"start": round(c.start, 2), "end": round(c.end, 2), "text": c.text.strip()} for c in cues]}
 json.dump(out, open("/tmp/prepared.json", "w"))
 json.dump({n: {"language": v["language"], "cues": v["cues"]} for n, v in out.items()},
