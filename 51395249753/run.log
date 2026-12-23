@@ -1,0 +1,500 @@
+[opus @ 0x56543003e780] Error parsing Opus packet header.
+[opus @ 0x555590bbeb00] Error parsing Opus packet header.
+[opus @ 0x55721c45ab00] Error parsing Opus packet header.
+[opus @ 0x558ccfca8dc0] Error parsing Opus packet header.
+[opus @ 0x5655324ca780] Error parsing Opus packet header.
+[opus @ 0x55ba41810180] Error parsing Opus packet header.
+talking, none: app       cuts 22/24 92% | step 1 within half a second 6, starts inside a sentence 15 | count exact 1, within one 2 of 6 | ingredients 58/74, wrong 2 | seconds 3.5, first step 1.8, slowest 4.0
+talking, recipe: app     cuts 23/24 96% | step 1 within half a second 6, starts inside a sentence 12 | count exact 2, within one 3 of 6 | ingredients 58/74, wrong 4 | seconds 3.5, first step 1.9, slowest 3.6
+silent, none: app        cuts 96/104 92% | step 1 within half a second 19, starts inside a sentence - | count exact 2, within one 4 of 22 | ingredients 148/168, wrong 14 | seconds 3.1, first step 1.9, slowest 5.2
+silent, recipe: app      cuts 99/104 95% | step 1 within half a second 18, starts inside a sentence - | count exact 9, within one 18 of 22 | ingredients 143/168, wrong 22 | seconds 2.7, first step 2.0, slowest 4.5
+chicken: 3/4 (4) real 3,30.25,33.25,48.25 found 0,3.5,15,33.5,45,48.5,50.5,53.5
+chicken: 4/4 (5) real 3,30.25,33.25,48.25 found 2.5,3.5,15,30.5,33.5,45,48.5,50.5,53.5
+biscuit: 4/4 (5) real 0,9,11.3,23.4,27.25,29.46 found 0,1.5,4.5,6.5,9.5,22.5,24.5,27.14,29.16,32.5
+biscuit: 4/4 (3) real 0,9,11.3,23.4,27.25,29.46 found 0,4.5,6.5,11.1,17.5,23.1,27.14,29.16
+soup: 4/4 (3) real 4.25,7.25,11.25,22.75 found 4.5,7.5,8.5,11.5,14.5,21.5,22.5
+soup: 4/4 (3) real 4.25,7.25,11.25,22.75 found 4.5,7.5,8.5,11.5,14.5,21.5,22.5
+onigiri: 4/4 (3) real 7.5,14,25.5,42.25 found 0,8.5,14.5,25.5,39.5,43,48.5
+onigiri: 3/4 (3) real 7.5,14,25.5,42.25 found 0,8.5,14.5,25.5,39.5,44.5,48.5
+curry: 4/4 (1) real 1.25,6.25,14.25,23.25 found 1.5,4.5,15,19.5,24.5
+curry: 4/4 (2) real 1.25,6.25,14.25,23.25 found 1.5,4.5,8,15,24.5,25.5
+lavash: 3/3 (8) real 0,14,22,35.75 found 0,11,15,18,21,24,27,30,36,41,43,46
+lavash: 3/3 (9) real 0,14,22,35.75 found 0,11,15,18,21,24,27,28,30,36,41,43,45
+applesauce: 4/4 (4) real 0,5.25,12.25,14.25,16.25 found 0,2.5,5.5,12.5,14.5,15.5,16.5,17.5,19.5
+applesauce: 4/4 (5) real 0,5.25,12.25,14.25,16.25 found 0,2.5,5.5,12.5,14.5,15.5,16.5,17.5,19.5,21.5
+mealprep: 4/5 (2) real 3.25,12.75,20.5,27.75,32.25 found 3.5,9.5,15.5,20.5,27.5,32.5,35.5
+mealprep: 4/5 (2) real 3.25,12.75,20.5,27.75,32.25 found 3.5,9.5,15.5,20.5,27.5,32.5,35.5
+prawns: 7/7 (2) real 4.25,7.25,9.75,14.75,22.25,26.25,32.25 found 4.5,7,10.5,15.5,18.5,22.5,26.5,32.5,36.5
+prawns: 7/7 (0) real 4.25,7.25,9.75,14.75,22.25,26.25,32.25 found 4.5,7,10.5,15.5,22.5,26.5,32.5
+ganache: 1/2 (-1) real 0,7,18.75 found 0,7.5
+ganache: 1/2 (0) real 0,7,18.75 found 0,5.5,7.5
+pasta: 4/4 (0) real 0,8.5,13.75,19,21.75,28,31.8,48.5 found 0,13,21.5,31.45,48.4
+pasta: 4/4 (1) real 0,8.5,13.75,19,21.75,28,31.8,48.5 found 0,13,21.5,29.16,31.45,48.4
+hollandaise: 3/4 (2) real 91.4,98.4,109,124.75 found 91.28,98.28,106.5,108.5,129.58,138.5
+hollandaise: 3/4 (2) real 91.4,98.4,109,124.75 found 91.28,98.28,106.5,108.5,129.58,130.58
+berrycake: 6/7 (6) real 16,20,47.75,65.5,77.5,100,118.75 found 15.5,19.5,27.5,39,45.5,48,59.5,77.5,88,92.5,99.5,109.5,118.5
+berrycake: 6/7 (11) real 16,20,47.75,65.5,77.5,100,118.75 found 15.5,19.5,27.5,39,45.5,48,53,59.5,66,77.5,86,92.5,95.5,99.5,106,109.5,122,126
+tortilla: 8/8 (6) real 15.4,16,46.6,47.75,75,75.75,83.3,83.75,101.7,104.75,112.9,116.75,125.5,126.75,149.5,150.7 found 15.43,31.56,46.59,50.97,60.31,67.08,75.08,83.34,94.51,104.5,112.88,125.56,135.5,148.5
+tortilla: 8/8 (4) real 15.4,16,46.6,47.75,75,75.75,83.3,83.75,101.7,104.75,112.9,116.75,125.5,126.75,149.5,150.7 found 15.43,31.56,46.59,50.97,60.31,75.08,83.34,104.5,112.88,125.56,135.5,148.5
+
+== tilapia
+  0 [] USDA logo on white background, no hands
+  1 [] USDA logo on white background, no hands
+  2 [United States Department of Agriculture] USDA logo with department name below, no hands
+  3 [United States Department of Agriculture] USDA logo with department name below, no hands
+  4 [Baked Tilapia Fish Fillets] Plate with breaded tilapia, green beans, bread, yellow cubes; no hands
+  5 [Baked Tilapia Fish Fillets Recipe For Children Ages 3–5 Team Nutrition CACFP Easy Recipe Project] Plate with breaded tilapia, green beans, bread, yellow cubes; no hands
+  6 [Baked Tilapia Fish Fillets Recipe For Children Ages 3–5 Team Nutrition CACFP Easy Recipe Project] Plate with breaded tilapia, green beans, bread, yellow cubes; no hands
+  7 [6 Makes:] Fading graphic of fork, plate and knife with number 6
+  8 [6 Makes: 6 servings 15 MIN Prep time: 15 minutes] Graphic of servings and prep time icons, no hands
+  9 [6 Makes: 6 servings 15 MIN Prep time: 15 minutes 15 MIN Cook time: 15 minutes] Graphic of servings, prep and cook time icons, no hands
+  10 [6 Makes: 6 servings 15 MIN Prep time: 15 minutes 15 MIN Cook time: 15 minutes] Graphic of servings, prep and cook time icons, no hands
+  11 [6 Makes: 6 servings 15 MIN Prep time: 15 minutes 15 MIN Cook time: 15 minutes] Graphic of servings, prep and cook time icons, no hands
+  12 [6 Makes: 6 servings 15 MIN Prep time: 15 minutes 15 MIN Cook time: 15 minutes] Graphic of servings, prep and cook time icons fading, no hands
+  13 [Let’s get started!] White text on blue background, no hands
+  14 [Let’s get started!] White text on blue background, no hands
+  15 [] Hand reaches toward empty stainless steel sink under faucet.
+  16 [Wash your hands 20 seconds] Hands rub together over sink basin.
+  17 [Wash your hands 20 seconds] Soapy hands rub together over sink.
+  18 [Wash your hands 20 seconds] Soapy hands rub together over sink.
+  19 [Wash your hands 20 seconds] Hands rinse under running faucet water.
+  20 [Wash your hands 20 seconds] Hands rub together over sink drain.
+  21 [Bake 4° 9:40] Finger presses number key on oven control panel.
+  22 [Pre-heat oven to 400 °F] Finger presses key on oven panel; display reads 40°.
+  23 [Pre-heat oven to 400 °F] Finger presses key on oven panel; display reads 400°.
+  24 [Pre-heat oven to 400 °F] Oven display shows Bake 400° 9:40.
+  25 [Pre-heat oven to 400 °F] Oven display shows Bake 400° 9:40.
+  26 [] Overhead view of bowls of crumbs and herbs, spatula on blue surface.
+  27 [] Overhead view of bowls of crumbs and herbs, spatula on blue surface.
+  28 [] Overhead view of bowls of crumbs and herbs, spatula on blue surface.
+  29 [] Overhead view of bowls of crumbs and herbs, spatula on blue surface.
+  30 [¼ cup seasoned whole-wheat breadcrumbs] Overhead view of breadcrumbs, herbs, empty bowl, spatula on blue surface.
+  31 [¼ cup seasoned whole-wheat breadcrumbs] Overhead view of breadcrumbs, herbs, empty bowl, spatula on blue surface.
+  32 [¼ cup seasoned whole-wheat breadcrumbs] Overhead view of breadcrumbs, herbs, empty bowl, spatula on blue surface.
+  33 [¼ cup seasoned whole-wheat breadcrumbs 1 tsp Herbs de Provence] Overhead view; herb label fades in beside small white bowl.
+  34 [1 tsp Herbs de Provence] Overhead view; label points to small bowl of dried herbs.
+  35 [1 tsp Herbs de Provence] Overhead view; label points to small bowl of dried herbs.
+  36 [] Overhead view of breadcrumbs, herbs, empty bowl, spatula.
+  37 [] Overhead view; breadcrumb bowl and herb bowl only.
+  38 [] Hands hold breadcrumb bowl and stir in herbs with spatula.
+  39 [] Six raw tilapia fillets laid in a row on blue board.
+  40 [6 pieces of tilapia (2¾ oz each)] Six raw tilapia fillets in a row; label fades in above.
+  41 [6 pieces of tilapia (2¾ oz each)] Six raw tilapia fillets in a row on blue board.
+  42 [6 pieces of tilapia (2¾ oz each)] Hand runs fingers along raw tilapia fillets on board.
+  43 [Check for bones] Hand feels along raw tilapia fillets on board.
+  44 [Check for bones] Hand presses along one raw tilapia fillet among six.
+  45 [Check for bones] Hand rests beside five raw fish fillets on blue board.
+  46 [] Empty metal tray with wire rack on wooden surface.
+  47 [] Hand sprays cooking spray over the wire rack.
+  48 [] Six raw fish fillets laid on rack; bowl of breadcrumbs beside.
+  49 [1 Tbsp mayonnaise] Hand with brush and cup of mayonnaise at bottom left.
+  50 [1 Tbsp mayonnaise] Mayonnaise brushed onto first three fish fillets.
+  51 [1 Tbsp mayonnaise] Brush spreads mayonnaise over fish fillets on rack.
+  52 [1 Tbsp mayonnaise] Brush continues coating fish fillets with mayonnaise.
+  53 [1 Tbsp mayonnaise] Brush lifted from fish fillets after coating.
+  54 [1 Tbsp mayonnaise] Brush returns to spread mayonnaise on fish fillets.
+  55 [Breadcrumb mixture] Six mayonnaise-coated fish fillets on rack.
+  56 [Breadcrumb mixture] Breadcrumbs pressed onto first fish fillet; bowl at left.
+  57 [Breadcrumb mixture] Hand holds bowl of breadcrumb mixture above fish fillets.
+  58 [Breadcrumb mixture] Hand sprinkles breadcrumb mixture over fish fillets.
+  59 [Breadcrumb mixture] Hand continues sprinkling breadcrumbs over fish fillets.
+  60 [Breadcrumb mixture] Hands sprinkle breadcrumb mixture from glass bowl onto fish fillets on rack.
+  61 [] Six breaded fish fillets arranged on wire rack in baking pan.
+  62 [] Blurred oven interior, no hands visible.
+  63 [Bake 15 MIN] Breaded fish fillets on rack inside oven, blurred.
+  64 [Bake 15 MIN] Six breaded fish fillets on rack in oven; gloved hand at edge.
+  65 [Bake 15 MIN] Six breaded fish fillets on rack in oven; gloved hand at lower right.
+  66 [Bake 15 MIN] Six breaded fish fillets on rack in oven, no hands visible.
+  67 [Bake 15 MIN] Blurred oven interior, no hands visible.
+  68 [] Blurred oven interior with rack, no hands visible.
+  69 [Internal temperature of 145 °F or higher] Six baked breaded fish fillets on rack in oven.
+  70 [Internal temperature of 145 °F or higher] Six baked breaded fish fillets on rack in oven.
+  71 [Internal temperature of 145 °F or higher] Six baked breaded fish fillets on rack in oven.
+  72 [Internal temperature of 145 °F or higher] Six baked breaded fish fillets on rack in oven.
+  73 [] Gloved hand pulls rack with six baked breaded fish fillets from oven.
+  74 [] Plate with breaded fish fillet, green beans, bread, yellow fruit; cup of milk.
+  75 [Serve 1] Plate with breaded tilapia fillet, green beans, bread slice, yellow fruit pieces, cup of milk
+  76 [Serve 1 fillet] Same plate of tilapia, green beans, bread, yellow fruit, milk cup
+  77 [Serve 1 fillet] Same plate of tilapia, green beans, bread, yellow fruit, milk cup
+  78 [] Same plate of tilapia, green beans, bread, yellow fruit, milk cup
+  79 [Baked Tilapia Fish Fillets] Plate of tilapia, green beans, bread, yellow fruit, milk cup
+  80 [Baked Tilapia Fish Fillets For children ages 3–5 CACFP crediting information: Serving size: 1 fillet 1½ oz eq meat Source: Team Nutrition CACFP Easy Recipe Project] Plate of tilapia, green beans, bread, yellow fruit, milk cup
+  81 [Baked Tilapia Fish Fillets For children ages 3–5 CACFP crediting information: Serving size: 1 fillet 1½ oz eq meat Source: Team Nutrition CACFP Easy Recipe Project] Plate of tilapia, green beans, bread, yellow fruit, milk cup
+  82 [Baked Tilapia Fish Fillets For children ages 3–5 CACFP crediting information: Serving size: 1 fillet 1½ oz eq meat Source: Team Nutrition CACFP Easy Recipe Project] Plate of tilapia, green beans, bread, yellow fruit, milk cup
+  83 [Baked Tilapia Fish Fillets For children ages 3–5 CACFP crediting information: Serving size: 1 fillet 1½ oz eq meat Source: Team Nutrition CACFP Easy Recipe Project] Plate of tilapia, green beans, bread, yellow fruit, milk cup
+  84 [Baked Tilapia Fish Fillets For children ages 3–5 CACFP crediting information: Serving size: 1 fillet 1½ oz eq meat Source: Team Nutrition CACFP Easy Recipe Project] Plate of tilapia, green beans, bread, yellow fruit, milk cup
+  85 [USDA is an equal opportunity provider, employer and lender] USDA logo on plain background
+  86 [USDA is an equal opportunity provider, employer and lender] USDA logo on plain background
+  87 [USDA is an equal opportunity provider, employer and lender] USDA logo on plain background
+  88 [USDA is an equal opportunity provider, employer and lender] USDA logo on plain background
+  89 [USDA is an equal opportunity provider, employer and lender] USDA logo on plain background
+-- steps
+  15.5 Wash your hands for 20 seconds. | 
+  20.5 Pre-heat oven to 400 °F. | 
+  25.5 Stir 1 tsp Herbes de Provence into ¼ cup seasoned whole-wheat breadcrumbs. | 0.25 cup seasoned whole-wheat breadcrumbs, 1 tsp Herbes de Provence
+  38.5 Check 6 pieces of tilapia (2¾ oz each) for bones. | 6  tilapia fillets
+  45.5 Spray the rack, lay the fillets on it and brush with 1 Tbsp mayonnaise. | 1 tbsp mayonnaise
+  54.5 Sprinkle the breadcrumb mixture over the fillets to coat. | 0.25 cup seasoned whole-wheat breadcrumbs, 1 tsp Herbes de Provence
+  61.5 Bake 15 minutes, until internal temperature is 145 °F or higher. | 
+  73.5 Serve 1 fillet with green beans, bread, fruit and milk. | 
+  3434 ms
+
+== salsa
+  0 [] USDA logo on white background, no hands.
+  1 [] USDA logo on white background, no hands.
+  2 [THE PEOPLE'S GARDEN] Logo of colored dots forming a pyramid, no hands.
+  3 [] Close-up of fresh raspberries, no hands.
+  4 [What are we going to do with all these raspberries?] Close-up of fresh raspberries, no hands.
+  5 [What are we going to do with all these raspberries?] Close-up of fresh raspberries, no hands.
+  6 [] Close-up of fresh raspberries, no hands.
+  7 [] Raspberry close-up dissolving into chalkboard drawing, no hands.
+  8 [Make Raspberry Salsa] Mint leaves and white bowl edge in foreground, no hands.
+  9 [Make Raspberry Salsa] Mint leaves and a raspberry in white bowl, no hands.
+  10 [Make Raspberry Salsa] Raspberries and mint leaves in white bowl, no hands.
+  11 [] Raspberry salsa with mint leaves in white bowl, no hands.
+  12 [THIS WEEK VEGU IS ALL ABOUT RASPBERRIES HOW TO PICK HOW TO PREPARE HOW TO STORE] Table with bowl of raspberries, mint, basil, recipe card, sign.
+  13 [Raspberries] Close-up of fresh raspberries, no hands.
+  14 [Basil] Close-up of fresh basil leaves, no hands.
+  15 [Basil] Close-up of fresh green basil leaves.
+  16 [Mint] Close-up of fresh mint sprig in a clear bowl.
+  17 [] Close-up of raspberries in red liquid with mint sprig.
+  18 [] Close-up of raspberries in red liquid with mint sprig.
+  19 [] Hands hold a glass bowl of raspberries over a white board.
+  20 [] Hands tip raspberries from bowl into a small black pan.
+  21 [] Hands stir raspberries in the pan with a wooden spoon.
+  22 [] Hands stir raspberries in the pan with a wooden spoon.
+  23 [] Hands stir raspberries in the pan with a wooden spoon.
+  24 [] Hands scrape raspberries from pan onto a clear plate.
+  25 [] A small pile of crushed raspberries sits on the clear plate.
+  26 [] Hand presses crushed raspberries through a small sieve.
+  27 [] Whole raspberries sit in a clear bowl; hand reaches for mint.
+  28 [] Hand places a mint leaf on the white board.
+  29 [] Hands slice a mint leaf on the white board with a knife.
+  30 [] Hands slice green onion on white cutting board
+  31 [] Hands chop green onion into small pieces
+  32 [] Hands continue chopping green onion with knife
+  33 [] Hand scoops chopped green onion from board
+  34 [] Hand adds chopped green onion to bowl of raspberries
+  35 [] Hand places basil leaves on cutting board
+  36 [] Hands slice basil leaves on cutting board
+  37 [] Hands chop basil leaves into small pieces
+  38 [] Hand scoops chopped basil from board
+  39 [] Hand moves bowl of raspberries and herbs onto board
+  40 [] Hand holds lemon half over bowl of raspberries
+  41 [] Hand squeezes lemon half over bowl of raspberries
+  42 [] Hands rest after squeezing lemon into bowl
+  43 [] Hand picks up small white dish of salt
+  44 [] Hand reaches for small dish of black pepper
+  45 [] Overhead view of chopped red fruit and green herbs in glass bowl on white board.
+  46 [] Hands enter from bottom, reaching toward measuring spoons below the board.
+  47 [] Hands hold a bottle and a measuring spoon over the bowl of chopped fruit.
+  48 [] Hands pour liquid from the bottle into the measuring spoon above the bowl.
+  49 [] Hand tips the measuring spoon, adding liquid to the chopped fruit and herbs.
+  50 [] Hand reaches for the wooden spoon at the bottom of the board.
+  51 [] Hand stirs the chopped red fruit and herbs with the wooden spoon.
+  52 [] Hand continues stirring the red fruit mixture with the wooden spoon.
+  53 [] Glass bowl of red fruit mixture is moved to the upper left; wooden spoon rests on board.
+  54 [] Hand wipes the white board with a cloth.
+  55 [] Hands use the wooden spoon to transfer red fruit mixture into a small white dish.
+  56 [] Hands scrape the remaining red fruit mixture from the glass bowl into the white dish.
+  57 [] Hand places a green leaf garnish on the red fruit mixture in the white dish.
+  58 [] Hands adjust the green leaf garnish on the plated red fruit mixture.
+  59 [] Finished small white dish of red fruit mixture with green leaf garnish on board.
+  60 [] Hands hold a white plate of crushed raspberries with mint leaves.
+  61 [] Close-up of crushed raspberries with chopped green mint.
+  62 [] Close-up of crushed raspberries and mint pieces.
+  63 [] Close-up of a whole raspberry resting on crushed raspberries with mint.
+  64 [] Close-up of a whole raspberry on crushed raspberries with mint leaves.
+  65 [] Close-up of a whole raspberry on crushed raspberries with mint leaves.
+  66 [VISIT US peoplesgarden.usda.gov THE PEOPLE'S GARDEN] White screen with text and a dotted pyramid logo.
+  67 [VISIT US peoplesgarden.usda.gov THE PEOPLE'S GARDEN] Fading white screen with text and a dotted pyramid logo.
+  68 [20160708-AMS-LSC-9000 USDA Media by Lance Cheung Music from Apple iMovie] White screen with gray credit text.
+  69 [] Blank white screen.
+  70 [USDA United States Department of Agriculture USDA IS AN EQUAL OPPORTUNITY PROVIDER AND EMPLOYER. TO FILE A COMPLAINT OF DISCRIMINATION, WRITE TO USDA, ASSISTANT SECRETARY FOR CIVIL RIGHTS, OFFICE OF THE ASSISTANT SECRETARY FOR CIVIL RIGHTS, 1400 INDEPENDENCE AVENUE, S.W., STOP 9410, WASHINGTON, DC 20250-9410, OR CALL TOLL-FREE AT (866) 632-9992 (ENGLISH) OR (800) 877-8339 (TDD) OR (866) 377-8642 (ENGLISH FEDERAL-RELAY) OR (800) 845-6136 (SPANISH FEDERAL-RELAY).] White screen with USDA logo and department text.
+-- steps
+  18.5 Crush the raspberries in a pan with a wooden spoon, then press them through a sieve. | 1 cup raspberries
+  27 Finely chop the mint, green onion and basil on the board. |   mint,   green onion,   basil
+  34 Add the chopped herbs to the raspberries in the bowl. | 
+  40 Squeeze the lemon over the bowl, then add salt and pepper. | 0.5  lemon,   salt,   black pepper
+  47 Measure and add the oil, then stir everything together with the wooden spoon. | 1 tbsp olive oil
+  55 Spoon the salsa into a small white dish and top with a basil leaf. |   basil
+  3101 ms
+
+== caprese
+  0 [] USDA logo on white background, no hands.
+  1 [] USDA logo on white background, no hands.
+  2 [THE PEOPLE'S GARDEN] Logo of colored dots forming a pyramid, no hands.
+  3 [] Close-up of blueberries in a clear container beside lettuce and tomatoes.
+  4 [What are we going to do with all these blueberries?] Close-up of blueberries in a clear container beside lettuce and tomatoes.
+  5 [What are we going to do with all these blueberries?] Close-up of blueberries in a clear container beside lettuce and tomatoes.
+  6 [] Close-up of blueberries in a clear container beside lettuce and tomatoes.
+  7 [] Small white dishes of blueberries, red fruit and cheese with US flags.
+  8 [Make Blueberry Caprese Salad] Small white dishes of blueberries, red fruit and cheese with US flags.
+  9 [Make Blueberry Caprese Salad] Small white dishes of blueberries, red fruit and cheese with US flags.
+  10 [Make Blueberry Caprese Salad] Small white dishes of blueberries, red fruit and cheese with US flags.
+  11 [[Fast paced music]] Empty woven basket in front of a banner, no hands.
+  12 [] Hand reaches toward containers of blueberries and raspberries on a table.
+  13 [Blueberries] Hand holds a clear container of blueberries over a woven basket.
+  14 [] Hand places a clear container of blueberries into a woven basket.
+  15 [DID YOU KNOW?] Basket with blueberries in plastic container on market ground
+  16 [] Basket of blueberries in front of table with red produce
+  17 [Stonyman Gourmet Farmer] Vendor holds two white mozzarella balls over cheese table
+  18 [Mozzarella Cheese] Hand reaches for mozzarella ball from vendor
+  19 [Mozzarella Cheese] Hand holds mozzarella ball, vendor hands another
+  20 [Mozzarella Cheese] Hand holds mozzarella ball, vendor holds two more
+  21 [Stonyman Gourmet Farmer] Mozzarella balls placed in basket beside blueberries
+  22 [] Hand points at dark bottle held by vendor
+  23 [Balsamic Vinegar] Hand holds black balsamic vinegar bottle over basket
+  24 [Balsamico] Hand holds black balsamic bottle upright, label visible
+  25 [] Hand holds balsamic bottle, reaches for olive oil bottle
+  26 [Olive Oil] Hand holds dark olive oil bottle labeled Lithos
+  27 [Olive Oil] Hand holds Lithos olive oil bottle upright
+  28 [Lithos] Hand places olive oil bottle into basket
+  29 [] Basket carried with bottles, blueberries, mozzarella
+  30 [Basil] Hand holds potted basil plant beside two oil bottles and blueberries.
+  31 [] Hand lifts potted basil plant from basket with oil bottles.
+  32 [] Hand holds basil plant over basket with oil bottles and blueberries.
+  33 [] Hand carries basil plant past table of small potted plants.
+  34 [] Hand sets basil plant beside baskets of cherry tomatoes.
+  35 [Cherry Tomatoes] Hand holds green basket of cherry tomatoes above table.
+  36 [] Basket of cherry tomatoes and basil plant carried past market stalls.
+  37 [feed your mind VEG nourish your body] Basket of cherry tomatoes and basil plant set before banner.
+  38 [feed your mind VEG nourish your body] Basket of cherry tomatoes and basil plant in front of banner.
+  39 [Today's Recipe Blueberry Caprese Salad Ingredients from our Vendors • So Very Special • C&T Produce • Stonyman Gourmet • Diaz Berries & Fruits • Apple Valley] Basket with basil, cherry tomatoes and blueberries beside chalkboard.
+  40 [Today's Recipe Blueberry Caprese Salad Ingredients from our Vendors • So Very Special • C&T Produce • Stonyman Gourmet • Diaz Berries & Fruits • Apple Valley] Basket with basil, cherry tomatoes and blueberries beside chalkboard.
+  41 [] Gloved hands pick up a cherry tomato from bowl on cutting board.
+  42 [] Gloved hands slice a cherry tomato with knife on cutting board.
+  43 [] Gloved hand takes cherry tomatoes from bowl; knife rests on board.
+  44 [] Gloved hands slice cherry tomato; halved tomatoes pile on board.
+  45 [] Gloved hand wipes white cutting board with green cloth.
+  46 [] Gloved hands hold a peeled white onion over the board.
+  47 [] Hands slice the onion into thin rounds with a knife.
+  48 [] Hands separate onion slices on the board.
+  49 [] Hands cut onion slices into smaller pieces.
+  50 [] Hands continue chopping onion into small dice.
+  51 [] Hands chop remaining onion; diced onion piles on board.
+  52 [] Hands gather diced onion into a mound.
+  53 [] Hands sweep diced onion into a glass bowl at left.
+  54 [] Hands place a large clear glass bowl on the board.
+  55 [] Hands lift bowl of blueberries toward the large bowl.
+  56 [] Hands tip blueberries from small bowl into large bowl.
+  57 [] Hands tip halved red tomatoes into the large bowl.
+  58 [] Hands reach for bowl of diced onion at left.
+  59 [] Hands add diced onion to the bowl of berries and tomatoes.
+  60 [Blueberry Caprese Salad] Overhead view of bowl of berries, mozzarella, basil; recipe card and ingredients around.
+  61 [] Gloved hands stir berry and mozzarella salad in glass bowl with wooden spoon.
+  62 [] Hands tear basil leaves over the salad bowl.
+  63 [] Hands add torn basil leaves to the salad bowl.
+  64 [] Hands tear basil leaves and drop them into the salad.
+  65 [] Hands tear basil leaves over the salad bowl.
+  66 [] Hands pick basil leaves from bunch and add to salad.
+  67 [] Hands pour dark liquid from small cup over the salad.
+  68 [] Hands set down cup and stir salad with wooden spoon.
+  69 [] Hands hold small cup of yellow oil over the salad bowl.
+  70 [] Hands pour yellow oil from small cup over the salad.
+  71 [] Hands pour remaining oil from cup into the salad bowl.
+  72 [] Hands hold the salad bowl steady on the board.
+  73 [] Hands hold small cup of white salt over the salad.
+  74 [] Hands hold cup of white salt above the salad bowl.
+  75 [] Gloved hands hold a small cup of dark seasoning beside a bowl of berry salad.
+  76 [] Gloved hands tip the cup of dark seasoning over the berry salad.
+  77 [] Gloved hands hold the cup of dark seasoning over the salad bowl.
+  78 [] Gloved hands set the cup down and reach toward the salad bowl.
+  79 [] Gloved hands toss the berry, cheese and basil salad with a wooden spoon.
+  80 [] Gloved hands continue tossing the berry salad with the wooden spoon.
+  81 [] Gloved hands hold a small white square dish beside the salad bowl.
+  82 [] Gloved hands spoon berry salad into the small white square dish.
+  83 [] Gloved hands hold the filled white dish with berries, cheese and basil.
+  84 [] A small white dish of berry salad with a US flag pick sits on wood.
+  85 [VISIT US peoplesgarden.usda.gov THE PEOPLE'S GARDEN] No hands; end card with website and garden logo.
+  86 [] Blank white screen.
+  87 [20160701-AMS-LSC-9000 USDA Media by Lance Cheung Music from Apple iMovie] No hands; credits on white screen.
+  88 [USDA United States Department of Agriculture USDA IS AN EQUAL OPPORTUNITY PROVIDER AND EMPLOYER. TO FILE A COMPLAINT OF DISCRIMINATION, WRITE TO USDA, ASSISTANT SECRETARY FOR CIVIL RIGHTS, OFFICE OF THE ASSISTANT SECRETARY FOR CIVIL RIGHTS, 1400 INDEPENDENCE AVENUE, S.W., STOP 9410, WASHINGTON, DC 20250-9410, OR CALL TOLL-FREE AT (866) 632-9992 (ENGLISH) OR (800) 877-8339 (TDD) OR (866) 377-8642 (ENGLISH FEDERAL-RELAY) OR (800) 845-6136 (SPANISH FEDERAL-RELAY)] No hands; USDA logo and equal opportunity notice on purple background.
+  89 [USDA United States Department of Agriculture USDA IS AN EQUAL OPPORTUNITY PROVIDER AND EMPLOYER. TO FILE A COMPLAINT OF DISCRIMINATION, WRITE TO USDA, ASSISTANT SECRETARY FOR CIVIL RIGHTS, OFFICE OF THE ASSISTANT SECRETARY FOR CIVIL RIGHTS, 1400 INDEPENDENCE AVENUE, S.W., STOP 9410, WASHINGTON, DC 20250-9410, OR CALL TOLL-FREE AT (866) 632-9992 (ENGLISH) OR (800) 877-8339 (TDD) OR (866) 377-8642 (ENGLISH FEDERAL-RELAY) OR (800) 845-6136 (SPANISH FEDERAL-RELAY).] No hands; USDA logo and equal opportunity notice on white background.
+-- steps
+  40.5 Halve the cherry tomatoes on a cutting board. | 1 cup cherry tomatoes
+  46 Slice the onion into thin rounds, then chop into small dice. | ~0.5  onion
+  54 Put the blueberries, halved tomatoes and diced onion into a large bowl. | 1 cup blueberries, 1 cup cherry tomatoes, ~0.5  onion
+  59 Add the mozzarella and torn basil leaves to the bowl. | ~8 oz mozzarella, 1 cup basil leaves
+  67 Dress with balsamic vinegar, olive oil, salt and pepper, then toss. | ~2 tbsp balsamic vinegar, ~2 tbsp olive oil,   salt,   pepper
+  81 Spoon the salad into small white dishes and serve. | 
+  3245 ms
+
+== curry
+  0 [] Black screen, nothing visible.
+  1 [] Ingredients laid out: onion, chili, garlic, rice, five spice bowls.
+  2 [] Same ingredients on black surface, no hands.
+  3 [] Same ingredients on black surface, no hands.
+  4 [] Whole raw chicken in white baking dish.
+  5 [] Whole raw chicken in white baking dish.
+  6 [] Whole raw chicken in white baking dish.
+  7 [] Raw chicken pieces in dish beside five spice bowls.
+  8 [] Raw chicken pieces in dish beside five spice bowls.
+  9 [] Raw chicken pieces in dish beside five spice bowls.
+  10 [] Raw chicken pieces in dish beside five spice bowls.
+  11 [] Gloved hand reaches toward spice bowls beside chicken.
+  12 [] Gloved hand lifts bowl of yellow-brown spice.
+  13 [] Gloved hand holds spice bowl over raw chicken.
+  14 [] Gloved hand sprinkles yellow-brown spice over raw chicken.
+  15 [] Gloved hand tips a small bowl of yellow powder over raw chicken pieces in a white dish.
+  16 [] Hand holds the emptied small bowl above the chicken, yellow powder now covering it.
+  17 [] No hands; raw chicken in white dish dusted with yellow powder, small bowls beside.
+  18 [] Gloved hand reaches for a small bowl of orange powder beside the dish.
+  19 [] Hand lifts the small bowl of orange powder from the table.
+  20 [] Hand tips the bowl of orange powder over the chicken in the white dish.
+  21 [] Hand holds the emptied bowl above the chicken, orange powder now on it.
+  22 [] Hand sets the empty bowl down and reaches for a bowl of brown powder.
+  23 [] Hand lifts the small bowl of brown powder toward the dish.
+  24 [] Hand tips the bowl of brown powder over the chicken.
+  25 [] Hand holds the emptied bowl above the chicken, brown powder now on it.
+  26 [] Hand lifts the empty bowl away from the dish.
+  27 [] Hand sets the empty bowl down and reaches for a bowl of red powder.
+  28 [] Hand lifts the small bowl of red powder from the table.
+  29 [] Hand tips the bowl of red powder over the chicken in the dish.
+  30 [] Gloved hand tips a small patterned bowl of red spice over raw chicken pieces in a white baking dish.
+  31 [] Gloved hand holds the small bowl over the chicken, red spice falling onto it.
+  32 [] Gloved hand sets the empty bowl down beside the dish of chicken.
+  33 [] Gloved hand lifts another small bowl of brownish spice toward the chicken.
+  34 [] Gloved hand tips the bowl of brownish spice over the chicken pieces.
+  35 [] Gloved hand pours the brownish spice onto the chicken in the dish.
+  36 [] Gloved hand holds the emptied bowl above the chicken.
+  37 [] Gloved hand moves the empty bowl away to the side.
+  38 [] Gloved hand places the empty bowl down on the table.
+  39 [] Close view of raw chicken pieces in the dish covered with red, yellow and brown spices.
+  40 [] Two gloved hands reach into the dish to start mixing the spices into the chicken.
+  41 [] Gloved hands rub and turn the chicken pieces to coat them in the spices.
+  42 [] Gloved hands turn and press the chicken pieces, spreading the spice coating.
+  43 [] Gloved hands lift and turn the chicken pieces in the dish.
+  44 [] Gloved hands rub the chicken pieces, coating them evenly with the spices.
+  45 [] Gloved hands rub yellow marinade over raw chicken pieces in white dish
+  46 [] Gloved hands turn and coat chicken pieces with yellow marinade
+  47 [] Gloved hands press and coat chicken pieces in white dish
+  48 [] Gloved hands turn chicken pieces, spreading yellow marinade
+  49 [] Gloved hands arrange coated chicken pieces in white dish
+  50 [] White dish of marinated chicken pieces sits on black surface
+  51 [] White dish of marinated chicken pieces sits on black surface
+  52 [Pot for Curry Chicken] Top view of covered white pot with paper label on lid
+  53 [] Covered white pot sits on black surface
+  54 [] Covered white pot sits on black surface
+  55 [] Covered white pot sits on black surface
+  56 [Pot for Rice] Top view of covered stainless steel pot with paper label
+  57 [] Covered stainless steel pot sits on black surface
+  58 [] Covered stainless steel pot sits on black surface
+  59 [] Covered stainless steel pot sits on black surface
+  60 [] Sliced onions cooking in oil in a large metal pot.
+  61 [] Sliced onions sizzling in oil in the pot.
+  62 [] Sliced onions softening in oil in the pot.
+  63 [] Onions browned and caramelized in the pot.
+  64 [] Caramelized onions in the pot.
+  65 [] Caramelized onions in the pot.
+  66 [] Chicken pieces in reddish-brown sauce added to the pot.
+  67 [] Chicken pieces coated in sauce in the pot.
+  68 [] Chicken pieces coated in sauce in the pot.
+  69 [] Chicken pieces coated in sauce in the pot.
+  70 [] White bowl of yellow rice, two small plates of white powder and dried herbs.
+  71 [] White bowl of yellow rice, two small plates of white powder and dried herbs.
+  72 [] White bowl of yellow rice, two small plates of white powder and dried herbs.
+  73 [] Empty dark grey pot on the stove.
+  74 [] Empty dark grey pot on the stove.
+  75 [] Empty dark pot with two handles sits on a black stovetop.
+  76 [] Empty dark pot sits on the stovetop, nothing added yet.
+  77 [] A white bowl of pale liquid is tipped over the pot.
+  78 [] A shallow layer of pale liquid is now in the pot.
+  79 [] Pale liquid rests in the bottom of the pot.
+  80 [] Pale liquid sits in the pot, steam beginning to rise.
+  81 [] Pale liquid in the pot, steam rising from it.
+  82 [] Pale liquid in the pot, steam rising.
+  83 [] A white bowl is held above the pot, contents being added.
+  84 [] A blue-and-white bowl is tipped over the pot.
+  85 [] Pale liquid in the pot, steam rising.
+  86 [] Pale liquid in the pot, steam rising.
+  87 [] Pale liquid in the pot, steam rising.
+  88 [] Pale liquid in the pot, steam rising.
+  89 [] A blue-and-white bowl is held over the pot, being tipped.
+-- steps
+  3.5 Put the raw chicken pieces in a dish and sprinkle over the five spices. | ~1  chicken, ~1 tsp turmeric, ~1 tsp chili powder, ~1 tsp ground coriander, ~1 tsp ground cumin, ~1 tsp garam masala
+  39.5 Rub the spices into the chicken until every piece is evenly coated. | 
+  51.5 Heat oil in a pot and fry the sliced onions until golden brown. |   oil, ~1  onion
+  62.5 Add the marinated chicken to the pot and cook in the sauce. | ~1  marinated chicken
+  69.5 Put the rice in a pot with water, salt and cumin, and bring to a boil. | ~1 cup rice,   water,   salt, ~1 tsp cumin seeds
+  3236 ms
+
+== chicken
+  0 [] Raw chicken thigh fillet lies on wooden cutting board.
+  1 [雞扒] Finger points up at raw chicken thigh on cutting board.
+  2 [雞扒] Raw chicken thigh opened flat on cutting board.
+  3 [] Two hands hold glass bowl containing raw chicken thigh.
+  4 [特鮮生抽 1湯匙] Hand holds empty measuring spoon beside bowl of chicken.
+  5 [特鮮生抽 1湯匙] Soy sauce poured from bottle into spoon over chicken.
+  6 [特鮮生抽 1湯匙] Soy sauce poured over raw chicken in glass bowl.
+  7 [特鮮雞粉 (不加味精) 1茶匙] Hand scoops chicken powder from tin with pink spoon.
+  8 [特鮮雞粉 (不加味精) 1茶匙] Chicken powder sprinkled from pink spoon onto chicken.
+  9 [白胡椒粉 ½茶匙] Hand holds pepper shaker over bowl of chicken.
+  10 [白胡椒粉 ½茶匙] Pepper shaker tilted over chicken, powder falling.
+  11 [白胡椒粉 ½茶匙] White pepper sprinkled over chicken in bowl.
+  12 [純香芝麻油 1茶匙] Sesame oil bottle and pink spoon held over chicken.
+  13 [純香芝麻油 1茶匙] Sesame oil poured from bottle into pink spoon.
+  14 [純香芝麻油 1茶匙] Sesame oil poured into spoon over chicken bowl.
+  15 [薑汁] Hand holds small glass bowl of ginger juice over chicken in glass bowl.
+  16 [薑汁] Hand pours ginger juice from small bowl onto chicken.
+  17 [] Ginger juice sits in bowl with chicken, soy sauce and powder.
+  18 [蒜頭] Hands tip small bowl of minced garlic over chicken using chopsticks.
+  19 [蒜頭] Minced garlic falls onto chicken; chopsticks guide it.
+  20 [糖] Hand holds small glass bowl of white sugar over chicken bowl.
+  21 [糖] Sugar sits on chicken beside minced garlic.
+  22 [蛋白] Hand holds small glass bowl of egg white over chicken bowl.
+  23 [蛋白] Hand pours egg white from small bowl onto chicken.
+  24 [水] Hand moves small bowl away; water added to chicken bowl.
+  25 [水] Hand withdraws after adding water to chicken bowl.
+  26 [花雕酒] Hand holds small bowl of yellow wine beside chicken bowl.
+  27 [花雕酒] Hand pours yellow wine from small bowl onto chicken.
+  28 [木薯粉] Hand holds small bowl of white starch beside chicken bowl.
+  29 [木薯粉] Hand tips white starch from small bowl onto chicken.
+  30 [] Chopsticks stir raw chicken pieces with garlic, white powder and yellow liquid in glass bowl.
+  31 [醃3小時] Chopsticks turn raw chicken pieces in yellow marinade in glass bowl.
+  32 [醃3小時] Chopsticks lift a raw chicken piece from the marinade in glass bowl.
+  33 [醃3小時] Chopsticks press raw chicken pieces down into yellow marinade.
+  34 [白胡椒粉 ½茶匙] Hand shakes white pepper from a small bottle into empty glass bowl.
+  35 [白胡椒粉 ½茶匙] White pepper powder sits in the glass bowl; bottle set aside.
+  36 [特鮮雞粉 (不加味精) 1茶匙] Hands scoop chicken powder from green tin with red spoon over bowl.
+  37 [特鮮雞粉 (不加味精) 1茶匙] Chicken powder added to white pepper in glass bowl; tin moved away.
+  38 [麵粉] Hand adds flour to the powders in the glass bowl.
+  39 [] White flour mound sits over the seasoning powders in glass bowl.
+  40 [木薯粉] Hand adds tapioca starch to the flour in glass bowl.
+  41 [] Large white mound of flour and tapioca starch in glass bowl.
+  42 [五香粉] Hand sprinkles five-spice powder onto white flour mound in bowl.
+  43 [] Brown five-spice powder sits on flour; chopsticks rest at edge.
+  44 [] Chopsticks stir the flour and five-spice mixture in glass bowl.
+  45 [] Hands hold and separate two pieces of raw chicken in a glass bowl.
+  46 [] Hands press and flatten raw chicken pieces in the glass bowl.
+  47 [] Hands toss raw chicken in white starch powder in a glass bowl.
+  48 [] Hands coat raw chicken thoroughly in white starch powder.
+  49 [] Hand lowers a starch-coated chicken piece into hot oil in a pot.
+  50 [] Chicken pieces fry in bubbling oil in the pot.
+  51 [瀝乾] Fried chicken pieces rest in a metal strainer over the pot.
+  52 [瀝乾] Fried chicken pieces drain in the strainer above the oil.
+  53 [] Empty light wood tabletop, no hands or food visible.
+  54 [] Hands hold a wooden board with fried chicken on white paper.
+  55 [白胡椒粉，辣椒粉] Close-up of fried chicken pieces on white paper.
+  56 [白胡椒粉，辣椒粉] Seasoning powder sprinkled over the fried chicken pieces.
+  57 [白胡椒粉，辣椒粉] Seasoning powder spread over the fried chicken pieces.
+  58 [香酥炸雞排] Finished crispy fried chicken cutlets on paper on a wooden board.
+-- steps
+  0 Open the chicken thigh flat on the cutting board. |   chicken thigh
+  2.5 Put the chicken in a bowl and add soy sauce, chicken powder, white pepper and sesame oil. | 1 tbsp soy sauce, 1 tsp chicken powder, 0.5 tsp white pepper, 1 tsp sesame oil
+  15 Add ginger juice, minced garlic, sugar, egg white, water, Shaoxing wine and tapioca starch, then stir and marinate 3 hours. |   ginger juice,   minced garlic,   sugar,   egg white,   water,   Shaoxing wine,   tapioca starch
+  33.5 In a bowl mix white pepper, chicken powder, flour, tapioca starch and five-spice powder. | 0.5 tsp white pepper, 1 tsp chicken powder,   flour,   tapioca starch,   five-spice powder
+  45 Press the chicken flat and coat it well in the seasoned starch mixture. | 
+  48.5 Lower the coated chicken into hot oil and deep-fry until golden and crisp. |   oil
+  50.5 Lift the fried chicken out and drain in a strainer. | 
+  53.5 Serve the fried chicken on paper and sprinkle with white pepper and chili powder. |   white pepper,   chili powder
+  3735 ms
+-- with a short caption
+  0 Open the chicken thighs flat and put them in a bowl. | 2  chicken thighs
+  4 Add soy sauce, chicken powder, white pepper, sesame oil, ginger juice, garlic, sugar, egg white, water, Shaoxing wine and tapioca starch. | 1 tbsp soy sauce, 1 tsp chicken powder, 1 tsp sesame oil, 1  egg white
+  30.5 Stir the chicken into the marinade and marinate for 3 hours. | 
+  33.5 In a bowl, mix white pepper, chicken powder, flour, tapioca starch and five-spice powder. | 
+  45 Coat the marinated chicken pieces thoroughly in the seasoned starch mixture. | 100 g potato starch
+  48.5 Deep fry the coated chicken until golden, then drain. | 
+  53.5 Sprinkle the fried chicken with white pepper and chili powder and serve. |   chili powder
+  4149 ms
