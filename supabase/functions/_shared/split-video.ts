@@ -53,6 +53,8 @@ Rules:
 
 const STEP_WORDS = `"text" is what to do, as a cook would write it for others: an instruction under 100 characters, in English unless the video's own words are in another language. Only what you can see; no times or temperatures unless they're written on screen.`;
 
+const VOICE_WORDS = `"text" is what to do, as the cook says it, tidied into an instruction under 100 characters, in the language they speak, with the times, temperatures and signs of doneness they give. Where they say nothing about it, what you see. Never add what's neither said nor shown.`;
+
 const INGREDIENTS = `"ingredients" is everything you see going in during that step, each on the step where it first goes in, by its plain name ("soy sauce", "minced garlic"). Take your best guess when it isn't certain. "qty" and "unit" are the amount written on screen, with "guess": false. If none is, estimate it with "guess": true, from how much you see and what this dish usually takes for about 4 people: a round, everyday amount in tsp, tbsp, cup, g, ml or clove, or "" for things you count. Null and "" only for what nobody measures (salt and pepper to taste, water for boiling, oil for deep-frying, a garnish).`;
 
 const numbered = (lines: string[]) => lines.map((l, i) => `${i + 1}. ${l}`).join('\n');
@@ -147,7 +149,22 @@ export type Video = {
   written: Written[];
   /** Ingredients the creator listed that no written step uses yet. */
   leftover: Ingredient[];
+  /** What's said, if anything. */
+  cues?: Cue[];
+  /** Everything in one question (being tried). */
+  once?: boolean;
 };
+
+const STAGES = `What isn't a new step, but part of the one before:
+- the next thing going into the same bowl or pan, and mixing, beating or stirring what's in it
+- fetching, measuring, greasing or heating something only to use it right away
+- cutting up one thing in several ways, or the same work from another angle
+- covering, waiting, draining, cooling or unwrapping what was just cooked
+- topping, slicing or showing the finished dish, once it's being served
+A step of less than 5 seconds is rare.`;
+
+const INSTRUCTING = `First read the whole voiceover and find where the cook starts instructing: the first sentence that tells or shows the viewer to do the first thing, as part of doing it. Before that is the intro, even when the pictures already show cooking: saying hello, what the dish is, why they love it, what's coming up ("today we're making", "I'm going to show you", "you'll need"), listing ingredients. If they instruct from the first words, it's 0. If nobody speaks about the cooking, it's null. The first step can't start before it.
+Starts come from the pictures: cooks often talk a little before or after they do a thing.`;
 
 export async function splitVideo(video: Video, ask: Ask): Promise<Split> {
   const { frames, length, title, written } = video;
@@ -183,17 +200,32 @@ export async function splitVideo(video: Video, ask: Ask): Promise<Split> {
     ...(spare.length ? ['"uses": [numbers of the listed ingredients that first go in here]'] : []),
   ].join(', ');
   const most = Math.round(5 + length / 30);
+  const heard = (video.cues ?? []).filter((c) => c.text.trim());
+  const voice = heard
+    .map((c) => `${c.start.toFixed(1)}: ${line(c.text)}`)
+    .join('\n')
+    .slice(0, 40_000);
+  const once = Boolean(video.once);
   const task = [
+    ...(voice
+      ? [`The voiceover, with times:\n<voiceover>\n${voice}\n</voiceover>\n${INSTRUCTING}`]
+      : []),
     written.length
       ? `The creator wrote these steps. Find where each one starts. Answer with exactly ${written.length}, in the same order.\n${numbered(written.map((w) => w.text))}`
-      : `There is no written recipe. Work out the steps yourself. First think of how the cook would sum the video up: the few stages of the recipe. This one has at most ${most}, probably fewer. Everything done within a stage belongs to that one step, however many shots or ingredients it takes; never make a step of every shot.\n${STEP_WORDS}`,
-    ...(guess ? [INGREDIENTS] : []),
+      : `There is no written recipe. Work out the steps yourself. First think of how the cook would sum the video up: the few stages of the recipe. This one has at most ${most}, probably fewer. Everything done within a stage belongs to that one step, however many shots or ingredients it takes; never make a step of every shot.${once ? `\n${STAGES}` : ''}\n${voice ? VOICE_WORDS : STEP_WORDS}`,
+    ...(guess
+      ? [
+          voice
+            ? `${INGREDIENTS} The same for an amount the cook says, and use their names for things.`
+            : INGREDIENTS,
+        ]
+      : []),
     ...(spare.length
       ? [
           `The creator listed these ingredients. Put each on the step where it goes in.\n${numbered(spare)}`,
         ]
       : []),
-    `Answer with JSON only: {${title ? '' : '"title": "the dish, in a few words", "description": "the dish in one short sentence, as its cook would introduce it", '}"shots": "one line on what happens when, with times", "steps": [{${about}}]}`,
+    `Answer with JSON only: {${title ? '' : '"title": "the dish, in a few words", "description": "the dish in one short sentence, as its cook would introduce it", '}${voice ? '"instructing": seconds or null, ' : ''}"shots": "one line on what happens when, with times", "steps": [{${about}}]}`,
   ].join('\n\n');
   const said = parse(await ask(question([...opening, task])));
 
@@ -206,6 +238,16 @@ export async function splitVideo(video: Video, ask: Ask): Promise<Split> {
       taken.add(i);
       return [video.leftover[i]];
     });
+  const spoken = numbersIn(voice);
+  const seenIn = (raw: unknown) =>
+    cleanList(
+      rows(raw).map((i) => ({
+        ...i,
+        guess: i.guess !== false && !(typeof i.qty === 'number' && spoken.includes(i.qty)),
+      })),
+      null,
+      true,
+    );
   let steps: SplitStep[];
   if (written.length) {
     if (!answers.length) throw new Error('no answer');
@@ -234,10 +276,21 @@ export async function splitVideo(video: Video, ask: Ask): Promise<Split> {
     steps.sort((a, b) => a.start - b.start);
     steps = tidy(steps, cuts, length);
     // The second pass (the owner's): is each of these really a step of its own?
-    steps = await review(steps, String(said.shots ?? ''), length, (p) => ask(question(p)));
+    if (!once)
+      steps = await review(steps, String(said.shots ?? ''), length, (p) => ask(question(p)));
   }
   steps = tidy(steps, cuts, length);
-  steps = tidy(await closer(steps, video, cuts, (p) => ask(question(p))), cuts, length);
+  if (!once) steps = tidy(await closer(steps, video, cuts, (p) => ask(question(p))), cuts, length);
+  // The first step starts with the instructing, whatever the pictures showed before it.
+  if (once && isTime(said.instructing)) {
+    const from = Math.min(length - 1, said.instructing);
+    if (!written.length) {
+      const real = steps.findIndex((_, i) => (steps[i + 1]?.start ?? length) > from + 1);
+      steps = steps.slice(Math.max(0, real));
+    }
+    if (from > steps[0].start + 1.5 && from < (steps[1]?.start ?? length) - 0.5)
+      steps = [{ ...steps[0], start: Math.round(from * 100) / 100 }, ...steps.slice(1)];
+  }
   return {
     steps,
     leftover: video.leftover.filter((_, i) => !taken.has(i)),
@@ -245,14 +298,6 @@ export async function splitVideo(video: Video, ask: Ask): Promise<Split> {
     description: line(said.description),
   };
 }
-
-/** What the model saw going in. An amount is a guess unless it says it read it on screen. */
-const seenIn = (raw: unknown) =>
-  cleanList(
-    rows(raw).map((i) => ({ ...i, guess: i.guess !== false })),
-    null,
-    true,
-  );
 
 /** Joins what one step is made of: its words from the answer, everything that goes in from all. */
 function join(steps: SplitStep[], text: string): SplitStep {
