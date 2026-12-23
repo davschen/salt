@@ -1,0 +1,9 @@
+NOTHING READ coconut curry (words that look alike)
+NOTHING READ coconut curry (words that look alike)
+list only   before  right step 292/426 69% | divided right 0/25 | ms 0, slowest 0
+list only   now     right step 424/426 100% | divided right 24/25 | ms 854, slowest 1258
+full recipe before  right step 150/170 88% | divided right 0/20 | ms 0, slowest 0
+full recipe now     right step 170/170 100% | divided right 17/20 | ms 865, slowest 1119
+butter seen twice (on screen only), now: butter: 2,4,5 not 2,4 (1); butter: amounts 2,1 not 4,2 (1)
+two sugars, two peppers, oil three times, now: caster: 1,2 not 2 (1)
+butter divided on screen (own steps), now: butter: amounts 3.5,2.5 not 4,2 (3)
