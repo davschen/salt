@@ -1,0 +1,3205 @@
+[
+ {
+  "way": "recipe: app",
+  "name": "soup",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 4.5,
+    "sure": true,
+    "text": "Boil the cow skin until soft, then add the stockfish.",
+    "ingredients": [
+     {
+      "qty": 7,
+      "unit": "",
+      "name": "pieces cow skin",
+      "guess": true
+     },
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "piece stockfish",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 7.5,
+    "sure": true,
+    "text": "Add the blended cocoyam and ogiri, then the red palm oil.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "blended cocoyam",
+      "guess": true
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "ogiri",
+      "guess": true
+     },
+     {
+      "qty": 3,
+      "unit": "tbsp",
+      "name": "red palm oil",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 11.5,
+    "sure": true,
+    "text": "Season with salt, stock cubes, crayfish and pepper.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "salt"
+     },
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "stock cube",
+      "guess": true
+     },
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "crayfish",
+      "guess": true
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "pepper",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 22.5,
+    "sure": true,
+    "text": "When it boils, add the washed bitterleaf, breaking it up by hand, and simmer a few minutes.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "cup",
+      "name": "bitterleaf",
+      "guess": true
+     }
+    ]
+   }
+  ],
+  "first": 1.827,
+  "seconds": 2.409,
+  "answer": "{\"type\":\"voice\",\"text\":\"one word of praise, no instruction\",\"kind\":\"other\"}\n{\"type\":\"stages\",\"text\":\"boil cow skin and stockfish; add cocoyam, ogiri and red oil; season; add bitterleaf and simmer\"}\n{\"type\":\"step\",\"step\":1,\"start\":4.5,\"line\":null,\"sure\":true,\"text\":\"Boil the cow skin until soft, then add the stockfish.\",\"ingredients\":[{\"qty\":7,\"unit\":\"pieces\",\"name\":\"cow skin\",\"guess\":true},{\"qty\":1,\"unit\":\"piece\",\"name\":\"stockfish\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":7.5,\"line\":null,\"sure\":true,\"text\":\"Add the blended cocoyam and ogiri, then the red palm oil.\",\"ingredients\":[{\"qty\":1,\"unit\":\"cup\",\"name\":\"blended cocoyam\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"ogiri\",\"guess\":true},{\"qty\":3,\"unit\":\"tbsp\",\"name\":\"red palm oil\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":3,\"start\":11.5,\"line\":null,\"sure\":true,\"text\":\"Season with salt, stock cubes, crayfish and pepper.\",\"ingredients\":[{\"qty\":1,\"unit\":\"pinch\",\"name\":\"salt\",\"guess\":false},{\"qty\":1,\"unit\":\"\",\"name\":\"stock cube\",\"guess\":true},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"crayfish\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"pepper\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":4,\"start\":22.5,\"line\":null,\"sure\":true,\"text\":\"When it boils, add the washed bitterleaf, breaking it up by hand, and simmer a few minutes.\",\"ingredients\":[{\"qty\":2,\"unit\":\"cups\",\"name\":\"bitterleaf\",\"guess\":true}]}\n",
+  "hits": 4,
+  "cuts": 4,
+  "off": 0,
+  "right": 10,
+  "all": 12,
+  "wrong": []
+ },
+ {
+  "way": "recipe: app",
+  "name": "chicken",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 0,
+    "sure": true,
+    "text": "Open the chicken thigh flat, then mix the marinade right on it: soy, chicken powder, white pepper, sesame oil, ginger juice, garlic, sugar, egg white, water, Shaoxing wine and starch. Mix well and leave in the fridge for 3 hours.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "soy sauce"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "chicken powder"
+     },
+     {
+      "qty": 0.5,
+      "unit": "tsp",
+      "name": "white pepper"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "sesame oil"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "ginger juice"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "minced garlic"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "sugar"
+     },
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "egg white"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "water"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "Shaoxing wine"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "tapioca starch"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 33.5,
+    "sure": true,
+    "text": "In a bowl, season the starch with white pepper, chicken powder and five spice, then stir in flour and tapioca starch.",
+    "ingredients": [
+     {
+      "qty": 0.5,
+      "unit": "tsp",
+      "name": "white pepper"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "chicken powder"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "five-spice powder"
+     },
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "flour"
+     },
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "tapioca starch"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 45,
+    "sure": true,
+    "text": "Press each marinated thigh firmly into the seasoned starch until well coated.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 48.5,
+    "sure": true,
+    "text": "Fry the coated chicken in hot oil until deep golden, then lift out and drain.",
+    "ingredients": [
+     {
+      "qty": null,
+      "unit": "",
+      "name": "oil for deep-frying"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 53.5,
+    "sure": true,
+    "text": "Serve the fried cutlet on paper and dust with white pepper and chili powder.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "white pepper"
+     },
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "chili powder"
+     }
+    ]
+   }
+  ],
+  "first": 2.013,
+  "seconds": 2.876,
+  "answer": "{\"type\":\"stages\",\"text\":\"Marinate the chicken; season the starch; coat the chicken; fry and drain; dust with pepper and chili\"}\n{\"type\":\"step\",\"step\":1,\"start\":0.0,\"sure\":true,\"text\":\"Open the chicken thigh flat, then mix the marinade right on it: soy, chicken powder, white pepper, sesame oil, ginger juice, garlic, sugar, egg white, water, Shaoxing wine and starch. Mix well and leave in the fridge for 3 hours.\",\"ingredients\":[{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"soy sauce\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"chicken powder\",\"guess\":false},{\"qty\":0.5,\"unit\":\"tsp\",\"name\":\"white pepper\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"sesame oil\",\"guess\":false},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"ginger juice\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"minced garlic\",\"guess\":true},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"sugar\",\"guess\":true},{\"qty\":1,\"unit\":\"\",\"name\":\"egg white\",\"guess\":false},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"water\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"Shaoxing wine\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"tapioca starch\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":33.5,\"sure\":true,\"text\":\"In a bowl, season the starch with white pepper, chicken powder and five spice, then stir in flour and tapioca starch.\",\"ingredients\":[{\"qty\":0.5,\"unit\":\"tsp\",\"name\":\"white pepper\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"chicken powder\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"five-spice powder\",\"guess\":true},{\"qty\":1,\"unit\":\"cup\",\"name\":\"flour\",\"guess\":true},{\"qty\":1,\"unit\":\"cup\",\"name\":\"tapioca starch\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":3,\"start\":45.0,\"sure\":true,\"text\":\"Press each marinated thigh firmly into the seasoned starch until well coated.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":4,\"start\":48.5,\"sure\":true,\"text\":\"Fry the coated chicken in hot oil until deep golden, then lift out and drain.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"oil for deep-frying\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":5,\"start\":53.5,\"sure\":true,\"text\":\"Serve the fried cutlet on paper and dust with white pepper and chili powder.\",\"ingredients\":[{\"qty\":1,\"unit\":\"pinch\",\"name\":\"white pepper\",\"guess\":true},{\"qty\":1,\"unit\":\"pinch\",\"name\":\"chili powder\",\"guess\":true}]}\n",
+  "hits": 2,
+  "cuts": 4,
+  "off": 1,
+  "right": 14,
+  "all": 15,
+  "wrong": []
+ },
+ {
+  "way": "none: app",
+  "name": "biscuit",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 0,
+    "sure": true,
+    "text": "Score the pork belly skin, salt it and dry it overnight; roast, then shallow fry until crisp",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "salt"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 6.5,
+    "sure": true,
+    "text": "Slice the crisp pork belly into thick strips",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 11.1,
+    "sure": true,
+    "text": "Crisp prosciutto, add dried scallops, garlic, ginger, chili, shrimp powder, Shaoxing wine, stock and soy sauce; reduce and blend",
+    "ingredients": [
+     {
+      "qty": 4,
+      "unit": "slice",
+      "name": "prosciutto",
+      "guess": true
+     },
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "dried scallops",
+      "guess": true
+     },
+     {
+      "qty": 2,
+      "unit": "clove",
+      "name": "garlic",
+      "guess": true
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "ginger"
+     },
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "chili"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "shrimp powder"
+     },
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "Shaoxing wine",
+      "guess": true
+     },
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "stock"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "soy sauce"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 23.1,
+    "sure": true,
+    "text": "Mix the xo sauce with the mayo and reserve",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "xo sauce",
+      "guess": true
+     },
+     {
+      "qty": 3,
+      "unit": "tbsp",
+      "name": "mayo",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 27.14,
+    "sure": true,
+    "text": "Fry and baste some eggs",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "",
+      "name": "eggs"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 5,
+    "start": 29.16,
+    "sure": true,
+    "text": "Spread xo mayo on a split biscuit, add pork belly and top with the fried egg",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "biscuit"
+     },
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "xo mayo",
+      "guess": true
+     },
+     {
+      "qty": 4,
+      "unit": "slice",
+      "name": "pork belly",
+      "guess": true
+     },
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "fried egg"
+     }
+    ]
+   }
+  ],
+  "first": 1.732,
+  "seconds": 2.846,
+  "answer": "{\"type\":\"voice\",\"text\":\"Recipe voiceover with a quick preview, then instructions for roast pork belly, xo sauce, eggs and assembly\",\"kind\":\"recipe\"}\n{\"type\":\"stages\",\"text\":\"Score, season and fry the pork belly; slice it; make the xo sauce; mix the xo mayo; fry the eggs; assemble the sandwich\"}\n{\"type\":\"recipe\",\"title\":\"Roast pork belly sandwich\",\"description\":\"Crisp roast pork belly with xo mayo and a fried egg on a split biscuit.\"}\n{\"type\":\"step\",\"step\":1,\"start\":0.0,\"line\":1,\"sure\":true,\"text\":\"Score the pork belly skin, salt it and dry it overnight; roast, then shallow fry until crisp\",\"ingredients\":[{\"qty\":1,\"unit\":\"pinch\",\"name\":\"salt\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":6.5,\"line\":null,\"sure\":true,\"text\":\"Slice the crisp pork belly into thick strips\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":3,\"start\":10.5,\"line\":3,\"sure\":true,\"text\":\"Crisp prosciutto, add dried scallops, garlic, ginger, chili, shrimp powder, Shaoxing wine, stock and soy sauce; reduce and blend\",\"ingredients\":[{\"qty\":4,\"unit\":\"slice\",\"name\":\"prosciutto\",\"guess\":true},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"dried scallops\",\"guess\":true},{\"qty\":2,\"unit\":\"clove\",\"name\":\"garlic\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"ginger\",\"guess\":true},{\"qty\":1,\"unit\":\"\",\"name\":\"chili\",\"guess\":true},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"shrimp powder\",\"guess\":true},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"Shaoxing wine\",\"guess\":true},{\"qty\":1,\"unit\":\"cup\",\"name\":\"stock\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"soy sauce\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":4,\"start\":24.5,\"line\":4,\"sure\":true,\"text\":\"Mix the xo sauce with the mayo and reserve\",\"ingredients\":[{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"xo sauce\",\"guess\":true},{\"qty\":3,\"unit\":\"tbsp\",\"name\":\"mayo\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":5,\"start\":27.5,\"line\":5,\"sure\":true,\"text\":\"Fry and baste some eggs\",\"ingredients\":[{\"qty\":2,\"unit\":\"\",\"name\":\"eggs\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":6,\"start\":30.5,\"line\":6,\"sure\":true,\"text\":\"Spread xo mayo on a split biscuit, add pork belly and top with the fried egg\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"biscuit\",\"guess\":false},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"xo mayo\",\"guess\":true},{\"qty\":4,\"unit\":\"slice\",\"name\":\"pork belly\",\"guess\":true},{\"qty\":1,\"unit\":\"\",\"name\":\"fried egg\",\"guess\":false}]}\n",
+  "hits": 4,
+  "cuts": 4,
+  "off": 1,
+  "right": 15,
+  "all": 19,
+  "wrong": []
+ },
+ {
+  "way": "recipe: app",
+  "name": "biscuit",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 0,
+    "sure": true,
+    "text": "Score the pork belly skin, salt it and dry it overnight, then roast and shallow fry until the skin is crisp.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "salt"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 11.1,
+    "sure": true,
+    "text": "Crisp the prosciutto, add the dried scallops, garlic, ginger, chili, shrimp powder, wine, stock and soy, reduce and blend.",
+    "ingredients": [
+     {
+      "qty": 4,
+      "unit": "slice",
+      "name": "prosciutto",
+      "guess": true
+     },
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "dried scallops",
+      "guess": true
+     },
+     {
+      "qty": 2,
+      "unit": "clove",
+      "name": "garlic",
+      "guess": true
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "ginger"
+     },
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "chili"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "shrimp powder"
+     },
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "Shaoxing wine",
+      "guess": true
+     },
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "stock"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "soy sauce"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 23.1,
+    "sure": true,
+    "text": "Mix the XO sauce with the mayo and reserve.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "XO sauce",
+      "guess": true
+     },
+     {
+      "qty": 3,
+      "unit": "tbsp",
+      "name": "mayo",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 27.14,
+    "sure": true,
+    "text": "Fry and baste some eggs.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "",
+      "name": "eggs"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 29.16,
+    "sure": true,
+    "text": "Spread the XO mayo on a split biscuit, stack the pork belly and fried egg, and press the top on.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "biscuit"
+     }
+    ]
+   }
+  ],
+  "first": 2.287,
+  "seconds": 3.331,
+  "answer": "{\"type\":\"voice\",\"text\":\"The cook narrates the recipe, with the pork belly, XO sauce, eggs and serving on biscuits\",\"kind\":\"recipe\"}\n{\"type\":\"stages\",\"text\":\"Score, season and crisp the pork belly; make the XO sauce; mix the XO mayo; fry the eggs; build the biscuit sandwich\"}\n{\"type\":\"step\",\"step\":1,\"start\":0.0,\"line\":1,\"sure\":true,\"text\":\"Score the pork belly skin, salt it and dry it overnight, then roast and shallow fry until the skin is crisp.\",\"ingredients\":[{\"qty\":1,\"unit\":\"pinch\",\"name\":\"salt\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":10.5,\"line\":3,\"sure\":true,\"text\":\"Crisp the prosciutto, add the dried scallops, garlic, ginger, chili, shrimp powder, wine, stock and soy, reduce and blend.\",\"ingredients\":[{\"qty\":4,\"unit\":\"slice\",\"name\":\"prosciutto\",\"guess\":true},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"dried scallops\",\"guess\":true},{\"qty\":2,\"unit\":\"clove\",\"name\":\"garlic\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"ginger\",\"guess\":true},{\"qty\":1,\"unit\":\"\",\"name\":\"chili\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"shrimp powder\",\"guess\":true},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"Shaoxing wine\",\"guess\":true},{\"qty\":1,\"unit\":\"cup\",\"name\":\"stock\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"soy sauce\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":3,\"start\":25.0,\"line\":4,\"sure\":true,\"text\":\"Mix the XO sauce with the mayo and reserve.\",\"ingredients\":[{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"XO sauce\",\"guess\":true},{\"qty\":3,\"unit\":\"tbsp\",\"name\":\"mayo\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":4,\"start\":28.5,\"line\":5,\"sure\":true,\"text\":\"Fry and baste some eggs.\",\"ingredients\":[{\"qty\":2,\"unit\":\"\",\"name\":\"eggs\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":5,\"start\":33.0,\"line\":6,\"sure\":true,\"text\":\"Spread the XO mayo on a split biscuit, stack the pork belly and fried egg, and press the top on.\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"biscuit\",\"guess\":false}]}\n",
+  "hits": 4,
+  "cuts": 4,
+  "off": 0,
+  "right": 14,
+  "all": 19,
+  "wrong": []
+ },
+ {
+  "way": "none: app",
+  "name": "chicken",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 0,
+    "sure": true,
+    "text": "Flatten the chicken thigh fillets and put them in a bowl.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "",
+      "name": "chicken thigh fillets"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 3.5,
+    "sure": true,
+    "text": "Add soy sauce, chicken powder, white pepper, sesame oil, ginger juice, garlic, sugar, egg white, water, Shaoxing wine and tapioca starch; stir and marinate 3 hours.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "soy sauce"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "chicken powder"
+     },
+     {
+      "qty": 0.5,
+      "unit": "tsp",
+      "name": "white pepper"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "sesame oil"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "ginger juice"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "minced garlic"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "sugar"
+     },
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "egg white"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "water"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "Shaoxing wine"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "tapioca starch"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 33.5,
+    "sure": true,
+    "text": "In a bowl mix white pepper, chicken powder, flour, tapioca starch and five-spice powder.",
+    "ingredients": [
+     {
+      "qty": 0.5,
+      "unit": "tsp",
+      "name": "white pepper"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "chicken powder"
+     },
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "flour"
+     },
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "tapioca starch"
+     },
+     {
+      "qty": 0.5,
+      "unit": "tsp",
+      "name": "five-spice powder"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 45,
+    "sure": true,
+    "text": "Coat the marinated chicken in the seasoned flour, pressing it on.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 48.5,
+    "sure": true,
+    "text": "Deep-fry the coated chicken in hot oil until golden and cooked through.",
+    "ingredients": [
+     {
+      "qty": null,
+      "unit": "",
+      "name": "oil for deep-frying"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 5,
+    "start": 50.5,
+    "sure": true,
+    "text": "Lift the fried chicken out and drain.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 6,
+    "start": 53.5,
+    "sure": true,
+    "text": "Serve the fried chicken sprinkled with white pepper and chili powder.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "white pepper"
+     },
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "chili powder"
+     }
+    ]
+   }
+  ],
+  "first": 2.231,
+  "seconds": 3.838,
+  "answer": "{\"type\":\"stages\",\"text\":\"Marinate the chicken; make the coating; coat and fry; drain and season\"}\n{\"type\":\"recipe\",\"title\":\"Crispy fried chicken cutlet\",\"description\":\"Chicken thigh fillets marinated in soy, garlic and spices, coated in seasoned flour and fried until golden and crisp.\"}\n{\"type\":\"step\",\"step\":1,\"start\":0.0,\"sure\":true,\"text\":\"Flatten the chicken thigh fillets and put them in a bowl.\",\"ingredients\":[{\"qty\":2,\"unit\":\"\",\"name\":\"chicken thigh fillets\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":4.0,\"sure\":true,\"text\":\"Add soy sauce, chicken powder, white pepper, sesame oil, ginger juice, garlic, sugar, egg white, water, Shaoxing wine and tapioca starch; stir and marinate 3 hours.\",\"ingredients\":[{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"soy sauce\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"chicken powder\",\"guess\":false},{\"qty\":0.5,\"unit\":\"tsp\",\"name\":\"white pepper\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"sesame oil\",\"guess\":false},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"ginger juice\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"minced garlic\",\"guess\":true},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"sugar\",\"guess\":true},{\"qty\":1,\"unit\":\"\",\"name\":\"egg white\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"water\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"Shaoxing wine\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"tapioca starch\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":3,\"start\":34.0,\"sure\":true,\"text\":\"In a bowl mix white pepper, chicken powder, flour, tapioca starch and five-spice powder.\",\"ingredients\":[{\"qty\":0.5,\"unit\":\"tsp\",\"name\":\"white pepper\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"chicken powder\",\"guess\":false},{\"qty\":1,\"unit\":\"cup\",\"name\":\"flour\",\"guess\":true},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"tapioca starch\",\"guess\":true},{\"qty\":0.5,\"unit\":\"tsp\",\"name\":\"five-spice powder\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":4,\"start\":45.0,\"sure\":true,\"text\":\"Coat the marinated chicken in the seasoned flour, pressing it on.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":5,\"start\":49.0,\"sure\":true,\"text\":\"Deep-fry the coated chicken in hot oil until golden and cooked through.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"oil for deep-frying\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":6,\"start\":51.0,\"sure\":true,\"text\":\"Lift the fried chicken out and drain.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":7,\"start\":54.0,\"sure\":true,\"text\":\"Serve the fried chicken sprinkled with white pepper and chili powder.\",\"ingredients\":[{\"qty\":1,\"unit\":\"pinch\",\"name\":\"white pepper\",\"guess\":true},{\"qty\":1,\"unit\":\"pinch\",\"name\":\"chili powder\",\"guess\":true}]}\n",
+  "hits": 3,
+  "cuts": 4,
+  "off": 3,
+  "right": 15,
+  "all": 15,
+  "wrong": []
+ },
+ {
+  "way": "none: app",
+  "name": "soup",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 4.5,
+    "sure": true,
+    "text": "Boil canda to soften, then add stockfish",
+    "ingredients": [
+     {
+      "qty": 7,
+      "unit": "",
+      "name": "pieces canda",
+      "guess": true
+     },
+     {
+      "qty": 2,
+      "unit": "",
+      "name": "pieces stockfish",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 7.5,
+    "sure": true,
+    "text": "Add blended ede and okpenyi to the pot",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "blended ede",
+      "guess": true
+     },
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "okpenyi",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 8.5,
+    "sure": true,
+    "text": "Add red oil, salt, Maggi seasoning, crayfish and pepper",
+    "ingredients": [
+     {
+      "qty": 3,
+      "unit": "tbsp",
+      "name": "red oil",
+      "guess": true
+     },
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "salt",
+      "guess": true
+     },
+     {
+      "qty": 2,
+      "unit": "",
+      "name": "cubes Maggi seasoning",
+      "guess": true
+     },
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "crayfish",
+      "guess": true
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "pepper",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 22.5,
+    "sure": true,
+    "text": "Add onugbu (bitterleaf) and press it into the soup",
+    "ingredients": [
+     {
+      "qty": 3,
+      "unit": "cup",
+      "name": "onugbu (bitterleaf)",
+      "guess": true
+     }
+    ]
+   }
+  ],
+  "first": 2.256,
+  "seconds": 2.846,
+  "answer": "{\"type\":\"voice\",\"text\":\"Only a single 'Yeah'; no instructions\",\"kind\":\"other\"}\n{\"type\":\"stages\",\"text\":\"Boil canda and stockfish; add blended ede and okpenyi; season with red oil, salt, Maggi, crayfish and pepper; add bitterleaf and stir in\"}\n{\"type\":\"recipe\",\"title\":\"Onugbu (Bitterleaf) Local Soup\",\"description\":\"A Nigerian bitterleaf soup simmered with canda, stockfish, blended ede and okpenyi, palm oil and seasoning.\"}\n{\"type\":\"step\",\"step\":1,\"start\":4.5,\"line\":null,\"sure\":true,\"text\":\"Boil canda to soften, then add stockfish\",\"ingredients\":[{\"qty\":7,\"unit\":\"pieces\",\"name\":\"canda\",\"guess\":true},{\"qty\":2,\"unit\":\"pieces\",\"name\":\"stockfish\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":7.5,\"line\":null,\"sure\":true,\"text\":\"Add blended ede and okpenyi to the pot\",\"ingredients\":[{\"qty\":1,\"unit\":\"cup\",\"name\":\"blended ede\",\"guess\":true},{\"qty\":1,\"unit\":\"cup\",\"name\":\"okpenyi\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":3,\"start\":8.5,\"line\":null,\"sure\":true,\"text\":\"Add red oil, salt, Maggi seasoning, crayfish and pepper\",\"ingredients\":[{\"qty\":3,\"unit\":\"tbsp\",\"name\":\"red oil\",\"guess\":true},{\"qty\":1,\"unit\":\"pinch\",\"name\":\"salt\",\"guess\":true},{\"qty\":2,\"unit\":\"cubes\",\"name\":\"Maggi seasoning\",\"guess\":true},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"crayfish\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"pepper\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":4,\"start\":22.5,\"line\":null,\"sure\":true,\"text\":\"Add onugbu (bitterleaf) and press it into the soup\",\"ingredients\":[{\"qty\":3,\"unit\":\"cups\",\"name\":\"onugbu (bitterleaf)\",\"guess\":true}]}\n",
+  "hits": 3,
+  "cuts": 4,
+  "off": 0,
+  "right": 9,
+  "all": 12,
+  "wrong": [
+   "pieces canda"
+  ]
+ },
+ {
+  "way": "recipe: app",
+  "name": "onigiri",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 0,
+    "sure": true,
+    "text": "Salt the rice generously from high up so it lands evenly.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "salt",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 8.5,
+    "sure": true,
+    "text": "Sprinkle a little seasoning over the rice.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "seasoning",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 14.5,
+    "sure": true,
+    "text": "Fluff with a fork so the steam escapes and the grains stay separate.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 25.5,
+    "sure": true,
+    "text": "Gather the film and shape a triangle with light pressure. Don't squeeze.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 43,
+    "sure": true,
+    "text": "Wrap in nori, unwrap the film, and eat it warm.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "sheet nori"
+     }
+    ]
+   }
+  ],
+  "first": 1.884,
+  "seconds": 2.347,
+  "answer": "{\"type\":\"voice\",\"text\":\"Chatty commentary and praise, with a few recipe remarks\",\"kind\":\"other\"}\n{\"type\":\"stages\",\"text\":\"Salt the rice; fluff and shape; wrap in nori and eat\"}\n{\"type\":\"step\",\"step\":1,\"start\":0.0,\"line\":null,\"sure\":true,\"text\":\"Salt the rice generously from high up so it lands evenly.\",\"ingredients\":[{\"qty\":1,\"unit\":\"pinch\",\"name\":\"salt\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":8.5,\"line\":null,\"sure\":true,\"text\":\"Sprinkle a little seasoning over the rice.\",\"ingredients\":[{\"qty\":1,\"unit\":\"pinch\",\"name\":\"seasoning\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":3,\"start\":14.5,\"line\":null,\"sure\":true,\"text\":\"Fluff with a fork so the steam escapes and the grains stay separate.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":4,\"start\":25.5,\"line\":null,\"sure\":true,\"text\":\"Gather the film and shape a triangle with light pressure. Don't squeeze.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":5,\"start\":43.0,\"line\":null,\"sure\":true,\"text\":\"Wrap in nori, unwrap the film, and eat it warm.\",\"ingredients\":[{\"qty\":1,\"unit\":\"sheet\",\"name\":\"nori\",\"guess\":false}]}\n",
+  "hits": 4,
+  "cuts": 4,
+  "off": 1,
+  "right": 3,
+  "all": 4,
+  "wrong": []
+ },
+ {
+  "way": "recipe: app",
+  "name": "curry",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 1.5,
+    "sure": true,
+    "text": "Finely chop 1/2 onion and put in a container with 160 g mince and 1/2 can tomatoes.",
+    "ingredients": [
+     {
+      "qty": 0.5,
+      "unit": "",
+      "name": "onion"
+     },
+     {
+      "qty": 160,
+      "unit": "g",
+      "name": "minced meat"
+     },
+     {
+      "qty": 0.5,
+      "unit": "can",
+      "name": "canned tomatoes"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 7,
+    "sure": true,
+    "text": "Add grated garlic, sugar, Worcestershire sauce, salt and pepper, and mix.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "clove",
+      "name": "grated garlic"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "sugar"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "Worcestershire sauce"
+     },
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "salt"
+     },
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "black pepper"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 15,
+    "sure": true,
+    "text": "Top with 2 curry roux cubes and 10 g butter, cover with wrap, and microwave 12 minutes at 600 W.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "",
+      "name": "cubes curry roux"
+     },
+     {
+      "qty": 10,
+      "unit": "g",
+      "name": "butter"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 24.5,
+    "sure": true,
+    "text": "Unwrap, mix well, spoon over rice, and finish with an egg yolk and parsley.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "egg yolk"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "parsley"
+     }
+    ]
+   }
+  ],
+  "first": 1.624,
+  "seconds": 2.373,
+  "answer": "{\"type\":\"stages\",\"text\":\"Chop onion and combine with mince, tomato and seasonings; top with roux and butter, microwave; mix and serve over rice with egg yolk and parsley\"}\n{\"type\":\"step\",\"step\":1,\"start\":1.5,\"sure\":true,\"text\":\"Finely chop 1/2 onion and put in a container with 160 g mince and 1/2 can tomatoes.\",\"ingredients\":[{\"qty\":0.5,\"unit\":\"\",\"name\":\"onion\",\"guess\":false},{\"qty\":160,\"unit\":\"g\",\"name\":\"minced meat\",\"guess\":false},{\"qty\":0.5,\"unit\":\"can\",\"name\":\"canned tomatoes\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":2,\"start\":7.0,\"sure\":true,\"text\":\"Add grated garlic, sugar, Worcestershire sauce, salt and pepper, and mix.\",\"ingredients\":[{\"qty\":1,\"unit\":\"clove\",\"name\":\"grated garlic\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"sugar\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"Worcestershire sauce\",\"guess\":false},{\"qty\":1,\"unit\":\"pinch\",\"name\":\"salt\",\"guess\":false},{\"qty\":1,\"unit\":\"pinch\",\"name\":\"black pepper\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":3,\"start\":15.0,\"sure\":true,\"text\":\"Top with 2 curry roux cubes and 10 g butter, cover with wrap, and microwave 12 minutes at 600 W.\",\"ingredients\":[{\"qty\":2,\"unit\":\"cubes\",\"name\":\"curry roux\",\"guess\":false},{\"qty\":10,\"unit\":\"g\",\"name\":\"butter\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":4,\"start\":24.5,\"sure\":true,\"text\":\"Unwrap, mix well, spoon over rice, and finish with an egg yolk and parsley.\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"egg yolk\",\"guess\":false},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"parsley\",\"guess\":true}]}\n",
+  "hits": 4,
+  "cuts": 4,
+  "off": 0,
+  "right": 12,
+  "all": 13,
+  "wrong": []
+ },
+ {
+  "way": "none: app",
+  "name": "onigiri",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 0,
+    "sure": true,
+    "text": "Sprinkle salt over the rice, then pour a little seasoning over it.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "salt",
+      "guess": true
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "seasoning",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 14.5,
+    "sure": true,
+    "text": "Press and mash the rice with a spoon until it comes together.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 25.5,
+    "sure": true,
+    "text": "Gather the rice in plastic wrap and shape it into a ball, then a pointed mound.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 43,
+    "sure": true,
+    "text": "Tear open the nori packet and wrap the rice ball in nori.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "sheet nori"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 48.5,
+    "sure": true,
+    "text": "Peel off the wrap and bite into the finished rice ball.",
+    "ingredients": []
+   }
+  ],
+  "first": 2.773,
+  "seconds": 3.313,
+  "answer": "{\"type\":\"voice\",\"text\":\"Chatty narration about salt and seasoning, mostly praise and asides\",\"kind\":\"other\"}\n{\"type\":\"stages\",\"text\":\"Season the rice with salt and seasoning; press and shape it into a ball; wrap in nori; serve\"}\n{\"type\":\"recipe\",\"title\":\"Salt rice ball (onigiri)\",\"description\":\"A simple rice ball seasoned with salt and seasoning, shaped by hand and wrapped in nori.\"}\n{\"type\":\"step\",\"step\":1,\"start\":0.0,\"line\":null,\"sure\":true,\"text\":\"Sprinkle salt over the rice, then pour a little seasoning over it.\",\"ingredients\":[{\"qty\":1,\"unit\":\"pinch\",\"name\":\"salt\",\"guess\":true},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"seasoning\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":14.5,\"line\":null,\"sure\":true,\"text\":\"Press and mash the rice with a spoon until it comes together.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":3,\"start\":25.5,\"line\":null,\"sure\":true,\"text\":\"Gather the rice in plastic wrap and shape it into a ball, then a pointed mound.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":4,\"start\":43.0,\"line\":null,\"sure\":true,\"text\":\"Tear open the nori packet and wrap the rice ball in nori.\",\"ingredients\":[{\"qty\":1,\"unit\":\"sheet\",\"name\":\"nori\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":5,\"start\":48.5,\"line\":null,\"sure\":true,\"text\":\"Peel off the wrap and bite into the finished rice ball.\",\"ingredients\":[]}\n",
+  "hits": 3,
+  "cuts": 4,
+  "off": 1,
+  "right": 3,
+  "all": 4,
+  "wrong": []
+ },
+ {
+  "way": "recipe: app",
+  "name": "lavash",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 0,
+    "sure": true,
+    "text": "Stretch the rolled dough over the cushion, right to the edges.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "dough",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 15,
+    "sure": true,
+    "text": "Lean into the tandoor and slap the sheet flat onto the hot wall.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 24,
+    "sure": true,
+    "text": "While it bakes, stretch the next sheet by tossing it from hand to hand.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "dough",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 36,
+    "sure": true,
+    "text": "Hook the bread out once it blisters, and set it on the tray.",
+    "ingredients": []
+   }
+  ],
+  "first": 1.806,
+  "seconds": 2.214,
+  "answer": "{\"type\":\"voice\",\"text\":\"A story about Armenia and Christianity, not about cooking\",\"kind\":\"other\"}\n{\"type\":\"stages\",\"text\":\"Stretch the dough over the cushion; slap it onto the tandoor wall; stretch the next sheet while it bakes; hook the bread out and set it on the tray\"}\n{\"type\":\"step\",\"step\":1,\"start\":0,\"line\":null,\"sure\":true,\"text\":\"Stretch the rolled dough over the cushion, right to the edges.\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"dough\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":15,\"line\":null,\"sure\":true,\"text\":\"Lean into the tandoor and slap the sheet flat onto the hot wall.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":3,\"start\":24,\"line\":null,\"sure\":true,\"text\":\"While it bakes, stretch the next sheet by tossing it from hand to hand.\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"dough\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":4,\"start\":36,\"line\":null,\"sure\":true,\"text\":\"Hook the bread out once it blisters, and set it on the tray.\",\"ingredients\":[]}\n",
+  "hits": 3,
+  "cuts": 3,
+  "off": 0,
+  "right": 1,
+  "all": 1,
+  "wrong": []
+ },
+ {
+  "way": "none: app",
+  "name": "curry",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 1.5,
+    "sure": true,
+    "text": "Finely chop 1/2 onion.",
+    "ingredients": [
+     {
+      "qty": 0.5,
+      "unit": "",
+      "name": "onion"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 4.5,
+    "sure": true,
+    "text": "Put the onion in a container with the minced meat, canned tomato, grated garlic, sugar, Worcestershire sauce, salt and pepper, and mix.",
+    "ingredients": [
+     {
+      "qty": 160,
+      "unit": "g",
+      "name": "minced pork and beef"
+     },
+     {
+      "qty": 0.5,
+      "unit": "can",
+      "name": "canned tomato"
+     },
+     {
+      "qty": 1,
+      "unit": "clove",
+      "name": "grated garlic"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "sugar"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "Worcestershire sauce"
+     },
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "salt"
+     },
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "black pepper"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 15,
+    "sure": true,
+    "text": "Add 2 curry roux cubes and 10 g butter, cover with plastic wrap and microwave at 600 W for 12 minutes.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "",
+      "name": "cubes curry roux"
+     },
+     {
+      "qty": 10,
+      "unit": "g",
+      "name": "butter"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 19.5,
+    "sure": true,
+    "text": "While it heats, pour a drink into a mug, add lemon and ice, and enjoy.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "glass drink"
+     },
+     {
+      "qty": 1,
+      "unit": "slice",
+      "name": "lemon"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 24.5,
+    "sure": true,
+    "text": "Remove the wrap and stir the cooked curry.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 5,
+    "start": 25.5,
+    "sure": true,
+    "text": "Spoon the curry over rice, top with 1 egg yolk and sprinkle with parsley.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "egg yolk"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "parsley"
+     }
+    ]
+   }
+  ],
+  "first": 2.297,
+  "seconds": 3.658,
+  "answer": "{\"type\":\"stages\",\"text\":\"Chop onion and combine with meat, tomato and seasonings; add roux and butter, then microwave; make a drink while it cooks; stir, serve over rice and top with egg yolk and parsley\"}\n{\"type\":\"recipe\",\"title\":\"Waterless Keema Curry\",\"description\":\"A rich, no-water keema curry of minced meat and tomato cooked with curry roux in the microwave, served over rice with a raw egg yolk.\"}\n{\"type\":\"step\",\"step\":1,\"start\":1.5,\"sure\":true,\"text\":\"Finely chop 1/2 onion.\",\"ingredients\":[{\"qty\":0.5,\"unit\":\"\",\"name\":\"onion\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":2,\"start\":4.5,\"sure\":true,\"text\":\"Put the onion in a container with the minced meat, canned tomato, grated garlic, sugar, Worcestershire sauce, salt and pepper, and mix.\",\"ingredients\":[{\"qty\":160,\"unit\":\"g\",\"name\":\"minced pork and beef\",\"guess\":false},{\"qty\":0.5,\"unit\":\"can\",\"name\":\"canned tomato\",\"guess\":false},{\"qty\":1,\"unit\":\"clove\",\"name\":\"grated garlic\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"sugar\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"Worcestershire sauce\",\"guess\":false},{\"qty\":1,\"unit\":\"pinch\",\"name\":\"salt\",\"guess\":false},{\"qty\":1,\"unit\":\"pinch\",\"name\":\"black pepper\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":3,\"start\":15.0,\"sure\":true,\"text\":\"Add 2 curry roux cubes and 10 g butter, cover with plastic wrap and microwave at 600 W for 12 minutes.\",\"ingredients\":[{\"qty\":2,\"unit\":\"cubes\",\"name\":\"curry roux\",\"guess\":false},{\"qty\":10,\"unit\":\"g\",\"name\":\"butter\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":4,\"start\":19.5,\"sure\":true,\"text\":\"While it heats, pour a drink into a mug, add lemon and ice, and enjoy.\",\"ingredients\":[{\"qty\":1,\"unit\":\"glass\",\"name\":\"drink\",\"guess\":true},{\"qty\":1,\"unit\":\"slice\",\"name\":\"lemon\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":5,\"start\":24.5,\"sure\":true,\"text\":\"Remove the wrap and stir the cooked curry.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":6,\"start\":25.5,\"sure\":true,\"text\":\"Spoon the curry over rice, top with 1 egg yolk and sprinkle with parsley.\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"egg yolk\",\"guess\":false},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"parsley\",\"guess\":true}]}\n",
+  "hits": 4,
+  "cuts": 4,
+  "off": 2,
+  "right": 12,
+  "all": 13,
+  "wrong": [
+   "glass drink",
+   "lemon"
+  ]
+ },
+ {
+  "way": "none: app",
+  "name": "lavash",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 0,
+    "sure": true,
+    "text": "Pat the large dough cushion smooth, then oil its surface with the yellow bottle",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "oil",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 15,
+    "sure": true,
+    "text": "Lower the large oval dough into the clay oven and press it onto the wall",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "flatbread dough",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 24,
+    "sure": true,
+    "text": "Take a piece of dough, stretch and pull it long, then lay it flat on the cushion",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "flatbread dough",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 36,
+    "sure": true,
+    "text": "Reach into the oven with a metal tool and lift out the baked flatbread",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 43,
+    "sure": true,
+    "text": "Place the baked flatbread on the tray",
+    "ingredients": []
+   }
+  ],
+  "first": 1.823,
+  "seconds": 2.332,
+  "answer": "{\"type\":\"voice\",\"text\":\"A story about Armenia and Christianity, not about the dish\",\"kind\":\"other\"}\n{\"type\":\"stages\",\"text\":\"Pat the dough cushion and oil it; stick the dough to the clay oven wall; stretch and shape dough; bake and remove the flatbread; place it on the tray\"}\n{\"type\":\"recipe\",\"title\":\"Clay-oven flatbread\",\"description\":\"A large, thin flatbread baked stuck to the wall of a round clay oven.\"}\n{\"type\":\"step\",\"step\":1,\"start\":0.0,\"line\":null,\"sure\":true,\"text\":\"Pat the large dough cushion smooth, then oil its surface with the yellow bottle\",\"ingredients\":[{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"oil\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":15.0,\"line\":null,\"sure\":true,\"text\":\"Lower the large oval dough into the clay oven and press it onto the wall\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"flatbread dough\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":3,\"start\":24.0,\"line\":null,\"sure\":true,\"text\":\"Take a piece of dough, stretch and pull it long, then lay it flat on the cushion\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"flatbread dough\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":4,\"start\":36.0,\"line\":null,\"sure\":true,\"text\":\"Reach into the oven with a metal tool and lift out the baked flatbread\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":5,\"start\":43.0,\"line\":null,\"sure\":true,\"text\":\"Place the baked flatbread on the tray\",\"ingredients\":[]}\n",
+  "hits": 3,
+  "cuts": 3,
+  "off": 1,
+  "right": 1,
+  "all": 1,
+  "wrong": [
+   "oil"
+  ]
+ },
+ {
+  "way": "recipe: app",
+  "name": "applesauce",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 0,
+    "sure": true,
+    "text": "Tie the pork and rub it all over with the spices.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "spice rub",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 6.5,
+    "sure": true,
+    "text": "Sear on every side until deep brown.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 13.5,
+    "sure": true,
+    "text": "Blitz the apples and strain them for the sauce.",
+    "ingredients": [
+     {
+      "qty": 3,
+      "unit": "",
+      "name": "apples",
+      "guess": true
+     },
+     {
+      "qty": 1,
+      "unit": "clove",
+      "name": "garlic"
+     },
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "chili"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "herbs"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 15.5,
+    "sure": true,
+    "text": "Slice more apples and cook them in butter.",
+    "ingredients": [
+     {
+      "qty": 3,
+      "unit": "",
+      "name": "apples",
+      "guess": true
+     },
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "butter",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 17.5,
+    "sure": true,
+    "text": "Slice the pork and plate it over the sauce with the apples.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "pickled onions"
+     }
+    ]
+   }
+  ],
+  "first": 1.628,
+  "seconds": 2.241,
+  "answer": "{\"type\":\"voice\",\"text\":\"praise and description of the dish, no instructions\",\"kind\":\"other\"}\n{\"type\":\"stages\",\"text\":\"tie and rub the pork; sear it; make the applesauce; cook the apples; slice and plate the pork\"}\n{\"type\":\"step\",\"step\":1,\"start\":0.0,\"line\":null,\"sure\":true,\"text\":\"Tie the pork and rub it all over with the spices.\",\"ingredients\":[{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"spice rub\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":6.5,\"line\":null,\"sure\":true,\"text\":\"Sear on every side until deep brown.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":3,\"start\":13.5,\"line\":null,\"sure\":true,\"text\":\"Blitz the apples and strain them for the sauce.\",\"ingredients\":[{\"qty\":3,\"unit\":\"\",\"name\":\"apples\",\"guess\":true},{\"qty\":1,\"unit\":\"clove\",\"name\":\"garlic\",\"guess\":true},{\"qty\":1,\"unit\":\"\",\"name\":\"chili\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"herbs\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":4,\"start\":15.5,\"line\":null,\"sure\":true,\"text\":\"Slice more apples and cook them in butter.\",\"ingredients\":[{\"qty\":3,\"unit\":\"\",\"name\":\"apples\",\"guess\":true},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"butter\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":5,\"start\":17.5,\"line\":null,\"sure\":true,\"text\":\"Slice the pork and plate it over the sauce with the apples.\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"pickled onions\",\"guess\":true}]}\n",
+  "hits": 4,
+  "cuts": 4,
+  "off": 0,
+  "right": 4,
+  "all": 6,
+  "wrong": [
+   "garlic",
+   "chili"
+  ]
+ },
+ {
+  "way": "none: app",
+  "name": "applesauce",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 0,
+    "sure": true,
+    "text": "Tie the pork loin with twine, then sprinkle it with spice rub.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "spice rub"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 6.5,
+    "sure": true,
+    "text": "Sear the pork loin in a hot skillet, turning it until deeply browned.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 13.5,
+    "sure": true,
+    "text": "Blend chopped garlic, chili and herbs with a yellow liquid into a fresh applesauce.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "clove",
+      "name": "garlic",
+      "guess": true
+     },
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "chili"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "herbs"
+     },
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "yellow liquid"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 15.5,
+    "sure": true,
+    "text": "Slice apples into wedges and saute them in a pan with butter and herbs.",
+    "ingredients": [
+     {
+      "qty": 3,
+      "unit": "",
+      "name": "apples"
+     },
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "butter",
+      "guess": true
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "herbs"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 17.5,
+    "sure": true,
+    "text": "Slice the seared pork loin.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 5,
+    "start": 18.5,
+    "sure": true,
+    "text": "Spread orange sauce on a plate, add pork slices, fanned apple and pickled onions.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "orange sauce",
+      "guess": true
+     },
+     {
+      "qty": 2,
+      "unit": "",
+      "name": "pork slices",
+      "guess": true
+     },
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "sauteed apple"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "pickled onions"
+     }
+    ]
+   }
+  ],
+  "first": 2.31,
+  "seconds": 3.352,
+  "answer": "{\"type\":\"voice\",\"text\":\"Promotional talk about the pork roast and a description of the finished dish; no instructions\",\"kind\":\"other\"}\n{\"type\":\"stages\",\"text\":\"Tie and season the pork loin; sear it in a skillet; make the applesauce and sauteed apples; slice the pork and plate with sauce, apples and pickled onions\"}\n{\"type\":\"recipe\",\"title\":\"Roasted pork loin with applesauce and sauteed apples\",\"description\":\"Spice-rubbed pork loin seared and roasted, served with fresh applesauce, sauteed apples and pickled onions.\"}\n{\"type\":\"step\",\"step\":1,\"start\":0.0,\"line\":null,\"sure\":true,\"text\":\"Tie the pork loin with twine, then sprinkle it with spice rub.\",\"ingredients\":[{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"spice rub\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":6.5,\"line\":null,\"sure\":true,\"text\":\"Sear the pork loin in a hot skillet, turning it until deeply browned.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":3,\"start\":13.5,\"line\":null,\"sure\":true,\"text\":\"Blend chopped garlic, chili and herbs with a yellow liquid into a fresh applesauce.\",\"ingredients\":[{\"qty\":2,\"unit\":\"clove\",\"name\":\"garlic\",\"guess\":true},{\"qty\":1,\"unit\":\"\",\"name\":\"chili\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"herbs\",\"guess\":true},{\"qty\":1,\"unit\":\"cup\",\"name\":\"yellow liquid\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":4,\"start\":15.5,\"line\":null,\"sure\":true,\"text\":\"Slice apples into wedges and saute them in a pan with butter and herbs.\",\"ingredients\":[{\"qty\":3,\"unit\":\"\",\"name\":\"apples\",\"guess\":false},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"butter\",\"guess\":true},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"herbs\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":5,\"start\":17.5,\"line\":null,\"sure\":true,\"text\":\"Slice the seared pork loin.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":6,\"start\":18.5,\"line\":null,\"sure\":true,\"text\":\"Spread orange sauce on a plate, add pork slices, fanned apple and pickled onions.\",\"ingredients\":[{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"orange sauce\",\"guess\":true},{\"qty\":2,\"unit\":\"\",\"name\":\"pork slices\",\"guess\":true},{\"qty\":1,\"unit\":\"\",\"name\":\"sauteed apple\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"pickled onions\",\"guess\":true}]}\n",
+  "hits": 4,
+  "cuts": 4,
+  "off": 1,
+  "right": 5,
+  "all": 6,
+  "wrong": [
+   "garlic",
+   "chili",
+   "yellow liquid",
+   "orange sauce"
+  ]
+ },
+ {
+  "way": "none: app",
+  "name": "mealprep",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 3.5,
+    "sure": true,
+    "text": "Cut the beef chuck roast into large chunks and put them in the slow cooker",
+    "ingredients": [
+     {
+      "qty": 3,
+      "unit": "lb",
+      "name": "beef chuck roast"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 10.5,
+    "sure": true,
+    "text": "Cover and cook on low in the crockpot for 8 hours",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 15.5,
+    "sure": true,
+    "text": "Microwave the frozen corn for 3.5-4 minutes",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "frozen corn"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 20.5,
+    "sure": true,
+    "text": "Tear the corner of the rice pouch and microwave for 1.5 minutes",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "pouch rice pouch"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 27.5,
+    "sure": true,
+    "text": "Once the meat is cooked, shred it with two forks",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 5,
+    "start": 32.5,
+    "sure": true,
+    "text": "Top the tortilla with shredded beef, rice, corn and cheese, then wrap it up",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "tortilla"
+     },
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "shredded beef"
+     },
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "rice"
+     },
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "corn"
+     },
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "shredded cheese"
+     }
+    ]
+   }
+  ],
+  "first": 1.859,
+  "seconds": 2.626,
+  "answer": "{\"type\":\"voice\",\"text\":\"general meal-prep tips about crock pots, frozen vegetables and grain pouches\",\"kind\":\"other\"}\n{\"type\":\"stages\",\"text\":\"chunk the beef and put it in the slow cooker; cook the beef low for 8 hours; microwave the frozen corn; microwave the rice pouch; shred the beef; fill and wrap the tortilla\"}\n{\"type\":\"recipe\",\"title\":\"Slow-cooker beef wrap\",\"description\":\"Chipotle-braised shredded beef wrapped in a tortilla with rice, corn and cheese.\"}\n{\"type\":\"step\",\"step\":1,\"start\":3.5,\"line\":null,\"sure\":true,\"text\":\"Cut the beef chuck roast into large chunks and put them in the slow cooker\",\"ingredients\":[{\"qty\":3,\"unit\":\"lb\",\"name\":\"beef chuck roast\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":2,\"start\":10.5,\"line\":null,\"sure\":true,\"text\":\"Cover and cook on low in the crockpot for 8 hours\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":3,\"start\":15.5,\"line\":null,\"sure\":true,\"text\":\"Microwave the frozen corn for 3.5-4 minutes\",\"ingredients\":[{\"qty\":1,\"unit\":\"cup\",\"name\":\"frozen corn\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":4,\"start\":20.5,\"line\":null,\"sure\":true,\"text\":\"Tear the corner of the rice pouch and microwave for 1.5 minutes\",\"ingredients\":[{\"qty\":1,\"unit\":\"pouch\",\"name\":\"rice pouch\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":5,\"start\":27.5,\"line\":null,\"sure\":true,\"text\":\"Once the meat is cooked, shred it with two forks\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":6,\"start\":32.5,\"line\":null,\"sure\":true,\"text\":\"Top the tortilla with shredded beef, rice, corn and cheese, then wrap it up\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"tortilla\",\"guess\":false},{\"qty\":1,\"unit\":\"cup\",\"name\":\"shredded beef\",\"guess\":true},{\"qty\":1,\"unit\":\"cup\",\"name\":\"rice\",\"guess\":true},{\"qty\":1,\"unit\":\"cup\",\"name\":\"corn\",\"guess\":true},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"shredded cheese\",\"guess\":true}]}\n",
+  "hits": 4,
+  "cuts": 5,
+  "off": 1,
+  "right": 5,
+  "all": 6,
+  "wrong": []
+ },
+ {
+  "way": "recipe: app",
+  "name": "prawns",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 4.5,
+    "sure": true,
+    "text": "Soak the vermicelli in warm water for 15 minutes.",
+    "ingredients": [
+     {
+      "qty": 30,
+      "unit": "g",
+      "name": "vermicelli"
+     },
+     {
+      "qty": null,
+      "unit": "",
+      "name": "warm water"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 7,
+    "sure": true,
+    "text": "Chop the garlic and chili.",
+    "ingredients": [
+     {
+      "qty": 4,
+      "unit": "clove",
+      "name": "garlic"
+     },
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "chili"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 10.5,
+    "sure": true,
+    "text": "Heat the oil over medium-high heat and pour it over the garlic and chili; let cool.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "oil"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 15.5,
+    "sure": true,
+    "text": "Trim the prawns, slit the backs and take out the veins; wash and pat dry.",
+    "ingredients": [
+     {
+      "qty": 6,
+      "unit": "",
+      "name": "tiger prawns"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 22.5,
+    "sure": true,
+    "text": "Drain the vermicelli, lay it on a plate, top with the prawns and spoon the garlic and chili oil into the backs.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 5,
+    "start": 26.5,
+    "sure": true,
+    "text": "Steam over medium heat for 5 to 6 minutes.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 6,
+    "start": 32.5,
+    "sure": true,
+    "text": "Pour over the soy sauce and finish with spring onion.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "soy sauce"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "spring onion"
+     }
+    ]
+   }
+  ],
+  "first": 1.574,
+  "seconds": 2.463,
+  "answer": "{\"type\":\"stages\",\"text\":\"Soak vermicelli; chop garlic and chili; heat oil and pour over garlic and chili; trim and slit prawns; lay prawns on vermicelli and spoon garlic over; steam; pour over soy sauce and finish with spring onion\"}\n{\"type\":\"step\",\"step\":1,\"start\":4.5,\"sure\":true,\"text\":\"Soak the vermicelli in warm water for 15 minutes.\",\"ingredients\":[{\"qty\":30,\"unit\":\"g\",\"name\":\"vermicelli\",\"guess\":false},{\"qty\":null,\"unit\":\"\",\"name\":\"warm water\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":2,\"start\":7.0,\"sure\":true,\"text\":\"Chop the garlic and chili.\",\"ingredients\":[{\"qty\":4,\"unit\":\"clove\",\"name\":\"garlic\",\"guess\":false},{\"qty\":1,\"unit\":\"\",\"name\":\"chili\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":3,\"start\":10.5,\"sure\":true,\"text\":\"Heat the oil over medium-high heat and pour it over the garlic and chili; let cool.\",\"ingredients\":[{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"oil\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":4,\"start\":15.5,\"sure\":true,\"text\":\"Trim the prawns, slit the backs and take out the veins; wash and pat dry.\",\"ingredients\":[{\"qty\":6,\"unit\":\"\",\"name\":\"tiger prawns\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":5,\"start\":22.5,\"sure\":true,\"text\":\"Drain the vermicelli, lay it on a plate, top with the prawns and spoon the garlic and chili oil into the backs.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":6,\"start\":26.5,\"sure\":true,\"text\":\"Steam over medium heat for 5 to 6 minutes.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":7,\"start\":32.5,\"sure\":true,\"text\":\"Pour over the soy sauce and finish with spring onion.\",\"ingredients\":[{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"soy sauce\",\"guess\":false},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"spring onion\",\"guess\":true}]}\n",
+  "hits": 7,
+  "cuts": 7,
+  "off": 0,
+  "right": 8,
+  "all": 9,
+  "wrong": []
+ },
+ {
+  "way": "recipe: app",
+  "name": "mealprep",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 3.5,
+    "sure": true,
+    "text": "Cut the beef into large chunks, season with salt and pepper, and put it in the slow cooker with the broth and seasonings; close and cook on low for 8 hours.",
+    "ingredients": [
+     {
+      "qty": 3,
+      "unit": "lb",
+      "name": "beef chuck roast"
+     },
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "salt"
+     },
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "pepper"
+     },
+     {
+      "qty": 2,
+      "unit": "",
+      "name": "chipotle peppers in adobo"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "adobo sauce"
+     },
+     {
+      "qty": 4,
+      "unit": "clove",
+      "name": "garlic"
+     },
+     {
+      "qty": 0.25,
+      "unit": "cup",
+      "name": "lime juice"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "apple cider vinegar"
+     },
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "beef broth"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "cumin"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "oregano"
+     },
+     {
+      "qty": 0.5,
+      "unit": "tsp",
+      "name": "ground cloves"
+     },
+     {
+      "qty": 2,
+      "unit": "",
+      "name": "bay leaves"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 15.5,
+    "sure": true,
+    "text": "Microwave the frozen corn for 3.5 to 4 minutes.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "frozen corn"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 20.5,
+    "sure": true,
+    "text": "Tear the corner of the rice pouch and microwave for 1.5 minutes.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "pouch rice pouch"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 27.5,
+    "sure": true,
+    "text": "Once the meat is cooked, shred it with two forks.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 32.5,
+    "sure": true,
+    "text": "Fill the tortillas with the shredded beef, rice, corn and cheese.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "tortilla"
+     },
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "shredded beef"
+     },
+     {
+      "qty": 0.5,
+      "unit": "cup",
+      "name": "rice"
+     },
+     {
+      "qty": 0.25,
+      "unit": "cup",
+      "name": "corn"
+     },
+     {
+      "qty": 0.25,
+      "unit": "cup",
+      "name": "shredded cheese"
+     }
+    ]
+   }
+  ],
+  "first": 2.325,
+  "seconds": 3.006,
+  "answer": "{\"type\":\"voice\",\"text\":\"general meal-prep tips, not this dish\",\"kind\":\"other\"}\n{\"type\":\"stages\",\"text\":\"season beef and start slow cooker; microwave corn; microwave rice; shred beef; fill tortillas\"}\n{\"type\":\"step\",\"step\":1,\"start\":4.0,\"line\":null,\"sure\":true,\"text\":\"Cut the beef into large chunks, season with salt and pepper, and put it in the slow cooker with the broth and seasonings; close and cook on low for 8 hours.\",\"ingredients\":[{\"qty\":3,\"unit\":\"lb\",\"name\":\"beef chuck roast\",\"guess\":false},{\"qty\":1,\"unit\":\"pinch\",\"name\":\"salt\",\"guess\":true},{\"qty\":1,\"unit\":\"pinch\",\"name\":\"pepper\",\"guess\":true},{\"qty\":2,\"unit\":\"\",\"name\":\"chipotle peppers in adobo\",\"guess\":false},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"adobo sauce\",\"guess\":false},{\"qty\":4,\"unit\":\"clove\",\"name\":\"garlic\",\"guess\":false},{\"qty\":0.25,\"unit\":\"cup\",\"name\":\"lime juice\",\"guess\":false},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"apple cider vinegar\",\"guess\":false},{\"qty\":1,\"unit\":\"cup\",\"name\":\"beef broth\",\"guess\":false},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"cumin\",\"guess\":false},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"oregano\",\"guess\":false},{\"qty\":0.5,\"unit\":\"tsp\",\"name\":\"ground cloves\",\"guess\":false},{\"qty\":2,\"unit\":\"\",\"name\":\"bay leaves\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":2,\"start\":16.0,\"line\":null,\"sure\":true,\"text\":\"Microwave the frozen corn for 3.5 to 4 minutes.\",\"ingredients\":[{\"qty\":1,\"unit\":\"cup\",\"name\":\"frozen corn\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":3,\"start\":21.0,\"line\":null,\"sure\":true,\"text\":\"Tear the corner of the rice pouch and microwave for 1.5 minutes.\",\"ingredients\":[{\"qty\":1,\"unit\":\"pouch\",\"name\":\"rice pouch\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":4,\"start\":28.0,\"line\":null,\"sure\":true,\"text\":\"Once the meat is cooked, shred it with two forks.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":5,\"start\":33.0,\"line\":null,\"sure\":true,\"text\":\"Fill the tortillas with the shredded beef, rice, corn and cheese.\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"tortilla\",\"guess\":false},{\"qty\":1,\"unit\":\"cup\",\"name\":\"shredded beef\",\"guess\":true},{\"qty\":0.5,\"unit\":\"cup\",\"name\":\"rice\",\"guess\":true},{\"qty\":0.25,\"unit\":\"cup\",\"name\":\"corn\",\"guess\":true},{\"qty\":0.25,\"unit\":\"cup\",\"name\":\"shredded cheese\",\"guess\":true}]}\n",
+  "hits": 4,
+  "cuts": 5,
+  "off": 0,
+  "right": 6,
+  "all": 6,
+  "wrong": [
+   "adobo sauce",
+   "garlic",
+   "lime juice",
+   "apple cider vinegar",
+   "cumin",
+   "oregano",
+   "ground cloves",
+   "bay leaves"
+  ]
+ },
+ {
+  "way": "none: app",
+  "name": "prawns",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 4.5,
+    "sure": true,
+    "text": "Soak the vermicelli in warm water for 15 minutes.",
+    "ingredients": [
+     {
+      "qty": 30,
+      "unit": "g",
+      "name": "vermicelli"
+     },
+     {
+      "qty": null,
+      "unit": "",
+      "name": "warm water"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 7,
+    "sure": true,
+    "text": "Chop the garlic and chili, then pour hot oil over them and let cool.",
+    "ingredients": [
+     {
+      "qty": 4,
+      "unit": "clove",
+      "name": "garlic"
+     },
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "chili"
+     },
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "oil"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 15.5,
+    "sure": true,
+    "text": "Trim the prawns' legs and rostrum, slit the backs, remove the vein, wash and pat dry.",
+    "ingredients": [
+     {
+      "qty": 6,
+      "unit": "",
+      "name": "tiger prawns"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 22.5,
+    "sure": true,
+    "text": "Drain the vermicelli onto a plate, lay the prawns on top and spoon the chili garlic oil into their backs.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 26.5,
+    "sure": true,
+    "text": "Steam over water on medium heat for 5–6 minutes.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 5,
+    "start": 32.5,
+    "sure": true,
+    "text": "Drizzle with seasoned soy sauce and sprinkle with chopped scallion.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "seasoned soy sauce"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "scallion"
+     }
+    ]
+   }
+  ],
+  "first": 2.052,
+  "seconds": 2.939,
+  "answer": "{\"type\":\"stages\",\"text\":\"Soak vermicelli; chop garlic and chili, pour hot oil over; trim and split prawns; assemble on vermicelli; steam; finish with soy sauce and scallion\"}\n{\"type\":\"recipe\",\"title\":\"Steamed Tiger Prawns with Garlic Chili Oil on Vermicelli\",\"description\":\"Butterflied tiger prawns steamed on a bed of vermicelli, topped with sizzled garlic-chili oil and seasoned soy sauce.\"}\n{\"type\":\"step\",\"step\":1,\"start\":4.5,\"sure\":true,\"text\":\"Soak the vermicelli in warm water for 15 minutes.\",\"ingredients\":[{\"qty\":30,\"unit\":\"g\",\"name\":\"vermicelli\",\"guess\":false},{\"qty\":null,\"unit\":\"\",\"name\":\"warm water\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":2,\"start\":7.0,\"sure\":true,\"text\":\"Chop the garlic and chili, then pour hot oil over them and let cool.\",\"ingredients\":[{\"qty\":4,\"unit\":\"clove\",\"name\":\"garlic\",\"guess\":false},{\"qty\":1,\"unit\":\"\",\"name\":\"chili\",\"guess\":false},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"oil\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":3,\"start\":15.5,\"sure\":true,\"text\":\"Trim the prawns' legs and rostrum, slit the backs, remove the vein, wash and pat dry.\",\"ingredients\":[{\"qty\":6,\"unit\":\"\",\"name\":\"tiger prawns\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":4,\"start\":22.5,\"sure\":true,\"text\":\"Drain the vermicelli onto a plate, lay the prawns on top and spoon the chili garlic oil into their backs.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":5,\"start\":26.5,\"sure\":true,\"text\":\"Steam over water on medium heat for 5–6 minutes.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":6,\"start\":32.5,\"sure\":true,\"text\":\"Drizzle with seasoned soy sauce and sprinkle with chopped scallion.\",\"ingredients\":[{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"seasoned soy sauce\",\"guess\":false},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"scallion\",\"guess\":true}]}\n",
+  "hits": 6,
+  "cuts": 7,
+  "off": -1,
+  "right": 8,
+  "all": 9,
+  "wrong": []
+ },
+ {
+  "way": "recipe: app",
+  "name": "ganache",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 0,
+    "sure": true,
+    "text": "Break up the chocolate and melt it gently, stirring until melted.",
+    "ingredients": [
+     {
+      "qty": 200,
+      "unit": "g",
+      "name": "dark chocolate",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 7.5,
+    "sure": true,
+    "text": "Pour in the first third of the warm cream and stir from the middle.",
+    "ingredients": [
+     {
+      "qty": 100,
+      "unit": "ml",
+      "name": "warm cream",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 18.5,
+    "sure": true,
+    "text": "Add more cream and keep stirring until smooth and glossy.",
+    "ingredients": [
+     {
+      "qty": 200,
+      "unit": "ml",
+      "name": "warm cream",
+      "guess": true
+     }
+    ]
+   }
+  ],
+  "first": 1.211,
+  "seconds": 1.479,
+  "answer": "{\"type\":\"stages\",\"text\":\"Break up and melt the chocolate; pour in the cream and stir until smooth and glossy\"}\n{\"type\":\"step\",\"step\":1,\"start\":0.0,\"sure\":true,\"text\":\"Break up the chocolate and melt it gently, stirring until melted.\",\"ingredients\":[{\"qty\":200,\"unit\":\"g\",\"name\":\"dark chocolate\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":8.0,\"sure\":true,\"text\":\"Pour in the first third of the warm cream and stir from the middle.\",\"ingredients\":[{\"qty\":100,\"unit\":\"ml\",\"name\":\"warm cream\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":3,\"start\":19.0,\"sure\":true,\"text\":\"Add more cream and keep stirring until smooth and glossy.\",\"ingredients\":[{\"qty\":200,\"unit\":\"ml\",\"name\":\"warm cream\",\"guess\":true}]}\n",
+  "hits": 2,
+  "cuts": 2,
+  "off": 0,
+  "right": 2,
+  "all": 2,
+  "wrong": []
+ },
+ {
+  "way": "none: app",
+  "name": "ganache",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 0,
+    "sure": true,
+    "text": "Break dark chocolate into a bowl over a double boiler and stir until melted.",
+    "ingredients": [
+     {
+      "qty": 200,
+      "unit": "g",
+      "name": "dark chocolate",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 7.5,
+    "sure": true,
+    "text": "Pour in the cream and stir until smooth and glossy.",
+    "ingredients": [
+     {
+      "qty": 200,
+      "unit": "ml",
+      "name": "cream",
+      "guess": true
+     }
+    ]
+   }
+  ],
+  "first": 1.894,
+  "seconds": 2.034,
+  "answer": "{\"type\":\"stages\",\"text\":\"Melt dark chocolate over a double boiler; stir in cream and cook to a smooth ganache\"}\n{\"type\":\"recipe\",\"title\":\"Chocolate ganache\",\"description\":\"Dark chocolate melted and stirred with cream into a smooth, glossy ganache.\"}\n{\"type\":\"step\",\"step\":1,\"start\":0,\"sure\":true,\"text\":\"Break dark chocolate into a bowl over a double boiler and stir until melted.\",\"ingredients\":[{\"qty\":200,\"unit\":\"g\",\"name\":\"dark chocolate\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":8,\"sure\":true,\"text\":\"Pour in the cream and stir until smooth and glossy.\",\"ingredients\":[{\"qty\":200,\"unit\":\"ml\",\"name\":\"cream\",\"guess\":true}]}\n",
+  "hits": 1,
+  "cuts": 2,
+  "off": -1,
+  "right": 2,
+  "all": 2,
+  "wrong": []
+ },
+ {
+  "way": "recipe: app",
+  "name": "pasta",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 0,
+    "sure": true,
+    "text": "Heat about 2 cloves of garlic in olive oil in a pan until it starts to simmer.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "clove",
+      "name": "garlic"
+     },
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "olive oil"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 13,
+    "sure": true,
+    "text": "Add a can of diced tomatoes and let it simmer, stirring for a bit.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "can",
+      "name": "diced tomatoes"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 21.5,
+    "sure": true,
+    "text": "Add basil, oregano, parsley, red pepper flakes and pepper, then mix it in.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "basil"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "oregano"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "parsley"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "red pepper flakes"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "pepper"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 31.45,
+    "sure": true,
+    "text": "Add a whole can of tomato paste and a couple of tablespoons of water to thicken the sauce.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "can",
+      "name": "tomato paste"
+     },
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "water"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 48.4,
+    "sure": true,
+    "text": "For a creamy sauce, add 4 or 5 cubes of cream cheese and stir in.",
+    "ingredients": [
+     {
+      "qty": 5,
+      "unit": "",
+      "name": "cream cheese"
+     }
+    ]
+   }
+  ],
+  "first": 1.65,
+  "seconds": 2.44,
+  "answer": "{\"type\":\"voice\",\"text\":\"Walks through the sauce step by step, with a creamy variation at the end\",\"kind\":\"recipe\"}\n{\"type\":\"stages\",\"text\":\"Simmer garlic in oil; add tomatoes and simmer; add herbs and spices; add tomato paste and water to thicken; stir in cream cheese for a creamy sauce\"}\n{\"type\":\"step\",\"step\":1,\"start\":0.0,\"line\":1,\"sure\":true,\"text\":\"Heat about 2 cloves of garlic in olive oil in a pan until it starts to simmer.\",\"ingredients\":[{\"qty\":2,\"unit\":\"clove\",\"name\":\"garlic\",\"guess\":false},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"olive oil\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":13.0,\"line\":1,\"sure\":true,\"text\":\"Add a can of diced tomatoes and let it simmer, stirring for a bit.\",\"ingredients\":[{\"qty\":1,\"unit\":\"can\",\"name\":\"diced tomatoes\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":3,\"start\":22.0,\"line\":1,\"sure\":true,\"text\":\"Add basil, oregano, parsley, red pepper flakes and pepper, then mix it in.\",\"ingredients\":[{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"basil\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"oregano\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"parsley\",\"guess\":true},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"red pepper flakes\",\"guess\":true},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"pepper\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":4,\"start\":39.0,\"line\":3,\"sure\":true,\"text\":\"Add a whole can of tomato paste and a couple of tablespoons of water to thicken the sauce.\",\"ingredients\":[{\"qty\":1,\"unit\":\"can\",\"name\":\"tomato paste\",\"guess\":false},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"water\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":5,\"start\":49.0,\"line\":4,\"sure\":true,\"text\":\"For a creamy sauce, add 4 or 5 cubes of cream cheese and stir in.\",\"ingredients\":[{\"qty\":5,\"unit\":\"\",\"name\":\"cream cheese\",\"guess\":false}]}\n",
+  "hits": 4,
+  "cuts": 4,
+  "off": 0,
+  "right": 9,
+  "all": 10,
+  "wrong": []
+ },
+ {
+  "way": "none: app",
+  "name": "pasta",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 0,
+    "sure": true,
+    "text": "Heat olive oil in a pan with about two cloves of garlic and fry until it starts to simmer.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "clove",
+      "name": "garlic"
+     },
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "olive oil"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 15,
+    "sure": true,
+    "text": "Add a can of diced tomatoes and let it stir and simmer for a bit.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "can",
+      "name": "diced tomatoes"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 21.5,
+    "sure": true,
+    "text": "Add basil, oregano, parsley, red pepper flakes and regular pepper, then mix it in.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "basil"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "oregano"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "parsley"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "red pepper flakes"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "pepper"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 31.45,
+    "sure": true,
+    "text": "Add a whole can of tomato paste and a couple tablespoons of water to thicken the sauce.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "can",
+      "name": "tomato paste"
+     },
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "water"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 48.4,
+    "sure": true,
+    "text": "For a creamy sauce, add four or five cubes of cream cheese and stir in.",
+    "ingredients": [
+     {
+      "qty": 4,
+      "unit": "",
+      "name": "cream cheese"
+     }
+    ]
+   }
+  ],
+  "first": 2.106,
+  "seconds": 2.913,
+  "answer": "{\"type\":\"voice\",\"text\":\"Cook narrates the recipe step by step\",\"kind\":\"recipe\"}\n{\"type\":\"stages\",\"text\":\"Fry garlic in oil; add tomatoes and simmer; add herbs and spices; add tomato paste and water; stir in cream cheese\",\"kind\":\"recipe\"}\n{\"type\":\"recipe\",\"title\":\"Creamy tomato pasta sauce\",\"description\":\"A homemade tomato sauce with garlic, herbs and spices, finished with cream cheese for a creamy pasta sauce.\"}\n{\"type\":\"step\",\"step\":1,\"start\":0.0,\"line\":1,\"sure\":true,\"text\":\"Heat olive oil in a pan with about two cloves of garlic and fry until it starts to simmer.\",\"ingredients\":[{\"qty\":2,\"unit\":\"clove\",\"name\":\"garlic\",\"guess\":false},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"olive oil\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":15.0,\"line\":1,\"sure\":true,\"text\":\"Add a can of diced tomatoes and let it stir and simmer for a bit.\",\"ingredients\":[{\"qty\":1,\"unit\":\"can\",\"name\":\"diced tomatoes\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":3,\"start\":22.0,\"line\":1,\"sure\":true,\"text\":\"Add basil, oregano, parsley, red pepper flakes and regular pepper, then mix it in.\",\"ingredients\":[{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"basil\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"oregano\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"parsley\",\"guess\":true},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"red pepper flakes\",\"guess\":true},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"pepper\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":4,\"start\":39.0,\"line\":3,\"sure\":true,\"text\":\"Add a whole can of tomato paste and a couple tablespoons of water to thicken the sauce.\",\"ingredients\":[{\"qty\":1,\"unit\":\"can\",\"name\":\"tomato paste\",\"guess\":false},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"water\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":5,\"start\":49.0,\"line\":4,\"sure\":true,\"text\":\"For a creamy sauce, add four or five cubes of cream cheese and stir in.\",\"ingredients\":[{\"qty\":4,\"unit\":\"\",\"name\":\"cream cheese\",\"guess\":false}]}\n",
+  "hits": 4,
+  "cuts": 4,
+  "off": 0,
+  "right": 9,
+  "all": 10,
+  "wrong": []
+ },
+ {
+  "way": "none: app",
+  "name": "hollandaise",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 91.28,
+    "sure": true,
+    "text": "Combine egg yolk, a teaspoon of water, a teaspoon of lemon juice and a pinch of salt in the blender cup.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "egg yolk"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "water"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "lemon juice"
+     },
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "salt"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 98.28,
+    "sure": true,
+    "text": "Melt a stick of butter on the stove top until completely hot and bubbling, about 220°F.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "stick",
+      "name": "butter"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 106.5,
+    "sure": true,
+    "text": "Pour the butter into a glass measuring cup.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 108.5,
+    "sure": true,
+    "text": "Stick the hand blender into the cup, start it running, and slowly drizzle in the butter.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 129.58,
+    "sure": true,
+    "text": "To store, keep the hollandaise in a small lidded pot in a warm spot near the stove, and use within a couple of hours.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 5,
+    "start": 138.5,
+    "sure": true,
+    "text": "Spoon the hollandaise over poached eggs on toast and asparagus.",
+    "ingredients": []
+   }
+  ],
+  "first": 1.943,
+  "seconds": 2.579,
+  "answer": "{\"type\":\"voice\",\"text\":\"Explains emulsions, then gives the 1-minute blender hollandaise method\",\"kind\":\"recipe\"}\n{\"type\":\"stages\",\"text\":\"Combine egg yolk, water, lemon juice and salt in blender cup; melt butter; blend in butter; store; serve\"}\n{\"type\":\"recipe\",\"title\":\"1-Minute Hollandaise\",\"description\":\"A foolproof blender hollandaise made by drizzling hot melted butter into egg yolk, water, lemon juice and salt.\"}\n{\"type\":\"step\",\"step\":1,\"start\":91.6,\"line\":13,\"sure\":true,\"text\":\"Combine egg yolk, a teaspoon of water, a teaspoon of lemon juice and a pinch of salt in the blender cup.\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"egg yolk\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"water\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"lemon juice\",\"guess\":false},{\"qty\":1,\"unit\":\"pinch\",\"name\":\"salt\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":2,\"start\":98.6,\"line\":14,\"sure\":true,\"text\":\"Melt a stick of butter on the stove top until completely hot and bubbling, about 220°F.\",\"ingredients\":[{\"qty\":1,\"unit\":\"stick\",\"name\":\"butter\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":3,\"start\":106.9,\"line\":16,\"sure\":true,\"text\":\"Pour the butter into a glass measuring cup.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":4,\"start\":109.1,\"line\":17,\"sure\":true,\"text\":\"Stick the hand blender into the cup, start it running, and slowly drizzle in the butter.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":5,\"start\":129.9,\"line\":20,\"sure\":true,\"text\":\"To store, keep the hollandaise in a small lidded pot in a warm spot near the stove, and use within a couple of hours.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":6,\"start\":139.0,\"line\":null,\"sure\":true,\"text\":\"Spoon the hollandaise over poached eggs on toast and asparagus.\",\"ingredients\":[]}\n",
+  "hits": 3,
+  "cuts": 4,
+  "off": 2,
+  "right": 5,
+  "all": 8,
+  "wrong": []
+ },
+ {
+  "way": "recipe: app",
+  "name": "hollandaise",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 91.28,
+    "sure": true,
+    "text": "Combine 1 egg yolk, 1 tsp water, 1 tsp lemon juice and a pinch of salt in the bottom of a blender cup.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "egg yolk"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "water"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "lemon juice"
+     },
+     {
+      "qty": 1,
+      "unit": "pinch",
+      "name": "salt"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 98.28,
+    "sure": true,
+    "text": "Melt a stick of butter on the stovetop until completely hot and bubbling, about 220°F; pour into a measuring cup.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "stick",
+      "name": "butter"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 108.76,
+    "sure": true,
+    "text": "Stick the hand blender into the cup, start it running, and slowly drizzle in the hot butter until smooth and creamy.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 124.5,
+    "sure": true,
+    "text": "Serve at once over asparagus or poached eggs.",
+    "ingredients": []
+   }
+  ],
+  "first": 2.618,
+  "seconds": 3.1,
+  "answer": "{\"type\":\"voice\",\"text\":\"Explains emulsions and the traditional method, then gives the blender method for this hollandaise\",\"kind\":\"recipe\"}\n{\"type\":\"stages\",\"text\":\"Combine yolk, water, lemon juice and salt in blender cup; melt butter; blend in butter; serve\"}\n{\"type\":\"step\",\"step\":1,\"start\":91.5,\"line\":13,\"sure\":true,\"text\":\"Combine 1 egg yolk, 1 tsp water, 1 tsp lemon juice and a pinch of salt in the bottom of a blender cup.\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"egg yolk\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"water\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"lemon juice\",\"guess\":false},{\"qty\":1,\"unit\":\"pinch\",\"name\":\"salt\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":2,\"start\":99.5,\"line\":14,\"sure\":true,\"text\":\"Melt a stick of butter on the stovetop until completely hot and bubbling, about 220°F; pour into a measuring cup.\",\"ingredients\":[{\"qty\":1,\"unit\":\"stick\",\"name\":\"butter\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":3,\"start\":110.5,\"line\":17,\"sure\":true,\"text\":\"Stick the hand blender into the cup, start it running, and slowly drizzle in the hot butter until smooth and creamy.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":4,\"start\":124.5,\"line\":null,\"sure\":true,\"text\":\"Serve at once over asparagus or poached eggs.\",\"ingredients\":[]}\n",
+  "hits": 4,
+  "cuts": 4,
+  "off": 0,
+  "right": 5,
+  "all": 8,
+  "wrong": []
+ },
+ {
+  "way": "recipe: app",
+  "name": "berrycake",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 15.5,
+    "sure": true,
+    "text": "Grease and flour a cake pan.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "butter"
+     },
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "flour"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 19.5,
+    "sure": true,
+    "text": "Beat the butter and sugar until fluffy, then add the eggs and vanilla.",
+    "ingredients": [
+     {
+      "qty": 8,
+      "unit": "tbsp",
+      "name": "unsalted butter"
+     },
+     {
+      "qty": 0.75,
+      "unit": "cup",
+      "name": "sugar"
+     },
+     {
+      "qty": 2,
+      "unit": "",
+      "name": "whole eggs"
+     },
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "egg white"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "vanilla extract"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 48.5,
+    "sure": true,
+    "text": "Mix in the flour, baking powder and salt, then the milk.",
+    "ingredients": [
+     {
+      "qty": 1.5,
+      "unit": "cup",
+      "name": "flour"
+     },
+     {
+      "qty": 1.5,
+      "unit": "tsp",
+      "name": "baking powder"
+     },
+     {
+      "qty": 0.5,
+      "unit": "tsp",
+      "name": "salt"
+     },
+     {
+      "qty": 0.333,
+      "unit": "cup",
+      "name": "whole milk"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 65.5,
+    "sure": true,
+    "text": "Fold in the berries by hand.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "cup",
+      "name": "mixed berries"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 77.5,
+    "sure": true,
+    "text": "Spread it in the pan, sprinkle with sugar, and bake at 350 F for 35 to 45 minutes.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "sugar"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 5,
+    "start": 95.5,
+    "sure": true,
+    "text": "Cool on a rack.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 6,
+    "start": 99.5,
+    "sure": true,
+    "text": "Whip the cream with lemon zest, lemon juice and sugar.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "heavy whipping cream"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "lemon zest"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "lemon juice"
+     },
+     {
+      "qty": 1.5,
+      "unit": "tbsp",
+      "name": "sugar"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 7,
+    "start": 118.5,
+    "sure": true,
+    "text": "Slice and serve with the cream and more berries.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "raspberry"
+     },
+     {
+      "qty": 2,
+      "unit": "",
+      "name": "blueberries"
+     }
+    ]
+   }
+  ],
+  "first": 1.909,
+  "seconds": 3.181,
+  "answer": "{\"type\":\"stages\",\"text\":\"Grease the pan; beat butter, sugar, eggs and vanilla; mix in flour and milk; fold in berries; spread in pan, sprinkle with sugar and bake; cool; whip lemon cream; slice and serve with cream and berries\"}\n{\"type\":\"step\",\"step\":1,\"start\":15.5,\"sure\":true,\"text\":\"Grease and flour a cake pan.\",\"ingredients\":[{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"butter\",\"guess\":true},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"flour\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":19.5,\"sure\":true,\"text\":\"Beat the butter and sugar until fluffy, then add the eggs and vanilla.\",\"ingredients\":[{\"qty\":8,\"unit\":\"tbsp\",\"name\":\"unsalted butter\",\"guess\":false},{\"qty\":0.75,\"unit\":\"cup\",\"name\":\"sugar\",\"guess\":false},{\"qty\":2,\"unit\":\"\",\"name\":\"whole eggs\",\"guess\":false},{\"qty\":1,\"unit\":\"\",\"name\":\"egg white\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"vanilla extract\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":3,\"start\":48.5,\"sure\":true,\"text\":\"Mix in the flour, baking powder and salt, then the milk.\",\"ingredients\":[{\"qty\":1.5,\"unit\":\"cup\",\"name\":\"flour\",\"guess\":false},{\"qty\":1.5,\"unit\":\"tsp\",\"name\":\"baking powder\",\"guess\":false},{\"qty\":0.5,\"unit\":\"tsp\",\"name\":\"salt\",\"guess\":false},{\"qty\":0.333,\"unit\":\"cup\",\"name\":\"whole milk\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":4,\"start\":65.5,\"sure\":true,\"text\":\"Fold in the berries by hand.\",\"ingredients\":[{\"qty\":2,\"unit\":\"cup\",\"name\":\"mixed berries\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":5,\"start\":77.5,\"sure\":true,\"text\":\"Spread it in the pan, sprinkle with sugar, and bake at 350 F for 35 to 45 minutes.\",\"ingredients\":[{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"sugar\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":6,\"start\":95.5,\"sure\":true,\"text\":\"Cool on a rack.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":7,\"start\":99.5,\"sure\":true,\"text\":\"Whip the cream with lemon zest, lemon juice and sugar.\",\"ingredients\":[{\"qty\":1,\"unit\":\"cup\",\"name\":\"heavy whipping cream\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"lemon zest\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"lemon juice\",\"guess\":false},{\"qty\":1.5,\"unit\":\"tbsp\",\"name\":\"sugar\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":8,\"start\":118.5,\"sure\":true,\"text\":\"Slice and serve with the cream and more berries.\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"raspberry\",\"guess\":false},{\"qty\":2,\"unit\":\"\",\"name\":\"blueberries\",\"guess\":false}]}\n",
+  "hits": 7,
+  "cuts": 7,
+  "off": 1,
+  "right": 11,
+  "all": 11,
+  "wrong": []
+ },
+ {
+  "way": "none: app",
+  "name": "berrycake",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 15.5,
+    "sure": true,
+    "text": "Grease a round cake pan with butter.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "tbsp",
+      "name": "unsalted butter"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 19.5,
+    "sure": true,
+    "text": "Beat 8 tbsp butter with 3/4 cup sugar until creamy.",
+    "ingredients": [
+     {
+      "qty": 8,
+      "unit": "tbsp",
+      "name": "unsalted butter"
+     },
+     {
+      "qty": 0.75,
+      "unit": "cup",
+      "name": "sugar"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 39.5,
+    "sure": true,
+    "text": "Beat in 2 whole eggs plus 1 egg white, then 1 tsp vanilla.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "",
+      "name": "eggs"
+     },
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "egg white"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "vanilla extract"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 48,
+    "sure": true,
+    "text": "Mix in flour, baking powder and salt, then 1/3 cup milk.",
+    "ingredients": [
+     {
+      "qty": 1.5,
+      "unit": "cup",
+      "name": "flour"
+     },
+     {
+      "qty": 1.5,
+      "unit": "tsp",
+      "name": "baking powder"
+     },
+     {
+      "qty": 0.5,
+      "unit": "tsp",
+      "name": "salt"
+     },
+     {
+      "qty": 0.333,
+      "unit": "cup",
+      "name": "whole milk"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 66,
+    "sure": true,
+    "text": "Fold 2 cups mixed berries into the batter.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "cup",
+      "name": "mixed berries"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 5,
+    "start": 77.5,
+    "sure": true,
+    "text": "Pour batter into the pan, tap out bubbles and sprinkle with 2 tbsp sugar.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "sugar"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 6,
+    "start": 92.5,
+    "sure": true,
+    "text": "Bake at 350 degrees for 35-45 minutes, then cool on a rack.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 7,
+    "start": 99.5,
+    "sure": true,
+    "text": "Whip 1 cup cream with lemon zest and juice and 1 1/2 tbsp sugar.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "cup",
+      "name": "heavy whipping cream"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "lemon zest"
+     },
+     {
+      "qty": 1,
+      "unit": "tsp",
+      "name": "lemon juice"
+     },
+     {
+      "qty": 1.5,
+      "unit": "tbsp",
+      "name": "sugar"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 8,
+    "start": 118.5,
+    "sure": true,
+    "text": "Slice the cake and top each piece with whipped cream and berries.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "raspberry"
+     },
+     {
+      "qty": 2,
+      "unit": "",
+      "name": "blueberries"
+     }
+    ]
+   }
+  ],
+  "first": 1.954,
+  "seconds": 3.473,
+  "answer": "{\"type\":\"stages\",\"text\":\"Make the berry cake batter; bake and cool the cake; whip the lemon cream; slice and serve\"}\n{\"type\":\"recipe\",\"title\":\"Easy Berry Cake with Lemon Whipped Cream\",\"description\":\"A tender butter cake studded with mixed berries, topped with lemon whipped cream and fresh berries.\"}\n{\"type\":\"step\",\"step\":1,\"start\":16.0,\"sure\":true,\"text\":\"Grease a round cake pan with butter.\",\"ingredients\":[{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"unsalted butter\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":2,\"start\":20.0,\"sure\":true,\"text\":\"Beat 8 tbsp butter with 3/4 cup sugar until creamy.\",\"ingredients\":[{\"qty\":8,\"unit\":\"tbsp\",\"name\":\"unsalted butter\",\"guess\":false},{\"qty\":0.75,\"unit\":\"cup\",\"name\":\"sugar\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":3,\"start\":39.5,\"sure\":true,\"text\":\"Beat in 2 whole eggs plus 1 egg white, then 1 tsp vanilla.\",\"ingredients\":[{\"qty\":2,\"unit\":\"\",\"name\":\"eggs\",\"guess\":false},{\"qty\":1,\"unit\":\"\",\"name\":\"egg white\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"vanilla extract\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":4,\"start\":48.0,\"sure\":true,\"text\":\"Mix in flour, baking powder and salt, then 1/3 cup milk.\",\"ingredients\":[{\"qty\":1.5,\"unit\":\"cups\",\"name\":\"flour\",\"guess\":false},{\"qty\":1.5,\"unit\":\"tsp\",\"name\":\"baking powder\",\"guess\":false},{\"qty\":0.5,\"unit\":\"tsp\",\"name\":\"salt\",\"guess\":false},{\"qty\":0.333,\"unit\":\"cup\",\"name\":\"whole milk\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":5,\"start\":66.0,\"sure\":true,\"text\":\"Fold 2 cups mixed berries into the batter.\",\"ingredients\":[{\"qty\":2,\"unit\":\"cups\",\"name\":\"mixed berries\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":6,\"start\":78.0,\"sure\":true,\"text\":\"Pour batter into the pan, tap out bubbles and sprinkle with 2 tbsp sugar.\",\"ingredients\":[{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"sugar\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":7,\"start\":93.0,\"sure\":true,\"text\":\"Bake at 350 degrees for 35-45 minutes, then cool on a rack.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":8,\"start\":100.0,\"sure\":true,\"text\":\"Whip 1 cup cream with lemon zest and juice and 1 1/2 tbsp sugar.\",\"ingredients\":[{\"qty\":1,\"unit\":\"cup\",\"name\":\"heavy whipping cream\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"lemon zest\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"lemon juice\",\"guess\":false},{\"qty\":1.5,\"unit\":\"tbsp\",\"name\":\"sugar\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":9,\"start\":119.0,\"sure\":true,\"text\":\"Slice the cake and top each piece with whipped cream and berries.\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"raspberry\",\"guess\":true},{\"qty\":2,\"unit\":\"\",\"name\":\"blueberries\",\"guess\":true}]}\n",
+  "hits": 7,
+  "cuts": 7,
+  "off": 2,
+  "right": 11,
+  "all": 11,
+  "wrong": []
+ },
+ {
+  "way": "recipe: app",
+  "name": "tortilla",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 15.43,
+    "sure": true,
+    "text": "Peel the potatoes and cut them into small pieces.",
+    "ingredients": [
+     {
+      "qty": 6,
+      "unit": "",
+      "name": "potatoes"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 46.59,
+    "sure": true,
+    "text": "Heat a little oil in the pan, add the potatoes and fry in plenty of oil until soft.",
+    "ingredients": [
+     {
+      "qty": null,
+      "unit": "",
+      "name": "olive oil"
+     },
+     {
+      "qty": 6,
+      "unit": "",
+      "name": "potatoes"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 75.08,
+    "sure": true,
+    "text": "Lift the potatoes out of the pan and drain them on paper towel.",
+    "ingredients": []
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 83.34,
+    "sure": true,
+    "text": "Crack the eggs into a bowl and beat them.",
+    "ingredients": [
+     {
+      "qty": 6,
+      "unit": "",
+      "name": "eggs"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 104.5,
+    "sure": true,
+    "text": "Stir the potatoes into the beaten eggs.",
+    "ingredients": [
+     {
+      "qty": 6,
+      "unit": "",
+      "name": "potatoes"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 5,
+    "start": 112.88,
+    "sure": true,
+    "text": "Pour the mixture into the hot oiled pan, let it set, cover with a plate, flip and slide it back to cook the other side.",
+    "ingredients": [
+     {
+      "qty": null,
+      "unit": "",
+      "name": "olive oil"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 6,
+    "start": 148.5,
+    "sure": true,
+    "text": "Turn the tortilla out onto a plate.",
+    "ingredients": []
+   }
+  ],
+  "first": 1.926,
+  "seconds": 2.826,
+  "answer": "{\"type\":\"voice\",\"text\":\"Basque voiceover giving the recipe step by step\",\"kind\":\"recipe\"}\n{\"type\":\"stages\",\"text\":\"Peel and chop the potatoes; fry the potatoes; drain them; beat the eggs; mix potatoes with eggs; cook the tortilla and flip it; turn it out onto a plate\"}\n{\"type\":\"step\",\"step\":1,\"start\":15.5,\"line\":3,\"sure\":true,\"text\":\"Peel the potatoes and cut them into small pieces.\",\"ingredients\":[{\"qty\":6,\"unit\":\"\",\"name\":\"potatoes\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":2,\"start\":47.5,\"line\":10,\"sure\":true,\"text\":\"Heat a little oil in the pan, add the potatoes and fry in plenty of oil until soft.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"olive oil\",\"guess\":false},{\"qty\":6,\"unit\":\"\",\"name\":\"potatoes\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":3,\"start\":75.5,\"line\":15,\"sure\":true,\"text\":\"Lift the potatoes out of the pan and drain them on paper towel.\",\"ingredients\":[]}\n{\"type\":\"step\",\"step\":4,\"start\":83.5,\"line\":16,\"sure\":true,\"text\":\"Crack the eggs into a bowl and beat them.\",\"ingredients\":[{\"qty\":6,\"unit\":\"\",\"name\":\"eggs\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":5,\"start\":104.5,\"line\":20,\"sure\":true,\"text\":\"Stir the potatoes into the beaten eggs.\",\"ingredients\":[{\"qty\":6,\"unit\":\"\",\"name\":\"potatoes\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":6,\"start\":116.5,\"line\":21,\"sure\":true,\"text\":\"Pour the mixture into the hot oiled pan, let it set, cover with a plate, flip and slide it back to cook the other side.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"olive oil\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":7,\"start\":148.5,\"line\":28,\"sure\":true,\"text\":\"Turn the tortilla out onto a plate.\",\"ingredients\":[]}\n",
+  "hits": 7,
+  "cuts": 8,
+  "off": -1,
+  "right": 3,
+  "all": 5,
+  "wrong": []
+ },
+ {
+  "way": "none: app",
+  "name": "tortilla",
+  "steps": [
+   {
+    "type": "step",
+    "index": 0,
+    "start": 15.43,
+    "sure": true,
+    "text": "Peel the potatoes with a knife, then chop them into small pieces.",
+    "ingredients": [
+     {
+      "qty": 6,
+      "unit": "",
+      "name": "potatoes"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 1,
+    "start": 46.59,
+    "sure": true,
+    "text": "Heat a little oil in the frying pan, add the chopped potatoes and fry them, adding more oil as needed.",
+    "ingredients": [
+     {
+      "qty": 3,
+      "unit": "tbsp",
+      "name": "oil",
+      "guess": true
+     },
+     {
+      "qty": 6,
+      "unit": "",
+      "name": "potatoes"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 2,
+    "start": 83.34,
+    "sure": true,
+    "text": "Crack the eggs into a bowl and beat them with a fork.",
+    "ingredients": [
+     {
+      "qty": 6,
+      "unit": "",
+      "name": "eggs"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 3,
+    "start": 101.7,
+    "sure": true,
+    "text": "Add the chopped apple to the beaten eggs and mix together.",
+    "ingredients": [
+     {
+      "qty": 1,
+      "unit": "",
+      "name": "apple"
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 4,
+    "start": 112.88,
+    "sure": true,
+    "text": "Heat a little oil in the frying pan, add the potato and egg mixture, cook, then flip the tortilla onto a plate and slide it back to finish.",
+    "ingredients": [
+     {
+      "qty": 2,
+      "unit": "tbsp",
+      "name": "oil",
+      "guess": true
+     }
+    ]
+   },
+   {
+    "type": "step",
+    "index": 5,
+    "start": 148.5,
+    "sure": true,
+    "text": "Slide the finished tortilla onto a plate and serve.",
+    "ingredients": []
+   }
+  ],
+  "first": 2.426,
+  "seconds": 3.332,
+  "answer": "{\"type\":\"voice\",\"text\":\"Basque voiceover giving the recipe steps\",\"kind\":\"recipe\"}\n{\"type\":\"stages\",\"text\":\"Peel and chop the potatoes; fry the potatoes; beat the eggs; mix the apple and egg; cook the tortilla and flip it; serve\",\"kind\":\"stages\"}\n{\"type\":\"recipe\",\"title\":\"Potato and apple tortilla\",\"description\":\"A golden potato omelette with beaten eggs and chopped apple, cooked in a frying pan and flipped onto a plate.\"}\n{\"type\":\"step\",\"step\":1,\"start\":15.5,\"line\":3,\"sure\":true,\"text\":\"Peel the potatoes with a knife, then chop them into small pieces.\",\"ingredients\":[{\"qty\":6,\"unit\":\"\",\"name\":\"potatoes\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":2,\"start\":47.5,\"line\":10,\"sure\":true,\"text\":\"Heat a little oil in the frying pan, add the chopped potatoes and fry them, adding more oil as needed.\",\"ingredients\":[{\"qty\":3,\"unit\":\"tbsp\",\"name\":\"oil\",\"guess\":true},{\"qty\":6,\"unit\":\"\",\"name\":\"potatoes\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":3,\"start\":83.5,\"line\":16,\"sure\":true,\"text\":\"Crack the eggs into a bowl and beat them with a fork.\",\"ingredients\":[{\"qty\":6,\"unit\":\"\",\"name\":\"eggs\",\"guess\":false}]}\n{\"type\":\"step\",\"step\":4,\"start\":104.5,\"line\":19,\"sure\":true,\"text\":\"Add the chopped apple to the beaten eggs and mix together.\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"apple\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":5,\"start\":116.5,\"line\":21,\"sure\":true,\"text\":\"Heat a little oil in the frying pan, add the potato and egg mixture, cook, then flip the tortilla onto a plate and slide it back to finish.\",\"ingredients\":[{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"oil\",\"guess\":true}]}\n{\"type\":\"step\",\"step\":6,\"start\":148.5,\"line\":28,\"sure\":true,\"text\":\"Slide the finished tortilla onto a plate and serve.\",\"ingredients\":[]}\n",
+  "hits": 6,
+  "cuts": 8,
+  "off": -2,
+  "right": 3,
+  "all": 5,
+  "wrong": [
+   "apple"
+  ]
+ }
+]
