@@ -51,6 +51,8 @@ export const withSpring = <T>(to: T, _config?: object, done?: Done) => {
   return to;
 };
 export const withTiming = withSpring;
+const same = (t: number) => t;
+export const Easing = { linear: same, cubic: same, out: (f: (t: number) => number) => f };
 export const withRepeat = <T>(to: T) => to;
 
 // The gesture library looks for these.

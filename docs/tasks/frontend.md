@@ -18,17 +18,7 @@ checking, usually for a minute.
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Opening a step's words in the player isn't smooth** (owner, 2026-12-23, with a recording: "I love the look of AI text revealing itself. Should be like
-  that"). Frame by frame: "fla…" turns into "flaky" at once, everything above slides up for 0.3 s over an empty line, and only then does the third
-  line pop in, whole. Closing, the third line and the "…" switch at once, then it all slides down over the gap.
-  - **Want, opening:** the "…" fades out and the rest writes itself in from there, word by word: each word fades in out of a slight blur (about 200 ms),
-    the next starting about 25 ms later, the whole thing never over 0.6 s. What's above glides up at the same time, just ahead of the words, so there's
-    never an empty line. **Closing:** the extra words fade out together, quickly (about 120 ms), as it glides down, and the "…" fades in.
-  - The words you were already reading never move or redraw. So always lay out the whole text and only open and close its box; two lines end at a whole
-    word ("and…", not "fla…").
-  - On the UI thread, as `Swap` is now, and as smooth over a playing video. `LayoutAnimation` can't do this: React Native only draws the third line at the end.
-  - A tap halfway turns it round from where it is. When the step changes while it's open, the new one comes in by `Swap`, whole. Reduce Motion: a plain fade.
-    VoiceOver reads it as one text, not word by word.
+Nothing else yet.
 
 ## Next: one way in and out of a video
 

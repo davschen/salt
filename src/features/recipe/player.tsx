@@ -3,15 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, useFocusEffect, useRouter, type Href } from 'expo-router';
 import { Heart, Lock, MessageCircle, Pencil, Play, Send, Trash2 } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-  LayoutAnimation,
-  Pressable,
-  Share,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Alert, Pressable, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Reanimated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -54,6 +46,7 @@ import { CommentsSheet } from './comments-sheet';
 import { Credit } from './credit';
 import { RailAction } from './rail-action';
 import { SkipStill, useSince } from './skip-still';
+import { StepWords } from './step-words';
 import { HOLD, useHold } from './use-hold';
 
 /** Watched this long, it isn't one they're swiping past. */
@@ -311,16 +304,15 @@ export function Player({
                           {part ? (
                             <Pressable
                               accessibilityRole="button"
+                              accessibilityLabel={[part.name, recipe.chapters[current]?.text]
+                                .filter(Boolean)
+                                .join('. ')}
                               accessibilityHint={fullStep ? 'Shows less' : 'Shows the whole step'}
                               accessibilityState={{ expanded: fullStep }}
                               accessibilityLiveRegion="polite"
                               delayLongPress={HOLD}
                               onLongPress={() => {}}
                               onPress={() => {
-                                // The text and everything above it glide to the new height.
-                                LayoutAnimation.configureNext(
-                                  LayoutAnimation.Presets.easeInEaseOut,
-                                );
                                 setFullStep((f) => !f);
                               }}
                               className="min-h-16">
@@ -334,11 +326,11 @@ export function Player({
                                     <Text variant="caption" tone="muted" className="font-label">
                                       {parts[i]?.name}
                                     </Text>
-                                    <Text
-                                      variant="subheading"
-                                      numberOfLines={fullStep ? undefined : 2}>
-                                      {recipe.chapters[i]?.text}
-                                    </Text>
+                                    <StepWords
+                                      key={i}
+                                      text={recipe.chapters[i]?.text ?? ''}
+                                      open={fullStep}
+                                    />
                                   </View>
                                 )}
                               />
