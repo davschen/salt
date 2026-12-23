@@ -34,8 +34,11 @@ export type SplitLine =
     }
   /** They say another amount than they wrote, for an ingredient of a step. */
   | { type: 'differs'; step: number; ingredient: number; qty: number; unit: string }
-  /** The end. `leftover`: listed ingredients that no step took. */
-  | { type: 'done'; leftover: Ingredient[] }
+  /**
+   * The end. `leftover`: listed ingredients that no step took. `cuts`: where the shot changes, for
+   * the phone to move the starts to the exact moment (tighten.ts).
+   */
+  | { type: 'done'; leftover: Ingredient[]; cuts: number[] }
   | { type: 'failed' };
 
 const MAX_STEPS = 30;
@@ -237,7 +240,7 @@ export function splitter(video: Video) {
     /** The answer is over: whether every step came. */
     end: (): SplitLine =>
       steps.length && (!written.length || steps.length === written.length)
-        ? { type: 'done', leftover: leftover.filter((_, i) => !taken.has(i)) }
+        ? { type: 'done', leftover: leftover.filter((_, i) => !taken.has(i)), cuts }
         : { type: 'failed' },
   };
 }

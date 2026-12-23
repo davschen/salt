@@ -1,0 +1,49 @@
+import { errorText, logEvent, type Cue } from '@/data';
+import { MIN_CHAPTER } from '@/lib/chapters';
+import { placed } from '@/lib/steps';
+
+import { tighten } from '../../../supabase/functions/_shared/tighten';
+import { useDraft } from './draft-store';
+import { withPictures, type SmallFrame } from './read-frames';
+
+/** Enough to tell two shots apart, and quick to read. */
+const WIDTH = 120;
+
+/**
+ * Moves each step's start to the exact moment, once Salt has placed them all: the pictures it went
+ * by are a second apart. Nothing waits for it, and nobody sees it. A step you've changed, watched
+ * or previewed stays where it is. Never throws.
+ */
+export async function exactCuts(uri: string, frames: SmallFrame[], cues: Cue[], cuts: number[]) {
+  const began = Date.now();
+  const were = placed(useDraft.getState().steps);
+  try {
+    const starts = await withPictures(uri, WIDTH, (at) =>
+      tighten(
+        were.map((s) => s.start),
+        frames,
+        cues,
+        cuts,
+        at,
+      ),
+    );
+    let moved = 0;
+    were.forEach((was, i) => {
+      const { steps, opened } = useDraft.getState();
+      const now = placed(steps);
+      const k = now.findIndex((s) => s.id === was.id);
+      const step = now[k];
+      const to = starts[i];
+      if (!step || step.touched || step.start !== was.start || to === was.start) return;
+      if (opened === 'all' || opened.includes(step.id)) return;
+      const least = (now[k - 1]?.start ?? -MIN_CHAPTER) + MIN_CHAPTER;
+      const most = (now[k + 1]?.start ?? Infinity) - MIN_CHAPTER;
+      if (to < least || to > most) return;
+      useDraft.setState({ steps: steps.map((s) => (s.id === step.id ? { ...s, start: to } : s)) });
+      moved++;
+    });
+    logEvent('info', 'exact', `moved ${moved} of ${were.length}`, { ms: Date.now() - began });
+  } catch (e) {
+    logEvent('error', 'exact', errorText(e), { ms: Date.now() - began });
+  }
+}

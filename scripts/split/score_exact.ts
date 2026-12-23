@@ -3,6 +3,7 @@
 import { tighten } from '../../supabase/functions/_shared/tighten.ts';
 import {
   difference,
+  hardCuts,
   tinyOf,
   type Cue,
   type Frame,
@@ -29,7 +30,7 @@ const frameAt = (name: string, time: number) => {
       key,
       new Deno.Command('ffmpeg', {
         args: ['-v', 'error', '-ss', t, '-i', `/tmp/videos/${name}.mp4`]
-          .concat(['-frames:v', '1', '-vf', 'scale=200:-2', '-q:v', '3'])
+          .concat(['-frames:v', '1', '-vf', 'scale=120:-2', '-q:v', '3'])
           .concat(['-f', 'image2pipe', '-c:v', 'mjpeg', '-']),
       })
         .output()
@@ -93,7 +94,7 @@ for (const run of runs) {
   const frames = v.frames
     .filter((_, i) => i % 2 === 0)
     .map(([time, path]) => ({ time, jpeg: base64(Deno.readFileSync(path)) }));
-  const after = await tighten(run.starts, frames, v.cues, (times) =>
+  const after = await tighten(run.starts, frames, v.cues, hardCuts(frames), (times) =>
     Promise.all(times.map((t) => frameAt(run.name, t))),
   );
   const real = exact[run.name];

@@ -100,7 +100,7 @@ describe('A new recipe', () => {
     { type: 'step', index: 0, start: 6, sure: true, text: 'Beat the eggs.', ingredients: [eggs] },
     { type: 'step', index: 1, start: 30, sure: false, text: 'Fry.', ingredients: [oil] },
   ];
-  const done: SplitLine = { type: 'done', leftover: [] };
+  const done: SplitLine = { type: 'done', leftover: [], cuts: [] };
   /** Answers a line at a time, as you ask for them. */
   const answering = () => {
     let [say, finish, fail] = [(_: SplitLine) => {}, () => {}, (_: Error) => {}];

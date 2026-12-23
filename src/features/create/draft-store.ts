@@ -47,6 +47,8 @@ type Draft = {
   written: Step[];
   /** The amounts are from your recipe. */
   pasted: boolean;
+  /** Steps you've watched, or 'all' once you've previewed: their starts stay put. */
+  opened: string[] | 'all';
   /** The steps Salt is writing again, after a merge or a split. */
   reworking: string[];
   /** What it's on while it works. */
@@ -108,6 +110,7 @@ const blank: Draft = {
   matching: false,
   written: [],
   pasted: false,
+  opened: [],
   reworking: [],
   phase: 'listening',
   said: [],

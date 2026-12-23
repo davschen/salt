@@ -57,15 +57,25 @@ export async function readFrames(
 }
 
 /** Pictures at these moments only, for a draft opened again: each step's own. */
-export async function picturesAt(uri: string, times: number[]): Promise<SmallFrame[]> {
+export const picturesAt = (uri: string, times: number[]) =>
+  withPictures(uri, WIDTH, (at) => at(times));
+
+/** Opens the video once for pictures at several rounds of moments. */
+export async function withPictures<T>(
+  uri: string,
+  maxWidth: number,
+  work: (at: (times: number[]) => Promise<SmallFrame[]>) => Promise<T>,
+): Promise<T> {
   const player = createVideoPlayer(uri);
   try {
     await ready(player);
-    const images = await player.generateThumbnailsAsync(times, { maxWidth: WIDTH });
-    const frames: SmallFrame[] = [];
-    for (const [i, image] of images.entries())
-      frames.push({ ...(await encoded(image)), time: times[i] });
-    return frames;
+    return await work(async (times) => {
+      const images = await player.generateThumbnailsAsync(times, { maxWidth });
+      const frames: SmallFrame[] = [];
+      for (const [i, image] of images.entries())
+        frames.push({ ...(await encoded(image)), time: times[i] });
+      return frames;
+    });
   } finally {
     player.release();
   }
