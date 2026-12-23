@@ -6,7 +6,7 @@ import json, os, subprocess, sys
 from videos import VIDEOS, fetch, frames, seconds
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "--target", "/tmp/py", "faster-whisper"], check=True)
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "--target", "/tmp/py", "faster-whisper", "av<17"], check=True)
 sys.path.insert(0, "/tmp/py")
 from faster_whisper import WhisperModel
 
