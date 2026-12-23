@@ -85,7 +85,7 @@ export function placeQuestion({ recipe, ingredients, steps, seen, cues }: Placin
         ...(spoken.length
           ? [`<voiceover>\n${spoken.join('\n').slice(0, 20_000)}\n</voiceover>`]
           : []),
-        `{"again": [{"item": number of an ingredient that goes in at more than one step, "why": in a few words, with how much goes in at each}],
+        `{"again": [{"item": number of an ingredient that goes in at more than one step, "sum": the recipe's amount worked out over those steps, like "400 g: half is 200, then 100, leaves 100"}],
 "steps": [{"step": number, "uses": [{"item": number}, or for one that's in "again" {"item": number, "qty": number or null, "from": "recipe", "voice", "video" or "none"}]}],
 "unused": [numbers of ingredients no step could use]}
 Every step once, in order. Every ingredient at one step only, unless it's in "again".`,
