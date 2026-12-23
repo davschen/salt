@@ -1,10 +1,11 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
 import { fetch } from 'expo/fetch';
 
 import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import { FUNCTIONS, db, must, myId, KEY } from './backend';
 import { errorText, logEvent } from './log';
-import { useMe } from './me';
+import { PUSH_TOKEN, useMe } from './me';
 import type {
   NewComment,
   NewRecipe,
@@ -27,6 +28,7 @@ import type {
   Timing,
   Cue,
   NewReport,
+  News,
   Page,
   Reported,
   Settle,
@@ -260,35 +262,50 @@ export async function sendReport({ kind, id, reason, note }: NewReport) {
   must(await db().rpc('send_report', { kind, target: id, reason, note }));
 }
 
-/** What's reported and not dealt with, newest first. Refused unless you run salt. */
-export async function getReports(): Promise<Reported[]> {
-  const found = must(await db().rpc('open_reports')) as Reported[];
-  const ids = found.flatMap((r) => (r.kind === 'recipe' ? r.id : []));
-  const links = ids.length
-    ? await video<Record<string, { poster: string }>>({ action: 'play', ids }).catch(() => ({}))
-    : {};
-  const posters = links as Record<string, { poster?: string }>;
+/** Stills of these recipes, for those that have one. */
+const postersOf = async (ids: string[]) =>
+  (ids.length
+    ? await video<Record<string, { poster?: string }>>({ action: 'play', ids }).catch(() => null)
+    : null) ?? {};
+
+async function reported<R extends Reported>(from: 'open_reports' | 'taken_down'): Promise<R[]> {
+  const found = must(await db().rpc(from)) as R[];
+  const posters = await postersOf(found.flatMap((r) => (r.kind === 'recipe' ? r.id : [])));
   return found.map((r) => ({
-    ...r,
-    recipeId: r.recipeId ?? undefined,
-    poster: posters[r.id]?.poster,
+    ...{ ...r, recipeId: r.recipeId ?? undefined, poster: posters[r.id]?.poster },
   }));
 }
 
-/** What you took down, newest first. The server follows (backend, 2026-12-23): empty until then. */
-export async function getTakenDown(): Promise<TakenDown[]> {
-  return [];
+/** What's reported and not dealt with, newest first. Refused unless you run salt. */
+export const getReports = () => reported('open_reports');
+
+/** What you took down, newest first. Refused unless you run salt. */
+export const getTakenDown = () => reported<TakenDown>('taken_down');
+
+/** How much news comes at a time. */
+const NEWS = 20;
+/** What salt tells you about, newest first. `from`: when the last one you have was. */
+export async function getNews(from: string | null = null): Promise<NewsPage> {
+  const found = must(await db().rpc('my_news', { before: from, most: NEWS })) as News[];
+  const ids = [...new Set(found.flatMap((n) => n.recipe?.id ?? []))];
+  const posters = await postersOf(ids);
+  const news = found.map(({ person, recipe, commentId, text, amount, ...n }) => ({
+    ...{ ...n, person: person ?? undefined, commentId: commentId ?? undefined },
+    ...{ text: text ?? undefined, amount: amount ?? undefined },
+    recipe: recipe ? { ...recipe, poster: posters[recipe.id]?.poster } : undefined,
+  }));
+  return { news, next: found.length === NEWS ? found.at(-1)!.at : null };
+}
+export const hasNews = async () => must(await db().rpc('has_news')) as boolean;
+export async function markNewsSeen() {
+  must(await db().rpc('mark_news_seen'));
 }
 
-/** What salt tells you about. The server follows (backend, 2026-12-23): nothing until then. */
-export async function getNews(_after: string | null = null): Promise<NewsPage> {
-  return { news: [], next: null };
+/** Tells this phone about news from now on, until you sign out. */
+export async function savePushToken(token: string) {
+  must(await db().rpc('save_push_token', { token }));
+  await AsyncStorage.setItem(PUSH_TOKEN, token);
 }
-export async function hasNews(): Promise<boolean> {
-  return false;
-}
-export async function markNewsSeen() {}
-export async function savePushToken(_token: string) {}
 
 /** Deals with everything reported about one thing. Refused unless you run salt. */
 export async function settleReport(settle: Settle) {
@@ -474,7 +491,7 @@ export async function getComments(recipeId: string): Promise<Comment[]> {
   const rows = must(
     await db()
       .from('comments')
-      .select('id,user_id,text,created_at,user:profiles(name)')
+      .select('id,user_id,text,created_at,reply_to,user:profiles!user_id(name)')
       .eq('recipe_id', recipeId)
       .order('created_at'),
   ) as unknown as {
@@ -482,9 +499,11 @@ export async function getComments(recipeId: string): Promise<Comment[]> {
     user_id: string;
     text: string;
     created_at: string;
+    reply_to: string | null;
     user: { name: string };
   }[];
   return rows.map((c) => ({
+    ...(c.reply_to && { replyTo: c.reply_to }),
     id: c.id,
     userId: c.user_id,
     name: c.user.name,
@@ -497,7 +516,10 @@ export async function addComment(input: NewComment) {
   must(
     await db()
       .from('comments')
-      .insert({ recipe_id: input.recipeId, user_id: await myId(), text: input.text.trim() }),
+      .insert({
+        ...{ recipe_id: input.recipeId, user_id: await myId(), text: input.text.trim() },
+        reply_to: input.replyTo ?? null,
+      }),
   );
 }
 

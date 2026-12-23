@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { create } from 'zustand';
@@ -153,6 +154,29 @@ async function waitForAccess(creatorId: string) {
   }
 }
 
+/** Where this phone's push token is kept, to forget it at sign-out. */
+export const PUSH_TOKEN = 'salt.push-token';
+/** No more notifications here. Never throws or holds up signing out. */
+async function forgetPhone() {
+  try {
+    const token = await AsyncStorage.getItem(PUSH_TOKEN);
+    if (!token) return;
+    await AsyncStorage.removeItem(PUSH_TOKEN);
+    const late = new Promise((next) => setTimeout(next, 3000));
+    await Promise.race([db().rpc('forget_push_token', { token }), late]);
+  } catch {
+    // The next person to sign in here takes the phone over anyway.
+  }
+}
+
+/** Writes a preference: a row there means it's turned off. */
+async function turn(table: 'news_off' | 'news_quiet', row: object, on: boolean) {
+  const { error } = await (on
+    ? db().from(table).delete().match(row)
+    : db().from(table).upsert(row, { ignoreDuplicates: true }));
+  if (error) throw error;
+}
+
 export const useMe = create<MeState & MeActions>()((set, get) => ({
   id: live ? '' : ME.id,
   signedIn: !live,
@@ -306,13 +330,27 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     void queryClient.invalidateQueries();
   },
   setNews: async (kind, on) => {
-    const others = get().newsOff.filter((k) => k !== kind);
+    const before = get().newsOff;
+    const others = before.filter((k) => k !== kind);
     set({ newsOff: on ? others : [...others, kind] });
+    if (live)
+      await turn('news_off', { person_id: get().id, kind }, on).catch((e: unknown) => {
+        set({ newsOff: before });
+        throw e;
+      });
     void queryClient.invalidateQueries({ queryKey: ['news'] });
   },
   setQuiet: async (creatorId, on) => {
-    const others = get().quiet.filter((id) => id !== creatorId);
+    const before = get().quiet;
+    const others = before.filter((id) => id !== creatorId);
     set({ quiet: on ? [...others, creatorId] : others });
+    if (live) {
+      const row = { person_id: get().id, creator_id: creatorId };
+      await turn('news_quiet', row, !on).catch((e: unknown) => {
+        set({ quiet: before });
+        throw e;
+      });
+    }
     void queryClient.invalidateQueries({ queryKey: ['news'] });
   },
   sendCode: async (email, name) => {
@@ -334,6 +372,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     // The session listener (session.ts) loads the rest.
   },
   signOut: async () => {
+    if (live) await forgetPhone();
     set(signedOut);
     if (live) {
       await forgetCache();
@@ -474,8 +513,11 @@ export async function loadMe(userId: string | null) {
     signedIn: true,
     name: me?.name ?? '',
     payoutsReady: me?.payouts_ready ?? false,
-    ...((safety.data as Pick<MeState, 'owner' | 'suspended' | 'blocked'> | null) ?? {
-      ...{ owner: false, suspended: false, blocked: [] },
+    ...((safety.data as Pick<
+      MeState,
+      'owner' | 'suspended' | 'blocked' | 'newsOff' | 'quiet'
+    > | null) ?? {
+      ...{ owner: false, suspended: false, blocked: [], newsOff: [], quiet: [] },
     }),
     liked: liked.map((r) => r.recipe_id),
     following: following.map((r) => r.creator_id),
