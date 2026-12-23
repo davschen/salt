@@ -50,6 +50,28 @@ commit, then take the line out.
 - **The play icon on the step thumbnails (new-recipe screen):** the solid, filled triangle, with no circle behind it. Same corner. Look at
   it on a pale picture (rice, flour): if it gets lost, tell the owner rather than adding something behind it.
 
+## 2. Drag the chapter bar to scrub
+
+The owner, 2026-12-23: dragging on the chapter bar scrubs the video, everywhere the bar shows. Today a tap on it jumps in
+the player, and in cook mode and the step screen it does nothing. One behaviour, in `ChapterBar` or right around it, for
+all three. Not in the timer's small video, which has no bar.
+
+- **While dragging:** the video pauses and follows the finger, the bar gets a little thicker, and the time shows above the
+  finger, with the step's name in the player. A light tick when it crosses into another step. On release it plays on if it
+  was playing, from the exact spot.
+- **Player:** the drag goes over the whole video. Tap to jump stays.
+  - Someone without a subscription only has the preview: dragging past its end does what reaching the end does.
+- **Cook mode and the step screen loop one step, so the drag stays inside that step** and never changes step, marks
+  anything done or touches a timer. That step's piece can be tiny, so on touch it stretches over the whole bar, and goes
+  back on release (at once with reduced motion). Dragging back and forth over 8 seconds then has the full width to use.
+- **Easy to hit:** at least 44 points tall to the finger, without covering the buttons near it.
+- **It wins over the other swipes** when it starts on the bar: up and down to the next video, left to the creator, right to
+  go back. A swipe that starts anywhere else works as now.
+- **Smooth:** don't queue up seeks; go to the latest place once the last one is done, roughly while dragging and exactly
+  on release. If a streamed video can't keep up on the owner's phone, show the nearest still (`getStills`) while dragging.
+- **VoiceOver:** the bar is adjustable; swiping up or down moves by a step in the player and by 2 seconds inside a step.
+- Try it on a phone with a long step, a very short one, and a recipe with 10 steps.
+
 ## 3. Reporting and blocking
 
 - Apple requires both for apps where people post. Report a recipe, comment or person with a reason; block a
