@@ -15,7 +15,7 @@ commit, then take the line out.
 
 Nothing right now.
 
-## Next: a mock of notifications
+## Next: a mock of notifications (with the owner since 2026-12-23: https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4)
 
 The last big screen the app is missing. Mock only: the owner approves it before anything is built.
 
