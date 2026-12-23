@@ -68,7 +68,11 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
-- Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll until the small title shows.
+- Try (frontend): notifications. The bell on Home, Tell me after following someone, and Reply on a comment. A real one needs someone else: ask a friend to follow, post or reply.
+- Try (frontend): the video at the top of a new recipe. Pull it halfway and let go, pull it all the way, tap it, come back; flick up hard from the steps. Does the whole video play now?
+- Try (frontend): watch a step, Adjust when step starts, and let go near a cut: it lands on it.
+- Try (frontend): on the same screen, type in a step and drag the keyboard down slowly: the page is behind it.
+- Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll slowly and watch the title go into the header.
 - Veto (backend): suspending a creator pauses what their subscribers pay until it's undone.
 
 ## Open questions for the owner
@@ -79,7 +83,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - Ship `feature/backend` to main.
 - Home: the floating tab bar covers the first card's title, and the gap between cards is about
   100pt. Waiting on the owner's call (may be solved by the native tab bar).
-- Profile rows not built yet: Personal info, Notifications, Privacy, Help, Terms and Privacy links
+- Profile rows not built yet: Personal info, Privacy, Help, Terms and Privacy links
   (need public web pages). Avatar is 96pt where the prototype has 80.
 - Welcome screen: prototype done, owner reviewing before it's built.
 - Refund policy and the [BRACKETS] in the legal drafts.
@@ -88,6 +92,11 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-23 (Claude, frontend): Notifications as in the approved mock (`src/features/news/`, `lib/phone-news.ts`): the bell with a dot on Home, `/notifications`, `/notification-settings` (also from Profile), Tell me in the follow drawer (once ever; whoever said yes for a cook timer only gets a toast with Turn off), Turn off notifications in a person's ⋯, and Reply under every comment, with replies set in under what they answer. `NewsFlow` at the root saves the phone's push token whenever the phone allows it, and opens what a notification is about. If the phone says no, the list still works and says where to change it. Not seen on a phone: a real push arriving in Expo Go. Errors go to `client_logs`, area `news`.
+- 2026-12-23 (Claude, frontend): A start you let go near a shot change settles on it, with a tap you feel (`create/cut-near.ts`: 11 pictures half a second either side, `hardCuts`, then `tighten` for the exact one). Move it up to half a second off after that and it stays where you put it. Said Done before it settled? It still does. The log (`exact`) says how long it took on the phone.
+- 2026-12-23 (Claude, frontend): Dragging the keyboard down on the new-recipe screen shows the page behind it: once the steps show, the list keeps its height and gets room at its end (`automaticallyAdjustKeyboardInsets`). While you paste, a drag sends the keyboard away at once and Continue goes down with it. Not seen on a phone.
+- 2026-12-23 (Claude, frontend): The video at the top of a new recipe opens into the preview, by a tap or a pull. `NewVideo` draws it at both ends and only scales (`grown` in `lib/preview.ts`, 0 to 1); the list and the bottom bar slide down with it; `/create/preview?over=1` is a see-through screen on top with only the player's words and buttons, which plays through the same player (`borrow`). So there's one video view and nothing to hand over. The pull runs on the UI thread and starts only if the list was at its top as the finger came down. The list doesn't bounce any more. Sound is its own 44 pt button; a tap with the keyboard up only hides it. **Only the intro playing:** nothing in our code or expo-video's starts it over. `useHoldsPlace` puts it back where it was if it jumps to the start by itself, and logs "the top video started over" (`client_logs`, area `video`); it also plays on after you've watched a step. Not seen on a phone: the pull, the see-through screen on iOS, and videos that aren't 9:16.
+- 2026-12-23 (Claude, frontend): On the new-recipe screen the big title turns into the header's small one with the scroll (`create/title-to-header.ts`, an `Animated` value on the native driver, no redrawing until it's more than half over, when the ✕ changes its fill). It starts when the title's last line reaches the header. Reports has "Taken down" under what's open: Put back, or Bring back for a person, each asks first (`useTakenDown`, `restore`). Earnings says "Couldn't reach Stripe. Try again." under Set up payouts when that fails, and logs it.
 - 2026-12-23 (Claude, frontend): The owner's five fixes on the new-recipe screen. Preview and Publish go while any text is edited (`create/writing.ts`: a field says so, with 150 ms between two fields, and the keyboard hiding ends it). An ingredient being changed is the same row, tinted `background-subtle` from edge to edge under the picture; ✓ and Add are secondary. A step says "Step 3", a clock and "4 sec" (caption, subtle), then "Check this cut" in full colour. The caps font's descent is 120 (`scripts/caps-font.py`), so the cursor sits by the letters; the space moved from above the title to below it, which also leaves room for Q and J. The small title is now the native header's own, level with the ✕. The clock is 16, the smallest of our icon sizes. Check on a phone: the cursor, and that nothing moves when an ingredient opens.
 - 2026-12-23 (Claude, backend): Types and sample data for notifications and what was taken down, all in `@/data`: `useTakenDown`, `restore` in `useSettleReport`, `useNews`, `useHasNews`, `markNewsSeen`, `savePushToken`, `Comment.replyTo`, `addComment({ ..., replyTo })`, and on `useMe` `newsOff`, `setNews`, `quiet`, `setQuiet`. On a phone they answer empty until the server follows. The owner role moved to the account the owner uses (the name matched an unused one first).
 - 2026-12-23 (Claude, frontend): The owner approved the notifications mock as it is (a bell on Home, asking after a follow, new recipes from everyone you follow) and a list of what was taken down in Reports. Both need the data layer first: the request is at the top of `docs/tasks/backend.md`.

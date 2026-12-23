@@ -21,6 +21,19 @@ export function useSharedValue<T>(initial: T) {
   });
   return shared;
 }
+export function makeMutable<T>(initial: T) {
+  const box = {
+    value: initial,
+    get: () => box.value,
+    set: (next: T) => {
+      box.value = next;
+    },
+  };
+  return box;
+}
+/** Between the first two of a range, or beyond them. */
+export const interpolate = (x: number, [a, b]: number[], [from, to]: number[], _how?: string) =>
+  from + Math.max(0, Math.min(1, (x - a) / (b - a))) * (to - from);
 export const useAnimatedStyle = <T>(style: () => T) => style();
 export const withSpring = <T>(to: T, _config?: object, done?: Done) => {
   done?.(true);

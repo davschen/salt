@@ -179,10 +179,25 @@ describe('Reports, for salt’s owner', () => {
     await press('Take it down');
     expect(alert.asked()).toMatch(/sees that salt took it down, and why/);
     await alert.say('Take it down');
-    await screen.findByText('Taken down');
+    expect((await screen.findAllByText('Taken down')).length).toBeGreaterThan(0);
     await waitFor(() => expect(screen.queryByRole('button', { name: /^Crispy/ })).toBeNull());
     await press('Undo');
     expect(await screen.findByRole('button', { name: /^Crispy/ })).toBeOnTheScreen();
+  });
+
+  it('lists what was taken down, to put back later', async () => {
+    const alert = answering();
+    await act(() => useMe.setState({ owner: true }));
+    await renderRoutes(routes, '/reports');
+    await press(/^Crispy fried chicken cutlet.*2 reports/);
+    await press('Take it down');
+    await alert.say('Take it down');
+    await press('Put back Crispy fried chicken cutlet');
+    expect(alert.asked()).toMatch(/Everyone can see it again/);
+    await alert.say('Put it back');
+    expect(await screen.findByText('It’s back')).toBeOnTheScreen();
+    // Its old reports stay closed.
+    await waitFor(() => expect(screen.queryByRole('button', { name: /Crispy/ })).toBeNull());
   });
 
   it('closes a comment’s report when it’s kept', async () => {

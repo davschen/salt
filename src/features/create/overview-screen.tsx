@@ -14,7 +14,10 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Moving, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useCSSVariable } from 'uniwind';
 
 import {
@@ -33,7 +36,8 @@ import {
 } from '@/data';
 import type { Chapter } from '@/lib/chapters';
 import { dropVideo, publishDraft, useDrafts, withVideo } from '@/lib/drafts';
-import { usePreview } from '@/lib/preview';
+import { useNowPlaying } from '@/lib/now-playing';
+import { grown, growTo, TALL, usePreview } from '@/lib/preview';
 import { chaptersOf, placed, waiting } from '@/lib/steps';
 import {
   Button,
@@ -53,7 +57,7 @@ import { handOffUpload, homeless, useDraft } from './draft-store';
 import { editPost, postChanged, savedPost } from './edit-post';
 import { GuessesSheet } from './guesses-sheet';
 import { unsettled, type Reveal } from './ingredient-row';
-import { NewVideo, TALL } from './new-video';
+import { NewVideo } from './new-video';
 import { Leftovers, Row } from './overview-parts';
 import { OverviewStep } from './overview-step';
 import { matchRecipe, skipRecipe } from './paste';
@@ -63,6 +67,7 @@ import { mergeSteps } from './rework';
 import { splitForMe, tryAgain } from './split-for-me';
 import { useTimings } from './step-timer';
 import { PreparingSkeleton, UploadBar } from './upload-status';
+import { useTitleToHeader } from './title-to-header';
 import { usePictures } from './use-pictures';
 import { videoFile } from './use-video-library';
 import { ready, Working } from './working';
@@ -113,8 +118,23 @@ function Overview({ edit }: { edit?: string }) {
   const subtle = useCSSVariable('--color-text-subtle') as string | undefined;
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
-  /** The video is out of sight: a bar takes over the top. */
+  /** For the pull into the preview: the list rests at its top; a pull is under way. */
+  const atTop = useSharedValue(true);
+  const pulling = useSharedValue(false);
+  const travel = height * (1 - TALL);
+  /** The title has gone into the header, more than half. */
   const [past, setPast] = useState(false);
+  const turning = useTitleToHeader(under);
+  const { scrollY, turn } = turning;
+  const { asked: answered } = draft;
+  useEffect(() => {
+    const id = scrollY.addListener(({ value }) => {
+      offset.current = value;
+      atTop.set(value <= 0);
+      setPast(answered && value > turn);
+    });
+    return () => scrollY.removeListener(id);
+  }, [scrollY, turn, answered, atTop]);
   const [why, setWhy] = useState('');
   const [typing, setTyping] = useState(false);
   const [sheet, setSheet] = useState<'payouts' | 'guesses' | null>(null);
@@ -347,7 +367,8 @@ function Overview({ edit }: { edit?: string }) {
     } else if (guesses) setSheet('guesses');
     else finish(false);
   }
-  const preview = () => {
+  /** From the video at the top it grows into the preview; the button slides one in. */
+  const preview = (over = false) => {
     useDraft.setState({ opened: 'all' });
     usePreview.setState({
       recipe: {
@@ -356,8 +377,49 @@ function Overview({ edit }: { edit?: string }) {
         ...{ likes: 0, onCalendars: 0, cookCount: 0 },
       } satisfies Recipe,
     });
+    if (over) {
+      growTo(1);
+      // It plays through the very player that's at the top.
+      const { player } = usePreview.getState();
+      useNowPlaying.getState().setStartAt('preview', player?.currentTime ?? 0, player ?? undefined);
+      return router.push('/create/preview?over=1');
+    }
+    // One of its own.
+    useNowPlaying.setState({ startAt: null });
     router.push('/create/preview');
   };
+  /** Tapped or pulled, the video at the top becomes the preview, or says why not yet. */
+  const open = () => {
+    haptic('tap');
+    if (!working && parts.length) return preview(true);
+    growTo(0);
+    setWhy('Almost done');
+  };
+  // Pull it down, only from a list that was already at its top as the finger came down.
+  const scrolls = Gesture.Native();
+  const pull = Gesture.Pan()
+    .simultaneousWithExternalGesture(scrolls)
+    .enabled(asked && !typingText)
+    .activeOffsetY(12)
+    .failOffsetY(-8)
+    .failOffsetX([-16, 16])
+    .onBegin(() => {
+      pulling.set(atTop.get());
+    })
+    .onUpdate(({ translationY }) => {
+      if (pulling.get()) grown.set(Math.min(1, Math.max(0, translationY / travel)));
+    })
+    .onEnd(({ translationY, velocityY }) => {
+      if (!pulling.get()) return;
+      pulling.set(false);
+      if (translationY > 120 || velocityY > 800) scheduleOnRN(open);
+      else growTo(0);
+    })
+    .onFinalize(() => {
+      // Taken over by something else on the way.
+      if (pulling.get() && grown.get() > 0) growTo(0);
+      pulling.set(false);
+    });
   const mergeStep = (index: number, by: -1 | 1) => {
     const undo = mergeSteps(index, index + by);
     setEditing(null);
@@ -378,6 +440,9 @@ function Overview({ edit }: { edit?: string }) {
 
   return (
     <KeyboardAvoidingView
+      // Only while Continue sits on it. After that the list runs on behind the keyboard, so the
+      // page is there as you drag it down.
+      enabled={!asked}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       className="flex-1 bg-background">
       {/* The title is the header's own, so it's level with the ✕. */}
@@ -385,260 +450,308 @@ function Overview({ edit }: { edit?: string }) {
         options={{
           ...close,
           headerTitleAlign: 'center',
-          headerTitle: past
-            ? () => (
+          headerTitle: () =>
+            asked ? (
+              <Animated.View
+                style={turning.small}
+                accessibilityElementsHidden={!past}
+                importantForAccessibility={past ? 'auto' : 'no-hide-descendants'}>
                 <Text variant="label" numberOfLines={1} style={{ maxWidth: width - 144 }}>
                   {draft.title || 'New recipe'}
                 </Text>
-              )
-            : '',
+              </Animated.View>
+            ) : null,
         }}
       />
-      <ScrollView
-        ref={scroll}
-        // What comes in above (an ingredient, a longer title) doesn't move the step you're reading.
-        maintainVisibleContentPosition={asked && working ? { minIndexForVisible: 0 } : undefined}
-        contentInsetAdjustmentBehavior="never"
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-        scrollEventThrottle={16}
-        onScroll={(e) => {
-          offset.current = e.nativeEvent.contentOffset.y;
-          setPast(asked && offset.current > height * TALL - under);
-        }}
-        contentContainerClassName="pb-6">
-        <NewVideo clip={clip} place={asked ? 'top' : typing ? 'typing' : 'asking'} under={under}>
-          {edit || typing || (asked && quiet) || (asked && auto === 'failed') ? null : (
-            <Working steps={count} />
-          )}
-        </NewVideo>
-        {asked ? (
-          <>
-            {!working && auto === 'failed' ? (
-              <View className="gap-3 px-5 pt-3.5">
-                <Text>
-                  We couldn’t finish this one. Write it below, split the video yourself, or let us
-                  try again.
-                </Text>
-                {/* Trying again starts over, so not once you've changed something. */}
-                {draft.steps.some((s) => s.touched) ? null : (
-                  <Button
-                    label="Try again"
-                    variant="secondary"
-                    size="sm"
-                    className="self-start"
-                    onPress={tryAgain}
+      <GestureDetector gesture={pull}>
+        <View className="flex-1">
+          <Pushed by={travel} fill>
+            <GestureDetector gesture={scrolls}>
+              <Animated.ScrollView
+                ref={scroll}
+                // Never a gap above the video, however hard you flick; and it may grow past the list.
+                bounces={false}
+                overScrollMode="never"
+                style={{ overflow: 'visible' }}
+                // What comes in above (an ingredient, a longer title) doesn't move the step you're reading.
+                maintainVisibleContentPosition={
+                  asked && working ? { minIndexForVisible: 0 } : undefined
+                }
+                contentInsetAdjustmentBehavior="never"
+                keyboardShouldPersistTaps="handled"
+                automaticallyAdjustKeyboardInsets={asked}
+                // Before the steps it goes at once, and Continue with it.
+                keyboardDismissMode={asked ? 'interactive' : 'on-drag'}
+                scrollEventThrottle={16}
+                onScroll={Animated.event(
+                  [{ nativeEvent: { contentOffset: { y: turning.scrollY } } }],
+                  {
+                    useNativeDriver: true,
+                  },
+                )}
+                contentContainerClassName="pb-6">
+                <NewVideo
+                  clip={clip}
+                  place={asked ? 'top' : typing ? 'typing' : 'asking'}
+                  under={under}
+                  picture={pictureAt(list[0]?.start ?? 0)?.uri}
+                  onOpen={open}>
+                  {edit || typing || (asked && quiet) || (asked && auto === 'failed') ? null : (
+                    <Working steps={count} />
+                  )}
+                </NewVideo>
+                {asked ? (
+                  <>
+                    {!working && auto === 'failed' ? (
+                      <View className="gap-3 px-5 pt-3.5">
+                        <Text>
+                          We couldn’t finish this one. Write it below, split the video yourself, or
+                          let us try again.
+                        </Text>
+                        {/* Trying again starts over, so not once you've changed something. */}
+                        {draft.steps.some((s) => s.touched) ? null : (
+                          <Button
+                            label="Try again"
+                            variant="secondary"
+                            size="sm"
+                            className="self-start"
+                            onPress={tryAgain}
+                          />
+                        )}
+                      </View>
+                    ) : null}
+                    <View onLayout={(e) => turning.setTop(e.nativeEvent.layout.y)}>
+                      <Appear>
+                        <View className="px-5 pt-6 pb-5">
+                          <Animated.View
+                            style={turning.big}
+                            onLayout={({ nativeEvent: { layout: l } }) =>
+                              turning.setEnd(l.y + l.height - 8)
+                            }>
+                            <TextInput
+                              value={draft.title}
+                              {...writing}
+                              onChangeText={(title) => {
+                                draft.set({ title });
+                                setWhy('');
+                              }}
+                              accessibilityLabel="Title"
+                              placeholder="Title"
+                              placeholderTextColor={subtle}
+                              multiline
+                              scrollEnabled={false}
+                              submitBehavior="blurAndSubmit"
+                              returnKeyType="done"
+                              className="web:field-sizing-content pt-0 pb-2 font-display-caps text-title text-text"
+                            />
+                          </Animated.View>
+                          <TextInput
+                            value={draft.description}
+                            {...writing}
+                            onChangeText={(description) => draft.set({ description })}
+                            accessibilityLabel="Description"
+                            placeholder="Describe it in a sentence"
+                            placeholderTextColor={subtle}
+                            multiline
+                            scrollEnabled={false}
+                            submitBehavior="blurAndSubmit"
+                            returnKeyType="done"
+                            className="web:field-sizing-content py-0 font-body text-body text-text-muted"
+                          />
+                        </View>
+                      </Appear>
+                    </View>
+                    <Row>
+                      <Text className="flex-1">Serves</Text>
+                      <IconButton
+                        icon={Minus}
+                        label="Fewer servings"
+                        variant="secondary"
+                        iconSize={16}
+                        disabled={draft.serves <= 1}
+                        onPress={() => draft.set({ serves: Math.max(1, draft.serves - 1) })}
+                      />
+                      <Text variant="body-strong" className="w-6 text-center">
+                        {draft.serves}
+                      </Text>
+                      <IconButton
+                        icon={Plus}
+                        label="More servings"
+                        variant="secondary"
+                        iconSize={16}
+                        onPress={() => draft.set({ serves: draft.serves + 1 })}
+                      />
+                    </Row>
+                    <Row>
+                      <Text className="flex-1">Subscribers only</Text>
+                      <Toggle
+                        label="Subscribers only"
+                        value={paid}
+                        onChange={(on) => {
+                          draft.set({ access: on ? 'paid' : 'free' });
+                          setWhy('');
+                        }}
+                      />
+                    </Row>
+                    {paid && !me.payoutsReady ? (
+                      <View className="-mt-1 flex-row items-center gap-3 px-5 pb-3">
+                        <Text variant="caption" tone="muted" className="flex-1">
+                          You keep 90%, minus card fees. Set up payouts first.
+                        </Text>
+                        <Button
+                          label="Set up payouts"
+                          size="sm"
+                          variant="secondary"
+                          onPress={() => setSheet('payouts')}
+                        />
+                      </View>
+                    ) : null}
+                    {canEmail && !edit ? (
+                      <Row>
+                        <Text className="flex-1">Email this to my subscribers</Text>
+                        <Toggle
+                          label="Email this to my subscribers"
+                          value={email}
+                          onChange={setEmailChoice}
+                        />
+                      </Row>
+                    ) : null}
+                    {draft.pasted || working || edit ? null : <PasteLater />}
+                    {guesses && !working ? (
+                      <Row>
+                        <Text className="flex-1">
+                          {guesses === 1
+                            ? '1 ingredient to check'
+                            : `${guesses} ingredients to check`}
+                        </Text>
+                        <Button size="sm" label="Start" onPress={checkNext} />
+                      </Row>
+                    ) : null}
+                    <Leftovers parts={parts} />
+                    {list.map((part, i) =>
+                      // While Salt works, the opening it hasn't looked at yet isn't a step.
+                      working && part.name === 'Intro' && list.length === 1 ? null : (
+                        <Appear key={part.key}>
+                          <View>
+                            <Divider />
+                            <OverviewStep
+                              part={part}
+                              step={stepOf(part)}
+                              before={list[i - 1]}
+                              after={list[i + 1]}
+                              picture={pictureAt(part.start)}
+                              editable={!working}
+                              editing={editing?.id === part.key ? editing.line : null}
+                              onEdit={(line) => {
+                                if (line !== null) setEditing({ id: part.key, line });
+                                // Another may have opened, which took the keyboard from this one.
+                                else setEditing((now) => (now?.id === part.key ? null : now));
+                              }}
+                              onReveal={reveal}
+                              onRight={(wasGuess) => (wasGuess ? checkNext() : setEditing(null))}
+                              onOpen={(split) => {
+                                // Its end is the next one's start.
+                                useDraft.setState((d) => ({
+                                  opened:
+                                    d.opened === 'all'
+                                      ? 'all'
+                                      : [
+                                          ...d.opened,
+                                          part.key,
+                                          ...(list[i + 1] ? [list[i + 1].key] : []),
+                                        ],
+                                }));
+                                router.push(
+                                  `/create/step?id=${part.key}${split ? '&split=1' : ''}`,
+                                );
+                              }}
+                              onMerge={(by) => mergeStep(i, by)}
+                            />
+                          </View>
+                        </Appear>
+                      ),
+                    )}
+                    {working ? (
+                      <Coming steps={waiting(draft.steps).length || (count ? 0 : 3)} />
+                    ) : null}
+                  </>
+                ) : (
+                  <AskRecipe
+                    raw={raw}
+                    onRaw={(text) => useDraft.setState({ raw: text })}
+                    typing={typing}
+                    onType={() => {
+                      setWhy('');
+                      setTyping(true);
+                    }}
+                    onTrouble={setWhy}
                   />
                 )}
-              </View>
-            ) : null}
-            <Appear>
-              <View className="px-5 pt-6 pb-5">
-                <TextInput
-                  value={draft.title}
-                  {...writing}
-                  onChangeText={(title) => {
-                    draft.set({ title });
-                    setWhy('');
-                  }}
-                  accessibilityLabel="Title"
-                  placeholder="Title"
-                  placeholderTextColor={subtle}
-                  multiline
-                  scrollEnabled={false}
-                  submitBehavior="blurAndSubmit"
-                  returnKeyType="done"
-                  className="web:field-sizing-content pt-0 pb-2 font-display-caps text-title text-text"
-                />
-                <TextInput
-                  value={draft.description}
-                  {...writing}
-                  onChangeText={(description) => draft.set({ description })}
-                  accessibilityLabel="Description"
-                  placeholder="Describe it in a sentence"
-                  placeholderTextColor={subtle}
-                  multiline
-                  scrollEnabled={false}
-                  submitBehavior="blurAndSubmit"
-                  returnKeyType="done"
-                  className="web:field-sizing-content py-0 font-body text-body text-text-muted"
-                />
-              </View>
-            </Appear>
-            <Row>
-              <Text className="flex-1">Serves</Text>
-              <IconButton
-                icon={Minus}
-                label="Fewer servings"
-                variant="secondary"
-                iconSize={16}
-                disabled={draft.serves <= 1}
-                onPress={() => draft.set({ serves: Math.max(1, draft.serves - 1) })}
-              />
-              <Text variant="body-strong" className="w-6 text-center">
-                {draft.serves}
-              </Text>
-              <IconButton
-                icon={Plus}
-                label="More servings"
-                variant="secondary"
-                iconSize={16}
-                onPress={() => draft.set({ serves: draft.serves + 1 })}
-              />
-            </Row>
-            <Row>
-              <Text className="flex-1">Subscribers only</Text>
-              <Toggle
-                label="Subscribers only"
-                value={paid}
-                onChange={(on) => {
-                  draft.set({ access: on ? 'paid' : 'free' });
-                  setWhy('');
-                }}
-              />
-            </Row>
-            {paid && !me.payoutsReady ? (
-              <View className="-mt-1 flex-row items-center gap-3 px-5 pb-3">
-                <Text variant="caption" tone="muted" className="flex-1">
-                  You keep 90%, minus card fees. Set up payouts first.
-                </Text>
-                <Button
-                  label="Set up payouts"
-                  size="sm"
-                  variant="secondary"
-                  onPress={() => setSheet('payouts')}
-                />
-              </View>
-            ) : null}
-            {canEmail && !edit ? (
-              <Row>
-                <Text className="flex-1">Email this to my subscribers</Text>
-                <Toggle
-                  label="Email this to my subscribers"
-                  value={email}
-                  onChange={setEmailChoice}
-                />
-              </Row>
-            ) : null}
-            {draft.pasted || working || edit ? null : <PasteLater />}
-            {guesses && !working ? (
-              <Row>
-                <Text className="flex-1">
-                  {guesses === 1 ? '1 ingredient to check' : `${guesses} ingredients to check`}
-                </Text>
-                <Button size="sm" label="Start" onPress={checkNext} />
-              </Row>
-            ) : null}
-            <Leftovers parts={parts} />
-            {list.map((part, i) =>
-              // While Salt works, the opening it hasn't looked at yet isn't a step.
-              working && part.name === 'Intro' && list.length === 1 ? null : (
-                <Appear key={part.key}>
-                  <View>
-                    <Divider />
-                    <OverviewStep
-                      part={part}
-                      step={stepOf(part)}
-                      before={list[i - 1]}
-                      after={list[i + 1]}
-                      picture={pictureAt(part.start)}
-                      editable={!working}
-                      editing={editing?.id === part.key ? editing.line : null}
-                      onEdit={(line) => {
-                        if (line !== null) setEditing({ id: part.key, line });
-                        // Another may have opened, which took the keyboard from this one.
-                        else setEditing((now) => (now?.id === part.key ? null : now));
-                      }}
-                      onReveal={reveal}
-                      onRight={(wasGuess) => (wasGuess ? checkNext() : setEditing(null))}
-                      onOpen={(split) => {
-                        // Its end is the next one's start.
-                        useDraft.setState((d) => ({
-                          opened:
-                            d.opened === 'all'
-                              ? 'all'
-                              : [...d.opened, part.key, ...(list[i + 1] ? [list[i + 1].key] : [])],
-                        }));
-                        router.push(`/create/step?id=${part.key}${split ? '&split=1' : ''}`);
-                      }}
-                      onMerge={(by) => mergeStep(i, by)}
-                    />
-                  </View>
-                </Appear>
-              ),
-            )}
-            {working ? <Coming steps={waiting(draft.steps).length || (count ? 0 : 3)} /> : null}
-          </>
-        ) : (
-          <AskRecipe
-            raw={raw}
-            onRaw={(text) => useDraft.setState({ raw: text })}
-            typing={typing}
-            onType={() => {
-              setWhy('');
-              setTyping(true);
-            }}
-            onTrouble={setWhy}
-          />
-        )}
-      </ScrollView>
+              </Animated.ScrollView>
+            </GestureDetector>
+          </Pushed>
+        </View>
+      </GestureDetector>
       <UploadBar upload={draft.upload} onRetry={draft.startUpload} />
-      {past ? (
-        <View
+      {asked ? (
+        <Animated.View
+          pointerEvents="none"
           className="absolute inset-x-0 top-0 border-b border-background-subtle bg-background"
-          style={{ height: under }}
+          style={[{ height: under }, turning.bar]}
         />
       ) : null}
 
-      {/* Out of the way while you type. */}
-      {asked && typingText ? null : (
-        <View
-          className={`gap-2 bg-background px-5 pt-3 ${asked ? 'border-t border-background-subtle' : ''}`}
-          style={{ paddingBottom: insets.bottom + 12 }}>
-          {why ? (
-            <Text
-              variant="label"
-              tone="muted"
-              className="text-center"
-              accessibilityLiveRegion="polite">
-              {why}
-            </Text>
-          ) : null}
-          {asked ? (
-            <View className="flex-row gap-2">
-              <Button
-                label="Preview"
-                size="lg"
-                variant="secondary"
-                disabled={working || !parts.length}
-                onPressDisabled={() => setWhy('Almost done')}
-                onPress={preview}
+      <Pushed by={200}>
+        {/* Out of the way while you type. */}
+        {asked && typingText ? null : (
+          <View
+            className={`gap-2 bg-background px-5 pt-3 ${asked ? 'border-t border-background-subtle' : ''}`}
+            style={{ paddingBottom: insets.bottom + 12 }}>
+            {why ? (
+              <Text
+                variant="label"
+                tone="muted"
+                className="text-center"
+                accessibilityLiveRegion="polite">
+                {why}
+              </Text>
+            ) : null}
+            {asked ? (
+              <View className="flex-row gap-2">
+                <Button
+                  label="Preview"
+                  size="lg"
+                  variant="secondary"
+                  disabled={working || !parts.length}
+                  onPressDisabled={() => setWhy('Almost done')}
+                  onPress={() => preview()}
+                />
+                <Button
+                  label={edit ? 'Save' : 'Publish'}
+                  size="lg"
+                  loading={saving.isPending}
+                  className="flex-1"
+                  disabled={Boolean(reason)}
+                  onPressDisabled={submit}
+                  onPress={submit}
+                />
+              </View>
+            ) : (
+              <AskButtons
+                raw={raw}
+                onRaw={(text) => {
+                  useDraft.setState({ raw: text });
+                  setWhy('');
+                }}
+                typing={typing}
+                onTyping={setTyping}
+                onContinue={() => void proceed()}
+                onSkip={skip}
               />
-              <Button
-                label={edit ? 'Save' : 'Publish'}
-                size="lg"
-                loading={saving.isPending}
-                className="flex-1"
-                disabled={Boolean(reason)}
-                onPressDisabled={submit}
-                onPress={submit}
-              />
-            </View>
-          ) : (
-            <AskButtons
-              raw={raw}
-              onRaw={(text) => {
-                useDraft.setState({ raw: text });
-                setWhy('');
-              }}
-              typing={typing}
-              onTyping={setTyping}
-              onContinue={() => void proceed()}
-              onSkip={skip}
-            />
-          )}
-        </View>
-      )}
+            )}
+          </View>
+        )}
+      </Pushed>
 
       <PayoutsSheet open={sheet === 'payouts'} onClose={() => setSheet(null)} onTrouble={setWhy} />
       <GuessesSheet
@@ -655,6 +768,12 @@ function Overview({ edit }: { edit?: string }) {
       />
     </KeyboardAvoidingView>
   );
+}
+
+/** Moves down out of the way as the video grows into the preview. */
+function Pushed({ by, fill, children }: { by: number; fill?: boolean; children: ReactNode }) {
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: grown.get() * by }] }));
+  return <Moving.View style={[fill && { flex: 1 }, style]}>{children}</Moving.View>;
 }
 
 /** Where the next steps will be. */

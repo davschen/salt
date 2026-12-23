@@ -35,7 +35,16 @@ screens can start; the server can follow. Names are a suggestion.
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Setting up payouts is broken: do this first** (owner, 2026-12-23: "the button does nothing"). `payouts` answered 500 at 19:50
+- **Let us see the owner's edits. Small, so do it even before payouts** (owner, 2026-12-23: "check out my latest edits and see what
+  you can learn"). The planner couldn't: edits stay on the phone in a draft, and Salt's first version isn't kept. All that
+  showed was one merge at 20:00 UTC, on a 32-second talking video Salt had split into 8.
+  - On the owner's account only, keep Salt's first version with the draft. Whenever they close a draft, publish or save, send both
+    versions to one table only the server can read: starts, words, ingredients, amounts, timers, which steps were merged, split or
+    moved, both transcripts, and what they pasted. No pictures, no video.
+  - **Drafts count, not only posted recipes:** the owner tests without publishing.
+  - The drafts on their phone now have no first version kept. Send those too, marked so.
+  - Each goes when its draft or recipe is deleted. Then tell the planner, on the board: it reads them with the owner.
+- **Setting up payouts is broken: do this next** (owner, 2026-12-23: "the button does nothing"). `payouts` answered 500 at 19:50
   UTC. Stripe refuses `stripe.accounts.create` for new Connect integrations and wants Accounts v2 (`POST /v2/core/accounts`):
   country US, Express dashboard, the platform collects fees and carries losses, a recipient that can receive transfers. Its
   error in the function log shows the whole request. Check it against Stripe's own docs; `npm:stripe@18` may be too old for it.
@@ -60,10 +69,14 @@ recordings of Instagram Reels instead.
 
 ## 4. Learn from the owner's edits
 
-- The owner edits what Salt makes of their own test videos. On their account only, keep Salt's first version beside the one they
-  publish or save, in the database: starts, words, ingredients, amounts.
-- **The owner's version is the right answer.** After a handful, show them what Salt got wrong most, in a few lines, and suggest
-  rules for it.
+- What they change is collected by the first of the small fixes above.
+- One thing to look at already: 8 steps in 32 seconds, and the owner merged two. Taking out the limits on short videos may have
+  tipped it towards too many steps.
+- **The owner's version is right about what the steps are, not about the exact moment** (owner, 2026-12-23: "I'm approximating as
+  best as I can", Salt can see the frame a cut starts on). Learn from which steps they join, split, add, drop or reword, from
+  ingredients and amounts, and from a start moved to a different shot or sentence. Before comparing starts, move theirs to the
+  nearest cut or sentence start; if that's where Salt had it, it isn't a mistake. Never fit to differences under about a second.
+- After a handful, show them what Salt got wrong most, in a few lines, and suggest rules for it.
 - **Nothing from these videos goes in the repo:** it's public, and they're other people's Reels. No pictures, transcripts, words
   or answers. They go when the recipe is deleted.
 - Report talking and silent videos separately. Don't fit the rules to a few videos.

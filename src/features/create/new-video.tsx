@@ -1,8 +1,18 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Volume2, VolumeX } from 'lucide-react-native';
-import { useEffect, useState, type ReactNode } from 'react';
-import { Animated as Fade, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  Animated as Fade,
+  Image,
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import Animated, {
+  interpolate,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -10,40 +20,69 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 
-import { useClip, type Clip } from '@/lib/use-clip';
+import { logEvent } from '@/data';
+import { grown, TALL, usePreview } from '@/lib/preview';
+import { useClip, type Clip, type ClipPlayback } from '@/lib/use-clip';
 import { haptic, Icon, OnVideo, Video } from '@/ui';
 
 /** Where the video is: in the middle while you're asked for the recipe, a thumbnail beside the
  * keyboard, or across the top. */
 export type Place = 'asking' | 'typing' | 'top';
 const GLIDE = 450;
-/** How much of the screen's height it takes at the top. */
-export const TALL = 0.5;
+/** A phone's own shape, until a picture says otherwise. */
+const PHONE = 9 / 16;
 
 /**
  * The video of a new recipe. It's one player the whole way through, which glides from place to
- * place. Silent until tapped.
+ * place. Silent until you turn the sound on. At the top, a tap or a pull grows it into the preview
+ * (`grown`): this same view all the way, which the preview only puts its words on.
  *
- * The video itself never changes size: it's as wide as the screen and only scaled, inside a frame
- * that crops it. Resizing a native video on every frame closed the app on the owner's iPhone
+ * The video itself never changes size: it's as big as on the full screen and only scaled,
+ * inside a frame that crops it. Resizing a native video on every frame closed the app on the owner's iPhone
  * (2026-12-23), so nothing here animates a width or a height.
  */
 export function NewVideo({
   clip: video,
   place,
   under,
+  picture,
+  onOpen,
   children,
 }: {
   clip: Clip;
   place: Place;
   /** The header's height, which it stays clear of until it's at the top. */
   under: number;
+  /** A picture from it, for its shape. */
+  picture?: string;
+  /** Tapped, at the top. */
+  onOpen: () => void;
   /** On the video, along its bottom. */
   children?: ReactNode;
 }) {
   const { width, height } = useWindowDimensions();
   const [muted, setMuted] = useState(true);
   const clip = useClip(video, { autoplay: true, loop: true, muted });
+  useHoldsPlace(clip);
+  // Coming back from a step, whose sound may have stopped it.
+  const { player } = clip;
+  useFocusEffect(useCallback(() => player?.play(), [player]));
+  useEffect(() => usePreview.setState({ player }), [player]);
+  useEffect(() => {
+    grown.set(0);
+    return () => grown.set(0);
+  }, []);
+  const [shape, setShape] = useState(PHONE);
+  useEffect(() => {
+    if (picture)
+      Image.getSize(
+        picture,
+        (w, h) => h && setShape(w / h),
+        () => {},
+      );
+  }, [picture]);
+  /** As big as it is on the full screen, which it covers. */
+  const whole = { width: Math.max(width, height * shape), height: Math.max(height, width / shape) };
   const scrim = useCSSVariable('--color-scrim') as string;
   const asking = { width: Math.min(width * 0.66, 300), height: height * 0.4 };
   const box = {
@@ -59,19 +98,40 @@ export function NewVideo({
   const x = useGlide(box.left + box.width / 2);
   const y = useGlide(box.top + box.height / 2);
   const r = useGlide(box.radius);
-  const frame = useAnimatedStyle(() => ({
-    borderRadius: (r.get() * width) / w.get(),
-    transform: [
-      { translateX: x.get() - width / 2 },
-      { translateY: y.get() - full / 2 },
-      { scaleX: w.get() / width },
-      { scaleY: h.get() / full },
-    ],
+  const top = place === 'top';
+  const travel = height * (1 - TALL);
+  // Where it is now: its own place, or on its way to the full screen.
+  const frame = useAnimatedStyle(() => {
+    const g = top ? grown.get() : 0;
+    const to = (from: number, all: number) => from + (all - from) * g;
+    return {
+      borderRadius: (to(r.get(), 0) * width) / w.get(),
+      transform: [
+        { translateX: to(x.get(), width / 2) - width / 2 },
+        // The list slides down with everything in it (`Pushed`): the video stays.
+        { translateY: to(y.get(), height / 2) - full / 2 - g * travel },
+        { scaleX: to(w.get(), width) / width },
+        { scaleY: to(h.get(), height) / full },
+      ],
+    };
+  });
+  // Covers the frame at any size, and undoes the frame's stretch so the picture keeps its shape.
+  const inside = useAnimatedStyle(() => {
+    const g = top ? grown.get() : 0;
+    const wide = w.get() + (width - w.get()) * g;
+    const high = h.get() + (height - h.get()) * g;
+    const scale = Math.max(wide / whole.width, high / whole.height);
+    return {
+      transform: [{ scaleX: (scale * width) / wide }, { scaleY: (scale * full) / high }],
+    };
+  });
+  const onIt = useAnimatedStyle(() => ({
+    opacity: top ? interpolate(grown.get(), [0, 0.3], [1, 0], 'clamp') : 1,
   }));
-  // Undoes the frame's stretch, so the picture keeps its shape.
-  const inside = useAnimatedStyle(() => ({
-    transform: [{ scaleY: (w.get() / width) * (full / h.get()) }],
-  }));
+  const sound = () => {
+    haptic('select');
+    setMuted(!muted);
+  };
 
   return (
     <View className="z-10" style={{ height: box.top + box.height }}>
@@ -82,16 +142,29 @@ export function NewVideo({
             { position: 'absolute', top: 0, left: 0, width, height: full, overflow: 'hidden' },
             frame,
           ]}>
-          <Animated.View style={[{ width, height: full }, inside]}>
+          <Animated.View
+            style={[
+              {
+                position: 'absolute',
+                left: (width - whole.width) / 2,
+                top: (full - whole.height) / 2,
+                ...whole,
+              },
+              inside,
+            ]}>
             <Video player={clip.player} />
           </Animated.View>
         </Animated.View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={muted ? 'Play your video with sound' : 'Mute your video'}
+          accessibilityLabel={
+            top ? 'Preview your video' : muted ? 'Play your video with sound' : 'Mute your video'
+          }
           onPress={() => {
-            haptic('select');
-            setMuted(!muted);
+            if (!top) return sound();
+            // Editing: the first tap only puts the keyboard away.
+            if (Keyboard.isVisible()) return Keyboard.dismiss();
+            onOpen();
           }}
           className="absolute overflow-hidden"
           style={{
@@ -99,27 +172,58 @@ export function NewVideo({
             borderRadius: box.radius,
           }}>
           {/* What's on the video comes once the video is there. */}
-          <Arrive key={place} after={place === 'asking' ? 0 : GLIDE}>
-            {children ? (
-              <View pointerEvents="none" className="absolute inset-x-0 bottom-0">
-                <LinearGradient
-                  colors={[`${scrim}00`, `${scrim}cc`]}
-                  style={StyleSheet.absoluteFill}
-                />
-                {children}
-              </View>
-            ) : place === 'top' ? (
-              <View
-                pointerEvents="none"
-                className="absolute right-3 bottom-3 h-7.5 w-7.5 items-center justify-center rounded-full bg-scrim/40">
-                <Icon icon={muted ? VolumeX : Volume2} size={16} />
-              </View>
-            ) : null}
-          </Arrive>
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, onIt]}>
+            <Arrive key={place} after={place === 'asking' ? 0 : GLIDE}>
+              {children ? (
+                <View pointerEvents="none" className="absolute inset-x-0 bottom-0">
+                  <LinearGradient
+                    colors={[`${scrim}00`, `${scrim}cc`]}
+                    style={StyleSheet.absoluteFill}
+                  />
+                  {children}
+                </View>
+              ) : null}
+            </Arrive>
+          </Animated.View>
         </Pressable>
+        {top && !children ? (
+          <Animated.View
+            className="absolute right-1 h-11 w-11"
+            style={[{ top: box.height - 49 }, onIt]}>
+            <Arrive after={GLIDE}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={muted ? 'Play your video with sound' : 'Mute your video'}
+                onPress={sound}
+                className="h-11 w-11 items-center justify-center">
+                <View className="h-7.5 w-7.5 items-center justify-center rounded-full bg-scrim/40">
+                  <Icon icon={muted ? VolumeX : Volume2} size={16} />
+                </View>
+              </Pressable>
+            </Arrive>
+          </Animated.View>
+        ) : null}
       </OnVideo>
     </View>
   );
+}
+
+/**
+ * The owner saw only the start of the video up here, over and over (2026-12-23), and nothing of ours
+ * starts it over. So when it jumps back without having reached its end, it goes on from where it
+ * was, and the app says so in its log.
+ */
+function useHoldsPlace({ time, duration, player, seek }: ClipPlayback) {
+  const last = useRef(0);
+  useEffect(() => {
+    const before = last.current;
+    last.current = time;
+    // In the preview you may go anywhere.
+    if (!player || grown.get() > 0 || time > 1 || before < time + 2) return;
+    if (before > duration - 1.5) return;
+    logEvent('info', 'video', 'the top video started over', { at: before, duration });
+    seek(before);
+  }, [time, duration, player, seek]);
 }
 
 /** A number that glides to where it's going, only when that changes. */

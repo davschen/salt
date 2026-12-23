@@ -54,11 +54,14 @@ export function Player({
   recipe,
   active = true,
   preview = false,
+  over = false,
 }: {
   recipe: Recipe;
   active?: boolean;
   /** Not published yet: it plays and looks the same, but there's nothing to like or cook. */
   preview?: boolean;
+  /** The screen below draws the video: this one is see-through. */
+  over?: boolean;
 }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -180,7 +183,7 @@ export function Player({
   return (
     <>
       <OnVideo>
-        <View className="flex-1 bg-background">
+        <View className={over ? 'flex-1' : 'flex-1 bg-background'}>
           {/* Tap the left fifth for the chapter before, the right fifth for the next one, and the
               middle to pause or play. */}
           <Pressable
@@ -207,11 +210,13 @@ export function Player({
               }
             }}
             className="absolute inset-0">
-            <Video
-              player={clip.player}
-              poster={recipe.media.poster}
-              drawn={Boolean(handed?.player)}
-            />
+            {over ? null : (
+              <Video
+                player={clip.player}
+                poster={recipe.media.poster}
+                drawn={Boolean(handed?.player)}
+              />
+            )}
           </Pressable>
           <View pointerEvents="none" className="absolute inset-x-0 top-[34%] items-center">
             <PlayBadge visible={!clip.playing && !gated && !clip.scrubbing} />

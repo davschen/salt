@@ -4,7 +4,16 @@ import { Fragment, useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { errorText, logEvent, useMe, useReports, useSettleReport, type Reported } from '@/data';
+import {
+  errorText,
+  logEvent,
+  useMe,
+  useReports,
+  useSettleReport,
+  useTakenDown,
+  type Reported,
+  type TakenDown,
+} from '@/data';
 import { timeAgo } from '@/lib/time';
 import { Button, Divider, Icon, Sheet, Text, Thumb, toast } from '@/ui';
 
@@ -21,6 +30,7 @@ export function ReportsScreen() {
   const router = useRouter();
   const owner = useMe((m) => m.owner);
   const { data: list, isLoading, isError, refetch } = useReports(owner);
+  const { data: down = [] } = useTakenDown(owner);
   const settle = useSettleReport();
   const [shown, setShown] = useState<Reported | null>(null);
   const [open, setOpen] = useState(false);
@@ -71,6 +81,33 @@ export function ReportsScreen() {
       ],
     );
   };
+  const askBack = (thing: TakenDown) => {
+    const { kind, id, by } = thing;
+    const person = kind === 'person';
+    Alert.alert(
+      person ? `Bring ${by.name} back?` : 'Put it back?',
+      person
+        ? 'Everything they posted shows again, they can post, and their subscribers are charged again.'
+        : 'Everyone can see it again.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: person ? 'Bring back' : 'Put it back',
+          onPress: () =>
+            settle.mutate(
+              { kind, id, action: 'restore' },
+              {
+                onSuccess: () => toast(person ? `${by.name} is back` : 'It’s back'),
+                onError: (e) => {
+                  logEvent('error', 'safety', `restore failed: ${errorText(e)}`);
+                  toast('That didn’t work. Check your connection and try again');
+                },
+              },
+            ),
+        },
+      ],
+    );
+  };
   const see = ({ kind, id, recipeId }: Reported) => {
     setOpen(false);
     router.push(kind === 'person' ? `/creator/${id}` : `/recipe/${recipeId}`);
@@ -99,13 +136,7 @@ export function ReportsScreen() {
                     setOpen(true);
                   }}
                   className="flex-row items-start gap-3.5 px-5 py-4">
-                  <View className="h-20 w-16 items-center justify-center overflow-hidden rounded-sm bg-secondary">
-                    {thing.kind === 'recipe' ? (
-                      <Thumb poster={thing.poster} />
-                    ) : (
-                      <Icon icon={thing.kind === 'comment' ? MessageCircle : User} />
-                    )}
-                  </View>
+                  <Picture thing={thing} />
                   <View className="flex-1 gap-1">
                     <Text variant="body-strong" numberOfLines={2}>
                       {titled(thing)}
@@ -126,6 +157,38 @@ export function ReportsScreen() {
             Nothing to look at. New reports show up here.
           </Text>
         )}
+        {down.length ? (
+          <>
+            {/* Under what's still open: what you've already decided. */}
+            <Divider />
+            <Text variant="label" tone="muted" className="px-5 pt-7 pb-1">
+              Taken down
+            </Text>
+            {down.map((thing, i) => (
+              <Fragment key={`${thing.kind}-${thing.id}`}>
+                {i ? <Divider strength="subtle" /> : null}
+                <View className="flex-row items-center gap-3.5 px-5 py-4">
+                  <Picture thing={thing} />
+                  <View className="flex-1 gap-1">
+                    <Text variant="body-strong" numberOfLines={2}>
+                      {titled(thing)}
+                    </Text>
+                    <Text variant="caption" tone="subtle">
+                      {`${madeBy(thing)} · ${thing.reports[0]?.reason ?? ''} · ${timeAgo(thing.settledAt)}`}
+                    </Text>
+                  </View>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    label={thing.kind === 'person' ? 'Bring back' : 'Put back'}
+                    accessibilityLabel={`${thing.kind === 'person' ? 'Bring back' : 'Put back'} ${titled(thing)}`}
+                    onPress={() => askBack(thing)}
+                  />
+                </View>
+              </Fragment>
+            ))}
+          </>
+        ) : null}
       </ScrollView>
 
       <Sheet open={open} onClose={() => setOpen(false)} label="Report" size="tall">
@@ -173,6 +236,19 @@ export function ReportsScreen() {
           </View>
         ) : null}
       </Sheet>
+    </View>
+  );
+}
+
+/** A recipe's still, or what kind of thing it is. */
+function Picture({ thing }: { thing: Reported }) {
+  return (
+    <View className="h-20 w-16 items-center justify-center overflow-hidden rounded-sm bg-secondary">
+      {thing.kind === 'recipe' ? (
+        <Thumb poster={thing.poster} />
+      ) : (
+        <Icon icon={thing.kind === 'comment' ? MessageCircle : User} />
+      )}
     </View>
   );
 }

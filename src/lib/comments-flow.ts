@@ -8,11 +8,13 @@ import { create } from 'zustand';
 export const useCommentsFlow = create<{
   recipeId: string | null;
   open: boolean;
-  show: (recipeId: string) => void;
+  /** A comment to point out: the reply a notification is about. */
+  commentId?: string;
+  show: (recipeId: string, commentId?: string) => void;
   close: () => void;
 }>()((set) => ({
   recipeId: null,
   open: false,
-  show: (recipeId) => set({ recipeId, open: true }),
+  show: (recipeId, commentId) => set({ recipeId, commentId, open: true }),
   close: () => set({ open: false }),
 }));

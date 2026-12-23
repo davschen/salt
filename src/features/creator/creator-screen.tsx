@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Lock, LockOpen } from 'lucide-react-native';
+import { Bell, BellOff, Lock, LockOpen } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,6 +7,7 @@ import { dateOf, linkedUntil, useCreator, useCreatorRecipes, useMe } from '@/dat
 import { useFollow } from '@/lib/follow-flow';
 import { loadMore, nearEnd } from '@/lib/more';
 import { barItem } from '@/lib/native-header';
+import { hearFrom } from '@/lib/quiet';
 import { BlockedNote, safetyItems } from '@/lib/safety-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
 import {
@@ -16,9 +17,11 @@ import {
   Divider,
   MediaTile,
   Menu,
+  type MenuItem,
   Skeleton,
   SkeletonGrid,
   Text,
+  toast,
 } from '@/ui';
 
 /**
@@ -75,11 +78,24 @@ export function CreatorScreen({
   // A paying Substack fan the creator imported: free here until the bridge ends.
   const bridge = subscribed ? null : linkedUntil(me, id);
 
+  const quiet = me.quiet.includes(id);
+  const hearItem: MenuItem = {
+    icon: quiet ? Bell : BellOff,
+    symbol: quiet ? 'bell' : 'bell.slash',
+    label: quiet ? 'Turn on notifications' : 'Turn off notifications',
+    onPress: () => {
+      void hearFrom(id, quiet);
+      toast(quiet ? `You’ll hear when ${creator.name} posts` : `Turned off for ${creator.name}`);
+    },
+  };
   const options = (
     <Menu
       variant="plain"
       label={`Options for ${creator.name}`}
-      items={safetyItems({ kind: 'person', id, who: creator }, guard)}
+      items={[
+        ...(following ? [hearItem] : []),
+        ...safetyItems({ kind: 'person', id, who: creator }, guard),
+      ]}
     />
   );
   return (

@@ -13,6 +13,7 @@ import { useCSSVariable, useUniwind } from 'uniwind';
 import { FollowFlow } from '@/features/creator';
 import { CalendarFlow } from '@/features/calendar';
 import { ContinueBar, CookAlarm, CookNotices } from '@/features/cook';
+import { NewsFlow } from '@/features/news';
 import { CommentsFlow } from '@/features/recipe';
 import { SafetyFlow } from '@/features/safety';
 import { DataProvider, reportCrash } from '@/data';
@@ -109,6 +110,11 @@ export default function RootLayout() {
               name="creator/[id]"
               options={{ ...header, title: '', fullScreenGestureEnabled: true }}
             />
+            <Stack.Screen name="notifications" options={{ ...header, title: 'NOTIFICATIONS' }} />
+            <Stack.Screen
+              name="notification-settings"
+              options={{ ...header, title: 'WHAT YOU GET' }}
+            />
             <Stack.Screen name="subscriptions" options={{ ...header, title: 'SUBSCRIPTIONS' }} />
             <Stack.Screen name="earnings" options={{ ...header, title: 'EARNINGS' }} />
             <Stack.Screen name="subscribers" options={{ ...header, title: 'YOUR SUBSCRIBERS' }} />
@@ -121,6 +127,7 @@ export default function RootLayout() {
           <CommentsFlow />
           <SafetyFlow />
           <FollowFlow />
+          <NewsFlow />
           <ContinueBar />
           <CookAlarm />
           <CookNotices />

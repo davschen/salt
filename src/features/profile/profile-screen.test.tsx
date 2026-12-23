@@ -155,6 +155,17 @@ describe('Profile', () => {
     expectAccessiblePressables();
   });
 
+  it('says so when payouts can’t be set up', async () => {
+    const { setUpPayouts } = useMe.getState();
+    await act(() =>
+      useMe.setState({ payoutsReady: false, setUpPayouts: () => Promise.reject(new Error('no')) }),
+    );
+    await renderRoutes(routes, '/earnings');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Set up payouts' }));
+    expect(await screen.findByText('Couldn’t reach Stripe. Try again.')).toBeOnTheScreen();
+    await act(() => useMe.setState({ setUpPayouts }));
+  });
+
   it('opens Earnings and offers payouts setup when not ready', async () => {
     await renderRoutes(routes);
     await fireEvent.press(await screen.findByRole('button', { name: /^Earnings and payouts/ }));

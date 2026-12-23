@@ -2,7 +2,7 @@ import { CalendarRange, CircleDollarSign, Gift } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { dateOf, today, useCreator, useMe } from '@/data';
+import { dateOf, errorText, logEvent, today, useCreator, useMe } from '@/data';
 import { foundingUntil, STANDARD_FEE, TRIALS, YEAR_IN_MONTHS } from '@/lib/pricing';
 import { Button, Segmented, Text } from '@/ui';
 
@@ -24,6 +24,7 @@ export function EarningsScreen() {
   const { data: mine } = useCreator(myId);
   const setSettings = useMe((m) => m.setSettings);
   const [busy, setBusy] = useState(false);
+  const [trouble, setTrouble] = useState('');
   const [pricing, setSettingsOpen] = useState(false);
   const price = mine?.price ?? 5;
   const trial = String(mine?.trialDays ?? 0);
@@ -92,17 +93,28 @@ export function EarningsScreen() {
             Payouts are set up.
           </Text>
         ) : (
-          <Button
-            label="Set up payouts"
-            size="lg"
-            loading={busy}
-            onPress={() => {
-              setBusy(true);
-              void setUpPayouts()
-                .catch(() => undefined)
-                .finally(() => setBusy(false));
-            }}
-          />
+          <View className="gap-2.5">
+            <Button
+              label="Set up payouts"
+              size="lg"
+              loading={busy}
+              onPress={() => {
+                setBusy(true);
+                setTrouble('');
+                void setUpPayouts()
+                  .catch((e) => {
+                    logEvent('error', 'payouts', `set up failed: ${errorText(e)}`);
+                    setTrouble('Couldn’t reach Stripe. Try again.');
+                  })
+                  .finally(() => setBusy(false));
+              }}
+            />
+            {trouble ? (
+              <Text variant="caption" tone="muted" className="text-center" role="alert">
+                {trouble}
+              </Text>
+            ) : null}
+          </View>
         )}
       </View>
       <PriceSheet open={pricing} onClose={() => setSettingsOpen(false)} price={price} />
