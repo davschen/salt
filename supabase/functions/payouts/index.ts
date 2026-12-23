@@ -11,6 +11,15 @@ import { withSupabase } from 'npm:@supabase/server';
 import { missingFrom } from '../_shared/payout-needs.ts';
 import { backUrl, billing, json, stripe } from '../_shared/stripe.ts';
 
+/** salt's publishable key, if it goes with the secret one: both for the sandbox, or both live. */
+function publishable(): string | null {
+  const key = (Deno.env.get('STRIPE_PUBLISHABLE_KEY') ?? '').trim();
+  const mode = Deno.env.get('STRIPE_SECRET_KEY')?.split('_')[1];
+  if (key.startsWith(`pk_${mode}_`)) return key;
+  console.error('payouts: STRIPE_PUBLISHABLE_KEY', key ? 'isn’t for the same mode' : 'is missing');
+  return null;
+}
+
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
     if (!stripe) return json({ error: 'Payments are not set up yet' }, 503);
@@ -68,7 +77,7 @@ export default {
 
       const { returnUrl, embed } = await req.json().catch(() => ({}));
       if (embed) {
-        const key = Deno.env.get('STRIPE_PUBLISHABLE_KEY') ?? null;
+        const key = publishable();
         if (!key) return json({ ready, secret: null, key });
         const session = await stripe.accountSessions.create({
           account,

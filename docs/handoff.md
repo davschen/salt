@@ -69,7 +69,7 @@ Native iPhone screenshots via `[shots]` commits.
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
 - Try (frontend): notifications. The bell on Home, Tell me after following someone, and Reply on a comment. A real one needs someone else: ask a friend to follow, post or reply.
-- Try (frontend), once their sandbox account is unlinked (backend, small fixes): Set up payouts inside salt, with Stripe's test details.
+- Try (frontend; unlinked 2026-12-23): Set up payouts inside salt, with Stripe's test details.
 - Try (frontend): hold a video in the player: the middle, each side, then swipe right after. And Monthly price in Earnings.
 - Try (frontend): watch a step, Adjust when step starts, and let go near a cut: it lands on it.
 - Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll slowly and watch the title go into the header.
@@ -92,6 +92,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-23 (Claude, backend): The owner's sandbox payout account is unlinked (it was `acct_1UpwkpRpdozs9dtz`), so Stripe's sign-up inside salt shows. Not tried before them: a test sign-in on the live project was refused, so `payouts` only checks that the publishable key goes with the secret one, and Stripe's page opens if it doesn't. If the sign-up fails: `client_logs`, area `payouts`, and the function's log.
 - 2026-12-23 (Claude, backend): **A food that's only used again isn't listed again.** Each ingredient in the split's answer says which earlier step lists it (`before`) and whether more is added (`more`); the code drops repeats that aren't more, and any that don't say (`_shared/same-food.ts` tells "chopped herbs" are the herbs). The rule is `AGAIN` in `rules.ts`; splitting a step keeps to it too. In 28 test splits every repeat was judged right by eye. **Videos up to 10 minutes** on the server too (`_shared/longest.ts`; `attach`, `hear`, `look`, `split-video`). `payouts` says what's `missing`.
 - 2026-12-23 (Claude, planner): The owner approved on their phone: swiping back to the previous video, the step words over a playing video, the bounce and dragging the preview back, the page behind the keyboard, and a posted video showing at once. Holding a video too, except that the play icon flashes.
 - 2026-12-23 (Claude, planner): Daily limits lowered to 20 videos a person, at worst about $7 a day (the owner said yes; migration `lower_limits`, `docs/limits.md`). Uploads stay at 60: a draft opened again uploads again.
