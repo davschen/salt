@@ -7,22 +7,21 @@
       at log (src/data/log.ts:19:11)
           at Generator.throw (<anonymous>)
 
-PASS src/features/create/upload-status.test.tsx
 PASS src/data/timing-read.test.ts
+PASS supabase/functions/_shared/substack.test.ts
 PASS src/features/create/read-frames.test.ts
   ● Console
 
     console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":30,"quickMs":2,"encodeMs":0,"ms":2,"kilobytes":0}
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":30,"quickMs":3,"encodeMs":1,"ms":3,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"quickMs":1,"encodeMs":1,"ms":1,"kilobytes":0}
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"quickMs":2,"encodeMs":3,"ms":4,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
-PASS supabase/functions/_shared/substack.test.ts
 FAIL src/data/tighten.test.ts
   ● goes to the pause before the sentence in one long take, and leaves the rest
 
@@ -52,7 +51,6 @@ FAIL src/data/tighten.test.ts
       at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
 
 PASS src/ui/primitives/sheet.test.tsx
-PASS src/features/create/read-sound.test.ts
 PASS src/data/calendar.test.ts
   ● Console
 
@@ -61,12 +59,13 @@ PASS src/data/calendar.test.ts
 
       at node_modules/react/cjs/react.development.js:911:21
 
+PASS src/features/create/read-sound.test.ts
 PASS src/lib/pricing.test.ts
 PASS supabase/functions/_shared/pricing.test.ts
 PASS src/data/linked.test.ts
 PASS src/ui/haptics.test.ts
-PASS src/features/create/use-video-library.test.ts
 PASS src/data/trail.test.ts
+PASS src/features/create/use-video-library.test.ts
 PASS src/data/recipes.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/ui/optical.test.ts
@@ -74,7 +73,7 @@ PASS src/lib/time.test.ts
 PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/preview.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
-PASS src/data/pending.test.ts (5.169 s)
+PASS src/data/pending.test.ts (5.256 s)
   ● Console
 
     console.log
@@ -148,9 +147,10 @@ FAIL src/data/split-video.test.ts
     The amounts the creator wrote. If they plainly say a different one in the voiceover (not rounding, or another unit for the same), say so in a \"differs\" line.
     1. 300 g flour·
     The lines of your answer, in this order:
-    1. {\"type\":\"recipe\",\"title\": the dish in a few words, \"description\": the dish in one short sentence, as its cook would introduce it}
-    2. One line for each step, in order: {\"type\":\"step\",\"step\": its number, \"start\": seconds, \"line\": number of the voiceover line that gives its instruction, or null if none does, \"sure\": false if you had to guess where it starts, else true}
-    3. Only if there are any, last: {\"type\":\"differs\",\"number\": number of the amount, \"qty\": number, \"unit\": string}"
+    1. {\"type\":\"voice\", \"text\": what the voiceover does, in a few words, \"instructs\": true if it tells the viewer how to make this very dish, false if it's a story, general tips, praise, about something else, or nonsense}
+    2. {\"type\":\"recipe\",\"title\": the dish in a few words, \"description\": the dish in one short sentence, as its cook would introduce it}
+    3. One line for each step, in order: {\"type\":\"step\",\"step\": its number, \"start\": seconds, \"line\": number of the voiceover line that gives its instruction, or null if none does, \"sure\": false if you had to guess where it starts, else true}
+    4. Only if there are any, last: {\"type\":\"differs\",\"number\": number of the amount, \"qty\": number, \"unit\": string}"
 
     [0m [90m 121 |[39m     [36mconst[39m answer [33m=[39m [step([35m1[39m[33m,[39m [35m3[39m[33m,[39m [32m''[39m)[33m,[39m step([35m2[39m[33m,[39m [35m20[39m[33m,[39m [32m''[39m)][33m;[39m
      [90m 122 |[39m     [36mconst[39m heard [33m=[39m [36mawait[39m split({ written[33m,[39m cues }[33m,[39m [[33m...[39manswer[33m,[39m differs([35m250[39m)])[33m;[39m
@@ -196,5 +196,5 @@ FAIL src/data/tighten.test.ts
 Test Suites: 2 failed, 62 passed, 64 total
 Tests:       2 failed, 681 passed, 683 total
 Snapshots:   0 total
-Time:        34.376 s
+Time:        48.552 s
 Ran all test suites.
