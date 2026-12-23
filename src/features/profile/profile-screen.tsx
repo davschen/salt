@@ -31,6 +31,7 @@ import { goToGallery } from '@/lib/tab-motion';
 import { useAppearance } from '@/lib/appearance';
 import { useTabBarClearance } from '@/lib/layout';
 import { deleteDraftsOf, draftScreen, useDrafts } from '@/lib/drafts';
+import { loadMore } from '@/lib/more';
 import { foundingUntil } from '@/lib/pricing';
 import {
   Avatar,
@@ -78,7 +79,8 @@ export function ProfileScreen() {
   const signOut = useMe((m) => m.signOut);
   const deleteAccount = useMe((m) => m.deleteAccount);
   const setPhoto = useMe((m) => m.setPhoto);
-  const { data: recipes = [] } = useCreatorRecipes(myId);
+  const posted = useCreatorRecipes(myId);
+  const { data: recipes = [], total } = posted;
   const { data: mine } = useCreator(myId);
   // Kept on this phone, ahead of what you've published.
   const saved = useDrafts((s) => s.drafts);
@@ -170,7 +172,7 @@ export function ProfileScreen() {
             ) : null}
           </View>
           <View className="flex-row self-stretch">
-            <Stat value={String(recipes.length)} label="Recipes" />
+            <Stat value={String(total)} label="Recipes" />
             <Stat value={String(mine?.subscribers ?? 0)} label="Subscribers" divided />
             <Stat value={earned} label="This month" divided />
           </View>
@@ -180,7 +182,7 @@ export function ProfileScreen() {
         <View className="flex-row items-baseline justify-between px-5 pt-5 pb-3">
           <Text variant="label">Your recipes</Text>
           <Text variant="caption" tone="subtle">
-            {recipes.length} {recipes.length === 1 ? 'recipe' : 'recipes'}
+            {total} {total === 1 ? 'recipe' : 'recipes'}
             {drafts.length ? ` · ${drafts.length} ${drafts.length === 1 ? 'draft' : 'drafts'}` : ''}
           </Text>
         </View>
@@ -209,6 +211,17 @@ export function ProfileScreen() {
             />
           ))}
         </View>
+        {/* Not by itself, as elsewhere: your account is under them. */}
+        {posted.hasNextPage ? (
+          <Button
+            label="Show more"
+            size="sm"
+            variant="secondary"
+            loading={posted.isFetchingNextPage}
+            className="mt-4 self-center"
+            onPress={loadMore(posted)}
+          />
+        ) : null}
 
         <Section title="Account">
           <SettingsRow

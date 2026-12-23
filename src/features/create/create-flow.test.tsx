@@ -530,16 +530,25 @@ describe('Checking the recipe', () => {
     expect(screen.queryByText(/you say/)).toBeNull();
   });
 
-  it('reads a timer from a step’s words, asks what they leave out, and lets you change it', async () => {
+  it('shows no timer, and asks nothing, when the words give no wait', async () => {
+    jest
+      .spyOn(source, 'readTiming')
+      .mockResolvedValue([
+        { label: 'Dough', verb: 'Fold', handsOn: 0, needs: [], rounds: [{ wait: 0 }, { wait: 0 }] },
+      ]);
+    await open({ intro: false, steps: cut([0], ['Fold twice.']) });
+    await waitFor(() => expect(stepAt(0).timing).not.toBeNull(), { timeout: 4000 });
+    expect(screen.queryByText(/How long/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /timer/ })).toBeNull();
+  });
+
+  it('reads a timer from a step’s words, and lets you change it', async () => {
     await open({
       intro: false,
       steps: cut([0], ['Stretch and fold once every 45 minutes, repeat 4 times']),
     });
-    expect(
-      await screen.findByText('How long after the last fold?', {}, { timeout: 4000 }),
-    ).toBeOnTheScreen();
-    await press('1 h');
-    expect(stepAt(0).timing).toMatchObject({ mine: true });
+    await screen.findByRole('button', { name: /^Step 1 timer/ }, { timeout: 4000 });
+    expect(screen.queryByText(/How long/)).toBeNull();
     await press(/^Step 1 timer/);
     await press('No timer for this step');
     await press('Tap again to remove the timer');

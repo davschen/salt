@@ -88,13 +88,18 @@ export function CutStrip({
                 const [left, wide] = [(i * width) / count, width / count];
                 // The pictures stay where they are; the pieces show their part of them.
                 if (left > piece.right || left + wide < piece.left) return null;
-                const uri = pictureAt(t);
+                const picture = pictureAt(t);
                 return (
                   <View
                     key={t}
                     className="absolute top-0 bottom-0"
                     style={{ left: left - piece.left, width: wide }}>
-                    <Thumb poster={uri} cacheKey={uri?.slice(-60)} iconSize={16} />
+                    <Thumb
+                      poster={picture?.uri}
+                      cacheKey={picture?.name}
+                      keep={false}
+                      iconSize={16}
+                    />
                   </View>
                 );
               })}

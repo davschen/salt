@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dateOf, linkedUntil, useCreator, useCreatorRecipes, useMe } from '@/data';
 import { useFollow } from '@/lib/follow-flow';
+import { loadMore, nearEnd } from '@/lib/more';
 import { useSignedIn } from '@/lib/use-signed-in';
 import { Avatar, Badge, Button, Divider, MediaTile, Skeleton, SkeletonGrid, Text } from '@/ui';
 
@@ -29,7 +30,8 @@ export function CreatorScreen({
   const follow = useFollow();
   const me = useMe();
   const { data: creator } = useCreator(id);
-  const { data: loaded } = useCreatorRecipes(id);
+  const posted = useCreatorRecipes(id);
+  const { data: loaded, total } = posted;
   const recipes = loaded ?? [];
 
   if (!creator) {
@@ -61,6 +63,8 @@ export function CreatorScreen({
   return (
     <ScrollView
       className="bg-background"
+      onScroll={nearEnd(loadMore(posted))}
+      scrollEventThrottle={100}
       contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
       {/* Centred, on two spacing values: 20 between groups (avatar, who they are, actions,
           and below), 8 inside a group (name, bio, counts). */}
@@ -76,7 +80,7 @@ export function CreatorScreen({
             </Text>
           ) : null}
           <Text variant="caption" tone="subtle" className="text-center">
-            {`${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'} · ${creator.subscribers} subscribers`}
+            {`${total} ${total === 1 ? 'recipe' : 'recipes'} · ${creator.subscribers} subscribers`}
           </Text>
         </View>
 

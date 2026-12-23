@@ -4,6 +4,7 @@ import { Animated, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import { useFeed, usePrefetchCreator, useRecipe, type Recipe } from '@/data';
+import { loadMore } from '@/lib/more';
 import { useNowPlaying } from '@/lib/now-playing';
 import { OnVideo } from '@/ui';
 
@@ -26,7 +27,8 @@ export function sidewaysSwipe(translationX: number, velocityX: number): 'back' |
 export function RecipeFeed() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: recipe } = useRecipe(id);
-  const { data: feed } = useFeed();
+  const home = useFeed();
+  const { data: feed } = home;
   const router = useRouter();
   const setCreator = useNowPlaying((s) => s.setCreator);
   const creatorId = useNowPlaying((s) => s.creatorId);
@@ -158,6 +160,7 @@ export function RecipeFeed() {
               still={scrubbing}
               onPage={(i) => {
                 setIndex(i);
+                if (i > list.length - 5) loadMore(home)();
                 const creator = list[i]?.creator.id;
                 if (creator) {
                   setCreator(creator);

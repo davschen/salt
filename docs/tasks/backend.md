@@ -13,6 +13,10 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **(From the frontend, 2026-12-23) Does a creator have paid recipes?** Their page and the follow drawer offer Subscribe if
+  any loaded recipe is paid, and now only 20 load at first. Please add `hasPaid` to `Creator`, and use it in `creator-screen.tsx`
+  and `follow-flow.tsx` (a line each).
+- **(From the frontend) `Media.hue`** isn't used by any screen any more; drop it when convenient.
 - **Waits come from the recipe or the video, or not at all** (owner, 2026-12-23). `timing` reads only the steps' own words
   today, so a time that was pasted or said but didn't make it into the step is lost, and the app then asked for it. Give it
   the pasted recipe and what Salt heard and saw, and take the time from there. If nobody gave one, leave that wait out,

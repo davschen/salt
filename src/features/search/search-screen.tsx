@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import { useSearch } from '@/data';
+import { loadMore, nearEnd } from '@/lib/more';
 import { Avatar, Divider, Text, Thumb } from '@/ui';
 
 /**
@@ -15,7 +16,8 @@ export function SearchScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
-  const { data, isLoading } = useSearch(query);
+  const found = useSearch(query);
+  const { data, isLoading } = found;
   const text = useCSSVariable('--color-text') as string;
 
   const recipes = data?.recipes ?? [];
@@ -40,6 +42,8 @@ export function SearchScreen() {
       />
 
       <ScrollView
+        onScroll={nearEnd(loadMore(found))}
+        scrollEventThrottle={100}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>

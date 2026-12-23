@@ -11,6 +11,7 @@ import { useDraft } from './draft-store';
 import { AddIngredient, IngredientRow, type Reveal } from './ingredient-row';
 import { Said } from './said';
 import { StepTimer } from './step-timer';
+import type { Picture } from './use-pictures';
 
 /**
  * A step to check: tap its picture to watch it, its words, timer or an ingredient to change them.
@@ -36,7 +37,7 @@ export function OverviewStep({
   /** Its neighbours in the video. */
   before?: Chapter;
   after?: Chapter;
-  picture: string | undefined;
+  picture: Picture | undefined;
   /** Not while Salt is still finding steps: what's next to it isn't settled. */
   editable: boolean;
   /** The ingredient being changed, by its place in the step's list. */
@@ -102,11 +103,11 @@ export function OverviewStep({
           onOpen(false);
         }}>
         <StepPicture>
-          <Thumb poster={picture} cacheKey={picture?.slice(-60)} />
+          <Thumb poster={picture?.uri} cacheKey={picture?.name} keep={false} />
           {/* Light on a picture, dark on the box that's there without one. */}
           <Scope>
             <View className="absolute right-1 bottom-1 h-6 w-6 items-center justify-center">
-              <Icon icon={Play} size={16} filled />
+              <Icon icon={Play} size={16} filled shadow={Boolean(picture)} />
             </View>
           </Scope>
         </StepPicture>

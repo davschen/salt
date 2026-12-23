@@ -77,14 +77,3 @@ export function describeTiming({ verb, rounds }: Timing): string {
   if (last && last !== between) parts.push(`then ${duration(last)}`);
   return parts.join(', ');
 }
-
-/** What the captions didn't say about a step's waits, as a question; null when nothing. */
-export function askWait({ verb, rounds }: Timing): string | null {
-  const unknown = rounds.filter((r) => !r.wait).length;
-  if (!unknown) return null;
-  const did = verb.toLowerCase();
-  if (rounds.length === 1) return `How long to wait after the ${did}?`;
-  return unknown === 1 && !rounds[rounds.length - 1].wait
-    ? `How long after the last ${did}?`
-    : `How long after each ${did}?`;
-}

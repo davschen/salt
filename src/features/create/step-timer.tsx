@@ -6,11 +6,10 @@ import { useCSSVariable } from 'uniwind';
 import { readTiming, type Timing } from '@/data';
 import type { Chapter } from '@/lib/chapters';
 import { wordsOf, type Step } from '@/lib/steps';
-import { askWait, describeTiming, duration, parseDuration, repeats } from '@/lib/timing';
+import { describeTiming, duration, parseDuration, repeats } from '@/lib/timing';
 import { Button, ConfirmButton, Divider, haptic, Icon, IconButton, Sheet, Text } from '@/ui';
 
 import { useDraft } from './draft-store';
-import { Chips } from './ingredient-row';
 
 /** How long after your last change the steps' timing is read again. */
 const SETTLED = 900;
@@ -39,16 +38,15 @@ export function useTimings(list: Chapter[], ready: boolean) {
 }
 
 /**
- * The timer cook mode will offer for a step, read from its words. Tap it to change it; what the
- * words leave out is asked right there. Publishing never waits for any of this.
+ * The timer cook mode will offer for a step, read from its words. Tap it to change it.
+ * Publishing never waits for any of this.
  */
 export function StepTimer({ step, name }: { step: Step; name: string }) {
   const setTiming = useDraft((d) => d.setTiming);
   const [editing, setEditing] = useState(false);
   const t = step.timing?.timing;
-  if (!t?.rounds.length) return null;
-  // Answered "No wait": nothing left to ask.
-  const question = step.timing?.mine ? null : askWait(t);
+  // A wait nobody gave isn't there, and isn't asked about.
+  if (!t?.rounds.some((r) => r.wait)) return null;
   return (
     <>
       <Pressable
@@ -60,28 +58,6 @@ export function StepTimer({ step, name }: { step: Step; name: string }) {
         <Icon icon={Timer} size={16} tone="muted" />
         <Text variant="label">{describeTiming(t)}</Text>
       </Pressable>
-      {question ? (
-        <View className="gap-2 pb-2.5">
-          <Text variant="label">{question}</Text>
-          <Chips>
-            {[...new Set([t.rounds[0].wait || 1800, 3600, 0])].map((wait) => (
-              <Button
-                key={wait}
-                size="sm"
-                variant="secondary"
-                label={wait ? duration(wait) : 'No wait'}
-                onPress={() =>
-                  setTiming(step.id, {
-                    ...t,
-                    rounds: t.rounds.map((r) => (r.wait ? r : { wait })),
-                  })
-                }
-              />
-            ))}
-            <Button size="sm" variant="secondary" label="Other" onPress={() => setEditing(true)} />
-          </Chips>
-        </View>
-      ) : null}
       <Sheet open={editing} onClose={() => setEditing(false)} label="Edit timer">
         <Form
           name={name}

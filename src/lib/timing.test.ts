@@ -2,7 +2,7 @@
 import type { Chapter, Timing } from '@/data';
 import { SAMPLE_RECIPES } from '@/data/sample';
 
-import { askWait, describeTiming, duration, parseDuration, totalTime } from './timing';
+import { describeTiming, duration, parseDuration, totalTime } from './timing';
 
 const step = (timing?: Partial<Timing>): Chapter => ({
   start: 0,
@@ -60,14 +60,13 @@ describe('a step’s timing in words', () => {
     rounds: waits.map((w) => ({ wait: w * 60 })),
   });
   it.each([
-    [fold(45, 45, 45, 45), 'Fold, rest 45 min, 4 times', null],
-    [fold(45, 45, 45, 60), 'Fold, rest 45 min, 4 times, then 1 h', null],
-    [fold(45, 45, 45, 0), 'Fold, rest 45 min, 4 times', 'How long after the last fold?'],
-    [fold(0, 0), 'Fold, 2 times', 'How long after each fold?'],
-    [{ ...fold(25), verb: 'Bake' }, 'Bake, then wait 25 min', null],
-    [{ ...fold(0), verb: 'Bake' }, 'Bake', 'How long to wait after the bake?'],
-  ])('%#', (timing, words, question) => {
+    [fold(45, 45, 45, 45), 'Fold, rest 45 min, 4 times'],
+    [fold(45, 45, 45, 60), 'Fold, rest 45 min, 4 times, then 1 h'],
+    [fold(45, 45, 45, 0), 'Fold, rest 45 min, 4 times'],
+    [fold(0, 0), 'Fold, 2 times'],
+    [{ ...fold(25), verb: 'Bake' }, 'Bake, then wait 25 min'],
+    [{ ...fold(0), verb: 'Bake' }, 'Bake'],
+  ])('%#', (timing, words) => {
     expect(describeTiming(timing)).toBe(words);
-    expect(askWait(timing)).toBe(question);
   });
 });
