@@ -1,0 +1,99 @@
+search "English Final" USDA 0
+search "English Rd3" 8
+search USDAgov "Food Demo" 5
+search USDAgov recipe 0
+search "Serious Eats" 2
+search "Food Lab" 2
+search recipe cook English 34
+search "in this video" recipe 12
+search "easy recipe" 2
+search "how to cook" 16
+84 to listen to
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[0;93m2026-12-23 15:36:49.645777968 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+no   0 89 en 0 0 20160701-AMS-LSC-9000-Blueberry Caprese Salad.webm
+no   1 71 en 0 0 20160708-AMS-LSC-9000-Farmers Market-Food Demo-Raspberry Salsa.webm
+no   2 131 en 0 0 20160715-AMS-LSC-9001-Farmers Market-Food Demo-Watermelon Salad.webm
+no   3 110 en 0 0 20160805-AMS-LSC-9000-Farmers Market-Food Demo-Roasted Eggplant Dip.webm
+no   4 126 en 0 0 20160923-AMS-LSC-9001 (Food Demo-Sweet Potato).webm
+no   5 111 en 0 0 24 Karat Detox Diet Smoothie. A Martha Stewart blender recipe..webm
+skip 6 A Kid's Guide to Making Sunspot Cookies.webm CalledProcessError(234, ['ffmpeg', '-v', 'error', '-y', '-i', '/tmp/v6', '-vn', '-ac', '1', '-ar', '16000', '/tmp/v6.wav'])
+no   7 112 en 0 0 Baked Carrots 3-5 English Rd3 (52198320854).webm
+no   8 112 en 0 0 Baked Carrots 6-18 English Rd3 (52198317389).webm
+no   9 95 en 0 0 Baked Tilapia 3-5 English Final (52197043752).webm
+no   10 93 en 0 0 Baked Tilapia 6-18 English Final (52198312039).webm
+no   11 164 en 0 0 Baked Tofu Ages 3-5 English Final (52198056323).webm
+no   12 152 en 0 0 Baked Tofu Ages 6-18 English Final (52198305149).webm
+no   13 137 en 0 0 Blueberry Energy Boost Smoothie. A Daphne Oz Smoothie Recipe.webm
+no   14 122 en 0 0 Cake Pops.webmhd.webm
+no   15 78 en 0 0 Carrot Mango Mimosas by the famous Bobby Flay..webm
+skip 16 Chicken Milanese Parmesan 2019.webm CalledProcessError(234, ['ffmpeg', '-v', 'error', '-y', '-i', '/tmp/v16', '-vn', '-ac', '1', '-ar', '16000', '/tmp/v16.wav'])
+no   17 163 en 0 0 Chocolate Chip Mint Smoothie. A Daphne Oz Chocolate Smoothie Recipe.webm
+no   18 75 en 0 0 Chocolate Vanilla Bean Smoothie.webm
+no   19 99 en 0 0 Coconut Avocado Cacao Smoothie.webm
+KEEP 20 199 en 148 13 Comfort Filipino Food Jamby Roi Martin.webm
+no   21 147 en 0 0 Creation of a Papa Murphy’s Pizza.webm
+no   22 123 en 0 0 Curry Chicken.webmhd.webm
+KEEP 23 126 en 60 6 Day 5 Cheese cake.webm
+no   24 100 en 0 0 Doctor Oz Belly Busting Blender Soup - Dr. Oz Soup Recipe.webm
+no   25 130 en 0 0 Doctor Oz Chocolate Covered Blueberry Green Smoothie Recipe - A Dr. Oz Green Smoothie Reci
+no   26 96 en 0 0 Drinking Chocolate.webm
+skip 27 Easy Berry Cake with Lemon Whipped Cream.webm CalledProcessError(234, ['ffmpeg', '-v', 'error', '-y', '-i', '/tmp/v27', '-vn', '-ac', '1', '-ar', '16000', '/tmp/v27.wav'])
+no   28 231 en 0 0 Easy PORK GINILING — How to cook easy delicious Filipino style pork picadillo - ULAMPINOY.
+KEEP 29 150 en 171 12 Family Mealtime Makeover.webm
+no   30 122 en 0 0 Fruit Salad.webmhd.webm
+KEEP 31 147 en 117 14 Goat Chops Recipe Grill Pan - How To Cook Goat Chops Recipe.webm
+no   32 153 en 0 0 Grape Spritzer "Mocktail" (20160909-AMS-LSC-9001).webm
+no   33 94 en 0 0 Green Juice Smoothie Detox Recipe. A Gwyneth Paltrow blender recipe..webm
+KEEP 34 58 en 168 6 Guy Kawasaki's Famous Teriyaki Sauce.webm
+no   35 196 en 0 0 How To Cook Eggplant In Oven - The Best Stuffed Eggplant.webm
+no   36 83 en 0 0 How To Make Macaroni and Cheese.webm
+no   37 297 ms 179 12 How To Make Steamed Fish With Fermented Soy Beans Lace Zhang.webm
+no   38 151 en 157 3 How to Make Hoshigaki Dried Persimmons Keith Lord.webm
+no   39 139 en 0 0 How to Make Kombucha - Kombucha Recipe - Healthy Probiotic Drink.webm
+no   40 132 ja 2 0 How to cook Poffertjes for fast Money..webm
+KEEP 41 230 en 158 14 Indian Food with a Twist Aarti Sanghavi.webm
+KEEP 42 153 en 112 7 Lao Gan Ma THE BEST - Spicy Pork Noodle Warms Your Winter - 上海辣肉面.webm
+KEEP 43 222 en 188 10 Making Shio Koji Michael Vera 2021.webm
+KEEP 44 85 en 121 18 Maldivian Healthy Eggplant Curry - Maldives Recipes.webm
+KEEP 45 131 en 132 13 Maldivian Mango Curry Recipe - Traditional Food of the Maldives.webm
+KEEP 46 86 en 126 14 Maldivian Plantain Curry Recipe - Food from the Maldives.webm
+KEEP 47 217 en 148 13 Miracle Noodles (shirataki noodles)- How To Cook Them.webm
+KEEP 48 89 en 175 11 More DELICIOUS than BACON - How to cook PORK JOWL.webm
+skip 49 Mrs. Claus' WinterFest Sugar Cookie Recipe.webm CalledProcessError(234, ['ffmpeg', '-v', 'error', '-y', '-i', '/tmp/v49', '-vn', '-ac', '1', '-ar', '16000', '/tmp/v49.wav'])
+no   50 135 en 0 0 Oatmeal Smoothie.webm
+no   51 149 en 0 0 Omurice making, -Jul. 2012 a.ogv
+KEEP 52 270 en 194 17 Pan-fried Squashed Potatoes with Sunny Side Up Egg.webm
+no   53 68 en 0 0 Peach Yogurt Smoothie Ages 3-5 English Rd3 (52198044013).webm
+no   54 68 en 0 0 Peach Yogurt Smoothie Ages 6-18 English Rd3 (52197024312).webm
+KEEP 55 269 en 124 7 Pork Tenderloin 5 Ways Ami Cisneros.webm
+no   56 66 en 4 0 PortoBay Christmas Tips -- King Cake "Bolo-Rei" Recipe.webm
+no   57 165 en 0 0 Pumpkin Curry Soup (20161021-AMS-LSC-9001).webm
+no   58 116 en 0 0 Ravioli ricotta e spinaci.webm
+no   59 160 en 145 3 Sacred Harp Dinner on the Grounds.webm
+KEEP 60 96 en 106 11 Scrambled eggs with mushrooms and cheese.webm
+no   61 248 en 107 1 See How Vegan Ice Cream is Made!.webm
+no   62 84 en 142 2 Sous vide overview by Nomiku with VO.webm
+no   63 90 en 132 4 Southern Indian Curry featuring Oklahoma Beef Sirloin.webm
+no   64 88 en 0 0 Sweet Dreams Night time Smoothie Blender Recipe. Daphne Oz BedTime Smoothie.webm
+no   65 105 en 0 0 Thai street food - Siumai, How to Make Cantonese Dim Sum style Siu Mai.webm
+KEEP 66 153 en 199 9 The Food Lab - How To Make 1-Minute Hollandaise.webm
+KEEP 67 70 en 178 5 The Ultimate Dry Aging Project- 15-Day Dry Aged Pork Rack.webm
+KEEP 68 268 en 133 16 US Coast Guard Demonstrate Advanced Culinary Techniques 2026.webm
+no   69 179 en 161 2 Vegan Pastry - Voted Best Croissant in Miami.webm
+no   70 71 en 0 0 Watermelon Mint Agua Fresca Smoothie Recipe. A Bobby Flay Blender Recipe.webm
+KEEP 71 87 en 124 14 Easy Maldivian Dessert Recipe - Maldives Traditional Food.webm
+[opus @ 0x5636571217c0] Error parsing Opus packet header.
+KEEP 72 60 en 217 9 Knife Skills- Slicing Steak For Stir Fry.webm
+no   73 308 en 138 2 The Gladiator Diet How Vegetarian Athletes Stack Up.webm
+no   74 73 en 0 0 Cheesy Bean Tostadas Ages 3-5 English Rd3 (52197030897).webm
+skip 75 Sohan سوهان • Traditional Candy at Fatima Masumeh Shrine • Q CalledProcessError(234, ['ffmpeg', '-v', 'error', '-y', '-i', '/tmp/v75', '-vn', '-ac', '1', '-ar', '16000', '/tmp/v75.wav'])
+KEEP 76 269 en 119 19 The Best Way Of Making The Ultimate Grilled Cheese Sandwich.webm
+no   77 178 zh 17 0 厨师长教你川菜麻婆豆腐的正宗做法.webm
+no   78 94 en 0 0 20160722-AMS-LSC-9000 (Farmers Market-Food Demo-Spanish Tomato Salad).webm
+no   79 75 en 0 0 Cheesy Bean Tostadas Ages 6-18 English Rd3 (52198046138).webm
+KEEP 80 268 en 174 19 How To Make Perfect Kenyan Beef Kebabs-- Beef Kebab Recipe- Restaurant Style Kenyan Kebab.
+no   81 114 en 0 0 Zucchini Chips Ages 3-5 English Rd3 (52197009487).webm
+KEEP 82 218 en 149 6 How to make a natural Hair Growth Serum for thicker, fuller hair.webm
+no   83 114 en 0 0 Zucchini Chips Ages 6-18 English Rd3 (52198008611).webm
+24 kept
