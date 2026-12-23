@@ -43,6 +43,8 @@ export async function exactly(frames: SmallFrame[], at: Look): Promise<number[]>
 const known = new Map<string, Promise<number[] | null>>();
 
 function cutsOf(uri: string, seen: SmallFrame[]): Promise<number[] | null> {
+  // A posted recipe's video streams, and pictures can't be read from a stream.
+  if (uri.startsWith('http')) return Promise.resolve(null);
   const key = `${uri} ${seen.length}`;
   const already = known.get(key);
   if (already) return already;
