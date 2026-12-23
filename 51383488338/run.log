@@ -1,0 +1,8 @@
+list only   before  right step 310/450 69% | divided right 0/25 | ms 0, slowest 0
+list only   now     right step 446/450 99% | divided right 24/25 | ms 897, slowest 1612
+full recipe before  right step 165/170 97% | divided right 15/20 | ms 0, slowest 0
+full recipe now     right step 170/170 100% | divided right 16/20 | ms 816, slowest 1010
+butter seen twice (on screen only), now: butter: 2,4,5 not 2,4 (1); butter: amounts 2,1 not 4,2 (1)
+two sugars, two peppers, oil three times, now: caster: 1,2 not 2 (3)
+butter divided in words (own steps), now: butter: amounts 0.75,1.25 not 2,4 (3)
+used three times (own steps), now: cheddar: amounts 100,100,100 not 200,100,100 (1)
