@@ -30,14 +30,17 @@ const listOf = (text: string): Ingredient[] =>
 async function read(raw: string) {
   const reader = recipeReader(raw);
   const steps: Step[] = [];
+  let raws = '';
   let leftover: Ingredient[] = [];
   for await (const said of streamLines({
     ...{ system: PROMPT, parts: [wrap(raw)], maxTokens: 6000, timeout: 60_000 },
   })) {
+    raws += said;
     const l = reader.line(said);
     if (l?.type === 'step') steps.push({ text: l.text, ingredients: l.ingredients });
     if (l?.type === 'leftover') leftover = l.ingredients;
   }
+  if (!steps.length && !leftover.length) console.log('RAW', raws.slice(0, 500));
   return { steps, leftover };
 }
 
