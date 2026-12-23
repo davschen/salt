@@ -63,7 +63,13 @@ export default {
         .flatMap((s) => seenFrom(s) ?? []);
       const ingredients = cleanList(split.ingredients, null, true);
       const halves = await splitWords(
-        { ...{ frames, cues, seen, from, at, to, ingredients }, text: words(split.text) },
+        {
+          ...{ frames, cues, seen, from, at, to, ingredients, text: words(split.text) },
+          before: list(split.before)
+            .slice(0, 100)
+            .map((n) => words(n).slice(0, 80))
+            .filter(Boolean),
+        },
         askAI,
       );
       console.log('split', frames.length, 'frames', Boolean(halves), Date.now() - began);

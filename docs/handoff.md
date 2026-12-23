@@ -92,6 +92,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-23 (Claude, backend): **A food that's only used again isn't listed again.** Each ingredient in the split's answer says which earlier step lists it (`before`) and whether more is added (`more`); the code drops repeats that aren't more, and any that don't say (`_shared/same-food.ts` tells "chopped herbs" are the herbs). The rule is `AGAIN` in `rules.ts`; splitting a step keeps to it too. In 28 test splits every repeat was judged right by eye. **Videos up to 10 minutes** on the server too (`_shared/longest.ts`; `attach`, `hear`, `look`, `split-video`). `payouts` says what's `missing`.
 - 2026-12-23 (Claude, planner): The owner approved on their phone: swiping back to the previous video, the step words over a playing video, the bounce and dragging the preview back, the page behind the keyboard, and a posted video showing at once. Holding a video too, except that the play icon flashes.
 - 2026-12-23 (Claude, planner): Daily limits lowered to 20 videos a person, at worst about $7 a day (the owner said yes; migration `lower_limits`, `docs/limits.md`). Uploads stay at 60: a draft opened again uploads again.
 - 2026-12-23 (Claude, backend): Stripe's sign-up inside salt, the server's part: `payoutSession()` in `@/data` (function `payouts`, `{ embed: true }`). Not tried against Stripe yet: it waits for `STRIPE_PUBLISHABLE_KEY` in Supabase, and until then Stripe's own page opens. The owner went through that page on their phone: payouts are on.

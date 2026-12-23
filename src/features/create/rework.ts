@@ -89,6 +89,7 @@ export function splitStep(id: string, at: number, to: number): () => void {
       cues: cues.filter((c) => c.end > one.start && c.start < to),
       seen: useDraft.getState().looked.filter((s) => s.at >= one.start - 0.05 && s.at < to),
       ingredients: one.ingredients,
+      before: after.slice(0, i).flatMap((s) => s.ingredients.map((l) => l.name)),
     });
     if (!halves) return;
     // The intro stays one: only what comes after it is a step.

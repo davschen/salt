@@ -153,6 +153,34 @@ async function run({ name, recipe, way }: (typeof jobs)[number]) {
     wrong: names.filter((n) => !patterns.some((g) => g.test(n))),
   });
 }
+/** What the answers said about foods used again, and whether they stayed on the list. */
+function again(r: Row & { answer?: string }) {
+  for (const l of (r.answer ?? '').split('\n')) {
+    try {
+      const s = JSON.parse(l);
+      for (const i of s.type === 'step' ? s.ingredients : [])
+        if (i.before || i.more)
+          console.log(
+            'AGAIN',
+            r.name,
+            s.step,
+            i.qty,
+            i.unit,
+            i.name,
+            'from',
+            i.before,
+            i.more ? 'MORE' : 'same',
+            '|',
+            s.text,
+          );
+    } catch {
+      // Not a line of the answer.
+    }
+  }
+  const seen = r.steps.flatMap((s) => s.ingredients.map((i) => i.name));
+  const twice = seen.filter((n, k) => seen.indexOf(n) !== k);
+  if (twice.length) console.log('TWICE', r.name, twice.join(', '));
+}
 const names = Object.keys(videos).filter((n) => !truth[n].skip);
 const jobs = names.flatMap((name) =>
   WAYS.flatMap((way) =>
@@ -162,6 +190,8 @@ const jobs = names.flatMap((name) =>
   ),
 );
 const queue = [...jobs];
+const done = rows.push.bind(rows);
+rows.push = (...more) => (more.forEach(again), done(...more));
 await Promise.all(
   Array.from({ length: 5 }, async () => {
     for (let job = queue.shift(); job; job = queue.shift())

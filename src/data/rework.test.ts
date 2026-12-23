@@ -17,6 +17,7 @@ describe('splitting', () => {
     cues: [{ start: 6, end: 8, text: 'Fry in 2 tablespoons of oil.' }],
     seen: [],
     ingredients: ['eggs', 'salt', 'pepper'].map((name) => ({ qty: null, unit: '', name })),
+    before: ['Potatoes'],
   };
 
   it('puts every ingredient in one half, and marks amounts nobody said', async () => {
@@ -30,6 +31,8 @@ describe('splitting', () => {
             new: [
               { qty: 2, unit: 'tbsp', name: 'oil' },
               { qty: 1, unit: 'tsp', name: 'butter' },
+              // Listed at an earlier step.
+              { qty: 2, unit: '', name: 'chopped potatoes' },
             ],
           },
         ],

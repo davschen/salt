@@ -36,7 +36,7 @@ commit, then take the line out.
   - Two cuts very close together: only stick to one if there's room to drag between them. It must never feel stuck.
 - **A video can be 10 minutes at most** (owner, 2026-12-23). Picking a longer one says so at once, before anything is read or uploaded, and
   stays in the gallery: "Videos can be up to 10 minutes. Trim it in Photos, then pick it again." A few seconds over is fine (10:05).
-  Put the number in one place in `src/lib`, for the server too. Drafts and posted recipes that are longer already keep working.
+  The number is in `supabase/functions/_shared/longest.ts` (`tooLong(seconds)`), as for the server. Drafts and posted recipes that are longer already keep working.
 
 ## Next: skipping ahead without a wait
 

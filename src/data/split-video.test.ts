@@ -66,6 +66,32 @@ describe('splitting without a written recipe', () => {
     expect(got.at(-1)).toEqual({ type: 'done', leftover: [], cuts: [] });
   });
 
+  it('lists a food used again once, and more of it again', async () => {
+    const more = (name: string, before: unknown, m?: unknown) => ({ name, before, more: m });
+    const { steps } = await split({}, [
+      step(1, 1, 'Chop.', 'shallot', 'Green herbs', 'salt'),
+      { ...step(2, 8, 'Sear.', 'steak'), ingredients: [{ name: 'steak' }, { name: 'butter' }] },
+      {
+        ...step(3, 15, 'Make the sauce.'),
+        ingredients: [
+          // The same, a repeat that doesn't say, one under another name, more, and one that's wrong.
+          ...[more('shallot', 1, false), { name: 'Chopped green herbs' }, more('the greens', 1)],
+          ...[
+            more('butter', 2, true),
+            more('salt', 1, true),
+            more('cream', 3),
+            more('flaky salt', null),
+          ],
+        ],
+      },
+    ]);
+    expect(steps.map((s) => s.ingredients.map((i) => i.name))).toEqual([
+      ['shallot', 'Green herbs', 'salt'],
+      ['steak', 'butter'],
+      ['butter', 'salt', 'cream', 'flaky salt'],
+    ]);
+  });
+
   it('puts steps in order, inside the video, and marks the ones it had to move', async () => {
     const { steps } = await split({}, [step(1, 10, 'Mix.'), step(2, 5, 'Bake.')]);
     expect(steps.map((s) => [s.start, s.sure])).toEqual([

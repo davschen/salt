@@ -2,7 +2,9 @@ import type { Part, Question } from './ask.ts';
 import { seenLines, type Seen } from './look.ts';
 import { placeIngredients } from './place.ts';
 import { cleanList, MAX_RECIPE, numbersIn, quantity, type Ingredient } from './read-recipe.ts';
+import { plainName } from './same-food.ts';
 import {
+  AGAIN,
   HOW_LONG,
   INGREDIENTS,
   ON_SCREEN,
@@ -125,7 +127,7 @@ export function splitter(video: Video) {
       : [
           '{"type":"recipe","title": the dish in a few words, "description": the dish in one short sentence, as its cook would introduce it}',
         ]),
-    `One line for each of those stages, in order, and no others: {"type":"step","step": its number, "start": seconds${cues.length ? ', "line": number of the voiceover line that gives its instruction, or null if none does' : ''}, "sure": false if you had to guess where it starts, else true, "text": string, "ingredients": [{"qty": number or null, "unit": string, "name": string, "guess": true or false}]}`,
+    `One line for each of those stages, in order, and no others: {"type":"step","step": its number, "start": seconds${cues.length ? ', "line": number of the voiceover line that gives its instruction, or null if none does' : ''}, "sure": false if you had to guess where it starts, else true, "text": string, "ingredients": [{"qty": number or null, "unit": string, "name": string, "guess": true or false, "before": number of the earlier step that lists this food, under any name, else null, "more": true only if more of it is added, else false}]}`,
     ...(amounts.length
       ? [
           'Only if there are any, last: {"type":"differs","number": number of the amount, "qty": number, "unit": string}',
@@ -150,7 +152,7 @@ export function splitter(video: Video) {
       ? `The creator's recipe:\n<recipe>\n${recipe.text.slice(0, MAX_RECIPE).replace(/<\/?\s*recipe\s*>/gi, ' ')}\n</recipe>`
       : 'There is no written recipe.',
     `"text": ${text}`,
-    `"ingredients": ${INGREDIENTS}`,
+    `"ingredients": ${INGREDIENTS}\n${AGAIN}`,
     ...(amounts.length
       ? [
           `The amounts the creator wrote. If they plainly say a different one in the voiceover (not rounding, or another unit for the same), say so in a "differs" line.\n${numbered(amounts.map(amountOf))}`,
@@ -196,6 +198,8 @@ export function splitter(video: Video) {
   const known = numbersIn([...cues, ...seen].map((c) => c.text).join('\n'));
   const starts: number[] = [];
   let count = 0;
+  /** Every ingredient listed so far, by its plain name. */
+  const listed = new Set<string>();
   const spoken = numbersIn(cues.map((c) => c.text).join('\n'));
   /** Amounts they say that differ from what they wrote. */
   const says: { wrote: Ingredient; qty: number; unit: string }[] = [];
@@ -222,11 +226,17 @@ export function splitter(video: Video) {
       );
       starts.push(placed.start);
       count++;
-      const found = (Array.isArray(raw.ingredients) ? raw.ingredients : []).map((i) => ({
-        ...i,
+      const names: string[] = [];
+      const found = (Array.isArray(raw.ingredients) ? raw.ingredients : []).flatMap((i) => {
+        const name = plainName(line(i?.name));
+        // Used again isn't listed again: only more of it is, and only when the answer says so.
+        const before = Number(i?.before) >= 1 && Number(i?.before) <= index;
+        if ((before || listed.has(name)) && i?.more !== true) return [];
+        names.push(name);
         // An amount is a guess unless it's said, or read on screen.
-        guess: i?.guess !== false && !known.includes(quantity(i?.qty)),
-      }));
+        return [{ ...i, guess: i?.guess !== false && !known.includes(quantity(i?.qty)) }];
+      });
+      for (const name of names) listed.add(name);
       return [
         {
           ...{ type: 'step', index, start: placed.start, sure: placed.sure && raw.sure !== false },
