@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useNowPlaying } from '@/lib/now-playing';
-import { GROW, grown, growTo, loose, pushed, settle, TALL, usePreview } from '@/lib/preview';
+import { GROW, grown, growTo, loose, pushed, settle, usePreview } from '@/lib/preview';
 
 import { Player } from './player';
 
@@ -31,9 +31,8 @@ function Over() {
   const recipe = usePreview((p) => p.recipe)!;
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const scrubbing = useNowPlaying((s) => s.scrubbing);
-  const travel = height * (1 - TALL);
   const [leaving, setLeaving] = useState(false);
   const leave = useCallback(() => setLeaving(true), []);
   const settled = usePreview((p) => p.settled);
