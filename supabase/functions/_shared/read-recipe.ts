@@ -43,12 +43,12 @@ Steps:
 - Never add a step, an amount, a time or a temperature that isn't in the text. Never fill gaps from what you know about the dish.
 - One stage of the cooking per step, in order, as an instruction. Under 120 characters each: split a longer one, unless it's really one thing.
 - Keep every time, temperature and sign that it's done ("until golden"), exactly as given.
-- A step with nothing to film (preheating the oven, gathering things) goes into the start of the next one, not a step of its own.
+- Preheating the oven, lining a tray, gathering things: there's nothing to film, so never a step of its own. Put it at the start of the next step ("Preheat the oven to 200C. Bake the tray 20 min."), even if that makes it longer than 120 characters.
 - Keep the cook's words and tips; fix spelling and grammar. Drop hashtags, emoji, @names, links and "follow for more".
 
 Ingredients:
 - Each goes on the step that first uses it, once. If the text has a list and a method, amounts come from the list.
-- "qty" is the number given, never worked out or converted: "0.3g" is 0.3, "1 1/2" is 1.5, "2-3" is 3. No number means null.
+- "qty" is the number given, never worked out or converted: "0.3g" is 0.3, "1 1/2" is 1.5, "2-3" is 3, "a pinch" is 1. No number means null.
 - "unit" is one of: ${UNITS}. Or "" when it's counted ("2 eggs") or the unit isn't there; then keep the word in the name ("1 packet yeast" is qty 1, unit "", name "packet yeast").
 - "name" is the ingredient, lower case, with real notes in brackets: "olive oil (or butter)", "sugar (omit if using an outdoor oven)". Leave out baker's percentages like (62%).`;
 
@@ -104,7 +104,9 @@ function ingredient(raw: unknown, said: number[]): Ingredient | null {
   if (unit && !KNOWN.has(unit)) [name, unit] = [`${unit} ${name}`, ''];
   const n = typeof i?.qty === 'number' && i.qty > 0 && i.qty < 100_000 ? i.qty : null;
   // An amount nobody wrote is worse than none.
-  const qty = n !== null && said.some((s) => Math.abs(s - n) < 0.011) ? n : null;
+  // ("Pinch of salt" is one pinch without a number.)
+  const one = n === 1 && /^(pinch|dash|handful|bunch)$/.test(unit);
+  const qty = n !== null && (one || said.some((s) => Math.abs(s - n) < 0.011)) ? n : null;
   return { qty, unit: qty === null ? '' : unit, name };
 }
 
