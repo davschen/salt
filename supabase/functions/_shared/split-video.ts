@@ -26,6 +26,8 @@ export type Split = {
   /** What it looks like they're making, when they haven't said. */
   title: string;
   description: string;
+  /** Where the voiceover gives another amount than the creator's list. */
+  differs: Differs[];
 };
 /** A step after the voiceover: `of` says which of the steps before it's made of. */
 export type HeardStep = SplitStep & { of: number[] };
@@ -206,6 +208,7 @@ export async function splitVideo(video: Video, ask: Ask): Promise<Split> {
     .join('\n')
     .slice(0, 40_000);
   const once = Boolean(video.once);
+  const amounts = listed.filter((g) => g.qty !== null);
   const task = [
     ...(voice
       ? [`The voiceover, with times:\n<voiceover>\n${voice}\n</voiceover>\n${INSTRUCTING}`]
@@ -225,7 +228,12 @@ export async function splitVideo(video: Video, ask: Ask): Promise<Split> {
           `The creator listed these ingredients. Put each on the step where it goes in.\n${numbered(spare)}`,
         ]
       : []),
-    `Answer with JSON only: {${title ? '' : '"title": "the dish, in a few words", "description": "the dish in one short sentence, as its cook would introduce it", '}${voice ? '"instructing": seconds or null, ' : ''}"shots": "one line on what happens when, with times", "steps": [{${about}}]}`,
+    ...(once && voice && amounts.length
+      ? [
+          `The amounts the creator wrote. If they plainly say a different one in the voiceover (not rounding, or another unit for the same), put it in "differs".\n${numbered(amounts.map((g) => [g.qty, g.unit, g.name].filter(Boolean).join(' ')))}`,
+        ]
+      : []),
+    `Answer with JSON only: {${title ? '' : '"title": "the dish, in a few words", "description": "the dish in one short sentence, as its cook would introduce it", '}${voice ? '"instructing": seconds or null, ' : ''}"shots": "one line on what happens when, with times", "steps": [{${about}}]${once && voice && amounts.length ? ', "differs": [{"number": number, "qty": number, "unit": string}]' : ''}}`,
   ].join('\n\n');
   const said = parse(await ask(question([...opening, task])));
 
@@ -291,8 +299,18 @@ export async function splitVideo(video: Video, ask: Ask): Promise<Split> {
     if (from > steps[0].start + 1.5 && from < (steps[1]?.start ?? length) - 0.5)
       steps = [{ ...steps[0], start: Math.round(from * 100) / 100 }, ...steps.slice(1)];
   }
+  const differs = rows(said.differs).flatMap((d): Differs[] => {
+    const wrote = amounts[Number(d.number) - 1];
+    const step = steps.findIndex((s) => s.ingredients.includes(wrote));
+    const [now] = cleanList([{ ...d, name: 'x' }], spoken);
+    if (step < 0 || !now?.qty || (now.qty === wrote.qty && now.unit === wrote.unit)) return [];
+    return [
+      { step, ingredient: steps[step].ingredients.indexOf(wrote), qty: now.qty, unit: now.unit },
+    ];
+  });
   return {
     steps,
+    differs,
     leftover: video.leftover.filter((_, i) => !taken.has(i)),
     title: line(said.title).slice(0, 80),
     description: line(said.description),

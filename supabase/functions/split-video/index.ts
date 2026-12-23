@@ -1,20 +1,16 @@
 // Splits a new recipe's video into steps (_shared/split-video.ts). POST { action, ... }:
-//   split  { frames, length, title, written, leftover } → Split: from the phone's small frames,
-//          so it doesn't wait for the upload.
-//   listen { cues, length, steps, written, listed } → { steps, differs }: the steps again, checked
-//          against the voiceover (from `hear`): where the intro ends, how many, words and amounts.
+//   split  { frames, length, title, written, leftover, cues } → Split: from the phone's small
+//          frames and what `hear` heard, so it doesn't wait for the upload.
 // Nothing the creator wrote or said is logged.
 import { withSupabase } from 'npm:@supabase/server';
 
 import { askAI, hasAI } from '../_shared/ai.ts';
 import { cleanList } from '../_shared/read-recipe.ts';
 import {
-  listen,
   MAX_FRAMES,
   splitVideo,
   type Cue,
   type Frame,
-  type SplitStep,
   type Written,
 } from '../_shared/split-video.ts';
 
@@ -44,21 +40,6 @@ export default {
     const body = await req.json().catch(() => ({}));
     if (!isNumber(body.length) || body.length <= 0) return json({ error: 'How long is it?' }, 400);
     try {
-      if (body.action === 'listen') {
-        const steps = stepsIn(body.steps).map((s): SplitStep => ({
-          ...{ text: s.text, ingredients: s.ingredients, sure: s.sure !== false },
-          start: isNumber(s.start) ? s.start : 0,
-        }));
-        const { steps: now, differs } = await listen(
-          {
-            ...{ steps, length: body.length },
-            ...{ written: body.written === true, listed: body.listed === true },
-          },
-          cuesIn(body.cues),
-          askAI,
-        );
-        return json({ steps: now, differs });
-      }
       if (body.action !== 'split') return json({ error: 'Unknown action' }, 400);
       const frames: Frame[] = (Array.isArray(body.frames) ? body.frames : []).filter(
         (f: Partial<Frame> | null) =>
@@ -72,6 +53,8 @@ export default {
           ...{ frames, length: body.length, title: words(body.title, 100) },
           written: stepsIn(body.written).filter((w) => w.text.trim()),
           leftover: cleanList(body.leftover, null),
+          cues: cuesIn(body.cues),
+          once: true,
         },
         askAI,
       );

@@ -12,8 +12,6 @@ import { subscribersCsv } from '../../supabase/functions/_shared/subscribers';
 import { bridgeEnd, paidEmails } from '../../supabase/functions/_shared/substack';
 import type {
   Cue,
-  Heard,
-  ToHear,
   Comment,
   Cook,
   Creator,
@@ -312,18 +310,13 @@ export async function splitVideo({ length, written, leftover }: Video): Promise<
           ? w.ingredients
           : [{ qty: 2, unit: 'tbsp', name: 'olive oil', guess: true as const }],
     })),
-    ...{ leftover, title: '', description: '' },
+    ...{ leftover, title: '', description: '', differs: [] },
   };
 }
 
 /** Sample only: nothing is said. */
 export async function hearSound(_sound: Uint8Array<ArrayBuffer>): Promise<Cue[]> {
   return [];
-}
-
-/** Sample only: the steps as they are. */
-export async function listenTo({ steps }: ToHear): Promise<Heard> {
-  return { steps: steps.map((s, i) => ({ ...s, of: [i] })), differs: [] };
 }
 
 /** Sample only: no video, so no stills (the stand-in picture shows). */

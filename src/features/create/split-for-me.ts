@@ -1,4 +1,4 @@
-import { errorText, hearSound, listenTo, logEvent, splitVideo, type Cue, type Heard } from '@/data';
+import { errorText, hearSound, logEvent, splitVideo, type Cue } from '@/data';
 import { newStep, placed, waiting, type Step, type StepLine } from '@/lib/steps';
 
 import { meant, settle, useDraft, type Clip } from './draft-store';
@@ -58,7 +58,7 @@ const plain = ({ qty, unit, name, guess }: StepLine): StepLine => ({
 const pause = (ms: number) => new Promise<void>((next) => setTimeout(next, ms));
 /** Milliseconds between cuts dropping onto the strip. */
 const DROP = 130;
-/** How long the voiceover, and then checking against it, may keep you waiting after the pictures. */
+/** How long the voiceover may keep you waiting after the pictures. */
 const LATE = 10_000;
 /** `late` once it has taken too long. */
 const inTime = <T>(answer: Promise<T>, late: T) =>
@@ -82,40 +82,28 @@ export async function splitForMe(still: boolean) {
     const read = prepare(clip);
     const frames = read ? await read.frames : [];
     const framesMs = Date.now() - began;
+    const cues = read ? await inTime(read.voice, []) : [];
+    const voiceMs = Date.now() - began;
     const found = await splitVideo({
-      ...{ frames, length: clip.duration, title, leftover: leftover.map(plain) },
+      ...{ frames, cues, length: clip.duration, title, leftover: leftover.map(plain) },
       written: written.map(({ text, ingredients }) => ({
         ...{ text, ingredients: ingredients.map(plain) },
       })),
     });
-    const splitMs = Date.now() - began;
-    const cues = read ? await inTime(read.voice, []) : [];
-    const checked: Heard | null = cues.length
-      ? await inTime(
-          listenTo({
-            ...{ cues, length: clip.duration, steps: found.steps },
-            ...{ written: written.length > 0, listed },
-          }).catch((e: unknown) => {
-            logEvent('error', 'split', `listening: ${errorText(e)}`);
-            return null;
-          }),
-          null,
-        )
-      : null;
     // How long you'd wait after the recipe box, and where it goes.
     if (read)
-      logEvent('info', 'split', checked ? 'pictures and voice' : 'pictures only', {
-        ...{ duration: clip.duration, framesMs, splitMs, ms: Date.now() - began },
-        ...{ sentences: cues.length, steps: (checked ?? found).steps.length },
+      logEvent('info', 'split', cues.length ? 'pictures and voice' : 'pictures only', {
+        ...{ duration: clip.duration, framesMs, voiceMs, ms: Date.now() - began },
+        ...{ sentences: cues.length, steps: found.steps.length },
       });
     if (!mine()) return;
     // You've begun splitting it yourself: yours stay.
     if (placed(useDraft.getState().steps).length > 1) return useDraft.setState({ auto: 'done' });
 
-    const made = (checked ?? found).steps.map(({ start, sure, text, ingredients }, i): Step => {
+    const made = found.steps.map(({ start, sure, text, ingredients }, i): Step => {
       const own = written[i] ?? newStep(null, { text });
       const check = sure || start === 0 ? undefined : true;
-      const differs = checked?.differs.find((d) => d.step === i);
+      const differs = found.differs.find((d) => d.step === i);
       const says = differs && { line: differs.ingredient, qty: differs.qty, unit: differs.unit };
       return { ...own, start, check, says, ingredients: ingredients.map(meant) };
     });

@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-query';
 
 import { source } from './source';
-import type { ToHear, Feed, Recipe } from './types';
+import type { Feed, Recipe } from './types';
 
 /** Lists carry whole recipes: put each in the cache, so opening one shows it at once. */
 function seed(client: QueryClient, recipes: Recipe[]) {
@@ -135,6 +135,5 @@ export const readRecipe = (text: string, onLine: (line: RecipeLine) => void, sig
 /** Splits a new recipe's video into steps; see `splitVideo` in remote.ts. */
 export const splitVideo = (video: Video) => source.splitVideo(video);
 export const hearSound = (sound: Uint8Array<ArrayBuffer>) => source.hearSound(sound);
-export const listenTo = (video: ToHear) => source.listenTo(video);
 /** Each step's timing, read from what you wrote; nulls when it can't be. */
 export const readTiming = (title: string, texts: string[]) => source.readTiming(title, texts);

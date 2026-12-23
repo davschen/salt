@@ -18,9 +18,7 @@ import type {
   Subscriber,
   ImportResult,
   Timing,
-  ToHear,
   Cue,
-  Heard,
 } from './types';
 import type { Split, Video } from '../../supabase/functions/_shared/split-video';
 
@@ -280,16 +278,6 @@ export async function hearSound(sound: Uint8Array<ArrayBuffer>): Promise<Cue[]> 
   });
   if (!answer.ok) throw new Error(`hear ${answer.status}`);
   return ((await answer.json()) as { cues: Cue[] }).cues;
-}
-
-/** The steps found in the pictures, checked against what's said. */
-export async function listenTo(video: ToHear): Promise<Heard> {
-  const { data, error } = await db().functions.invoke<Heard>('split-video', {
-    body: { action: 'listen', ...video },
-  });
-  if (error) throw error;
-  if (!data?.steps?.length) throw new Error('No steps');
-  return data;
 }
 
 /** Emails your subscribers about a recipe you just published (once per recipe). */

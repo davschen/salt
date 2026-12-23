@@ -436,7 +436,7 @@ describe('New recipe flow', () => {
     const video = { uri: 'file:///clip.mp4', duration: 120, hue: 0 };
     const eggs = { qty: null, unit: '', name: 'eggs' };
     const split = {
-      ...{ title: 'Omelette', description: 'A quick omelette.', leftover: [] },
+      ...{ title: 'Omelette', description: 'A quick omelette.', leftover: [], differs: [] },
       steps: [
         { start: 6, text: 'Beat the eggs.', ingredients: [eggs], sure: true },
         { start: 30, text: 'Fry.', ingredients: [], sure: false },
@@ -496,66 +496,48 @@ describe('New recipe flow', () => {
 
     describe('with a voiceover', () => {
       const cues = [{ start: 8, end: 9, text: 'First, beat two eggs.' }];
-      const said = { bytes: new Uint8Array(1), seconds: 120, shift: 0.5 };
-      const checked = {
-        differs: [],
-        steps: [
-          { ...split.steps[0], of: [0], start: 9, text: 'Beat two eggs.' },
-          { ...split.steps[1], of: [1], text: 'Fry until set.' },
-        ],
-      };
       beforeEach(() => {
+        const said = { bytes: new Uint8Array(1), seconds: 120, shift: 0.5 };
         jest.spyOn(sound, 'readSound').mockResolvedValue(said);
-        jest.spyOn(source, 'splitVideo').mockResolvedValue(split);
       });
 
-      it('waits for it, and shows one answer that goes by both', async () => {
+      it('waits for it, so there is one answer that goes by both', async () => {
         let hear = (_: typeof cues) => {};
         jest.spyOn(source, 'hearSound').mockReturnValue(new Promise((r) => (hear = r)));
-        const check = jest.spyOn(source, 'listenTo').mockResolvedValue(checked);
+        const ask = jest.spyOn(source, 'splitVideo').mockResolvedValue(split);
         await open();
-        // The pictures are done; nothing shows until the voice is too.
         expect(await screen.findByText('Splitting your video')).toBeOnTheScreen();
-        expect(words()).toEqual([[0, '']]);
+        expect(ask).not.toHaveBeenCalled();
         await act(async () => hear(cues));
         await screen.findByText(/^We split your video/);
-        expect(words()).toEqual([
-          [0, 'A quick omelette.'],
-          [9, 'Beat two eggs.'],
-          [30, 'Fry until set.'],
-        ]);
+        expect(words()).toEqual(all);
         // Times in the video, not in the sound.
-        expect(check.mock.calls[0][0].cues).toEqual([{ ...cues[0], start: 8.5, end: 9.5 }]);
+        expect(ask.mock.calls[0][0].cues).toEqual([{ ...cues[0], start: 8.5, end: 9.5 }]);
       });
 
       it('goes by the pictures alone when the voice can’t be had', async () => {
         jest.spyOn(source, 'hearSound').mockRejectedValue(new Error('busy'));
+        const ask = jest.spyOn(source, 'splitVideo').mockResolvedValue(split);
         await open();
         await screen.findByText(/^We split your video/);
-        expect(words()).toEqual(all);
+        expect(ask.mock.calls[0][0].cues).toEqual([]);
       });
 
-      it('stops waiting for a late one, and changes nothing when it comes', async () => {
+      it('stops waiting for a late one', async () => {
         jest.useFakeTimers();
-        let hear = (_: typeof cues) => {};
-        jest.spyOn(source, 'hearSound').mockReturnValue(new Promise((r) => (hear = r)));
-        const check = jest.spyOn(source, 'listenTo');
+        jest.spyOn(source, 'hearSound').mockReturnValue(new Promise(() => {}));
+        jest.spyOn(source, 'splitVideo').mockResolvedValue(split);
         await open();
         for (let i = 0; i < 14; i++) await act(async () => jest.advanceTimersByTime(1000));
         expect(words()).toEqual(all);
-        await act(async () => hear(cues));
-        for (let i = 0; i < 3; i++) await act(async () => jest.advanceTimersByTime(1000));
-        expect(words()).toEqual(all);
-        expect(check).not.toHaveBeenCalled();
       });
 
       it('asks which amount is right when you say another than you wrote', async () => {
         const salt = { qty: 1, unit: 'tsp', name: 'salt' };
         const step = { start: 6, text: 'Season.', ingredients: [salt], sure: true };
-        jest.spyOn(source, 'splitVideo').mockResolvedValue({ ...split, steps: [step] });
         jest.spyOn(source, 'hearSound').mockResolvedValue(cues);
-        jest.spyOn(source, 'listenTo').mockResolvedValue({
-          steps: [{ ...step, of: [0] }],
+        jest.spyOn(source, 'splitVideo').mockResolvedValue({
+          ...{ ...split, steps: [step] },
           differs: [{ step: 0, ingredient: 0, qty: 2, unit: 'tsp' }],
         });
         await act(() => start(video));
