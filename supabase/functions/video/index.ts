@@ -67,6 +67,23 @@ async function clearLeftovers(userId: string, age: number): Promise<number> {
   return deleted;
 }
 
+declare const EdgeRuntime: { waitUntil: (work: Promise<unknown>) => void };
+/** Tells followers about a recipe as soon as Mux has its video ready (once: the database checks). */
+async function announce(recipeId: string, assetId: string) {
+  try {
+    for (let i = 0; i < 60; i++) {
+      const { status } = await mux.video.assets.retrieve(assetId);
+      if (status === 'errored') return;
+      if (status === 'ready') break;
+      await wait(2000);
+    }
+    const { error } = await admin.rpc('announce_recipe', { recipe: recipeId });
+    if (error) throw error;
+  } catch (e) {
+    console.error('announce', recipeId, (e as Error).message);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   const auth = req.headers.get('Authorization') ?? '';
@@ -143,6 +160,8 @@ Deno.serve(async (req) => {
         .update({ mux_asset_id: assetId, mux_playback_id: playback })
         .eq('id', recipeId);
       if (error) throw error;
+      // Its followers hear once it can be watched; nobody waits for that here.
+      EdgeRuntime.waitUntil(announce(recipeId, assetId));
       return json({ ok: true });
     }
 

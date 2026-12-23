@@ -186,10 +186,14 @@ test('edit: a posted recipe on the same screen', async ({ page }, info) => {
   const errors = await pick(page);
   // The sample already has one called what Salt calls this.
   await page.getByLabel('Title').fill('My keema curry');
+  await page.getByLabel('Title').blur();
   await page.getByRole('button', { name: 'Publish' }).click();
   await page.getByRole('button', { name: 'Use them' }).click();
+  await expect(page.getByText('Uploading…')).toBeVisible();
   await expect(page.getByText('Uploading…')).toBeHidden({ timeout: 20_000 });
-  await page.getByText('My keema curry').first().click();
+  // The feed settles on the new post for a moment.
+  await page.waitForTimeout(1500);
+  await page.getByRole('link', { name: 'Open My keema curry' }).first().click();
   // Home has a ⋯ too, until the player has covered it.
   await expect(page.getByRole('slider', { name: 'Chapters' })).toBeVisible();
   await page.waitForTimeout(500);
@@ -201,6 +205,10 @@ test('edit: a posted recipe on the same screen', async ({ page }, info) => {
   await page.waitForTimeout(700);
   await check(page, info, 'edit-overview', errors, { background: false });
   await page.getByLabel('Title').fill('Keema curry, no water');
+  // Save steps aside while you type.
+  await expect(page.getByRole('button', { name: 'Save' })).toBeHidden();
+  await check(page, info, 'edit-title', errors, { background: false });
+  await page.getByLabel('Title').blur();
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Changes saved')).toBeVisible();
   await expect(page.getByLabel('Title')).toBeHidden();

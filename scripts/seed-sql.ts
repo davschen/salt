@@ -8,6 +8,10 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { SAMPLE_COMMENTS, SAMPLE_COOKS, SAMPLE_CREATORS, SAMPLE_RECIPES } from '../src/data/sample';
 
+// Only the paid chicken is kept online (owner, 2026-12-23); the app's sample version has them all.
+const RECIPES = SAMPLE_RECIPES.filter((r) => r.title === 'Crispy fried chicken cutlet');
+const CREATORS = SAMPLE_CREATORS.filter((c) => RECIPES.some((r) => r.creator.id === c.id));
+
 const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
 const id = (s: string) => `md5(${q(s)})::uuid`;
 const ago = (iso: string) =>
@@ -22,13 +26,16 @@ const media: Record<string, { asset: string; playback: string }> = existsSync(ME
 
 const out: string[] = ['begin;', 'delete from public.profiles where demo;'];
 
-for (const c of SAMPLE_CREATORS) {
+for (const c of CREATORS) {
   out.push(
     `insert into public.profiles (id, name, bio, price_cents, subscribers_count, demo) values (${id(c.id)}, ${q(c.name)}, ${q(c.bio)}, ${c.price * 100}, ${c.subscribers}, true);`,
   );
 }
 const people = new Set<string>();
-for (const list of [...Object.values(SAMPLE_COOKS), ...Object.values(SAMPLE_COMMENTS)]) {
+for (const list of RECIPES.flatMap((r) => [
+  SAMPLE_COOKS[r.id] ?? [],
+  SAMPLE_COMMENTS[r.id] ?? [],
+])) {
   for (const p of list) people.add(p.name);
 }
 for (const name of people) {
@@ -37,7 +44,7 @@ for (const name of people) {
   );
 }
 
-for (const r of SAMPLE_RECIPES) {
+for (const r of RECIPES) {
   out.push(
     `insert into public.recipes (id, creator_id, title, description, access, pick, serves, intro, credit, duration, hue, demo, posted_at, likes_count) values (${id(r.id)}, ${id(r.creator.id)}, ${q(r.title)}, ${q(r.description)}, ${q(r.access)}, ${r.pick}, ${r.serves}, ${r.intro}, ${r.credit ? q(r.credit) : 'null'}, ${r.media.duration}, ${r.media.hue}, true, ${ago(r.postedAt)}, ${r.likes});`,
   );

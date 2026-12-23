@@ -14,4 +14,7 @@ for table in f['cmap'].tables:
 for r in f['name'].names:
     if r.nameID in (1, 3, 4, 16): r.string = 'Salt Display Caps'
     if r.nameID == 6: r.string = 'SaltDisplayCaps-Regular'
+# Room for tails that capitals don't have: a field's cursor spans the font's line, and sat below the letters.
+DOWN = 120
+f['hhea'].descent = f['OS/2'].sTypoDescender = -DOWN; f['OS/2'].usWinDescent = DOWN
 f.save(out); print('mapped', n, 'left as they are:', ''.join(sorted(set(left))))

@@ -3,7 +3,7 @@
 // POST { block: personId } → { ok }: cancels what either of you pays the other, at once and
 //   without a refund, then hides you from each other. Unblocking doesn't bring that back.
 // POST { settle: { kind, id, action } } → { ok }, salt's owner only. Suspending a creator pauses
-//   what their subscribers pay (nothing is charged meanwhile); undoing it carries on.
+//   what their subscribers pay (nothing is charged meanwhile); undoing or restoring it carries on.
 import { withSupabase } from 'npm:@supabase/server';
 
 import { admin } from '../_shared/admin.ts';
@@ -84,7 +84,8 @@ export default {
         if (kind === 'person' && action === 'takeDown') await payments(id, true);
         throw error;
       }
-      if (kind === 'person' && action === 'undo') await payments(id, true);
+      if (kind === 'person' && (action === 'undo' || action === 'restore'))
+        await payments(id, true);
       return json({ ok: true });
     } catch (e) {
       console.error('safety', (e as Error).message);

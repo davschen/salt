@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Film, Play, Scissors } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, Clock, Film, Play, Scissors } from 'lucide-react-native';
 import { Fragment } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
@@ -12,6 +12,7 @@ import { AddIngredient, IngredientRow, type Reveal } from './ingredient-row';
 import { Said } from './said';
 import { StepTimer } from './step-timer';
 import type { Picture } from './use-pictures';
+import { writing } from './writing';
 
 /**
  * A step to check: tap its picture to watch it, its words, timer or an ingredient to change them.
@@ -90,6 +91,7 @@ export function OverviewStep({
     },
   ];
   const { ingredients } = step;
+  const seconds = Math.max(1, Math.round(part.end - part.start));
   const Scope = picture ? OnVideo : Fragment;
 
   return (
@@ -97,7 +99,8 @@ export function OverviewStep({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Watch ${intro ? 'the intro' : part.name}`}
-        className="self-start"
+        // Over the tint of an ingredient being changed, which runs the width of the screen.
+        className="z-10 self-start"
         onPress={() => {
           haptic('select');
           onOpen(false);
@@ -117,15 +120,24 @@ export function OverviewStep({
         <View className="flex-row gap-3">
           {/* Up by the air over its letters, which puts their top level with the picture's. */}
           <View className="-mt-0.75 flex-1 gap-0.5">
-            <Text variant="label" tone="muted" accessibilityLiveRegion="polite">
-              {[
-                part.name,
-                `${Math.max(1, Math.round(part.end - part.start))} sec`,
-                busy ? 'Salt is writing…' : step.check && !step.touched ? 'Check this cut' : '',
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </Text>
+            <View className="flex-row flex-wrap items-center gap-x-2">
+              <Text variant="label" tone="muted">
+                {part.name}
+              </Text>
+              <View
+                accessible
+                accessibilityRole="text"
+                accessibilityLabel={`${seconds} seconds`}
+                className="flex-row items-center gap-1">
+                <Icon icon={Clock} size={16} tone="subtle" />
+                <Text variant="caption" tone="subtle">{`${seconds} sec`}</Text>
+              </View>
+              {busy || (step.check && !step.touched) ? (
+                <Text variant="label" accessibilityLiveRegion="polite">
+                  {busy ? 'Salt is writing…' : 'Check this cut'}
+                </Text>
+              ) : null}
+            </View>
             {intro ? (
               <Text tone="muted">Not a step in cook mode</Text>
             ) : (
@@ -138,6 +150,7 @@ export function OverviewStep({
                   accessibilityLabel={`${part.name}, what to do`}
                   value={step.text}
                   onChangeText={(text) => describe(step.id, text)}
+                  {...writing}
                   placeholder={busy ? '' : 'What happens in this step?'}
                   placeholderTextColor={subtle}
                   className="web:field-sizing-content py-0 font-body text-body text-text"
