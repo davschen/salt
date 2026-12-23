@@ -1,6 +1,6 @@
 {
-  "status": "success",
+  "status": "cancelled",
   "branch": "split-test",
-  "commit": "6e2359201ab7f0275843356faa7ce104fc9b9ed7",
-  "at": "2026-12-23T03:42:53Z"
+  "commit": "841ccc063d75aeddbf754bfb86bf49e760b309f1",
+  "at": "2026-12-23T03:55:58Z"
 }
