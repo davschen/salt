@@ -13,6 +13,11 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Swiping down in the preview closes it like dragging right does** (owner, 2026-12-23): the video comes loose, follows the finger and
+  gets smaller, with the recipe page already in place behind it and the dark square where it goes. Not today's way, where the title
+  part comes up from below as you pull. In `preview-screen.tsx` that's one drag instead of `right` and `down`: it starts to the right or
+  down, `loose.x` never goes left, and letting go closes it by how far or how fast it went either way. The page and the bottom bar go
+  back in place the moment it starts, still covered. The ‹ and Android's back stay as they are.
 - **Monthly price: a few options and Custom** (owner, 2026-12-23), in `price-sheet.tsx`. My guess: $5, $8, $12 and Custom, in the same control
   as Free trial on that page. The keyboard stays away until Custom is picked, which shows today's "$ … a month" field below, ready to
   type in. A price that isn't one of the three opens on Custom with it filled in. "Whole dollars, from $1 to $100" only shows with
