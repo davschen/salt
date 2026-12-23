@@ -36,6 +36,33 @@ All on the new-recipe screen, from the owner's phone, 2026-12-23:
 - **The small title at the top, once you've scrolled, sits lower than the ✕.** Centre them on one line (planner saw it in the
   owner's screenshot).
 
+## Next: the video at the top opens into the preview
+
+New-recipe screen, the owner, 2026-12-23. Do it right after the small fixes; the title-into-header one shares its scrolling.
+
+**Want:** the video at the top and the preview feel like one thing. You pull the video down and it becomes the preview.
+
+- **It stays at the top of the phone.** However hard you flick back up from the steps, no gap ever opens above the video. That flick
+  just stops there: it never opens the preview.
+- **Pull down to open.** Only when the list was already resting at the top as the finger came down. The video grows under the finger
+  from where it is to the full screen, pushing the title and steps down, and is the preview when it gets there. Let go early and it
+  goes back.
+- **A tap on the video opens it the same way,** by itself. A tap was sound on and off until now, so the sound icon becomes its own
+  button (44 pt to touch). With the keyboard up, a tap only puts the keyboard away.
+- **It never stops playing:** same moment, no black, no jump, both ways. Leaving the preview (its swipe down, or back) shrinks it
+  into the top again.
+- **The Preview button at the bottom stays as it is,** sliding in from the right.
+- While Preview is still off ("Almost done"), a tap or a pull says the same and goes back.
+- **The whole video plays at the top, not only the intro.** The code reads as if it does already (`useClip` with `loop`, no range), but
+  the owner sees only the intro. Look for what starts it over: coming back from a step, the upload ending, the glide to the top.
+
+What to watch for:
+- **Never animate a native video's width or height:** it closed the app on the owner's iPhone. `NewVideo` only scales, for that reason.
+- The preview loads its own player today. `borrow` in `useClip` hands over a playing one, as from Home into the player.
+- iOS's own zoom (`Link.AppleZoom`, on Home's cards) can't follow a pull. My guess: one way of our own for both the pull and the tap.
+
+**Done when** the owner has flicked, pulled halfway, pulled all the way, tapped, and come back, on their phone.
+
 ## 1. Taken down, in Reports
 
 - The owner said yes on 2026-12-23: in Reports, a list of what they've taken down and who they've suspended, each with a way to
