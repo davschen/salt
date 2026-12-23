@@ -29,6 +29,9 @@ commit, then take the line out.
     pictures we already have (`hardCuts` on the draft's `seen`) and make them exact in the background (`tighten`, about 0.2 s each). Let go
     before that's ready, or with no pictures (a posted recipe)? Today's way, with the same clear tap.
   - Two cuts very close together: only stick to one if there's room to drag between them. It must never feel stuck.
+- **A video can be 10 minutes at most** (owner, 2026-12-23). Picking a longer one says so at once, before anything is read or uploaded, and
+  stays in the gallery: "Videos can be up to 10 minutes. Trim it in Photos, then pick it again." A few seconds over is fine (10:05).
+  Put the number in one place in `src/lib`, for the server too. Drafts and posted recipes that are longer already keep working.
 
 ## Next: skipping ahead without a wait
 
