@@ -5,15 +5,16 @@ the server functions count with `tooMuch` (`supabase/functions/_shared/limits.ts
 
 | What | A day | Enough for | Most it could cost salt |
 | --- | --- | --- | --- |
-| `upload`: a video sent to Mux | 60 | 60 videos | nothing on the free plan (10 videos) |
-| `hear`: a video's sound written out | 60 | 60 videos | $4.20 (20 minutes each at $0.21 an hour) |
-| `look`: 15 seconds of pictures described | 600 | 60 videos of 2½ minutes | $6 |
-| `split`: a video split into steps | 100 | 60 videos, some again | $2 |
-| `recipe`: a pasted recipe read | 100 | | $1 |
-| `rework`: a merge, a split, ingredients placed | 300 | 5 a video | $1.50 |
-| `timing`: timers read | 300 | 5 a video | $4 |
+| `upload`: a video sent to Mux | 60 | 20 videos, and drafts opened again (each uploads its video again) | nothing on the free plan (10 videos) |
+| `hear`: a video's sound written out | 20 | 20 videos | $1.40 (20 minutes each at $0.21 an hour) |
+| `look`: 15 seconds of pictures described | 200 | 20 videos of 2½ minutes | $2 |
+| `split`: a video split into steps | 35 | 20 videos, some again | $0.70 |
+| `recipe`: a pasted recipe read | 35 | | $0.35 |
+| `rework`: a merge, a split, ingredients placed | 100 | 5 a video | $0.50 |
+| `timing`: timers read | 150 | 7 a video | $2 |
 
-So someone doing their worst, all day, costs salt about **$19 a day**. A normal one-minute video costs
+The owner chose 20 videos a day (2026-12-23; it was 60). So someone doing their worst, all day, costs salt about
+**$7 a day**. A normal one-minute video costs
 about 2 to 3 cents. The AI's part is an estimate from its price ($0.30 and $1.20 a million tokens in and
 out, read 2026-12-22) and the most each request can hold; sound is AssemblyAI's $0.21 an hour (November
 2026). There's no limit yet over all accounts together: set a monthly cap at DeepSeek and AssemblyAI too.
