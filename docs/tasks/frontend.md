@@ -13,6 +13,20 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **The ⋯ sometimes drops down the page by dozens of points, on several screens** (owner, 2026-12-23). Not reproduced
+  yet; found by reading the code.
+  - **Most likely, do this first:** each native ⋯ is its own SwiftUI view, and iOS adds the screen's safe area inside
+    it whenever it overlaps the status bar, a header or the keyboard. So the dots move down by up to 59 while the
+    button's box stays put. Expo had this in its own `MenuView` and fixed it with `ignoreSafeArea="all"` on the `Host`
+    (`@expo/ui` changelog, #46721). None of our `Host`s have it: add it to both in `menu.ios.tsx`, and to
+    `native-icon-button.ios.tsx` and `segmented.ios.tsx`, which would do the same.
+  - **Second, in the same change:** the ⋯ picture loads late (`useAssets`), so the button first draws its label as text
+    and `matchContents` takes that size, then changes. We know the sizes (36, and 44 on the rail): give the `Host` that
+    fixed size with `alignment="center"`, instead of `matchContents`, and never draw the label in the picture's place.
+  - **Check it on iOS,** before and after: on Home, scroll until your own recipe's ⋯ slides under the status bar and
+    back; in comments, with the keyboard up; Profile and the player. The menu must still open from the dots themselves.
+  - If it still moves, log the `Host`'s place and its content's size when it happens, and tell the owner what you found.
+
 - **Never show the brown stand-in** (`SampleMedia`, the brown background with a cream circle; `SamplePhoto` too), anywhere
   (owner, 2026-12-23). Wherever a picture or video hasn't loaded, or there is none: a plain gray box (`secondary`
   fill) with an image icon in the middle (`text-subtle`), and the picture fades in over it. Step thumbnails first, then
