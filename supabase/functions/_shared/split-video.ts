@@ -32,11 +32,15 @@ export function difference(a: Tiny, b: Tiny): number {
   return total / 16;
 }
 
+/** A frame as `difference` compares it. Throws at a picture it can't read. */
+export const tinyOf = (f: Frame): Tiny =>
+  tinyJpeg(Uint8Array.from(atob(f.jpeg), (c) => c.charCodeAt(0)));
+
 /** Wherever the picture changes far more than it does around then, in seconds. */
 export function hardCuts(frames: Frame[]): number[] {
   let tiny: Tiny[];
   try {
-    tiny = frames.map((f) => tinyJpeg(Uint8Array.from(atob(f.jpeg), (c) => c.charCodeAt(0))));
+    tiny = frames.map(tinyOf);
   } catch {
     return []; // the model still sees the frames
   }
