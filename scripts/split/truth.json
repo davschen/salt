@@ -1,5 +1,5 @@
 {
-  "_": "Where each step really starts, labelled by eye from frames half a second apart (2026-12-22), before any model saw the videos. `steps`: [start in seconds, the step as a creator might write it]. The first six are the app's demos; their steps here say what the footage shows, which the app's own didn't always. Marked again for the videos where the cook gives instructions (2026-12-23), by the owner's rules: a step starts with the sentence that tells it. A start can be [from, to]: anywhere in there is right. `talks`: scored apart. ugandan names what's in the pot without instructing, and its steps can be counted in several ways, so it isn't scored.",
+  "_": "Where each step really starts, labelled by eye from frames half a second apart (2026-12-22), before any model saw the videos. `steps`: [start in seconds, the step as a creator might write it]. The first six are the app's demos; their steps here say what the footage shows, which the app's own didn't always. Marked again for the videos where the cook gives instructions (2026-12-23), by the owner's rules: a step starts with the sentence that tells it. A start can be [from, to]: anywhere in there is right. `talks`: scored apart. ugandan names what's in the pot without instructing, and its steps can be counted in several ways, so it isn't scored. tortilla is in Basque and comes out garbled; its cook does give instructions, so both the shot and the sentence are right.",
   "chicken": {
     "title": "Crispy fried chicken cutlet",
     "steps": [
@@ -171,14 +171,14 @@
   "tortilla": {
     "title": "Spanish potato tortilla",
     "steps": [
-      [16, "Peel the potatoes and cut them into small pieces."],
-      [47.75, "Fry the potatoes in plenty of oil until soft."],
-      [75.75, "Lift them out and drain them."],
-      [83.75, "Crack the eggs into a bowl and beat them."],
-      [104.75, "Stir the potatoes into the eggs."],
-      [116.75, "Pour it all into the hot pan and let it set."],
-      [126.75, "Cover with a plate, flip, and slide it back to cook the other side."],
-      [149.5, "Turn it out onto a plate."]
+      [[15.4, 16], "Peel the potatoes and cut them into small pieces."],
+      [[46.6, 47.75], "Fry the potatoes in plenty of oil until soft."],
+      [[75, 75.75], "Lift them out and drain them."],
+      [[83.3, 83.75], "Crack the eggs into a bowl and beat them."],
+      [[101.7, 104.75], "Stir the potatoes into the eggs."],
+      [[112.9, 116.75], "Pour it all into the hot pan and let it set."],
+      [[125.5, 126.75], "Cover with a plate, flip, and slide it back to cook the other side."],
+      [[149.5, 150.7], "Turn it out onto a plate."]
     ]
   }
 }
