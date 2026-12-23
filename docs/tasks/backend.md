@@ -26,6 +26,8 @@ commit, then take the line out.
   - Names may differ a little ("herbs", "chopped herbs"), so the step it came from counts for more than the name.
   - Something listed under a new name for what was made earlier ("the sauce") isn't an ingredient either.
   - Merging and splitting steps (`rework.ts`) keep to it too. A quick look at two or three of the owner's own videos is enough.
+- **The storyboard for everyone who may watch the video** (for the frontend's "skipping ahead without a wait"). `video`'s `storyboard` only answers
+  a recipe's own creator. Give it by `watchable` too. Someone who isn't subscribed gets none: it shows the whole video.
 - **Let the owner go through payouts again.** They added `STRIPE_PUBLISHABLE_KEY` (2026-12-23), but finished Stripe's old page earlier today,
   so Earnings says "Payouts are set up" and the sign-up inside salt never shows. Unlink their sandbox account: `stripe_account_id` empty and
   `payouts_ready` off for the owner's profile only. The next account needs a new idempotency key: `account-v2-<id>` was used today with
