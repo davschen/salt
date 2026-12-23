@@ -1,200 +1,40 @@
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
-      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
-      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
-      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
-      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
-      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
-      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
-      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
-      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
-      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
-      at performSyncWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:3535:7)
-      at flushSyncWorkAcrossRoots_impl (node_modules/react-reconciler/cjs/react-reconciler.development.js:3377:21)
-      at processRootScheduleInMicrotask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3416:9)
-      at node_modules/react-reconciler/cjs/react-reconciler.development.js:3555:17
-      at node_modules/test-renderer/src/reconciler/scheduling.ts:66:7
-      at runJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:1042:22)
-      at runPostLoopJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2325:13)
-      at doTickInner (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2477:17)
-      at Immediate.nextPromiseTick [as _onImmediate] (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2458:25)
 
-    console.warn
-      "0" is not a valid color or brush
-
-      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
-      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
-      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
-      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
-      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
-      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
-      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
-      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
-      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
-      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
-      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
-      at performSyncWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:3535:7)
-      at flushSyncWorkAcrossRoots_impl (node_modules/react-reconciler/cjs/react-reconciler.development.js:3377:21)
-      at processRootScheduleInMicrotask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3416:9)
-      at node_modules/react-reconciler/cjs/react-reconciler.development.js:3555:17
-      at node_modules/test-renderer/src/reconciler/scheduling.ts:66:7
-      at runJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:1042:22)
-      at runPostLoopJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2325:13)
-      at doTickInner (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2477:17)
-      at Immediate.nextPromiseTick [as _onImmediate] (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2458:25)
-
-    console.warn
-      "0" is not a valid color or brush
-
-      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
-      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
-      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
-      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
-      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
-      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
-      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
-      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
-      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
-      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
-      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
-      at performSyncWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:3535:7)
-      at flushSyncWorkAcrossRoots_impl (node_modules/react-reconciler/cjs/react-reconciler.development.js:3377:21)
-      at processRootScheduleInMicrotask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3416:9)
-      at node_modules/react-reconciler/cjs/react-reconciler.development.js:3555:17
-      at node_modules/test-renderer/src/reconciler/scheduling.ts:66:7
-      at runJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:1042:22)
-      at runPostLoopJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2325:13)
-      at doTickInner (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2477:17)
-      at Immediate.nextPromiseTick [as _onImmediate] (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2458:25)
-
-    console.warn
-      "0" is not a valid color or brush
-
-      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
-      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
-      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
-      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
-      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
-      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
-      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
-      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
-      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
-      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
-      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
-      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
-      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
-      at node_modules/react/cjs/react.development.js:923:21
-
-    console.warn
-      "0" is not a valid color or brush
-
-      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
-      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
-      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
-      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
-      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
-      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
-      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
-      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
-      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
-      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
-      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
-      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
-      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
-      at node_modules/react/cjs/react.development.js:923:21
-
-    console.warn
-      "0" is not a valid color or brush
-
-      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
-      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
-      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
-      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
-      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
-      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
-      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
-      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
-      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
-      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
-      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
-      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
-      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
-      at node_modules/react/cjs/react.development.js:923:21
-
-    console.warn
-      "0" is not a valid color or brush
-
-      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
-      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
-      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
-      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
-      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
-      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
-      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
-      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
-      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
-      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
-      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
-      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
-      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
-      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
-      at node_modules/react/cjs/react.development.js:923:21
-
-PASS src/ui/primitives/button.test.tsx
-PASS src/features/create/upload-status.test.tsx
-PASS supabase/functions/_shared/substack.test.ts
-PASS src/data/timing-read.test.ts
-PASS src/ui/primitives/sheet.test.tsx
-PASS src/data/calendar.test.ts
-  ● Console
-
-    console.error
-      You called act(async () => ...) without await. This could lead to unexpected testing behaviour, interleaving multiple act calls and mixing their scopes. You should - await act(async () => ...);
-
-      at node_modules/react/cjs/react.development.js:911:21
-
-PASS src/features/create/read-sound.test.ts
-PASS src/lib/pricing.test.ts
-PASS supabase/functions/_shared/pricing.test.ts
-PASS src/data/linked.test.ts
-PASS src/ui/haptics.test.ts
-PASS src/data/recipes.test.ts
-PASS src/features/create/use-video-library.test.ts
-PASS src/ui/primitives/heart-burst.test.tsx
-PASS src/ui/optical.test.ts
-PASS src/lib/time.test.ts
-PASS src/ui/primitives/avatar.test.ts
-PASS src/lib/preview.test.ts
-PASS src/features/recipe/recipe-feed.test.ts
-PASS src/data/pending.test.ts (5.145 s)
-  ● Console
-
-    console.log
-      [salt:error] [upload] background: network
-
-      at log (src/data/log.ts:19:11)
-          at Generator.throw (<anonymous>)
-
-    console.log
-      [salt:error] [publish] background: offline
-
-      at log (src/data/log.ts:19:11)
-          at Generator.throw (<anonymous>)
+> salt@1.0.0 check
+> npm run typecheck && npm run lint && npm run format:check && npm test
 
 
-Test Suites: 55 passed, 55 total
-Tests:       639 passed, 639 total
-Snapshots:   0 total
-Time:        33.129 s
-Ran all test suites.
+> salt@1.0.0 typecheck
+> tsc --noEmit
+
+src/features/create/chapters-screen.tsx(33,25): error TS2305: Module '"./draft-store"' has no exported member 'Made'.
+src/features/create/chapters-screen.tsx(108,33): error TS2554: Expected 0 arguments, but got 1.
+src/features/create/chapters-screen.tsx(277,11): error TS2339: Property 'settleSteps' does not exist on type 'Draft & Actions'.
+src/features/create/chapters-screen.tsx(391,34): error TS2339: Property 'made' does not exist on type 'Draft & Actions'.
+src/features/create/chapters-screen.tsx(393,68): error TS2339: Property 'made' does not exist on type 'Draft & Actions'.
+src/features/create/chapters-screen.tsx(420,39): error TS2353: Object literal may only specify known properties, and 'made' does not exist in type '(Draft & Actions) | Partial<Draft & Actions> | ((state: Draft & Actions) => (Draft & Actions) | Partial<...>)'.
+src/features/create/chapters-screen.tsx(432,39): error TS2353: Object literal may only specify known properties, and 'made' does not exist in type '(Draft & Actions) | Partial<Draft & Actions> | ((state: Draft & Actions) => (Draft & Actions) | Partial<...>)'.
+src/features/create/create-flow.test.tsx(425,43): error TS2339: Property 'setRecipe' does not exist on type 'Draft & Actions'.
+src/features/create/create-flow.test.tsx(463,70): error TS2345: Argument of type '{ steps: { start: number; text: string; ingredients: { qty: null; unit: string; name: string; }[]; sure: boolean; }[]; title: string; description: string; leftover: never[]; differs: never[]; }' is not assignable to parameter of type 'void | Promise<void>'.
+src/features/create/create-flow.test.tsx(486,76): error TS2322: Type '(value: void | PromiseLike<void>) => void' is not assignable to type '(_: { steps: { start: number; text: string; ingredients: { qty: null; unit: string; name: string; }[]; sure: boolean; }[]; title: string; description: string; leftover: never[]; differs: never[]; }) => void'.
+  Types of parameters 'value' and '_' are incompatible.
+    Type '{ steps: { start: number; text: string; ingredients: { qty: null; unit: string; name: string; }[]; sure: boolean; }[]; title: string; description: string; leftover: never[]; differs: never[]; }' is not assignable to type 'void | PromiseLike<void>'.
+src/features/create/create-flow.test.tsx(507,72): error TS2345: Argument of type '{ steps: { start: number; text: string; ingredients: { qty: null; unit: string; name: string; }[]; sure: boolean; }[]; title: string; description: string; leftover: never[]; differs: never[]; }' is not assignable to parameter of type 'void | Promise<void>'.
+src/features/create/create-flow.test.tsx(520,72): error TS2345: Argument of type '{ steps: { start: number; text: string; ingredients: { qty: null; unit: string; name: string; }[]; sure: boolean; }[]; title: string; description: string; leftover: never[]; differs: never[]; }' is not assignable to parameter of type 'void | Promise<void>'.
+src/features/create/create-flow.test.tsx(529,60): error TS2345: Argument of type '{ steps: { start: number; text: string; ingredients: { qty: null; unit: string; name: string; }[]; sure: boolean; }[]; title: string; description: string; leftover: never[]; differs: never[]; }' is not assignable to parameter of type 'void | Promise<void>'.
+src/features/create/create-flow.test.tsx(541,11): error TS2353: Object literal may only specify known properties, and 'differs' does not exist in type 'Promise<void>'.
+src/features/create/create-flow.test.tsx(572,41): error TS2353: Object literal may only specify known properties, and 'steps' does not exist in type 'Promise<void>'.
+src/features/create/create-flow.test.tsx(594,25): error TS2345: Argument of type '{ steps: Step[]; intro: false; title: string; auto: "settled"; }' is not assignable to parameter of type '(Draft & Actions) | Partial<Draft & Actions> | ((state: Draft & Actions) => (Draft & Actions) | Partial<...>)'.
+  Type '{ steps: Step[]; intro: false; title: string; auto: "settled"; }' is not assignable to type 'Partial<Draft & Actions>'.
+    Types of property 'auto' are incompatible.
+      Type '"settled"' is not assignable to type '"done" | "failed" | "waiting" | "working" | undefined'.
+src/features/create/create-flow.test.tsx(619,70): error TS2322: Type '"settled"' is not assignable to type '"done" | "failed" | "waiting" | "working" | undefined'.
+src/features/create/paste.ts(19,52): error TS2345: Argument of type 'string' is not assignable to parameter of type 'never'.
+src/features/create/paste.ts(75,61): error TS2345: Argument of type 'string' is not assignable to parameter of type 'never'.
+src/features/create/recipe-screen.tsx(24,10): error TS2305: Module '"./split-for-me"' has no exported member 'prepare'.
+src/features/create/recipe-screen.tsx(42,11): error TS2339: Property 'recipe' does not exist on type 'Draft & Actions'.
+src/features/create/recipe-screen.tsx(42,19): error TS2339: Property 'reading' does not exist on type 'Draft & Actions'.
+src/features/create/recipe-screen.tsx(42,45): error TS2339: Property 'setRecipe' does not exist on type 'Draft & Actions'.
+src/features/create/recipe-screen.tsx(42,56): error TS2339: Property 'readRecipe' does not exist on type 'Draft & Actions'.
+src/features/create/recipe-screen.tsx(42,68): error TS2339: Property 'stopReading' does not exist on type 'Draft & Actions'.
+src/features/create/recipe-screen.tsx(42,81): error TS2339: Property 'skipRecipe' does not exist on type 'Draft & Actions'.
+src/features/create/recipe-screen.tsx(63,78): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ failed: string; 'not-recipe': string; }'.
