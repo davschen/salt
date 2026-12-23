@@ -1,0 +1,697 @@
+{
+ "chicken": {
+  "language": null,
+  "cues": []
+ },
+ "biscuit": {
+  "language": "en",
+  "cues": [
+   {
+    "start": 0.02,
+    "end": 5.36,
+    "text": "Let's make an epic roast pork belly sandwich, salt and dry pork belly overnight"
+   },
+   {
+    "start": 5.36,
+    "end": 9.94,
+    "text": "roast in the oven and shallow fry to crisp the skin. I'm serving it with an"
+   },
+   {
+    "start": 9.94,
+    "end": 14.62,
+    "text": "exo sauce mayo. First crisp up prosciutto and add in recost to the dried"
+   },
+   {
+    "start": 14.62,
+    "end": 20.02,
+    "text": "scallops, garlic, ginger, chili, shrimp powder, Shaoxing wine, stock, soy sauce"
+   },
+   {
+    "start": 20.02,
+    "end": 25.82,
+    "text": "and reduce and then slightly blend. Mix the exo sauce with the mayo and"
+   },
+   {
+    "start": 25.82,
+    "end": 32.46,
+    "text": "reserve. Fry and baste some eggs. Serve on delicious General Meals Pillsbury"
+   },
+   {
+    "start": 32.46,
+    "end": 37.34,
+    "text": "Golden Bake Easy Split Biscuits. They are the perfect vessel for the support"
+   },
+   {
+    "start": 37.34,
+    "end": 40.1,
+    "text": "belly candy."
+   }
+  ]
+ },
+ "soup": {
+  "language": "en",
+  "cues": [
+   {
+    "start": 10.54,
+    "end": 22.78,
+    "text": "Yeah"
+   }
+  ]
+ },
+ "onigiri": {
+  "language": "ja",
+  "cues": [
+   {
+    "start": 0.02,
+    "end": 2.02,
+    "text": "にぎってんすか!"
+   },
+   {
+    "start": 2.02,
+    "end": 4.02,
+    "text": "これ、塩"
+   },
+   {
+    "start": 4.02,
+    "end": 6.02,
+    "text": "塩"
+   },
+   {
+    "start": 6.02,
+    "end": 8.02,
+    "text": "適量"
+   },
+   {
+    "start": 8.02,
+    "end": 11.78,
+    "text": "味のもと"
+   },
+   {
+    "start": 11.78,
+    "end": 13.78,
+    "text": "僕が一番味のもとうまく使えるんだ"
+   },
+   {
+    "start": 13.78,
+    "end": 15.78,
+    "text": "で、塩やったら"
+   },
+   {
+    "start": 15.78,
+    "end": 19.06,
+    "text": "ちょっとこう"
+   },
+   {
+    "start": 19.06,
+    "end": 21.06,
+    "text": "これ150グラム"
+   },
+   {
+    "start": 21.06,
+    "end": 23.06,
+    "text": "これ塩むずるよ"
+   },
+   {
+    "start": 23.06,
+    "end": 26.34,
+    "text": "何も入れなくていいから"
+   },
+   {
+    "start": 26.34,
+    "end": 28.34,
+    "text": "味のもとは"
+   },
+   {
+    "start": 28.34,
+    "end": 30.34,
+    "text": "今の時代"
+   },
+   {
+    "start": 30.34,
+    "end": 32.34,
+    "text": "すでに行ったらしない"
+   },
+   {
+    "start": 32.34,
+    "end": 34.34,
+    "text": "辛いよ"
+   },
+   {
+    "start": 34.34,
+    "end": 37.9,
+    "text": "お母ちゃんの黒がわかる"
+   },
+   {
+    "start": 39.9,
+    "end": 41.9,
+    "text": "かわいい"
+   },
+   {
+    "start": 41.9,
+    "end": 43.9,
+    "text": "で、おにぎに上がる"
+   },
+   {
+    "start": 47.41,
+    "end": 49.41,
+    "text": "はい、どうですか"
+   },
+   {
+    "start": 49.41,
+    "end": 51.41,
+    "text": "最高においしそうな"
+   },
+   {
+    "start": 51.41,
+    "end": 53.41,
+    "text": "塩むずるができましたよ"
+   },
+   {
+    "start": 53.41,
+    "end": 55.41,
+    "text": "ほら、あついが入っとった"
+   }
+  ]
+ },
+ "curry": {
+  "language": "en",
+  "cues": []
+ },
+ "lavash": {
+  "language": "en",
+  "cues": [
+   {
+    "start": 0.0,
+    "end": 10.0,
+    "text": "The ancient times in Armenia until even pieces of Navash was found in the amber for trees."
+   },
+   {
+    "start": 10.0,
+    "end": 18.0,
+    "text": "It was in Armenia that was dated the 3rd century."
+   },
+   {
+    "start": 18.0,
+    "end": 33.0,
+    "text": "But by the Vigori Illuminati, we know that by Agatang Deyos, Agatang Deyos is an Armenian historian who wrote about the adoption of Christianity."
+   },
+   {
+    "start": 33.0,
+    "end": 48.0,
+    "text": "After the adoption of Christianity, Agatang Deyos was found in the amber for trees."
+   }
+  ]
+ },
+ "ugandan": {
+  "language": "en",
+  "cues": [
+   {
+    "start": 0.0,
+    "end": 3.44,
+    "text": "Cowpeas leaves"
+   },
+   {
+    "start": 4.84,
+    "end": 7.56,
+    "text": "The leaves boiling together with peeled beans"
+   },
+   {
+    "start": 14.86,
+    "end": 16.86,
+    "text": "Addition of sliced tomatoes"
+   },
+   {
+    "start": 24.32,
+    "end": 26.24,
+    "text": "Addition of sliced onions"
+   },
+   {
+    "start": 26.24,
+    "end": 34.9,
+    "text": "The mixer of the mentioned ingredients boiling"
+   },
+   {
+    "start": 40.24,
+    "end": 42.24,
+    "text": "Addition of brown nuts paste"
+   },
+   {
+    "start": 42.4,
+    "end": 66.9,
+    "text": "for proper mixing and thickening. This is ready for consumption"
+   }
+  ]
+ },
+ "applesauce": {
+  "language": "en",
+  "cues": [
+   {
+    "start": 1.23,
+    "end": 6.59,
+    "text": "Incredibly flavorful with exceptional quality, Tyson fresh meat's Chairman's"
+   },
+   {
+    "start": 6.59,
+    "end": 11.35,
+    "text": "Reserve pork roast can be served all year round but my favorite time is when"
+   },
+   {
+    "start": 11.35,
+    "end": 16.71,
+    "text": "apples are at their peak in season. I made a fresh apple sauce, sauteed apples"
+   },
+   {
+    "start": 16.71,
+    "end": 20.95,
+    "text": "and butter and herbs and served with pickled onions. This is Chairman's"
+   },
+   {
+    "start": 20.95,
+    "end": 24.83,
+    "text": "Reserve roasted pork loin."
+   }
+  ]
+ },
+ "mealprep": {
+  "language": "en",
+  "cues": [
+   {
+    "start": 0.0,
+    "end": 4.96,
+    "text": "Some meal prep strategies for people to have a busy schedule will be meals that"
+   },
+   {
+    "start": 4.96,
+    "end": 10.04,
+    "text": "won't require a lot of prep work, dishes, look for things like sheet pan meals that"
+   },
+   {
+    "start": 10.04,
+    "end": 13.96,
+    "text": "are pretty easy using your crock pot as well. That's kind of something you can set"
+   },
+   {
+    "start": 13.96,
+    "end": 19.26,
+    "text": "and forget about. Buying ingredients that are pre-chopped like vegetables and frozen"
+   },
+   {
+    "start": 19.26,
+    "end": 23.28,
+    "text": "vegetables, things that are already prepared like a grain pouch. That'll"
+   },
+   {
+    "start": 23.28,
+    "end": 27.28,
+    "text": "definitely help save you time in the long run. If you live in the dorms and"
+   },
+   {
+    "start": 27.28,
+    "end": 31.56,
+    "text": "don't have access to an oven, you can use your stovetop and do something like"
+   },
+   {
+    "start": 31.56,
+    "end": 36.48,
+    "text": "stir-fry. We're using some of those frozen vegetables or pre-chopped items to make"
+   },
+   {
+    "start": 36.48,
+    "end": 41.84,
+    "text": "it quicker. And then you really just have a quick clean up at the end of it."
+   }
+  ]
+ },
+ "prawns": {
+  "language": null,
+  "cues": []
+ },
+ "ganache": {
+  "language": null,
+  "cues": []
+ },
+ "pasta": {
+  "language": "en",
+  "cues": [
+   {
+    "start": 0.0,
+    "end": 6.32,
+    "text": "so you want to start off with some garlic about two cloves of garlic and olive oil and pan heat it up"
+   },
+   {
+    "start": 6.32,
+    "end": 12.4,
+    "text": "for a little bit until it starts to simmer then you can add a can of diced tomatoes i like to get"
+   },
+   {
+    "start": 12.4,
+    "end": 18.64,
+    "text": "the ones without any extra seasoning i'm gonna add my own seasoning and let it stir for a bit let"
+   },
+   {
+    "start": 18.64,
+    "end": 26.4,
+    "text": "it simmer then add a combination of basil oregano parsley red pepper flakes if you like it spicy"
+   },
+   {
+    "start": 26.4,
+    "end": 35.23,
+    "text": "and regular pepper then mix it in and to thicken up the sauce you're gonna want to add"
+   },
+   {
+    "start": 36.43,
+    "end": 44.43,
+    "text": "some tomato paste i normally use a whole can of tomato paste and add a couple tablespoons of water"
+   },
+   {
+    "start": 44.43,
+    "end": 54.64,
+    "text": "but that's basically it but if you want to have a creamy um pasta sauce then you could add cream"
+   },
+   {
+    "start": 54.64,
+    "end": 66.08,
+    "text": "cheese um maybe four or five cubes of cream cheese"
+   }
+  ]
+ },
+ "hollandaise": {
+  "language": "en",
+  "cues": [
+   {
+    "start": 1.07,
+    "end": 5.75,
+    "text": "If there is one sauce that has a reputation for being difficult, a sauce that strikes fear"
+   },
+   {
+    "start": 5.75,
+    "end": 12.24,
+    "text": "into the hearts of chefs everywhere, it's Hollandaise."
+   },
+   {
+    "start": 12.24,
+    "end": 15.72,
+    "text": "Now Hollandaise, just like mayonnaise, is a fat in water emulsion."
+   },
+   {
+    "start": 15.72,
+    "end": 19.08,
+    "text": "Normally when you mix together fat and water, the fat's going to separate and float on"
+   },
+   {
+    "start": 19.08,
+    "end": 23.32,
+    "text": "top of the water in a greasy layer, but the key to a successful emulsion is to break"
+   },
+   {
+    "start": 23.32,
+    "end": 27.36,
+    "text": "that fat up into droplets so tiny that they stay evenly dispersed, causing the liquid"
+   },
+   {
+    "start": 27.36,
+    "end": 29.2,
+    "text": "to thicken and turn opaque."
+   },
+   {
+    "start": 29.2,
+    "end": 32.56,
+    "text": "Traditionally, the way that you do this is by whisking together egg yolks and"
+   },
+   {
+    "start": 32.56,
+    "end": 36.76,
+    "text": "lemon juice in a double boiler until they're hot and frothy, and then slowly whisking in"
+   },
+   {
+    "start": 36.76,
+    "end": 39.16,
+    "text": "butter in a thin and steady stream."
+   },
+   {
+    "start": 39.16,
+    "end": 44.28,
+    "text": "As you whisk, the butter breaks into minute droplets, while the egg yolk acts as an emulsifier"
+   },
+   {
+    "start": 44.28,
+    "end": 48.28,
+    "text": "helping to keep those droplets evenly dispersed and thickening the sauce."
+   },
+   {
+    "start": 48.28,
+    "end": 53.48,
+    "text": "What you get is a creamy, smooth sauce with a rich texture and mild flavor that's perfect"
+   },
+   {
+    "start": 53.48,
+    "end": 57.76,
+    "text": "for vegetables, fish, and eggs, but there's a lot of ways it can go wrong."
+   },
+   {
+    "start": 57.76,
+    "end": 61.2,
+    "text": "If you don't whisk fast enough, or if you add your butter too fast, the sauce"
+   },
+   {
+    "start": 61.2,
+    "end": 63.56,
+    "text": "will end up greasy and broken."
+   },
+   {
+    "start": 63.56,
+    "end": 66.72,
+    "text": "If you don't cook your eggs enough, it won't thicken properly, but if you cook them too"
+   },
+   {
+    "start": 66.72,
+    "end": 68.96,
+    "text": "much, you end up with broken scrambled eggs."
+   },
+   {
+    "start": 68.96,
+    "end": 73.08,
+    "text": "The fact of the matter is, if you want to learn how to do it the traditional way, the road"
+   },
+   {
+    "start": 73.08,
+    "end": 75.48,
+    "text": "to perfect hollandaise is paved in broken sauces."
+   },
+   {
+    "start": 75.48,
+    "end": 80.48,
+    "text": "But here's the good news, there's an alternative method that is completely foolproof, produces"
+   },
+   {
+    "start": 80.48,
+    "end": 83.92,
+    "text": "a hollandaise that's every bit as good as the traditional version, and takes about"
+   },
+   {
+    "start": 83.92,
+    "end": 85.88,
+    "text": "a minute to start to finish."
+   },
+   {
+    "start": 85.88,
+    "end": 90.28,
+    "text": "All you need is a small pot, a glass measuring cup, and a hand blender with a cup that"
+   },
+   {
+    "start": 90.28,
+    "end": 91.64,
+    "text": "barely fits its head."
+   },
+   {
+    "start": 91.64,
+    "end": 96.0,
+    "text": "We start by combining an egg yolk, a teaspoon of water, a teaspoon of lemon juice, and a"
+   },
+   {
+    "start": 96.0,
+    "end": 98.44,
+    "text": "pinch of salt in the bottom of a blender cup."
+   },
+   {
+    "start": 98.44,
+    "end": 102.88,
+    "text": "Next, we melt a stick of butter on the stovetop until it's completely hot and bubbling."
+   },
+   {
+    "start": 102.88,
+    "end": 107.16,
+    "text": "It should register about 220 degrees Fahrenheit with an instant read thermometer."
+   },
+   {
+    "start": 107.16,
+    "end": 109.12,
+    "text": "Pour that butter into a glass measuring cup."
+   },
+   {
+    "start": 109.12,
+    "end": 113.04,
+    "text": "Now all we've got to do is stick the hand blender into the cup, start it running,"
+   },
+   {
+    "start": 113.04,
+    "end": 115.46,
+    "text": "and then slowly drizzle in our butter."
+   },
+   {
+    "start": 115.46,
+    "end": 118.2,
+    "text": "As the hot butter hits the eggs, they start to cook."
+   },
+   {
+    "start": 118.2,
+    "end": 122.44,
+    "text": "By the time you've added all of your butter, about 30 seconds later, the eggs are fully cooked"
+   },
+   {
+    "start": 122.44,
+    "end": 127.28,
+    "text": "and you've got a smooth, creamy, hot hollandaise sauce that is completely indistinguishable"
+   },
+   {
+    "start": 127.28,
+    "end": 130.24,
+    "text": "from one made using the traditional whisking method."
+   },
+   {
+    "start": 130.24,
+    "end": 133.6,
+    "text": "Hollandaise is at its best right when you make it, but if you want to store it, your"
+   },
+   {
+    "start": 133.6,
+    "end": 137.36,
+    "text": "best bet is to keep it in a small, lidded pot in a warm spot somewhere near your"
+   },
+   {
+    "start": 137.36,
+    "end": 138.36,
+    "text": "stove."
+   },
+   {
+    "start": 138.36,
+    "end": 140.8,
+    "text": "Just make sure that you use it within a couple of hours."
+   },
+   {
+    "start": 140.8,
+    "end": 141.48,
+    "text": "Food lab signing out."
+   }
+  ]
+ },
+ "berrycake": {
+  "language": null,
+  "cues": []
+ },
+ "tortilla": {
+  "language": "es",
+  "cues": [
+   {
+    "start": 0.05,
+    "end": 5.05,
+    "text": "Garcuan, patata tortellada, no lagin, era cuchico, disuevo."
+   },
+   {
+    "start": 5.05,
+    "end": 13.05,
+    "text": "Leni ketavein o shagayawek biarritu, arautza, gata, patatak, labana, eta oliova."
+   },
+   {
+    "start": 13.05,
+    "end": 18.13,
+    "text": "Patata suritzen ashikovara."
+   },
+   {
+    "start": 18.13,
+    "end": 27.62,
+    "text": "Mañorivay, labunen artean, ashkos, ereshavo, das karago, el nubodugu."
+   },
+   {
+    "start": 27.62,
+    "end": 31.62,
+    "text": "Patata gustietako, asalas suritzen, bukatsen dubunean."
+   },
+   {
+    "start": 31.62,
+    "end": 35.99,
+    "text": "Patata mosten ashikovara."
+   },
+   {
+    "start": 35.99,
+    "end": 38.99,
+    "text": "Es dago y llungo formas de ashikovara."
+   },
+   {
+    "start": 38.99,
+    "end": 45.99,
+    "text": "Yovakarri, kebuki, kontuan, kero seta, satichiki, awak, kero seta, askarago, el nubodire."
+   },
+   {
+    "start": 45.99,
+    "end": 50.99,
+    "text": "Ondoren, sartag, yabero, zengarri, kodugu, olio, piskatekin."
+   },
+   {
+    "start": 50.99,
+    "end": 54.99,
+    "text": "Sartag, yabero, adagonian, patata, gota, koditu, mañor, kontuz."
+   },
+   {
+    "start": 54.99,
+    "end": 64.89,
+    "text": "Olio, geyo, berduvula, ikusten, madugu, botala, shagayawek."
+   },
+   {
+    "start": 64.89,
+    "end": 74.98,
+    "text": "Patatak, ondore, osdaytzen, suritzen, el nuboditu."
+   },
+   {
+    "start": 74.98,
+    "end": 82.98,
+    "text": "Patata gustiak, ondore, ositada, olinian, sartag, dik, kendukoditu, al den, olio, uchiena, artus."
+   },
+   {
+    "start": 82.98,
+    "end": 96.99,
+    "text": "Ondoren, arrautsak, pushkatu, shkakvota, eta, ondornastukoditu."
+   },
+   {
+    "start": 96.99,
+    "end": 112.82,
+    "text": "Ondornastutada, olinian, patata, botakodiu, arraut, eta, patata, etarrautsa, ondornastukodugu."
+   },
+   {
+    "start": 112.82,
+    "end": 118.82,
+    "text": "Ondoren, berduvula, sartag, yabero, tzen, harikodugu, olio, piskatekin."
+   },
+   {
+    "start": 118.82,
+    "end": 128.66,
+    "text": "Eta, gure, masa, otakodugu. Ondoren, osoritzen, adator."
+   },
+   {
+    "start": 128.66,
+    "end": 140.1,
+    "text": "Tortilla, y vueltamatea, orida, tecnica. Ondoren, tortillaren, bestalea, agiten, haraitukodugu."
+   },
+   {
+    "start": 140.1,
+    "end": 147.1,
+    "text": "Baña, gomenatzen, guisugu, geye, geye, segitea, bestela, leorra, gelitsen, baida."
+   },
+   {
+    "start": 147.1,
+    "end": 158.07,
+    "text": "Ondoren, tortilla, amaitudugu, eta, gure, esforzula, disfrutateco, orduada."
+   }
+  ]
+ }
+}
