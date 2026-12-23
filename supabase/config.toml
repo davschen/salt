@@ -45,3 +45,7 @@ verify_jwt = false
 [functions.timing]
 # @supabase/server checks the user's session itself.
 verify_jwt = false
+
+[functions.read-recipe]
+# @supabase/server checks the user's session itself.
+verify_jwt = false

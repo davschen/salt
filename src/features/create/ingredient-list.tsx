@@ -9,7 +9,6 @@ import {
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
-import type { Ingredient } from '@/data';
 import {
   amount,
   formatQty,

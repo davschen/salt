@@ -29,7 +29,11 @@ jobs:
         run: |
           mkdir -p "$OUT"
           set -o pipefail
-          /usr/bin/python3 scripts/split/$(cat scripts/split/run) 2>&1 | tee "$OUT/run.log"
+          run=scripts/split/$(cat scripts/split/run)
+          case "$run" in
+            *.ts) npx -y deno run -A "$run" 2>&1 | tee "$OUT/run.log" ;;
+            *) /usr/bin/python3 "$run" 2>&1 | tee "$OUT/run.log" ;;
+          esac
       - name: Publish the results
         if: always()
         env:

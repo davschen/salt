@@ -160,11 +160,20 @@ export function formatQty(n: number): string {
   return String(Math.round(n * 10) / 10);
 }
 
+/** Weighed and measured amounts are read off a scale: "0.3 g", "12.5 g", never "⅓ g". */
+const METRIC = /^(g|kg|ml|l)$/;
+const amountOf = (qty: number, unit: string) =>
+  METRIC.test(unitOf(unit) || unit)
+    ? String(Number(qty.toFixed(qty < 10 ? 2 : 1)))
+    : formatQty(qty);
+
 /** The amount column for an ingredient at a serving size: "1½ tsp", "6", "" for no amount. */
 export const amount = (i: Ingredient, factor = 1) =>
   i.qty === null
     ? ''
-    : [formatQty(i.qty * factor), unitLabel(i.unit, i.qty * factor)].filter(Boolean).join(' ');
+    : [amountOf(i.qty * factor, i.unit), unitLabel(i.unit, i.qty * factor)]
+        .filter(Boolean)
+        .join(' ');
 
 /** Back to a line for retyping: the inverse of parseIngredient. */
 export const ingredientLine = (i: Ingredient) => [amount(i), i.name].filter(Boolean).join(' ');

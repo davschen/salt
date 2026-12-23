@@ -74,3 +74,16 @@ describe('unitsFor', () => {
     (line) => expect(unitsFor(parseIngredient(line))).toBeNull(),
   );
 });
+
+it('shows metric amounts as a scale does', () => {
+  const g = (qty: number, unit = 'g') => amount({ qty, unit, name: '' });
+  expect([g(0.3), g(12.5), g(350), g(1.5, 'kg'), g(0.25, 'l')]).toEqual([
+    '0.3 g',
+    '12.5 g',
+    '350 g',
+    '1.5 kg',
+    '0.25 l',
+  ]);
+  expect(amount({ qty: 0.3, unit: 'g', name: '' }, 1.5)).toBe('0.45 g');
+  expect(g(0.5, 'tsp')).toBe('½ tsp');
+});
