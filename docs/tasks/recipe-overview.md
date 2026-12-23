@@ -1,0 +1,84 @@
+# New recipe: one overview you check, edit and publish
+
+Owner's brief, 2026-12-22, approved in chat: build it without a prototype and show light and dark
+screenshots. Work on `feature/backend`, follow "Definition of done" in `AGENTS.md`, and ship one task
+at a time, in order. Delete this file when every task is done.
+
+**The flow:** pick a video, and Salt opens an overview of the finished recipe, filling itself in. The
+creator checks it, edits anything, and publishes from there. Two screens instead of four. Splitting
+and playback become tools they open only to fix something.
+
+## 1. Prove the sound works on a phone
+
+- The owner's last try failed: `client_logs` id 48, area `split`, 2026-12-23 05:40 UTC, "Failed to
+  send a request to the Edge Function". Find out why, and fix it.
+- Confirm in the logs that AssemblyAI reads our `.aac` files and what the whole wait is, from picking
+  a video to a finished split. Everything below depends on this.
+
+## 2. Close a gap in paid recipes
+
+- The policy "the intro is free; other steps need access" frees `position = 0`. On a paid recipe with
+  no intro, position 0 is step 1, so anyone can read its words, ingredients and amounts. Free it only
+  when the recipe has an intro. Check what locked screens and search show afterwards.
+- Ingredient names on paid recipes stay locked too, as the database does now: for some creators the
+  names are the secret. Update `docs/product-brief.md` and `docs/information-architecture.md`, which
+  say everyone sees the names.
+
+## 3. The overview screen
+
+- Replaces the paste, chapters and details screens (`src/app/create/recipe`, `chapters`, `details`).
+  It opens as soon as a video is picked.
+- It looks like the Overview fans see in cook mode, so what the creator checks is what fans get. Move
+  the shared parts to `@/ui` or `@/lib`; features can't import each other.
+- Top to bottom: intro or cover, title, description, servings, free or paid, ingredients, then the
+  steps with thumbnail, words, ingredients and timing. Keep everything the details screen does now:
+  emailing subscribers, payout setup, timing edits and upload status.
+- **Tap any text to edit it in place.** Ingredients use the existing entry fields.
+- While Salt works, say "Writing your recipe" and fill things in as they arrive. The creator can
+  already type a title. Never change anything they've touched.
+- **Publish** is pinned at the bottom. If Salt is still working, tapping it says "Almost done".
+- **Preview** opens the full video player as fans will see it, then comes back here.
+- If Salt fails or there's no connection: keep the video as a single step, and offer Try again. The
+  creator can split, write or paste from there.
+- Saved drafts open here. Convert old ones, so nobody loses work.
+
+## 4. Fix a step
+
+- **Tap a step's thumbnail** to watch that step on a loop. A button there says **Adjust when step
+  starts**. It isn't there for the intro, or for step 1 when there's no intro.
+- It shows the drag bar on a strip of only the previous step and this one. The video follows the
+  finger to the exact frame, and plays from the new start on release. The bar can't pass the start of
+  the previous step or the end of this one. Reuse the bar and the stretching strip that exist.
+- **⋯ on each step:** "Merge with step above", "Merge with step below", and "Split this step" (play to
+  the moment, then "Split here"). Merging joins words and ingredients in order, with Undo.
+- Keep a way to say the first part is or isn't an intro, in the same menu.
+
+## 5. Paste, as a button
+
+- **Paste my recipe** sits above the ingredients. It uses `read-recipe` as it is.
+- What's pasted replaces Salt's guesses. What the creator typed stays.
+- If the pasted text has steps and the creator hasn't changed any, split again with those steps, which
+  scores better. Otherwise fill in the ingredients only.
+- Ingredients that fit no step show as "Which step uses these?"
+
+## 6. Guessed amounts never slip through
+
+- Guesses stay marked ("About 2 tbsp") until the creator confirms or changes them.
+- Tapping Publish with unchecked guesses asks once: "4 amounts are guesses. Check them?" with **Check
+  them** (goes to the first), **Use them** and **Publish without amounts** ("As needed").
+- This replaces the "Use estimated amounts" switch.
+
+## 7. Score Claude Haiku, then stop
+
+- Can run any time; it doesn't hold up the tasks above.
+- On the same videos, compare DeepSeek and Claude Haiku (`claude-haiku-5-5`), each two ways: one call
+  with the pictures and the transcript together, and the passes the app makes now.
+- Report cuts within 2 seconds, step count, right and wrong ingredients, seconds and cost per video.
+- The key is `ANTHROPIC_API_KEY`: a GitHub secret for the test, and a Supabase function secret for the
+  app. Anthropic's request format differs, so read its current docs. Only `_shared/ai.ts` changes.
+- **Don't switch the app over.** Show the owner the results and let them choose.
+
+## Tests to include
+
+A video with no speech; no connection; publishing with unchecked guesses, free and paid; pasting after
+editing; reopening an old draft; a paid recipe with no intro, seen signed out; merging down to one step.
