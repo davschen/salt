@@ -1,6 +1,6 @@
 {
-  "status": "success",
+  "status": "cancelled",
   "branch": "feature/backend",
-  "commit": "72416c12ee0b08171ff314dc520cc393579d9744",
-  "at": "2026-12-23T21:56:47Z"
+  "commit": "74929e2900f86a40509b6ff65a712e21a02e6433",
+  "at": "2026-12-23T21:57:52Z"
 }
