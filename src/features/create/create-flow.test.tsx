@@ -681,20 +681,31 @@ describe('Fixing a step', () => {
         });
     });
 
+  it('splits from the step itself, and Cancel goes back to watching it', async () => {
+    await open({ intro: false });
+    const count = useDraft.getState().steps.length;
+    await press('Watch Step 1');
+    await press('Split');
+    await press('Cancel');
+    await press('Split');
+    await press('Split here');
+    expect(useDraft.getState().steps).toHaveLength(count + 1);
+  });
+
   it('opens on a loop; only a step with one before it can start elsewhere', async () => {
     await open({ intro: false });
     await press('Watch Step 1');
     expect(await screen.findByRole('button', { name: 'Play or pause' })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Adjust when step starts' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Adjust start' })).toBeNull();
     await act(() => router.back());
     await press('Watch Step 2');
-    await press('Adjust when step starts');
+    await press('Adjust start');
     await nudge('Where Step 2 starts');
     expectAccessiblePressables();
     // Nothing moves until you say so.
     await press('Cancel');
     expect(useDraft.getState().steps[1].start).toBe(20);
-    await press('Adjust when step starts');
+    await press('Adjust start');
     await nudge('Where Step 2 starts', 2);
     await press('Done');
     expect(useDraft.getState().steps[1].start).toBeGreaterThan(20);
@@ -706,7 +717,7 @@ describe('Fixing a step', () => {
     const near = jest.spyOn(cutting, 'cutNear');
     await open({ clip: video });
     await press('Watch Step 1');
-    await press('Adjust when step starts');
+    await press('Adjust start');
     await nudge('Where Step 1 starts');
     await press('Done');
     expect(useDraft.getState().steps[1].start).toBe(20.6);
@@ -717,7 +728,7 @@ describe('Fixing a step', () => {
     const near = jest.spyOn(cutting, 'cutNear').mockResolvedValue(20.62);
     await open({ clip: video });
     await press('Watch Step 1');
-    await press('Adjust when step starts');
+    await press('Adjust start');
     await nudge('Where Step 1 starts');
     expect(near).toHaveBeenCalledWith(video.uri, 20.5, 120);
     // Half a second off the cut: yours.
@@ -732,7 +743,7 @@ describe('Fixing a step', () => {
     jest.spyOn(cutting, 'cutNear').mockReturnValue(new Promise((say) => (found = say)));
     await open({ clip: video });
     await press('Watch Step 1');
-    await press('Adjust when step starts');
+    await press('Adjust start');
     await nudge('Where Step 1 starts');
     await press('Done');
     expect(useDraft.getState().steps[1].start).toBe(20.5);

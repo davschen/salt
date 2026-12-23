@@ -19,11 +19,6 @@ Quick things from the owner. Look here every time you fetch, not only between ta
 commit, then take the line out.
 
 Nothing else yet.
-- **Tap a step's picture and you can adjust it and split it there** (owner, 2026-12-23). Under the words, two `secondary` buttons of the same width, where
-  "Adjust when step starts" is now: **Adjust start** and **Split**. Each does what it does today, on the same screen: Cancel goes back to watching the
-  step (from the ⋯ it still goes back to the recipe), and a split goes back to the recipe with "Split in two" and Undo.
-  - The first step can't be adjusted: only Split, the full width. A step too short to split: Split is disabled and a tap says why, as "Split here" does.
-  - The ⋯ keeps its Split. The stretch the cuts are looked for in already covers both, so nothing has to be found again.
 
 ## Next: one way in and out of a video
 

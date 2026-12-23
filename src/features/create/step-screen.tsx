@@ -101,8 +101,15 @@ export function StepScreen() {
     toast(`${part.name} now starts at ${timecode(bar)}`);
   };
   const next = part.name === 'Intro' ? 'Step 1' : 'New step';
+  /** Brings up the strip, with the bar here. */
+  const change = (to: 'adjusting' | 'splitting', at: number) => {
+    setBar(at);
+    setFrom(at);
+    setDoing(to);
+  };
   // Too short to be two.
   const splits = part.end - part.start >= 2 * MIN_CHAPTER;
+  const tooShort = () => toast('This is too short to split');
 
   return (
     <OnVideo>
@@ -173,18 +180,26 @@ export function StepScreen() {
                   {steps.find((s) => s.id === part.key)?.text || 'No words yet'}
                 </Text>
               )}
-              {before ? (
+              <View className="flex-row gap-2">
+                {before ? (
+                  <Button
+                    size="lg"
+                    variant="secondary"
+                    className="flex-1"
+                    label="Adjust start"
+                    onPress={() => change('adjusting', part.start)}
+                  />
+                ) : null}
                 <Button
                   size="lg"
                   variant="secondary"
-                  label="Adjust when step starts"
-                  onPress={() => {
-                    setBar(part.start);
-                    setFrom(part.start);
-                    setDoing('adjusting');
-                  }}
+                  className="flex-1"
+                  label="Split"
+                  disabled={!splits}
+                  onPressDisabled={tooShort}
+                  onPress={() => change('splitting', (part.start + part.end) / 2)}
                 />
-              ) : null}
+              </View>
             </View>
           ) : (
             <>
@@ -219,7 +234,7 @@ export function StepScreen() {
                   className="flex-1"
                   label={doing === 'splitting' ? 'Split here' : 'Done'}
                   disabled={doing === 'splitting' && !splits}
-                  onPressDisabled={() => toast('This is too short to split')}
+                  onPressDisabled={tooShort}
                   onPress={done}
                 />
               </View>
