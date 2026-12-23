@@ -1,0 +1,1499 @@
+[
+ {
+  "name": "tilapia",
+  "length": 90,
+  "frames": 90,
+  "smallKB": 353,
+  "bigKB": 3013,
+  "today": {
+   "seconds": 5.073,
+   "lines": [
+    {
+     "type": "recipe",
+     "title": "Baked Tilapia Fish Fillets",
+     "description": "Crisp breadcrumb-coated tilapia fillets baked on a rack and served with vegetables."
+    },
+    {
+     "type": "step",
+     "index": 0,
+     "start": 14.5,
+     "sure": true,
+     "text": "Wash your hands for 20 seconds.",
+     "ingredients": []
+    },
+    {
+     "type": "step",
+     "index": 1,
+     "start": 20.5,
+     "sure": true,
+     "text": "Pre-heat the oven to 400 °F.",
+     "ingredients": []
+    },
+    {
+     "type": "step",
+     "index": 2,
+     "start": 25.5,
+     "sure": true,
+     "text": "Combine the breadcrumbs and herbs in a bowl.",
+     "ingredients": [
+      {
+       "qty": 0.25,
+       "unit": "cup",
+       "name": "seasoned whole-wheat breadcrumbs"
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "Herbes de Provence"
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 3,
+     "start": 38.5,
+     "sure": true,
+     "text": "Check the tilapia fillets for bones.",
+     "ingredients": [
+      {
+       "qty": 6,
+       "unit": "",
+       "name": "tilapia fillets"
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 4,
+     "start": 45.5,
+     "sure": true,
+     "text": "Spray a rack, lay the fillets on it, brush with mayonnaise and coat with the breadcrumb mixture.",
+     "ingredients": [
+      {
+       "qty": 1,
+       "unit": "tbsp",
+       "name": "mayonnaise"
+      },
+      {
+       "qty": 0.25,
+       "unit": "cup",
+       "name": "seasoned whole-wheat breadcrumbs"
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "Herbes de Provence"
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 5,
+     "start": 61.5,
+     "sure": true,
+     "text": "Bake the fillets until the internal temperature is 145 °F or higher.",
+     "ingredients": []
+    },
+    {
+     "type": "step",
+     "index": 6,
+     "start": 73.5,
+     "sure": true,
+     "text": "Serve 1 fillet per plate.",
+     "ingredients": []
+    },
+    {
+     "type": "done",
+     "leftover": [],
+     "cuts": [
+      3.5,
+      6.5,
+      7.5,
+      14.5,
+      15.5,
+      18.5,
+      19.5,
+      20.5,
+      25.5,
+      37.5,
+      38.5,
+      41.5,
+      43.5,
+      45.5,
+      47.5,
+      50.5,
+      54.5,
+      56.5,
+      60.5,
+      61.5,
+      62.5,
+      66.5,
+      67.5,
+      68.5,
+      72.5,
+      73.5,
+      84.5
+     ]
+    }
+   ]
+  },
+  "today, big pictures": {
+   "seconds": 4.641,
+   "lines": [
+    {
+     "type": "recipe",
+     "title": "Baked Tilapia Fish Fillets",
+     "description": "Crisp breadcrumb-topped tilapia fillets baked on a rack and served with green beans, bread and fruit."
+    },
+    {
+     "type": "step",
+     "index": 0,
+     "start": 14.5,
+     "sure": true,
+     "text": "Wash your hands for 20 seconds.",
+     "ingredients": []
+    },
+    {
+     "type": "step",
+     "index": 1,
+     "start": 20.5,
+     "sure": true,
+     "text": "Preheat the oven to 400 °F.",
+     "ingredients": []
+    },
+    {
+     "type": "step",
+     "index": 2,
+     "start": 25.5,
+     "sure": true,
+     "text": "Mix the breadcrumbs and Herbs de Provence in a bowl.",
+     "ingredients": [
+      {
+       "qty": 0.25,
+       "unit": "cup",
+       "name": "seasoned whole-wheat breadcrumbs"
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "Herbs de Provence"
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 3,
+     "start": 38.5,
+     "sure": true,
+     "text": "Check the tilapia fillets for bones.",
+     "ingredients": [
+      {
+       "qty": 6,
+       "unit": "",
+       "name": "tilapia fillets"
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 4,
+     "start": 45.5,
+     "sure": true,
+     "text": "Grease a rack in a baking pan and lay the fillets on it.",
+     "ingredients": []
+    },
+    {
+     "type": "step",
+     "index": 5,
+     "start": 50.5,
+     "sure": true,
+     "text": "Brush the fillets with mayonnaise, then press on the breadcrumb mixture.",
+     "ingredients": [
+      {
+       "qty": 1,
+       "unit": "tbsp",
+       "name": "mayonnaise"
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 6,
+     "start": 61.5,
+     "sure": true,
+     "text": "Bake until the fish reaches an internal temperature of 145 °F or higher.",
+     "ingredients": []
+    },
+    {
+     "type": "step",
+     "index": 7,
+     "start": 73.5,
+     "sure": true,
+     "text": "Serve 1 fillet per plate.",
+     "ingredients": []
+    },
+    {
+     "type": "done",
+     "leftover": [],
+     "cuts": [
+      3.5,
+      6.5,
+      7.5,
+      14.5,
+      15.5,
+      19.5,
+      20.5,
+      25.5,
+      37.5,
+      38.5,
+      41.5,
+      43.5,
+      45.5,
+      50.5,
+      54.5,
+      56.5,
+      60.5,
+      61.5,
+      62.5,
+      66.5,
+      67.5,
+      68.5,
+      73.5,
+      84.5
+     ]
+    }
+   ]
+  },
+  "look small": {
+   "looked": 2.46,
+   "seconds": 4.491,
+   "tokens": {
+    "in": 21597,
+    "out": 3082
+   },
+   "cents": 1.02,
+   "seen": "{\"at\": 0, \"text\": \"\", \"shows\": \"USDA logo on white background\"}\n{\"at\": 2, \"text\": \"United States Department of Agriculture\", \"shows\": \"USDA logo with department name below\"}\n{\"at\": 4, \"text\": \"Baked Tilapia Fish Fillets\", \"shows\": \"Plate of breaded tilapia, green beans, yellow squash, and a fish piece\"}\n{\"at\": 5, \"text\": \"Baked Tilapia Fish Fillets Recipe For Children Ages 3-5 Team Nutrition CACFP Easy Recipe Project\", \"shows\": \"Plate of breaded tilapia, green beans, yellow squash, and a fish piece\"}\n{\"at\": 7, \"text\": \"6\", \"shows\": \"Blue screen with serving icon fading in\"}\n{\"at\": 8, \"text\": \"6 Makes: 6 servings 15 MIN Prep time: 15 minutes\", \"shows\": \"Blue screen with serving and prep time icons\"}\n{\"at\": 9, \"text\": \"6 Makes: 6 servings 15 MIN Prep time: 15 minutes 15 MIN Cook time: 15 minutes\", \"shows\": \"Blue screen with serving, prep, and cook time icons\"}\n{\"at\": 13, \"text\": \"Let’s get started!\", \"shows\": \"Blue screen with text only\"}\n{\"at\": 15, \"text\": \"\", \"shows\": \"Hand reaches into empty stainless steel sink beside faucet\"}\n{\"at\": 16, \"text\": \"Wash your hands 20 seconds\", \"shows\": \"Hands rub together over sink drain\"}\n{\"at\": 17, \"text\": \"Wash your hands 20 seconds\", \"shows\": \"Soapy hands rub together over sink\"}\n{\"at\": 18, \"text\": \"Wash your hands 20 seconds\", \"shows\": \"Soapy hands rub together over sink\"}\n{\"at\": 19, \"text\": \"Wash your hands 20 seconds\", \"shows\": \"Hands rinse under running faucet water\"}\n{\"at\": 20, \"text\": \"Wash your hands 20 seconds\", \"shows\": \"Hands rub together over sink drain\"}\n{\"at\": 21, \"text\": \"\", \"shows\": \"Finger presses oven keypad button\"}\n{\"at\": 22, \"text\": \"Pre-heat oven to 400 °F\", \"shows\": \"Finger presses oven keypad button\"}\n{\"at\": 23, \"text\": \"Pre-heat oven to 400 °F\", \"shows\": \"Finger presses oven keypad button\"}\n{\"at\": 24, \"text\": \"Pre-heat oven to 400 °F\", \"shows\": \"Oven display shows 400 and 9:40\"}\n{\"at\": 25, \"text\": \"Pre-heat oven to 400 °F\", \"shows\": \"Oven display shows 400 and 9:40\"}\n{\"at\": 26, \"text\": \"\", \"shows\": \"Overhead view of bowl, spice dish, bowl, spatula\"}\n{\"at\": 27, \"text\": \"\", \"shows\": \"Overhead view of bowl, spice dish, bowl, spatula\"}\n{\"at\": 28, \"text\": \"\", \"shows\": \"Overhead view of bowl, spice dish, bowl, spatula\"}\n{\"at\": 29, \"text\": \"\", \"shows\": \"Overhead view of bowl, spice dish, bowl, spatula\"}\n{\"at\": 30, \"text\": \"¼ cup seasoned whole-wheat breadcrumbs\", \"shows\": \"Overhead view of breadcrumbs in bowl, herbs in small dish, empty glass bowl, spatula\"}\n{\"at\": 33, \"text\": \"¼ cup seasoned whole-wheat breadcrumbs 1 large egg white\", \"shows\": \"Same overhead arrangement; pink label appears at left\"}\n{\"at\": 34, \"text\": \"1 tsp Herbes de Provence\", \"shows\": \"Same overhead arrangement; label points to small dish of dried herbs\"}\n{\"at\": 36, \"text\": \"\", \"shows\": \"Same overhead arrangement with no labels\"}\n{\"at\": 37, \"text\": \"\", \"shows\": \"Close overhead view of breadcrumbs and herbs in their dishes\"}\n{\"at\": 38, \"text\": \"\", \"shows\": \"Hands hold purple dish and stir breadcrumbs with orange spatula\"}\n{\"at\": 39, \"text\": \"\", \"shows\": \"Six raw tilapia fillets laid in a row on blue surface\"}\n{\"at\": 40, \"text\": \"6 pieces of tilapia\", \"shows\": \"Six raw tilapia fillets in a row; label appears above\"}\n{\"at\": 41, \"text\": \"6 pieces of tilapia (2¾ oz each)\", \"shows\": \"Six raw tilapia fillets in a row; label above\"}\n{\"at\": 42, \"text\": \"6 pieces of tilapia (2¾ oz each)\", \"shows\": \"Hand runs fingers along a raw tilapia fillet\"}\n{\"at\": 43, \"text\": \"Check for bones\", \"shows\": \"Hand feels along raw tilapia fillet for bones\"}\n{\"at\": 44, \"text\": \"Check for bones\", \"shows\": \"Hand presses along one of six tilapia fillets in a row\"}\n{\"at\": 45, \"text\": \"Check for bones\", \"shows\": \"Hand beside five raw fish fillets on blue surface\"}\n{\"at\": 46, \"text\": \"\", \"shows\": \"Empty wire rack in metal tray on wooden board\"}\n{\"at\": 47, \"text\": \"\", \"shows\": \"Hand places raw fish fillets onto wire rack\"}\n{\"at\": 48, \"text\": \"\", \"shows\": \"Six raw fish fillets laid on wire rack, bowl of crumbs beside\"}\n{\"at\": 49, \"text\": \"1 Tbsp mayonnaise\", \"shows\": \"Hand with brush dips into bowl of mayonnaise\"}\n{\"at\": 50, \"text\": \"1 Tbsp mayonnaise\", \"shows\": \"Hand brushes mayonnaise onto fish fillets on rack\"}\n{\"at\": 51, \"text\": \"1 Tbsp mayonnaise\", \"shows\": \"Hand brushes mayonnaise onto fish fillets in foil tray\"}\n{\"at\": 52, \"text\": \"1 Tbsp mayonnaise\", \"shows\": \"Hand brushes mayonnaise onto fish fillets in foil tray\"}\n{\"at\": 53, \"text\": \"1 Tbsp mayonnaise\", \"shows\": \"Hand brushes mayonnaise onto fish fillets in foil tray\"}\n{\"at\": 54, \"text\": \"1 Tbsp mayonnaise\", \"shows\": \"Hand brushes mayonnaise onto fish fillets in foil tray\"}\n{\"at\": 55, \"text\": \"Breadcrumb mixture\", \"shows\": \"Six mayonnaise-coated fish fillets on wire rack\"}\n{\"at\": 56, \"text\": \"Breadcrumb mixture\", \"shows\": \"Hand coats fish fillets with breadcrumb mixture on rack\"}\n{\"at\": 57, \"text\": \"Breadcrumb mixture\", \"shows\": \"Hand holds bowl of breadcrumb mixture over foil tray\"}\n{\"at\": 58, \"text\": \"Breadcrumb mixture\", \"shows\": \"Hand tips bowl of breadcrumb mixture over fish in tray\"}\n{\"at\": 59, \"text\": \"Breadcrumb mixture\", \"shows\": \"Hand sprinkles breadcrumb mixture onto fish in tray\"}\n{\"at\": 60, \"text\": \"Breadcrumb mixture\", \"shows\": \"Hands hold a glass bowl of breadcrumb mixture over a tray of fish fillets.\"}\n{\"at\": 61, \"text\": \"\", \"shows\": \"Six breaded fish fillets lie on a wire rack in a tray.\"}\n{\"at\": 62, \"text\": \"\", \"shows\": \"Blurred view of an oven interior.\"}\n{\"at\": 63, \"text\": \"Bake 15\", \"shows\": \"Breaded fish fillets on a wire rack inside the oven.\"}\n{\"at\": 64, \"text\": \"Bake 15\", \"shows\": \"Six breaded fish fillets on a wire rack in the oven.\"}\n{\"at\": 65, \"text\": \"Bake 15\", \"shows\": \"Six breaded fish fillets on a wire rack in the oven.\"}\n{\"at\": 66, \"text\": \"Bake 15\", \"shows\": \"Six breaded fish fillets on a wire rack in the oven.\"}\n{\"at\": 67, \"text\": \"Bake 15\", \"shows\": \"Blurred view of the oven interior.\"}\n{\"at\": 68, \"text\": \"\", \"shows\": \"Blurred view of the oven interior.\"}\n{\"at\": 69, \"text\": \"Internal temperature of 145 °F or higher\", \"shows\": \"Six browned breaded fish fillets on a wire rack in the oven.\"}\n{\"at\": 70, \"text\": \"Internal temperature of 145 °F or higher\", \"shows\": \"Six browned breaded fish fillets on a wire rack in the oven.\"}\n{\"at\": 71, \"text\": \"Internal temperature of 145 °F or higher\", \"shows\": \"Six browned breaded fish fillets on a wire rack in the oven.\"}\n{\"at\": 72, \"text\": \"Internal temperature of 145 °F or higher\", \"shows\": \"Six browned breaded fish fillets on a wire rack in the oven.\"}\n{\"at\": 73, \"text\": \"\", \"shows\": \"A hand in an oven mitt reaches toward the tray of six fish fillets.\"}\n{\"at\": 74, \"text\": \"\", \"shows\": \"A plate holds a breaded fish fillet, green beans, yellow squash and a bread roll.\"}\n{\"at\": 75, \"text\": \"Serve\", \"shows\": \"Plate with breaded tilapia fillet, green beans, brown rice, yellow squash, cup of milk\"}\n{\"at\": 76, \"text\": \"Serve 1 fillet\", \"shows\": \"Plate with breaded tilapia fillet, green beans, brown rice, yellow squash, cup of milk\"}\n{\"at\": 78, \"text\": \"\", \"shows\": \"Plate with breaded tilapia fillet, green beans, brown rice, yellow squash, cup of milk\"}\n{\"at\": 79, \"text\": \"Baked Tilapia Fish Fillets\", \"shows\": \"Plate with breaded tilapia fillet, green beans, brown rice, yellow squash, cup of milk\"}\n{\"at\": 80, \"text\": \"Baked Tilapia Fish Fillets For children ages 3-5 CACFP crediting information: Serving size: 1 fillet 1½ oz eq meat Source: Team Nutrition CACFP Easy Recipe Project\", \"shows\": \"Plate with breaded tilapia fillet, green beans, brown rice, yellow squash, cup of milk\"}\n{\"at\": 84, \"text\": \"Baked Tilapia Fish Fillets For children ages 3-5 CACFP crediting information: Serving size: 1 fillet 1½ oz eq meat Source: Team Nutrition CACFP Easy Recipe Project\", \"shows\": \"Plate with breaded tilapia fillet, green beans, brown rice, yellow squash, cup of milk\"}\n{\"at\": 85, \"text\": \"USDA is an equal opportunity provider, employer and lender\", \"shows\": \"USDA logo on gray background, no hands or food\"}\n{\"at\": 86, \"text\": \"USDA is an equal opportunity provider, employer and lender\", \"shows\": \"USDA logo on gray background, no hands or food\"}\n{\"at\": 87, \"text\": \"USDA is an equal opportunity provider, employer and lender\", \"shows\": \"USDA logo on gray background, no hands or food\"}\n{\"at\": 88, \"text\": \"USDA is an equal opportunity provider, employer and lender\", \"shows\": \"USDA logo on gray background, no hands or food\"}\n{\"at\": 89, \"text\": \"USDA is an equal opportunity provider, employer and lender\", \"shows\": \"USDA logo on gray background, no hands or food\"}",
+   "steps": "{\"type\":\"recipe\",\"title\":\"Baked Tilapia Fish Fillets\",\"description\":\"Breaded tilapia fillets baked until golden, a kid-friendly main dish for ages 3-5. Makes 6 servings; 15 minutes prep, 15 minutes cook.\"}\n{\"type\":\"step\",\"start\":15,\"text\":\"Wash your hands for 20 seconds with soap and water.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":21,\"text\":\"Pre-heat oven to 400 °F.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":26,\"text\":\"Combine breadcrumbs, egg white, and Herbes de Provence in a bowl.\",\"ingredients\":[{\"qty\":0.25,\"unit\":\"cup\",\"name\":\"seasoned whole-wheat breadcrumbs\",\"guess\":false},{\"qty\":1,\"unit\":\"large\",\"name\":\"egg white\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"Herbes de Provence\",\"guess\":false}]}\n{\"type\":\"step\",\"start\":39,\"text\":\"Lay out 6 tilapia fillets (2¾ oz each) and check each for bones.\",\"ingredients\":[{\"qty\":6,\"unit\":\"pieces\",\"name\":\"tilapia fillets (2¾ oz each)\",\"guess\":false}]}\n{\"type\":\"step\",\"start\":46,\"text\":\"Place fillets on a wire rack in a tray and brush with mayonnaise.\",\"ingredients\":[{\"qty\":1,\"unit\":\"Tbsp\",\"name\":\"mayonnaise\",\"guess\":false}]}\n{\"type\":\"step\",\"start\":55,\"text\":\"Coat the fillets with the breadcrumb mixture.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"breadcrumb mixture\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":62,\"text\":\"Bake 15 minutes, until internal temperature reaches 145 °F or higher.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":73,\"text\":\"Remove from oven and serve 1 fillet per plate.\",\"ingredients\":[]}"
+  },
+  "look big": {
+   "looked": 2.82,
+   "seconds": 4.788,
+   "tokens": {
+    "in": 28357,
+    "out": 3205
+   },
+   "cents": 1.24,
+   "seen": "{\"at\": 0, \"text\": \"\", \"shows\": \"USDA logo on white background, no hands or food\"}\n{\"at\": 2, \"text\": \"United States Department of Agriculture\", \"shows\": \"USDA logo with department name on white background\"}\n{\"at\": 4, \"text\": \"Baked Tilapia Fish Fillets\", \"shows\": \"Plate of breaded tilapia, green beans, bread, yellow squash, cup\"}\n{\"at\": 5, \"text\": \"Baked Tilapia Fish Fillets Recipe for Children Ages 3–5 Team Nutrition CACFP Easy Recipe Project\", \"shows\": \"Plate of breaded tilapia, green beans, bread, yellow squash, cup\"}\n{\"at\": 7, \"text\": \"6 Makes:\", \"shows\": \"Blue screen with fork, knife and serving count icon\"}\n{\"at\": 8, \"text\": \"6 Makes: 6 servings 15 MIN Prep time: 15 minutes\", \"shows\": \"Blue screen with serving and prep time icons\"}\n{\"at\": 9, \"text\": \"6 Makes: 6 servings 15 MIN Prep time: 15 minutes 15 MIN Cook time: 15 minutes\", \"shows\": \"Blue screen with serving, prep and cook time icons\"}\n{\"at\": 13, \"text\": \"Let’s get started!\", \"shows\": \"Blue screen with title text, no hands or food\"}\n{\"at\": 15, \"text\": \"\", \"shows\": \"Hand reaches toward stainless steel sink with faucet and soap dispenser\"}\n{\"at\": 16, \"text\": \"Wash your hands 20 seconds\", \"shows\": \"Hands rub together over sink drain, water droplets on steel\"}\n{\"at\": 17, \"text\": \"Wash your hands 20 seconds\", \"shows\": \"Soapy hands rub palm over back of hand over sink\"}\n{\"at\": 18, \"text\": \"Wash your hands 20 seconds\", \"shows\": \"Soapy hands rub together, lather visible, over sink drain\"}\n{\"at\": 19, \"text\": \"Wash your hands 20 seconds\", \"shows\": \"Hands rinse under running faucet water in sink\"}\n{\"at\": 20, \"text\": \"Wash your hands 20 seconds\", \"shows\": \"Hands rub together over sink drain, soapy water\"}\n{\"at\": 21, \"text\": \"Bake 4° 9:40\", \"shows\": \"Finger presses number keypad on oven control panel\"}\n{\"at\": 22, \"text\": \"Pre-heat oven to 400 °F\", \"shows\": \"Finger presses keypad; display shows 40° 9:40\"}\n{\"at\": 23, \"text\": \"Pre-heat oven to 400 °F\", \"shows\": \"Finger presses keypad; display shows 400° 9:40\"}\n{\"at\": 24, \"text\": \"Pre-heat oven to 400 °F\", \"shows\": \"Oven display shows 400° 9:40, no hand visible\"}\n{\"at\": 25, \"text\": \"Pre-heat oven to 400 °F\", \"shows\": \"Oven display shows 400° 9:40, no hand visible\"}\n{\"at\": 26, \"text\": \"\", \"shows\": \"Overhead view of bowls of breadcrumbs, herbs, empty bowl, orange spatula\"}\n{\"at\": 27, \"text\": \"\", \"shows\": \"Overhead view of bowls of breadcrumbs, herbs, empty bowl, orange spatula\"}\n{\"at\": 28, \"text\": \"\", \"shows\": \"Overhead view of bowls of breadcrumbs, herbs, empty bowl, orange spatula\"}\n{\"at\": 29, \"text\": \"\", \"shows\": \"Overhead view of bowls of breadcrumbs, herbs, empty bowl, orange spatula\"}\n{\"at\": 30, \"text\": \"¼ cup seasoned whole-wheat breadcrumbs\", \"shows\": \"No hands; bowl of breadcrumbs, herb dish, empty bowl, spatula on blue surface\"}\n{\"at\": 33, \"text\": \"¼ cup seasoned whole-wheat breadcrumbs 1 tsp Herbs de Provence\", \"shows\": \"No hands; same ingredients, herb label fading in\"}\n{\"at\": 34, \"text\": \"1 tsp Herbs de Provence\", \"shows\": \"No hands; label points to small white dish of dried herbs\"}\n{\"at\": 36, \"text\": \"\", \"shows\": \"No hands; breadcrumbs, herbs, empty bowl and spatula on blue surface\"}\n{\"at\": 37, \"text\": \"\", \"shows\": \"No hands; breadcrumb bowl and herb dish moved closer together\"}\n{\"at\": 38, \"text\": \"\", \"shows\": \"Hands hold breadcrumb bowl and stir in dried herbs with spatula\"}\n{\"at\": 39, \"text\": \"\", \"shows\": \"No hands; six raw tilapia fillets laid in a row\"}\n{\"at\": 40, \"text\": \"6 pieces of tilapia (2¼ oz each)\", \"shows\": \"No hands; six raw tilapia fillets in a row, label fading in\"}\n{\"at\": 41, \"text\": \"6 pieces of tilapia (2¼ oz each)\", \"shows\": \"No hands; six raw tilapia fillets in a row\"}\n{\"at\": 42, \"text\": \"6 pieces of tilapia (2¼ oz each)\", \"shows\": \"Fingers run along raw tilapia fillets on blue board\"}\n{\"at\": 43, \"text\": \"Check for bones\", \"shows\": \"Hand lifts away from raw tilapia fillets on blue board\"}\n{\"at\": 44, \"text\": \"Check for bones\", \"shows\": \"Hand presses along raw tilapia fillets in a row\"}\n{\"at\": 45, \"text\": \"Check for bones\", \"shows\": \"Five raw fish fillets laid on blue surface, hand beside them\"}\n{\"at\": 46, \"text\": \"\", \"shows\": \"Empty metal tray with wire rack on wooden board\"}\n{\"at\": 47, \"text\": \"\", \"shows\": \"Hand sprays oil onto wire rack in tray\"}\n{\"at\": 48, \"text\": \"\", \"shows\": \"Six raw fish fillets arranged on rack, bowl of breadcrumbs beside\"}\n{\"at\": 49, \"text\": \"1 Tbsp mayonnaise\", \"shows\": \"Brush spreads mayonnaise on first fish fillet\"}\n{\"at\": 50, \"text\": \"1 Tbsp mayonnaise\", \"shows\": \"Brush spreads mayonnaise on third fish fillet\"}\n{\"at\": 51, \"text\": \"1 Tbsp mayonnaise\", \"shows\": \"Side view, brush spreads mayonnaise on fish fillets\"}\n{\"at\": 52, \"text\": \"1 Tbsp mayonnaise\", \"shows\": \"Brush continues spreading mayonnaise on fish fillets\"}\n{\"at\": 53, \"text\": \"1 Tbsp mayonnaise\", \"shows\": \"Brush lifts from fish fillet, mayonnaise coating visible\"}\n{\"at\": 54, \"text\": \"1 Tbsp mayonnaise\", \"shows\": \"Brush spreads mayonnaise on last fish fillet\"}\n{\"at\": 55, \"text\": \"Breadcrumb mixture\", \"shows\": \"Six mayonnaise-coated fish fillets on rack\"}\n{\"at\": 56, \"text\": \"Breadcrumb mixture\", \"shows\": \"Hand sprinkles breadcrumbs onto first fish fillet\"}\n{\"at\": 57, \"text\": \"Breadcrumb mixture\", \"shows\": \"Side view, hand holds bowl of breadcrumbs over fillets\"}\n{\"at\": 58, \"text\": \"Breadcrumb mixture\", \"shows\": \"Hand sprinkles breadcrumbs from bowl onto fish fillets\"}\n{\"at\": 59, \"text\": \"Breadcrumb mixture\", \"shows\": \"Hand continues sprinkling breadcrumbs onto fish fillets\"}\n{\"at\": 60, \"text\": \"Breadcrumb mixture\", \"shows\": \"Hands hold a glass bowl of breadcrumb mixture over breaded fish on a rack\"}\n{\"at\": 61, \"text\": \"\", \"shows\": \"Six breaded fish fillets lie on a wire rack in a baking pan\"}\n{\"at\": 62, \"text\": \"\", \"shows\": \"Blurred oven interior with a blank white label\"}\n{\"at\": 63, \"text\": \"Bake 15 MIN\", \"shows\": \"Breaded fish fillets on a rack inside the oven\"}\n{\"at\": 64, \"text\": \"Bake 15 MIN\", \"shows\": \"Six breaded fish fillets on a rack inside the oven\"}\n{\"at\": 65, \"text\": \"Bake 15 MIN\", \"shows\": \"Six breaded fish fillets on a rack inside the oven\"}\n{\"at\": 66, \"text\": \"Bake 15 MIN\", \"shows\": \"Six breaded fish fillets on a rack inside the oven\"}\n{\"at\": 67, \"text\": \"Bake 15 MIN\", \"shows\": \"Blurred oven interior\"}\n{\"at\": 68, \"text\": \"\", \"shows\": \"Blurred view of fish fillets on a rack in the oven\"}\n{\"at\": 69, \"text\": \"Internal temperature of 145 °F or higher\", \"shows\": \"Six baked breaded fish fillets on a rack in the oven\"}\n{\"at\": 70, \"text\": \"Internal temperature of 145 °F or higher\", \"shows\": \"Six baked breaded fish fillets on a rack in the oven\"}\n{\"at\": 71, \"text\": \"Internal temperature of 145 °F or higher\", \"shows\": \"Six baked breaded fish fillets on a rack in the oven\"}\n{\"at\": 72, \"text\": \"Internal temperature of 145 °F or higher\", \"shows\": \"Six baked breaded fish fillets on a rack in the oven\"}\n{\"at\": 73, \"text\": \"\", \"shows\": \"Oven mitt pulls the pan of six baked fish fillets from the oven\"}\n{\"at\": 74, \"text\": \"\", \"shows\": \"Plate holds breaded fish, green beans, bread slice, yellow fruit; cup beside\"}\n{\"at\": 75, \"text\": \"Serve 1\", \"shows\": \"Plate with breaded tilapia fillet, green beans, bread slice, yellow fruit, cup of milk\"}\n{\"at\": 76, \"text\": \"Serve 1 fillet\", \"shows\": \"Plate with breaded tilapia fillet, green beans, bread slice, yellow fruit, cup of milk\"}\n{\"at\": 78, \"text\": \"\", \"shows\": \"Plate with breaded tilapia fillet, green beans, bread slice, yellow fruit, cup of milk\"}\n{\"at\": 79, \"text\": \"Baked Tilapia Fish Fillets\", \"shows\": \"Plate with breaded tilapia fillet, green beans, bread slice, yellow fruit, cup of milk\"}\n{\"at\": 80, \"text\": \"Baked Tilapia Fish Fillets For children ages 3–5 CACFP crediting information: Serving size: 1 fillet 1½ oz eq meat Source: Team Nutrition CACFP Easy Recipe Project\", \"shows\": \"Plate with breaded tilapia fillet, green beans, bread slice, yellow fruit, cup of milk\"}\n{\"at\": 84, \"text\": \"Baked Tilapia Fish Fillets For children ages 3–5 CACFP crediting information: Serving size: 1 fillet 1½ oz eq meat Source: Team Nutrition CACFP Easy Recipe Project\", \"shows\": \"Plate with breaded tilapia fillet, green beans, bread slice, yellow fruit, cup of milk\"}\n{\"at\": 85, \"text\": \"USDA is an equal opportunity provider, employer and lender\", \"shows\": \"USDA logo on plain background, no hands or food\"}\n{\"at\": 86, \"text\": \"USDA is an equal opportunity provider, employer and lender\", \"shows\": \"USDA logo on plain background, no hands or food\"}\n{\"at\": 87, \"text\": \"USDA is an equal opportunity provider, employer and lender\", \"shows\": \"USDA logo on plain background, no hands or food\"}\n{\"at\": 88, \"text\": \"USDA is an equal opportunity provider, employer and lender\", \"shows\": \"USDA logo on plain background, no hands or food\"}\n{\"at\": 89, \"text\": \"USDA is an equal opportunity provider, employer and lender\", \"shows\": \"USDA logo on plain background, no hands or food\"}",
+   "steps": "{\"type\":\"recipe\",\"title\":\"Baked Tilapia Fish Fillets\",\"description\":\"Breaded tilapia fillets baked on a rack and served with green beans, bread, fruit and milk. Makes 6 servings; 15 minutes prep, 15 minutes cook.\"}\n{\"type\":\"step\",\"start\":15.5,\"text\":\"Wash your hands for 20 seconds with soap and water.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":20.5,\"text\":\"Preheat the oven to 400 °F.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":25.5,\"text\":\"Combine the breadcrumbs and Herbs de Provence in a bowl.\",\"ingredients\":[{\"qty\":0.25,\"unit\":\"cup\",\"name\":\"seasoned whole-wheat breadcrumbs\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"Herbs de Provence\",\"guess\":false}]}\n{\"type\":\"step\",\"start\":38.5,\"text\":\"Check the tilapia fillets for bones.\",\"ingredients\":[{\"qty\":6,\"unit\":\"pieces\",\"name\":\"tilapia fillets (2¼ oz each)\",\"guess\":false}]}\n{\"type\":\"step\",\"start\":45.5,\"text\":\"Spray a wire rack in a baking tray with oil and arrange the fillets on it.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":47.5,\"text\":\"Brush mayonnaise over each fillet.\",\"ingredients\":[{\"qty\":1,\"unit\":\"Tbsp\",\"name\":\"mayonnaise\",\"guess\":false}]}\n{\"type\":\"step\",\"start\":54.5,\"text\":\"Sprinkle the breadcrumb mixture over the fillets to coat.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"breadcrumb mixture\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":60.5,\"text\":\"Bake the breaded fillets for 15 minutes, until the internal temperature reaches 145 °F.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":72.5,\"text\":\"Remove the pan from the oven and serve 1 fillet per plate.\",\"ingredients\":[]}"
+  }
+ },
+ {
+  "name": "salsa",
+  "length": 70.57,
+  "frames": 71,
+  "smallKB": 218,
+  "bigKB": 1659,
+  "today": {
+   "seconds": 4.043,
+   "lines": [
+    {
+     "type": "recipe",
+     "title": "Raspberry Salsa",
+     "description": "A fresh, chunky salsa of crushed raspberries with basil, mint, lemon and olive oil."
+    },
+    {
+     "type": "step",
+     "index": 0,
+     "start": 18.5,
+     "sure": true,
+     "text": "Put the raspberries in a bowl and crush them coarsely with a masher.",
+     "ingredients": [
+      {
+       "qty": 2,
+       "unit": "cup",
+       "name": "raspberries",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 1,
+     "start": 27.5,
+     "sure": true,
+     "text": "Chop the basil and mint, then add them to the crushed raspberries.",
+     "ingredients": [
+      {
+       "qty": 10,
+       "unit": "",
+       "name": "basil leaves",
+       "guess": true
+      },
+      {
+       "qty": 10,
+       "unit": "",
+       "name": "mint leaves",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 2,
+     "start": 39.5,
+     "sure": true,
+     "text": "Squeeze in the lemon juice, add the oil and salt, and stir to combine.",
+     "ingredients": [
+      {
+       "qty": 1,
+       "unit": "",
+       "name": "lemon",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tbsp",
+       "name": "olive oil",
+       "guess": true
+      },
+      {
+       "qty": null,
+       "unit": "",
+       "name": "salt"
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 3,
+     "start": 50.5,
+     "sure": true,
+     "text": "Spoon the salsa into a serving dish and garnish with a basil leaf.",
+     "ingredients": [
+      {
+       "qty": null,
+       "unit": "",
+       "name": "basil"
+      }
+     ]
+    },
+    {
+     "type": "done",
+     "leftover": [],
+     "cuts": [
+      1.5,
+      2.5,
+      6.5,
+      7.5,
+      11.5,
+      12.5,
+      13.5,
+      15.5,
+      16.5,
+      17.5,
+      18.5,
+      58.5,
+      59.5,
+      60.5,
+      63.5,
+      65.5
+     ]
+    }
+   ]
+  },
+  "today, big pictures": {
+   "seconds": 4.67,
+   "lines": [
+    {
+     "type": "recipe",
+     "title": "Raspberry Salsa",
+     "description": "A fresh, chunky salsa of crushed raspberries with mint, basil, lemon and a little oil."
+    },
+    {
+     "type": "step",
+     "index": 0,
+     "start": 18.5,
+     "sure": true,
+     "text": "Crush the raspberries in a small pan with a wooden spoon.",
+     "ingredients": [
+      {
+       "qty": 1,
+       "unit": "cup",
+       "name": "raspberries",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 1,
+     "start": 28,
+     "sure": true,
+     "text": "Finely chop the mint and basil, then add them to the raspberries.",
+     "ingredients": [
+      {
+       "qty": 2,
+       "unit": "tbsp",
+       "name": "mint",
+       "guess": true
+      },
+      {
+       "qty": 2,
+       "unit": "tbsp",
+       "name": "basil",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 2,
+     "start": 39.5,
+     "sure": true,
+     "text": "Squeeze in the lemon juice, then add the oil, salt and pepper.",
+     "ingredients": [
+      {
+       "qty": 0.5,
+       "unit": "",
+       "name": "lemon",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tbsp",
+       "name": "olive oil",
+       "guess": true
+      },
+      {
+       "qty": null,
+       "unit": "",
+       "name": "salt"
+      },
+      {
+       "qty": null,
+       "unit": "",
+       "name": "pepper"
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 3,
+     "start": 50.5,
+     "sure": true,
+     "text": "Stir everything together, then spoon the salsa into a small dish and top with basil.",
+     "ingredients": [
+      {
+       "qty": null,
+       "unit": "",
+       "name": "basil"
+      }
+     ]
+    },
+    {
+     "type": "done",
+     "leftover": [],
+     "cuts": [
+      1.5,
+      2.5,
+      6.5,
+      11.5,
+      12.5,
+      13.5,
+      15.5,
+      16.5,
+      17.5,
+      18.5,
+      59.5,
+      60.5,
+      65.5
+     ]
+    }
+   ]
+  },
+  "look small": {
+   "looked": 2.098,
+   "seconds": 3.983,
+   "tokens": {
+    "in": 16899,
+    "out": 2278
+   },
+   "cents": 0.78,
+   "seen": "{\"at\": 0, \"text\": \"\", \"shows\": \"USDA logo on white background\"}\n{\"at\": 2, \"text\": \"THE PEOPLE'S GARDEN\", \"shows\": \"Logo of colored dots forming a garden shape\"}\n{\"at\": 3, \"text\": \"\", \"shows\": \"Close-up of fresh red raspberries\"}\n{\"at\": 4, \"text\": \"What are we going to do with all these raspberries?\", \"shows\": \"Close-up of fresh red raspberries\"}\n{\"at\": 6, \"text\": \"\", \"shows\": \"Close-up of fresh red raspberries\"}\n{\"at\": 7, \"text\": \"VEG\", \"shows\": \"Chalkboard sign with VEG U logo\"}\n{\"at\": 8, \"text\": \"Make Raspberry Salsa\", \"shows\": \"White bowl with green basil leaves and raspberries\"}\n{\"at\": 11, \"text\": \"\", \"shows\": \"White bowl with raspberries and basil leaves\"}\n{\"at\": 12, \"text\": \"THE MICHIGAN VEG-U ALERT RASPBERRY HOW TO PICK HOW TO PREPARE HOW TO STORE\", \"shows\": \"Table with bowls of raspberries, basil, and recipe card\"}\n{\"at\": 13, \"text\": \"Raspberries\", \"shows\": \"Close-up of fresh red raspberries\"}\n{\"at\": 14, \"text\": \"\", \"shows\": \"Close-up of fresh green basil leaves\"}\n{\"at\": 15, \"text\": \"Basil\", \"shows\": \"Close-up of green basil leaves\"}\n{\"at\": 16, \"text\": \"Mint\", \"shows\": \"Close-up of mint leaves in a white bowl\"}\n{\"at\": 17, \"text\": \"\", \"shows\": \"Raspberries in a bowl topped with mint and basil leaves\"}\n{\"at\": 18, \"text\": \"\", \"shows\": \"Raspberries in a bowl topped with mint and basil leaves\"}\n{\"at\": 19, \"text\": \"\", \"shows\": \"Hands hold a bowl of raspberries over a white board\"}\n{\"at\": 20, \"text\": \"\", \"shows\": \"Hands tip raspberries from bowl into a small black pan\"}\n{\"at\": 21, \"text\": \"\", \"shows\": \"Hand stirs raspberries in the pan with a wooden spoon\"}\n{\"at\": 22, \"text\": \"\", \"shows\": \"Hand stirs raspberries in the pan with a wooden spoon\"}\n{\"at\": 23, \"text\": \"\", \"shows\": \"Hand stirs raspberries in the pan with a wooden spoon\"}\n{\"at\": 24, \"text\": \"\", \"shows\": \"Hands tip the pan, pouring raspberries onto a white plate\"}\n{\"at\": 25, \"text\": \"\", \"shows\": \"Raspberries sit on the white plate\"}\n{\"at\": 26, \"text\": \"\", \"shows\": \"Hand presses raspberries on the plate with fingers\"}\n{\"at\": 27, \"text\": \"\", \"shows\": \"Crushed raspberries on the plate\"}\n{\"at\": 28, \"text\": \"\", \"shows\": \"Hand picks up a green leaf from the board\"}\n{\"at\": 29, \"text\": \"\", \"shows\": \"Hands tear a green leaf over the board\"}\n{\"at\": 30, \"text\": \"\", \"shows\": \"Hands tear green herb leaves over white cutting board\"}\n{\"at\": 31, \"text\": \"\", \"shows\": \"Hands tear green herb leaves into pieces on board\"}\n{\"at\": 32, \"text\": \"\", \"shows\": \"Hands tear green herb leaves into smaller pieces\"}\n{\"at\": 33, \"text\": \"\", \"shows\": \"Hand holds torn green herb leaves in palm\"}\n{\"at\": 34, \"text\": \"\", \"shows\": \"Hand drops torn green herb leaves onto board\"}\n{\"at\": 35, \"text\": \"\", \"shows\": \"Torn green herb leaves lie on board; hand reaches right\"}\n{\"at\": 36, \"text\": \"\", \"shows\": \"Hands tear more green herb leaves on board\"}\n{\"at\": 37, \"text\": \"\", \"shows\": \"Hands tear green herb leaves into pieces\"}\n{\"at\": 38, \"text\": \"\", \"shows\": \"Hand holds torn green herb leaves in palm\"}\n{\"at\": 39, \"text\": \"\", \"shows\": \"Hand places torn green herb leaves into glass bowl of red berries\"}\n{\"at\": 40, \"text\": \"\", \"shows\": \"Hand squeezes half lemon over bowl of berries and herbs\"}\n{\"at\": 41, \"text\": \"\", \"shows\": \"Hand squeezes lemon half over bowl of berries and herbs\"}\n{\"at\": 42, \"text\": \"\", \"shows\": \"Bowl of red berries and green herbs sits on board\"}\n{\"at\": 43, \"text\": \"\", \"shows\": \"Hand squeezes lemon half over bowl of berries and herbs\"}\n{\"at\": 44, \"text\": \"\", \"shows\": \"Hand reaches toward small dish on right side\"}\n{\"at\": 45, \"text\": \"\", \"shows\": \"Overhead view of a plate of red berries and green herbs on a white board\"}\n{\"at\": 46, \"text\": \"\", \"shows\": \"Hands enter frame near the plate of red berries and herbs\"}\n{\"at\": 47, \"text\": \"\", \"shows\": \"Hands hold a small bottle and spoon over the plate of berries\"}\n{\"at\": 48, \"text\": \"\", \"shows\": \"Hands pour from a small bottle onto the red berries and herbs\"}\n{\"at\": 49, \"text\": \"\", \"shows\": \"Hand spoons a white ingredient onto the berries and herbs\"}\n{\"at\": 50, \"text\": \"\", \"shows\": \"Hands reach for a wooden spoon with yellow handle\"}\n{\"at\": 51, \"text\": \"\", \"shows\": \"Hands stir the red berries and herbs in the plate with wooden spoon\"}\n{\"at\": 52, \"text\": \"\", \"shows\": \"Hands continue stirring the red berries with the wooden spoon\"}\n{\"at\": 53, \"text\": \"\", \"shows\": \"Plate of red berries moved to upper left; wooden spoon rests on board\"}\n{\"at\": 54, \"text\": \"\", \"shows\": \"Hand reaches across the white board toward the plate\"}\n{\"at\": 55, \"text\": \"\", \"shows\": \"Hands hold a small white dish and wooden spoon over the plate\"}\n{\"at\": 56, \"text\": \"\", \"shows\": \"Hands tip red berries from a small white dish into the plate\"}\n{\"at\": 57, \"text\": \"\", \"shows\": \"Hand places a green garnish on the plate of red berries\"}\n{\"at\": 58, \"text\": \"\", \"shows\": \"Hands arrange green garnish on the small plate of red berries\"}\n{\"at\": 59, \"text\": \"\", \"shows\": \"Finished small plate of red berries topped with green garnish\"}\n{\"at\": 60, \"text\": \"\", \"shows\": \"Hands hold a white plate of red berry mixture topped with a green leaf\"}\n{\"at\": 61, \"text\": \"\", \"shows\": \"Close-up of red raspberries in the berry mixture\"}\n{\"at\": 62, \"text\": \"\", \"shows\": \"Close-up of red raspberries in the berry mixture\"}\n{\"at\": 63, \"text\": \"\", \"shows\": \"Close-up of a single raspberry with green leaves behind it\"}\n{\"at\": 64, \"text\": \"\", \"shows\": \"Close-up of a single raspberry with green leaves behind it\"}\n{\"at\": 65, \"text\": \"\", \"shows\": \"Close-up of a single raspberry with green leaves behind it\"}\n{\"at\": 66, \"text\": \"VISIT US peoplesgarden.usda.gov THE PEOPLE'S GARDEN\", \"shows\": \"End card with website and garden logo\"}\n{\"at\": 67, \"text\": \"VISIT US peoplesgarden.usda.gov THE PEOPLE'S GARDEN\", \"shows\": \"End card with website and garden logo\"}\n{\"at\": 68, \"text\": \"20160708-AMS-LSC-9000 USDA Media by Lance Cheung Music from Apple iMovie\", \"shows\": \"Credits text on white background\"}\n{\"at\": 69, \"text\": \"\", \"shows\": \"Blank white screen\"}\n{\"at\": 70, \"text\": \"USDA United States Department of Agriculture\", \"shows\": \"USDA logo and department name on white background\"}",
+   "steps": "{\"type\":\"recipe\",\"title\":\"Raspberry Salsa\",\"description\":\"A fresh raspberry salsa made with raspberries, basil and mint, brightened with lemon and finished with a green garnish.\"}\n{\"type\":\"step\",\"start\":19,\"text\":\"Tip the raspberries into a small pan and stir with a wooden spoon.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"raspberries\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":24,\"text\":\"Pour the raspberries onto a white plate and press them with your fingers to crush.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":28,\"text\":\"Tear the basil and mint leaves into pieces on the cutting board.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"basil leaves\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"mint leaves\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":39,\"text\":\"Add the torn herbs to the bowl of berries and squeeze half a lemon over.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"torn herbs\",\"guess\":true},{\"qty\":0.5,\"unit\":\"\",\"name\":\"lemon\",\"guess\":false}]}\n{\"type\":\"step\",\"start\":47,\"text\":\"Pour a little from the bottle over the berries, add a spoonful of the white ingredient and stir.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"bottled ingredient\",\"guess\":true},{\"qty\":null,\"unit\":\"spoonful\",\"name\":\"white ingredient\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":55,\"text\":\"Tip the small dish of berries into the plate, top with green garnish and serve.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"red berries\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"green garnish\",\"guess\":true}]}"
+  },
+  "look big": {
+   "looked": 2.435,
+   "seconds": 4.512,
+   "tokens": {
+    "in": 22625,
+    "out": 2839
+   },
+   "cents": 1.02,
+   "seen": "{\"at\": 0, \"text\": \"\", \"shows\": \"USDA logo on white background, no hands or food\"}\n{\"at\": 2, \"text\": \"THE PEOPLE'S GARDEN\", \"shows\": \"Logo of colored dots forming a pyramid, no hands or food\"}\n{\"at\": 3, \"text\": \"\", \"shows\": \"Close-up of fresh red raspberries, no hands\"}\n{\"at\": 4, \"text\": \"What are we going to do with all these raspberries?\", \"shows\": \"Close-up of fresh red raspberries, no hands\"}\n{\"at\": 6, \"text\": \"\", \"shows\": \"Close-up of fresh red raspberries, no hands\"}\n{\"at\": 7, \"text\": \"\", \"shows\": \"Raspberries with chalkboard graphic fading in, no hands\"}\n{\"at\": 8, \"text\": \"Make Raspberry Salsa\", \"shows\": \"Raspberries and mint leaves in white bowl, no hands\"}\n{\"at\": 11, \"text\": \"\", \"shows\": \"Raspberries and mint leaves in white bowl, no hands\"}\n{\"at\": 12, \"text\": \"THIS WEEK VEGU IS ALL ABOUT RASPBERRIES HOW TO PICK LOOK AT COLOR: Raspberries are ripe when full in color and can be picked easily from the plant. They should be slightly soft and fragrant. Avoid over-ripe raspberries that are very soft, mushy or moldy. BUY THEM during the right season: Raspberries are in season from May through early November in North America and peak in mid-summer. HOW TO PREPARE Give them a gentle rinse only. To wash raspberries, place in a colander and gently rinse with cool water. Do not soak. Use fresh raspberries as soon as possible. Raspberries can be eaten raw, used in all sorts of desserts, jams, jellies, or sauces and added to salads, dressing or marinades, smoothies, beverages, and more. HOW TO STORE Raspberries are fragile and should be refrigerated immediately. Do not wash before storing. Use within 1-2 days. Raspberries can be frozen for longer storage. Freeze fresh raspberries on a cookie sheet in a single layer, then transfer to freezer containers. Put fresh, unwashed berries directly into freezer containers or freezer bags. Freeze as soon as possible. Frozen berries are best used for smoothies, jams, jellies, and baked goods. Use frozen berries within 6-8 months. USDA is an equal opportunity provider and employer. FARMERS MARKET\", \"shows\": \"Table with bowls of raspberries, mint, basil, recipe card, frozen raspberries\"}\n{\"at\": 13, \"text\": \"Raspberries\", \"shows\": \"Close-up of fresh red raspberries, no hands\"}\n{\"at\": 14, \"text\": \"Basil\", \"shows\": \"Close-up of fresh green basil leaves, no hands\"}\n{\"at\": 15, \"text\": \"Basil\", \"shows\": \"Close-up of fresh basil leaves, no hands visible\"}\n{\"at\": 16, \"text\": \"Mint\", \"shows\": \"Close-up of fresh mint sprig in a glass bowl, no hands visible\"}\n{\"at\": 17, \"text\": \"\", \"shows\": \"Close-up of raspberries in red liquid with mint sprig, no hands visible\"}\n{\"at\": 18, \"text\": \"\", \"shows\": \"Same close-up of raspberries and mint, slightly faded\"}\n{\"at\": 19, \"text\": \"\", \"shows\": \"Hands hold glass bowl of raspberries over white cutting board\"}\n{\"at\": 20, \"text\": \"\", \"shows\": \"Hands tip raspberries from glass bowl into small black pan\"}\n{\"at\": 21, \"text\": \"\", \"shows\": \"Hands stir raspberries in black pan with wooden spoon\"}\n{\"at\": 22, \"text\": \"\", \"shows\": \"Hands mash raspberries in black pan with wooden spoon\"}\n{\"at\": 23, \"text\": \"\", \"shows\": \"Hands continue mashing raspberries in black pan with wooden spoon\"}\n{\"at\": 24, \"text\": \"\", \"shows\": \"Hands scrape mashed raspberries from pan into glass bowl\"}\n{\"at\": 25, \"text\": \"\", \"shows\": \"Mashed raspberries sit in glass bowl, no hands visible\"}\n{\"at\": 26, \"text\": \"\", \"shows\": \"Hand presses mashed raspberries through sieve into glass bowl\"}\n{\"at\": 27, \"text\": \"\", \"shows\": \"Seeds remain in sieve; hand reaches toward mint bowl\"}\n{\"at\": 28, \"text\": \"\", \"shows\": \"Hand places mint leaves on white cutting board\"}\n{\"at\": 29, \"text\": \"\", \"shows\": \"Hands chop mint leaves on cutting board with red-handled knife\"}\n{\"at\": 30, \"text\": \"\", \"shows\": \"Hands slice green onion on white cutting board with small knife\"}\n{\"at\": 31, \"text\": \"\", \"shows\": \"Hands continue chopping green onion into small pieces\"}\n{\"at\": 32, \"text\": \"\", \"shows\": \"Hands chop green onion finely with knife\"}\n{\"at\": 33, \"text\": \"\", \"shows\": \"Hand scoops chopped green onion from board\"}\n{\"at\": 34, \"text\": \"\", \"shows\": \"Chopped green onion added to bowl of raspberries\"}\n{\"at\": 35, \"text\": \"\", \"shows\": \"Hand places basil leaves on cutting board\"}\n{\"at\": 36, \"text\": \"\", \"shows\": \"Hands slice basil leaves with small knife\"}\n{\"at\": 37, \"text\": \"\", \"shows\": \"Hands chop basil finely on cutting board\"}\n{\"at\": 38, \"text\": \"\", \"shows\": \"Hand scoops chopped basil from board\"}\n{\"at\": 39, \"text\": \"\", \"shows\": \"Hand places bowl of raspberries and herbs on board\"}\n{\"at\": 40, \"text\": \"\", \"shows\": \"Hand holds lemon half over bowl of raspberries\"}\n{\"at\": 41, \"text\": \"\", \"shows\": \"Hand squeezes lemon half over raspberries and herbs\"}\n{\"at\": 42, \"text\": \"\", \"shows\": \"Bowl of raspberries, green onion and basil sits on board\"}\n{\"at\": 43, \"text\": \"\", \"shows\": \"Hand pinches and sprinkles seasoning over raspberry bowl\"}\n{\"at\": 44, \"text\": \"\", \"shows\": \"Hand reaches for small bowl of black pepper\"}\n{\"at\": 45, \"text\": \"\", \"shows\": \"Overhead view of bowl with chopped red fruit and green herbs on white board\"}\n{\"at\": 46, \"text\": \"\", \"shows\": \"Hands reach toward bowl of chopped red fruit and herbs\"}\n{\"at\": 47, \"text\": \"\", \"shows\": \"Hands pour dressing from bottle into measuring spoon over bowl\"}\n{\"at\": 48, \"text\": \"\", \"shows\": \"Hands pour dressing from bottle into measuring spoon over bowl\"}\n{\"at\": 49, \"text\": \"\", \"shows\": \"Hand stirs chopped red fruit and herbs in bowl with spoon\"}\n{\"at\": 50, \"text\": \"\", \"shows\": \"Hand reaches for wooden spoon with yellow handle\"}\n{\"at\": 51, \"text\": \"\", \"shows\": \"Hands mix chopped red fruit and herbs in bowl with wooden spoon\"}\n{\"at\": 52, \"text\": \"\", \"shows\": \"Hands mix chopped red fruit and herbs in bowl with wooden spoon\"}\n{\"at\": 53, \"text\": \"\", \"shows\": \"Bowl of mixed red fruit and herbs moved to upper left of board\"}\n{\"at\": 54, \"text\": \"\", \"shows\": \"Hand wipes white board with cloth\"}\n{\"at\": 55, \"text\": \"\", \"shows\": \"Hands spoon red fruit mixture from bowl into small white dish\"}\n{\"at\": 56, \"text\": \"\", \"shows\": \"Hands spoon red fruit mixture from bowl into small white dish\"}\n{\"at\": 57, \"text\": \"\", \"shows\": \"Hand places green leaf garnish on red fruit mixture in dish\"}\n{\"at\": 58, \"text\": \"\", \"shows\": \"Hand places green leaf garnish on red fruit mixture in dish\"}\n{\"at\": 59, \"text\": \"\", \"shows\": \"Finished dish of red fruit mixture with green leaf garnish on white board\"}\n{\"at\": 60, \"text\": \"\", \"shows\": \"Two hands hold a white plate of crushed raspberries with mint leaves\"}\n{\"at\": 61, \"text\": \"\", \"shows\": \"Close-up of crushed raspberries with chopped green mint\"}\n{\"at\": 62, \"text\": \"\", \"shows\": \"Close-up of crushed raspberries and mint pieces\"}\n{\"at\": 63, \"text\": \"\", \"shows\": \"Close-up of a whole raspberry on crushed raspberries with mint\"}\n{\"at\": 64, \"text\": \"\", \"shows\": \"Close-up of a whole raspberry beside mint leaves\"}\n{\"at\": 65, \"text\": \"\", \"shows\": \"Close-up of a whole raspberry beside mint leaves\"}\n{\"at\": 66, \"text\": \"VISIT US peoplesgarden.usda.gov THE PEOPLE'S GARDEN\", \"shows\": \"Title card with website and garden logo\"}\n{\"at\": 67, \"text\": \"VISIT US peoplesgarden.usda.gov THE PEOPLE'S GARDEN\", \"shows\": \"Title card fading out\"}\n{\"at\": 68, \"text\": \"20160708-AMS-LSC-9000 USDA Media by Lance Cheung Music from Apple iMovie\", \"shows\": \"Credits on white background\"}\n{\"at\": 69, \"text\": \"\", \"shows\": \"Blank white screen\"}\n{\"at\": 70, \"text\": \"USDA United States Department of Agriculture USDA IS AN EQUAL OPPORTUNITY PROVIDER AND EMPLOYER. TO FILE A COMPLAINT OF DISCRIMINATION, WRITE TO USDA, ASSISTANT SECRETARY FOR CIVIL RIGHTS, OFFICE OF THE ASSISTANT SECRETARY FOR CIVIL RIGHTS, 1400 INDEPENDENCE AVENUE, S.W., STOP 9410, WASHINGTON, DC 20250-9410, OR CALL TOLL-FREE AT (866) 632-9992 (ENGLISH) OR (800) 877-8339 (TDD)OR (866) 377-8642 (ENGLISH FEDERAL-RELAY) OR (800) 845-6136 (SPANISH FEDERAL-RELAY).\", \"shows\": \"USDA logo and equal opportunity statement\"}",
+   "steps": "{\"type\":\"recipe\",\"title\":\"Raspberry Salsa\",\"description\":\"A fresh raspberry salsa made with mashed and strained raspberries, chopped mint, green onion and basil, lemon juice, seasoning and dressing.\"}\n{\"type\":\"step\",\"start\":19,\"text\":\"Tip the raspberries into a pan and mash them with a wooden spoon.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"raspberries\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":24,\"text\":\"Scrape the mashed raspberries into a bowl and press them through a sieve to remove the seeds.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":28,\"text\":\"Chop the mint leaves and add them to the raspberry bowl.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"mint leaves\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":30,\"text\":\"Finely chop the green onion and add it to the bowl.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"green onion\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":35,\"text\":\"Chop the basil leaves and add them to the bowl.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"basil leaves\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":40,\"text\":\"Squeeze the lemon half over the raspberries and herbs.\",\"ingredients\":[{\"qty\":0.5,\"unit\":\"\",\"name\":\"lemon\",\"guess\":false}]}\n{\"type\":\"step\",\"start\":43,\"text\":\"Sprinkle seasoning and black pepper over the raspberry mixture.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"seasoning\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"black pepper\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":47,\"text\":\"Pour the dressing into a measuring spoon and add it to the bowl.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"dressing\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":49,\"text\":\"Mix the chopped fruit and herbs together with a wooden spoon.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":55,\"text\":\"Spoon the salsa into a small white dish and garnish with a green leaf.\",\"ingredients\":[]}"
+  }
+ },
+ {
+  "name": "caprese",
+  "length": 89.022,
+  "frames": 90,
+  "smallKB": 410,
+  "bigKB": 3323,
+  "today": {
+   "seconds": 3.985,
+   "lines": [
+    {
+     "type": "recipe",
+     "title": "Blueberry Caprese Salad",
+     "description": "A fresh summer salad of blueberries, cherry tomatoes, mozzarella and basil, dressed with olive oil and balsamic vinegar."
+    },
+    {
+     "type": "step",
+     "index": 0,
+     "start": 40.5,
+     "sure": true,
+     "text": "Halve the cherry tomatoes on a cutting board.",
+     "ingredients": [
+      {
+       "qty": 1,
+       "unit": "cup",
+       "name": "cherry tomatoes",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 1,
+     "start": 46,
+     "sure": true,
+     "text": "Slice the mozzarella into bite-size pieces.",
+     "ingredients": [
+      {
+       "qty": 225,
+       "unit": "g",
+       "name": "mozzarella cheese",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 2,
+     "start": 54,
+     "sure": true,
+     "text": "Put the blueberries, tomatoes and mozzarella in a bowl.",
+     "ingredients": [
+      {
+       "qty": 1,
+       "unit": "cup",
+       "name": "blueberries",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 3,
+     "start": 61,
+     "sure": true,
+     "text": "Tear basil leaves over the salad.",
+     "ingredients": [
+      {
+       "qty": null,
+       "unit": "",
+       "name": "basil"
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 4,
+     "start": 67,
+     "sure": true,
+     "text": "Drizzle with olive oil and balsamic vinegar, season with salt and pepper, and toss.",
+     "ingredients": [
+      {
+       "qty": 2,
+       "unit": "tbsp",
+       "name": "olive oil",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tbsp",
+       "name": "balsamic vinegar",
+       "guess": true
+      },
+      {
+       "qty": null,
+       "unit": "",
+       "name": "salt"
+      },
+      {
+       "qty": null,
+       "unit": "",
+       "name": "pepper"
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 5,
+     "start": 82.5,
+     "sure": true,
+     "text": "Spoon the salad onto a plate and serve.",
+     "ingredients": []
+    },
+    {
+     "type": "done",
+     "leftover": [],
+     "cuts": [
+      1.5,
+      2.5,
+      6.5,
+      7.5,
+      10.5,
+      11.5,
+      12.5,
+      14.5,
+      15.5,
+      16.5,
+      20.5,
+      28.5,
+      29.5,
+      31.5,
+      35.5,
+      36.5,
+      38.5,
+      39.5,
+      40.5,
+      82.5,
+      83.5,
+      84.5,
+      87.5,
+      88.5
+     ]
+    }
+   ]
+  },
+  "today, big pictures": {
+   "seconds": 5.495,
+   "lines": [
+    {
+     "type": "recipe",
+     "title": "Blueberry Caprese Salad",
+     "description": "A red, white and blue caprese salad of cherry tomatoes, mozzarella, blueberries and basil with balsamic and olive oil."
+    },
+    {
+     "type": "step",
+     "index": 0,
+     "start": 40.5,
+     "sure": true,
+     "text": "Halve the cherry tomatoes on a cutting board.",
+     "ingredients": [
+      {
+       "qty": 1,
+       "unit": "cup",
+       "name": "cherry tomatoes",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 1,
+     "start": 46,
+     "sure": true,
+     "text": "Slice the mozzarella ball into bite-size pieces.",
+     "ingredients": [
+      {
+       "qty": 225,
+       "unit": "g",
+       "name": "mozzarella",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 2,
+     "start": 54,
+     "sure": true,
+     "text": "Put the blueberries, tomatoes and mozzarella in a bowl.",
+     "ingredients": [
+      {
+       "qty": 1,
+       "unit": "cup",
+       "name": "blueberries",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 3,
+     "start": 62,
+     "sure": true,
+     "text": "Tear basil leaves over the bowl.",
+     "ingredients": [
+      {
+       "qty": 0.5,
+       "unit": "cup",
+       "name": "basil leaves",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 4,
+     "start": 67,
+     "sure": true,
+     "text": "Drizzle with balsamic vinegar and olive oil, season with salt and pepper, and toss.",
+     "ingredients": [
+      {
+       "qty": 2,
+       "unit": "tbsp",
+       "name": "balsamic vinegar",
+       "guess": true
+      },
+      {
+       "qty": 2,
+       "unit": "tbsp",
+       "name": "olive oil",
+       "guess": true
+      },
+      {
+       "qty": null,
+       "unit": "",
+       "name": "salt"
+      },
+      {
+       "qty": null,
+       "unit": "",
+       "name": "pepper"
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 5,
+     "start": 82.5,
+     "sure": true,
+     "text": "Spoon the salad into small serving dishes and garnish with a flag pick.",
+     "ingredients": []
+    },
+    {
+     "type": "done",
+     "leftover": [],
+     "cuts": [
+      1.5,
+      2.5,
+      6.5,
+      7.5,
+      10.5,
+      11.5,
+      14.5,
+      16.5,
+      20.5,
+      28.5,
+      29.5,
+      31.5,
+      35.5,
+      36.5,
+      38.5,
+      39.5,
+      40.5,
+      82.5,
+      83.5,
+      84.5,
+      87.5,
+      88.5
+     ]
+    }
+   ]
+  },
+  "look small": {
+   "looked": 2.587,
+   "seconds": 5.167,
+   "tokens": {
+    "in": 21488,
+    "out": 3216
+   },
+   "cents": 1.03,
+   "seen": "{\"at\": 0, \"text\": \"\", \"shows\": \"USDA logo on white background, no hands or food\"}\n{\"at\": 2, \"text\": \"THE PEOPLE'S GARDEN\", \"shows\": \"Logo of colored dots forming a garden shape, no hands or food\"}\n{\"at\": 3, \"text\": \"\", \"shows\": \"Close-up of blueberries in a clear container beside green lettuce and red tomatoes\"}\n{\"at\": 4, \"text\": \"What are we going to do with all these blueberries?\", \"shows\": \"Close-up of blueberries in a clear container beside green lettuce and red tomatoes\"}\n{\"at\": 6, \"text\": \"\", \"shows\": \"Close-up of blueberries in a clear container beside green lettuce and red tomatoes\"}\n{\"at\": 7, \"text\": \"\", \"shows\": \"Plates of blueberry caprese salad with small American flags on picks\"}\n{\"at\": 8, \"text\": \"Make Blueberry Caprese Salad\", \"shows\": \"Plates of blueberry caprese salad with small American flags on picks\"}\n{\"at\": 11, \"text\": \"\", \"shows\": \"Wooden bowl held in front of a white banner with a green VEG logo\"}\n{\"at\": 12, \"text\": \"\", \"shows\": \"Hand reaches toward containers of blueberries and raspberries on a table\"}\n{\"at\": 13, \"text\": \"Blueberries\", \"shows\": \"Hand holds a clear container of blueberries over a wooden bowl\"}\n{\"at\": 14, \"text\": \"\", \"shows\": \"Hand tips a clear container of blueberries into a wooden bowl\"}\n{\"at\": 15, \"text\": \"\", \"shows\": \"Wooden basket holds a plastic container of blueberries at a market\"}\n{\"at\": 16, \"text\": \"\", \"shows\": \"Basket of blueberries carried past a table with red produce\"}\n{\"at\": 17, \"text\": \"\", \"shows\": \"Vendor in apron holds two white mozzarella balls over cheese counter\"}\n{\"at\": 18, \"text\": \"Mozzarella Cheese\", \"shows\": \"Hand reaches to take a white mozzarella ball from vendor\"}\n{\"at\": 19, \"text\": \"Mozzarella Cheese\", \"shows\": \"Hand holds a large white mozzarella ball above the basket\"}\n{\"at\": 20, \"text\": \"Mozzarella Cheese\", \"shows\": \"Hand lowers mozzarella ball into basket beside blueberries\"}\n{\"at\": 21, \"text\": \"\", \"shows\": \"Basket now holds blueberries and two mozzarella balls\"}\n{\"at\": 22, \"text\": \"\", \"shows\": \"Hand takes a dark bottle from vendor at a stall\"}\n{\"at\": 23, \"text\": \"Balsamic Vinegar\", \"shows\": \"Hand holds up a dark bottle labeled with white script\"}\n{\"at\": 24, \"text\": \"\", \"shows\": \"Hand turns the dark bottle to show its label\"}\n{\"at\": 25, \"text\": \"\", \"shows\": \"Hand places the dark bottle into the basket\"}\n{\"at\": 26, \"text\": \"Olive Oil\", \"shows\": \"Hand holds up a second dark bottle over the basket\"}\n{\"at\": 27, \"text\": \"Olive Oil\", \"shows\": \"Hand turns the olive oil bottle to show its label\"}\n{\"at\": 28, \"text\": \"\", \"shows\": \"Hand sets the olive oil bottle into the basket\"}\n{\"at\": 29, \"text\": \"\", \"shows\": \"Basket carried with two bottles, blueberries and mozzarella\"}\n{\"at\": 30, \"text\": \"Basil\", \"shows\": \"Hand holds a potted basil plant at a market stall\"}\n{\"at\": 31, \"text\": \"\", \"shows\": \"Hand holds potted basil plant, tilting it slightly\"}\n{\"at\": 32, \"text\": \"\", \"shows\": \"Hand carries potted basil plant past a basket of bottles\"}\n{\"at\": 33, \"text\": \"\", \"shows\": \"Hand carries basil plant past a table of berry punnets\"}\n{\"at\": 34, \"text\": \"\", \"shows\": \"Hand sets basil plant down beside a basket of bottles\"}\n{\"at\": 35, \"text\": \"Cherry Tomatoes\", \"shows\": \"Hand holds a green punnet of red cherry tomatoes\"}\n{\"at\": 36, \"text\": \"\", \"shows\": \"Hand carries punnet of cherry tomatoes beside the basil plant\"}\n{\"at\": 37, \"text\": \"\", \"shows\": \"Punnet of cherry tomatoes and basil plant placed before a banner\"}\n{\"at\": 38, \"text\": \"\", \"shows\": \"Punnet of cherry tomatoes and basil plant in front of banner\"}\n{\"at\": 39, \"text\": \"Today's Recipe Blueberry Caprese Salad Ingredients from all 5 vendors: • So Very Sound • C&T Produce • Silverman Farm • Doe Run [unclear] • Apple [unclear]\", \"shows\": \"Basil plant, cherry tomatoes and blueberries in a basket beside a chalkboard\"}\n{\"at\": 40, \"text\": \"Today's Recipe Blueberry Caprese Salad Ingredients from all 5 vendors: • So Very Sound • C&T Produce • Silverman Farm • Doe Run [unclear] • Apple [unclear]\", \"shows\": \"Basil plant, cherry tomatoes and blueberries in a basket beside a chalkboard\"}\n{\"at\": 41, \"text\": \"\", \"shows\": \"Hand places a halved cherry tomato on a white cutting board\"}\n{\"at\": 42, \"text\": \"\", \"shows\": \"Hands slice a cherry tomato on the white cutting board\"}\n{\"at\": 43, \"text\": \"\", \"shows\": \"Hands halve cherry tomatoes from a bowl onto the cutting board\"}\n{\"at\": 44, \"text\": \"\", \"shows\": \"Hands continue halving cherry tomatoes onto the cutting board\"}\n{\"at\": 45, \"text\": \"\", \"shows\": \"Hand presses green sheet flat on white board\"}\n{\"at\": 46, \"text\": \"\", \"shows\": \"Hands shape a ball of white dough\"}\n{\"at\": 47, \"text\": \"\", \"shows\": \"Hands flatten dough into a pale yellow sheet\"}\n{\"at\": 48, \"text\": \"\", \"shows\": \"Hands tear pale dough into small pieces\"}\n{\"at\": 49, \"text\": \"\", \"shows\": \"Hands pinch off small pieces of dough\"}\n{\"at\": 50, \"text\": \"\", \"shows\": \"Hands continue tearing dough into small pieces\"}\n{\"at\": 51, \"text\": \"\", \"shows\": \"Hands roll small dough pieces into balls\"}\n{\"at\": 52, \"text\": \"\", \"shows\": \"Hands cup a pile of small dough balls\"}\n{\"at\": 53, \"text\": \"\", \"shows\": \"Hand sweeps dough balls off board into bowl\"}\n{\"at\": 54, \"text\": \"\", \"shows\": \"Hands place a round glass plate on board\"}\n{\"at\": 55, \"text\": \"\", \"shows\": \"Hands adjust round glass plate on board\"}\n{\"at\": 56, \"text\": \"\", \"shows\": \"Hands tip bowl of blueberries onto glass plate\"}\n{\"at\": 57, \"text\": \"\", \"shows\": \"Hands tip bowl of red berries onto glass plate\"}\n{\"at\": 58, \"text\": \"\", \"shows\": \"Hands arrange red and dark berries on plate\"}\n{\"at\": 59, \"text\": \"\", \"shows\": \"Hands scatter small dough balls over berries\"}\n{\"at\": 60, \"text\": \"\", \"shows\": \"Overhead view of bowl of white cheese, red tomatoes and black olives on white board\"}\n{\"at\": 61, \"text\": \"\", \"shows\": \"Hands hold bowl and stir salad with wooden spoon with green handle\"}\n{\"at\": 62, \"text\": \"\", \"shows\": \"Hands tear green basil leaves over the bowl of salad\"}\n{\"at\": 63, \"text\": \"\", \"shows\": \"Hands add torn basil leaves to the salad bowl\"}\n{\"at\": 64, \"text\": \"\", \"shows\": \"Hands tear more basil leaves and drop them into the bowl\"}\n{\"at\": 65, \"text\": \"\", \"shows\": \"Hands tear basil leaves over the salad bowl\"}\n{\"at\": 66, \"text\": \"\", \"shows\": \"Hands pick basil leaves from bunch and add to bowl\"}\n{\"at\": 67, \"text\": \"\", \"shows\": \"Hands hold small dark bowl of black liquid over salad bowl\"}\n{\"at\": 68, \"text\": \"\", \"shows\": \"Hands pour dark liquid from small bowl over the salad\"}\n{\"at\": 69, \"text\": \"\", \"shows\": \"Hands hold small bowl of yellow oil over the salad bowl\"}\n{\"at\": 70, \"text\": \"\", \"shows\": \"Hands pour yellow oil from small bowl over the salad\"}\n{\"at\": 71, \"text\": \"\", \"shows\": \"Hands hold small bowl of clear liquid over the salad bowl\"}\n{\"at\": 72, \"text\": \"\", \"shows\": \"Hands set bowl down and hold salad bowl edges\"}\n{\"at\": 73, \"text\": \"\", \"shows\": \"Hands hold small white bowl of white powder over salad\"}\n{\"at\": 74, \"text\": \"\", \"shows\": \"Hands sprinkle white powder from small bowl over the salad\"}\n{\"at\": 75, \"text\": \"\", \"shows\": \"Hands hold a small cup of seasoning beside a glass bowl of tomato, mozzarella and basil salad\"}\n{\"at\": 76, \"text\": \"\", \"shows\": \"Hands tip seasoning from a small cup into the salad bowl\"}\n{\"at\": 77, \"text\": \"\", \"shows\": \"Hands hold the small cup of seasoning over the salad bowl\"}\n{\"at\": 78, \"text\": \"\", \"shows\": \"Hands set the cup down and reach for the wooden spoon in the salad\"}\n{\"at\": 79, \"text\": \"\", \"shows\": \"Hands toss the tomato, mozzarella and basil salad with a wooden spoon\"}\n{\"at\": 80, \"text\": \"\", \"shows\": \"Hands continue tossing the salad with the wooden spoon\"}\n{\"at\": 81, \"text\": \"\", \"shows\": \"Hands hold a small white square dish beside the salad bowl\"}\n{\"at\": 82, \"text\": \"\", \"shows\": \"Hands spoon salad pieces from the bowl into the small white dish\"}\n{\"at\": 83, \"text\": \"\", \"shows\": \"Hands arrange tomato, mozzarella, black olive and basil in the small white dish\"}\n{\"at\": 84, \"text\": \"\", \"shows\": \"Finished salad in a white dish with a small US flag, logo behind\"}\n{\"at\": 85, \"text\": \"VISIT US peoplesgarden.usda.gov THE PEOPLE'S GARDEN\", \"shows\": \"No hands; text and logo on white background\"}\n{\"at\": 86, \"text\": \"\", \"shows\": \"No hands; blank white screen\"}\n{\"at\": 87, \"text\": \"20160701-AMS-LSC-9000 USDA Media by Lance Cheung Music from Apple iMovie\", \"shows\": \"No hands; credits text on white background\"}\n{\"at\": 88, \"text\": \"USDA United States Department of Agriculture\", \"shows\": \"No hands; USDA logo and small unclear text on purple background\"}\n{\"at\": 89, \"text\": \"USDA United States Department of Agriculture\", \"shows\": \"No hands; USDA logo and small unclear text on white background\"}",
+   "steps": "{\"type\":\"recipe\",\"title\":\"Blueberry Caprese Salad\",\"description\":\"A fresh summer salad of blueberries, mozzarella, cherry tomatoes and basil, dressed with balsamic vinegar and olive oil.\"}\n{\"type\":\"step\",\"start\":11,\"text\":\"Add blueberries to a wooden bowl.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"blueberries\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":17,\"text\":\"Add mozzarella balls to the bowl with the blueberries.\",\"ingredients\":[{\"qty\":2,\"unit\":\"balls\",\"name\":\"mozzarella\",\"guess\":false}]}\n{\"type\":\"step\",\"start\":22,\"text\":\"Add balsamic vinegar and olive oil to the bowl.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"balsamic vinegar\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"olive oil\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":30,\"text\":\"Add fresh basil and cherry tomatoes to the bowl.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"basil\",\"guess\":true},{\"qty\":null,\"unit\":\"punnet\",\"name\":\"cherry tomatoes\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":41,\"text\":\"Halve the cherry tomatoes on a cutting board.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"cherry tomatoes\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":45,\"text\":\"Shape dough into small balls and set aside.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"dough\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":54,\"text\":\"Arrange berries on a glass plate and scatter the dough balls over them.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"blueberries\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"red berries\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"dough balls\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":60,\"text\":\"Stir the salad, then tear basil leaves over the bowl.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"basil\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":67,\"text\":\"Pour balsamic vinegar, olive oil and clear liquid over the salad.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"balsamic vinegar\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"olive oil\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"clear liquid\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":73,\"text\":\"Sprinkle white powder and seasoning over the salad, then toss with a wooden spoon.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"white powder\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"seasoning\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":81,\"text\":\"Spoon the salad into a small white dish and arrange to serve.\",\"ingredients\":[]}"
+  },
+  "look big": {
+   "looked": 3.654,
+   "seconds": 5.554,
+   "tokens": {
+    "in": 28752,
+    "out": 3570
+   },
+   "cents": 1.29,
+   "seen": "{\"at\": 0, \"text\": \"\", \"shows\": \"USDA logo on white background, no hands or food\"}\n{\"at\": 2, \"text\": \"THE PEOPLE'S GARDEN\", \"shows\": \"Logo of colored dots above title, no hands or food\"}\n{\"at\": 3, \"text\": \"\", \"shows\": \"Close-up of blueberries in clear container beside lettuce and tomatoes\"}\n{\"at\": 4, \"text\": \"What are we going to do with all these blueberries?\", \"shows\": \"Blueberries in container beside lettuce and tomatoes, no hands\"}\n{\"at\": 6, \"text\": \"\", \"shows\": \"Blueberries in clear container beside lettuce and tomatoes, no hands\"}\n{\"at\": 7, \"text\": \"\", \"shows\": \"Small flag-topped skewers of blueberries, strawberries and cheese on plates\"}\n{\"at\": 8, \"text\": \"Make Blueberry Caprese Salad\", \"shows\": \"Flag-topped skewers of blueberries, strawberries and cheese on plates\"}\n{\"at\": 11, \"text\": \"[Fast paced music]\", \"shows\": \"Empty woven basket in front of U VEG banner, no hands\"}\n{\"at\": 12, \"text\": \"\", \"shows\": \"Hand reaches toward berry containers on table above woven basket\"}\n{\"at\": 13, \"text\": \"Blueberries\", \"shows\": \"Hand holds clear container of blueberries over woven basket\"}\n{\"at\": 14, \"text\": \"\", \"shows\": \"Hand places container of blueberries into woven basket\"}\n{\"at\": 15, \"text\": \"DID YOU KNOW?\", \"shows\": \"A basket holds a clear container of blueberries at a market stall.\"}\n{\"at\": 16, \"text\": \"\", \"shows\": \"The basket of blueberries sits before a table with red produce.\"}\n{\"at\": 17, \"text\": \"Stonyman Gourmet Farmer\", \"shows\": \"A vendor in an apron holds two white mozzarella balls over a cheese table.\"}\n{\"at\": 18, \"text\": \"Mozzarella Cheese\", \"shows\": \"A hand reaches for a mozzarella ball from the vendor.\"}\n{\"at\": 19, \"text\": \"Mozzarella Cheese\", \"shows\": \"The hand holds a large white mozzarella ball while the vendor holds another.\"}\n{\"at\": 20, \"text\": \"Mozzarella Cheese\", \"shows\": \"The hand holds the mozzarella ball as the vendor holds two more.\"}\n{\"at\": 21, \"text\": \"Stonyman Gourmet Farmer\", \"shows\": \"Two mozzarella balls rest in the basket beside the blueberries.\"}\n{\"at\": 22, \"text\": \"\", \"shows\": \"A hand reaches toward a dark bottle held by a vendor.\"}\n{\"at\": 23, \"text\": \"Balsamic Vinegar\", \"shows\": \"A hand holds a dark bottle labeled Balsamico over the basket.\"}\n{\"at\": 24, \"text\": \"Balsamico\", \"shows\": \"The hand holds the dark balsamic bottle upright in front of the vendor.\"}\n{\"at\": 25, \"text\": \"\", \"shows\": \"The hand lowers the balsamic bottle into the basket.\"}\n{\"at\": 26, \"text\": \"Olive Oil\", \"shows\": \"A hand holds a dark bottle labeled Lithos over the basket.\"}\n{\"at\": 27, \"text\": \"Olive Oil\", \"shows\": \"The hand holds the Lithos olive oil bottle upright.\"}\n{\"at\": 28, \"text\": \"Lithos\", \"shows\": \"The hand places the olive oil bottle into the basket beside the balsamic.\"}\n{\"at\": 29, \"text\": \"\", \"shows\": \"The basket holds two bottles, blueberries and mozzarella as it is carried.\"}\n{\"at\": 30, \"text\": \"Basil\", \"shows\": \"Hand holds a potted basil plant beside two olive oil bottles and blueberries\"}\n{\"at\": 31, \"text\": \"\", \"shows\": \"Hand lifts potted basil plant from a basket of oil bottles and blueberries\"}\n{\"at\": 32, \"text\": \"\", \"shows\": \"Hand carries potted basil plant past basket with two oil bottles and blueberries\"}\n{\"at\": 33, \"text\": \"\", \"shows\": \"Hand carries potted basil plant past table of green berry cartons\"}\n{\"at\": 34, \"text\": \"\", \"shows\": \"Hand sets potted basil plant beside cartons of red berries and blueberries\"}\n{\"at\": 35, \"text\": \"Cherry Tomatoes\", \"shows\": \"Hand holds a green carton of red cherry tomatoes over the basket\"}\n{\"at\": 36, \"text\": \"\", \"shows\": \"Carton of cherry tomatoes placed in basket beside potted basil plant\"}\n{\"at\": 37, \"text\": \"\", \"shows\": \"Carton of cherry tomatoes and potted basil plant in front of a banner\"}\n{\"at\": 38, \"text\": \"\", \"shows\": \"Carton of cherry tomatoes and potted basil plant in front of a banner\"}\n{\"at\": 39, \"text\": \"Today's Recipe Blueberry Caprese Salad Ingredients from our Vendors • So Very Special • C&T Produce • Storyman Gourmet • Diaz Berries & Fruits • Apple Valley\", \"shows\": \"Basket with basil, cherry tomatoes and blueberries beside a chalkboard sign\"}\n{\"at\": 40, \"text\": \"Today's Recipe Blueberry Caprese Salad Ingredients from our Vendors • So Very Special • C&T Produce • Storyman Gourmet • Diaz Berries & Fruits • Apple Valley\", \"shows\": \"Basket with basil, cherry tomatoes and blueberries beside a chalkboard sign\"}\n{\"at\": 41, \"text\": \"\", \"shows\": \"Gloved hands hold a cherry tomato and knife over a white cutting board\"}\n{\"at\": 42, \"text\": \"\", \"shows\": \"Gloved hands slice a cherry tomato on the cutting board\"}\n{\"at\": 43, \"text\": \"\", \"shows\": \"Gloved hand moves halved cherry tomatoes from bowl to cutting board\"}\n{\"at\": 44, \"text\": \"\", \"shows\": \"Gloved hands slice another cherry tomato beside a pile of halves\"}\n{\"at\": 45, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"gloved hand wipes white cutting board with green cloth\"}\n{\"at\": 46, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands hold a ball of mozzarella over the cutting board\"}\n{\"at\": 47, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands slice mozzarella ball into rounds with knife\"}\n{\"at\": 48, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands arrange mozzarella slices on cutting board\"}\n{\"at\": 49, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands cut mozzarella slices into strips\"}\n{\"at\": 50, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands cut mozzarella strips into cubes\"}\n{\"at\": 51, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands continue cutting mozzarella into cubes\"}\n{\"at\": 52, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands gather mozzarella cubes into a pile\"}\n{\"at\": 53, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hand sweeps mozzarella cubes into glass bowl\"}\n{\"at\": 54, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands place empty glass bowl on cutting board\"}\n{\"at\": 55, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands lift bowl of blueberries toward the glass bowl\"}\n{\"at\": 56, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands tip blueberries from bowl into glass bowl\"}\n{\"at\": 57, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands tip bowl of cherry tomatoes into glass bowl\"}\n{\"at\": 58, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hand reaches for bowl of mozzarella cubes\"}\n{\"at\": 59, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands add mozzarella cubes to bowl of tomatoes and blueberries\"}\n{\"at\": 60, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands rest beside bowl of berries, mozzarella and tomatoes\"}\n{\"at\": 61, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands stir berry, mozzarella and tomato salad with wooden spoon\"}\n{\"at\": 62, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands tear basil leaves over the salad bowl\"}\n{\"at\": 63, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands tear more basil leaves into the salad\"}\n{\"at\": 64, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands tear basil leaves and drop into salad\"}\n{\"at\": 65, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands tear basil leaves over the salad\"}\n{\"at\": 66, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands pick basil leaves from bunch on board\"}\n{\"at\": 67, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands pour dark balsamic dressing over the salad\"}\n{\"at\": 68, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands set down empty dressing cup beside bowl\"}\n{\"at\": 69, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands hold small cup of yellow olive oil over salad\"}\n{\"at\": 70, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands pour olive oil from small cup onto salad\"}\n{\"at\": 71, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands tip remaining olive oil from cup into salad\"}\n{\"at\": 72, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands hold bowl edges, salad with basil and dressing\"}\n{\"at\": 73, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands hold small cup of white salt over salad\"}\n{\"at\": 74, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"hands hold cup of salt above salad bowl\"}\n{\"at\": 75, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"Gloved hands reach for a small cup of seasoning beside a bowl of salad.\"}\n{\"at\": 76, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"Gloved hands hold a small cup of dark seasoning over the salad bowl.\"}\n{\"at\": 77, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"Gloved hands tip the cup of seasoning over the salad.\"}\n{\"at\": 78, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"Gloved hands set the cup down and reach for the wooden spoon.\"}\n{\"at\": 79, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"Gloved hands toss the salad with the wooden spoon.\"}\n{\"at\": 80, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"Gloved hands continue tossing the salad with the wooden spoon.\"}\n{\"at\": 81, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"Gloved hands hold a small white square dish beside the salad bowl.\"}\n{\"at\": 82, \"text\": \"Blueberry Caprese Salad\", \"shows\": \"Gloved hands spoon salad into the small white square dish.\"}\n{\"at\": 83, \"text\": \"\", \"shows\": \"Gloved hands hold the filled white square dish of salad.\"}\n{\"at\": 84, \"text\": \"VEG U\", \"shows\": \"A small white dish of salad with a US flag pick sits on a wooden board.\"}\n{\"at\": 85, \"text\": \"VISIT US peoplesgarden.usda.gov THE PEOPLE'S GARDEN\", \"shows\": \"A title card with a dotted garden logo.\"}\n{\"at\": 86, \"text\": \"\", \"shows\": \"A blank white screen.\"}\n{\"at\": 87, \"text\": \"20160701-AMS-LSC-9000 USDA Media by Lance Cheung Music from Apple iMovie\", \"shows\": \"A white screen with black credit text.\"}\n{\"at\": 88, \"text\": \"USDA United States Department of Agriculture USDA IS AN EQUAL OPPORTUNITY PROVIDER AND EMPLOYER. TO FILE A COMPLAINT OF DISCRIMINATION, WRITE TO USDA, ASSISTANT SECRETARY FOR CIVIL RIGHTS, OFFICE OF THE ASSISTANT SECRETARY FOR CIVIL RIGHTS, 1400 INDEPENDENCE AVENUE, S.W., STOP 9410, WASHINGTON, DC 20250-9410, OR CALL TOLL-FREE AT (866) 632-9992 (ENGLISH) OR (800) 877-8339 (TDD)OR (866) 377-8642 (ENGLISH FEDERAL-RELAY) OR (800) 845-6136 (SPANISH FEDERAL-RELAY)\", \"shows\": \"A purple title card with the USDA logo and text.\"}\n{\"at\": 89, \"text\": \"USDA United States Department of Agriculture USDA IS AN EQUAL OPPORTUNITY PROVIDER AND EMPLOYER. TO FILE A COMPLAINT OF DISCRIMINATION, WRITE TO USDA, ASSISTANT SECRETARY FOR CIVIL RIGHTS, OFFICE OF THE ASSISTANT SECRETARY FOR CIVIL RIGHTS, 1400 INDEPENDENCE AVENUE, S.W., STOP 9410, WASHINGTON, DC 20250-9410, OR CALL TOLL-FREE AT (866) 632-9992 (ENGLISH) OR (800) 877-8339 (TDD)OR (866) 377-8642 (ENGLISH FEDERAL-RELAY) OR (800) 845-6136 (SPANISH FEDERAL-RELAY).\", \"shows\": \"A white title card with the USDA logo and text.\"}",
+   "steps": "{\"type\":\"recipe\",\"title\":\"Blueberry Caprese Salad\",\"description\":\"A fresh summer salad of blueberries, cherry tomatoes, mozzarella, torn basil, balsamic vinegar and olive oil, tossed and served in a small dish.\"}\n{\"type\":\"step\",\"start\":41,\"text\":\"Halve the cherry tomatoes on a cutting board.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"cherry tomatoes\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":46,\"text\":\"Slice the mozzarella into rounds, then strips, then cubes.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"mozzarella\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":53,\"text\":\"Add the mozzarella cubes, blueberries and cherry tomatoes to a glass bowl.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"mozzarella\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"blueberries\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"cherry tomatoes\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":61,\"text\":\"Stir the salad, then tear basil leaves over the bowl.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"basil\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":67,\"text\":\"Drizzle with balsamic vinegar and olive oil, then season with salt and pepper.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"balsamic vinegar\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"olive oil\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"salt\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"pepper\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":78,\"text\":\"Toss the salad with a wooden spoon and spoon into a small dish to serve.\",\"ingredients\":[]}"
+  }
+ },
+ {
+  "name": "curry",
+  "length": 90,
+  "frames": 90,
+  "smallKB": 295,
+  "bigKB": 2113,
+  "today": {
+   "seconds": 4.679,
+   "lines": [
+    {
+     "type": "recipe",
+     "title": "Chicken curry with rice",
+     "description": "Chicken pieces rubbed with a blend of spices and simmered with onions, served with cumin rice."
+    },
+    {
+     "type": "step",
+     "index": 0,
+     "start": 3.5,
+     "sure": true,
+     "text": "Put the chicken pieces in a dish and sprinkle over the ground spices.",
+     "ingredients": [
+      {
+       "qty": 1,
+       "unit": "",
+       "name": "chicken",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "turmeric",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "ground coriander",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "ground cumin",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "chilli powder",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "garam masala",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 1,
+     "start": 38.5,
+     "sure": true,
+     "text": "Rub the spices into the chicken until every piece is coated.",
+     "ingredients": []
+    },
+    {
+     "type": "step",
+     "index": 2,
+     "start": 59.5,
+     "sure": true,
+     "text": "Cook the rice in a pot of water.",
+     "ingredients": [
+      {
+       "qty": 2,
+       "unit": "cup",
+       "name": "rice",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 3,
+     "start": 62.5,
+     "sure": true,
+     "text": "Fry the onions until golden, then add the chicken and cook through.",
+     "ingredients": [
+      {
+       "qty": 1,
+       "unit": "",
+       "name": "onion",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 4,
+     "start": 72.5,
+     "sure": true,
+     "text": "Add the rice to the pot with water, salt and cumin and cook.",
+     "ingredients": [
+      {
+       "qty": 2,
+       "unit": "cup",
+       "name": "rice",
+       "guess": true
+      },
+      {
+       "qty": null,
+       "unit": "",
+       "name": "salt"
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "cumin",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "done",
+     "leftover": [],
+     "cuts": [
+      0.5,
+      3.5,
+      6.5,
+      38.5,
+      51.5,
+      52.5,
+      55.5,
+      56.5,
+      59.5,
+      62.5,
+      69.5,
+      72.5
+     ]
+    }
+   ]
+  },
+  "today, big pictures": {
+   "seconds": 5.19,
+   "lines": [
+    {
+     "type": "recipe",
+     "title": "Curry Chicken with Rice",
+     "description": "Chicken pieces rubbed with a blend of ground spices and cooked with onions, served with spiced rice."
+    },
+    {
+     "type": "step",
+     "index": 0,
+     "start": 3.5,
+     "sure": true,
+     "text": "Put the chicken pieces in a dish and sprinkle over all the ground spices.",
+     "ingredients": [
+      {
+       "qty": 1,
+       "unit": "",
+       "name": "chicken",
+       "guess": true
+      },
+      {
+       "qty": 2,
+       "unit": "tbsp",
+       "name": "ground coriander",
+       "guess": true
+      },
+      {
+       "qty": 2,
+       "unit": "tbsp",
+       "name": "ground cumin",
+       "guess": true
+      },
+      {
+       "qty": 2,
+       "unit": "tbsp",
+       "name": "turmeric",
+       "guess": true
+      },
+      {
+       "qty": 2,
+       "unit": "tbsp",
+       "name": "chilli powder",
+       "guess": true
+      },
+      {
+       "qty": 2,
+       "unit": "tbsp",
+       "name": "garam masala",
+       "guess": true
+      },
+      {
+       "qty": 2,
+       "unit": "tbsp",
+       "name": "ground fennel",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 1,
+     "start": 38.5,
+     "sure": true,
+     "text": "Rub the spices into the chicken until every piece is well coated.",
+     "ingredients": []
+    },
+    {
+     "type": "step",
+     "index": 2,
+     "start": 59.5,
+     "sure": true,
+     "text": "Fry the sliced onions in the pot until golden brown.",
+     "ingredients": [
+      {
+       "qty": 2,
+       "unit": "",
+       "name": "onions",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 3,
+     "start": 66.5,
+     "sure": true,
+     "text": "Add the spiced chicken to the onions and cook through.",
+     "ingredients": []
+    },
+    {
+     "type": "step",
+     "index": 4,
+     "start": 72.5,
+     "sure": true,
+     "text": "Add the rice, salt and cumin seeds to the pot of water and cook.",
+     "ingredients": [
+      {
+       "qty": 2,
+       "unit": "cup",
+       "name": "rice",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "salt",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "cumin seeds",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "done",
+     "leftover": [],
+     "cuts": [
+      0.5,
+      3.5,
+      38.5,
+      51.5,
+      52.5,
+      55.5,
+      56.5,
+      59.5,
+      62.5,
+      69.5,
+      72.5
+     ]
+    }
+   ]
+  },
+  "look small": {
+   "looked": 2.134,
+   "seconds": 4.732,
+   "tokens": {
+    "in": 20649,
+    "out": 2380
+   },
+   "cents": 0.91,
+   "seen": "{\"at\": 0, \"text\": \"\", \"shows\": \"Black screen, nothing visible\"}\n{\"at\": 1, \"text\": \"\", \"shows\": \"Ingredients laid out: onion, ginger, garlic, bowl of yellow powder, five spice bowls\"}\n{\"at\": 4, \"text\": \"\", \"shows\": \"Raw whole chicken in a beige baking dish\"}\n{\"at\": 7, \"text\": \"\", \"shows\": \"Raw chicken pieces in dish beside five spice bowls\"}\n{\"at\": 11, \"text\": \"\", \"shows\": \"Gloved hand reaches toward spice bowls\"}\n{\"at\": 12, \"text\": \"\", \"shows\": \"Gloved hand lifts a small bowl of yellow spice\"}\n{\"at\": 13, \"text\": \"\", \"shows\": \"Hand holds spice bowl over raw chicken pieces\"}\n{\"at\": 14, \"text\": \"\", \"shows\": \"Hand tips yellow spice from bowl onto raw chicken\"}\n{\"at\": 15, \"text\": \"\", \"shows\": \"Gloved hand tips a small bowl of yellow spice onto raw chicken in a dish\"}\n{\"at\": 16, \"text\": \"\", \"shows\": \"Hand returns the empty bowl to the row beside the dish\"}\n{\"at\": 17, \"text\": \"\", \"shows\": \"Raw chicken in the dish now dusted with yellow spice\"}\n{\"at\": 18, \"text\": \"\", \"shows\": \"Hand picks up a small bowl of dark blue-black spice\"}\n{\"at\": 19, \"text\": \"\", \"shows\": \"Hand lifts the bowl of orange spice from the row\"}\n{\"at\": 20, \"text\": \"\", \"shows\": \"Hand tips orange spice from the bowl onto the chicken\"}\n{\"at\": 21, \"text\": \"\", \"shows\": \"Hand returns the empty bowl to the row\"}\n{\"at\": 22, \"text\": \"\", \"shows\": \"Hand picks up a bowl of dark blue-black spice\"}\n{\"at\": 23, \"text\": \"\", \"shows\": \"Hand tips brown spice from the bowl onto the chicken\"}\n{\"at\": 24, \"text\": \"\", \"shows\": \"Hand returns the empty bowl to the row\"}\n{\"at\": 25, \"text\": \"\", \"shows\": \"Hand tips dark blue-black spice from the bowl onto the chicken\"}\n{\"at\": 26, \"text\": \"\", \"shows\": \"Hand returns the empty bowl to the row\"}\n{\"at\": 27, \"text\": \"\", \"shows\": \"Hand picks up a bowl of red spice\"}\n{\"at\": 28, \"text\": \"\", \"shows\": \"Hand lifts the bowl of red spice from the row\"}\n{\"at\": 29, \"text\": \"\", \"shows\": \"Hand tips red spice from the bowl onto the chicken\"}\n{\"at\": 30, \"text\": \"\", \"shows\": \"Gloved hand lifts a small patterned bowl from beside a casserole dish of chicken\"}\n{\"at\": 31, \"text\": \"\", \"shows\": \"Gloved hand holds patterned bowl over the casserole dish\"}\n{\"at\": 32, \"text\": \"\", \"shows\": \"Gloved hand sets patterned bowl down beside the casserole dish\"}\n{\"at\": 33, \"text\": \"\", \"shows\": \"Gloved hand lifts a bowl of brown spice over the casserole dish\"}\n{\"at\": 34, \"text\": \"\", \"shows\": \"Gloved hand tips bowl of brown spice over the chicken in the dish\"}\n{\"at\": 35, \"text\": \"\", \"shows\": \"Gloved hand sprinkles brown spice from bowl onto the chicken\"}\n{\"at\": 36, \"text\": \"\", \"shows\": \"Gloved hand holds patterned bowl over the casserole dish\"}\n{\"at\": 37, \"text\": \"\", \"shows\": \"Gloved hand sets patterned bowl down beside the casserole dish\"}\n{\"at\": 38, \"text\": \"\", \"shows\": \"Gloved hand places patterned bowl in a row beside the casserole dish\"}\n{\"at\": 39, \"text\": \"\", \"shows\": \"Casserole dish of chicken pieces coated in yellow and red seasoning\"}\n{\"at\": 40, \"text\": \"\", \"shows\": \"Two gloved hands reach into the casserole dish toward the chicken\"}\n{\"at\": 41, \"text\": \"\", \"shows\": \"Gloved hands press and turn chicken pieces in the casserole dish\"}\n{\"at\": 42, \"text\": \"\", \"shows\": \"Gloved hands turn chicken pieces in the casserole dish\"}\n{\"at\": 43, \"text\": \"\", \"shows\": \"Gloved hands lift and turn chicken pieces in the casserole dish\"}\n{\"at\": 44, \"text\": \"\", \"shows\": \"Gloved hands turn chicken pieces in the casserole dish\"}\n{\"at\": 45, \"text\": \"\", \"shows\": \"Gloved hands turn chicken pieces in a white baking dish\"}\n{\"at\": 46, \"text\": \"\", \"shows\": \"Gloved hands turn chicken pieces in a white baking dish\"}\n{\"at\": 47, \"text\": \"\", \"shows\": \"Gloved hands turn chicken pieces in a white baking dish\"}\n{\"at\": 48, \"text\": \"\", \"shows\": \"Gloved hands turn chicken pieces in a white baking dish\"}\n{\"at\": 49, \"text\": \"\", \"shows\": \"Gloved hands turn chicken pieces in a white baking dish\"}\n{\"at\": 50, \"text\": \"\", \"shows\": \"Chicken pieces coated in orange marinade in a white baking dish\"}\n{\"at\": 51, \"text\": \"\", \"shows\": \"Chicken pieces coated in orange marinade in a white baking dish\"}\n{\"at\": 52, \"text\": \"Pot for Curry Chicken\", \"shows\": \"A white pot with a lid and a paper label\"}\n{\"at\": 53, \"text\": \"\", \"shows\": \"A white pot with a lid on a black surface\"}\n{\"at\": 54, \"text\": \"\", \"shows\": \"A white pot with a lid on a black surface\"}\n{\"at\": 55, \"text\": \"\", \"shows\": \"A white pot with a lid on a black surface\"}\n{\"at\": 56, \"text\": \"Pot for Rice\", \"shows\": \"A stainless steel pot with a lid and a paper label\"}\n{\"at\": 57, \"text\": \"\", \"shows\": \"A stainless steel pot with a lid on a black surface\"}\n{\"at\": 58, \"text\": \"\", \"shows\": \"A stainless steel pot with a lid on a black surface\"}\n{\"at\": 59, \"text\": \"\", \"shows\": \"A stainless steel pot with a lid on a black surface\"}\n{\"at\": 60, \"text\": \"\", \"shows\": \"Chopped onions cooking in a large metal pot on the stove\"}\n{\"at\": 63, \"text\": \"\", \"shows\": \"Onions browned in the pot, no hands visible\"}\n{\"at\": 66, \"text\": \"\", \"shows\": \"A metal bowl of browned chicken pieces is tipped into the pot\"}\n{\"at\": 67, \"text\": \"\", \"shows\": \"Chicken pieces sit in the pot with the browned onions\"}\n{\"at\": 70, \"text\": \"\", \"shows\": \"A white bowl of yellow grated cheese and two small plates of white and brown spices\"}\n{\"at\": 73, \"text\": \"\", \"shows\": \"An empty dark pot sits on the stove, no hands visible\"}\n{\"at\": 75, \"text\": \"\", \"shows\": \"Empty dark pot sits on a black stovetop.\"}\n{\"at\": 77, \"text\": \"\", \"shows\": \"A white bowl of pale liquid is tipped over the pot.\"}\n{\"at\": 78, \"text\": \"\", \"shows\": \"Pale liquid is poured into the pot, forming a shallow layer.\"}\n{\"at\": 83, \"text\": \"\", \"shows\": \"A small white container is held above the pot.\"}\n{\"at\": 84, \"text\": \"\", \"shows\": \"The white container is tilted over the pot.\"}\n{\"at\": 89, \"text\": \"\", \"shows\": \"A blue-and-white container is tipped over the pot.\"}",
+   "steps": "{\"type\":\"recipe\",\"title\":\"Curry Chicken\",\"description\":\"Chicken pieces seasoned with a blend of spices, marinated, then cooked with onions in a pot, with rice and a creamy sauce prepared alongside.\"}\n{\"type\":\"step\",\"start\":3.5,\"text\":\"Place the raw chicken pieces in a baking dish.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"chicken\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":11,\"text\":\"Sprinkle each of the five spice bowls over the chicken, one at a time.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"yellow spice\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"orange spice\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"brown spice\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"dark blue-black spice\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"red spice\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":39,\"text\":\"With gloved hands, rub and turn the chicken until evenly coated in the spices.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":51.5,\"text\":\"Set the white pot for the curry chicken on the stove.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":56,\"text\":\"Set the stainless steel pot for the rice on the stove.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":59.5,\"text\":\"Cook the chopped onions in the pot until browned.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"onions\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":66,\"text\":\"Tip the browned chicken pieces into the pot with the onions.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"chicken pieces\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":69.5,\"text\":\"Prepare the grated cheese and the white and brown spices for the sauce.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"grated cheese\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"white spice\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"brown spice\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":72.5,\"text\":\"Pour the pale liquid into the empty pot to form a shallow layer.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"pale liquid\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":83,\"text\":\"Tip the white container and then the blue-and-white container into the pot.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"contents of white container\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"contents of blue-and-white container\",\"guess\":true}]}"
+  },
+  "look big": {
+   "looked": 2.768,
+   "seconds": 4.707,
+   "tokens": {
+    "in": 27863,
+    "out": 2760
+   },
+   "cents": 1.17,
+   "seen": "{\"at\": 0, \"text\": \"\", \"shows\": \"Black screen, nothing visible\"}\n{\"at\": 1, \"text\": \"\", \"shows\": \"Ingredients laid out: onion, chili, garlic, rice, five spice bowls\"}\n{\"at\": 4, \"text\": \"\", \"shows\": \"Whole raw chicken in white baking dish\"}\n{\"at\": 7, \"text\": \"\", \"shows\": \"Raw chicken pieces in dish beside five spice bowls\"}\n{\"at\": 11, \"text\": \"\", \"shows\": \"Gloved hand reaches toward spice bowls\"}\n{\"at\": 12, \"text\": \"\", \"shows\": \"Gloved hand lifts bowl of yellow spice\"}\n{\"at\": 13, \"text\": \"\", \"shows\": \"Hand holds yellow spice bowl over chicken pieces\"}\n{\"at\": 14, \"text\": \"\", \"shows\": \"Hand tips yellow spice over chicken pieces\"}\n{\"at\": 15, \"text\": \"\", \"shows\": \"Gloved hand tips a small bowl of yellow powder over raw chicken pieces in a white dish\"}\n{\"at\": 16, \"text\": \"\", \"shows\": \"Hand shakes the last of the yellow powder from the bowl onto the chicken\"}\n{\"at\": 17, \"text\": \"\", \"shows\": \"Chicken pieces in the dish coated with yellow powder; hand out of frame\"}\n{\"at\": 18, \"text\": \"\", \"shows\": \"Hand reaches for a small bowl of orange powder beside the dish\"}\n{\"at\": 19, \"text\": \"\", \"shows\": \"Hand lifts the bowl of orange powder and moves it toward the chicken\"}\n{\"at\": 20, \"text\": \"\", \"shows\": \"Hand tips orange powder from the bowl onto the chicken\"}\n{\"at\": 21, \"text\": \"\", \"shows\": \"Hand shakes remaining orange powder over the chicken pieces\"}\n{\"at\": 22, \"text\": \"\", \"shows\": \"Hand sets the empty bowl down and reaches for a bowl of brown powder\"}\n{\"at\": 23, \"text\": \"\", \"shows\": \"Hand lifts the bowl of brown powder toward the dish\"}\n{\"at\": 24, \"text\": \"\", \"shows\": \"Hand tips brown powder from the bowl onto the chicken\"}\n{\"at\": 25, \"text\": \"\", \"shows\": \"Hand shakes the bowl, scattering brown powder over the chicken\"}\n{\"at\": 26, \"text\": \"\", \"shows\": \"Hand tips the last of the brown powder onto the chicken\"}\n{\"at\": 27, \"text\": \"\", \"shows\": \"Hand sets down the empty bowl and reaches for a bowl of red powder\"}\n{\"at\": 28, \"text\": \"\", \"shows\": \"Hand lifts the bowl of red powder and moves it toward the dish\"}\n{\"at\": 29, \"text\": \"\", \"shows\": \"Hand tips red powder from the bowl onto the chicken\"}\n{\"at\": 30, \"text\": \"\", \"shows\": \"gloved hand tips a small blue-and-white dish of red spice over raw chicken pieces in a white baking dish\"}\n{\"at\": 31, \"text\": \"\", \"shows\": \"gloved hand holds the small dish over the chicken, red spice already scattered on top\"}\n{\"at\": 32, \"text\": \"\", \"shows\": \"gloved hand reaches for another small blue-and-white dish beside the baking dish\"}\n{\"at\": 33, \"text\": \"\", \"shows\": \"gloved hand lifts a small dish of brownish-green spice and tilts it toward the chicken\"}\n{\"at\": 34, \"text\": \"\", \"shows\": \"gloved hand pours brownish-green spice from the small dish onto the chicken\"}\n{\"at\": 35, \"text\": \"\", \"shows\": \"gloved hand shakes the last of the brownish-green spice over the chicken\"}\n{\"at\": 36, \"text\": \"\", \"shows\": \"gloved hand sets the emptied small dish back down beside the baking dish\"}\n{\"at\": 37, \"text\": \"\", \"shows\": \"gloved hand places the small dish on the table next to the other dishes\"}\n{\"at\": 38, \"text\": \"\", \"shows\": \"gloved hand arranges the small blue-and-white dishes in a row beside the baking dish\"}\n{\"at\": 39, \"text\": \"\", \"shows\": \"close view of raw chicken pieces in the baking dish covered with red, yellow and brown spices\"}\n{\"at\": 40, \"text\": \"\", \"shows\": \"two gloved hands reach into the baking dish toward the seasoned chicken\"}\n{\"at\": 41, \"text\": \"\", \"shows\": \"gloved hands press and turn the chicken pieces to coat them in the spices\"}\n{\"at\": 42, \"text\": \"\", \"shows\": \"gloved hands rub the spice mixture over the chicken pieces in the dish\"}\n{\"at\": 43, \"text\": \"\", \"shows\": \"gloved hands turn and toss the chicken pieces to spread the seasoning\"}\n{\"at\": 44, \"text\": \"\", \"shows\": \"gloved hands continue rubbing the yellow and red spices onto the chicken pieces\"}\n{\"at\": 45, \"text\": \"\", \"shows\": \"Gloved hands rub yellow marinade onto raw chicken pieces in white dish\"}\n{\"at\": 46, \"text\": \"\", \"shows\": \"Gloved hands turn and coat chicken pieces with yellow marinade\"}\n{\"at\": 47, \"text\": \"\", \"shows\": \"Gloved hands press and coat chicken pieces in marinade\"}\n{\"at\": 48, \"text\": \"\", \"shows\": \"Gloved hands turn chicken pieces, spreading yellow marinade\"}\n{\"at\": 49, \"text\": \"\", \"shows\": \"Gloved hands arrange coated chicken pieces in white dish\"}\n{\"at\": 50, \"text\": \"\", \"shows\": \"White dish of marinated chicken pieces, no hands visible\"}\n{\"at\": 51, \"text\": \"\", \"shows\": \"White dish of marinated chicken pieces, no hands visible\"}\n{\"at\": 52, \"text\": \"Pot for Curry Chicken\", \"shows\": \"Lidded white pot with paper label on lid\"}\n{\"at\": 53, \"text\": \"\", \"shows\": \"Lidded white pot on black surface, no hands visible\"}\n{\"at\": 54, \"text\": \"\", \"shows\": \"Lidded white pot on black surface, no hands visible\"}\n{\"at\": 55, \"text\": \"\", \"shows\": \"Lidded white pot on black surface, no hands visible\"}\n{\"at\": 56, \"text\": \"Pot for Rice\", \"shows\": \"Lidded stainless steel pot with paper label on lid\"}\n{\"at\": 57, \"text\": \"\", \"shows\": \"Lidded stainless steel pot on black surface, no hands visible\"}\n{\"at\": 58, \"text\": \"\", \"shows\": \"Lidded stainless steel pot on black surface, no hands visible\"}\n{\"at\": 59, \"text\": \"\", \"shows\": \"Lidded stainless steel pot on black surface, no hands visible\"}\n{\"at\": 60, \"text\": \"\", \"shows\": \"Sliced onions cooking in oil in a large metal pot\"}\n{\"at\": 61, \"text\": \"\", \"shows\": \"Sliced onions cooking in oil in a large metal pot\"}\n{\"at\": 62, \"text\": \"\", \"shows\": \"Sliced onions cooking in oil in a large metal pot\"}\n{\"at\": 63, \"text\": \"\", \"shows\": \"Onions browned in the pot with dark sauce\"}\n{\"at\": 64, \"text\": \"\", \"shows\": \"Onions browned in the pot with dark sauce\"}\n{\"at\": 65, \"text\": \"\", \"shows\": \"Onions browned in the pot with dark sauce\"}\n{\"at\": 66, \"text\": \"\", \"shows\": \"Chicken pieces added to the pot over the browned onions\"}\n{\"at\": 67, \"text\": \"\", \"shows\": \"Chicken pieces coated in reddish-brown sauce in the pot\"}\n{\"at\": 68, \"text\": \"\", \"shows\": \"Chicken pieces coated in reddish-brown sauce in the pot\"}\n{\"at\": 69, \"text\": \"\", \"shows\": \"Chicken pieces coated in reddish-brown sauce in the pot\"}\n{\"at\": 70, \"text\": \"\", \"shows\": \"A white bowl of yellow rice, a plate of white powder, a plate of cumin seeds\"}\n{\"at\": 71, \"text\": \"\", \"shows\": \"A white bowl of yellow rice, a plate of white powder, a plate of cumin seeds\"}\n{\"at\": 72, \"text\": \"\", \"shows\": \"A white bowl of yellow rice, a plate of white powder, a plate of cumin seeds\"}\n{\"at\": 73, \"text\": \"\", \"shows\": \"An empty dark pot on the stove\"}\n{\"at\": 74, \"text\": \"\", \"shows\": \"An empty dark pot on the stove\"}\n{\"at\": 75, \"text\": \"\", \"shows\": \"Empty dark pot sits on a black stovetop\"}\n{\"at\": 76, \"text\": \"\", \"shows\": \"Empty dark pot sits on a black stovetop\"}\n{\"at\": 77, \"text\": \"\", \"shows\": \"A white bowl of pale liquid is held above the pot\"}\n{\"at\": 78, \"text\": \"\", \"shows\": \"Pale liquid is poured into the pot\"}\n{\"at\": 79, \"text\": \"\", \"shows\": \"Pale liquid sits in the bottom of the pot\"}\n{\"at\": 80, \"text\": \"\", \"shows\": \"Pale liquid sits in the bottom of the pot\"}\n{\"at\": 81, \"text\": \"\", \"shows\": \"Pale liquid sits in the bottom of the pot\"}\n{\"at\": 82, \"text\": \"\", \"shows\": \"Pale liquid sits in the bottom of the pot\"}\n{\"at\": 83, \"text\": \"\", \"shows\": \"A white cup is held above the pot\"}\n{\"at\": 84, \"text\": \"\", \"shows\": \"A blue-and-white patterned cup is held above the pot\"}\n{\"at\": 85, \"text\": \"\", \"shows\": \"Pale liquid sits in the bottom of the pot\"}\n{\"at\": 86, \"text\": \"\", \"shows\": \"Pale liquid sits in the bottom of the pot\"}\n{\"at\": 87, \"text\": \"\", \"shows\": \"Pale liquid sits in the bottom of the pot\"}\n{\"at\": 88, \"text\": \"\", \"shows\": \"Pale liquid sits in the bottom of the pot\"}\n{\"at\": 89, \"text\": \"\", \"shows\": \"A blue-and-white patterned cup is held above the pot\"}",
+   "steps": "{\"type\":\"recipe\",\"title\":\"Curry Chicken with Yellow Rice\",\"description\":\"Chicken pieces seasoned with five spices and marinated, then cooked with onions in a spiced sauce, served with yellow rice.\"}\n{\"type\":\"step\",\"start\":6.5,\"text\":\"Sprinkle the five spice powders over the raw chicken pieces in the baking dish.\",\"ingredients\":[{\"qty\":null,\"unit\":\"bowl\",\"name\":\"five spice powders\",\"guess\":true},{\"qty\":null,\"unit\":null,\"name\":\"chicken pieces\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":38.5,\"text\":\"Rub and turn the chicken pieces until evenly coated in the spices.\",\"ingredients\":[{\"qty\":null,\"unit\":null,\"name\":\"chicken pieces\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":51.5,\"text\":\"Set the marinated chicken aside in the white dish.\",\"ingredients\":[{\"qty\":null,\"unit\":null,\"name\":\"marinated chicken pieces\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":59.5,\"text\":\"Cook sliced onions in oil in the pot until browned, then add the dark sauce.\",\"ingredients\":[{\"qty\":null,\"unit\":null,\"name\":\"sliced onions\",\"guess\":true},{\"qty\":null,\"unit\":null,\"name\":\"oil\",\"guess\":true},{\"qty\":null,\"unit\":null,\"name\":\"dark sauce\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":62.5,\"text\":\"Add the chicken pieces to the pot and coat in the reddish-brown sauce.\",\"ingredients\":[{\"qty\":null,\"unit\":null,\"name\":\"chicken pieces\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":69.5,\"text\":\"Pour the pale liquid into the empty pot, then add the contents of the cup.\",\"ingredients\":[{\"qty\":null,\"unit\":null,\"name\":\"pale liquid\",\"guess\":true},{\"qty\":null,\"unit\":\"cup\",\"name\":\"liquid\",\"guess\":true}]}"
+  }
+ },
+ {
+  "name": "chicken",
+  "length": 59,
+  "frames": 59,
+  "smallKB": 286,
+  "bigKB": 3017,
+  "today": {
+   "seconds": 4.55,
+   "lines": [
+    {
+     "type": "recipe",
+     "title": "Crispy fried chicken cutlet",
+     "description": "Marinated chicken breast in a spiced, eggy batter, coated in starch and deep-fried until golden and crunchy."
+    },
+    {
+     "type": "step",
+     "index": 0,
+     "start": 0,
+     "sure": true,
+     "text": "Put the chicken breast in a bowl and add soy sauce, chicken powder, white pepper, sesame oil, egg, garlic, water, Shaoxing wine and starch, then mix and marinate.",
+     "ingredients": [
+      {
+       "qty": 1,
+       "unit": "tbsp",
+       "name": "soy sauce"
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "chicken powder"
+      },
+      {
+       "qty": 0.5,
+       "unit": "tsp",
+       "name": "white pepper"
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "sesame oil"
+      },
+      {
+       "qty": 1,
+       "unit": "",
+       "name": "egg",
+       "guess": true
+      },
+      {
+       "qty": 3,
+       "unit": "clove",
+       "name": "garlic",
+       "guess": true
+      },
+      {
+       "qty": 2,
+       "unit": "tbsp",
+       "name": "water",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tbsp",
+       "name": "Shaoxing wine",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tbsp",
+       "name": "starch",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 1,
+     "start": 33.5,
+     "sure": true,
+     "text": "In another bowl, combine white pepper, chicken powder, starch and five-spice powder.",
+     "ingredients": [
+      {
+       "qty": 0.5,
+       "unit": "tsp",
+       "name": "white pepper"
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "chicken powder"
+      },
+      {
+       "qty": 1,
+       "unit": "cup",
+       "name": "starch",
+       "guess": true
+      },
+      {
+       "qty": 0.5,
+       "unit": "tsp",
+       "name": "five-spice powder",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 2,
+     "start": 45,
+     "sure": true,
+     "text": "Press the marinated chicken into the starch mixture to coat it well.",
+     "ingredients": []
+    },
+    {
+     "type": "step",
+     "index": 3,
+     "start": 50.5,
+     "sure": true,
+     "text": "Deep-fry the coated chicken until golden and crisp, then drain.",
+     "ingredients": [
+      {
+       "qty": null,
+       "unit": "",
+       "name": "oil for deep-frying"
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 4,
+     "start": 53.5,
+     "sure": true,
+     "text": "Serve the fried chicken cutlet sprinkled with white pepper and chili powder.",
+     "ingredients": [
+      {
+       "qty": null,
+       "unit": "",
+       "name": "white pepper"
+      },
+      {
+       "qty": null,
+       "unit": "",
+       "name": "chili powder"
+      }
+     ]
+    },
+    {
+     "type": "done",
+     "leftover": [],
+     "cuts": [
+      2.5,
+      30.5,
+      33.5,
+      48.5,
+      50.5,
+      52.5,
+      53.5,
+      57.5
+     ]
+    }
+   ]
+  },
+  "today, big pictures": {
+   "seconds": 5.918,
+   "lines": [
+    {
+     "type": "recipe",
+     "title": "Crispy Fried Chicken Cutlet",
+     "description": "Flattened chicken thigh marinated in soy, garlic and aromatics, coated in seasoned flour and deep-fried until golden and crisp."
+    },
+    {
+     "type": "step",
+     "index": 0,
+     "start": 0,
+     "sure": true,
+     "text": "Flatten the chicken thigh and place it in a bowl.",
+     "ingredients": [
+      {
+       "qty": 2,
+       "unit": "",
+       "name": "chicken thigh",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tbsp",
+       "name": "soy sauce"
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "chicken powder"
+      },
+      {
+       "qty": 0.5,
+       "unit": "tsp",
+       "name": "white pepper"
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "sesame oil"
+      },
+      {
+       "qty": 1,
+       "unit": "tbsp",
+       "name": "ginger juice",
+       "guess": true
+      },
+      {
+       "qty": 3,
+       "unit": "clove",
+       "name": "garlic",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "sugar",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "",
+       "name": "egg white",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tbsp",
+       "name": "water",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tbsp",
+       "name": "Shaoxing wine",
+       "guess": true
+      },
+      {
+       "qty": 1,
+       "unit": "tbsp",
+       "name": "potato starch",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 1,
+     "start": 33.5,
+     "sure": true,
+     "text": "Mix white pepper, chicken powder, flour, potato starch and five-spice powder for the coating.",
+     "ingredients": [
+      {
+       "qty": 0.5,
+       "unit": "tsp",
+       "name": "white pepper"
+      },
+      {
+       "qty": 1,
+       "unit": "tsp",
+       "name": "chicken powder"
+      },
+      {
+       "qty": 100,
+       "unit": "g",
+       "name": "flour",
+       "guess": true
+      },
+      {
+       "qty": 100,
+       "unit": "g",
+       "name": "potato starch",
+       "guess": true
+      },
+      {
+       "qty": 0.5,
+       "unit": "tsp",
+       "name": "five-spice powder",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 2,
+     "start": 48.5,
+     "sure": true,
+     "text": "Deep-fry the coated chicken in hot oil until golden and crisp, then drain.",
+     "ingredients": [
+      {
+       "qty": null,
+       "unit": "",
+       "name": "oil"
+      }
+     ]
+    },
+    {
+     "type": "step",
+     "index": 3,
+     "start": 53.5,
+     "sure": true,
+     "text": "Sprinkle the fried chicken with white pepper and chili powder and serve.",
+     "ingredients": [
+      {
+       "qty": null,
+       "unit": "",
+       "name": "white pepper"
+      },
+      {
+       "qty": null,
+       "unit": "",
+       "name": "chili powder"
+      }
+     ]
+    },
+    {
+     "type": "done",
+     "leftover": [],
+     "cuts": [
+      2.5,
+      30.5,
+      33.5,
+      46.5,
+      48.5,
+      50.5,
+      52.5,
+      53.5,
+      57.5
+     ]
+    }
+   ]
+  },
+  "look small": {
+   "looked": 2.359,
+   "seconds": 5.183,
+   "tokens": {
+    "in": 13819,
+    "out": 2532
+   },
+   "cents": 0.72,
+   "seen": "{\"at\": 0, \"text\": \"\", \"shows\": \"Raw chicken thigh on wooden cutting board\"}\n{\"at\": 1, \"text\": \"雞扒\", \"shows\": \"Finger points at raw chicken thigh on board\"}\n{\"at\": 2, \"text\": \"雞扒\", \"shows\": \"Raw chicken thigh cut into pieces on board\"}\n{\"at\": 3, \"text\": \"\", \"shows\": \"Hands hold glass bowl of raw chicken pieces\"}\n{\"at\": 4, \"text\": \"特鮮生抽 1湯匙\", \"shows\": \"Hand holds measuring spoon over bowl of chicken\"}\n{\"at\": 5, \"text\": \"特鮮生抽 1湯匙\", \"shows\": \"Soy sauce poured from bottle into measuring spoon\"}\n{\"at\": 6, \"text\": \"特鮮生抽 1湯匙\", \"shows\": \"Soy sauce poured over raw chicken in bowl\"}\n{\"at\": 7, \"text\": \"特鮮雞粉 (不加味精) 1茶匙\", \"shows\": \"Hands hold green chicken powder tin and pink spoon\"}\n{\"at\": 8, \"text\": \"特鮮雞粉 (不加味精) 1茶匙\", \"shows\": \"Chicken powder spooned from tin onto raw chicken\"}\n{\"at\": 9, \"text\": \"白胡椒粉 1/4茶匙\", \"shows\": \"Pepper shaker held over bowl of chicken\"}\n{\"at\": 10, \"text\": \"白胡椒粉 1/4茶匙\", \"shows\": \"Pepper shaker shaken over raw chicken\"}\n{\"at\": 11, \"text\": \"白胡椒粉 1/4茶匙\", \"shows\": \"White pepper sprinkled onto raw chicken\"}\n{\"at\": 12, \"text\": \"純香芝麻油 1茶匙\", \"shows\": \"Sesame oil bottle and pink spoon held over bowl\"}\n{\"at\": 13, \"text\": \"純香芝麻油 1茶匙\", \"shows\": \"Sesame oil poured from bottle into pink spoon\"}\n{\"at\": 14, \"text\": \"純香芝麻油 1茶匙\", \"shows\": \"Sesame oil spoon held over raw chicken\"}\n{\"at\": 15, \"text\": \"醬汁\", \"shows\": \"Hand holds small cup of yellow liquid over bowl of raw chicken pieces\"}\n{\"at\": 16, \"text\": \"醬汁\", \"shows\": \"Hand pours yellow liquid from cup onto raw chicken in bowl\"}\n{\"at\": 17, \"text\": \"\", \"shows\": \"Bowl of raw chicken pieces with yellow liquid and white granules\"}\n{\"at\": 18, \"text\": \"蒜頭\", \"shows\": \"Hands use chopsticks to add minced garlic to raw chicken in bowl\"}\n{\"at\": 19, \"text\": \"蒜頭\", \"shows\": \"Hands place minced garlic onto raw chicken with chopsticks\"}\n{\"at\": 20, \"text\": \"糖\", \"shows\": \"Hand holds small cup of white sugar over bowl of raw chicken\"}\n{\"at\": 21, \"text\": \"糖\", \"shows\": \"Bowl of raw chicken with garlic and white sugar added\"}\n{\"at\": 22, \"text\": \"蛋白\", \"shows\": \"Hand holds small cup of egg white over bowl of raw chicken\"}\n{\"at\": 23, \"text\": \"蛋白\", \"shows\": \"Hand pours egg white from cup onto raw chicken in bowl\"}\n{\"at\": 24, \"text\": \"\", \"shows\": \"Bowl of raw chicken with garlic, sugar and egg white\"}\n{\"at\": 25, \"text\": \"水\", \"shows\": \"Hand pours water from cup onto raw chicken in bowl\"}\n{\"at\": 26, \"text\": \"花雕酒\", \"shows\": \"Hand holds small cup of yellow liquid over bowl of raw chicken\"}\n{\"at\": 27, \"text\": \"花雕酒\", \"shows\": \"Hand pours yellow liquid from cup onto raw chicken in bowl\"}\n{\"at\": 28, \"text\": \"\", \"shows\": \"Hand holds small cup of white powder over bowl of raw chicken\"}\n{\"at\": 29, \"text\": \"木薯粉\", \"shows\": \"Hand pours white powder from cup onto raw chicken in bowl\"}\n{\"at\": 30, \"text\": \"\", \"shows\": \"hands stir raw chicken pieces with white powder and chopped garlic in glass bowl\"}\n{\"at\": 31, \"text\": \"醃3小時\", \"shows\": \"chopsticks stir raw chicken in yellow marinade in glass bowl\"}\n{\"at\": 32, \"text\": \"醃3小時\", \"shows\": \"chopsticks lift a raw chicken piece from the marinade\"}\n{\"at\": 33, \"text\": \"醃3小時\", \"shows\": \"chopsticks press raw chicken pieces into yellow marinade\"}\n{\"at\": 34, \"text\": \"白胡椒粉 1茶匙\", \"shows\": \"hand shakes white pepper from a small bottle into empty glass bowl\"}\n{\"at\": 35, \"text\": \"白胡椒粉\", \"shows\": \"white pepper powder sits in the glass bowl, bottle at right\"}\n{\"at\": 36, \"text\": \"特鮮雞粉 (不加味精) 1茶匙\", \"shows\": \"hands scoop chicken powder from green can with red spoon\"}\n{\"at\": 37, \"text\": \"特鮮雞粉 (不加味精) 1茶匙\", \"shows\": \"chicken powder and pepper sit in the glass bowl\"}\n{\"at\": 38, \"text\": \"麵粉\", \"shows\": \"hand sprinkles flour into the glass bowl over the powders\"}\n{\"at\": 39, \"text\": \"\", \"shows\": \"white flour mound sits in the glass bowl\"}\n{\"at\": 40, \"text\": \"木薯粉\", \"shows\": \"hand sprinkles tapioca starch into the glass bowl\"}\n{\"at\": 41, \"text\": \"\", \"shows\": \"large white mound of flour and starch fills the glass bowl\"}\n{\"at\": 42, \"text\": \"五香粉\", \"shows\": \"hand sprinkles five-spice powder onto the white flour mound\"}\n{\"at\": 43, \"text\": \"\", \"shows\": \"chopsticks place a small brown spice pile on the flour mound\"}\n{\"at\": 44, \"text\": \"\", \"shows\": \"chopsticks stir the white flour mixture in the glass bowl\"}\n{\"at\": 45, \"text\": \"\", \"shows\": \"Hands hold and separate raw chicken pieces over a glass bowl\"}\n{\"at\": 46, \"text\": \"\", \"shows\": \"Hands press raw chicken pieces together in the glass bowl\"}\n{\"at\": 47, \"text\": \"\", \"shows\": \"Hands add white powder to a glass bowl of chicken\"}\n{\"at\": 48, \"text\": \"\", \"shows\": \"Hands rub white powder onto raw chicken in the bowl\"}\n{\"at\": 49, \"text\": \"\", \"shows\": \"Hand lowers a white-coated chicken piece into hot oil in a pot\"}\n{\"at\": 50, \"text\": \"\", \"shows\": \"Chicken pieces fry in bubbling oil in the pot\"}\n{\"at\": 51, \"text\": \"\", \"shows\": \"Fried chicken pieces rest in a metal strainer over the pot\"}\n{\"at\": 52, \"text\": \"瀝乾\", \"shows\": \"Fried chicken pieces drain in a metal strainer over the pot\"}\n{\"at\": 53, \"text\": \"\", \"shows\": \"Empty pale tabletop, no food or hands visible\"}\n{\"at\": 54, \"text\": \"\", \"shows\": \"Hands hold a wooden board with two fried chicken cutlets on paper\"}\n{\"at\": 55, \"text\": \"白胡椒粉，辣椒粉\", \"shows\": \"Four fried chicken cutlets on white paper\"}\n{\"at\": 56, \"text\": \"白胡椒粉，辣椒粉\", \"shows\": \"Four fried chicken cutlets on white paper\"}\n{\"at\": 57, \"text\": \"白胡椒粉，辣椒粉\", \"shows\": \"Four fried chicken cutlets on white paper\"}\n{\"at\": 58, \"text\": \"香酥炸雞排\", \"shows\": \"Two fried chicken cutlets on a wooden board with paper\"}",
+   "steps": "{\"type\":\"recipe\",\"title\":\"香酥炸雞排\",\"description\":\"Crispy fried chicken cutlets marinated in soy sauce, chicken powder, white pepper, sesame oil, garlic, sugar, egg white, Shaoxing wine and tapioca starch, then coated in a seasoned flour mixture and deep-fried.\"}\n{\"type\":\"step\",\"start\":0,\"text\":\"Cut the raw chicken thigh into pieces on the cutting board.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"chicken thigh\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":3,\"text\":\"Put the chicken in a bowl and add soy sauce, chicken powder, white pepper and sesame oil.\",\"ingredients\":[{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"特鮮生抽\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"特鮮雞粉 (不加味精)\",\"guess\":false},{\"qty\":0.25,\"unit\":\"tsp\",\"name\":\"白胡椒粉\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"純香芝麻油\",\"guess\":false}]}\n{\"type\":\"step\",\"start\":15,\"text\":\"Add the sauce, minced garlic, sugar, egg white, water, Shaoxing wine and tapioca starch to the chicken.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"醬汁\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"蒜頭\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"糖\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"蛋白\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"水\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"花雕酒\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"木薯粉\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":30,\"text\":\"Stir the chicken into the marinade and let it marinate for 3 hours.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":34,\"text\":\"In a bowl, combine white pepper, chicken powder, flour, tapioca starch and five-spice powder.\",\"ingredients\":[{\"qty\":1,\"unit\":\"tsp\",\"name\":\"白胡椒粉\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"特鮮雞粉 (不加味精)\",\"guess\":false},{\"qty\":null,\"unit\":\"\",\"name\":\"麵粉\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"木薯粉\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"五香粉\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":45,\"text\":\"Coat the marinated chicken pieces in the seasoned flour mixture.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":49,\"text\":\"Deep-fry the coated chicken pieces in hot oil until golden.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":51,\"text\":\"Drain the fried chicken pieces in a strainer.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":54,\"text\":\"Serve the fried chicken cutlets on paper, sprinkled with white pepper and chili powder.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"白胡椒粉\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"辣椒粉\",\"guess\":true}]}"
+  },
+  "look big": {
+   "looked": 2.672,
+   "seconds": 5.302,
+   "tokens": {
+    "in": 30371,
+    "out": 2540
+   },
+   "cents": 1.22,
+   "seen": "{\"at\": 0, \"text\": \"\", \"shows\": \"raw chicken thigh fillet lies on bamboo cutting board\"}\n{\"at\": 1, \"text\": \"雞扒\", \"shows\": \"finger points at raw chicken thigh fillet on board\"}\n{\"at\": 2, \"text\": \"雞扒\", \"shows\": \"raw chicken thigh fillet opened flat on board\"}\n{\"at\": 3, \"text\": \"\", \"shows\": \"two hands hold glass bowl with raw chicken thigh\"}\n{\"at\": 4, \"text\": \"特鮮生抽 1湯匙\", \"shows\": \"hand holds empty grey measuring spoon beside bowl of chicken\"}\n{\"at\": 5, \"text\": \"特鮮生抽 1湯匙\", \"shows\": \"soy sauce poured from bottle into grey spoon over chicken\"}\n{\"at\": 6, \"text\": \"特鮮生抽 1湯匙\", \"shows\": \"soy sauce poured from spoon onto raw chicken in bowl\"}\n{\"at\": 7, \"text\": \"特鮮雞粉 (不加味精) 1茶匙\", \"shows\": \"pink spoon scoops chicken powder from green tin\"}\n{\"at\": 8, \"text\": \"特鮮雞粉 (不加味精) 1茶匙\", \"shows\": \"chicken powder sprinkled from pink spoon onto chicken\"}\n{\"at\": 9, \"text\": \"白胡椒粉 ½茶匙\", \"shows\": \"pepper shaker held over chicken in bowl\"}\n{\"at\": 10, \"text\": \"白胡椒粉 ½茶匙\", \"shows\": \"white pepper shaken onto chicken in bowl\"}\n{\"at\": 11, \"text\": \"白胡椒粉 ½茶匙\", \"shows\": \"white pepper shaken onto chicken in bowl\"}\n{\"at\": 12, \"text\": \"純香芝麻油 1茶匙\", \"shows\": \"sesame oil bottle held beside pink spoon over chicken\"}\n{\"at\": 13, \"text\": \"純香芝麻油 1茶匙\", \"shows\": \"sesame oil poured from bottle into pink spoon\"}\n{\"at\": 14, \"text\": \"純香芝麻油 1茶匙\", \"shows\": \"sesame oil poured from spoon onto chicken in bowl\"}\n{\"at\": 15, \"text\": \"薑汁\", \"shows\": \"Hand holds small glass bowl of yellow ginger juice over chicken pieces in glass bowl\"}\n{\"at\": 16, \"text\": \"薑汁\", \"shows\": \"Hand pours ginger juice from small bowl onto chicken pieces\"}\n{\"at\": 17, \"text\": \"\", \"shows\": \"Ginger juice pooled over chicken pieces with soy sauce and white powder\"}\n{\"at\": 18, \"text\": \"蒜頭\", \"shows\": \"Hands tip small bowl of minced garlic over chicken, chopsticks steady it\"}\n{\"at\": 19, \"text\": \"蒜頭\", \"shows\": \"Minced garlic falls onto chicken pieces in glass bowl\"}\n{\"at\": 20, \"text\": \"糖\", \"shows\": \"Hand holds small glass bowl of white sugar over chicken and garlic\"}\n{\"at\": 21, \"text\": \"糖\", \"shows\": \"White sugar sits on chicken beside minced garlic\"}\n{\"at\": 22, \"text\": \"蛋白\", \"shows\": \"Hand holds small glass bowl of egg white over chicken and garlic\"}\n{\"at\": 23, \"text\": \"蛋白\", \"shows\": \"Hand tips bowl, pouring egg white onto chicken pieces\"}\n{\"at\": 24, \"text\": \"水\", \"shows\": \"Hand at left edge holds small bowl of water near chicken bowl\"}\n{\"at\": 25, \"text\": \"水\", \"shows\": \"Hand pours water from small bowl onto chicken pieces\"}\n{\"at\": 26, \"text\": \"花雕酒\", \"shows\": \"Hand holds small bowl of yellow Shaoxing wine at left of chicken bowl\"}\n{\"at\": 27, \"text\": \"花雕酒\", \"shows\": \"Hand pours yellow wine from small bowl onto chicken pieces\"}\n{\"at\": 28, \"text\": \"木薯粉\", \"shows\": \"Hand holds small bowl of white tapioca starch at left of chicken bowl\"}\n{\"at\": 29, \"text\": \"木薯粉\", \"shows\": \"Hand tips bowl, pouring white tapioca starch onto chicken and garlic\"}\n{\"at\": 30, \"text\": \"\", \"shows\": \"chopsticks stir raw chicken pieces with garlic, white powder and yellow liquid in glass bowl\"}\n{\"at\": 31, \"text\": \"醃3小時\", \"shows\": \"chopsticks stir raw chicken in yellow marinade in glass bowl\"}\n{\"at\": 32, \"text\": \"醃3小時\", \"shows\": \"chopsticks lift a raw chicken piece from the marinade in glass bowl\"}\n{\"at\": 33, \"text\": \"醃3小時\", \"shows\": \"chopsticks press raw chicken pieces into yellow marinade in glass bowl\"}\n{\"at\": 34, \"text\": \"白胡椒粉 ½茶匙\", \"shows\": \"hand shakes white pepper from small bottle into empty glass bowl\"}\n{\"at\": 35, \"text\": \"白胡椒粉 ½茶匙\", \"shows\": \"white pepper powder sits in empty glass bowl, bottle set aside\"}\n{\"at\": 36, \"text\": \"特鮮雞粉 (不加味精) 1茶匙\", \"shows\": \"hands scoop chicken powder from green tin with red spoon\"}\n{\"at\": 37, \"text\": \"特鮮雞粉 (不加味精) 1茶匙\", \"shows\": \"chicken powder and white pepper sit in glass bowl\"}\n{\"at\": 38, \"text\": \"麵粉\", \"shows\": \"hand adds flour to the powders in glass bowl\"}\n{\"at\": 39, \"text\": \"\", \"shows\": \"flour and seasonings sit together in glass bowl\"}\n{\"at\": 40, \"text\": \"木薯粉\", \"shows\": \"hand adds tapioca starch to the powders in glass bowl\"}\n{\"at\": 41, \"text\": \"\", \"shows\": \"white flour and starch mound sits in glass bowl\"}\n{\"at\": 42, \"text\": \"五香粉\", \"shows\": \"hand sprinkles five-spice powder onto white flour in glass bowl\"}\n{\"at\": 43, \"text\": \"\", \"shows\": \"brown five-spice powder sits on flour, chopsticks beside it\"}\n{\"at\": 44, \"text\": \"\", \"shows\": \"chopsticks stir the flour and five-spice powder in glass bowl\"}\n{\"at\": 45, \"text\": \"\", \"shows\": \"Hands press and coat raw chicken pieces in a glass bowl\"}\n{\"at\": 46, \"text\": \"\", \"shows\": \"Hands press chicken pieces into white starch in glass bowl\"}\n{\"at\": 47, \"text\": \"\", \"shows\": \"Hands toss chicken pieces in white starch in glass bowl\"}\n{\"at\": 48, \"text\": \"\", \"shows\": \"Hands press and coat chicken pieces in white starch\"}\n{\"at\": 49, \"text\": \"\", \"shows\": \"Hand lowers a starch-coated chicken piece into hot oil in pot\"}\n{\"at\": 50, \"text\": \"\", \"shows\": \"Chicken pieces fry in bubbling oil in pot\"}\n{\"at\": 51, \"text\": \"瀝乾\", \"shows\": \"Fried chicken pieces drain in a metal strainer over the pot\"}\n{\"at\": 52, \"text\": \"瀝乾\", \"shows\": \"Fried chicken pieces rest in strainer above the oil\"}\n{\"at\": 53, \"text\": \"\", \"shows\": \"Empty light wood tabletop, no hands or food\"}\n{\"at\": 54, \"text\": \"\", \"shows\": \"Hands hold a wooden board with fried chicken on white paper\"}\n{\"at\": 55, \"text\": \"白胡椒粉,辣椒粉\", \"shows\": \"Fried chicken pieces on white paper, seasoning being sprinkled\"}\n{\"at\": 56, \"text\": \"白胡椒粉,辣椒粉\", \"shows\": \"Fried chicken pieces on paper with brown seasoning powder on top\"}\n{\"at\": 57, \"text\": \"白胡椒粉,辣椒粉\", \"shows\": \"Fried chicken pieces on paper, white and brown seasoning sprinkled\"}\n{\"at\": 58, \"text\": \"香酥炸雞排\", \"shows\": \"Fried chicken pieces on paper on wooden board, seasoned\"}",
+   "steps": "{\"type\":\"recipe\",\"title\":\"香酥炸雞排\",\"description\":\"Crispy fried chicken thigh fillets marinated in soy, chicken powder, pepper, sesame oil, ginger, garlic, sugar, egg white, water, Shaoxing wine and tapioca starch, then coated in seasoned flour and deep-fried.\"}\n{\"type\":\"step\",\"start\":2.5,\"text\":\"Place the chicken thigh fillets in a bowl and add soy sauce, chicken powder, white pepper and sesame oil.\",\"ingredients\":[{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"soy sauce\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"chicken powder\",\"guess\":false},{\"qty\":0.5,\"unit\":\"tsp\",\"name\":\"white pepper\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"sesame oil\",\"guess\":false}]}\n{\"type\":\"step\",\"start\":15,\"text\":\"Add ginger juice, minced garlic, sugar, egg white, water, Shaoxing wine and tapioca starch to the chicken.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"ginger juice\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"minced garlic\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"sugar\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"egg white\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"water\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"Shaoxing wine\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"tapioca starch\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":30.5,\"text\":\"Stir the chicken with chopsticks until well coated, then marinate for 3 hours.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":33.5,\"text\":\"In a bowl, combine white pepper, chicken powder, flour, tapioca starch and five-spice powder.\",\"ingredients\":[{\"qty\":0.5,\"unit\":\"tsp\",\"name\":\"white pepper\",\"guess\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"chicken powder\",\"guess\":false},{\"qty\":null,\"unit\":\"\",\"name\":\"flour\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"tapioca starch\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"five-spice powder\",\"guess\":true}]}\n{\"type\":\"step\",\"start\":44,\"text\":\"Stir the coating mixture, then press the marinated chicken pieces into it until evenly coated.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":48.5,\"text\":\"Lower the coated chicken pieces into hot oil and fry until golden and crisp.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":50.5,\"text\":\"Drain the fried chicken pieces in a strainer.\",\"ingredients\":[]}\n{\"type\":\"step\",\"start\":53.5,\"text\":\"Serve the fried chicken on paper and sprinkle with white pepper and chili powder.\",\"ingredients\":[{\"qty\":null,\"unit\":\"\",\"name\":\"white pepper\",\"guess\":true},{\"qty\":null,\"unit\":\"\",\"name\":\"chili powder\",\"guess\":true}]}"
+  }
+ }
+]
