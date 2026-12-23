@@ -121,6 +121,26 @@ a timed animation or a made-up percentage.
   calls that can run at once, start before every frame is in, or become one.
 - One earlier try failed on a dropped request (id 48). Try again once before showing an error.
 
+## 8. Fine-tune the cuts while the words are being written
+
+The owner's idea: a quick first guess, then move each cut to the exact moment while Salt writes the
+steps, so it adds no waiting. Pictures are a second apart, so today a cut can be up to a second off even
+when Salt picked the right moment.
+
+- **Where the shot changes near a cut:** halve the gap. Read the frame in the middle, see which side
+  the change is on, and repeat 3 or 4 times. That finds the change to about a tenth of a second with a
+  few frames a cut, and no AI.
+- **Where it doesn't (one long take):** use the voiceover. Start the step just before the sentence that
+  begins it, in the pause if there is one. With no speech, leave the cut where it is.
+- **When Salt isn't sure of the moment itself:** one more question at most, for all the doubtful cuts
+  together, with closer frames and the words either side. This is for cuts that are in the wrong place,
+  which halving the gap can't fix.
+- Start as soon as the plan line arrives. A cut may shift by a second or so without being shown. Never
+  move one the creator has touched, or any after they've opened that step, previewed or published.
+- **Score it stricter:** report cuts within 0.5 seconds as well as within 2, before and after. First
+  check the marked answers are that exact themselves, against the real shot changes.
+- Keep it only if both scores hold or improve, and the wait doesn't grow.
+
 ## Tests to include
 
 A video with no speech; no connection; publishing with unchecked guesses, free and paid; pasting after
