@@ -13,20 +13,24 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **The ⋯ sometimes drops down the page by dozens of points, on several screens** (owner, 2026-12-23). Not reproduced
-  yet; found by reading the code.
-  - **Most likely, do this first:** each native ⋯ is its own SwiftUI view, and iOS adds the screen's safe area inside
-    it whenever it overlaps the status bar, a header or the keyboard. So the dots move down by up to 59 while the
-    button's box stays put. Expo had this in its own `MenuView` and fixed it with `ignoreSafeArea="all"` on the `Host`
-    (`@expo/ui` changelog, #46721). None of our `Host`s have it: add it to both in `menu.ios.tsx`, and to
-    `native-icon-button.ios.tsx` and `segmented.ios.tsx`, which would do the same.
-  - **Second, in the same change:** the ⋯ picture loads late (`useAssets`), so the button first draws its label as text
-    and `matchContents` takes that size, then changes. We know the sizes (36, and 44 on the rail): give the `Host` that
-    fixed size with `alignment="center"`, instead of `matchContents`, and never draw the label in the picture's place.
-  - **Check it on iOS,** before and after: on Home, scroll until your own recipe's ⋯ slides under the status bar and
-    back; in comments, with the keyboard up; Profile and the player. The menu must still open from the dots themselves.
-  - If it still moves, log the `Host`'s place and its content's size when it happens, and tell the owner what you found.
-
+- **The ⋯ drops down the page by dozens of points** (owner, 2026-12-23). When a new screen opens or a screen redraws,
+  **every ⋯ on it drops at once.** Not reproduced yet; found by reading the code.
+  - **Most likely, do this first:** each native ⋯ is its own SwiftUI view, attached to the screen's view controller
+    again every time it joins the window (`didMoveToWindow` in expo-modules-core's `SwiftUIHostingView.swift`). iOS then
+    hands it the screen's safe area, and SwiftUI puts that inside the button: the dots move down by the height of the
+    status bar (up to 59), or more with a header, while the button's box stays put. All of them get it at the same
+    moment, which is what the owner sees. Expo's own `MenuView` sets `ignoreSafeArea="all"` on its `Host` for this
+    (`@expo/ui` changelog, #46721). None of ours do: add it to both in `menu.ios.tsx`, and to `native-icon-button.ios.tsx`
+    and `segmented.ios.tsx`, which would do the same. If one of those was placed to make up for it, fix its place too.
+  - **Second, in the same change:** the ⋯ picture loads late on every mount (`useAssets`), so each button first draws
+    its label as text and `matchContents` takes that size, then changes. We know the sizes (36, and 44 on the rail):
+    give the `Host` that fixed size with `alignment="center"` instead of `matchContents`, load the picture once for the
+    app, and never draw the label in its place.
+  - **Check it on iOS,** before and after, on a screen with several ⋯ (the new-recipe overview): open it, go to another
+    screen and back, switch tabs and back, change a step so it redraws, bring up the keyboard. Then Home, comments,
+    Profile and the player. The menu must still open from the dots themselves.
+  - If they still move, log each `Host`'s place, its content's size and its safe area when it happens, and tell the
+    owner what you found.
 - **Editing the recipe's title is buggy** (owner, 2026-12-23): caps must be how it looks, never what's stored.
   - Why: on iOS, `uppercase` on a `TextInput` rewrites the text itself. React Native hands the capitals back in
     `onChangeText`, so one keystroke turns the whole title into capitals, and the cursor jumps because the text no
