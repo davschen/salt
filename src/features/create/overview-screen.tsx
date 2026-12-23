@@ -335,35 +335,37 @@ export function OverviewScreen() {
                 )}
               </View>
             ) : null}
-            <View className="gap-1.5 px-5 pt-5 pb-3.5">
-              <TextInput
-                value={draft.title}
-                onChangeText={(title) => {
-                  draft.set({ title });
-                  setWhy('');
-                }}
-                accessibilityLabel="Title"
-                placeholder="Title"
-                placeholderTextColor={subtle}
-                multiline
-                scrollEnabled={false}
-                submitBehavior="blurAndSubmit"
-                returnKeyType="done"
-                className={`${input} font-display text-title uppercase`}
-              />
-              <TextInput
-                value={draft.description}
-                onChangeText={(description) => draft.set({ description })}
-                accessibilityLabel="Description"
-                placeholder="Describe it in a sentence"
-                placeholderTextColor={subtle}
-                multiline
-                scrollEnabled={false}
-                submitBehavior="blurAndSubmit"
-                returnKeyType="done"
-                className="web:field-sizing-content font-body text-body text-text-muted"
-              />
-            </View>
+            <Appear>
+              <View className="gap-1.5 px-5 pt-5 pb-3.5">
+                <TextInput
+                  value={draft.title}
+                  onChangeText={(title) => {
+                    draft.set({ title });
+                    setWhy('');
+                  }}
+                  accessibilityLabel="Title"
+                  placeholder="Title"
+                  placeholderTextColor={subtle}
+                  multiline
+                  scrollEnabled={false}
+                  submitBehavior="blurAndSubmit"
+                  returnKeyType="done"
+                  className={`${input} font-display text-title uppercase`}
+                />
+                <TextInput
+                  value={draft.description}
+                  onChangeText={(description) => draft.set({ description })}
+                  accessibilityLabel="Description"
+                  placeholder="Describe it in a sentence"
+                  placeholderTextColor={subtle}
+                  multiline
+                  scrollEnabled={false}
+                  submitBehavior="blurAndSubmit"
+                  returnKeyType="done"
+                  className="web:field-sizing-content font-body text-body text-text-muted"
+                />
+              </View>
+            </Appear>
             <Divider />
             <View className="min-h-14 flex-row items-center gap-3 px-5 py-2">
               <Text className="flex-1">Serves</Text>

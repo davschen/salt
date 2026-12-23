@@ -50,6 +50,19 @@ test('create: asks for the recipe, with the video there', async ({ page }, info)
   await expect(page.getByText('Amounts are from your recipe')).toBeVisible();
 });
 
+test('create: the video glides from the question to the top', async ({ page }, info) => {
+  const errors = await open(page, '/gallery');
+  await page.getByRole('button', VIDEO).click();
+  await expect(page.getByText('Salt has watched your video')).toBeVisible();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  for (const at of [1, 2, 3]) {
+    await page.waitForTimeout(40);
+    await page.screenshot({ path: info.outputPath(`glide-${at}-${info.project.name}.png`) });
+  }
+  await page.waitForTimeout(700);
+  await check(page, info, 'glide-end', errors, { background: false });
+});
+
 test('create: the overview, top to bottom', async ({ page }, info) => {
   const errors = await pick(page);
   await check(page, info, 'create-overview', errors, { background: false });
