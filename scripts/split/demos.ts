@@ -227,8 +227,12 @@ async function make(name: string, file: string) {
   };
 }
 
+/** Mux's free plan holds 10 videos, and one place has to stay free for the owner's own. */
+const HELD = ['pork-jowl'];
+console.log('REMOVED', JSON.stringify(await ask('remove-old', '{}')));
 const failed: string[] = [];
 for (const [name, by, file] of DEMOS) {
+  if (HELD.includes(name)) continue;
   try {
     const found = await (
       await fetch(
@@ -268,7 +272,10 @@ for (const [name, by, file] of DEMOS) {
       '+faststart',
       mp4,
     );
-    const made = await make(name, mp4);
+    // What Salt made the first time, if it's here already.
+    const first = new URL(`firsts/${name}.json`, import.meta.url);
+    const had = await Deno.readTextFile(first).catch(() => null);
+    const made: Awaited<ReturnType<typeof make>> = had ? JSON.parse(had) : await make(name, mp4);
     const credit = `Video: ${by}, CC BY 3.0 https://commons.wikimedia.org/?curid=${page.pageid}`;
     Deno.writeTextFileSync(
       `${OUT}/firsts/${name}.json`,

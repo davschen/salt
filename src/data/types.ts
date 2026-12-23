@@ -90,7 +90,35 @@ export type Recipe = {
 export type Cook = { id: string; name: string; cookedAt: string; photo: boolean };
 
 /** A comment; `userId` says whose it is (only they can delete it). */
-export type Comment = { id: string; userId?: string; name: string; text: string; at: string };
+export type Comment = {
+  id: string;
+  userId?: string;
+  name: string;
+  text: string;
+  at: string;
+  /** The comment this answers. One level: a reply to a reply answers the same comment. */
+  replyTo?: string;
+};
+
+/** What salt tells you about: a new recipe, a reply to you, new subscribers, money on its way. */
+export type NewsKind = 'recipe' | 'reply' | 'subscriber' | 'payout';
+export type News = {
+  id: string;
+  kind: NewsKind;
+  at: string;
+  /** You haven't seen it yet. */
+  isNew: boolean;
+  /** Who it's about; none for a payout. */
+  person?: { id: string; name: string; photo?: string };
+  /** How many more than `person` (a day's new subscribers come as one). */
+  others: number;
+  recipe?: { id: string; title: string; poster?: string };
+  /** The reply, and its words. */
+  commentId?: string;
+  text?: string;
+  /** A payout, in dollars. */
+  amount?: number;
+};
 
 export type Feed = { picks: Recipe[]; latest: Recipe[] };
 
@@ -130,8 +158,17 @@ export type Reported = {
   at: string;
   reports: { reason: string; by: string; note: string; at: string }[];
 };
-/** `keep` closes its reports; `takeDown` hides it too (a person: suspends them). */
-export type Settle = { kind: ReportKind; id: string; action: 'keep' | 'takeDown' | 'undo' };
+/**
+ * `keep` closes its reports; `takeDown` hides it too (a person: suspends them). `undo`, right after,
+ * opens them again; `restore`, any time later, only makes it visible.
+ */
+export type Settle = {
+  kind: ReportKind;
+  id: string;
+  action: 'keep' | 'takeDown' | 'undo' | 'restore';
+};
+/** Something salt took down, with the reports it went by. */
+export type TakenDown = Reported & { settledAt: string };
 
 /** Some recipes, newest first. `next` gets the ones after them; null: that's all. */
 export type Page = { recipes: Recipe[]; next: string | null };

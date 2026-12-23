@@ -5,7 +5,14 @@ import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import { FUNCTIONS, db, must, myId, KEY } from './backend';
 import { errorText, logEvent } from './log';
 import { useMe } from './me';
-import type { NewRecipe, SavedRecipe, Storyboard, TimingNotes } from './recipes';
+import type {
+  NewComment,
+  NewRecipe,
+  NewsPage,
+  SavedRecipe,
+  Storyboard,
+  TimingNotes,
+} from './recipes';
 import { sortCooks } from './recipes';
 import type {
   Chapter,
@@ -23,6 +30,7 @@ import type {
   Page,
   Reported,
   Settle,
+  TakenDown,
 } from './types';
 import type { Seen } from '../../supabase/functions/_shared/look';
 import type { Placed, Placing } from '../../supabase/functions/_shared/place';
@@ -267,6 +275,21 @@ export async function getReports(): Promise<Reported[]> {
   }));
 }
 
+/** What you took down, newest first. The server follows (backend, 2026-12-23): empty until then. */
+export async function getTakenDown(): Promise<TakenDown[]> {
+  return [];
+}
+
+/** What salt tells you about. The server follows (backend, 2026-12-23): nothing until then. */
+export async function getNews(_after: string | null = null): Promise<NewsPage> {
+  return { news: [], next: null };
+}
+export async function hasNews(): Promise<boolean> {
+  return false;
+}
+export async function markNewsSeen() {}
+export async function savePushToken(_token: string) {}
+
 /** Deals with everything reported about one thing. Refused unless you run salt. */
 export async function settleReport(settle: Settle) {
   const { error } = await db().functions.invoke('safety', { body: { settle } });
@@ -470,7 +493,7 @@ export async function getComments(recipeId: string): Promise<Comment[]> {
   }));
 }
 
-export async function addComment(input: { recipeId: string; name: string; text: string }) {
+export async function addComment(input: NewComment) {
   must(
     await db()
       .from('comments')
