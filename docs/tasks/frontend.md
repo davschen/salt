@@ -37,6 +37,10 @@ commit, then take the line out.
 - **A video can be 10 minutes at most** (owner, 2026-12-23). Picking a longer one says so at once, before anything is read or uploaded, and
   stays in the gallery: "Videos can be up to 10 minutes. Trim it in Photos, then pick it again." A few seconds over is fine (10:05).
   The number is in `supabase/functions/_shared/longest.ts` (`tooLong(seconds)`), as for the server. Drafts and posted recipes that are longer already keep working.
+- **Light mode's brown becomes dark mode's background colour** (owner, 2026-12-23). In light: `--color-action: #1a1613`, `--color-action-subtle: #26221e`,
+  `--color-action-strong: #4a4641` (dark's `background`, `-subtle` and `-strong`; measured against the fill they're 1.14 and 1.92, as our borders should be).
+  Dark mode stays as it is. The table in `docs/design-system.md` ("espresso in light") and `design-canvas/Main.dc.html` go with it. The app icon, the
+  splash screen and the logo keep the brown. Look at the calendar, where `action-strong` marks a day's own recipes next to the gold ones.
 
 ## Next: skipping ahead without a wait
 
