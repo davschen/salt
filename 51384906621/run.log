@@ -1,0 +1,4 @@
+list only   before  right step 310/450 69% | divided right 0/25 | ms 0, slowest 0
+list only   now     right step 450/450 100% | divided right 25/25 | ms 936, slowest 1401
+full recipe before  right step 150/170 88% | divided right 0/20 | ms 0, slowest 0
+full recipe now     right step 170/170 100% | divided right 20/20 | ms 907, slowest 1228
