@@ -38,6 +38,8 @@ type MeState = {
   ending: Record<string, string>;
   /** Stripe can pay you out, so you can publish paid recipes. */
   payoutsReady: boolean;
+  /** What Stripe still needs ("a bank account"), as `checkPayouts` last heard; none while Stripe checks. */
+  payoutsMissing: string[];
   /** You run salt: you see what's reported. The database decides, not the app. */
   owner: boolean;
   /** Salt suspended your account: nobody sees what you posted, and you can't post. */
@@ -124,6 +126,7 @@ const signedOut = {
   linked: {},
   ending: {},
   payoutsReady: false,
+  payoutsMissing: [],
   owner: false,
   suspended: false,
   blocked: [],
@@ -191,6 +194,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   linked: {},
   ending: {},
   payoutsReady: false,
+  payoutsMissing: [],
   owner: !live,
   suspended: false,
   blocked: [],
@@ -452,7 +456,13 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     void queryClient.invalidateQueries();
   },
   checkPayouts: async () => {
-    if (live) set({ payoutsReady: (await call<{ ready: boolean }>('payouts', 'GET')).ready });
+    if (live) {
+      const { ready, missing } = await call<{ ready: boolean; missing?: string[] }>(
+        'payouts',
+        'GET',
+      );
+      set({ payoutsReady: ready, payoutsMissing: missing ?? [] });
+    }
     return get().payoutsReady;
   },
   setUpPayouts: async () => {

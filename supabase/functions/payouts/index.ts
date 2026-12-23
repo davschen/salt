@@ -4,9 +4,11 @@
 // POST { returnUrl } → { ready } when payouts work, else { ready: false, url } to continue onboarding.
 // POST { embed: true } → { ready, secret, key } for Stripe's onboarding inside the app: a session for
 //   this once, never kept or logged, and salt's publishable key (null until it's set).
-// GET → { ready } after checking Stripe again (the app calls this when the creator comes back).
+// GET → { ready, missing } after checking Stripe again (the app calls this when the creator comes
+//   back). `missing`: what Stripe still needs, in plain words; none while Stripe is checking.
 import { withSupabase } from 'npm:@supabase/server';
 
+import { missingFrom } from '../_shared/payout-needs.ts';
 import { backUrl, billing, json, stripe } from '../_shared/stripe.ts';
 
 export default {
@@ -42,7 +44,8 @@ export default {
             },
             metadata: { profile_id: me },
           },
-          { idempotencyKey: `account-v2-${me}` },
+          // Two taps make one account. For ten minutes: Stripe refuses a key with other details.
+          { idempotencyKey: `account-${me}-${Math.floor(Date.now() / 600_000)}` },
         );
         account = created.id;
         const { error } = await db
@@ -51,15 +54,17 @@ export default {
           .eq('profile_id', me);
         if (error) throw error;
       }
-      if (!account) return json({ ready: false });
+      if (!account) return json({ ready: false, missing: [] });
 
       const now = await stripe.v2.core.accounts.retrieve(account, {
-        include: ['configuration.recipient'],
+        include: ['configuration.recipient', 'requirements'],
       });
       const can = now.configuration?.recipient?.capabilities?.stripe_balance;
       const ready = can?.stripe_transfers?.status === 'active';
       await db.from('profiles').update({ payouts_ready: ready }).eq('id', me);
-      if (ready || req.method !== 'POST') return json({ ready });
+      if (ready) return json({ ready, missing: [] });
+      if (req.method !== 'POST')
+        return json({ ready, missing: missingFrom(now.requirements?.entries) });
 
       const { returnUrl, embed } = await req.json().catch(() => ({}));
       if (embed) {

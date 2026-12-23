@@ -35,8 +35,6 @@ commit, then take the line out.
   so Earnings says "Payouts are set up" and the sign-up inside salt never shows. Unlink their sandbox account: `stripe_account_id` empty and
   `payouts_ready` off for the owner's profile only. The next account needs a new idempotency key: `account-v2-<id>` was used today with
   other details, which Stripe refuses. First check with a session of your own that the key works, then tell them on the board to try.
-- **(From the frontend) What's still missing for payouts:** after the sign-up inside the app closes, let `payouts`' GET also answer `missing`,
-  a few plain words from the account's requirements ("a bank account"), so the app can say it. Today it only says `ready`.
 - **(From the frontend) `Media.hue`** isn't used by any screen any more; drop it when convenient.
 
 ## 4. Learn from the owner's edits
