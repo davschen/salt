@@ -55,7 +55,8 @@ const exact: Record<string, number[]> = {};
 for (const name of Object.keys(videos)) {
   const said: string[] = [];
   exact[name] = [];
-  for (const [t] of truth[name].steps) {
+  for (const [at] of truth[name].steps) {
+    const t = [at].flat()[0];
     if (!t) {
       exact[name].push(0);
       continue;

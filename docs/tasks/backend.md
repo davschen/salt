@@ -20,8 +20,8 @@ commit, then take the line out.
 
 ## Next: two transcripts, then steps
 
-The owner, 2026-12-23, after a silent video went badly. Do this before the rules file and the eight videos; build the
-rules below into it.
+The owner, 2026-12-23, after a silent video went badly. Do this before the eight videos. The agreed rules are
+in `supabase/functions/_shared/rules.ts` now: build them into it.
 
 **Want:** Salt writes down what's **heard** and what's **seen** separately, and a last question puts those two and the
 pasted recipe together into steps, words and ingredients.
@@ -47,43 +47,6 @@ pasted recipe together into steps, words and ingredients.
 - **Must hold:** nothing reshuffles once it's on screen, and the wait after Skip or Continue is no longer than now.
 - **Done when** the owner has tried a silent video with overlays, one with a voice, and a short pasted caption.
 
-## 2. One rules file
-
-The rules are spread over three prompts today (the split, the second look at the number of steps, and
-`read-recipe`), and some are repeated. Put them in one plain-English file that the owner can read and
-change, and build every prompt from it. The model can't open files, so the text is sent each time.
-
-- **Move first, change second.** Moving the rules mustn't change the scores. Then add the rules below.
-- **Add no other rules without asking the owner.** Suggest them, with an example from a real video.
-- The owner finds new steps after the intro are already found well. Leave those rules as they are.
-
-### The rules agreed with the owner (2026-12-23)
-
-**The words come first.** When the cook is telling you how to make this dish, their words decide what
-each step is, what goes in, how much, and where it starts. Use the pictures to confirm it's happening,
-and for anything they don't say. If the words don't match what's on screen, go by the pictures and mark
-the step to check.
-
-- Talking isn't always instructing. A story, a greeting, praise for the dish, or how other people make it
-  is not an instruction for this dish. (The hollandaise video describes the traditional method for ten
-  seconds, a minute before its own recipe starts.)
-- Cooks don't say everything ("stir until thick", "stack it"). Those steps come from the pictures.
-- If the transcript is nonsense, treat the video as silent.
-
-**The start of the first instruction is the start of step 1.** "Hey guys, today I'm making smash burgers.
-Start by toasting your buns": step 1 starts at "Start by". This beats every other sign. In a silent video
-it's the first shot of real cooking.
-
-- "Preheat your oven" is an instruction. "You'll need two eggs" is not: listing ingredients is the intro.
-- **Every later step too:** if its instruction starts just before its shot, the step starts with the
-  sentence, so a loop never opens in the middle of one.
-- The code has to obey this as well. `place` in `split-stream.ts` moves a start to a hard cut within 0.8
-  seconds, and `tighten.ts` moves it again. Neither may cut into the sentence that starts a step.
-
-**Amounts come from the best source there is,** in this order: the pasted recipe, what's said, text on
-screen, then an estimate from the pictures. An estimate goes by how much is visible in the video, not by a
-standard 4 people, and stays a guess ("About 2 tbsp") until the creator checks it.
-
 ## 3. Eight new demo videos, split by the agent and left alone
 
 They replace the old demos. The owner approved all eight. Each is CC BY 3.0 on Wikimedia Commons:
@@ -99,7 +62,6 @@ They replace the old demos. The owner approved all eight. Each is CC BY 3.0 on W
 | Pork jowl | Chef Epic | `More DELICIOUS than BACON - How to cook PORK JOWL.webm` |
 | Squashed potatoes and egg | Washington Square News | `Pan-fried Squashed Potatoes with Sunny Side Up Egg.webm` |
 
-- **Task 2 comes first,** so they're split with the new rules.
 - Give each the same treatment as a video picked on the phone and skipped past "Got the recipe written
   down?": the same small pictures, `hear`, the split, the second look, then the exact cuts.
 - **Don't correct anything by hand,** the title, words and amounts included. The point is for the owner to
@@ -125,8 +87,7 @@ They replace the old demos. The owner approved all eight. Each is CC BY 3.0 on W
 - Show the owner what Salt got wrong most, in a few lines, and suggest rules for it.
 - The older answers were marked by eye from pictures only, so they're wrong wherever the cook talks. In
   the biscuit video the sauce is XO sauce with prosciutto and dried scallops, not chorizo jam and pimento
-  cheese. Re-mark biscuit, pasta, hollandaise and ugandan by the rules above, or leave them out of the
-  scores for talking videos.
+  cheese. (Biscuit, pasta and hollandaise are re-marked, ugandan is left out, 2026-12-23.)
 - Report talking and silent videos separately from now on.
 - **Don't fit the rules to these eight.** Keep the owner's own recipe videos for a final check.
 

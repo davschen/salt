@@ -57,7 +57,6 @@ export async function tighten(
   const moved = starts.map((start, i) => {
     const gap = gaps[i];
     if (gap) return gap.after.time;
-    if (said[i]) return start;
     return start ? (sentence(start, cues) ?? start) : 0;
   });
   // Never out of order or on top of each other: then the guess stays.
