@@ -13,7 +13,11 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing else yet.
+- **Monthly price: a few options and Custom** (owner, 2026-12-23), in `price-sheet.tsx`. My guess: $5, $8, $12 and Custom, in the same control
+  as Free trial on that page. The keyboard stays away until Custom is picked, which shows today's "$ … a month" field below, ready to
+  type in. A price that isn't one of the three opens on Custom with it filled in. "Whole dollars, from $1 to $100" only shows with
+  Custom. Save stays.
+
 
 ## Next: hold the video, as on Instagram
 
