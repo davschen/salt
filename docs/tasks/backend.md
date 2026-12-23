@@ -25,10 +25,16 @@ the first step that uses it, so butter used twice is missing the second time.
 - Go by what each step does with it, not by shared words.
 - Use the recipe's own headings ("For the sauce"), its order, and hints like "divided", "plus more for
   serving", "half the butter" and "the remaining cheese".
-- **Used in more than one step:** divide the amount when the recipe or the cook says how. When nobody does, the
-  full amount goes on the first and the later step lists it with no amount.
+- **Used in more than one step:** divide the recipe's amount between them (owner, 2026-12-23). Go by the best
+  source there is: what the recipe says, then what the cook says, then what the video shows.
+  - From the video, use the amounts Salt already estimated for each step as shares of the recipe's total. It saw
+    about 2 tbsp of butter go in early and 1 later, and the recipe says 6: that's 4 and 2.
+  - Round to amounts a cook would measure, still adding up to the recipe's total.
+  - Shares from the video are guesses: mark them ("About 4 tbsp"), so they're among the ones to check.
+  - Only when nothing shows how much goes in later: the full amount on the first step, and the later one lists it
+    with no amount.
 - "Combine the marinade ingredients" gets every one of them, by name.
-- Amounts are the recipe's own, never worked out, unless they're being divided.
+- The total is always the recipe's own. Only the shares may be worked out.
 - Oil for the pan, salt to taste and garnishes go where they're used, not all on the first step.
 
 **Checked in code, not trusted:** every pasted ingredient is on a step or left over, none is made up, and
@@ -37,7 +43,7 @@ creator changed stay as they are, and nothing on screen moves twice. If the call
 say so; don't fall back to matching words.
 
 **Score it,** before and after: the share of ingredients on the right step, for a list with no steps and for a
-full recipe. Use the test videos plus recipes with sections, divided butter, a marinade, two kinds of sugar or
+full recipe. Use the test videos plus recipes with sections, butter divided in words, butter divided only on screen, a marinade, two kinds of sugar or
 pepper, and an ingredient used three times. Show the owner the two numbers.
 
 ## 1. Saving changes to a posted recipe
