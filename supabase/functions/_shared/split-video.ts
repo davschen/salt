@@ -276,8 +276,8 @@ export async function splitVideo(video: Video, ask: Ask): Promise<Split> {
     steps.sort((a, b) => a.start - b.start);
     steps = tidy(steps, cuts, length);
     // The second pass (the owner's): is each of these really a step of its own?
-    if (!once)
-      steps = await review(steps, String(said.shots ?? ''), length, (p) => ask(question(p)));
+
+    steps = await review(steps, String(said.shots ?? ''), length, (p) => ask(question(p)));
   }
   steps = tidy(steps, cuts, length);
   if (!once) steps = tidy(await closer(steps, video, cuts, (p) => ask(question(p))), cuts, length);
