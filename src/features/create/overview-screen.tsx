@@ -112,7 +112,10 @@ export function OverviewScreen() {
 
   const opened = Boolean(clip);
   useEffect(() => {
-    if (opened) void underWay('new recipe opened');
+    if (opened) {
+      void underWay('new recipe opened');
+      logEvent('info', 'create', 'new recipe opened');
+    }
     return () => void allDone();
   }, [opened]);
 

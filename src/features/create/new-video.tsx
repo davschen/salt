@@ -3,7 +3,6 @@ import { VideoView } from 'expo-video';
 import { Volume2, VolumeX } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 
 import { useClip, type Clip } from '@/lib/use-clip';
@@ -40,18 +39,15 @@ export function NewVideo({
     top: { width, height: height * 0.36, top: 0, radius: 0 },
   }[place];
   const left = place === 'typing' ? 20 : (width - box.width) / 2;
-  const style = useAnimatedStyle(() => {
-    const to = (value: number) => withTiming(value, { duration: 450 });
-    return {
-      width: to(box.width),
-      height: to(box.height),
-      marginTop: to(box.top),
-      marginLeft: to(left),
-      borderRadius: to(box.radius),
-    };
-  });
   return (
-    <Animated.View style={[{ overflow: 'hidden' }, style]}>
+    // Its size jumps, never glides: resizing a native video on every frame is the main suspect in
+    // the crash of 2026-12-23 (iPhone, right after this screen opened).
+    <View
+      className="overflow-hidden"
+      style={{
+        ...{ width: box.width, height: box.height, borderRadius: box.radius },
+        ...{ marginTop: box.top, marginLeft: left },
+      }}>
       <OnVideo>
         <Pressable
           accessibilityRole="button"
@@ -90,6 +86,6 @@ export function NewVideo({
           ) : null}
         </Pressable>
       </OnVideo>
-    </Animated.View>
+    </View>
   );
 }
