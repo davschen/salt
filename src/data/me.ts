@@ -72,6 +72,8 @@ type MeActions = {
   signOut: () => Promise<void>;
   /** Opens Stripe's onboarding (sample: done at once); resolves with whether payouts are ready. */
   setUpPayouts: () => Promise<boolean>;
+  /** Asks Stripe again whether payouts work, opening nothing. */
+  checkPayouts: () => Promise<boolean>;
   /**
    * Puts a recipe on your calendar in Anytime and returns the entry's id. Shows at once; if it
    * can't be saved it comes off again.
@@ -448,6 +450,10 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     if (live) await call('account', 'DELETE');
     await get().signOut();
     void queryClient.invalidateQueries();
+  },
+  checkPayouts: async () => {
+    if (live) set({ payoutsReady: (await call<{ ready: boolean }>('payouts', 'GET')).ready });
+    return get().payoutsReady;
   },
   setUpPayouts: async () => {
     if (!live) {

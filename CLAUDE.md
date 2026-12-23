@@ -3,7 +3,7 @@
 @AGENTS.md
 
 **Read `AGENTS.md` first.** It holds every shared rule: the owner, the stack, commands, how a
-change ships, DeepSeek and Muse routing, design process, design system, backend and progress
+change ships, DeepSeek and Duet routing, design process, design system, backend and progress
 tracking. Then `docs/handoff.md` for where things stand. This file adds only what is specific to
 Claude's app (artifacts and connectors), which other agents don't have.
 
@@ -11,7 +11,7 @@ The owner works from their phone in the Claude app and wants to stay there.
 
 ## Routing in one line
 For each task, decide yourself whether it's easy (send to DeepSeek), hard (do it yourself) or
-browser-only (a Muse task), tell the owner in one line which you picked, and act. Details in
+browser-only (a Duet task), tell the owner in one line which you picked, and act. Details in
 `AGENTS.md`.
 
 ## Artifacts (live pages the owner opens on their phone)
@@ -30,6 +30,10 @@ publish_files after list_files for whole files).
     out once the owner has dealt with it.
   - `done`: newest first, `[{text, at}]`, the last 10.
   - `at`: now. All times are ISO, in UTC, from `date -u +%FT%TZ`.
+  - **The owner ticks off what they approve.** Each tick is a document in `approved`: `{who, text, at, on}`, with the `text` and `at` of your
+    `waiting` item. Whenever you update the board, `db_list` `approved` and take those items out of `waiting`, and out of "For the owner"
+    in `docs/handoff.md`. Leave the `approved` documents alone. Ticked means it's fine as it is: no need to ask. If you change something
+    they ticked and want it looked at again, add it with a new `at`.
   Write for the owner: a few plain words about what they'll notice, no file names or jargon.
 - Web preview "Salt preview": slug 8663c10f-dadd-4259-bb83-5819bdfec0e9,
   https://claude.ai/artifact/HbWcLqtWPGUFY6UT37ZsdS. Build with `scripts/build-preview.sh preview`,

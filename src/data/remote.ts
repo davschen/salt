@@ -6,6 +6,8 @@ import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import { FUNCTIONS, db, must, myId, KEY } from './backend';
 import { errorText, logEvent } from './log';
 import { PUSH_TOKEN, useMe } from './me';
+import { failure, Limited } from './limit';
+import { heldMedia, whenReady } from './ready';
 import type {
   NewComment,
   NewRecipe,
@@ -28,6 +30,7 @@ import type {
   Timing,
   Cue,
   NewReport,
+  PayoutSession,
   News,
   Page,
   Reported,
@@ -98,6 +101,7 @@ const toCreator = (p: ProfileRow): Creator => ({
 async function video<T>(body: object): Promise<T> {
   const { data, error } = await db().functions.invoke<T>('video', { body });
   if (error) {
+    if ((error as { context?: Response }).context?.status === 429) throw new Limited();
     // The server's own words when it sent some, not just "non-2xx status code".
     const said = await (error as { context?: Response }).context
       ?.json()
@@ -164,13 +168,14 @@ async function listed(query: PromiseLike<Answer>, most = Infinity) {
           action: 'play',
           ids: withVideo,
         }).catch(() => null)
-      : null) ?? ({} as Record<string, { stream?: string; poster: string }>);
+      : null) ?? null;
   const recipes = rows.map((r) => {
     const recipe = toRecipe(r);
-    return {
-      ...recipe,
-      media: { ...recipe.media, uri: links[r.id]?.stream, poster: links[r.id]?.poster },
-    };
+    const its = links?.[r.id];
+    // Just posted: the copy on this phone until the video is ready, which we look for.
+    if (links && !its && r.mux_playback_id && r.creator.id === me) void videoReady(r.id);
+    const { uri, poster } = its ? { uri: its.stream, poster: its.poster } : (heldMedia(r.id) ?? {});
+    return { ...recipe, media: { ...recipe.media, uri, poster } };
   });
   // Where the next page starts: after this one. Not a place in the list, which moves as people post.
   const next = last ? `${last.posted_at}|${last.id}` : null;
@@ -193,6 +198,14 @@ export async function getFeed(from: string | null = null): Promise<Feed & Page> 
   ]);
   return { ...page, picks, latest: page.recipes };
 }
+
+/** Once a video you posted can play, for you and everyone else. */
+export const videoReady = (id: string) =>
+  whenReady(
+    id,
+    async () =>
+      (await video<Record<string, { poster?: string }>>({ action: 'play', ids: [id] }))[id],
+  );
 
 export async function getRecipe(id: string): Promise<Recipe> {
   const [recipe] = await list(recipes().eq('id', id));
@@ -255,6 +268,18 @@ export async function search(
     ...{ recipes: some, next },
     creators: people.filter((p) => posting.some((r) => r.creator_id === p.id)).map(toCreator),
   };
+}
+
+/**
+ * For Stripe's sign-up inside the app: a secret that works once, and salt's publishable key. Null
+ * when there's nothing to set up, or it can't be had: then `setUpPayouts` opens Stripe's own page.
+ */
+export async function payoutSession(): Promise<PayoutSession | null> {
+  const { data, error } = await db().functions.invoke<Partial<PayoutSession>>('payouts', {
+    body: { embed: true },
+  });
+  if (error) throw error;
+  return data?.secret && data.key ? { secret: data.secret, key: data.key } : null;
 }
 
 /** Reports a recipe, comment or person to salt. They aren't told. */
@@ -364,7 +389,7 @@ async function stream<Line>(
     body: JSON.stringify(body),
     signal,
   });
-  if (!answer.ok || !answer.body) throw new Error(`${name} ${answer.status}`);
+  if (!answer.ok || !answer.body) throw failure(name, answer.status);
   const reader = answer.body.getReader();
   const decoder = new TextDecoder();
   let left = '';

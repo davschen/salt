@@ -1,13 +1,16 @@
 import {
   errorText,
   hearSound,
+  Limited,
   logEvent,
   lookAt,
   splitVideo,
   underWay,
+  useMe,
   type Cue,
   type Seen,
 } from '@/data';
+import type { First } from '@/lib/drafts';
 import { newStep, placed, type Step, type StepLine } from '@/lib/steps';
 
 import { meant, useDraft, type Clip } from './draft-store';
@@ -124,7 +127,15 @@ export async function splitForMe() {
   useDraft.setState({
     ...{ auto: 'working', phase: 'listening', intro: true },
     steps: [newStep(0)],
+    // Salt's own version, kept beside yours for salt's owner.
+    first: useMe.getState().owner
+      ? { title: '', description: '', intro: true, steps: [], leftover: [] }
+      : undefined,
+    did: [],
   });
+  /** Adds to Salt's own version, whatever you've changed meanwhile. */
+  const made = (add: (first: First) => Partial<First>) =>
+    useDraft.setState(({ first }) => ({ first: first && { ...first, ...add(first) } }));
   const mine = () => {
     const d = useDraft.getState();
     const still = latest === stop && d.clip === clip && d.auto === 'working';
@@ -173,12 +184,13 @@ export async function splitForMe() {
         },
         (line) => {
           if (!mine()) return;
-          if (line.type === 'recipe')
+          if (line.type === 'recipe') {
+            made(() => ({ title: line.title, description: line.description }));
             useDraft.setState((d) => ({
               title: d.titled ? d.title : line.title,
               description: d.described ? d.description : line.description,
             }));
-          else if (line.type === 'step') {
+          } else if (line.type === 'step') {
             // Asked again, it starts over: what's already there stays.
             if (line.index < ids.length) return;
             first ||= since();
@@ -192,6 +204,13 @@ export async function splitForMe() {
               ingredients: line.ingredients.map(meant),
             };
             ids.push(step.id);
+            made((f) => ({
+              intro: line.index ? f.intro : start > 0,
+              steps: [
+                ...f.steps,
+                { id: step.id, start, text, ingredients: step.ingredients, timing: null },
+              ],
+            }));
             useDraft.setState((d) => {
               const others = d.steps.filter((s) => s.id !== step.id);
               // The first says whether the video has an intro; without one, it takes its place.
@@ -207,6 +226,7 @@ export async function splitForMe() {
             if (line.type === 'done') {
               cuts = line.cuts;
               useDraft.setState({ leftover: line.leftover.map(meant) });
+              made(() => ({ leftover: line.leftover.map(meant) }));
             }
           }
         },
@@ -215,7 +235,7 @@ export async function splitForMe() {
     // A dropped request: once more.
     const again = () =>
       ask().catch((e: unknown) => {
-        if (!mine()) throw e;
+        if (!mine() || e instanceof Limited) throw e;
         logEvent('info', 'split', `trying again: ${errorText(e)}`);
         return ask();
       });
@@ -247,7 +267,12 @@ export async function splitForMe() {
         check: true,
       }));
       const steps = [...placed(d.steps), ...spread];
-      return { auto: 'failed', steps, ...(steps.length === 1 && { intro: false }) };
+      return {
+        auto: 'failed',
+        limited: e instanceof Limited,
+        steps,
+        ...(steps.length === 1 && { intro: false }),
+      };
     });
   }
 }

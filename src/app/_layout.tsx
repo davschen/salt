@@ -14,6 +14,7 @@ import { FollowFlow } from '@/features/creator';
 import { CalendarFlow } from '@/features/calendar';
 import { ContinueBar, CookAlarm, CookNotices } from '@/features/cook';
 import { NewsFlow } from '@/features/news';
+import { PayoutsFlow } from '@/features/payouts';
 import { CommentsFlow } from '@/features/recipe';
 import { SafetyFlow } from '@/features/safety';
 import { DataProvider, reportCrash } from '@/data';
@@ -128,6 +129,7 @@ export default function RootLayout() {
           <SafetyFlow />
           <FollowFlow />
           <NewsFlow />
+          <PayoutsFlow />
           <ContinueBar />
           <CookAlarm />
           <CookNotices />

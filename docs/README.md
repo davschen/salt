@@ -13,11 +13,12 @@ which GitHub renders and agents can read as text.
 | [mvp-progress.md](mvp-progress.md) | Progress tracker until MVP launch (source of truth) |
 | [claims.md](claims.md) | Which agent is working on what right now |
 | [handoff.md](handoff.md) | Where things stand, session log, open questions (update every session) |
+| [limits.md](limits.md) | What one account may use in a day, and what that could cost |
 | [frontend-conventions.md](frontend-conventions.md) | How app code is organized: folders, design library, data, state, naming, checks |
 | [design-system.md](design-system.md) | Every visual rule, tokens and the component registry |
 | [diagrams/sitemap.md](diagrams/sitemap.md) | Map of every screen and how they connect |
 | [diagrams/frontend-architecture.md](diagrams/frontend-architecture.md) | Planned app structure: screens, components, data layer, device features |
-| [diagrams/contribution-workflow.md](diagrams/contribution-workflow.md) | How tasks are routed between the owner, Claude, DeepSeek and Muse |
+| [diagrams/contribution-workflow.md](diagrams/contribution-workflow.md) | How tasks are routed between the owner, Claude, DeepSeek and Claude Duet |
 | [diagrams/backend-infrastructure.md](diagrams/backend-infrastructure.md) | Planned backend: Expo app, Supabase, Mux, Stripe |
 | [stripe-plan.md](stripe-plan.md) | How payments and payouts work with Stripe Connect |
 | [legal/terms.md](legal/terms.md), [legal/privacy.md](legal/privacy.md) | Draft Terms of Service and Privacy Policy (placeholders in [BRACKETS]) |

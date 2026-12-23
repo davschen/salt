@@ -1,5 +1,5 @@
 import { useLocalSearchParams, usePreventZoomTransitionDismissal, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { Animated, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
@@ -20,16 +20,65 @@ export function sidewaysSwipe(translationX: number, velocityX: number): 'back' |
 }
 
 /**
- * /recipe/[id]: the recipe full screen, then the rest of your feed below it, like TikTok. Swipe
- * up for the next video (the page follows your finger); only the one on screen plays, and only
- * it and its neighbours are mounted. Swipe left for the creator of the video on screen; swipe
- * right anywhere to go back where you came from (from the very edge, iOS's own back swipe).
+ * The feed's videos in the order they had when the player opened, so the one you're on never moves:
+ * what loads later joins at the end, and one that left the feed keeps its place.
+ */
+export function inPlace(pages: Recipe[], feed: Recipe[]): Recipe[] {
+  const now = new Map(feed.map((r) => [r.id, r]));
+  // A Map keeps the order things first came in, and each once.
+  return [...new Map([...pages, ...feed].map((r) => [r.id, now.get(r.id) ?? r])).values()];
+}
+
+/**
+ * Leaves iOS's own swipe-to-close (part of the zoom from a Home card) only the left edge.
+ * Otherwise it takes every swipe down, also the one for the previous video. iOS reads these limits
+ * as the screen opens.
+ *
+ * Put it up one pass after the screen: expo-router (58.0.35) drops limits asked for on the first
+ * pass, before it knows there's a zoom, and never asks again (`zoom-close.test.tsx`).
+ */
+export function CloseFromEdgeOnly() {
+  usePreventZoomTransitionDismissal({ unstable_dismissalBoundsRect: { maxX: 28 } });
+  return null;
+}
+
+/**
+ * /recipe/[id]: the recipe full screen, in its place in your feed, like TikTok. Swipe up for the
+ * next video and down for the one before (the page follows your finger); only the one on screen
+ * plays, and only it and its neighbours are mounted. Swipe left for the creator of the video on
+ * screen; swipe right anywhere to go back where you came from (from the very edge, iOS's own back
+ * swipe).
  */
 export function RecipeFeed() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: recipe } = useRecipe(id);
+  const { data: feed } = useFeed();
+  const blocked = useMe((m) => m.blocked);
+  const [opened, setOpened] = useState(false);
+  // On purpose a second pass before anything is drawn: see CloseFromEdgeOnly.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useLayoutEffect(() => setOpened(true), []);
+  return (
+    <>
+      {opened ? <CloseFromEdgeOnly /> : null}
+      {!recipe ? (
+        <OnVideo>
+          <View className="flex-1 bg-background" />
+        </OnVideo>
+      ) : blocked.some((b) => b.id === recipe.creator.id) ? (
+        <OnVideo>
+          <BlockedNote name={recipe.creator.name} />
+        </OnVideo>
+      ) : (
+        // Alone until there's a feed to put it in.
+        <Pages key={feed ? 'feed' : 'alone'} recipe={recipe} />
+      )}
+    </>
+  );
+}
+
+function Pages({ recipe }: { recipe: Recipe }) {
   const home = useFeed();
-  const { data: feed } = home;
   const router = useRouter();
   const setCreator = useNowPlaying((s) => s.setCreator);
   const creatorId = useNowPlaying((s) => s.creatorId);
@@ -37,43 +86,25 @@ export function RecipeFeed() {
   // Dragging the chapter bar: every other swipe waits.
   const scrubbing = useNowPlaying((s) => s.scrubbing);
   const blocked = useMe((m) => m.blocked);
-  const [index, setIndex] = useState(0);
-  // Opened from a Home card, iOS's zoom adds its own swipe-to-close, which took every swipe
-  // down, even the one meant for the previous video. iOS reads its limits only as the screen
-  // opens, so they can't follow the page: it may start only from the left edge (the edge swipe
-  // back), and a swipe down on the first video is ours (`down` below), the rest the feed's.
-  usePreventZoomTransitionDismissal({ unstable_dismissalBoundsRect: { maxX: 28 } });
   const { width, height } = useWindowDimensions();
   // How far the video has been dragged sideways: it follows the finger, then finishes or springs back.
   const [dragX] = useState(() => new Animated.Value(0));
   const [dragY] = useState(() => new Animated.Value(0));
-  const firstCreator = recipe?.creator.id;
+  const firstCreator = recipe.creator.id;
   useEffect(() => {
-    if (!firstCreator) return;
     setCreator(firstCreator);
     prefetchCreator(firstCreator);
   }, [firstCreator, setCreator, prefetchCreator]);
 
-  if (!recipe) {
-    return (
-      <OnVideo>
-        <View className="flex-1 bg-background" />
-      </OnVideo>
-    );
-  }
-
-  if (blocked.some((b) => b.id === recipe.creator.id))
-    return (
-      <OnVideo>
-        <BlockedNote name={recipe.creator.name} />
-      </OnVideo>
-    );
-
-  const all = feed ? [...feed.picks, ...feed.latest] : [];
-  const at = all.findIndex((r) => r.id === recipe.id);
-  // From the feed: carry on from this recipe. From elsewhere (the calendar, a creator): it, then the feed.
-  const list: Recipe[] =
-    at >= 0 ? [recipe, ...all.slice(at + 1)] : [recipe, ...all.filter((r) => r.id !== recipe.id)];
+  const feed = home.data ? inPlace([], [...home.data.picks, ...home.data.latest]) : [];
+  // One from elsewhere (the calendar, a creator's page) comes before the feed.
+  const [pages, setPages] = useState(() =>
+    feed.some((r) => r.id === recipe.id) ? feed : [recipe, ...feed],
+  );
+  const list = inPlace(pages, feed);
+  if (list.length !== pages.length) setPages(list);
+  const [first] = useState(() => list.findIndex((r) => r.id === recipe.id));
+  const [index, setIndex] = useState(first);
 
   // Sideways swipes. iOS's full-screen back swipe fought the up/down feed (it started, then
   // snapped back), so the stack keeps only its edge swipe and this handles the rest of the
@@ -108,8 +139,8 @@ export function RecipeFeed() {
     .onFinalize((_, success) => {
       if (!success) springHome();
     });
-  // Swipe down on the first video (there's none before it): it follows the finger and shrinks,
-  // then goes back (into its card, when opened from Home) or springs back if let go early.
+  // Swipe down on the feed's very first video (there's none before it): it follows the finger and
+  // shrinks, then goes back (into its card, when opened from Home) or springs back if let go early.
   const down = Gesture.Pan()
     .runOnJS(true)
     .enabled(index === 0 && !scrubbing)
@@ -166,6 +197,7 @@ export function RecipeFeed() {
         <Animated.View style={dragged}>
           <OnVideo>
             <FeedPager
+              first={first}
               still={scrubbing}
               onPage={(i) => {
                 setIndex(i);
@@ -178,7 +210,11 @@ export function RecipeFeed() {
               }}>
               {list.map((r, i) => (
                 <View key={r.id} className="flex-1 bg-background">
-                  {Math.abs(i - index) <= 1 ? <Player recipe={r} active={i === index} /> : null}
+                  {Math.abs(i - index) > 1 ? null : blocked.some((b) => b.id === r.creator.id) ? (
+                    <BlockedNote name={r.creator.name} />
+                  ) : (
+                    <Player recipe={r} active={i === index} />
+                  )}
                 </View>
               ))}
             </FeedPager>

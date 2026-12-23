@@ -7,7 +7,8 @@ declare
   fan uuid; fan_email text; rec uuid; creator uuid; other uuid; seen int;
 begin
   select u.id, lower(u.email) into fan, fan_email from auth.users u
-    join public.profiles p on p.id = u.id where not p.demo and u.email_confirmed_at is not null limit 1;
+    join public.profiles p on p.id = u.id where not p.demo and u.email_confirmed_at is not null
+      and exists (select 1 from public.recipes r where r.access = 'paid' and r.creator_id <> u.id) limit 1;
   select r.id, r.creator_id into rec, creator from public.recipes r
     where r.access = 'paid' and r.creator_id <> fan
       and not exists (select 1 from public.subscriptions s where s.fan_id = fan and s.creator_id = r.creator_id)

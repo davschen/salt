@@ -10,9 +10,11 @@ on:
     paths-ignore: ["docs/**", "**/*.md", ".oc/**", ".github/**", ".maestro/**"]
   workflow_dispatch:
 
+# A publish always finishes; the newest push waits for it, and any in between are skipped (theirs is
+# in the newest). Cancelling instead kept fixes off the owner's phone while several agents pushed.
 concurrency:
   group: eas-update
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write

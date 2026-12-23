@@ -5,6 +5,7 @@ import { withSupabase } from 'npm:@supabase/server';
 
 import { hasAI, streamLines } from '../_shared/ai.ts';
 import { MAX_RECIPE, PROMPT, recipeReader, wrap, type RecipeLine } from '../_shared/read-recipe.ts';
+import { tooMuch } from '../_shared/limits.ts';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 
@@ -18,6 +19,8 @@ export default {
     if (text.length > MAX_RECIPE) return json({ error: 'That’s too long' }, 413);
     if (!hasAI()) return json({ error: 'Not available' }, 503);
 
+    const enough = await tooMuch(ctx.userClaims.id, 'recipe');
+    if (enough) return enough;
     const encoder = new TextEncoder();
     const reader = recipeReader(text);
     const stream = new ReadableStream({

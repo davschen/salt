@@ -7,6 +7,7 @@
     "@expo-google-fonts/inter": "^0.4.3",
     "@expo/ui": "~58.1.1",
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@stripe/stripe-react-native": "0.81.0",
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.7",
     "expo": "~58.1.2",
@@ -46,12 +47,14 @@
     "react-native-svg": "15.16.0",
     "react-native-tab-view": "^4.3.5",
     "react-native-web": "~0.21.4",
+    "react-native-webview": "14.0.1",
     "react-native-worklets": "0.13.0",
     "tailwindcss": "^4.3.5",
     "uniwind": "^1.14.1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "^1.66.0",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
@@ -74,7 +77,8 @@
     "format": "prettier --write src",
     "format:check": "prettier --check src",
     "test": "jest",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
+    "test:db": "node scripts/test-db.mjs",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test:db && npm test",
     "export:web": "expo export --platform web",
     "test:e2e": "EXPO_PUBLIC_DATA=sample expo export --platform web --output-dir dist && playwright test -c e2e"
   },

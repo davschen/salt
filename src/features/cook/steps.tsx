@@ -129,14 +129,18 @@ export function Steps({
   const [silenced, setSilenced] = useState(false);
   // You turned the sound back on: it stays on.
   const [keepSound, setKeepSound] = useState(false);
+  // The time under the video counts whole seconds; the chapter bar follows the clock by itself.
+  const secondsInto = (i: number) => (t: number) => Math.floor(t - steps[i].start);
   // Only the front player is heard, so a step fading out doesn't talk over the next.
   const clipA = useClip(recipe.media, {
     autoplay: true,
     range: rangeOf(slots.a),
+    redraw: secondsInto(slots.a),
     muted: muted || slots.front !== 'a',
   });
   const clipB = useClip(recipe.media, {
     range: rangeOf(slots.b),
+    redraw: secondsInto(slots.b),
     muted: muted || slots.front !== 'b',
   });
   const front = slots.front === 'a' ? clipA : clipB;
@@ -378,6 +382,8 @@ export function Steps({
               <ChapterBar
                 spans={steps.map((s) => s.end - s.start)}
                 current={step}
+                clock={front.clock}
+                origin={steps[0].start}
                 progress={
                   (front.time - steps[step].start) /
                   Math.max(0.1, steps[step].end - steps[step].start)

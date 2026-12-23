@@ -9,6 +9,7 @@ import { seenFrom } from '../_shared/look.ts';
 import { cleanList, MAX_RECIPE } from '../_shared/read-recipe.ts';
 import { splitLines, type SplitLine } from '../_shared/split-stream.ts';
 import { MAX_FRAMES, type Cue, type Frame } from '../_shared/split-video.ts';
+import { tooMuch } from '../_shared/limits.ts';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const isNumber = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
@@ -40,6 +41,8 @@ export default {
     if (!frames.length || frames.length > MAX_FRAMES)
       return json({ error: 'Send the video’s frames' }, 400);
 
+    const enough = await tooMuch(ctx.userClaims.id, 'split');
+    if (enough) return enough;
     const began = Date.now();
     const video = {
       ...{ frames, length: body.length, title: words(body.title, 100) },

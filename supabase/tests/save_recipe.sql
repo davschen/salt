@@ -1,6 +1,7 @@
 -- Saving a posted recipe, against the live database inside a transaction that rolls back.
 -- Every row should read ok = true.
 begin;
+alter table public.recipes alter column video_ready_at set default now();
 create temp table results (step text, ok boolean) on commit drop;
 do $$
 declare

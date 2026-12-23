@@ -34,6 +34,17 @@ export function makeMutable<T>(initial: T) {
 /** Between the first two of a range, or beyond them. */
 export const interpolate = (x: number, [a, b]: number[], [from, to]: number[], _how?: string) =>
   from + Math.max(0, Math.min(1, (x - a) / (b - a))) * (to - from);
+export const useAnimatedRef = () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const React = require('react') as typeof import('react');
+  return React.useRef(null);
+};
+export const useAnimatedReaction = () => {};
+type Scrolled = { nativeEvent: object };
+export const useAnimatedScrollHandler =
+  ({ onScroll }: { onScroll?: (e: object) => void }) =>
+  (e: Scrolled) =>
+    onScroll?.(e.nativeEvent);
 export const useAnimatedStyle = <T>(style: () => T) => style();
 export const withSpring = <T>(to: T, _config?: object, done?: Done) => {
   done?.(true);

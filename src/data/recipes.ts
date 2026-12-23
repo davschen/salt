@@ -18,6 +18,7 @@ import { useMe } from './me';
 import type {
   Cue,
   NewReport,
+  PayoutSession,
   News,
   Page,
   Reported,
@@ -635,3 +636,9 @@ export async function discardUpload(_uploadId: string) {}
 
 /** Sample only: nothing to clear. */
 export async function sweepUploads() {}
+
+/** Sample videos can always play. */
+export const videoReady = async (_id: string) => true;
+
+/** Sample data has no Stripe. */
+export const payoutSession = async (): Promise<PayoutSession | null> => null;

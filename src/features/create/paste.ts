@@ -1,4 +1,4 @@
-import { errorText, logEvent, placeIngredients, readRecipe } from '@/data';
+import { errorText, Limited, logEvent, placeIngredients, readRecipe } from '@/data';
 import { newStep, placed, type Step, type StepLine } from '@/lib/steps';
 
 import { meant, useDraft } from './draft-store';
@@ -41,6 +41,7 @@ export async function readPasted(text: string): Promise<Pasted | string> {
     await steady(read);
   } catch (e) {
     logEvent('error', 'recipe', errorText(e));
+    if (e instanceof Limited) return e.message;
     end = 'failed';
   }
   if (end === 'not-recipe') return 'That doesn’t look like a recipe. Check it, or skip this.';
@@ -133,7 +134,16 @@ export async function withAmounts(pasted: Pasted): Promise<string> {
       leftover.push(...mine);
       return s;
     });
-    return { ...about(pasted), steps, leftover: leftover.map(meant) };
+    // Where Salt put them is its version too.
+    const first = d.first && {
+      ...d.first,
+      leftover: put.leftover.map(meant),
+      steps: d.first.steps.map((s) => {
+        const its = put.steps[were.findIndex((w) => w.id === s.id)];
+        return its ? { ...s, ingredients: its.map(meant) } : s;
+      }),
+    };
+    return { ...about(pasted), first, steps, leftover: leftover.map(meant) };
   });
   return '';
 }

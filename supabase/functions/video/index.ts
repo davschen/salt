@@ -2,10 +2,11 @@
 //   upload            → { id, url }: a Mux direct-upload URL the app PUTs the file to (any size).
 //   attach            { recipeId, uploadId } → { ok }: links the finished upload to your recipe.
 //   play              { ids } → { [recipeId]: { stream, poster } }: short-lived signed links.
-//                     Full video if you may watch it; otherwise a short preview, enforced by Mux.
+//                     None for a video that can't play yet. Full video if you may watch it; otherwise a short preview, enforced by Mux.
 //   storyboard        { id } → { url, tile_width, tile_height, tiles }, or null: small pictures of
 //                     your own recipe's whole video in one image. (Mux allows only ten single
 //                     stills of a short video.)
+//   ready             → { ok }: looks whether posted videos can play yet (the database asks).
 //   delete            { recipeId } → { ok }: removes your recipe and its video on Mux.
 //   sweep             → { deleted }: removes your own videos that no recipe uses and are over an
 //                     hour old (picked but never published, or lost when the app closed). Mux's
@@ -14,7 +15,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import Mux from 'npm:@mux/mux-node@15';
 
 import { admin } from '../_shared/admin.ts';
-import { previewEnd } from '../_shared/preview.ts';
+import { emailSubscribers } from '../_shared/email-recipe.ts';
+import { tooMuch } from '../_shared/limits.ts';
+import { stillsAt, streamParams } from '../_shared/preview.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const key = (name: string, legacy: string) =>
@@ -34,6 +37,8 @@ type Row = {
   id: string;
   duration: number;
   mux_playback_id: string | null;
+  mux_asset_id: string | null;
+  video_ready_at: string | null;
 };
 
 /** Someone's videos that belong to a recipe of theirs. Throws rather than guess: anything not in it can be deleted. */
@@ -68,19 +73,25 @@ async function clearLeftovers(userId: string, age: number): Promise<number> {
 }
 
 declare const EdgeRuntime: { waitUntil: (work: Promise<unknown>) => void };
-/** Tells followers about a recipe as soon as Mux has its video ready (once: the database checks). */
-async function announce(recipeId: string, assetId: string) {
-  try {
-    for (let i = 0; i < 60; i++) {
-      const { status } = await mux.video.assets.retrieve(assetId);
-      if (status === 'errored') return;
-      if (status === 'ready') break;
-      await wait(2000);
-    }
-    const { error } = await admin.rpc('announce_recipe', { recipe: recipeId });
-    if (error) throw error;
-  } catch (e) {
-    console.error('announce', recipeId, (e as Error).message);
+/**
+ * Whether a recipe's video can play yet. The first time it does, others see the recipe, its
+ * followers hear, and its subscribers are emailed if its creator wanted that.
+ */
+async function ready(recipeId: string, assetId: string): Promise<boolean> {
+  const { status } = await mux.video.assets.retrieve(assetId);
+  if (status !== 'ready') return false;
+  const { data: email, error } = await admin.rpc('video_is_ready', { recipe: recipeId });
+  if (error) throw error;
+  if (email) EdgeRuntime.waitUntil(emailSubscribers(recipeId).catch(said('email', recipeId)));
+  return true;
+}
+const said = (what: string, id: string) => (e: unknown) =>
+  console.error(what, id, (e as Error).message);
+/** Looks until it is, for two minutes; after that the database asks every minute. */
+async function watch(recipeId: string, assetId: string) {
+  for (let i = 0; i < 60; i++) {
+    if (await ready(recipeId, assetId)) return;
+    await wait(2000);
   }
 }
 
@@ -99,6 +110,8 @@ Deno.serve(async (req) => {
   try {
     if (body.action === 'upload') {
       if (!user) return json({ error: 'Sign in first' }, 401);
+      const enough = await tooMuch(user.id, 'upload');
+      if (enough) return enough;
       const start = () =>
         mux.video.uploads.create({
           cors_origin: '*',
@@ -157,11 +170,11 @@ Deno.serve(async (req) => {
       const playback = asset.playback_ids?.find((p) => p.policy === 'signed')?.id;
       const { error } = await admin
         .from('recipes')
-        .update({ mux_asset_id: assetId, mux_playback_id: playback })
+        .update({ mux_asset_id: assetId, mux_playback_id: playback, video_ready_at: null })
         .eq('id', recipeId);
       if (error) throw error;
-      // Its followers hear once it can be watched; nobody waits for that here.
-      EdgeRuntime.waitUntil(announce(recipeId, assetId));
+      // Nobody waits here for the video to be ready.
+      EdgeRuntime.waitUntil(watch(recipeId, assetId).catch(said('watch', recipeId)));
       return json({ ok: true });
     }
 
@@ -191,12 +204,29 @@ Deno.serve(async (req) => {
       return json({ deleted });
     }
 
+    // From the database, while a posted video isn't ready. It only looks, so anyone may ask.
+    if (body.action === 'ready') {
+      const { data, error } = await admin
+        .from('recipes')
+        .select('id,mux_asset_id')
+        .is('video_ready_at', null)
+        .not('mux_asset_id', 'is', null)
+        .gt('posted_at', new Date(Date.now() - 86_400_000).toISOString())
+        .limit(20);
+      if (error) throw error;
+      for (const r of data) await ready(r.id, r.mux_asset_id).catch(said('ready', r.id));
+      return json({ ok: true });
+    }
+
     if (body.action === 'play') {
       const ids: string[] = Array.isArray(body.ids) ? body.ids.slice(0, 100) : [];
       if (!ids.length) return json({});
       const [{ data: rows }, { data: full }] = await Promise.all([
         // As the caller: what's hidden from them has no preview either.
-        asCaller.from('recipes').select('id,duration,mux_playback_id').in('id', ids),
+        asCaller
+          .from('recipes')
+          .select('id,duration,mux_playback_id,mux_asset_id,video_ready_at')
+          .in('id', ids),
         asCaller.rpc('watchable', { ids }),
       ]);
       const open = new Set((full ?? []) as string[]);
@@ -204,12 +234,13 @@ Deno.serve(async (req) => {
       for (const r of (rows ?? []) as Row[]) {
         const pid = r.mux_playback_id;
         if (!pid) continue;
+        // Your own, just posted: links that don't work yet would only show a gray box.
+        if (!r.video_ready_at && !(r.mux_asset_id && (await ready(r.id, r.mux_asset_id)))) continue;
         const poster = await mux.jwt.signPlaybackId(pid, { type: 'thumbnail', expiration: '1d' });
-        // Locked: the first seconds only, with or without an intro.
         const token = await mux.jwt.signPlaybackId(pid, {
           type: 'video',
           expiration: '6h',
-          params: open.has(r.id) ? undefined : { asset_end_time: String(previewEnd(r.duration)) },
+          params: streamParams(open.has(r.id), r.duration),
         });
         out[r.id] = {
           stream: `https://stream.mux.com/${pid}.m3u8?token=${token}`,
@@ -236,18 +267,14 @@ Deno.serve(async (req) => {
       const pid = r?.mux_playback_id;
       if (!r || !seen || !pid) return json({});
       const open = ((full ?? []) as string[]).includes(id);
-      const chapters = [...r.chapters].sort((a, b) => a.position - b.position);
       const out: Record<number, string> = {};
-      for (const [i, c] of chapters.entries()) {
-        // Locked: the intro's still only.
-        if (!open && !(r.intro && c.position === 0)) continue;
-        const middle = (c.start + (chapters[i + 1]?.start ?? r.duration)) / 2;
+      for (const [position, middle] of stillsAt(open, r)) {
         const token = await mux.jwt.signPlaybackId(pid, {
           type: 'thumbnail',
           expiration: '1d',
           params: { time: middle.toFixed(1), width: '240' },
         });
-        out[c.position] = `https://image.mux.com/${pid}/thumbnail.jpg?token=${token}`;
+        out[position] = `https://image.mux.com/${pid}/thumbnail.jpg?token=${token}`;
       }
       return json(out);
     }

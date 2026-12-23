@@ -11,12 +11,15 @@ export const useNowPlaying = create<{
   setCreator: (id: string) => void;
   /** The chapter bar is being dragged: the feed's own swipes wait. */
   scrubbing: boolean;
+  /** The video is being held: only it shows. */
+  holding: boolean;
   startAt: { recipeId: string; time: number; player?: VideoPlayer } | null;
   setStartAt: (recipeId: string, time: number, player?: VideoPlayer) => void;
 }>((set) => ({
   creatorId: null,
   setCreator: (creatorId) => set({ creatorId }),
   scrubbing: false,
+  holding: false,
   startAt: null,
   setStartAt: (recipeId, time, player) => set({ startAt: { recipeId, time, player } }),
 }));

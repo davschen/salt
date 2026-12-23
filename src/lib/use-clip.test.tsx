@@ -3,6 +3,7 @@ import type { VideoPlayer } from 'expo-video';
 
 import { useClip } from './use-clip';
 
+jest.mock('./fresh-links', () => ({ useFreshLinks: jest.fn() }));
 jest.mock('expo', () => ({ useEventListener: jest.fn() }));
 
 const cardPlayer = () =>
@@ -115,5 +116,31 @@ describe('useClip under a finger', () => {
     await act(() => result.current.scrub.start());
     await act(() => result.current.scrub.end(3));
     expect(card.play).not.toHaveBeenCalled();
+  });
+});
+
+describe('useClip on a screen that only shows the step', () => {
+  it('redraws when the step changes, not with every tick, and its clock runs on', async () => {
+    jest.useFakeTimers();
+    let draws = 0;
+    const { result } = await renderHook(() => {
+      draws++;
+      return useClip(
+        { duration: 10, hue: 0 },
+        { autoplay: true, redraw: (t) => (t < 2 ? 'step 1' : 'step 2') },
+      );
+    });
+    const play = (ticks: number) =>
+      act(async () => {
+        for (let i = 0; i < ticks; i++) jest.advanceTimersByTime(100);
+      });
+    const before = draws;
+    for (let i = 0; i < 15; i++) await play(1);
+    expect(draws).toBe(before);
+    expect(result.current.clock.get()).toBeCloseTo(1.5);
+    for (let i = 0; i < 6; i++) await play(1);
+    expect(result.current.time).toBeCloseTo(2, 0);
+    expect(draws - before).toBeLessThanOrEqual(3);
+    jest.useRealTimers();
   });
 });

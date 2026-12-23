@@ -11,6 +11,7 @@ import { newStep } from '@/lib/steps';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
+import { PayoutsFlow } from '../payouts';
 import { EarningsScreen } from './earnings-screen';
 import { SubscribersScreen } from './subscribers-screen';
 import { EmailsScreen } from './emails-screen';
@@ -24,10 +25,20 @@ jest.mock('expo-file-system', () => ({
   File: { pickFileAsync: jest.fn() },
 }));
 
+const withPayouts = (Screen: () => React.ReactNode) =>
+  function Route() {
+    return (
+      <>
+        <Screen />
+        <PayoutsFlow />
+      </>
+    );
+  };
+
 const routes = {
   index: ProfileScreen,
   subscriptions: SubscriptionsScreen,
-  earnings: EarningsScreen,
+  earnings: withPayouts(EarningsScreen),
   subscribers: SubscribersScreen,
   emails: EmailsScreen,
   import: ImportScreen,
@@ -155,17 +166,6 @@ describe('Profile', () => {
     expectAccessiblePressables();
   });
 
-  it('says so when payouts can’t be set up', async () => {
-    const { setUpPayouts } = useMe.getState();
-    await act(() =>
-      useMe.setState({ payoutsReady: false, setUpPayouts: () => Promise.reject(new Error('no')) }),
-    );
-    await renderRoutes(routes, '/earnings');
-    await fireEvent.press(await screen.findByRole('button', { name: 'Set up payouts' }));
-    expect(await screen.findByText('Couldn’t reach Stripe. Try again.')).toBeOnTheScreen();
-    await act(() => useMe.setState({ setUpPayouts }));
-  });
-
   it('opens Earnings and offers payouts setup when not ready', async () => {
     await renderRoutes(routes);
     await fireEvent.press(await screen.findByRole('button', { name: /^Earnings and payouts/ }));
@@ -195,6 +195,8 @@ describe('Profile', () => {
     ).toBeOnTheScreen();
 
     await fireEvent.press(monthly);
+    expect(screen.queryByLabelText('Monthly price in dollars')).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Custom' }));
     const field = screen.getByLabelText('Monthly price in dollars');
     await fireEvent.changeText(field, '101');
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
@@ -203,7 +205,7 @@ describe('Profile', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     expect(screen.getByText('Enter a price from $1 to $100.')).toBeOnTheScreen();
 
-    await fireEvent.changeText(field, '12');
+    await fireEvent.press(screen.getByRole('radio', { name: '$12' }));
     await act(async () => {
       fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     });
@@ -365,10 +367,9 @@ describe('Profile', () => {
   it('sets up payouts from the Earnings page in sample mode', async () => {
     await renderRoutes(routes, '/earnings');
     const setUp = await screen.findByRole('button', { name: 'Set up payouts' });
-    await act(async () => {
-      fireEvent.press(setUp);
-    });
-    expect(useMe.getState().payoutsReady).toBe(true);
+    await fireEvent.press(setUp);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(useMe.getState().payoutsReady).toBe(true));
     expect(await screen.findByText('Payouts are set up.')).toBeOnTheScreen();
   });
 

@@ -32,7 +32,7 @@ await Promise.all(
     const every = Math.ceil(inside.length / 40);
     const halves = await splitWords(
       {
-        ...{ from, at, to, cues: v.cues, ingredients: [], text: text || `${one} ${two}` },
+        ...{ from, at, to, cues: v.cues, ingredients: [], before: [], text: text || `${one} ${two}` },
         frames: inside
           .filter((_, k) => k % every === 0)
           .map(([time, path]) => ({ time, jpeg: base64(path) })),

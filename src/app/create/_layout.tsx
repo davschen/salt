@@ -10,12 +10,13 @@ export default function CreateLayout() {
       <Stack.Screen name="step" options={videoHeader} />
       <Stack.Screen
         name="preview"
-        options={({ route }) =>
-          // Over the new recipe, whose video grows into it.
-          (route.params as { over?: string } | undefined)?.over
-            ? { headerShown: false, presentation: 'transparentModal', animation: 'none' }
-            : videoHeader
-        }
+        options={({ route }) => {
+          const { over, fade } = (route.params ?? {}) as { over?: string; fade?: string };
+          // Over the new recipe, whose video grows into it; or, with less motion, a fade.
+          if (over)
+            return { headerShown: false, presentation: 'transparentModal', animation: 'none' };
+          return fade ? { ...videoHeader, animation: 'fade' } : videoHeader;
+        }}
       />
     </Stack>
   );

@@ -62,7 +62,8 @@ Everyone else is a **lead agent**: read on.
 
 ```bash
 npm ci                         # install
-npm run check                  # typecheck + lint + prettier + jest: run before every commit
+npm run check                  # typecheck + lint + prettier + database + jest: run before every commit
+npm run test:db                # migrations and supabase/tests in a local database (3 seconds)
 npx tsc --noEmit               # typecheck only
 npx jest src/features/<name>   # one feature's tests
 npm run test:e2e               # web export with sample data + Playwright visual checks (light and dark)
@@ -114,8 +115,9 @@ mutating state).
      `ci/ios-screens` (`<sha7>/light|dark/*.png`, `latest.json`). About 10 to 15 runs a month
      fit the free tiers, so use it for UI changes. Add new screens to the Maestro flow.
 4. **Wait for Expo, then report.** Never say a change is live until `eas-update` has published
-   _your_ commit: `meta.json` must show `"status": "success"` and `"commit"` equal to your pushed
-   HEAD (`git rev-parse HEAD`). `cancelled` means a newer push replaced the run; wait for that one.
+   _your_ commit: `meta.json` must show `"status": "success"` and a `"commit"` that is yours or has yours
+   in it (`git merge-base --is-ancestor <yours> <that one>`). One publish runs at a time and always
+   finishes; the newest push goes next, so with several agents pushing it can take two rounds.
    `failure`: read `update.log` on the same branch and fix it. A run takes about 3 to 6 minutes;
    do other work meanwhile instead of sleeping. Then report in a few lines: what changed, what to
    check on the phone, and say it's live in Expo Go.
@@ -179,6 +181,7 @@ Two Claude chats build at the same time. The **backend builder** follows `docs/t
 **Your task file is your standing order from the owner.** You don't need a new message for each task.
 The owner gives all feedback and preferences to a third Claude chat, the **planner**, which keeps both task
 files. They come to your chat only to answer something you asked.
+
 - Pull and read it again each time you finish a task, and start the next one.
 - When it's empty, or everything left waits for the owner or the other builder, say so in one line. Then, if
   you can schedule a message to yourself, check again in an hour, between 8 am and 10 pm Pacific, and do
@@ -189,6 +192,7 @@ files. They come to your chat only to answer something you asked.
 - **Keep the owner's board current** ("Salt builders", details in `CLAUDE.md`): when you start a task, when you
   finish one, and when something waits for the owner or no longer does. It's how the owner sees what you're
   doing, so do it before the work, not after.
+- **The owner approves things by ticking them off on the board** (2026-12-23). How to read the ticks is in `CLAUDE.md`.
 - **"Done" on the board means it's on the owner's phone.** Add it only once `eas-update` has published your commit (or
   `supabase-deploy`, for server work). Until then leave it under `now`, with the note "Going to your phone". Add a `waiting` line when
   there's something to try. (The owner, 2026-12-23: things marked done weren't in Expo yet.)
@@ -225,11 +229,11 @@ or a task DeepSeek already failed once.
    minutes as `DeepSeek: <title>` (or `DeepSeek: FAILED`; read `.oc/log.txt` on the branch).
 4. Review the diff, fix small mistakes, bring the result into your branch, run `npm run check`.
 
-## Browser-only work (Muse)
+## Browser-only work (Claude Duet)
 
 Tasks that need a website rather than code (store consoles, dashboards, account settings) go to
-the owner's browser agent, Muse. Give the owner a ready-to-paste instruction in a code block,
-labelled "Muse task", saying exactly what to do and what to report back. For keys, passwords or
+the owner's browser agent, Claude Duet. Give the owner a ready-to-paste instruction in a code block,
+labelled "Duet task", saying exactly what to do and what to report back. For keys, passwords or
 payments, remind the owner they can do it themselves and never ask for the values.
 
 ## Design process
@@ -304,7 +308,7 @@ payments, remind the owner they can do it themselves and never ask for the value
   `SUPABASE_DB_PASSWORD`, added by the owner. With the Supabase CLI and a token you can also run
   `supabase db push` / `supabase functions deploy` yourself.
 - Function secrets (set by the owner in Supabase, never in code): `STRIPE_SECRET_KEY`,
-  `STRIPE_WEBHOOK_SECRET`, `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_SIGNING_KEY_ID`,
+  `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY`, `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_SIGNING_KEY_ID`,
   `MUX_SIGNING_KEY_PRIVATE`, `DEEPSEEK_API_KEY` (recipes, splitting, timing), `ASSEMBLYAI_API_KEY` (writes out a video's sound). GitHub secrets: `EXPO_TOKEN`, `DEEPSEEK_API_KEY`, the Supabase ones.
 - Demo content comes from `src/data/sample.ts` via `scripts/seed-sql.ts`; remove before launch
   with `delete from public.profiles where demo;`.
