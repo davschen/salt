@@ -1,12 +1,25 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Lock, LockOpen } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dateOf, linkedUntil, useCreator, useCreatorRecipes, useMe } from '@/data';
 import { useFollow } from '@/lib/follow-flow';
+import { loadMore, nearEnd } from '@/lib/more';
+import { barItem } from '@/lib/native-header';
+import { BlockedNote, safetyItems } from '@/lib/safety-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { Avatar, Badge, Button, Divider, MediaTile, Skeleton, SkeletonGrid, Text } from '@/ui';
+import {
+  Avatar,
+  Badge,
+  Button,
+  Divider,
+  MediaTile,
+  Menu,
+  Skeleton,
+  SkeletonGrid,
+  Text,
+} from '@/ui';
 
 /**
  * Creator page: their header and follow/subscribe actions over a two-column grid of their
@@ -29,8 +42,12 @@ export function CreatorScreen({
   const follow = useFollow();
   const me = useMe();
   const { data: creator } = useCreator(id);
-  const { data: loaded } = useCreatorRecipes(id);
+  const posted = useCreatorRecipes(id);
+  const { data: loaded, total } = posted;
   const recipes = loaded ?? [];
+
+  const blocked = me.blocked.find((b) => b.id === id);
+  if (blocked) return <BlockedNote name={blocked.name} />;
 
   if (!creator) {
     return (
@@ -58,10 +75,20 @@ export function CreatorScreen({
   // A paying Substack fan the creator imported: free here until the bridge ends.
   const bridge = subscribed ? null : linkedUntil(me, id);
 
+  const options = (
+    <Menu
+      variant="plain"
+      label={`Options for ${creator.name}`}
+      items={safetyItems({ kind: 'person', id, who: creator }, guard)}
+    />
+  );
   return (
     <ScrollView
       className="bg-background"
+      onScroll={nearEnd(loadMore(posted))}
+      scrollEventThrottle={100}
       contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+      {id === me.id ? null : <Stack.Screen options={barItem('Right', options)} />}
       {/* Centred, on two spacing values: 20 between groups (avatar, who they are, actions,
           and below), 8 inside a group (name, bio, counts). */}
       <View className="items-center gap-5 px-5 pb-5" style={{ paddingTop: top }}>
@@ -76,7 +103,7 @@ export function CreatorScreen({
             </Text>
           ) : null}
           <Text variant="caption" tone="subtle" className="text-center">
-            {`${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'} · ${creator.subscribers} subscribers`}
+            {`${total} ${total === 1 ? 'recipe' : 'recipes'} · ${creator.subscribers} subscribers`}
           </Text>
         </View>
 
@@ -116,7 +143,7 @@ export function CreatorScreen({
                   variant={following ? 'primary' : 'secondary'}
                   onPress={guard(() => follow(id))}
                 />
-                {recipes.some((r) => r.access === 'paid') ? (
+                {creator.hasPaid ? (
                   <Button
                     size="sm"
                     label={`Subscribe · $${creator.price}/month`}

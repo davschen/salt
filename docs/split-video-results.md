@@ -165,3 +165,22 @@ names what's in the pot, and its steps can be counted in several ways. The test 
 - Most of what still starts inside a sentence is pasta, where 28 seconds are one sentence.
 - The number of steps in silent videos got a little worse. That's next, in "Faster, where quality holds".
 - Three talking videos are few, and the rules were tuned on them. The eight new demos are the real check.
+
+## Two transcripts, then steps (2026-12-23)
+
+What's heard (`hear`) and what's seen (`look`: the words on screen and what the hands do, from pictures 850 on the long side)
+go to one question with the small pictures and the pasted recipe. The second look is gone, and so are the limits that
+squeezed short videos. 14 videos, only 2 rounds (the owner: a quick look is enough).
+
+| | Cuts within 2 s | Steps within one |
+|---|---|---|
+| Talking, no paste | 22 of 24 | 5 of 6 |
+| Talking, pasted | 24 of 24 | 6 of 6 |
+| Silent, no paste | 87 of 104 (84%, was 77%) | 17 of 22 |
+| Silent, pasted | 94 of 104 | 21 of 22 |
+
+- Asking for a step for each stage "the cook would sum the recipe up in" matters: asked for the stages and their shots
+  instead, it found 92% of the cuts and three to nine steps too many.
+- Five silent videos (`scripts/split/silent.json`), read by eye: with overlays every amount, time and temperature comes through
+  ("Bake 15 minutes, until the internal temperature is 145 °F"). Without, foods are named well, sauces less so.
+- The first step comes 1.7 s after everything's read (4 s before), and a part of 15 seconds takes about 3 s to look at.

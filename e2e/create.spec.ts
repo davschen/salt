@@ -184,10 +184,12 @@ test('create: closing saves a draft, shown in Profile', async ({ page }, info) =
 
 test('edit: a posted recipe on the same screen', async ({ page }, info) => {
   const errors = await pick(page);
+  // The sample already has one called what Salt calls this.
+  await page.getByLabel('Title').fill('My keema curry');
   await page.getByRole('button', { name: 'Publish' }).click();
   await page.getByRole('button', { name: 'Use them' }).click();
   await expect(page.getByText('Uploading…')).toBeHidden({ timeout: 20_000 });
-  await page.getByText('No-water keema curry').first().click();
+  await page.getByText('My keema curry').first().click();
   // Home has a ⋯ too, until the player has covered it.
   await expect(page.getByRole('slider', { name: 'Chapters' })).toBeVisible();
   await page.waitForTimeout(500);

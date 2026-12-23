@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
-import { useCreator, useCreatorRecipes, useMe } from '@/data';
+import { useCreator, useMe } from '@/data';
 import { useFollowFlow } from '@/lib/follow-flow';
 import { Avatar, Button, Sheet, Text } from '@/ui';
 
@@ -16,9 +16,8 @@ export function FollowFlow() {
   const router = useRouter();
   const subscribed = useMe((m) => m.subscriptions.includes(id));
   const { data: creator } = useCreator(id);
-  const { data: recipes } = useCreatorRecipes(id);
   // Nothing paid means nothing to offer: the follow alone is enough.
-  const offer = Boolean(creator && !subscribed && recipes?.some((r) => r.access === 'paid'));
+  const offer = Boolean(creator && !subscribed && creator.hasPaid);
 
   return (
     <Sheet open={creatorId !== null && offer} onClose={close} label="Subscribe">

@@ -234,9 +234,11 @@ function Overview({ edit }: { edit?: string }) {
           ? `Describe ${blank.name} first`
           : unit
             ? `Pick a unit for ${unit.name}`
-            : paid && !me.payoutsReady
-              ? 'Set up payouts first'
-              : '';
+            : me.suspended && !edit
+              ? 'Your account is suspended'
+              : paid && !me.payoutsReady
+                ? 'Set up payouts first'
+                : '';
   const guesses = parts.flatMap((p) => stepOf(p).ingredients).filter((l) => l.guess).length;
 
   /** Scrolls so that a field that opened rests a little below the bar at the top. */

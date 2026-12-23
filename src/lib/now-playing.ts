@@ -9,11 +9,14 @@ import { create } from 'zustand';
 export const useNowPlaying = create<{
   creatorId: string | null;
   setCreator: (id: string) => void;
+  /** The chapter bar is being dragged: the feed's own swipes wait. */
+  scrubbing: boolean;
   startAt: { recipeId: string; time: number; player?: VideoPlayer } | null;
   setStartAt: (recipeId: string, time: number, player?: VideoPlayer) => void;
 }>((set) => ({
   creatorId: null,
   setCreator: (creatorId) => set({ creatorId }),
+  scrubbing: false,
   startAt: null,
   setStartAt: (recipeId, time, player) => set({ startAt: { recipeId, time, player } }),
 }));

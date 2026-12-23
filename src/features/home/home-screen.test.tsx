@@ -209,6 +209,15 @@ describe('Home functionality', () => {
     await waitFor(() => expect(screen).toHavePathname('/gallery'));
   });
 
+  it('gets more recipes as you near the end, and ends only after the last', async () => {
+    for (let i = 0; i < 30; i++) addRecipe({ id: `more-${i}`, title: `More ${i}`, pick: false });
+    await renderRoutes(routes);
+    const head = await screen.findByText('Salt picks');
+    expect(screen.queryByText('Make the next one')).toBeNull();
+    await fireEvent(head, 'endReached');
+    expect(await screen.findByText('Make the next one')).toBeOnTheScreen();
+  });
+
   it('opens the gallery from the Make the next one block', async () => {
     await renderHome();
 

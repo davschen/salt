@@ -1,6 +1,6 @@
 import { useEventListener } from 'expo';
 import { useVideoPlayer, type VideoPlayer } from 'expo-video';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /** A video to play: a real file or URL, or (no uri) a sample stand-in on a simulated clock. */
 export type Clip = {
@@ -21,7 +21,14 @@ export type ClipPlayback = {
   play: () => void;
   pause: () => void;
   seek: (t: number) => void;
-  /** Move the playhead by a number of seconds (scrubbing). */
+  /**
+   * Following a finger: paused meanwhile, roughly at first and exactly at the end, where it plays
+   * on if it was playing. In a clip with a range it stays inside.
+   */
+  scrub: { start: () => void; to: (t: number) => void; end: (t: number) => void };
+  /** A finger is moving it. */
+  scrubbing: boolean;
+  /** Move the playhead by a number of seconds. */
   seekBy: (delta: number) => void;
   /** Times the range has played through and started over since it was set (cook mode). */
   loops: number;
@@ -56,6 +63,11 @@ type PlayerSettings = Pick<VideoPlayer, 'muted' | 'loop' | 'timeUpdateEventInter
 function seekTo(player: VideoPlayer, t: number) {
   player.currentTime = t;
 }
+
+/** While a finger moves it: near enough, soon. */
+const ROUGH = { toleranceBefore: 0.2, toleranceAfter: 0.2 };
+const EXACT = { toleranceBefore: 0, toleranceAfter: 0 };
+const FOLLOWING = { scrubbingModeEnabled: true };
 
 /** Applies settings to a player and returns the ones it had. */
 function settings(player: VideoPlayer, next: Partial<PlayerSettings>): PlayerSettings {
@@ -112,10 +124,12 @@ export function useClip(
     setTime(from);
     setLoops(0);
   }
-  // A range started over: the time jumped from its end back to its start.
+  const [scrubbing, setScrubbing] = useState(false);
+  const wasPlaying = useRef(false);
+  // A range started over: the time jumped from its end back to its start by itself.
   const [lastTime, setLastTime] = useState(time);
   if (time !== lastTime) {
-    if (ranged && time <= from + 0.05 && lastTime >= to - 0.5) setLoops((n) => n + 1);
+    if (ranged && !scrubbing && time <= from + 0.05 && lastTime >= to - 0.5) setLoops((n) => n + 1);
     setLastTime(time);
   }
   useEffect(() => {
@@ -126,7 +140,8 @@ export function useClip(
   }, [from, real, ranged, player]);
 
   useEventListener(player, 'timeUpdate', (e) => {
-    if (!real) return;
+    // Under a finger the time is the finger's.
+    if (!real || scrubbing) return;
     if (ranged && e.currentTime >= to - 0.08) {
       seekTo(player, from);
       setTime(from);
@@ -186,6 +201,24 @@ export function useClip(
     else setPlaying(true);
     setEnded(false);
   };
+  // Never quite the end, where the video stops or its step starts over.
+  const inside = (t: number) => Math.max(from, Math.min(t, to - 0.15));
+  const scrub = {
+    start: () => {
+      wasPlaying.current = playing;
+      setScrubbing(true);
+      pause();
+      // The player goes to the latest place asked for once it has reached the one before.
+      if (real) Object.assign(player, { seekTolerance: ROUGH, scrubbingModeOptions: FOLLOWING });
+    },
+    to: (t: number) => seek(inside(t)),
+    end: (t: number) => {
+      if (real) Object.assign(player, { seekTolerance: EXACT, scrubbingModeOptions: {} });
+      seek(inside(t));
+      setScrubbing(false);
+      if (wasPlaying.current) play();
+    },
+  };
   const toggle = () => {
     if (real) {
       if (player.playing) player.pause();
@@ -210,6 +243,8 @@ export function useClip(
     pause,
     seek,
     seekBy,
+    scrub,
+    scrubbing,
     loops,
     ended,
   };

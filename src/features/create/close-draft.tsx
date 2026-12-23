@@ -1,25 +1,13 @@
 import { useFocusEffect, useRouter, type NativeStackNavigationOptions } from 'expo-router';
 import { X } from 'lucide-react-native';
-import { useCallback, type ReactElement } from 'react';
-import { BackHandler, Keyboard, Platform } from 'react-native';
+import { useCallback } from 'react';
+import { BackHandler, Keyboard } from 'react-native';
 
 import { useMe } from '@/data';
+import { barItem } from '@/lib/native-header';
 import { IconButton, toast } from '@/ui';
 
 import { closeDraft } from './draft-store';
-
-/**
- * A header button of our own, 44 tall like the system's. iOS puts them on a glass of its own (a
- * light ring round Next, and light under a light ✕), so that's turned off: the ✕ is dark on ours.
- */
-export const barItem = (side: 'Left' | 'Right', element: ReactElement) =>
-  Platform.OS === 'ios'
-    ? {
-        [`unstable_header${side}Items`]: () => [
-          { type: 'custom', element, hidesSharedBackground: true },
-        ],
-      }
-    : { [`header${side}`]: () => element };
 
 /**
  * Leaving a new recipe before it's published is only ever the ✕: no swipe (the stack's options),

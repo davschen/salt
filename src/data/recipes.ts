@@ -7,6 +7,7 @@ import {
   SAMPLE_SUBSCRIBERS,
 } from './sample';
 import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
+import type { Seen } from '../../supabase/functions/_shared/look';
 import type { Placed, Placing } from '../../supabase/functions/_shared/place';
 import type { Half, Halves } from '../../supabase/functions/_shared/rework';
 import type { SplitLine, Video } from '../../supabase/functions/_shared/split-stream';
@@ -89,7 +90,8 @@ export async function getCreator(id: string): Promise<Creator> {
   const creator = id === ME.id ? ME : SAMPLE_CREATORS.find((c) => c.id === id);
   if (!creator || hidden(id)) throw missing('creator', id);
   // A copy, like a server answer: changes to the sample (setSettings) then show as new data.
-  return { ...creator };
+  const hasPaid = visible().some((r) => r.creator.id === id && r.access === 'paid');
+  return { ...creator, hasPaid };
 }
 
 /** `total`: how many they've posted, on every page. */
@@ -365,11 +367,24 @@ export async function attachVideo(_recipeId: string, _uploadId: string) {
   await delay();
 }
 
+/** Where else a step's times can come from: your recipe, what's said and what's seen. */
+export type TimingNotes = {
+  recipe: string;
+  /** Where each step starts, to tell which of it is about which. */
+  starts: number[];
+  cues: Cue[];
+  seen: Seen[];
+};
+
 /**
  * Sample only: a stand-in for the server's reading, enough for "every 45 minutes, 4 times" and
  * "for 10 minutes".
  */
-export async function readTiming(_title: string, texts: string[]): Promise<(Timing | null)[]> {
+export async function readTiming(
+  _title: string,
+  texts: string[],
+  _notes: TimingNotes,
+): Promise<(Timing | null)[]> {
   await delay();
   return texts.map((text, i) => {
     const found = text.match(/(every|for) (\d+) (min|hour)/i);
@@ -458,7 +473,7 @@ const SAMPLE_SPLIT: Written[] = [
  * line at a time.
  */
 export async function splitVideo(
-  { length, title, written, leftover }: Video,
+  { length, title, recipe }: Video,
   onLine: (line: SplitLine) => void,
   signal: AbortSignal,
 ): Promise<void> {
@@ -467,7 +482,17 @@ export async function splitVideo(
     if (signal.aborted) throw new Error('Stopped');
     onLine(line);
   };
-  const steps = written.length ? written : SAMPLE_SPLIT;
+  // What you wrote, but for its title and its list.
+  const wrote = (recipe?.text ?? '').split('\n').flatMap((l) => l.trim() || []);
+  const own = wrote.filter((l) => !/^\d/.test(l)).slice(1);
+  const bare = own.map((text) => ({ text, ingredients: [] }));
+  const { ingredients = [] } = recipe ?? {};
+  const placed = await placeIngredients({
+    ...{ recipe: recipe?.text ?? '', ingredients, steps: bare, seen: [], cues: [] },
+  });
+  const steps = own.length
+    ? bare.map((s, i) => ({ ...s, ingredients: placed.steps[i] ?? [] }))
+    : SAMPLE_SPLIT;
   const part = length / (steps.length + 1);
   if (!title)
     await say({
@@ -478,9 +503,9 @@ export async function splitVideo(
     await say({
       ...{ type: 'step', index, text: step.text },
       ...{ start: part * (index + 1), sure: index !== 1 },
-      ingredients: leftover.length && !written.length ? [] : step.ingredients,
+      ingredients: step.ingredients,
     });
-  await say({ type: 'done', leftover, cuts: [] });
+  await say({ type: 'done', leftover: own.length ? placed.leftover : [], cuts: [] });
 }
 
 /** Sample only: joined with "then". */
@@ -517,6 +542,11 @@ export async function placeIngredients({ ingredients, steps }: Placing): Promise
     else placed.steps[at]?.push(i);
   }
   return placed;
+}
+
+/** Sample only: nothing is seen. */
+export async function lookAt(_frames: { time: number; jpeg: string }[]): Promise<Seen[]> {
+  return [];
 }
 
 /** Sample only: nothing is said. */

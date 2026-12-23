@@ -86,6 +86,7 @@ export function splitStep(id: string, at: number, to: number): () => void {
     const halves = await splitWords({
       ...{ frames, from: one.start, at, to, text: one.text },
       cues: cues.filter((c) => c.end > one.start && c.start < to),
+      seen: useDraft.getState().looked.filter((s) => s.at >= one.start - 0.05 && s.at < to),
       ingredients: one.ingredients,
     });
     if (!halves) return;

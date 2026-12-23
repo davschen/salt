@@ -80,23 +80,15 @@ export function StepScreen() {
             ),
           }}
         />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Play or pause"
-          onPress={clip.toggle}
-          style={{ flex: 1, marginTop: insets.top + HEADER }}>
-          <View className="mx-5 flex-1 overflow-hidden rounded-lg">
+        <View className="mx-5 flex-1" style={{ marginTop: insets.top + HEADER }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Play or pause"
+            onPress={clip.toggle}
+            className="flex-1 overflow-hidden rounded-lg">
             <Video player={clip.player} />
             <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
-              <PlayBadge visible={!clip.playing && !held} />
-            </View>
-            {/* Every step, this one filling as it plays: as in cook mode. */}
-            <View pointerEvents="none" className="absolute inset-x-3 bottom-2">
-              <ChapterBar
-                spans={list.map((c) => c.end - c.start)}
-                current={index}
-                progress={Math.max(0, (clip.time - part.start) / (part.end - part.start))}
-              />
+              <PlayBadge visible={!clip.playing && !held && !clip.scrubbing} />
             </View>
             {held ? (
               <View className="absolute inset-x-0 bottom-10 items-center">
@@ -107,8 +99,30 @@ export function StepScreen() {
                 </View>
               </View>
             ) : null}
+          </Pressable>
+          {/* Every step, this one filling as it plays: as in cook mode. Dragging it looks around in
+              the step; the strip below is for where it starts. */}
+          <View
+            pointerEvents={doing === 'watching' ? 'box-none' : 'none'}
+            className="absolute inset-x-3 bottom-0 h-11 justify-end pb-2">
+            <ChapterBar
+              spans={list.map((c) => c.end - c.start)}
+              current={index}
+              progress={Math.max(0, (clip.time - part.start) / (part.end - part.start))}
+              scrub={
+                doing === 'watching'
+                  ? {
+                      within: true,
+                      onStart: clip.scrub.start,
+                      onMove: clip.scrub.to,
+                      onEnd: clip.scrub.end,
+                      label: (t) => timecode(t - part.start),
+                    }
+                  : undefined
+              }
+            />
           </View>
-        </Pressable>
+        </View>
         <View className="gap-4 pt-4" style={{ paddingBottom: insets.bottom + 16 }}>
           {doing === 'watching' ? (
             <View className="gap-4 px-5">

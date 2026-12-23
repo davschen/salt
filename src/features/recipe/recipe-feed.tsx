@@ -3,8 +3,10 @@ import { useEffect, useState } from 'react';
 import { Animated, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
-import { useFeed, usePrefetchCreator, useRecipe, type Recipe } from '@/data';
+import { useFeed, useMe, usePrefetchCreator, useRecipe, type Recipe } from '@/data';
+import { loadMore } from '@/lib/more';
 import { useNowPlaying } from '@/lib/now-playing';
+import { BlockedNote } from '@/lib/safety-flow';
 import { OnVideo } from '@/ui';
 
 import { FeedPager } from './feed-pager';
@@ -26,11 +28,15 @@ export function sidewaysSwipe(translationX: number, velocityX: number): 'back' |
 export function RecipeFeed() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: recipe } = useRecipe(id);
-  const { data: feed } = useFeed();
+  const home = useFeed();
+  const { data: feed } = home;
   const router = useRouter();
   const setCreator = useNowPlaying((s) => s.setCreator);
   const creatorId = useNowPlaying((s) => s.creatorId);
   const prefetchCreator = usePrefetchCreator();
+  // Dragging the chapter bar: every other swipe waits.
+  const scrubbing = useNowPlaying((s) => s.scrubbing);
+  const blocked = useMe((m) => m.blocked);
   const [index, setIndex] = useState(0);
   // Opened from a Home card, iOS's zoom adds its own swipe-to-close, which took every swipe
   // down, even the one meant for the previous video. iOS reads its limits only as the screen
@@ -56,6 +62,13 @@ export function RecipeFeed() {
     );
   }
 
+  if (blocked.some((b) => b.id === recipe.creator.id))
+    return (
+      <OnVideo>
+        <BlockedNote name={recipe.creator.name} />
+      </OnVideo>
+    );
+
   const all = feed ? [...feed.picks, ...feed.latest] : [];
   const at = all.findIndex((r) => r.id === recipe.id);
   // From the feed: carry on from this recipe. From elsewhere (the calendar, a creator): it, then the feed.
@@ -72,6 +85,7 @@ export function RecipeFeed() {
   };
   const sideways = Gesture.Pan()
     .runOnJS(true)
+    .enabled(!scrubbing)
     .hitSlop({ left: -28 })
     .activeOffsetX([-20, 20])
     .failOffsetY([-15, 15])
@@ -98,7 +112,7 @@ export function RecipeFeed() {
   // then goes back (into its card, when opened from Home) or springs back if let go early.
   const down = Gesture.Pan()
     .runOnJS(true)
-    .enabled(index === 0)
+    .enabled(index === 0 && !scrubbing)
     .hitSlop({ left: -28 })
     .activeOffsetY(20)
     .failOffsetY(-10)
@@ -152,8 +166,10 @@ export function RecipeFeed() {
         <Animated.View style={dragged}>
           <OnVideo>
             <FeedPager
+              still={scrubbing}
               onPage={(i) => {
                 setIndex(i);
+                if (i > list.length - 5) loadMore(home)();
                 const creator = list[i]?.creator.id;
                 if (creator) {
                   setCreator(creator);

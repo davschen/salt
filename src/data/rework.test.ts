@@ -15,6 +15,7 @@ describe('splitting', () => {
   const step = {
     ...{ frames: [{ time: 1, jpeg: 'x' }], from: 0, at: 5, to: 10, text: 'Mix and fry.' },
     cues: [{ start: 6, end: 8, text: 'Fry in 2 tablespoons of oil.' }],
+    seen: [],
     ingredients: ['eggs', 'salt', 'pepper'].map((name) => ({ qty: null, unit: '', name })),
   };
 

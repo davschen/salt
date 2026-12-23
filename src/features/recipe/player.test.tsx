@@ -85,6 +85,26 @@ describe('Recipe functionality', () => {
     expect(await screen.findByText('Intro')).toBeOnTheScreen();
   });
 
+  it('moves by a step with a screen reader', async () => {
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    const bar = await screen.findByRole('adjustable', { name: 'Chapters' });
+    expect(bar).toHaveAccessibilityValue({ text: 'Intro · 0:00' });
+    const swipe = (actionName: string) =>
+      fireEvent(bar, 'accessibilityAction', { nativeEvent: { actionName } });
+    await swipe('increment');
+    expect(await screen.findByText('Step 1')).toBeOnTheScreen();
+    await swipe('decrement');
+    expect(await screen.findByText('Intro')).toBeOnTheScreen();
+  });
+
+  it('asks to subscribe when moved past the end of the preview', async () => {
+    await renderRoutes(routes, '/recipe/r-chicken');
+    const bar = await screen.findByRole('adjustable', { name: 'Chapters' });
+    for (let i = 0; i < 6 && screen.queryByText('Subscribe for more') === null; i++)
+      await fireEvent(bar, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+    expect(await screen.findByText('Subscribe for more')).toBeOnTheScreen();
+  });
+
   it('shows the like, comments and calendar rail and toggles them', async () => {
     await renderRoutes(routes, '/recipe/r-gnocchi');
     const like = await screen.findByRole('button', { name: 'Like' });
@@ -303,7 +323,7 @@ describe('Deleting your comment', () => {
     alert.mockRestore();
   });
 
-  it('shows no ⋯ on other people’s comments', async () => {
+  it('offers no Delete on other people’s comments', async () => {
     await act(() => useMe.setState({ subscriptions: ['c-maria'] }));
     await renderRoutes(routes, '/recipe/r-chicken');
     await screen.findByText('Crispy fried chicken cutlet');
@@ -331,10 +351,12 @@ describe('Step text', () => {
 describe('Your own recipe', () => {
   const asTheo = () => act(() => useMe.setState({ id: 'c-theo' }));
 
-  it('shows the options button only to the recipe’s creator', async () => {
+  it('offers to edit and delete only to the recipe’s creator', async () => {
     await renderRoutes(routes, '/recipe/r-gnocchi');
-    await screen.findByText('Pork belly egg biscuit');
-    expect(screen.queryByRole('button', { name: 'Recipe options' })).toBeNull();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Recipe options' }));
+    expect(screen.getByRole('menuitem', { name: 'Report this recipe' })).toBeOnTheScreen();
+    expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Delete recipe' })).toBeNull();
   });
 
   it('opens on the new-recipe screen from Edit', async () => {

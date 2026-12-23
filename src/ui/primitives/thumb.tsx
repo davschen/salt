@@ -11,11 +11,14 @@ import { Placeholder } from './placeholder';
 export function Thumb({
   poster,
   cacheKey,
+  keep = true,
   iconSize,
 }: {
   poster?: string;
   /** What tells this still from others at the same address (stills of one video by time). */
   cacheKey?: string;
+  /** On the phone, to show at once next time. Not for pictures that only live while you edit. */
+  keep?: boolean;
   /** The placeholder's. */
   iconSize?: IconSize;
 }) {
@@ -27,7 +30,7 @@ export function Thumb({
           source={{ uri: poster, cacheKey: cacheKey ?? poster.split('?')[0] }}
           style={{ position: 'absolute', inset: 0 }}
           contentFit="cover"
-          cachePolicy="disk"
+          cachePolicy={keep ? 'disk' : 'memory'}
           transition={150}
           accessible={false}
         />

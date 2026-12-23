@@ -1,3 +1,4 @@
+import type { Seen } from '../../supabase/functions/_shared/look';
 import type { Cue } from '../../supabase/functions/_shared/split-video';
 
 /** Shared data types. When Supabase arrives, these describe its rows as the app sees them. */
@@ -21,6 +22,8 @@ export type Creator = {
   /** Default for "Email this to my subscribers" when publishing; on when missing. */
   emailOnPublish?: boolean;
   feeUntil?: string | null;
+  /** Has posted something paid, so there's something to subscribe to. Known on their own page. */
+  hasPaid?: boolean;
 };
 
 /** A recipe's video: a real file or URL, or (no uri) a sample stand-in tinted by hue. */
@@ -157,4 +160,4 @@ export type Subscriber = {
   source: 'salt' | 'substack';
 };
 
-export type { Cue };
+export type { Cue, Seen };

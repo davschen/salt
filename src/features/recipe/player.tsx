@@ -18,8 +18,9 @@ import {
   useMe,
   type Recipe,
 } from '@/data';
-import { chapterAt, chapters } from '@/lib/chapters';
+import { chapterAt, chapters, timecode } from '@/lib/chapters';
 import { useNowPlaying } from '@/lib/now-playing';
+import { safetyItems } from '@/lib/safety-flow';
 import { useClip } from '@/lib/use-clip';
 import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
@@ -80,7 +81,6 @@ export function Player({
   const [sheet, setSheet] = useState<'comments' | null>(null);
   const remove = useDeleteRecipe();
   const mine = Boolean(me.id) && recipe.creator.id === me.id;
-  const [barWidth, setBarWidth] = useState(1);
   const { width } = useWindowDimensions();
   const [fullStep, setFullStep] = useState(false);
   const [hearts, setHearts] = useState(0);
@@ -142,6 +142,14 @@ export function Player({
         },
       ],
     );
+  // Under a finger on the chapter bar, which no other swipe may take over.
+  const hold = (scrubbing: boolean) => useNowPlaying.setState({ scrubbing });
+  useEffect(() => () => useNowPlaying.setState({ scrubbing: false }), []);
+  const letGo = (t: number) => {
+    hold(false);
+    clip.scrub.end(t);
+  };
+  const past = (t: number) => locked && t >= paidFrom - 0.3;
   const seek = (t: number) => {
     clip.seek(locked ? Math.min(t, paidFrom - 0.1) : t);
     setSheet(null);
@@ -206,7 +214,7 @@ export function Player({
             />
           </Pressable>
           <View pointerEvents="none" className="absolute inset-x-0 top-[34%] items-center">
-            <PlayBadge visible={!clip.playing && !gated} />
+            <PlayBadge visible={!clip.playing && !gated && !clip.scrubbing} />
           </View>
           <LinearGradient
             pointerEvents="none"
@@ -300,6 +308,11 @@ export function Player({
                         />
                       )}
                     </View>
+                    {recipe.takenDown === undefined ? null : (
+                      <Text variant="label">
+                        {`Salt took this down${recipe.takenDown ? `: ${recipe.takenDown}` : ''}. Only you see it.`}
+                      </Text>
+                    )}
                     {recipe.credit ? <Credit>{recipe.credit}</Credit> : null}
                   </View>
                   <View className="gap-4" pointerEvents={preview ? 'none' : 'auto'}>
@@ -370,25 +383,41 @@ export function Player({
                           },
                         ]}
                       />
-                    ) : null}
+                    ) : preview ? null : (
+                      // Someone else's: report it, or block them.
+                      <Menu
+                        variant="rail"
+                        label="Recipe options"
+                        items={safetyItems(
+                          { kind: 'recipe', id: recipe.id, who: recipe.creator },
+                          guard,
+                        )}
+                      />
+                    )}
                   </View>
                 </View>
 
-                <Pressable
-                  accessibilityRole="adjustable"
-                  accessibilityLabel="Chapters"
-                  onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
-                  onPress={(e) => seek((e.nativeEvent.locationX / barWidth) * clip.duration)}>
-                  <ChapterBar
-                    spans={part ? parts.map((p) => p.end - p.start) : [clip.duration]}
-                    current={current}
-                    progress={
-                      part
-                        ? (clip.time - part.start) / Math.max(0.1, part.end - part.start)
-                        : clip.time / clip.duration
-                    }
-                  />
-                </Pressable>
+                <ChapterBar
+                  spans={part ? parts.map((p) => p.end - p.start) : [clip.duration]}
+                  current={current}
+                  progress={
+                    part
+                      ? (clip.time - part.start) / Math.max(0.1, part.end - part.start)
+                      : clip.time / clip.duration
+                  }
+                  scrub={{
+                    room: 'below',
+                    onStart: () => {
+                      hold(true);
+                      clip.scrub.start();
+                    },
+                    // Past the end of the preview is the same as reaching it.
+                    onMove: (t) => (past(t) ? letGo(paidFrom - 0.1) : clip.scrub.to(t)),
+                    onEnd: (t) => letGo(past(t) ? paidFrom - 0.1 : t),
+                    label: (t) =>
+                      [parts[chapterAt(parts, t)]?.name, timecode(t)].filter(Boolean).join(' · '),
+                  }}
+                />
               </View>
             </>
           )}

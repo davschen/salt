@@ -5,7 +5,7 @@ import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import { FUNCTIONS, db, must, myId, KEY } from './backend';
 import { errorText, logEvent } from './log';
 import { useMe } from './me';
-import type { NewRecipe, SavedRecipe, Storyboard } from './recipes';
+import type { NewRecipe, SavedRecipe, Storyboard, TimingNotes } from './recipes';
 import { sortCooks } from './recipes';
 import type {
   Chapter,
@@ -24,6 +24,7 @@ import type {
   Reported,
   Settle,
 } from './types';
+import type { Seen } from '../../supabase/functions/_shared/look';
 import type { Placed, Placing } from '../../supabase/functions/_shared/place';
 import type { Half, Halves } from '../../supabase/functions/_shared/rework';
 import type { SplitLine, Video } from '../../supabase/functions/_shared/split-stream';
@@ -196,9 +197,13 @@ export async function getRecipes(ids: string[]): Promise<Recipe[]> {
 }
 
 export async function getCreator(id: string): Promise<Creator> {
-  const row = must(await db().from('profiles').select(PROFILE).eq('id', id).maybeSingle());
+  const [profile, paid] = await Promise.all([
+    db().from('profiles').select(PROFILE).eq('id', id).maybeSingle(),
+    db().from('recipes').select('id').eq('creator_id', id).eq('access', 'paid').limit(1),
+  ]);
+  const row = must(profile);
   if (!row) throw new Error(`No creator with id ${id}`);
-  return toCreator(row as ProfileRow);
+  return { ...toCreator(row as ProfileRow), hasPaid: Boolean(must(paid).length) };
 }
 
 export async function getCreatorRecipes(
@@ -282,9 +287,15 @@ export async function importSubstack(csv: string): Promise<ImportResult> {
 }
 
 /** Each step's timing, read from the captions; nulls when it can't be. Never throws. */
-export async function readTiming(title: string, texts: string[]): Promise<(Timing | null)[]> {
+export async function readTiming(
+  title: string,
+  texts: string[],
+  notes: TimingNotes,
+): Promise<(Timing | null)[]> {
   const { data, error } = await db()
-    .functions.invoke<{ timing: (Timing | null)[] }>('timing', { body: { title, chapters: texts } })
+    .functions.invoke<{ timing: (Timing | null)[] }>('timing', {
+      body: { title, chapters: texts, notes },
+    })
     .catch((e: unknown) => ({ data: null, error: e }));
   // Publishing goes on without it, so nobody would notice otherwise.
   if (error) logEvent('error', 'timing', errorText(error));
@@ -331,7 +342,16 @@ async function stream<Line>(
 export const readRecipe = (text: string, onLine: (line: RecipeLine) => void, signal: AbortSignal) =>
   stream('read-recipe', { text }, onLine, signal);
 
-/** Splits a video into steps from small frames of it and what's said. */
+/** What a part of the video shows: the words on screen, and what the hands do. */
+export async function lookAt(frames: { time: number; jpeg: string }[]): Promise<Seen[]> {
+  const { data, error } = await db().functions.invoke<{ seen: Seen[] }>('look', {
+    ...{ body: { frames }, timeout: 60_000 },
+  });
+  if (error) throw error;
+  return data!.seen;
+}
+
+/** Splits a video into steps from small frames of it, what's said, what's seen and your recipe. */
 export const splitVideo = (video: Video, onLine: (line: SplitLine) => void, signal: AbortSignal) =>
   stream('split-video', video, onLine, signal);
 

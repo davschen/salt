@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, SectionList, useWindowDimensions, View } from 'react-native';
 
 import { jumped, useFeed, usePendingUploads, type Recipe } from '@/data';
+import { loadMore } from '@/lib/more';
 import { goToGallery } from '@/lib/tab-motion';
 import { Skeleton } from '@/ui';
 
@@ -27,7 +28,8 @@ const VISIBLE = { itemVisiblePercentThreshold: 50 };
 
 export function HomeScreen() {
   const router = useRouter();
-  const { data } = useFeed();
+  const feed = useFeed();
+  const { data } = feed;
   const [muted, setMuted] = useState(true);
   const [cooksFor, setCooksFor] = useState<Recipe | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -159,7 +161,11 @@ export function HomeScreen() {
               />
             </View>
           )}
-          ListFooterComponent={data ? <EndCap onNew={newRecipe} /> : undefined}
+          onEndReached={loadMore(feed)}
+          onEndReachedThreshold={2}
+          ListFooterComponent={
+            !data ? undefined : feed.hasNextPage ? <CardSkeleton /> : <EndCap onNew={newRecipe} />
+          }
         />
         <SectionBanners spots={spots} scrollY={scrollY} />
       </View>
@@ -182,21 +188,28 @@ function FeedSkeleton() {
         <Skeleton className="h-5 w-40 rounded-full" />
       </View>
       {[0, 1].map((i) => (
-        <View key={i} className="pb-12">
-          <Skeleton className="aspect-[4/5] w-full" />
-          <View className="gap-1 px-5 pt-2">
-            <View className="h-11 flex-row items-center gap-2">
-              <Skeleton className="h-6 w-6 rounded-full" />
-              <Skeleton className="h-3.5 w-28 rounded-full" />
-            </View>
-            <Skeleton className="h-8 w-3/4 rounded-sm" />
-            <View className="h-11 flex-row items-center gap-4">
-              <Skeleton className="h-7 w-12 rounded-full" />
-              <Skeleton className="h-7 w-32 rounded-full" />
-            </View>
-          </View>
-        </View>
+        <CardSkeleton key={i} />
       ))}
+    </View>
+  );
+}
+
+/** Where a card will be. */
+function CardSkeleton() {
+  return (
+    <View className="pb-12">
+      <Skeleton className="aspect-[4/5] w-full" />
+      <View className="gap-1 px-5 pt-2">
+        <View className="h-11 flex-row items-center gap-2">
+          <Skeleton className="h-6 w-6 rounded-full" />
+          <Skeleton className="h-3.5 w-28 rounded-full" />
+        </View>
+        <Skeleton className="h-8 w-3/4 rounded-sm" />
+        <View className="h-11 flex-row items-center gap-4">
+          <Skeleton className="h-7 w-12 rounded-full" />
+          <Skeleton className="h-7 w-32 rounded-full" />
+        </View>
+      </View>
     </View>
   );
 }

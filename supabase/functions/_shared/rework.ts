@@ -1,4 +1,5 @@
 import type { Part, Question } from './ask.ts';
+import { seenLines, type Seen } from './look.ts';
 import { cleanList, numbersIn, type Ingredient } from './read-recipe.ts';
 import type { Cue, Frame } from './split-video.ts';
 
@@ -11,6 +12,8 @@ export type Halves = {
   frames: Frame[];
   /** What's said during the step. */
   cues: Cue[];
+  /** What it shows, as `look` gave it. */
+  seen: Seen[];
   /** The step in the video, in seconds, and where its second half starts. */
   from: number;
   at: number;
@@ -57,8 +60,10 @@ export async function splitWords(step: Halves, ask: Ask): Promise<[Half, Half] |
     const said = step.cues
       .filter((c) => (c.start + c.end) / 2 >= start && (c.start + c.end) / 2 < end)
       .map((c) => words(c.text, 1000));
+    const seen = step.seen.filter((s) => s.at >= start - 0.05 && s.at < end);
     return [
       said.length ? `Said: ${said.join(' ')}` : 'Nothing is said.',
+      ...(seen.length ? [`Seen:\n${seenLines(seen)}`] : []),
       ...step.frames
         .filter((f) => f.time >= start - 0.05 && f.time < end)
         .flatMap((f): Part[] => [`${f.time.toFixed(1)}:`, { jpeg: f.jpeg }]),
@@ -75,16 +80,16 @@ export async function splitWords(step: Halves, ask: Ask): Promise<[Half, Half] |
         `PART 2, from ${at.toFixed(1)} to ${to.toFixed(1)}:`,
         ...during(at, to),
         `${listed ? `The step's ingredients:\n${listed}\n\n` : ''}For each part give:
-- "text": what to do in that part only, as an instruction under 100 characters, in ${step.text.trim() ? 'the language the whole step above is written in, even if the voiceover or the pictures use another' : 'the language of the voiceover, or English'}. Use the step's own words for what belongs to that part, with their times and temperatures. The two parts mustn't say the same thing. Add nothing that's neither said nor shown.
+- "text": what to do in that part only, as an instruction under 100 characters, in ${step.text.trim() ? 'the language the whole step above is written in, even if the voiceover or the pictures use another' : 'the language of the voiceover, or English'}. Use the step's own words for what belongs to that part, with their times and temperatures. The two parts mustn't say the same thing. Add nothing that's neither said, written on screen nor shown.
 - "uses": the numbers of the listed ingredients that go in during that part. Each number goes in one part.
-- "new": anything else to eat that plainly goes in during that part and isn't listed (usually none): {"qty": number or null, "unit": string, "name": string}, the amount as said, or your estimate for about 4 people in tsp, tbsp, cup, g, ml or clove.
+- "new": anything else to eat that plainly goes in during that part and isn't listed (usually none): {"qty": number or null, "unit": string, "name": string}, the amount as said or written on screen, or your estimate by how much you see, in tsp, tbsp, cup, g, ml or clove.
 {"parts": [{"text": string, "uses": [numbers], "new": []}, {"text": string, "uses": [numbers], "new": []}]}`,
       ],
     }),
   );
   const parts = Array.isArray(raw.parts) ? raw.parts : [];
   if (parts.length !== 2 || !parts.every((p) => words(p?.text))) return null;
-  const spoken = numbersIn(step.cues.map((c) => c.text).join('\n'));
+  const spoken = numbersIn([...step.cues, ...step.seen].map((c) => c.text).join('\n'));
   const names = new Set(ingredients.map((i) => i.name.toLowerCase()));
   const second = new Set((Array.isArray(parts[1].uses) ? parts[1].uses : []).map(Number));
   const first = new Set((Array.isArray(parts[0].uses) ? parts[0].uses : []).map(Number));

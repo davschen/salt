@@ -25,12 +25,12 @@ jobs:
         with:
           path: /tmp/prepared
           key: split-prepared-2
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core python3-pil >/dev/null
+      - run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core python3-pil >/dev/null)
       - run: /usr/bin/python3 -c "import PIL"
       - name: Run
         env:
           OUT: /tmp/out
-          ROUNDS: "2"
+          ROUNDS: "1"
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |

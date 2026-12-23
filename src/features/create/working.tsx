@@ -2,7 +2,6 @@ import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { waiting } from '@/lib/steps';
 import { Text } from '@/ui';
 
 import { useDraft } from './draft-store';
@@ -17,7 +16,7 @@ const MOST = 40;
  * pictures the phone has read so far; then which step it's writing; at last, what to do next.
  */
 export function Working({ steps }: { steps: number }) {
-  const { auto, asked, phase, said, matching, pasted, written, steps: all } = useDraft();
+  const { auto, asked, phase, said, matching, pasted, written } = useDraft();
   const working = matching || auto === 'waiting' || auto === 'working';
   const [long, setLong] = useState(false);
   const [line, setLine] = useState(0);
@@ -39,7 +38,6 @@ export function Working({ steps }: { steps: number }) {
     return () => clearTimeout(id);
   }, [quoting, line]);
 
-  const left = waiting(all).length;
   const [now, more] = !working
     ? asked
       ? [ready(steps), pasted ? 'Amounts are from your recipe' : 'Check the amounts']
@@ -49,12 +47,7 @@ export function Working({ steps }: { steps: number }) {
     : matching || (asked && written.length && phase !== 'writing')
       ? ['Matching your recipe to the video', '']
       : phase === 'writing'
-        ? [
-            written.length
-              ? `Writing step ${Math.min(steps + 1, steps + left)} of ${steps + left}`
-              : `Writing step ${steps + 1}`,
-            '',
-          ]
+        ? [`Writing step ${steps + 1}`, '']
         : [phase === 'listening' ? 'Listening to your video' : 'Watching for steps', null];
   return (
     <View className="gap-0.5 px-4 pt-11 pb-3.5">

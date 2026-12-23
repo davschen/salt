@@ -1,4 +1,6 @@
 import type { NativeStackNavigationOptions } from 'expo-router';
+import type { ReactElement } from 'react';
+import { Platform } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
 /** Header titles: Instrument Serif caps, like `title` text but sized for a bar. */
@@ -51,3 +53,16 @@ export function useSansHeaderTitle(): NativeStackNavigationOptions['headerTitleS
   // eslint-disable-next-line no-restricted-syntax
   return { fontFamily: SANS_FONT, fontSize: SANS_SIZE, color: text };
 }
+
+/**
+ * A header button of our own, 44 tall like the system's. iOS puts them on a glass of its own (a
+ * light ring round Next, and light under a light ✕), so that's turned off: the ✕ is dark on ours.
+ */
+export const barItem = (side: 'Left' | 'Right', element: ReactElement) =>
+  Platform.OS === 'ios'
+    ? {
+        [`unstable_header${side}Items`]: () => [
+          { type: 'custom', element, hidesSharedBackground: true },
+        ],
+      }
+    : { [`header${side}`]: () => element };
