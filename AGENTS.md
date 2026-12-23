@@ -115,8 +115,9 @@ mutating state).
      `ci/ios-screens` (`<sha7>/light|dark/*.png`, `latest.json`). About 10 to 15 runs a month
      fit the free tiers, so use it for UI changes. Add new screens to the Maestro flow.
 4. **Wait for Expo, then report.** Never say a change is live until `eas-update` has published
-   _your_ commit: `meta.json` must show `"status": "success"` and `"commit"` equal to your pushed
-   HEAD (`git rev-parse HEAD`). `cancelled` means a newer push replaced the run; wait for that one.
+   _your_ commit: `meta.json` must show `"status": "success"` and a `"commit"` that is yours or has yours
+   in it (`git merge-base --is-ancestor <yours> <that one>`). One publish runs at a time and always
+   finishes; the newest push goes next, so with several agents pushing it can take two rounds.
    `failure`: read `update.log` on the same branch and fix it. A run takes about 3 to 6 minutes;
    do other work meanwhile instead of sleeping. Then report in a few lines: what changed, what to
    check on the phone, and say it's live in Expo Go.
