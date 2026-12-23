@@ -27,6 +27,12 @@ All on the new-recipe screen, from the owner's phone, 2026-12-23:
   Serif's room for tails (descent 310 of 1000) that capitals don't use. In `scripts/caps-font.py`, set the descent to about 120
   (`hhea`, `OS/2` typo and win) and make the font again. The letters will sit about 8 px lower in the field, so take that off the
   space above. Check that Q and J aren't cut off on the last line.
+- **The big title turns into the small one at the top gradually as you scroll** (owner, 2026-12-23). Today the bar pops in all at
+  once (`past` in `overview-screen.tsx`). Tie it to the finger: stop halfway and it's halfway, scroll back and it undoes itself.
+  My guess at how: as the big title reaches the top it shrinks a little and fades while sliding under the bar, and the bar's
+  background, its line and the small title fade in over the same distance. They're two different fonts, so blend them rather than
+  stretch one into the other. A title of two or three lines starts when its last line gets there. It has to stay smooth
+  on the phone with a long list of steps, so run it off the scroll position natively, not by re-rendering the screen.
 - **The small title at the top, once you've scrolled, sits lower than the ✕.** Centre them on one line (planner saw it in the
   owner's screenshot).
 
