@@ -1,11 +1,11 @@
-import { Lock } from 'lucide-react-native';
-import { ActionSheetIOS, Alert, Platform, Pressable, View } from 'react-native';
+import { CalendarDays, Lock, Trash2 } from 'lucide-react-native';
+import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { shortDate, useMe } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
 import { MEAL_LABEL } from '@/lib/meals';
-import { Avatar, Badge, haptic, Text, Thumb } from '@/ui';
+import { Avatar, Badge, haptic, HoldMenu, Text, Thumb, toast, type MenuItem } from '@/ui';
 
 import { type Planned } from './entries';
 
@@ -41,69 +41,60 @@ export function EntryCard({
   const when = entry.day ? `${MEAL_LABEL[entry.meal]}, ${shortDate(entry.day)}` : 'Anytime';
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${recipe.title}. ${when}${subscriber ? '. Subscriber recipe' : ''}${
-        locked ? '. Locked: subscription ended' : ''
-      }`}
-      accessibilityHint="Long press to move or remove"
-      onPress={open}
-      onLongPress={() => {
-        haptic('select');
-        entryActions(entry);
-      }}
-      style={width ? { width } : undefined}
-      className={`overflow-hidden rounded-md bg-surface ${
-        subscriber && !locked ? 'border-2 border-subscriber' : 'border border-surface-subtle'
-      }`}>
-      <View className="aspect-square w-full overflow-hidden">
-        <Thumb poster={recipe.media.poster} />
-        {subscriber ? (
-          // The creator you subscribe to, on the cover.
-          <View className="absolute top-2 left-2">
-            <Avatar name={recipe.creator.name} photo={recipe.creator.photo} size="xs" />
-          </View>
-        ) : null}
-        {locked ? (
-          <View className="absolute inset-0 items-center justify-center bg-scrim/50">
-            <View>
-              <Badge label="Locked" icon={Lock} tone="dark" />
+    <HoldMenu items={actions(entry)} onPress={open}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${recipe.title}. ${when}${subscriber ? '. Subscriber recipe' : ''}${
+          locked ? '. Locked: subscription ended' : ''
+        }`}
+        accessibilityHint="Long press to move or remove"
+        style={width ? { width } : undefined}
+        className={`overflow-hidden rounded-md bg-surface ${
+          subscriber && !locked ? 'border-2 border-subscriber' : 'border border-surface-subtle'
+        }`}>
+        <View className="aspect-square w-full overflow-hidden">
+          <Thumb poster={recipe.media.poster} />
+          {subscriber ? (
+            // The creator you subscribe to, on the cover.
+            <View className="absolute top-2 left-2">
+              <Avatar name={recipe.creator.name} photo={recipe.creator.photo} size="xs" />
             </View>
-          </View>
-        ) : null}
-      </View>
-      <View style={{ height: ENTRY_TEXT_HEIGHT }} className="justify-center px-2">
-        <Text tone={locked ? 'subtle' : 'text'} numberOfLines={2}>
-          {recipe.title}
-        </Text>
-      </View>
-    </Pressable>
+          ) : null}
+          {locked ? (
+            <View className="absolute inset-0 items-center justify-center bg-scrim/50">
+              <View>
+                <Badge label="Locked" icon={Lock} tone="dark" />
+              </View>
+            </View>
+          ) : null}
+        </View>
+        <View style={{ height: ENTRY_TEXT_HEIGHT }} className="justify-center px-2">
+          <Text tone={locked ? 'subtle' : 'text'} numberOfLines={2}>
+            {recipe.title}
+          </Text>
+        </View>
+      </Pressable>
+    </HoldMenu>
   );
 }
 
-/** Move (the add drawer) or Remove: an action sheet on iOS, a dialog elsewhere. */
-function entryActions(entry: Planned) {
-  const move = () => useCalendarFlow.getState().openDrawer(entry.id);
-  const remove = () => {
-    haptic('commit');
-    useMe.getState().removeEntry(entry.id);
-  };
-  const title = entry.recipe.title;
-  if (Platform.OS === 'ios') {
-    ActionSheetIOS.showActionSheetWithOptions(
-      {
-        title,
-        options: ['Move', 'Remove', 'Cancel'],
-        destructiveButtonIndex: 1,
-        cancelButtonIndex: 2,
-      },
-      (i) => (i === 0 ? move() : i === 1 ? remove() : undefined),
-    );
-    return;
-  }
-  Alert.alert(title, undefined, [
-    { text: 'Move', onPress: move },
-    { text: 'Remove', style: 'destructive', onPress: remove },
-    { text: 'Cancel', style: 'cancel' },
-  ]);
-}
+/** Move (the add drawer), or Remove, which happens at once. */
+const actions = (entry: Planned): MenuItem[] => [
+  {
+    ...{ icon: CalendarDays, symbol: 'calendar', label: 'Move' },
+    onPress: () => useCalendarFlow.getState().openDrawer(entry.id),
+  },
+  {
+    ...{ icon: Trash2, symbol: 'trash', label: 'Remove', tone: 'danger' },
+    onPress: () => {
+      haptic('commit');
+      const { removeEntry, addToCalendar, planEntry } = useMe.getState();
+      const { day, meal, readyAt, recipe } = entry;
+      removeEntry(entry.id);
+      toast('Removed from your calendar', {
+        label: 'Undo',
+        onPress: () => planEntry(addToCalendar(recipe.id), { day, meal, readyAt }),
+      });
+    },
+  },
+];

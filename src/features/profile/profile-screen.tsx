@@ -17,7 +17,7 @@ import {
   Wallet,
 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Share, View } from 'react-native';
+import { Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -38,10 +38,10 @@ import { deleteDraftsOf, draftScreen, useDrafts } from '@/lib/drafts';
 import { loadMore } from '@/lib/more';
 import { foundingUntil } from '@/lib/pricing';
 import {
+  ask,
   Avatar,
   Badge,
   Button,
-  ConfirmButton,
   Divider,
   haptic,
   Icon,
@@ -49,6 +49,7 @@ import {
   ProgressBar,
   Text,
   Thumb,
+  toast,
   useTileWidth,
 } from '@/ui';
 
@@ -127,9 +128,31 @@ export function ProfileScreen() {
       haptic('success');
     } catch (e) {
       logEvent('error', 'profile', `photo upload failed: ${errorText(e)}`);
-      Alert.alert('Couldn’t upload your picture', 'Check your connection and try again.');
+      toast('Couldn’t upload your picture. Check your connection and try again');
     }
   };
+  const leave = () =>
+    ask('Sign out of salt?', 'To get back in, you’ll need a new code by email.', [
+      { label: 'Sign out', onPress: () => void signOut() },
+    ]);
+  const deleteAll = () =>
+    ask(
+      'Delete your account?',
+      'Your recipes go, and your subscriptions end. This can’t be undone.',
+      [
+        {
+          ...{ label: 'Delete account', loses: true },
+          onPress: () => {
+            setDeleting(true);
+            setDeleteError('');
+            deleteAccount()
+              .then(() => deleteDraftsOf(myId))
+              .catch(() => setDeleteError("Couldn't delete your account. Try again."))
+              .finally(() => setDeleting(false));
+          },
+        },
+      ],
+    );
   const joined = mine?.joined
     ? new Date(mine.joined).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
     : null;
@@ -317,27 +340,13 @@ export function ProfileScreen() {
         </Section>
 
         <View className="gap-2.5 px-5 pt-9">
-          <ConfirmButton
-            label="Sign out"
-            confirmLabel="Tap again to sign out"
-            size="lg"
-            variant="secondary"
-            onConfirm={() => void signOut()}
-          />
-          <ConfirmButton
+          <Button label="Sign out" size="lg" variant="secondary" onPress={leave} />
+          <Button
             label="Delete account"
-            confirmLabel="Tap again to delete for good"
             size="lg"
             variant="danger"
             loading={deleting}
-            onConfirm={() => {
-              setDeleting(true);
-              setDeleteError('');
-              deleteAccount()
-                .then(() => deleteDraftsOf(myId))
-                .catch(() => setDeleteError("Couldn't delete your account. Try again."))
-                .finally(() => setDeleting(false));
-            }}
+            onPress={deleteAll}
           />
           {deleteError ? (
             <Text variant="label" tone="danger">

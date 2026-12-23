@@ -13,7 +13,6 @@ import type { Schedule } from '@/lib/schedule';
 import { duration, totalTime } from '@/lib/timing';
 import {
   Button,
-  ConfirmButton,
   Divider,
   haptic,
   Icon,
@@ -217,20 +216,8 @@ export function Overview({
 
         {started ? (
           <View className="gap-2.5 px-5 pt-6">
-            <ConfirmButton
-              label="Start over"
-              confirmLabel="Tap again to start over"
-              size="lg"
-              variant="secondary"
-              onConfirm={onStartOver}
-            />
-            <ConfirmButton
-              label="Stop cooking"
-              confirmLabel="Tap again to stop cooking"
-              size="lg"
-              variant="danger"
-              onConfirm={onStop}
-            />
+            <Button label="Start over" size="lg" variant="secondary" onPress={onStartOver} />
+            <Button label="Stop cooking" size="lg" variant="danger" onPress={onStop} />
           </View>
         ) : null}
       </ScrollView>

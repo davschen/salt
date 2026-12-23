@@ -7,7 +7,16 @@ import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorText, live, logEvent } from '@/data';
-import { Button, Icon, IconButton, OnVideo, Placeholder, Text, toast, useTileWidth } from '@/ui';
+import {
+  Button,
+  Icon,
+  NativeIconButton,
+  OnVideo,
+  Placeholder,
+  Text,
+  toast,
+  useTileWidth,
+} from '@/ui';
 
 import { timecode } from '@/lib/chapters';
 import { dropVideo, keepVideo } from '@/lib/drafts';
@@ -108,9 +117,14 @@ export function CameraRollScreen({
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top + 8 }}>
       <View className="flex-row items-center justify-between px-3 pb-2">
-        <View className="w-9" />
+        <View className="w-12" />
         <Text variant="label">New recipe</Text>
-        <IconButton icon={ChevronRight} label="Back to Home" iconSize={24} onPress={close} />
+        <NativeIconButton
+          symbol="chevron.forward"
+          icon={ChevronRight}
+          label="Back to Home"
+          onPress={close}
+        />
       </View>
       {live ? (
         <LibraryGallery library={library} onPick={pick} onChooseOne={browse} />

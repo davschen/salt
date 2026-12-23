@@ -9,7 +9,7 @@ import { loadMore, nearEnd } from '@/lib/more';
 import { barItem } from '@/lib/native-header';
 import { usePhoneNews } from '@/lib/phone-news';
 import { timeAgo } from '@/lib/time';
-import { Avatar, Button, Divider, Icon, IconButton, Skeleton, Text, Thumb } from '@/ui';
+import { Avatar, Button, Divider, Icon, NativeIconButton, Skeleton, Text, Thumb } from '@/ui';
 
 import { openNews } from './open-news';
 
@@ -41,10 +41,10 @@ export function NewsScreen() {
       <Stack.Screen
         options={barItem(
           'Right',
-          <IconButton
+          <NativeIconButton
+            symbol="slider.horizontal.3"
             icon={SlidersHorizontal}
             label="Choose what you get"
-            iconSize={24}
             onPress={() => router.push('/notification-settings')}
           />,
         )}

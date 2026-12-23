@@ -90,7 +90,8 @@ export function CreatorScreen({
   };
   const options = (
     <Menu
-      variant="plain"
+      variant="native"
+      glass
       label={`Options for ${creator.name}`}
       items={[
         ...(following ? [hearItem] : []),

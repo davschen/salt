@@ -12,7 +12,7 @@ import {
 import { useRouter } from 'expo-router';
 import type { VideoPlayer } from 'expo-video';
 import { useRef, useState } from 'react';
-import { Alert, Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import {
   canWatch,
@@ -32,6 +32,7 @@ import { openRecipe, useLayers, usePicture } from '@/lib/recipe-layer';
 import { useSignedIn } from '@/lib/use-signed-in';
 import { addToCalendar, useOnCalendar } from '@/lib/calendar-flow';
 import {
+  ask,
   Avatar,
   Badge,
   Button,
@@ -42,6 +43,7 @@ import {
   IconButton,
   Menu,
   Text,
+  toast,
 } from '@/ui';
 
 import { previewEnd } from '../../../supabase/functions/_shared/preview';
@@ -110,21 +112,19 @@ function FullCard(p: RecipeCardProps) {
       };
   const remove = useDeleteRecipe();
   const confirmDelete = () =>
-    Alert.alert(
+    ask(
       'Delete this recipe?',
       'The video, chapters, likes and comments go with it. This can’t be undone.',
       [
-        { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Delete',
-          style: 'destructive',
+          ...{ label: 'Delete', loses: true },
           // It leaves Home at once; if the delete fails, it comes back and you're told.
           onPress: () => {
             haptic('warning');
             remove.mutate(r.id, {
               onError: (e) => {
                 logEvent('error', 'recipe', `delete failed: ${errorText(e)}`);
-                Alert.alert('Couldn’t delete', 'Check your connection and try again.');
+                toast('Couldn’t delete. Check your connection and try again');
               },
             });
           },

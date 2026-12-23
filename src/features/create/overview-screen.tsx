@@ -4,7 +4,6 @@ import { Minus, Plus } from 'lucide-react-native';
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
-  Alert,
   Animated,
   Keyboard,
   KeyboardAvoidingView,
@@ -47,6 +46,7 @@ import { useNowPlaying } from '@/lib/now-playing';
 import { GROW, growTo, pushed, scrollY, usePreview } from '@/lib/preview';
 import { chaptersOf, placed, waiting } from '@/lib/steps';
 import {
+  ask,
   Button,
   Divider,
   haptic,
@@ -248,11 +248,15 @@ function Overview({ edit }: { edit?: string }) {
   const closePosted = () => {
     if (saving.isPending) return;
     if (!postChanged()) return leave();
-    Alert.alert('Save your changes?', undefined, [
-      { text: 'Save', onPress: () => submit() },
-      { text: 'Discard', style: 'destructive', onPress: leave },
-      { text: 'Keep editing', style: 'cancel' },
-    ]);
+    ask(
+      'Save your changes?',
+      undefined,
+      [
+        { label: 'Save', onPress: () => submit() },
+        { label: 'Discard', loses: true, onPress: leave },
+      ],
+      'Keep editing',
+    );
   };
   const close = useCloseDraft({
     glass: !past && asked,

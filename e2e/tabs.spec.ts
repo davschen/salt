@@ -35,8 +35,8 @@ test('profile: top and bottom', async ({ page }, info) => {
 
 test('profile: signed out', async ({ page }, info) => {
   const errors = await open(page, '/profile');
+  page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await page.getByRole('button', { name: 'Tap again to sign out' }).click();
   await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
   await check(page, info, 'profile-signed-out', errors);
 });

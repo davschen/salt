@@ -5,7 +5,7 @@ import { BackHandler, Keyboard, View } from 'react-native';
 
 import { useMe } from '@/data';
 import { barItem } from '@/lib/native-header';
-import { IconButton, toast } from '@/ui';
+import { NativeIconButton, toast } from '@/ui';
 
 import { closeDraft } from './draft-store';
 
@@ -62,11 +62,11 @@ export function useCloseDraft({
     ...barItem(
       'Left',
       <View style={{ opacity: hidden ? 0 : 1 }}>
-        <IconButton
+        <NativeIconButton
+          symbol={back ? 'chevron.backward' : 'xmark'}
           icon={back ? ChevronLeft : X}
           label="Close"
-          variant={glass ? 'glass' : 'secondary'}
-          bar
+          dark={glass}
           onPress={close}
         />
       </View>,

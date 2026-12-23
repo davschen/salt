@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import { Ban, Flag } from 'lucide-react-native';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { create } from 'zustand';
 
 import { errorText, logEvent, useMe, type ReportKind } from '@/data';
-import { Button, haptic, Text, toast, type MenuItem } from '@/ui';
+import { ask, Button, haptic, Text, toast, type MenuItem } from '@/ui';
 
 import { go } from './recipe-layer';
 
@@ -49,7 +49,7 @@ const failed = () => toast('That didn’t work. Check your connection and try ag
 export function askToBlock(person: { id: string; name: string }, done?: () => void) {
   const { subscriptions, payoutsReady } = useMe.getState();
   const paying = subscriptions.includes(person.id);
-  Alert.alert(
+  ask(
     `Block ${person.name}?`,
     [
       'You won’t see each other’s recipes, comments or page. They aren’t told.',
@@ -59,10 +59,8 @@ export function askToBlock(person: { id: string; name: string }, done?: () => vo
       .filter(Boolean)
       .join(' '),
     [
-      { text: 'Cancel', style: 'cancel' },
       {
-        text: 'Block',
-        style: 'destructive',
+        ...{ label: 'Block', loses: true },
         onPress: () => {
           done?.();
           void block(person, paying || payoutsReady);

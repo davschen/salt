@@ -55,8 +55,8 @@ export function useSansHeaderTitle(): NativeStackNavigationOptions['headerTitleS
 }
 
 /**
- * A header button of our own, 44 tall like the system's. iOS puts them on a glass of its own (a
- * light ring round Next, and light under a light ✕), so that's turned off: the ✕ is dark on ours.
+ * A button in the header: `NativeIconButton` or a `native` Menu. They bring their own glass, dark over
+ * video, so the one iOS puts under everything in a header (light under a light ✕) is turned off.
  */
 export const barItem = (side: 'Left' | 'Right', element: ReactElement) =>
   Platform.OS === 'ios'

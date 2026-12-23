@@ -158,12 +158,14 @@ export const touchCook = (recipeId: string) => {
   if (cook) updateCook(recipeId, cook.serves, () => ({}));
 };
 
-/** Finished, or Stop cooking: nothing is kept. */
-export const forgetCook = (recipeId: string) =>
-  useCookStore.setState((s) => {
-    const { [recipeId]: _, ...cooks } = s.cooks;
-    return { cooks };
-  });
+/** Finished, or Stop cooking: nothing is kept. Gives back what undoes it, running timers too. */
+export const forgetCook = (recipeId: string) => {
+  const { [recipeId]: was, ...cooks } = useCookStore.getState().cooks;
+  useCookStore.setState({ cooks });
+  return () => {
+    if (was) useCookStore.setState((s) => ({ cooks: { ...s.cooks, [recipeId]: was } }));
+  };
+};
 
 /** The list with `item` in it once. */
 export const withItem = (list: number[], item: number) =>

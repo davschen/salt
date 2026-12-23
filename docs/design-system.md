@@ -333,7 +333,8 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | PlayBadge | 2026-12-20, in `src/ui`: the play button over a paused video; disc then glyph come into focus (blur 10 to 0, fade, slight scale) on pause, reverse on play | Player, cook mode, new recipe (chapters, details) |
 | Sheet | 2026-12-11, in `src/ui`; native since 2026-12-14 (`@expo/ui` BottomSheet: system grabber, swipe and tap outside to close; `size="tall"` for long lists) | Who cooked it, comments, recipe, save to folder, new collection, edit profile, payouts |
 | OnVideo | 2026-12-11, in `src/ui` | Chapters screen: forces the dark token set on video |
-| ConfirmButton | 2026-12-12, in `src/ui` | Sign out (Profile), Cancel subscription |
+| ask | 2026-12-23, in `src/ui`: iPhone's alert, for "are you sure?" | Delete (recipe, draft, comment, account), sign out, cancel subscription, block, take down, leaving a changed recipe |
+| HoldMenu | 2026-12-23, in `src/ui`: press and hold something for the system's menu (iOS: the router's link menu); a `Menu` card elsewhere | A planned recipe (Move, Remove) |
 | TimerPill, DoneBanner | 2026-12-22, in `src/features/cook`: a running timer (36 high, emptying ring, label, time) and what it opens into at zero. Colours in "Timers" | Cook mode (moves to `src/ui` with its second home) |
 | ContinueBar | 2026-12-22, in `src/features/cook`: 56 high, `surface`, radius lg, float shadow, 12 above the tab bar; icon or timer ring, what's next (label), recipe title (caption), chevron. Takes the timer colours | Home, Calendar, Profile (from the root) |
 | ChapterBar | 2026-12-12, in `src/ui` | The player, cook mode, the step screen. With `scrub` you drag it: 44 to a finger, thicker while held, the time over the finger; in a looping step that step takes the whole bar meanwhile. No other swipe may take over a drag that starts on it |
@@ -398,8 +399,8 @@ One rhythm per surface, so gaps never drift screen to screen.
 - **Chapter bar** on video: unplayed 45% of the text color, played 60%, the playing piece fills solid.
 - **Cook mode is dark** in both themes, like every screen built around video (OnVideo).
 - **Grid tiles** (MediaTile) stay edge to edge and square; their captions sit at the 20 page inset.
-- **Hard-to-undo actions** (sign out, cancel subscription) keep the normal secondary look and use
-  ConfirmButton: the first tap asks ("Tap again to…"), a second tap acts.
+- **Hard-to-undo actions** (sign out, cancel subscription) keep the normal secondary look and ask first
+  (`ask`, "iPhone's or salt's" below).
 - **Tap targets** reach 44: small buttons (36) and icon buttons (36, glass 30) extend their hit area.
 - **Following**: subscribing includes following, so a subscriber sees one "Subscribed" control.
   Subscribe appears only when a creator has at least one paid recipe.

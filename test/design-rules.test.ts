@@ -83,6 +83,8 @@ describe('Design rules', () => {
   // The *-types files are shared by a primitive and its iOS version, which index.ts reaches through it.
   const INTERNAL = [
     'glass',
+    'hold-menu-types',
+    'menu-list',
     'menu-types',
     'native-icon-button-types',
     'sheet-body',

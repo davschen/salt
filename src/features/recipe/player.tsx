@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, useRouter, type Href } from 'expo-router';
 import { Heart, Lock, MessageCircle, Pencil, Play, Send, Trash2 } from 'lucide-react-native';
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Alert, Pressable, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Reanimated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,10 +28,11 @@ import { loadWhole, useClip } from '@/lib/use-clip';
 import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
 import {
+  ask,
   Avatar,
   Button,
-  ChapterBar,
   CalendarGlyph,
+  ChapterBar,
   haptic,
   HeartBurst,
   Menu,
@@ -40,6 +41,7 @@ import {
   PlayBadge,
   Swap,
   Text,
+  toast,
   Video,
 } from '@/ui';
 
@@ -163,14 +165,12 @@ export function Player({
   const following = me.following.includes(recipe.creator.id);
   const subscribe = guard(() => push(`/subscribe/${recipe.creator.id}`));
   const confirmDelete = () =>
-    Alert.alert(
+    ask(
       'Delete this recipe?',
       'The video, chapters, likes and comments go with it. This can’t be undone.',
       [
-        { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Delete',
-          style: 'destructive',
+          ...{ label: 'Delete', loses: true },
           // Leave at once; the recipe disappears from every list straight away and the delete
           // finishes in the background (if it fails, it comes back and you're told).
           onPress: () => {
@@ -181,7 +181,7 @@ export function Player({
             remove.mutate(recipe.id, {
               onError: (e) => {
                 logEvent('error', 'recipe', `delete failed: ${errorText(e)}`);
-                Alert.alert('Couldn’t delete', 'Check your connection and try again.');
+                toast('Couldn’t delete. Check your connection and try again');
               },
             });
           },
