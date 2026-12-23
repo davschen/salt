@@ -101,7 +101,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Video upload and signed playback (Mux) | done (direct upload, signed links, intro-only preview enforced by Mux; first real recipe published with its video) |
 | Web checkout and creator payouts (Stripe) | in progress (sandbox subscription, payment and cancel verified 2026-12-16 through the API; still to try: the hosted checkout page from the app, and a creator's payout onboarding) |
 | Webhooks | done (sandbox: a paid subscription gives access, cancelling removes it; verified 2026-12-16) |
-| Notifications | not started |
+| Notifications | in progress: mock approved 2026-12-23, waiting for the data layer (https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4) |
 | Search | done |
 | Email sender | in progress (Resend test sender: codes reach only the owner's email until salt has a domain) |
 | Phone logs for debugging (`client_logs`) | done (frames, upload, gallery, publish errors; agents read them with SQL) |

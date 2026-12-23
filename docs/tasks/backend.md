@@ -8,6 +8,28 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 
 **Quality decides.** Speed and cost only break ties (owner, 2026-12-23).
 
+**The frontend is waiting (2026-12-23), on two things the owner approved.** After the demo videos you're in the middle of,
+please do these before Task 4. First only the types and the sample version in `src/data`, pushed on their own, so the
+screens can start; the server can follow. Names are a suggestion.
+
+1. **What was taken down, listed in Reports.** `useTakenDown()`, owner only, newest first: what `useReports()` gives, plus
+   `settledAt`. And a `restore` action for `useSettleReport()`: visible again (a person: can post, payments carry on), with
+   its old reports staying closed. `undo` keeps reopening them, for the few seconds after a decision.
+2. **Notifications,** as in the approved mock (https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4, `prototypes/notifications/`).
+   - `News`: `id`, `kind` (`recipe`, `reply`, `subscriber`, `payout`), `at`, `isNew`, `person` (`id`, `name`, `photo`), `others`
+     (3 new subscribers on a day are one item: Ana and 2 others), `recipe` (`id`, `title`, `poster`), `commentId` and `text` (a
+     reply), `amount` in dollars (a payout).
+   - `useNews()`, a page at a time like the other lists; `useHasNews()` for the dot on the bell; `markNewsSeen()`.
+   - On `useMe`: `newsOff: kind[]` with `setNews(kind, on)`, and `quiet: creatorId[]` with `setQuiet(creatorId, on)` (one
+     person turned off). Everything is on until turned off. A kind turned off isn't listed or sent.
+   - **New recipes go to everyone who follows or subscribes,** not only those who pay. Send when the video can be
+     watched, once per recipe, never for an edit. Not to anyone blocked, nor for a suspended person or a taken-down recipe.
+   - **Replies:** comments can't be replied to yet. `Comment.replyTo` (the comment's id) and `addComment({ ..., replyTo })`.
+     One level: a reply to a reply belongs to the same comment. Tell the person replied to, not yourself.
+   - `savePushToken(token)`: the phone's Expo push token, one per device, forgotten at sign-out. Sending goes through
+     Expo's push service. Each carries where it opens: `{ kind, recipeId, commentId }`.
+   - A payout is sent when Stripe says it has left, with the real amount.
+
 ## Small fixes
 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
