@@ -15,6 +15,9 @@ and playback become tools they open only to fix something.
   pictures and the transcript together (the owner's idea), and the passes the app makes now. Don't run
   DeepSeek again: its scores are in `docs/split-video-results.md`.
 - Ask for the answer one step per line, so it can be shown as it's written (Task 3).
+- **Plan first, then write.** A model that writes step by step can't go back and merge two steps. So the
+  first line of its answer is the plan: where the intro ends and when each step starts. The steps follow,
+  one per line, and must match it. Score the one call with and without the plan line.
 - Compare cuts within 2 seconds, step count, right and wrong ingredients, cost, seconds per video,
   and seconds until the first step is ready.
 - **If either way scores about as well as DeepSeek (within 3 points on cuts, no worse on step count),
@@ -71,7 +74,8 @@ a timed animation or a made-up percentage.
 - One status line says which part it's on: "Listening to your video", "Watching for steps", "Writing
   step 3". It ends on "7 steps ready. Check the amounts."
 - To make that possible, the call that writes the steps answers one JSON object per line, in order, like
-  `read-recipe`, and each line is checked before it's shown. If the split still needs several calls,
+  `read-recipe`, and each line is checked before it's shown. The plan line gives the
+  number of rows and their thumbnails straight away, before any words. If the split still needs several calls,
   stream the last one. A step on screen never moves or disappears by itself.
 - A light haptic as each step lands. With reduced motion, rows appear without moving. VoiceOver hears
   the start and the end, not every row.
