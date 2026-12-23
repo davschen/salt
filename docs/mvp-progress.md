@@ -77,6 +77,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Cook mode | done | done; 2026-12-22, owner to review: sound returns on each new step, and closing part-way offers to resume, servings scale the steps too |
 | Cook mode and time (owner's brief 2026-12-22, 10 tasks) | in progress | Tasks 1–9 (save the whole cook, Overview, timing data, reading captions: needs `DEEPSEEK_API_KEY` in Supabase, timers with an alarm, notifications, Continue bar, schedule, calendar and groceries) built, owner to review; loud alarms wait for the owner |
 | Salt splits the video (owner's brief) | done | Paid previews are 10 seconds; paste or write your recipe; Salt splits the video, suggests ingredients, going by the pictures and the voiceover together, before the upload; drag any cut by its bar; Unsplit asks which step to merge with, and can undo. Owner to review, first on a real phone. How well it splits: `docs/split-video-results.md` |
+| New recipe: one overview (replaces the paste, chapters and details screens) | next | prototype approved 2026-12-23: https://claude.ai/artifact/2QCcVPq4oEq8HAW1BCcUje; brief `docs/tasks/recipe-overview.md` |
 | New recipe: publish while uploading | in progress | second pass, owner to review: Publish goes straight to Home at your post: blurred preview, "Uploading…", percent and a thin strip until the video is in |
 | New recipe: upload | done | done (real gallery with full or limited access; background upload; first real recipe published with its video) |
 | New recipe: step marker | done | done |

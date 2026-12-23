@@ -51,13 +51,22 @@ import { RailAction } from './rail-action';
  * comments and save, and the recipe and comments in sheets. Paid recipes play their first
  * seconds free, then ask to subscribe.
  */
-export function Player({ recipe, active = true }: { recipe: Recipe; active?: boolean }) {
+export function Player({
+  recipe,
+  active = true,
+  preview = false,
+}: {
+  recipe: Recipe;
+  active?: boolean;
+  /** Not published yet: it plays and looks the same, but there's nothing to like or cook. */
+  preview?: boolean;
+}) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const guard = useSignedIn();
   const follow = useFollow();
   const me = useMe();
-  const { data: comments = [] } = useComments(recipe.id);
+  const { data: comments = [] } = useComments(preview ? '' : recipe.id);
   // Carry on from the feed card (read once, when the player opens): its player, already playing,
   // so the video never stops; or at least where it had got to.
   const [handed] = useState(() => {
@@ -245,7 +254,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                         size="sm"
                         label="Start cooking"
                         icon={locked ? Lock : Play}
-                        onPress={locked ? subscribe : startCooking}
+                        onPress={preview ? undefined : locked ? subscribe : startCooking}
                       />
                     </View>
                     <Text variant="title">{recipe.title}</Text>
@@ -291,6 +300,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                       <Pressable
                         accessibilityRole="link"
                         accessibilityLabel={`${recipe.creator.name}'s page`}
+                        disabled={preview}
                         onPress={() => router.push(`/creator/${recipe.creator.id}`)}
                         className="shrink flex-row items-center gap-2.5">
                         <Avatar name={recipe.creator.name} size="sm" />
@@ -310,7 +320,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                       )}
                     </View>
                   </View>
-                  <View className="gap-4">
+                  <View className="gap-4" pointerEvents={preview ? 'none' : 'auto'}>
                     <RailAction
                       icon={Heart}
                       label={liked ? 'Unlike' : 'Like'}
@@ -417,11 +427,13 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
       {mine ? (
         <EditRecipeSheet recipe={recipe} open={sheet === 'edit'} onClose={() => setSheet(null)} />
       ) : null}
-      <CommentsSheet
-        recipeId={recipe.id}
-        open={sheet === 'comments'}
-        onClose={() => setSheet(null)}
-      />
+      {preview ? null : (
+        <CommentsSheet
+          recipeId={recipe.id}
+          open={sheet === 'comments'}
+          onClose={() => setSheet(null)}
+        />
+      )}
     </>
   );
 }

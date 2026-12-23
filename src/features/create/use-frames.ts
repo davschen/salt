@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { errorText, logEvent } from '@/data';
 
-export type Frame = { time: number; image: VideoThumbnail };
+export type Frame = { time: number; image: VideoThumbnail | { uri: string } };
 
 /**
  * Small frames across the whole video, one every `step` seconds, for the film strip.

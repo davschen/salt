@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
-import { Pressable, View, useWindowDimensions } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
@@ -29,33 +29,28 @@ const REACH = 22;
 /** What VoiceOver moves a cut by, in seconds. */
 const NUDGE = 0.5;
 
-/** A cut being dragged: where its bar is across the strip, and in time. */
-type Grab = { index: number; x: number; time: number };
+/** The cut being dragged: where its bar is across the strip, and in time. */
+type Grab = { x: number; time: number };
 
 /**
- * The video as a strip of frames that slides along a track under a fixed playhead, cut into
- * rounded chapter pieces:
- * drag to scrub, tap a chapter to select it. The chapter under the playhead has its name in
- * full-strength text. When your thumb slows or rests during a drag, the strip stretches out
- * around the playhead, so the same movement covers far less time; let go and it's back.
- * Every cut has a bar to drag it by: the bar follows your thumb, with the same stretching.
- * With `pick`, only those chapters are lit, to tap one.
+ * Part of the video as a strip of frames that slides along a track under a fixed playhead: a step,
+ * or a step and the one before it with a bar between them, to drag to where it starts. Drag anywhere
+ * else to scrub. When your thumb slows or rests, the strip stretches out around it, so the same
+ * movement covers far less time; let go and it's back.
  */
 export function Filmstrip({
   chapters,
   time,
   current,
-  selected,
   onScrubStart,
   onScrub,
-  onSelect,
   onGrab,
   onMove,
   onDrop,
-  pick = null,
   frames = [],
   hue,
 }: {
+  /** One, or two neighbours. */
   chapters: Chapter[];
   /** Video frames along the strip (real videos). */
   frames?: Frame[];
@@ -63,51 +58,24 @@ export function Filmstrip({
   hue?: number;
   time: number;
   current: number;
-  selected: number | null;
   onScrubStart: () => void;
   /** Seconds to move the playhead by (negative is back). */
   onScrub: (delta: number) => void;
-  onSelect: (index: number) => void;
-  /** A cut (the start of chapter `index`) is picked up, dragged to a time, and let go. */
-  onGrab: (index: number) => void;
-  onMove: (index: number, time: number) => void;
-  onDrop: (index: number) => void;
-  /** Choosing one of these chapters, the neighbours of the selected one. */
-  pick?: number[] | null;
+  /** The cut is picked up, dragged to a time, and let go. */
+  onGrab: () => void;
+  onMove: (time: number) => void;
+  onDrop: () => void;
 }) {
   const { width } = useWindowDimensions();
-  // A drag that ends on a chapter must not count as a tap on it (that jumped to its start).
-  const [dragged, setDragged] = useState(false);
   const [holding, setHolding] = useState(false);
   const [fine, setFine] = useState(false);
   const [grab, setGrab] = useState<Grab | null>(null);
-  // Choosing a neighbour: the selected chapter in the middle, small enough to see both beside it.
-  const between = pick && selected !== null ? chapters[selected] : undefined;
-  const fits = between ? Math.min(1, (width * 0.5) / ((between.end - between.start) * PPS)) : 1;
-  const zoom = useEased(fine ? FINE : fits);
-  const middle = useEased(between ? (between.start + between.end) / 2 : time, !between);
+  const zoom = useEased(fine ? FINE : 1);
   const anchor = useEased(grab ? grab.x : width / 2, Boolean(grab));
   const pps = PPS * zoom;
   /** Where the strip's beginning is, across the screen. */
-  const origin = anchor - (grab ? grab.time : middle) * pps;
-  /** The cut under a touch: the selected chapter's own first, else the nearest. */
-  const cutAt = (x: number) => {
-    let best = 0;
-    let nearest = REACH;
-    chapters.forEach((c, k) => {
-      if (!k || pick) return;
-      const off = Math.abs(origin + c.start * pps - x);
-      // Between close cuts there's still room to scrub.
-      const room =
-        k === selected
-          ? REACH
-          : Math.min(REACH, (Math.min(c.end - c.start, c.start - chapters[k - 1].start) * pps) / 3);
-      if (off > room) return;
-      if (k === selected) [best, nearest] = [k, -1];
-      else if (off < nearest) [best, nearest] = [k, off];
-    });
-    return best;
-  };
+  const origin = anchor - (grab ? grab.time : time) * pps;
+  const cut = chapters[1]?.start;
   const slowDown = () => {
     if (fine) return;
     haptic('select');
@@ -123,44 +91,37 @@ export function Filmstrip({
   const pan = Gesture.Pan()
     .runOnJS(true)
     .minDistance(4)
-    .onBegin(() => {
-      setDragged(false);
-      onScrubStart();
-    })
+    .onBegin(onScrubStart)
     .onChange((e) => {
-      if (pick) return;
-      // Decided by where the finger came down, once it moves: a tap there still selects.
-      const index = grab ? grab.index : dragged ? 0 : cutAt(e.x - e.translationX);
-      if (!dragged) setDragged(true);
       if (!holding) setHolding(true);
       const speed = Math.abs(e.velocityX);
       // Not on the first move: every drag starts slow.
       if (holding && speed < SLOW) slowDown();
       else if (speed > FAST && fine) setFine(false);
-      if (!index) return onScrub(-e.changeX / pps);
+      // Whether it's the bar is decided by where the finger came down.
+      const barAt = cut === undefined ? null : origin + cut * pps;
+      const onBar =
+        grab ?? (!holding && barAt !== null && Math.abs(e.x - e.translationX - barAt) <= REACH);
+      if (!onBar) return onScrub(-e.changeX / pps);
       if (!grab) {
         haptic('select');
-        onGrab(index);
+        onGrab();
       }
       // From where the bar was, not where the finger is: they can be a little apart.
       const next = grab
-        ? { index, x: grab.x + e.changeX, time: grab.time + e.changeX / pps }
-        : {
-            index,
-            x: origin + chapters[index].start * pps + e.translationX,
-            time: chapters[index].start + e.translationX / pps,
-          };
+        ? { x: grab.x + e.changeX, time: grab.time + e.changeX / pps }
+        : { x: barAt! + e.translationX, time: cut! + e.translationX / pps };
       setGrab(next);
-      onMove(index, next.time);
+      onMove(next.time);
     })
     .onFinalize(() => {
       setHolding(false);
       setFine(false);
-      if (grab) onDrop(grab.index);
+      if (grab) onDrop();
       setGrab(null);
     });
 
-  const total = chapters.length ? chapters[chapters.length - 1].end : 0;
+  const total = chapters.at(-1)?.end ?? 0;
   // Sample clips have no frames: a run of stand-in pictures, each a little different, fills in.
   const stills = frames.length
     ? frames.map((f) => ({ time: f.time, image: f.image as Frame['image'] | null }))
@@ -183,7 +144,7 @@ export function Filmstrip({
           className="absolute top-0 bottom-0"
           style={{ left: 0, transform: [{ translateX: origin }] }}>
           {/* Each chapter is its own rounded piece of the strip, a small gap between them; its
-              name above; outlined, the full height of the piece, when selected. */}
+              name above. */}
           {chapters.map((c, k) => {
             const left = c.start * pps + (k ? GAP / 2 : 0);
             const w = Math.max(
@@ -192,10 +153,7 @@ export function Filmstrip({
             );
             const on = k === current;
             return (
-              <View
-                key={c.key}
-                className={`absolute top-0 bottom-0 ${pick && !pick.includes(k) ? 'opacity-40' : ''}`}
-                style={{ left, width: w }}>
+              <View key={c.key} className="absolute top-0 bottom-0" style={{ left, width: w }}>
                 <Text
                   variant="badge"
                   tone={on ? 'text' : 'subtle'}
@@ -203,14 +161,7 @@ export function Filmstrip({
                   className="absolute inset-x-0 top-0 pl-1.5">
                   {c.name}
                 </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={c.name}
-                  accessibilityState={{ selected: selected === k }}
-                  onPress={() => {
-                    if (dragged) setDragged(false);
-                    else onSelect(k);
-                  }}
+                <View
                   // Pinned to the bottom like the track and playhead, so all three share their edges.
                   className="absolute inset-x-0 bottom-0 h-12 overflow-hidden rounded-sm bg-secondary">
                   {stills
@@ -253,43 +204,33 @@ export function Filmstrip({
                         ))}
                       </View>
                     ))}
-                  {selected === k ? (
-                    <View
-                      pointerEvents="none"
-                      className="absolute inset-0 rounded-sm border-2 border-action"
-                    />
-                  ) : null}
-                </Pressable>
+                </View>
               </View>
             );
           })}
-          {/* The bars to drag cuts by. The strip's own gesture takes the touches (see `cutAt`);
-              VoiceOver moves them with a swipe up or down. */}
-          {pick
-            ? null
-            : chapters.slice(1).map((c, i) => (
-                <View
-                  key={c.key}
-                  pointerEvents="none"
-                  accessible
-                  accessibilityRole="adjustable"
-                  accessibilityLabel={`Start of ${c.name}`}
-                  accessibilityValue={{ text: timecode(c.start) }}
-                  accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-                  onAccessibilityAction={(e) => {
-                    const by = e.nativeEvent.actionName === 'increment' ? NUDGE : -NUDGE;
-                    onMove(i + 1, c.start + by);
-                    onDrop(i + 1);
-                  }}
-                  className="absolute bottom-0 h-12 w-11 items-center justify-center"
-                  style={{ left: c.start * pps - REACH }}>
-                  <View
-                    className={`w-1.5 rounded-full border border-background bg-text ${grab?.index === i + 1 ? 'h-12' : 'h-7'}`}
-                  />
-                </View>
-              ))}
+          {/* The bar. The strip's own gesture takes the touches; VoiceOver moves it with a swipe up
+              or down. */}
+          {cut === undefined ? null : (
+            <View
+              pointerEvents="none"
+              accessible
+              accessibilityRole="adjustable"
+              accessibilityLabel={`Start of ${chapters[1].name}`}
+              accessibilityValue={{ text: timecode(cut) }}
+              accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+              onAccessibilityAction={(e) => {
+                onMove(cut + (e.nativeEvent.actionName === 'increment' ? NUDGE : -NUDGE));
+                onDrop();
+              }}
+              className="absolute bottom-0 h-12 w-11 items-center justify-center"
+              style={{ left: cut * pps - REACH }}>
+              <View
+                className={`w-1.5 rounded-full border border-background bg-text ${grab ? 'h-12' : 'h-7'}`}
+              />
+            </View>
+          )}
         </View>
-        {grab || pick ? null : (
+        {grab ? null : (
           <View
             pointerEvents="none"
             className="absolute bottom-0 h-12 w-0.5 rounded-full bg-text"

@@ -32,7 +32,7 @@ const routes = {
   emails: EmailsScreen,
   import: ImportScreen,
   gallery: () => null,
-  'create/chapters': () => null,
+  'create/overview': () => null,
   'sign-in': () => null,
   'recipe/[id]': () => null,
   'subscribe/[id]': () => null,
@@ -77,7 +77,7 @@ describe('Profile', () => {
 
     await act(() => useDrafts.setState({ drafts: [{ ...draft, owner: ME.id }] }));
     await fireEvent.press(screen.getByRole('button', { name: 'Draft, Lemon soup.' }));
-    expect(screen).toHavePathname('/create/chapters');
+    expect(screen).toHavePathname('/create/overview');
     await act(() => useDrafts.setState({ drafts: [] }));
   });
 

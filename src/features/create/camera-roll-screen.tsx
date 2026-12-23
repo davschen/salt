@@ -50,7 +50,7 @@ export function CameraRollScreen({
   const close = onClose ?? (() => router.back());
   const choose = (clip: Clip) => {
     useDraft.getState().start(clip);
-    router.push('/create/recipe');
+    router.push('/create/overview');
   };
 
   // A library video can take a moment to become a file (iCloud download, edits applied), so the
@@ -58,7 +58,7 @@ export function CameraRollScreen({
   const pick = async (video: LibraryVideo) => {
     const draft = useDraft.getState();
     draft.prepare();
-    router.push('/create/recipe');
+    router.push('/create/overview');
     try {
       const uri = await videoFile(video.id);
       if (!useDraft.getState().preparing) return;
@@ -78,7 +78,7 @@ export function CameraRollScreen({
   const browse = async () => {
     const draft = useDraft.getState();
     draft.prepare();
-    router.push('/create/recipe');
+    router.push('/create/overview');
     await new Promise((done) => setTimeout(done, 400)); // let the screen finish sliding in
     let asset: ImagePicker.ImagePickerAsset | null = null;
     try {
