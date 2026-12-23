@@ -37,49 +37,27 @@ commit, then take the line out.
 
 - **(From the frontend) `Media.hue`** isn't used by any screen any more; drop it when convenient.
 
-## 3. Eight new demo videos, split by the agent and left alone
+## 3. No new demo videos after all
 
-They replace the old demos. The owner approved all eight. Each is CC BY 3.0 on Wikimedia Commons:
+The owner, 2026-12-23: they don't need them, and deleted the two that were posted on their account. They test with screen
+recordings of Instagram Reels instead.
 
-| Recipe | Credit | File on Commons |
-|---|---|---|
-| Grilled cheese | The Food Shop | `The Best Way Of Making The Ultimate Grilled Cheese Sandwich.webm` |
-| Spicy pork noodles | Husband Cookbook | `Lao Gan Ma THE BEST - Spicy Pork Noodle Warms Your Winter - 上海辣肉面.webm` |
-| 1-minute hollandaise | Serious Eats | `The Food Lab - How To Make 1-Minute Hollandaise.webm` |
-| Eggplant curry | Shaai Sattar | `Maldivian Healthy Eggplant Curry - Maldives Recipes.webm` |
-| Mango curry | Shaai Sattar | `Maldivian Mango Curry Recipe - Traditional Food of the Maldives.webm` |
-| Beef kebabs | Ayleen's Food Hub | `How To Make Perfect Kenyan Beef Kebabs-- Beef Kebab Recipe- Restaurant Style Kenyan Kebab.webm` |
-| Pork jowl | Chef Epic | `More DELICIOUS than BACON - How to cook PORK JOWL.webm` |
-| Squashed potatoes and egg | Washington Square News | `Pan-fried Squashed Potatoes with Sunny Side Up Egg.webm` |
-
-- Give each the same treatment as a video picked on the phone and skipped past "Got the recipe written
-  down?": the same small pictures, `hear`, the split, then the exact cuts.
-- **Don't correct anything by hand,** the title, words and amounts included. The point is for the owner to
-  see and edit what Salt really makes.
-- Post them on the **owner's own account** (David Chen), all free, with the `credit` filled in
-  ("Video: Serious Eats, CC BY 3.0") and guessed amounts still marked as guesses. Email nobody.
-  The player shows the credit under the creator. End it with the video's short Commons address
-  (`https://commons.wikimedia.org/?curid=<page id>`) and the words become a link to it; the address isn't shown.
-- **Keep Salt's first version** of each in the repo (`scripts/split/firsts/`), to compare with later.
-- **Remove the old demos:** the recipes, their creators and their Mux videos. Keep one, the paid
-  **Crispy fried chicken cutlet** (Maria's kitchen), so the owner can still check the paywall. Post the new
-  ones first, unless the Mux plan has no room for both. Leave `src/data/sample.ts` alone (tests use it),
-  but make sure seeding again doesn't bring the old ones back.
-- Tell the owner when they're in the app, with anything that failed.
-- They're still demos: "Blocker: remove demo content" in `docs/mvp-progress.md` covers them. They aren't
-  marked `demo`, so list their ids there.
+- **Post no more of them.** The `split-test` run "Old demos away, the rest of the new ones up" (51420289873) was still going at
+  19:50 UTC, stuck on installing ffmpeg, and would post the other six. Stop it, and take down any it posted.
+- **Still remove the old demos** as agreed, but keep the paid **Crispy fried chicken cutlet** (Maria's kitchen). Mux's free plan
+  holds 10 videos (six uploads failed on it today), and the owner needs the room for testing. Seeding again mustn't bring them
+  back. Leave `src/data/sample.ts` alone.
+- Then take out the one-off `demo-media` function and what only it used.
 
 ## 4. Learn from the owner's edits
 
-- The owner fixes these eight in the app (the frontend builder is making posted recipes editable). When they say
-  they're done, compare each with Salt's first version: starts, number of steps, words, ingredients, amounts.
-- **The owner's version is the right answer.** Add the eight to the test videos with it.
-- Show the owner what Salt got wrong most, in a few lines, and suggest rules for it.
-- The older answers were marked by eye from pictures only, so they're wrong wherever the cook talks. In
-  the biscuit video the sauce is XO sauce with prosciutto and dried scallops, not chorizo jam and pimento
-  cheese. (Biscuit, pasta and hollandaise are re-marked, ugandan is left out, 2026-12-23.)
-- Report talking and silent videos separately from now on.
-- **Don't fit the rules to these eight.** Keep the owner's own recipe videos for a final check.
+- The owner edits what Salt makes of their own test videos. On their account only, keep Salt's first version beside the one they
+  publish or save, in the database: starts, words, ingredients, amounts.
+- **The owner's version is the right answer.** After a handful, show them what Salt got wrong most, in a few lines, and suggest
+  rules for it.
+- **Nothing from these videos goes in the repo:** it's public, and they're other people's Reels. No pictures, transcripts, words
+  or answers. They go when the recipe is deleted.
+- Report talking and silent videos separately. Don't fit the rules to a few videos.
 
 ## 5. Faster, where quality holds
 
