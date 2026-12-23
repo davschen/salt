@@ -100,24 +100,12 @@ await Promise.all(
         put('before', c.own ? steps : byWords(salt, all));
         const cues = c.said ? [{ start: 0, end: 60, text: c.said }] : [];
         const base = c.own ? steps.map((s) => ({ text: s.text, ingredients: [] })) : salt;
-        const ways = {
-          now: askAI,
-          think: (q: Parameters<typeof askAI>[0]) => askAI({ ...q, think: true, maxTokens: 12000 }),
-        };
+        const ways = { now: askAI };
         for (const [way, ask] of Object.entries(ways)) {
           const began = Date.now();
           const placed = await placeIngredients(
             { recipe: c.raw, ingredients: all, steps: base, seen: c.own ? salt : [], cues },
-            async (q) => {
-              const said = await ask(q);
-              if (way === 'now' && /two sugars|three times \(own|chicken/.test(c!.name))
-                console.log(
-                  c!.name,
-                  all.map((i, n) => `${n + 1} ${i.qty} ${i.unit} ${i.name}`).join(', '),
-                  said.replace(/\s+/g, ' '),
-                );
-              return said;
-            },
+            ask,
           );
           if (!placed) console.log('NO ANSWER', way, c.name);
           put(
@@ -133,7 +121,7 @@ await Promise.all(
   }),
 );
 for (const own of [false, true])
-  for (const way of ['before', 'now', 'think']) {
+  for (const way of ['before', 'now']) {
     const mine = rows.filter((r) => r.own === own && r.way === way);
     const sum = (of: (r: Row) => number) => mine.reduce((n, r) => n + of(r), 0);
     const [right, all] = [sum((r) => r.right), sum((r) => r.all)];
@@ -143,7 +131,7 @@ for (const own of [false, true])
     );
   }
 for (const c of CASES)
-  for (const way of ['now', 'think']) {
+  for (const way of ['now']) {
     const wrong = rows.filter((r) => r.name === c.name && r.way === way).flatMap((r) => r.wrong);
     const count = [...new Set(wrong)].map((w) => `${w} (${wrong.filter((x) => x === w).length})`);
     if (count.length) console.log(`${c.name}, ${way}: ${count.join('; ')}`);
