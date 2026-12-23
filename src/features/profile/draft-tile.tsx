@@ -50,7 +50,7 @@ export function DraftTile({ draft, onPress }: { draft: SavedDraft; onPress: () =
   const still = useStill(draft);
   // The title comes last when creating, so most drafts go by their first words.
   const name =
-    draft.title.trim() || Object.values(draft.text).find((t) => t.trim()) || 'Untitled recipe';
+    draft.title.trim() || draft.steps.find((s) => s.text.trim())?.text || 'Untitled recipe';
   const remove = () =>
     Alert.alert('Delete this draft?', 'It can’t be undone.', [
       { text: 'Cancel', style: 'cancel' },

@@ -75,6 +75,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-22 (Claude): Split video: the owner said go on with Tasks 3 to 7, as a first pass creators fine-tune, and also wants ingredients suggested just from watching (in the brief). Task 3 done: a draft is `steps: { id, start, text, ingredients, timing, touched }[]` (`src/lib/steps.ts`), so moving a cut keeps its words; saved drafts convert on launch (persist version 1). A chapter's key while creating is its step's id.
 - 2026-12-22 (Claude): Split video Task 2: the splitter test is done and waiting for the owner's decision, results in `docs/split-video-results.md` (92% of cuts with a written recipe; 81% without, and the step count is off too often). Test code in `scripts/split/`, run by the temporary `split-test` workflow. **Don't start Tasks 3 to 7 before the owner decides.** Still to come: the time a real phone takes to read frames, logged when a video is picked.
 - 2026-12-22 (Claude): Split video Task 1 (`docs/tasks/split-video.md`): paid previews are the first 10 seconds, or half of a video under 20, with or without an intro. One rule, `supabase/functions/_shared/preview.ts`, used by the `play` action (Mux enforces it) and by the player and Home cards. Who can read step text hasn't changed. Edge Functions can be type-checked from a copy outside the repo: `npx deno check <function>/index.ts`.
 - 2026-12-22 (Claude): Added the owner's brief `docs/tasks/split-video.md` for the next builder (docs only, no code).

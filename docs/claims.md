@@ -10,4 +10,4 @@ Pushes that change only this file don't publish to Expo or run checks.
 
 | Agent | Area and paths | Branch | Started (Pacific) |
 |---|---|---|---|
-| Claude | Split video (docs/tasks/split-video.md, Tasks 1–2), cook mode and time (built, owner reviewing), and creator tools Task 6 (paused): src/features/cook, src/features/create, src/features/calendar, src/features/profile, src/features/subscribe, src/lib, supabase/ | feature/backend | 2026-12-22 09:00 |
+| Claude | Split video (docs/tasks/split-video.md, Tasks 3–7), cook mode and time (built, owner reviewing), and creator tools Task 6 (paused): src/features/cook, src/features/create, src/features/calendar, src/features/profile, src/features/subscribe, src/lib, supabase/ | feature/backend | 2026-12-22 09:00 |

@@ -12,6 +12,11 @@ it or go straight on.
 provider, model name, key and request format in one file, `supabase/functions/_shared/ai.ts`, used
 by every function here and by `timing`. Prompts and answer checks must not depend on the provider.
 
+**The owner's decision after Task 2 (2026-12-22):** build Tasks 3 to 7. The split is a first pass
+the creator fine-tunes, so it's used with and without a written recipe, as tested. No second pass
+to weed out extra steps. **Also suggest ingredients just from watching the video**, on the step
+where each goes in (see Task 6).
+
 ## 1. Paid previews are 10 seconds
 
 - Locked recipes play the whole intro today, or nothing without one. The product brief says 10
@@ -74,6 +79,10 @@ by every function here and by `timing`. Prompts and answer checks must not depen
   before the upload finishes.
 - With written steps, it places them. Without them, it writes the steps too. Amounts come only from
   the recipe, speech or on-screen text.
+- **Ingredients from watching:** without a written ingredient list, name what the frames show going
+  in, on the step where it goes in. Take the best guess: it's a first pass, and the creator changes
+  what's wrong. No amount unless it's said or written on screen. Never mix them into a written
+  ingredient list.
 - Turn on Mux captions in the `upload` action. When ready, use them to improve cuts and words the
   creator hasn't touched. Never reword a written recipe.
 - Check that the upload belongs to the caller. Delete the caption track after reading it, because it

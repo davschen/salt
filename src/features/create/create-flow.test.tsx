@@ -19,6 +19,7 @@ import { ChaptersScreen } from './chapters-screen';
 import { DetailsScreen } from './details-screen';
 import { source } from '@/data/source';
 import { useDrafts } from '@/lib/drafts';
+import { newStep, type StepLine } from '@/lib/steps';
 import { useDraft } from './draft-store';
 
 function ChaptersRoute() {
@@ -38,6 +39,11 @@ const routes = {
 };
 
 const start = (clip = { duration: 120, hue: 0 }) => useDraft.getState().start(clip);
+
+/** Steps starting here, with these words and ingredients. */
+const cut = (starts: number[], words: string[] = [], lines: StepLine[][] = []) =>
+  starts.map((at, i) => newStep(at, { text: words[i] ?? '', ingredients: lines[i] ?? [] }));
+const stepAt = (at: number) => useDraft.getState().steps.find((s) => s.start === at)!;
 
 beforeEach(() => {
   resetMe();
@@ -96,7 +102,7 @@ describe('New recipe flow', () => {
 
   it('reports the intro checkbox checked and renames chapters with and without an intro', async () => {
     await act(() => start());
-    await act(() => useDraft.setState({ marks: [0, 50] }));
+    await act(() => useDraft.setState({ steps: cut([0, 50]) }));
     await renderRoutes(routes, '/create/chapters');
 
     const intro = await screen.findByRole('checkbox', { name: 'Video has an introduction' });
@@ -114,18 +120,18 @@ describe('New recipe flow', () => {
 
   it('offers an ingredients field for each step but not for the intro', async () => {
     await act(() => start());
-    await act(() => useDraft.setState({ marks: [0, 50] }));
+    await act(() => useDraft.setState({ steps: cut([0, 50]) }));
     await renderRoutes(routes, '/create/chapters');
 
     await fireEvent(await screen.findByLabelText('Describe Intro'), 'focus');
     expect(screen.queryByLabelText('Add an ingredient')).toBeNull();
-    await act(() => useDraft.getState().describe(0, 'Biscuits for breakfast'));
+    await act(() => useDraft.getState().describe(stepAt(0).id, 'Biscuits for breakfast'));
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
 
     await fireEvent.press(screen.getByRole('button', { name: 'Step 1' }));
     await fireEvent(screen.getByLabelText('Describe Step 1'), 'focus');
     const field = screen.getByLabelText('Add an ingredient');
-    const saved = () => useDraft.getState().ingredients['50.00'];
+    const saved = () => stepAt(50).ingredients;
 
     // Return sorts the line into a row; pasted lines become a row each.
     await fireEvent.changeText(field, '1 1/2 cups flour');
@@ -198,7 +204,7 @@ describe('New recipe flow', () => {
     await fireEvent.changeText(screen.getByLabelText('Add an ingredient'), 'salt');
     await dragAway();
     expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
-    expect(useDraft.getState().ingredients['0.00']).toHaveLength(2);
+    expect(stepAt(0).ingredients).toHaveLength(2);
     jest.restoreAllMocks();
   });
 
@@ -216,16 +222,16 @@ describe('New recipe flow', () => {
 
   it('starts with the first chapter without words, and Next walks through them', async () => {
     await act(() => start());
-    await act(() => useDraft.setState({ marks: [0, 20, 40] }));
+    await act(() => useDraft.setState({ steps: cut([0, 20, 40]) }));
     await renderRoutes(routes, '/create/chapters');
 
     // Tapping the panel opens the intro first: nothing before the playhead has words yet.
     await fireEvent(await screen.findByLabelText('Describe Intro'), 'focus');
-    await act(() => useDraft.getState().describe(0, 'Biscuits'));
+    await act(() => useDraft.getState().describe(stepAt(0).id, 'Biscuits'));
     // Splitting is for the main view. Step 1 (up to the last split) still needs words: Next, not Done.
     expect(screen.queryByRole('button', { name: 'Split' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
-    await act(() => useDraft.getState().describe(20, 'Mix'));
+    await act(() => useDraft.getState().describe(stepAt(20).id, 'Mix'));
     // Step 2 runs to the end of the video: nothing left up to the last split, so Done.
     expect(screen.getByRole('button', { name: 'Done' })).toBeOnTheScreen();
   });
@@ -237,15 +243,14 @@ describe('New recipe flow', () => {
       await act(() => start());
       await act(() =>
         useDraft.setState({
-          marks: [0, 20, 60],
-          text: { '0.00': 'Focaccia', '20.00': 'Mix it all', '60.00': FOLDS },
+          steps: cut([0, 20, 60], ['Focaccia', 'Mix it all', FOLDS]),
           title: 'Focaccia',
         }),
       );
       await renderRoutes(routes, '/create/details');
       await screen.findByText('Timers');
     };
-    const folds = () => useDraft.getState().timing['60.00'].timing;
+    const folds = () => stepAt(60).timing!.timing;
 
     it('finds four folds, asks about the last rest, and takes the answer', async () => {
       await openDetails();
@@ -330,7 +335,7 @@ describe('New recipe flow', () => {
       await fireEvent.changeText(await screen.findByDisplayValue('Biscuits'), 'Best biscuits');
       await close();
       await waitFor(() =>
-        expect(Object.values(useDrafts.getState().drafts[0].text)).toEqual(['Best biscuits']),
+        expect(useDrafts.getState().drafts[0].steps.map((x) => x.text)).toEqual(['Best biscuits']),
       );
       expect(useDrafts.getState().drafts).toHaveLength(1);
     });
@@ -403,13 +408,12 @@ describe('New recipe flow', () => {
       useDraft.setState({
         title: 'Lemon soup',
         description: 'Bright and quick.',
-        marks: [0, 20],
+        steps: cut(
+          [0, 20],
+          ['Whisk everything together.', 'Simmer until glossy.'],
+          [[], [{ qty: 2, unit: '', name: 'eggs' }]],
+        ),
         intro: true,
-        text: {
-          '0.00': 'Whisk everything together.',
-          '20.00': 'Simmer until glossy.',
-        },
-        ingredients: { '20.00': [{ qty: 2, unit: '', name: 'eggs' }] },
         access: 'free',
       }),
     );

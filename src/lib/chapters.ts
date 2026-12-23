@@ -8,16 +8,13 @@ export type Chapter = { index: number; start: number; end: number; name: string;
 /** Shortest chapter allowed, in seconds, so a split can't create a sliver. */
 export const MIN_CHAPTER = 1;
 
-/** Text for a chapter is keyed by its start time, so splitting keeps earlier descriptions. */
-export const chapterKey = (start: number) => start.toFixed(2);
-
 export function chapters(marks: number[], duration: number, intro: boolean): Chapter[] {
   return marks.map((start, i) => ({
     index: i,
     start,
     end: marks[i + 1] ?? duration,
     name: intro ? (i === 0 ? 'Intro' : `Step ${i}`) : `Step ${i + 1}`,
-    key: chapterKey(start),
+    key: start.toFixed(2),
   }));
 }
 

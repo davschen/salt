@@ -7,6 +7,7 @@ import { useMe } from '@/data';
 import { ME, SAMPLE_CREATORS, SAMPLE_RECIPES } from '@/data/sample';
 import { setAppearance } from '@/lib/appearance';
 import { useDrafts } from '@/lib/drafts';
+import { newStep } from '@/lib/steps';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
@@ -53,8 +54,8 @@ afterEach(() => {
 describe('Profile', () => {
   it('lists your drafts first: tap to carry on, or delete from the menu', async () => {
     const draft = {
-      ...{ id: 'd1', savedAt: 0, duration: 10, hue: 0, intro: true, marks: [0] },
-      ...{ text: { '0.00': 'Lemon soup.' }, ingredients: {}, title: '', description: '' },
+      ...{ id: 'd1', savedAt: 0, duration: 10, hue: 0, intro: true },
+      ...{ steps: [newStep(0, { text: 'Lemon soup.' })], title: '', description: '' },
       ...{ serves: 2, access: 'free' as const },
     };
     useDrafts.setState({

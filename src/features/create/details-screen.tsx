@@ -29,7 +29,8 @@ import {
   PlayBadge,
 } from '@/ui';
 
-import { chapterAt, chapters as toChapters } from '@/lib/chapters';
+import { chapterAt } from '@/lib/chapters';
+import { chaptersOf } from '@/lib/steps';
 import { useClip } from '@/lib/use-clip';
 
 import { publishDraft } from '@/lib/drafts';
@@ -70,7 +71,8 @@ export function DetailsScreen() {
 
   if (!draft.clip) return null;
   const media = draft.clip;
-  const list = toChapters(draft.marks, clip.duration, draft.intro);
+  const stepOf = (key?: string) => draft.steps.find((s) => s.id === key);
+  const list = chaptersOf(draft.steps, clip.duration, draft.intro);
   const current = chapterAt(list, clip.time);
   const paid = draft.access === 'paid';
   const reason = publishReason(draft.title, paid, payoutsReady);
@@ -96,20 +98,20 @@ export function DetailsScreen() {
         title: draft.title,
         // No description field: the intro's sentence (if any) says what the recipe is.
         description:
-          draft.description || (draft.intro ? (draft.text[list[0]?.key] ?? '').trim() : ''),
+          draft.description || (draft.intro ? (stepOf(list[0]?.key)?.text ?? '').trim() : ''),
         access: draft.access,
         serves: draft.serves,
         intro: draft.intro,
         media,
         chapters: list.map((c) => ({
           start: c.start,
-          text: draft.text[c.key] ?? '',
-          timing: draft.timing[c.key]?.timing ?? null,
+          text: stepOf(c.key)?.text ?? '',
+          timing: stepOf(c.key)?.timing?.timing ?? null,
           // An intro has none (its step may have had some before it became the intro).
           ingredients:
             c.name === 'Intro'
               ? []
-              : (draft.ingredients[c.key] ?? []).map(({ qty, unit, name }) => ({
+              : (stepOf(c.key)?.ingredients ?? []).map(({ qty, unit, name }) => ({
                   qty,
                   unit,
                   name,

@@ -19,10 +19,11 @@ import {
   unitLabel,
   unitsFor,
 } from '@/lib/ingredients';
+import type { StepLine } from '@/lib/steps';
 import { Button, haptic, Text } from '@/ui';
 
 /** `counted`: the creator said a bare number is right ("Just 2"). */
-export type Line = Ingredient & { counted?: true };
+type Line = StepLine;
 
 /** The units to offer when a line's number can't stand alone ("2 pasta"), else null. */
 const asks = (line: Line) => (line.counted ? null : unitsFor(line));

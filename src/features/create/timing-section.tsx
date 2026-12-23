@@ -5,6 +5,7 @@ import { useCSSVariable } from 'uniwind';
 
 import { readTiming, type Timing } from '@/data';
 import type { Chapter } from '@/lib/chapters';
+import { wordsOf } from '@/lib/steps';
 import { askWait, describeTiming, duration, parseDuration, repeats } from '@/lib/timing';
 import { Button, ConfirmButton, Divider, haptic, Icon, IconButton, Sheet, Text } from '@/ui';
 
@@ -16,7 +17,8 @@ import { useDraft } from './draft-store';
  * never waits for any of this.
  */
 export function TimingSection({ list }: { list: Chapter[] }) {
-  const { timing, text, title } = useDraft();
+  const { steps, title, setTiming } = useDraft();
+  const text = wordsOf(steps);
   const [editing, setEditing] = useState<string | null>(null);
   const texts = list.map((c) => (c.name === 'Intro' ? '' : (text[c.key] ?? '')));
   // What was read, so coming back with the same words doesn't read them again.
@@ -36,14 +38,12 @@ export function TimingSection({ list }: { list: Chapter[] }) {
   }, [reading]);
 
   const timed = list.flatMap((c) => {
-    const entry = timing[c.key];
+    const entry = steps.find((s) => s.id === c.key)?.timing;
     return entry?.timing?.rounds.length
       ? [{ chapter: c, timing: entry.timing, mine: entry.mine }]
       : [];
   });
   const open = timed.find((t) => t.chapter.key === editing);
-  const save = (key: string, next: Timing | null) =>
-    useDraft.setState((d) => ({ timing: { ...d.timing, [key]: { timing: next, mine: true } } }));
   if (!timed.length) return null;
 
   return (
@@ -89,7 +89,7 @@ export function TimingSection({ list }: { list: Chapter[] }) {
                       variant="secondary"
                       label={wait ? duration(wait) : 'No wait'}
                       onPress={() =>
-                        save(chapter.key, {
+                        setTiming(chapter.key, {
                           ...t,
                           rounds: t.rounds.map((r) => (r.wait ? r : { wait })),
                         })
@@ -116,7 +116,7 @@ export function TimingSection({ list }: { list: Chapter[] }) {
             name={open.chapter.name}
             timing={open.timing}
             onSave={(next) => {
-              save(open.chapter.key, next);
+              setTiming(open.chapter.key, next);
               setEditing(null);
             }}
           />

@@ -28,13 +28,13 @@ import { Button, Checkbox, IconButton, OnVideo, PlayBadge, SampleMedia, Text, to
 import {
   askFor,
   chapterAt,
-  chapters as toChapters,
   describeAfterSplit,
   firstUndescribed,
   firstUndescribedUpTo,
   nextReason,
   timecode,
 } from '@/lib/chapters';
+import { chaptersOf, wordsOf } from '@/lib/steps';
 import { useClip } from '@/lib/use-clip';
 import { useMe } from '@/data';
 import { useDrafts } from '@/lib/drafts';
@@ -84,8 +84,9 @@ export function ChaptersScreen() {
     const middle = frames[Math.floor(frames.length / 2)];
     if (middle) useDraft.setState({ preview: middle.image });
   }, [frames]);
-  const list = toChapters(draft.marks, clip.duration, draft.intro);
+  const list = chaptersOf(draft.steps, clip.duration, draft.intro);
   const current = chapterAt(list, clip.time);
+  const text = wordsOf(draft.steps);
   const [editing, setEditing] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [why, setWhy] = useState('');
@@ -100,10 +101,11 @@ export function ChaptersScreen() {
   const shown = editing ?? current;
   const chapter = list[shown];
   const describing = editing !== null;
+  const step = draft.steps.find((s) => s.id === chapter?.key);
   // Its ingredients (an intro has none).
   const hasIngredients = chapter?.name !== 'Intro';
-  const entry = useIngredientEntry((chapter && draft.ingredients[chapter.key]) || [], (lines) =>
-    draft.listIngredients(chapter.start, lines),
+  const entry = useIngredientEntry(step?.ingredients ?? [], (lines) =>
+    draft.listIngredients(chapter.key, lines),
   );
 
   const close = () => {
@@ -203,7 +205,7 @@ export function ChaptersScreen() {
 
   // Describing plays the video on: from the chapter's start if it isn't already playing there.
   const edit = (index: number) => {
-    const target = toChapters(useDraft.getState().marks, clip.duration, useDraft.getState().intro)[
+    const target = chaptersOf(useDraft.getState().steps, clip.duration, useDraft.getState().intro)[
       index
     ];
     if (target && (clip.time < target.start - 0.05 || clip.time >= target.end))
@@ -221,23 +223,23 @@ export function ChaptersScreen() {
   };
 
   const split = () => {
-    const before = draft.marks.length;
+    const before = draft.steps.length;
     draft.split(clip.time);
-    if (useDraft.getState().marks.length === before) {
+    if (useDraft.getState().steps.length === before) {
       say('Too close to another split');
       return;
     }
     // Describe the first chapter before the split still without words; if they all have
     // some, the chapter the split just started.
-    const after = toChapters(useDraft.getState().marks, clip.duration, draft.intro);
-    edit(describeAfterSplit(after, useDraft.getState().text, clip.time));
+    const after = chaptersOf(useDraft.getState().steps, clip.duration, draft.intro);
+    edit(describeAfterSplit(after, wordsOf(useDraft.getState().steps), clip.time));
   };
 
-  const reason = nextReason(list, draft.text);
+  const reason = nextReason(list, text);
   const next = () => {
     if (reason) {
       say(reason);
-      edit(firstUndescribed(list, draft.text));
+      edit(firstUndescribed(list, text));
       return;
     }
     clip.pause();
@@ -246,7 +248,7 @@ export function ChaptersScreen() {
 
   // While describing: the next chapter up to the last split still without words, if any.
   const following =
-    editing === null ? -1 : firstUndescribedUpTo(list, draft.text, list.length - 2, editing);
+    editing === null ? -1 : firstUndescribedUpTo(list, text, list.length - 2, editing);
 
   return (
     <OnVideo>
@@ -334,8 +336,8 @@ export function ChaptersScreen() {
             <ChapterFields
               name={chapter.name}
               placeholder={askFor(chapter)}
-              text={draft.text[chapter.key] ?? ''}
-              onText={(v) => draft.describe(chapter.start, v)}
+              text={text[chapter.key] ?? ''}
+              onText={(v) => draft.describe(chapter.key, v)}
               words={words}
               entry={hasIngredients ? entry : null}
               onStart={begin}

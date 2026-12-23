@@ -1,7 +1,10 @@
 /// <reference types="jest" />
 import * as FileSystem from 'expo-file-system/legacy';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import { deleteDraft, draftVideo, publishDraft, saveDraft, useDrafts } from './drafts';
+import { newStep } from './steps';
 
 jest.mock('expo-file-system/legacy', () => ({
   documentDirectory: 'file:///documents/',
@@ -12,7 +15,7 @@ jest.mock('expo-file-system/legacy', () => ({
 }));
 
 const work = {
-  ...{ owner: 'me', duration: 10, hue: 0, intro: true, marks: [0], text: {}, ingredients: {} },
+  ...{ owner: 'me', duration: 10, hue: 0, intro: true, steps: [newStep(0)] },
   ...{ title: 'Soup', description: '', serves: 2, access: 'free' as const },
 };
 const drafts = () => useDrafts.getState().drafts;
@@ -50,4 +53,28 @@ it('keeps the video while a published draft uploads, and deletes it with a delet
     'file:///documents/drafts/b.mp4',
     expect.anything(),
   );
+});
+
+it('converts drafts saved before steps had ids', async () => {
+  const eggs = [{ qty: 2, unit: '', name: 'eggs' }];
+  const old = {
+    ...{ id: 'd', owner: 'me', savedAt: 1, duration: 60, hue: 0, title: 'Old', description: '' },
+    ...{ serves: 4, access: 'free', intro: true, marks: [0, 20.5] },
+    text: { '0.00': 'Biscuits', '20.50': 'Rest 30 minutes' },
+    ingredients: { '20.50': eggs },
+    timing: { '20.50': { timing: null, mine: true } },
+  };
+  await AsyncStorage.setItem(
+    'salt.drafts',
+    JSON.stringify({ state: { drafts: [old] }, version: 0 }),
+  );
+  await useDrafts.persist.rehydrate();
+  const [draft] = drafts();
+  expect(draft).toMatchObject({ id: 'd', title: 'Old' });
+  expect(draft).not.toHaveProperty('marks');
+  expect(draft.steps).toMatchObject([
+    { start: 0, text: 'Biscuits', ingredients: [], timing: null, touched: true },
+    { start: 20.5, text: 'Rest 30 minutes', ingredients: eggs, timing: { mine: true } },
+  ]);
+  expect(draft.steps[0].id).not.toBe(draft.steps[1].id);
 });

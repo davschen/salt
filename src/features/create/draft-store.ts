@@ -10,12 +10,9 @@ import {
   type Timing,
 } from '@/data';
 
-import { addMark, chapterKey, removeMark } from '@/lib/chapters';
-
 import { draftVideo, saveDraft, type SavedDraft } from '@/lib/drafts';
+import { newStep, placed, splitAt, unsplitAt, type Step, type StepLine } from '@/lib/steps';
 import type { Clip } from '@/lib/use-clip';
-
-import type { Line } from './ingredient-list';
 
 export type { Clip };
 
@@ -32,14 +29,9 @@ type Draft = {
   /** A frame of the video, for the blurred preview while it uploads after publishing. */
   preview?: Preview;
   intro: boolean;
-  marks: number[];
-  /** Chapter descriptions keyed by chapter start (chapterKey). */
-  text: Record<string, string>;
-  /** Each step's ingredients, keyed the same way. */
-  ingredients: Record<string, Line[]>;
-  /** Each step's timing, keyed the same way: read from the words, or `mine` once you've changed it. */
-  timing: Record<string, StepTiming>;
-  /** The words `timing` was read from. */
+  /** The intro (if there is one) and the steps, in order. */
+  steps: Step[];
+  /** The words the steps' timing was read from. */
   timingOf: string;
   title: string;
   description: string;
@@ -47,8 +39,6 @@ type Draft = {
   access: Access;
   /** Sample only: payouts are set up in the backend later. */
 };
-
-type StepTiming = { timing: Timing | null; mine?: true };
 
 type Actions = {
   /** Takes the timing read from the chapters' words, in order; yours stays where you changed it. */
@@ -62,8 +52,10 @@ type Actions = {
   startUpload: () => void;
   split: (t: number) => void;
   unsplit: (index: number) => void;
-  describe: (start: number, value: string) => void;
-  listIngredients: (start: number, lines: Line[]) => void;
+  describe: (id: string, text: string) => void;
+  listIngredients: (id: string, ingredients: StepLine[]) => void;
+  /** Your own timing for a step; null: no timer. */
+  setTiming: (id: string, timing: Timing | null) => void;
   setIntro: (intro: boolean) => void;
   set: (patch: Partial<Pick<Draft, 'title' | 'description' | 'serves' | 'access'>>) => void;
   reset: () => void;
@@ -76,16 +68,16 @@ const blank: Draft = {
   upload: null,
   preview: undefined,
   intro: true,
-  marks: [0],
-  text: {},
-  ingredients: {},
-  timing: {},
+  steps: [],
   timingOf: '',
   title: '',
   description: '',
   serves: 4,
   access: 'free',
 };
+
+const change = (steps: Step[], id: string, patch: Partial<Step>) =>
+  steps.map((s) => (s.id === id ? { ...s, ...patch } : s));
 
 /** The recipe being created. Used only by the create feature. */
 let running: { controller: AbortController; done: Promise<string> } | null = null;
@@ -128,21 +120,21 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
   ...blank,
   prepare: () => {
     stopUpload();
-    set({ ...blank, preparing: true });
+    set({ ...blank, preparing: true, steps: [newStep(0)] });
   },
   start: (clip) => {
     stopUpload();
-    set({ ...blank, clip });
+    set({ ...blank, clip, steps: [newStep(0)] });
   },
   resume: (saved) => {
     stopUpload();
-    const { id, duration, hue, intro, marks, text, ingredients, timing = {} } = saved;
+    const { id, duration, hue, intro, steps } = saved;
     const { title, description, serves, access } = saved;
     set({
       ...blank,
       savedId: id,
       clip: { uri: draftVideo(saved), duration, hue },
-      ...{ intro, marks, text, ingredients, timing, title, description, serves, access },
+      ...{ intro, steps, title, description, serves, access },
     });
     get().startUpload();
   },
@@ -175,32 +167,30 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
       },
     );
   },
-  split: (t) => set((d) => ({ marks: addMark(d.marks, t, d.clip?.duration ?? 0) })),
-  unsplit: (index) => set((d) => ({ marks: removeMark(d.marks, index) })),
-  describe: (start, value) => set((d) => ({ text: { ...d.text, [chapterKey(start)]: value } })),
-  listIngredients: (start, lines) =>
-    set((d) => ({ ingredients: { ...d.ingredients, [chapterKey(start)]: lines } })),
+  split: (t) => set((d) => ({ steps: splitAt(d.steps, t, d.clip?.duration ?? 0) })),
+  unsplit: (index) => set((d) => ({ steps: unsplitAt(d.steps, index) })),
+  describe: (id, text) => set((d) => ({ steps: change(d.steps, id, { text, touched: true }) })),
+  listIngredients: (id, ingredients) =>
+    set((d) => ({ steps: change(d.steps, id, { ingredients, touched: true }) })),
+  setTiming: (id, timing) =>
+    set((d) => ({ steps: change(d.steps, id, { timing: { timing, mine: true } }) })),
   setRead: (of, read) =>
-    set((d) => ({
-      // Nothing found could be a failed read: try again next time.
-      timingOf: read.some(Boolean) ? of : '',
-      timing: Object.fromEntries(
-        read.map((t, i): [string, StepTiming] => {
-          const key = chapterKey(d.marks[i] ?? 0);
-          const was = d.timing[key];
+    set((d) => {
+      // Read in the video's order, as the chapters were.
+      const byId = new Map(placed(d.steps).map((s, i) => [s.id, read[i] ?? null]));
+      return {
+        // Nothing found could be a failed read: try again next time.
+        timingOf: read.some(Boolean) ? of : '',
+        steps: d.steps.map((s) => {
+          const timing = byId.get(s.id) ?? null;
+          if (!s.timing?.mine) return { ...s, timing: { timing } };
           // Steps may have moved since you changed this one: what it needs comes from the new read.
-          return [
-            key,
-            was?.mine
-              ? {
-                  mine: true,
-                  timing: was.timing && { ...was.timing, needs: t?.needs ?? was.timing.needs },
-                }
-              : { timing: t },
-          ];
+          const { timing: yours } = s.timing;
+          const needs = timing?.needs ?? yours?.needs ?? [];
+          return { ...s, timing: { mine: true, timing: yours && { ...yours, needs } } };
         }),
-      ),
-    })),
+      };
+    }),
   setIntro: (intro) => set({ intro }),
   set: (patch) => set(patch),
   reset: () => {
@@ -212,10 +202,9 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
 /** Whether there's anything to keep: a video just picked, with nothing done to it, isn't. */
 const begun = (d: Draft) =>
   Boolean(d.savedId || d.title.trim() || d.description.trim()) ||
-  d.marks.length > 1 ||
+  d.steps.length > 1 ||
   !d.intro ||
-  Object.values(d.text).some((t) => t.trim()) ||
-  Object.values(d.ingredients).some((lines) => lines.length);
+  d.steps.some((s) => s.text.trim() || s.ingredients.length);
 
 /**
  * Closing before publishing: stops the upload and keeps the recipe as a draft. Resolves with
@@ -223,7 +212,7 @@ const begun = (d: Draft) =>
  */
 export async function closeDraft(owner: string): Promise<boolean> {
   const d = useDraft.getState();
-  const { clip, intro, marks, text, ingredients, timing, title, description, serves, access } = d;
+  const { clip, intro, steps, title, description, serves, access } = d;
   stopUpload();
   // Not at once: the screen is still sliding away. Skipped if another recipe has begun.
   setTimeout(() => {
@@ -232,7 +221,7 @@ export async function closeDraft(owner: string): Promise<boolean> {
   if (!clip || !begun(d)) return false;
   await saveDraft({
     ...{ id: d.savedId, owner, uri: clip.uri, duration: clip.duration, hue: clip.hue },
-    ...{ intro, marks, text, ingredients, timing, title, description, serves, access },
+    ...{ intro, steps, title, description, serves, access },
   });
   return true;
 }

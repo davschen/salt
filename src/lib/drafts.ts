@@ -3,7 +3,9 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { errorText, logEvent, type Access, type Ingredient, type Timing } from '@/data';
+import { errorText, logEvent, type Access } from '@/data';
+
+import { stepsFrom, type KeyedByStart, type Step } from './steps';
 
 /**
  * Recipes you started and closed before publishing, on this phone: the create feature saves and
@@ -20,11 +22,7 @@ export type SavedDraft = {
   /** The video's file name in `FOLDER`. The folder's own address changes with app updates. None for sample clips. */
   file?: string;
   intro: boolean;
-  marks: number[];
-  text: Record<string, string>;
-  ingredients: Record<string, (Ingredient & { counted?: true })[]>;
-  /** None in drafts from before timers. */
-  timing?: Record<string, { timing: Timing | null; mine?: true }>;
+  steps: Step[];
   title: string;
   description: string;
   serves: number;
@@ -41,6 +39,18 @@ export const useDrafts = create<{ drafts: SavedDraft[] }>()(
   persist(() => ({ drafts: [] as SavedDraft[] }), {
     name: 'salt.drafts',
     storage: createJSONStorage(() => AsyncStorage),
+    version: 1,
+    // Before steps had ids, a draft kept its words by start time.
+    migrate: (saved, version) => {
+      if (version >= 1) return saved as { drafts: SavedDraft[] };
+      const { drafts } = saved as { drafts: (Omit<SavedDraft, 'steps'> & KeyedByStart)[] };
+      return {
+        drafts: drafts.map(({ marks, text, ingredients, timing, ...draft }) => ({
+          ...draft,
+          steps: stepsFrom({ marks, text, ingredients, timing }),
+        })),
+      };
+    },
     // On launch: files no draft needs any more (published, then the app was closed mid-upload).
     onRehydrateStorage: () => (state, error) => {
       if (state && !error) void sweep(state.drafts);
