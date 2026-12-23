@@ -78,13 +78,17 @@ const LIST = `"ingredients": ${INGREDIENTS}`;
 
 /** Seconds: an instruction that begins this long before its shot still belongs with it. */
 const JUST_BEFORE = 4;
+/** And this long, while they're still saying it when the shot starts. */
+const STILL_SAYING = 10;
 /**
  * Where a step starts once its instruction counts: the first one with its sentence, whatever the
  * pictures show; a later one with its shot, unless that would open in the middle of a sentence.
  */
-function withWords(shot: number, told: Cue, cues: Cue[], first: boolean): number {
+function withWords(shot: number, told: Cue, cues: Cue[], before: number | null): number {
   const said = pauseBefore(told, cues);
-  if (first || (said < shot && shot - told.start <= JUST_BEFORE)) return said;
+  if (before === null) return said;
+  const long = shot < told.end ? STILL_SAYING : JUST_BEFORE;
+  if (said > before + 1 && said < shot && shot - told.start <= long) return said;
   const during = cues.some((c) => c !== told && c.start < shot && shot < c.end - 0.3);
   return during && said >= shot && said - shot <= 1 ? said : shot;
 }
@@ -199,7 +203,7 @@ export function splitter(video: Video) {
       -99,
     );
     let at = Math.abs(near - start) <= 0.8 ? near : start;
-    if (told) at = withWords(at, told, cues, before === null);
+    if (told) at = withWords(at, told, cues, before);
     at = Math.min(length - 1, at < 0.8 ? 0 : at);
     if (before === null) return { start: Math.round(at * 100) / 100, sure: true };
     const least = before + 1;
