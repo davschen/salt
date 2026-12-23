@@ -30,17 +30,14 @@ const listOf = (text: string): Ingredient[] =>
 async function read(raw: string) {
   const reader = recipeReader(raw);
   const steps: Step[] = [];
-  let raws = '';
   let leftover: Ingredient[] = [];
   for await (const said of streamLines({
     ...{ system: PROMPT, parts: [wrap(raw)], maxTokens: 6000, timeout: 60_000 },
   })) {
-    raws += said;
     const l = reader.line(said);
     if (l?.type === 'step') steps.push({ text: l.text, ingredients: l.ingredients });
     if (l?.type === 'leftover') leftover = l.ingredients;
   }
-  if (!steps.length && !leftover.length) console.log('RAW', raws.slice(0, 700));
   return { steps, leftover };
 }
 
@@ -86,7 +83,7 @@ function score({ truth }: Case, steps: Step[]) {
 
 type Row = ReturnType<typeof score> & { way: string; own: boolean; name: string; ms: number };
 const rows: Row[] = [];
-const jobs = CASES.filter((c) => /curry .video|three times .own/.test(c.name)).flatMap((c) => Array.from({ length: ROUNDS }, () => c));
+const jobs = CASES.flatMap((c) => Array.from({ length: ROUNDS }, () => c));
 await Promise.all(
   Array.from({ length: 5 }, async () => {
     for (let c = jobs.shift(); c; c = jobs.shift()) {
@@ -108,11 +105,7 @@ await Promise.all(
           const began = Date.now();
           const placed = await placeIngredients(
             { recipe: c.raw, ingredients: all, steps: base, seen: c.own ? salt : [], cues },
-            async (q) => {
-              const a = await ask(q);
-              if (/three times .own/.test(c!.name)) console.log(all.map((i, n) => `${n + 1} ${i.qty} ${i.name}`).join(', '), a.replace(/\s+/g, ' '));
-              return a;
-            },
+            ask,
           );
           if (!placed) console.log('NO ANSWER', way, c.name);
           put(
