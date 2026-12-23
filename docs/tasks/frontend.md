@@ -13,6 +13,15 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **The real page shows behind the keyboard as it's dragged down** (owner's screenshot, 2026-12-23). On the new-recipe screen, pulling
+  the keyboard down leaves an empty strip above it, with the ingredients cut off, until it's fully gone. Cause:
+  `KeyboardAvoidingView` shortens the list by the keyboard's full height and only gives it back at the end, while
+  `keyboardDismissMode="interactive"` moves the keyboard with the finger. My guess: once the steps show, let the list keep its full
+  height and run behind the keyboard, with room at its end instead (`automaticallyAdjustKeyboardInsets`). Preview and Publish are hidden
+  while typing, so nothing has to sit on the keyboard there.
+  - Still true after: the field you're typing in is never covered (`onReveal` does its part), and nothing jumps when the keyboard goes.
+  - Before that, while you paste a recipe, Continue does sit on the keyboard: it should follow it down, with no gap either.
+
 ## Next: the video at the top opens into the preview
 
 New-recipe screen, the owner, 2026-12-23. Do it right after the small fixes; the title-into-header one shares its scrolling.
