@@ -151,8 +151,9 @@
       at node_modules/react/cjs/react.development.js:923:21
 
 PASS src/ui/primitives/button.test.tsx
-PASS src/data/timing-read.test.ts
+PASS src/features/create/upload-status.test.tsx
 PASS supabase/functions/_shared/substack.test.ts
+PASS src/data/timing-read.test.ts
 PASS src/ui/primitives/sheet.test.tsx
 PASS src/data/calendar.test.ts
   ● Console
@@ -164,20 +165,19 @@ PASS src/data/calendar.test.ts
 
 PASS src/features/create/read-sound.test.ts
 PASS src/lib/pricing.test.ts
-PASS src/features/create/upload-status.test.tsx
-PASS supabase/functions/_shared/pricing.test.ts
 PASS src/data/linked.test.ts
+PASS supabase/functions/_shared/pricing.test.ts
 PASS src/ui/haptics.test.ts
 PASS src/features/create/use-video-library.test.ts
-PASS src/data/trail.test.ts
 PASS src/data/recipes.test.ts
+PASS src/data/trail.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
 PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/preview.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
-PASS src/data/pending.test.ts (5.16 s)
+PASS src/data/pending.test.ts (5.177 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.16 s)
 Test Suites: 56 passed, 56 total
 Tests:       632 passed, 632 total
 Snapshots:   0 total
-Time:        32.037 s
+Time:        36.965 s
 Ran all test suites.
