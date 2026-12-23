@@ -1,0 +1,6 @@
+MARKED ANSWERS: time, the biggest change within 1 s and how big (0.3 and up is a cut)
+[0m[1m[31merror[0m: Uncaught (in promise) TypeError: Reduce of empty array with no initial value
+    const top = change.reduce((a, b) => (b.d > a.d ? b : a));
+[0m[31m                       ^[0m
+    at [0m[1m[3mArray.reduce[0m ([0m[36m<anonymous>[0m)
+    at [0m[2m[38;5;245mfile:///home/runner/work/salt/salt/[0m[0m[36mscripts/split/score_exact.ts[0m:[0m[33m58[0m:[0m[33m24[0m
