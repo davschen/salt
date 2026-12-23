@@ -21,6 +21,8 @@ import Animated, {
 import { useCSSVariable } from 'uniwind';
 
 import { logEvent } from '@/data';
+import { frameAt, insideAt, looseAt, wholeOf } from '@/lib/flight';
+import { FlyingVideo } from '@/lib/flying-video';
 import {
   grown,
   loose,
@@ -46,10 +48,6 @@ const PHONE = 9 / 16;
  * The video of a new recipe. It's one player the whole way through, which glides from place to
  * place. Silent until you turn the sound on. At the top, a tap or a pull grows it into the preview
  * (`grown`): this same view all the way, which the preview only puts its words on.
- *
- * The video itself never changes size: it's as big as on the full screen and only scaled,
- * inside a frame that crops it. Resizing a native video on every frame closed the app on the owner's iPhone
- * (2026-12-23), so nothing here animates a width or a height.
  */
 export function NewVideo({
   clip: video,
@@ -93,7 +91,8 @@ export function NewVideo({
       );
   }, [picture]);
   /** As big as it is on the full screen, which it covers. */
-  const whole = { width: Math.max(width, height * shape), height: Math.max(height, width / shape) };
+  const screen = { width, height };
+  const whole = wholeOf(shape, screen);
   const scrim = useCSSVariable('--color-scrim') as string;
   const asking = { width: Math.min(width * 0.66, 300), height: height * 0.4 };
   const box = {
@@ -123,35 +122,18 @@ export function NewVideo({
       Math.max(0, y) * sizeAt(travel, grown.get(), scrollY.get()) -
       Math.max(0, -y) -
       pushAt(travel, pushed.get(), scrollY.get());
-    const scale = loose.scale.get();
-    return {
-      borderRadius: Math.min(28, (1 - scale) * 200) / scale,
-      transform: [{ translateX: loose.x.get() }, { translateY: back + loose.y.get() }, { scale }],
-    };
+    return looseAt(loose.x.get(), back + loose.y.get(), loose.scale.get());
   });
   // Where it is on there: its own place, or on its way to all of it.
   const frame = useAnimatedStyle(() => {
+    const spot = { x: x.get(), y: y.get(), w: w.get(), h: h.get(), r: r.get() };
     const g = top ? sizeAt(travel, grown.get(), scrollY.get()) : 0;
-    const to = (from: number, all: number) => from + (all - from) * g;
-    return {
-      borderRadius: (to(r.get(), 0) * width) / w.get(),
-      transform: [
-        { translateX: to(x.get(), width / 2) - width / 2 },
-        { translateY: to(y.get(), height / 2) - full / 2 },
-        { scaleX: to(w.get(), width) / width },
-        { scaleY: to(h.get(), height) / full },
-      ],
-    };
+    return frameAt(g, spot, screen, full);
   });
-  // Covers the frame at any size, and undoes the frame's stretch so the picture keeps its shape.
   const inside = useAnimatedStyle(() => {
+    const spot = { x: 0, y: 0, w: w.get(), h: h.get(), r: 0 };
     const g = top ? sizeAt(travel, grown.get(), scrollY.get()) : 0;
-    const wide = w.get() + (width - w.get()) * g;
-    const high = h.get() + (height - h.get()) * g;
-    const scale = Math.max(wide / whole.width, high / whole.height);
-    return {
-      transform: [{ scaleX: (scale * width) / wide }, { scaleY: (scale * full) / high }],
-    };
+    return insideAt(g, spot, screen, full, whole);
   });
   const onIt = useAnimatedStyle(() => ({
     opacity: top ? interpolate(grown.get(), [0, 0.3], [1, 0], 'clamp') : 1,
@@ -168,31 +150,9 @@ export function NewVideo({
         {settled ? (
           <View className="absolute inset-x-0 top-0 bg-background" style={{ height: box.height }} />
         ) : null}
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            { position: 'absolute', top: 0, left: 0, width, height, overflow: 'hidden' },
-            stage,
-          ]}>
-          <Animated.View
-            style={[
-              { position: 'absolute', top: 0, left: 0, width, height: full, overflow: 'hidden' },
-              frame,
-            ]}>
-            <Animated.View
-              style={[
-                {
-                  position: 'absolute',
-                  left: (width - whole.width) / 2,
-                  top: (full - whole.height) / 2,
-                  ...whole,
-                },
-                inside,
-              ]}>
-              <Video player={clip.player} />
-            </Animated.View>
-          </Animated.View>
-        </Animated.View>
+        <FlyingVideo {...{ screen, whole, full, stage, frame, inside }}>
+          <Video player={clip.player} />
+        </FlyingVideo>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={

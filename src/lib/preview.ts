@@ -4,6 +4,10 @@ import { create } from 'zustand';
 
 import type { Recipe } from '@/data';
 
+import { GROW, makeFlight } from './flight';
+
+export { GROW };
+
 /**
  * The recipe being previewed before it's published: the create feature sets it, the player shows it.
  * `player` is the one already playing its video at the top of the new recipe.
@@ -22,16 +26,14 @@ export const usePreview = create<{
  * both ends; the preview is a see-through screen on top with only the words and buttons, so the
  * video itself never changes hands. These say where everything is, all on the UI thread.
  */
-/** The video's size: 0 at the top of the page, 1 the full screen. */
-export const grown = makeMutable(0);
+/** Its flight: `grown` is 0 at the top of the page, 1 the full screen. */
+export const flight = makeFlight();
+export const { grown, loose } = flight;
 /** How far the page under it is out of the way: 1 off the bottom. Moves with `grown`, except in a drag to the right. */
 export const pushed = makeMutable(0);
 /** The page's scroll; below 0 while it bounces. */
 export const scrollY = makeMutable(0);
-/** The video in your hand, in a drag to the right. */
-export const loose = { x: makeMutable(0), y: makeMutable(0), scale: makeMutable(1) };
 
-export const GROW = 300;
 /** How much of the screen's height the video takes at the top. */
 export const TALL = 0.5;
 
