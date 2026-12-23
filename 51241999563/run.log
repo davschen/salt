@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/home/runner/work/salt/salt/scripts/split/score_app.py", line 10, in <module>
+    from faster_whisper import WhisperModel
+ModuleNotFoundError: No module named 'faster_whisper'
