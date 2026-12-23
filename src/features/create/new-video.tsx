@@ -18,6 +18,8 @@ import { haptic, Icon, OnVideo, SampleMedia } from '@/ui';
  * keyboard, or across the top. */
 export type Place = 'asking' | 'typing' | 'top';
 const GLIDE = 450;
+/** How much of the screen's height it takes at the top. */
+export const TALL = 0.5;
 
 /**
  * The video of a new recipe. It's one player the whole way through, which glides from place to
@@ -48,7 +50,7 @@ export function NewVideo({
   const box = {
     asking: { ...asking, top: under, left: (width - asking.width) / 2, radius: 20 },
     typing: { width: 64, height: 80, top: under, left: 20, radius: 8 },
-    top: { width, height: height * 0.36, top: 0, left: 0, radius: 0 },
+    top: { width, height: height * TALL, top: 0, left: 0, radius: 0 },
   }[place];
   // Full width in the shape it has while asking, which covers the other two.
   const full = (asking.height * width) / asking.width;

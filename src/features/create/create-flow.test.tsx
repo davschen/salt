@@ -150,8 +150,8 @@ describe('A new recipe', () => {
     expect(screen.getByText('2 steps ready')).toBeOnTheScreen();
     expect(screen.getByText('Check the amounts')).toBeOnTheScreen();
     expect(screen.getByDisplayValue('Omelette')).toBeOnTheScreen();
-    expect(screen.getByText('Check this cut')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: '1 to check' })).toBeOnTheScreen();
+    expect(screen.getByText(/ · Check this cut$/)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Start' })).toBeOnTheScreen();
     expect(salt.ask).toHaveBeenCalledTimes(1);
     expect(words()).toEqual([
       [0, ''],
@@ -260,7 +260,7 @@ describe('A new recipe', () => {
     await salt.say(...lines);
     await salt.finish();
     copy('Bread\n300 g flour\nMix.\nBake.\nEat.\nEnjoy.');
-    await press('Paste recipe');
+    await press('Paste here');
     expect(await screen.findByText('Got it. Anything to fix?')).toBeOnTheScreen();
     await press('Show all');
     expect(screen.getByText(/Enjoy\./)).toBeOnTheScreen();
@@ -300,7 +300,7 @@ describe('A new recipe', () => {
     );
     await pickVideo();
     copy('Mix. Bake.');
-    await press('Paste recipe');
+    await press('Paste here');
     await fireEvent.press(await screen.findByRole('button', { name: 'Continue' }));
     expect(await screen.findByText(/^We couldn’t finish this one/)).toBeOnTheScreen();
     expect(words()).toEqual([
@@ -317,7 +317,7 @@ describe('A new recipe', () => {
       { type: 'done' },
     );
     await pickVideo();
-    await press('Type it');
+    await press('Type');
     await fireEvent.changeText(screen.getByLabelText('Your recipe'), '3 large eggs, 300 g flour');
     await press('Continue');
     expect(await screen.findByText('Matching your recipe to the video')).toBeOnTheScreen();
@@ -336,10 +336,10 @@ describe('A new recipe', () => {
     answering();
     reads({ type: 'not-recipe' });
     await pickVideo();
-    await press('Paste recipe');
+    await press('Paste here');
     expect(await screen.findByText(/^Nothing to paste/)).toBeOnTheScreen();
     copy('My day');
-    await press('Paste recipe');
+    await press('Paste here');
     await fireEvent.press(await screen.findByRole('button', { name: 'Continue' }));
     expect(await screen.findByText(/^That doesn’t look like a recipe/)).toBeOnTheScreen();
     expect(screen.getByText('My day')).toBeOnTheScreen();
@@ -356,7 +356,7 @@ describe('A new recipe', () => {
     await act(() => useDraft.getState().start({ duration: 120, hue: 0 }));
     await act(async () => router.push('/create/overview'));
     copy('Mix. Bake.');
-    await press('Paste recipe');
+    await press('Paste here');
     await screen.findByText('Mix. Bake.');
     await press('Close');
     await waitFor(() => expect(useDrafts.getState().drafts).toHaveLength(1));
@@ -428,16 +428,6 @@ describe('A new recipe', () => {
 });
 
 describe('Checking the recipe', () => {
-  it('gathers the ingredients in one closed row, repeats added up; tapping one goes to its step', async () => {
-    const butter: StepLine = { qty: 1, unit: 'tbsp', name: 'butter' };
-    await open({ steps: cut([0, 20, 60], ['', 'Beat.', 'Fry.'], [[], [eggs, butter], [butter]]) });
-    await press('2 ingredients');
-    expect(screen.getByRole('button', { name: '2 tbsp, butter, Steps 1, 2' })).toBeOnTheScreen();
-    await press('2, eggs, Step 1');
-    // Nothing is edited in the list.
-    expect(screen.queryByLabelText('Change eggs')).toBeNull();
-  });
-
   it('changes an ingredient in its step, takes an emptied one away, and adds others', async () => {
     await open();
     await press('2 eggs');
@@ -460,15 +450,15 @@ describe('Checking the recipe', () => {
   it('goes from one guess to the next until all are checked', async () => {
     await open({ steps: cut([0, 20, 60], ['', 'Mix.', 'Fry.'], [[], [oil, eggs], [soy]]) });
     expect(screen.getByRole('button', { name: 'about 2 tbsp oil' })).toBeOnTheScreen();
-    await press('2 to check');
+    await press('Start');
     // Only looking at it doesn't make it yours.
     await fireEvent(screen.getByLabelText('Change oil'), 'blur');
-    await press('2 to check');
+    await press('Start');
     await press('Looks right');
     await fireEvent.changeText(screen.getByLabelText('Change soy sauce'), '3 tbsp soy sauce');
     await press('Looks right');
     expect(screen.getByText('All amounts checked')).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: /to check$/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
     expect(stepAt(20).ingredients).toEqual([{ qty: 2, unit: 'tbsp', name: 'oil' }, eggs]);
     expect(stepAt(60).ingredients).toEqual([{ qty: 3, unit: 'tbsp', name: 'soy sauce' }]);
   });
@@ -566,10 +556,10 @@ describe('Salt writing a step again', () => {
     await pick('Step 2', 'Merge with step 1');
     expect(ask).toHaveBeenCalledWith(['Mix.', 'Rest it.']);
     expect(screen.getByDisplayValue('Mix. Rest it.')).toBeOnTheScreen();
-    expect(screen.getByText('Salt is writing…')).toBeOnTheScreen();
+    expect(screen.getByText(/Salt is writing…$/)).toBeOnTheScreen();
     await words.say('Mix, then rest it.');
     expect(screen.getByDisplayValue('Mix, then rest it.')).toBeOnTheScreen();
-    expect(screen.queryByText('Salt is writing…')).toBeNull();
+    expect(screen.queryByText(/Salt is writing…$/)).toBeNull();
     expect(stepAt(20).ingredients).toEqual([{ ...oil, qty: 4 }, eggs]);
     await press('Undo');
     expect(screen.getByDisplayValue('Rest it.')).toBeOnTheScreen();
@@ -591,7 +581,7 @@ describe('Salt writing a step again', () => {
     const ask = jest.spyOn(source, 'mergeWords').mockRejectedValue(new Error('offline'));
     await open();
     await pick('Step 2', 'Merge with step 1');
-    await waitFor(() => expect(screen.queryByText('Salt is writing…')).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/Salt is writing…$/)).toBeNull());
     expect(stepAt(20).text).toBe('Beat the eggs. Simmer.');
     await press('Undo');
     await fireEvent.changeText(screen.getByLabelText('Step 2, what to do'), 'Simmer low.');

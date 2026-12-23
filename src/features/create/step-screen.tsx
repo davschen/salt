@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MIN_CHAPTER, timecode } from '@/lib/chapters';
 import { chaptersOf } from '@/lib/steps';
 import { useClip } from '@/lib/use-clip';
-import { Button, OnVideo, PlayBadge, SampleMedia, Text, toast } from '@/ui';
+import { Button, ChapterBar, OnVideo, PlayBadge, SampleMedia, Text, toast } from '@/ui';
 
 import { CutStrip } from './cut-strip';
 import { useDraft } from './draft-store';
@@ -99,9 +99,19 @@ export function StepScreen() {
             ) : (
               <SampleMedia hue={video.hue} />
             )}
-            <PlayBadge visible={!clip.playing && !held} />
+            <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
+              <PlayBadge visible={!clip.playing && !held} />
+            </View>
+            {/* Every step, this one filling as it plays: as in cook mode. */}
+            <View pointerEvents="none" className="absolute inset-x-3 bottom-2">
+              <ChapterBar
+                spans={list.map((c) => c.end - c.start)}
+                current={index}
+                progress={Math.max(0, (clip.time - part.start) / (part.end - part.start))}
+              />
+            </View>
             {held ? (
-              <View className="absolute inset-x-0 bottom-3 items-center">
+              <View className="absolute inset-x-0 bottom-10 items-center">
                 <View className="rounded-full bg-scrim/60 px-3 py-1.5">
                   <Text variant="label" className="tabular-nums">
                     {`${timecode(bar)}.${Math.floor((bar % 1) * 10)}`}
@@ -115,7 +125,7 @@ export function StepScreen() {
           {doing === 'watching' ? (
             <View className="gap-4 px-5">
               {part.name === 'Intro' ? null : (
-                <Text variant="subheading">
+                <Text variant="subheading" className="py-3">
                   {steps.find((s) => s.id === part.key)?.text || 'No words yet'}
                 </Text>
               )}

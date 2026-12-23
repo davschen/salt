@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { HeaderHeightContext } from 'expo-router/react-navigation';
-import { Mail, Minus, Plus } from 'lucide-react-native';
+import { Minus, Plus } from 'lucide-react-native';
 import { useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
@@ -36,9 +36,7 @@ import {
   Button,
   Divider,
   haptic,
-  Icon,
   IconButton,
-  Segmented,
   Skeleton,
   Text,
   toast,
@@ -51,8 +49,8 @@ import { useCloseDraft } from './close-draft';
 import { handOffUpload, homeless, useDraft } from './draft-store';
 import { GuessesSheet } from './guesses-sheet';
 import { unsettled, type Reveal } from './ingredient-row';
-import { IngredientsSection } from './ingredients-section';
-import { NewVideo } from './new-video';
+import { NewVideo, TALL } from './new-video';
+import { Leftovers, Row } from './overview-parts';
 import { OverviewStep } from './overview-step';
 import { matchRecipe, skipRecipe } from './paste';
 import { PasteLater } from './paste-later';
@@ -65,8 +63,8 @@ import { usePictures } from './use-pictures';
 import { videoFile } from './use-video-library';
 import { ready, Working } from './working';
 
-/** How far below the top a field you're changing, or a step you go to, comes to rest. */
-const [FIELD, STEP] = [200, 16];
+/** How far below the top a field you're changing comes to rest. */
+const FIELD = 200;
 /** How long "7 steps ready" stays on the video. */
 const STAY = 4000;
 
@@ -87,7 +85,6 @@ export function OverviewScreen() {
   const subtle = useCSSVariable('--color-text-subtle') as string | undefined;
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
-  const steps = useRef(new Map<string, ComponentRef<typeof View>>());
   /** The video is out of sight: a bar takes over the top. */
   const [past, setPast] = useState(false);
   const [why, setWhy] = useState('');
@@ -194,12 +191,14 @@ export function OverviewScreen() {
               : '';
   const guesses = parts.flatMap((p) => stepOf(p).ingredients).filter((l) => l.guess).length;
 
-  /** Scrolls so that this rests `below` the bar at the top. */
-  const show = (view: ComponentRef<typeof View> | undefined, below: number) =>
-    view?.measureInWindow((_x, y) =>
-      scroll.current?.scrollTo({ y: offset.current + y - under - below, animated: true }),
+  /** Scrolls so that a field that opened rests a little below the bar at the top. */
+  const reveal: Reveal = (field) =>
+    field.measureInWindow((_x, y) =>
+      scroll.current?.scrollTo({
+        y: offset.current + y - under - Math.min(FIELD, height * 0.15),
+        animated: true,
+      }),
     );
-  const reveal: Reveal = (field) => show(field, Math.min(FIELD, height * 0.15));
   /** Opens the first amount that's still a guess, or says there are none left. */
   const checkNext = () => {
     const d = useDraft.getState();
@@ -299,7 +298,6 @@ export function OverviewScreen() {
     setWhy('');
     skipRecipe();
   };
-  const input = 'web:field-sizing-content text-text';
 
   return (
     <KeyboardAvoidingView
@@ -316,7 +314,7 @@ export function OverviewScreen() {
         scrollEventThrottle={16}
         onScroll={(e) => {
           offset.current = e.nativeEvent.contentOffset.y;
-          setPast(asked && offset.current > height * 0.36 - under);
+          setPast(asked && offset.current > height * TALL - under);
         }}
         contentContainerClassName="pb-6">
         <NewVideo clip={clip} place={asked ? 'top' : typing ? 'typing' : 'asking'} under={under}>
@@ -345,7 +343,7 @@ export function OverviewScreen() {
               </View>
             ) : null}
             <Appear>
-              <View className="gap-1.5 px-5 pt-5 pb-3.5">
+              <View className="px-5 pt-8 pb-5">
                 <TextInput
                   value={draft.title}
                   onChangeText={(title) => {
@@ -359,7 +357,7 @@ export function OverviewScreen() {
                   scrollEnabled={false}
                   submitBehavior="blurAndSubmit"
                   returnKeyType="done"
-                  className={`${input} font-display text-title uppercase`}
+                  className="web:field-sizing-content py-0 font-display text-title text-text uppercase"
                 />
                 <TextInput
                   value={draft.description}
@@ -371,12 +369,11 @@ export function OverviewScreen() {
                   scrollEnabled={false}
                   submitBehavior="blurAndSubmit"
                   returnKeyType="done"
-                  className="web:field-sizing-content font-body text-body text-text-muted"
+                  className="web:field-sizing-content py-0 font-body text-body text-text-muted"
                 />
               </View>
             </Appear>
-            <Divider />
-            <View className="min-h-14 flex-row items-center gap-3 px-5 py-2">
+            <Row>
               <Text className="flex-1">Serves</Text>
               <IconButton
                 icon={Minus}
@@ -396,27 +393,20 @@ export function OverviewScreen() {
                 iconSize={16}
                 onPress={() => draft.set({ serves: draft.serves + 1 })}
               />
-            </View>
-            <Divider />
-            <View className="min-h-14 flex-row items-center gap-3 px-5 py-2">
-              <Text className="flex-1">Who can cook it</Text>
-              <View className="w-52">
-                <Segmented
-                  label="Who can cook it"
-                  options={[
-                    { value: 'free', label: 'Everyone' },
-                    { value: 'paid', label: 'Subscribers' },
-                  ]}
-                  value={draft.access}
-                  onChange={(access) => {
-                    draft.set({ access });
-                    setWhy('');
-                  }}
-                />
-              </View>
-            </View>
+            </Row>
+            <Row>
+              <Text className="flex-1">Subscribers only</Text>
+              <Toggle
+                label="Subscribers only"
+                value={paid}
+                onChange={(on) => {
+                  draft.set({ access: on ? 'paid' : 'free' });
+                  setWhy('');
+                }}
+              />
+            </Row>
             {paid && !me.payoutsReady ? (
-              <View className="flex-row items-center gap-3 px-5 pt-1 pb-3">
+              <View className="-mt-1 flex-row items-center gap-3 px-5 pb-3">
                 <Text variant="caption" tone="muted" className="flex-1">
                   You keep 90%, minus card fees. Set up payouts first.
                 </Text>
@@ -429,36 +419,30 @@ export function OverviewScreen() {
               </View>
             ) : null}
             {canEmail ? (
-              <>
-                <Divider />
-                <View className="min-h-14 flex-row items-center gap-3 px-5 py-2">
-                  <Icon icon={Mail} size={20} />
-                  <Text className="flex-1">Email this to my subscribers</Text>
-                  <Toggle
-                    label="Email this to my subscribers"
-                    value={email}
-                    onChange={setEmailChoice}
-                  />
-                </View>
-              </>
+              <Row>
+                <Text className="flex-1">Email this to my subscribers</Text>
+                <Toggle
+                  label="Email this to my subscribers"
+                  value={email}
+                  onChange={setEmailChoice}
+                />
+              </Row>
             ) : null}
-            <Divider />
-            <IngredientsSection
-              list={list}
-              guesses={working ? 0 : guesses}
-              onCheck={checkNext}
-              onStep={(id) => show(steps.current.get(id), STEP)}
-            />
             {draft.pasted || working ? null : <PasteLater />}
+            {guesses && !working ? (
+              <Row>
+                <Text className="flex-1">
+                  {guesses === 1 ? '1 ingredient to check' : `${guesses} ingredients to check`}
+                </Text>
+                <Button size="sm" label="Start" onPress={checkNext} />
+              </Row>
+            ) : null}
+            <Leftovers parts={parts} />
             {list.map((part, i) =>
               // While Salt works, the opening it hasn't looked at yet isn't a step.
               working && part.name === 'Intro' && list.length === 1 ? null : (
                 <Appear key={part.key}>
-                  <View
-                    ref={(view) => {
-                      if (view) steps.current.set(part.key, view);
-                      else steps.current.delete(part.key);
-                    }}>
+                  <View>
                     <Divider />
                     <OverviewStep
                       part={part}
@@ -499,7 +483,11 @@ export function OverviewScreen() {
             raw={raw}
             onRaw={(text) => useDraft.setState({ raw: text })}
             typing={typing}
-            onType={() => setTyping(true)}
+            onType={() => {
+              setWhy('');
+              setTyping(true);
+            }}
+            onTrouble={setWhy}
           />
         )}
       </ScrollView>
@@ -556,7 +544,6 @@ export function OverviewScreen() {
             onTyping={setTyping}
             onContinue={() => void proceed()}
             onSkip={skip}
-            onTrouble={setWhy}
           />
         )}
       </View>

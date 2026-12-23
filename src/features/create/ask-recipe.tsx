@@ -21,11 +21,13 @@ export function AskRecipe({
   onRaw,
   typing,
   onType,
+  onTrouble,
 }: {
   raw: string;
   onRaw: (raw: string) => void;
   typing: boolean;
   onType: () => void;
+  onTrouble: (why: string) => void;
 }) {
   const subtle = useCSSVariable('--color-text-subtle') as string | undefined;
   const [all, setAll] = useState(false);
@@ -78,11 +80,26 @@ export function AskRecipe({
       <Text tone="muted" className="max-w-75 text-center">
         Paste it and your amounts will be exact. Notes or an Instagram caption work too.
       </Text>
+      <View className="flex-row gap-2 pt-2">
+        <Button
+          size="sm"
+          icon={ClipboardPaste}
+          label="Paste here"
+          onPress={async () => {
+            const text = await copied();
+            if (text) {
+              haptic('select');
+              onRaw(text);
+            } else onTrouble('Nothing to paste. Copy your recipe first, or type it.');
+          }}
+        />
+        <Button size="sm" variant="secondary" label="Type" onPress={onType} />
+      </View>
     </View>
   );
 }
 
-/** The buttons that go with it. */
+/** What's at the bottom of the screen with it. */
 export function AskButtons({
   raw,
   onRaw,
@@ -90,7 +107,6 @@ export function AskButtons({
   onTyping,
   onContinue,
   onSkip,
-  onTrouble,
 }: {
   raw: string;
   onRaw: (raw: string) => void;
@@ -98,7 +114,6 @@ export function AskButtons({
   onTyping: (typing: boolean) => void;
   onContinue: () => void;
   onSkip: () => void;
-  onTrouble: (why: string) => void;
 }) {
   if (typing || raw)
     return (
@@ -117,30 +132,5 @@ export function AskButtons({
         />
       </View>
     );
-  return (
-    <View className="gap-2">
-      <Button
-        size="lg"
-        icon={ClipboardPaste}
-        label="Paste recipe"
-        onPress={async () => {
-          const text = await copied();
-          if (text) {
-            haptic('select');
-            onRaw(text);
-          } else onTrouble('Nothing to paste. Copy your recipe first, or type it.');
-        }}
-      />
-      <View className="flex-row gap-2">
-        <Button
-          size="lg"
-          variant="secondary"
-          className="flex-1"
-          label="Type it"
-          onPress={() => onTyping(true)}
-        />
-        <Button size="lg" variant="secondary" className="flex-1" label="Skip" onPress={onSkip} />
-      </View>
-    </View>
-  );
+  return <Button size="lg" variant="secondary" label="Skip" onPress={onSkip} />;
 }

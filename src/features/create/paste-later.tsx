@@ -1,3 +1,4 @@
+import { ClipboardPaste } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -5,6 +6,7 @@ import { Button, haptic, Sheet, Text, toast } from '@/ui';
 
 import { copied } from './ask-recipe';
 import { useDraft } from './draft-store';
+import { Row } from './overview-parts';
 import { readPasted, withAmounts, withSteps, type Pasted } from './paste';
 
 /** After a Skip: your written recipe can still come, for exact amounts. */
@@ -43,17 +45,18 @@ export function PasteLater() {
   };
 
   return (
-    <View className="px-5 pb-4">
-      <View className="flex-row items-center gap-3 rounded-lg border border-surface-subtle bg-surface py-3.5 pr-3 pl-4">
-        <Text className="flex-1">Have it written down? Get exact amounts.</Text>
+    <>
+      <Row>
+        <Text className="flex-1">Have it written down?</Text>
         <Button
           size="sm"
           variant="secondary"
+          icon={ClipboardPaste}
           label="Paste recipe"
           loading={busy}
           onPress={() => void paste()}
         />
-      </View>
+      </Row>
       <Sheet
         open={found !== null}
         onClose={() => setFound(null)}
@@ -76,6 +79,6 @@ export function PasteLater() {
           </View>
         </View>
       </Sheet>
-    </View>
+    </>
   );
 }

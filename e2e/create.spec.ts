@@ -35,11 +35,11 @@ test('create: asks for the recipe, with the video there', async ({ page }, info)
   await expect(page.getByText('Got the recipe written down?')).toBeVisible();
   await page.waitForTimeout(700);
   await check(page, info, 'create-ask', errors);
-  await page.getByRole('button', { name: 'Type it' }).click();
+  await page.getByRole('button', { name: 'Type', exact: true }).click();
   await page.waitForTimeout(700);
   await check(page, info, 'create-ask-typing', errors, { background: false });
   await page.getByRole('button', { name: 'Back' }).click();
-  await page.getByRole('button', { name: 'Paste recipe' }).click();
+  await page.getByRole('button', { name: 'Paste here' }).click();
   await expect(page.getByText('Got it. Anything to fix?')).toBeVisible();
   await page.waitForTimeout(700);
   await check(page, info, 'create-ask-pasted', errors);
@@ -66,26 +66,23 @@ test('create: the video glides from the question to the top', async ({ page }, i
 test('create: the overview, top to bottom', async ({ page }, info) => {
   const errors = await pick(page);
   await check(page, info, 'create-overview', errors, { background: false });
-  await page.getByRole('button', { name: /^\d+ ingredients$/ }).click();
-  await page.getByRole('button', { name: /minced beef, Step 1$/ }).scrollIntoViewIfNeeded();
-  await page.waitForTimeout(400);
-  await check(page, info, 'create-ingredients', errors);
-  await page.getByRole('button', { name: /minced beef, Step 1$/ }).click();
-  await page.waitForTimeout(900);
+  await page.getByLabel('Step 2, what to do').scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 260);
+  await page.waitForTimeout(500);
   await check(page, info, 'create-overview-steps', errors);
   await page.getByRole('button', { name: 'Step 2 options' }).click();
   await page.waitForTimeout(400);
   await check(page, info, 'create-step-menu', errors, { background: false });
   await page.getByText('Merge with step 1').click();
-  await expect(page.getByText('Salt is writing…')).toBeVisible();
+  await expect(page.getByText(/Salt is writing…$/)).toBeVisible();
   await page.waitForTimeout(200);
   await page.screenshot({ path: info.outputPath(`merging-${info.project.name}.png`) });
-  await expect(page.getByText('Salt is writing…')).toBeHidden();
+  await expect(page.getByText(/Salt is writing…$/)).toBeHidden();
 });
 
 test('create: checking the guesses one by one', async ({ page }, info) => {
   const errors = await pick(page);
-  await page.getByRole('button', { name: '4 to check' }).click();
+  await page.getByRole('button', { name: 'Start' }).click();
   await page.waitForTimeout(900);
   await expect(page.getByLabel('Change onion')).toBeInViewport({ ratio: 1 });
   await check(page, info, 'create-check', errors);
@@ -137,7 +134,7 @@ test('create: guesses at Publish, Subscribers, and pasting later', async ({ page
   await check(page, info, 'create-guesses', errors, { background: false });
   await page.getByRole('button', { name: 'Check them' }).click();
   await page.waitForTimeout(900);
-  await page.getByRole('radio', { name: 'Subscribers' }).click();
+  await page.getByLabel('Subscribers only').click();
   await expect(page.getByText(/Set up payouts first/)).toBeVisible();
   await page.waitForTimeout(400);
   await check(page, info, 'create-paid', errors);

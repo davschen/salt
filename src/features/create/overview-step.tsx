@@ -4,17 +4,7 @@ import { useCSSVariable } from 'uniwind';
 
 import type { Chapter } from '@/lib/chapters';
 import type { Step } from '@/lib/steps';
-import {
-  haptic,
-  Icon,
-  Menu,
-  OnVideo,
-  StepPicture,
-  StepRow,
-  Text,
-  Thumb,
-  type MenuItem,
-} from '@/ui';
+import { haptic, Icon, Menu, OnVideo, StepPicture, Text, Thumb, type MenuItem } from '@/ui';
 
 import { useDraft } from './draft-store';
 import { AddIngredient, IngredientRow, type Reveal } from './ingredient-row';
@@ -102,97 +92,95 @@ export function OverviewStep({
   const { ingredients } = step;
 
   return (
-    <View className="gap-3 px-5 py-4">
-      <View className="flex-row gap-3">
-        <StepRow
-          picture={
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Watch ${intro ? 'the intro' : part.name}`}
-              onPress={() => {
-                haptic('select');
-                onOpen(false);
-              }}>
-              <StepPicture>
-                <Thumb poster={picture} cacheKey={picture?.slice(-60)} hue={hue} />
-                <OnVideo>
-                  <View className="absolute right-1 bottom-1 h-6 w-6 items-center justify-center rounded-full bg-scrim/60">
-                    <Icon icon={Play} size={16} />
-                  </View>
-                </OnVideo>
-              </StepPicture>
-            </Pressable>
-          }
-          name={part.name}
-          aside={
-            <>
-              {busy ? (
-                <Text variant="caption" tone="muted" accessibilityLiveRegion="polite">
-                  Salt is writing…
-                </Text>
-              ) : step.check && !step.touched ? (
-                <Text variant="caption" tone="muted">
-                  Check this cut
-                </Text>
-              ) : null}
-              {editable ? <Menu label={`${part.name} options`} items={items} /> : null}
-            </>
-          }>
-          {intro ? (
-            <Text tone="muted">Not a step in cook mode</Text>
-          ) : (
-            <>
-              <TextInput
-                multiline
-                scrollEnabled={false}
-                submitBehavior="blurAndSubmit"
-                returnKeyType="done"
-                accessibilityLabel={`${part.name}, what to do`}
-                value={step.text}
-                onChangeText={(text) => describe(step.id, text)}
-                placeholder={busy ? '' : 'What happens in this step?'}
-                placeholderTextColor={subtle}
-                className="web:field-sizing-content font-body text-body text-text"
-              />
-              <StepTimer step={step} name={part.name} />
-            </>
-          )}
-        </StepRow>
-      </View>
-      {intro ? null : (
-        <View>
-          {step.says && ingredients[step.says.line] ? (
-            <View className="pb-3">
-              <Said
-                says={step.says}
-                line={ingredients[step.says.line]}
-                onAnswer={(use) => answer(step.id, use)}
-              />
+    <View className="flex-row gap-3 px-5 py-4">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Watch ${intro ? 'the intro' : part.name}`}
+        className="self-start"
+        onPress={() => {
+          haptic('select');
+          onOpen(false);
+        }}>
+        <StepPicture>
+          <Thumb poster={picture} cacheKey={picture?.slice(-60)} hue={hue} />
+          <OnVideo>
+            <View className="absolute right-1 bottom-1 h-6 w-6 items-center justify-center rounded-full bg-scrim/60">
+              <Icon icon={Play} size={16} />
             </View>
-          ) : null}
-          {ingredients.map((line, i) => (
-            <IngredientRow
-              key={`${i}-${line.name}`}
-              line={line}
-              editing={editing === i}
-              onEdit={(on) => onEdit(on ? i : null)}
-              onReveal={onReveal}
-              onChange={(next) => listIngredients(step.id, ingredients.toSpliced(i, 1, ...next))}
-              onRight={onRight}
-            />
-          ))}
-          <AddIngredient
-            name={part.name}
-            onReveal={onReveal}
-            onAdd={(lines) =>
-              listIngredients(step.id, [
-                ...(useDraft.getState().steps.find((s) => s.id === step.id)?.ingredients ?? []),
-                ...lines,
-              ])
-            }
-          />
+          </OnVideo>
+        </StepPicture>
+      </Pressable>
+      {/* Everything about it shares one left edge, its ingredients too. */}
+      <View className="flex-1 gap-2">
+        <View className="flex-row gap-3">
+          {/* Up by the air over its letters, which puts their top level with the picture's. */}
+          <View className="-mt-0.75 flex-1 gap-0.5">
+            <Text variant="label" tone="muted" accessibilityLiveRegion="polite">
+              {[
+                part.name,
+                `${Math.max(1, Math.round(part.end - part.start))} sec`,
+                busy ? 'Salt is writing…' : step.check && !step.touched ? 'Check this cut' : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
+            {intro ? (
+              <Text tone="muted">Not a step in cook mode</Text>
+            ) : (
+              <>
+                <TextInput
+                  multiline
+                  scrollEnabled={false}
+                  submitBehavior="blurAndSubmit"
+                  returnKeyType="done"
+                  accessibilityLabel={`${part.name}, what to do`}
+                  value={step.text}
+                  onChangeText={(text) => describe(step.id, text)}
+                  placeholder={busy ? '' : 'What happens in this step?'}
+                  placeholderTextColor={subtle}
+                  className="web:field-sizing-content py-0 font-body text-body text-text"
+                />
+                <StepTimer step={step} name={part.name} />
+              </>
+            )}
+          </View>
+          {editable ? <Menu label={`${part.name} options`} items={items} /> : null}
         </View>
-      )}
+        {intro ? null : (
+          <View>
+            {step.says && ingredients[step.says.line] ? (
+              <View className="pb-3">
+                <Said
+                  says={step.says}
+                  line={ingredients[step.says.line]}
+                  onAnswer={(use) => answer(step.id, use)}
+                />
+              </View>
+            ) : null}
+            {ingredients.map((line, i) => (
+              <IngredientRow
+                key={`${i}-${line.name}`}
+                line={line}
+                editing={editing === i}
+                onEdit={(on) => onEdit(on ? i : null)}
+                onReveal={onReveal}
+                onChange={(next) => listIngredients(step.id, ingredients.toSpliced(i, 1, ...next))}
+                onRight={onRight}
+              />
+            ))}
+            <AddIngredient
+              name={part.name}
+              onReveal={onReveal}
+              onAdd={(lines) =>
+                listIngredients(step.id, [
+                  ...(useDraft.getState().steps.find((s) => s.id === step.id)?.ingredients ?? []),
+                  ...lines,
+                ])
+              }
+            />
+          </View>
+        )}
+      </View>
     </View>
   );
 }
