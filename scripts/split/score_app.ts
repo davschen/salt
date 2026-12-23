@@ -5,13 +5,18 @@ import { askAI, streamLines, type Question } from '../../supabase/functions/_sha
 import { splitter } from '../../supabase/functions/_shared/split-stream.ts';
 import { listen, splitVideo, type Cue } from '../../supabase/functions/_shared/split-video.ts';
 
-type Prepared = { length: number; frames: [number, string][]; cues: Cue[] };
+type Prepared = {
+  length: number;
+  frames: [number, string][];
+  big: [number, string][];
+  cues: Cue[];
+};
 const here = (name: string) => JSON.parse(Deno.readTextFileSync(new URL(name, import.meta.url)));
 const videos: Record<string, Prepared> = JSON.parse(Deno.readTextFileSync('/tmp/prepared.json'));
 const truth: Record<string, { title: string; steps: [number, string][] }> = here('truth.json');
 const goesIn: Record<string, string[]> = here('ingredients.json');
 const ROUNDS = 2;
-const WAYS = ['plan', 'plan, thinking', 'no plan', 'passes'];
+const WAYS = ['plan', 'plan, big pictures', 'no plan, big pictures'];
 
 const base64 = (path: string) => {
   let s = '';
@@ -58,7 +63,7 @@ async function run({ name, recipe, way }: (typeof jobs)[number]) {
   const v = videos[name];
   const real = truth[name].steps.map(([t]) => t);
   const video = {
-    frames: v.frames
+    frames: (way.includes('big') ? v.big : v.frames)
       .filter((_, i) => i % 2 === 0)
       .map(([time, path]) => ({ time, jpeg: base64(path) })),
     ...{ length: v.length, leftover: [], cues: v.cues, title: recipe ? truth[name].title : '' },
@@ -86,7 +91,7 @@ async function run({ name, recipe, way }: (typeof jobs)[number]) {
         answer: said.join('\n--\n'),
       };
     }
-    const { question, line, end } = splitter(video, { plan: way !== 'no plan' });
+    const { question, line, end } = splitter(video, { plan: !way.startsWith('no plan') });
     question.think = way === 'plan, thinking';
     const steps: Step[] = [];
     let starts: { start: number }[] = [];
