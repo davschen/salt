@@ -1,6 +1,7 @@
-# Temporary (docs/tasks/split-video.md, Task 2): tests splitting a recipe video into steps with an
-# AI model. Runs scripts/split/<script in scripts/split/run> on a push to the split-test branch;
-# the results go to ci/split-test under <run id>/. Delete with the branch once the owner decides.
+# Scores the video splitter against real videos and a real AI model, or runs another script that
+# needs the model's key. Runs scripts/split/<script named in scripts/split/run> on a push to the
+# split-test branch; results go to ci/split-test under <run id>/. Use it before changing the
+# prompts or the model (docs/split-video-results.md).
 name: split-test
 
 on:

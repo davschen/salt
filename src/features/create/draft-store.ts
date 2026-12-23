@@ -13,7 +13,7 @@ import {
 } from '@/data';
 
 import { draftVideo, saveDraft, type SavedDraft } from '@/lib/drafts';
-import { newStep, placed, splitAt, unsplitAt, type Step, type StepLine } from '@/lib/steps';
+import { newStep, placed, splitAt, merge, moveCut, type Step, type StepLine } from '@/lib/steps';
 import type { Clip } from '@/lib/use-clip';
 
 export type { Clip };
@@ -82,7 +82,10 @@ type Actions = {
   /** Answers "you say 2 tsp in the video": use what you said, or keep what you wrote. */
   answer: (id: string, use: boolean) => void;
   split: (t: number) => void;
-  unsplit: (index: number) => void;
+  /** Moves where a step starts. */
+  move: (id: string, t: number) => void;
+  /** Joins a chapter to its neighbour, both by their place in the video. */
+  merge: (from: number, into: number) => void;
   describe: (id: string, text: string) => void;
   listIngredients: (id: string, ingredients: StepLine[]) => void;
   /** Your own timing for a step; null: no timer. */
@@ -306,7 +309,12 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
       }),
     })),
   split: (t) => set((d) => settle({ ...d, steps: splitAt(d.steps, t, d.clip?.duration ?? 0) })),
-  unsplit: (index) => set((d) => ({ steps: unsplitAt(d.steps, index) })),
+  move: (id, t) => set((d) => ({ steps: moveCut(d.steps, id, t, d.clip?.duration ?? 0) })),
+  merge: (from, into) =>
+    set((d) => {
+      const made = merge(d, from, into);
+      return { ...made, ...settle(made) };
+    }),
   describe: (id, text) => set((d) => ({ steps: change(d.steps, id, { text, touched: true }) })),
   listIngredients: (id, ingredients) =>
     set((d) => ({ steps: change(d.steps, id, { ingredients, touched: true }) })),

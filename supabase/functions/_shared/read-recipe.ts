@@ -94,13 +94,19 @@ export function numbersIn(text: string): number[] {
   return found;
 }
 
+const SPELLED: Record<string, string> = {
+  ...{ teaspoon: 'tsp', teaspoons: 'tsp', tablespoon: 'tbsp', tablespoons: 'tbsp' },
+  ...{ cups: 'cup', gram: 'g', grams: 'g', cloves: 'clove', ounce: 'oz', ounces: 'oz' },
+  ...{ pound: 'lb', pounds: 'lb', lbs: 'lb', cans: 'can', slices: 'slice', sticks: 'stick' },
+};
 const KNOWN = new Set(UNITS.split(' '));
 
 function ingredient(raw: unknown, said: number[] | null): Ingredient | null {
   const i = raw as Partial<Record<keyof Ingredient, unknown>> | null;
   let name = words(i?.name, 120);
   if (!name) return null;
-  let unit = words(i?.unit, 20).toLowerCase();
+  const given = words(i?.unit, 20).toLowerCase();
+  let unit = SPELLED[given] ?? given;
   if (unit && !KNOWN.has(unit)) [name, unit] = [`${unit} ${name}`, ''];
   const n = typeof i?.qty === 'number' && i.qty > 0 && i.qty < 100_000 ? i.qty : null;
   // An amount nobody wrote is worse than none.

@@ -1,6 +1,6 @@
 import type { Ingredient, Timing } from '@/data';
 
-import { addMark, chapters, type Chapter } from './chapters';
+import { addMark, chapters, MIN_CHAPTER, type Chapter } from './chapters';
 
 /** An ingredient in the making. `counted`: no unit on purpose ("2 eggs"). */
 export type StepLine = Ingredient & { counted?: true };
@@ -71,10 +71,45 @@ export function splitAt(steps: Step[], t: number, duration: number): Step[] {
   return steps.toSpliced(before + 1, 0, newStep(t, { touched: true }));
 }
 
-/** Takes away the cut that starts chapter `index`, and that step. Never the first. */
-export function unsplitAt(steps: Step[], index: number): Step[] {
-  const gone = index > 0 ? placed(steps)[index] : undefined;
-  return gone ? steps.filter((s) => s.id !== gone.id) : steps;
+/** Moves where a step starts, as far as its neighbours let it; it's yours from then on. */
+export function moveCut(steps: Step[], id: string, t: number, duration: number): Step[] {
+  const there = placed(steps);
+  const at = there.findIndex((s) => s.id === id);
+  if (at < 1) return steps;
+  const least = there[at - 1].start + MIN_CHAPTER;
+  const most = (there[at + 1]?.start ?? duration) - MIN_CHAPTER;
+  if (least > most) return steps;
+  const start = Math.max(least, Math.min(most, t));
+  return steps.map((s) => (s.id === id ? { ...s, start, touched: true, check: undefined } : s));
+}
+
+type Made = { steps: Step[]; intro: boolean; leftover: StepLine[] };
+/**
+ * Joins chapter `from` to the one before or after it: one step, with the words and ingredients of
+ * both in order. An intro joined to its first step is no intro any more; a step joined to the
+ * intro becomes part of it, and its ingredients are left over for the first step there is.
+ */
+export function merge({ steps, intro, leftover }: Made, from: number, into: number): Made {
+  const there = placed(steps);
+  const [a, b] = [there[Math.min(from, into)], there[Math.max(from, into)]];
+  if (!a || !b || Math.abs(from - into) !== 1) return { steps, intro, leftover };
+  const only = (one: Step) =>
+    steps.flatMap((s) =>
+      s.id === one.id ? [{ ...one, touched: true }] : s === a || s === b ? [] : [s],
+    );
+  if (intro && Math.min(from, into) === 0)
+    return from === 0
+      ? { steps: only({ ...b, start: a.start }), intro: false, leftover }
+      : { steps: only(a), intro, leftover: [...leftover, ...b.ingredients] };
+  const joined: Step = {
+    ...a,
+    text: [a.text.trim(), b.text.trim()].filter(Boolean).join(' '),
+    ingredients: [...a.ingredients, ...b.ingredients],
+    // Read again from the words of both.
+    timing: null,
+    says: undefined,
+  };
+  return { steps: only(joined), intro, leftover };
 }
 
 /** How drafts were saved before steps had ids: everything keyed by its chapter's start. */

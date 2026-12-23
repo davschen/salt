@@ -8,8 +8,8 @@ Last updated: 2026-12-22 (Claude).
 
 ## Current state
 
-**Next up (owner's brief, 2026-12-22): `docs/tasks/split-video.md`.** Salt splits a new recipe's video
-and writes its steps. Do the tasks in order, and stop after Task 2 to show the owner the results.
+**Just built (2026-12-22): Salt splits a new recipe's video.** Tasks 1 to 7 of the owner's brief are
+done; Task 8 (hear the sound before the upload) is in `docs/tasks/split-video.md`, not started; the owner is reviewing on their phone. See the session log and `docs/split-video-results.md`.
 
 **Branches. If you cloned `main`, check out `feature/backend` now (`git fetch origin feature/backend && git checkout -b feature/backend FETCH_HEAD`): it is where all current work lives.** `main` holds the app up to the first merged build. `feature/backend` holds
 everything since: the Supabase backend, payments, video, and every screen change listed below.
@@ -75,6 +75,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-22 (Claude): Split video Task 7, the last: every cut has a bar to drag it by (`filmstrip.tsx`; one gesture for scrubbing and bars, so close cuts leave the middle third of a piece for scrubbing, except the selected step's bar, which always has its full 44 pt); VoiceOver moves a cut by half a second; Unsplit asks "Merge with which step?" (`merge` in `src/lib/steps.ts`), with Undo for 6 seconds. A step merged into the intro hands its ingredients to the first step. The brief is finished and deleted; the `split-test` workflow stays, to score another model. Still to try on a phone: the whole flow with a real video, and dragging.
 - 2026-12-22 (Claude): Added Task 8 to `docs/tasks/split-video.md`: hear the video's sound with AssemblyAI before the upload finishes (docs only, no code). Needs the owner's `ASSEMBLYAI_API_KEY`.
 - 2026-12-22 (Claude): Split video Task 6: Salt splits the video. `read-frames.ts` reads a 200 px frame every half second while you write the recipe; the `split-video` function (`_shared/split-video.ts`) finds hard cuts (from the JPEGs' block averages, `_shared/jpeg.ts`, because decoding whole frames is too slow there), places or writes the steps, suggests ingredients, and reviews the number of steps (owner's second pass). Then `listen` has Mux write out the voiceover, finds where the instructing starts, and ends the intro there. Captions are made on request rather than in the `upload` action, and deleted once read (`attach` deletes any left over), so a published video never carries them. The app side is `split-for-me.ts`; steps you've touched stay, and it stops at Next. Not yet tried on a phone: `client_logs` area `split` has the time to read frames.
 - 2026-12-22 (Claude): Split video Task 5: after picking a video, `create/recipe` ("Paste or write your recipe") comes before the chapters. `readRecipe` in the draft store fills steps with `start: null`; until Task 6 places them, each tap of Split gives the next one its place (that's also the fallback when the splitter fails). Leftover ingredients go on the first step there is. Close with text in the box and the draft opens on the box. The owner also asked for a second pass on the number of steps, using the transcript to find where the intro ends (in the brief).

@@ -601,6 +601,55 @@ describe('New recipe flow', () => {
     });
   });
 
+  describe('fixing the split', () => {
+    const open = async (starts: number[], words: string[]) => {
+      await act(() => start());
+      await act(() => useDraft.setState({ steps: cut(starts, words), auto: 'settled' }));
+      await renderRoutes(routes, '/create/chapters');
+      await screen.findByLabelText(/^Describe /);
+    };
+    const words = () => useDraft.getState().steps.map((s) => s.text);
+    const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+
+    it('asks which neighbour to merge with, and can undo', async () => {
+      await open([0, 20, 40, 60], ['Hi', 'Mix.', 'Knead.', 'Bake.']);
+      await press('Step 2');
+      await press('Unsplit Step 2');
+      expect(screen.getByText('Merge with which step?')).toBeOnTheScreen();
+      await press('Step 3');
+      expect(words()).toEqual(['Hi', 'Mix.', 'Knead. Bake.']);
+      await press('Undo merge');
+      expect(words()).toEqual(['Hi', 'Mix.', 'Knead.', 'Bake.']);
+    });
+
+    it('changes nothing if you cancel or tap another step', async () => {
+      await open([0, 20, 40, 60], ['Hi', 'Mix.', 'Knead.', 'Bake.']);
+      await press('Step 1');
+      await press('Unsplit Step 1');
+      await press('Step 3');
+      expect(screen.queryByText('Merge with which step?')).toBeNull();
+      await press('Unsplit Step 1');
+      await press('Cancel');
+      expect(words()).toHaveLength(4);
+    });
+
+    it('merges at once with only one neighbour', async () => {
+      await open([0, 20, 40], ['Hi', 'Mix.', 'Bake.']);
+      await press('Step 2');
+      await press('Unsplit Step 2');
+      expect(words()).toEqual(['Hi', 'Mix. Bake.']);
+      expect(screen.getByRole('button', { name: 'Undo merge' })).toBeOnTheScreen();
+    });
+
+    it('moves a cut by half a second with VoiceOver', async () => {
+      await open([0, 20, 40], ['Hi', 'Mix.', 'Bake.']);
+      const bar = screen.getByLabelText('Start of Step 1');
+      expect(bar).toHaveAccessibilityValue({ text: '0:20' });
+      await fireEvent(bar, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+      expect(useDraft.getState().steps[1]).toMatchObject({ start: 20.5, touched: true });
+    });
+  });
+
   describe('closing before publishing', () => {
     const open = async (path = '/create') => {
       await renderRoutes(routes, path);

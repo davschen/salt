@@ -18,7 +18,7 @@ for name in VIDEOS:
     sound = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", path],
                            capture_output=True, text=True).stdout.strip()
     cues, info = model.transcribe(path, vad_filter=True) if sound else ([], None)
-    out[name] = {"length": seconds(path), "frames": frames(path, f"/tmp/frames/{name}", 200), "small": frames(path, f"/tmp/small/{name}", 120), "language": info and info.language,
+    out[name] = {"length": seconds(path), "frames": frames(path, f"/tmp/frames/{name}", 200), "language": info and info.language,
                  "cues": [{"start": round(c.start, 2), "end": round(c.end, 2), "text": c.text.strip()} for c in cues]}
 json.dump(out, open("/tmp/prepared.json", "w"))
 json.dump({n: {"language": v["language"], "cues": v["cues"]} for n, v in out.items()},

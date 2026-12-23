@@ -3,6 +3,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Scissors } from 'lucide-react-native';
 import { useEffect, useEffectEvent, useRef, useState, type ComponentRef } from 'react';
 import {
+  AccessibilityInfo,
   Keyboard,
   KeyboardAvoidingView,
   LayoutAnimation,
@@ -118,6 +119,18 @@ export function ChaptersScreen() {
   const toPlace = waiting(draft.steps)[0];
   const [editing, setEditing] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
+  /** Choosing which neighbour the selected chapter joins. */
+  const [merging, setMerging] = useState(false);
+  /** The recipe before the last merge, to go back to for a moment. */
+  const [undo, setUndo] = useState<Pick<
+    ReturnType<typeof useDraft.getState>,
+    'steps' | 'intro' | 'leftover'
+  > | null>(null);
+  useEffect(() => {
+    if (!undo) return;
+    const late = setTimeout(() => setUndo(null), 6000);
+    return () => clearTimeout(late);
+  }, [undo]);
   const [why, setWhy] = useState('');
 
   // The whole video, over the whole screen.
@@ -149,6 +162,8 @@ export function ChaptersScreen() {
 
   // The fields glide to make room for the keyboard (and back), always at full size.
   const compose = (index: number | null) => {
+    setMerging(false);
+    setUndo(null);
     const theirs = index === null ? undefined : list[index]?.key;
     if (theirs) draft.touch(theirs);
     LayoutAnimation.configureNext(LayoutAnimation.create(280, 'easeInEaseOut', 'opacity'));
@@ -218,6 +233,7 @@ export function ChaptersScreen() {
   };
 
   const split = () => {
+    setUndo(null);
     const before = list.length;
     draft.split(clip.time);
     if (chaptersOf(useDraft.getState().steps, clip.duration, draft.intro).length === before) {
@@ -229,6 +245,25 @@ export function ChaptersScreen() {
     // some, the chapter the split just started.
     const after = chaptersOf(useDraft.getState().steps, clip.duration, draft.intro);
     edit(describeAfterSplit(after, wordsOf(useDraft.getState().steps), clip.time));
+  };
+
+  const join = (from: number, into: number) => {
+    const { steps, intro, leftover } = useDraft.getState();
+    draft.merge(from, into);
+    setUndo({ steps, intro, leftover });
+    setMerging(false);
+    setSelected(null);
+    clip.seek(list[Math.min(from, into)].start);
+    AccessibilityInfo.announceForAccessibility(`Merged with ${list[into].name}`);
+  };
+  const neighbours =
+    selected === null ? [] : [selected - 1, selected + 1].filter((k) => k >= 0 && k < list.length);
+  // With one neighbour there's nothing to choose.
+  const unsplit = () => {
+    if (selected === null) return;
+    if (neighbours.length === 1) return join(selected, neighbours[0]);
+    clip.pause();
+    setMerging(true);
   };
 
   const reason = nextReason(list, text) || (toPlace ? 'Tap Split where the next step starts' : '');
@@ -343,13 +378,17 @@ export function ChaptersScreen() {
               entry={hasIngredients ? entry : null}
               onStart={begin}
             />
-            {describing ? null : step?.says ? (
+            {describing ? null : merging ? (
+              <Text variant="label" className="mt-auto" accessibilityLiveRegion="polite">
+                Merge with which step?
+              </Text>
+            ) : step?.says ? (
               <Said
                 says={step.says}
                 line={step.ingredients[step.says.line]}
                 onAnswer={(use) => draft.answer(step.id, use)}
               />
-            ) : working || (draft.made && selected === null) ? (
+            ) : working || draft.made ? (
               <Text variant="label" className="mt-auto" accessibilityLiveRegion="polite">
                 {working ? 'Splitting your video' : madeLine(draft.made!)}
               </Text>
@@ -374,7 +413,28 @@ export function ChaptersScreen() {
                 selected={selected}
                 onScrubStart={clip.pause}
                 onScrub={clip.seekBy}
+                pick={merging ? neighbours : null}
+                onGrab={(k) => {
+                  clip.pause();
+                  setUndo(null);
+                  useDraft.setState({ made: null });
+                  setSelected(k);
+                }}
+                onMove={(k, t) => {
+                  draft.move(list[k].key, t);
+                  // The frame it cuts at, as far as it could go.
+                  const moved = useDraft.getState().steps.find((s) => s.id === list[k].key);
+                  clip.seek(moved?.start ?? t);
+                }}
+                onDrop={clip.play}
                 onSelect={(k) => {
+                  // Seen, now that you're going through the steps.
+                  useDraft.setState({ made: null });
+                  if (merging) {
+                    if (selected !== null && neighbours.includes(k)) join(selected, k);
+                    else setMerging(false);
+                    return;
+                  }
                   clip.seek(list[k].start);
                   setSelected(k === selected ? null : k);
                 }}
@@ -391,17 +451,32 @@ export function ChaptersScreen() {
             <Text variant="caption" tone="subtle" className="flex-1 tabular-nums">
               {timecode(clip.time)} / {timecode(clip.duration)}
             </Text>
-            {!describing && selected !== null && selected > 0 ? (
+            {describing ? null : merging ? (
               <Button
-                // Joins the step back to the one before it.
+                label="Cancel"
+                size="sm"
+                variant="secondary"
+                onPress={() => setMerging(false)}
+              />
+            ) : undo ? (
+              <Button
+                label="Undo"
+                accessibilityLabel="Undo merge"
+                size="sm"
+                variant="secondary"
+                onPress={() => {
+                  useDraft.setState(undo);
+                  setUndo(null);
+                }}
+              />
+            ) : selected !== null && list[selected] && list.length > 1 ? (
+              <Button
+                // Joins it to the chapter before or after.
                 label="Unsplit"
                 accessibilityLabel={`Unsplit ${list[selected].name}`}
                 size="sm"
                 variant="secondary"
-                onPress={() => {
-                  draft.unsplit(selected);
-                  setSelected(null);
-                }}
+                onPress={unsplit}
               />
             ) : null}
             {/* Describing has one way on: Next while a chapter up to the last split still needs words; then Done. */}
@@ -413,7 +488,7 @@ export function ChaptersScreen() {
                 onPressDisabled={() => leave(() => {})}
                 onPress={() => leave(() => (following >= 0 ? focus(following) : finish()))}
               />
-            ) : (
+            ) : merging ? null : (
               <Button label="Split" size="sm" icon={Scissors} onPress={split} />
             )}
           </View>

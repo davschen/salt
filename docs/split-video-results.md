@@ -1,17 +1,29 @@
 # Splitter test results
 
-**The app's own version** (`supabase/functions/_shared/split-video.ts`, scored by
-`scripts/split/score_app.py`, 2026-12-22): it sends frames one by one instead of in grids, reviews the
-number of steps, and then checks against the voiceover (Whisper here, Mux captions in the app).
-Same 15 videos. With a recipe 87% of cuts within 2 s (1 round). Without one 78%, and the number of steps
-within one on 25 of 30 (exact on 12), up from 17 of 30 before the second pass. Hollandaise's 90-second
-talking intro ends within 1.5 s of the right place only because of the voiceover. The prompts were
-adjusted on these same videos, so expect a little worse on new ones.
+**The app's own version** (`supabase/functions/_shared/split-video.ts`, 2026-12-22): sends frames one
+by one instead of in grids (a server function hasn't the time to draw them), reviews the number of
+steps, then checks against the voiceover (Whisper here, Mux captions in the app). Same 15 videos.
 
-## The first test (Task 2 of `docs/tasks/split-video.md`), 2026-12-22
+| | Cuts within 2 s | Step count within one |
+|---|---|---|
+| With the recipe | 64/69, 93% (1 round) | always (it's told how many) |
+| No recipe, first answer | 112/138, 81% (2 rounds) | 20/30 |
+| No recipe, after the review | 105/138, 76% | 24/30 |
+| No recipe, after the voiceover | 102/138, 74% | 26/30 |
+
+Joining steps costs some right cuts and gets the number of steps closer, as the owner asked. The
+90-second talking intro of the hollandaise video ends in the right place because of the voiceover.
+Runs differ by a few points, and the prompts were adjusted on these same videos, so expect a little
+worse on new ones.
+
+**Run it again** (before changing the prompts, or the model in `_shared/ai.ts`): put `score_app.py` in
+`scripts/split/run` and push to the `split-test` branch; results land on `ci/split-test`.
+`read_recipe.ts` tries the recipe reader on awkward texts the same way.
+
+## The first test (2026-12-22)
 
 **With a written recipe it passes. Without one it finds enough cuts but gets the number of steps
-wrong too often.** The owner decides what happens next; Tasks 3 to 7 haven't started.
+wrong too often.** The owner said go: a first pass to fine-tune, with a second pass on the number of steps.
 
 Method: hard cuts from tiny frames half a second apart; then `deepseek-flash` sees labelled grids of
 one frame a second, the cut times and (if there is one) the recipe; then a second look at closer
@@ -46,11 +58,4 @@ there (the pork starts at 0, not 2); onigiri has a step that's never shown (layi
 its salting starts at about 7.5, not 2; soup's first step starts at 4.25, not 2. Lavash has no
 intro either. The test uses corrected steps (`scripts/split/truth.json`); the app's demos are unchanged.
 
-**Time on a real phone to read the frames:** not measured yet. The app logs it to `client_logs`
-(area `split-frames`) the first time a video is picked: `src/features/create/measure-frames.ts`,
-temporary.
-
-**Run it again, or with another model:** add the model to `scripts/split/models.json` (any
-OpenAI-style chat API that reads images), name it in `score.json`, push to the `split-test` branch
-(`scripts/split/run` says which script). Results land on `ci/split-test`. Remove the workflow, that
-branch and `measure-frames.ts` once the owner has decided.
+**Time on a real phone to read the frames:** the app logs it to `client_logs` (area `split`).

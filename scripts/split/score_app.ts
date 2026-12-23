@@ -5,7 +5,6 @@ import { listen, splitVideo, type Cue } from '../../supabase/functions/_shared/s
 type Prepared = {
   length: number;
   frames: [number, string][];
-  small: [number, string][];
   cues: Cue[];
 };
 const videos: Record<string, Prepared> = JSON.parse(Deno.readTextFileSync('/tmp/prepared.json'));
@@ -33,16 +32,12 @@ type Row = { name: string; stage: string; hits: number; cuts: number; off: numbe
 const table: Row[] = [];
 const log: unknown[] = [];
 const jobs = Object.keys(videos).flatMap((name) =>
-  [true, false].flatMap((recipe) =>
-    [true, false].flatMap((small) =>
-      Array.from({ length: recipe ? 1 : ROUNDS }, () => ({ name, recipe, small })),
-    ),
-  ),
+  [true, false].flatMap((recipe) => Array.from({ length: ROUNDS }, () => ({ name, recipe }))),
 );
-async function run({ name, recipe, small }: (typeof jobs)[number]) {
+async function run({ name, recipe }: (typeof jobs)[number]) {
   const v = videos[name];
   const real = truth[name].steps.map(([t]) => t);
-  const frames = (small ? v.small : v.frames).map(([time, path]) => ({ time, jpeg: base64(path) }));
+  const frames = v.frames.map(([time, path]) => ({ time, jpeg: base64(path) }));
   const answers: string[] = [];
   const times: number[] = [];
   const ask = async (q: Question) => {
@@ -59,7 +54,7 @@ async function run({ name, recipe, small }: (typeof jobs)[number]) {
       }
     }
   };
-  const mode = `${small ? 'small ' : ''}${recipe ? 'recipe' : 'none'}`;
+  const mode = recipe ? 'recipe' : 'none';
   const add = (stage: string, found: number[]) =>
     table.push({ name, stage: `${mode} ${stage}`, ...score(real, found, recipe) });
   try {
