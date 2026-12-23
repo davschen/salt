@@ -118,14 +118,14 @@ export function splitter(video: Video) {
           '{"type":"voice", "text": what the voiceover does, in a few words, "kind": "recipe" if any of it tells the viewer how to make this very dish, "other" if all of it is a story, general tips, praise, about something else, or nonsense}',
         ]
       : []),
-    // Thinking it through first gives better steps.
-    '{"type":"stages", "text": the stages of the cooking in order, in a few words each, and which of them the video shows}',
+    // Thinking it through first gives better steps, and not one for every shot.
+    '{"type":"stages", "text": how the cook would sum the recipe up: its few stages in order, a few words each, leaving out what the video doesn\'t show, and joining whatever is part of the stage before it by the rules above}',
     ...(title
       ? []
       : [
           '{"type":"recipe","title": the dish in a few words, "description": the dish in one short sentence, as its cook would introduce it}',
         ]),
-    `One line for each step, in order: {"type":"step","step": its number, "start": seconds${cues.length ? ', "line": number of the voiceover line that gives its instruction, or null if none does' : ''}, "sure": false if you had to guess where it starts, else true, "text": string, "ingredients": [{"qty": number or null, "unit": string, "name": string, "guess": true or false}]}`,
+    `One line for each of those stages, in order, and no others: {"type":"step","step": its number, "start": seconds${cues.length ? ', "line": number of the voiceover line that gives its instruction, or null if none does' : ''}, "sure": false if you had to guess where it starts, else true, "text": string, "ingredients": [{"qty": number or null, "unit": string, "name": string, "guess": true or false}]}`,
     ...(amounts.length
       ? [
           'Only if there are any, last: {"type":"differs","number": number of the amount, "qty": number, "unit": string}',
