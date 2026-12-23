@@ -1,0 +1,57 @@
+project_id = "ljgnbqcrkiwjvvelshoc"
+
+[functions.subscribe]
+# @supabase/server checks the user's session itself (works with the new API keys).
+verify_jwt = false
+
+[functions.payouts]
+verify_jwt = false
+
+[functions.stripe-webhook]
+# Stripe signs its requests; the function verifies the signature itself.
+verify_jwt = false
+
+[functions.back]
+verify_jwt = false
+
+[functions.video]
+# Signed-out viewers may ask for intro previews; the function checks the caller itself.
+verify_jwt = false
+
+[functions.account]
+# @supabase/server checks the user's session itself.
+verify_jwt = false
+
+[functions.fee-reset]
+# Called by pg_cron with no session; it only applies founding fees that have run out.
+verify_jwt = false
+
+[functions.subscribers]
+# @supabase/server checks the user's session itself.
+verify_jwt = false
+
+[functions.notify]
+# @supabase/server checks the user's session itself.
+verify_jwt = false
+
+[functions.unsubscribe]
+# Opened from an email with no session; the link's token is signed.
+verify_jwt = false
+
+[functions.import-substack]
+# @supabase/server checks the user's session itself.
+verify_jwt = false
+
+[functions.timing]
+# @supabase/server checks the user's session itself.
+verify_jwt = false
+
+[functions.hear]
+verify_jwt = false
+
+[functions.split-video]
+verify_jwt = false
+
+[functions.read-recipe]
+# @supabase/server checks the user's session itself.
+verify_jwt = false

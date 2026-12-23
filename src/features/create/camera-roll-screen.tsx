@@ -1,15 +1,21 @@
+import { Asset } from 'expo-asset';
+import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { ChevronRight, Plus } from 'lucide-react-native';
-import { Pressable, ScrollView, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon, IconButton, SampleMedia, Text } from '@/ui';
+import { errorText, live, logEvent } from '@/data';
+import { Button, Icon, IconButton, SampleMedia, Text, useTileWidth } from '@/ui';
 
 import { timecode } from '@/lib/chapters';
 import { useDraft, type Clip } from './draft-store';
+import { useVideoLibrary, videoFile, type LibraryVideo } from './use-video-library';
 
-/** Stand-in camera roll until we read the real one: [duration in seconds, hue]. */
+const SAMPLE_FILE = require('../../../assets/sample/clip.mp4') as number;
+
+/** Sample camera roll for tests and the web preview: [duration in seconds, hue]. */
 const SAMPLE_ROLL: [number, number][] = [
   [204, 0],
   [48, 25],
@@ -25,27 +31,75 @@ const SAMPLE_ROLL: [number, number][] = [
 ];
 
 /**
- * New recipe, step 1: pick the video. Like Instagram and TikTok it opens on your recent videos;
- * the "+" tile opens the full picker. Comes in from the left of Home, so back points right.
+ * New recipe, step 1: pick the video from your library, newest first, like Instagram and TikTok.
+ * The first visit asks for access: with "Limit Access" only the videos you picked show, and
+ * Manage changes that selection; with no access you can still choose one video with the system
+ * picker. Sits to the left of Home in the tab pager, so back points right. `active` is false
+ * until the page is first shown, so the access prompt never appears on launch.
  */
-export function CameraRollScreen() {
+export function CameraRollScreen({
+  onClose,
+  active = true,
+}: {
+  onClose?: () => void;
+  active?: boolean;
+}) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const start = useDraft((d) => d.start);
-
+  const library = useVideoLibrary(live && active);
+  const close = onClose ?? (() => router.back());
   const choose = (clip: Clip) => {
-    start(clip);
-    router.push('/create/chapters');
+    useDraft.getState().start(clip);
+    router.push('/create/overview');
   };
 
+  // A library video can take a moment to become a file (iCloud download, edits applied), so the
+  // next screen opens first.
+  const pick = async (video: LibraryVideo) => {
+    const draft = useDraft.getState();
+    draft.prepare();
+    router.push('/create/overview');
+    try {
+      const uri = await videoFile(video.id);
+      if (!useDraft.getState().preparing) return;
+      draft.start({ uri, duration: video.duration || 60, hue: 0 });
+      useDraft.getState().startUpload();
+    } catch (e) {
+      logEvent('error', 'gallery', errorText(e));
+      if (!useDraft.getState().preparing) return; // closed meanwhile
+      draft.reset();
+      router.back();
+    }
+  };
+
+  // The phone takes a while to prepare a picked video (download from iCloud, convert to 1080p),
+  // with no progress to show. So the next screen opens first, and the
+  // picker opens over it: when the picker closes you are already there.
   const browse = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['videos'],
-      quality: 1,
-    });
-    const asset = result.canceled ? null : result.assets[0];
-    if (!asset) return;
-    choose({ uri: asset.uri, duration: (asset.duration ?? 0) / 1000 || 60, hue: 0 });
+    const draft = useDraft.getState();
+    draft.prepare();
+    router.push('/create/overview');
+    await new Promise((done) => setTimeout(done, 400)); // let the screen finish sliding in
+    let asset: ImagePicker.ImagePickerAsset | null = null;
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['videos'],
+        quality: 1,
+        // 1080p: full quality on a phone screen, and far smaller than the original to upload.
+        videoExportPreset: ImagePicker.VideoExportPreset.H264_1920x1080,
+      });
+      asset = result.canceled ? null : result.assets[0];
+    } catch {
+      asset = null;
+    }
+    if (!useDraft.getState().preparing) return; // left the screen meanwhile
+    if (!asset) {
+      draft.reset();
+      router.back();
+      return;
+    }
+    draft.start({ uri: asset.uri, duration: (asset.duration ?? 0) / 1000 || 60, hue: 0 });
+    useDraft.getState().startUpload();
   };
 
   return (
@@ -53,45 +107,185 @@ export function CameraRollScreen() {
       <View className="flex-row items-center justify-between px-3 pb-2">
         <View className="w-9" />
         <Text variant="label">New recipe</Text>
-        <IconButton
-          icon={ChevronRight}
-          label="Back to Home"
-          iconSize={24}
-          onPress={() => router.back()}
-        />
+        <IconButton icon={ChevronRight} label="Back to Home" iconSize={24} onPress={close} />
       </View>
-      <Text variant="label" tone="muted" className="px-5 pt-2 pb-3">
-        Recents
-      </Text>
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-        <View className="flex-row flex-wrap gap-0.5">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Browse all videos"
-            onPress={browse}
-            className="aspect-[9/16] w-[32.9%] items-center justify-center border border-surface-subtle bg-surface">
-            <Icon icon={Plus} size={28} />
-          </Pressable>
-          {SAMPLE_ROLL.map(([duration, hue], i) => (
-            <Pressable
-              key={i}
-              accessibilityRole="button"
-              accessibilityLabel={`Sample video, ${timecode(duration)}`}
-              onPress={() => choose({ duration, hue })}
-              className="aspect-[9/16] w-[32.9%] overflow-hidden bg-secondary">
-              <SampleMedia hue={hue} />
-              <View className="absolute right-1.5 bottom-1.5">
-                <Text variant="badge" tone="on-glass-dark">
-                  {timecode(duration)}
-                </Text>
-              </View>
-            </Pressable>
-          ))}
-        </View>
-        <Text variant="caption" tone="subtle" className="px-5 pt-3">
-          Sample clips. The + opens your videos.
-        </Text>
-      </ScrollView>
+      {live ? (
+        <LibraryGallery library={library} onPick={pick} onChooseOne={browse} />
+      ) : (
+        <>
+          <Text variant="label" tone="muted" className="px-5 pt-2 pb-3">
+            Recents
+          </Text>
+          <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+            <View className="flex-row flex-wrap gap-0.5">
+              <BrowseTile onPress={browse} />
+              {/* A real 12-second file, so the film strip's frames can be checked on the
+                  simulator (the iOS screenshot run picks it). */}
+              <Tile
+                label="Sample video with frames, 0:12"
+                duration={12}
+                onPress={() =>
+                  void Asset.fromModule(SAMPLE_FILE)
+                    .downloadAsync()
+                    .then((a) => choose({ uri: a.localUri ?? a.uri, duration: 12, hue: 0 }))
+                }>
+                <SampleMedia hue={200} />
+              </Tile>
+              {SAMPLE_ROLL.map(([duration, hue], i) => (
+                <Tile
+                  key={i}
+                  label={`Sample video, ${timecode(duration)}`}
+                  duration={duration}
+                  onPress={() => choose({ duration, hue })}>
+                  <SampleMedia hue={hue} />
+                </Tile>
+              ))}
+            </View>
+          </ScrollView>
+        </>
+      )}
     </View>
+  );
+}
+
+/** One video in the grid: a 9:16 picture with its length in the corner. */
+function Tile({
+  label,
+  duration,
+  onPress,
+  children,
+}: {
+  label: string;
+  duration: number;
+  onPress: () => void;
+  children: React.ReactNode;
+}) {
+  const tile = useTileWidth(3);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={{ width: tile }}>
+      <View className="aspect-[9/16] w-full overflow-hidden bg-secondary">
+        {children}
+        <View className="absolute right-1.5 bottom-1.5">
+          <Text variant="badge" tone="on-glass-dark">
+            {timecode(duration)}
+          </Text>
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
+/** The first tile: a plus that opens the system's video picker (all your videos). */
+function BrowseTile({ onPress }: { onPress: () => void }) {
+  const tile = useTileWidth(3);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Browse all videos"
+      onPress={onPress}
+      style={{ width: tile }}>
+      {/* Size and centring live on a plain View: native ignores aspect ratio on a pressable. */}
+      <View className="aspect-[9/16] w-full items-center justify-center border border-surface-subtle bg-surface">
+        <Icon icon={Plus} size={28} />
+      </View>
+    </Pressable>
+  );
+}
+
+/** The real library, by access: asking, all, limited (with Manage) or denied (Settings). */
+export function LibraryGallery({
+  library,
+  onPick,
+  onChooseOne,
+}: {
+  library: ReturnType<typeof useVideoLibrary>;
+  onPick: (video: LibraryVideo) => void;
+  onChooseOne: () => void;
+}) {
+  const insets = useSafeAreaInsets();
+  const { access, videos } = library;
+
+  if (access === 'asking') return null;
+
+  if (access === 'denied') {
+    return (
+      <View className="flex-1 items-center justify-center gap-3 px-8">
+        <Text variant="heading" className="text-center">
+          Allow access to your videos
+        </Text>
+        <Text tone="muted" className="text-center">
+          salt shows your videos here so you can pick one for a recipe. You can also choose a single
+          video without giving access.
+        </Text>
+        <View className="gap-2.5 self-stretch pt-2">
+          <Button label="Open Settings" size="lg" onPress={library.openSettings} />
+          <Button label="Choose a video" size="lg" variant="secondary" onPress={onChooseOne} />
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <>
+      {access === 'limited' ? (
+        <View className="flex-row items-center gap-3 px-5 pt-2 pb-3">
+          <Text variant="caption" tone="muted" className="flex-1">
+            salt can see only the videos you picked.
+          </Text>
+          <Button
+            label="Manage"
+            size="sm"
+            variant="secondary"
+            onPress={() => void library.manage()}
+          />
+        </View>
+      ) : (
+        <Text variant="label" tone="muted" className="px-5 pt-2 pb-3">
+          Recents
+        </Text>
+      )}
+      {videos.length === 0 ? (
+        <View className="gap-6">
+          <BrowseTile onPress={onChooseOne} />
+          <Text tone="muted" className="px-5">
+            {access === 'limited'
+              ? 'No videos picked yet. Tap Manage to choose some.'
+              : 'No videos on this phone yet.'}
+          </Text>
+        </View>
+      ) : (
+        <FlatList
+          // The plus comes first, as in the sample gallery.
+          data={[null, ...videos]}
+          keyExtractor={(v) => v?.id ?? 'browse'}
+          numColumns={3}
+          columnWrapperClassName="gap-0.5"
+          contentContainerClassName="gap-0.5"
+          contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+          renderItem={({ item }) =>
+            item === null ? (
+              <BrowseTile onPress={onChooseOne} />
+            ) : (
+              <Tile
+                label={`Video, ${timecode(item.duration)}`}
+                duration={item.duration}
+                onPress={() => onPick(item)}>
+                <Image
+                  source={{ uri: item.thumb }}
+                  contentFit="cover"
+                  recyclingKey={item.id}
+                  accessible={false}
+                  style={{ flex: 1 }}
+                />
+              </Tile>
+            )
+          }
+        />
+      )}
+    </>
   );
 }

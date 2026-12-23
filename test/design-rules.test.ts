@@ -78,7 +78,16 @@ describe('Design rules', () => {
   });
 
   // glass.tsx is internal: Badge and IconButton use it; nothing outside the library should.
-  const INTERNAL = ['glass'];
+  // The *-types files are shared by a primitive and its iOS version, which index.ts reaches through it.
+  const INTERNAL = [
+    'glass',
+    'menu-types',
+    'native-icon-button-types',
+    'sheet-body',
+    'sheet-grabber',
+    'segmented-types',
+    'segmented-pills',
+  ];
   it('exports every primitive from src/ui/index.ts', () => {
     const primitives = join(SRC, 'ui', 'primitives');
     const index = readFileSync(join(SRC, 'ui', 'index.ts'), 'utf8');
@@ -86,6 +95,8 @@ describe('Design rules', () => {
       .filter((entry) => entry.isFile())
       .filter((entry) => /\.(ts|tsx)$/.test(entry.name) && !/\.test\./.test(entry.name))
       .map((entry) => entry.name.replace(/\.(ts|tsx)$/, ''))
+      // Platform versions (menu.ios) are picked by the bundler from the plain name.
+      .filter((name) => !/\.(ios|android|web|native)$/.test(name))
       .filter((name) => !INTERNAL.includes(name))
       .filter(
         (name) =>

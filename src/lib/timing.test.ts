@@ -1,0 +1,73 @@
+/// <reference types="jest" />
+import type { Chapter, Timing } from '@/data';
+import { SAMPLE_RECIPES } from '@/data/sample';
+
+import { askWait, describeTiming, duration, parseDuration, totalTime } from './timing';
+
+const step = (timing?: Partial<Timing>): Chapter => ({
+  start: 0,
+  text: '',
+  ingredients: [],
+  timing: timing && { label: '', verb: '', handsOn: 0, rounds: [], needs: [], ...timing },
+});
+
+describe('totalTime', () => {
+  it('is unknown without any timing', () => expect(totalTime([step(), step()])).toBeNull());
+
+  it('adds up what follows on, and overlaps what doesn’t', () => {
+    const boil = step({ handsOn: 60, rounds: [{ wait: 600 }] });
+    const sauce = step({ handsOn: 300 });
+    const toss = step({ handsOn: 60, needs: [0, 1] });
+    expect(totalTime([boil, sauce, toss])).toBe(720);
+  });
+
+  it('can’t be shorter than the work itself', () =>
+    expect(totalTime([step({ handsOn: 300 }), step({ handsOn: 300 })])).toBe(600));
+
+  it('counts each of the focaccia’s folds', () => {
+    const focaccia = SAMPLE_RECIPES.find((r) => r.id === 'r-focaccia')!;
+    expect(focaccia.chapters[2].timing?.rounds.map((r) => r.wait / 60)).toEqual([45, 45, 45, 60]);
+    expect(duration(totalTime(focaccia.chapters)!)).toBe('6 h 55 min');
+  });
+});
+
+it.each([
+  [20, '1 min'],
+  [2700, '45 min'],
+  [3600, '1 h'],
+  [3900, '1 h 5 min'],
+  [86_400, '1 day'],
+  [237_900, '2 days 18 h'],
+])('says %d seconds as %s', (seconds, text) => expect(duration(seconds)).toBe(text));
+
+it.each([
+  ['45', 2700],
+  ['45 min', 2700],
+  ['1h 30', 5400],
+  ['1:30', 5400],
+  ['1.5 hours', 5400],
+  ['2 days 6 hours', 194_400],
+  ['none', 0],
+  ['a while', null],
+  ['2 cups', null],
+  ['9 days', null],
+  ['', null],
+])('reads "%s"', (text, seconds) => expect(parseDuration(text)).toBe(seconds));
+
+describe('a step’s timing in words', () => {
+  const fold = (...waits: number[]): Timing => ({
+    ...{ label: 'Dough', verb: 'Fold', handsOn: 300, needs: [] },
+    rounds: waits.map((w) => ({ wait: w * 60 })),
+  });
+  it.each([
+    [fold(45, 45, 45, 45), 'Fold, rest 45 min, 4 times', null],
+    [fold(45, 45, 45, 60), 'Fold, rest 45 min, 4 times, then 1 h', null],
+    [fold(45, 45, 45, 0), 'Fold, rest 45 min, 4 times', 'How long after the last fold?'],
+    [fold(0, 0), 'Fold, 2 times', 'How long after each fold?'],
+    [{ ...fold(25), verb: 'Bake' }, 'Bake, then wait 25 min', null],
+    [{ ...fold(0), verb: 'Bake' }, 'Bake', 'How long to wait after the bake?'],
+  ])('%#', (timing, words, question) => {
+    expect(describeTiming(timing)).toBe(words);
+    expect(askWait(timing)).toBe(question);
+  });
+});

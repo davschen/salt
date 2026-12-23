@@ -31,7 +31,10 @@ export async function restoreAppearance(): Promise<AppearancePreference> {
   } catch {
     // Storage can be unavailable (some web contexts). Fall back to following the device.
   }
-  apply(saved);
+  // Following the system is the theme engine's default: leave the device setting untouched then,
+  // since asking iOS to "reset to system" when nothing was overridden can pin the app to one mode.
+  if (saved === 'system') preference = saved;
+  else apply(saved);
   return saved;
 }
 

@@ -1,0 +1,110 @@
+# Splitter test results
+
+**The app's own version** (`supabase/functions/_shared/split-video.ts`, 2026-12-22): sends frames one
+by one instead of in grids (a server function hasn't the time to draw them), reviews the number of
+steps, then checks against the voiceover (Whisper here, Mux captions in the app). Same 15 videos.
+
+| | Cuts within 2 s | Step count within one |
+|---|---|---|
+| With the recipe | 64/69, 93% (1 round) | always (it's told how many) |
+| No recipe, first answer | 112/138, 81% (2 rounds) | 20/30 |
+| No recipe, after the review | 105/138, 76% | 24/30 |
+| No recipe, after the voiceover | 102/138, 74% | 26/30 |
+
+One picture a second instead of two, same day (2 rounds, against two a second in the same run): with the
+recipe 125/138 and 124/138; without 106/138 and 110/138 cuts, count within one 26/30 and 27/30. So the app
+sends one a second.
+
+Joining steps costs some right cuts and gets the number of steps closer, as the owner asked. The
+90-second talking intro of the hollandaise video ends in the right place because of the voiceover.
+Runs differ by a few points, and the prompts were adjusted on these same videos, so expect a little
+worse on new ones.
+
+**Run it again** (before changing the prompts, or the model in `_shared/ai.ts`): put `score_app.py` in
+`scripts/split/run` and push to the `split-test` branch; results land on `ci/split-test`.
+`read_recipe.ts` tries the recipe reader on awkward texts the same way.
+
+## Claude Haiku 5.5 (2026-12-23)
+
+One question with everything in it, answered a line at a time (`_shared/split-stream.ts`). 15 videos, 2
+rounds. "Plan": the first line of the answer says where every step starts, before any words.
+Ingredients: how many of the 254 that go in were named, and names that match nothing.
+
+| | Cuts within 2 s | Count within one (exact) | Ingredients, wrong | Seconds, to first step |
+|---|---|---|---|---|
+| **With a recipe** | | | | |
+| DeepSeek, as the app does it | 124/138, 90% | given | 203, 1 | 4.4, 4.4 |
+| Haiku, plan | 114/138, 83% | given | 218, 6 | 2.8, 2.0 |
+| Haiku, no plan | 104/138, 75% | given | 209, 3 | 1.6, 0.8 |
+| Haiku, plan, thinking first (older prompt) | 127/138, 92% | given | 225, 5 | 10.9, 10.1 |
+| Haiku, the several passes | 70/138, 51% | given | 219, 9 | 5.0, 5.0 |
+| **Without** | | | | |
+| DeepSeek, as the app does it | 107/138, 78% | 24/30 (13) | 212, 9 | 7.1, 7.1 |
+| Haiku, plan, 320 px pictures | 101/138, 73% | 24/30 (6) | 216, 18 | 3.6, 2.1 |
+| Haiku, plan | 94/138, 68% | 21/30 (5) | 213, 8 | 3.4, 2.1 |
+| Haiku, no plan | 98/138, 71% | 20/30 (5) | 211, 6 | 2.8, 1.1 |
+| Haiku, plan, thinking first (older prompt) | 89/138, 64% | 24/30 (9) | 215, 9 | 12.1, 11.0 |
+| Haiku, the several passes | 98/138, 71% | 24/30 (10) | 187, 20 | 6.0, 6.0 |
+
+The bar was within 3 points of DeepSeek on cuts and no worse on the count. Only thinking with a recipe
+got there, and it takes 11 seconds. Putting the voiceover's sentences between the pictures they're said
+over didn't help (83% and 64%).
+
+## DeepSeek a line at a time (2026-12-23), what the app does now
+
+15 videos, 5 rounds each, so a point here is worth more than in the tables above. "Now" is what the app
+did before (3 rounds of the short ones).
+
+| | Cuts within 2 s | Count within one (exact) | Ingredients found, wrong | Seconds to the end |
+|---|---|---|---|---|
+| With a recipe, before | 90% | given | 80%, 1 a round | 4.4 |
+| **With a recipe, by line** | 315/345, 91% | given | 544/635, 18 in all | 3.0 (first step 1.5) |
+| Without, before | 78% | 80% (43%) | 83%, 5 a round | 7.1 |
+| Without, by line, no second look | 278/345, 81% | 62/75 (16) | 530/635, 9 in all | 4.6 |
+| Without, second look | 253/345, 73% | 70/75 (35) | 534/635, 16 in all | 6.0 |
+| Without, second look told "sometimes too many" | 250/345, 72% | 67/75 (29) | 529/635, 16 in all | 6.5 |
+| **Without, says what happens first, second look** | 262/345, 76% | 65/75 (29) | 523/635, 21 in all | 8.0 |
+
+The second look gets the count right about twice as often and loses a few real cuts, mostly steps under
+4 seconds. The last one is what's used: as good as before within the noise, and the wait is hidden behind
+"Got the recipe written down?". Still open (Task 7): the count without losing those cuts.
+
+## The first test (2026-12-22)
+
+**With a written recipe it passes. Without one it finds enough cuts but gets the number of steps
+wrong too often.** The owner said go: a first pass to fine-tune, with a second pass on the number of steps.
+
+Method: hard cuts from tiny frames half a second apart; then `deepseek-flash` sees labelled grids of
+one frame a second, the cut times and (if there is one) the recipe; then a second look at closer
+frames wherever a step begins inside a long take. No sound is used at all, so every run is a silent
+one. 15 Commons videos, 3 rounds each.
+
+| | Cuts within 2 s (pass: 80%) | Step count within one (pass: always) | Extra cuts a video |
+|---|---|---|---|
+| With the recipe | 190/207, 92% | 45/45 (it's told how many) | 0.4 |
+| No recipe | 167/207, 81% | 37/45 | 1.3 |
+| Equal parts, for comparison | 24/50, 48% | | |
+
+| Cuts within 2 s | With the recipe | No recipe |
+|---|---|---|
+| 6 demo videos | 93% | 83% |
+| 6 other short ones | 95% | 79% |
+| 3 of about 2.5 minutes | 86% | 81% |
+
+- Two frames a second instead of one: no better with a recipe, more extra steps without. Not worth it.
+- Cost: about 2,400 tokens in and 220 out; under $0.002 a video at DeepSeek's peak price
+  ($0.30 and $1.20 a million, read 2026-12-22). The model takes 2 seconds, 4 at worst.
+- Hardest: one long take without cuts (lavash), hand-held close-ups (onigiri), and steps that flow
+  into each other (the berry cake).
+
+**How far to trust this.** The real step starts were labelled by Claude from frames, before any
+model ran, not by the videos' makers; where a stage begins is partly taste. None are the owner's
+own videos (they've been deleted). The second-round cut finder was adjusted after seeing three
+misses in these videos. Nothing over 3 minutes was tried, and nothing with captions or speech.
+
+**The demo recipes' own steps** don't all match their footage: biscuit has an intro that isn't
+there (the pork starts at 0, not 2); onigiri has a step that's never shown (laying the film) and
+its salting starts at about 7.5, not 2; soup's first step starts at 4.25, not 2. Lavash has no
+intro either. The test uses corrected steps (`scripts/split/truth.json`); the app's demos are unchanged.
+
+**Time on a real phone to read the frames:** the app logs it to `client_logs` (area `split`).

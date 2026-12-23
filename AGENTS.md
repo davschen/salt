@@ -9,6 +9,7 @@ creators post recipe videos split into chapters, set their own subscription pric
 
 If you were started by the `deepseek` GitHub workflow with a task in `.oc/task.md`, you are a
 **task worker**. Follow only these rules, then stop reading:
+
 - Do exactly the task in `.oc/task.md`. Do not refactor, rename or reformat unrelated code.
 - If the task names files, touch only those. Add no dependencies unless told to.
 - UI uses design-system tokens only (no raw colours, sizes, fonts or shadows); reuse `@/ui`
@@ -46,16 +47,16 @@ Everyone else is a **lead agent**: read on.
 
 ## Stack
 
-| Part | What | Where |
-|---|---|---|
-| App | Expo SDK 58, Expo Router, React Native, TypeScript | `src/` |
-| Styling | Uniwind (Tailwind v4 for RN), tokens in CSS | `src/ui/tokens.css`, `src/global.css` |
-| State and data | TanStack Query, Zustand | `src/data/` |
-| Backend | Supabase (Postgres with row-level security, auth by email code, Edge Functions in Deno) | `supabase/`, project ref `ljgnbqcrkiwjvvelshoc` |
-| Video | Mux: direct uploads, signed playback, intro-only previews | `supabase/functions/video` |
-| Payments | Stripe Connect (sandbox): hosted Checkout, destination charges with a 10% fee, Express payouts | `supabase/functions/{subscribe,stripe-webhook,payouts,back}` |
-| Email | Resend through Supabase SMTP (test sender until salt has a domain) | Supabase settings |
-| Builds | EAS (Expo project `@davchen/salt`, id `9f296385-78cf-439c-a86a-9789d71b8449`) | `eas.json`, `app.json` |
+| Part           | What                                                                                           | Where                                                        |
+| -------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| App            | Expo SDK 58, Expo Router, React Native, TypeScript                                             | `src/`                                                       |
+| Styling        | Uniwind (Tailwind v4 for RN), tokens in CSS                                                    | `src/ui/tokens.css`, `src/global.css`                        |
+| State and data | TanStack Query, Zustand                                                                        | `src/data/`                                                  |
+| Backend        | Supabase (Postgres with row-level security, auth by email code, Edge Functions in Deno)        | `supabase/`, project ref `ljgnbqcrkiwjvvelshoc`              |
+| Video          | Mux: direct uploads, signed playback, intro-only previews                                      | `supabase/functions/video`                                   |
+| Payments       | Stripe Connect (sandbox): hosted Checkout, destination charges with a 10% fee, Express payouts | `supabase/functions/{subscribe,stripe-webhook,payouts,back}` |
+| Email          | Resend through Supabase SMTP (test sender until salt has a domain)                             | Supabase settings                                            |
+| Builds         | EAS (Expo project `@davchen/salt`, id `9f296385-78cf-439c-a86a-9789d71b8449`)                  | `eas.json`, `app.json`                                       |
 
 ## Commands
 
@@ -77,7 +78,7 @@ previews use it). Without it the app talks to Supabase.
 
 ```
 src/app/            routes only (Expo Router); each file renders a feature screen
-src/features/<x>/   screens, parts and logic for one feature (home, create, recipe, saves, profile...)
+src/features/<x>/   screens, parts and logic for one feature (home, create, recipe, calendar, profile...)
 src/ui/             the design library, imported only as `@/ui`; never imports app code
 src/data/           data layer: types, Supabase calls (remote.ts), sample data, Query hooks, `me` store
 src/lib/            small app-wide helpers (chapters, appearance, native headers, save flow)
@@ -113,13 +114,28 @@ mutating state).
      `ci/ios-screens` (`<sha7>/light|dark/*.png`, `latest.json`). About 10 to 15 runs a month
      fit the free tiers, so use it for UI changes. Add new screens to the Maestro flow.
 4. **Wait for Expo, then report.** Never say a change is live until `eas-update` has published
-   *your* commit: `meta.json` must show `"status": "success"` and `"commit"` equal to your pushed
+   _your_ commit: `meta.json` must show `"status": "success"` and `"commit"` equal to your pushed
    HEAD (`git rev-parse HEAD`). `cancelled` means a newer push replaced the run; wait for that one.
    `failure`: read `update.log` on the same branch and fix it. A run takes about 3 to 6 minutes;
    do other work meanwhile instead of sleeping. Then report in a few lines: what changed, what to
    check on the phone, and say it's live in Expo Go.
 5. **Merge to main only with the owner's approval** ("ship it") for anything they can see.
    Squash-merge. Pure hygiene (config, tooling, docs) can merge without asking.
+
+### Small changes: the fast lane (owner, 2026-12-22: "can we speed this up?")
+
+For tweaks to screens that exist (spacing, copy, a moved button, an animation), aim for about 10
+minutes from message to live:
+
+1. Make every tweak in the message in one pass. Run `npx tsc --noEmit`, `npx eslint` and the Jest
+   tests of the feature you touched, not the whole suite.
+2. One web export, one Playwright run of that screen's test, one look at the screenshots.
+3. Push. The `check` workflow runs everything on a clean machine while Expo publishes.
+4. As soon as `eas-update` has your commit, tell the owner. Fix flaky tests, tooling and other
+   things they can't see after that, never before.
+
+Not for money, sign-in, user data, migrations, server functions or shared `@/ui` parts used all
+over: those get the full run below.
 
 ### Definition of done (every change, every agent)
 
@@ -212,8 +228,9 @@ payments, remind the owner they can do it themselves and never ask for the value
   registry in `docs/design-system.md`.
 - Navigation is native: system stack headers and back buttons (`src/lib/native-header.ts`),
   native search field, native sheets (`Sheet` in `@/ui` wraps `@expo/ui` BottomSheet), native
-  tab bar (`expo-router/native-tabs`, `src/features/shell/native-tabs.tsx`); never a round back
-  button.
+  menus on iOS (`Menu` in `@/ui`); never a round back button. The main pages are a swipeable
+  pager (`expo-router/js-top-tabs`, `src/features/shell/swipe-tabs.tsx`: gallery | Home | Calendar |
+  Profile) with our floating bar on Apple's Liquid Glass (`glass-tab-bar.tsx`, expo-glass-effect).
 - Over video, use the `OnVideo` scope (always-dark tokens).
 
 ## App code gotchas
@@ -224,6 +241,10 @@ payments, remind the owner they can do it themselves and never ask for the value
 - `KeyboardAvoidingView` with `behavior="padding"` overwrites its own `paddingBottom`.
 - Expo Go runs only Expo's bundled native modules. A library with custom native code needs a
   development build: tell the owner before adding one.
+- Bugs that only show on a phone: the app records errors (and a few info notes) with
+  `logEvent(kind, area, message, detail)` from `@/data` into `public.client_logs`, for signed-in
+  people. Read them with SQL (Supabase connector or CLI), newest first. Add a `logEvent` where a
+  device-only failure could hide; never log personal data.
 - Tests: `test/setup.ts` mocks lucide icons and draws a screen's own `<Stack.Screen options>`
   inline (headerRight, search field) because native headers don't render in Jest.
 
@@ -242,7 +263,7 @@ payments, remind the owner they can do it themselves and never ask for the value
   `supabase db push` / `supabase functions deploy` yourself.
 - Function secrets (set by the owner in Supabase, never in code): `STRIPE_SECRET_KEY`,
   `STRIPE_WEBHOOK_SECRET`, `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_SIGNING_KEY_ID`,
-  `MUX_SIGNING_KEY_PRIVATE`. GitHub secrets: `EXPO_TOKEN`, `DEEPSEEK_API_KEY`, the Supabase ones.
+  `MUX_SIGNING_KEY_PRIVATE`, `DEEPSEEK_API_KEY` (recipes, splitting, timing), `ASSEMBLYAI_API_KEY` (writes out a video's sound). GitHub secrets: `EXPO_TOKEN`, `DEEPSEEK_API_KEY`, the Supabase ones.
 - Demo content comes from `src/data/sample.ts` via `scripts/seed-sql.ts`; remove before launch
   with `delete from public.profiles where demo;`.
 

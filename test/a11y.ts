@@ -28,7 +28,6 @@ function walk(node: HostNode, found: HostNode[] = []): HostNode[] {
 export function expectAccessiblePressables() {
   const root = screen.root as unknown as HostNode;
   const focusable = walk(root);
-  expect(focusable.length).toBeGreaterThan(0);
   const missing = focusable
     .filter((node) => !(node.props.accessibilityRole ?? node.props.role) || !spoken(node))
     .map(

@@ -1,6 +1,16 @@
 import { parseIngredient } from '@/lib/ingredients';
 
-import type { Chapter, Comment, Cook, Creator, Recipe } from './types';
+import { dayOf } from './days';
+import type {
+  CalendarEntry,
+  Chapter,
+  Comment,
+  Cook,
+  Creator,
+  Recipe,
+  Subscriber,
+  Timing,
+} from './types';
 
 /**
  * Sample data with early-days numbers (a new app: tens of likes, a handful of cooks). Times are
@@ -14,7 +24,49 @@ const ch = (start: number, text: string, ...ings: string[]): Chapter => ({
   ingredients: ings.map(parseIngredient),
 });
 
+/** Adds timing, written in minutes: each round is [wait, min, max]. */
+const timed = (
+  chapter: Chapter,
+  t: Omit<Timing, 'rounds'> & { rounds: [wait: number, min?: number, max?: number][] },
+): Chapter => ({
+  ...chapter,
+  timing: {
+    ...t,
+    handsOn: t.handsOn * 60,
+    rounds: t.rounds.map(([wait, min, max]) => ({
+      wait: wait * 60,
+      ...(min && { min: min * 60 }),
+      ...(max && { max: max * 60 }),
+    })),
+  },
+});
+
 export const ME: Creator = { id: 'c-you', name: 'You', bio: '', price: 5, subscribers: 0 };
+
+/** Your sample subscribers (Your subscribers, CSV export). */
+export const SAMPLE_SUBSCRIBERS: Subscriber[] = [
+  {
+    name: 'Ana Ruiz',
+    email: 'ana.ruiz@example.com',
+    plan: 'year',
+    startedAt: '2026-12-14T09:00:00Z',
+    source: 'salt',
+  },
+  {
+    name: 'Ben Okafor',
+    email: 'ben@example.com',
+    plan: 'month',
+    startedAt: '2026-12-02T18:30:00Z',
+    source: 'salt',
+  },
+  {
+    name: 'Chloé Martin',
+    email: 'chloe.m@example.com',
+    plan: 'month',
+    startedAt: '2026-11-21T12:00:00Z',
+    source: 'salt',
+  },
+];
 
 export const SAMPLE_CREATORS: Creator[] = [
   {
@@ -27,14 +79,14 @@ export const SAMPLE_CREATORS: Creator[] = [
   {
     id: 'c-theo',
     name: 'Theo cooks',
-    bio: 'Pasta, butter, and patience.',
+    bio: 'Brunch, butter, and patience.',
     price: 4,
     subscribers: 12,
   },
   {
     id: 'c-priya',
     name: 'Priya at home',
-    bio: 'Vegetables first. Spice cabinet second. Always under an hour.',
+    bio: 'Soups and stews from home. Always under an hour of work.',
     price: 5,
     subscribers: 27,
   },
@@ -45,176 +97,392 @@ export const SAMPLE_CREATORS: Creator[] = [
     price: 6,
     subscribers: 63,
   },
-  { id: 'c-ana', name: 'Ana bakes', bio: 'Cakes that forgive you.', price: 5, subscribers: 19 },
+  {
+    id: 'c-ana',
+    name: 'Ana bakes',
+    bio: 'Breads and cakes that forgive you.',
+    price: 5,
+    subscribers: 19,
+  },
 ];
 const [maria, theo, priya, kenji, ana] = SAMPLE_CREATORS;
 
-const base = { saves: 0, pick: false, intro: true, serves: 4 };
+const base = { onCalendars: 0, pick: false, intro: true, serves: 4 };
 
 export const SAMPLE_RECIPES: Recipe[] = [
   {
     ...base,
     id: 'r-chicken',
-    title: 'Crispy garlic chicken',
-    description: 'Weeknight chicken with skin like glass and a pan sauce that makes itself.',
+    title: 'Crispy fried chicken cutlet',
+    description:
+      'Taiwanese night-market chicken: a long marinade, a craggy starch crust, two minutes in the oil.',
     creator: maria,
     access: 'paid',
     pick: true,
     postedAt: ago(48),
     likes: 34,
-    saves: 11,
+    onCalendars: 11,
     cookCount: 5,
-    media: { duration: 204, hue: 0 },
+    serves: 2,
+    credit: 'Video: Lee Kum Kee Kitchen, CC BY 3.0',
+    media: { duration: 59, hue: 0 },
     chapters: [
       ch(
         0,
-        'Salt the thighs, crisp them skin-down in a cold pan, then baste with garlic, thyme and lemon.',
+        'Marinate thighs for three hours, press into seasoned starch, and fry until shattering.',
       ),
       ch(
-        18,
-        'Pat the thighs dry and salt them well.',
-        '6 bone-in chicken thighs',
-        '1½ tsp kosher salt',
+        4,
+        'Mix the marinade right on the chicken: soy, seasonings, ginger juice, garlic, egg white, wine and a spoon of starch.',
+        '2 boneless chicken thighs',
+        '1 tbsp light soy sauce',
+        '1 tsp chicken powder',
+        '½ tsp white pepper',
+        '1 tsp sesame oil',
+        '1 tsp ginger juice',
+        '2 cloves garlic',
+        '½ tsp sugar',
+        '1 egg white',
+        '2 tbsp water',
+        '1 tbsp Shaoxing wine',
+        '1 tbsp sweet potato starch',
+      ),
+      ch(30, 'Cover and leave it in the fridge for three hours.'),
+      ch(
+        34,
+        'Season the coarse starch, then press each thigh in firmly so the crust has craggy bits.',
+        '1 cup coarse sweet potato starch',
+        '½ tsp white pepper',
+        '1 tsp chicken powder',
       ),
       ch(
-        52,
-        'Lay them skin-down in a cold pan and leave them alone until crackly.',
-        '1 tbsp olive oil',
+        48,
+        'Fry until deep golden, drain, and dust with white pepper and chili powder.',
+        '1 tsp chili powder',
       ),
-      ch(
-        110,
-        'Flip, add smashed garlic and thyme, and spoon the fat over.',
-        '1 head garlic',
-        '4 sprigs thyme',
-      ),
-      ch(160, 'Squeeze the lemon over and let it rest before serving.', '1 lemon'),
     ],
   },
   {
     ...base,
     id: 'r-gnocchi',
-    title: 'Brown butter gnocchi',
-    description: 'Store-bought gnocchi, pan-fried until golden, in sage brown butter.',
+    title: 'Pork belly egg biscuit',
+    description:
+      'Crackling pork belly, tomato jam, pimento cheese and a runny egg on a buttermilk biscuit.',
     creator: theo,
     access: 'free',
     pick: true,
     postedAt: ago(5),
     likes: 9,
-    saves: 3,
+    onCalendars: 3,
     cookCount: 1,
     serves: 2,
-    media: { duration: 132, hue: -18 },
+    credit: "Video: Chef's Roll, CC BY 3.0",
+    media: { duration: 42, hue: -18 },
     chapters: [
-      ch(0, 'Crisp the gnocchi in a dry pan, then toss in brown butter and sage.'),
       ch(
-        14,
-        'Fry the gnocchi in a hot pan until golden on two sides.',
-        '500 g gnocchi',
-        '1 tbsp olive oil',
+        0,
+        'Roast pork belly until it crackles, then stack it on a biscuit with jam, cheese and an egg.',
       ),
       ch(
-        58,
-        'Add butter and sage and cook until it smells like toffee.',
-        '4 tbsp butter',
-        '12 sage leaves',
+        2,
+        'Score and season the belly, dry it on a rack, roast until the skin puffs, then slice thick.',
+        '500 g skin-on pork belly',
+        '2 tsp kosher salt',
+        '1 tsp smoked paprika',
       ),
-      ch(98, 'Finish with lemon and parmesan.', '½ lemon', '30 g parmesan'),
+      ch(
+        10,
+        'Chop onion, pepper and tomato, cook down with vinegar and sugar, then blend into a jam.',
+        '1 onion',
+        '1 red pepper',
+        '3 tomatoes',
+        '60 ml cider vinegar',
+        '2 tbsp brown sugar',
+      ),
+      ch(
+        24,
+        'Mash cheddar, mayonnaise and pimentos into a spread.',
+        '150 g sharp cheddar',
+        '3 tbsp mayonnaise',
+        '2 tbsp chopped pimentos',
+      ),
+      ch(28, 'Fry the eggs sunny side up.', '2 eggs', '1 tbsp butter'),
+      ch(
+        30,
+        'Split the biscuits, spread, stack the pork and egg, and press.',
+        '2 buttermilk biscuits',
+      ),
     ],
   },
   {
     ...base,
     id: 'r-corn',
-    title: 'Charred corn salad',
-    description: 'Blistered corn, lime, chili and a lot of herbs.',
+    title: 'Bitterleaf soup',
+    description:
+      'Onugbu soup from eastern Nigeria, thickened with cocoyam and finished with washed bitterleaf.',
     creator: priya,
     access: 'free',
     postedAt: ago(26),
     likes: 12,
-    saves: 4,
+    onCalendars: 4,
     cookCount: 2,
-    media: { duration: 96, hue: 28 },
+    serves: 6,
+    credit: 'Video: Bigkotech, CC BY-SA 4.0',
+    media: { duration: 47, hue: 28 },
     chapters: [
-      ch(0, 'Char the corn hard, then dress it while it is still warm.'),
-      ch(12, 'Char the kernels in a dry pan without stirring.', '4 ears corn'),
-      ch(44, 'Toss with lime, chili and salt.', '2 limes', '1 red chili', '1 tsp salt'),
-      ch(70, 'Fold in herbs and feta.', '1 bunch cilantro', '100 g feta'),
+      ch(
+        0,
+        'Soft cow skin and stockfish, a cocoyam-thickened broth, palm oil, and bitterleaf at the end.',
+      ),
+      ch(
+        2,
+        'Boil the cow skin until soft, then add the stockfish.',
+        '300 g cow skin',
+        '1 dried stockfish',
+      ),
+      ch(
+        8,
+        'Stir in the blended cocoyam and ogiri, then pour in the palm oil.',
+        '6 cocoyams',
+        '1 tbsp ogiri',
+        '4 tbsp red palm oil',
+      ),
+      ch(
+        12,
+        'Season with salt, stock cubes, crayfish and pepper, and bring it to a boil.',
+        '1 tsp salt',
+        '2 stock cubes',
+        '3 tbsp ground crayfish',
+        '1 tsp ground pepper',
+      ),
+      ch(
+        22,
+        'Add the washed bitterleaf, break it up by hand, and simmer a few minutes.',
+        '2 cups washed bitterleaf',
+      ),
     ],
   },
   {
     ...base,
     id: 'r-salmon',
-    title: 'Miso glazed salmon',
-    description: 'Broiled salmon under a sweet, salty miso glaze. Ten minutes of work.',
+    title: 'Salt onigiri',
+    description: 'The rice ball I eat most: salt on the wrap, loose hands, warm nori.',
     creator: kenji,
     access: 'paid',
     postedAt: ago(72),
     likes: 58,
-    saves: 17,
+    onCalendars: 17,
     cookCount: 8,
-    media: { duration: 168, hue: -34 },
+    serves: 2,
+    credit: 'Video: Ryuji’s Buzz Recipes, CC BY 4.0',
+    media: { duration: 56, hue: -34 },
     chapters: [
-      ch(0, 'Brush salmon with miso glaze and broil until it blisters.'),
-      ch(16, 'Whisk the glaze.', '3 tbsp white miso', '2 tbsp mirin', '1 tbsp honey'),
-      ch(60, 'Brush it over the fillets.', '4 salmon fillets'),
-      ch(104, 'Broil close to the heat until the edges char.'),
+      ch(0, 'Salt from high up, fluff the rice, and shape gently so the grains stay loose.'),
+      ch(
+        2,
+        'Lay cling film on the counter and spoon the hot rice onto it.',
+        '300 g hot cooked rice',
+      ),
+      ch(8, 'Salt it generously from high up so it lands evenly.', '½ tsp fine salt'),
+      ch(14, 'Fluff with a fork so the steam escapes and the grains stay separate.'),
+      ch(26, 'Gather the film and shape a triangle with light pressure. Don’t squeeze.'),
+      ch(42, 'Unwrap, wrap in nori, and eat it warm.', '1 sheet nori'),
     ],
   },
   {
     ...base,
     id: 'r-dal',
-    title: 'Weeknight dal',
-    description: 'Red lentils, a sizzling tadka, and rice. Dinner in thirty minutes.',
-    creator: priya,
+    title: 'No-water keema curry',
+    description:
+      'Everything in one container, no water, straight into the microwave. Fifteen minutes.',
+    creator: kenji,
     access: 'free',
     postedAt: ago(96),
     likes: 6,
-    saves: 2,
+    onCalendars: 2,
     cookCount: 0,
-    media: { duration: 150, hue: 14 },
+    serves: 2,
+    credit: 'Video: Ryuji’s Buzz Recipes, CC BY 4.0',
+    media: { duration: 33, hue: 14 },
     chapters: [
-      ch(0, 'Simmer red lentils soft, then pour over a sizzling spiced butter.'),
+      ch(0, 'Mince, tomatoes and curry roux in one container, microwaved, over rice with a yolk.'),
       ch(
-        15,
-        'Simmer the lentils with turmeric until they fall apart.',
-        '1 cup red lentils',
-        '1 tsp turmeric',
-        '4 cups water',
+        2,
+        'Chop half an onion finely and add it to the mince with half a can of tomatoes.',
+        '250 g minced beef and pork',
+        '½ onion',
+        '200 g canned tomatoes',
       ),
       ch(
-        70,
-        'Sizzle cumin, garlic and chili in ghee.',
-        '2 tbsp ghee',
-        '1 tsp cumin seeds',
-        '3 cloves garlic',
+        6,
+        'Add grated garlic, Worcestershire and a pinch of salt, and mix.',
+        '1 clove garlic',
+        '1 tsp Worcestershire sauce',
+        '1 pinch salt',
       ),
-      ch(118, 'Pour the tadka over and finish with lemon.', '½ lemon', 'Salt to taste'),
+      ch(
+        14,
+        'Top with curry roux and butter, cover loosely with wrap, and microwave until cooked through.',
+        '2 blocks curry roux',
+        '10 g butter',
+      ),
+      ch(
+        24,
+        'Mix well, spoon over rice, and finish with an egg yolk.',
+        '2 bowls cooked rice',
+        '2 egg yolks',
+      ),
     ],
   },
   {
     ...base,
     id: 'r-cake',
-    title: 'Olive oil cake',
-    description: 'A plain, perfect cake that keeps for days.',
+    title: 'Tandoor lavash',
+    description:
+      'Armenian flatbread, stretched over a cushion and slapped onto the wall of a clay oven.',
     creator: ana,
     access: 'paid',
     postedAt: ago(170),
     likes: 21,
-    saves: 9,
+    onCalendars: 9,
     cookCount: 3,
-    serves: 8,
-    media: { duration: 240, hue: -8 },
+    serves: 10,
+    credit: 'Video: RG72, CC BY-SA 4.0',
+    media: { duration: 48, hue: -8 },
     chapters: [
-      ch(0, 'Whisk, pour, bake. The olive oil does the rest.'),
-      ch(20, 'Whisk eggs and sugar until pale.', '3 eggs', '1 cup sugar'),
+      ch(0, 'Paper-thin dough, a cushion to carry it, and thirty seconds on a hot tandoor wall.'),
       ch(
-        80,
-        'Stream in the oil, then the milk and zest.',
-        '¾ cup olive oil',
-        '¾ cup milk',
-        '1 orange',
+        2,
+        'Roll the rested dough paper-thin, then lay it over the cushion and stretch it to the edges.',
+        '1 kg flour',
+        '600 ml warm water',
+        '1 tsp salt',
       ),
-      ch(140, 'Fold in the dry ingredients.', '1¾ cups flour', '2 tsp baking powder', '½ tsp salt'),
-      ch(190, 'Bake until a skewer comes out clean.'),
+      ch(14, 'Lean into the tandoor and slap the sheet flat onto the hot wall.'),
+      ch(20, 'While it bakes, stretch the next sheet by tossing it from hand to hand.'),
+      ch(36, 'Hook the bread out once it blisters and stack it under a cloth to stay soft.'),
+    ],
+  },
+  {
+    ...base,
+    id: 'r-focaccia',
+    title: 'Same-day focaccia',
+    description: 'Four easy folds, no kneading, and a crust that crackles. Mostly waiting.',
+    creator: ana,
+    access: 'free',
+    postedAt: ago(400),
+    likes: 6,
+    cookCount: 0,
+    serves: 8,
+    media: { duration: 96, hue: 12 },
+    chapters: [
+      ch(0, 'A wet dough, four folds and a hot oven: focaccia by dinner.'),
+      timed(
+        ch(
+          8,
+          'Mix flour, water, yeast and salt until no dry flour is left, then cover.',
+          '500 g bread flour',
+          '400 g water',
+          '1 tsp instant yeast',
+          '2 tsp salt',
+        ),
+        { label: 'Dough', verb: 'Mix', handsOn: 15, rounds: [[45, 45, 60]], needs: [] },
+      ),
+      timed(ch(28, 'Stretch and fold once every 45 minutes, 4 times, then rest it an hour.'), {
+        label: 'Dough',
+        verb: 'Fold',
+        handsOn: 5,
+        rounds: [
+          [45, 45, 60],
+          [45, 45, 60],
+          [45, 45, 60],
+          [60, 60, 120],
+        ],
+        needs: [1],
+      }),
+      timed(
+        ch(44, 'Tip it into an oiled pan and leave it to fill the corners.', '3 tbsp olive oil'),
+        {
+          label: 'Dough',
+          verb: 'Pan',
+          handsOn: 5,
+          rounds: [[75, 60, 90]],
+          needs: [2],
+        },
+      ),
+      timed(
+        ch(
+          56,
+          'Crush the garlic into warm oil with the rosemary.',
+          '2 cloves garlic',
+          '4 tbsp olive oil',
+          '1 sprig rosemary',
+        ),
+        { label: 'Garlic oil', verb: 'Mix', handsOn: 5, rounds: [], needs: [] },
+      ),
+      timed(
+        ch(
+          68,
+          'Pour over the oil, dimple with wet fingers, and bake until deep gold.',
+          '1 pinch flaky salt',
+        ),
+        {
+          label: 'Focaccia',
+          verb: 'Bake',
+          handsOn: 10,
+          rounds: [[25]],
+          needs: [3, 4],
+        },
+      ),
+      timed(ch(84, 'Lift it onto a rack and let it cool before you cut it.'), {
+        label: 'Focaccia',
+        verb: 'Cool',
+        handsOn: 5,
+        rounds: [[20, 20, 40]],
+        needs: [5],
+      }),
+    ],
+  },
+  {
+    ...base,
+    id: 'r-pizza',
+    title: '72-hour pizza',
+    description: 'Three days in the fridge do the work: a crust with real flavour.',
+    creator: ana,
+    access: 'free',
+    postedAt: ago(420),
+    likes: 9,
+    cookCount: 0,
+    serves: 4,
+    media: { duration: 80, hue: 4 },
+    chapters: [
+      ch(0, 'Mix it on Wednesday, eat it on Saturday.'),
+      timed(ch(6, 'Mix the dough until smooth, then cover.', '600 g bread flour', '390 g water'), {
+        label: 'Dough',
+        verb: 'Mix',
+        handsOn: 20,
+        rounds: [[60, 60, 120]],
+        needs: [],
+      }),
+      timed(ch(22, 'Shape four balls and put them in the fridge for three days.'), {
+        ...{ label: 'Dough', verb: 'Ball', handsOn: 15, needs: [1] },
+        rounds: [[66 * 60, 60 * 60, 72 * 60]],
+      }),
+      timed(ch(38, 'Take them out to lose their chill.'), {
+        ...{ label: 'Dough', verb: 'Warm', handsOn: 5, needs: [2] },
+        rounds: [[120, 120, 180]],
+      }),
+      timed(ch(50, 'Heat the oven as hot as it goes, with a steel inside.'), {
+        ...{ label: 'Oven', verb: 'Heat', handsOn: 5, needs: [3] },
+        rounds: [[45, 45, 60]],
+      }),
+      timed(ch(62, 'Stretch, top and bake, one at a time.', '400 g tomatoes', '250 g mozzarella'), {
+        label: 'Pizza',
+        verb: 'Bake',
+        handsOn: 20,
+        rounds: [],
+        needs: [4],
+      }),
     ],
   },
 ];
@@ -263,9 +531,29 @@ const comment = (id: string, name: string, text: string, hours: number): Comment
 
 export const SAMPLE_COMMENTS: Record<string, Comment[]> = {
   'r-chicken': [
-    comment('m1', 'Ana Ruiz', 'Made this twice this week. The cold pan trick is everything.', 20),
-    comment('m2', 'Theo Grant', 'Would boneless work if I cut the time?', 9),
-    comment('m3', 'Priya Shah', 'The baste at step 3 is so satisfying to watch.', 3),
+    comment(
+      'm1',
+      'Ana Ruiz',
+      'Made this twice this week. The three-hour marinade is everything.',
+      20,
+    ),
+    comment('m2', 'Theo Grant', 'Could I air-fry these instead?', 9),
+    comment('m3', 'Priya Shah', 'Pressing into the starch at step 3 is so satisfying to watch.', 3),
   ],
-  'r-salmon': [comment('m4', 'Dev Shah', 'Used maple instead of honey. Great.', 30)],
+  'r-salmon': [
+    comment('m4', 'Dev Shah', 'Salting the wrap instead of the rice changed my lunches.', 30),
+  ],
 };
+
+/** A sample calendar around today: a few dinners this week, a lunch, and one in Anytime. */
+export function sampleCalendar(): CalendarEntry[] {
+  const at = (n: number) => dayOf(new Date(Date.now() + n * 86_400_000));
+  const made = new Date().toISOString();
+  return [
+    { id: 'e-1', recipeId: 'r-gnocchi', day: at(0), meal: 'dinner', createdAt: made },
+    { id: 'e-2', recipeId: 'r-corn', day: at(1), meal: 'lunch', createdAt: made },
+    { id: 'e-3', recipeId: 'r-dal', day: at(1), meal: 'dinner', createdAt: made },
+    { id: 'e-4', recipeId: 'r-gnocchi', day: at(4), meal: 'dinner', createdAt: made },
+    { id: 'e-5', recipeId: 'r-dal', day: null, meal: 'dinner', createdAt: made },
+  ];
+}

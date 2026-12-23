@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react-native';
 import { Pressable, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTabBarClearance } from '@/lib/layout';
 import { Button, Text } from '@/ui';
 
 /**
@@ -11,13 +12,14 @@ import { Button, Text } from '@/ui';
 export function EndCap({ onNew }: { onNew: () => void }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const clearance = useTabBarClearance();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Make the next one: start a new recipe"
       onPress={onNew}
       className="mt-18 justify-end gap-5 border-t border-surface-subtle bg-surface px-5 pt-10"
-      style={{ minHeight: width * 1.25 + 130, paddingBottom: insets.bottom + 112 }}>
+      style={{ minHeight: width * 1.25 + 130, paddingBottom: insets.bottom + clearance + 16 }}>
       <Text variant="display">Make the next one</Text>
       <Text tone="muted">
         Creators on salt keep 90% of what subscribers pay, minus card fees. Post a recipe and start

@@ -1,0 +1,458 @@
+import * as FileSystem from 'expo-file-system/legacy';
+import { fetch } from 'expo/fetch';
+
+import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
+import { FUNCTIONS, db, must, myId, KEY } from './backend';
+import { errorText, logEvent } from './log';
+import { useMe } from './me';
+import type { NewRecipe } from './recipes';
+import { sortCooks } from './recipes';
+import type {
+  Chapter,
+  Comment,
+  Cook,
+  Creator,
+  Feed,
+  Recipe,
+  SearchResults,
+  Subscriber,
+  ImportResult,
+  Timing,
+  Cue,
+} from './types';
+import type { SplitLine, Video } from '../../supabase/functions/_shared/split-stream';
+
+/**
+ * The same functions as recipes.ts, answered by Supabase. Paid steps simply don't come back
+ * unless the database's access rules allow them (intro chapter is always free).
+ */
+type ProfileRow = {
+  id: string;
+  name: string;
+  bio: string;
+  price_cents: number;
+  trial_days?: number;
+  fee_percent?: number;
+  fee_until?: string | null;
+  email_on_publish?: boolean;
+  photo_url: string | null;
+  subscribers_count: number;
+  created_at?: string;
+};
+type RecipeRow = {
+  id: string;
+  title: string;
+  description: string;
+  access: Recipe['access'];
+  pick: boolean;
+  serves: number;
+  intro: boolean;
+  mux_playback_id: string | null;
+  credit: string | null;
+  duration: number;
+  hue: number;
+  likes_count: number;
+  calendar_count: number;
+  cooks_count: number;
+  posted_at: string;
+  creator: ProfileRow;
+  chapters: (Chapter & { position: number })[];
+};
+
+const PROFILE =
+  'id,name,bio,price_cents,trial_days,fee_percent,fee_until,email_on_publish,photo_url,subscribers_count,created_at';
+const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,credit,duration,hue,likes_count,calendar_count,cooks_count,posted_at,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients,timing)`;
+
+const toCreator = (p: ProfileRow): Creator => ({
+  id: p.id,
+  name: p.name,
+  bio: p.bio,
+  photo: p.photo_url ?? undefined,
+  price: p.price_cents / 100,
+  trialDays: p.trial_days ?? 0,
+  feePercent: p.fee_percent ?? 10,
+  feeUntil: p.fee_until ?? null,
+  emailOnPublish: p.email_on_publish ?? true,
+  subscribers: p.subscribers_count,
+  joined: p.created_at,
+});
+
+async function video<T>(body: object): Promise<T> {
+  const { data, error } = await db().functions.invoke<T>('video', { body });
+  if (error) {
+    // The server's own words when it sent some, not just "non-2xx status code".
+    const said = await (error as { context?: Response }).context
+      ?.json()
+      .then((b: { error?: string }) => b.error)
+      .catch(() => undefined);
+    throw said ? new Error(said) : error;
+  }
+  return data as T;
+}
+
+/** The like count excludes your own like: screens add it from your live state. */
+function toRecipe(r: RecipeRow): Recipe {
+  const me = useMe.getState();
+  return {
+    id: r.id,
+    title: r.title,
+    description: r.description,
+    creator: toCreator(r.creator),
+    access: r.access,
+    pick: r.pick,
+    postedAt: r.posted_at,
+    likes: r.likes_count - Number(me.liked.includes(r.id)),
+    onCalendars: r.calendar_count ?? 0,
+    cookCount: r.cooks_count,
+    serves: r.serves,
+    intro: r.intro,
+    chapters: [...r.chapters]
+      .sort((a, b) => a.position - b.position)
+      .map(({ start, text, ingredients, timing }) => ({ start, text, ingredients, timing })),
+    credit: r.credit ?? undefined,
+    media: {
+      uri: undefined,
+      duration: r.duration,
+      hue: r.hue,
+    },
+  };
+}
+
+const recipes = () => db().from('recipes').select(RECIPE).order('posted_at', { ascending: false });
+
+/** Recipes, with short-lived signed Mux links for those that have a video (a preview only if locked). */
+async function list(query: PromiseLike<{ data: unknown; error: { message: string } | null }>) {
+  let rows = must((await query) as { data: RecipeRow[] | null; error: { message: string } | null });
+  // A recipe whose video is still uploading shows only to its creator.
+  const me = (await db().auth.getSession()).data.session?.user.id;
+  rows = rows.filter((r) => r.mux_playback_id || r.creator.id === me);
+  const withVideo = rows.filter((r) => r.mux_playback_id).map((r) => r.id);
+  const links =
+    (withVideo.length
+      ? await video<Record<string, { stream?: string; poster: string }>>({
+          action: 'play',
+          ids: withVideo,
+        }).catch(() => null)
+      : null) ?? ({} as Record<string, { stream?: string; poster: string }>);
+  return rows.map((r) => {
+    const recipe = toRecipe(r);
+    return {
+      ...recipe,
+      media: { ...recipe.media, uri: links[r.id]?.stream, poster: links[r.id]?.poster },
+    };
+  });
+}
+
+export async function getFeed(): Promise<Feed> {
+  const all = await list(recipes().limit(60));
+  return { picks: all.filter((r) => r.pick), latest: all.filter((r) => !r.pick) };
+}
+
+export async function getRecipe(id: string): Promise<Recipe> {
+  const [recipe] = await list(recipes().eq('id', id));
+  if (!recipe) throw new Error(`No recipe with id ${id}`);
+  return recipe;
+}
+
+export async function getRecipes(ids: string[]): Promise<Recipe[]> {
+  if (!ids.length) return [];
+  const found = await list(recipes().in('id', ids));
+  return ids.flatMap((id) => found.filter((r) => r.id === id));
+}
+
+export async function getCreator(id: string): Promise<Creator> {
+  const row = must(await db().from('profiles').select(PROFILE).eq('id', id).maybeSingle());
+  if (!row) throw new Error(`No creator with id ${id}`);
+  return toCreator(row as ProfileRow);
+}
+
+export async function getCreatorRecipes(creatorId: string): Promise<Recipe[]> {
+  return list(recipes().eq('creator_id', creatorId));
+}
+
+export async function search(query: string): Promise<SearchResults> {
+  const q = query.trim();
+  if (!q) return { recipes: [], creators: [] };
+  const ids = must(await db().rpc('search_recipes', { q })) as string[];
+  const people = must(
+    await db().from('profiles').select(PROFILE).ilike('name', `%${q}%`).limit(20),
+  ) as ProfileRow[];
+  // Only people who have posted count as creators.
+  const posting = people.length
+    ? (must(
+        await db()
+          .from('recipes')
+          .select('creator_id')
+          .in(
+            'creator_id',
+            people.map((p) => p.id),
+          ),
+      ) as { creator_id: string }[])
+    : [];
+  return {
+    recipes: (await getRecipes(ids)).sort((a, b) => b.postedAt.localeCompare(a.postedAt)),
+    creators: people.filter((p) => posting.some((r) => r.creator_id === p.id)).map(toCreator),
+  };
+}
+
+/** Imports your Substack paid subscriber list (the 90-day bridge). */
+export async function importSubstack(csv: string): Promise<ImportResult> {
+  const { data, error } = await db().functions.invoke<ImportResult>('import-substack', {
+    body: { csv },
+  });
+  if (error) {
+    // The server says why (no paying rows, payouts not set up) in its answer.
+    const said = await (error as { context?: Response }).context?.json?.().catch(() => null);
+    throw new Error(said?.error ?? error.message);
+  }
+  return data!;
+}
+
+/** Each step's timing, read from the captions; nulls when it can't be. Never throws. */
+export async function readTiming(title: string, texts: string[]): Promise<(Timing | null)[]> {
+  const { data, error } = await db()
+    .functions.invoke<{ timing: (Timing | null)[] }>('timing', { body: { title, chapters: texts } })
+    .catch((e: unknown) => ({ data: null, error: e }));
+  // Publishing goes on without it, so nobody would notice otherwise.
+  if (error) logEvent('error', 'timing', errorText(error));
+  return data?.timing?.length === texts.length ? data.timing : texts.map(() => null);
+}
+
+/**
+ * Asks a function that answers bit by bit, handing over each line as it comes. Throws when it
+ * can't be reached; an answer cut short just ends without its last line.
+ */
+async function stream<Line>(
+  name: string,
+  body: unknown,
+  onLine: (line: Line) => void,
+  signal: AbortSignal,
+): Promise<void> {
+  const { data } = await db().auth.getSession();
+  if (!data.session) throw new Error('Sign in first');
+  const answer = await fetch(`${FUNCTIONS}/${name}`, {
+    method: 'POST',
+    headers: {
+      apikey: KEY,
+      authorization: `Bearer ${data.session.access_token}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify(body),
+    signal,
+  });
+  if (!answer.ok || !answer.body) throw new Error(`${name} ${answer.status}`);
+  const reader = answer.body.getReader();
+  const decoder = new TextDecoder();
+  let left = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (value) left += decoder.decode(value, { stream: true });
+    const lines = left.split('\n');
+    left = lines.pop() ?? '';
+    for (const line of lines) if (line.trim()) onLine(JSON.parse(line) as Line);
+    if (done) return;
+  }
+}
+
+/** Has the server read a pasted recipe. */
+export const readRecipe = (text: string, onLine: (line: RecipeLine) => void, signal: AbortSignal) =>
+  stream('read-recipe', { text }, onLine, signal);
+
+/** Splits a video into steps from small frames of it and what's said. */
+export const splitVideo = (video: Video, onLine: (line: SplitLine) => void, signal: AbortSignal) =>
+  stream('split-video', video, onLine, signal);
+
+/** What's said in a new recipe's video, from its sound (an .aac file). */
+export async function hearSound(sound: Uint8Array<ArrayBuffer>): Promise<Cue[]> {
+  const { data } = await db().auth.getSession();
+  if (!data.session) throw new Error('Sign in first');
+  const answer = await fetch(`${FUNCTIONS}/hear`, {
+    method: 'POST',
+    headers: {
+      apikey: KEY,
+      authorization: `Bearer ${data.session.access_token}`,
+      'content-type': 'audio/aac',
+    },
+    body: sound,
+  });
+  if (!answer.ok) throw new Error(`hear ${answer.status}`);
+  return ((await answer.json()) as { cues: Cue[] }).cues;
+}
+
+/** Emails your subscribers about a recipe you just published (once per recipe). */
+export async function notifySubscribers(recipeId: string): Promise<{ sent: number }> {
+  const { data, error } = await db().functions.invoke<{ sent: number }>('notify', {
+    body: { recipeId },
+  });
+  if (error) throw error;
+  return data ?? { sent: 0 };
+}
+
+/** Your own subscribers, from the subscribers server function (it adds their emails). */
+export async function getSubscribers(): Promise<Subscriber[]> {
+  const { data, error } = await db().functions.invoke<{ subscribers: Subscriber[] }>(
+    'subscribers',
+    { method: 'GET' },
+  );
+  if (error) throw error;
+  return data?.subscribers ?? [];
+}
+
+/** Your subscribers as a CSV file's text. */
+export async function getSubscribersCsv(): Promise<string> {
+  const { data, error } = await db().functions.invoke<string>('subscribers?format=csv', {
+    method: 'GET',
+  });
+  if (error) throw error;
+  return typeof data === 'string' ? data : '';
+}
+
+export async function getCooks(recipeId: string): Promise<Cook[]> {
+  const rows = must(
+    await db()
+      .from('cooks')
+      .select('user_id,photo,cooked_at,user:profiles(name)')
+      .eq('recipe_id', recipeId),
+  ) as unknown as { user_id: string; photo: boolean; cooked_at: string; user: { name: string } }[];
+  return sortCooks(
+    rows.map((c) => ({ id: c.user_id, name: c.user.name, cookedAt: c.cooked_at, photo: c.photo })),
+  );
+}
+
+export async function markCooked(input: { recipeId: string; name: string; photo: boolean }) {
+  must(
+    await db()
+      .from('cooks')
+      .upsert(
+        { recipe_id: input.recipeId, user_id: await myId(), photo: input.photo },
+        { onConflict: 'recipe_id,user_id', ignoreDuplicates: true },
+      ),
+  );
+}
+
+export async function getComments(recipeId: string): Promise<Comment[]> {
+  const rows = must(
+    await db()
+      .from('comments')
+      .select('id,user_id,text,created_at,user:profiles(name)')
+      .eq('recipe_id', recipeId)
+      .order('created_at'),
+  ) as unknown as {
+    id: string;
+    user_id: string;
+    text: string;
+    created_at: string;
+    user: { name: string };
+  }[];
+  return rows.map((c) => ({
+    id: c.id,
+    userId: c.user_id,
+    name: c.user.name,
+    text: c.text,
+    at: c.created_at,
+  }));
+}
+
+export async function addComment(input: { recipeId: string; name: string; text: string }) {
+  must(
+    await db()
+      .from('comments')
+      .insert({ recipe_id: input.recipeId, user_id: await myId(), text: input.text.trim() }),
+  );
+}
+
+/**
+ * Streams a video file from the phone straight to Mux (any size, never held in memory),
+ * reporting progress from 0 to 1. Resolves with the upload's id, for `attachVideo`.
+ */
+export function uploadVideo(
+  uri: string,
+  onProgress: (fraction: number) => void,
+  signal?: AbortSignal,
+): Promise<string> {
+  return (async () => {
+    const upload = await video<{ id: string; url: string }>({ action: 'upload' });
+    const task = FileSystem.createUploadTask(
+      upload.url,
+      uri,
+      { httpMethod: 'PUT', uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT },
+      ({ totalBytesSent, totalBytesExpectedToSend }) =>
+        onProgress(totalBytesExpectedToSend ? totalBytesSent / totalBytesExpectedToSend : 0),
+    );
+    signal?.addEventListener('abort', () => void task.cancelAsync());
+    const sent = await task.uploadAsync();
+    if (signal?.aborted) throw new Error('Upload cancelled');
+    if (!sent || sent.status >= 300) throw new Error(`Upload failed (${sent?.status})`);
+    onProgress(1);
+    return upload.id;
+  })();
+}
+
+/** Saves a new recipe with its chapters. Its video is linked by `attachVideo` once uploaded. */
+export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
+  const uid = await myId();
+  const { id } = must(
+    await db()
+      .from('recipes')
+      .insert({
+        creator_id: uid,
+        title: input.title.trim(),
+        description: input.description.trim(),
+        access: input.access,
+        serves: input.serves,
+        intro: input.intro,
+        duration: input.media.duration,
+        hue: input.media.hue,
+      })
+      .select('id')
+      .single(),
+  ) as { id: string };
+  const { error } = await db()
+    .from('chapters')
+    .insert(input.chapters.map((c, position) => ({ recipe_id: id, position, ...c })));
+  if (error) {
+    // Half a recipe is no recipe: take it back, so trying again doesn't leave two.
+    await deleteRecipe(id).catch(() => undefined);
+    throw error;
+  }
+  return getRecipe(id);
+}
+
+/** Links a finished upload to your recipe. */
+export async function attachVideo(recipeId: string, uploadId: string) {
+  await video({ action: 'attach', recipeId, uploadId });
+}
+
+/** A signed still from the middle of each step, by chapter position; only steps you may watch. */
+export const getStills = (recipeId: string) =>
+  video<Record<number, string>>({ action: 'stills', id: recipeId });
+
+/** Deletes a finished upload you closed without publishing. Never throws: a sweep gets the rest. */
+export async function discardUpload(uploadId: string) {
+  await video({ action: 'discard', uploadId }).catch(() => undefined);
+}
+
+/** Changes your recipe's title and description (row-level security allows only your own). */
+export async function updateRecipe(input: { id: string; title: string; description: string }) {
+  must(
+    await db()
+      .from('recipes')
+      .update({ title: input.title.trim(), description: input.description.trim() })
+      .eq('id', input.id),
+  );
+}
+
+/** Deletes your recipe and its video on Mux (the server checks it's yours). */
+export async function deleteRecipe(id: string) {
+  await video({ action: 'delete', recipeId: id });
+}
+
+/** Deletes your own comment (row-level security allows only your own). */
+export async function deleteComment(id: string) {
+  must(await db().from('comments').delete().eq('id', id));
+}
+
+/** Clears your own leftover videos on Mux (see the video function's `sweep`). Never throws. */
+export async function sweepUploads() {
+  await video({ action: 'sweep' }).catch(() => undefined);
+}

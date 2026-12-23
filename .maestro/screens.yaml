@@ -1,0 +1,93 @@
+# Visits each screen of the native app (sample data) and takes a screenshot.
+# Run by .github/workflows/ios-screens.yml once in light and once in dark.
+appId: com.davchen.salt
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd:
+    timeout: 15000
+- takeScreenshot: 00-launch
+- extendedWaitUntil:
+    visible: "Salt picks"
+    timeout: 60000
+    optional: true
+- takeScreenshot: 01-home
+- scroll
+- takeScreenshot: 02-home-scrolled
+- openLink: salt://recipe/r-gnocchi
+- tapOn:
+    text: "Open"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 03-recipe-free
+- openLink: salt://recipe/r-chicken
+- tapOn:
+    text: "Open"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 04-recipe-paywall
+- openLink: salt://subscribe/c-maria
+- tapOn:
+    text: "Open"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 05-subscribe
+- openLink: salt://creator/c-maria
+- tapOn:
+    text: "Open"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 06-creator
+- openLink: salt://cook/r-gnocchi
+- tapOn:
+    text: "Open"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 07-cook
+- openLink: salt://search
+- tapOn:
+    text: "Open"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 08-search
+- openLink: salt://calendar
+- tapOn:
+    text: "Open"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 09-calendar
+- openLink: salt://profile
+- tapOn:
+    text: "Open"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 10-profile
+- openLink: salt://gallery
+- tapOn:
+    text: "Open"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 11-create-gallery
+# A real 12-second file: the strip on the video should show its frames.
+- tapOn:
+    id: "Sample video with frames, 0:12"
+    optional: true
+- tapOn:
+    text: "Sample video with frames, 0:12"
+    optional: true
+- extendedWaitUntil:
+    visible: "Salt has watched your video"
+    timeout: 20000
+    optional: true
+- takeScreenshot: 11b-create-ask
+- tapOn:
+    text: "Skip"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 11c-create-overview
+- openLink: salt://sign-in
+- tapOn:
+    text: "Open"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 12-sign-in

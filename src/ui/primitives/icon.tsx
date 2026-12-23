@@ -12,10 +12,14 @@ export type IconSize = 16 | 20 | 24 | 28;
 
 const STROKE = 1.5;
 
-const TONE_VAR: Record<TextTone, string> = {
+/** Each text tone's color token, for things drawn in a tone's color (icons, spinners). */
+export const TONE_VAR: Record<TextTone, string> = {
   text: '--color-text',
   muted: '--color-text-muted',
   subtle: '--color-text-subtle',
+  danger: '--color-danger',
+  like: '--color-like',
+  subscriber: '--color-subscriber',
   'on-action': '--color-on-action',
   'on-secondary': '--color-on-secondary',
   'on-glass': '--color-on-glass',

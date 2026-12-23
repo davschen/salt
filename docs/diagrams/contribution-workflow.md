@@ -1,8 +1,9 @@
 # Contribution workflow
 
-How work gets done on salt. The owner works only in the Claude app.
-Claude triages each task: hard code it does itself, easy code goes to DeepSeek,
-browser tasks go to Muse. Rules live in `CLAUDE.md`.
+How work gets done on salt. The owner works from their phone, usually in the Claude app.
+The lead agent (Claude, or another agent such as Codex when Claude is unavailable) triages each
+task: hard code it does itself, easy code goes to DeepSeek, browser tasks go to Muse. The diagram
+says "Claude"; any lead agent follows the same flow. Rules live in `AGENTS.md`.
 
 ```mermaid
 flowchart LR

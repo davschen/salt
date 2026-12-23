@@ -4,14 +4,163 @@ import { check, open } from './visual';
 
 test('cook: a step and the finish view', async ({ page }, info) => {
   const errors = await open(page, '/cook/r-gnocchi');
-  await expect(page.getByText('Step 1 of 3')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Go to step 1' })).toBeVisible();
+  await check(page, info, 'cook-overview', errors, { background: false });
+  await page.getByRole('button', { name: 'Go to step 1' }).click();
+  await expect(page.getByText('Step 1 of 5')).toBeVisible();
   await check(page, info, 'cook-step', errors, { background: false });
 
-  await page.getByRole('button', { name: 'Next step' }).click();
-  await page.getByRole('button', { name: 'Next step' }).click();
-  await expect(page.getByText('Step 3 of 3')).toBeVisible();
+  for (let i = 0; i < 4; i += 1) await page.getByRole('button', { name: 'Next step' }).click();
+  await expect(page.getByText('Step 5 of 5')).toBeVisible();
+  await page.getByRole('button', { name: 'Overview' }).click();
+  await page.waitForTimeout(400);
+  await check(page, info, 'cook-overview-started', errors, { background: false });
+  await page.getByRole('button', { name: 'Back to step 5' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
 
   await expect(page.getByText('Nice.')).toBeVisible();
   await check(page, info, 'cook-finish', errors, { background: false });
+});
+
+test('cook: a recipe with waits says how long it takes', async ({ page }, info) => {
+  const errors = await open(page, '/cook/r-focaccia');
+  await expect(page.getByText('6 steps · 6 h 55 min')).toBeVisible();
+  await check(page, info, 'cook-timed-overview', errors, { background: false });
+});
+
+test('cook: timers, from starting one to it being done', async ({ page }, info) => {
+  await page.clock.install({ time: new Date('2026-12-22T15:00:00') });
+  const errors = await open(page, '/cook/r-focaccia');
+  const shot = async (name: string) => {
+    await page.waitForTimeout(700);
+    await check(page, info, name, errors, { background: false });
+  };
+  await page.getByRole('button', { name: 'Go to step 1' }).click();
+  await shot('timer-ready');
+  await page.getByRole('button', { name: 'Start 45 min' }).click();
+  await expect(page.getByText('While you wait')).toBeVisible();
+  await shot('timer-running');
+  // Full width, less the screen's padding, as a timer and as a video.
+  const card = page.getByTestId('cook-card');
+  expect((await card.boundingBox())?.width).toBe(page.viewportSize()!.width - 40);
+  await page.getByRole('button', { name: 'Show the video' }).click();
+  await page.waitForTimeout(120);
+  await page.screenshot({ path: info.outputPath(`timer-between-${info.project.name}.png`) });
+  await page.waitForTimeout(700);
+  expect((await card.boundingBox())?.width).toBe(page.viewportSize()!.width - 40);
+  await shot('timer-video');
+  await page.getByRole('button', { name: /^Dough, / }).click();
+  await expect(page.getByRole('button', { name: 'Show the video' })).toBeVisible();
+
+  await page.getByRole('button', { name: /^Step 4\. / }).click();
+  await expect(page.getByText('Step 4 of 6')).toBeVisible();
+  await shot('timer-pill');
+  await page.clock.fastForward('44:20');
+  await shot('timer-pill-due');
+  await page.getByRole('button', { name: /^Dough, / }).click();
+  await expect(page.getByText('Timers')).toBeVisible();
+  await shot('timer-sheet');
+  await page.getByRole('button', { name: /^Dough, step 1/ }).click();
+  await expect(page.getByText('Step 1 of 6')).toBeVisible();
+  await shot('timer-due');
+  await page.getByRole('button', { name: 'Overview' }).click();
+  await shot('timer-overview');
+  await page.getByRole('button', { name: 'Back to timer' }).click();
+  await page.getByRole('button', { name: /^Step 4\. / }).click();
+  await page.clock.fastForward('01:00');
+  await shot('timer-banner');
+  await page.getByRole('button', { name: 'Go to step 1' }).click();
+  await expect(page.getByText('Reference from video')).toBeVisible();
+  await shot('timer-done');
+});
+
+test('cook: a long wait says when it is ready', async ({ page }, info) => {
+  await page.clock.install({ time: new Date('2026-12-22T10:00:00') });
+  const errors = await open(page, '/');
+  await page.evaluate((at) => {
+    const t = { id: '3-0', step: 3, round: 0, label: 'Dough', total: 4_500_000 };
+    const timer = { ...t, endsAt: at + 4_200_000, notice: { title: '', body: '' } };
+    const cook = { step: 3, rounds: {}, serves: 8, finished: [1, 2], timers: [timer], at };
+    const state = { cooks: { 'r-focaccia': { ...cook, readyAt: null } } };
+    localStorage.setItem('salt.cooks', JSON.stringify({ state, version: 0 }));
+  }, new Date('2026-12-22T10:00:00').getTime());
+  await page.goto('/cook/r-focaccia');
+  await page.waitForTimeout(1200);
+  await page.getByRole('button', { name: 'Back to timer' }).click();
+  await page.waitForTimeout(700);
+  await check(page, info, 'timer-long', errors, { background: false });
+});
+
+test('cook: the Continue bar on the main pages', async ({ page }, info) => {
+  await page.clock.install({ time: new Date('2026-12-22T15:00:00') });
+  const errors = await open(page, '/');
+  const cook = {
+    ...{ step: 3, rounds: {}, serves: 8, finished: [1, 2], timers: [] as object[] },
+    ...{ readyAt: null, at: new Date('2026-12-22T14:50:00').getTime() },
+  };
+  const load = async (timers: object[], url: string) => {
+    await page.evaluate(
+      (state) => localStorage.setItem('salt.cooks', JSON.stringify({ state, version: 0 })),
+      { cooks: { 'r-focaccia': { ...cook, timers } } },
+    );
+    await page.goto(url);
+    await page.waitForTimeout(1500);
+  };
+  const timer = (step: number, round: number, ms: number, label: string) => ({
+    ...{ id: 't', step, round, label, total: 45 * 60_000, notice: { title: '', body: '' } },
+    endsAt: new Date('2026-12-22T15:00:00').getTime() + ms,
+  });
+  await load([], '/');
+  await expect(page.getByText('Step 3 of 6')).toBeVisible();
+  await check(page, info, 'bar-step', errors);
+  await load([timer(1, 0, 20 * 60_000, 'Dough')], '/calendar');
+  await check(page, info, 'bar-timer', errors);
+  await load([timer(2, 1, -1000, 'Dough')], '/profile');
+  await expect(page.getByText('Time to fold')).toBeVisible();
+  await check(page, info, 'bar-done', errors);
+  await page.getByRole('button', { name: /^Continue cooking/ }).click();
+  await expect(page.getByText('Step 2 of 6')).toBeVisible();
+});
+
+test('cook: setting a schedule', async ({ page }, info) => {
+  await page.clock.install({ time: new Date('2026-12-22T20:00:00') });
+  const errors = await open(page, '/cook/r-focaccia');
+  const shot = async (name: string) => {
+    await page.waitForTimeout(700);
+    await check(page, info, name, errors, { background: false });
+  };
+  await shot('schedule-first');
+  await page.getByRole('button', { name: 'Set schedule' }).click();
+  await shot('schedule-top');
+  await page.getByRole('button', { name: 'Pan dough, 4:40 PM' }).click();
+  await shot('schedule-set');
+  await page.getByText('Breakfast').click();
+  await shot('schedule-cant');
+  await page.getByText('Dinner').click();
+  await page.getByRole('button', { name: 'Set schedule' }).click();
+  await expect(page.getByText('Ready at Wed 7:00 PM')).toBeVisible();
+  await page.getByText(/^Step 5 · /).scrollIntoViewIfNeeded();
+  await shot('schedule-overview');
+});
+
+test('calendar: a 72-hour pizza starts days before', async ({ page }, info) => {
+  await page.clock.install({ time: new Date('2026-12-22T12:00:00') });
+  const errors = await open(page, '/recipe/r-pizza');
+  await page
+    .getByRole('button', { name: /calendar/i })
+    .first()
+    .click();
+  await page.waitForTimeout(800);
+  await page.getByRole('button', { name: /^Thu, Dec 24/ }).click();
+  await page.waitForTimeout(500);
+  await check(page, info, 'plan-cant', errors, { background: false });
+  await page.getByRole('button', { name: /^Sat, Dec 26/ }).click();
+  await page.waitForTimeout(500);
+  await check(page, info, 'plan-saturday', errors, { background: false });
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await page.evaluate(() => history.pushState({}, '', '/calendar'));
+  await page.evaluate(() => dispatchEvent(new PopStateEvent('popstate')));
+  await page.waitForTimeout(1200);
+  await expect(page.getByText('For Saturday’s 72-hour pizza').first()).toBeVisible();
+  await check(page, info, 'plan-calendar', errors, { background: false });
 });

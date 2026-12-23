@@ -30,9 +30,9 @@ recipes, with a lock badge on paid ones. Show the paid catalog size ("142 paid r
 
 ## Recipe page
 - **Full-screen video.** Swipe up for a sheet with ingredients and steps.
-- **Overview, visible to everyone (even signed out):** the creator's intro segment plus a
-  "no-recipe recipe": the ingredient names without quantities. Generated from the
-  structured ingredient list by dropping quantities, so creators enter it once.
+- **Overview, visible to everyone (even signed out):** the first 10 seconds of the video (half, if it is under 20) plus the
+  title, description and the creator's intro, if there is one. On a paid recipe the steps and the
+  ingredients, names included, need a subscription (owner, 2026-12-22).
 - **Comments button** on the video opens its own sheet (comments and "I made this" photos),
   like TikTok.
 - **"Start cooking" button** opens cook mode.
@@ -52,9 +52,16 @@ Opened from "Start cooking". The video plays one step, pauses and shows that ste
 with Replay and Next. The screen stays awake.
 
 ## Creating a recipe
-"New recipe" lives on Home's My content tab. Upload a finished video, enter structured
-ingredients, mark steps (scrub and tap "new step", one line each), choose free or paid,
-publish.
+Swipe right from Home (or + in Profile) for your videos. Picking one opens a single screen:
+the video stays at the top the whole way through, and only what's under it changes.
+1. "Got the recipe written down?": **Paste recipe**, **Type it** or **Skip**. Salt hears, watches
+   and splits the video meanwhile, and shows nothing it finds until you've answered.
+2. The steps land once, already right: yours placed in the video, or Salt's own.
+3. The overview, as fans see it in cook mode: title, description, servings, who can cook it, one closed
+   ingredients row ("15 ingredients", "4 to check"), then the steps. Tap any text to change it;
+   ingredients are changed in their step. Preview and Publish stay at the bottom.
+A step's picture opens it on a loop, to move where it starts. Its ⋯ merges or splits it. After a Skip,
+a written recipe can still be pasted for exact amounts. Closing keeps a draft in Profile.
 
 Payouts setup (Stripe Connect identity check) is **deferred** until the first time a
 creator makes a recipe paid, so new users aren't blocked at sign-up.

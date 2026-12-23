@@ -1,38 +1,43 @@
 /// <reference types="jest" />
 
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { Alert, Share } from 'react-native';
 
-import { ME, useMe, type Recipe } from '@/data';
-import { SAMPLE_RECIPES } from '@/data/sample';
+import { useMe } from '@/data';
+import { ME, SAMPLE_CREATORS, SAMPLE_RECIPES } from '@/data/sample';
 import { setAppearance } from '@/lib/appearance';
+import { useDrafts } from '@/lib/drafts';
+import { newStep } from '@/lib/steps';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
+import { EarningsScreen } from './earnings-screen';
+import { SubscribersScreen } from './subscribers-screen';
+import { EmailsScreen } from './emails-screen';
+import { ImportScreen } from './import-screen';
 import { ProfileScreen } from './profile-screen';
+import { SubscriptionsScreen } from './subscriptions-screen';
 
-// lucide ships ESM with the React Native export condition, which Jest cannot require here.
-jest.mock('lucide-react-native', () => ({ Plus: () => null }));
-
-const baseRecipe = SAMPLE_RECIPES[0];
+// The system file picker (Import paying fans): each test hands it a file.
+jest.mock('expo-file-system', () => ({
+  ...jest.requireActual('expo-file-system'),
+  File: { pickFileAsync: jest.fn() },
+}));
 
 const routes = {
   index: ProfileScreen,
-  create: () => null,
+  subscriptions: SubscriptionsScreen,
+  earnings: EarningsScreen,
+  subscribers: SubscribersScreen,
+  emails: EmailsScreen,
+  import: ImportScreen,
+  gallery: () => null,
+  'create/overview': () => null,
   'sign-in': () => null,
   'recipe/[id]': () => null,
   'subscribe/[id]': () => null,
   'creator/[id]': () => null,
 };
-
-/** Adds a recipe to the sample list for this test and returns a cleanup that removes it again. */
-function addRecipe(overrides: Partial<Recipe> & Pick<Recipe, 'id' | 'title'>) {
-  const recipe: Recipe = { ...baseRecipe, ...overrides };
-  SAMPLE_RECIPES.unshift(recipe);
-  return () => {
-    const index = SAMPLE_RECIPES.findIndex((r) => r.id === recipe.id);
-    if (index !== -1) SAMPLE_RECIPES.splice(index, 1);
-  };
-}
 
 beforeEach(async () => {
   resetMe();
@@ -41,173 +46,407 @@ beforeEach(async () => {
   });
 });
 
-describe('Profile functionality', () => {
+afterEach(() => {
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+});
+
+describe('Profile', () => {
+  it('lists your drafts first: tap to carry on, or delete from the menu', async () => {
+    const draft = {
+      ...{ id: 'd1', savedAt: 0, duration: 10, hue: 0, intro: true },
+      ...{ steps: [newStep(0, { text: 'Lemon soup.' })], title: '', description: '' },
+      ...{ serves: 2, access: 'free' as const },
+    };
+    useDrafts.setState({
+      drafts: [
+        { ...draft, owner: ME.id },
+        { ...draft, id: 'd2', owner: 'someone', title: 'Not mine' },
+      ],
+    });
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await renderRoutes(routes);
+    expect(await screen.findByText(/· 1 draft$/)).toBeOnTheScreen();
+    expect(screen.queryByText('Not mine')).toBeNull();
+    expectAccessiblePressables();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Options for draft, Lemon soup.' }));
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Delete draft' }));
+    await act(async () => alert.mock.calls[0][2]?.[1].onPress?.());
+    expect(screen.queryByText('Lemon soup.')).toBeNull();
+
+    await act(() => useDrafts.setState({ drafts: [{ ...draft, owner: ME.id }] }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Draft, Lemon soup.' }));
+    expect(screen).toHavePathname('/create/overview');
+    await act(() => useDrafts.setState({ drafts: [] }));
+  });
+
   it('shows Sign in when signed out and opens the sign-in screen', async () => {
     useMe.setState({ signedIn: false });
     await renderRoutes(routes);
-    expect(await screen.findByText('Profile')).toBeOnTheScreen();
-    const signIn = screen.getByRole('button', { name: 'Sign in' });
-    expect(signIn).toBeOnTheScreen();
-    await fireEvent.press(signIn);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Sign in' }));
     expect(screen).toHavePathname('/sign-in');
   });
 
-  it('shows your name and the My recipes empty state, and New recipe opens /create', async () => {
+  it('shows the same profile for everyone: name, stats, recipes and account rows', async () => {
     await renderRoutes(routes);
-    expect(await screen.findByText('Nothing posted yet.')).toBeOnTheScreen();
-    expect(screen.getByText('You')).toBeOnTheScreen();
-    expect(screen.getByText('My recipes')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'New recipe' }));
-    expect(screen).toHavePathname('/create');
+    expect(await screen.findByText('You')).toBeOnTheScreen();
+    expect(screen.getByText('Recipes')).toBeOnTheScreen();
+    expect(screen.getByText('Subscribers')).toBeOnTheScreen();
+    expect(screen.getByText('This month')).toBeOnTheScreen();
+    expect(screen.getByText('Your recipes')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /^Subscriptions/ })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /^Earnings and payouts/ })).toBeOnTheScreen();
   });
 
-  it('hides Earnings when you have no paid recipe', async () => {
-    const cleanup = addRecipe({
-      id: 'r-free-profile',
-      title: 'A free recipe of mine',
-      creator: ME,
-      access: 'free',
-    });
-
-    try {
-      await renderRoutes(routes);
-      expect(await screen.findByText('A free recipe of mine')).toBeOnTheScreen();
-      expect(screen.queryByText('Earnings')).toBeNull();
-    } finally {
-      cleanup();
-    }
-  });
-
-  it('shows Earnings after you publish a paid recipe', async () => {
-    const cleanup = addRecipe({
-      id: 'r-paid-profile',
-      title: 'A paid recipe of mine',
-      creator: ME,
-      access: 'paid',
-    });
-
-    try {
-      await renderRoutes(routes);
-      expect(await screen.findByText('Earnings')).toBeOnTheScreen();
-      expect(screen.getByText('Subscribers')).toBeOnTheScreen();
-      expect(screen.getByText('This month')).toBeOnTheScreen();
-      expect(screen.getByText('0')).toBeOnTheScreen();
-      expect(screen.getByText('$0.00')).toBeOnTheScreen();
-
-      await fireEvent.press(screen.getByRole('button', { name: 'Set up payouts' }));
-      expect(await screen.findByText('Payouts are set up.')).toBeOnTheScreen();
-    } finally {
-      cleanup();
-    }
-  });
-
-  it('lists subscriptions and Manage opens the subscribe screen for that creator', async () => {
-    useMe.setState({ subscriptions: ['c-maria'] });
+  it('opens the gallery from the New recipe tile', async () => {
     await renderRoutes(routes);
-    expect(await screen.findByText("Maria's kitchen")).toBeOnTheScreen();
-    expect(screen.getByText('$5/month')).toBeOnTheScreen();
-    expect(screen.getByRole('link', { name: "Maria's kitchen's page" })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Manage' }));
-    expect(screen).toHavePathname('/subscribe/c-maria');
+    await fireEvent.press(await screen.findByRole('button', { name: 'New recipe' }));
+    // A hop to Home, then a one-page slide to the gallery.
+    await waitFor(() => expect(screen).toHavePathname('/gallery'));
   });
 
-  it('reports the Appearance radios as checked and switches between them', async () => {
+  it('opens Subscriptions and Earnings pages', async () => {
     await renderRoutes(routes);
-    expect(await screen.findByRole('radio', { name: 'System' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Light' })).not.toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Dark' })).not.toBeChecked();
+    await fireEvent.press(await screen.findByRole('button', { name: /^Subscriptions/ }));
+    expect(screen).toHavePathname('/subscriptions');
+  });
 
-    await fireEvent.press(screen.getByRole('radio', { name: 'Light' }));
-    expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'System' })).not.toBeChecked();
-
-    await fireEvent.press(screen.getByRole('radio', { name: 'Dark' }));
+  it('checks one Appearance option and switches between them', async () => {
+    await renderRoutes(routes);
+    const dark = await screen.findByRole('radio', { name: 'Dark' });
+    expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
+    await fireEvent.press(dark);
     expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Light' })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'System' })).not.toBeChecked();
   });
 
-  it('signs out from the Sign out button', async () => {
+  it('signs out after a second tap', async () => {
     await renderRoutes(routes);
     await fireEvent.press(await screen.findByRole('button', { name: 'Sign out' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Tap again to sign out' }));
-    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeOnTheScreen();
     expect(useMe.getState().signedIn).toBe(false);
   });
-});
 
-describe('Profile accessibility', () => {
-  it('labels every pressable when signed out', async () => {
-    useMe.setState({ signedIn: false });
+  it('deletes the account after a second tap (sample mode signs out)', async () => {
     await renderRoutes(routes);
-    await screen.findByRole('button', { name: 'Sign in' });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Delete account' }));
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Tap again to delete for good' }));
+    });
+    expect(useMe.getState().signedIn).toBe(false);
+  });
+
+  it('edits your name from the ⋯ menu', async () => {
+    await renderRoutes(routes);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Profile options' }));
+    expect(screen.getByRole('menuitem', { name: 'Upload profile picture' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Edit profile' }));
+    await fireEvent.changeText(screen.getByLabelText('Name'), 'Dana');
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    });
+    expect(useMe.getState().name).toBe('Dana');
+  });
+
+  it('labels every pressable', async () => {
+    await renderRoutes(routes);
+    await screen.findByText('Your recipes');
     expectAccessiblePressables();
   });
 
-  it('labels every pressable when signed in with no recipes or subscriptions', async () => {
+  it('opens Earnings and offers payouts setup when not ready', async () => {
     await renderRoutes(routes);
-    await screen.findByText('Nothing posted yet.');
+    await fireEvent.press(await screen.findByRole('button', { name: /^Earnings and payouts/ }));
+    expect(screen).toHavePathname('/earnings');
+    expect(await screen.findByText('Subscribers')).toBeOnTheScreen();
+    expect(screen.getByText('This month')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Set up payouts' })).toBeOnTheScreen();
+  });
+
+  it('says payouts are set up when they are', async () => {
+    await act(() => {
+      useMe.setState({ payoutsReady: true });
+    });
+    await renderRoutes(routes, '/earnings');
+    expect(await screen.findByText('Payouts are set up.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Set up payouts' })).toBeNull();
+  });
+
+  it('sets the monthly price within $1 to $100 and shows the yearly one', async () => {
+    await renderRoutes(routes, '/earnings');
+    const monthly = await screen.findByRole('button', { name: 'Monthly price, $5' });
+    expect(screen.getByLabelText('Yearly price, $40')).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        'New prices apply to new subscribers. Current subscribers keep their price.',
+      ),
+    ).toBeOnTheScreen();
+
+    await fireEvent.press(monthly);
+    const field = screen.getByLabelText('Monthly price in dollars');
+    await fireEvent.changeText(field, '101');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('Enter a price from $1 to $100.')).toBeOnTheScreen();
+    await fireEvent.changeText(field, '0');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('Enter a price from $1 to $100.')).toBeOnTheScreen();
+
+    await fireEvent.changeText(field, '12');
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    });
+    expect(await screen.findByRole('button', { name: 'Monthly price, $12' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Yearly price, $96')).toBeOnTheScreen();
+  });
+
+  it('offers a free trial of none, 7 or 14 days', async () => {
+    await renderRoutes(routes, '/earnings');
+    expect(await screen.findByRole('radio', { name: 'None' })).toBeChecked();
+    await act(async () => {
+      fireEvent.press(screen.getByRole('radio', { name: '7 days' }));
+    });
+    await waitFor(() => expect(screen.getByRole('radio', { name: '7 days' })).toBeChecked());
+  });
+
+  it('shows a founding creator their 0% fee on Earnings and Profile', async () => {
+    Object.assign(ME, { feePercent: 0, feeUntil: '2999-12-31' });
+    await renderRoutes(routes, '/earnings');
+    expect(
+      await screen.findByText(
+        'Founding creator: you keep 100% until Dec 31, 2999, then 90%, minus card fees. Stripe pays you out to your bank.',
+      ),
+    ).toBeOnTheScreen();
+  });
+
+  it('shows the founding badge only while the 0% fee applies', async () => {
+    Object.assign(ME, { feePercent: 0, feeUntil: '2999-12-31' });
+    await renderRoutes(routes, '/');
+    expect(await screen.findByText('Founding · 0% fee')).toBeOnTheScreen();
+  });
+
+  it('shows no founding badge once the date has passed', async () => {
+    Object.assign(ME, { feePercent: 0, feeUntil: '2000-01-01' });
+    await renderRoutes(routes, '/earnings');
+    expect(await screen.findByText(/You keep 90% of what subscribers pay/)).toBeOnTheScreen();
+  });
+
+  it('lists your subscribers and exports them as a CSV file', async () => {
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+    await renderRoutes(routes, '/subscribers');
+    expect(
+      await screen.findByLabelText('Ana Ruiz, ana.ruiz@example.com, Yearly, since Dec 2026'),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('3')).toBeOnTheScreen();
+    expectAccessiblePressables();
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Export as CSV' }));
+    });
+    await waitFor(() => expect(share).toHaveBeenCalled());
+    expect(share.mock.calls[0][0]).toMatchObject({
+      url: expect.stringMatching(/subscribers\.csv$/),
+    });
+    share.mockRestore();
+  });
+
+  it('shows Your subscribers only to creators who have posted', async () => {
+    await renderRoutes(routes, '/');
+    await screen.findByText('Subscribers');
+    expect(screen.queryByRole('button', { name: /^Your subscribers/ })).toBeNull();
+  });
+
+  it('opens Your subscribers once you have posted a recipe', async () => {
+    const mine = { ...SAMPLE_RECIPES[0], id: 'r-mine', creator: ME };
+    SAMPLE_RECIPES.push(mine);
+    try {
+      await renderRoutes(routes, '/');
+      const row = await screen.findByRole('button', { name: 'Your subscribers, 0' });
+      await fireEvent.press(row);
+      expect(screen).toHavePathname('/subscribers');
+    } finally {
+      SAMPLE_RECIPES.splice(SAMPLE_RECIPES.indexOf(mine), 1);
+    }
+  });
+
+  it('turns new-recipe emails off per creator you subscribe to', async () => {
+    await act(() => useMe.setState({ subscriptions: ['c-maria'] }));
+    await renderRoutes(routes, '/emails');
+    const maria = SAMPLE_CREATORS.find((c) => c.id === 'c-maria')!;
+    const toggle = await screen.findByLabelText(`New recipes from ${maria.name}`);
+    expect(toggle.props.value).toBe(true);
+    await act(async () => {
+      fireEvent(toggle, 'valueChange', false);
+    });
+    expect(useMe.getState().emailsOff).toEqual(['c-maria']);
+    expect(screen.getByLabelText(`New recipes from ${maria.name}`).props.value).toBe(false);
+  });
+
+  it('says how emails work when you subscribe to no one', async () => {
+    await renderRoutes(routes, '/emails');
+    expect(await screen.findByText(/you can get an email each time they post/)).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Email subscribers when I post')).toBeNull();
+  });
+
+  it('sets whether posting emails your subscribers, once you have recipes', async () => {
+    const mine = { ...SAMPLE_RECIPES[0], id: 'r-mine', creator: ME };
+    SAMPLE_RECIPES.push(mine);
+    try {
+      await renderRoutes(routes, '/emails');
+      const toggle = await screen.findByLabelText('Email subscribers when I post');
+      expect(toggle.props.value).toBe(true);
+      await act(async () => {
+        fireEvent(toggle, 'valueChange', false);
+      });
+      await waitFor(() =>
+        expect(screen.getByLabelText('Email subscribers when I post').props.value).toBe(false),
+      );
+      expect(ME.emailOnPublish).toBe(false);
+    } finally {
+      SAMPLE_RECIPES.splice(SAMPLE_RECIPES.indexOf(mine), 1);
+    }
+  });
+
+  it('imports a Substack paid list and shows the counts and the bridge end', async () => {
+    const csv =
+      'Email,Subscription type\nann@example.com,Paid\nbo@example.com,Free\ncy@example.com,Founding\n';
+    const { File } = jest.requireMock('expo-file-system') as {
+      File: { pickFileAsync: jest.Mock };
+    };
+    File.pickFileAsync.mockResolvedValueOnce({
+      canceled: false,
+      result: { text: async () => csv },
+    });
+    await renderRoutes(routes, '/import');
+    await act(async () => {
+      fireEvent.press(await screen.findByRole('button', { name: 'Upload Substack list' }));
+    });
+    expect(await screen.findByText('Paying subscribers found')).toBeOnTheScreen();
+    expect(screen.getAllByText('2')).toHaveLength(2); // found, added
+    expect(screen.getByText(/^Free on salt until /)).toBeOnTheScreen();
+  });
+
+  it('says why when the file has no paying subscribers', async () => {
+    const { File } = jest.requireMock('expo-file-system') as {
+      File: { pickFileAsync: jest.Mock };
+    };
+    File.pickFileAsync.mockResolvedValueOnce({
+      canceled: false,
+      result: { text: async () => 'Email,Subscription type\nbo@example.com,Free\n' },
+    });
+    await renderRoutes(routes, '/import');
+    await act(async () => {
+      fireEvent.press(await screen.findByRole('button', { name: 'Upload Substack list' }));
+    });
+    expect(
+      await screen.findByText('No paying subscribers found. Upload the paid list from Substack.'),
+    ).toBeOnTheScreen();
+  });
+
+  it('shows Import paying fans only once payouts are set up', async () => {
+    await act(() => useMe.setState({ payoutsReady: false }));
+    await renderRoutes(routes, '/');
+    await screen.findByText('Subscribers');
+    expect(screen.queryByRole('button', { name: 'Import paying fans' })).toBeNull();
+  });
+
+  it('sets up payouts from the Earnings page in sample mode', async () => {
+    await renderRoutes(routes, '/earnings');
+    const setUp = await screen.findByRole('button', { name: 'Set up payouts' });
+    await act(async () => {
+      fireEvent.press(setUp);
+    });
+    expect(useMe.getState().payoutsReady).toBe(true);
+    expect(await screen.findByText('Payouts are set up.')).toBeOnTheScreen();
+  });
+
+  it('shows an empty state when you have no subscriptions', async () => {
+    await renderRoutes(routes, '/subscriptions');
+    expect(await screen.findByText(/You don't subscribe to anyone yet/)).toBeOnTheScreen();
+  });
+
+  it('lists a creator you subscribe to and opens Manage', async () => {
+    const creator = SAMPLE_CREATORS[0];
+    await act(() => {
+      useMe.setState({ subscriptions: [creator.id] });
+    });
+    await renderRoutes(routes, '/subscriptions');
+    expect(await screen.findByText(creator.name)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Manage' }));
+    expect(screen).toHavePathname(`/subscribe/${creator.id}`);
+  });
+
+  it('shows the subscription count on the Subscriptions row', async () => {
+    const ids = SAMPLE_CREATORS.slice(0, 2).map((creator) => creator.id);
+    await act(() => {
+      useMe.setState({ subscriptions: ids });
+    });
+    await renderRoutes(routes);
+    expect(await screen.findByRole('button', { name: 'Subscriptions, 2' })).toBeOnTheScreen();
+  });
+
+  it('shares the profile from the ⋯ menu', async () => {
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+    await renderRoutes(routes);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Profile options' }));
+    expect(screen.getByRole('menuitem', { name: 'Edit profile' })).toBeOnTheScreen();
+    expect(screen.getByRole('menuitem', { name: 'Share profile' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Share profile' }));
+    expect(share).toHaveBeenCalledTimes(1);
+    expect(share).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringContaining('You') }),
+    );
+  });
+
+  it('checks only the chosen Appearance option', async () => {
+    await renderRoutes(routes);
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Light' }));
+    expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'System' })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Dark' })).not.toBeChecked();
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'System' }));
+    expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Light' })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Dark' })).not.toBeChecked();
+  });
+
+  it('asks before deleting the account and resets after five seconds', async () => {
+    await renderRoutes(routes);
+    await screen.findByRole('button', { name: 'Delete account' });
+    jest.useFakeTimers();
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete account' }));
+    expect(screen.getByRole('button', { name: 'Tap again to delete for good' })).toBeOnTheScreen();
+    expect(useMe.getState().signedIn).toBe(true);
+
+    await act(async () => {
+      jest.advanceTimersByTime(5000);
+    });
+    expect(screen.getByRole('button', { name: 'Delete account' })).toBeOnTheScreen();
+    expect(useMe.getState().signedIn).toBe(true);
+  });
+
+  it('renders a very long name without throwing', async () => {
+    const longName = 'A'.repeat(60);
+    await act(() => {
+      useMe.setState({ name: longName });
+    });
+    await renderRoutes(routes);
+    expect(await screen.findByText(longName)).toBeOnTheScreen();
+  });
+
+  it('labels every pressable on the Earnings page', async () => {
+    await renderRoutes(routes, '/earnings');
+    await screen.findByText('Subscribers');
     expectAccessiblePressables();
   });
 
-  it('labels every pressable with a paid recipe and a subscription', async () => {
-    const cleanup = addRecipe({
-      id: 'r-a11y-profile',
-      title: 'A paid recipe for accessibility',
-      creator: ME,
-      access: 'paid',
-    });
-    useMe.setState({ subscriptions: ['c-maria'] });
-
-    try {
-      await renderRoutes(routes);
-      await screen.findByText('Earnings');
-      await screen.findByRole('button', { name: 'Manage' });
-      expectAccessiblePressables();
-      expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
-      expect(screen.getByRole('link', { name: "Maria's kitchen's page" })).toBeOnTheScreen();
-    } finally {
-      cleanup();
-    }
-  });
-});
-
-describe('Profile edge cases', () => {
-  it('shows long names and recipe titles in full', async () => {
-    const name = 'Alexandria Montgomery-Featherstonehaugh';
-    const title =
-      'A very long slow-roasted tomato and garlic pasta with basil and a mountain of parmesan';
-    const cleanup = addRecipe({
-      id: 'r-long-profile',
-      title,
-      creator: ME,
-      access: 'paid',
-    });
-
-    try {
-      useMe.setState({ name });
-      await renderRoutes(routes);
-      expect(await screen.findByText(name)).toBeOnTheScreen();
-      expect(await screen.findByText(title)).toBeOnTheScreen();
-    } finally {
-      cleanup();
-    }
-  });
-
-  it('shows zero subscribers and zero earnings for a new paid recipe', async () => {
-    const cleanup = addRecipe({
-      id: 'r-zero-profile',
-      title: 'My first paid recipe',
-      creator: ME,
-      access: 'paid',
-    });
-
-    try {
-      await renderRoutes(routes);
-      expect(await screen.findByText('Earnings')).toBeOnTheScreen();
-      expect(screen.getByText('0')).toBeOnTheScreen();
-      expect(screen.getByText('$0.00')).toBeOnTheScreen();
-    } finally {
-      cleanup();
-    }
+  it('labels every pressable on the Subscriptions page', async () => {
+    await renderRoutes(routes, '/subscriptions');
+    await screen.findByText(/You don't subscribe to anyone yet/);
+    expectAccessiblePressables();
   });
 });

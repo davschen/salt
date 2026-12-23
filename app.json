@@ -8,15 +8,17 @@
     "scheme": "salt",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/salt.icon",
+      "bundleIdentifier": "com.davchen.salt"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#FCFCFB",
+        "backgroundColor": "#4A3426",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -28,12 +30,28 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FCFCFB",
+          "backgroundColor": "#4A3426",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 120
         }
       ],
-      "expo-video"
+      "expo-video",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "salt shows your videos so you can pick one for a new recipe.",
+          "savePhotosPermission": false,
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": ["video"]
+        }
+      ],
+      "expo-notifications",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

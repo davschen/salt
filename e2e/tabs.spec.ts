@@ -2,26 +2,26 @@ import { expect, test } from '@playwright/test';
 
 import { check, open } from './visual';
 
-test('saves: empty state', async ({ page }, info) => {
-  const errors = await open(page, '/saves');
-  await expect(page.getByText('Nothing saved yet')).toBeVisible();
-  await check(page, info, 'saves-empty', errors);
+test('calendar: week view, anytime and grocery list', async ({ page }, info) => {
+  const errors = await open(page, '/calendar');
+  await expect(page.getByText('Pork belly egg biscuit').first()).toBeVisible();
+  await expect(page.getByText('Grocery list')).toBeVisible();
+  await check(page, info, 'calendar-week', errors);
+
+  await page.getByRole('radio', { name: 'Month' }).click();
+  await check(page, info, 'calendar-month', errors);
+
+  await page.getByText('Grocery list').scrollIntoViewIfNeeded();
+  await check(page, info, 'calendar-groceries', errors, { background: false });
 });
 
-test('saves: with saved recipes', async ({ page }, info) => {
+test('calendar: the drawer from Home shows where a recipe is planned', async ({ page }, info) => {
   const errors = await open(page, '/');
-  await expect(page.getByText('Salt picks')).toBeVisible();
-
-  await page.getByRole('button', { name: 'Save', exact: true }).first().click();
-  await expect(page.getByRole('button', { name: 'Unsave', exact: true })).toHaveCount(1);
-  await page.getByRole('button', { name: 'Save', exact: true }).first().click();
-  await expect(page.getByRole('button', { name: 'Unsave', exact: true })).toHaveCount(2);
-
-  await page.getByRole('tab', { name: 'Saves' }).click();
-  await expect(page.getByText('2 recipes')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Brown butter gnocchi' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Crispy garlic chicken' })).toBeVisible();
-  await check(page, info, 'saves-with-items', errors);
+  await expect(page.getByText('Salt picks').first()).toBeVisible();
+  // The sample calendar already holds the free recipes: the button opens the drawer there.
+  await page.getByRole('button', { name: 'On your calendar', exact: true }).first().click();
+  await expect(page.getByText(/^(Dinner|Lunch|Breakfast) · /)).toBeVisible();
+  await check(page, info, 'calendar-drawer', errors, { background: false });
 });
 
 test('profile: top and bottom', async ({ page }, info) => {
@@ -39,4 +39,28 @@ test('profile: signed out', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Tap again to sign out' }).click();
   await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
   await check(page, info, 'profile-signed-out', errors);
+});
+
+test('earnings: price and free trial', async ({ page }, info) => {
+  const errors = await open(page, '/earnings');
+  await expect(page.getByText('Monthly price')).toBeVisible();
+  await page.getByRole('button', { name: 'Free trial, None' }).click();
+  await check(page, info, 'earnings-price', errors);
+
+  await page.getByRole('button', { name: 'Monthly price, $5' }).click();
+  await expect(page.getByLabel('Monthly price in dollars')).toBeVisible();
+  await check(page, info, 'earnings-price-sheet', errors, { background: false });
+});
+
+test('subscribers: list and export', async ({ page }, info) => {
+  const errors = await open(page, '/subscribers');
+  await expect(page.getByText('ana.ruiz@example.com')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Export as CSV' })).toBeVisible();
+  await check(page, info, 'subscribers', errors);
+});
+
+test('emails: new-recipe email settings', async ({ page }, info) => {
+  const errors = await open(page, '/emails');
+  await expect(page.getByText('New recipes from')).toBeVisible();
+  await check(page, info, 'emails', errors);
 });

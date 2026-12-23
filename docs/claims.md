@@ -10,4 +10,4 @@ Pushes that change only this file don't publish to Expo or run checks.
 
 | Agent | Area and paths | Branch | Started (Pacific) |
 |---|---|---|---|
-| Claude | Creator tools (handoff doc Tasks 1–6): src/features/profile, src/features/subscribe, src/features/create, supabase/ | feature/backend | 2026-12-20 22:30 |
+| Claude | Split video (built, owner reviewing), cook mode and time (built, owner reviewing), and creator tools Task 6 (paused): src/features/cook, src/features/create, src/features/calendar, src/features/profile, src/features/subscribe, src/lib, supabase/ | feature/backend | 2026-12-22 09:00 |

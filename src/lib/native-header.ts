@@ -1,0 +1,53 @@
+import type { NativeStackNavigationOptions } from 'expo-router';
+import { useCSSVariable } from 'uniwind';
+
+/** Header titles: Instrument Serif caps, like `title` text but sized for a bar. */
+const TITLE_FONT = 'InstrumentSerif_400Regular';
+const TITLE_SIZE = 26;
+
+/** Sans header titles (collections and other names people type): Inter semibold, as typed. */
+const SANS_FONT = 'Inter_600SemiBold';
+const SANS_SIZE = 17;
+
+/** A screen title as the native header shows it (serif titles are always caps). */
+export const headerTitle = (title: string) => title.toUpperCase();
+
+/**
+ * The native header for an ordinary pushed screen: the system back button (chevron only) in
+ * our text colour, a serif title, on the screen's background with no hairline.
+ */
+export function useNativeHeader(): NativeStackNavigationOptions {
+  const text = useCSSVariable('--color-text') as string;
+  const background = useCSSVariable('--color-background') as string;
+  return {
+    headerShown: true,
+    headerBackButtonDisplayMode: 'minimal',
+    headerTintColor: text,
+    headerShadowVisible: false,
+    headerStyle: { backgroundColor: background },
+    // Native headers take a font name, not a class: this is the `font-display` token's font.
+    // eslint-disable-next-line no-restricted-syntax
+    headerTitleStyle: { fontFamily: TITLE_FONT, fontSize: TITLE_SIZE, color: text },
+  };
+}
+
+/** The native header over full-screen video: transparent, no title, a light back button. */
+export function useVideoHeader(): NativeStackNavigationOptions {
+  const onVideo = useCSSVariable('--color-on-glass-dark') as string;
+  return {
+    headerShown: true,
+    headerTransparent: true,
+    headerTitle: '',
+    headerBackButtonDisplayMode: 'minimal',
+    headerTintColor: onVideo,
+    headerShadowVisible: false,
+  };
+}
+
+/** Header title style for a name people typed (a collection): our sans, not caps. */
+export function useSansHeaderTitle(): NativeStackNavigationOptions['headerTitleStyle'] {
+  const text = useCSSVariable('--color-text') as string;
+  // Native headers take a font name, not a class: this is the `font-label` token's font.
+  // eslint-disable-next-line no-restricted-syntax
+  return { fontFamily: SANS_FONT, fontSize: SANS_SIZE, color: text };
+}

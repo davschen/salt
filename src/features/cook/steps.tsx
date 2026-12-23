@@ -1,0 +1,751 @@
+import { VideoView } from 'expo-video';
+import {
+  ChevronRight,
+  Maximize2,
+  Pause,
+  Play,
+  Timer,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { Animated, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import Reanimated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
+
+import type { Recipe } from '@/data';
+import { timecode, type Chapter as Part } from '@/lib/chapters';
+import type { Cooking, CookTimer } from '@/lib/cooks';
+import { amount } from '@/lib/ingredients';
+import {
+  addMinute,
+  clock,
+  finishRound,
+  doneLine,
+  hearTimers,
+  isDone,
+  left,
+  meanwhile,
+  nextStep,
+  pauseTimer,
+  resumeTimer,
+  startTimer,
+  timeLeft,
+} from '@/lib/timers';
+import { duration } from '@/lib/timing';
+import { useClip } from '@/lib/use-clip';
+import {
+  Button,
+  ChapterBar,
+  Divider,
+  haptic,
+  Icon,
+  IconButton,
+  NativeIconButton,
+  PlayBadge,
+  SampleMedia,
+  Swap,
+  Text,
+  useReducedMotion,
+} from '@/ui';
+
+import { DoneBanner, partLeft, Progress, TimerPill, useNow, useTimerColors } from './timer-pill';
+
+/** The video's height over its width; the timer's card is square. */
+const TALL = 1.25;
+/** The small video on the timer: its width, corners, and distance from the card's edges. */
+const THUMB = 48;
+const THUMB_RADIUS = 8;
+const CORNER = 16;
+/** Between the two: a soft landing, no bounce (the words below move with the card). */
+const SWAP = { mass: 1, damping: 30, stiffness: 240, overshootClamping: true };
+
+/** The close button's height: iOS's own large glass circle, or our stand-in for it. */
+const CLOSE_SIZE = Platform.OS === 'ios' ? 46 : 36;
+
+/** The video's two players take turns, so a step change can crossfade between them. */
+type Slot = 'a' | 'b';
+
+export type StepsHandle = { go: (step: number) => void };
+
+/** The steps, one at a time, each looping its own part of the video. */
+export function Steps({
+  ref,
+  recipe,
+  steps,
+  initial,
+  cooking,
+  timers,
+  factor,
+  onStep,
+  onWork,
+  onFinished,
+  onTimers,
+  onOverview,
+  onDone,
+  onClose,
+}: {
+  /** Lets the Timers sheet, which sits outside, move to a step. */
+  ref?: Ref<StepsHandle>;
+  recipe: Recipe;
+  steps: Part[];
+  /** The step to open on (an index into `steps`). */
+  initial: number;
+  cooking: Cooking | undefined;
+  /** Every timer of this cook, soonest first. */
+  timers: CookTimer[];
+  /** Servings you're cooking for over the recipe's own: scales every amount. */
+  factor: number;
+  onStep: (step: number) => void;
+  /** Something is about to be marked done, or a timer started. */
+  onWork: () => void;
+  /** Next step or Done was tapped on this step. */
+  onFinished: (step: number) => void;
+  /** Opens the Timers sheet. */
+  onTimers: () => void;
+  onOverview: () => void;
+  onDone: () => void;
+  onClose: () => void;
+}) {
+  const insets = useSafeAreaInsets();
+  // The video or timer card: the screen's width, less 20 either side.
+  const card = useWindowDimensions().width - 40;
+  const lastStep = steps.length - 1;
+  const [step, setStep] = useState(initial);
+  const rangeOf = (i: number): [number, number] => [steps[i].start, steps[i].end];
+
+  // Two players over the same video. The front one loops the current step; the back one waits,
+  // paused, at the next step, so Next crossfades at once (Back waits a beat for its seek).
+  const [slots, setSlots] = useState({
+    a: initial,
+    b: Math.min(initial + 1, lastStep),
+    front: 'a' as Slot,
+  });
+  const [muted, setMuted] = useState(false);
+  // You muted it yourself: new steps stay silent too.
+  const [silenced, setSilenced] = useState(false);
+  // You turned the sound back on: it stays on.
+  const [keepSound, setKeepSound] = useState(false);
+  // Only the front player is heard, so a step fading out doesn't talk over the next.
+  const clipA = useClip(recipe.media, {
+    autoplay: true,
+    range: rangeOf(slots.a),
+    muted: muted || slots.front !== 'a',
+  });
+  const clipB = useClip(recipe.media, {
+    range: rangeOf(slots.b),
+    muted: muted || slots.front !== 'b',
+  });
+  const front = slots.front === 'a' ? clipA : clipB;
+  const back = slots.front === 'a' ? clipB : clipA;
+  // 0 shows player a, 1 shows player b (it sits on top).
+  const [fade] = useState(() => new Animated.Value(0));
+  const still = useReducedMotion();
+
+  // After two plays of a step the sound goes off by itself (the mute button shows it); the next
+  // step brings it back. `heard`: plays this player had already counted when the step began.
+  const [heard, setHeard] = useState(0);
+  if (!keepSound && !muted && front.loops - heard >= 2) setMuted(true);
+
+  // While a step waits its timer takes the video's place; the small video opens it up again.
+  const [enlarged, setEnlarged] = useState(false);
+
+  // Next and Back: the video crossfades to the new step while the words swap (see Swap).
+  const go = (to: number) => {
+    // Already here (its row in the Timers sheet): back from the big video to its timer.
+    if (to === step) return setEnlarged(false);
+    const was = front;
+    const next: Slot = slots.front === 'a' ? 'b' : 'a';
+    // The other player becomes the front at once (a quick second tap just turns back again).
+    setStep(to);
+    onStep(to);
+    setEnlarged(false);
+    if (!silenced) setMuted(false);
+    setHeard(slots[next] === to ? back.loops : 0);
+    setSlots((s) => ({ ...s, [next]: to, front: next }));
+    // Always from the very start of the step, wherever that player last stopped.
+    back.seek(steps[to].start);
+    // A step that's waiting shows its timer; its small video stays still.
+    if (!timers.some((t) => t.step === steps[to].index && !isDone(t, Date.now()))) back.play();
+    const target = next === 'b' ? 1 : 0;
+    // Once the new step shows, the old player pauses and waits at the step after it.
+    const settle = ({ finished }: { finished: boolean }) => {
+      if (!finished) return;
+      was.pause();
+      setSlots((s) =>
+        s.front === next ? { ...s, [next === 'a' ? 'b' : 'a']: Math.min(to + 1, lastStep) } : s,
+      );
+    };
+    if (still) {
+      fade.setValue(target);
+      settle({ finished: true });
+    } else
+      Animated.timing(fade, {
+        toValue: target,
+        duration: 320,
+        delay: 80,
+        useNativeDriver: true,
+      }).start(settle);
+  };
+  useImperativeHandle(ref, () => ({ go }));
+
+  // The step's timing: how many rounds are behind you, and its timer if one is on.
+  const { chapters } = recipe;
+  const first = steps[0].index;
+  const at = steps[step].index;
+  const timing = chapters[at].timing;
+  const rounds = timing?.rounds ?? [];
+  const round = cooking?.rounds[at] ?? 0;
+  const timer = timers.find((t) => t.step === at);
+  const now = useNow(timers.length > 0);
+  const rang = timer ? left(timer, now) <= 0 : false;
+  const waiting = Boolean(timer) && !rang;
+  const small = waiting && !enlarged;
+  const others = timers.filter((t) => t !== timer);
+  // Under the big video this step's own timer is a pill too, always first: the way back to it.
+  const own = waiting && enlarged ? timer : undefined;
+  const ringing = others.find((t) => !t.heard && left(t, now) <= 0);
+  const pills = [...(own ? [own] : []), ...others.filter((t) => t !== ringing)];
+
+  const target = nextStep(chapters, cooking, at, first);
+  const nextLabel =
+    target === null
+      ? 'Done'
+      : target === at + 1
+        ? 'Next step'
+        : timers.some((t) => t.step === target)
+          ? 'Back to timer'
+          : `Go to ${steps[target - first].name.toLowerCase()}`;
+  const goNext = () => {
+    onWork();
+    onFinished(step);
+    if (target === null) onDone();
+    else go(target - first);
+  };
+  /** This round is over: the next one, or the next step. */
+  const endRound = () => {
+    onWork();
+    hearTimers();
+    setEnlarged(false);
+    finishRound(recipe.id, at, rounds.length);
+    if (round + 1 >= rounds.length) return goNext();
+    front.seek(steps[step].start);
+    front.play();
+  };
+  const moreLabel =
+    round + 1 < rounds.length ? `${timing?.verb} ${round + 2} of ${rounds.length}` : nextLabel;
+  const wait = rounds[round]?.wait ?? 0;
+  const start = () => {
+    onWork();
+    setEnlarged(false);
+    front.pause();
+    const of = { step: at, round, label: timing!.label };
+    startTimer(recipe.id, {
+      ...of,
+      ms: wait * 1000,
+      notice: {
+        title: doneLine(of, chapters),
+        body: `${recipe.title}, ${steps[step].name.toLowerCase()}`,
+      },
+    });
+  };
+  // The swap between the two: one value moves the card's height, the video and what's on top.
+  const swap = useSharedValue(small ? 1 : 0);
+  useEffect(() => {
+    const to = small ? 1 : 0;
+    swap.set(still ? to : withSpring(to, SWAP));
+  }, [small, still, swap]);
+  const frame = useAnimatedStyle(() => ({ height: card * (TALL - (TALL - 1) * swap.get()) }));
+  // The video keeps its size and is scaled into the corner: resizing a native video jumps.
+  const shrunk = useAnimatedStyle(() => {
+    const t = swap.get();
+    const scale = 1 + (THUMB / card - 1) * t;
+    return {
+      borderRadius: (THUMB_RADIUS / scale) * t,
+      transform: [
+        { translateX: CORNER * t },
+        { translateY: (card - THUMB * TALL - CORNER) * t },
+        { scale },
+      ],
+    };
+  });
+  const panel = useAnimatedStyle(() => ({ opacity: swap.get() }));
+  const corner = useAnimatedStyle(() => ({ opacity: Math.max(0, swap.get() * 4 - 3) }));
+  const controls = useAnimatedStyle(() => ({ opacity: Math.max(0, 1 - swap.get() * 2) }));
+
+  // It's time: the video is back, to look at while you do the next round.
+  const wasRang = useRef(rang);
+  const replay = useEffectEvent(() => front.play());
+  useEffect(() => {
+    if (rang && !wasRang.current) replay();
+    wasRang.current = rang;
+  }, [rang]);
+
+  const video = (clip: typeof clipA) =>
+    clip.player ? (
+      <VideoView
+        // No Live Text button over a paused frame (iOS).
+        allowsVideoFrameAnalysis={false}
+        player={clip.player}
+        style={{ flex: 1 }}
+        contentFit="cover"
+        nativeControls={false}
+      />
+    ) : (
+      <SampleMedia hue={recipe.media.hue} />
+    );
+
+  return (
+    <View
+      className="flex-1 bg-background"
+      style={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }}>
+      <View className="flex-row items-center px-5">
+        <NativeIconButton symbol="xmark" icon={X} label="Close" dark onPress={onClose} />
+        <View className="flex-1" />
+        <Button
+          label="Overview"
+          size="bar"
+          variant="secondary"
+          height={CLOSE_SIZE}
+          onPress={onOverview}
+        />
+        {/* Centred on the phone, whatever the buttons' widths. */}
+        <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
+          <Text variant="label" tone="muted">
+            Cook mode
+          </Text>
+        </View>
+      </View>
+
+      <Reanimated.View
+        testID="cook-card"
+        // Sized outright: from an aspect ratio alone, iOS made it narrower than the screen's padding.
+        style={[{ width: card }, frame]}
+        className="mt-4 self-center overflow-hidden rounded-lg bg-secondary">
+        {/* Under the video, which covers it as it grows. */}
+        {waiting && timer ? (
+          <Reanimated.View
+            className="absolute inset-0"
+            style={panel}
+            pointerEvents={small ? 'auto' : 'none'}
+            accessibilityElementsHidden={!small}
+            importantForAccessibility={small ? 'auto' : 'no-hide-descendants'}>
+            <WaitPanel
+              recipeId={recipe.id}
+              timer={timer}
+              now={now}
+              size={card}
+              title={
+                rounds.length > 1 ? `${timing?.verb} ${round + 1} of ${rounds.length}` : timer.label
+              }
+            />
+          </Reanimated.View>
+        ) : null}
+        <Reanimated.View
+          className="absolute top-0 left-0 overflow-hidden"
+          style={[{ width: card, height: card * TALL, transformOrigin: 'top left' }, shrunk]}>
+          {/* Tap to pause or play. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={small ? 'Show the video' : front.playing ? 'Pause' : 'Play'}
+            onPress={() => {
+              haptic('tap');
+              hearTimers();
+              if (small) {
+                setEnlarged(true);
+                front.play();
+              } else front.toggle();
+            }}
+            className="flex-1">
+            {video(clipA)}
+            <Animated.View
+              pointerEvents="none"
+              className="absolute inset-0"
+              style={{ opacity: fade }}>
+              {video(clipB)}
+            </Animated.View>
+          </Pressable>
+          <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
+            <PlayBadge visible={!front.playing && !small} />
+          </View>
+        </Reanimated.View>
+        {waiting ? (
+          <Reanimated.View
+            pointerEvents="none"
+            className="absolute bottom-4 left-4 items-center justify-center"
+            style={[{ width: THUMB, height: THUMB * TALL }, corner]}>
+            <View className="h-7 w-7 items-center justify-center rounded-full bg-scrim/40">
+              <Icon icon={Maximize2} size={16} />
+            </View>
+          </Reanimated.View>
+        ) : null}
+        {small ? null : (
+          <Reanimated.View pointerEvents="box-none" className="absolute inset-0" style={controls}>
+            {/* Where you are in this step, bottom left. Not on a timed step: two times would be one
+            too many. */}
+            {rounds.length ? (
+              rang ? (
+                <View
+                  pointerEvents="none"
+                  className="absolute bottom-7 left-3 rounded-full bg-scrim/40 px-2.5 py-1">
+                  <Text variant="caption" className="font-label">
+                    Reference from video
+                  </Text>
+                </View>
+              ) : round < rounds.length && !timer && wait > 0 ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Skip timer"
+                  hitSlop={8}
+                  onPress={endRound}
+                  className="absolute bottom-6 left-3 h-9 justify-center rounded-full bg-scrim/40 px-3.5">
+                  <Text variant="label">Skip timer</Text>
+                </Pressable>
+              ) : null
+            ) : (
+              <View
+                pointerEvents="none"
+                className="absolute bottom-7 left-3 rounded-full bg-scrim/40 px-2 py-1">
+                <Text variant="caption" className="font-label tabular-nums">
+                  {`${timecode(front.time - steps[step].start)} / ${timecode(steps[step].end - steps[step].start)}`}
+                </Text>
+              </View>
+            )}
+            {/* The sound, bottom right. */}
+            <View className="absolute right-3 bottom-6">
+              <NativeIconButton
+                symbol={muted ? 'speaker.slash.fill' : 'speaker.wave.2.fill'}
+                icon={muted ? VolumeX : Volume2}
+                label={muted ? 'Unmute' : 'Mute'}
+                dark
+                haptic="select"
+                onPress={() => {
+                  setKeepSound(muted);
+                  setSilenced(!muted);
+                  setMuted(!muted);
+                }}
+              />
+            </View>
+            {/* Every step, the current one filling as it plays. */}
+            <View pointerEvents="none" className="absolute inset-x-3 bottom-2">
+              <ChapterBar
+                spans={steps.map((s) => s.end - s.start)}
+                current={step}
+                progress={
+                  (front.time - steps[step].start) /
+                  Math.max(0.1, steps[step].end - steps[step].start)
+                }
+              />
+            </View>
+          </Reanimated.View>
+        )}
+        {/* Timers of other steps, top centre: a banner when one has just finished. */}
+        {small ? null : (
+          <Reanimated.View className="absolute inset-x-3 top-3 gap-2" style={controls}>
+            {ringing ? (
+              <DoneBanner
+                key={ringing.id}
+                timer={ringing}
+                chapters={chapters}
+                stepName={steps[ringing.step - first].name.toLowerCase()}
+                onHeard={hearTimers}
+                onMinute={() => addMinute(recipe.id, ringing.id)}
+                onGo={() => {
+                  hearTimers();
+                  go(ringing.step - first);
+                }}
+              />
+            ) : null}
+            <Pills
+              timers={pills}
+              own={own}
+              now={now}
+              onPress={onTimers}
+              onOwn={() => {
+                haptic('tap');
+                front.pause();
+                setEnlarged(false);
+              }}
+            />
+          </Reanimated.View>
+        )}
+      </Reanimated.View>
+
+      {/* The step's words; they swap with a blur and a slide as you go. */}
+      <View className="flex-1">
+        <Swap
+          className="flex-1"
+          fill
+          value={step}
+          render={(i) => {
+            const chapter = recipe.chapters[steps[i].index];
+            return (
+              <ScrollView
+                className="flex-1 px-5"
+                contentContainerStyle={{ paddingTop: FADE, paddingBottom: FADE }}>
+                {i === step && waiting ? (
+                  <Meanwhile
+                    steps={meanwhile(chapters, cooking, at, first).map((n) => ({
+                      name: steps[n - first].name,
+                      text: chapters[n].text,
+                      go: () => go(n - first),
+                    }))}
+                  />
+                ) : null}
+                {/* Which step, and in a repeated one which time (or that its wait is over). */}
+                <View className="mb-1 flex-row gap-1.5">
+                  <Text variant="label" tone="muted">
+                    {`Step ${i + 1} of ${steps.length}`}
+                  </Text>
+                  {i === step &&
+                  (rang || (rounds.length > 1 && round < rounds.length)) &&
+                  !waiting ? (
+                    <>
+                      <Text variant="label" tone="muted">
+                        ·
+                      </Text>
+                      <Text variant="label" tone="muted">
+                        {rang && timer
+                          ? doneLine(timer, chapters)
+                          : `${timing?.verb} ${round + 1} of ${rounds.length}`}
+                      </Text>
+                    </>
+                  ) : null}
+                </View>
+                <Text variant="heading">{chapter.text}</Text>
+                {chapter.ingredients.length ? (
+                  <View className="mt-4">
+                    {chapter.ingredients.map((ing, j) => (
+                      <View key={`${ing.name}-${j}`}>
+                        {j > 0 ? <Divider strength="subtle" /> : null}
+                        <View className="flex-row gap-3 py-2">
+                          <Text tone="muted" className="w-22">
+                            {amount(ing, factor)}
+                          </Text>
+                          <Text className="flex-1">{ing.name}</Text>
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+                ) : null}
+              </ScrollView>
+            );
+          }}
+        />
+        {/* The words fade out at the top and bottom edges instead of being cut off. */}
+        <EdgeFades />
+      </View>
+
+      <View className="flex-row gap-2 px-5">
+        {rang && timer ? (
+          <Button
+            size="lg"
+            label="+1 min"
+            variant="secondary"
+            onPress={() => addMinute(recipe.id, timer.id)}
+          />
+        ) : (
+          <Button
+            size="lg"
+            label="Back"
+            variant="secondary"
+            haptic="select"
+            disabled={step === 0}
+            onPressDisabled={() => {}}
+            onPress={() => go(step - 1)}
+          />
+        )}
+        {round >= rounds.length ? (
+          <Button
+            size="lg"
+            label={nextLabel}
+            haptic={target === null ? 'success' : 'commit'}
+            className="flex-1"
+            onPress={goNext}
+          />
+        ) : waiting ? (
+          <Button
+            size="lg"
+            label="Finish early"
+            variant="secondary"
+            className="flex-1"
+            onPress={endRound}
+          />
+        ) : rang || !wait ? (
+          <Button size="lg" label={moreLabel} className="flex-1" onPress={endRound} />
+        ) : (
+          <Button
+            size="lg"
+            label={`Start ${duration(wait)}`}
+            icon={Timer}
+            className="flex-1"
+            onPress={start}
+          />
+        )}
+      </View>
+    </View>
+  );
+}
+
+/** How tall the fades at the top and bottom of the step's words are. */
+const FADE = 20;
+
+/** Background-coloured fades over the top and bottom edges of the words (on-video colours). */
+function EdgeFades() {
+  const bg = useCSSVariable('--color-background') as string;
+  return (
+    <>
+      <LinearGradient
+        pointerEvents="none"
+        colors={[bg, `${bg}00`]}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: FADE }}
+      />
+      <LinearGradient
+        pointerEvents="none"
+        colors={[`${bg}00`, bg]}
+        style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: FADE }}
+      />
+    </>
+  );
+}
+
+/**
+ * Two timers as pills, then how many more. They open the Timers sheet, but for this step's `own`,
+ * which swaps the big video back for the timer.
+ */
+function Pills({
+  timers,
+  own,
+  now,
+  onPress,
+  onOwn,
+}: {
+  timers: CookTimer[];
+  own?: CookTimer;
+  now: number;
+  onPress: () => void;
+  onOwn: () => void;
+}) {
+  const more = timers.length - 2;
+  if (!timers.length) return null;
+  return (
+    <View className="flex-row justify-center gap-1.5">
+      {timers.slice(0, 2).map((t) => (
+        <TimerPill
+          key={t.id}
+          timer={t}
+          now={now}
+          hint={t === own ? 'Shows the timer' : 'Opens your timers'}
+          onPress={t === own ? onOwn : onPress}
+        />
+      ))}
+      {more > 0 ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${more} more ${more === 1 ? 'timer' : 'timers'}`}
+          hitSlop={4}
+          onPress={onPress}
+          className="h-9 justify-center rounded-full bg-secondary px-3">
+          <Text variant="label">{`+${more}`}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * The time's line at Instrument Serif's own height (68 at 1.3). Squeezed to `display`'s 62, iOS
+ * draws the digits 13 higher than the web does, onto the label. The digits take 17 to 68 of it;
+ * the margins leave 14 clear above and below them.
+ */
+const TIME = {
+  ...{ lineHeight: 88, paddingTop: 0, marginTop: -3, marginBottom: -6, marginLeft: 0 },
+  fontVariant: ['tabular-nums' as const],
+};
+
+/** A square card where the video was, while the step waits: a ring that empties around the time. */
+function WaitPanel({
+  recipeId,
+  timer,
+  now,
+  size,
+  title,
+}: {
+  recipeId: string;
+  timer: CookTimer;
+  now: number;
+  /** The card's side. */
+  size: number;
+  title: string;
+}) {
+  const ms = left(timer, now);
+  const { fill, ink } = useTimerColors(ms, '--color-surface');
+  const paused = timer.paused !== undefined;
+  const long = ms >= 3_600_000 && !paused;
+  // As large as it can be with the small video and Pause in the corners beneath it.
+  const ring = size * 0.76;
+  return (
+    <View className="flex-1 items-center justify-center" style={{ backgroundColor: fill }}>
+      <View className="items-center justify-center" style={{ width: ring, height: ring }}>
+        <View className="absolute inset-0">
+          <Progress size={ring} stroke={8} part={partLeft(timer, now)} ink={ink} />
+        </View>
+        <Text variant="label" numberOfLines={1} style={{ color: ink }}>
+          {long ? 'Ready at' : title}
+        </Text>
+        <Text variant="display" numberOfLines={1} style={[TIME, { color: ink }]}>
+          {timeLeft(timer, now)}
+        </Text>
+        <Text variant="caption" numberOfLines={1} style={{ color: ink }}>
+          {paused
+            ? 'Paused'
+            : long
+              ? `${title}, ${duration(ms / 1000)} left`
+              : `Ready at ${clock(timer.endsAt)}`}
+        </Text>
+      </View>
+      <View className="absolute right-4 bottom-4">
+        <IconButton
+          icon={paused ? Play : Pause}
+          label={paused ? 'Resume' : 'Pause'}
+          variant="secondary"
+          bar
+          onPress={() => (paused ? resumeTimer : pauseTimer)(recipeId, timer.id)}
+        />
+      </View>
+    </View>
+  );
+}
+
+/** Steps to get on with while this one waits: offered, never jumped to. */
+function Meanwhile({ steps }: { steps: { name: string; text: string; go: () => void }[] }) {
+  if (!steps.length) return null;
+  return (
+    <View className="mb-5">
+      <Text variant="label" tone="muted" className="pb-1">
+        While you wait
+      </Text>
+      {steps.map((s, i) => (
+        <View key={s.name}>
+          {i > 0 ? <Divider strength="subtle" /> : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${s.name}. ${s.text}`}
+            onPress={s.go}
+            className="min-h-14 flex-row items-center gap-3 py-2">
+            <View className="flex-1 gap-0.5">
+              <Text variant="label">{s.name}</Text>
+              <Text tone="muted" numberOfLines={1}>
+                {s.text}
+              </Text>
+            </View>
+            <Icon icon={ChevronRight} size={20} tone="muted" />
+          </Pressable>
+        </View>
+      ))}
+    </View>
+  );
+}

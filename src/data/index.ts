@@ -1,29 +1,60 @@
 export {
   useAddComment,
+  useDeleteComment,
   useComments,
   useCooks,
   useCreator,
   useCreatorRecipes,
+  usePrefetchCreator,
   useFeed,
   useMarkCooked,
-  usePublish,
+  useUpdateRecipe,
+  useDeleteRecipe,
+  discardUpload,
+  readRecipe,
+  splitVideo,
+  hearSound,
+  readTiming,
+  uploadVideo,
   useRecipe,
+  useStills,
   useRecipes,
   useSearch,
+  useSubscribers,
 } from './hooks';
-export { canWatch, useMe } from './me';
+export { canWatch, linkedUntil, useMe } from './me';
 export type { NewRecipe } from './recipes';
 export { ME } from './sample';
 export { DataProvider } from './provider';
 export type {
   Access,
+  CalendarEntry,
   Chapter,
   Comment,
   Cook,
   Creator,
   Feed,
   Ingredient,
+  Meal,
   Media,
   Recipe,
+  Timing,
+  Cue,
   SearchResults,
+  Subscriber,
+  ImportResult,
 } from './types';
+export { live } from './backend';
+export {
+  jumped,
+  publishPost,
+  usePendingUpload,
+  usePendingUploads,
+  type PendingUpload,
+  type Preview,
+} from './pending';
+export { errorText, logEvent } from './log';
+export { allDone, reportCrash, underWay } from './trail';
+export { MEALS } from './types';
+export * from './days';
+export { getSubscribersCsv, importSubstack, notifySubscribers } from './csv-export';

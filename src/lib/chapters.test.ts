@@ -1,6 +1,15 @@
 /// <reference types="jest" />
 
-import { addMark, chapterAt, chapters, nextReason, removeMark, timecode } from './chapters';
+import {
+  addMark,
+  chapterAt,
+  chapters,
+  describeAfterSplit,
+  firstUndescribedUpTo,
+  nextReason,
+  removeMark,
+  timecode,
+} from './chapters';
 
 describe('chapters', () => {
   it('names chapters with and without an intro', () => {
@@ -47,4 +56,29 @@ describe('chapterAt, nextReason and timecode', () => {
     expect(nextReason(list, { '0.00': 'a', '10.00': 'b', '20.00': 'c' })).toBe('');
   });
   it('formats time', () => expect(timecode(204)).toBe('3:24'));
+});
+
+describe('which chapter to describe', () => {
+  it('after a split, opens the new step when the ones before it have words', () => {
+    // Intro described, then a split at 10: Step 1 (the one the split started), not the intro.
+    const list = chapters([0, 10], 60, true);
+    expect(describeAfterSplit(list, { '0.00': 'Hello' }, 10)).toBe(1);
+    // Step n described, split into n + 1: step n + 1.
+    const more = chapters([0, 10, 20, 30], 60, true);
+    expect(describeAfterSplit(more, { '0.00': 'a', '10.00': 'b', '20.00': 'c' }, 30)).toBe(3);
+  });
+
+  it('after a split, opens the first chapter before it still without words', () => {
+    const list = chapters([0, 10, 20], 60, true);
+    expect(describeAfterSplit(list, { '0.00': 'Hello' }, 20)).toBe(1);
+    expect(describeAfterSplit(list, {}, 20)).toBe(0);
+  });
+
+  it('works through the chapters up to the last split, skipping the one being described', () => {
+    const list = chapters([0, 10, 20, 30], 60, false);
+    const text = { '10.00': 'b' };
+    // Describing Step 1 (index 0): Step 3 is next (Step 2 has words; Step 4 runs to the end).
+    expect(firstUndescribedUpTo(list, text, list.length - 2, 0)).toBe(2);
+    expect(firstUndescribedUpTo(list, { ...text, '20.00': 'c' }, list.length - 2, 0)).toBe(-1);
+  });
 });

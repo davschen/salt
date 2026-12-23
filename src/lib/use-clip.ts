@@ -12,19 +12,55 @@ export type ClipPlayback = {
   duration: number;
   playing: boolean;
   toggle: () => void;
+  play: () => void;
   pause: () => void;
   seek: (t: number) => void;
   /** Move the playhead by a number of seconds (scrubbing). */
   seekBy: (delta: number) => void;
+  /** Times the range has played through and started over since it was set (cook mode). */
+  loops: number;
+  /** Played to the end of the video and stopped (until it plays again). A paid recipe's video
+   * for someone not subscribed is a preview only, so this is also how its paid mark shows. */
+  ended: boolean;
 };
 
 export type ClipOptions = {
   loop?: boolean;
   autoplay?: boolean;
+  /** Follows changes, not just the first value. */
   muted?: boolean;
   /** Loop only this part, [start, end] in seconds (cook mode's current step). Jumps to start when it changes. */
   range?: [number, number];
+  /** Begin here (seconds) instead of at 0: carrying on from where a feed card had got to. */
+  start?: number;
+  /**
+   * Play through this player instead of loading the clip again: a feed card's, already loaded
+   * and playing, so opening the recipe doesn't wait for the video. Given back as it was found
+   * (muted, looping) when this unmounts.
+   */
+  borrow?: VideoPlayer;
 };
+
+type PlayerSettings = Pick<VideoPlayer, 'muted' | 'loop' | 'timeUpdateEventInterval'>;
+
+/**
+ * Moves the playhead to an exact time. Absolute, not relative: a relative jump is worked out
+ * from a time read a moment earlier, and the video plays on meanwhile, so it lands early.
+ */
+function seekTo(player: VideoPlayer, t: number) {
+  player.currentTime = t;
+}
+
+/** Applies settings to a player and returns the ones it had. */
+function settings(player: VideoPlayer, next: Partial<PlayerSettings>): PlayerSettings {
+  const was = {
+    muted: player.muted,
+    loop: player.loop,
+    timeUpdateEventInterval: player.timeUpdateEventInterval,
+  };
+  Object.assign(player, next);
+  return was;
+}
 
 /**
  * Plays a clip: a picked video through expo-video, or a sample clip on a simulated clock, behind
@@ -32,38 +68,80 @@ export type ClipOptions = {
  */
 export function useClip(
   clip: Clip | null,
-  { loop = false, autoplay = false, muted = false, range }: ClipOptions = {},
+  { loop = false, autoplay = false, muted = false, range, start = 0, borrow }: ClipOptions = {},
 ): ClipPlayback {
-  const player = useVideoPlayer(clip?.uri ?? null, (p) => {
+  // Read once: a player borrowed at open stays borrowed for this screen's life.
+  const [borrowed] = useState(borrow);
+  const own = useVideoPlayer(borrowed ? null : (clip?.uri ?? null), (p) => {
     p.loop = loop;
     p.muted = muted;
-    p.timeUpdateEventInterval = 0.1;
+    // Often enough to catch a looping step's end before the next step's first frame shows.
+    p.timeUpdateEventInterval = range ? 0.05 : 0.1;
+    if (start > 0) p.currentTime = start;
     if (autoplay) p.play();
   });
+  const player = borrowed ?? own;
+  useEffect(() => {
+    if (!borrowed) return;
+    const was = settings(borrowed, { muted, loop, timeUpdateEventInterval: 0.1 });
+    return () => {
+      settings(borrowed, was);
+      borrowed.play();
+    };
+    // Settings are applied once, when the player is borrowed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [borrowed]);
   const real = Boolean(clip?.uri);
   const duration = clip?.duration ?? 0;
-  const [time, setTime] = useState(0);
-  const [playing, setPlaying] = useState(!real && autoplay);
+  const [time, setTime] = useState(borrowed ? borrowed.currentTime : start);
+  const [playing, setPlaying] = useState(borrowed ? borrowed.playing : !real && autoplay);
   const [from, to] = range ?? [0, duration];
   const ranged = Boolean(range);
 
   // A new range starts at its beginning (state adjusted during render; the real player seeks below).
   const [rangeFrom, setRangeFrom] = useState(from);
+  const [loops, setLoops] = useState(0);
   if (ranged && from !== rangeFrom) {
     setRangeFrom(from);
     setTime(from);
+    setLoops(0);
+  }
+  // A range started over: the time jumped from its end back to its start.
+  const [lastTime, setLastTime] = useState(time);
+  if (time !== lastTime) {
+    if (ranged && time <= from + 0.05 && lastTime >= to - 0.5) setLoops((n) => n + 1);
+    setLastTime(time);
   }
   useEffect(() => {
-    if (real && ranged) player.seekBy(from - player.currentTime);
+    if (real) settings(player, { muted });
+  }, [real, player, muted]);
+  useEffect(() => {
+    if (real && ranged) seekTo(player, from);
   }, [from, real, ranged, player]);
 
   useEventListener(player, 'timeUpdate', (e) => {
     if (!real) return;
-    if (ranged && e.currentTime >= to - 0.05) player.seekBy(from - e.currentTime);
-    else setTime(e.currentTime);
+    if (ranged && e.currentTime >= to - 0.08) {
+      seekTo(player, from);
+      setTime(from);
+    } else setTime(e.currentTime);
+  });
+  // The last step runs to the end of the video, which stops before the check above sees its end:
+  // start it over from here too.
+  const [ended, setEnded] = useState(false);
+  useEventListener(player, 'playToEnd', () => {
+    if (!real) return;
+    if (!ranged) {
+      if (!loop) setEnded(true);
+      return;
+    }
+    seekTo(player, from);
+    setTime(from);
+    player.play();
   });
   useEventListener(player, 'playingChange', (e) => {
     if (real) setPlaying(e.isPlaying);
+    if (e.isPlaying) setEnded(false);
   });
 
   // Sample clips: advance a clock while "playing"; stop (or loop) at the end.
@@ -75,6 +153,7 @@ export function useClip(
         if (next < to) return next;
         if (loop || ranged) return from;
         setPlaying(false);
+        setEnded(true);
         return to;
       });
     }, 100);
@@ -84,8 +163,9 @@ export function useClip(
   const clamp = (t: number) => Math.max(0, Math.min(t, duration));
   const seek = (t: number) => {
     const target = clamp(t);
-    if (real) player.seekBy(target - player.currentTime);
+    if (real) seekTo(player, target);
     setTime(target);
+    setEnded(false);
   };
   const seekBy = (delta: number) => {
     if (real) player.seekBy(delta);
@@ -94,6 +174,11 @@ export function useClip(
   const pause = () => {
     if (real) player.pause();
     else setPlaying(false);
+  };
+  const play = () => {
+    if (real) player.play();
+    else setPlaying(true);
+    setEnded(false);
   };
   const toggle = () => {
     if (real) {
@@ -105,8 +190,21 @@ export function useClip(
     } else {
       if (!playing && time >= duration - 0.05) setTime(0);
       setPlaying((p) => !p);
+      setEnded(false);
     }
   };
 
-  return { player: real ? player : null, time, duration, playing, toggle, pause, seek, seekBy };
+  return {
+    player: real ? player : null,
+    time,
+    duration,
+    playing,
+    toggle,
+    play,
+    pause,
+    seek,
+    seekBy,
+    loops,
+    ended,
+  };
 }

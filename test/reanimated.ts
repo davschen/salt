@@ -1,0 +1,41 @@
+/**
+ * Reanimated for Jest: its own mock doesn't load there (the native module is missing). Values
+ * jump straight to where they were going, and animated views are plain ones.
+ */
+import { ScrollView, Text, View } from 'react-native';
+
+type Done = ((finished: boolean) => void) | undefined;
+
+export function useSharedValue<T>(initial: T) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const React = require('react') as typeof import('react');
+  const [shared] = React.useState(() => {
+    const box = {
+      value: initial,
+      get: () => box.value,
+      set: (next: T) => {
+        box.value = next;
+      },
+    };
+    return box;
+  });
+  return shared;
+}
+export const useAnimatedStyle = <T>(style: () => T) => style();
+export const withSpring = <T>(to: T, _config?: object, done?: Done) => {
+  done?.(true);
+  return to;
+};
+export const withTiming = withSpring;
+
+// The gesture library looks for these.
+export const useReducedMotion = () => false;
+export const useHandler = () => ({ context: {}, doDependenciesDiffer: false });
+export const useEvent = () => () => {};
+export const useComposedEventHandler = () => () => {};
+export const setGestureState = () => {};
+export const isSharedValue = (value: unknown) => Boolean(value && typeof value === 'object');
+
+const createAnimatedComponent = (component: unknown) => component;
+const Animated = { View, Text, ScrollView, createAnimatedComponent, call: () => {} };
+export default Animated;

@@ -1,69 +1,117 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Check, X } from 'lucide-react-native';
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useCreator, useMe } from '@/data';
-import { Avatar, Button, ConfirmButton, Divider, Icon, IconButton, Text } from '@/ui';
-
-/** A year costs eight months: annual plans mean one card fee instead of twelve, and fans stay. */
-const YEAR_IN_MONTHS = 8;
+import { timecode } from '@/lib/chapters';
+import { trialLead, YEAR_IN_MONTHS } from '@/lib/pricing';
+import { useCreator, useCreatorRecipes, useMe, type Recipe } from '@/data';
+import {
+  Avatar,
+  Button,
+  ConfirmButton,
+  Divider,
+  Icon,
+  NativeIconButton,
+  OnVideo,
+  Text,
+  Thumb,
+  useReducedMotion,
+} from '@/ui';
 
 /**
- * /subscribe/[id] (modal): subscribe to a creator, monthly or yearly, or cancel. Sample only:
- * no charge; checkout runs through Stripe on the web once the backend exists.
+ * /subscribe/[id] (modal): subscribe to a creator, monthly or yearly, or cancel. Payment happens
+ * on Stripe's page in the browser; access arrives from the server once Stripe confirms. A
+ * cancelled subscription runs to the end of what's paid and says when.
  */
 export function SubscribeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { data: creator } = useCreator(id);
+  const { data: recipes = [] } = useCreatorRecipes(id);
   const me = useMe();
   const [plan, setPlan] = useState<'month' | 'year'>('month');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   if (!creator) return <View className="flex-1 bg-background" />;
 
   const subscribed = me.subscriptions.includes(id);
+  const ends = me.ending[id];
+  const endDate = ends
+    ? new Date(ends).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
+    : '';
   const yearly = creator.price * YEAR_IN_MONTHS;
+  // The creator's free trial, once per fan: not for anyone who has subscribed to them before.
+  const trial = me.subscribedBefore.includes(id) ? 0 : (creator.trialDays ?? 0);
+  const lead = trialLead(trial);
   const plans = [
-    { key: 'month' as const, label: `$${creator.price} a month`, note: 'Cancel anytime' },
+    {
+      key: 'month' as const,
+      label: `$${creator.price} a month`,
+      note: lead ? `${lead}billed monthly. Cancel anytime` : 'Cancel anytime',
+    },
     {
       key: 'year' as const,
       label: `$${yearly} a year`,
-      note: `Save ${Math.round((1 - YEAR_IN_MONTHS / 12) * 100)}%`,
+      note: `${lead ? `${lead}billed yearly. ` : ''}Save ${Math.round((1 - YEAR_IN_MONTHS / 12) * 100)}%`,
     },
   ];
-  const done = (action: () => void) => () => {
-    action();
-    router.back();
+  // Closes once the server confirms; a failure stays here and says so.
+  const done = (action: () => Promise<void>) => () => {
+    setBusy(true);
+    void action()
+      .finally(() => setBusy(false))
+      .then(
+        () => router.back(),
+        () => setError("That didn't go through. Try again."),
+      );
   };
 
   return (
     <View
       className="flex-1 bg-background"
       style={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}>
-      <View className="items-end px-5">
-        <IconButton icon={X} label="Close" variant="secondary" onPress={() => router.back()} />
+      <View className="items-start px-5">
+        <NativeIconButton symbol="xmark" icon={X} label="Close" onPress={() => router.back()} />
       </View>
-      <View className="flex-1 gap-3 px-5 pt-6">
-        <Avatar name={creator.name} size="lg" />
-        <Text variant="title">{creator.name}</Text>
-        <Text tone="muted">
-          {subscribed
-            ? "You're subscribed. Every recipe, full videos and cook mode."
-            : 'Every recipe, full videos and cook mode.'}
-        </Text>
+      {/* Centred, with a few of their recipes floating around it. */}
+      <View className="flex-1 justify-center">
+        {recipes.slice(0, SPOTS.length).map((r, i) => (
+          <Floating key={r.id} recipe={r} spot={SPOTS[i]} index={i} />
+        ))}
+        {/* Photo, name and line share one gap (12). */}
+        <View className="items-center gap-3 px-10">
+          <Avatar name={creator.name} photo={creator.photo} size="lg" />
+          <Text variant="title" className="self-stretch text-center">
+            {creator.name}
+          </Text>
+          <Text tone="muted" className="self-stretch text-center">
+            {ends
+              ? `Your subscription ends ${endDate}. Everything stays open until then.`
+              : subscribed
+                ? "You're subscribed. Every recipe, full videos and cook mode."
+                : 'Every recipe, full videos and cook mode.'}
+          </Text>
+        </View>
       </View>
 
-      {subscribed ? (
+      {ends ? null : subscribed ? (
         <View className="gap-2 px-5">
           <ConfirmButton
             size="lg"
             variant="secondary"
             label="Cancel subscription"
             confirmLabel="Tap again to cancel"
+            loading={busy}
             onConfirm={done(() => me.unsubscribe(id))}
           />
+          {error ? (
+            <Text variant="label" tone="muted" className="text-center">
+              {error}
+            </Text>
+          ) : null}
         </View>
       ) : (
         <>
@@ -88,13 +136,107 @@ export function SubscribeScreen() {
           ))}
           <Divider />
           <View className="gap-2 px-5 pt-4">
-            <Button size="lg" label="Subscribe" onPress={done(() => me.subscribe(id))} />
+            <Button
+              size="lg"
+              label={trial ? 'Start free trial' : 'Subscribe'}
+              loading={busy}
+              onPress={done(() => me.subscribe(id, plan))}
+            />
+            {error ? (
+              <Text variant="label" tone="muted" className="text-center">
+                {error}
+              </Text>
+            ) : null}
             <Text variant="caption" tone="subtle" className="text-center">
-              Sample: no charge. Payment runs through Stripe on the web later.
+              {"Payment opens on Stripe's secure page. Cancel anytime."}
             </Text>
           </View>
         </>
       )}
     </View>
+  );
+}
+
+/**
+ * Where the floating recipes sit around the middle (share of the area's width and height),
+ * how big they are and how they're tilted: two above, two beside, one below.
+ */
+const SPOTS = [
+  { left: '5%', top: '4%', size: 92, turn: -6 },
+  { left: '68%', top: '1%', size: 80, turn: 5 },
+  { left: '1%', top: '64%', size: 76, turn: 4 },
+  { left: '72%', top: '60%', size: 96, turn: -4 },
+  { left: '40%', top: '84%', size: 68, turn: 3 },
+] as const;
+
+/**
+ * One of the creator's recipes drifting gently in place: a square frame with its length in the
+ * corner. Each drifts on its own beat; Reduce Motion holds them still. Drawn only.
+ */
+function Floating({
+  recipe,
+  spot,
+  index,
+}: {
+  recipe: Recipe;
+  spot: (typeof SPOTS)[number];
+  index: number;
+}) {
+  const [drift] = useState(() => new Animated.Value(0));
+  const still = useReducedMotion();
+  useEffect(() => {
+    if (still) return;
+    const half = 2600 + index * 350;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(drift, {
+          toValue: 1,
+          duration: half,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+        Animated.timing(drift, {
+          toValue: 0,
+          duration: half,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [drift, index, still]);
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      className="absolute overflow-hidden rounded-md bg-secondary"
+      style={{
+        left: spot.left,
+        top: spot.top,
+        width: spot.size,
+        height: spot.size,
+        transform: [
+          { rotate: `${spot.turn}deg` },
+          {
+            translateY: drift.interpolate({
+              inputRange: [0, 1],
+              outputRange: index % 2 ? [-6, 6] : [6, -6],
+            }),
+          },
+        ],
+      }}>
+      <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
+      {/* On-video colours: light text on a dark pill, in either mode. */}
+      <OnVideo>
+        <View className="absolute right-1.5 bottom-1.5 rounded-full bg-scrim/50 px-1.5 py-0.5">
+          <Text variant="caption" className="font-label">
+            {timecode(recipe.media.duration)}
+          </Text>
+        </View>
+      </OnVideo>
+    </Animated.View>
   );
 }

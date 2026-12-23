@@ -1,0 +1,235 @@
+// Recipe videos on Mux. POST { action, ... }:
+//   upload            → { id, url }: a Mux direct-upload URL the app PUTs the file to (any size).
+//   attach            { recipeId, uploadId } → { ok }: links the finished upload to your recipe.
+//   play              { ids } → { [recipeId]: { stream, poster } }: short-lived signed links.
+//                     Full video if you may watch it; otherwise a short preview, enforced by Mux.
+//   delete            { recipeId } → { ok }: removes your recipe and its video on Mux.
+//   sweep             → { deleted }: removes your own videos that no recipe uses and are over an
+//                     hour old (picked but never published, or lost when the app closed). Mux's
+//                     plan caps how many videos we keep, so leftovers cost real space.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import Mux from 'npm:@mux/mux-node@15';
+
+import { admin } from '../_shared/admin.ts';
+import { previewEnd } from '../_shared/preview.ts';
+
+const URL_ = Deno.env.get('SUPABASE_URL')!;
+const key = (name: string, legacy: string) =>
+  JSON.parse(Deno.env.get(name) ?? '{}').default ?? Deno.env.get(legacy) ?? '';
+const PUBLISHABLE = key('SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY');
+const mux = new Mux({
+  tokenId: Deno.env.get('MUX_TOKEN_ID'),
+  tokenSecret: Deno.env.get('MUX_TOKEN_SECRET'),
+  jwtSigningKey: Deno.env.get('MUX_SIGNING_KEY_ID'),
+  jwtPrivateKey: Deno.env.get('MUX_SIGNING_KEY_PRIVATE'),
+});
+
+const json = (body: unknown, status = 200) => Response.json(body, { status });
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+type Row = {
+  id: string;
+  duration: number;
+  mux_playback_id: string | null;
+};
+
+/** Someone's videos that belong to a recipe of theirs. Throws rather than guess: anything not in it can be deleted. */
+async function linkedAssets(userId: string): Promise<Set<string>> {
+  const { data, error } = await admin
+    .from('recipes')
+    .select('mux_asset_id')
+    .eq('creator_id', userId)
+    .not('mux_asset_id', 'is', null);
+  if (error) throw error;
+  return new Set(data.map((r) => r.mux_asset_id as string));
+}
+
+/**
+ * Deletes someone's own videos that no recipe uses and that are at least `age` seconds old (a
+ * newer one may still be on its way to a recipe). Returns how many went.
+ */
+async function clearLeftovers(userId: string, age: number): Promise<number> {
+  const linked = await linkedAssets(userId);
+  const before = Date.now() / 1000 - age;
+  let deleted = 0;
+  for await (const asset of mux.video.assets.list({ limit: 100 })) {
+    if (asset.passthrough !== userId || linked.has(asset.id)) continue;
+    if (Number(asset.created_at) > before) continue;
+    // Two sweeps can meet: one already gone mustn't stop the rest.
+    await mux.video.assets.delete(asset.id).then(
+      () => deleted++,
+      (e) => console.warn('leftover', asset.id, e?.status),
+    );
+  }
+  return deleted;
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+  const auth = req.headers.get('Authorization') ?? '';
+  // The caller's own client: access rules see them as themselves (or as signed out).
+  const asCaller = createClient(URL_, PUBLISHABLE, {
+    global: { headers: auth.startsWith('Bearer ey') ? { Authorization: auth } : {} },
+  });
+  const user = auth.startsWith('Bearer ey')
+    ? (await asCaller.auth.getUser(auth.slice(7))).data.user
+    : null;
+  const body = await req.json().catch(() => ({}));
+
+  try {
+    if (body.action === 'upload') {
+      if (!user) return json({ error: 'Sign in first' }, 401);
+      const start = () =>
+        mux.video.uploads.create({
+          cors_origin: '*',
+          new_asset_settings: {
+            playback_policy: ['signed'],
+            passthrough: user.id,
+            video_quality: 'basic',
+          },
+        });
+      // The Mux plan holds a set number of videos. When it's full, your own leftovers make room.
+      const upload = await start().catch(async (e) => {
+        if (!String(e?.message ?? e).includes('limited to')) throw e;
+        const cleared = await clearLeftovers(user.id, 600);
+        console.warn('upload: Mux plan full, cleared', cleared);
+        return cleared ? start() : null;
+      });
+      if (!upload) return json({ error: 'Video storage is full' }, 507);
+      return json({ id: upload.id, url: upload.url });
+    }
+
+    // Closed before publishing: an upload that already finished has no recipe to go to.
+    if (body.action === 'discard') {
+      if (!user) return json({ error: 'Sign in first' }, 401);
+      const assetId = (await mux.video.uploads.retrieve(String(body.uploadId))).asset_id;
+      if (!assetId) return json({ ok: true });
+      const asset = await mux.video.assets.retrieve(assetId);
+      if (asset.passthrough !== user.id) return json({ error: 'Not your upload' }, 403);
+      if (!(await linkedAssets(user.id)).has(assetId)) await mux.video.assets.delete(assetId);
+      return json({ ok: true });
+    }
+
+    if (body.action === 'attach') {
+      if (!user) return json({ error: 'Sign in first' }, 401);
+      const { recipeId, uploadId } = body;
+      const { data: recipe } = await admin
+        .from('recipes')
+        .select('creator_id')
+        .eq('id', recipeId)
+        .maybeSingle();
+      if (!recipe || recipe.creator_id !== user.id) {
+        console.warn('attach: recipe', recipeId, recipe ? 'owned by someone else' : 'not found');
+        return json({ error: 'Not your recipe' }, 403);
+      }
+      // Mux makes the asset a moment after the upload finishes.
+      let assetId: string | undefined;
+      for (let i = 0; i < 20 && !assetId; i++) {
+        assetId = (await mux.video.uploads.retrieve(uploadId)).asset_id ?? undefined;
+        if (!assetId) await wait(1000);
+      }
+      if (!assetId) return json({ error: 'Upload not finished' }, 409);
+      const asset = await mux.video.assets.retrieve(assetId);
+      if (asset.passthrough !== user.id) {
+        console.warn('attach: upload', uploadId, 'passthrough', asset.passthrough);
+        return json({ error: 'Not your upload' }, 403);
+      }
+      const playback = asset.playback_ids?.find((p) => p.policy === 'signed')?.id;
+      const { error } = await admin
+        .from('recipes')
+        .update({ mux_asset_id: assetId, mux_playback_id: playback })
+        .eq('id', recipeId);
+      if (error) throw error;
+      return json({ ok: true });
+    }
+
+    if (body.action === 'delete') {
+      if (!user) return json({ error: 'Sign in first' }, 401);
+      const { data: recipe } = await admin
+        .from('recipes')
+        .select('creator_id, mux_asset_id')
+        .eq('id', body.recipeId)
+        .maybeSingle();
+      if (!recipe || recipe.creator_id !== user.id) return json({ error: 'Not your recipe' }, 403);
+      const { error } = await admin.from('recipes').delete().eq('id', body.recipeId);
+      if (error) throw error;
+      // The recipe is gone either way; a video Mux can't delete now only takes up space.
+      if (recipe.mux_asset_id) {
+        await mux.video.assets
+          .delete(recipe.mux_asset_id)
+          .catch((e) => console.error('delete asset', e));
+      }
+      return json({ ok: true });
+    }
+
+    if (body.action === 'sweep') {
+      if (!user) return json({ error: 'Sign in first' }, 401);
+      const deleted = await clearLeftovers(user.id, 3600);
+      if (deleted) console.log('sweep', user.id, deleted);
+      return json({ deleted });
+    }
+
+    if (body.action === 'play') {
+      const ids: string[] = Array.isArray(body.ids) ? body.ids.slice(0, 100) : [];
+      if (!ids.length) return json({});
+      const [{ data: rows }, { data: full }] = await Promise.all([
+        admin.from('recipes').select('id,duration,mux_playback_id').in('id', ids),
+        asCaller.rpc('watchable', { ids }),
+      ]);
+      const open = new Set((full ?? []) as string[]);
+      const out: Record<string, { stream: string; poster: string }> = {};
+      for (const r of (rows ?? []) as Row[]) {
+        const pid = r.mux_playback_id;
+        if (!pid) continue;
+        const poster = await mux.jwt.signPlaybackId(pid, { type: 'thumbnail', expiration: '1d' });
+        // Locked: the first seconds only, with or without an intro.
+        const token = await mux.jwt.signPlaybackId(pid, {
+          type: 'video',
+          expiration: '6h',
+          params: open.has(r.id) ? undefined : { asset_end_time: String(previewEnd(r.duration)) },
+        });
+        out[r.id] = {
+          stream: `https://stream.mux.com/${pid}.m3u8?token=${token}`,
+          poster: `https://image.mux.com/${pid}/thumbnail.jpg?token=${poster}`,
+        };
+      }
+      return json(out);
+    }
+
+    // A still from the middle of each step, for cook mode's Overview. The time is part of what's
+    // signed, so a still can't be turned into another moment of a paid video.
+    if (body.action === 'stills') {
+      const id = String(body.id);
+      const [{ data: r }, { data: full }] = await Promise.all([
+        admin
+          .from('recipes')
+          .select('intro,duration,mux_playback_id,chapters(position,start)')
+          .eq('id', id)
+          .maybeSingle(),
+        asCaller.rpc('watchable', { ids: [id] }),
+      ]);
+      const pid = r?.mux_playback_id;
+      if (!r || !pid) return json({});
+      const open = ((full ?? []) as string[]).includes(id);
+      const chapters = [...r.chapters].sort((a, b) => a.position - b.position);
+      const out: Record<number, string> = {};
+      for (const [i, c] of chapters.entries()) {
+        // Locked: the intro's still only.
+        if (!open && !(r.intro && c.position === 0)) continue;
+        const middle = (c.start + (chapters[i + 1]?.start ?? r.duration)) / 2;
+        const token = await mux.jwt.signPlaybackId(pid, {
+          type: 'thumbnail',
+          expiration: '1d',
+          params: { time: middle.toFixed(1), width: '240' },
+        });
+        out[c.position] = `https://image.mux.com/${pid}/thumbnail.jpg?token=${token}`;
+      }
+      return json(out);
+    }
+
+    return json({ error: 'Unknown action' }, 400);
+  } catch (e) {
+    console.error(body.action, e);
+    return json({ error: 'Video service error' }, 502);
+  }
+});

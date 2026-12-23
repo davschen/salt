@@ -1,0 +1,85 @@
+/// <reference types="jest" />
+
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { Text } from 'react-native';
+
+import { useCalendarFlow } from '@/lib/calendar-flow';
+import { barCook } from '@/lib/cook-bar';
+import { useCookStore, type Cooking, type CookTimer } from '@/lib/cooks';
+import { SAMPLE_RECIPES } from '@/data/sample';
+
+import { renderRoutes, resetMe } from '../../../test/render';
+import { barLine, ContinueBar } from './continue-bar';
+import { CookScreen } from './cook-screen';
+
+const MIN = 60_000;
+const HOUR = 60 * MIN;
+const NOW = new Date(2026, 11, 22, 15, 0).getTime();
+const ID = 'r-focaccia';
+const recipe = SAMPLE_RECIPES.find((r) => r.id === ID)!;
+
+const cook = (of: Partial<Cooking> = {}): Cooking => ({
+  ...{ step: 3, rounds: {}, serves: 8, finished: [], timers: [], readyAt: null, at: NOW },
+  ...of,
+});
+const timer = (step: number, ms: number, round = 0): CookTimer => ({
+  ...{ id: `${step}`, step, round, label: 'Dough', total: ms, endsAt: NOW + ms },
+  notice: { title: '', body: '' },
+});
+
+describe('which cook to continue', () => {
+  it('none before one has started, or three hours after it was last open', () => {
+    expect(barCook({ a: cook({ step: null }) }, NOW)).toBeNull();
+    expect(barCook({ a: cook() }, NOW + 2.9 * HOUR)?.recipeId).toBe('a');
+    expect(barCook({ a: cook() }, NOW + 3 * HOUR)).toBeNull();
+  });
+
+  it('the soonest timer comes before the cook last open', () => {
+    const cooks = {
+      a: cook({ at: NOW }),
+      b: cook({ at: NOW - HOUR, timers: [timer(1, 50 * MIN)] }),
+      c: cook({ at: NOW - HOUR, timers: [timer(1, 20 * MIN)] }),
+    };
+    expect(barCook(cooks, NOW)?.recipeId).toBe('c');
+  });
+
+  it('a long wait shows again for its last hour, however long ago it was open', () => {
+    const cooks = { a: cook({ timers: [timer(1, 14 * HOUR)] }) };
+    expect(barCook(cooks, NOW + HOUR)?.timer).toBeUndefined();
+    expect(barCook(cooks, NOW + 5 * HOUR)).toBeNull();
+    expect(barCook(cooks, NOW + 13.5 * HOUR)?.timer).toBeDefined();
+  });
+});
+
+it('says the step, the time left, or what it’s time for', () => {
+  const line = (of: Partial<Cooking>, t?: CookTimer) =>
+    barLine({ recipeId: ID, cook: cook(of), timer: t }, recipe, NOW);
+  expect(line({ step: 3 })).toBe('Step 3 of 6');
+  expect(line({}, timer(1, 4 * MIN + 10_000))).toBe('Dough 4:10');
+  expect(line({}, timer(2, 0, 1))).toBe('Time to fold');
+  expect(line({}, timer(1, 0))).toBe('Dough’s done');
+  const reminder = { step: 1, at: NOW + 10 * MIN, title: 'Mix dough', body: '' };
+  const due = (now: number) =>
+    barLine({ recipeId: ID, cook: cook({ step: null }), reminder }, recipe, now);
+  expect(due(NOW)).toBe('Mix dough, 3:10 PM');
+  expect(due(NOW + 11 * MIN)).toBe('Time to mix');
+});
+
+it('goes back to the step in one tap, and gives way to the subscribe bar', async () => {
+  resetMe();
+  const Home = () => (
+    <>
+      <Text>Home</Text>
+      <ContinueBar />
+    </>
+  );
+  useCookStore.setState({ cooks: { [ID]: cook({ at: Date.now() }) } });
+  await renderRoutes({ index: Home, 'cook/[id]': CookScreen }, '/');
+  const name = 'Continue cooking Same-day focaccia. Step 3 of 6';
+  await screen.findByRole('button', { name });
+  await act(async () => useCalendarFlow.getState().showLocked(recipe.creator));
+  expect(screen.queryByRole('button', { name })).toBeNull();
+  await act(async () => useCalendarFlow.getState().hideLocked());
+  await fireEvent.press(await screen.findByRole('button', { name }));
+  expect(await screen.findByText('Step 3 of 6')).toBeTruthy();
+});

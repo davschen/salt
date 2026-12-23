@@ -23,6 +23,19 @@ for line in doc.read_text().splitlines():
     else:
         notes = cells[2] if len(cells) > 2 else ""
         rows.append({"area": area, "item": cells[0], "stage": "", "status": cells[1], "notes": notes})
+# The dashboard knows a few statuses; anything after the status word ("done (Stripe-hosted)")
+# moves to the notes, so the row still counts as done.
+STATUSES = ("done", "first pass", "in progress", "next", "not started", "blocked")
+for r in rows:
+    raw = r["status"]
+    word = next((w for w in STATUSES if raw.lower().startswith(w)), raw)
+    extra = raw[len(word):].strip(" :;()") if word != raw else ""
+    # The dashboard has no "first pass": it's built and waiting on the owner, so in progress.
+    if word == "first pass":
+        word, extra = "in progress", ("first pass, " + extra) if extra else "first pass"
+    r["status"] = word
+    if extra:
+        r["notes"] = f"{extra}. {r['notes']}".strip(". ") if r["notes"] else extra
 for i, r in enumerate(rows, 1):
     r["id"] = f"r{i:02d}"
 json.dump(rows, sys.stdout, indent=1, ensure_ascii=False)

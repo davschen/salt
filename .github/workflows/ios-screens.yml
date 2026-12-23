@@ -1,0 +1,97 @@
+# Screenshots of the real native app on an iPhone simulator, in light and dark, for review.
+# Runs when a pushed commit's message contains [shots]. Results go to the ci/ios-screens branch
+# (one folder per run: light/, dark/, meta.json) so Claude can fetch and look at them.
+name: ios-screens
+
+on:
+  push:
+    branches-ignore: ['ci/**']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, '[shots]')
+    # Only a newer screenshot request replaces a running one (pushes without [shots] never start this job).
+    concurrency:
+      group: ios-screens
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.build.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Build the iOS simulator app on EAS (sample data)
+        id: build
+        run: |
+          eas build --platform ios --profile screens --non-interactive --wait --json > build.json 2> build.log
+          echo "url=$(node -p "require('./build.json')[0].artifacts.buildUrl")" >> "$GITHUB_OUTPUT"
+      - name: Report a failed build to ci/ios-screens
+        if: failure()
+        run: |
+          RUN="${GITHUB_SHA::7}"
+          mkdir pub && cd pub && git init -q
+          git config user.name "ios-screens"; git config user.email "ci@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin ci/ios-screens; then git checkout -q -B ci/ios-screens FETCH_HEAD; else git checkout -q -b ci/ios-screens; fi
+          mkdir -p "$RUN" && tail -80 ../build.log > "$RUN/build-error.txt" 2>/dev/null || true
+          printf '{"commit":"%s","run":"%s","status":"build-failed","at":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$(date -u +%FT%TZ)" > "$RUN/meta.json"
+          cp "$RUN/meta.json" latest.json
+          git add -A && git commit -qm "Build failed for $RUN" && git push -q origin ci/ios-screens
+
+  shoot:
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Boot an iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in d for x in d[r] if x['name'].startswith('iPhone 16') and 'Pro' not in x['name']))")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID"
+      - name: Install the app
+        run: |
+          curl -sL "${{ needs.build.outputs.url }}" -o app.tar.gz
+          mkdir app && tar -xzf app.tar.gz -C app
+          xcrun simctl install "$UDID" "$(find app -name '*.app' -maxdepth 2 | head -1)"
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Screens in light and dark
+        run: |
+          for mode in light dark; do
+            xcrun simctl ui "$UDID" appearance "$mode"
+            mkdir -p "shots/$mode"
+            maestro --device "$UDID" test --test-output-dir "$PWD/run-$mode" --debug-output "$PWD/run-$mode/debug" \
+              .maestro/screens.yaml > "shots/$mode/maestro.txt" 2>&1 || echo "$mode flow failed" >> shots/errors.txt
+            # Named screenshots land in the run folder; keep them flat by name (plus the failure shot, if any).
+            find "run-$mode" -name '*.png' | while read -r f; do cp "$f" "shots/$mode/$(basename "$f")"; done
+          done
+          # JavaScript console lines (logEvent writes "[salt:...]") first, then the app's own log.
+          xcrun simctl spawn "$UDID" log show --last 30m --predicate 'process == "salt" AND (category == "javascript" OR eventMessage CONTAINS "[salt:")' --style compact 2>/dev/null | tail -300 > shots/js-log.txt || true
+          xcrun simctl spawn "$UDID" log show --last 3m --predicate 'process CONTAINS "salt"' --style compact 2>/dev/null | tail -200 > shots/app-log.txt || true
+      - name: Publish to ci/ios-screens
+        if: always()
+        run: |
+          RUN="${GITHUB_SHA::7}"
+          mkdir pub && cd pub && git init -q
+          git config user.name "ios-screens"; git config user.email "ci@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin ci/ios-screens; then git checkout -q -B ci/ios-screens FETCH_HEAD; else git checkout -q -b ci/ios-screens; fi
+          rm -rf "$RUN" && mkdir -p "$RUN" && cp -R ../shots/. "$RUN"/ 2>/dev/null || true
+          printf '{"commit":"%s","run":"%s","status":"%s","at":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "${{ job.status }}" "$(date -u +%FT%TZ)" > "$RUN/meta.json"
+          cp "$RUN/meta.json" latest.json
+          git add -A && git commit -qm "Screens for $RUN (run $GITHUB_RUN_ID)" && git push -q origin ci/ios-screens

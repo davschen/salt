@@ -1,39 +1,93 @@
+import { addToCalendar, useOnCalendar } from '@/lib/calendar-flow';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { VideoView } from 'expo-video';
-import { ArrowLeft, Bookmark, Heart, MessageCircle, Play, Share2 } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
-import { Pressable, Share, View } from 'react-native';
+import { Heart, Lock, MessageCircle, Pencil, Play, Send, Trash2 } from 'lucide-react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, LayoutAnimation, Pressable, Share, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
-import { canWatch, ME, useComments, useMe, type Recipe } from '@/data';
+import { previewEnd } from '../../../supabase/functions/_shared/preview';
+
+import {
+  canWatch,
+  errorText,
+  logEvent,
+  useComments,
+  useDeleteRecipe,
+  useMe,
+  type Recipe,
+} from '@/data';
 import { chapterAt, chapters } from '@/lib/chapters';
+import { useNowPlaying } from '@/lib/now-playing';
 import { useClip } from '@/lib/use-clip';
+import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { Avatar, Button, ChapterBar, Icon, IconButton, OnVideo, SampleMedia, Text } from '@/ui';
+import {
+  Avatar,
+  Button,
+  ChapterBar,
+  CalendarGlyph,
+  haptic,
+  HeartBurst,
+  Menu,
+  OnVideo,
+  Paywall,
+  PlayBadge,
+  SampleMedia,
+  Swap,
+  Text,
+  Thumb,
+} from '@/ui';
 
 import { CommentsSheet } from './comments-sheet';
-import { Paywall } from './paywall';
+import { EditRecipeSheet } from './edit-recipe-sheet';
 import { RailAction } from './rail-action';
-import { RecipeSheet } from './recipe-sheet';
 
 /**
  * A recipe is its video; the words ride on top. Full-screen player (always the dark token set)
  * with the creator and title, the playing chapter's line, the chapter bar, a side rail for like,
- * comments and save, and the recipe and comments in sheets. Paid recipes play their intro free,
- * then ask to subscribe.
+ * comments and save, and the recipe and comments in sheets. Paid recipes play their first
+ * seconds free, then ask to subscribe.
  */
-export function Player({ recipe }: { recipe: Recipe }) {
+export function Player({
+  recipe,
+  active = true,
+  preview = false,
+}: {
+  recipe: Recipe;
+  active?: boolean;
+  /** Not published yet: it plays and looks the same, but there's nothing to like or cook. */
+  preview?: boolean;
+}) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const guard = useSignedIn();
+  const follow = useFollow();
   const me = useMe();
-  const { data: comments = [] } = useComments(recipe.id);
-  const clip = useClip(recipe.media, { autoplay: true });
+  const { data: comments = [] } = useComments(preview ? '' : recipe.id);
+  // Carry on from the feed card (read once, when the player opens): its player, already playing,
+  // so the video never stops; or at least where it had got to.
+  const [handed] = useState(() => {
+    const at = useNowPlaying.getState().startAt;
+    return at?.recipeId === recipe.id ? at : null;
+  });
+  const clip = useClip(recipe.media, {
+    autoplay: active,
+    start: handed?.time ?? 0,
+    borrow: handed?.player,
+  });
   const scrim = useCSSVariable('--color-scrim') as string;
-  const [sheet, setSheet] = useState<'recipe' | 'comments' | null>(null);
+  const [sheet, setSheet] = useState<'comments' | 'edit' | null>(null);
+  const remove = useDeleteRecipe();
+  const mine = Boolean(me.id) && recipe.creator.id === me.id;
   const [barWidth, setBarWidth] = useState(1);
+  const { width } = useWindowDimensions();
+  // A borrowed player already has a frame up: no poster in between.
+  const [showing, setShowing] = useState(Boolean(handed?.player));
+  const [fullStep, setFullStep] = useState(false);
+  const [hearts, setHearts] = useState(0);
 
   const parts = chapters(
     recipe.chapters.map((c) => c.start),
@@ -42,51 +96,137 @@ export function Player({ recipe }: { recipe: Recipe }) {
   );
   const current = chapterAt(parts, clip.time);
   const part = parts[current];
-  const locked = !canWatch(recipe, me.subscriptions);
-  const previewEnd = parts[1]?.start ?? clip.duration;
-  const gated = locked && clip.time >= previewEnd - 0.05;
+  const locked = !canWatch(recipe, me);
+  const paidFrom = previewEnd(clip.duration);
+  // At the paid mark. Someone not subscribed gets the preview only, which can end a moment
+  // before the mark, so its end counts too.
+  const gated = locked && (clip.time >= paidFrom - 0.3 || clip.ended);
+  // Opened from a Home card already at its paid mark: the blur carries over, no fade in again.
+  const [arrivedGated] = useState(gated && Boolean(handed?.player));
 
-  // Stop at the end of the free intro.
+  // Only the page on screen plays: pause when swiped away, play again when back.
+  const [wasActive, setWasActive] = useState(active);
+  if (active !== wasActive) {
+    setWasActive(active);
+    if (active) clip.play();
+    else clip.pause();
+  }
+
+  // Stop at the end of the free preview.
   useEffect(() => {
     if (gated && clip.playing) clip.pause();
   }, [gated, clip]);
 
   const liked = me.liked.includes(recipe.id);
-  const saved = me.saved.includes(recipe.id);
+  const planned = useOnCalendar(recipe.id);
   const following = me.following.includes(recipe.creator.id);
   const subscribe = guard(() => router.push(`/subscribe/${recipe.creator.id}`));
+  const confirmDelete = () =>
+    Alert.alert(
+      'Delete this recipe?',
+      'The video, chapters, likes and comments go with it. This can’t be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          // Leave at once; the recipe disappears from every list straight away and the delete
+          // finishes in the background (if it fails, it comes back and you're told).
+          onPress: () => {
+            haptic('warning');
+            if (router.canGoBack()) router.back();
+            else router.replace('/');
+            remove.mutate(recipe.id, {
+              onError: (e) => {
+                logEvent('error', 'recipe', `delete failed: ${errorText(e)}`);
+                Alert.alert('Couldn’t delete', 'Check your connection and try again.');
+              },
+            });
+          },
+        },
+      ],
+    );
   const seek = (t: number) => {
-    clip.seek(locked ? Math.min(t, previewEnd - 0.1) : t);
+    clip.seek(locked ? Math.min(t, paidFrom - 0.1) : t);
     setSheet(null);
+  };
+  // Cook mode covers this screen: the video stops underneath, and carries on when you're back.
+  // (A ref: setting it must not count as a change while this screen still has focus.)
+  const resume = useRef(false);
+  const startCooking = () => {
+    resume.current = clip.playing;
+    clip.pause();
+    router.push(`/cook/${recipe.id}`);
+  };
+  const { play } = clip;
+  useFocusEffect(
+    useCallback(() => {
+      if (!resume.current) return;
+      resume.current = false;
+      play();
+    }, [play]),
+  );
+  const chapterBack = () => seek(parts[Math.max(0, current - 1)]?.start ?? 0);
+  // Past the last chapter there's nowhere to go.
+  const chapterOn = () => {
+    if (current < parts.length - 1) seek(parts[current + 1].start);
   };
 
   return (
     <>
       <OnVideo>
         <View className="flex-1 bg-background">
+          {/* Tap the left fifth for the chapter before, the right fifth for the next one, and the
+              middle to pause or play. */}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Play or pause"
-            onPress={clip.toggle}
+            accessibilityActions={[
+              { name: 'previous', label: 'Previous chapter' },
+              { name: 'next', label: 'Next chapter' },
+            ]}
+            onAccessibilityAction={(e) =>
+              e.nativeEvent.actionName === 'previous' ? chapterBack() : chapterOn()
+            }
+            onPress={(e) => {
+              const x = e.nativeEvent.locationX;
+              if (x < width / 5) {
+                haptic('select');
+                chapterBack();
+              } else if (x > (width * 4) / 5) {
+                haptic('select');
+                chapterOn();
+              } else {
+                haptic('tap');
+                clip.toggle();
+              }
+            }}
             className="absolute inset-0">
             {clip.player ? (
-              <VideoView
-                player={clip.player}
-                style={{ flex: 1 }}
-                contentFit="cover"
-                nativeControls={false}
-              />
+              <>
+                <VideoView
+                  // No Live Text button over a paused frame (iOS).
+                  allowsVideoFrameAnalysis={false}
+                  player={clip.player}
+                  style={{ flex: 1 }}
+                  contentFit="cover"
+                  nativeControls={false}
+                  onFirstFrameRender={() => setShowing(true)}
+                />
+                {/* The poster frame until the video draws, so the screen is never blank. */}
+                {showing ? null : (
+                  <View pointerEvents="none" className="absolute inset-0">
+                    <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
+                  </View>
+                )}
+              </>
             ) : (
               <SampleMedia hue={recipe.media.hue} />
             )}
           </Pressable>
-          {!clip.playing && !gated ? (
-            <View pointerEvents="none" className="absolute inset-x-0 top-[34%] items-center">
-              <View className="h-14 w-14 items-center justify-center rounded-full bg-scrim/40">
-                <Icon icon={Play} size={28} filled />
-              </View>
-            </View>
-          ) : null}
+          <View pointerEvents="none" className="absolute inset-x-0 top-[34%] items-center">
+            <PlayBadge visible={!clip.playing && !gated} />
+          </View>
           <LinearGradient
             pointerEvents="none"
             colors={[`${scrim}00`, `${scrim}B3`, `${scrim}F0`]}
@@ -97,73 +237,159 @@ export function Player({ recipe }: { recipe: Recipe }) {
           {/* While the paywall is up, only the video and the way back stay. */}
           {gated ? null : (
             <>
-              <View className="absolute right-4 gap-4" style={{ bottom: insets.bottom + 292 }}>
-                <RailAction
-                  icon={Heart}
-                  label={liked ? 'Unlike' : 'Like'}
-                  count={recipe.likes + (liked ? 1 : 0)}
-                  on={liked}
-                  onPress={guard(() => me.toggle('liked', recipe.id))}
-                />
-                <RailAction
-                  icon={MessageCircle}
-                  label="Comments"
-                  count={comments.length}
-                  onPress={() => setSheet('comments')}
-                />
-                <RailAction
-                  icon={Bookmark}
-                  label={saved ? 'Unsave' : 'Save'}
-                  count={recipe.saves + (saved ? 1 : 0)}
-                  on={saved}
-                  onPress={guard(() => me.toggle('saved', recipe.id))}
-                />
-                {/* The share sheet; the link joins the message once recipe web pages exist. */}
-                <RailAction
-                  icon={Share2}
-                  label="Share"
-                  onPress={() =>
-                    Share.share({ message: `${recipe.title} by ${recipe.creator.name} on salt` })
-                  }
-                />
-              </View>
-
               <View
-                className="absolute inset-x-0 bottom-0 gap-3.5 px-5"
+                className="absolute inset-x-0 bottom-0 gap-3 px-5"
                 style={{ paddingBottom: insets.bottom + 16 }}>
-                <View className="gap-2 pr-16">
-                  <View className="flex-row items-center gap-2.5">
-                    <Pressable
-                      accessibilityRole="link"
-                      accessibilityLabel={`${recipe.creator.name}'s page`}
-                      onPress={() => router.push(`/creator/${recipe.creator.id}`)}
-                      className="shrink flex-row items-center gap-2.5">
-                      <Avatar name={recipe.creator.name} size="sm" />
-                      <Text variant="label" numberOfLines={1} className="shrink">
-                        {recipe.creator.name}
-                      </Text>
-                    </Pressable>
-                    {recipe.creator.id === ME.id ||
-                    me.subscriptions.includes(recipe.creator.id) ? null : (
+                {/* Spacing on video (design system 14): 12 between every block of this stack;
+                    4 inside the chapter line. The rail sits beside the title, chapter line and
+                    creator, its bottom level with the creator row. */}
+                <View className="flex-row items-end gap-3">
+                  <View className="flex-1 gap-3">
+                    {/* The full recipe (ingredients, every step) lives in cook mode. Locked
+                        until you subscribe. */}
+                    {/* 12 + 18: caps start at the top of their line, so the gap you see above
+                        the title matches the one below it (about 29). */}
+                    <View className="items-start" style={{ marginBottom: 18 }}>
                       <Button
                         size="sm"
-                        label={following ? 'Following' : 'Follow'}
-                        accessibilityState={{ selected: following }}
-                        variant={following ? 'primary' : 'secondary'}
-                        onPress={guard(() => me.toggle('following', recipe.creator.id))}
+                        label="Start cooking"
+                        icon={locked ? Lock : Play}
+                        onPress={preview ? undefined : locked ? subscribe : startCooking}
                       />
-                    )}
-                  </View>
-                  <Text variant="title">{recipe.title}</Text>
-                </View>
+                    </View>
+                    <Text variant="title">{recipe.title}</Text>
 
-                <View className="min-h-18" accessibilityLiveRegion="polite">
-                  <Text variant="caption" tone="muted" className="font-label">
-                    {part?.name}
-                  </Text>
-                  <Text variant="subheading" numberOfLines={2}>
-                    {recipe.chapters[current]?.text}
-                  </Text>
+                    {/* Tap the step to read it in full; tap again for two lines. A locked recipe
+                        without an intro has no words to show but what it is. */}
+                    {part ? null : (
+                      <Text variant="subheading" numberOfLines={2} className="min-h-16">
+                        {recipe.description}
+                      </Text>
+                    )}
+                    {part ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityHint={fullStep ? 'Shows less' : 'Shows the whole step'}
+                        accessibilityState={{ expanded: fullStep }}
+                        accessibilityLiveRegion="polite"
+                        onPress={() => {
+                          // The text and everything above it glide to the new height.
+                          LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                          setFullStep((f) => !f);
+                        }}
+                        className="min-h-16">
+                        {/* A new step swaps in like cook mode's: blur, fade and a slide. */}
+                        <Swap
+                          value={current}
+                          render={(i) => (
+                            <View className="gap-1">
+                              <Text variant="caption" tone="muted" className="font-label">
+                                {parts[i]?.name}
+                              </Text>
+                              <Text variant="subheading" numberOfLines={fullStep ? undefined : 2}>
+                                {recipe.chapters[i]?.text}
+                              </Text>
+                            </View>
+                          )}
+                        />
+                      </Pressable>
+                    ) : null}
+
+                    {/* The creator, bottom-aligned with the rail beside. */}
+                    <View className="flex-row items-center gap-2.5">
+                      <Pressable
+                        accessibilityRole="link"
+                        accessibilityLabel={`${recipe.creator.name}'s page`}
+                        disabled={preview}
+                        onPress={() => router.push(`/creator/${recipe.creator.id}`)}
+                        className="shrink flex-row items-center gap-2.5">
+                        <Avatar name={recipe.creator.name} size="sm" />
+                        <Text variant="label" numberOfLines={1} className="shrink">
+                          {recipe.creator.name}
+                        </Text>
+                      </Pressable>
+                      {recipe.creator.id === me.id ||
+                      me.subscriptions.includes(recipe.creator.id) ? null : (
+                        <Button
+                          size="sm"
+                          label={following ? 'Following' : 'Follow'}
+                          accessibilityState={{ selected: following }}
+                          variant={following ? 'primary' : 'secondary'}
+                          onPress={guard(() => follow(recipe.creator.id))}
+                        />
+                      )}
+                    </View>
+                  </View>
+                  <View className="gap-4" pointerEvents={preview ? 'none' : 'auto'}>
+                    <RailAction
+                      icon={Heart}
+                      label={liked ? 'Unlike' : 'Like'}
+                      count={recipe.likes + (liked ? 1 : 0)}
+                      on={liked}
+                      onTone="like"
+                      overlay={<HeartBurst fire={hearts} />}
+                      // Liking is felt through the burst; unliking is a plain tick.
+                      haptic={liked ? 'select' : null}
+                      onPress={guard(() => {
+                        if (!liked) setHearts((n) => n + 1);
+                        me.toggle('liked', recipe.id);
+                      })}
+                    />
+                    <RailAction
+                      icon={MessageCircle}
+                      label="Comments"
+                      count={comments.length}
+                      onPress={() => setSheet('comments')}
+                    />
+                    <RailAction
+                      icon={CalendarGlyph}
+                      label={
+                        locked
+                          ? 'Add to calendar (subscribers only)'
+                          : planned
+                            ? 'On your calendar'
+                            : 'Add to calendar'
+                      }
+                      on={planned}
+                      tone={locked ? 'subtle' : 'text'}
+                      haptic={null}
+                      onPress={guard(() =>
+                        haptic(addToCalendar(recipe) === 'locked' ? 'warning' : 'select'),
+                      )}
+                    />
+                    {/* The share sheet; the link joins the message once recipe web pages exist. */}
+                    <RailAction
+                      icon={Send}
+                      label="Share"
+                      onPress={() =>
+                        Share.share({
+                          message: `${recipe.title} by ${recipe.creator.name} on salt`,
+                        })
+                      }
+                    />
+                    {/* Your own recipe: edit or delete it. */}
+                    {mine ? (
+                      <Menu
+                        variant="rail"
+                        label="Recipe options"
+                        items={[
+                          {
+                            icon: Pencil,
+                            symbol: 'pencil',
+                            label: 'Edit details',
+                            onPress: () => setSheet('edit'),
+                          },
+                          {
+                            icon: Trash2,
+                            symbol: 'trash',
+                            label: 'Delete recipe',
+                            tone: 'danger',
+                            onPress: confirmDelete,
+                          },
+                        ]}
+                      />
+                    ) : null}
+                  </View>
                 </View>
 
                 <Pressable
@@ -172,77 +398,42 @@ export function Player({ recipe }: { recipe: Recipe }) {
                   onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
                   onPress={(e) => seek((e.nativeEvent.locationX / barWidth) * clip.duration)}>
                   <ChapterBar
-                    spans={parts.map((p) => p.end - p.start)}
+                    spans={part ? parts.map((p) => p.end - p.start) : [clip.duration]}
                     current={current}
                     progress={
-                      part ? (clip.time - part.start) / Math.max(0.1, part.end - part.start) : 0
+                      part
+                        ? (clip.time - part.start) / Math.max(0.1, part.end - part.start)
+                        : clip.time / clip.duration
                     }
                   />
                 </Pressable>
-
-                <View className="flex-row items-center">
-                  <View className="flex-1 items-start">
-                    <Button
-                      size="sm"
-                      label="Start cooking"
-                      icon={Play}
-                      onPress={locked ? subscribe : () => router.push(`/cook/${recipe.id}`)}
-                    />
-                  </View>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Recipe"
-                    onPress={locked ? subscribe : () => setSheet('recipe')}
-                    className="items-center gap-1.5 pt-1.5">
-                    <View className="h-1.25 w-9 rounded-full bg-text/40" />
-                    <Text variant="caption" tone="muted" className="font-label">
-                      Recipe
-                    </Text>
-                  </Pressable>
-                  <View className="flex-1" />
-                </View>
               </View>
             </>
           )}
 
           {gated ? (
             <Paywall
+              already={arrivedGated}
               creator={recipe.creator}
+              price={recipe.creator.price}
               onSubscribe={subscribe}
-              onReplay={() => {
-                clip.seek(0);
-                clip.toggle();
-              }}
+              onPage={() => router.push(`/creator/${recipe.creator.id}`)}
             />
           ) : null}
-
-          <View className="absolute left-5" style={{ top: insets.top + 8 }}>
-            <IconButton
-              icon={ArrowLeft}
-              label="Back"
-              variant="secondary"
-              iconSize={24}
-              className="shadow-on-media"
-              onPress={() => router.back()}
-            />
-          </View>
         </View>
       </OnVideo>
 
       {/* Sheets follow the app theme, so they sit outside OnVideo. */}
-      <RecipeSheet
-        recipe={recipe}
-        parts={parts}
-        current={current}
-        open={sheet === 'recipe'}
-        onClose={() => setSheet(null)}
-        onSeek={seek}
-      />
-      <CommentsSheet
-        recipeId={recipe.id}
-        open={sheet === 'comments'}
-        onClose={() => setSheet(null)}
-      />
+      {mine ? (
+        <EditRecipeSheet recipe={recipe} open={sheet === 'edit'} onClose={() => setSheet(null)} />
+      ) : null}
+      {preview ? null : (
+        <CommentsSheet
+          recipeId={recipe.id}
+          open={sheet === 'comments'}
+          onClose={() => setSheet(null)}
+        />
+      )}
     </>
   );
 }

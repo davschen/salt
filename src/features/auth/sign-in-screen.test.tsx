@@ -9,8 +9,6 @@ import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { SignInScreen } from './sign-in-screen';
 
-jest.mock('lucide-react-native', () => ({ X: () => null }));
-
 const routes = {
   index: () => null,
   'sign-in': SignInScreen,
@@ -62,6 +60,16 @@ describe('Sign in', () => {
     expect(button).toBeEnabled();
 
     await fireEvent.press(button);
+
+    // Second step: the emailed code.
+    expect(await screen.findByText('We sent a code to ada@example.com.')).toBeOnTheScreen();
+    const signIn = screen.getByRole('button', { name: 'Sign in' });
+    expect(signIn).toBeDisabled();
+    await fireEvent.press(signIn);
+    expect(await screen.findByText('Add the code from your email')).toBeOnTheScreen();
+
+    await fireEvent.changeText(screen.getByPlaceholderText('From your email'), '123456');
+    await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
 
     expect(screen).toHavePathname('/');
     expect(useMe.getState().signedIn).toBe(true);
@@ -140,6 +148,8 @@ describe('Sign in edge cases', () => {
     await fireEvent.changeText(emailField(), 'ada@example.com');
 
     await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    await fireEvent.changeText(await screen.findByPlaceholderText('From your email'), '123456');
+    await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
 
     expect(useMe.getState().name).toBe(longName.trim());
   });

@@ -1,48 +1,99 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-
+import type { SplitLine, Video } from '../../supabase/functions/_shared/split-stream';
+import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import {
-  addComment,
-  getComments,
-  getCooks,
-  getCreator,
-  getCreatorRecipes,
-  getFeed,
-  getRecipe,
-  getRecipes,
-  markCooked,
-  publishRecipe,
-  search,
-} from './recipes';
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 
-export const useFeed = () => useQuery({ queryKey: ['feed'], queryFn: getFeed });
+import { source } from './source';
+import type { Feed, Recipe } from './types';
+
+/** Lists carry whole recipes: put each in the cache, so opening one shows it at once. */
+function seed(client: QueryClient, recipes: Recipe[]) {
+  for (const r of recipes) client.setQueryData(['recipe', r.id], r);
+  return recipes;
+}
+
+export function useFeed() {
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: ['feed'],
+    queryFn: async () => {
+      const feed = await source.getFeed();
+      seed(client, [...feed.picks, ...feed.latest]);
+      return feed;
+    },
+  });
+}
 
 export const useRecipe = (id: string) =>
-  useQuery({ queryKey: ['recipe', id], queryFn: () => getRecipe(id) });
+  useQuery({ queryKey: ['recipe', id], queryFn: () => source.getRecipe(id) });
 
-export const useRecipes = (ids: string[]) =>
-  useQuery({ queryKey: ['recipes', ids], queryFn: () => getRecipes(ids) });
+/** A still for each step (by chapter position), for cook mode's Overview. */
+export const useStills = (id: string) =>
+  useQuery({ queryKey: ['stills', id], queryFn: () => source.getStills(id) });
+
+export function useRecipes(ids: string[]) {
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: ['recipes', ids],
+    queryFn: async () => seed(client, await source.getRecipes(ids)),
+    // When the list grows (a recipe added to the calendar), keep showing the rest meanwhile.
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Loads a creator's page ahead of time (when their video is on screen, say). */
+export function usePrefetchCreator() {
+  const client = useQueryClient();
+  return (id: string) => {
+    void client.prefetchQuery({ queryKey: ['creator', id], queryFn: () => source.getCreator(id) });
+    void client.prefetchQuery({
+      queryKey: ['creator-recipes', id],
+      queryFn: () => source.getCreatorRecipes(id),
+    });
+  };
+}
+
+/** Your own subscribers (creators only; loads when `enabled`). */
+export const useSubscribers = (enabled = true) =>
+  useQuery({ queryKey: ['subscribers'], queryFn: () => source.getSubscribers(), enabled });
 
 export const useCreator = (id: string) =>
-  useQuery({ queryKey: ['creator', id], queryFn: () => getCreator(id) });
-
-export const useCreatorRecipes = (creatorId: string) =>
   useQuery({
-    queryKey: ['creator-recipes', creatorId],
-    queryFn: () => getCreatorRecipes(creatorId),
+    queryKey: ['creator', id],
+    queryFn: () => source.getCreator(id),
+    enabled: Boolean(id),
   });
 
+export function useCreatorRecipes(creatorId: string) {
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: ['creator-recipes', creatorId],
+    queryFn: async () => seed(client, await source.getCreatorRecipes(creatorId)),
+    enabled: Boolean(creatorId),
+  });
+}
+
 export const useSearch = (query: string) =>
-  useQuery({ queryKey: ['search', query.trim()], queryFn: () => search(query) });
+  useQuery({ queryKey: ['search', query.trim()], queryFn: () => source.search(query) });
 
 export const useCooks = (recipeId: string | null) =>
   useQuery({
     queryKey: ['cooks', recipeId],
-    queryFn: () => getCooks(recipeId as string),
+    queryFn: () => source.getCooks(recipeId as string),
     enabled: recipeId !== null,
   });
 
 export const useComments = (recipeId: string) =>
-  useQuery({ queryKey: ['comments', recipeId], queryFn: () => getComments(recipeId) });
+  useQuery({
+    queryKey: ['comments', recipeId],
+    queryFn: () => source.getComments(recipeId),
+    enabled: Boolean(recipeId),
+  });
 
 /** Writes refresh every cached read: sample data is small, and it keeps counts honest. */
 function useWrite<T, R>(fn: (input: T) => Promise<R>) {
@@ -50,6 +101,44 @@ function useWrite<T, R>(fn: (input: T) => Promise<R>) {
   return useMutation({ mutationFn: fn, onSuccess: () => client.invalidateQueries() });
 }
 
-export const useAddComment = () => useWrite(addComment);
-export const useMarkCooked = () => useWrite(markCooked);
-export const usePublish = () => useWrite(publishRecipe);
+export const useAddComment = () => useWrite(source.addComment);
+export const useDeleteComment = () => useWrite(source.deleteComment);
+export const useMarkCooked = () => useWrite(source.markCooked);
+export const useUpdateRecipe = () => useWrite(source.updateRecipe);
+/** Deleting hides the recipe from every cached list at once; a failure brings it back. */
+export function useDeleteRecipe() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: source.deleteRecipe,
+    onMutate: async (id: string) => {
+      await client.cancelQueries();
+      const before = client.getQueriesData<unknown>({});
+      const drop = (list: Recipe[]) => list.filter((r) => r.id !== id);
+      client.setQueriesData<Feed>({ queryKey: ['feed'] }, (feed) =>
+        feed ? { picks: drop(feed.picks), latest: drop(feed.latest) } : feed,
+      );
+      for (const key of ['recipes', 'creator-recipes']) {
+        client.setQueriesData<Recipe[]>({ queryKey: [key] }, (list) => (list ? drop(list) : list));
+      }
+      return { before };
+    },
+    onError: (_e, _id, context) => {
+      for (const [key, data] of context?.before ?? []) client.setQueryData(key, data);
+    },
+    onSettled: () => client.invalidateQueries(),
+  });
+}
+
+/** Uploads a picked video in the background; see `uploadVideo` in remote.ts. */
+export const uploadVideo = source.uploadVideo;
+/** Deletes an upload that won't be published. */
+export const discardUpload = (id: string) => source.discardUpload(id);
+/** Reads a pasted recipe; its title, steps and ingredients come one line at a time. */
+export const readRecipe = (text: string, onLine: (line: RecipeLine) => void, signal: AbortSignal) =>
+  source.readRecipe(text, onLine, signal);
+/** Splits a new recipe's video into steps; see `splitVideo` in remote.ts. */
+export const splitVideo = (video: Video, onLine: (line: SplitLine) => void, signal: AbortSignal) =>
+  source.splitVideo(video, onLine, signal);
+export const hearSound = (sound: Uint8Array<ArrayBuffer>) => source.hearSound(sound);
+/** Each step's timing, read from what you wrote; nulls when it can't be. */
+export const readTiming = (title: string, texts: string[]) => source.readTiming(title, texts);

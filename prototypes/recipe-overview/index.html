@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Salt prototype: recipe overview</title>
+<meta name="claude:search" content="A clickable phone prototype of a recipe app's new-recipe flow. A picked cooking video stays on screen while you paste or skip a written recipe, steps land one by one, and you check, edit and publish everything from one overview page. Light and dark.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* salt's own tokens (src/ui/tokens.css). Explicit dark rules: the owner's viewer has no light-dark(). */
+:root{color-scheme:light;--bg:#F4ECE0;--bg-s:#E6DED3;--bg-x:#C4BCB3;--sf:#FBF6EE;--sf-s:#EDE8E1;--sc:#DDD6CC;--sc-s:#D0C9C0;--sc-x:#B0A9A1;--ac:#4A3426;--ac-s:#3F2C21;--tx:#1F1A17;--mu:#5A524C;--sb:#6B635C;--on-ac:#F4ECE0;--dg:#A1281E;--shadow:0 -8px 32px rgba(31,26,23,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sf:#241F1B;--sf-s:#2E2924;--sc:#332C26;--sc-s:#3C352E;--sc-x:#5D564E;--ac:#E9DFD1;--ac-s:#DDD2C4;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B;--dg:#F08A7E;--shadow:none}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sf:#241F1B;--sf-s:#2E2924;--sc:#332C26;--sc-s:#3C352E;--sc-x:#5D564E;--ac:#E9DFD1;--ac-s:#DDD2C4;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B;--dg:#F08A7E;--shadow:none}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{overflow:hidden;background:var(--bg-s);color:var(--tx);font:400 16px/22px Inter,system-ui,sans-serif;letter-spacing:-.48px;-webkit-font-smoothing:antialiased}
+p,h1,h2{margin:0}button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+textarea,input{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;margin:0;outline:0;resize:none;width:100%;border-radius:0}
+::placeholder{color:var(--sb);opacity:1}
+:focus-visible{outline:2px solid var(--sc-x);outline-offset:2px}textarea:focus-visible,input:focus-visible{outline:0}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.phone{position:relative;margin:0 auto;width:100%;max-width:430px;height:100dvh;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+@media (min-width:600px) and (min-height:900px){.phone{width:390px;height:844px;margin-top:calc(50vh - 422px);border-radius:44px;box-shadow:0 0 0 1px var(--bg-x)}}
+#scroll{flex:1;overflow-y:auto;overscroll-behavior:contain}
+/* The video: one element the whole way through */
+#hero{position:relative;overflow:hidden;background:#120E0B;margin:0 auto;transition:width .5s cubic-bezier(.2,.8,.2,1),height .5s cubic-bezier(.2,.8,.2,1),margin .5s cubic-bezier(.2,.8,.2,1),border-radius .5s}
+#hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.add #hero{height:40%;width:min(66%,300px);margin-top:calc(env(safe-area-inset-top) + 60px);border-radius:20px}
+.write #hero,.over #hero{height:36%;width:100%;margin-top:0;border-radius:0}
+.typing #hero{height:80px;width:64px;margin:calc(env(safe-area-inset-top) + 60px) auto 0 20px;border-radius:8px}
+#say{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;color:#F4ECE0;background:linear-gradient(transparent,rgba(18,14,11,.78));transition:opacity .3s}
+#say b{display:block;font-weight:600;font-size:14px;line-height:18px;letter-spacing:-.28px}
+#say i{display:block;font-style:normal;font-size:14px;line-height:19px;min-height:19px;opacity:.86;letter-spacing:-.28px}
+.typing #say,.over.quiet #say{opacity:0}
+#strip{display:flex;gap:1px;height:26px;margin-top:8px;overflow:hidden;border-radius:4px}
+#strip img{position:static;flex:1;width:0;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}#strip img.on{opacity:1}
+.write #strip,.over #strip{display:none}
+.rnd{width:36px;height:36px;border-radius:99px;display:grid;place-items:center;background:rgba(31,26,23,.66);color:#F4ECE0;position:relative}
+.rnd::after{content:"";position:absolute;inset:-5px}
+#topbar{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 60px);z-index:2;background:var(--bg);border-bottom:1px solid var(--bg-s);padding:calc(env(safe-area-inset-top) + 20px) 64px 0;text-align:center;font-weight:600;font-size:15px;line-height:20px;letter-spacing:-.3px;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar.on{opacity:1}#topbar.on~#x{background:var(--sc);color:var(--tx)}
+#side{display:none;position:absolute;left:100px;right:20px;top:calc(env(safe-area-inset-top) + 60px);height:80px;align-items:center;font-size:15px;line-height:20px;z-index:1}.typing #side{display:flex}
+#x{position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 12px);z-index:3}
+.btn{height:52px;padding:0 22px;border-radius:99px;font-weight:500;font-size:17px;letter-spacing:-.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;border:1px solid var(--sc-s);background:var(--sc);color:var(--tx)}
+.btn.p{background:var(--ac);border-color:var(--ac-s);color:var(--on-ac)}.btn.w{width:100%}.btn.s{height:40px;padding:0 16px;font-size:15px;letter-spacing:-.3px}
+.btn.off{background:var(--sc);border-color:var(--sc-s);color:var(--sb)}
+.bar{display:flex;gap:8px;padding:12px 20px calc(env(safe-area-inset-bottom) + 14px);border-top:1px solid var(--bg-s);background:var(--bg)}
+.bar .btn.p{flex:1}
+.pad{padding:20px}.h{font-weight:500;font-size:24px;line-height:30px;letter-spacing:-1px;text-wrap:balance}
+.l{font-weight:600;font-size:14px;line-height:18px;letter-spacing:-.28px}.c{font-size:13px;line-height:17px;letter-spacing:-.13px;color:var(--sb)}.mu{color:var(--mu)}
+.t{font-family:'Instrument Serif',Georgia,serif;font-size:44px;line-height:42px;letter-spacing:-1.3px;text-transform:uppercase;margin-left:-.045em}
+.div{height:1px;background:var(--bg-x)}.div.f{background:var(--bg-s)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.in{animation:in .35s cubic-bezier(.2,.8,.2,1)}
+.box{background:var(--sf);border:1px solid var(--sf-s);border-radius:20px;padding:14px 16px}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 20px;width:100%}
+.g{flex:1}
+</style>
+<div class="phone add" id="phone">
+  <div id="topbar" aria-hidden="true"></div>
+  <button class="rnd" id="x" data-a="jump" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <p id="side" class="mu">Salt is still watching your video. Take your time.</p>
+  <div id="scroll">
+    <div id="hero"><img id="pic" src="f18.jpg" alt="Your video, playing"><div id="say" aria-live="polite"><b></b><i></i><div id="strip" aria-hidden="true"></div></div></div>
+    <div id="body"></div>
+  </div>
+  <div id="foot"></div>
+  <div id="layer"></div>
+  <div id="toast" aria-live="polite"></div>
+</div>
+<style>
+/* Overview */
+.seg{display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s)}
+.seg button{height:34px;padding:0 14px;border-radius:99px;font-weight:500;font-size:15px;letter-spacing:-.3px;color:var(--mu)}
+.seg button[aria-pressed=true]{background:var(--sf);color:var(--tx)}
+.ib{width:36px;height:36px;border-radius:99px;display:grid;place-items:center;background:var(--sc);border:1px solid var(--sc-s);position:relative}.ib::after{content:"";position:absolute;inset:-4px}
+.ib.n{background:none;border-color:transparent;margin-right:-8px}.ib svg{width:18px;height:18px}
+.chk{height:32px;padding:0 12px;border-radius:99px;font-weight:600;font-size:13px;letter-spacing:-.26px;background:var(--ac);color:var(--on-ac);position:relative}.chk::after{content:"";position:absolute;inset:-7px 0}
+.step{padding:16px 20px 10px;display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:14px}
+.th{width:76px;height:96px;border-radius:8px;overflow:hidden;position:relative;background:var(--sc)}.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th span{position:absolute;right:5px;bottom:5px;width:24px;height:24px;border-radius:99px;background:rgba(31,26,23,.66);color:#F4ECE0;display:grid;place-items:center}.th svg{width:12px;height:12px;fill:currentColor;margin-left:1px}
+.sh{display:flex;align-items:center;min-height:28px;margin-top:-4px}
+.ing{grid-column:1/-1;padding-top:12px}
+.ir{display:flex;gap:12px;min-height:44px;align-items:center;width:100%;border-top:1px solid var(--bg-s)}
+.ir>span:first-child{width:96px;flex:none;color:var(--mu)}
+.guess{color:var(--sb)!important;text-decoration:underline dashed var(--sc-x) 1px;text-underline-offset:4px}
+.ie{display:flex;gap:8px;align-items:center;min-height:56px;margin:0 -12px;padding:0 6px 0 12px;background:var(--sc);border-radius:14px}
+.tm{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px 0 8px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);font-weight:600;font-size:13px;letter-spacing:-.26px;margin-top:8px}.tm svg{width:14px;height:14px}
+.sk{background:var(--sc);border-radius:6px;height:14px;animation:pulse 1.2s ease-in-out infinite alternate}@keyframes pulse{from{opacity:.5}}
+/* Sheets and toast */
+.scrim{position:absolute;inset:0;background:rgba(20,14,10,.42);z-index:8;animation:fade .2s}@keyframes fade{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;background:var(--bg);border-radius:28px 28px 0 0;box-shadow:var(--shadow);padding:10px 20px calc(env(safe-area-inset-bottom) + 20px);animation:up .3s cubic-bezier(.2,.8,.2,1);max-height:88%;overflow:auto}@keyframes up{from{transform:translateY(100%)}}
+.grab{width:36px;height:5px;border-radius:99px;background:var(--bg-x);margin:0 auto 14px}
+.sheet .stack{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.mi{display:flex;align-items:center;gap:12px;min-height:54px;width:calc(100% + 40px);margin:0 -20px;padding:0 20px;border-top:1px solid var(--bg-s)}
+#toast{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 68px);display:flex;justify-content:center;z-index:10;pointer-events:none}
+#toast div{pointer-events:auto;display:flex;gap:14px;align-items:center;background:var(--tx);color:var(--bg);border-radius:99px;padding:11px 18px;font-weight:500;font-size:15px;animation:in .25s}#toast button{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* One step, full screen, always dark */
+.full{position:absolute;inset:0;z-index:7;background:#120E0B;color:#F4ECE0;animation:fade .2s;display:flex;flex-direction:column;--sc:#332C26;--sc-s:#3C352E;--tx:#F4ECE0;--ac:#E9DFD1;--ac-s:#DDD2C4;--on-ac:#2A211B;--bg-x:#4A4641}
+.full .v{position:relative;flex:1;margin:calc(env(safe-area-inset-top) + 60px) 20px 0;border-radius:20px;overflow:hidden}.full .v img{width:100%;height:100%;object-fit:cover;position:absolute}
+.full .fx{position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 12px)}.full .fn{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 21px);text-align:center;pointer-events:none}
+.full .d{padding:16px 20px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:16px}
+.two{position:relative;height:76px;touch-action:none;user-select:none;-webkit-user-select:none}
+.two .p{position:absolute;bottom:0;height:52px;border-radius:8px;overflow:hidden;display:flex}.two .p img{height:100%;width:44px;object-fit:cover;flex:none}
+.two em{position:absolute;top:0;font-style:normal;font-weight:600;font-size:13px;letter-spacing:-.26px;color:#A39A90;white-space:nowrap}
+.two .gb{position:absolute;bottom:-6px;width:48px;height:64px;margin-left:-24px;display:grid;place-items:center;cursor:ew-resize}
+.two .gb::before{content:"";width:18px;height:64px;border-radius:9px;background:#F4ECE0;box-shadow:0 2px 12px rgba(0,0,0,.5)}.two .gb::after{content:"";position:absolute;width:6px;height:18px;border-left:2px solid #6B635C;border-right:2px solid #6B635C}
+.tc{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(31,26,23,.66);border-radius:99px;padding:5px 12px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+</style>
+<script>
+{
+const $=s=>document.querySelector(s),phone=$('#phone'),scroll=$('#scroll'),body=$('#body'),foot=$('#foot'),layer=$('#layer'),toastEl=$('#toast');
+const I={paste:'<path d="M15 2H9a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1Z"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/>',down:'<path d="m6 9 6 6 6-6"/>',up:'<path d="m18 15-6-6-6 6"/>',minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14M12 5v14"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',play:'<path d="m7 4 13 8-13 8Z"/>',timer:'<path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',check:'<path d="M20 6 9 17l-5-5"/>',mUp:'<path d="M12 19V5M5 12l7-7 7 7"/>',mDn:'<path d="M12 5v14M19 12l-7 7-7-7"/>',cut:'<path d="M12 3v18M4 8v8M20 8v8"/>',film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* The "video": stills two seconds apart. The finished dish opens it. */
+const ORDER=[18,19,20,...Array.from({length:21},(_,i)=>i)],END=48,frame=t=>`f${ORDER[Math.max(0,Math.min(23,Math.floor(t/2)))]}.jpg`;
+ORDER.forEach(i=>{new Image().src=`f${i}.jpg`});
+const N=(q,n,g)=>({q,n,g:!!g});
+const recipe=pasted=>[
+ {s:6,t:'Score and season the pork belly, roast until the skin puffs, then slice it thick.',tm:'Roast · 1 hr 15 min',i:[N('500 g','skin-on pork belly'),N('2 tsp','kosher salt',!pasted),N('1 tsp','smoked paprika',!pasted)]},
+ {s:16,t:'Brown the chorizo, add the chopped onion and pepper, cook down with vinegar and stock, then blend into a jam.',tm:'Simmer · 20 min',i:[N('100 g','chorizo'),N('1','onion'),N('1','red pepper'),N('60 ml','cider vinegar'),N('250 ml','chicken stock'),N('2 tbsp','brown sugar',!pasted)]},
+ {s:30,t:'Mash cheddar, mayonnaise and pimentos into a spread.',i:[N('150 g','sharp cheddar'),N('3 tbsp','mayonnaise',!pasted),N('2 tbsp','chopped pimentos')]},
+ {s:34,t:'Fry the eggs sunny side up.',i:[N('2','eggs'),N('1 tbsp','butter')]},
+ {s:36,t:'Split the biscuits, spread, stack the pork and egg, and press.',i:[N('2','buttermilk biscuits'),N('1 tbsp','butter')]}];
+const RAW=`Pork belly egg biscuit
+Serves 2
+
+500 g skin-on pork belly
+2 tsp kosher salt
+1 tsp smoked paprika
+100 g chorizo
+1 onion, 1 red pepper
+60 ml cider vinegar
+250 ml chicken stock
+2 tbsp brown sugar
+150 g sharp cheddar
+3 tbsp mayonnaise
+2 tbsp chopped pimentos
+2 eggs, 2 tbsp butter
+2 buttermilk biscuits
+
+1. Score and season the belly. Roast 1 hr 15 until the skin puffs. Slice thick.
+2. Brown chorizo, add onion and pepper, vinegar, stock and sugar. Simmer 20 min, blend.
+3. Mash cheddar, mayo and pimentos.
+4. Fry the eggs in butter.
+5. Butter and split the biscuits, spread, stack, press.`;
+let S,run=0,clock=0,range=[0,END];
+const fresh=()=>({screen:'add',raw:'',pasted:false,all:false,title:'Pork belly egg biscuit',desc:'Crackling pork belly, tomato and chorizo jam, pimento cheese and a runny egg.',serves:2,paid:true,list:false,edit:null,adding:null,steps:[],ready:0});
+const pic=$('#pic');let livePic=pic;
+setInterval(()=>{clock+=.7;if(clock>=range[1]||clock<range[0])clock=range[0];if(!held)livePic.src=frame(clock)},700);let held=false;
+const play=(a,b,el=pic)=>{range=[a,b];clock=a;livePic=el;held=false;el.src=frame(a)};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const say=(b,i='')=>{$('#say b').textContent=b;$('#say i').textContent=i};
+const mode=(...c)=>{phone.className='phone '+c.join(' ')};
+const guesses=()=>S.steps.reduce((n,s)=>n+s.i.filter(x=>x.g).length,0);
+
+/* ---------- 1. Paste or skip, with the video there ---------- */
+const QUOTES=['“Score the skin, go deep…”','“…salt it like you mean it…”','“Now brown off that chorizo…”','“Blend until it’s jammy…”','“Sunny side up, runny yolk…”'];
+async function add(){const me=++run;S=fresh();mode('add');play(0,END);scroll.scrollTop=0;drawAdd();
+ $('#strip').innerHTML=ORDER.map(i=>`<img src="f${i}.jpg" alt="">`).join('');
+ say('Listening to your video');await wait(1300);
+ (async()=>{for(let k=0;k<QUOTES.length&&me===run&&S.screen==='add';k++){say(k<3?'Listening to your video':'Watching for steps',QUOTES[k]);await wait(1150)}if(me===run&&S.screen==='add'){say('Salt has watched your video','Paste your recipe, or skip');S.ready=1}})();
+ const f=[...$('#strip').children];for(const el of f){if(me!==run||S.screen!=='add')return;el.classList.add('on');await wait(230)}}
+function drawAdd(){bar();
+ const typing=phone.classList.contains('typing');
+ body.innerHTML=S.raw&&!typing?`<div class="pad"><h1 class="h">Got it. Anything to fix?</h1><button class="box" data-a="type" style="width:100%;margin-top:14px"><p style="white-space:pre-wrap;color:var(--mu)">${esc(S.all?S.raw:S.raw.split('\n').slice(0,5).join('\n'))}</p></button><button class="l" data-a="all" style="padding:12px 0">${S.all?'Show less':'Show all'}</button></div>`
+ :typing?`<div class="pad"><textarea id="raw" aria-label="Your recipe" placeholder="Type or paste your recipe. Rough notes are fine." style="height:220px" class="box">${esc(S.raw)}</textarea></div>`
+ :`<div class="pad" style="text-align:center;padding-top:24px"><h1 class="h">Got the recipe written down?</h1><p class="mu" style="margin:8px auto 0;max-width:30ch">Paste it and your amounts will be exact. Notes or an Instagram caption work too.</p></div>`;
+ foot.innerHTML=typing?`<div class="bar"><button class="btn" data-a="untype">Back</button><button class="btn p" data-a="go">Continue</button></div>`
+ :S.raw?`<div class="bar"><button class="btn" data-a="clear">Clear</button><button class="btn p" data-a="go">Continue</button></div>`
+ :`<div class="bar" style="flex-direction:column;border:0"><button class="btn p w" data-a="paste" style="flex:none">${ic('paste')}Paste recipe</button><div style="display:flex;gap:8px"><button class="btn g" data-a="type">Type it</button><button class="btn g" data-a="skip">Skip</button></div></div>`}
+
+/* ---------- 2. Steps land, once, already right ---------- */
+async function write(pasted){const me=++run;S.pasted=pasted;S.screen='write';mode('write');scroll.scrollTop=0;play(0,END);
+ const all=recipe(pasted);S.steps=[];
+ body.innerHTML=head(true)+`<div id="steps">${all.map((s,i)=>`<div id="w${i}"><div class="div f"></div><div class="step"><div class="th"></div><div><div class="sh"></div><div class="sk"></div><div class="sk" style="margin-top:8px;width:70%"></div></div></div></div>`).join('')}</div>`;
+ foot.innerHTML=`<div class="bar"><button class="btn off" data-a="soon">Preview</button><button class="btn p off" data-a="soon">Publish</button></div>`;fit();
+ say(pasted?'Matching your recipe to the video':'Finding your steps');await wait(pasted?900:1300);if(me!==run)return;
+ for(let i=0;i<5;i++){const th=$(`#w${i} .th`);th.innerHTML=`<img class="in" src="${frame(all[i].s)}" alt="">`;await wait(110);if(me!==run)return}
+ for(let i=0;i<5;i++){say(`Writing step ${i+1} of 5`);S.steps.push(all[i]);await wait(560);if(me!==run)return;const w=$(`#w${i}`);w.innerHTML=stepHTML(all[i],i);w.firstElementChild.nextElementSibling.classList.add('in');fit();const c=$('#count');if(c)c.innerHTML=countHTML();navigator.vibrate?.(8)}
+ say('5 steps ready',pasted?'Amounts are from your recipe':'Check the amounts');await wait(700);if(me!==run)return;
+ over();await wait(2600);if(me===run)phone.classList.add('quiet')}
+
+/* ---------- 3. The overview ---------- */
+const merged=()=>{const m=new Map();S.steps.forEach((s,k)=>s.i.forEach(x=>{const [a,...u]=x.q.split(' '),key=x.n+'|'+u.join(' '),n=parseFloat(a),e=m.get(key);if(e&&!isNaN(n)){e.v+=n;e.at.push(k);e.g=e.g||x.g}else m.set(key,{v:isNaN(n)?x.q:n,u:u.join(' '),n:x.n,g:x.g,at:[k]})}));return[...m.values()]};
+const countHTML=()=>{const n=merged().length;return n?`${n} ingredient${n>1?'s':''}`:'Ingredients'};
+function head(busy){return `<div class="pad" style="padding-bottom:14px"><textarea id="title" class="t" rows="1" aria-label="Title" placeholder="Title">${esc(busy&&!S.pasted&&!S.steps.length?S.title:S.title)}</textarea><textarea id="desc" class="mu" rows="1" aria-label="Description" placeholder="Describe it in a sentence" style="margin-top:8px">${esc(S.desc)}</textarea></div>
+<div class="div"></div><div class="row"><span class="g">Serves</span><button class="ib" data-a="less" aria-label="Fewer servings">${ic('minus')}</button><b id="sv" style="width:24px;text-align:center;font-weight:500">${S.serves}</b><button class="ib" data-a="moreS" aria-label="More servings">${ic('plus')}</button></div>
+<div class="div"></div><div class="row"><span class="g">Who can cook it</span><div class="seg"><button data-a="free" aria-pressed="${!S.paid}">Everyone</button><button data-a="paid" aria-pressed="${S.paid}">Subscribers</button></div></div>
+<div class="div"></div><div id="ings">${ingsHTML()}</div>`}
+function ingsHTML(){const g=S.screen==='over'?guesses():0;
+ return `<div class="row"><button class="g" data-a="list" aria-expanded="${S.list}" style="display:flex;align-items:center;gap:6px;min-height:40px"><span id="count">${countHTML()}</span>${ic(S.list?'up':'down')}</button>${g?`<button class="chk" data-a="check">${g} to check</button>`:''}</div>`
+ +(S.list?`<div style="padding:0 20px 10px">${merged().map(x=>`<button class="ir" data-a="goto" data-k="${x.at[0]}"><span class="${x.g?'guess':''}">${x.g?'About ':''}${esc(x.v)}${x.u?' '+esc(x.u):''}</span><span class="g">${esc(x.n)}</span><span class="c">${x.at.length>1?'Steps':'Step'} ${x.at.map(a=>a+1).join(', ')}</span></button>`).join('')}</div>`:'')
+ +(S.screen==='over'&&!S.pasted?`<div style="padding:0 20px 16px"><div class="box" style="display:flex;align-items:center;gap:12px;padding-right:12px"><p class="g" style="font-size:15px;line-height:20px">Have it written down? Get exact amounts.</p><button class="btn s" data-a="paste2">Paste recipe</button></div></div>`:'')}
+function stepHTML(s,k){return `<div class="div${k?' f':''}"></div><section class="step" data-step="${k}"><button class="th" data-a="open" data-k="${k}" aria-label="Watch step ${k+1}"><img src="${frame(s.s)}" alt=""><span>${ic('play')}</span></button><div><div class="sh"><p class="l mu g">Step ${k+1}</p><button class="ib n" data-a="menu" data-k="${k}" aria-label="More for step ${k+1}">${ic('more')}</button></div><textarea class="st" data-k="${k}" rows="1" aria-label="Step ${k+1}" placeholder="What happens in this step?">${esc(s.t)}</textarea>${s.tm?`<button class="tm" data-a="time">${ic('timer')}${s.tm}</button>`:''}</div>
+<div class="ing">${s.i.map((x,j)=>S.edit&&S.edit[0]===k&&S.edit[1]===j?`<div class="ie"><input id="ie" aria-label="Ingredient" value="${esc((x.q?x.q+' ':'')+x.n)}"><button class="btn s p" data-a="ok">Looks right</button></div>`:`<button class="ir" data-a="edit" data-k="${k}" data-j="${j}"><span class="${x.g?'guess':''}">${x.g?'About ':''}${esc(x.q)}</span><span class="g">${esc(x.n)}</span></button>`).join('')}
+${S.adding===k?`<div class="ie"><input id="ia" aria-label="New ingredient" placeholder="2 tbsp butter"><button class="btn s p" data-a="addok">Add</button></div>`:`<button class="ir mu" data-a="addi" data-k="${k}" style="gap:6px"><svg viewBox="0 0 24 24" style="width:16px;height:16px" aria-hidden="true">${I.plus}</svg>Add ingredient</button>`}</div></section>`}
+function over(){S.screen='over';mode('over',phone.classList.contains('quiet')?'quiet':'');draw()}
+function draw(){const y=scroll.scrollTop;body.innerHTML=head()+S.steps.map((s,k)=>`<div>${stepHTML(s,k)}</div>`).join('')+`<div class="div"></div><p class="c" style="padding:16px 20px 28px">Prototype. Stills by Chef’s Roll, CC BY 3.0. Words and amounts are samples.</p>`;
+ foot.innerHTML=`<div class="bar"><button class="btn" data-a="preview">Preview</button><button class="btn p" data-a="publish">Publish</button></div>`;fit();scroll.scrollTop=y;bar()}
+const bar=()=>{const t=$('#topbar');t.textContent=S.title;t.classList.toggle('on',S.screen==='over'&&scroll.scrollTop>$('#hero').offsetHeight-60)};
+scroll.addEventListener('scroll',bar,{passive:true});
+const fit=()=>document.querySelectorAll('#body textarea:not(#raw)').forEach(e=>{e.style.height='0';e.style.height=e.scrollHeight+'px'});
+const show=(el,top=150)=>{if(el)scroll.scrollTo({top:scroll.scrollTop+el.getBoundingClientRect().top-phone.getBoundingClientRect().top-top,behavior:'smooth'})};
+function startEdit(k,j){S.edit=[k,j];S.adding=null;draw();const e=$('#ie');show(e,220);if(e&&matchMedia('(pointer:fine)').matches)e.focus({preventScroll:true})}
+function nextGuess(){for(let k=0;k<S.steps.length;k++){const j=S.steps[k].i.findIndex(x=>x.g);if(j>=0)return startEdit(k,j)}S.edit=null;draw();toast('All amounts checked')}
+const parse=v=>{const m=v.trim().match(/^((?:about )?[\d.½¼¾⅓⅔\/]+(?:\s*(?:g|kg|ml|l|tsp|tbsp|cups?|oz|lb)\b)?)\s*(.*)$/i);return m?N(m[1].replace(/^about /i,''),m[2]):N('',v.trim())};
+let tt;function toast(m,undo){clearTimeout(tt);toastEl.innerHTML=`<div>${m}${undo?'<button data-a="undo">Undo</button>':''}</div>`;toast.undo=undo;tt=setTimeout(()=>{toastEl.innerHTML=''},undo?5000:2200)}
+const clone=()=>JSON.parse(JSON.stringify(S.steps));
+function change(fn,msg){const was=clone();fn();S.edit=S.adding=null;draw();toast(msg,()=>{S.steps=was;draw()})}
+
+/* ---------- 4. One step: watch it, adjust it, split it ---------- */
+const hush=()=>{toastEl.innerHTML=''};
+let F;
+function openStep(k,how='watch'){hush();F={k,how,t:S.steps[k].s};drawStep()}
+const endOf=k=>S.steps[k+1]?.s??END,prev=k=>k?{n:`Step ${k}`,s:S.steps[k-1].s}:{n:'Intro',s:0};
+function drawStep(){const{k,how}=F,s=S.steps[k];
+ layer.innerHTML=`<div class="full"><div class="v"><img id="fp" alt="Step ${k+1}, playing"><span class="tc" id="tc" hidden></span></div><button class="rnd fx" data-a="closeStep" aria-label="Close">${ic('x')}</button><p class="fn l">${how==='split'?'Split step '+(k+1):how==='adjust'?'When does step '+(k+1)+' start?':'Step '+(k+1)}</p><div class="d">${how==='watch'?`<p class="h" style="font-size:20px;line-height:26px">${esc(s.t)||'No words yet'}</p><button class="btn w" data-a="adjust">Adjust when step starts</button>`:`<div class="two" id="two"></div><div style="display:flex;gap:8px"><button class="btn" data-a="watch">Cancel</button><button class="btn p g" data-a="${how==='split'?'doSplit':'doAdjust'}">${how==='split'?'Split here':'Done'}</button></div>`}</div></div>`;
+ play(s.s,endOf(k),$('#fp'));if(how!=='watch')strip()}
+function strip(){const{k,how}=F,two=$('#two'),W=two.clientWidth,sp=how==='split',a=sp?S.steps[k].s:prev(k).s,b=endOf(k);if(sp&&F.t<=a)F.t=(a+b)/2;
+ const X=t=>(t-a)/(b-a)*W;two.innerHTML=`<em id="e1"></em><em id="e2"></em><div class="p" id="p1"></div><div class="p" id="p2"></div><div class="gb" role="slider" tabindex="0" aria-label="Where step ${sp?k+2:k+1} starts" aria-valuemin="${a}" aria-valuemax="${b}"></div>`;
+ const n=Math.ceil(W/44)+1,imgs=from=>Array.from({length:n},(_,i)=>`<img src="${frame(a+(from+i*44+22)/W*(b-a))}" alt="">`).join('');
+ const p1=$('#p1'),p2=$('#p2'),gb=two.querySelector('.gb'),tc=$('#tc');p1.innerHTML=imgs(0);p2.innerHTML=`<div style="display:flex;height:100%;flex:none" id="in2">${imgs(0)}</div>`;p1.style.left=0;
+ const put=()=>{const x=X(F.t);p1.style.width=Math.max(4,x-2)+'px';p2.style.left=x+2+'px';p2.style.width=Math.max(4,W-x-2)+'px';$('#in2').style.transform=`translateX(${-x-2}px)`;gb.style.left=x+'px';const e1=$('#e1'),e2=$('#e2');e1.textContent=sp?`Step ${k+1}`:prev(k).n;e2.textContent=sp?'New step':`Step ${k+1}`;e2.style.left=Math.min(x+2,W-62)+'px';e1.style.opacity=x<52?0:1;tc.textContent=`0:${String(Math.floor(F.t)).padStart(2,'0')}.${Math.floor(F.t%1*10)}`;gb.setAttribute('aria-valuenow',F.t.toFixed(1))};put();
+ const set=t=>{F.t=Math.max(a+1,Math.min(b-1,t));put()};
+ gb.onpointerdown=e=>{gb.setPointerCapture(e.pointerId);held=true;tc.hidden=false;const x0=e.clientX,t0=F.t;gb.onpointermove=m=>{set(t0+(m.clientX-x0)/W*(b-a));$('#fp').src=frame(F.t)};gb.onpointerup=gb.onpointercancel=()=>{gb.onpointermove=null;tc.hidden=true;play(F.t,b,$('#fp'))}};
+ gb.onkeydown=e=>{const d={ArrowLeft:-.5,ArrowRight:.5}[e.key];if(d){set(F.t+d);play(F.t,b,$('#fp'))}};play(F.t,b,$('#fp'))}
+const closeLayer=()=>{layer.innerHTML='';play(0,END)};
+const sheet=h=>{hush();layer.innerHTML=`<div class="scrim" data-a="shut"></div><div class="sheet" role="dialog"><div class="grab"></div>${h}</div>`};
+
+/* ---------- Taps ---------- */
+const A={
+ jump(){sheet(`<h2 class="h">Look around</h2><p class="mu" style="margin-top:4px">Only in this prototype.</p><div style="margin-top:14px"><button class="mi" data-a="j0">Start again</button><button class="mi" data-a="j1">Finished, after Skip (4 guesses)</button><button class="mi" data-a="j2">Finished, after pasting</button></div>`)},
+ j0(){closeLayer();add()},j1(){jump(false)},j2(){jump(true)},shut:closeLayer,
+ paste(){S.raw=RAW;S.all=false;drawAdd()},paste2(){sheet(`<h2 class="h">Use your written steps too?</h2><p class="mu" style="margin-top:8px">Your amounts go in either way.</p><div class="stack"><button class="btn p w" data-a="amounts">Just the ingredients</button><button class="btn w" data-a="steps2">Use my steps too</button></div>`)},
+ steps2(){const was=clone();A.amounts();toast('Your steps are in',()=>{S.steps=was;S.pasted=false;draw()})},
+ amounts(){const was=clone();closeLayer();S.pasted=true;S.edit=null;const x=recipe(true);S.steps.forEach((s,k)=>{s.i.forEach(g=>{if(g.g){g.g=false}})});draw();toast('Amounts match your recipe',()=>{S.steps=was;S.pasted=false;draw()})},
+ type(){phone.classList.add('typing');drawAdd();$('#raw').focus()},untype(){S.raw=$('#raw').value;phone.classList.remove('typing');drawAdd()},clear(){S.raw='';drawAdd()},all(){S.all=!S.all;drawAdd()},
+ go(){const r=$('#raw');if(r)S.raw=r.value;write(!!S.raw.trim())},skip(){write(false)},soon(){toast('Almost done')},
+ less(){S.serves=Math.max(1,S.serves-1);$('#sv').textContent=S.serves},moreS(){S.serves++;$('#sv').textContent=S.serves},
+ free(){S.paid=false;seg()},paid(){S.paid=true;seg()},
+ list(){S.list=!S.list;$('#ings').innerHTML=ingsHTML()},check(){nextGuess()},goto(b){show($(`[data-step="${b.dataset.k}"]`),70)},
+ edit(b){startEdit(+b.dataset.k,+b.dataset.j);$('#ie').focus({preventScroll:true})},ok(){const[k,j]=S.edit,was=S.steps[k].i[j],v=$('#ie').value;const wasG=was.g;if(v.trim())S.steps[k].i[j]=parse(v);else S.steps[k].i.splice(j,1);S.edit=null;if(wasG&&guesses())nextGuess();else if(wasG){draw();toast('All amounts checked')}else draw()},
+ addi(b){S.adding=+b.dataset.k;S.edit=null;draw();$('#ia').focus({preventScroll:true})},addok(){const v=$('#ia').value.trim();if(v)S.steps[S.adding].i.push(parse(v));S.adding=v?S.adding:null;draw();$('#ia')?.focus({preventScroll:true})},
+ time(){toast('Opens the timer settings')},
+ open(b){openStep(+b.dataset.k)},adjust(){F.how='adjust';drawStep()},watch(){if(F.from==='menu')return closeLayer();F.how='watch';F.t=S.steps[F.k].s;drawStep()},closeStep(){closeLayer()},
+ doAdjust(){const{k,t}=F;S.steps[k].s=t;draw();F.how='watch';drawStep();toast(`Step ${k+1} now starts at 0:${String(Math.floor(t)).padStart(2,'0')}`)},
+ menu(b){const k=+b.dataset.k;F={k};sheet(`<h2 class="h">Step ${k+1}</h2><div style="margin-top:14px">${k?`<button class="mi" data-a="mup">${ic('mUp')}Merge with step ${k}</button>`:`<button class="mi" data-a="mint">${ic('film')}Make this part of the intro</button>`}${k<S.steps.length-1?`<button class="mi" data-a="mdn">${ic('mDn')}Merge with step ${k+2}</button>`:''}<button class="mi" data-a="split">${ic('cut')}Split this step</button></div>`)},
+ mup(){join(F.k-1)},mdn(){join(F.k)},mint(){const k=F.k;closeLayer();change(()=>{S.steps.splice(k,1)},'Now part of the intro')},
+ split(){F.how='split';F.t=0;F.from='menu';drawStep()},doSplit(){const{k,t}=F;closeLayer();change(()=>{S.steps.splice(k+1,0,{s:t,t:'',i:[]})},'Split in two');const e=$(`textarea.st[data-k="${k+1}"]`);show(e,200);e.focus({preventScroll:true})},
+ undo(){toast.undo?.();toastEl.innerHTML=''},
+ preview(){hush();layer.innerHTML=`<div class="full"><div class="v" style="margin:0;border-radius:0"><img id="fp" alt="Your recipe, playing"><div style="position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(rgba(18,14,11,.7),transparent)"></div><div style="position:absolute;left:0;right:0;bottom:0;padding:120px 20px calc(env(safe-area-inset-bottom) + 24px);background:linear-gradient(transparent,rgba(18,14,11,.85))"><button class="btn" style="background:#E9DFD1;border-color:#DDD2C4;color:#2A211B;margin-bottom:16px" data-a="fan">Start cooking</button><p class="t" style="font-size:36px;line-height:34px">${esc(S.title)}</p><p style="margin-top:8px;opacity:.86">${esc(S.desc)}</p></div></div><button class="rnd fx" data-a="closeStep" aria-label="Close preview">${ic('x')}</button><p class="fn l">What fans see</p></div>`;play(0,END,$('#fp'))},fan(){toast('Opens cook mode')},
+ publish(){const g=guesses();if(!g)return A.live();sheet(`<h2 class="h">${g===1?'1 amount is a guess':`${g} amounts are guesses`}. Check ${g===1?'it':'them'}?</h2><p class="mu" style="margin-top:8px">${S.paid?'Subscribers pay for exact amounts.':'You didn’t say these in the video.'}</p><div class="stack"><button class="btn p w" data-a="ck">Check ${g===1?'it':'them'}</button><button class="btn w" data-a="live">Use ${g===1?'it':'them'}</button><button class="btn w" data-a="live">Publish without amounts</button></div>`)},
+ ck(){closeLayer();nextGuess()},live(){closeLayer();toast('Published. That’s the end of the prototype.')}};
+const seg=()=>document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.a==='paid')===S.paid));
+const join=k=>{closeLayer();change(()=>{const[a,b]=[S.steps[k],S.steps[k+1]];a.t=[a.t,b.t].filter(Boolean).join(' ');a.i=[...a.i,...b.i];a.tm=a.tm||b.tm;S.steps.splice(k+1,1)},`Merged into step ${k+1}`)};
+function jump(p){run++;closeLayer();S=fresh();S.pasted=p;S.steps=recipe(p);mode('over','quiet');scroll.scrollTop=0;S.screen='over';draw()}
+phone.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a]?.(b)});
+phone.addEventListener('input',e=>{const t=e.target;if(t.id==='title')S.title=t.value;if(t.id==='desc')S.desc=t.value;if(t.matches('.st'))S.steps[t.dataset.k].t=t.value;if(t.matches('textarea:not(#raw)'))fit()});
+phone.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ie'){e.preventDefault();A.ok()}if(e.key==='Enter'&&e.target.id==='ia'){e.preventDefault();A.addok()}if(e.key==='Escape'&&layer.innerHTML)closeLayer()});
+const start=()=>({'#skipped':()=>jump(false),'#pasted':()=>jump(true)}[location.hash]||add)();addEventListener('hashchange',start);document.fonts?.ready.then(()=>S?.screen==='over'&&fit());start();
+}
+</script>
+</body>
+</html>

@@ -27,7 +27,9 @@ export async function check(
   info: TestInfo,
   name: string,
   errors: string[],
-  { background = true } = {},
+  // allowUnnamed: buttons drawn by the navigation library's web header (the native search
+  // field's web stand-in has no label); the app itself never has unnamed buttons.
+  { background = true, allowUnnamed = 0 } = {},
 ) {
   expect(errors, 'page errors').toEqual([]);
   const overflow = await page.evaluate(
@@ -36,10 +38,12 @@ export async function check(
   expect(overflow, 'horizontal overflow (px)').toBeLessThanOrEqual(0);
 
   const buttons = await page.getByRole('button').all();
+  let unnamed = 0;
   for (const button of buttons) {
     if (!(await button.isVisible())) continue;
     const box = await button.boundingBox();
     const label = (await button.getAttribute('aria-label')) ?? (await button.innerText()).trim();
+    if (label === '' && unnamed++ < allowUnnamed) continue;
     expect(label, 'button without a name').not.toBe('');
     if (box && box.width > 0) {
       expect(Math.min(box.width, box.height), `tap target "${label}"`).toBeGreaterThanOrEqual(30);

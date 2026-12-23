@@ -1,179 +1,356 @@
+import * as ImagePicker from 'expo-image-picker';
+import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
-import { Plus } from 'lucide-react-native';
-import { Pressable, ScrollView, View } from 'react-native';
+import {
+  Check,
+  Contrast,
+  Heart,
+  Import,
+  Mail,
+  Moon,
+  Plus,
+  Sun,
+  Users,
+  Wallet,
+} from 'lucide-react-native';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ME, useCreatorRecipes, useMe } from '@/data';
+import {
+  errorText,
+  logEvent,
+  today,
+  useCreator,
+  useCreatorRecipes,
+  useMe,
+  usePendingUpload,
+  type Recipe,
+} from '@/data';
+import { goToGallery } from '@/lib/tab-motion';
 import { useAppearance } from '@/lib/appearance';
-import { TAB_BAR_CLEARANCE } from '@/lib/layout';
-import { Avatar, Button, ConfirmButton, Divider, Text } from '@/ui';
+import { useTabBarClearance } from '@/lib/layout';
+import { deleteDraftsOf, draftScreen, useDrafts } from '@/lib/drafts';
+import { foundingUntil } from '@/lib/pricing';
+import {
+  Avatar,
+  Badge,
+  Button,
+  ConfirmButton,
+  Divider,
+  haptic,
+  Icon,
+  OnVideo,
+  ProgressBar,
+  Text,
+  Thumb,
+  useTileWidth,
+} from '@/ui';
 
-import { SubscriptionRow } from './subscription-row';
+import { DraftTile } from './draft-tile';
+import { EditProfileSheet } from './edit-profile-sheet';
+import { earningsThisMonth } from './earnings';
+import { ProfileMenu } from './profile-menu';
+import { RowDivider, Section, SettingsRow } from './settings-row';
 
-const APPEARANCE_OPTIONS = [
-  ['system', 'System'],
-  ['light', 'Light'],
-  ['dark', 'Dark'],
+const APPEARANCE = [
+  ['system', 'System', Contrast],
+  ['light', 'Light', Sun],
+  ['dark', 'Dark', Moon],
 ] as const;
 
-/** The Profile tab: your recipes, earnings, subscriptions, appearance and sign out. */
+/**
+ * The Profile tab, the same for everyone: who you are and your numbers, your recipes, your
+ * account (subscriptions, earnings), appearance, then Sign out and Delete account.
+ */
+/** The ⋯ badge's 48 box, placed so its centre is on the 96 photo's edge at 45°: 48 + 48·cos 45° − 24. */
+const BADGE_AT = Math.round(48 + 48 * Math.SQRT1_2 - 24);
+
 export function ProfileScreen() {
   const router = useRouter();
+  const tile = useTileWidth(3);
   const insets = useSafeAreaInsets();
+  const clearance = useTabBarClearance();
   const signedIn = useMe((m) => m.signedIn);
   const name = useMe((m) => m.name);
-  const payoutsReady = useMe((m) => m.payoutsReady);
+  const myId = useMe((m) => m.id);
   const subscriptions = useMe((m) => m.subscriptions);
-  const setPayoutsReady = useMe((m) => m.setPayoutsReady);
   const signOut = useMe((m) => m.signOut);
-  const { data: recipes = [] } = useCreatorRecipes(ME.id);
+  const deleteAccount = useMe((m) => m.deleteAccount);
+  const setPhoto = useMe((m) => m.setPhoto);
+  const { data: recipes = [] } = useCreatorRecipes(myId);
+  const { data: mine } = useCreator(myId);
+  // Kept on this phone, ahead of what you've published.
+  const saved = useDrafts((s) => s.drafts);
+  const drafts = saved.filter((d) => d.owner === myId);
+  const filled = recipes.length + drafts.length > 0;
+  const founding = foundingUntil(mine, today());
+  const payoutsReady = useMe((m) => m.payoutsReady);
   const [appearance, setAppearance] = useAppearance();
+  const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  if (!signedIn) {
+    return (
+      <View className="flex-1 gap-3 bg-background px-5" style={{ paddingTop: insets.top + 24 }}>
+        <Text variant="title">Profile</Text>
+        <Text tone="muted">Sign in to post recipes, follow creators and plan your meals.</Text>
+        <Button label="Sign in" className="self-start" onPress={() => router.push('/sign-in')} />
+      </View>
+    );
+  }
+
+  const earned = `$${Math.round(earningsThisMonth(mine))}`;
+  // A square crop from the photo library, uploaded as your picture.
+  const pickPhoto = async () => {
+    const picked = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+    const asset = picked.canceled ? null : picked.assets[0];
+    if (!asset) return;
+    try {
+      await setPhoto(asset.uri, asset.mimeType ?? 'image/jpeg');
+      haptic('success');
+    } catch (e) {
+      logEvent('error', 'profile', `photo upload failed: ${errorText(e)}`);
+      Alert.alert('Couldn’t upload your picture', 'Check your connection and try again.');
+    }
+  };
+  const joined = mine?.joined
+    ? new Date(mine.joined).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+    : null;
 
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentContainerStyle={{
-        paddingTop: insets.top + 16,
-        paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
-      }}>
-      {signedIn ? (
-        <>
-          <View className="gap-3 px-5 py-5">
-            <Avatar name={name} size="xl" />
-            <Text variant="title">{name}</Text>
-          </View>
-          <Divider />
-
-          <View className="gap-3 px-5 py-5">
-            <Text variant="label" tone="muted">
-              My recipes
-            </Text>
-            {recipes.length === 0 ? (
-              <>
-                <Text tone="muted">Nothing posted yet.</Text>
-                <Button
-                  label="New recipe"
-                  size="sm"
-                  icon={Plus}
-                  className="self-start"
-                  onPress={() => router.push('/create')}
-                />
-              </>
-            ) : (
-              recipes.map((recipe) => (
-                <Pressable
-                  key={recipe.id}
-                  accessibilityRole="button"
-                  onPress={() => router.push(`/recipe/${recipe.id}`)}
-                  className="gap-1">
-                  <Text variant="body-strong" numberOfLines={1}>
-                    {recipe.title}
-                  </Text>
-                  <Text variant="caption" tone="subtle">
-                    {`${recipe.likes} likes · ${recipe.cookCount} cooked it · ${
-                      recipe.access === 'paid' ? 'Paid' : 'Free'
-                    }`}
-                  </Text>
-                </Pressable>
-              ))
-            )}
-          </View>
-          <Divider />
-
-          {recipes.some((r) => r.access === 'paid') ? (
-            <>
-              <View className="gap-3 px-5 py-5">
-                <Text variant="label" tone="muted">
-                  Earnings
-                </Text>
-                <View className="flex-row">
-                  <View className="flex-1">
-                    <Text variant="caption" tone="subtle">
-                      Subscribers
-                    </Text>
-                    <Text variant="heading">{ME.subscribers}</Text>
-                  </View>
-                  <View className="flex-1">
-                    <Text variant="caption" tone="subtle">
-                      This month
-                    </Text>
-                    <Text variant="heading">{`$${(ME.subscribers * ME.price * 0.9).toFixed(2)}`}</Text>
-                  </View>
-                </View>
-                <Text tone="muted">You keep 90% of what subscribers pay, minus card fees.</Text>
-                {payoutsReady ? (
-                  <Text variant="caption" tone="subtle">
-                    Payouts are set up.
-                  </Text>
-                ) : (
-                  <Button
-                    label="Set up payouts"
-                    size="sm"
-                    variant="secondary"
-                    className="self-start"
-                    onPress={setPayoutsReady}
-                  />
-                )}
-              </View>
-              <Divider />
-            </>
-          ) : null}
-
-          <View className="gap-3 px-5 py-5">
-            <Text variant="label" tone="muted">
-              Subscriptions
-            </Text>
-            {subscriptions.length === 0 ? (
-              <Text tone="muted">{"You don't subscribe to anyone yet."}</Text>
-            ) : (
-              subscriptions.map((id, i) => (
-                <View key={id}>
-                  {i > 0 ? <Divider strength="subtle" /> : null}
-                  <SubscriptionRow creatorId={id} />
-                </View>
-              ))
-            )}
-          </View>
-          <Divider />
-
-          <View className="gap-3 px-5 py-5">
-            <Text variant="label" tone="muted">
-              Appearance
-            </Text>
-            <View className="flex-row gap-2" accessibilityRole="radiogroup">
-              {APPEARANCE_OPTIONS.map(([value, label]) => (
-                <Button
-                  key={value}
-                  label={label}
-                  size="sm"
-                  variant={appearance === value ? 'primary' : 'secondary'}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: appearance === value }}
-                  onPress={() => setAppearance(value)}
-                />
-              ))}
+    <>
+      <ScrollView
+        className="flex-1 bg-background"
+        contentContainerStyle={{
+          // The name stays where it was when the ⋯ sat on its own row above it.
+          paddingTop: insets.top + 24,
+          paddingBottom: insets.bottom + clearance,
+        }}>
+        {/* Centred, like a creator's page: 20 between groups, 8 within. */}
+        <View className="items-center gap-5 px-5 pb-5">
+          {/* The ⋯ (the system's own button) sits on the photo's edge like a badge: its centre
+              on the circle at the bottom right (45°). */}
+          <View>
+            <Avatar name={name} size="xl" photo={mine?.photo} />
+            <View
+              className="absolute items-center justify-center"
+              style={{ left: BADGE_AT, top: BADGE_AT, width: 48, height: 48 }}>
+              <ProfileMenu
+                onPhoto={() => void pickPhoto()}
+                onEdit={() => setEditing(true)}
+                onShare={() =>
+                  void Share.share({
+                    message: `${name} on salt: ${Linking.createURL(`creator/${myId}`)}`,
+                  })
+                }
+              />
             </View>
           </View>
-          <Divider />
-
-          <View className="gap-3 px-5 py-5">
-            <ConfirmButton
-              label="Sign out"
-              confirmLabel="Tap again to sign out"
-              size="sm"
-              variant="secondary"
-              className="self-start"
-              onConfirm={signOut}
-            />
+          <View className="items-center gap-2 self-stretch">
+            <Text variant="title" numberOfLines={2} className="text-center">
+              {name}
+            </Text>
+            {joined || founding ? (
+              <View className="flex-row flex-wrap items-center justify-center gap-2">
+                {joined ? <Text tone="subtle">On salt since {joined}</Text> : null}
+                {founding ? <Badge label="Founding · 0% fee" /> : null}
+              </View>
+            ) : null}
+            {mine?.bio ? (
+              <Text tone="muted" className="text-center">
+                {mine.bio}
+              </Text>
+            ) : null}
           </View>
-        </>
-      ) : (
-        <View className="gap-3 px-5 pt-6">
-          <Text variant="title">Profile</Text>
-          <Text tone="muted">Sign in to post recipes, follow creators and keep your saves.</Text>
-          <Button label="Sign in" className="self-start" onPress={() => router.push('/sign-in')} />
+          <View className="flex-row self-stretch">
+            <Stat value={String(recipes.length)} label="Recipes" />
+            <Stat value={String(mine?.subscribers ?? 0)} label="Subscribers" divided />
+            <Stat value={earned} label="This month" divided />
+          </View>
         </View>
-      )}
-    </ScrollView>
+        <Divider />
+
+        <View className="flex-row items-baseline justify-between px-5 pt-5 pb-3">
+          <Text variant="label">Your recipes</Text>
+          <Text variant="caption" tone="subtle">
+            {recipes.length} {recipes.length === 1 ? 'recipe' : 'recipes'}
+            {drafts.length ? ` · ${drafts.length} ${drafts.length === 1 ? 'draft' : 'drafts'}` : ''}
+          </Text>
+        </View>
+        {/* With no recipes yet, + runs full width (inside the page margins), as tall as a tile. */}
+        <View className={`flex-row flex-wrap gap-0.5 ${filled ? '' : 'px-5'}`}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="New recipe"
+            onPress={() => goToGallery(router)}
+            style={filled ? { width: tile } : { flex: 1 }}>
+            <View
+              // Darker than the page in light mode; the lifted surface in dark (already reads well).
+              className={`w-full items-center justify-center border border-secondary-subtle bg-secondary dark:border-surface-subtle dark:bg-surface ${filled ? '' : 'rounded-md'}`}
+              style={{ height: Math.round(tile * 1.25) }}>
+              <Icon icon={Plus} size={28} tone="muted" />
+            </View>
+          </Pressable>
+          {drafts.map((d) => (
+            <DraftTile key={d.id} draft={d} onPress={() => router.push(draftScreen(d))} />
+          ))}
+          {recipes.map((recipe) => (
+            <RecipeTile
+              key={recipe.id}
+              recipe={recipe}
+              onPress={() => router.push(`/recipe/${recipe.id}`)}
+            />
+          ))}
+        </View>
+
+        <Section title="Account">
+          <SettingsRow
+            icon={Heart}
+            label="Subscriptions"
+            value={subscriptions.length ? String(subscriptions.length) : undefined}
+            onPress={() => router.push('/subscriptions')}
+          />
+          <RowDivider />
+          <SettingsRow
+            icon={Wallet}
+            label="Earnings and payouts"
+            value={earned}
+            onPress={() => router.push('/earnings')}
+          />
+          {recipes.length ? (
+            <>
+              <RowDivider />
+              <SettingsRow
+                icon={Users}
+                label="Your subscribers"
+                value={String(mine?.subscribers ?? 0)}
+                onPress={() => router.push('/subscribers')}
+              />
+            </>
+          ) : null}
+          {payoutsReady ? (
+            <>
+              <RowDivider />
+              <SettingsRow
+                icon={Import}
+                label="Import paying fans"
+                onPress={() => router.push('/import')}
+              />
+            </>
+          ) : null}
+          <RowDivider />
+          <SettingsRow icon={Mail} label="Emails" onPress={() => router.push('/emails')} />
+        </Section>
+
+        <Section title="Appearance">
+          <View accessibilityRole="radiogroup">
+            {APPEARANCE.map(([value, label, icon], i) => (
+              <View key={value}>
+                {i > 0 ? <RowDivider /> : null}
+                <SettingsRow
+                  icon={icon}
+                  label={label}
+                  role="radio"
+                  checked={appearance === value}
+                  trailing={
+                    <View className={appearance === value ? '' : 'opacity-0'}>
+                      <Icon icon={Check} size={20} />
+                    </View>
+                  }
+                  onPress={() => setAppearance(value)}
+                />
+              </View>
+            ))}
+          </View>
+        </Section>
+
+        <View className="gap-2.5 px-5 pt-9">
+          <ConfirmButton
+            label="Sign out"
+            confirmLabel="Tap again to sign out"
+            size="lg"
+            variant="secondary"
+            onConfirm={() => void signOut()}
+          />
+          <ConfirmButton
+            label="Delete account"
+            confirmLabel="Tap again to delete for good"
+            size="lg"
+            variant="danger"
+            loading={deleting}
+            onConfirm={() => {
+              setDeleting(true);
+              setDeleteError('');
+              deleteAccount()
+                .then(() => deleteDraftsOf(myId))
+                .catch(() => setDeleteError("Couldn't delete your account. Try again."))
+                .finally(() => setDeleting(false));
+            }}
+          />
+          {deleteError ? (
+            <Text variant="label" tone="danger">
+              {deleteError}
+            </Text>
+          ) : (
+            <Text variant="caption" tone="subtle">
+              Deleting ends your subscriptions and removes your recipes. It can&apos;t be undone.
+            </Text>
+          )}
+        </View>
+      </ScrollView>
+      <EditProfileSheet open={editing} onClose={() => setEditing(false)} bio={mine?.bio ?? ''} />
+    </>
+  );
+}
+
+function Stat({ value, label, divided }: { value: string; label: string; divided?: boolean }) {
+  return (
+    <View
+      className={`flex-1 items-center gap-1 py-1 ${divided ? 'border-l border-background-subtle' : ''}`}>
+      <Text variant="stat">{value}</Text>
+      <Text variant="caption" tone="subtle">
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+function RecipeTile({ recipe, onPress }: { recipe: Recipe; onPress: () => void }) {
+  const tile = useTileWidth(3);
+  // Still uploading: faded, with its progress along the bottom; it opens once the video is in.
+  const upload = usePendingUpload(recipe.id);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={
+        upload ? `${recipe.title}, ${upload.failed ? 'upload failed' : 'uploading'}` : recipe.title
+      }
+      onPress={upload ? undefined : onPress}
+      style={{ width: tile }}>
+      {upload ? (
+        <View className="absolute inset-x-1.5 bottom-1.5 z-10">
+          <ProgressBar fraction={upload.progress} label={`Uploading ${recipe.title}`} />
+        </View>
+      ) : null}
+      <View
+        className={`aspect-[4/5] w-full justify-end overflow-hidden bg-secondary ${upload ? 'opacity-50' : ''}`}>
+        <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
+        <OnVideo>
+          <Text
+            variant="label"
+            numberOfLines={2}
+            className="absolute right-1.5 bottom-1.5 left-1.5">
+            {recipe.title}
+          </Text>
+        </OnVideo>
+      </View>
+    </Pressable>
   );
 }

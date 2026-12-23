@@ -1,20 +1,13 @@
 /// <reference types="jest" />
 
-import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 
 import { useMe } from '@/data';
 import { SAMPLE_COMMENTS, SAMPLE_RECIPES } from '@/data/sample';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
-import { renderRoutes, resetMe } from '../../../test/render';
-import { RecipeScreen } from './recipe-screen';
-
-jest.mock('lucide-react-native', () => {
-  const React = require('react');
-  const { View } = require('react-native');
-  const Icon = (props: object) => React.createElement(View, props);
-  return new Proxy({}, { get: () => Icon });
-});
+import { renderLoaded, renderRoutes, resetMe } from '../../../test/render';
+import { RecipeFeed } from './recipe-feed';
 
 const reanimated = require('react-native-reanimated') as { useReducedMotion: () => boolean };
 reanimated.useReducedMotion = () => false;
@@ -34,7 +27,7 @@ beforeEach(() => {
 });
 
 const routes = {
-  'recipe/[id]': RecipeScreen,
+  'recipe/[id]': RecipeFeed,
   'subscribe/[id]': () => null,
   'cook/[id]': () => null,
   'sign-in': () => null,
@@ -45,23 +38,34 @@ const subscribeTo = (...ids: string[]) => act(() => useMe.setState({ subscriptio
 describe('Recipe functionality', () => {
   it('shows the title, creator, follow button and chapter line of a free recipe', async () => {
     await renderRoutes(routes, '/recipe/r-gnocchi');
-    expect(await screen.findByText('Brown butter gnocchi')).toBeOnTheScreen();
+    expect(await screen.findByText('Pork belly egg biscuit')).toBeOnTheScreen();
     expect(screen.getByText('Theo cooks')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Follow' })).toBeOnTheScreen();
     expect(screen.getByText('Intro')).toBeOnTheScreen();
     expect(
-      screen.getByText('Crisp the gnocchi in a dry pan, then toss in brown butter and sage.'),
+      screen.getByText(
+        'Roast pork belly until it crackles, then stack it on a biscuit with jam, cheese and an egg.',
+      ),
     ).toBeOnTheScreen();
   });
 
-  it('shows the like, comments and save rail with counts and toggles them', async () => {
+  it('goes a chapter on from the right third and back from the left third', async () => {
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    const video = await screen.findByRole('button', { name: 'Play or pause' });
+    // The test screen is a 393-wide phone.
+    await fireEvent.press(video, { nativeEvent: { locationX: 380 } });
+    expect(await screen.findByText('Step 1')).toBeOnTheScreen();
+    await fireEvent.press(video, { nativeEvent: { locationX: 10 } });
+    expect(await screen.findByText('Intro')).toBeOnTheScreen();
+  });
+
+  it('shows the like, comments and calendar rail and toggles them', async () => {
     await renderRoutes(routes, '/recipe/r-gnocchi');
     const like = await screen.findByRole('button', { name: 'Like' });
     expect(within(like).getByText('9')).toBeOnTheScreen();
     const comments = screen.getByRole('button', { name: 'Comments' });
     expect(within(comments).getByText('0')).toBeOnTheScreen();
-    const save = screen.getByRole('button', { name: 'Save' });
-    expect(within(save).getByText('3')).toBeOnTheScreen();
+    const add = screen.getByRole('button', { name: 'Add to calendar' });
 
     await fireEvent.press(like);
     expect(screen.getByRole('button', { name: 'Unlike' })).toBeSelected();
@@ -69,58 +73,18 @@ describe('Recipe functionality', () => {
       within(screen.getByRole('button', { name: 'Unlike' })).getByText('10'),
     ).toBeOnTheScreen();
 
-    await fireEvent.press(save);
-    expect(screen.getByRole('button', { name: 'Unsave' })).toBeSelected();
-    expect(within(screen.getByRole('button', { name: 'Unsave' })).getByText('4')).toBeOnTheScreen();
-  });
-
-  it('shows ingredients and steps in the recipe sheet', async () => {
-    await renderRoutes(routes, '/recipe/r-gnocchi');
-    await screen.findByText('Brown butter gnocchi');
-    await fireEvent.press(screen.getByRole('button', { name: 'Recipe' }));
-    expect(await screen.findByText('Ingredients')).toBeOnTheScreen();
-    expect(screen.getByText('Steps')).toBeOnTheScreen();
-    expect(screen.getByText('gnocchi')).toBeOnTheScreen();
-    expect(screen.getByText('butter')).toBeOnTheScreen();
-    expect(
-      screen.getByText('Fry the gnocchi in a hot pan until golden on two sides.'),
-    ).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Play Step 1' })).toBeOnTheScreen();
-  });
-
-  it('scales ingredient amounts when servings change', async () => {
-    await subscribeTo('c-maria');
-    await renderRoutes(routes, '/recipe/r-chicken');
-    await screen.findByText('Crispy garlic chicken');
-    await fireEvent.press(screen.getByRole('button', { name: 'Recipe' }));
-    await screen.findByText('Ingredients');
-    expect(screen.getByText('4')).toBeOnTheScreen();
-    const more = screen.getByRole('button', { name: 'More servings' });
-    for (let i = 0; i < 4; i += 1) await fireEvent.press(more);
-    expect(screen.getByText('8')).toBeOnTheScreen();
-    expect(screen.getByText('3 tsp')).toBeOnTheScreen();
-  });
-
-  it('stops at one serving and disables fewer servings', async () => {
-    await subscribeTo('c-maria');
-    await renderRoutes(routes, '/recipe/r-chicken');
-    await screen.findByText('Crispy garlic chicken');
-    await fireEvent.press(screen.getByRole('button', { name: 'Recipe' }));
-    await screen.findByText('Ingredients');
-    const fewer = screen.getByRole('button', { name: 'Fewer servings' });
-    for (let i = 0; i < 3; i += 1) await fireEvent.press(fewer);
-    expect(screen.getByText('1')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Fewer servings' })).toBeDisabled();
+    await fireEvent.press(add);
+    expect(screen.getByRole('button', { name: 'On your calendar' })).toBeSelected();
   });
 
   it('lists comments and posts a new one', async () => {
     await subscribeTo('c-maria');
     await renderRoutes(routes, '/recipe/r-chicken');
-    await screen.findByText('Crispy garlic chicken');
+    await screen.findByText('Crispy fried chicken cutlet');
     await fireEvent.press(screen.getByRole('button', { name: 'Comments' }));
     expect(await screen.findByText('3 comments')).toBeOnTheScreen();
     expect(
-      screen.getByText('Made this twice this week. The cold pan trick is everything.'),
+      screen.getByText('Made this twice this week. The three-hour marinade is everything.'),
     ).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Post' })).toBeDisabled();
 
@@ -133,29 +97,47 @@ describe('Recipe functionality', () => {
   it('opens sign in when a signed-out person taps like', async () => {
     await act(() => useMe.setState({ signedIn: false }));
     await renderRoutes(routes, '/recipe/r-gnocchi');
-    await screen.findByText('Brown butter gnocchi');
+    await screen.findByText('Pork belly egg biscuit');
     await fireEvent.press(screen.getByRole('button', { name: 'Like' }));
     expect(screen).toHavePathname('/sign-in');
   });
 
   it('asks a non-subscriber to subscribe from Start cooking on a paid recipe', async () => {
     await renderRoutes(routes, '/recipe/r-chicken');
-    await screen.findByText('Crispy garlic chicken');
+    await screen.findByText('Crispy fried chicken cutlet');
     await fireEvent.press(screen.getByRole('button', { name: 'Start cooking' }));
     expect(screen).toHavePathname('/subscribe/c-maria');
   });
 
-  it('asks a non-subscriber to subscribe from the Recipe button on a paid recipe', async () => {
+  it('shows what a locked recipe without an intro is, and none of its steps', async () => {
+    const recipe = SAMPLE_RECIPES.find((r) => r.id === 'r-chicken')!;
+    // As the server answers: no chapters, since the first is a paid step.
+    jest.replaceProperty(recipe, 'intro', false);
+    jest.replaceProperty(recipe, 'chapters', []);
     await renderRoutes(routes, '/recipe/r-chicken');
-    await screen.findByText('Crispy garlic chicken');
-    await fireEvent.press(screen.getByRole('button', { name: 'Recipe' }));
-    expect(screen).toHavePathname('/subscribe/c-maria');
+    await screen.findByText('Crispy fried chicken cutlet');
+    expect(screen.getByText(recipe.description)).toBeOnTheScreen();
+    expect(screen.queryByText(/^Step/)).toBeNull();
+    expectAccessiblePressables();
+    jest.restoreAllMocks();
+  });
+
+  it('plays the first 10 seconds of a paid recipe, past the intro, then asks to subscribe', async () => {
+    jest.useFakeTimers();
+    await renderLoaded(routes, '/recipe/r-chicken', ['r-chicken']);
+    const play = (ms: number) => act(async () => void (await jest.advanceTimersByTimeAsync(ms)));
+    // The intro ends at 4 seconds; the preview doesn't.
+    await play(8000);
+    expect(screen.queryByText('Subscribe for more')).toBeNull();
+    await play(3000);
+    expect(screen.getByText('Subscribe for more')).toBeOnTheScreen();
+    jest.useRealTimers();
   });
 
   it('opens cook mode for a subscriber and hides follow', async () => {
     await subscribeTo('c-maria');
     await renderRoutes(routes, '/recipe/r-chicken');
-    await screen.findByText('Crispy garlic chicken');
+    await screen.findByText('Crispy fried chicken cutlet');
     expect(screen.queryByRole('button', { name: 'Follow' })).not.toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Start cooking' }));
     expect(screen).toHavePathname('/cook/r-chicken');
@@ -168,25 +150,14 @@ describe('Recipe accessibility', () => {
     const like = await screen.findByRole('button', { name: 'Like' });
     expect(like).not.toBeSelected();
     expect(screen.getByRole('button', { name: 'Comments' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Save' })).not.toBeSelected();
+    expect(screen.getByRole('button', { name: 'Add to calendar' })).not.toBeSelected();
     await fireEvent.press(like);
     expect(screen.getByRole('button', { name: 'Unlike' })).toBeSelected();
   });
 
-  it('reports fewer servings disabled at one serving', async () => {
-    await subscribeTo('c-maria');
-    await renderRoutes(routes, '/recipe/r-chicken');
-    await screen.findByText('Crispy garlic chicken');
-    await fireEvent.press(screen.getByRole('button', { name: 'Recipe' }));
-    await screen.findByText('Ingredients');
-    const fewer = screen.getByRole('button', { name: 'Fewer servings' });
-    for (let i = 0; i < 3; i += 1) await fireEvent.press(fewer);
-    expect(screen.getByRole('button', { name: 'Fewer servings' })).toBeDisabled();
-  });
-
   it('reports the empty comment post button disabled', async () => {
     await renderRoutes(routes, '/recipe/r-gnocchi');
-    await screen.findByText('Brown butter gnocchi');
+    await screen.findByText('Pork belly egg biscuit');
     await fireEvent.press(screen.getByRole('button', { name: 'Comments' }));
     await screen.findByText('No comments yet. Say something nice.');
     expect(screen.getByRole('button', { name: 'Post' })).toBeDisabled();
@@ -194,34 +165,26 @@ describe('Recipe accessibility', () => {
 
   it('labels every pressable on a free recipe player', async () => {
     await renderRoutes(routes, '/recipe/r-gnocchi');
-    await screen.findByText('Brown butter gnocchi');
+    await screen.findByText('Pork belly egg biscuit');
     expectAccessiblePressables();
   });
 
   it('labels every pressable on a paid recipe player', async () => {
     await renderRoutes(routes, '/recipe/r-chicken');
-    await screen.findByText('Crispy garlic chicken');
+    await screen.findByText('Crispy fried chicken cutlet');
     expectAccessiblePressables();
   });
 
   it('labels every pressable when signed out', async () => {
     await act(() => useMe.setState({ signedIn: false }));
     await renderRoutes(routes, '/recipe/r-gnocchi');
-    await screen.findByText('Brown butter gnocchi');
-    expectAccessiblePressables();
-  });
-
-  it('labels every pressable in the recipe sheet', async () => {
-    await renderRoutes(routes, '/recipe/r-gnocchi');
-    await screen.findByText('Brown butter gnocchi');
-    await fireEvent.press(screen.getByRole('button', { name: 'Recipe' }));
-    await screen.findByText('Ingredients');
+    await screen.findByText('Pork belly egg biscuit');
     expectAccessiblePressables();
   });
 
   it('labels every pressable in the comments sheet', async () => {
     await renderRoutes(routes, '/recipe/r-gnocchi');
-    await screen.findByText('Brown butter gnocchi');
+    await screen.findByText('Pork belly egg biscuit');
     await fireEvent.press(screen.getByRole('button', { name: 'Comments' }));
     await screen.findByText('No comments yet. Say something nice.');
     expectAccessiblePressables();
@@ -253,7 +216,6 @@ describe('Recipe edge cases', () => {
       id: 'r-zero',
       title: 'Zero recipe',
       likes: 0,
-      saves: 0,
       access: 'free',
     });
     await renderRoutes(routes, '/recipe/r-zero');
@@ -262,7 +224,6 @@ describe('Recipe edge cases', () => {
     expect(
       within(screen.getByRole('button', { name: 'Comments' })).getByText('0'),
     ).toBeOnTheScreen();
-    expect(within(screen.getByRole('button', { name: 'Save' })).getByText('0')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Comments' }));
     expect(await screen.findByText('No comments yet. Say something nice.')).toBeOnTheScreen();
     expect(screen.getByText('Comments')).toBeOnTheScreen();
@@ -271,17 +232,124 @@ describe('Recipe edge cases', () => {
   it('says one comment for a single comment', async () => {
     await subscribeTo('c-kenji');
     await renderRoutes(routes, '/recipe/r-salmon');
-    await screen.findByText('Miso glazed salmon');
+    await screen.findByText('Salt onigiri');
     await fireEvent.press(screen.getByRole('button', { name: 'Comments' }));
     expect(await screen.findByText('1 comment')).toBeOnTheScreen();
-    expect(screen.getByText('Used maple instead of honey. Great.')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Salting the wrap instead of the rice changed my lunches.'),
+    ).toBeOnTheScreen();
   });
 
   it('says how many comments there are when there are several', async () => {
     await subscribeTo('c-maria');
     await renderRoutes(routes, '/recipe/r-chicken');
-    await screen.findByText('Crispy garlic chicken');
+    await screen.findByText('Crispy fried chicken cutlet');
     await fireEvent.press(screen.getByRole('button', { name: 'Comments' }));
     expect(await screen.findByText('3 comments')).toBeOnTheScreen();
+  });
+});
+
+describe('Recipe in the player', () => {
+  it('keeps the full recipe out of the player (it lives in cook mode)', async () => {
+    await renderRoutes(routes, '/recipe/r-cake');
+    await screen.findByText('Tandoor lavash');
+    expect(screen.queryByRole('button', { name: 'Recipe' })).toBeNull();
+  });
+});
+
+describe('Deleting your comment', () => {
+  it('offers ⋯ only on your own comments and deletes after you confirm', async () => {
+    const { Alert } = require('react-native') as typeof import('react-native');
+    const alert = jest.spyOn(Alert, 'alert');
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    await screen.findByText('Pork belly egg biscuit');
+    await fireEvent.press(screen.getByRole('button', { name: 'Comments' }));
+    await screen.findByText('No comments yet. Say something nice.');
+    await fireEvent.changeText(screen.getByPlaceholderText('Add a comment'), 'So good');
+    await fireEvent.press(screen.getByRole('button', { name: 'Post' }));
+    expect(await screen.findByText('So good')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Comment options' }));
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Delete comment' }));
+    const buttons = alert.mock.calls[0][2] as { text: string; onPress?: () => void }[];
+    await act(async () => buttons.find((b) => b.text === 'Delete')?.onPress?.());
+    await waitFor(() => expect(screen.queryByText('So good')).toBeNull());
+    alert.mockRestore();
+  });
+
+  it('shows no ⋯ on other people’s comments', async () => {
+    await act(() => useMe.setState({ subscriptions: ['c-maria'] }));
+    await renderRoutes(routes, '/recipe/r-chicken');
+    await screen.findByText('Crispy fried chicken cutlet');
+    await fireEvent.press(screen.getByRole('button', { name: 'Comments' }));
+    await screen.findByText('3 comments');
+    expect(screen.queryByRole('button', { name: 'Comment options' })).toBeNull();
+  });
+});
+
+describe('Step text', () => {
+  it('toggles between two lines and the whole step on tap', async () => {
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    await screen.findByText('Pork belly egg biscuit');
+    const text = screen.getByText(
+      'Roast pork belly until it crackles, then stack it on a biscuit with jam, cheese and an egg.',
+    );
+    expect(text.props.numberOfLines).toBe(2);
+    await fireEvent.press(text);
+    expect(text.props.numberOfLines).toBeUndefined();
+    await fireEvent.press(text);
+    expect(text.props.numberOfLines).toBe(2);
+  });
+});
+
+describe('Your own recipe', () => {
+  const asTheo = () => act(() => useMe.setState({ id: 'c-theo' }));
+
+  it('shows the options button only to the recipe’s creator', async () => {
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    await screen.findByText('Pork belly egg biscuit');
+    expect(screen.queryByRole('button', { name: 'Recipe options' })).toBeNull();
+  });
+
+  it('edits the title and description', async () => {
+    await asTheo();
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    await screen.findByText('Pork belly egg biscuit');
+    await fireEvent.press(screen.getByRole('button', { name: 'Recipe options' }));
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Edit details' }));
+    await fireEvent.changeText(screen.getByLabelText('Title'), 'Breakfast biscuit');
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Save' }).at(-1)!);
+    expect(await screen.findByText('Breakfast biscuit')).toBeOnTheScreen();
+    expect(SAMPLE_RECIPES.find((r) => r.id === 'r-gnocchi')?.title).toBe('Breakfast biscuit');
+  });
+
+  it('won’t save an empty title', async () => {
+    await asTheo();
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    await screen.findByText('Pork belly egg biscuit');
+    await fireEvent.press(screen.getByRole('button', { name: 'Recipe options' }));
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Edit details' }));
+    await fireEvent.changeText(screen.getByLabelText('Title'), '  ');
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Save' }).at(-1)!);
+    expect(screen.getByText('Add a title first')).toBeOnTheScreen();
+  });
+
+  it('deletes the recipe after you confirm', async () => {
+    const { Alert } = require('react-native') as typeof import('react-native');
+    const alert = jest.spyOn(Alert, 'alert');
+    await asTheo();
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    await screen.findByText('Pork belly egg biscuit');
+    await fireEvent.press(screen.getByRole('button', { name: 'Recipe options' }));
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Delete recipe' }));
+    expect(alert).toHaveBeenCalledWith(
+      'Delete this recipe?',
+      expect.any(String),
+      expect.any(Array),
+    );
+    const buttons = alert.mock.calls[0][2] as { text: string; onPress?: () => void }[];
+    await act(async () => buttons.find((b) => b.text === 'Delete')?.onPress?.());
+    await waitFor(() => expect(SAMPLE_RECIPES.some((r) => r.id === 'r-gnocchi')).toBe(false));
+    alert.mockRestore();
   });
 });

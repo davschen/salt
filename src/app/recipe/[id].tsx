@@ -1,1 +1,1 @@
-export { RecipeScreen as default } from '@/features/recipe';
+export { RecipeFeed as default } from '@/features/recipe';

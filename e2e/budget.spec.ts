@@ -7,7 +7,13 @@ import { gzipSync } from 'node:zlib';
 
 const ROOT = process.cwd();
 const MAX_BUNDLE_BYTES = 1.1 * 1024 * 1024;
-const MAX_DEPENDENCIES = 40;
+// 43 since 2026-12-19: the swipeable tab pager needs react-native-tab-view and its pager view.
+// 44 since 2026-12-20: expo-haptics, for the feel of each kind of tap.
+// 43 again: expo-device was unused.
+// 45 since 2026-12-22: expo-audio and expo-notifications, for cook timers.
+// 46: expo-image-manipulator, to get a video's frames off the phone for the splitter.
+// 47: expo-clipboard, for "Paste recipe" (owner's approved prototype, 2026-12-23).
+const MAX_DEPENDENCIES = 47;
 
 test('web bundle stays within the gzipped size budget', () => {
   const web = join(ROOT, 'dist', '_expo', 'static', 'js', 'web');

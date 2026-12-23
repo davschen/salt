@@ -1,127 +1,77 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import {
-  Animated,
-  Easing,
-  KeyboardAvoidingView,
-  Modal,
-  PanResponder,
-  Platform,
-  Pressable,
-  ScrollView,
-  View,
-  useWindowDimensions,
-} from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { BottomSheet, RNHostView } from '@expo/ui';
+import type { ReactNode } from 'react';
+import { useEffect, useState } from 'react';
+import { Keyboard, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
+import { TallSheetBody } from './sheet-body';
+import { SheetGrabber } from './sheet-grabber';
+
 /**
- * Bottom sheet (design system registry): a real layer on the surface fill (with its subtle border) with a 28 top
- * radius, the overlay shadow, a grab handle and a 42% scrim. Sized to its content, at most 80%
- * of the screen, scrolling inside. Close by tapping the scrim or the handle, or dragging down.
- * Lifts above the keyboard; with Reduce Motion on, it appears without sliding.
+ * Bottom sheet (design system registry): the platform's own sheet (SwiftUI on iOS, Material on
+ * Android) on the surface fill, with swipe-down and tap-outside to close. The grabber is ours
+ * (the system's can't be moved): 36 by 5, 10 from the top edge, then 16 to the content.
+ * `size="fit"` (default) sizes the sheet to its content; `size="tall"` opens at half height, can
+ * be dragged to full, and scrolls its content (long lists: comments, ingredients and steps).
  */
 export type SheetProps = {
   open: boolean;
-  /** Called when the person asks to close; the parent then sets `open` to false. */
+  /** Called when the person closes it (swipe, tap outside, back); the parent sets `open` false. */
   onClose: () => void;
   /** Spoken name of the sheet. */
   label: string;
+  size?: 'fit' | 'tall';
   children: ReactNode;
 };
 
-const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
-
-export function Sheet({ open, onClose, label, children }: SheetProps) {
-  const { height } = useWindowDimensions();
+export function Sheet({ open, onClose, label, size = 'fit', children }: SheetProps) {
   const insets = useSafeAreaInsets();
-  const shadow = useCSSVariable('--shadow-overlay') as string | undefined;
-  const [mounted, setMounted] = useState(open);
-  const [progress] = useState(() => new Animated.Value(0));
-  const [drag] = useState(() => new Animated.Value(0));
-  // Mount as soon as it opens (state adjusted during render, not in an effect).
-  if (open && !mounted) setMounted(true);
-
-  const still = useReducedMotion();
-
-  useEffect(() => {
-    if (open) {
-      drag.setValue(0);
-      Animated.timing(progress, {
-        toValue: 1,
-        duration: still ? 0 : 320,
-        easing: EASE,
-        useNativeDriver: true,
-      }).start();
-    } else if (mounted) {
-      Animated.timing(progress, {
-        toValue: 0,
-        duration: still ? 0 : 240,
-        easing: EASE,
-        useNativeDriver: true,
-      }).start(() => setMounted(false));
-    }
-  }, [open, mounted, progress, drag, still]);
-
-  const [pan] = useState(() =>
-    PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
-      onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
-      onPanResponderRelease: (_, g) => {
-        if (g.dy > 80 || g.vy > 0.8) onClose();
-        else Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start();
-      },
-    }),
-  );
-
-  if (!mounted) return null;
-
-  const translateY = Animated.add(
-    progress.interpolate({ inputRange: [0, 1], outputRange: [height, 0] }),
-    drag,
-  );
+  // With the keyboard up there's no home indicator to clear: the last button sits just above it.
+  const typing = useKeyboardUp();
+  const bottom = typing ? 16 : insets.bottom + 16;
+  const surface = useCSSVariable('--color-surface') as string | undefined;
+  const tall = size === 'tall';
 
   return (
-    <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent>
-      {/* Animated views carry only motion; classes go on plain Views (className is not reliable
-          on animated components on native). */}
-      <Animated.View
-        style={{ position: 'absolute', inset: 0, opacity: Animated.multiply(progress, 0.42) }}>
-        {/* Tapping the scrim closes; screen readers use the handle's Close button instead. */}
-        <Pressable
-          accessible={false}
-          importantForAccessibility="no"
-          className="flex-1 bg-scrim"
-          onPress={onClose}
-        />
-      </Animated.View>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        pointerEvents="box-none"
-        className="absolute inset-0 justify-end">
-        <Animated.View style={{ transform: [{ translateY }] }}>
-          <View
-            accessibilityViewIsModal
-            accessibilityLabel={label}
-            className="rounded-t-xl border-t border-surface-subtle bg-surface"
-            style={{ maxHeight: height * 0.8, boxShadow: shadow }}>
-            <View {...pan.panHandlers}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Close"
-                onPress={onClose}
-                className="h-8 items-center justify-center">
-                <View className="h-1.25 w-9 rounded-full bg-surface-strong" />
-              </Pressable>
-            </View>
-            <ScrollView
-              contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-              bounces={false}>
-              {children}
-            </ScrollView>
+    <BottomSheet
+      isPresented={open}
+      onDismiss={onClose}
+      contentPadding={0}
+      containerColor={surface}
+      showDragIndicator={false}
+      snapPoints={tall ? ['half', 'full'] : undefined}>
+      {tall ? (
+        <TallSheetBody label={label} bottom={insets.bottom + 24}>
+          {children}
+        </TallSheetBody>
+      ) : (
+        <RNHostView matchContents={{ vertical: true }}>
+          <View accessibilityLabel={label} className="bg-surface">
+            <SheetGrabber />
+            <View style={{ paddingBottom: bottom }}>{children}</View>
           </View>
-        </Animated.View>
-      </KeyboardAvoidingView>
-    </Modal>
+        </RNHostView>
+      )}
+    </BottomSheet>
   );
+}
+
+/** Whether the keyboard is showing (from as it starts to show on iOS, so layout moves with it). */
+function useKeyboardUp() {
+  const [up, setUp] = useState(false);
+  useEffect(() => {
+    const ios = Platform.OS === 'ios';
+    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () =>
+      setUp(true),
+    );
+    const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () =>
+      setUp(false),
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return up;
 }

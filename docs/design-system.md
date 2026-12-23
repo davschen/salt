@@ -48,6 +48,16 @@ The food videos supply most of the color; espresso brown is the single action co
 mode and cream is the action color in dark mode. Iterated on the "Salt design canvas"
 artifact and synced to the app on 2026-12-10.
 
+### 15. Subscriber look (meal calendar, 2026-12-20)
+Paid recipes you're subscribed to carry a gold accent wherever they're planned, so subscriptions
+feel like something you have. Tokens: `subscriber` (gold, for labels, borders and dots; 4.5:1 on
+background, surface and its fill) and `subscriber-fill` with `-subtle` and `-strong` borders.
+- Calendar cards: 2 border in `subscriber`, the meal label in `subscriber`, the creator's xs
+  avatar beside it. Add-drawer covers: 2 `subscriber` ring. Month dots: `subscriber`.
+  Grocery tags: the recipe name in `subscriber`.
+- Locked (subscription ended): no gold; the cover is dimmed under a `scrim` at 50% with a dark
+  Locked badge, the title in `text-subtle`. Tapping offers Resubscribe.
+
 ## Light and dark mode
 Salt supports both a light theme (warm cream) and a dark theme (deep warm brown).
 
@@ -98,6 +108,7 @@ React Native's letterSpacing is in points, so tracking is stored per style in po
 | wordmark | Instrument Serif | 32 / 30 | 400 | -2.56 (-0.08em, very tight) | lowercase |
 | heading | Inter | 24 / 30 | 500 | -1 | as written |
 | subheading | Inter | 20 / 24 | 500 | -1 | as written |
+| stat | Inter | 22 / 28 | 400 | -0.8 | numbers in a stats row (Profile) |
 | body | Inter | 16 / 22 | 400 | -0.48 | as written |
 | body-strong | Inter | 16 / 22 | 500 | -0.48 | as written |
 | label | Inter | 14 / 18 | 600 | -0.28 | as written |
@@ -123,9 +134,10 @@ Semantic tokens; text contrast checked against WCAG AA (4.5:1 for normal text).
 | text-muted | #5A524C | #CFC6BB | Secondary text (6.5:1 light) |
 | text-subtle | #6B635C | #A39A90 | Captions, metadata (4.5:1+ / 6.5:1) |
 | danger | #A1281E | #F08A7E | Destructive actions, errors |
+| like | #E5343F | #FF4752 | A liked heart (filled) and its burst of hearts; nothing else |
 
-Destructive actions (delete, cancel subscription) use an outlined or text button in `danger`,
-never a filled pill.
+Destructive actions (delete account, delete folder) use the `danger` Button variant: the
+secondary pill with its label and icon in `danger`. Never a danger-filled pill.
 
 **Border tokens.** Every fill (background, surface, secondary, action) has two:
 
@@ -186,7 +198,9 @@ Heights are fixed tokens so controls line up across screens.
 | badge | 30 | 12 | badge: 13 / 16, weight 600 | pill |
 | icon-button | 36 | — | 20px icon | circle |
 | icon-button on media (glass) | 30 | — | 20px icon | circle, matches badge height |
+| icon-button in a header (glass, `bar`) | 44 | — | 24px icon | circle, matches the system's header buttons |
 | button-sm | 36 | 14 | label size, button weight | pill |
+| button-bar | 44 | 18 | body size, button weight | pill, in a native header |
 | button-md | 48 | 20 | body size, button weight | pill |
 | button-lg | 56 | 24 | body size, button weight | pill |
 | input | 48 | 14 | body | radius md |
@@ -206,6 +220,12 @@ the same as the icon-less version.
 - Build this into the shared padding logic of any component that takes an icon, so no screen
   ever hand-tunes it.
 
+### 7b. Loading (buttons that wait on the server)
+
+Same shape, fill and width as the button at rest. A spinner in the label's color replaces the label
+(the label stays laid out, invisible, so nothing shifts). Taps are ignored while loading, and
+screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payouts.
+
 ### 8. Disabled states (one rule, everywhere, forever)
 - **Look:** a disabled control keeps its shape and size, so nothing shifts when it turns on. It
   takes the `secondary` fill with `secondary-subtle` border, and its label and icon turn
@@ -216,6 +236,8 @@ the same as the icon-less version.
   saying what's missing ("Describe Step 2 first", "Add a title first"), and where it can, takes
   you there (opens that chapter's description, focuses the title).
 - **Disabled, not hidden:** hide a control only when it can never apply on that screen.
+- **Pressed** (Button, IconButton): while held, the button shrinks to 97% and a 10% scrim covers its fill (label and icon stay on top). Disabled buttons press the same way, since they still take taps to say what's missing. Native buttons (`NativeIconButton`, menus) keep the system's own.
+- **Haptics** (`haptic` in `@/ui`): `select` choosing or moving between options (tabs, save, checkbox, chapter, Back); `tap` ordinary buttons (secondary and icon buttons, play/pause); `commit` main actions (primary buttons, Next step); `warning` destructive or not possible yet (danger buttons, disabled taps, confirmed deletes); `success` finishing (cook Done, published); `error` failures; `like` a firm tap, then a soft flurry with the hearts. Buttons pick theirs by variant; pass `haptic` to change it.
 - On video, the same rule uses the dark token set, like everything else on video.
 
 ### 9. Required fields
@@ -229,6 +251,21 @@ the same as the icon-less version.
 - Buttons on video use the small (36px) size. No gradient behind the top bar: the buttons carry
   a faint, wide shadow instead (0 4px 24px, espresso at 40%). This is the one place a shadow
   isn't a layer, because video gives no reliable contrast.
+
+### 10b. Timers (cook mode, 2026-12-22)
+- One colour rule for every timer, pill and full-size alike: `secondary` until the last minute,
+  then a gradual change over 60 seconds to `timer-due` (#E8743B), then `timer-over` (#C9301F) at
+  zero. Nothing else in the app uses these two.
+- Text and ring are `on-timer-light` (cream) or `on-timer-dark` (ink), whichever reads better on
+  the fill at that moment: cream on dark, ink on orange, cream on red (`timerColors` in
+  `src/lib/timers.ts`).
+- The clock icon wiggles in the last minute and the pill pulses at zero until tapped; with
+  reduced motion only the colour changes.
+- The full-size timer is a square card on `surface`, as wide as the video it stands in for (the
+  screen less 20 either side): an 8-thick ring that empties, its label, the time in `display` and
+  when it's ready inside, 14 apart; the small video and an icon-only Pause (44) in the bottom
+  corners. Swapping with the video, the video shrinks into its corner and grows back.
+- Under an hour a timer counts down ("4:10"); longer, it says when it's ready ("3:45 PM").
 
 ### 11. Icon sizes (four, no others)
 | Size | Stroke | Use |
@@ -246,6 +283,10 @@ the same as the icon-less version.
   wrapped in one Icon component that only accepts 16, 20, 24 or 28.
 - Logos and filled glyphs (the claw mark, the play triangle) are not icons and keep their own
   sizes.
+- App icon (from "Logo · claw" on the canvas): the claw mark in cream `#F4ECE0` at 59% of the
+  tile, on accent brown `#4A3426`. iOS uses `assets/salt.icon` (Icon Composer, no glass or
+  shadow); Android's adaptive icon keeps the mark at 40% so it stays inside the safe circle;
+  the splash screen is the same mark on brown.
 
 ### 12. Glass (light and translucent)
 - A third kind of fill for small things that sit on video or photos: badges and icon buttons
@@ -279,11 +320,28 @@ the same as the icon-less version.
 | Button | 2026-12-11, in `src/ui` | Every screen (sm, md, lg; primary, secondary; disabled rule built in) |
 | IconButton | 2026-12-11, in `src/ui` | Top bar, tab bar, controls on video (plain, secondary, glass) |
 | Divider | 2026-12-11, in `src/ui` | Every screen (full width; inset only inside an option group) |
-| Sheet | 2026-12-11, in `src/ui` | Who cooked it (Home), payouts (new recipe details) |
+| NativeIconButton | 2026-12-19, in `src/ui`: the system's round icon button on iOS (Liquid Glass on 26, bordered before; `dark` on video), our secondary IconButton elsewhere | Cook mode Close and Full recipe |
+| StepRow, StepPicture | 2026-12-23, in `src/ui` | A step in a recipe's overview (picture, name, words): cook mode's overview, new recipe |
+| Swap | 2026-12-19, in `src/ui`: swaps content when a value changes (blur, fade, 24 slide; from the right when it goes up); dark blur, for on-video screens | Cook mode step, player step line |
+| Paywall | 2026-12-20, in `src/ui`: over a paid video at the end of its free 10-second preview: heavy blur and dim as it stops, then "Subscribe for more" (title), "The full video is only available for paid subscribers of <creator>." (muted, 8 under), Subscribe · $price/month (24 under) | Player, Home card |
+| PlayBadge | 2026-12-20, in `src/ui`: the play button over a paused video; disc then glyph come into focus (blur 10 to 0, fade, slight scale) on pause, reverse on play | Player, cook mode, new recipe (chapters, details) |
+| Sheet | 2026-12-11, in `src/ui`; native since 2026-12-14 (`@expo/ui` BottomSheet: system grabber, swipe and tap outside to close; `size="tall"` for long lists) | Who cooked it, comments, recipe, save to folder, new collection, edit profile, payouts |
 | OnVideo | 2026-12-11, in `src/ui` | Chapters screen: forces the dark token set on video |
 | ConfirmButton | 2026-12-12, in `src/ui` | Sign out (Profile), Cancel subscription |
+| TimerPill, DoneBanner | 2026-12-22, in `src/features/cook`: a running timer (36 high, emptying ring, label, time) and what it opens into at zero. Colours in "Timers" | Cook mode (moves to `src/ui` with its second home) |
+| ContinueBar | 2026-12-22, in `src/features/cook`: 56 high, `surface`, radius lg, float shadow, 12 above the tab bar; icon or timer ring, what's next (label), recipe title (caption), chevron. Takes the timer colours | Home, Calendar, Profile (from the root) |
 | ChapterBar | 2026-12-12, in `src/ui` | Recipe view, new recipe details |
 | MediaTile | 2026-12-12, in `src/ui` | Saves, creator page |
+| Checkbox | 2026-12-13, in `src/ui` | New recipe steps (intro), Save to folder drawer |
+| Toast | 2026-12-22, in `src/ui` (`toast()`, `ToastHost` at the root) | Draft saved: a `surface` pill with the float shadow above the tab bar, 4 seconds, one optional action |
+| ProgressBar | 2026-12-19, in `src/ui`; `strip`: 2 high, square, edge to edge over video | Uploads still running after publish: Home's uploading card, Profile tiles |
+| HeartBurst | 2026-12-19, in `src/ui` | Liking in the player rail and on feed cards: filled hearts in `like` red shoot left and fade (still with Reduce Motion) |
+| Skeleton, SkeletonGrid | 2026-12-19, in `src/ui` | Loading states: Home feed cards, Saves and collection grids, creator page (breathes; still with Reduce Motion) |
+| Thumb | 2026-12-19, in `src/ui` | A recipe's poster frame from Mux (disk-cached), or the sample stand-in: Saves, collections, creator tiles |
+| Menu | 2026-12-19, in `src/ui` (second use) | Profile ⋯ (edit, share), your own recipe ⋯ on video (edit details, delete in danger) |
+| Segmented | 2026-12-20, in `src/ui`: our segmented tabs on every platform, 40 high, body text: the chosen option a step darker than its track: light mode `secondary` on a white (`surface`) track, dark mode `background` on a `secondary` track (the owner prefers these to iOS's own) | Calendar (Week / Month, Shopping for), add drawer (Breakfast / Lunch / Dinner); `look="menu"` (iOS pop-up button in a settings row): Earnings free trial |
+| CalendarGlyph, CalendarPageGlyph | 2026-12-20, in `src/ui`: Lucide-style glyphs for `Icon`. CalendarGlyph: a calendar with a plus; filled, a solid calendar with its header line and a check cut out (it's on your calendar). CalendarPageGlyph: the Calendar tab | Calendar-add button (Home card, player rail), tab bar |
+| Toggle | 2026-12-21, in `src/ui`: the platform's switch, on in `action` (knob `on-action`), off track `secondary-strong`; the trailing part of a list row | Publish (Email this to my subscribers), Emails page |
 | SampleMedia, SamplePhoto | 2026-12-11, in `src/ui` (temporary) | Stand-in video and photos for sample data; remove with it |
 
 **Avatar.** A circle showing the person's photo; without one, their initials in Instrument Serif
@@ -294,6 +352,25 @@ rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avat
 **Badge.** A 30px pill, 13px semibold label, optional 16px leading icon with optical padding
 (10 on the icon side, 12 otherwise). Variants: Paid (`glass`), Free (`glass-dark`), Pick
 (`glass`, with the claw mark).
+
+### 14. Spacing guides (2026-12-19)
+One rhythm per surface, so gaps never drift screen to screen.
+- **Home feed.** Every card and every section ends with 48 (`pb-12`). The first section opens with a centred hero head: the claw (96),
+  16, the serif title, 8, a muted line, 24 above and 20 below. While you're in a section a 52-tall
+  banner is pinned under the top bar, left-aligned at the page margin: serif caps at heading
+  size, with a 24 claw (10 gap) before the first section's title only. Handoff: over the last 40
+  of scroll before the hero title reaches the banner, the title itself shrinks to heading size and
+  drifts into place; once it lands the banner turns solid and the claw fades in. Later sections
+  have no in-feed head: their banner scrolls up in the feed and pins at the top.
+  The next section's head pushes the
+  banner up and away. Inside a card: 8 from the media to the creator
+  row, then 4 between rows (`gap-1`). Creator and action rows are 44 tall, the tap target.
+- **Creator page header.** Centred. Two values: 20 between groups (avatar; name, bio and
+  counts; actions; and down to the divider), 8 inside the name group.
+- **On video (recipe player).** The bottom stack is 12 between every block (`gap-3`): title,
+  chapter line, creator row, chapter bar, actions. Inside the chapter line (chapter name over
+  its text) 4 (`gap-1`). The rail (like, comments, save, share) sits beside the title and
+  chapter line, bottom-aligned, 16 apart.
 
 ## Setup plan (when we start)
 1. Brand basics: done (see Brand direction and Atoms).
@@ -319,3 +396,12 @@ rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avat
 - **Tap targets** reach 44: small buttons (36) and icon buttons (36, glass 30) extend their hit area.
 - **Following**: subscribing includes following, so a subscriber sees one "Subscribed" control.
   Subscribe appears only when a creator has at least one paid recipe.
+
+## Navigation is native
+
+Pushed screens use the native stack header (`src/lib/native-header.ts`): the system back button
+(chevron only) tinted in `text`, an Instrument Serif caps title, no hairline. Over full-screen
+video the header is transparent with a cream back button. Search uses the native search field
+in the header. Never draw a round back button. Sheets are native too (`Sheet` wraps `@expo/ui`'s
+BottomSheet). The tab bar is the native one (`expo-router/native-tabs`): icon-only SF Symbols
+(house, bookmark, person; filled when selected) in `text`, unselected in `text-subtle`.

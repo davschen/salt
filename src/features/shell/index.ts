@@ -1,2 +1,2 @@
-export { PillTabs } from './pill-tab-bar';
+export { AppTabs } from './swipe-tabs';
 export { TabPlaceholder } from './tab-placeholder';

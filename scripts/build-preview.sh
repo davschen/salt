@@ -26,7 +26,7 @@ d = json.load(open(p))
 d['expo'].setdefault('extra', {}).setdefault('router', {})['asyncRoutes'] = False
 json.dump(d, open(p, 'w'), indent=2)
 PY
-EXPO_OFFLINE=1 CI=1 npx expo export --platform web --output-dir dist >/dev/null
+EXPO_PUBLIC_DATA=sample EXPO_OFFLINE=1 CI=1 npx expo export --platform web --output-dir dist >/dev/null
 
 rm -rf "$OUT"
 mkdir -p "$OUT"

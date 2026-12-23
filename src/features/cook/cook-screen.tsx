@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 
 import { useRecipe } from '@/data';
+import { useCooksReady } from '@/lib/cooks';
 
 import { Cook } from './cook';
 
@@ -8,5 +9,6 @@ import { Cook } from './cook';
 export function CookScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: recipe } = useRecipe(id);
-  return recipe ? <Cook recipe={recipe} /> : null;
+  const ready = useCooksReady();
+  return recipe && ready ? <Cook recipe={recipe} /> : null;
 }

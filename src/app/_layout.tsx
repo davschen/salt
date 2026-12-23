@@ -3,19 +3,30 @@ import '@/global.css';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { InstrumentSerif_400Regular } from '@expo-google-fonts/instrument-serif';
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useCSSVariable, useUniwind } from 'uniwind';
 
-import { DataProvider } from '@/data';
+import { FollowFlow } from '@/features/creator';
+import { CalendarFlow } from '@/features/calendar';
+import { ContinueBar, CookAlarm, CookNotices } from '@/features/cook';
+import { CommentsFlow, EditFlow } from '@/features/recipe';
+import { DataProvider, reportCrash } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
+import { useTabBarClearance } from '@/lib/layout';
+import { useNativeHeader, useVideoHeader } from '@/lib/native-header';
+import { ToastHost } from '@/ui';
 
 SplashScreen.preventAutoHideAsync();
 
+/** Screens that are always dark (video), so the status bar stays light on them. */
+const ALWAYS_DARK = /^\/(recipe|cook)\//;
+
 export default function RootLayout() {
+  const pathname = usePathname();
   const [fontsLoaded] = useFonts({
     InstrumentSerif_400Regular,
     Inter_400Regular,
@@ -26,6 +37,13 @@ export default function RootLayout() {
   const { theme } = useUniwind();
   const background = useCSSVariable('--color-background') as string;
   const isDark = theme === 'dark';
+  const header = useNativeHeader();
+  const videoHeader = useVideoHeader();
+  const clearance = useTabBarClearance();
+
+  useEffect(() => {
+    void reportCrash();
+  }, []);
 
   useEffect(() => {
     restoreAppearance().finally(() => setThemeRestored(true));
@@ -47,13 +65,62 @@ export default function RootLayout() {
             ...(isDark ? DarkTheme : DefaultTheme),
             colors: { ...(isDark ? DarkTheme : DefaultTheme).colors, background },
           }}>
-          <StatusBar style={isDark ? 'light' : 'dark'} />
+          {/* The recipe player and cook mode are always dark, whatever the app's mode. */}
+          <StatusBar style={isDark || ALWAYS_DARK.test(pathname) ? 'light' : 'dark'} />
           <Stack
-            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: background } }}>
-            <Stack.Screen name="(tabs)" />
-            {/* New recipe comes in from the left, like swiping right from Home. */}
-            <Stack.Screen name="create" options={{ animation: 'slide_from_left' }} />
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: background },
+              // On iOS each screen of the stack sets the status bar; this follows the app's mode.
+              statusBarStyle: isDark ? 'light' : 'dark',
+            }}>
+            {/* The tabs draw their own top bars, but keep an invisible native bar: popping back to
+                a screen without one made iOS slide the whole bar (back button too) away with the
+                page; with one, the back button fades out in place. */}
+            <Stack.Screen
+              name="(tabs)"
+              options={{
+                headerShown: true,
+                headerTransparent: true,
+                headerTitle: '',
+                headerShadowVisible: false,
+                headerBackVisible: false,
+              }}
+            />
+            {/* The recipe player and cook mode are always dark. */}
+            <Stack.Screen
+              name="recipe/[id]"
+              // Swiping right on the video is handled by the player (RecipeFeed); iOS keeps the edge.
+              options={{ ...videoHeader, statusBarStyle: 'light' }}
+            />
+            {/* A recipe in the making closes only with its ✕, never by a swipe. */}
+            <Stack.Screen name="create" options={{ gestureEnabled: false }} />
+            {/* Cook mode slides up from the bottom like a drawer, and covers the whole screen. */}
+            <Stack.Screen
+              name="cook/[id]"
+              options={{ statusBarStyle: 'light', presentation: 'fullScreenModal' }}
+            />
+            {/* Pushed screens use the native header: system back button, serif title. */}
+            <Stack.Screen name="search" options={{ ...header, title: 'SEARCH' }} />
+            {/* Opened by swiping left on a video: swipe right anywhere to go back to it. */}
+            <Stack.Screen
+              name="creator/[id]"
+              options={{ ...header, title: '', fullScreenGestureEnabled: true }}
+            />
+            <Stack.Screen name="subscriptions" options={{ ...header, title: 'SUBSCRIPTIONS' }} />
+            <Stack.Screen name="earnings" options={{ ...header, title: 'EARNINGS' }} />
+            <Stack.Screen name="subscribers" options={{ ...header, title: 'YOUR SUBSCRIBERS' }} />
+            <Stack.Screen name="emails" options={{ ...header, title: 'EMAILS' }} />
+            <Stack.Screen name="import" options={{ ...header, title: 'IMPORT PAYING FANS' }} />
           </Stack>
+          <CalendarFlow />
+          <CommentsFlow />
+          <EditFlow />
+          <FollowFlow />
+          <ContinueBar />
+          <CookAlarm />
+          <CookNotices />
+          <ToastHost above={clearance} />
         </ThemeProvider>
       </DataProvider>
     </GestureHandlerRootView>

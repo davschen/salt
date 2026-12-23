@@ -1,3 +1,5 @@
+import type { Cue } from '../../supabase/functions/_shared/split-video';
+
 /** Shared data types. When Supabase arrives, these describe its rows as the app sees them. */
 
 export type Access = 'paid' | 'free';
@@ -10,16 +12,46 @@ export type Creator = {
   /** Monthly subscription price in US dollars, set by the creator. */
   price: number;
   subscribers: number;
+  /** When they joined salt (ISO date). */
+  joined?: string;
+  /** Days of free trial new subscribers get (0, 7 or 14); none when missing. */
+  trialDays?: number;
+  /** salt's fee in percent (0 for founding creators) and its last day; 10% after it. */
+  feePercent?: number;
+  /** Default for "Email this to my subscribers" when publishing; on when missing. */
+  emailOnPublish?: boolean;
+  feeUntil?: string | null;
 };
 
 /** A recipe's video: a real file or URL, or (no uri) a sample stand-in tinted by hue. */
-export type Media = { uri?: string; duration: number; hue: number };
+/** A recipe's video: `uri` streams it, `poster` is a still from it (both signed, short-lived). */
+export type Media = { uri?: string; poster?: string; duration: number; hue: number };
 
 /** "1½ tsp kosher salt" → { qty: 1.5, unit: 'tsp', name: 'kosher salt' }. qty null: no amount. */
 export type Ingredient = { qty: number | null; unit: string; name: string };
 
 /** A chapter of the video: where it starts (seconds), its one line, and what goes in at that step. */
-export type Chapter = { start: number; text: string; ingredients: Ingredient[] };
+export type Chapter = {
+  start: number;
+  text: string;
+  ingredients: Ingredient[];
+  /** How long it takes and waits; none when it's just something to do. */
+  timing?: Timing | null;
+};
+
+/** A step's timing: hands-on work, then a wait, once or several times over. */
+export type Timing = {
+  /** What's waiting, on its timer: "Pasta". */
+  label: string;
+  /** What you do each time, for "Fold 2 of 4": "Fold". */
+  verb: string;
+  /** Seconds of work, each time. */
+  handsOn: number;
+  /** The wait after each time, in seconds, and how far it can stretch. None: no wait at all. */
+  rounds: { wait: number; min?: number; max?: number }[];
+  /** Chapter positions that must finish first. */
+  needs: number[];
+};
 
 export type Recipe = {
   id: string;
@@ -31,20 +63,67 @@ export type Recipe = {
   pick: boolean;
   postedAt: string;
   likes: number;
-  saves: number;
+  /** How many people have it on their calendar (shown to its creator). */
+  onCalendars: number;
   cookCount: number;
   serves: number;
   /** With an intro, chapter 0 is "Intro" and the rest are Step 1, 2...; without, Step 1, 2, 3... */
   intro: boolean;
   chapters: Chapter[];
   media: Media;
+  /** Who made the video, when it isn't the creator's own (licensed demo clips). */
+  credit?: string;
 };
 
 /** Someone who finished the recipe in cook mode; some post a photo of what they made. */
 export type Cook = { id: string; name: string; cookedAt: string; photo: boolean };
 
-export type Comment = { id: string; name: string; text: string; at: string };
+/** A comment; `userId` says whose it is (only they can delete it). */
+export type Comment = { id: string; userId?: string; name: string; text: string; at: string };
 
 export type Feed = { picks: Recipe[]; latest: Recipe[] };
 
+export type Meal = 'breakfast' | 'lunch' | 'dinner';
+/** The meals in the order a day shows them. */
+export const MEALS: Meal[] = ['breakfast', 'lunch', 'dinner'];
+
+/**
+ * A recipe on your calendar: on a day and meal, or with no day yet ("Anytime"). A recipe can be
+ * on several days; a day can hold several recipes.
+ */
+export type CalendarEntry = {
+  id: string;
+  recipeId: string;
+  /** "2026-12-22"; null is Anytime. */
+  day: string | null;
+  meal: Meal;
+  /** When it should be ready (ISO), if not at the meal's usual time. */
+  readyAt?: string | null;
+  createdAt: string;
+};
+
 export type SearchResults = { recipes: Recipe[]; creators: Creator[] };
+
+/** What a Substack import did (Import paying fans). */
+export type ImportResult = {
+  /** Paying subscribers found in the file. */
+  paid: number;
+  /** Of those, how many already have a salt account. */
+  matched: number;
+  added: number;
+  removed: number;
+  /** When the free bridge ends for everyone on the list (ISO). */
+  expiresAt: string;
+};
+
+/** Someone who subscribes to you, as you see them (Your subscribers). */
+export type Subscriber = {
+  name: string;
+  email: string;
+  plan: 'month' | 'year';
+  /** ISO date-time. */
+  startedAt: string;
+  source: 'salt' | 'substack';
+};
+
+export type { Cue };
