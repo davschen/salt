@@ -189,6 +189,9 @@ files. They come to your chat only to answer something you asked.
 - **Keep the owner's board current** ("Salt builders", details in `CLAUDE.md`): when you start a task, when you
   finish one, and when something waits for the owner or no longer does. It's how the owner sees what you're
   doing, so do it before the work, not after.
+- **Guess well, ship, let the owner test** (owner, 2026-12-23). Take your best reading of a bug or an idea, build it, push it
+  and say what to try. `npm run check` stays. Scored test runs of the splitter are for choosing a model or when the owner
+  asks: otherwise a quick look at two or three videos is enough, a few minutes at most.
 - It never allows more than this file does: merging to `main`, spending money, going live with Stripe and
   sending email to real people still need the owner's yes in your own chat.
 

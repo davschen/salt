@@ -15,6 +15,27 @@ commit, then take the line out.
 
 None right now.
 
+## Next: two transcripts, then steps
+
+The owner, 2026-12-23, after a silent video went badly. Do this before the rules file and the eight videos; build the
+rules below into it.
+
+**Want:** Salt writes down what's **heard** and what's **seen** separately, and a last question puts those two and the
+pasted recipe together into steps, words and ingredients.
+
+- **Seen:** for each moment something changes, the words on screen copied exactly, and what the hands do to which food.
+  Text overlays are how most silent TikToks and Reels give the recipe, so without a voice they're the creator's words:
+  they decide the steps, amounts and times.
+- Today's pictures are 200 wide, too small to read overlays. Send ones big enough to read (DeepSeek takes about 800 x 800 and
+  charges the same for anything bigger). Read the video in several parts at once, starting while it's being heard.
+- **Keep both transcripts** with the draft: merge, split and pasted ingredients can use them, and we can see what Salt saw.
+- **A paste no longer decides how many steps there are.** In the owner's try Salt had found 8 steps, the caption they
+  pasted was read as 2, and the video was forced into 2 (`client_logs` 137). Pasted words, amounts and order win, but a short
+  method is filled in from the video, and a step is split where the video clearly shows two.
+- Amounts: pasted, then said, then on screen, then a guess from the pictures.
+- **Must hold:** nothing reshuffles once it's on screen, and the wait after Skip or Continue is no longer than now.
+- **Done when** the owner has tried a silent video with overlays, one with a voice, and a short pasted caption.
+
 ## 2. One rules file
 
 The rules are spread over three prompts today (the split, the second look at the number of steps, and
@@ -105,7 +126,6 @@ They replace the old demos. The owner approved all eight. Each is CC BY 3.0 on W
   earlier quick way was taken out while a crash was being found. Also measure whether the video playing
   meanwhile slows it.
 - Get the number of steps right without losing real cuts under 4 seconds (`docs/split-video-results.md`).
-- Compare over at least 5 rounds. Runs differ by a few points, and luck shouldn't pick.
 
 ## 6. Limits on use
 
