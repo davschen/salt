@@ -1,5 +1,6 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
-import { createVideoPlayer, type VideoPlayer } from 'expo-video';
+import { createVideoPlayer, type VideoPlayer, type VideoThumbnail } from 'expo-video';
+import { Platform } from 'react-native';
 
 import { logEvent } from '@/data';
 
@@ -12,6 +13,8 @@ const MOST = 360;
 const WIDTH = 200;
 /** Read a few at a time, so a phone never holds them all. */
 const BATCH = 12;
+/** Seconds between pictures that are worth filling. */
+const GAP = 1.6;
 
 /**
  * Small pictures of a video, one a second, for the server to split it by. Each has the time
@@ -28,28 +31,51 @@ export async function readFrames(
   try {
     await ready(player);
     const step = Math.max(1, duration / MOST);
-    const times = Array.from({ length: Math.ceil(duration / step) }, (_, i) => i * step);
     const began = Date.now();
-    const frames: SmallFrame[] = [];
-    for (let i = 0; i < times.length; i += BATCH) {
-      // Left midway, it carries on from here when you're back.
-      const images = await steady(() =>
-        player.generateThumbnailsAsync(times.slice(i, i + BATCH), { maxWidth: WIDTH }),
-      );
-      for (const image of images) {
-        // JavaScript can't see a thumbnail's pixels: this is how they get out.
-        const small = await ImageManipulator.manipulate(image).renderAsync();
-        const { base64 } = await small.saveAsync({
-          ...{ base64: true, compress: 0.6, format: SaveFormat.JPEG },
-        });
-        const time = Math.round(image.actualTime * 100) / 100;
-        if (base64 && time > (frames.at(-1)?.time ?? -1)) frames.push({ time, jpeg: base64 });
+    let frames: SmallFrame[] = [];
+    let encoding = 0;
+    /** Reads these moments; `quick` takes the nearest picture before each that's stored whole. */
+    const read = async (times: number[], quick: boolean) => {
+      for (let i = 0; i < times.length; i += BATCH) {
+        const some = times.slice(i, i + BATCH);
+        // Left midway, it carries on from here when you're back.
+        const images = await steady(() =>
+          player.generateThumbnailsAsync(
+            // iOS insists on exact pictures, which it has to work out from the ones before, unless
+            // one of the moments is past the end (expo-video's VideoThumbnailGenerator.swift).
+            quick ? [...some, duration + 1] : some,
+            { maxWidth: WIDTH },
+          ),
+        );
+        const since = Date.now();
+        const small = await Promise.all(images.map(encoded));
+        encoding += Date.now() - since;
+        const all = [...frames, ...small.filter((f) => f.jpeg)].sort((a, b) => a.time - b.time);
+        frames = all.filter((f, k) => k === 0 || f.time > all[k - 1].time);
+        onFrames(frames);
       }
-      onFrames([...frames]);
+    };
+    const times = Array.from({ length: Math.ceil(duration / step) }, (_, i) => i * step);
+    let quickMs = 0;
+    if (Platform.OS === 'ios') {
+      await read(times, true).catch((e: unknown) =>
+        logEvent('info', 'split', `quick: ${String(e)}`),
+      );
+      quickMs = Date.now() - began;
     }
+    const quick = frames.length;
+    // What's missing after that: everything elsewhere, and on iOS only where they're far apart.
+    const near = (t: number) => {
+      const before = frames.findLast((f) => f.time <= t)?.time ?? -step;
+      const after = frames.find((f) => f.time > t)?.time ?? duration;
+      return after - before <= Math.max(GAP, step * GAP) || t - before < step / 2;
+    };
+    await read(
+      times.filter((t) => !near(t)),
+      false,
+    );
     logEvent('info', 'split', `read ${frames.length} of ${times.length} frames`, {
-      duration,
-      ms: Date.now() - began,
+      ...{ duration, quick, quickMs, encodeMs: encoding, ms: Date.now() - began },
       kilobytes: Math.round(frames.reduce((n, f) => n + f.jpeg.length, 0) / 1000),
     });
     if (!frames.length) throw new Error('No frames');
@@ -65,18 +91,20 @@ export async function picturesAt(uri: string, times: number[]): Promise<SmallFra
   try {
     await ready(player);
     const images = await player.generateThumbnailsAsync(times, { maxWidth: WIDTH });
-    return await Promise.all(
-      images.map(async (image, i) => {
-        const small = await ImageManipulator.manipulate(image).renderAsync();
-        const { base64 } = await small.saveAsync({
-          ...{ base64: true, compress: 0.6, format: SaveFormat.JPEG },
-        });
-        return { time: times[i], jpeg: base64 ?? '' };
-      }),
-    );
+    const small = await Promise.all(images.map(encoded));
+    return small.map((f, i) => ({ ...f, time: times[i] }));
   } finally {
     player.release();
   }
+}
+
+/** JavaScript can't see a thumbnail's pixels: this is how they get out. */
+async function encoded(image: VideoThumbnail): Promise<SmallFrame> {
+  const small = await ImageManipulator.manipulate(image).renderAsync();
+  const { base64 } = await small.saveAsync({
+    ...{ base64: true, compress: 0.6, format: SaveFormat.JPEG },
+  });
+  return { time: Math.round(image.actualTime * 100) / 100, jpeg: base64 ?? '' };
 }
 
 /** Asked before the video has loaded, iOS answers with no frames. */
