@@ -99,6 +99,16 @@ const SPELLED: Record<string, string> = {
 };
 const KNOWN = new Set(UNITS.split(' '));
 
+/** A quantity, also when it comes as words: "1/2", "1 1/2", "½", "0.5". 0 when it's none. */
+export function quantity(raw: unknown): number {
+  if (typeof raw !== 'string') return typeof raw === 'number' ? raw : 0;
+  const [, whole, a, b] = raw.trim().match(/^(?:(\d+)\s+)?(\d+)\s*[/⁄]\s*(\d+)$/) ?? [];
+  if (a) return Number(whole ?? 0) + Number(a) / Number(b);
+  const [, before, glyph] = raw.trim().match(/^(\d+)?\s*([¼½¾⅓⅔⅛])$/) ?? [];
+  if (glyph) return Number(before ?? 0) + FRACTIONS[glyph];
+  return Number(raw.trim().replace(',', '.')) || 0;
+}
+
 function ingredient(raw: unknown, said: number[] | null, estimates: boolean): Ingredient | null {
   const i = raw as Partial<Record<keyof Ingredient, unknown>> | null;
   let name = words(i?.name, 120);
@@ -106,7 +116,8 @@ function ingredient(raw: unknown, said: number[] | null, estimates: boolean): In
   const spelled = words(i?.unit, 20).toLowerCase();
   let unit = SPELLED[spelled] ?? spelled;
   if (unit && !KNOWN.has(unit)) [name, unit] = [`${unit} ${name}`, ''];
-  const n = typeof i?.qty === 'number' && i.qty > 0 && i.qty < 100_000 ? i.qty : null;
+  const number = quantity(i?.qty);
+  const n = number > 0 && number < 100_000 ? number : null;
   // An amount nobody wrote is worse than none.
   // ("Pinch of salt" is one pinch without a number.)
   const one = n === 1 && /^(pinch|dash|handful|bunch)$/.test(unit);

@@ -222,10 +222,12 @@ export async function splitForMe() {
     await steady(again);
     if (!mine()) return;
     if (!ended) throw new Error('The answer was cut short');
+    const all = useDraft.getState().steps.flatMap((s) => s.ingredients);
     if (video)
       logEvent('info', 'split', cues.length ? 'pictures and voice' : 'pictures only', {
         ...{ duration: clip.duration, framesMs, voiceMs, looksMs, first, ms: since() },
         ...{ sentences: cues.length, seen: seen.length, steps: ids.length },
+        ...{ ingredients: all.length, unmeasured: all.filter((i) => i.qty === null).length },
       });
     void underWay('steps ready');
     useDraft.setState({ auto: 'done' });

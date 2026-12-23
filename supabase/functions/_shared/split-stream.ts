@@ -1,7 +1,7 @@
 import type { Part, Question } from './ask.ts';
 import { seenLines, type Seen } from './look.ts';
 import { placeIngredients } from './place.ts';
-import { cleanList, MAX_RECIPE, numbersIn, type Ingredient } from './read-recipe.ts';
+import { cleanList, MAX_RECIPE, numbersIn, quantity, type Ingredient } from './read-recipe.ts';
 import {
   HOW_LONG,
   INGREDIENTS,
@@ -225,7 +225,7 @@ export function splitter(video: Video) {
       const found = (Array.isArray(raw.ingredients) ? raw.ingredients : []).map((i) => ({
         ...i,
         // An amount is a guess unless it's said, or read on screen.
-        guess: i?.guess !== false && !(typeof i?.qty === 'number' && known.includes(i.qty)),
+        guess: i?.guess !== false && !known.includes(quantity(i?.qty)),
       }));
       return [
         {

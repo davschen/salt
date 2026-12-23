@@ -155,6 +155,18 @@ it('takes an amount on screen as given, not as a guess', async () => {
   expect(steps[0].ingredients).toEqual([{ qty: 250, unit: 'g', name: 'rice' }]);
 });
 
+it('reads an amount written as a fraction or in quotes', async () => {
+  const amounts = ['1/2', '1 1/2', '½', '0.5', 2, 'some'];
+  const ingredients = amounts.map((qty, i) => ({
+    qty,
+    unit: 'cup',
+    name: `food ${i}`,
+    guess: true,
+  }));
+  const { steps } = await split({}, [{ ...step(1, 4, 'Mix.'), ingredients }]);
+  expect(steps[0].ingredients.map((i) => i.qty)).toEqual([0.5, 1.5, 0.5, 0.5, 2, null]);
+});
+
 it('reads what a part of the video shows, a line at a time, and skips what it can’t use', () => {
   const lines = ['{"at":1,"text":" Mix  well ","shows":""}', 'Sure!', '{"at":2}', '{"text":"x"}'];
   expect(readLook(lines.join('\n'))).toEqual([{ at: 1, text: 'Mix well', shows: '' }]);
