@@ -2,7 +2,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { createVideoPlayer, type VideoPlayer, type VideoThumbnail } from 'expo-video';
 import { Platform } from 'react-native';
 
-import { logEvent, underWay } from '@/data';
+import { logEvent, underWay, type getStoryboard } from '@/data';
 
 import { steady } from './steady';
 
@@ -111,6 +111,29 @@ export async function withPictures<T>(
   } finally {
     player.release();
   }
+}
+
+type Board = NonNullable<Awaited<ReturnType<typeof getStoryboard>>>;
+
+/** The small pictures of a posted video, cut out of the one image Mux keeps them in. */
+export async function cutOut(
+  { url, tile_width, tile_height, tiles }: Board,
+  onFrames: (frames: SmallFrame[]) => void,
+): Promise<void> {
+  const sheet = await ImageManipulator.manipulate(url).renderAsync();
+  const size = { width: tile_width, height: tile_height };
+  const frames: SmallFrame[] = [];
+  for (const { start, x, y } of tiles) {
+    const tile = await ImageManipulator.manipulate(sheet)
+      .crop({ originX: x, originY: y, ...size })
+      .renderAsync();
+    const { base64 } = await tile.saveAsync({
+      ...{ base64: true, compress: 0.6, format: SaveFormat.JPEG },
+    });
+    frames.push({ time: start, jpeg: base64 ?? '' });
+    if (frames.length % BATCH === 0) onFrames([...frames]);
+  }
+  onFrames(frames);
 }
 
 /** JavaScript can't see a thumbnail's pixels: this is how they get out. */

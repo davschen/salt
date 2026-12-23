@@ -105,6 +105,8 @@ function useWrite<T, R>(fn: (input: T) => Promise<R>) {
 export const useAddComment = () => useWrite(source.addComment);
 export const useDeleteComment = () => useWrite(source.deleteComment);
 export const useMarkCooked = () => useWrite(source.markCooked);
+/** Saves everything about a posted recipe of yours; see remote.ts. */
+export const useSaveRecipe = () => useWrite(source.saveRecipe);
 export const useUpdateRecipe = () => useWrite(source.updateRecipe);
 /** Deleting hides the recipe from every cached list at once; a failure brings it back. */
 export function useDeleteRecipe() {
@@ -134,6 +136,8 @@ export function useDeleteRecipe() {
 export const uploadVideo = source.uploadVideo;
 /** Deletes an upload that won't be published. */
 export const discardUpload = (id: string) => source.discardUpload(id);
+/** Pictures of your own posted recipe's video; null for sample ones. */
+export const getStoryboard = (recipeId: string) => source.getStoryboard(recipeId);
 /** Reads a pasted recipe; its title, steps and ingredients come one line at a time. */
 export const readRecipe = (text: string, onLine: (line: RecipeLine) => void, signal: AbortSignal) =>
   source.readRecipe(text, onLine, signal);

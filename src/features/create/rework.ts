@@ -39,6 +39,8 @@ function rewrite(were: Step[], patch: (step: Step, i: number) => Partial<Step>) 
         return {
           ...{ ...s, ...rest },
           ...(text && !s.typed && { text }),
+          // As posted, it was read from the words before.
+          ...(s.timing?.posted && { timing: { timing: s.timing.timing } }),
           // You changed them meanwhile: they stay.
           ...(ingredients && s.ingredients === were[i].ingredients && { ingredients }),
         };

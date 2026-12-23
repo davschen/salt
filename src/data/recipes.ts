@@ -162,6 +162,14 @@ export async function addComment(input: { recipeId: string; name: string; text: 
   });
 }
 
+/** One image holding small pictures of a whole video, evenly spread, and where each is in it. */
+export type Storyboard = {
+  url: string;
+  tile_width: number;
+  tile_height: number;
+  tiles: { start: number; x: number; y: number }[];
+};
+
 export type NewRecipe = Pick<
   Recipe,
   'title' | 'description' | 'access' | 'serves' | 'intro' | 'chapters' | 'media'
@@ -209,6 +217,20 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
   SAMPLE_RECIPES.unshift(recipe);
   SAMPLE_COOKS[recipe.id] = [];
   return recipe;
+}
+
+/** A posted recipe as its creator changed it. */
+export type SavedRecipe = Omit<NewRecipe, 'media'> & { id: string };
+
+/** Sample only: saves everything about one of your own recipes. */
+export async function saveRecipe({ id, ...input }: SavedRecipe) {
+  await delay();
+  const recipe = SAMPLE_RECIPES.find((r) => r.id === id);
+  if (recipe?.creator.id !== ME.id) throw new Error('Not your recipe');
+  Object.assign(recipe, input, {
+    title: input.title.trim(),
+    description: input.description.trim(),
+  });
 }
 
 /** Sample only: changes a recipe's title and description. */
@@ -387,6 +409,11 @@ export async function hearSound(_sound: Uint8Array<ArrayBuffer>): Promise<Cue[]>
 /** Sample only: no video, so no stills (the stand-in picture shows). */
 export async function getStills(_recipeId: string): Promise<Record<number, string>> {
   return {};
+}
+
+/** Sample only: no video, so no pictures of it. */
+export async function getStoryboard(_recipeId: string): Promise<Storyboard | null> {
+  return null;
 }
 
 /** Sample only: nothing to delete. */

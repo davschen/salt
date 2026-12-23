@@ -9,7 +9,12 @@ import { addMark, chapters, MIN_CHAPTER, type Chapter } from './chapters';
 export type StepLine = Ingredient & { counted?: true; guess?: true };
 
 /** A step's timing: read from its words, or `mine` once you've changed it. */
-export type StepTiming = { timing: Timing | null; mine?: true };
+export type StepTiming = {
+  timing: Timing | null;
+  mine?: true;
+  /** As it was posted: it stays until the step's words change. */
+  posted?: true;
+};
 
 /**
  * A step of a recipe being made (the intro is one too). Everything about it goes by its id, so

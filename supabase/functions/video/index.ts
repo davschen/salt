@@ -3,6 +3,9 @@
 //   attach            { recipeId, uploadId } → { ok }: links the finished upload to your recipe.
 //   play              { ids } → { [recipeId]: { stream, poster } }: short-lived signed links.
 //                     Full video if you may watch it; otherwise a short preview, enforced by Mux.
+//   storyboard        { id } → { url, tile_width, tile_height, tiles }, or null: small pictures of
+//                     your own recipe's whole video in one image. (Mux allows only ten single
+//                     stills of a short video.)
 //   delete            { recipeId } → { ok }: removes your recipe and its video on Mux.
 //   sweep             → { deleted }: removes your own videos that no recipe uses and are over an
 //                     hour old (picked but never published, or lost when the app closed). Mux's
@@ -225,6 +228,24 @@ Deno.serve(async (req) => {
         out[c.position] = `https://image.mux.com/${pid}/thumbnail.jpg?token=${token}`;
       }
       return json(out);
+    }
+
+    if (body.action === 'storyboard') {
+      if (!user) return json({ error: 'Sign in first' }, 401);
+      const { data: r } = await admin
+        .from('recipes')
+        .select('creator_id,mux_playback_id')
+        .eq('id', String(body.id))
+        .maybeSingle();
+      if (!r || r.creator_id !== user.id) return json({ error: 'Not your recipe' }, 403);
+      const pid = r.mux_playback_id;
+      if (!pid) return json(null);
+      const token = await mux.jwt.signPlaybackId(pid, { type: 'storyboard', expiration: '1h' });
+      const at = `https://image.mux.com/${pid}/storyboard`;
+      const found = await fetch(`${at}.json?token=${token}`);
+      if (!found.ok) throw new Error(`storyboard ${found.status}`);
+      const { tile_width, tile_height, tiles } = await found.json();
+      return json({ url: `${at}.jpg?token=${token}`, tile_width, tile_height, tiles });
     }
 
     return json({ error: 'Unknown action' }, 400);

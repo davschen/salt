@@ -46,22 +46,6 @@ say so; don't fall back to matching words.
 full recipe. Use the test videos plus recipes with sections, butter divided in words, butter divided only on screen, a marinade, two kinds of sugar or
 pepper, and an ingredient used three times. Show the owner the two numbers.
 
-## 1. Saving changes to a posted recipe
-
-The frontend builder is about to make posted recipes editable (`docs/tasks/frontend.md` Task 2), so do this
-first; it's small.
-
-- One call that saves everything about your own posted recipe: title, description, serves, who can cook it,
-  and all its steps with words, ingredients, amounts, timing, starts and guesses. All of it or none of it.
-- Loading a posted recipe into the draft store, so the new-recipe screen can edit it, with its video and
-  pictures coming from Mux instead of a file on the phone.
-- Never emails subscribers, changes when it was posted, or splits the video again.
-- Someone in the middle of cooking it, or with it on their calendar, keeps their place. If their step is
-  gone, take them to the nearest one.
-- **Only your own.** The access rules already refuse anyone else's: add a test. No special case for the
-  owner's account.
-- Sample data does the same, so the frontend builder can work on it straight away.
-
 ## 2. One rules file
 
 The rules are spread over three prompts today (the split, the second look at the number of steps, and

@@ -28,7 +28,13 @@ export type Creator = {
 export type Media = { uri?: string; poster?: string; duration: number; hue: number };
 
 /** "1½ tsp kosher salt" → { qty: 1.5, unit: 'tsp', name: 'kosher salt' }. qty null: no amount. */
-export type Ingredient = { qty: number | null; unit: string; name: string };
+export type Ingredient = {
+  qty: number | null;
+  unit: string;
+  name: string;
+  /** Salt estimated the amount, and its creator hasn't checked it. */
+  guess?: true;
+};
 
 /** A chapter of the video: where it starts (seconds), its one line, and what goes in at that step. */
 export type Chapter = {

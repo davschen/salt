@@ -10,13 +10,14 @@ import { picturesAt } from './read-frames';
  * opened again) read now. None for sample clips, which have no video.
  */
 export function usePictures(times: number[]): (time: number) => string | undefined {
-  const { clip, seen, auto } = useDraft();
+  const { clip, seen, auto, postId } = useDraft();
   const [own, setOwn] = useState<Record<string, string>>({});
   const uri = clip?.uri;
   const missing = seen.length ? [] : times.filter((t) => !(t.toFixed(2) in own));
   const wanted = JSON.stringify(missing);
   // Salt reads the whole video anyway while it works.
-  const idle = auto === 'done' || auto === 'failed';
+  // A posted recipe's come from Mux (`edit-post.ts`).
+  const idle = !postId && (auto === 'done' || auto === 'failed');
   useEffect(() => {
     const at = JSON.parse(wanted) as number[];
     if (!uri || !idle || !at.length) return;

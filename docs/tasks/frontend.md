@@ -19,8 +19,11 @@ recipes on their account exactly as Salt split them, and wants to feel what fixi
 - **Save** takes the place of Publish. Closing with changes asks "Save your changes?": Save, Discard, Keep
   editing.
 - **Only your own,** and no special case for the owner's account: the eight recipes are simply theirs.
-- Saving and loading are the backend builder's Task 1, in `src/data` and the draft store. Work on sample
-  data until they're in.
+- **Saving and loading are in** (backend, 2026-12-23), sample data too. In `create/edit-post.ts`:
+  `editPost(recipe)` fills the draft store and brings pictures from Mux into `seen`; `postChanged()` is for
+  "Save your changes?"; `savedPost(estimates)` is what to give `useSaveRecipe()` from `@/data`. The store's
+  `postId` says you're editing. `closeDraft` never keeps a posted recipe as a draft. An ingredient can now have
+  `guess: true` after posting. After a split, Salt goes by the pictures only: the sound isn't on the phone.
 - The video is already on Mux, so thumbnails, the drag bar and the looping step play from there, not from a
   file on the phone. Moving a start should still follow the finger.
 - Salt doesn't split it again. After a merge or a split it writes the step again, as it does now.

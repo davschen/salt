@@ -8,7 +8,7 @@ import { useRecipe, type Recipe } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
 import { firstStep } from '@/lib/cook-plan';
 import { barCook, useCookBar, type BarCook } from '@/lib/cook-bar';
-import { useCookStore } from '@/lib/cooks';
+import { keptPlace, useCookStore } from '@/lib/cooks';
 import { aboveTabBar, COOK_BAR_HEIGHT } from '@/lib/layout';
 import { useOpenCook } from '@/lib/open-cook';
 import { clock, doneLine, hearTimers, left, timeLeft } from '@/lib/timers';
@@ -35,7 +35,11 @@ export function ContinueBar() {
 
 function Loaded(props: BarCook & { now: number }) {
   const { data: recipe } = useRecipe(props.recipeId);
-  return recipe ? <Bar {...props} recipe={recipe} /> : null;
+  if (!recipe) return null;
+  // Its steps as they are now, if it was changed since.
+  const cooks = { [props.recipeId]: keptPlace(props.cook, recipe) };
+  const current = barCook(cooks, props.now);
+  return current ? <Bar {...current} now={props.now} recipe={recipe} /> : null;
 }
 
 /** What to say: the timer or the scheduled step if there is one, else the step you're on. */
