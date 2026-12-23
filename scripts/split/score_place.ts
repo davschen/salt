@@ -92,6 +92,10 @@ await Promise.all(
       try {
         const { steps, leftover } = await read(c.raw);
         const all = [...steps.flatMap((s) => s.ingredients), ...leftover];
+        if (!all.length) {
+          console.log('NOTHING READ', c.name);
+          continue;
+        }
         const salt = c.salt.map((s) => ({ text: s.text, ingredients: listOf(s.in) }));
         put('before', c.own ? steps : byWords(salt, all));
         const cues = c.said ? [{ start: 0, end: 60, text: c.said }] : [];
@@ -104,7 +108,16 @@ await Promise.all(
           const began = Date.now();
           const placed = await placeIngredients(
             { recipe: c.raw, ingredients: all, steps: base, seen: c.own ? salt : [], cues },
-            ask,
+            async (q) => {
+              const said = await ask(q);
+              if (way === 'now' && /two sugars|three times \(own|chicken/.test(c!.name))
+                console.log(
+                  c!.name,
+                  all.map((i, n) => `${n + 1} ${i.qty} ${i.unit} ${i.name}`).join(', '),
+                  said.replace(/\s+/g, ' '),
+                );
+              return said;
+            },
           );
           if (!placed) console.log('NO ANSWER', way, c.name);
           put(
