@@ -34,6 +34,8 @@ How to decide:
 - Use the recipe's own headings ("For the sauce"), the order it lists things in, and its hints: "divided", "plus more for serving", "half the butter", "the remaining cheese".
 - A step that uses a group ("the marinade ingredients", "the seasonings", "the dressing", "the dry ingredients") gets every ingredient of that group.
 - Oil for the pan goes where the pan is oiled. Salt and pepper go where that food is seasoned. A garnish goes where it's served.
+- Under a heading of its own, an ingredient goes with that part of the dish only, unless the words of another step name it.
+- Two kinds of something (brown and white sugar, black pepper and a red pepper) each go where that kind is used.
 - A step that uses something made earlier (the sauce, the dough, the spice mix) doesn't use its ingredients again.
 - What Salt saw go in at a step is a strong hint, but it can miss things and name them differently.
 - Something the steps never mention still goes where a cook would add it: with the others of its group, or where this kind of dish needs it. Leave it out only if no step could use it.
