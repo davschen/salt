@@ -1,15 +1,17 @@
-      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
-      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
-      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
-      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
-      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
-      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
-      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
-      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
-      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
-      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
-      at node_modules/react/cjs/react.development.js:923:21
+    console.log
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"encodeMs":2,"ms":2,"big":0,"kilobytes":0}
 
+      at log (src/data/log.ts:19:11)
+
+    console.log
+      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":2,"ms":2,"big":0,"kilobytes":0}
+
+      at log (src/data/log.ts:19:11)
+
+PASS src/features/create/draft-upload.test.ts
+PASS supabase/functions/_shared/notify.test.ts
+PASS src/data/tighten.test.ts
+PASS src/lib/cooks.test.ts
 PASS src/features/profile/edit-profile-sheet.test.tsx
   ● Console
 
@@ -33,9 +35,7 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
-PASS supabase/functions/_shared/notify.test.ts
-PASS src/lib/cooks.test.ts
-PASS src/data/tighten.test.ts
+PASS src/data/rework.test.ts
 PASS src/data/timing-read.test.ts
 PASS src/ui/primitives/paywall.test.tsx
   ● Console
@@ -96,16 +96,14 @@ PASS src/ui/primitives/paywall.test.tsx
       at TimingAnimation._onUpdate [as onUpdate] (node_modules/react-native/Libraries/Animated/animations/TimingAnimation.js:167:10)
       at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
 
-PASS src/features/create/upload-status.test.tsx
 PASS src/ui/primitives/button.test.tsx
-PASS src/data/rework.test.ts
+PASS src/features/create/upload-status.test.tsx
 PASS src/lib/edits.test.ts
-PASS supabase/functions/_shared/substack.test.ts
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
     console.log
-      [salt:info] [exact] moved 2 of 5 {"ms":0}
+      [salt:info] [exact] moved 2 of 5 {"ms":1}
 
       at log (src/data/log.ts:19:11)
 
@@ -125,6 +123,7 @@ PASS src/features/create/exact-cuts.test.ts
       at log (src/data/log.ts:19:11)
           at Generator.throw (<anonymous>)
 
+PASS supabase/functions/_shared/substack.test.ts
 PASS src/data/push.test.ts
 PASS src/ui/primitives/sheet.test.tsx
 PASS src/data/calendar.test.ts
@@ -160,24 +159,25 @@ PASS src/features/recipe/zoom-close.test.tsx
       at Object.require (src/features/recipe/zoom-close.test.tsx:6:1)
 
 PASS src/lib/pricing.test.ts
-PASS src/features/recipe/recipe-feed.test.ts
 PASS src/ui/scrub.test.ts
+PASS src/features/recipe/recipe-feed.test.ts
 PASS src/data/linked.test.ts
 PASS supabase/functions/_shared/pricing.test.ts
 PASS src/ui/haptics.test.ts
 PASS src/data/ready.test.ts
 PASS src/lib/more.test.ts
 PASS src/data/preview.test.ts
-PASS src/features/create/use-video-library.test.ts
 PASS src/data/trail.test.ts
+PASS src/features/create/use-video-library.test.ts
 PASS src/data/payout-needs.test.ts
 PASS src/data/recipes.test.ts
-PASS src/ui/optical.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
+PASS src/data/longest.test.ts
+PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
 PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/preview.test.ts
-PASS src/data/pending.test.ts (5.18 s)
+PASS src/data/pending.test.ts (5.137 s)
   ● Console
 
     console.log
@@ -193,8 +193,8 @@ PASS src/data/pending.test.ts (5.18 s)
           at Generator.throw (<anonymous>)
 
 
-Test Suites: 75 passed, 75 total
-Tests:       747 passed, 747 total
+Test Suites: 76 passed, 76 total
+Tests:       749 passed, 749 total
 Snapshots:   0 total
-Time:        37.581 s
+Time:        36.228 s
 Ran all test suites.
