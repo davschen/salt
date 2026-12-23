@@ -73,7 +73,7 @@ creator makes a recipe paid, so new users aren't blocked at sign-up.
 - Posting cadence streak (are you keeping your promised schedule)
 
 ## Notifications
-- New recipe from a creator you pay
+- New recipe from anyone you follow or pay (owner, 2026-12-23)
 - Replies to your comments
 - For creators: new subscriber, payout sent
 

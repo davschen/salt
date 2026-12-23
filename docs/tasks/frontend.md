@@ -15,14 +15,15 @@ commit, then take the line out.
 
 Nothing right now.
 
-## Next: a mock of notifications (with the owner since 2026-12-23: https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4)
+## 1. Taken down, in Reports
 
-The last big screen the app is missing. Mock only: the owner approves it before anything is built.
+- The owner said yes on 2026-12-23: in Reports, a list of what they've taken down and who they've suspended, each with a way to
+  bring it back. Waiting for `useTakenDown()` and `restore` (top of `docs/tasks/backend.md`).
 
-- **Want:** people come back to Salt because something happened. `docs/information-architecture.md` ("Notifications") lists
-  which ones. Show where they're found in the app, how each kind looks, what it opens, how you turn kinds off, and the
-  moment Salt asks to send them (never at first launch; when it's clearly useful, like after following someone).
-- Cook timers already ask for this permission: don't ask twice.
-- One prototype, `prototypes/notifications/`, light and dark, published like the others. Where there's a real choice (a tab, a
-  bell on Home, or in Profile), show your pick and say why in a line.
-- **Done when** it's on the owner's board to approve.
+## 2. Notifications
+
+- **The owner approved the mock on 2026-12-23:** https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4 (`prototypes/notifications/`). Build it like that: the
+  bell on Home beside Search, the list, the switches, the question in the drawer after a follow, and Reply on comments.
+- Never ask twice: `lib/notices.ts` already asks for cook timers.
+- Waiting for the types and sample data (top of `docs/tasks/backend.md`). Don't ship the question before the server can send:
+  it would promise something that doesn't happen.
