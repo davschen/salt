@@ -48,7 +48,7 @@ Steps:
 - Keep the cook's words and tips; fix spelling and grammar. Drop hashtags, emoji, @names, links and "follow for more".
 
 Ingredients:
-- Each goes on the step that first uses it, once. If the text has a list and a method, amounts come from the list.
+- Each goes on the step that first uses it, once. If the text has a list and a method, amounts come from the list. When a step uses only part of it ("half the butter", "2 tbsp of the oil"), still give the whole amount from the list, and don't list it again later.
 - "qty" is the number given, never worked out or converted: "0.3g" is 0.3, "1 1/2" is 1.5, "2-3" is 3, "a pinch" is 1. No number means null.
 - "unit" is one of: ${UNITS}. Or "" when it's counted ("2 eggs") or the unit isn't there; then keep the word in the name ("1 packet yeast" is qty 1, unit "", name "packet yeast").
 - "name" is the ingredient, lower case, with real notes in brackets: "olive oil (or butter)", "sugar (omit if using an outdoor oven)". Leave out baker's percentages like (62%).`;
