@@ -18,9 +18,11 @@ import { useMe } from './me';
 import type {
   Cue,
   NewReport,
+  News,
   Page,
   Reported,
   Settle,
+  TakenDown,
   Comment,
   Cook,
   Creator,
@@ -192,9 +194,17 @@ export async function getComments(recipeId: string): Promise<Comment[]> {
   );
 }
 
-export async function addComment(input: { recipeId: string; name: string; text: string }) {
+/** Some news, newest first; `next` as in `Page`. */
+export type NewsPage = { news: News[]; next: string | null };
+
+export type NewComment = { recipeId: string; name: string; text: string; replyTo?: string };
+
+export async function addComment(input: NewComment) {
   await delay();
-  (SAMPLE_COMMENTS[input.recipeId] ??= []).push({
+  const list = (SAMPLE_COMMENTS[input.recipeId] ??= []);
+  const to = list.find((c) => c.id === input.replyTo);
+  list.push({
+    ...(to && { replyTo: to.replyTo ?? to.id }),
     id: `m-${Date.now()}`,
     userId: ME.id,
     name: input.name,
@@ -293,7 +303,7 @@ export async function deleteComment(id: string) {
 }
 
 /** Sample only: two reports to start with, and what you send. */
-const reports: (NewReport & { by: string; at: string; settled?: true })[] = [];
+const reports: (NewReport & { by: string; at: string; settled?: string })[] = [];
 const started = () => {
   if (reports.length) return;
   const [recipe] = SAMPLE_RECIPES.filter((r) => r.creator.id !== ME.id);
@@ -322,14 +332,12 @@ export async function sendReport(report: NewReport) {
   reports.unshift({ ...report, by: ME.name, at: new Date().toISOString() });
 }
 
-export async function getReports(): Promise<Reported[]> {
-  started();
-  await delay();
-  const open = reports.filter((r) => !r.settled);
-  const things = [...new Map(open.map((r) => [`${r.kind}-${r.id}`, r])).values()];
+/** These reports, gathered by what they're about. */
+function gathered(some: typeof reports): Reported[] {
+  const things = [...new Map(some.map((r) => [`${r.kind}-${r.id}`, r])).values()];
   return things
     .flatMap(({ kind, id }): Reported[] => {
-      const mine = open
+      const mine = some
         .filter((r) => r.kind === kind && r.id === id)
         .sort((a, b) => b.at.localeCompare(a.at));
       const recipeId =
@@ -354,13 +362,71 @@ export async function getReports(): Promise<Reported[]> {
     .sort((a, b) => b.at.localeCompare(a.at));
 }
 
+export async function getReports(): Promise<Reported[]> {
+  started();
+  await delay();
+  return gathered(reports.filter((r) => !r.settled));
+}
+
+export async function getTakenDown(): Promise<TakenDown[]> {
+  await delay();
+  return gathered(reports.filter((r) => r.settled && down.has(`${r.kind}-${r.id}`)))
+    .map((r) => ({ ...r, settledAt: reports.find((o) => o.id === r.id && o.settled)!.settled! }))
+    .sort((a, b) => b.settledAt.localeCompare(a.settledAt));
+}
+
 export async function settleReport({ kind, id, action }: Settle) {
   await delay();
   const mine = reports.filter((r) => r.kind === kind && r.id === id);
-  mine.forEach((r) => (r.settled = action === 'undo' ? undefined : true));
+  const now = new Date().toISOString();
+  if (action !== 'restore') mine.forEach((r) => (r.settled = action === 'undo' ? undefined : now));
   if (action === 'takeDown') down.set(`${kind}-${id}`, mine[0]?.reason ?? '');
-  if (action === 'undo') down.delete(`${kind}-${id}`);
+  if (action === 'undo' || action === 'restore') down.delete(`${kind}-${id}`);
 }
+
+const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+let seenNews = ago(12);
+/** Sample only: one of each kind. */
+function sampleNews(): News[] {
+  const recipe = newestFirst(SAMPLE_RECIPES).find((r) => r.creator.id !== ME.id)!;
+  const { id, name, photo } = recipe.creator;
+  const [on, comments] = Object.entries(SAMPLE_COMMENTS).find(([, list]) => list.length)!;
+  const about = SAMPLE_RECIPES.find((r) => r.id === on)!;
+  const reply = comments[0];
+  const items: Omit<News, 'isNew'>[] = [
+    {
+      ...{ id: 'n1', kind: 'recipe', at: ago(0.3), person: { id, name, photo }, others: 0 },
+      recipe: { id: recipe.id, title: recipe.title, poster: recipe.media.poster },
+    },
+    {
+      ...{ id: 'n2', kind: 'reply', at: ago(1), others: 0, commentId: reply.id, text: reply.text },
+      person: { id: reply.userId ?? '', name: reply.name },
+      recipe: { id: about.id, title: about.title, poster: about.media.poster },
+    },
+    { id: 'n3', kind: 'subscriber', at: ago(3), person: { id: 'f1', name: 'Ana Ruiz' }, others: 2 },
+    { id: 'n4', kind: 'payout', at: ago(30), others: 0, amount: 182.4 },
+  ];
+  const { newsOff, quiet } = useMe.getState();
+  return items
+    .filter((n) => !newsOff.includes(n.kind) && !(n.person && quiet.includes(n.person.id)))
+    .filter((n) => !n.person || !hidden(n.person.id))
+    .map((n) => ({ ...n, isNew: n.at > seenNews }));
+}
+
+export async function getNews(_after: string | null = null): Promise<NewsPage> {
+  await delay();
+  return { news: sampleNews(), next: null };
+}
+export async function hasNews(): Promise<boolean> {
+  await delay();
+  return sampleNews().some((n) => n.isNew);
+}
+export async function markNewsSeen() {
+  await delay();
+  seenNews = new Date().toISOString();
+}
+/** Sample only: nothing is sent. */
+export async function savePushToken(_token: string) {}
 
 /** Sample only: nothing to link (sample recipes have no real video). */
 export async function attachVideo(_recipeId: string, _uploadId: string) {

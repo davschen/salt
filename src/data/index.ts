@@ -28,6 +28,11 @@ export {
   useSubscribers,
   useSendReport,
   useReports,
+  useTakenDown,
+  useNews,
+  useHasNews,
+  markNewsSeen,
+  savePushToken,
   useSettleReport,
 } from './hooks';
 export { canWatch, linkedUntil, useMe } from './me';
@@ -46,7 +51,10 @@ export type {
   Meal,
   Media,
   Recipe,
+  News,
+  NewsKind,
   ReportKind,
+  TakenDown,
   Reported,
   Timing,
   Cue,

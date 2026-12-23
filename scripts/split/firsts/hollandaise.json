@@ -1,0 +1,984 @@
+{
+  "name": "hollandaise",
+  "credit": "Video: Serious Eats, CC BY 3.0 https://commons.wikimedia.org/?curid=104739442",
+  "title": "1-Minute Hollandaise",
+  "description": "A foolproof blender hollandaise made by drizzling hot butter into egg yolk, ready in about a minute.",
+  "duration": 152.597,
+  "intro": true,
+  "cues": [
+    {
+      "start": 1.32,
+      "end": 8.83,
+      "text": "If there's one sauce that has a reputation for being difficult, a sauce that strikes fear into the hearts of chefs everywhere, it's hollandaise."
+    },
+    {
+      "start": 11.96,
+      "end": 15.07,
+      "text": "Now hollandaise, just like mayonnaise, is a fat and water emulsion."
+    },
+    {
+      "start": 15.64,
+      "end": 20.59,
+      "text": "Normally when you mix together fat and water, the fat's going to separate and float on top of the water in a greasy layer."
+    },
+    {
+      "start": 21.2,
+      "end": 26.51,
+      "text": "But the key to a successful emulsion is to break that fat up into droplets so tiny that they stay evenly dispersed."
+    },
+    {
+      "start": 26.68,
+      "end": 28.51,
+      "text": "causing the liquid to thicken and turn opaque."
+    },
+    {
+      "start": 29.24,
+      "end": 38.75,
+      "text": "Traditionally, the way that you do this is by whisking together egg yolks and lemon juice in a double boiler until they're hot and frothy, and then slowly whisking in butter in a thin and steady stream."
+    },
+    {
+      "start": 38.92,
+      "end": 47.43,
+      "text": "As you whisk, the butter breaks into minute droplets while the egg yolk acts as an emulsifier, helping to keep those droplets evenly dispersed and thickening the sauce."
+    },
+    {
+      "start": 48.12,
+      "end": 55.22,
+      "text": "What you get is a creamy, smooth sauce with a rich texture and mild flavor that's perfect for vegetables, fish, and eggs."
+    },
+    {
+      "start": 55.87,
+      "end": 57.34,
+      "text": "But there's a lot of ways it can go wrong."
+    },
+    {
+      "start": 57.59,
+      "end": 62.54,
+      "text": "If you don't whisk fast enough, or if you add your butter too fast, the sauce will end up greasy and broken."
+    },
+    {
+      "start": 63.43,
+      "end": 68.7,
+      "text": "If you don't cook your eggs enough, it won't thicken properly, but if you cook them too much, you end up with broken scrambled eggs."
+    },
+    {
+      "start": 69.47,
+      "end": 75.42,
+      "text": "The fact of the matter is, if you want to learn how to do it the traditional way, the road to perfect hollandaise is paved in broken sauces."
+    },
+    {
+      "start": 75.79,
+      "end": 85.16,
+      "text": "But here's the good news: there's an alternative method that is completely foolproof, produces a hollandaise that's every bit as good as the traditional version, and takes about a minute start to finish."
+    },
+    {
+      "start": 85.73,
+      "end": 91.12,
+      "text": "All you need is a small pot, a glass measuring cup, and a hand blender with a cup that barely fits its head."
+    },
+    {
+      "start": 91.61,
+      "end": 97.84,
+      "text": "We start by combining an egg yolk, a teaspoon of water, a teaspoon of lemon juice, and a pinch of salt in the bottom of a blender cup."
+    },
+    {
+      "start": 98.61,
+      "end": 102.44,
+      "text": "Next, we melt a stick of butter on the stovetop until it's completely hot and bubbling."
+    },
+    {
+      "start": 102.77,
+      "end": 106.44,
+      "text": "It should register about 220 degrees Fahrenheit with an instant-read thermometer."
+    },
+    {
+      "start": 107.03,
+      "end": 108.66,
+      "text": "Pour that butter into a glass measuring cup."
+    },
+    {
+      "start": 109.03,
+      "end": 114.46,
+      "text": "Now all we've got to do is stick the hand blender into the cup, start it running, and then slowly drizzle in our butter."
+    },
+    {
+      "start": 115.39,
+      "end": 117.46,
+      "text": "As the hot butter hits the eggs, they start to cook."
+    },
+    {
+      "start": 118.07,
+      "end": 129.38,
+      "text": "By the time you've added all of your butter, about 30 seconds later, the eggs are fully cooked and you've got a smooth, creamy, hot hollandaise sauce that is completely indistinguishable from one made using the traditional whisking method."
+    },
+    {
+      "start": 129.75,
+      "end": 137.51,
+      "text": "Hollandaise is at its best right when you make it, But if you want to store it, your best bet is to keep it in a small, lidded pot in a warm spot somewhere near your stove."
+    },
+    {
+      "start": 138,
+      "end": 139.99,
+      "text": "Just make sure that you use it within a couple of hours."
+    },
+    {
+      "start": 140.56,
+      "end": 141.47,
+      "text": "Food Lab signing out."
+    }
+  ],
+  "seen": [
+    {
+      "at": 0,
+      "text": "",
+      "shows": "Black screen, nothing visible."
+    },
+    {
+      "at": 1,
+      "text": "",
+      "shows": "Spoon drizzles hollandaise over poached egg on toast with ham."
+    },
+    {
+      "at": 2,
+      "text": "",
+      "shows": "Spoon pours yellow hollandaise onto poached egg on ham toast."
+    },
+    {
+      "at": 3,
+      "text": "",
+      "shows": "Spoon continues coating poached egg with hollandaise sauce."
+    },
+    {
+      "at": 4,
+      "text": "",
+      "shows": "Spoon lifts, hollandaise dripping onto egg on toast."
+    },
+    {
+      "at": 5,
+      "text": "",
+      "shows": "Spoon held above sauced egg; asparagus and second egg beside."
+    },
+    {
+      "at": 6,
+      "text": "",
+      "shows": "Cartoon chef runs from bowl of yellow sauce."
+    },
+    {
+      "at": 7,
+      "text": "",
+      "shows": "Cartoon chef runs from bowl of yellow sauce."
+    },
+    {
+      "at": 8,
+      "text": "",
+      "shows": "Cartoon chef runs from bowl of yellow sauce."
+    },
+    {
+      "at": 9,
+      "text": "",
+      "shows": "Black screen, nothing visible."
+    },
+    {
+      "at": 10,
+      "text": "THE FOOD LAB: HOW TO MAKE 1-MINUTE HOLLANDAISE",
+      "shows": "Title card on green background."
+    },
+    {
+      "at": 11,
+      "text": "THE FOOD LAB: HOW TO MAKE 1-MINUTE HOLLANDAISE",
+      "shows": "Title card on green background."
+    },
+    {
+      "at": 12,
+      "text": "",
+      "shows": "Black screen, nothing visible."
+    },
+    {
+      "at": 13,
+      "text": "",
+      "shows": "Man in blue shirt gestures in kitchen."
+    },
+    {
+      "at": 14,
+      "text": "",
+      "shows": "Man in blue shirt speaks in kitchen."
+    },
+    {
+      "at": 15,
+      "text": "",
+      "shows": "Man in blue shirt stands in kitchen, hands at counter"
+    },
+    {
+      "at": 16,
+      "text": "",
+      "shows": "Man gestures with both hands at counter"
+    },
+    {
+      "at": 17,
+      "text": "",
+      "shows": "Man stands facing camera, hands lowered"
+    },
+    {
+      "at": 18,
+      "text": "",
+      "shows": "Man stands facing camera, hands at counter"
+    },
+    {
+      "at": 19,
+      "text": "",
+      "shows": "Man raises right hand, gesturing while speaking"
+    },
+    {
+      "at": 20,
+      "text": "",
+      "shows": "Man gestures with both hands at counter"
+    },
+    {
+      "at": 21,
+      "text": "",
+      "shows": "Glass bowl of yellow liquid with white foam on top"
+    },
+    {
+      "at": 22,
+      "text": "",
+      "shows": "Glass bowl of yellow liquid with white foam on top"
+    },
+    {
+      "at": 23,
+      "text": "",
+      "shows": "Man stands facing camera, hands at counter"
+    },
+    {
+      "at": 24,
+      "text": "",
+      "shows": "Man stands facing camera, hands at counter"
+    },
+    {
+      "at": 25,
+      "text": "",
+      "shows": "Man gestures with both hands at counter"
+    },
+    {
+      "at": 26,
+      "text": "",
+      "shows": "Man stands facing camera, hands at counter"
+    },
+    {
+      "at": 27,
+      "text": "",
+      "shows": "Man stands facing camera, hands at counter"
+    },
+    {
+      "at": 28,
+      "text": "",
+      "shows": "Man stands facing camera, hands at counter"
+    },
+    {
+      "at": 29,
+      "text": "",
+      "shows": "Man stands facing camera, hands at counter"
+    },
+    {
+      "at": 30,
+      "text": "",
+      "shows": "Whisk stirs yellow egg mixture in metal bowl over pot"
+    },
+    {
+      "at": 31,
+      "text": "",
+      "shows": "Whisk stirs yellow egg mixture in metal bowl"
+    },
+    {
+      "at": 32,
+      "text": "",
+      "shows": "Whisk stirs yellow egg mixture in metal bowl"
+    },
+    {
+      "at": 33,
+      "text": "",
+      "shows": "Whisk stirs yellow egg mixture in metal bowl"
+    },
+    {
+      "at": 34,
+      "text": "",
+      "shows": "Whisk stirs yellow egg mixture in metal bowl"
+    },
+    {
+      "at": 35,
+      "text": "",
+      "shows": "Whisk stirs yellow egg mixture in metal bowl"
+    },
+    {
+      "at": 36,
+      "text": "PYREX",
+      "shows": "Hand pours yellow liquid from measuring cup into egg mixture"
+    },
+    {
+      "at": 37,
+      "text": "PYREX",
+      "shows": "Hand pours yellow liquid from measuring cup into egg mixture"
+    },
+    {
+      "at": 38,
+      "text": "PYREX",
+      "shows": "Hand pours yellow liquid while whisk stirs egg mixture"
+    },
+    {
+      "at": 39,
+      "text": "PYREX",
+      "shows": "Hand pours yellow liquid while whisk stirs egg mixture"
+    },
+    {
+      "at": 40,
+      "text": "PYREX",
+      "shows": "Hand pours yellow liquid while whisk stirs egg mixture"
+    },
+    {
+      "at": 41,
+      "text": "PYREX",
+      "shows": "Hand pours yellow liquid while whisk stirs egg mixture"
+    },
+    {
+      "at": 42,
+      "text": "PYREX",
+      "shows": "Hand pours yellow liquid while whisk stirs egg mixture"
+    },
+    {
+      "at": 43,
+      "text": "PYREX",
+      "shows": "Hand pours yellow liquid while whisk stirs egg mixture"
+    },
+    {
+      "at": 44,
+      "text": "PYREX",
+      "shows": "Hand pours yellow liquid while whisk stirs egg mixture"
+    },
+    {
+      "at": 45,
+      "text": "",
+      "shows": "Hands pour yellow liquid from measuring cup into metal bowl over pot."
+    },
+    {
+      "at": 46,
+      "text": "",
+      "shows": "Hands continue pouring yellow liquid into metal bowl."
+    },
+    {
+      "at": 47,
+      "text": "",
+      "shows": "One hand whisks yellow mixture in bowl while other pours liquid."
+    },
+    {
+      "at": 48,
+      "text": "",
+      "shows": "Hands pour remaining yellow liquid from measuring cup into bowl."
+    },
+    {
+      "at": 49,
+      "text": "",
+      "shows": "Close-up of yellow mixture in bowl with thin stream pouring in."
+    },
+    {
+      "at": 50,
+      "text": "",
+      "shows": "Close-up of yellow mixture in bowl as stream pours in."
+    },
+    {
+      "at": 51,
+      "text": "",
+      "shows": "Whisk stirs yellow mixture in metal bowl."
+    },
+    {
+      "at": 52,
+      "text": "",
+      "shows": "Close-up of yellow mixture swirling in bowl."
+    },
+    {
+      "at": 53,
+      "text": "",
+      "shows": "Whisk stirs yellow mixture in metal bowl."
+    },
+    {
+      "at": 54,
+      "text": "",
+      "shows": "Close-up of yellow mixture with thick stream pouring in."
+    },
+    {
+      "at": 55,
+      "text": "",
+      "shows": "Close-up of yellow mixture with thin stream pouring in."
+    },
+    {
+      "at": 56,
+      "text": "",
+      "shows": "Close-up of yellow mixture with thin stream pouring in."
+    },
+    {
+      "at": 57,
+      "text": "",
+      "shows": "Close-up of yellow mixture with thin stream pouring in."
+    },
+    {
+      "at": 58,
+      "text": "",
+      "shows": "Man in blue shirt stands in kitchen facing camera."
+    },
+    {
+      "at": 59,
+      "text": "",
+      "shows": "Man in blue shirt stands in kitchen facing camera."
+    },
+    {
+      "at": 60,
+      "text": "",
+      "shows": "Man in blue shirt stands in kitchen, gesturing with one hand."
+    },
+    {
+      "at": 61,
+      "text": "",
+      "shows": "Man gestures; yellow graphic overlay appears over his face."
+    },
+    {
+      "at": 62,
+      "text": "",
+      "shows": "Hand whisks yellow egg mixture in stainless steel bowl."
+    },
+    {
+      "at": 63,
+      "text": "",
+      "shows": "Whisk continues stirring yellow egg mixture in bowl."
+    },
+    {
+      "at": 64,
+      "text": "",
+      "shows": "Whisk stirs yellow mixture in bowl on black cooktop."
+    },
+    {
+      "at": 65,
+      "text": "",
+      "shows": "Yellow melted butter sits in stainless steel saucepan."
+    },
+    {
+      "at": 66,
+      "text": "",
+      "shows": "Hand tilts glass bowl over saucepan of melted butter."
+    },
+    {
+      "at": 67,
+      "text": "",
+      "shows": "Whisk stirs yellow mixture in saucepan, vertical glitch stripes."
+    },
+    {
+      "at": 68,
+      "text": "",
+      "shows": "Whisk stirs thickening yellow sauce in saucepan."
+    },
+    {
+      "at": 69,
+      "text": "",
+      "shows": "Hand whisks yellow sauce in saucepan on cooktop."
+    },
+    {
+      "at": 70,
+      "text": "",
+      "shows": "Hand whisks yellow sauce in saucepan, sauce thickening."
+    },
+    {
+      "at": 71,
+      "text": "",
+      "shows": "Hand whisks pale yellow sauce in saucepan."
+    },
+    {
+      "at": 72,
+      "text": "HOLLANDAISE!",
+      "shows": "Cartoon road leads to sun labeled HOLLANDAISE!."
+    },
+    {
+      "at": 73,
+      "text": "HOLLANDAISE!",
+      "shows": "Cartoon road gains fire, cracks and bear trap hazards."
+    },
+    {
+      "at": 74,
+      "text": "HOLLANDAISE!",
+      "shows": "Cartoon road adds crocodile and dynamite hazards."
+    },
+    {
+      "at": 75,
+      "text": "HOLLANDAISE!",
+      "shows": "Cartoon crocodile on winding road, fire, meteor, sun with text"
+    },
+    {
+      "at": 76,
+      "text": "HOLLANDAISE!",
+      "shows": "Same cartoon scene, crocodile on road, meteor approaching"
+    },
+    {
+      "at": 77,
+      "text": "",
+      "shows": "Person in blue shirt stands in kitchen, speaking to camera"
+    },
+    {
+      "at": 78,
+      "text": "",
+      "shows": "Person tilts head, speaking in kitchen"
+    },
+    {
+      "at": 79,
+      "text": "",
+      "shows": "Person gestures with hand while speaking in kitchen"
+    },
+    {
+      "at": 80,
+      "text": "",
+      "shows": "Person faces camera, speaking in kitchen"
+    },
+    {
+      "at": 81,
+      "text": "",
+      "shows": "Person speaks to camera in kitchen"
+    },
+    {
+      "at": 82,
+      "text": "",
+      "shows": "Person closes eyes briefly while speaking in kitchen"
+    },
+    {
+      "at": 83,
+      "text": "",
+      "shows": "Person speaks to camera in kitchen"
+    },
+    {
+      "at": 84,
+      "text": "",
+      "shows": "Person looks at camera, hands low in kitchen"
+    },
+    {
+      "at": 85,
+      "text": "",
+      "shows": "Person speaks to camera in kitchen"
+    },
+    {
+      "at": 86,
+      "text": "",
+      "shows": "Cartoon saucepan with handle on green background"
+    },
+    {
+      "at": 87,
+      "text": "",
+      "shows": "Same cartoon saucepan on green background"
+    },
+    {
+      "at": 88,
+      "text": "",
+      "shows": "Cartoon measuring cup with handle and markings"
+    },
+    {
+      "at": 89,
+      "text": "",
+      "shows": "Same cartoon measuring cup on green background"
+    },
+    {
+      "at": 90,
+      "text": "",
+      "shows": "Illustration of an immersion blender beside a measuring beaker."
+    },
+    {
+      "at": 91,
+      "text": "",
+      "shows": "Same illustration of immersion blender and measuring beaker."
+    },
+    {
+      "at": 92,
+      "text": "",
+      "shows": "A person in a blue shirt speaks in a kitchen."
+    },
+    {
+      "at": 93,
+      "text": "",
+      "shows": "Hand drops a raw egg yolk into a tall measuring beaker."
+    },
+    {
+      "at": 94,
+      "text": "",
+      "shows": "Hand pours clear liquid from a glass into the beaker with the yolk."
+    },
+    {
+      "at": 95,
+      "text": "",
+      "shows": "Hands hold a fine mesh strainer over the beaker."
+    },
+    {
+      "at": 96,
+      "text": "",
+      "shows": "Hands tip a small black bowl over the beaker, adding white powder."
+    },
+    {
+      "at": 97,
+      "text": "",
+      "shows": "The person in the blue shirt gestures while speaking."
+    },
+    {
+      "at": 98,
+      "text": "",
+      "shows": "The person continues speaking and gesturing."
+    },
+    {
+      "at": 99,
+      "text": "",
+      "shows": "The person speaks, looking toward the camera."
+    },
+    {
+      "at": 100,
+      "text": "",
+      "shows": "A pat of butter melts in a saucepan of pale liquid on the stove."
+    },
+    {
+      "at": 101,
+      "text": "",
+      "shows": "The butter melts and swirls into the pale liquid in the saucepan."
+    },
+    {
+      "at": 102,
+      "text": "",
+      "shows": "The person in the blue shirt speaks to the camera."
+    },
+    {
+      "at": 103,
+      "text": "",
+      "shows": "The person continues speaking and gesturing."
+    },
+    {
+      "at": 104,
+      "text": "220.8",
+      "shows": "A digital thermometer reads 220.8 in the saucepan; lemon and egg nearby."
+    },
+    {
+      "at": 105,
+      "text": "22.12",
+      "shows": "Hand holds yellow thermometer in pot of water, other hand on handle."
+    },
+    {
+      "at": 106,
+      "text": "22.12",
+      "shows": "Thermometer probe stays in pot of water, reading unchanged."
+    },
+    {
+      "at": 107,
+      "text": "PYREX 1 1/2 1 cup 8 oz 3/4 1/2 4 oz 1/4",
+      "shows": "Glass measuring cup holds about half cup of yellow liquid."
+    },
+    {
+      "at": 108,
+      "text": "PYREX 1 1/2 1 cup 8 oz 3/4 1/2 4 oz 1/4",
+      "shows": "Measuring cup of yellow liquid sits on black counter."
+    },
+    {
+      "at": 109,
+      "text": "",
+      "shows": "Man in blue shirt gestures with both hands while speaking."
+    },
+    {
+      "at": 110,
+      "text": "",
+      "shows": "Man in blue shirt lowers hands and continues speaking."
+    },
+    {
+      "at": 111,
+      "text": "",
+      "shows": "Hand lowers immersion blender into beaker with yellow liquid."
+    },
+    {
+      "at": 112,
+      "text": "",
+      "shows": "Hand holds immersion blender in beaker, blending yellow liquid."
+    },
+    {
+      "at": 113,
+      "text": "PYREX",
+      "shows": "Hand tilts measuring cup, pouring yellow liquid into beaker."
+    },
+    {
+      "at": 114,
+      "text": "PYREX",
+      "shows": "Measuring cup continues pouring yellow liquid into beaker."
+    },
+    {
+      "at": 115,
+      "text": "PYREX",
+      "shows": "Measuring cup still tilted, pouring yellow liquid into beaker."
+    },
+    {
+      "at": 116,
+      "text": "PYREX",
+      "shows": "Measuring cup pours remaining yellow liquid into beaker."
+    },
+    {
+      "at": 117,
+      "text": "PYREX",
+      "shows": "Measuring cup drains last drops into beaker."
+    },
+    {
+      "at": 118,
+      "text": "PYREX",
+      "shows": "Measuring cup held over beaker, nearly empty."
+    },
+    {
+      "at": 119,
+      "text": "PYREX",
+      "shows": "Hand lifts empty measuring cup away from beaker."
+    },
+    {
+      "at": 120,
+      "text": "",
+      "shows": "Hands pour pale yellow sauce from Pyrex measuring cup into blender cup."
+    },
+    {
+      "at": 121,
+      "text": "",
+      "shows": "Immersion blender lifted from cup, thick yellow sauce dripping off blade."
+    },
+    {
+      "at": 122,
+      "text": "",
+      "shows": "Blender head held above cup, yellow sauce dripping from blade."
+    },
+    {
+      "at": 123,
+      "text": "",
+      "shows": "Blender head held above cup, yellow sauce dripping from blade."
+    },
+    {
+      "at": 124,
+      "text": "",
+      "shows": "Blender head held above cup, yellow sauce dripping from blade."
+    },
+    {
+      "at": 125,
+      "text": "",
+      "shows": "Spoon drizzles yellow sauce over a row of green asparagus on white plate."
+    },
+    {
+      "at": 126,
+      "text": "",
+      "shows": "Spoon pours yellow sauce across middle of asparagus spears."
+    },
+    {
+      "at": 127,
+      "text": "",
+      "shows": "Spoon continues pouring yellow sauce over asparagus spears."
+    },
+    {
+      "at": 128,
+      "text": "",
+      "shows": "Spoon finishes drizzling yellow sauce over asparagus spears."
+    },
+    {
+      "at": 129,
+      "text": "",
+      "shows": "Spoon lifts away, yellow sauce pooled on asparagus."
+    },
+    {
+      "at": 130,
+      "text": "",
+      "shows": "Spoon lifts away, yellow sauce pooled on asparagus."
+    },
+    {
+      "at": 131,
+      "text": "",
+      "shows": "Man in blue shirt stands in kitchen, speaking to camera."
+    },
+    {
+      "at": 132,
+      "text": "",
+      "shows": "Man in blue shirt stands in kitchen, speaking to camera."
+    },
+    {
+      "at": 133,
+      "text": "",
+      "shows": "Man in blue shirt stands in kitchen, speaking to camera."
+    },
+    {
+      "at": 134,
+      "text": "",
+      "shows": "Man in blue shirt stands in kitchen, speaking to camera."
+    },
+    {
+      "at": 135,
+      "text": "",
+      "shows": "Man in blue shirt speaks to camera in kitchen"
+    },
+    {
+      "at": 136,
+      "text": "",
+      "shows": "Hand holds saucepan of yellow hollandaise over induction hob"
+    },
+    {
+      "at": 137,
+      "text": "",
+      "shows": "Hand places lid on saucepan of hollandaise on hob"
+    },
+    {
+      "at": 138,
+      "text": "",
+      "shows": "Hand moves lidded saucepan off the hob"
+    },
+    {
+      "at": 139,
+      "text": "",
+      "shows": "Spoon pours hollandaise over poached egg on ham and toast"
+    },
+    {
+      "at": 140,
+      "text": "",
+      "shows": "Spoon spoons hollandaise onto second poached egg"
+    },
+    {
+      "at": 141,
+      "text": "",
+      "shows": "Spoon finishes coating second egg with hollandaise"
+    },
+    {
+      "at": 142,
+      "text": "",
+      "shows": "Hand withdraws spoon from plated eggs Benedict"
+    },
+    {
+      "at": 143,
+      "text": "",
+      "shows": "Two eggs Benedict with hollandaise and asparagus on plate"
+    },
+    {
+      "at": 144,
+      "text": "",
+      "shows": "Man in blue shirt smiles and gives thumbs up"
+    },
+    {
+      "at": 145,
+      "text": "\"THE FOOD LAB: HOW TO MAKE 1-MINUTE HOLLANDAISE\" WRITTEN BY J. KENJI LOPEZ-ALT DIRECTED BY JESSICA LEIBOWITZ PRODUCTION ASSISTANTS: LINNEA ZIELINSKI & RENATA YAGOLNITZER DOODLES: ROBYN LEE MUSIC: DANNY ROSS",
+      "shows": "Green credits card with title and crew names"
+    },
+    {
+      "at": 146,
+      "text": "\"THE FOOD LAB: HOW TO MAKE 1-MINUTE HOLLANDAISE\" WRITTEN BY J. KENJI LOPEZ-ALT DIRECTED BY JESSICA LEIBOWITZ PRODUCTION ASSISTANTS: LINNEA ZIELINSKI & RENATA YAGOLNITZER DOODLES: ROBYN LEE MUSIC: DANNY ROSS",
+      "shows": "Green credits card with title and crew names"
+    },
+    {
+      "at": 147,
+      "text": "\"THE FOOD LAB: HOW TO MAKE 1-MINUTE HOLLANDAISE\" WRITTEN BY J. KENJI LOPEZ-ALT DIRECTED BY JESSICA LEIBOWITZ PRODUCTION ASSISTANTS: LINNEA ZIELINSKI & RENATA YAGOLNITZER DOODLES: ROBYN LEE MUSIC: DANNY ROSS",
+      "shows": "Green credits card with title and crew names"
+    },
+    {
+      "at": 148,
+      "text": "",
+      "shows": "Cartoon silver cloche on plate against black background"
+    },
+    {
+      "at": 149,
+      "text": "",
+      "shows": "Cartoon cheeseburger with lettuce, tomato and bun on plate"
+    },
+    {
+      "at": 150,
+      "text": "serious eats",
+      "shows": "Illustrated cheeseburger on a plate, yellow splash over it, no hands"
+    },
+    {
+      "at": 151,
+      "text": "serious eats",
+      "shows": "Same illustrated cheeseburger on a plate, yellow splash, no hands"
+    },
+    {
+      "at": 152,
+      "text": "serious eats",
+      "shows": "Same illustrated cheeseburger, image dimming to dark, no hands"
+    }
+  ],
+  "chapters": [
+    {
+      "start": 0,
+      "text": "A foolproof blender hollandaise made by drizzling hot butter into egg yolk, ready in about a minute.",
+      "ingredients": [],
+      "timing": null
+    },
+    {
+      "start": 91.31,
+      "text": "Combine egg yolk, a teaspoon of water, a teaspoon of lemon juice and a pinch of salt in the blender cup",
+      "ingredients": [
+        {
+          "qty": 1,
+          "unit": "",
+          "name": "egg yolk"
+        },
+        {
+          "qty": 1,
+          "unit": "tsp",
+          "name": "water"
+        },
+        {
+          "qty": 1,
+          "unit": "tsp",
+          "name": "lemon juice"
+        },
+        {
+          "qty": 1,
+          "unit": "pinch",
+          "name": "salt"
+        }
+      ],
+      "timing": {
+        "label": "Egg mixture",
+        "verb": "Combine",
+        "handsOn": 60,
+        "rounds": [],
+        "needs": []
+      }
+    },
+    {
+      "start": 98.31,
+      "text": "Melt a stick of butter on the stovetop until hot and bubbling, about 220°F",
+      "ingredients": [
+        {
+          "qty": 1,
+          "unit": "stick",
+          "name": "butter"
+        }
+      ],
+      "timing": {
+        "label": "Butter",
+        "verb": "Melt",
+        "handsOn": 120,
+        "rounds": [],
+        "needs": []
+      }
+    },
+    {
+      "start": 109,
+      "text": "Start the hand blender in the cup and slowly drizzle in the hot butter until smooth and creamy",
+      "ingredients": [],
+      "timing": {
+        "label": "Hollandaise",
+        "verb": "Blend",
+        "handsOn": 60,
+        "rounds": [],
+        "needs": [1, 2]
+      }
+    },
+    {
+      "start": 129.45,
+      "text": "Store in a small lidded pot in a warm spot near the stove, and use within a couple of hours",
+      "ingredients": [],
+      "timing": {
+        "label": "Hollandaise",
+        "verb": "Store",
+        "handsOn": 30,
+        "rounds": [
+          {
+            "wait": 7200
+          }
+        ],
+        "needs": [3]
+      }
+    }
+  ]
+}

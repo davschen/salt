@@ -50,6 +50,17 @@ describe('reporting and blocking, in the sample', () => {
     expect(await everywhere()).toBe(true);
   });
 
+  it('lists what was taken down, and brings it back without opening its reports', async () => {
+    const about = { kind: 'recipe' as const, id: theirs.id };
+    await now(sample.sendReport({ ...about, reason: 'It’s spam', note: '' }));
+    await now(sample.settleReport({ ...about, action: 'takeDown' }));
+    expect(await now(sample.getTakenDown())).toMatchObject([{ ...about, title: theirs.title }]);
+    await now(sample.settleReport({ ...about, action: 'restore' }));
+    expect(await now(sample.getTakenDown())).toEqual([]);
+    expect(await everywhere()).toBe(true);
+    expect((await now(sample.getReports())).some((r) => r.id === theirs.id)).toBe(false);
+  });
+
   it('takes a comment down', async () => {
     const [on, list] = Object.entries(SAMPLE_COMMENTS).find(([, l]) =>
       l.some((c) => c.userId !== ME.id),
@@ -60,5 +71,28 @@ describe('reporting and blocking, in the sample', () => {
     expect(await there()).toBe(false);
     await now(sample.settleReport({ kind: 'comment', id, action: 'undo' }));
     expect(await there()).toBe(true);
+  });
+});
+
+describe('news, in the sample', () => {
+  it('leaves out a kind or a person you turned off, and forgets the dot once seen', async () => {
+    const kinds = async () => (await now(sample.getNews())).news.map((n) => n.kind);
+    expect(await kinds()).toEqual(['recipe', 'reply', 'subscriber', 'payout']);
+    const [first] = (await now(sample.getNews())).news;
+    await useMe.getState().setNews('payout', false);
+    await useMe.getState().setQuiet(first.person!.id, true);
+    expect(await kinds()).toEqual(['reply', 'subscriber']);
+    expect(await now(sample.hasNews())).toBe(true);
+    await now(sample.markNewsSeen());
+    expect(await now(sample.hasNews())).toBe(false);
+  });
+
+  it('keeps replies one level deep', async () => {
+    const [recipeId, [first]] = Object.entries(SAMPLE_COMMENTS).find(([, l]) => l.length)!;
+    const reply = (replyTo: string) =>
+      now(sample.addComment({ recipeId, name: 'You', text: 'Hi', replyTo }));
+    await reply(first.id);
+    await reply(SAMPLE_COMMENTS[recipeId].at(-1)!.id);
+    expect(SAMPLE_COMMENTS[recipeId].slice(-2).map((c) => c.replyTo)).toEqual([first.id, first.id]);
   });
 });

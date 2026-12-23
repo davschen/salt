@@ -12,6 +12,8 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 
+import { queryClient } from './cache';
+import { useMe } from './me';
 import type { TimingNotes } from './recipes';
 import { source } from './source';
 import type { Page, Recipe } from './types';
@@ -135,7 +137,35 @@ export const useSendReport = () => useMutation({ mutationFn: source.sendReport }
 /** What's reported, for salt's owner only (`useMe`'s `owner`). */
 export const useReports = (enabled = true) =>
   useQuery({ queryKey: ['reports'], queryFn: () => source.getReports(), enabled });
-/** Keep it, take it down, or undo either. */
+/** What was taken down, for salt's owner only. */
+export const useTakenDown = (enabled = true) =>
+  useQuery({ queryKey: ['taken-down'], queryFn: () => source.getTakenDown(), enabled });
+
+/** What's happened to do with you, newest first, a page at a time. */
+export const useNews = () =>
+  useInfiniteQuery({
+    queryKey: ['news'],
+    queryFn: ({ pageParam }) => source.getNews(pageParam),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.next,
+    select: (data) => data.pages.flatMap((p) => p.news),
+  });
+/** Whether there's any you haven't seen: the dot on the bell. */
+export const useHasNews = () => {
+  const signedIn = useMe((m) => m.signedIn);
+  const { data } = useQuery({
+    ...{ queryKey: ['has-news'], queryFn: () => source.hasNews(), enabled: signedIn },
+  });
+  return signedIn && Boolean(data);
+};
+/** You've opened the list: the dot goes. What's new in it stays marked until it loads again. */
+export async function markNewsSeen() {
+  queryClient.setQueryData(['has-news'], false);
+  await source.markNewsSeen();
+}
+/** This phone's Expo push token, once they've said yes to notifications. */
+export const savePushToken = (token: string) => source.savePushToken(token);
+/** Keep it, take it down, or undo either; or bring back what was taken down. */
 export const useSettleReport = () => useWrite(source.settleReport);
 /** Deleting hides the recipe from every cached list at once; a failure brings it back. */
 export function useDeleteRecipe() {

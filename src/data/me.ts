@@ -6,7 +6,7 @@ import { db, live } from './backend';
 import { forgetCache, queryClient } from './cache';
 import { errorText, logEvent } from './log';
 import { ME, sampleCalendar } from './sample';
-import type { CalendarEntry, Meal, Recipe } from './types';
+import type { CalendarEntry, Meal, NewsKind, Recipe } from './types';
 
 /**
  * The person using the app: who they are, what they've liked, followed and subscribed to, and
@@ -43,6 +43,10 @@ type MeState = {
   suspended: boolean;
   /** People you've blocked, newest first: neither of you sees the other. */
   blocked: { id: string; name: string }[];
+  /** Kinds of news you turned off: not listed, not sent. */
+  newsOff: NewsKind[];
+  /** People whose news you turned off. */
+  quiet: string[];
   /** Your meal calendar: recipes on days, and in Anytime (no day). */
   calendar: CalendarEntry[];
 };
@@ -58,6 +62,9 @@ type MeActions = {
   block: (person: { id: string; name: string }) => Promise<void>;
   /** Brings them back; not a subscription that ended with the block. */
   unblock: (id: string) => Promise<void>;
+  /** News of a kind, or about one person, on or off. */
+  setNews: (kind: NewsKind, on: boolean) => Promise<void>;
+  setQuiet: (creatorId: string, on: boolean) => Promise<void>;
   /** Emails a sign-in code. The name is used only when the account is new. */
   sendCode: (email: string, name: string) => Promise<void>;
   verifyCode: (email: string, code: string, name: string) => Promise<void>;
@@ -117,6 +124,8 @@ const signedOut = {
   owner: false,
   suspended: false,
   blocked: [],
+  newsOff: [],
+  quiet: [],
   calendar: [],
 };
 
@@ -159,6 +168,8 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   owner: !live,
   suspended: false,
   blocked: [],
+  newsOff: [],
+  quiet: [],
   calendar: live ? [] : sampleCalendar(),
   toggle: (list, id) => {
     const before = get()[list];
@@ -293,6 +304,16 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       }
     }
     void queryClient.invalidateQueries();
+  },
+  setNews: async (kind, on) => {
+    const others = get().newsOff.filter((k) => k !== kind);
+    set({ newsOff: on ? others : [...others, kind] });
+    void queryClient.invalidateQueries({ queryKey: ['news'] });
+  },
+  setQuiet: async (creatorId, on) => {
+    const others = get().quiet.filter((id) => id !== creatorId);
+    set({ quiet: on ? [...others, creatorId] : others });
+    void queryClient.invalidateQueries({ queryKey: ['news'] });
   },
   sendCode: async (email, name) => {
     if (!live) return;
