@@ -11,14 +11,16 @@ import type { TextTone } from './text';
 /**
  * Round icon-only button, 36 across. Variants:
  * - plain: no fill, for solid backgrounds (top bar, tab bar)
+ * - primary: action fill, for the one thing to do in a field (✓)
  * - secondary: secondary fill with its subtle border
  * - glass: light translucent fill, for controls on video or photos (design system section 12).
  *   30 across, the same height as the badges that sit beside it; `bar` makes it 44, for a header.
  */
-export type IconButtonVariant = 'plain' | 'secondary' | 'glass';
+export type IconButtonVariant = 'plain' | 'primary' | 'secondary' | 'glass';
 
 const VARIANT: Record<IconButtonVariant, { box: string; tone: TextTone }> = {
   plain: { box: 'border-transparent', tone: 'text' },
+  primary: { box: 'bg-action border-action-subtle', tone: 'on-action' },
   secondary: { box: 'bg-secondary border-secondary-subtle', tone: 'on-secondary' },
   glass: { box: '', tone: 'on-glass' },
 };

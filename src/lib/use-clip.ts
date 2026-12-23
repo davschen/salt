@@ -3,7 +3,13 @@ import { useVideoPlayer, type VideoPlayer } from 'expo-video';
 import { useEffect, useState } from 'react';
 
 /** A video to play: a real file or URL, or (no uri) a sample stand-in on a simulated clock. */
-export type Clip = { uri?: string; duration: number; hue: number };
+export type Clip = {
+  uri?: string;
+  duration: number;
+  hue: number;
+  /** The video's id in the phone's library, when it was picked there. */
+  library?: string;
+};
 
 export type ClipPlayback = {
   /** The real player when the clip is a picked video; null for a sample clip. */

@@ -120,11 +120,11 @@ describe('Cook', () => {
       ),
     ).toBeOnTheScreen();
     expect(screen.getByText('500 g')).toBeOnTheScreen();
-    expect(screen.getByText('skin-on pork belly')).toBeOnTheScreen();
+    expect(screen.getByText('Skin-on pork belly')).toBeOnTheScreen();
     expect(screen.getByText('1 tsp')).toBeOnTheScreen();
-    expect(screen.getByText('smoked paprika')).toBeOnTheScreen();
+    expect(screen.getByText('Smoked paprika')).toBeOnTheScreen();
     expect(screen.queryByText('60 ml')).toBeNull();
-    expect(screen.queryByText('cider vinegar')).toBeNull();
+    expect(screen.queryByText('Cider vinegar')).toBeNull();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
     expect(await screen.findByText('Step 2 of 5')).toBeOnTheScreen();
@@ -135,9 +135,9 @@ describe('Cook', () => {
       ),
     ).toBeOnTheScreen();
     expect(screen.getByText('60 ml')).toBeOnTheScreen();
-    expect(screen.getByText('cider vinegar')).toBeOnTheScreen();
+    expect(screen.getByText('Cider vinegar')).toBeOnTheScreen();
     expect(screen.queryByText('500 g')).toBeNull();
-    expect(screen.queryByText('smoked paprika')).toBeNull();
+    expect(screen.queryByText('Smoked paprika')).toBeNull();
   });
 
   it('keeps Back disabled on step 1 and lets Next step advance', async () => {
@@ -270,7 +270,7 @@ describe('Cook edge cases', () => {
   it('shows long step text and long ingredient names', async () => {
     const longText =
       'Fold the very long list of ingredients together gently, then let everything rest until the flavours settle and the dish is ready to serve to everyone at the table.';
-    const longName = 'extra long slow roasted heirloom tomato and basil mixture';
+    const longName = 'Extra long slow roasted heirloom tomato and basil mixture';
     const recipe = addTempRecipe({
       title: 'A very long recipe title that would never fit on one line',
       chapters: [chapter(0, longText, [{ qty: 1234, unit: 'g', name: longName }])],

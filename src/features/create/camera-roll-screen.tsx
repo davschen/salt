@@ -10,6 +10,7 @@ import { errorText, live, logEvent } from '@/data';
 import { Button, Icon, IconButton, SampleMedia, Text, useTileWidth } from '@/ui';
 
 import { timecode } from '@/lib/chapters';
+import { dropVideo, keepVideo } from '@/lib/drafts';
 import { useDraft, type Clip } from './draft-store';
 import { useVideoLibrary, videoFile, type LibraryVideo } from './use-video-library';
 
@@ -61,8 +62,8 @@ export function CameraRollScreen({
     router.push('/create/overview');
     try {
       const uri = await videoFile(video.id);
-      if (!useDraft.getState().preparing) return;
-      draft.start({ uri, duration: video.duration || 60, hue: 0 });
+      if (!useDraft.getState().preparing) return dropVideo(uri);
+      draft.start({ uri, duration: video.duration || 60, hue: 0, library: video.id });
       useDraft.getState().startUpload();
     } catch (e) {
       logEvent('error', 'gallery', errorText(e));
@@ -98,7 +99,12 @@ export function CameraRollScreen({
       router.back();
       return;
     }
-    draft.start({ uri: asset.uri, duration: (asset.duration ?? 0) / 1000 || 60, hue: 0 });
+    const uri = await keepVideo(asset.uri).catch((e: unknown) => {
+      logEvent('error', 'gallery', errorText(e));
+      return asset.uri;
+    });
+    if (!useDraft.getState().preparing) return dropVideo(uri);
+    draft.start({ uri, duration: (asset.duration ?? 0) / 1000 || 60, hue: 0 });
     useDraft.getState().startUpload();
   };
 

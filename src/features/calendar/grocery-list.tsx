@@ -6,7 +6,16 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useCSSVariable } from 'uniwind';
 
 import { amount } from '@/lib/ingredients';
-import { Button, Divider, haptic, Icon, Segmented, Text, useReducedMotion } from '@/ui';
+import {
+  Button,
+  Divider,
+  haptic,
+  Icon,
+  Segmented,
+  sentenceCase,
+  Text,
+  useReducedMotion,
+} from '@/ui';
 
 import { arrange, move, useTicks, type Item, type Window } from './grocery';
 
@@ -302,7 +311,7 @@ function Line({
   const shadow = useCSSVariable('--shadow-float') as string | undefined;
   const still = useReducedMotion();
   const qty = amount(item);
-  const name = item.name.charAt(0).toUpperCase() + item.name.slice(1);
+  const name = sentenceCase(item.name);
   // How far the strike has crossed the name (0 to 1), and the name's width.
   const [strike] = useState(() => new Animated.Value(done ? 1 : 0));
   const [nameWidth, setNameWidth] = useState(0);

@@ -10,7 +10,7 @@ import {
   type Timing,
 } from '@/data';
 
-import { draftVideo, saveDraft, type SavedDraft } from '@/lib/drafts';
+import { draftVideo, dropVideo, saveDraft, type SavedDraft } from '@/lib/drafts';
 import { newStep, placed, splitAt, merge, moveCut, type Step, type StepLine } from '@/lib/steps';
 import type { Clip } from '@/lib/use-clip';
 
@@ -187,15 +187,19 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
   resume: (saved) => {
     stopUpload();
     const { id, duration, hue, intro, steps } = saved;
-    const { title, description, serves, access, leftover = [], toSplit, raw = '' } = saved;
+    const { title, description, serves, access, leftover = [], raw = '' } = saved;
+    const { toSplit, asking, library } = saved;
     set({
       ...blank,
       savedId: id,
-      clip: { uri: draftVideo(saved), duration, hue },
+      clip: { uri: draftVideo(saved), duration, hue, library },
       ...{ intro, steps, title, serves, access, leftover },
       // Older drafts said what the recipe is in the intro's words.
       description: description || (intro ? (placed(steps)[0]?.text ?? '') : ''),
-      ...{ auto: toSplit ? 'waiting' : 'done', asked: !toSplit, raw },
+      ...{ auto: toSplit ? 'waiting' : 'done', raw },
+      // What you wrote wasn't matched to the video yet: that screen again.
+      asked: !asking && !(toSplit && raw),
+      pasted: Boolean(raw) && !asking && !toSplit,
     });
     get().startUpload();
   },
@@ -290,8 +294,8 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
 
 /** Whether there's anything to keep: a video just picked, with nothing done to it, isn't. */
 const begun = (d: Draft) =>
-  // Before you've answered, whatever is there Salt found by itself.
-  Boolean(d.savedId || d.raw.trim()) || (d.asked && filled(d));
+  // Before you've answered, only what Salt has finished counts.
+  Boolean(d.savedId || d.raw.trim()) || ((d.asked || d.auto === 'done') && filled(d));
 
 const filled = (d: Draft) =>
   Boolean(d.title.trim() || d.description.trim()) ||
@@ -309,19 +313,25 @@ export async function closeDraft(owner: string): Promise<{ kept: boolean; again:
   const { clip, title, description, serves, access, leftover, raw } = d;
   const again = Boolean(d.savedId);
   // Half a split isn't kept: it starts over when you open it again. What you wrote stays.
-  const half = !d.asked || d.matching || (d.auto === 'working' && !d.steps.some((s) => s.touched));
+  const half =
+    d.matching || (['waiting', 'working'].includes(d.auto) && !d.steps.some((s) => s.touched));
   stopUpload();
   // Not at once: the screen is still sliding away. Skipped if another recipe has begun.
   setTimeout(() => {
     if (useDraft.getState().clip === clip) useDraft.getState().reset();
   }, 500);
-  if (!clip || !begun(d)) return { kept: false, again };
+  if (!clip || !begun(d)) {
+    dropVideo(clip?.uri);
+    return { kept: false, again };
+  }
   await saveDraft({
     ...{ id: d.savedId, owner, uri: clip.uri, duration: clip.duration, hue: clip.hue },
+    ...{ library: clip.library, raw },
     ...{ title, description, serves, access, leftover },
     ...(half || d.auto === 'waiting'
-      ? { steps: [newStep(0)], intro: true, toSplit: true, raw }
+      ? { steps: [newStep(0)], intro: true, toSplit: true }
       : { steps: d.steps, intro: d.intro }),
+    ...(!d.asked && { asking: true as const }),
   });
   return { kept: true, again };
 }

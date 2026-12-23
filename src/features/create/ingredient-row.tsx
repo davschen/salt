@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react-native';
+import { Check, Plus } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
@@ -12,7 +12,7 @@ import {
   unitsFor,
 } from '@/lib/ingredients';
 import type { StepLine } from '@/lib/steps';
-import { Button, Divider, haptic, Icon, Text } from '@/ui';
+import { Button, Divider, haptic, Icon, IconButton, IngredientLine, Text } from '@/ui';
 
 /** The units to offer when a line's number can't stand alone ("2 pasta"), else null. */
 const asks = (line: StepLine) => (line.counted ? null : unitsFor(line));
@@ -22,8 +22,8 @@ export const unsettled = (line: StepLine) => asks(line) !== null;
 export type Reveal = (field: ComponentRef<typeof View>) => void;
 
 /**
- * An ingredient of a step, its amount left and its name right, as fans see it. Tapped, it's a line
- * you type in: "Looks right" or return keeps it (a guessed amount is yours then), an emptied one
+ * An ingredient of a step, as fans see it. Tapped, it's a line
+ * you type in: ✓ or return keeps it (a guessed amount is yours then), an emptied one
  * goes. A bare number on something nobody counts asks for its unit in one tap.
  */
 export function IngredientRow({
@@ -66,7 +66,6 @@ export function IngredientRow({
       <LineField
         start={was}
         label={`Change ${line.name}`}
-        button="Looks right"
         onReveal={onReveal}
         onDone={(typed) => {
           keep(typed, true);
@@ -90,12 +89,12 @@ export function IngredientRow({
         onPress={() => {
           haptic('select');
           onEdit(true);
-        }}
-        className="min-h-11 flex-row items-center gap-3 py-2">
-        <Text tone={line.guess ? 'subtle' : 'muted'} className="w-24">
-          {line.guess && much ? `About ${much}` : much}
-        </Text>
-        <Text className="flex-1">{line.name}</Text>
+        }}>
+        <IngredientLine
+          name={line.name}
+          amount={line.guess && much ? `About ${much}` : much || 'As needed'}
+          quiet={line.guess || !much}
+        />
       </Pressable>
       {units ? (
         <Chips>
@@ -145,7 +144,7 @@ export function AddIngredient({
         start=""
         label={`New ingredient for ${name}`}
         placeholder="2 tbsp butter"
-        button="Add"
+        add
         onReveal={onReveal}
         onDone={(typed) => {
           if (add(typed)) haptic('select');
@@ -177,7 +176,7 @@ function LineField({
   start,
   label,
   placeholder,
-  button,
+  add = false,
   onReveal,
   onDone,
   onLeave,
@@ -185,7 +184,8 @@ function LineField({
   start: string;
   label: string;
   placeholder?: string;
-  button: string;
+  /** A new one, not a change. */
+  add?: boolean;
   onReveal: Reveal;
   /** The button, or return. */
   onDone: (typed: string) => void;
@@ -225,7 +225,16 @@ function LineField({
         placeholderTextColor={subtle}
         className="web:field-sizing-content flex-1 py-2.5 font-body text-body text-text"
       />
-      <Button size="sm" label={button} onPress={() => end(onDone)} />
+      {add ? (
+        <Button size="sm" label="Add" onPress={() => end(onDone)} />
+      ) : (
+        <IconButton
+          icon={Check}
+          label="Looks right"
+          variant="primary"
+          onPress={() => end(onDone)}
+        />
+      )}
     </View>
   );
 }

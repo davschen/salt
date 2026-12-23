@@ -18,6 +18,7 @@ import {
   haptic,
   Icon,
   IconButton,
+  IngredientLine,
   NativeIconButton,
   StepPicture,
   StepRow,
@@ -165,12 +166,7 @@ export function Overview({
               ? ingredients.map((ing, i) => (
                   <View key={i} className="px-5">
                     <Divider strength="subtle" />
-                    <View className="flex-row gap-3 py-3">
-                      <Text tone="muted" className="w-22">
-                        {amount(ing, factor)}
-                      </Text>
-                      <Text className="flex-1">{ing.name}</Text>
-                    </View>
+                    <IngredientLine name={ing.name} amount={amount(ing, factor)} />
                   </View>
                 ))
               : null}
