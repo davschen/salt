@@ -160,8 +160,11 @@ Classes: `border-surface-subtle` for an outline, `h-px bg-surface-strong` for a 
 Paid under "Who can watch"), the divider uses the fill's `subtle` border and is inset to the
 option text, not full width. Dividers between rows and sections stay full width.
 
-**Dividers always run the full width of their container**, with no inset at either end, no
-exceptions. Pad the content rows, never the divider. Dividers between screen sections cancel
+**In a sheet with rows (owner, 2026-12-23):** two `strong` ones run edge to edge, under the title and above the buttons at the end. Between the
+rows they're `subtle` and stop at the content's edges, 20 from both sides.
+
+**Everywhere else dividers run the full width of their container**, with no inset at either end.
+Pad the content rows, never the divider. Dividers between screen sections cancel
 the screen padding so they run edge to edge of the phone.
 
 ### 3. Radius
