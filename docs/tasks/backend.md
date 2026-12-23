@@ -13,6 +13,19 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **An ingredient is listed twice when it's only used again** (owner, 2026-12-23; the rule is agreed with them). Nothing was pasted, so it's the
+  split, not `place.ts`. In their last post (`09361ab9`) five things came back in a later step, each with the very same amount. `INGREDIENTS`
+  says "listed at the first only" already, but Salt writes a step at a time and doesn't look back. So make it answer, and let the code decide:
+  - **When an ingredient was listed at an earlier step, the answer has to say which it is:** the same food coming back (and from which step), or
+    more of it. The code drops the ones that are the same, and any repeat that doesn't say.
+  - **The test, for `rules.ts`:** does the cook use what's already prepped or cooked, or get more of it out? Chopped shallot going into the
+    pan, seared steak being sliced: the same. Butter in the pan, then more butter in the sauce, or another pinch of salt: new.
+  - **Can't tell? The same.** A doubled amount spoils the shopping list; a missing second one is a small miss. The same amount both times is a
+    strong sign of the same food.
+  - Used in parts later (some herbs in the sauce, the rest on top): once, at the first step, with the whole amount.
+  - Names may differ a little ("herbs", "chopped herbs"), so the step it came from counts for more than the name.
+  - Something listed under a new name for what was made earlier ("the sauce") isn't an ingredient either.
+  - Merging and splitting steps (`rework.ts`) keep to it too. A quick look at two or three of the owner's own videos is enough.
 - **Let the owner go through payouts again.** They added `STRIPE_PUBLISHABLE_KEY` (2026-12-23), but finished Stripe's old page earlier today,
   so Earnings says "Payouts are set up" and the sign-up inside salt never shows. Unlink their sandbox account: `stripe_account_id` empty and
   `payouts_ready` off for the owner's profile only. The next account needs a new idempotency key: `account-v2-<id>` was used today with
