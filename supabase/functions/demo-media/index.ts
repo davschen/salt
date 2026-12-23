@@ -27,6 +27,7 @@ async function tryPayouts() {
     contact_email: 'rehearsal@example.com',
     display_name: 'Rehearsal',
     defaults: {
+      profile: { product_description: 'Recipe videos on salt' },
       responsibilities: {
         fees_collector: 'application' as const,
         losses_collector: 'application' as const,
@@ -91,6 +92,7 @@ async function tryPayouts() {
       include,
     });
     open.push(full.id);
+    await stripe.accounts.createExternalAccount(full.id, { external_account: 'btok_us_verified' });
     let now = full;
     const status = () =>
       now.configuration?.recipient?.capabilities?.stripe_balance?.stripe_transfers?.status;
@@ -166,7 +168,11 @@ async function tryPayouts() {
   } catch (e) {
     said.failed = String((e as Error).message).slice(0, 1500);
   }
-  return { ...said, made: open };
+  for (const id of ['acct_1UpwFPRpdommRQ9F', 'acct_1UpwFVRpdoUbVdLP', ...open])
+    await v2.accounts
+      .close(id, { applied_configurations: ['recipient'] })
+      .catch((e) => (said[`left open ${id}`] = (e as Error).message.slice(0, 200)));
+  return said;
 }
 
 Deno.serve(async (req) => {
