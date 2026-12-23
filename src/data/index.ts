@@ -18,6 +18,7 @@ export {
   mergeWords,
   splitWords,
   hearSound,
+  placeIngredients,
   readTiming,
   uploadVideo,
   useRecipe,

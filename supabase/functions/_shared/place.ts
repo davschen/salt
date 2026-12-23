@@ -69,7 +69,7 @@ export function placeQuestion({ recipe, ingredients, steps, seen, cues }: Placin
   );
   const spoken = cues.map((c) => line(c.text, 1000)).filter(Boolean);
   return {
-    ...{ system: SYSTEM, maxTokens: 4000, timeout: 45_000, json: true },
+    ...{ system: SYSTEM, maxTokens: 4000, timeout: 20_000, json: true },
     parts: [
       [
         `<recipe>\n${recipe.slice(0, MAX_RECIPE).replace(/<\/?\s*recipe\s*>/gi, ' ')}\n</recipe>`,
@@ -148,6 +148,10 @@ function amounts(item: Ingredient, uses: Use[], said: Record<string, number[]>) 
   return { parts, open: guess };
 }
 
+const words = (name: string): string[] => name.toLowerCase().match(/\p{L}{3,}/gu) ?? [];
+const alike = (a: Ingredient) => (b: Ingredient) =>
+  words(a.name).some((w) => words(b.name).some((v) => v.startsWith(w) || w.startsWith(v)));
+
 const record = (raw: unknown): Record<string, unknown> =>
   raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
 const rows = (raw: unknown) => (Array.isArray(raw) ? raw.map(record) : []);
@@ -184,7 +188,11 @@ export function readPlaces({ recipe, ingredients, steps, cues }: Placing, answer
   };
   ingredients.forEach((item, n) => {
     const mine = uses[n].sort((a, b) => a.step - b.step);
-    if (!mine.length) return void out.leftover.push(item);
+    // A step its creator filled in without this: nothing is added there, so it still needs a place.
+    const lost = mine.every(
+      (u) => steps[u.step].yours && !steps[u.step].ingredients.some(alike(item)),
+    );
+    if (!mine.length || lost) return void out.leftover.push(item);
     // "Half the butter" is as good as a number.
     const parted = (from: 'recipe' | 'voice', text: string) =>
       half.test(text) && item.qty !== null

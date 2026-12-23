@@ -35,44 +35,6 @@ commit, then take the line out.
 
 None right now.
 
-## Next, before the rest: put pasted ingredients in the right steps
-
-The owner, 2026-12-23: pasting reads the recipe cleanly, but spreads the ingredients over the steps "in a
-minimally intelligent way". Finish what you're in the middle of, then do this.
-
-**What's wrong.** With "Just the ingredients", or a paste with no steps in it, no model decides where things
-go: `withAmounts` in `create/paste.ts` matches any shared word of three letters, first step first. So coconut
-milk lands with the coconut oil, curry powder with the curry leaves, chili sauce with the soy sauce, and
-"onion" doesn't match "onions". When the recipe has its own steps, `read-recipe` puts each ingredient once, on
-the first step that uses it, so butter used twice is missing the second time.
-
-**What it should do.** Let the model decide, seeing everything at once: the pasted text as written, the steps
-(words, and what Salt saw go in), and the voiceover. One call, for both ways of pasting.
-
-- Go by what each step does with it, not by shared words.
-- Use the recipe's own headings ("For the sauce"), its order, and hints like "divided", "plus more for
-  serving", "half the butter" and "the remaining cheese".
-- **Used in more than one step:** divide the recipe's amount between them (owner, 2026-12-23). Go by the best
-  source there is: what the recipe says, then what the cook says, then what the video shows.
-  - From the video, use the amounts Salt already estimated for each step as shares of the recipe's total. It saw
-    about 2 tbsp of butter go in early and 1 later, and the recipe says 6: that's 4 and 2.
-  - Round to amounts a cook would measure, still adding up to the recipe's total.
-  - Shares from the video are guesses: mark them ("About 4 tbsp"), so they're among the ones to check.
-  - Only when nothing shows how much goes in later: the full amount on the first step, and the later one lists it
-    with no amount.
-- "Combine the marinade ingredients" gets every one of them, by name.
-- The total is always the recipe's own. Only the shares may be worked out.
-- Oil for the pan, salt to taste and garnishes go where they're used, not all on the first step.
-
-**Checked in code, not trusted:** every pasted ingredient is on a step or left over, none is made up, and
-divided amounts add up to the recipe's. Only what truly fits nowhere asks "Which step uses these?". Steps the
-creator changed stay as they are, and nothing on screen moves twice. If the call fails, keep what was there and
-say so; don't fall back to matching words.
-
-**Score it,** before and after: the share of ingredients on the right step, for a list with no steps and for a
-full recipe. Use the test videos plus recipes with sections, butter divided in words, butter divided only on screen, a marinade, two kinds of sugar or
-pepper, and an ingredient used three times. Show the owner the two numbers.
-
 ## 2. One rules file
 
 The rules are spread over three prompts today (the split, the second look at the number of steps, and

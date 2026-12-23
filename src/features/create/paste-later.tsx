@@ -19,7 +19,10 @@ export function PasteLater() {
     const { steps, intro, leftover, title, titled, description, described, serves } = d;
     const { written, clip } = d;
     setFound(null);
-    await put();
+    setBusy(true);
+    const wrong = await put();
+    setBusy(false);
+    if (typeof wrong === 'string' && wrong) return toast(wrong);
     if (useDraft.getState().clip !== clip || useDraft.getState().auto === 'failed') return;
     haptic('success');
     toast(said, {

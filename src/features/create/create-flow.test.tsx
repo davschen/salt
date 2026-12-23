@@ -250,6 +250,9 @@ describe('A new recipe', () => {
 
   it('splits the video by the steps you paste, whatever Salt had found', async () => {
     const salt = answering();
+    jest
+      .spyOn(source, 'placeIngredients')
+      .mockResolvedValue({ steps: [[flour], []], leftover: [], open: false });
     reads(
       { type: 'recipe', title: 'Bread', description: 'Plain bread.', serves: 8 },
       { type: 'step', text: 'Mix.', ingredients: [flour] },
@@ -266,6 +269,7 @@ describe('A new recipe', () => {
     expect(screen.getByText(/Enjoy\./)).toBeOnTheScreen();
     await press('Continue');
     expect(await screen.findByText('Matching your recipe to the video')).toBeOnTheScreen();
+    await waitFor(() => expect(salt.ask).toHaveBeenCalledTimes(2));
     expect(useDraft.getState().title).toBe('Bread');
     expect(salt.ask.mock.lastCall![0].title).toBe('Bread');
     expect(salt.ask.mock.lastCall![0].written).toMatchObject([
@@ -289,6 +293,36 @@ describe('A new recipe', () => {
     ]);
     expect(useDraft.getState().serves).toBe(8);
     expect(screen.queryByText(/^Have it written down/)).toBeNull();
+  });
+
+  it('waits for what Salt sees only when an ingredient is divided and nobody says how', async () => {
+    const salt = answering();
+    const butter = (qty: number) => ({ qty, unit: 'tbsp', name: 'butter' });
+    const place = jest
+      .spyOn(source, 'placeIngredients')
+      .mockResolvedValueOnce({ steps: [[butter(6)], []], leftover: [], open: true })
+      .mockResolvedValueOnce({
+        ...{ steps: [[{ ...butter(4), guess: true }], [{ ...butter(2), guess: true }]] },
+        ...{ leftover: [], open: true },
+      });
+    reads(
+      { type: 'step', text: 'Fry.', ingredients: [butter(6)] },
+      { type: 'step', text: 'Glaze.', ingredients: [] },
+      { type: 'done' },
+    );
+    await pickVideo();
+    copy('6 tbsp butter\nFry.\nGlaze.');
+    await press('Paste here');
+    await press('Continue');
+    await waitFor(() => expect(place).toHaveBeenCalledTimes(1));
+    expect(place.mock.lastCall![0].seen).toEqual([]);
+    await salt.say(...lines);
+    await salt.finish();
+    await waitFor(() => expect(place).toHaveBeenCalledTimes(2));
+    expect(place.mock.lastCall![0].seen).not.toEqual([]);
+    await waitFor(() =>
+      expect(useDraft.getState().written.map((s) => s.ingredients[0].qty)).toEqual([4, 2]),
+    );
   });
 
   it('gives your steps a place when the video can’t be matched', async () => {
@@ -406,7 +440,8 @@ describe('A new recipe', () => {
       expect(await screen.findByText('Use your written steps too?')).toBeOnTheScreen();
       await press(choice);
       await waitFor(() => expect(salt.ask).toHaveBeenCalledTimes(asks));
-      if (!asks) return expect(stepAt(20)).toMatchObject({ ingredients: [{ qty: 3 }] });
+      if (!asks)
+        return waitFor(() => expect(stepAt(20)).toMatchObject({ ingredients: [{ qty: 3 }] }));
       await salt.say({
         ...{ type: 'step', index: 0, start: 9, sure: true, text: 'Whisk.', ingredients: [] },
       });
@@ -415,6 +450,16 @@ describe('A new recipe', () => {
       expect(words()).toHaveLength(2);
       await press('Undo');
       expect(words()).toHaveLength(3);
+    });
+
+    it('keeps what was there and says so when the ingredients can’t be placed', async () => {
+      jest.spyOn(source, 'placeIngredients').mockRejectedValue(new Error('offline'));
+      reads({ type: 'leftover', ingredients: [flour] }, { type: 'done' });
+      await open();
+      await later();
+      expect(await screen.findByText(/^We couldn’t match your ingredients/)).toBeOnTheScreen();
+      expect(stepAt(20).ingredients).toEqual([eggs]);
+      expect(screen.queryByText(/^Which step uses/)).toBeNull();
     });
 
     it('says when it isn’t a recipe, changing nothing', async () => {

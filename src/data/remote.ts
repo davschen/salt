@@ -20,6 +20,7 @@ import type {
   Timing,
   Cue,
 } from './types';
+import type { Placed, Placing } from '../../supabase/functions/_shared/place';
 import type { Half, Halves } from '../../supabase/functions/_shared/rework';
 import type { SplitLine, Video } from '../../supabase/functions/_shared/split-stream';
 
@@ -278,6 +279,13 @@ export async function splitWords(split: Halves): Promise<[Half, Half] | null> {
   const { halves, count } = await rework<{ halves: [Half, Half] | null; count: number }>({ split });
   // It goes by their place in the list: only good if the server kept them all.
   return count === split.ingredients.length ? halves : null;
+}
+
+/** A pasted recipe's ingredients on the steps that use them. Throws when that didn't work out. */
+export async function placeIngredients(place: Placing): Promise<Placed> {
+  const { placed, count } = await rework<{ placed: Placed | null; count: number }>({ place });
+  if (!placed || count !== place.ingredients.length) throw new Error('No places for them');
+  return placed;
 }
 
 /** What's said in a new recipe's video, from its sound (an .aac file). */

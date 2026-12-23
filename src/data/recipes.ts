@@ -7,6 +7,7 @@ import {
   SAMPLE_SUBSCRIBERS,
 } from './sample';
 import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
+import type { Placed, Placing } from '../../supabase/functions/_shared/place';
 import type { Half, Halves } from '../../supabase/functions/_shared/rework';
 import type { SplitLine, Video } from '../../supabase/functions/_shared/split-stream';
 import type { Written } from '../../supabase/functions/_shared/split-video';
@@ -399,6 +400,25 @@ export async function splitWords({ text, ingredients }: Halves): Promise<[Half, 
     { text: `${one}.`, kept: all.slice(0, -1), added: [] },
     { text: `${rest.join(' and ') || 'Mix well'}.`, kept: all.slice(-1), added: [] },
   ];
+}
+
+/** Sample only: each on the first step that names it, or where it was seen. */
+export async function placeIngredients({ ingredients, steps }: Placing): Promise<Placed> {
+  await delay();
+  const words = (s: string): string[] => s.toLowerCase().match(/\p{L}{3,}/gu) ?? [];
+  const placed: Placed = {
+    steps: steps.map((s) => (s.yours ? null : [])),
+    leftover: [],
+    open: false,
+  };
+  for (const i of ingredients) {
+    const names = (text: string) => words(i.name).some((w) => words(text).includes(w));
+    const seen = steps.findIndex((s) => s.ingredients.some((had) => names(had.name)));
+    const at = seen >= 0 ? seen : steps.findIndex((s) => !s.yours && names(s.text));
+    if (at < 0) placed.leftover.push(i);
+    else placed.steps[at]?.push(i);
+  }
+  return placed;
 }
 
 /** Sample only: nothing is said. */
