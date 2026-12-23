@@ -80,7 +80,8 @@ recordings of Instagram Reels instead.
 
 - What they change is collected by the first of the small fixes above.
 - One thing to look at already: 8 steps in 32 seconds, and the owner merged two. Taking out the limits on short videos may have
-  tipped it towards too many steps.
+  tipped it towards too many steps. But the owner also published a 59-second silent video with all 12 of Salt's steps kept, so
+  many short steps aren't wrong in themselves.
 - **The owner's version is right about what the steps are, not about the exact moment** (owner, 2026-12-23: "I'm approximating as
   best as I can", Salt can see the frame a cut starts on). Learn from which steps they join, split, add, drop or reword, from
   ingredients and amounts, and from a start moved to a different shot or sentence. Before comparing starts, move theirs to the
