@@ -71,7 +71,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - Try (planner): let a recipe play through a few steps, then the same in cook mode with Next: the words should change as smoothly as when it's paused.
 - Try (planner): open a video from Home that isn't the first, swipe down for the one before it, then up and down a few times. Then pull from the left edge to close.
 - Try (frontend): notifications. The bell on Home, Tell me after following someone, and Reply on a comment. A real one needs someone else: ask a friend to follow, post or reply.
-- Do, then try (frontend): add `STRIPE_PUBLISHABLE_KEY` (Stripe, sandbox, starts with pk_test_) to Supabase's function secrets. Then Set up payouts, with Stripe's test details.
+- Try (frontend), once their sandbox account is unlinked (backend, small fixes): Set up payouts inside salt, with Stripe's test details.
 - Try (frontend): hold a video in the player: the middle, each side, then swipe right after. And Monthly price in Earnings.
 - Try (frontend): publish a recipe: no gray box after 100%.
 - Try (frontend): the new-recipe page. Flick to the top from far down (it bounces), pull from the top, drag the preview right or down, slowly, fast and halfway. Does the whole video play at the top now?
@@ -80,7 +80,6 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll slowly and watch the title go into the header.
 - Decide (backend): are the daily limits right (60 videos a day, at worst about $19 for one person)? They're on already.
 - Try (backend): post a recipe. Its video should show right away, with no gray box, and stay when it's ready.
-- Do (backend): add Stripe's publishable key (test mode) in Supabase as `STRIPE_PUBLISHABLE_KEY`.
 - Veto (backend): suspending a creator pauses what their subscribers pay until it's undone.
 
 ## Open questions for the owner
