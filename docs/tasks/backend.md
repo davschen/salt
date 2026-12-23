@@ -72,8 +72,11 @@ recordings of Instagram Reels instead.
 - What they change is collected by the first of the small fixes above.
 - One thing to look at already: 8 steps in 32 seconds, and the owner merged two. Taking out the limits on short videos may have
   tipped it towards too many steps.
-- **The owner's version is the right answer.** After a handful, show them what Salt got wrong most, in a few lines, and suggest
-  rules for it.
+- **The owner's version is right about what the steps are, not about the exact moment** (owner, 2026-12-23: "I'm approximating as
+  best as I can", Salt can see the frame a cut starts on). Learn from which steps they join, split, add, drop or reword, from
+  ingredients and amounts, and from a start moved to a different shot or sentence. Before comparing starts, move theirs to the
+  nearest cut or sentence start; if that's where Salt had it, it isn't a mistake. Never fit to differences under about a second.
+- After a handful, show them what Salt got wrong most, in a few lines, and suggest rules for it.
 - **Nothing from these videos goes in the repo:** it's public, and they're other people's Reels. No pictures, transcripts, words
   or answers. They go when the recipe is deleted.
 - Report talking and silent videos separately. Don't fit the rules to a few videos.
