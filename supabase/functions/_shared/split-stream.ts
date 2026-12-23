@@ -123,6 +123,11 @@ export function splitter(video: Video) {
       : []),
   ];
   const lines = [
+    ...(cues.length
+      ? [
+          '{"type":"voice", "text": what the voiceover does, in a few words, "instructs": true if it tells the viewer how to make this very dish, false if it\'s a story, general tips, praise, about something else, or nonsense}',
+        ]
+      : []),
     // Thinking it through first gives better cuts; the second look reads it too.
     ...(!written.length
       ? ['{"type":"shots", "text": one line on what happens when, with times}']
@@ -208,6 +213,8 @@ export function splitter(video: Video) {
   const steps: { ingredients: Ingredient[] }[] = [];
   const taken = new Set<number>();
   let named = false;
+  /** The voiceover gives instructions, so where its sentences start counts. */
+  let instructs = false;
 
   const read = (raw: Record<string, unknown>): SplitLine[] => {
     if (raw.type === 'recipe' && !named && !title) {
@@ -216,6 +223,7 @@ export function splitter(video: Video) {
         { type: 'recipe', title: line(raw.title, 80), description: line(raw.description, 300) },
       ];
     }
+    if (raw.type === 'voice') instructs = raw.instructs === true;
     if (raw.type === 'step') {
       const index = steps.length;
       const wrote = written[index];
@@ -223,7 +231,11 @@ export function splitter(video: Video) {
       const text = wrote?.text ?? line(raw.text);
       if (!text) return [];
       if (!isTime(raw.start) || index >= MAX_STEPS) return [];
-      const placed = place(raw.start, starts.at(-1) ?? null, cues[Number(raw.line) - 1]);
+      const placed = place(
+        raw.start,
+        starts.at(-1) ?? null,
+        instructs ? cues[Number(raw.line) - 1] : undefined,
+      );
       starts.push(placed.start);
       const uses = (Array.isArray(raw.uses) ? raw.uses : []).flatMap((n) => {
         const i = Number(n) - 1;
