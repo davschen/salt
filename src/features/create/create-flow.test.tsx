@@ -810,6 +810,23 @@ describe('Closing before publishing', () => {
     expect(useDrafts.getState().drafts).toEqual([]);
   });
 
+  it('keeps what Salt found when closed at the question, and doesn’t split it again', async () => {
+    const ask = jest.spyOn(source, 'splitVideo');
+    await renderRoutes(routes, '/create');
+    await made({ asked: false });
+    await act(async () => router.push('/create/overview'));
+    await screen.findByText('Salt has watched your video');
+    await press('Close');
+    await waitFor(() => expect(useDrafts.getState().drafts).toHaveLength(1));
+    await act(() => useDraft.getState().reset());
+    const [draft] = useDrafts.getState().drafts;
+    expect(draft).toMatchObject({ title: 'Lemon soup', asking: true });
+    await act(async () => router.push(draftScreen(draft)));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Skip' }));
+    expect(await screen.findByDisplayValue('Simmer.')).toBeOnTheScreen();
+    expect(ask).not.toHaveBeenCalled();
+  });
+
   it('saves a draft, which opens as you left it, saves over itself and goes once published', async () => {
     await renderRoutes(routes, '/create');
     await made();

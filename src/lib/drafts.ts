@@ -3,7 +3,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { errorText, logEvent, type Access } from '@/data';
+import { logEvent, type Access } from '@/data';
 
 import { stepsFrom, type KeyedByStart, type Step, type StepLine } from './steps';
 
@@ -25,6 +25,10 @@ export type SavedDraft = {
   steps: Step[];
   /** Ingredients of the recipe that no step uses yet. */
   leftover?: StepLine[];
+  /** Where the video is in the phone's library, to copy it again if the file goes missing. */
+  library?: string;
+  /** Salt was done, but "Got the recipe written down?" wasn't answered yet. */
+  asking?: true;
   /** Closed before Salt had split the video. */
   toSplit?: true;
   /** The written recipe you had pasted or typed by then. */
@@ -64,11 +68,62 @@ export const useDrafts = create<{ drafts: SavedDraft[] }>()(
   }),
 );
 
+/** A day: a file this new may be a recipe in the making, or one still uploading. */
+const NEW = 86_400_000;
+
 async function sweep(drafts: SavedDraft[]) {
   if (!FileSystem.documentDirectory) return;
   const files = await FileSystem.readDirectoryAsync(FOLDER).catch(() => [] as string[]);
   const kept = new Set(drafts.map((d) => d.file));
-  await Promise.all(files.filter((f) => !kept.has(f)).map(erase));
+  // Its name says when it was made.
+  const madeAt = (f: string) => Number(/\d{13}/.exec(f)?.[0] ?? 0);
+  const gone = files.filter((f) => !kept.has(f) && Date.now() - madeAt(f) > NEW);
+  const missing = drafts.filter((d) => d.file && !files.includes(d.file)).length;
+  if (gone.length || missing)
+    logEvent('info', 'drafts', `${gone.length} old videos cleared, ${missing} drafts without one`);
+  await Promise.all(gone.map(erase));
+}
+
+const there = async (uri: string) =>
+  (await FileSystem.getInfoAsync(uri).catch(() => null))?.exists ?? false;
+
+/**
+ * Puts a picked video where the phone won't clear it, before anything plays, reads or uploads it:
+ * moved when the draft was closed, it went missing (2026-12-23). `copy`: the original stays.
+ */
+export async function keepVideo(uri: string, copy = false): Promise<string> {
+  const extension = uri.split('?')[0].split('.').pop()?.toLowerCase() || 'mp4';
+  const to = `${FOLDER}video-${Date.now()}.${extension}`;
+  await FileSystem.makeDirectoryAsync(FOLDER, { intermediates: true });
+  await (copy ? FileSystem.copyAsync : FileSystem.moveAsync)({ from: uri, to });
+  if (!(await there(to))) throw new Error('The video wasn’t kept');
+  return to;
+}
+
+/** Deletes a picked video no draft holds: closed with nothing to keep, or published and uploaded. */
+export function dropVideo(uri?: string) {
+  if (!uri?.startsWith(FOLDER)) return;
+  const file = uri.slice(FOLDER.length);
+  if (!useDrafts.getState().drafts.some((d) => d.file === file)) void erase(file);
+}
+
+/**
+ * The draft with its video there: when the file is gone, `again` copies it from the library. Null
+ * when it can't be had any more.
+ */
+export async function withVideo(
+  draft: SavedDraft,
+  again: (library: string) => Promise<string>,
+): Promise<SavedDraft | null> {
+  const uri = draftVideo(draft);
+  if (!uri || (await there(uri))) return draft;
+  logEvent('error', 'drafts', 'the video is missing', { library: Boolean(draft.library) });
+  const copy = draft.library ? await again(draft.library).catch(() => null) : null;
+  if (!copy) return null;
+  const file = copy.slice(FOLDER.length);
+  const found = { ...draft, file };
+  useDrafts.setState((s) => ({ drafts: s.drafts.map((d) => (d.id === draft.id ? found : d)) }));
+  return found;
 }
 
 /** Where a draft opens. */
@@ -77,24 +132,14 @@ export const draftScreen = (d: SavedDraft) => `/create/overview?draft=${d.id}` a
 /** Where a draft's video is, to play or upload. */
 export const draftVideo = (d: SavedDraft) => (d.file ? FOLDER + d.file : undefined);
 
-/** Saves a draft (again, if `id` is one already), moving its video somewhere safe. */
+/** Saves a draft (again, if `id` is one already). Its video is in `FOLDER` already (`keepVideo`). */
 export async function saveDraft({
   uri,
   id = `draft-${Date.now()}`,
   ...rest
 }: Omit<SavedDraft, 'id' | 'savedAt' | 'file'> & { id?: string; uri?: string }) {
-  let file: string | undefined;
-  if (uri?.startsWith(FOLDER)) file = uri.slice(FOLDER.length);
-  else if (uri) {
-    file = `${id}.${uri.split('?')[0].split('.').pop()?.toLowerCase() || 'mp4'}`;
-    try {
-      await FileSystem.makeDirectoryAsync(FOLDER, { intermediates: true });
-      await FileSystem.moveAsync({ from: uri, to: FOLDER + file });
-    } catch (e) {
-      logEvent('error', 'drafts', `saving the video: ${errorText(e)}`);
-      throw e;
-    }
-  }
+  const kept = uri && !uri.startsWith(FOLDER) ? await keepVideo(uri) : uri;
+  const file = kept?.slice(FOLDER.length);
   const draft: SavedDraft = { ...rest, id, file, savedAt: Date.now() };
   useDrafts.setState((s) => ({ drafts: [draft, ...s.drafts.filter((d) => d.id !== id)] }));
 }

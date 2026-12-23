@@ -29,7 +29,7 @@ import {
   type Recipe,
 } from '@/data';
 import type { Chapter } from '@/lib/chapters';
-import { publishDraft, useDrafts } from '@/lib/drafts';
+import { dropVideo, publishDraft, useDrafts, withVideo } from '@/lib/drafts';
 import { usePreview } from '@/lib/preview';
 import { chaptersOf, placed, waiting } from '@/lib/steps';
 import {
@@ -62,6 +62,7 @@ import { splitForMe, tryAgain } from './split-for-me';
 import { useTimings } from './step-timer';
 import { PreparingSkeleton, UploadBar } from './upload-status';
 import { usePictures } from './use-pictures';
+import { videoFile } from './use-video-library';
 import { ready, Working } from './working';
 
 /** How far below the top a field you're changing, or a step you go to, comes to rest. */
@@ -103,8 +104,16 @@ export function OverviewScreen() {
   const { draft: draftId } = useLocalSearchParams<{ draft?: string }>();
   useEffect(() => {
     const saved = useDrafts.getState().drafts.find((d) => d.id === draftId);
-    if (saved) useDraft.getState().resume(saved);
-  }, [draftId]);
+    if (!saved) return;
+    useDraft.getState().prepare();
+    void withVideo(saved, videoFile).then((found) => {
+      if (!useDraft.getState().preparing) return; // closed meanwhile
+      if (found) return useDraft.getState().resume(found);
+      useDraft.getState().reset();
+      toast('This draft’s video is missing from your phone');
+      router.back();
+    });
+  }, [draftId, router]);
   // Salt starts the moment there's a video, while you're still deciding.
   const { clip, auto, asked, matching, raw } = draft;
   useEffect(() => {
@@ -241,6 +250,7 @@ export function OverviewScreen() {
       // Subscribers hear once there's a video to watch. Sent by the server, once per recipe.
       onLive: (id) => {
         saved?.done();
+        dropVideo(clip.uri);
         if (email)
           void notifySubscribers(id).catch((e: unknown) =>
             logEvent('error', 'notify', errorText(e)),
