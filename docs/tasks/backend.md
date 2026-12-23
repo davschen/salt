@@ -26,8 +26,12 @@ pasted recipe together into steps, words and ingredients.
 - **Seen:** for each moment something changes, the words on screen copied exactly, and what the hands do to which food.
   Text overlays are how most silent TikToks and Reels give the recipe, so without a voice they're the creator's words:
   they decide the steps, amounts and times.
-- Today's pictures are 200 wide, too small to read overlays. Send ones big enough to read (DeepSeek takes about 800 x 800 and
-  charges the same for anything bigger). Read the video in several parts at once, starting while it's being heard.
+- Send pictures big enough to read (long side about 850). At today's 200 wide, big overlays are read and small ones missed.
+  Read the video in parts of about 15 seconds, all at once, starting while it's being heard.
+- **The last question needs the pictures too, not only the two transcripts.** Tried on five silent videos (branch
+  `media/look`, `scripts/media/look.ts`; its prompts are a start). With overlays, two transcripts beat today: every
+  ingredient, and "marinate 3 hours". Without overlays, words alone did worse than today: "pale liquid", "dough" for
+  mozzarella. Naming food takes the picture and the whole dish. It took about 3 seconds more and 1 to 1.3 cents a video.
 - **Keep both transcripts** with the draft: merge, split and pasted ingredients can use them, and we can see what Salt saw.
 - **A paste no longer decides how many steps there are.** In the owner's try Salt had found 8 steps, the caption they
   pasted was read as 2, and the video was forced into 2 (`client_logs` 137). Pasted words, amounts and order win, but a short
