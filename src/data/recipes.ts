@@ -635,3 +635,6 @@ export async function discardUpload(_uploadId: string) {}
 
 /** Sample only: nothing to clear. */
 export async function sweepUploads() {}
+
+/** Sample videos can always play. */
+export const videoReady = async (_id: string) => true;

@@ -1,6 +1,7 @@
 -- What the owner changes is kept, theirs only, inside a transaction that rolls back.
 -- Every row should read ok = true.
 begin;
+alter table public.recipes alter column video_ready_at set default now();
 create temp table results (step text, ok boolean) on commit drop;
 grant all on results to anon, authenticated;
 create function pg_temp.be(who uuid) returns void language plpgsql as $$ begin

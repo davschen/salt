@@ -13,15 +13,6 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **A recipe just posted shows a gray box until you restart the app** (owner, 2026-12-23, "Crispy air fryer Peking duck"). It was linked at
-  20:44:44 UTC and Mux had the video ready at 20:45:37, but the app asked for its links at 20:44:45, got links that didn't work yet, and
-  never asked again. `publishPost` counts it as live as soon as it's linked.
-  - **The creator sees their video at once:** until Mux is ready, the post plays the copy on their phone. Keep it in
-    `usePendingUploads` until then, check every few seconds, and only then swap in Mux's, without a gray moment.
-  - **Nobody else sees it before it can play:** not on Home, in search, on their page or by a link.
-  - Remember when it was ready on the recipe, and give out no links before that. `announce` waits inside the function, which can be
-    stopped halfway: have something else catch it (Mux's own message, or a look when links are asked for).
-  - Closed the app meanwhile? On the next start it shows as soon as it's ready, without a restart.
 - **(From the frontend) `Media.hue`** isn't used by any screen any more; drop it when convenient.
 
 ## 4. Learn from the owner's edits

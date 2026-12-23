@@ -2,12 +2,13 @@ import { create } from 'zustand';
 
 import { queryClient } from './cache';
 import { errorText, logEvent } from './log';
+import { holdMedia } from './ready';
 import type { NewRecipe } from './recipes';
 import { source } from './source';
 import type { Creator, Recipe } from './types';
 
 /** A frame of the video still on the phone, for the blurred preview (an expo-image source). */
-export type Preview = object;
+export type Preview = { uri: string };
 
 export type PendingUpload = {
   /** The recipe as Home shows it before the server's list has it. */
@@ -20,7 +21,7 @@ export type PendingUpload = {
 
 /**
  * Recipes on their way out: from the tap on Publish until the recipe is saved and its video
- * linked, all in the background. Each shows (to its creator only) as an uploading post, keyed by
+ * linked, all in the background (until that can play, see `ready.ts`). Each shows (to its creator only) as an uploading post, keyed by
  * recipe id. Before the server has saved it that's a temporary one. `jumpTo` is the post Home
  * should scroll to. Lives for this run of the app.
  */
@@ -48,6 +49,8 @@ export type Post = {
   } | null;
   preview?: Preview;
   /** The recipe is saved and its video linked. */
+  onSent?: (recipeId: string) => void;
+  /** Its video plays from the server: the copy on the phone can go. */
   onLive?: (recipeId: string) => void;
 };
 
@@ -55,7 +58,7 @@ export type Post = {
  * Publishes in the background: the post appears at once, then the recipe is saved, the upload
  * finishes and the video is linked. If a step fails, Try again carries on from that step.
  */
-export function publishPost({ input, creator, upload, preview, onLive }: Post) {
+export function publishPost({ input, creator, upload, preview, onSent, onLive }: Post) {
   let id = `posting-${Date.now()}`;
   let saved = false;
   let uploadId: string | undefined;
@@ -103,13 +106,15 @@ export function publishPost({ input, creator, upload, preview, onLive }: Post) {
       patch({ failed: true });
       return;
     }
-    onLive?.(id);
+    onSent?.(id);
+    if (upload) holdMedia(id, { ...input.media, poster: preview?.uri });
     // The lists first, so the finished recipe takes the post's place without a gap.
     await queryClient.invalidateQueries();
     usePendingUploads.setState((s) => {
       const { [id]: _, ...rest } = s.byRecipe;
       return { byRecipe: rest };
     });
+    if (await source.videoReady(id)) onLive?.(id);
   };
 
   watch(sending);

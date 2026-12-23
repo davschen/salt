@@ -329,11 +329,13 @@ function Overview({ edit }: { edit?: string }) {
     const learn = published({ ...draft, duration: clip.duration }, draft.savedId);
     publishPost({
       ...{ creator, upload: handOffUpload(), preview: draft.preview, input: recipe(estimates) },
-      // Subscribers hear once there's a video to watch. Sent by the server, once per recipe.
-      onLive: (id) => {
-        learn(id);
+      onLive: () => {
         saved?.done();
         dropVideo(clip.uri);
+      },
+      // Subscribers hear once there's a video to watch. Sent by the server, once per recipe.
+      onSent: (id) => {
+        learn(id);
         if (email)
           void notifySubscribers(id).catch((e: unknown) =>
             logEvent('error', 'notify', errorText(e)),
