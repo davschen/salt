@@ -13,15 +13,13 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **After the upload reaches 100%, the post looks like any other,** playing from the phone's own copy, while Mux still gets it ready (about
-  a minute). No more gray box after publishing. The backend builder keeps it in `usePendingUploads` until it's ready (small fixes in
-  `docs/tasks/backend.md`); the card is yours. If a video's links fail anywhere else, ask for them again once or twice instead of leaving
-  the gray box.
+Nothing else yet.
 
 ## Next: hold the video, as on Instagram
 
-**Wait for the planner first:** it's changing the player (`docs/claims.md`). Start once that line is gone, and fetch. The small fix above
-can go ahead.
+**Built and tested, on the branch `hold-the-video`** (frontend, 2026-12-23): rebase it onto the planner's changes and ship.
+
+**Wait for the planner first:** it's changing the player (`docs/claims.md`). Start once that line is gone, and fetch. 
 
 The owner, 2026-12-23. In the full-screen player: Home's feed, a recipe, and the preview of a new one. Not cook mode.
 
