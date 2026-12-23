@@ -272,6 +272,7 @@ export function OverviewScreen() {
     else publish(false);
   };
   const preview = () => {
+    useDraft.setState({ opened: 'all' });
     usePreview.setState({
       recipe: {
         ...recipe(true),
@@ -475,9 +476,16 @@ export function OverviewScreen() {
                       }}
                       onReveal={reveal}
                       onRight={(wasGuess) => (wasGuess ? checkNext() : setEditing(null))}
-                      onOpen={(split) =>
-                        router.push(`/create/step?id=${part.key}${split ? '&split=1' : ''}`)
-                      }
+                      onOpen={(split) => {
+                        // Its end is the next one's start.
+                        useDraft.setState((d) => ({
+                          opened:
+                            d.opened === 'all'
+                              ? 'all'
+                              : [...d.opened, part.key, ...(list[i + 1] ? [list[i + 1].key] : [])],
+                        }));
+                        router.push(`/create/step?id=${part.key}${split ? '&split=1' : ''}`);
+                      }}
                       onMerge={(by) => mergeStep(i, by)}
                     />
                   </View>

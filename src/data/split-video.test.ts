@@ -70,7 +70,7 @@ describe('splitting without a written recipe', () => {
       { qty: 2, unit: 'tbsp', name: 'cheese', guess: true },
       { qty: 1, unit: 'tsp', name: 'chives' },
     ]);
-    expect(got.at(-1)).toEqual({ type: 'done', leftover: [] });
+    expect(got.at(-1)).toEqual({ type: 'done', leftover: [], cuts: [] });
   });
 
   it('keeps the first look when the second fails or doesn’t add up', async () => {
@@ -134,7 +134,7 @@ describe('splitting by the steps you wrote', () => {
       { ...step(1, 3, 'Mix.'), uses: [1] },
     ]);
     expect(steps[0].ingredients).toEqual([flour]);
-    expect(got.at(-1)).toEqual({ type: 'done', leftover: [salt] });
+    expect(got.at(-1)).toEqual({ type: 'done', leftover: [salt], cuts: [] });
   });
 });
 

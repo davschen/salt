@@ -1,4 +1,5 @@
-import { difference, hardCuts, tinyOf, type Cue, type Frame } from './split-video.ts';
+import type { Tiny } from './jpeg.ts';
+import { difference, tinyOf, type Cue, type Frame } from './split-video.ts';
 
 /**
  * Moves the starts of steps to the exact moment. Salt's first guess goes by pictures a second apart;
@@ -20,28 +21,34 @@ export async function tighten(
   starts: number[],
   frames: Frame[],
   cues: Cue[],
+  /** Where the shot changes, as the split found them (`hardCuts`). */
+  cuts: number[],
   /** Pictures at exactly these moments; null for one that can't be had. */
   framesAt: (times: number[]) => Promise<(Frame | null)[]>,
 ): Promise<number[]> {
-  const cuts = hardCuts(frames);
   const gaps = starts.map((start) => {
     const cut = nearest(cuts, start);
     if (cut === null || !start || Math.abs(cut - start) > NEAR) return null;
     const i = frames.findLastIndex((f) => f.time < cut);
-    return frames[i + 1] ? { before: frames[i], after: frames[i + 1] } : null;
+    return frames[i] && frames[i + 1]
+      ? { before: small(frames[i]), after: small(frames[i + 1]) }
+      : null;
   });
   for (let round = 0; round < ROUNDS; round++) {
     const open = gaps.filter((g) => g !== null);
     if (!open.length) break;
     const middles = await framesAt(open.map((g) => (g.before.time + g.after.time) / 2));
-    open.forEach((gap, i) => {
-      const middle = middles[i];
-      if (!middle) return;
-      const [a, m, b] = [gap.before, middle, gap.after].map(tinyOf);
+    for (const [i, gap] of open.entries()) {
+      const frame = middles[i];
+      if (!frame) continue;
+      const middle = small(frame);
       // Like the picture after the change: it came earlier.
-      if (difference(m, b) < difference(a, m)) gap.after = middle;
+      if (difference(middle.tiny, gap.after.tiny) < difference(gap.before.tiny, middle.tiny))
+        gap.after = middle;
       else gap.before = middle;
-    });
+      // A phone has a screen to draw meanwhile.
+      await new Promise((next) => setTimeout(next));
+    }
   }
   const moved = starts.map((start, i) => {
     const gap = gaps[i];
@@ -54,6 +61,9 @@ export async function tighten(
     return at >= least && at <= most ? Math.round(at * 100) / 100 : starts[i];
   });
 }
+
+type Small = { time: number; tiny: Tiny };
+const small = (f: Frame): Small => ({ time: f.time, tiny: tinyOf(f) });
 
 const nearest = (times: number[], to: number) =>
   times.reduce<number | null>(

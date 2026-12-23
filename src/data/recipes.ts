@@ -359,7 +359,7 @@ export async function splitVideo(
       ...{ start: part * (index + 1), sure: index !== 1 },
       ingredients: leftover.length && !written.length ? [] : step.ingredients,
     });
-  await say({ type: 'done', leftover });
+  await say({ type: 'done', leftover, cuts: [] });
 }
 
 /** Sample only: joined with "then". */

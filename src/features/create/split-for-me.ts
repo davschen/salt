@@ -2,6 +2,7 @@ import { errorText, hearSound, logEvent, splitVideo, underWay, type Cue } from '
 import { newStep, placed, waiting, type Step, type StepLine } from '@/lib/steps';
 
 import { meant, useDraft, type Clip } from './draft-store';
+import { exactCuts } from './exact-cuts';
 import { readFrames, type SmallFrame } from './read-frames';
 import { readSound } from './read-sound';
 import { steady } from './steady';
@@ -97,6 +98,7 @@ export async function splitForMe() {
   /** The steps' ids, in the answer's order. */
   const ids: string[] = [];
   let ended = false;
+  let cuts: number[] = [];
   let [framesMs, voiceMs, first] = [0, 0, 0];
 
   /** Changes a step, unless you've been there. */
@@ -164,7 +166,10 @@ export async function splitForMe() {
             fill(line.step, () => ({ says: { line: ingredient, qty, unit } }));
           } else {
             ended = line.type === 'done';
-            if (line.type === 'done') useDraft.setState({ leftover: line.leftover.map(meant) });
+            if (line.type === 'done') {
+              cuts = line.cuts;
+              useDraft.setState({ leftover: line.leftover.map(meant) });
+            }
           }
         },
         stop.signal,
@@ -186,6 +191,7 @@ export async function splitForMe() {
       });
     void underWay('steps ready');
     useDraft.setState({ auto: 'done' });
+    if (clip.uri) void exactCuts(clip.uri, frames, cues, cuts);
   } catch (e) {
     logEvent('error', 'split', errorText(e), { framesMs, voiceMs, first, ms: since() });
     if (!mine()) return;
