@@ -152,9 +152,10 @@ PASS src/ui/primitives/paywall.test.tsx
 PASS src/ui/primitives/button.test.tsx
 PASS src/features/create/upload-status.test.tsx
 PASS src/data/rework.test.ts
-PASS supabase/functions/_shared/substack.test.ts
 PASS src/data/timing-read.test.ts
+PASS supabase/functions/_shared/substack.test.ts
 PASS src/ui/primitives/sheet.test.tsx
+PASS src/features/create/read-sound.test.ts
 PASS src/data/calendar.test.ts
   ● Console
 
@@ -164,10 +165,9 @@ PASS src/data/calendar.test.ts
       at node_modules/react/cjs/react.development.js:911:21
 
 PASS src/lib/pricing.test.ts
-PASS src/features/create/read-sound.test.ts
-PASS supabase/functions/_shared/pricing.test.ts
 PASS src/data/linked.test.ts
 PASS src/ui/haptics.test.ts
+PASS supabase/functions/_shared/pricing.test.ts
 PASS src/features/create/use-video-library.test.ts
 PASS src/data/trail.test.ts
 PASS src/data/recipes.test.ts
@@ -177,7 +177,7 @@ PASS src/lib/time.test.ts
 PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/preview.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
-PASS src/data/pending.test.ts (5.22 s)
+PASS src/data/pending.test.ts (5.182 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.22 s)
 Test Suites: 57 passed, 57 total
 Tests:       640 passed, 640 total
 Snapshots:   0 total
-Time:        45.921 s
+Time:        33.678 s
 Ran all test suites.
