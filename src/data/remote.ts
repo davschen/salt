@@ -20,7 +20,7 @@ import type {
   Timing,
   Cue,
 } from './types';
-import type { Split, Video } from '../../supabase/functions/_shared/split-video';
+import type { SplitLine, Video } from '../../supabase/functions/_shared/split-stream';
 
 /**
  * The same functions as recipes.ts, answered by Supabase. Paid steps simply don't come back
@@ -219,27 +219,28 @@ export async function readTiming(title: string, texts: string[]): Promise<(Timin
 }
 
 /**
- * Has the server read a pasted recipe, handing over each line as it comes. Throws when it can't be
- * reached; a stream cut short just ends without its last line (`done`).
+ * Asks a function that answers bit by bit, handing over each line as it comes. Throws when it
+ * can't be reached; an answer cut short just ends without its last line.
  */
-export async function readRecipe(
-  text: string,
-  onLine: (line: RecipeLine) => void,
+async function stream<Line>(
+  name: string,
+  body: unknown,
+  onLine: (line: Line) => void,
   signal: AbortSignal,
 ): Promise<void> {
   const { data } = await db().auth.getSession();
   if (!data.session) throw new Error('Sign in first');
-  const answer = await fetch(`${FUNCTIONS}/read-recipe`, {
+  const answer = await fetch(`${FUNCTIONS}/${name}`, {
     method: 'POST',
     headers: {
       apikey: KEY,
       authorization: `Bearer ${data.session.access_token}`,
       'content-type': 'application/json',
     },
-    body: JSON.stringify({ text }),
+    body: JSON.stringify(body),
     signal,
   });
-  if (!answer.ok || !answer.body) throw new Error(`read-recipe ${answer.status}`);
+  if (!answer.ok || !answer.body) throw new Error(`${name} ${answer.status}`);
   const reader = answer.body.getReader();
   const decoder = new TextDecoder();
   let left = '';
@@ -248,20 +249,18 @@ export async function readRecipe(
     if (value) left += decoder.decode(value, { stream: true });
     const lines = left.split('\n');
     left = lines.pop() ?? '';
-    for (const line of lines) if (line.trim()) onLine(JSON.parse(line) as RecipeLine);
+    for (const line of lines) if (line.trim()) onLine(JSON.parse(line) as Line);
     if (done) return;
   }
 }
 
-/** Splits a video into steps from small frames of it. */
-export async function splitVideo(video: Video): Promise<Split> {
-  const { data, error } = await db().functions.invoke<Split>('split-video', {
-    body: { action: 'split', ...video },
-  });
-  if (error) throw error;
-  if (!data?.steps?.length) throw new Error('No steps');
-  return data;
-}
+/** Has the server read a pasted recipe. */
+export const readRecipe = (text: string, onLine: (line: RecipeLine) => void, signal: AbortSignal) =>
+  stream('read-recipe', { text }, onLine, signal);
+
+/** Splits a video into steps from small frames of it and what's said. */
+export const splitVideo = (video: Video, onLine: (line: SplitLine) => void, signal: AbortSignal) =>
+  stream('split-video', video, onLine, signal);
 
 /** What's said in a new recipe's video, from its sound (an .aac file). */
 export async function hearSound(sound: Uint8Array<ArrayBuffer>): Promise<Cue[]> {

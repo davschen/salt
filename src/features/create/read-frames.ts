@@ -9,14 +9,19 @@ export type SmallFrame = { time: number; jpeg: string };
 const MOST = 360;
 const WIDTH = 200;
 /** Read a few at a time, so a phone never holds them all. */
-const BATCH = 24;
+const BATCH = 12;
 
 /**
  * Small pictures of a video, one a second, for the server to split it by. Each has the time
  * it's really from, which can differ from the one asked for. Has a player of its own, so it can
  * run while you're still writing the recipe.
  */
-export async function readFrames(uri: string, duration: number): Promise<SmallFrame[]> {
+export async function readFrames(
+  uri: string,
+  duration: number,
+  /** The pictures so far, as they come. */
+  onFrames: (frames: SmallFrame[]) => void,
+): Promise<SmallFrame[]> {
   const player = createVideoPlayer(uri);
   try {
     await ready(player);
@@ -37,6 +42,7 @@ export async function readFrames(uri: string, duration: number): Promise<SmallFr
         const time = Math.round(image.actualTime * 100) / 100;
         if (base64 && time > (frames.at(-1)?.time ?? -1)) frames.push({ time, jpeg: base64 });
       }
+      onFrames([...frames]);
     }
     logEvent('info', 'split', `read ${frames.length} of ${times.length} frames`, {
       duration,
@@ -45,6 +51,26 @@ export async function readFrames(uri: string, duration: number): Promise<SmallFr
     });
     if (!frames.length) throw new Error('No frames');
     return frames;
+  } finally {
+    player.release();
+  }
+}
+
+/** Pictures at these moments only, for a draft opened again: each step's own. */
+export async function picturesAt(uri: string, times: number[]): Promise<SmallFrame[]> {
+  const player = createVideoPlayer(uri);
+  try {
+    await ready(player);
+    const images = await player.generateThumbnailsAsync(times, { maxWidth: WIDTH });
+    return await Promise.all(
+      images.map(async (image, i) => {
+        const small = await ImageManipulator.manipulate(image).renderAsync();
+        const { base64 } = await small.saveAsync({
+          ...{ base64: true, compress: 0.6, format: SaveFormat.JPEG },
+        });
+        return { time: times[i], jpeg: base64 ?? '' };
+      }),
+    );
   } finally {
     player.release();
   }

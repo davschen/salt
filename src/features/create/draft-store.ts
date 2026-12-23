@@ -4,7 +4,6 @@ import {
   discardUpload,
   errorText,
   logEvent,
-  readRecipe,
   uploadVideo,
   type Access,
   type Preview,
@@ -15,10 +14,9 @@ import { draftVideo, saveDraft, type SavedDraft } from '@/lib/drafts';
 import { newStep, placed, splitAt, merge, moveCut, type Step, type StepLine } from '@/lib/steps';
 import type { Clip } from '@/lib/use-clip';
 
-export type { Clip };
+import type { SmallFrame } from './read-frames';
 
-/** What Salt filled in, for the line that says so. */
-export type Made = { steps: boolean; ingredients: boolean };
+export type { Clip };
 
 /** The picked video's trip to the server, which runs while you work on chapters and details. */
 export type Upload = { progress: number; id: string | null; failed: boolean };
@@ -35,24 +33,23 @@ type Draft = {
   intro: boolean;
   /** The intro (if there is one) and the steps, in order. */
   steps: Step[];
-  /** What's in the recipe box. */
-  recipe: string;
-  /** How reading it is going; null: not asked yet, or changed since. */
-  reading: 'reading' | 'done' | 'not-recipe' | 'failed' | null;
   /** The recipe's ingredients that no step uses (all of them, when it had no steps). */
   leftover: StepLine[];
-  /**
-   * Salt splitting the video for you (`split-for-me.ts`): once, when the chapters open. After
-   * Next it's `settled`, and Salt changes nothing more by itself.
-   */
-  auto: 'waiting' | 'working' | 'done' | 'failed' | 'settled';
-  /** Steps found, still to drop onto the strip. */
-  dropping: Step[];
-  made: Made | null;
+  /** Salt filling in the recipe (`split-for-me.ts`), once for a video. After that only you do. */
+  auto: 'waiting' | 'working' | 'done' | 'failed';
+  /** What it's on while it works. */
+  phase: 'listening' | 'watching' | 'writing';
+  /** The first few things said in the video, once heard. */
+  said: string[];
+  /** The video's small pictures read so far, about one a second. */
+  seen: SmallFrame[];
   /** The words the steps' timing was read from. */
   timingOf: string;
   title: string;
   description: string;
+  /** You wrote these yourself: Salt leaves them alone. */
+  titled: boolean;
+  described: boolean;
   serves: number;
   access: Access;
   /** Publish the amounts Salt estimated too; otherwise those say "As needed". */
@@ -70,14 +67,6 @@ type Actions = {
   resume: (saved: SavedDraft) => void;
   /** Uploads the clip's file in the background, tracking progress in `upload`. */
   startUpload: () => void;
-  setRecipe: (recipe: string) => void;
-  /** Has the recipe box made into steps, which arrive one at a time. Never throws. */
-  readRecipe: () => Promise<void>;
-  /** Gives up on reading: back to the box as it was. */
-  stopReading: () => void;
-  /** On to the video without what's in the box. */
-  skipRecipe: () => void;
-  settleSteps: () => void;
   /** You're about to change this step: it's yours now. */
   touch: (id: string) => void;
   /** Answers "you say 2 tsp in the video": use what you said, or keep what you wrote. */
@@ -106,15 +95,16 @@ const blank: Draft = {
   preview: undefined,
   intro: true,
   steps: [],
-  recipe: '',
-  reading: null,
   leftover: [],
   auto: 'waiting',
-  dropping: [],
-  made: null,
+  phase: 'listening',
+  said: [],
+  seen: [],
   timingOf: '',
   title: '',
   description: '',
+  titled: false,
+  described: false,
   serves: 4,
   access: 'free',
   estimates: false,
@@ -139,13 +129,6 @@ export function settle(
   const ingredients = [...first.ingredients, ...d.leftover];
   return { steps: change(d.steps, first.id, { ingredients }), leftover: [] };
 }
-
-/** The reading going on, if any. */
-let reader: AbortController | null = null;
-const stopReader = () => {
-  reader?.abort();
-  reader = null;
-};
 
 /** The recipe being created. Used only by the create feature. */
 let running: { controller: AbortController; done: Promise<string> } | null = null;
@@ -188,27 +171,26 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
   ...blank,
   prepare: () => {
     stopUpload();
-    stopReader();
     set({ ...blank, preparing: true, steps: [newStep(0)] });
   },
   start: (clip) => {
     stopUpload();
     // The phone was still preparing it: what you wrote meanwhile stays.
     if (get().preparing) return set({ clip, preparing: false });
-    stopReader();
     set({ ...blank, clip, steps: [newStep(0)] });
   },
   resume: (saved) => {
     stopUpload();
-    stopReader();
     const { id, duration, hue, intro, steps } = saved;
-    const { title, description, serves, access, recipe = '', leftover = [], toSplit } = saved;
+    const { title, description, serves, access, leftover = [], toSplit } = saved;
     set({
       ...blank,
       savedId: id,
       clip: { uri: draftVideo(saved), duration, hue },
-      ...{ intro, steps, title, description, serves, access, recipe, leftover },
-      auto: toSplit ? 'waiting' : 'settled',
+      ...{ intro, steps, title, serves, access, leftover },
+      // Older drafts said what the recipe is in the intro's words.
+      description: description || (intro ? (placed(steps)[0]?.text ?? '') : ''),
+      auto: toSplit ? 'waiting' : 'done',
     });
     get().startUpload();
   },
@@ -241,65 +223,6 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
       },
     );
   },
-  setRecipe: (recipe) => set({ recipe, reading: null }),
-  readRecipe: async () => {
-    stopReader();
-    const controller = new AbortController();
-    reader = controller;
-    // Whatever an earlier try left.
-    const clear = (d: Draft) => ({ leftover: [], steps: placed(d.steps) });
-    set((d) => ({ ...clear(d), reading: 'reading' }));
-    let about = { title: '', description: '', serves: null as number | null };
-    let end = 'failed' as 'done' | 'not-recipe' | 'failed';
-    try {
-      await readRecipe(
-        get().recipe,
-        (line) => {
-          if (reader !== controller) return;
-          if (line.type === 'recipe') about = line;
-          else if (line.type === 'step')
-            set((d) => ({
-              steps: [
-                ...d.steps,
-                newStep(null, { text: line.text, ingredients: line.ingredients.map(meant) }),
-              ],
-            }));
-          else if (line.type === 'leftover') set({ leftover: line.ingredients.map(meant) });
-          else end = line.type;
-        },
-        controller.signal,
-      );
-    } catch (e) {
-      if (!controller.signal.aborted) logEvent('error', 'recipe', errorText(e));
-      end = 'failed';
-    }
-    if (reader !== controller) return; // stopped, or closed
-    reader = null;
-    // Cut short: half a recipe would look like all of it.
-    if (end !== 'done') return set((d) => ({ ...clear(d), reading: end }));
-    set((d) => {
-      const says = about.description || about.title;
-      return {
-        reading: 'done',
-        recipe: '',
-        title: d.title || about.title,
-        description: d.description || about.description,
-        serves: about.serves ?? d.serves,
-        // The intro's sentence says what the recipe is.
-        steps: d.steps.map((s) => (s.start === 0 && !s.text ? { ...s, text: says } : s)),
-      };
-    });
-  },
-  stopReading: () => {
-    stopReader();
-    set((d) => ({ reading: null, leftover: [], steps: placed(d.steps) }));
-  },
-  skipRecipe: () => {
-    stopReader();
-    set((d) => ({ recipe: '', reading: null, leftover: [], steps: placed(d.steps) }));
-  },
-  settleSteps: () =>
-    set((d) => ({ auto: 'settled', made: null, dropping: [], steps: [...d.steps, ...d.dropping] })),
   touch: (id) => set((d) => ({ steps: change(d.steps, id, { touched: true, says: undefined }) })),
   answer: (id, use) =>
     set((d) => ({
@@ -342,17 +265,21 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
       };
     }),
   setIntro: (intro) => set((d) => ({ intro, ...settle({ ...d, intro }) })),
-  set: (patch) => set(patch),
+  set: (patch) =>
+    set({
+      ...patch,
+      ...(patch.title !== undefined && { titled: true }),
+      ...(patch.description !== undefined && { described: true }),
+    }),
   reset: () => {
     stopUpload();
-    stopReader();
     set(blank);
   },
 }));
 
 /** Whether there's anything to keep: a video just picked, with nothing done to it, isn't. */
 const begun = (d: Draft) =>
-  Boolean(d.savedId || d.recipe.trim() || d.title.trim() || d.description.trim()) ||
+  Boolean(d.savedId || d.title.trim() || d.description.trim()) ||
   d.steps.length > 1 ||
   !d.intro ||
   d.steps.some((s) => s.text.trim() || s.ingredients.length);
@@ -362,13 +289,11 @@ const begun = (d: Draft) =>
  * whether there was anything to keep, and whether it was a draft before; the draft in progress is cleared once the screen has gone.
  */
 export async function closeDraft(owner: string): Promise<{ kept: boolean; again: boolean }> {
-  if (useDraft.getState().reading === 'reading') useDraft.getState().stopReading();
-  // Cuts still on their way in come along.
-  useDraft.setState((s) => ({ steps: [...s.steps, ...s.dropping], dropping: [] }));
   const d = useDraft.getState();
-  const { clip, intro, steps, title, description, serves, access, recipe, leftover } = d;
+  const { clip, title, description, serves, access, leftover } = d;
   const again = Boolean(d.savedId);
-  const split = d.auto === 'done' || d.auto === 'settled' || placed(steps).length > 1;
+  // Half a split isn't kept: it starts over when you open it again. What you wrote stays.
+  const half = d.auto === 'working' && !d.steps.some((s) => s.touched);
   stopUpload();
   // Not at once: the screen is still sliding away. Skipped if another recipe has begun.
   setTimeout(() => {
@@ -377,17 +302,10 @@ export async function closeDraft(owner: string): Promise<{ kept: boolean; again:
   if (!clip || !begun(d)) return { kept: false, again };
   await saveDraft({
     ...{ id: d.savedId, owner, uri: clip.uri, duration: clip.duration, hue: clip.hue },
-    ...{
-      intro,
-      steps,
-      title,
-      description,
-      serves,
-      access,
-      recipe,
-      leftover,
-      ...(!split && { toSplit: true }),
-    },
+    ...{ title, description, serves, access, leftover },
+    ...(half || d.auto === 'waiting'
+      ? { steps: [newStep(0)], intro: true, toSplit: true }
+      : { steps: d.steps, intro: d.intro }),
   });
   return { kept: true, again };
 }

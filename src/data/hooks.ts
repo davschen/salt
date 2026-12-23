@@ -1,4 +1,4 @@
-import type { Video } from '../../supabase/functions/_shared/split-video';
+import type { SplitLine, Video } from '../../supabase/functions/_shared/split-stream';
 import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import {
   keepPreviousData,
@@ -133,7 +133,8 @@ export const discardUpload = (id: string) => source.discardUpload(id);
 export const readRecipe = (text: string, onLine: (line: RecipeLine) => void, signal: AbortSignal) =>
   source.readRecipe(text, onLine, signal);
 /** Splits a new recipe's video into steps; see `splitVideo` in remote.ts. */
-export const splitVideo = (video: Video) => source.splitVideo(video);
+export const splitVideo = (video: Video, onLine: (line: SplitLine) => void, signal: AbortSignal) =>
+  source.splitVideo(video, onLine, signal);
 export const hearSound = (sound: Uint8Array<ArrayBuffer>) => source.hearSound(sound);
 /** Each step's timing, read from what you wrote; nulls when it can't be. */
 export const readTiming = (title: string, texts: string[]) => source.readTiming(title, texts);

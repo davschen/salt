@@ -4,9 +4,9 @@ import { hardCuts, type Cue, type Frame, type Written } from './split-video.ts';
 
 /**
  * Splits a recipe video into steps with one question: the pictures, what's said and what the
- * creator wrote, all together. The answer comes a line at a time and each line is checked as it
- * comes, so it can be shown as it's written. The first says where every step starts; the steps'
- * words and ingredients follow, and can't move anything.
+ * creator wrote, all together. The answer comes a line at a time, a step in each, and each is checked
+ * as it comes, so it can be shown as it's written and never has to change.
+ * How well it does, and what else was tried: docs/split-video-results.md.
  */
 export type Video = {
   frames: Frame[];
@@ -22,9 +22,15 @@ export type Video = {
 
 export type SplitLine =
   | { type: 'recipe'; title: string; description: string }
-  /** Where each step starts. `sure` false: a best guess, for the creator to check. */
-  | { type: 'plan'; starts: { start: number; sure: boolean }[] }
-  | { type: 'step'; index: number; text: string; ingredients: Ingredient[] }
+  /** `sure` false: where it starts is a best guess, for the creator to check. */
+  | {
+      type: 'step';
+      index: number;
+      start: number;
+      sure: boolean;
+      text: string;
+      ingredients: Ingredient[];
+    }
   /** They say another amount than they wrote, for an ingredient of a step. */
   | { type: 'differs'; step: number; ingredient: number; qty: number; unit: string }
   /** The end. `leftover`: listed ingredients that no step took. */
@@ -66,7 +72,7 @@ const line = (t: unknown, most = 240) =>
 const amountOf = (g: Ingredient) => [g.qty, g.unit, g.name].filter(Boolean).join(' ');
 
 /** The question, and what checks each line of its answer. */
-export function splitter(video: Video, { plan = true, inline = true } = {}) {
+export function splitter(video: Video) {
   const { frames, length, title, written, leftover } = video;
   const cuts = hardCuts(frames);
   const cues = video.cues.filter((c) => c.text.trim());
@@ -77,7 +83,8 @@ export function splitter(video: Video, { plan = true, inline = true } = {}) {
   const most = Math.round(5 + length / 30);
 
   const step = [
-    ...(plan ? [] : ['"start": seconds']),
+    '"start": seconds',
+    '"sure": false if you had to guess where it starts, else true',
     ...(written.length ? [] : ['"text": string']),
     ...(guess
       ? [
@@ -88,25 +95,13 @@ export function splitter(video: Video, { plan = true, inline = true } = {}) {
       ? ['"uses": [numbers of the listed ingredients that first go in here]']
       : []),
   ];
-  // With the steps and their ingredients written, their places are all there is to say.
-  const stepLines = !plan || step.length > 0;
   const lines = [
     ...(title
       ? []
       : [
           '{"type":"recipe","title": the dish in a few words, "description": the dish in one short sentence, as its cook would introduce it}',
         ]),
-    ...(plan
-      ? [
-          `{"type":"plan","intro": {"until": seconds, "why": "what shows or says that the cooking starts there"} or null if there's none, "steps": [{"step": 1, "does": ${written.length ? '"the written step, in two or three words"' : '"the stage, in two or three words"'}, "start": seconds, "sure": true or false}]}
-   Think here, before you write anything else: you can't change the plan afterwards. ${written.length ? `Exactly ${written.length} steps, numbered as they are above; the intro isn't one of them.` : 'Every step is a new stage by the rules above; the intro isn’t one of them.'} Look for the first picture that shows each one, and check what's said around it. "sure" is false if you had to guess.`,
-        ]
-      : []),
-    ...(stepLines
-      ? [
-          `One line for each step${plan ? ' in the plan' : ''}, in order: {"type":"step","step": its number, ${step.join(', ')}}`,
-        ]
-      : []),
+    `One line for each step, in order: {"type":"step","step": its number, ${step.join(', ')}}`,
     ...(amounts.length
       ? [
           'Only if there are any, last: {"type":"differs","number": number of the amount, "qty": number, "unit": string}',
@@ -115,16 +110,14 @@ export function splitter(video: Video, { plan = true, inline = true } = {}) {
   ];
   let last = -1;
   const task = [
-    ...(cues.length && !inline
+    ...(cues.length
       ? [
           `The voiceover, with times:\n<voiceover>\n${cues
             .map((c) => `${c.start.toFixed(1)}: ${line(c.text, 1000)}`)
             .join('\n')
             .slice(0, 40_000)}\n</voiceover>`,
         ]
-      : cues.length
-        ? []
-        : ['Nobody speaks.']),
+      : ['Nobody speaks.']),
     written.length
       ? `The creator wrote these ${written.length} steps. Find where each one starts: exactly ${written.length}, in the same order.\n${numbered(written.map((w) => w.text))}`
       : `There is no written recipe. Work out the steps yourself. First think of how the cook would sum the video up: the few stages of the recipe. This one has at most ${most}, probably fewer. Everything done within a stage belongs to that one step, however many shots or ingredients it takes. A step of less than 5 seconds is rare.\n${cues.length ? VOICE_WORDS : STEP_WORDS}`,
@@ -141,35 +134,16 @@ export function splitter(video: Video, { plan = true, inline = true } = {}) {
       : []),
     `The lines of your answer, in this order:\n${numbered(lines)}`,
   ].join('\n\n');
-  // What's said goes between the pictures it's said over, and each new shot is marked: it's easier
-  // to tell what happens when.
-  let said = 0;
-  let shot = 0;
-  const shown = frames
-    // About one a second: any closer together are only for finding cuts.
-    .filter((f) => f.time - last >= 0.9 && ((last = f.time), true))
-    .flatMap((f): Part[] => {
-      const words: string[] = [];
-      while (inline && said < cues.length && cues[said].start <= f.time + 0.5)
-        words.push(
-          `Said from ${cues[said].start.toFixed(1)}: ${JSON.stringify(line(cues[said++].text, 1000))}`,
-        );
-      const cut = cuts.findLast((c) => c > shot && c <= f.time);
-      if (cut) shot = cut;
-      return [
-        [...words, `${cut ? `New shot at ${cut}. ` : ''}Picture at ${f.time.toFixed(1)}:`].join(
-          '\n',
-        ),
-        { jpeg: f.jpeg },
-      ];
-    });
   const parts: Part[] = [
     `The video is ${length.toFixed(1)} seconds long.` +
       (title ? ` Title: ${JSON.stringify(title)}.` : '') +
       (cuts.length
         ? ` Hard cuts, where a new shot starts, at: ${cuts.join(', ')}.`
         : ' There are no hard cuts: it’s one long take, so go by what the hands do.'),
-    ...shown,
+    ...frames
+      // About one a second: any closer together are only for finding cuts.
+      .filter((f) => f.time - last >= 0.9 && ((last = f.time), true))
+      .flatMap((f): Part[] => [`${f.time.toFixed(1)}:`, { jpeg: f.jpeg }]),
     task,
   ];
   const question: Question = { system: SYSTEM, parts, maxTokens: 6000, timeout: 90_000 };
@@ -190,10 +164,9 @@ export function splitter(video: Video, { plan = true, inline = true } = {}) {
       : { start: Math.round(at * 100) / 100, sure: true };
   };
   const spoken = numbersIn(cues.map((c) => c.text).join('\n'));
-  const starts: { start: number; sure: boolean }[] = [];
+  const starts: number[] = [];
   const steps: { ingredients: Ingredient[] }[] = [];
   const taken = new Set<number>();
-  let planned = !plan;
   let named = false;
 
   const read = (raw: Record<string, unknown>): SplitLine[] => {
@@ -203,45 +176,15 @@ export function splitter(video: Video, { plan = true, inline = true } = {}) {
         { type: 'recipe', title: line(raw.title, 80), description: line(raw.description, 300) },
       ];
     }
-    if (raw.type === 'plan' && !planned) {
-      const planLines = (Array.isArray(raw.steps) ? raw.steps : []).filter((s) => isTime(s?.start));
-      if (!planLines.length) return [];
-      planned = true;
-      let said: number[] = planLines.map((s) => s.start);
-      const unsure = new Set(planLines.flatMap((s, i) => (s.sure === false ? [i + 1] : [])));
-      if (written.length) {
-        // Every step gets a place, if only a guess: evenly over what's left.
-        said = said.slice(0, written.length);
-        while (said.length < written.length) {
-          const from = said.at(-1)!;
-          unsure.add(said.length + 1);
-          said.push(from + (length - from) / (written.length - said.length + 1));
-        }
-      } else said = [...new Set(said)].sort((a, b) => a - b).slice(0, MAX_STEPS);
-      said.forEach((s, i) => {
-        const placed = place(s, starts.at(-1)?.start ?? null);
-        starts.push({ start: placed.start, sure: placed.sure && !unsure.has(i + 1) });
-      });
-      const out: SplitLine[] = [{ type: 'plan', starts }];
-      if (!stepLines)
-        written.forEach((w, index) => {
-          steps.push(w);
-          out.push({ type: 'step', index, ...w });
-        });
-      return out;
-    }
-    if (raw.type === 'step' && planned && stepLines) {
+    if (raw.type === 'step') {
       const index = steps.length;
       const wrote = written[index];
       if (written.length && !wrote) return [];
       const text = wrote?.text ?? line(raw.text);
       if (!text) return [];
-      if (plan) {
-        if (index >= starts.length) return [];
-      } else {
-        if (!isTime(raw.start) || index >= MAX_STEPS) return [];
-        starts.push(place(raw.start, starts.at(-1)?.start ?? null));
-      }
+      if (!isTime(raw.start) || index >= MAX_STEPS) return [];
+      const placed = place(raw.start, starts.at(-1) ?? null);
+      starts.push(placed.start);
       const uses = (Array.isArray(raw.uses) ? raw.uses : []).flatMap((n) => {
         const i = Number(n) - 1;
         if (!leftover[i] || taken.has(i)) return [];
@@ -258,8 +201,10 @@ export function splitter(video: Video, { plan = true, inline = true } = {}) {
         : [...(wrote?.ingredients ?? []), ...uses];
       steps.push({ ingredients });
       return [
-        ...(plan ? [] : [{ type: 'plan' as const, starts: [...starts] }]),
-        { type: 'step', index, text, ingredients },
+        {
+          ...{ type: 'step', index, start: placed.start, sure: placed.sure && raw.sure !== false },
+          ...{ text, ingredients },
+        },
       ];
     }
     if (raw.type === 'differs') {
@@ -286,7 +231,7 @@ export function splitter(video: Video, { plan = true, inline = true } = {}) {
     },
     /** The answer is over: whether every step came. */
     end: (): SplitLine =>
-      starts.length && steps.length === starts.length
+      steps.length && (!written.length || steps.length === written.length)
         ? { type: 'done', leftover: leftover.filter((_, i) => !taken.has(i)) }
         : { type: 'failed' },
   };

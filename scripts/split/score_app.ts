@@ -1,9 +1,9 @@
 // See score_app.py. A cut counts when a step starts within 2 seconds of where it really does.
 // Ingredients (ingredients.json: what goes in, by eye and ear, as patterns): how many of them were
 // found, and how many names match none.
-import { askAI, streamLines, type Question } from '../../supabase/functions/_shared/ai.ts';
+import { streamLines } from '../../supabase/functions/_shared/ai.ts';
 import { splitter } from '../../supabase/functions/_shared/split-stream.ts';
-import { listen, splitVideo, type Cue } from '../../supabase/functions/_shared/split-video.ts';
+import type { Cue } from '../../supabase/functions/_shared/split-video.ts';
 
 type Prepared = {
   length: number;
@@ -17,8 +17,9 @@ const videos: Record<string, Prepared> = JSON.parse(
 );
 const truth: Record<string, { title: string; steps: [number, string][] }> = here('truth.json');
 const goesIn: Record<string, string[]> = here('ingredients.json');
-const ROUNDS = 2;
-const WAYS = ['plan, words beside', 'plan, words apart', 'no plan, words apart'];
+const ROUNDS = 3;
+/** Names for what's being compared; `run` says what each does. */
+const WAYS = ['app'];
 
 const base64 = (path: string) => {
   let s = '';
@@ -74,41 +75,16 @@ async function run({ name, recipe, way }: (typeof jobs)[number]) {
   const got = await patiently(async () => {
     const began = Date.now();
     const since = () => (Date.now() - began) / 1000;
-    if (way === 'passes') {
-      const said: string[] = [];
-      const ask = async (q: Question) => {
-        said.push(await askAI(q));
-        return said.at(-1)!;
-      };
-      const seen = await splitVideo({ ...video, cues: [] }, ask);
-      const { steps } = await listen(
-        { steps: seen.steps, written: recipe, listed: false, length: v.length },
-        v.cues,
-        ask,
-      );
-      return {
-        steps: steps as Step[],
-        first: since(),
-        seconds: since(),
-        answer: said.join('\n--\n'),
-      };
-    }
-    const { question, line, end } = splitter(video, {
-      plan: !way.startsWith('no plan'),
-      inline: way.includes('beside'),
-    });
-    question.think = way === 'plan, thinking';
+    const { question, line, end } = splitter(video);
     const steps: Step[] = [];
-    let starts: { start: number }[] = [];
     let first = 0;
     let answer = '';
     for await (const l of streamLines(question)) {
       answer += `${l}\n`;
       for (const said of line(l)) {
-        if (said.type === 'plan') starts = said.starts;
         if (said.type === 'step') {
           first ||= since();
-          steps.push({ start: starts[said.index].start, ...said });
+          steps.push(said);
         }
       }
     }
@@ -152,7 +128,7 @@ for (const way of [...new Set(rows.map((r) => r.way))].sort()) {
     `${way.padEnd(23)} cuts ${hits}/${cuts} ${Math.round((100 * hits) / cuts)}% | count exact ${mine.filter((r) => !r.off).length}, within one ${mine.filter((r) => Math.abs(r.off) <= 1).length} of ${mine.length} | ingredients ${sum((r) => r.right)}/${sum((r) => r.all)}, wrong ${sum((r) => r.wrong.length)} | seconds ${middle(mine.map((r) => r.seconds))}, first step ${middle(mine.map((r) => r.first))}, slowest ${Math.max(...mine.map((r) => r.seconds)).toFixed(1)}`,
   );
 }
-for (const r of rows.filter((x) => x.way === 'none: plan'))
+for (const r of rows.filter((x) => x.way === 'none: app'))
   console.log(
     `${r.name}: ${r.hits}/${r.cuts} (${r.off}) real ${truth[r.name].steps.map(([t]) => t)} found ${r.steps.map((s) => s.start)}`,
   );
