@@ -1,0 +1,8 @@
+RAW {"type":"not-recipe"}
+NOTHING READ coconut curry (words that look alike)
+RAW {"type":"not-recipe"}
+NOTHING READ coconut curry (words that look alike)
+list only   before  right step 292/426 69% | divided right 0/25 | ms 0, slowest 0
+list only   now     right step 426/426 100% | divided right 25/25 | ms 904, slowest 1376
+full recipe before  right step 150/170 88% | divided right 0/20 | ms 0, slowest 0
+full recipe now     right step 170/170 100% | divided right 20/20 | ms 849, slowest 1190
