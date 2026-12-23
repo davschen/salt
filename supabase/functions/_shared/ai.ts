@@ -1,56 +1,71 @@
 // The one place that knows which AI model salt uses and how to talk to it. Functions give it
 // words and pictures and get text back; prompts and the checks on answers live with each function
 // and don't depend on the provider. To move to another model, change this file only.
-
 import type { Question } from './ask.ts';
 
 export type { Question };
 
 const PROVIDER = {
-  url: 'https://api.deepseek.com/chat/completions',
-  key: 'DEEPSEEK_API_KEY',
-  model: 'deepseek-flash',
+  url: 'https://api.anthropic.com/v1/messages',
+  key: 'ANTHROPIC_API_KEY',
+  model: 'claude-haiku-5-5',
 };
 
 export const hasAI = () => Boolean(Deno.env.get(PROVIDER.key));
 
-async function send({ system, parts, maxTokens, timeout, json }: Question, stream: boolean) {
-  const answer = await fetch(PROVIDER.url, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      authorization: `Bearer ${Deno.env.get(PROVIDER.key)}`,
-    },
-    signal: AbortSignal.timeout(timeout),
-    body: JSON.stringify({
-      model: PROVIDER.model,
-      thinking: { type: 'disabled' },
-      temperature: 0,
-      max_tokens: maxTokens,
-      stream,
-      ...(json && { response_format: { type: 'json_object' } }),
-      messages: [
-        { role: 'system', content: system },
-        {
-          role: 'user',
-          content: parts.map((p) =>
-            typeof p === 'string'
-              ? { type: 'text', text: p }
-              : { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${p.jpeg}` } },
-          ),
-        },
-      ],
-    }),
+async function send(
+  { system, parts, maxTokens, timeout, think }: Question,
+  stream: boolean,
+): Promise<Response> {
+  const body = JSON.stringify({
+    model: PROVIDER.model,
+    max_tokens: maxTokens,
+    ...(think
+      ? { thinking: { type: 'adaptive' }, output_config: { effort: 'low' } }
+      : { thinking: { type: 'disabled' } }),
+    stream,
+    system,
+    messages: [
+      {
+        role: 'user',
+        content: parts.map((p) =>
+          typeof p === 'string'
+            ? { type: 'text', text: p }
+            : { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: p.jpeg } },
+        ),
+      },
+    ],
   });
-  // Its error can repeat what was sent: only the number is safe to log.
-  if (!answer.ok) throw new Error(`the model answered ${answer.status}`);
+  const ask = () =>
+    fetch(PROVIDER.url, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': Deno.env.get(PROVIDER.key)!,
+        'anthropic-version': '2023-06-01',
+      },
+      signal: AbortSignal.timeout(timeout),
+      body,
+    });
+  let answer = await ask();
+  // Busy: once more in a moment.
+  if (answer.status === 429 || answer.status >= 500) {
+    await answer.body?.cancel();
+    await new Promise((next) => setTimeout(next, 700));
+    answer = await ask();
+  }
+  // Its error can repeat what was sent: only its kind is safe to log.
+  if (!answer.ok) {
+    const { error } = await answer.json().catch(() => ({}));
+    throw new Error(`the model answered ${answer.status} ${error?.type ?? ''}`);
+  }
   return answer;
 }
 
 /** The whole answer at once. */
 export async function askAI(question: Question): Promise<string> {
-  const said = await (await send(question, false)).json();
-  return String(said.choices?.[0]?.message?.content ?? '');
+  const { content } = await (await send(question, false)).json();
+  return (content as { type: string; text?: string }[]).map((c) => c.text ?? '').join('');
 }
 
 /** The answer a line at a time, as it's written. */
@@ -58,9 +73,11 @@ export async function* streamLines(question: Question): AsyncGenerator<string> {
   const { body } = await send(question, true);
   let line = '';
   for await (const event of split(body!.pipeThrough(new TextDecoderStream()))) {
-    const data = event.replace(/^data:\s*/, '');
-    if (!event.startsWith('data:') || data === '[DONE]') continue;
-    line += JSON.parse(data).choices?.[0]?.delta?.content ?? '';
+    if (!event.startsWith('data:')) continue;
+    const { type, delta, error } = JSON.parse(event.slice(5));
+    if (type === 'error') throw new Error(`the model stopped: ${error?.type ?? ''}`);
+    if (type !== 'content_block_delta') continue;
+    line += delta?.text ?? '';
     const whole = line.split('\n');
     line = whole.pop()!;
     yield* whole;
