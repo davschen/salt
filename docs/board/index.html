@@ -22,7 +22,17 @@ h3{font-weight:600;font-size:14px;line-height:18px;letter-spacing:-.28px;color:v
 /* Waiting for you: the one thing that needs him, so the one solid block. */
 #wait{margin-top:24px;background:var(--ac);color:var(--on);border-radius:20px;padding:16px 20px}
 #wait h3{color:inherit;opacity:.8}#wait li{padding:12px 0;border-top:1px solid var(--ac-mu)}#wait li:first-child{border:0;padding-top:8px}#wait li:last-child{padding-bottom:0}
-#wait b{font-weight:500;font-size:18px;line-height:24px;letter-spacing:-.6px;display:block}#wait .t{color:inherit;opacity:.8;margin-top:2px}
+#wait b,.sec li span{text-wrap:pretty}#wait b{font-weight:500;font-size:18px;line-height:24px;letter-spacing:-.6px;display:block}#wait .t{color:inherit;opacity:.8;margin-top:2px}
+#wait li.try{display:flex;gap:10px;align-items:flex-start;transition:opacity .25s}#wait li>div{flex:1}
+/* The tick: 44 to touch, 26 to see. */
+.tick{flex:none;width:44px;height:44px;margin:-10px -9px;padding:9px;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tick i{display:grid;place-items:center;width:26px;height:26px;border-radius:99px;border:1.5px solid currentColor;transition:background .15s}
+.tick svg{width:14px;height:14px;fill:none;stroke:var(--ac);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.tick[aria-pressed=true] i{background:currentColor}.tick[aria-pressed=true] svg{opacity:1}
+.tick:focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:14px}
+#wait li.ok{opacity:.55}.sec .tick{color:var(--ac);margin:-11px -9px -11px -9px}.sec .tick svg{stroke:var(--bg)}.sec li.a{justify-content:flex-start}.sec li.a>span:nth-child(2){flex:1}
+#say{margin-top:12px;color:var(--mu)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 [hidden]{display:none!important}
 #boards{display:grid;gap:28px;margin-top:28px}
 @media (min-width:680px){#boards{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 40px}.all{grid-column:1/-1}}
@@ -41,6 +51,7 @@ h2{font-weight:500;font-size:20px;line-height:24px;letter-spacing:-.9px}
 <h1>Salt builders</h1>
 <p id="sum" aria-live="polite">Loading what they’re up to…</p>
 <section id="wait" hidden><h3>Waiting for you</h3><ul></ul></section>
+<p id="say" role="status" hidden></p>
 <div id="boards"></div>
 </main>
 <script>
@@ -55,19 +66,39 @@ function now(id,name){
  return `<section><div class="top"><h2>${name}</h2><p class="t">${b.at?'Updated '+ago(b.at):'No update yet'}</p></div>
 <div class="now${n?'':' idle'}"><h3><span class="dot"></span>${n?'Working on':'Not working right now'}</h3>${n?`<p class="w">${esc(n.task)}</p>${n.note?`<p class="n">${esc(n.note)}</p>`:''}<p class="t">${n.since?'Since '+clock(n.since):''}${old?`${n.since?'. ':''}Quiet for a while, so this may be out of date.`:''}</p>`:`<p class="n">${next.length?'It checks its list every hour, 8 am to 10 pm Pacific.':'Its list is empty.'}</p>`}</div></section>`}
 const after=(id,name)=>{const next=list(docs[id]?.next);return `<section class="sec"><h3>Next for ${name.toLowerCase()}</h3>${next.length?`<ol>${next.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>`:'<p class="none">Nothing on its list.</p>'}</section>`};
-let ready=false;
+let ready=false,db=null;
+// What the owner ticked: one document each in `approved`, so it never meets what the builders write.
+const ticked={},leaving=new Set();
+const idOf=x=>{let h=5381;for(const c of x.who+'|'+x.text+'|'+x.at)h=(h*33^c.codePointAt(0))>>>0;return x.who+'-'+h.toString(36)};
+const tick=(x,on)=>`<button class="tick" type="button" data-id="${x.id}" aria-pressed="${on}" aria-label="${on?'Approved':'Approve'}: ${esc(x.text)}"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg></i></button>`;
+const waiting=()=>WHO.flatMap(([id,name])=>list(docs[id]?.waiting).map(x=>({...x,who:id,name}))).map(x=>({...x,id:idOf(x)}));
+const put=(sel,html)=>{const el=$(sel);if(el.dataset.now===html)return;const on=document.activeElement?.dataset?.id;el.dataset.now=html;el.innerHTML=html;if(on)el.querySelector(`[data-id="${on}"]`)?.focus()};
 function draw(){if(!ready)return;
- const w=WHO.flatMap(([id,name])=>list(docs[id]?.waiting).map(x=>({...x,name}))),busy=WHO.filter(([id])=>docs[id]?.now?.task).length;
- $('#sum').textContent=`${busy===2?'Both working':busy===1?'One working':'Neither is working'}. ${w.length?(w.length===1?'One thing needs':w.length+' things need')+' you.':'Nothing needs you.'}`;
- $('#wait').hidden=!w.length;$('#wait ul').innerHTML=w.map(x=>`<li><b>${esc(x.text)}</b><p class="t">${x.kind==='decide'?'Needs your answer':'Ready to try'} · ${x.name} · ${ago(x.at)}</p></li>`).join('');
+ const w=waiting().filter(x=>!ticked[x.id]||leaving.has(x.id)),left=w.filter(x=>!ticked[x.id]).length,busy=WHO.filter(([id])=>docs[id]?.now?.task).length;
+ $('#sum').textContent=`${busy===2?'Both working':busy===1?'One working':'Neither is working'}. ${left?(left===1?'One thing needs':left+' things need')+' you.':'Nothing needs you.'}`;
+ $('#wait').hidden=!w.length;put('#wait ul',w.map(x=>{const say=`<div><b>${esc(x.text)}</b><p class="t">${x.kind==='decide'?'Answer in the chat':'Ready to try'} · ${x.name} · ${ago(x.at)}</p></div>`;return x.kind==='decide'?`<li>${say}</li>`:`<li class="try${ticked[x.id]?' ok':''}">${tick(x,!!ticked[x.id])}${say}</li>`}).join(''));
+ const yes=Object.entries(ticked).map(([id,x])=>({...x,id})).filter(x=>!leaving.has(x.id)).sort((a,b)=>(when(b.on)||0)-(when(a.on)||0)).slice(0,30);
  const did=WHO.flatMap(([id,name])=>list(docs[id]?.done).map(x=>({...x,name}))).sort((a,b)=>(when(b.at)||0)-(when(a.at)||0)).slice(0,20);
- $('#boards').innerHTML=WHO.map(([id,name])=>now(id,name)).join('')+WHO.map(([id,name])=>after(id,name)).join('')+`<section class="sec d all"><h3>Done</h3>${did.length?`<ul>${did.map(x=>`<li><span>${esc(x.text)}<small>${x.name}</small></span><span class="t">${clock(x.at)}</span></li>`).join('')}</ul>`:'<p class="none">Nothing yet.</p>'}</section>`}
+ put('#boards',WHO.map(([id,name])=>now(id,name)).join('')+WHO.map(([id,name])=>after(id,name)).join('')+(yes.length?`<section class="sec all"><h3>Approved by you</h3><ul>${yes.map(x=>`<li class="a">${tick(x,true)}<span>${esc(x.text)}</span><span class="t">${clock(x.on)}</span></li>`).join('')}</ul></section>`:'')+`<section class="sec d all"><h3>Done</h3>${did.length?`<ul>${did.map(x=>`<li><span>${esc(x.text)}<small>${x.name}</small></span><span class="t">${clock(x.at)}</span></li>`).join('')}</ul>`:'<p class="none">Nothing yet.</p>'}</section>`)}
+let hush;const say=t=>{const el=$('#say');el.textContent=t;el.hidden=!t;clearTimeout(hush);if(t)hush=setTimeout(()=>{el.hidden=true},6000)};
+const saving=new Set();
+document.addEventListener('click',async e=>{
+ const id=e.target.closest('.tick')?.dataset.id;if(!id||!db||saving.has(id))return;
+ const was=ticked[id],x=waiting().find(x=>x.id===id);if(!was&&!x)return;
+ saving.add(id);say('');
+ // It stays a moment with its tick, then goes to the list below.
+ if(was){leaving.delete(id);delete ticked[id]}else{ticked[id]={who:x.who,text:x.text,at:x.at??null,on:new Date().toISOString()};leaving.add(id);setTimeout(()=>{leaving.delete(id);draw()},900)}
+ draw();
+ try{const d=db.doc('approved/'+id);await(was?d.delete():d.set(ticked[id]));if(was&&!waiting().some(x=>x.id===id))say('Unticked. It’s off the builders’ list already, so tell the planner if something’s wrong with it.')}
+ catch{leaving.delete(id);if(was)ticked[id]=was;else delete ticked[id];say('That didn’t save. Check your connection and try again.')}
+ saving.delete(id);draw()});
 setInterval(draw,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
 (async()=>{
  const off=t=>{if(!ready)$('#sum').textContent=t},slow=setTimeout(()=>off('Still loading. If this stays, close the page and open it again.'),10000);
- const db=await window.claude?.use('db');
+ db=await window.claude?.use('db');
  if(!db){clearTimeout(slow);return off('Open this page in Claude, signed in, to see the board.')}
  db.collection('builders').onSnapshot(s=>{clearTimeout(slow);s.docs.forEach(d=>{docs[d.id]=d.data()});ready=true;draw()},()=>{clearTimeout(slow);off('The board couldn’t load. Close the page and open it again.')});
+ db.collection('approved').onSnapshot(s=>{const now=new Set(s.docs.map(d=>d.id));Object.keys(ticked).forEach(id=>{if(!now.has(id)&&!saving.has(id))delete ticked[id]});s.docs.forEach(d=>{if(!saving.has(d.id))ticked[d.id]=d.data()});draw()},()=>say('Your ticks couldn’t load. Close the page and open it again.'));
 })();
 }
 </script>

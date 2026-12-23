@@ -30,6 +30,10 @@ publish_files after list_files for whole files).
     out once the owner has dealt with it.
   - `done`: newest first, `[{text, at}]`, the last 10.
   - `at`: now. All times are ISO, in UTC, from `date -u +%FT%TZ`.
+  - **The owner ticks off what they approve.** Each tick is a document in `approved`: `{who, text, at, on}`, with the `text` and `at` of your
+    `waiting` item. Whenever you update the board, `db_list` `approved` and take those items out of `waiting`, and out of "For the owner"
+    in `docs/handoff.md`. Leave the `approved` documents alone. Ticked means it's fine as it is: no need to ask. If you change something
+    they ticked and want it looked at again, add it with a new `at`.
   Write for the owner: a few plain words about what they'll notice, no file names or jargon.
 - Web preview "Salt preview": slug 8663c10f-dadd-4259-bb83-5819bdfec0e9,
   https://claude.ai/artifact/HbWcLqtWPGUFY6UT37ZsdS. Build with `scripts/build-preview.sh preview`,
