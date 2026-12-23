@@ -19,7 +19,9 @@ Nothing right now.
 
 - Apple requires both for apps where people post. Report a recipe, comment or person with a reason; block a
   person so you no longer see each other; and somewhere the owner can see reports and take a post down.
-- The mock is with the owner since 2026-12-23: https://claude.ai/artifact/Vzoxmu7hR7uwfcx5pFQphR (`prototypes/safety/`). Build once they've picked.
+- **The owner approved the mock on 2026-12-23**, blocking a creator you pay cancels the subscription (no refund)
+  included: https://claude.ai/artifact/Vzoxmu7hR7uwfcx5pFQphR (`prototypes/safety/`). Build it like that.
+- Waiting for the types and sample data (top of `docs/tasks/backend.md`).
 
 ## 4. Home past 60 recipes
 

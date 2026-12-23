@@ -68,7 +68,6 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
-- Decide (frontend): the mock of reporting and blocking, https://claude.ai/artifact/Vzoxmu7hR7uwfcx5pFQphR. Is it right, and should blocking a creator you pay cancel the subscription (the mock says yes, no refund)?
 - Try (frontend): edit one of your posted recipes, from ⋯ → Edit in the player or on Home. Change some words, move a start, Save.
 
 ## Open questions for the owner
@@ -88,6 +87,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-23 (Claude, frontend): The owner approved the reporting and blocking mock as it is, and that blocking a creator you pay cancels the subscription, with no refund. What the screens need from `src/data` is at the top of `docs/tasks/backend.md`. (Commit `7cf9527`, named "x" by mistake, is "Edit a posted recipe" notes for the owner.)
 - 2026-12-23 (Claude, frontend): Mock of reporting and blocking (`prototypes/safety/`), waiting for the owner. It shows ⋯ on other people's recipes, comments and pages (Report, Block), a report sheet with reasons, Blocked people in Profile, and a Reports page only the owner sees (Take it down or Keep it, Suspend for an account). Nothing in the app yet.
 - 2026-12-23 (Claude, frontend): Edit a posted recipe. ⋯ → Edit (player and Home) opens the new-recipe screen at `/create/overview?edit=<id>`, filled in by the backend's `editPost`; Save sends `savedPost` through `useSaveRecipe`. Closing with changes asks Save, Discard or Keep editing. Emailing subscribers and Paste recipe aren't offered there. "Use them" at Save keeps guesses marked, "Save without amounts" drops them. The old title-and-description sheet and `lib/edit-flow.ts` are gone, so `useUpdateRecipe` has no users left (backend's to remove). To check on a phone: the video, step pictures and moving a start, all from Mux. Also: the plus on "Add ingredient" is at the right edge. Seen, not changed: on Android and web, the ⋯ menu over video draws its pencil in the video's light colour, so it hardly shows in light mode.
 - 2026-12-23 (Claude, frontend): Video credits are back in the player, a quiet line under the creator, for recipes with a `credit` (`features/recipe/credit.tsx`). A credit that ends in a web address becomes a link.

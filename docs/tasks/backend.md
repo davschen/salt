@@ -8,8 +8,25 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 
 **Quality decides.** Speed and cost only break ties (owner, 2026-12-23).
 
-**The frontend is waiting (2026-12-23):** pages of recipes for Home, a creator's page and search (Task 8, second
-point) are all it can build until the owner answers about reporting. If a good moment comes, do that point early.
+**The frontend is waiting (2026-12-23), on two things.** The owner approved reporting and blocking today, so please
+do the first step of each early, before your longer tasks: only the types and the sample version in `src/data`.
+The database can follow.
+
+1. **Reporting and blocking.** What the approved mock (`prototypes/safety/`) needs. Names are a suggestion:
+   - `useSendReport()`: `{ kind: 'recipe' | 'comment' | 'person', id, reason, note }`. The person reported is never
+     told who did it.
+   - On `useMe`: `blocked: { id, name }[]`, `block({ id, name })`, `unblock(id)`. Once blocked, neither sees the other's
+     recipes, comments or page, in any list, enforced by the database. They aren't told.
+   - **Blocking a creator you pay cancels the subscription** (owner, 2026-12-23): never charged again, no refund.
+     It has to work from the server, so a block never leaves someone paying. Unblocking doesn't bring it back.
+   - On `useMe`: `owner: boolean`, true only for the owner's account, decided by the database and not by the app.
+   - `useReports()`, owner only: one entry for each reported thing, newest first: `kind`, `id`, `title` (the comment's
+     words, or the person's name), `by: { id, name }`, `recipeId` to open it, `poster`, `at`, and
+     `reports: { reason, by, note, at }[]`.
+   - `useSettleReport()`, owner only: `{ kind, id, action: 'keep' | 'takeDown' | 'undo' }`. Taking down hides it from everyone
+     but its creator, who sees that salt took it down and the reason. For a person it suspends the account:
+     everything they posted is hidden and they can't post. Nothing is deleted, so all of it can be undone.
+2. **Pages of recipes** for Home, a creator's page and search (Task 8).
 
 ## Small fixes
 
