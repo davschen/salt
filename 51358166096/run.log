@@ -1,0 +1,75 @@
+ganache
+  1: Break up the chocolate and melt it gently.
+  2: Pour in the first third of the warm cream and stir from the middle.
+  merged (754 ms): Break up the chocolate and melt it gently, then pour in the first third of the warm cream and stir from the middle.
+  split (954 ms): [{"text":"Break up the chocolate and melt it gently.","kept":[],"added":[]},{"text":"Pour in the first third of the warm cream and stir from the middle.","kept":[],"added":[]}]
+mealprep
+  1: Microwave the frozen corn for 3 to 4 minutes.
+  2: Microwave the rice pouch for a minute or two.
+  merged (871 ms): Microwave the frozen corn for 3 to 4 minutes, then microwave the rice pouch for a minute or two.
+  split (838 ms): [{"text":"Microwave the frozen corn for 3 to 4 minutes.","kept":[],"added":[]},{"text":"Microwave the rice pouch for a minute or two.","kept":[],"added":[]}]
+applesauce
+  1: Sear on every side until deep brown, then roast.
+  2: Blitz the apples and strain them for the sauce.
+  merged (648 ms): Sear on every side until deep brown, then roast; blitz the apples and strain them for the sauce.
+  split (1069 ms): [{"text":"Sear on every side until deep brown","kept":[],"added":[]},{"text":"Roast; blitz the apples and strain them for the sauce","kept":[],"added":[]}]
+tortilla
+  1: Crack the eggs into a bowl and beat them.
+  2: Stir the potatoes into the eggs.
+  merged (620 ms): Crack the eggs into a bowl and beat them, then stir the potatoes into the eggs.
+  split (1099 ms): [{"text":"Crack the eggs into a bowl and beat them.","kept":[],"added":[]},{"text":"Stir the potatoes into the eggs.","kept":[],"added":[]}]
+onigiri
+  1: Fluff with a fork so the steam escapes and the grains stay separate.
+  2: Gather the film and shape a triangle with light pressure. Don't squeeze.
+  merged (663 ms): Fluff with a fork so the steam escapes and the grains stay separate, then gather the film and shape a triangle with light pressure. Don't squeeze.
+  split (1163 ms): [{"text":"Fluff with a fork so the steam escapes and the grains stay separate.","kept":[],"added":[]},{"text":"Gather the film and shape a triangle with light pressure. Don't squeeze.","kept":[],"added":[]}]
+ugandan
+  1: Add the sliced onions.
+  2: Let everything boil together.
+  merged (636 ms): Add the sliced onions, then let everything boil together.
+  split (1337 ms): [{"text":"Add the sliced onions.","kept":[],"added":[]},{"text":"Let everything boil together.","kept":[],"added":[]}]
+prawns
+  1: Heat the oil and pour it over the garlic and chili.
+  2: Trim the prawns, slit the backs and take out the veins.
+  merged (990 ms): Heat the oil and pour it over the garlic and chili, then trim the prawns, slit the backs and take out the veins.
+  split (1016 ms): [{"text":"Heat the oil and pour it over the garlic and chili.","kept":[],"added":[]},{"text":"Trim the prawns, slit the backs and take out the veins.","kept":[],"added":[]}]
+chicken
+  1: Mix well and leave it in the fridge for three hours.
+  2: Season the starch with white pepper, chicken powder and five spice, then press each thigh in firmly.
+  merged (895 ms): Mix well and leave it in the fridge for three hours, then season the starch with white pepper, chicken powder and five spice, and press each thigh in firmly.
+  split (1176 ms): [{"text":"Mix well and leave it in the fridge for three hours.","kept":[],"added":[]},{"text":"Season the starch with white pepper, chicken powder and five spice, and press each thigh in firmly.","kept":[],"added":[]}]
+berrycake
+  1: Mix in the flour, baking powder and salt, then the milk.
+  2: Fold in the berries by hand.
+  merged (747 ms): Mix in the flour, baking powder and salt, then the milk, then fold in the berries by hand.
+  split (1391 ms): [{"text":"Mix in the flour, baking powder and salt, then the milk.","kept":[],"added":[]},{"text":"Fold in the berries by hand.","kept":[],"added":[]}]
+curry
+  1: Add grated garlic, sugar, Worcestershire, salt and pepper, and mix.
+  2: Top with curry roux and butter, cover with wrap, and microwave 12 minutes at 600 W.
+  merged (1072 ms): Add grated garlic, sugar, Worcestershire, salt and pepper, and mix. Top with curry roux and butter, cover with wrap, and microwave 12 minutes at 600 W.
+  split (1134 ms): [{"text":"Add grated garlic, sugar, Worcestershire, salt and pepper, and mix.","kept":[],"added":[]},{"text":"Top with curry roux and butter, cover with wrap, and microwave 12 minutes at 600 W.","kept":[],"added":[]}]
+soup
+  1: Add the blended cocoyam and ogiri, then the red palm oil.
+  2: Season with salt, stock cubes, crayfish and pepper.
+  merged (739 ms): Add the blended cocoyam and ogiri, then the red palm oil, then season with salt, stock cubes, crayfish and pepper.
+  split (1513 ms): [{"text":"Add the blended cocoyam and ogiri, then the red palm oil.","kept":[],"added":[]},{"text":"Season with salt, stock cubes, crayfish and pepper.","kept":[],"added":[]}]
+hollandaise
+  1: Melt the butter until it's hot and pour it into a jug.
+  2: Run the hand blender and drizzle in the hot butter until thick.
+  merged (835 ms): Melt the butter until it's hot and pour it into a jug, then run the hand blender and drizzle in the hot butter until thick.
+  split (1424 ms): [{"text":"Melt the butter until it's hot, about 220°F, and pour it into a jug.","kept":[],"added":[]},{"text":"Run the hand blender and drizzle in the hot butter until thick.","kept":[],"added":[]}]
+biscuit
+  1: Brown the chorizo, add the blitzed onion and pepper, cook down with vinegar and stock, then blend into a jam.
+  2: Mash cheddar, mayonnaise and pimentos into a spread.
+  merged (914 ms): Brown chorizo, add blitzed onion and pepper, cook down with vinegar and stock, blend into a jam; mash cheddar, mayonnaise and pimentos into a spread.
+  split (1358 ms): [{"text":"Brown chorizo, add blitzed onion and pepper, cook down with vinegar and stock, blend into a jam.","kept":[],"added":[]},{"text":"Mash cheddar, mayonnaise and pimentos into a spread.","kept":[],"added":[]}]
+lavash
+  1: Lean into the tandoor and slap the sheet flat onto the hot wall.
+  2: While it bakes, stretch the next sheet by tossing it from hand to hand.
+  merged (799 ms): Lean into the tandoor and slap the sheet flat onto the hot wall, then while it bakes, stretch the next sheet by tossing it from hand to hand.
+  split (1479 ms): [{"text":"Lean into the tandoor and slap the sheet flat onto the hot wall.","kept":[],"added":[]},{"text":"While it bakes, stretch the next sheet by tossing it from hand to hand.","kept":[],"added":[]}]
+pasta
+  1: Add the chopped tomatoes.
+  2: Add the herbs and spices and cook it down.
+  merged (761 ms): Add the chopped tomatoes, then add the herbs and spices and cook it down.
+  split (1882 ms): [{"text":"Add the chopped tomatoes, then add the herbs and spices.","kept":[],"added":[]},{"text":"Cook it down, stirring in the tomato paste and water.","kept":[],"added":[{"qty":2,"unit":"tbsp","name":"water"}]}]
