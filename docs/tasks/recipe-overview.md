@@ -109,7 +109,12 @@ a timed animation or a made-up percentage.
 
 ## 7. Make the split faster
 
-- What the creator feels is the time to the first step on screen: aim for under 5 seconds.
+- What the creator feels is the time to the first step on screen: aim for under 8 seconds. The one call
+  needs the words and the pictures first. They're read side by side, so the pictures set the pace.
+- **Reading pictures didn't get faster with half as many:** 157 frames took 7.1 seconds and 79 took 7.8
+  (`client_logs` ids 50 and 54). Find out why. The film strip was reading its own frames at the same
+  time (ids 52 and 53), so they may be competing. Also try fewer frames where the picture hardly
+  changes, scored on the test videos.
 - A 79-second video took 19.2 seconds on the owner's iPhone (`client_logs` id 55, 2026-12-23 05:58
   UTC). Hearing it took 1.4 seconds, reading frames about 6, and the AI calls 15.7.
 - Aim for under 10 seconds for a video this long, without scoring worse on the test videos. Look for
