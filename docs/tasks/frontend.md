@@ -71,3 +71,8 @@ What I found that breaks it:
 
 One helper in `@/ui` asks the question (it's needed in eight places or so), and lint keeps `Alert`, `ActionSheetIOS` and `Switch` from React Native out of `src/features`,
 so it stays this way. **Done when** every screen matches the table in light and dark, and the owner has seen close, delete and Undo on their phone.
+
+## Later: a creator's payouts, inside salt
+
+Waits for the backend ("payouts without leaving salt"). Creators won't have a login at Stripe any more, so once payouts are set up, Earnings shows what has been paid out
+and when, and lets them change their bank: Stripe's `ConnectPayouts` in our look, from one row in Earnings ("Payouts", with the next one's date and amount if there is one).
