@@ -426,6 +426,7 @@ Ask what it does, not where it is: it's the same on a page, in a sheet and on vi
 
 - **Icons:** Lucide in salt's parts, Apple's own symbols only inside iPhone's parts. Never both in one row.
 - **A sheet** closes by its grabber or a tap outside: no ✕ in it. A `Button` at its end only when there's something to finish.
+  In a sheet that changes something, removing it is a small `danger` button at the top right, on the title's line, never next to Save.
 - **"Are you sure?" goes by what you'd lose.** Can it be put back? Do it at once, with Undo in a toast. Gone for good, about money, or hard to get back
   into? iPhone's alert: a question as its title, what goes in a line under it, the verb on the button (never OK), red only when something is lost.
   Never "tap again".
