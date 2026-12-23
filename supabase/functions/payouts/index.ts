@@ -25,6 +25,8 @@ export default {
             dashboard: 'express',
             identity: { country: 'us' },
             defaults: {
+              // Stripe asks for a website or this: few creators have one.
+              profile: { product_description: 'Recipe videos on salt' },
               responsibilities: { fees_collector: 'application', losses_collector: 'application' },
             },
             configuration: {
