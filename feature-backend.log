@@ -1,17 +1,13 @@
-    console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"encodeMs":3,"ms":3,"big":0,"kilobytes":0}
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
+      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at node_modules/react/cjs/react.development.js:923:21
 
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":7,"ms":7,"big":0,"kilobytes":0}
-
-      at log (src/data/log.ts:19:11)
-
-PASS src/features/create/draft-upload.test.ts
-PASS supabase/functions/_shared/notify.test.ts
-PASS src/data/tighten.test.ts
-PASS src/lib/cooks.test.ts
 PASS src/features/profile/edit-profile-sheet.test.tsx
   ● Console
 
@@ -35,6 +31,10 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
+PASS supabase/functions/_shared/notify.test.ts
+PASS src/features/create/draft-upload.test.ts
+PASS src/data/tighten.test.ts
+PASS src/lib/cooks.test.ts
 PASS src/data/rework.test.ts
 PASS src/data/timing-read.test.ts
 PASS src/ui/primitives/paywall.test.tsx
@@ -98,6 +98,7 @@ PASS src/ui/primitives/paywall.test.tsx
 
 PASS src/ui/primitives/button.test.tsx
 PASS src/features/create/upload-status.test.tsx
+PASS src/lib/edits.test.ts
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
@@ -122,7 +123,6 @@ PASS src/features/create/exact-cuts.test.ts
       at log (src/data/log.ts:19:11)
           at Generator.throw (<anonymous>)
 
-PASS src/lib/edits.test.ts
 PASS supabase/functions/_shared/substack.test.ts
 PASS src/data/push.test.ts
 PASS src/ui/primitives/sheet.test.tsx
@@ -160,12 +160,12 @@ PASS src/features/recipe/zoom-close.test.tsx
 
 PASS src/lib/pricing.test.ts
 PASS src/ui/scrub.test.ts
-PASS src/features/recipe/recipe-feed.test.ts
 PASS src/data/linked.test.ts
+PASS src/features/recipe/recipe-feed.test.ts
 PASS supabase/functions/_shared/pricing.test.ts
 PASS src/ui/haptics.test.ts
-PASS src/data/ready.test.ts
 PASS src/lib/more.test.ts
+PASS src/data/ready.test.ts
 PASS src/data/preview.test.ts
 PASS src/features/create/use-video-library.test.ts
 PASS src/data/trail.test.ts
@@ -175,9 +175,9 @@ PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/data/longest.test.ts
 PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
-PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/preview.test.ts
-PASS src/data/pending.test.ts (5.167 s)
+PASS src/ui/primitives/avatar.test.ts
+PASS src/data/pending.test.ts (5.254 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.167 s)
 Test Suites: 76 passed, 76 total
 Tests:       749 passed, 749 total
 Snapshots:   0 total
-Time:        37.699 s
+Time:        54.025 s
 Ran all test suites.
