@@ -1,0 +1,17 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[opus @ 0x55a17b275780] Error parsing Opus packet header.
+[0;93m2026-12-23 06:56:54.371908926 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[opus @ 0x558d7a6bab00] Error parsing Opus packet header.
+[opus @ 0x564538bbbb00] Error parsing Opus packet header.
+[opus @ 0x558ea1bc9dc0] Error parsing Opus packet header.
+[opus @ 0x55cf039e4780] Error parsing Opus packet header.
+[opus @ 0x5598e38cc180] Error parsing Opus packet header.
+INCOMPLETE onigiri plan, words apart {"type":"plan","intro": {"until": 0.0, "why": "The video opens already showing salting the rice, with no preview or title speech before it, so there is no intro."} or null,"steps": [{"step": 1, "does": "salt the rice", "start": 0.0, "sure": true}, {"step": 2, "does": "fluff with fork", "start": 15.0
+INCOMPLETE prawns plan, words apart {"type":"recipe","title":"Steamed prawns with soy sauce","description":"Steamed prawns topped with garlic, chilli and soy sauce."}
+{"type":"plan","intro":null,"steps":[{"step":1,"does":"soak vermicelli","start":0.0,"sure":true},{"step":2,"does":"chop garlic and chilli","start":7.0,"sure":true},{"ste
+none: no plan, words beside cuts 101/138 73% | count exact 4, within one 12 of 30 | ingredients 200/254, wrong 6 | seconds 2.8, first step 1.2, slowest 4.6
+none: plan, words apart cuts 89/138 64% | count exact 5, within one 17 of 30 | ingredients 202/254, wrong 10 | seconds 3.7, first step 2.4, slowest 4.9
+none: plan, words beside cuts 88/138 64% | count exact 9, within one 21 of 30 | ingredients 206/254, wrong 7 | seconds 3.6, first step 2.2, slowest 5.1
+recipe: no plan, words beside cuts 74/138 54% | count exact 30, within one 30 of 30 | ingredients 210/254, wrong 4 | seconds 1.7, first step 1.0, slowest 2.6
+recipe: plan, words apart cuts 105/138 76% | count exact 29, within one 29 of 30 | ingredients 215/254, wrong 9 | seconds 2.8, first step 2.1, slowest 3.8
+recipe: plan, words beside cuts 114/138 83% | count exact 30, within one 30 of 30 | ingredients 216/254, wrong 4 | seconds 2.6, first step 2.0, slowest 4.2
