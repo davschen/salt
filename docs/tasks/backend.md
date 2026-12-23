@@ -13,7 +13,10 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-None right now.
+- **Waits come from the recipe or the video, or not at all** (owner, 2026-12-23). `timing` reads only the steps' own words
+  today, so a time that was pasted or said but didn't make it into the step is lost, and the app then asked for it. Give it
+  the pasted recipe and what Salt heard and saw, and take the time from there. If nobody gave one, leave that wait out,
+  and the whole timer when it has no waits left. Never a guess. The frontend builder removes the question.
 
 ## Next: two transcripts, then steps
 

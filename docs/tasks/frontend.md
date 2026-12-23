@@ -13,6 +13,10 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Never ask the creator how long to wait** (owner, 2026-12-23). Take out the question and its chips under a step's timer
+  (`askWait`, "How long after each fold?"). A wait nobody gave simply isn't there: no timer, no "?" and no placeholder. The
+  timer still shows when there's a time, and tapping it still changes it.
+
 - **Play icon on step pictures:** keep it bare, with the same soft shadow the player's side icons have, so it shows on pale
   food (your question, 2026-12-23). Take the question off the owner's board.
 
