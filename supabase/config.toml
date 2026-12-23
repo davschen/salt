@@ -67,3 +67,7 @@ verify_jwt = false
 [functions.look]
 # @supabase/server checks the user's session itself.
 verify_jwt = false
+
+[functions.demo-media]
+# One-off; checks GitHub's token itself.
+verify_jwt = false

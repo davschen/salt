@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: write
+  # The one-off demo-media function takes GitHub's word for who's calling.
+  id-token: write
 
 jobs:
   run:
