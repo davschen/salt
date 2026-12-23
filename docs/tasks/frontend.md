@@ -13,6 +13,9 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Play icon on step pictures:** keep it bare, with the same soft shadow the player's side icons have, so it shows on pale
+  food (your question, 2026-12-23). Take the question off the owner's board.
+
 - **A new video showed the thumbnails of another video saved as a draft** (owner, 2026-12-23). Two likely causes, fix both
   without looking further: the step pictures are cached on disk under the last 60 characters of their data
   (`overview-step.tsx`, `cut-strip.tsx`), which two pictures can share; and `usePictures` keeps its own by time only, so they
