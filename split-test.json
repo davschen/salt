@@ -1,6 +1,6 @@
 {
-  "status": "failure",
+  "status": "success",
   "branch": "split-test",
-  "commit": "8cba7c9c226512122ed213fb149af3c817d97fe6",
-  "at": "2026-12-23T17:36:50Z"
+  "commit": "7b4b6ff9e14e514153eff23e217e8b1edc01a087",
+  "at": "2026-12-23T18:04:37Z"
 }
