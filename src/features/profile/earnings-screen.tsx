@@ -2,7 +2,8 @@ import { CalendarRange, CircleDollarSign, Gift } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { dateOf, errorText, logEvent, today, useCreator, useMe } from '@/data';
+import { dateOf, today, useCreator, useMe } from '@/data';
+import { usePayoutsFlow } from '@/lib/payouts-flow';
 import { foundingUntil, STANDARD_FEE, TRIALS, YEAR_IN_MONTHS } from '@/lib/pricing';
 import { Button, Segmented, Text } from '@/ui';
 
@@ -20,10 +21,8 @@ const TRIAL_OPTIONS = TRIALS.map((d) => ({
 export function EarningsScreen() {
   const myId = useMe((m) => m.id);
   const payoutsReady = useMe((m) => m.payoutsReady);
-  const setUpPayouts = useMe((m) => m.setUpPayouts);
   const { data: mine } = useCreator(myId);
   const setSettings = useMe((m) => m.setSettings);
-  const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState('');
   const [pricing, setSettingsOpen] = useState(false);
   const price = mine?.price ?? 5;
@@ -97,16 +96,9 @@ export function EarningsScreen() {
             <Button
               label="Set up payouts"
               size="lg"
-              loading={busy}
               onPress={() => {
-                setBusy(true);
                 setTrouble('');
-                void setUpPayouts()
-                  .catch((e) => {
-                    logEvent('error', 'payouts', `set up failed: ${errorText(e)}`);
-                    setTrouble('Couldn’t reach Stripe. Try again.');
-                  })
-                  .finally(() => setBusy(false));
+                usePayoutsFlow.getState().start(setTrouble);
               }}
             />
             {trouble ? (

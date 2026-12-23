@@ -51,7 +51,8 @@
         {
           "microphonePermission": false
         }
-      ]
+      ],
+      ["@stripe/stripe-react-native", { "merchantIdentifier": "", "enableGooglePay": false }]
     ],
     "experiments": {
       "typedRoutes": true,

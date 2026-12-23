@@ -16,6 +16,7 @@ import { newStep, type StepLine } from '@/lib/steps';
 import { ToastHost } from '@/ui';
 
 import { HomeScreen } from '../home';
+import { PayoutsFlow } from '../payouts';
 import { PreviewScreen, RecipeFeed } from '../recipe';
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
@@ -36,6 +37,7 @@ const withGestures = (Screen: () => React.ReactNode) =>
     return (
       <GestureHandlerRootView style={{ flex: 1 }}>
         <Screen />
+        <PayoutsFlow />
         <ToastHost above={0} />
       </GestureHandlerRootView>
     );
@@ -811,7 +813,7 @@ describe('Publishing', () => {
     await press('Publish');
     expect(screen.getByText('Set up payouts first')).toBeOnTheScreen();
     expectAccessiblePressables();
-    await press('Continue to Stripe');
+    await press('Continue');
     await waitFor(() => expect(useMe.getState().payoutsReady).toBe(true));
     expect(screen.queryByText('Set up payouts first')).toBeNull();
     expect(screen.getByRole('button', { name: 'Publish' })).not.toBeDisabled();

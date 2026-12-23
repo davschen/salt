@@ -42,6 +42,7 @@ import {
 import type { Chapter } from '@/lib/chapters';
 import { dropVideo, publishDraft, useDrafts, withVideo } from '@/lib/drafts';
 import { published, savedAgain } from '@/lib/edits';
+import { usePayoutsFlow } from '@/lib/payouts-flow';
 import { useNowPlaying } from '@/lib/now-playing';
 import { GROW, growTo, pushed, scrollY, usePreview } from '@/lib/preview';
 import { chaptersOf, placed, waiting } from '@/lib/steps';
@@ -68,7 +69,6 @@ import { Leftovers, Row } from './overview-parts';
 import { OverviewStep } from './overview-step';
 import { matchRecipe, skipRecipe } from './paste';
 import { PasteLater } from './paste-later';
-import { PayoutsSheet } from './payouts-sheet';
 import { mergeSteps } from './rework';
 import { splitForMe, tryAgain } from './split-for-me';
 import { useTimings } from './step-timer';
@@ -147,7 +147,7 @@ function Overview({ edit }: { edit?: string }) {
   const [scrolledTo, setScrolledTo] = useState(0);
   const [why, setWhy] = useState('');
   const [typing, setTyping] = useState(false);
-  const [sheet, setSheet] = useState<'payouts' | 'guesses' | null>(null);
+  const [sheet, setSheet] = useState<'guesses' | null>(null);
   /** The ingredient being changed. */
   const [editing, setEditing] = useState<{ id: string; line: number } | null>(null);
   // "Email this to my subscribers": only with subscribers; starts at your saved default.
@@ -378,7 +378,7 @@ function Overview({ edit }: { edit?: string }) {
   function submit() {
     if (reason) {
       setWhy(reason);
-      if (reason === 'Set up payouts first') setSheet('payouts');
+      if (reason === 'Set up payouts first') usePayoutsFlow.getState().start(setWhy);
     } else if (!me.signedIn) {
       setWhy('Sign in to publish');
       router.push('/sign-in');
@@ -633,7 +633,7 @@ function Overview({ edit }: { edit?: string }) {
                   label="Set up payouts"
                   size="sm"
                   variant="secondary"
-                  onPress={() => setSheet('payouts')}
+                  onPress={() => usePayoutsFlow.getState().start(setWhy)}
                 />
               </View>
             ) : null}
@@ -731,8 +731,6 @@ function Overview({ edit }: { edit?: string }) {
       <Bottom over={asked} shown={!asked || (!typingText && !keys)} hidden={settled}>
         {bar}
       </Bottom>
-
-      <PayoutsSheet open={sheet === 'payouts'} onClose={() => setSheet(null)} onTrouble={setWhy} />
       <GuessesSheet
         open={sheet === 'guesses'}
         count={guesses}

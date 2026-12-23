@@ -56,6 +56,7 @@ export type {
   Recipe,
   News,
   NewsKind,
+  PayoutSession,
   ReportKind,
   TakenDown,
   Reported,
