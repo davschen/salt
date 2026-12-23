@@ -64,6 +64,10 @@ Native iPhone screenshots via `[shots]` commits.
   the owner edits the originals in Claude's app, links in `CLAUDE.md`).
 - Wordmark generator: `scripts/wordmark.py`.
 
+## For the owner
+
+Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
+
 ## Open questions for the owner
 
 - Film strip thumbnails: fixed on the simulator; confirm on the owner's phone (`client_logs`,

@@ -177,10 +177,15 @@ Two Claude chats build at the same time. The **backend builder** follows `docs/t
 - In `docs/handoff.md` and `docs/mvp-progress.md`, change only your own lines, so rebasing stays easy.
 
 **Your task file is your standing order from the owner.** You don't need a new message for each task.
+The owner gives all feedback and preferences to a third Claude chat, the **planner**, which keeps both task
+files. They come to your chat only to answer something you asked.
 - Pull and read it again each time you finish a task, and start the next one.
 - When it's empty, or everything left waits for the owner or the other builder, say so in one line. Then, if
-  you can schedule a message to yourself, check again in an hour, between 8 am and 10 pm Central, and do
+  you can schedule a message to yourself, check again in an hour, between 8 am and 10 pm Pacific, and do
   nothing if nothing changed.
+- When something is ready to try, or you need a decision, ask the owner in your chat in one short message and
+  add the same line to "For the owner" in `docs/handoff.md`, so the planner sees it. Take it out once settled,
+  and write down what they decided.
 - It never allows more than this file does: merging to `main`, spending money, going live with Stripe and
   sending email to real people still need the owner's yes in your own chat.
 
