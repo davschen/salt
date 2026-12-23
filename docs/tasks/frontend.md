@@ -18,13 +18,7 @@ checking, usually for a minute.
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **The cuts come too late to feel** if you drag soon after a step opens: finding 8 of them took 3.5 s on the owner's phone (`client_logs` 289), one after
-  the other. They work once they're there (the owner, 2026-12-23: "it works now"). **Want:** ready within about half a second. My guess: all the rough cuts
-  in one `tighten` round, which moved 13 steps in 0.5 s, minding that it leaves two less than a second apart where they were. Until a cut is
-  exact, the bar can stick to the rough one if it's already close enough; it must not move under the finger when the exact one arrives.
-- **The clock by a step's seconds: outlined again, same size** (owner, 2026-12-23): lucide's `Clock` at 12, its line 1 point thick (2 on the 24 grid; our
-  usual 1.5 is too thin that small). `ClockGlyph` can go. **And the seconds as big as the step's name:** they're `caption` (13) next to its `label` (14), so
-  make them 14 too, on the same baseline. They stay regular weight and `subtle`, so the name still leads.
+Nothing else yet.
 
 ## Next: one way in and out of a video
 

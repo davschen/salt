@@ -1,21 +1,11 @@
-import { ArrowDown, ArrowUp, Film, Play, Scissors } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, Clock, Film, Play, Scissors } from 'lucide-react-native';
 import { Fragment } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
 import type { Chapter } from '@/lib/chapters';
 import type { Step } from '@/lib/steps';
-import {
-  ClockGlyph,
-  haptic,
-  Icon,
-  Menu,
-  OnVideo,
-  StepPicture,
-  Text,
-  Thumb,
-  type MenuItem,
-} from '@/ui';
+import { haptic, Icon, Menu, OnVideo, StepPicture, Text, Thumb, type MenuItem } from '@/ui';
 
 import { useDraft } from './draft-store';
 import { AddIngredient, IngredientRow, type Reveal } from './ingredient-row';
@@ -139,8 +129,11 @@ export function OverviewStep({
                 accessibilityRole="text"
                 accessibilityLabel={`${seconds} seconds`}
                 className="flex-row items-center gap-1">
-                <Icon icon={ClockGlyph} size={12} tone="subtle" />
-                <Text variant="caption" tone="subtle">{`${seconds} sec`}</Text>
+                <Icon icon={Clock} size={12} tone="subtle" />
+                {/* As big as the step's name, but lighter. */}
+                <Text variant="label" tone="subtle" className="font-body">
+                  {`${seconds} sec`}
+                </Text>
               </View>
               {busy || (step.check && !step.touched) ? (
                 <Text variant="label" accessibilityLiveRegion="polite">

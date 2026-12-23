@@ -75,6 +75,7 @@ import { useTimings } from './step-timer';
 import { PreparingSkeleton, UploadBar } from './upload-status';
 import { PullPage } from './pull-page';
 import { useTitleToHeader } from './title-to-header';
+import { useCutsSoon } from './use-cuts';
 import { usePictures } from './use-pictures';
 import { videoFile } from './use-video-library';
 import { ready, Working } from './working';
@@ -185,6 +186,8 @@ function Overview({ edit }: { edit?: string }) {
   useEffect(() => {
     if (clip) void splitForMe();
   }, [clip, auto]);
+
+  useCutsSoon();
 
   const opened = Boolean(clip);
   useEffect(() => {

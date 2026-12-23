@@ -280,7 +280,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
   size (12, 18, 22, 26): round to the nearest of the four.
 - Selected or on states fill the shape rather than thickening the stroke.
 - In the app: Lucide with `strokeWidth={1.5}` and `absoluteStrokeWidth` off (its default),
-  wrapped in one Icon component that only accepts 16, 20, 24 or 28 (and 12, for a solid glyph beside a caption).
+  wrapped in one Icon component that only accepts 16, 20, 24 or 28 (and 12, with a line of 2, by a step's seconds).
 - Logos and filled glyphs (the claw mark, the play triangle) are not icons and keep their own
   sizes.
 - App icon (from "Logo · claw" on the canvas): the claw mark in cream `#F4ECE0` at 59% of the
@@ -316,8 +316,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | Avatar | 2026-12-10; in `src/ui` 2026-12-11 | Home feed cards, recipe view (creator row, comments) |
 | Badge | 2026-12-11, in `src/ui` | Home feed cards, recipe creation (camera roll) |
 | Text | 2026-12-11, in `src/ui` | Every screen (type styles and tones; serif inset built in) |
-| Icon | 2026-12-11, in `src/ui` | Every screen (sizes 16, 20, 24, 28 only; 12 for ClockGlyph) |
-| ClockGlyph | 2026-12-23, in `src/ui`: a solid disc with its hands cut out, for a length of time | A step's seconds (new recipe) |
+| Icon | 2026-12-11, in `src/ui` | Every screen (sizes 16, 20, 24, 28 only; 12 for the clock by a step's seconds) |
 | Button | 2026-12-11, in `src/ui` | Every screen (sm, md, lg; primary, secondary; disabled rule built in) |
 | IconButton | 2026-12-11, in `src/ui` | Top bar, tab bar, controls on video (plain, secondary, glass) |
 | Divider | 2026-12-11, in `src/ui` | Every screen (full width; inset only inside an option group) |

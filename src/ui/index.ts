@@ -15,7 +15,6 @@ export { IconButton, type IconButtonProps, type IconButtonVariant } from './prim
 export { NativeIconButton, type NativeIconButtonProps } from './primitives/native-icon-button';
 export { Swap } from './primitives/swap';
 export { Segmented, type SegmentedProps } from './primitives/segmented';
-export { ClockGlyph } from './primitives/clock-glyph';
 export { CalendarGlyph, CalendarPageGlyph } from './primitives/calendar-glyph';
 export { toast, ToastHost } from './primitives/toast';
 export { Toggle } from './primitives/toggle';
