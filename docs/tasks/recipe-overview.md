@@ -9,17 +9,19 @@ earlier for new recipes, this wins.
 creator checks it, edits anything, and publishes from there. Two screens instead of four. Splitting
 and playback become tools they open only to fix something.
 
-## 1. Score Claude Haiku
+## 1. Move to Claude Haiku, if it holds up
 
-- On the same test videos, compare DeepSeek and Claude Haiku (`claude-haiku-5-5`), each two ways: one
-  call with the pictures and the transcript together (the owner's idea), and the passes the app makes
-  now.
-- Report cuts within 2 seconds, step count, right and wrong ingredients, cost and seconds per video.
-  Seconds matter most after the cuts: the AI calls are most of the wait today.
+- Run only Claude Haiku (`claude-haiku-5-5`) on the same test videos, two ways: one call with the
+  pictures and the transcript together (the owner's idea), and the passes the app makes now. Don't run
+  DeepSeek again: its scores are in `docs/split-video-results.md`.
+- Compare cuts within 2 seconds, step count, right and wrong ingredients, cost and seconds per video.
+- **If either way scores about as well as DeepSeek (within 3 points on cuts, no worse on step count),
+  switch the app to it,** the faster one if both do. The owner prefers Haiku, so there's no need to ask.
+  If neither does, stay on DeepSeek and show the owner the numbers.
 - The owner has added `ANTHROPIC_API_KEY` to GitHub and Supabase. The `split-test` workflow passes only
   the DeepSeek key today, so add this one. Anthropic's request format differs: read its current docs.
-- **Don't switch the app over.** Show the owner the results and let them choose. Carry on with Tasks 2
-  to 6 meanwhile; none of them depend on the model.
+  In the app, only `_shared/ai.ts` should need to know the provider.
+- Check `read-recipe` and `timing` too, since they use the same file.
 
 ## 2. Close a gap in paid recipes
 
@@ -79,7 +81,7 @@ and playback become tools they open only to fix something.
   them** (goes to the first), **Use them** and **Publish without amounts** ("As needed").
 - This replaces the "Use estimated amounts" switch.
 
-## 7. Make the split faster, with the model the owner chose
+## 7. Make the split faster
 
 - A 79-second video took 19.2 seconds on the owner's iPhone (`client_logs` id 55, 2026-12-23 05:58
   UTC). Hearing it took 1.4 seconds, reading frames about 6, and the AI calls 15.7.
