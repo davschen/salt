@@ -15,6 +15,20 @@ commit, then take the line out.
 
 - **(From the frontend) `Media.hue`** isn't used by any screen any more; drop it when convenient.
 
+## Next: Stripe's sign-up inside salt, the server's part
+
+The owner set up payouts on their phone (2026-12-23, works) and disliked it: Stripe's page looks bad on a phone. Stripe has an embedded
+version that sits in our app in our colours and fonts, and keeps up with the rules by itself (`ConnectAccountOnboarding` in
+`@stripe/stripe-react-native`, https://docs.stripe.com/connect/get-started-connect-embedded-components?platform=react-native).
+
+- An account session for the signed-in creator, `account_onboarding` only: make the account if there's none yet (as `payouts` does), then
+  give back the client secret. Each is used once; never log or keep it. Hand it over in `@/data` as `payoutSession()`.
+- The accounts stay as they are: Stripe collects the details. Taking that on ourselves would remove Stripe's phone check, but makes us
+  answer for people's identity papers and their debts.
+- Prefill what we know: name, email, and that it's a person, so there's less to type.
+- The publishable key is public by design; read it from the sandbox through the Stripe connector and keep it with the other public ones.
+- Stripe's own page stays as the way out if the embedded one doesn't load.
+
 ## 4. Learn from the owner's edits
 
 - What they change is in `private.edits` (SQL, server only): `what` holds `first` (Salt's version; null for drafts from before), `now`, `did`

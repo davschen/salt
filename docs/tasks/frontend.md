@@ -34,3 +34,21 @@ The owner, 2026-12-23. In the full-screen player: Home's feed, a recipe, and the
 - It works over the title and the step's words too. Buttons, the icons on the right and the chapter bar keep their own touches.
 - At 2× the end of a free preview still brings up the paywall, and the step's words still change on time.
 - **Done when** the owner has held the middle, both sides, and swiped right after.
+
+## Then: Stripe's sign-up inside salt
+
+The owner disliked Stripe's page on their phone (2026-12-23). Show Stripe's embedded sign-up in our app instead: `ConnectAccountOnboarding`
+from `@stripe/stripe-react-native` (with `react-native-webview`; `npx expo install` picks the versions, and Expo Go has both).
+Docs: https://docs.stripe.com/connect/get-started-connect-embedded-components?platform=react-native
+
+- **Want:** from Set up payouts (Earnings, and the sheet on a new recipe) to done without leaving salt, looking like salt: our colours in light
+  and dark, Inter for text, our corner sizes, pill buttons (its `appearance` and `customFonts`).
+- Before it opens, one short screen of ours: what you'll need (name, address, date of birth, last four of your SSN, a bank account),
+  that it takes a few minutes, and that Stripe keeps the details, not salt.
+- When it closes, ask the server whether it's ready, and say so or what's still missing.
+- One thing can't be ours: Stripe checks who you are in a small window of its own, with our name, icon and colour.
+- If it doesn't load, open Stripe's page as now.
+- Waiting for `payoutSession()` (`docs/tasks/backend.md`). Sandbox only.
+- **Done when** the owner has gone through it once with Stripe's test details. If it still looks bad to them, that's worth knowing before
+  building anything else.
+
