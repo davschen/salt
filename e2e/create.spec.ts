@@ -71,12 +71,14 @@ test('create: checking the guesses one by one', async ({ page }, info) => {
   await page.waitForTimeout(900);
   await expect(page.getByLabel('Change onion')).toBeInViewport({ ratio: 1 });
   await check(page, info, 'create-check', errors);
-  // On the web a click takes the focus first, which closes the row; return doesn't.
-  await page.keyboard.press('Enter');
+  // On the web a real click takes the focus first, which closes the row; on a phone it doesn't.
+  const right = () =>
+    page.getByRole('button', { name: 'Looks right' }).evaluate((b) => (b as HTMLElement).click());
+  await right();
   await expect(page.getByLabel('Change garlic')).toBeFocused();
   await page.waitForTimeout(900);
   await expect(page.getByLabel('Change garlic')).toBeInViewport({ ratio: 1 });
-  for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');
+  for (let i = 0; i < 3; i++) await right();
   await expect(page.getByText('All amounts checked')).toBeVisible();
 });
 

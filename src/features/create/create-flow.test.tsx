@@ -265,6 +265,8 @@ describe('A new recipe', () => {
     expect(screen.getByText(/Enjoy\./)).toBeOnTheScreen();
     await press('Continue');
     expect(await screen.findByText('Matching your recipe to the video')).toBeOnTheScreen();
+    expect(useDraft.getState().title).toBe('Bread');
+    expect(salt.ask.mock.lastCall![0].title).toBe('Bread');
     expect(salt.ask.mock.lastCall![0].written).toMatchObject([
       { text: 'Mix.', ingredients: [flour] },
       { text: 'Bake.', ingredients: [] },

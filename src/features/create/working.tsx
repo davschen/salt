@@ -49,7 +49,12 @@ export function Working({ steps }: { steps: number }) {
     : matching || (asked && written.length && phase !== 'writing')
       ? ['Matching your recipe to the video', '']
       : phase === 'writing'
-        ? [`Writing step ${steps + 1}${left ? ` of ${steps + left}` : ''}`, '']
+        ? [
+            written.length
+              ? `Writing step ${Math.min(steps + 1, steps + left)} of ${steps + left}`
+              : `Writing step ${steps + 1}`,
+            '',
+          ]
         : [phase === 'listening' ? 'Listening to your video' : 'Watching for steps', null];
   return (
     <View className="gap-0.5 px-4 pt-11 pb-3.5">

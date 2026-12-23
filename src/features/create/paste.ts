@@ -66,10 +66,13 @@ const about = ({ title, description, serves }: Pasted) => {
 /** Splits the video again by the steps you wrote. What was there makes way for them. */
 export function withSteps(pasted: Pasted) {
   const { steps, leftover } = pasted;
-  useDraft.setState({
+  useDraft.setState((d) => ({
     ...{ ...about(pasted), leftover, auto: 'waiting' },
+    // Your recipe's own name and words, which Salt's mustn't replace.
+    titled: d.titled || Boolean(pasted.title),
+    described: d.described || Boolean(pasted.description),
     written: steps.map((s) => newStep(null, s)),
-  });
+  }));
   return splitForMe();
 }
 
