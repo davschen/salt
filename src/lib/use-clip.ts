@@ -3,6 +3,8 @@ import { useVideoPlayer, type VideoPlayer } from 'expo-video';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 
+import { logEvent } from '@/data';
+
 import { useFreshLinks } from './fresh-links';
 
 /** A video to play: a real file or URL, or (no uri) a sample stand-in on a simulated clock. */
@@ -30,6 +32,8 @@ export type ClipPlayback = {
   /** Stands still for as long as it's held, then goes on as it was. Not a pause. */
   freeze: (on: boolean) => void;
   seek: (t: number) => void;
+  /** On its way to another place in the video, and whether that part still has to load. */
+  coming: { to: number; waits: boolean } | null;
   /**
    * Following a finger: paused meanwhile, roughly at first and exactly at the end, where it plays
    * on if it was playing. In a clip with a range it stays inside.
@@ -84,6 +88,21 @@ function seekTo(player: VideoPlayer, t: number) {
 const ROUGH = { toleranceBefore: 0.2, toleranceAfter: 0.2 };
 const EXACT = { toleranceBefore: 0, toleranceAfter: 0 };
 const FOLLOWING = { scrubbingModeEnabled: true };
+
+/** A little short of the end of what's loaded, which may not play yet. */
+const EDGE = 0.3;
+/** Whether the player has this moment already: a file on the phone always does. */
+const hasAlready = (player: VideoPlayer, uri: string | undefined, t: number) =>
+  !uri?.startsWith('http') || t <= player.bufferedPosition - EDGE;
+
+/**
+ * Loads the whole video, for someone who has stayed on it: jumping inside what's loaded is instant.
+ * `on` false goes back to only what plays next.
+ */
+export const loadWhole = (player: VideoPlayer, seconds: number, on: boolean) =>
+  void Object.assign(player, {
+    bufferOptions: { preferredForwardBufferDuration: on ? seconds : 0 },
+  });
 
 /** Applies settings to a player and returns the ones it had. */
 function settings(player: VideoPlayer, next: Partial<PlayerSettings>): PlayerSettings {
@@ -163,6 +182,16 @@ export function useClip(
     drawTime(from);
     setLoops(0);
   }
+  const [coming, setComing] = useState<ClipPlayback['coming']>(null);
+  /** The jump under way: where, since when, and whether that part was loaded. */
+  const jump = useRef<{ to: number; since: number; loaded: boolean } | null>(null);
+  const arrived = () => {
+    if (!jump.current) return;
+    const { since, loaded } = jump.current;
+    jump.current = null;
+    setComing(null);
+    logEvent('info', 'video', 'jumped', { ms: Date.now() - since, loaded });
+  };
   /** A sample clip at twice the speed. */
   const [fast, setFast] = useState(false);
   const [scrubbing, setScrubbing] = useState(false);
@@ -185,6 +214,9 @@ export function useClip(
   useEventListener(player, 'timeUpdate', (e) => {
     // Under a finger the time is the finger's.
     if (!real || scrubbing) return;
+    // It moves on from there: it's playing.
+    const gone = e.currentTime - (jump.current?.to ?? 0);
+    if (jump.current && gone > 0.05 && gone < 3) arrived();
     if (ranged && e.currentTime >= to - 0.08) {
       seekTo(player, from);
       startOver();
@@ -208,6 +240,13 @@ export function useClip(
     if (e.isPlaying) setEnded(false);
   });
 
+  useEventListener(player, 'statusChange', ({ status }) => {
+    if (!jump.current) return;
+    if (status === 'loading') setComing({ to: jump.current.to, waits: true });
+    // Paused, it only has to show the picture.
+    else if (status === 'readyToPlay' && paused) arrived();
+  });
+
   // Sample clips: advance a clock while "playing"; stop (or loop) at the end.
   const tick = useEffectEvent(() => {
     const next = at.current + (fast ? 0.2 : 0.1);
@@ -224,11 +263,20 @@ export function useClip(
   }, [real, playing]);
 
   const clamp = (t: number) => Math.max(0, Math.min(t, duration));
-  const seek = (t: number) => {
+  const place = (t: number) => {
     const target = clamp(t);
     if (real) seekTo(player, target);
     setTime(target);
     setEnded(false);
+  };
+  const seek = (t: number) => {
+    if (real) {
+      const to = clamp(t);
+      const loaded = hasAlready(player, clip?.uri, to);
+      jump.current = { to, since: Date.now(), loaded };
+      setComing({ to, waits: !loaded });
+    }
+    place(t);
   };
   const seekBy = (delta: number) => {
     if (real) player.seekBy(delta);
@@ -269,7 +317,7 @@ export function useClip(
       // The player goes to the latest place asked for once it has reached the one before.
       if (real) Object.assign(player, { seekTolerance: ROUGH, scrubbingModeOptions: FOLLOWING });
     },
-    to: (t: number) => seek(inside(t)),
+    to: (t: number) => place(inside(t)),
     end: (t: number) => {
       if (real) Object.assign(player, { seekTolerance: EXACT, scrubbingModeOptions: {} });
       seek(inside(t));
@@ -299,6 +347,7 @@ export function useClip(
     play,
     pause,
     seek,
+    coming,
     seekBy,
     scrub,
     scrubbing,

@@ -51,6 +51,7 @@ export const withSpring = <T>(to: T, _config?: object, done?: Done) => {
   return to;
 };
 export const withTiming = withSpring;
+export const withRepeat = <T>(to: T) => to;
 
 // The gesture library looks for these.
 export const useReducedMotion = () => false;

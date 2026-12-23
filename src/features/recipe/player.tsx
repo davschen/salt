@@ -31,7 +31,7 @@ import {
 import { chapterAt, chapters, timecode } from '@/lib/chapters';
 import { useNowPlaying } from '@/lib/now-playing';
 import { safetyItems } from '@/lib/safety-flow';
-import { useClip } from '@/lib/use-clip';
+import { loadWhole, useClip } from '@/lib/use-clip';
 import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
 import {
@@ -53,7 +53,11 @@ import {
 import { CommentsSheet } from './comments-sheet';
 import { Credit } from './credit';
 import { RailAction } from './rail-action';
+import { SkipStill, useSince } from './skip-still';
 import { HOLD, useHold } from './use-hold';
+
+/** Watched this long, it isn't one they're swiping past. */
+const STAY = 2000;
 
 /**
  * A recipe is its video; the words ride on top. Full-screen player (always the dark token set)
@@ -130,6 +134,19 @@ export function Player({
   useEffect(() => {
     if (gated && clip.playing) clip.pause();
   }, [gated, clip]);
+
+  // Skipping ahead: once someone has stayed a moment, the rest loads, so that jumps don't wait.
+  const online = Boolean(recipe.media.uri?.startsWith('http'));
+  const staying = useSince(active && online && !locked, STAY);
+  const { player } = clip;
+  const seconds = recipe.media.duration;
+  useEffect(() => {
+    if (!player || !staying) return;
+    loadWhole(player, seconds, true);
+    return () => loadWhole(player, seconds, false);
+  }, [player, staying, seconds]);
+  const waitsFor = clip.coming?.waits && !gated && !clip.scrubbing ? clip.coming.to : null;
+  const shimmer = useSince(waitsFor !== null, 300);
 
   const { gesture, rest, holding, fast } = useHold(clip, active && !gated && !clip.scrubbing);
 
@@ -239,6 +256,9 @@ export function Player({
               )}
             </Pressable>
           </GestureDetector>
+          {online ? (
+            <SkipStill recipe={recipe} to={waitsFor} pictures={active && !locked && !preview} />
+          ) : null}
           <Reanimated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, rest]}>
             <View pointerEvents="none" className="absolute inset-x-0 top-[34%] items-center">
               <PlayBadge visible={(clip.paused || clip.ended) && !gated && !clip.scrubbing} />
@@ -444,6 +464,7 @@ export function Player({
                     spans={part ? parts.map((p) => p.end - p.start) : [clip.duration]}
                     current={current}
                     clock={clip.clock}
+                    loading={shimmer}
                     scrub={{
                       room: 'below',
                       onStart: () => {

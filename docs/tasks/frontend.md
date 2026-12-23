@@ -30,30 +30,7 @@ commit, then take the line out.
   - A tap halfway turns it round from where it is. When the step changes while it's open, the new one comes in by `Swap`, whole. Reduce Motion: a plain fade.
     VoiceOver reads it as one text, not word by word.
 
-## Next: skipping ahead without a wait
-
-The owner, 2026-12-23: jumping a few steps ahead makes the video load. Their idea: a still of that step, a shimmer on its piece of the bar, and
-a small faint spinner. Full-screen player first (feed, recipe, preview).
-
-1. **Make the wait rare.** Once someone has stayed on a video for about 2 seconds, load the rest of it: `player.bufferOptions = {
-   preferredForwardBufferDuration: <what's left> }`. The videos are about a minute, and jumping inside what's loaded is instant. Not for videos
-   swiped past, nor past the end of a free preview. The next video keeps loading only its start, as now.
-2. **When it still has to load** (the player says `loading` after a jump), so nobody wonders:
-   - **At once:** the new step's words and its piece of the bar, as now, and a still of the moment it jumps to over the video. It fades into the
-     video when that draws. No black, no frame of the step before.
-   - **After about 0.3 s:** that piece of the bar shimmers. **After about 0.6 s:** the system's spinner, small and faint, in the middle, in and out
-     in about 150 ms. A quick load shows neither, so nothing flickers.
-   - Jumping again before it's there goes straight to the newest.
-3. **The still:** Mux gives a short video only ten single stills, and cook mode's Overview uses those, so take it from the storyboard (one image
-   with small pictures of the whole video), enlarged with a slight blur. Load it with the video. `useStoryboard(id)` in `@/data` has it for everyone who
-   may watch it all (`url`, `tile_width`, `tile_height`, and `tiles` with `start`, `x`, `y`), null for a locked one. Until it's there: the poster, blurred.
-4. **Measure it on the owner's phone:** how long each jump waited, in `client_logs` (area `video`, "jumped", `ms`, and whether it was loaded).
-
-Reduce Motion: no shimmer, just a lighter piece. **Done when** the owner has skipped four steps ahead right after opening a video, on wifi and on
-their phone's own network.
-
-
-## Then: one way in and out of a video
+## Next: one way in and out of a video
 
 The owner, 2026-12-23: opening a recipe, from any page, should always feel like the preview opening from the new recipe's own video, and closing it
 like closing the preview. Today Home uses iOS's zoom (`Link.AppleZoom`), and a creator's page, Profile, Search, the calendar and notifications
