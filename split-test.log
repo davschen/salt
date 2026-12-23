@@ -15,8 +15,3 @@
 > prettier --check src
 
 Checking formatting...
-All matched files use Prettier code style!
-
-> salt@1.0.0 test
-> jest
-
