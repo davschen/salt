@@ -2,22 +2,24 @@
 
 Owner's brief, 2026-12-22, approved in chat: build it without a prototype and show light and dark
 screenshots. Work on `feature/backend`, follow "Definition of done" in `AGENTS.md`, and ship one task
-at a time, in order. Delete this file when every task is done.
+at a time, in order. Delete this file when every task is done. Where this differs from anything built
+earlier for new recipes, this wins.
 
 **The flow:** pick a video, and Salt opens an overview of the finished recipe, filling itself in. The
 creator checks it, edits anything, and publishes from there. Two screens instead of four. Splitting
 and playback become tools they open only to fix something.
 
-## 1. Make the split faster
+## 1. Score Claude Haiku
 
-- **The sound works on a real iPhone** (`client_logs` ids 51 and 55, 2026-12-23 05:58 UTC): a 79-second
-  video was heard in 1.4 seconds, and split into 7 steps in 19.2 seconds in all. Reading frames took
-  about 6 of those, and the AI calls 15.7.
-- So the AI calls are the wait. Find what can run at once, start before the frames are all in, or be
-  one call instead of several (see Task 7). Aim for under 10 seconds for a video this long, without
-  scoring worse on the test videos.
-- One earlier try, on the version before, failed: id 48, "Failed to send a request to the Edge
-  Function". Make sure a dropped request is tried again once before the creator sees an error.
+- On the same test videos, compare DeepSeek and Claude Haiku (`claude-haiku-5-5`), each two ways: one
+  call with the pictures and the transcript together (the owner's idea), and the passes the app makes
+  now.
+- Report cuts within 2 seconds, step count, right and wrong ingredients, cost and seconds per video.
+  Seconds matter most after the cuts: the AI calls are most of the wait today.
+- The owner has added `ANTHROPIC_API_KEY` to GitHub and Supabase. The `split-test` workflow passes only
+  the DeepSeek key today, so add this one. Anthropic's request format differs: read its current docs.
+- **Don't switch the app over.** Show the owner the results and let them choose. Carry on with Tasks 2
+  to 6 meanwhile; none of them depend on the model.
 
 ## 2. Close a gap in paid recipes
 
@@ -36,7 +38,12 @@ and playback become tools they open only to fix something.
   the shared parts to `@/ui` or `@/lib`; features can't import each other.
 - Top to bottom: intro or cover, title, description, servings, free or paid, ingredients, then the
   steps with thumbnail, words, ingredients and timing. Keep everything the details screen does now:
-  emailing subscribers, payout setup, timing edits and upload status.
+  emailing subscribers, payout setup and timing edits. Publishing before the upload finishes works as
+  it does now.
+- **Ingredients belong to steps.** The list at the top gathers them all, and each row says which step
+  it's from. It's the main place to check them, because for paid recipes they're what fans pay for.
+  Editing a row changes it in both places. Adding one at the top asks "Which step uses this?"
+- Keep the marks that exist on steps: "Check this cut", and where the video and the recipe disagree.
 - **Tap any text to edit it in place.** Ingredients use the existing entry fields.
 - While Salt works, say "Writing your recipe" and fill things in as they arrive. The creator can
   already type a title. Never change anything they've touched.
@@ -72,16 +79,13 @@ and playback become tools they open only to fix something.
   them** (goes to the first), **Use them** and **Publish without amounts** ("As needed").
 - This replaces the "Use estimated amounts" switch.
 
-## 7. Score Claude Haiku, then stop
+## 7. Make the split faster, with the model the owner chose
 
-- Can run any time; it doesn't hold up the tasks above.
-- On the same videos, compare DeepSeek and Claude Haiku (`claude-haiku-5-5`), each two ways: one call
-  with the pictures and the transcript together, and the passes the app makes now.
-- Report cuts within 2 seconds, step count, right and wrong ingredients, cost and seconds per video.
-  Seconds matter most after the cuts: the AI calls are most of the wait today.
-- The key is `ANTHROPIC_API_KEY`: a GitHub secret for the test, and a Supabase function secret for the
-  app. Anthropic's request format differs, so read its current docs. Only `_shared/ai.ts` changes.
-- **Don't switch the app over.** Show the owner the results and let them choose.
+- A 79-second video took 19.2 seconds on the owner's iPhone (`client_logs` id 55, 2026-12-23 05:58
+  UTC). Hearing it took 1.4 seconds, reading frames about 6, and the AI calls 15.7.
+- Aim for under 10 seconds for a video this long, without scoring worse on the test videos. Look for
+  calls that can run at once, start before every frame is in, or become one.
+- One earlier try failed on a dropped request (id 48). Try again once before showing an error.
 
 ## Tests to include
 

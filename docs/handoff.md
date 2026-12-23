@@ -9,10 +9,10 @@ Last updated: 2026-12-22 (Claude).
 ## Current state
 
 **Next up (owner's brief, 2026-12-22): `docs/tasks/recipe-overview.md`.** One overview replaces the
-paste, chapters and details screens. Do the tasks in order; Task 7 (scoring Haiku) can run any time.
+paste, chapters and details screens. Start Task 1 (scoring Haiku), then carry on while the owner chooses.
 
 **Just built (2026-12-22): Salt splits a new recipe's video.** Tasks 1 to 7 of the owner's brief are
-done; Task 8 (hear the sound before the upload, `docs/tasks/split-video.md`) is built and worked on the owner's iPhone (19 seconds for a 79-second video); the owner is reviewing on their phone. See the session log and `docs/split-video-results.md`.
+done; Task 8 (hear the sound before the upload) is built and worked on the owner's iPhone (19 seconds for a 79-second video); the owner is reviewing on their phone. See the session log and `docs/split-video-results.md`.
 
 **Branches. If you cloned `main`, check out `feature/backend` now (`git fetch origin feature/backend && git checkout -b feature/backend FETCH_HEAD`): it is where all current work lives.** `main` holds the app up to the first merged build. `feature/backend` holds
 everything since: the Supabase backend, payments, video, and every screen change listed below.
@@ -78,6 +78,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-23 (Claude): Checked `docs/tasks/recipe-overview.md` with the owner: Haiku test first, how ingredients work, speed last. Removed `docs/tasks/split-video.md` (all done, and it contradicted the new flow; it's in git history). New go-live blocker: the privacy policy must name the AI services. Docs only.
 - 2026-12-22 (Claude): Added the owner's brief `docs/tasks/recipe-overview.md` for the next builder (docs only, no code).
 - 2026-12-22 (Claude): Task 8 built: pictures and sound are read at once from when a video is picked (`prepare` in `split-for-me.ts`), the `hear` function has AssemblyAI's sync API write out the sound (`_shared/voice.ts`, the only file that knows them), and `listen` settles the two before anything shows. Nothing changes afterwards. A voiceover more than 10 seconds behind the pictures is left out. Mux captions are gone. Pictures are now one a second (scores the same, half the wait: an iPhone reads about 22 a second). `client_logs`: area `sound` (copying and hearing), area `split` (total wait). Real iPhone, 79-second video: sound copied in 34 ms, 1.2 MB. **Not yet proven: that AssemblyAI takes our .aac files; look in the log after the owner's next try.**
 - **Before launch:** AssemblyAI may train on what free accounts send, and only paid accounts can opt out. Move to the paid plan, opt out, and name AssemblyAI (sound) and DeepSeek (pictures and text) in the privacy policy.
