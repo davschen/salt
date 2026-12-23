@@ -3,6 +3,7 @@ import { newStep, placed, waiting, type Step, type StepLine } from '@/lib/steps'
 
 import { meant, settle, useDraft, type Clip } from './draft-store';
 import { readFrames, type SmallFrame } from './read-frames';
+import { readSound } from './read-sound';
 
 /**
  * Salt's first go at a new recipe: places the written steps in the video, or writes them, and
@@ -18,11 +19,34 @@ export function framesOf(uri: string, duration: number): Promise<SmallFrame[]> {
   if (small?.uri === uri) return small.frames;
   const mine = { uri, frames: readFrames(uri, duration) };
   small = mine;
+  void trySound(uri, duration);
   // A failure isn't kept: asked again, it tries again.
   mine.frames.catch(() => {
     if (small === mine) small = null;
   });
   return mine.frames;
+}
+
+/**
+ * The test before Task 8 of `docs/tasks/split-video.md`: can this phone copy the sound out of its
+ * own videos, and how long does it take? Only sizes and times are logged; nothing is sent.
+ */
+async function trySound(uri: string, duration: number) {
+  const began = Date.now();
+  try {
+    const sound = await readSound(uri);
+    logEvent('info', 'sound', sound ? 'copied' : 'none', {
+      ms: Date.now() - began,
+      duration,
+      ...(sound && {
+        seconds: Math.round(sound.seconds * 10) / 10,
+        shift: Math.round(sound.shift * 100) / 100,
+        kilobytes: Math.round(sound.bytes.length / 1000),
+      }),
+    });
+  } catch (e) {
+    logEvent('error', 'sound', errorText(e), { ms: Date.now() - began, duration });
+  }
 }
 
 const plain = ({ qty, unit, name, guess }: StepLine): StepLine => ({

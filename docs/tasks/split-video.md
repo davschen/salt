@@ -22,9 +22,16 @@ captions. The sound alone is tiny, so send it first and check the split within s
   `ASSEMBLYAI_API_KEY`, set by the owner.
 - Feed the words into the existing voiceover check (`listen` in `_shared/split-video.ts`), in place of
   Mux's caption lines. Everything the creator has touched stays theirs, as now.
-- **Fall back to Mux captions,** exactly as today, if the key is missing, the sound can't be read or
-  AssemblyAI fails. If the sound was heard, don't ask Mux for captions at all.
 - Report the time from picking a video to the checked split, before and after, on a real phone, and
   score it with `scripts/split/score_app.py` against the current numbers.
 - **Later, once Salt has its own build:** the phone's own speech recognition can go first on iPhone,
   with AssemblyAI as the backup and for Android. Don't build this yet.
+
+**The owner's decisions (2026-12-22, later):**
+- Pictures and sound run at the same time, from when the video is picked. Salt compares both and shows
+  one finished set of steps. **After that nothing changes by itself.** If the transcript is late (about
+  10 seconds after the pictures are done), use the pictures alone and leave it there.
+- So there is no fallback to Mux captions: remove that step (`listen` in `split-video/index.ts`, `hear`
+  in `split-for-me.ts`, the caption clean-up in `attach`).
+- Prefer AssemblyAI's sync API (one request, the transcript in its answer, up to 20 minutes); check its
+  price, and how long they keep audio. The privacy policy has to name them.
