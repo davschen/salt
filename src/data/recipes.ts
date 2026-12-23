@@ -11,6 +11,7 @@ import type { Split, Video } from '../../supabase/functions/_shared/split-video'
 import { subscribersCsv } from '../../supabase/functions/_shared/subscribers';
 import { bridgeEnd, paidEmails } from '../../supabase/functions/_shared/substack';
 import type {
+  Cue,
   Heard,
   ToHear,
   Comment,
@@ -315,9 +316,14 @@ export async function splitVideo({ length, written, leftover }: Video): Promise<
   };
 }
 
-/** Sample only: no voiceover to hear. */
-export async function listenTo(_video: ToHear): Promise<Heard> {
-  return { state: 'silent' };
+/** Sample only: nothing is said. */
+export async function hearSound(_sound: Uint8Array<ArrayBuffer>): Promise<Cue[]> {
+  return [];
+}
+
+/** Sample only: the steps as they are. */
+export async function listenTo({ steps }: ToHear): Promise<Heard> {
+  return { steps: steps.map((s, i) => ({ ...s, of: [i] })), differs: [] };
 }
 
 /** Sample only: no video, so no stills (the stand-in picture shows). */

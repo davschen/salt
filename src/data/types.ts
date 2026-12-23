@@ -1,4 +1,9 @@
-import type { Differs, HeardStep, Written } from '../../supabase/functions/_shared/split-video';
+import type {
+  Cue,
+  Differs,
+  HeardStep,
+  Written,
+} from '../../supabase/functions/_shared/split-video';
 
 /** Shared data types. When Supabase arrives, these describe its rows as the app sees them. */
 
@@ -128,12 +133,12 @@ export type Subscriber = {
 
 /** A new recipe's steps, for the server to check against the voiceover. */
 export type ToHear = {
-  uploadId: string;
+  cues: Cue[];
   length: number;
-  steps: (Written & { start: number })[];
+  steps: (Written & { start: number; sure: boolean })[];
   /** The creator wrote the steps, or the ingredients: those stay as they are. */
   written: boolean;
   listed: boolean;
 };
-export type Heard =
-  { state: 'waiting' | 'silent' } | { state: 'heard'; steps: HeardStep[]; differs: Differs[] };
+export type Heard = { steps: HeardStep[]; differs: Differs[] };
+export type { Cue };

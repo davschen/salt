@@ -9,6 +9,7 @@ creators post recipe videos split into chapters, set their own subscription pric
 
 If you were started by the `deepseek` GitHub workflow with a task in `.oc/task.md`, you are a
 **task worker**. Follow only these rules, then stop reading:
+
 - Do exactly the task in `.oc/task.md`. Do not refactor, rename or reformat unrelated code.
 - If the task names files, touch only those. Add no dependencies unless told to.
 - UI uses design-system tokens only (no raw colours, sizes, fonts or shadows); reuse `@/ui`
@@ -46,16 +47,16 @@ Everyone else is a **lead agent**: read on.
 
 ## Stack
 
-| Part | What | Where |
-|---|---|---|
-| App | Expo SDK 58, Expo Router, React Native, TypeScript | `src/` |
-| Styling | Uniwind (Tailwind v4 for RN), tokens in CSS | `src/ui/tokens.css`, `src/global.css` |
-| State and data | TanStack Query, Zustand | `src/data/` |
-| Backend | Supabase (Postgres with row-level security, auth by email code, Edge Functions in Deno) | `supabase/`, project ref `ljgnbqcrkiwjvvelshoc` |
-| Video | Mux: direct uploads, signed playback, intro-only previews | `supabase/functions/video` |
-| Payments | Stripe Connect (sandbox): hosted Checkout, destination charges with a 10% fee, Express payouts | `supabase/functions/{subscribe,stripe-webhook,payouts,back}` |
-| Email | Resend through Supabase SMTP (test sender until salt has a domain) | Supabase settings |
-| Builds | EAS (Expo project `@davchen/salt`, id `9f296385-78cf-439c-a86a-9789d71b8449`) | `eas.json`, `app.json` |
+| Part           | What                                                                                           | Where                                                        |
+| -------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| App            | Expo SDK 58, Expo Router, React Native, TypeScript                                             | `src/`                                                       |
+| Styling        | Uniwind (Tailwind v4 for RN), tokens in CSS                                                    | `src/ui/tokens.css`, `src/global.css`                        |
+| State and data | TanStack Query, Zustand                                                                        | `src/data/`                                                  |
+| Backend        | Supabase (Postgres with row-level security, auth by email code, Edge Functions in Deno)        | `supabase/`, project ref `ljgnbqcrkiwjvvelshoc`              |
+| Video          | Mux: direct uploads, signed playback, intro-only previews                                      | `supabase/functions/video`                                   |
+| Payments       | Stripe Connect (sandbox): hosted Checkout, destination charges with a 10% fee, Express payouts | `supabase/functions/{subscribe,stripe-webhook,payouts,back}` |
+| Email          | Resend through Supabase SMTP (test sender until salt has a domain)                             | Supabase settings                                            |
+| Builds         | EAS (Expo project `@davchen/salt`, id `9f296385-78cf-439c-a86a-9789d71b8449`)                  | `eas.json`, `app.json`                                       |
 
 ## Commands
 
@@ -113,7 +114,7 @@ mutating state).
      `ci/ios-screens` (`<sha7>/light|dark/*.png`, `latest.json`). About 10 to 15 runs a month
      fit the free tiers, so use it for UI changes. Add new screens to the Maestro flow.
 4. **Wait for Expo, then report.** Never say a change is live until `eas-update` has published
-   *your* commit: `meta.json` must show `"status": "success"` and `"commit"` equal to your pushed
+   _your_ commit: `meta.json` must show `"status": "success"` and `"commit"` equal to your pushed
    HEAD (`git rev-parse HEAD`). `cancelled` means a newer push replaced the run; wait for that one.
    `failure`: read `update.log` on the same branch and fix it. A run takes about 3 to 6 minutes;
    do other work meanwhile instead of sleeping. Then report in a few lines: what changed, what to
@@ -262,7 +263,7 @@ payments, remind the owner they can do it themselves and never ask for the value
   `supabase db push` / `supabase functions deploy` yourself.
 - Function secrets (set by the owner in Supabase, never in code): `STRIPE_SECRET_KEY`,
   `STRIPE_WEBHOOK_SECRET`, `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_SIGNING_KEY_ID`,
-  `MUX_SIGNING_KEY_PRIVATE`, `DEEPSEEK_API_KEY` (reads timing from captions). GitHub secrets: `EXPO_TOKEN`, `DEEPSEEK_API_KEY`, the Supabase ones.
+  `MUX_SIGNING_KEY_PRIVATE`, `DEEPSEEK_API_KEY` (recipes, splitting, timing), `ASSEMBLYAI_API_KEY` (writes out a video's sound). GitHub secrets: `EXPO_TOKEN`, `DEEPSEEK_API_KEY`, the Supabase ones.
 - Demo content comes from `src/data/sample.ts` via `scripts/seed-sql.ts`; remove before launch
   with `delete from public.profiles where demo;`.
 

@@ -17,12 +17,11 @@ import { renderRoutes, resetMe } from '../../../test/render';
 import { CameraRollScreen } from './camera-roll-screen';
 import { ChaptersScreen } from './chapters-screen';
 import * as reading from './read-frames';
+import * as sound from './read-sound';
 import { RecipeScreen } from './recipe-screen';
-import { afterHearing } from './split-for-me';
 import { DetailsScreen } from './details-screen';
 import { source } from '@/data/source';
 import { draftScreen, useDrafts } from '@/lib/drafts';
-import type { Heard } from '@/data';
 import type { RecipeLine } from '../../../supabase/functions/_shared/read-recipe';
 import { newStep, type StepLine } from '@/lib/steps';
 import { useDraft } from './draft-store';
@@ -447,8 +446,6 @@ describe('New recipe flow', () => {
       await act(() => start(video));
       await renderRoutes(routes, '/create/chapters');
     };
-    const uploaded = () =>
-      act(() => useDraft.setState({ upload: { progress: 1, id: 'up', failed: false } }));
     const words = () => useDraft.getState().steps.map((s) => [s.start, s.text]);
     const all = [
       [0, 'A quick omelette.'],
@@ -458,7 +455,7 @@ describe('New recipe flow', () => {
     beforeEach(() => {
       useDrafts.setState({ drafts: [] });
       jest.spyOn(reading, 'readFrames').mockResolvedValue([{ time: 0, jpeg: 'x' }]);
-      jest.spyOn(source, 'listenTo').mockResolvedValue({ state: 'waiting' });
+      jest.spyOn(sound, 'readSound').mockResolvedValue(null);
     });
     afterEach(() => jest.restoreAllMocks());
 
@@ -497,21 +494,85 @@ describe('New recipe flow', () => {
       ]);
     });
 
-    it('changes nothing after Next, even if the voiceover comes later', async () => {
-      jest.spyOn(source, 'splitVideo').mockResolvedValue(split);
-      let tell = (_: Heard) => {};
-      jest.spyOn(source, 'listenTo').mockReturnValue(new Promise((r) => (tell = r)));
-      await open();
-      await uploaded();
-      await screen.findByText(/^We split your video/);
-      await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
-      await act(async () =>
-        tell({
-          ...{ state: 'heard', differs: [] },
-          steps: [{ ...split.steps[0], of: [0, 1], text: 'Late.' }],
-        }),
-      );
-      expect(words()).toEqual(all);
+    describe('with a voiceover', () => {
+      const cues = [{ start: 8, end: 9, text: 'First, beat two eggs.' }];
+      const said = { bytes: new Uint8Array(1), seconds: 120, shift: 0.5 };
+      const checked = {
+        differs: [],
+        steps: [
+          { ...split.steps[0], of: [0], start: 9, text: 'Beat two eggs.' },
+          { ...split.steps[1], of: [1], text: 'Fry until set.' },
+        ],
+      };
+      beforeEach(() => {
+        jest.spyOn(sound, 'readSound').mockResolvedValue(said);
+        jest.spyOn(source, 'splitVideo').mockResolvedValue(split);
+      });
+
+      it('waits for it, and shows one answer that goes by both', async () => {
+        let hear = (_: typeof cues) => {};
+        jest.spyOn(source, 'hearSound').mockReturnValue(new Promise((r) => (hear = r)));
+        const check = jest.spyOn(source, 'listenTo').mockResolvedValue(checked);
+        await open();
+        // The pictures are done; nothing shows until the voice is too.
+        expect(await screen.findByText('Splitting your video')).toBeOnTheScreen();
+        expect(words()).toEqual([[0, '']]);
+        await act(async () => hear(cues));
+        await screen.findByText(/^We split your video/);
+        expect(words()).toEqual([
+          [0, 'A quick omelette.'],
+          [9, 'Beat two eggs.'],
+          [30, 'Fry until set.'],
+        ]);
+        // Times in the video, not in the sound.
+        expect(check.mock.calls[0][0].cues).toEqual([{ ...cues[0], start: 8.5, end: 9.5 }]);
+      });
+
+      it('goes by the pictures alone when the voice can’t be had', async () => {
+        jest.spyOn(source, 'hearSound').mockRejectedValue(new Error('busy'));
+        await open();
+        await screen.findByText(/^We split your video/);
+        expect(words()).toEqual(all);
+      });
+
+      it('stops waiting for a late one, and changes nothing when it comes', async () => {
+        jest.useFakeTimers();
+        let hear = (_: typeof cues) => {};
+        jest.spyOn(source, 'hearSound').mockReturnValue(new Promise((r) => (hear = r)));
+        const check = jest.spyOn(source, 'listenTo');
+        await open();
+        for (let i = 0; i < 14; i++) await act(async () => jest.advanceTimersByTime(1000));
+        expect(words()).toEqual(all);
+        await act(async () => hear(cues));
+        for (let i = 0; i < 3; i++) await act(async () => jest.advanceTimersByTime(1000));
+        expect(words()).toEqual(all);
+        expect(check).not.toHaveBeenCalled();
+      });
+
+      it('asks which amount is right when you say another than you wrote', async () => {
+        const salt = { qty: 1, unit: 'tsp', name: 'salt' };
+        const step = { start: 6, text: 'Season.', ingredients: [salt], sure: true };
+        jest.spyOn(source, 'splitVideo').mockResolvedValue({ ...split, steps: [step] });
+        jest.spyOn(source, 'hearSound').mockResolvedValue(cues);
+        jest.spyOn(source, 'listenTo').mockResolvedValue({
+          steps: [{ ...step, of: [0] }],
+          differs: [{ step: 0, ingredient: 0, qty: 2, unit: 'tsp' }],
+        });
+        await act(() => start(video));
+        await act(() =>
+          useDraft.setState((d) => ({
+            steps: [...d.steps, newStep(null, { text: 'Season.', ingredients: [salt] })],
+          })),
+        );
+        await renderRoutes(routes, '/create/chapters');
+        await screen.findByText('We split your video.');
+        await fireEvent.press(await screen.findByRole('button', { name: 'Step 1' }));
+        expect(await screen.findByText('salt: you say 2 tsp in the video')).toBeOnTheScreen();
+        expect(screen.getByRole('button', { name: 'Keep 1 tsp' })).toBeOnTheScreen();
+        await fireEvent.press(screen.getByRole('button', { name: 'Use 2 tsp' }));
+        expect(stepAt(6).ingredients).toEqual([{ ...salt, qty: 2 }]);
+        expect(screen.queryByText(/you say/)).toBeNull();
+      });
     });
 
     it('splits a draft that was closed midway when it opens again', async () => {
@@ -534,70 +595,6 @@ describe('New recipe flow', () => {
         [0, 'A quick omelette.'],
         [30, 'Mix.'],
       ]);
-    });
-
-    describe('once the voiceover is written out', () => {
-      const sent = [
-        newStep(6, { text: 'Beat.', ingredients: [{ qty: 1, unit: 'tsp', name: 'salt' }] }),
-        newStep(30, { text: 'Fry.' }),
-        newStep(40, { text: 'Fry more.' }),
-      ];
-      const draft = { title: 'Omelette', description: '', intro: true };
-      const now = { ...draft, steps: [newStep(0, { text: 'Hi' }), ...sent] };
-      const how = { written: false, listed: false };
-      const heard = {
-        ...{ state: 'heard' as const, differs: [] },
-        steps: [
-          { of: [0], start: 9, text: 'Beat well.', ingredients: [eggs], sure: true },
-          { of: [1, 2], start: 30, text: 'Fry until set.', ingredients: [], sure: true },
-        ],
-      };
-
-      it('joins, rewords and moves the first step to where you start instructing', () => {
-        const { steps } = afterHearing(now, sent, heard, how);
-        expect(steps.map((s) => [s.start, s.text])).toEqual([
-          [0, 'Hi'],
-          [9, 'Beat well.'],
-          [30, 'Fry until set.'],
-        ]);
-      });
-
-      it('leaves what you’ve changed', () => {
-        const mine = now.steps.map((s) => (s.text === 'Fry.' ? { ...s, touched: true } : s));
-        const { steps } = afterHearing({ ...now, steps: mine }, sent, heard, how);
-        expect(steps.map((s) => s.text)).toEqual(['Hi', 'Beat well.', 'Fry.', 'Fry more.']);
-      });
-
-      it('makes an intro when there turns out to be one', () => {
-        const only = [{ ...sent[0], start: 0 }];
-        const { steps, intro } = afterHearing(
-          { ...draft, intro: false, steps: only },
-          only,
-          { ...heard, steps: [heard.steps[0]] },
-          how,
-        );
-        expect(intro).toBe(true);
-        expect(steps.map((s) => [s.start, s.text])).toEqual([
-          [0, 'Omelette'],
-          [9, 'Beat well.'],
-        ]);
-      });
-
-      it('asks which amount is right, and takes your answer', async () => {
-        const both = { written: true, listed: true };
-        const alone = sent.map((s, i) => ({ ...s, start: s.start!, of: [i], sure: true }));
-        const differs = [{ step: 0, ingredient: 0, qty: 2, unit: 'tsp' }];
-        const { steps } = afterHearing(now, sent, { ...heard, steps: alone, differs }, both);
-        await act(() => start());
-        await act(() => useDraft.setState({ steps, auto: 'settled' }));
-        await renderRoutes(routes, '/create/chapters');
-        await fireEvent.press(await screen.findByRole('button', { name: 'Step 1' }));
-        expect(await screen.findByText('salt: you say 2 tsp in the video')).toBeOnTheScreen();
-        expect(screen.getByRole('button', { name: 'Keep 1 tsp' })).toBeOnTheScreen();
-        await fireEvent.press(screen.getByRole('button', { name: 'Use 2 tsp' }));
-        expect(stepAt(6).ingredients).toEqual([{ qty: 2, unit: 'tsp', name: 'salt' }]);
-        expect(screen.queryByText(/you say/)).toBeNull();
-      });
     });
   });
 

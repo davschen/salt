@@ -11,6 +11,10 @@ steps, then checks against the voiceover (Whisper here, Mux captions in the app)
 | No recipe, after the review | 105/138, 76% | 24/30 |
 | No recipe, after the voiceover | 102/138, 74% | 26/30 |
 
+One picture a second instead of two, same day (2 rounds, against two a second in the same run): with the
+recipe 125/138 and 124/138; without 106/138 and 110/138 cuts, count within one 26/30 and 27/30. So the app
+sends one a second.
+
 Joining steps costs some right cuts and gets the number of steps closer, as the owner asked. The
 90-second talking intro of the hollandaise video ends in the right place because of the voiceover.
 Runs differ by a few points, and the prompts were adjusted on these same videos, so expect a little

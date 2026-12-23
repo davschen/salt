@@ -442,19 +442,20 @@ export async function listen(
   return { steps: tidy(out, [], length), differs, instructing };
 }
 
-/** The lines of a WebVTT captions file. */
-export function cuesOf(vtt: string): Cue[] {
-  const seconds = (t: string) => t.split(':').reduce((sum, n) => sum * 60 + Number(n), 0);
-  return vtt.split(/\r?\n\r?\n/).flatMap((block) => {
-    const lines = block.split(/\r?\n/);
-    const at = lines.findIndex((l) => l.includes('-->'));
-    if (at < 0) return [];
-    const [start, end] = lines[at].split('-->').map((t) => seconds(t.trim().split(' ')[0]));
-    const text = lines
-      .slice(at + 1)
-      .join(' ')
-      .replace(/<[^>]+>/g, '')
-      .trim();
-    return text && Number.isFinite(start) && Number.isFinite(end) ? [{ start, end, text }] : [];
-  });
+/** A word somebody says, with its times in seconds. */
+export type Word = { text: string; start: number; end: number };
+
+/** Words as sentences: a new one after a full stop, or a pause. */
+export function cuesFrom(words: Word[]): Cue[] {
+  const cues: Cue[] = [];
+  let open = false;
+  for (const { text, start, end } of words) {
+    const last = cues.at(-1);
+    if (open && last && start - last.end < 1) {
+      last.text += ` ${text}`;
+      last.end = end;
+    } else cues.push({ start, end, text });
+    open = !/[.!?。！？]["”)]?$/.test(text);
+  }
+  return cues;
 }

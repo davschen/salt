@@ -21,7 +21,7 @@ import { Button, Divider, Icon, Text } from '@/ui';
 
 import { useCloseDraft } from './close-draft';
 import { useDraft } from './draft-store';
-import { framesOf } from './split-for-me';
+import { prepare } from './split-for-me';
 
 /** What the server reads at most (`MAX_RECIPE`). */
 const MOST = 10_000;
@@ -52,10 +52,10 @@ export function RecipeScreen() {
     const saved = useDrafts.getState().drafts.find((d) => d.id === draftId);
     if (saved) useDraft.getState().resume(saved);
   }, [draftId]);
-  // Ahead of time: the video's small frames are ready once the recipe is written.
+  // Ahead of time: the video's pictures and voiceover are ready once the recipe is written.
   const clip = useDraft((d) => d.clip);
   useEffect(() => {
-    if (clip?.uri) void framesOf(clip.uri, clip.duration).catch(() => undefined);
+    if (clip) prepare(clip);
   }, [clip]);
   const busy = reading === 'reading';
   const done = reading === 'done';

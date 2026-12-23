@@ -1,6 +1,6 @@
 import type { Question } from '../../supabase/functions/_shared/ask';
 import {
-  cuesOf,
+  cuesFrom,
   hardCuts,
   listen,
   splitVideo,
@@ -112,15 +112,20 @@ describe('listening to the voiceover', () => {
     { ...step('Blend.', 'butter'), start: 20, sure: true },
     { ...step('Pour.'), start: 30, sure: true },
   ];
-  const cues = cuesOf(
-    'WEBVTT\n\n00:01.000 --> 00:04.000\nThis is hollandaise.\n\n2\n00:00:19.500 --> 00:00:25.000\n<v Cook>Put 2 yolks in\nthe jug.',
-  );
+  const say = (from: number, text: string) =>
+    text.split(' ').map((w, i) => ({ text: w, start: from + i, end: from + i + 0.9 }));
+  const cues = cuesFrom([
+    ...say(1, 'This is hollandaise.'),
+    ...say(19.5, 'Put 2 yolks in the jug'),
+    ...say(30, 'and blend.'),
+  ]);
   const how = { steps, written: false, listed: false, length: 40 };
 
-  it('reads captions', () => {
+  it('makes sentences of words, by full stops and pauses', () => {
     expect(cues).toEqual([
-      { start: 1, end: 4, text: 'This is hollandaise.' },
-      { start: 19.5, end: 25, text: 'Put 2 yolks in the jug.' },
+      { start: 1, end: 3.9, text: 'This is hollandaise.' },
+      { start: 19.5, end: 25.4, text: 'Put 2 yolks in the jug' },
+      { start: 30, end: 31.9, text: 'and blend.' },
     ]);
   });
 

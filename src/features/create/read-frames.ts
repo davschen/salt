@@ -12,7 +12,7 @@ const WIDTH = 200;
 const BATCH = 24;
 
 /**
- * Small pictures of a video every half second, for the server to split it by. Each has the time
+ * Small pictures of a video, one a second, for the server to split it by. Each has the time
  * it's really from, which can differ from the one asked for. Has a player of its own, so it can
  * run while you're still writing the recipe.
  */
@@ -20,8 +20,8 @@ export async function readFrames(uri: string, duration: number): Promise<SmallFr
   const player = createVideoPlayer(uri);
   try {
     await ready(player);
-    const step = Math.max(0.5, duration / MOST);
-    const times = Array.from({ length: Math.floor(duration / step) }, (_, i) => i * step);
+    const step = Math.max(1, duration / MOST);
+    const times = Array.from({ length: Math.ceil(duration / step) }, (_, i) => i * step);
     const began = Date.now();
     const frames: SmallFrame[] = [];
     for (let i = 0; i < times.length; i += BATCH) {
