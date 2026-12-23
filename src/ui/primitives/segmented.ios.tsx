@@ -40,36 +40,34 @@ function PopUp<T extends string>({ options, value, onChange, label }: SegmentedP
       <View accessibilityElementsHidden>
         <Chosen label={chosen.label} />
       </View>
-      {size.width ? (
-        <Host ignoreSafeArea="all" style={[StyleSheet.absoluteFill, size]}>
-          <Menu
-            modifiers={[accessibilityLabel(`${label}, ${chosen.label}`)]}
-            label={
-              <Image
-                systemName="chevron.up.chevron.down"
-                modifiers={[
-                  foregroundStyle(`${scrim}00`),
-                  frame(size),
-                  contentShape(shapes.rectangle()),
-                ]}
-              />
-            }>
-            <Picker
-              selection={value}
-              onSelectionChange={(v) => {
-                haptic('select');
-                onChange(v as T);
-              }}
-              modifiers={[pickerStyle('inline')]}>
-              {options.map((o) => (
-                <Text key={o.value} modifiers={[tag(o.value)]}>
-                  {o.label}
-                </Text>
-              ))}
-            </Picker>
-          </Menu>
-        </Host>
-      ) : null}
+      <Host ignoreSafeArea="all" style={[StyleSheet.absoluteFill, size]}>
+        <Menu
+          modifiers={[accessibilityLabel(`${label}, ${chosen.label}`)]}
+          label={
+            <Image
+              systemName="chevron.up.chevron.down"
+              modifiers={[
+                foregroundStyle(`${scrim}00`),
+                frame(size),
+                contentShape(shapes.rectangle()),
+              ]}
+            />
+          }>
+          <Picker
+            selection={value}
+            onSelectionChange={(v) => {
+              haptic('select');
+              onChange(v as T);
+            }}
+            modifiers={[pickerStyle('inline')]}>
+            {options.map((o) => (
+              <Text key={o.value} modifiers={[tag(o.value)]}>
+                {o.label}
+              </Text>
+            ))}
+          </Picker>
+        </Menu>
+      </Host>
     </View>
   );
 }

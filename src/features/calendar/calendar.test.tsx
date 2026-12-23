@@ -107,7 +107,7 @@ describe('Calendar tab', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Anytime, 1' }));
     expect(screen.getByRole('button', { name: 'No-water keema curry. Anytime' })).toBeOnTheScreen();
     expect(screen.getByText('Grocery list')).toBeOnTheScreen();
-    expect(screen.getByRole('radio', { name: 'Next 3 days' })).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Shopping for, Next 3 days' })).toBeOnTheScreen();
     expectAccessiblePressables();
 
     // Ticking a line strikes it through, then it sinks, ticked, to the bottom.

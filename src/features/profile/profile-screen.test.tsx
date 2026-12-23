@@ -215,11 +215,12 @@ describe('Profile', () => {
 
   it('offers a free trial of none, 7 or 14 days', async () => {
     await renderRoutes(routes, '/earnings');
-    expect(await screen.findByRole('radio', { name: 'None' })).toBeChecked();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Free trial, None' }));
+    expect(screen.getByRole('radio', { name: 'None' })).toBeChecked();
     await act(async () => {
       fireEvent.press(screen.getByRole('radio', { name: '7 days' }));
     });
-    await waitFor(() => expect(screen.getByRole('radio', { name: '7 days' })).toBeChecked());
+    expect(await screen.findByRole('button', { name: 'Free trial, 7 days' })).toBeOnTheScreen();
   });
 
   it('shows a founding creator their 0% fee on Earnings and Profile', async () => {
