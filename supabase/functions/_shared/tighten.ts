@@ -1,10 +1,11 @@
 import type { Tiny } from './jpeg.ts';
-import { difference, tinyOf, type Cue, type Frame } from './split-video.ts';
+import { difference, pauseBefore, tinyOf, type Cue, type Frame } from './split-video.ts';
 
 /**
  * Moves the starts of steps to the exact moment. Salt's first guess goes by pictures a second apart;
  * this looks closer round each one, without asking any model:
  * - where the shot changes nearby, it halves the gap between the pictures either side of the change;
+ * - a start that's at a sentence already stays there;
  * - in one long take, it goes to just before the sentence that begins there.
  * Runs on the phone, on pictures it reads from the video.
  */
@@ -13,8 +14,6 @@ import { difference, tinyOf, type Cue, type Frame } from './split-video.ts';
 const NEAR = 1.2;
 /** Times the gap is halved: a second becomes 0.06. */
 const ROUNDS = 4;
-/** How long before a sentence its step starts, if there's a pause that long. */
-const BREATH = 0.3;
 
 export async function tighten(
   /** Where the steps start now, in order. */
@@ -26,12 +25,17 @@ export async function tighten(
   /** Pictures at exactly these moments; null for one that can't be had. */
   framesAt: (times: number[]) => Promise<(Frame | null)[]>,
 ): Promise<number[]> {
-  const gaps = starts.map((start) => {
+  // It starts with a sentence already: a shot change nearby would cut into it.
+  const said = starts.map((start) =>
+    cues.some((c) => c.start - start > -0.05 && c.start - start < 0.35),
+  );
+  const gaps = starts.map((start, i) => {
+    if (said[i]) return null;
     const cut = nearest(cuts, start);
     if (cut === null || !start || Math.abs(cut - start) > NEAR) return null;
-    const i = frames.findLastIndex((f) => f.time < cut);
-    return frames[i] && frames[i + 1]
-      ? { before: small(frames[i]), after: small(frames[i + 1]) }
+    const at = frames.findLastIndex((f) => f.time < cut);
+    return frames[at] && frames[at + 1]
+      ? { before: small(frames[at]), after: small(frames[at + 1]) }
       : null;
   });
   for (let round = 0; round < ROUNDS; round++) {
@@ -53,6 +57,7 @@ export async function tighten(
   const moved = starts.map((start, i) => {
     const gap = gaps[i];
     if (gap) return gap.after.time;
+    if (said[i]) return start;
     return start ? (sentence(start, cues) ?? start) : 0;
   });
   // Never out of order or on top of each other: then the guess stays.
@@ -78,6 +83,8 @@ function sentence(start: number, cues: Cue[]): number | null {
     start,
   );
   if (at === null || Math.abs(at - start) > NEAR) return null;
-  const before = cues.findLast((c) => c.start < at);
-  return Math.max(0, at - Math.min(BREATH, Math.max(0, at - (before?.end ?? 0))));
+  return pauseBefore(
+    cues.find((c) => c.start === at)!,
+    cues,
+  );
 }

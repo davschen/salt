@@ -1,5 +1,5 @@
 {
-  "_": "Where each step really starts, labelled by eye from frames half a second apart (2026-12-22), before any model saw the videos. `steps`: [start in seconds, the step as a creator might write it]. The first six are the app's demos; their steps here say what the footage shows, which the app's own didn't always.",
+  "_": "Where each step really starts, labelled by eye from frames half a second apart (2026-12-22), before any model saw the videos. `steps`: [start in seconds, the step as a creator might write it]. The first six are the app's demos; their steps here say what the footage shows, which the app's own didn't always. Marked again for the videos where the cook gives instructions (2026-12-23), by the owner's rules: a step starts with the sentence that tells it. A start can be [from, to]: anywhere in there is right. `talks`: scored apart. ugandan names what's in the pot without instructing, and its steps can be counted in several ways, so it isn't scored.",
   "chicken": {
     "title": "Crispy fried chicken cutlet",
     "steps": [
@@ -18,15 +18,19 @@
   "biscuit": {
     "title": "Pork belly egg biscuit",
     "steps": [
-      [0, "Score and season the pork belly, roast until the skin puffs, then slice it thick."],
       [
-        9.25,
-        "Brown the chorizo, add the blitzed onion and pepper, cook down with vinegar and stock, then blend into a jam."
+        0,
+        "Salt the pork belly and dry it overnight, roast it, then shallow fry to crisp the skin."
       ],
-      [24.75, "Mash cheddar, mayonnaise and pimentos into a spread."],
-      [27.25, "Fry the eggs sunny side up."],
-      [30.75, "Split the biscuits, spread, stack the pork and egg, and press."]
-    ]
+      [
+        [9, 11.3],
+        "Crisp the prosciutto, add the dried scallops, garlic, ginger, chili, shrimp powder, wine, stock and soy, reduce and blend."
+      ],
+      [23.4, "Mix the XO sauce with the mayo."],
+      [27.25, "Fry and baste some eggs."],
+      [29.46, "Serve it all on the biscuits."]
+    ],
+    "talks": true
   },
   "soup": {
     "title": "Bitterleaf soup",
@@ -82,7 +86,8 @@
       [32.25, "Let everything boil together."],
       [39.25, "Add the groundnut paste."],
       [49.25, "Stir well until it thickens."]
-    ]
+    ],
+    "skip": true
   },
   "applesauce": {
     "title": "Pork roast with fresh applesauce",
@@ -127,20 +132,26 @@
   "pasta": {
     "title": "Pasta sauce",
     "steps": [
-      [0, "Fry the garlic in olive oil."],
-      [13.5, "Add the chopped tomatoes."],
-      [21.5, "Add the herbs and spices and cook it down."],
-      [48.25, "Stir in the cheese."]
-    ]
+      [0, "Heat garlic in olive oil until it starts to simmer."],
+      [[8.5, 13.75], "Add a can of diced tomatoes and let it simmer."],
+      [[19, 21.75], "Add basil, oregano, parsley, red pepper flakes and pepper."],
+      [[28, 31.8], "Add tomato paste and a couple of tablespoons of water to thicken it."],
+      [48.5, "For a creamy sauce, add four or five cubes of cream cheese."]
+    ],
+    "talks": true
   },
   "hollandaise": {
     "title": "One-minute hollandaise",
     "steps": [
-      [92.75, "Put an egg yolk, a little water, lemon juice and salt in the blender cup."],
-      [99.75, "Melt the butter until it's hot and pour it into a jug."],
-      [110.75, "Run the hand blender and drizzle in the hot butter until thick."],
+      [
+        91.4,
+        "Combine an egg yolk, a teaspoon each of water and lemon juice and a pinch of salt in a blender cup."
+      ],
+      [98.4, "Melt a stick of butter until hot and bubbling, then pour it into a measuring cup."],
+      [109, "Run the hand blender and slowly drizzle in the butter."],
       [124.75, "Serve at once over asparagus or poached eggs."]
-    ]
+    ],
+    "talks": true
   },
   "berrycake": {
     "title": "Easy berry cake with lemon whipped cream",

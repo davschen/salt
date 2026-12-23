@@ -58,6 +58,14 @@ export function hardCuts(frames: Frame[]): number[] {
 /** A word somebody says, with its times in seconds. */
 export type Word = { text: string; start: number; end: number };
 
+/** How long before a sentence its step starts, if there's a pause that long. */
+const BREATH = 0.3;
+/** Just before a sentence, in the pause before it. */
+export function pauseBefore(cue: Cue, cues: Cue[]): number {
+  const ended = cues.findLast((c) => c.start < cue.start)?.end ?? 0;
+  return Math.max(0, cue.start - Math.min(BREATH, Math.max(0, cue.start - ended)));
+}
+
 /** Words as sentences: a new one after a full stop, or a pause. */
 export function cuesFrom(words: Word[]): Cue[] {
   const cues: Cue[] = [];
