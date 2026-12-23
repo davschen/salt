@@ -20,6 +20,9 @@ commit, then take the line out.
 
 ## Next: hold the video, as on Instagram
 
+**Wait for the planner first:** it's changing the player (`docs/claims.md`). Start once that line is gone, and fetch. The small fix above
+can go ahead.
+
 The owner, 2026-12-23. In the full-screen player: Home's feed, a recipe, and the preview of a new one. Not cook mode.
 
 - **Hold anywhere: everything but the video fades away,** the back button, the shade at the bottom and the chapter bar included. Let go
