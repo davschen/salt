@@ -60,3 +60,34 @@ a small faint spinner. Full-screen player first (feed, recipe, preview).
 Reduce Motion: no shimmer, just a lighter piece. **Done when** the owner has skipped four steps ahead right after opening a video, on wifi and on
 their phone's own network.
 
+
+## Then: one way in and out of a video
+
+The owner, 2026-12-23: opening a recipe, from any page, should always feel like the preview opening from the new recipe's own video, and closing it
+like closing the preview. Today Home uses iOS's zoom (`Link.AppleZoom`), and a creator's page, Profile, Search, the calendar and notifications
+just push a page from the side.
+
+**Want, from every picture that opens a recipe:**
+- Tap, and that picture itself grows to the full screen, over the page it's on (and its tab bar), in the preview's time and curve. Words and buttons
+  come in near the end. On Home the video goes on playing from the same moment; elsewhere the poster grows and turns into the video.
+- Dragged right it comes loose, exactly as in the preview: rounded, smaller with the distance, the page you came from in plain sight behind it, and it
+  flies back into its picture. A small slow drag goes nowhere. ‹ and Android's back shrink it home.
+- Swiped on to another video first? As in Photos, it goes home to the video you're looking at: Home quietly scrolls to that card while it's covered.
+  When it isn't on that page: it shrinks a little and fades.
+- Where there's no picture (a link, a push notification): a plain fade.
+
+**Can't change:** the feed (up and down follow the finger, from any video; down closes only on the very first), left for the creator, the hold, dragging the
+bar, comments and subscribe on top, the free preview's end, one video playing at a time.
+
+**One piece, not two that look alike:** the preview and this share the same code and numbers (`src/lib/preview.ts`, `NewVideo`, the drag in `preview-screen.tsx`),
+so changing one changes both. Never animate a native video's width or height (it closed the app, 2026-12-23): full size, scaled, in a frame that crops.
+
+**Traps I found:**
+- The preview works because it's a see-through screen (`transparentModal`) over the page that draws the video. Here a swipe to the left opens the creator,
+  and expo-router shows any page opened from a modal as a modal too, or, as a `card`, *behind* it (`NativeStackView.native.js`, `card-above-modal`). Settle
+  that before anything else. Another way in: a layer at the root, over the stack, that holds the video while it moves, with the player an ordinary page
+  that comes and goes without an animation.
+- With iOS's zoom gone, `CloseFromEdgeOnly` and `zoom-close.test.tsx` have nothing left to do: take them out. Keep the feed-order tests.
+
+**Home first, on the owner's phone.** Then a creator's page, Profile, Search, the calendar and notifications, all at once. Reduce Motion: a fade.
+**Done when** the owner opens and closes one from each and can't tell it from the preview.
