@@ -1,3 +1,61 @@
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
+      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
+      at performSyncWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:3535:7)
+      at flushSyncWorkAcrossRoots_impl (node_modules/react-reconciler/cjs/react-reconciler.development.js:3377:21)
+      at processRootScheduleInMicrotask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3416:9)
+      at node_modules/react-reconciler/cjs/react-reconciler.development.js:3555:17
+      at node_modules/test-renderer/src/reconciler/scheduling.ts:66:7
+      at runJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:1042:22)
+      at runPostLoopJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2325:13)
+      at doTickInner (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2477:17)
+      at Immediate.nextPromiseTick [as _onImmediate] (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2458:25)
+
+    console.warn
+      "0" is not a valid color or brush
+
+      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
+      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
+      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
+      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
+      at performSyncWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:3535:7)
+      at flushSyncWorkAcrossRoots_impl (node_modules/react-reconciler/cjs/react-reconciler.development.js:3377:21)
+      at processRootScheduleInMicrotask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3416:9)
+      at node_modules/react-reconciler/cjs/react-reconciler.development.js:3555:17
+      at node_modules/test-renderer/src/reconciler/scheduling.ts:66:7
+      at runJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:1042:22)
+      at runPostLoopJobs (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2325:13)
+      at doTickInner (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2477:17)
+      at Immediate.nextPromiseTick [as _onImmediate] (node_modules/@sinonjs/fake-timers/src/fake-timers-src.js:2458:25)
+
+    console.warn
+      "0" is not a valid color or brush
+
+      at warn (node_modules/react-native-svg/src/lib/extract/extractBrush.ts:47:11)
+      at extractStroke (node_modules/react-native-svg/src/lib/extract/extractStroke.ts:46:28)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:87:16)
+      at extractProps (node_modules/react-native-svg/src/lib/extract/extractProps.ts:191:10)
+      at Circle.render (node_modules/react-native-svg/src/elements/Circle.tsx:27:37)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19217:29)
+      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
+      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
       at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
       at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
       at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
@@ -65,68 +123,9 @@
       at node_modules/react/cjs/react.development.js:923:21
 
 PASS src/ui/primitives/paywall.test.tsx
-  ● Console
-
-    console.error
-      An update to Animated(View) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
-
-      at node_modules/react-reconciler/cjs/react-reconciler.development.js:17864:19
-      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:17863:9)
-      at scheduleUpdateOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:15445:11)
-      at dispatchReducerAction (node_modules/react-reconciler/cjs/react-reconciler.development.js:6963:13)
-      at Object.scheduleUpdate [as current] (node_modules/react-native/src/private/animated/createAnimatedPropsHook.js:128:20)
-      at AnimatedProps._callback (node_modules/react-native/src/private/animated/createAnimatedPropsHook.js:68:36)
-      at AnimatedProps._callback [as update] (node_modules/react-native/Libraries/Animated/nodes/AnimatedProps.js:238:10)
-      at update (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:66:31)
-          at Set.forEach (<anonymous>)
-      at forEach (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:66:10)
-      at AnimatedValue.flushValue [as _updateValue] (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:310:7)
-      at TimingAnimation._updateValue [as _onUpdate] (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:270:14)
-      at TimingAnimation._onUpdate [as onUpdate] (node_modules/react-native/Libraries/Animated/animations/TimingAnimation.js:167:10)
-      at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
-
-    console.error
-      An update to Animated(View) inside a test was not wrapped in act(...).
-      
-      When testing, code that causes React state updates should be wrapped into act(...):
-      
-      act(() => {
-        /* fire events that update state */
-      });
-      /* assert on the output */
-      
-      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
-
-      at node_modules/react-reconciler/cjs/react-reconciler.development.js:17864:19
-      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
-      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:17863:9)
-      at scheduleUpdateOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:15445:11)
-      at dispatchReducerAction (node_modules/react-reconciler/cjs/react-reconciler.development.js:6963:13)
-      at Object.scheduleUpdate [as current] (node_modules/react-native/src/private/animated/createAnimatedPropsHook.js:128:20)
-      at AnimatedProps._callback (node_modules/react-native/src/private/animated/createAnimatedPropsHook.js:68:36)
-      at AnimatedProps._callback [as update] (node_modules/react-native/Libraries/Animated/nodes/AnimatedProps.js:238:10)
-      at update (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:66:31)
-          at Set.forEach (<anonymous>)
-      at forEach (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:66:10)
-      at AnimatedValue.flushValue [as _updateValue] (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:310:7)
-      at TimingAnimation._updateValue [as _onUpdate] (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:270:14)
-      at TimingAnimation._onUpdate [as onUpdate] (node_modules/react-native/Libraries/Animated/animations/TimingAnimation.js:167:10)
-      at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
-
 PASS src/ui/primitives/button.test.tsx
 PASS src/features/create/upload-status.test.tsx
 PASS src/data/rework.test.ts
-PASS supabase/functions/_shared/substack.test.ts
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
@@ -151,9 +150,9 @@ PASS src/features/create/exact-cuts.test.ts
       at log (src/data/log.ts:19:11)
           at Generator.throw (<anonymous>)
 
+PASS supabase/functions/_shared/substack.test.ts
 PASS src/data/push.test.ts
 PASS src/ui/primitives/sheet.test.tsx
-PASS src/features/create/read-sound.test.ts
 PASS src/data/calendar.test.ts
   ● Console
 
@@ -162,22 +161,23 @@ PASS src/data/calendar.test.ts
 
       at node_modules/react/cjs/react.development.js:911:21
 
+PASS src/features/create/read-sound.test.ts
 PASS src/lib/pricing.test.ts
 PASS src/ui/scrub.test.ts
-PASS supabase/functions/_shared/pricing.test.ts
 PASS src/data/linked.test.ts
+PASS supabase/functions/_shared/pricing.test.ts
 PASS src/ui/haptics.test.ts
+PASS src/features/create/use-video-library.test.ts
 PASS src/lib/more.test.ts
 PASS src/data/trail.test.ts
-PASS src/features/create/use-video-library.test.ts
 PASS src/data/recipes.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/ui/optical.test.ts
-PASS src/features/recipe/recipe-feed.test.ts
 PASS src/lib/time.test.ts
-PASS src/lib/preview.test.ts
+PASS src/features/recipe/recipe-feed.test.ts
 PASS src/ui/primitives/avatar.test.ts
-PASS src/data/pending.test.ts (5.172 s)
+PASS src/lib/preview.test.ts
+PASS src/data/pending.test.ts (5.215 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.172 s)
 Test Suites: 68 passed, 68 total
 Tests:       728 passed, 728 total
 Snapshots:   0 total
-Time:        45.29 s
+Time:        55.253 s
 Ran all test suites.
