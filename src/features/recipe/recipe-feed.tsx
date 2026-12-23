@@ -31,6 +31,8 @@ export function RecipeFeed() {
   const setCreator = useNowPlaying((s) => s.setCreator);
   const creatorId = useNowPlaying((s) => s.creatorId);
   const prefetchCreator = usePrefetchCreator();
+  // Dragging the chapter bar: every other swipe waits.
+  const scrubbing = useNowPlaying((s) => s.scrubbing);
   const [index, setIndex] = useState(0);
   // Opened from a Home card, iOS's zoom adds its own swipe-to-close, which took every swipe
   // down, even the one meant for the previous video. iOS reads its limits only as the screen
@@ -72,6 +74,7 @@ export function RecipeFeed() {
   };
   const sideways = Gesture.Pan()
     .runOnJS(true)
+    .enabled(!scrubbing)
     .hitSlop({ left: -28 })
     .activeOffsetX([-20, 20])
     .failOffsetY([-15, 15])
@@ -98,7 +101,7 @@ export function RecipeFeed() {
   // then goes back (into its card, when opened from Home) or springs back if let go early.
   const down = Gesture.Pan()
     .runOnJS(true)
-    .enabled(index === 0)
+    .enabled(index === 0 && !scrubbing)
     .hitSlop({ left: -28 })
     .activeOffsetY(20)
     .failOffsetY(-10)
@@ -152,6 +155,7 @@ export function RecipeFeed() {
         <Animated.View style={dragged}>
           <OnVideo>
             <FeedPager
+              still={scrubbing}
               onPage={(i) => {
                 setIndex(i);
                 const creator = list[i]?.creator.id;

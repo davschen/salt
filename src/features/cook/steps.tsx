@@ -357,7 +357,7 @@ export function Steps({
             </Animated.View>
           </Pressable>
           <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
-            <PlayBadge visible={!front.playing && !small} />
+            <PlayBadge visible={!front.playing && !small && !front.scrubbing} />
           </View>
         </Reanimated.View>
         {waiting ? (
@@ -372,6 +372,25 @@ export function Steps({
         ) : null}
         {small ? null : (
           <Reanimated.View pointerEvents="box-none" className="absolute inset-0" style={controls}>
+            {/* Every step, the current one filling as it plays; drag it to look around in this step.
+                Under the buttons, which keep all of theirs. */}
+            <View className="absolute inset-x-3 bottom-0 h-11 justify-end pb-2">
+              <ChapterBar
+                spans={steps.map((s) => s.end - s.start)}
+                current={step}
+                progress={
+                  (front.time - steps[step].start) /
+                  Math.max(0.1, steps[step].end - steps[step].start)
+                }
+                scrub={{
+                  within: true,
+                  onStart: front.scrub.start,
+                  onMove: (t) => front.scrub.to(steps[0].start + t),
+                  onEnd: (t) => front.scrub.end(steps[0].start + t),
+                  label: (t) => timecode(steps[0].start + t - steps[step].start),
+                }}
+              />
+            </View>
             {/* Where you are in this step, bottom left. Not on a timed step: two times would be one
             too many. */}
             {rounds.length ? (
@@ -415,17 +434,6 @@ export function Steps({
                   setSilenced(!muted);
                   setMuted(!muted);
                 }}
-              />
-            </View>
-            {/* Every step, the current one filling as it plays. */}
-            <View pointerEvents="none" className="absolute inset-x-3 bottom-2">
-              <ChapterBar
-                spans={steps.map((s) => s.end - s.start)}
-                current={step}
-                progress={
-                  (front.time - steps[step].start) /
-                  Math.max(0.1, steps[step].end - steps[step].start)
-                }
               />
             </View>
           </Reanimated.View>

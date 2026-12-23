@@ -85,6 +85,26 @@ describe('Recipe functionality', () => {
     expect(await screen.findByText('Intro')).toBeOnTheScreen();
   });
 
+  it('moves by a step with a screen reader', async () => {
+    await renderRoutes(routes, '/recipe/r-gnocchi');
+    const bar = await screen.findByRole('adjustable', { name: 'Chapters' });
+    expect(bar).toHaveAccessibilityValue({ text: 'Intro · 0:00' });
+    const swipe = (actionName: string) =>
+      fireEvent(bar, 'accessibilityAction', { nativeEvent: { actionName } });
+    await swipe('increment');
+    expect(await screen.findByText('Step 1')).toBeOnTheScreen();
+    await swipe('decrement');
+    expect(await screen.findByText('Intro')).toBeOnTheScreen();
+  });
+
+  it('asks to subscribe when moved past the end of the preview', async () => {
+    await renderRoutes(routes, '/recipe/r-chicken');
+    const bar = await screen.findByRole('adjustable', { name: 'Chapters' });
+    for (let i = 0; i < 6 && screen.queryByText('Subscribe for more') === null; i++)
+      await fireEvent(bar, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+    expect(await screen.findByText('Subscribe for more')).toBeOnTheScreen();
+  });
+
   it('shows the like, comments and calendar rail and toggles them', async () => {
     await renderRoutes(routes, '/recipe/r-gnocchi');
     const like = await screen.findByRole('button', { name: 'Like' });

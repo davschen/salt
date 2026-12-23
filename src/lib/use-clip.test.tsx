@@ -71,3 +71,49 @@ describe('useClip at the end of a video', () => {
     jest.useRealTimers();
   });
 });
+
+describe('useClip under a finger', () => {
+  const player = () => Object.assign(cardPlayer(), { play: jest.fn(), pause: jest.fn() });
+  const open = (card: VideoPlayer, range?: [number, number]) =>
+    renderHook(() =>
+      useClip({ uri: 'https://v/x.m3u8', duration: 30, hue: 0 }, { borrow: card, range }),
+    );
+
+  it('waits, follows roughly, then lands exactly and plays on', async () => {
+    const card = player();
+    const { result } = await open(card);
+    await act(() => result.current.scrub.start());
+    expect(card.pause).toHaveBeenCalled();
+    expect(result.current.scrubbing).toBe(true);
+    await act(() => result.current.scrub.to(12));
+    expect(card.currentTime).toBe(12);
+    expect(card.scrubbingModeOptions).toEqual({ scrubbingModeEnabled: true });
+    await act(() => result.current.scrub.end(14.2));
+    expect(card).toMatchObject({
+      currentTime: 14.2,
+      seekTolerance: { toleranceBefore: 0, toleranceAfter: 0 },
+      scrubbingModeOptions: {},
+    });
+    expect(card.play).toHaveBeenCalledTimes(1);
+    expect(result.current.scrubbing).toBe(false);
+  });
+
+  it('stays in its step, which isn’t counted as another play', async () => {
+    const card = player();
+    const { result } = await open(card, [5, 9]);
+    await act(() => result.current.scrub.start());
+    await act(() => result.current.scrub.to(40));
+    expect(result.current.time).toBeCloseTo(8.85);
+    await act(() => result.current.scrub.to(0));
+    expect(result.current.time).toBe(5);
+    expect(result.current.loops).toBe(0);
+  });
+
+  it('stays paused if it was', async () => {
+    const card = Object.assign(player(), { playing: false });
+    const { result } = await open(card);
+    await act(() => result.current.scrub.start());
+    await act(() => result.current.scrub.end(3));
+    expect(card.play).not.toHaveBeenCalled();
+  });
+});

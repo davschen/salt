@@ -18,7 +18,7 @@ import {
   useMe,
   type Recipe,
 } from '@/data';
-import { chapterAt, chapters } from '@/lib/chapters';
+import { chapterAt, chapters, timecode } from '@/lib/chapters';
 import { useNowPlaying } from '@/lib/now-playing';
 import { useClip } from '@/lib/use-clip';
 import { useFollow } from '@/lib/follow-flow';
@@ -80,7 +80,6 @@ export function Player({
   const [sheet, setSheet] = useState<'comments' | null>(null);
   const remove = useDeleteRecipe();
   const mine = Boolean(me.id) && recipe.creator.id === me.id;
-  const [barWidth, setBarWidth] = useState(1);
   const { width } = useWindowDimensions();
   const [fullStep, setFullStep] = useState(false);
   const [hearts, setHearts] = useState(0);
@@ -142,6 +141,14 @@ export function Player({
         },
       ],
     );
+  // Under a finger on the chapter bar, which no other swipe may take over.
+  const hold = (scrubbing: boolean) => useNowPlaying.setState({ scrubbing });
+  useEffect(() => () => useNowPlaying.setState({ scrubbing: false }), []);
+  const letGo = (t: number) => {
+    hold(false);
+    clip.scrub.end(t);
+  };
+  const past = (t: number) => locked && t >= paidFrom - 0.3;
   const seek = (t: number) => {
     clip.seek(locked ? Math.min(t, paidFrom - 0.1) : t);
     setSheet(null);
@@ -206,7 +213,7 @@ export function Player({
             />
           </Pressable>
           <View pointerEvents="none" className="absolute inset-x-0 top-[34%] items-center">
-            <PlayBadge visible={!clip.playing && !gated} />
+            <PlayBadge visible={!clip.playing && !gated && !clip.scrubbing} />
           </View>
           <LinearGradient
             pointerEvents="none"
@@ -374,21 +381,27 @@ export function Player({
                   </View>
                 </View>
 
-                <Pressable
-                  accessibilityRole="adjustable"
-                  accessibilityLabel="Chapters"
-                  onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
-                  onPress={(e) => seek((e.nativeEvent.locationX / barWidth) * clip.duration)}>
-                  <ChapterBar
-                    spans={part ? parts.map((p) => p.end - p.start) : [clip.duration]}
-                    current={current}
-                    progress={
-                      part
-                        ? (clip.time - part.start) / Math.max(0.1, part.end - part.start)
-                        : clip.time / clip.duration
-                    }
-                  />
-                </Pressable>
+                <ChapterBar
+                  spans={part ? parts.map((p) => p.end - p.start) : [clip.duration]}
+                  current={current}
+                  progress={
+                    part
+                      ? (clip.time - part.start) / Math.max(0.1, part.end - part.start)
+                      : clip.time / clip.duration
+                  }
+                  scrub={{
+                    room: 'below',
+                    onStart: () => {
+                      hold(true);
+                      clip.scrub.start();
+                    },
+                    // Past the end of the preview is the same as reaching it.
+                    onMove: (t) => (past(t) ? letGo(paidFrom - 0.1) : clip.scrub.to(t)),
+                    onEnd: (t) => letGo(past(t) ? paidFrom - 0.1 : t),
+                    label: (t) =>
+                      [parts[chapterAt(parts, t)]?.name, timecode(t)].filter(Boolean).join(' · '),
+                  }}
+                />
               </View>
             </>
           )}
