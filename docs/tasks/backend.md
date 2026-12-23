@@ -7,6 +7,38 @@ when it's done and its result is in `docs/handoff.md`.
 
 **Quality decides.** Speed and cost only break ties (owner, 2026-12-23).
 
+## Next, before the rest: put pasted ingredients in the right steps
+
+The owner, 2026-12-23: pasting reads the recipe cleanly, but spreads the ingredients over the steps "in a
+minimally intelligent way". Finish what you're in the middle of, then do this.
+
+**What's wrong.** With "Just the ingredients", or a paste with no steps in it, no model decides where things
+go: `withAmounts` in `create/paste.ts` matches any shared word of three letters, first step first. So coconut
+milk lands with the coconut oil, curry powder with the curry leaves, chili sauce with the soy sauce, and
+"onion" doesn't match "onions". When the recipe has its own steps, `read-recipe` puts each ingredient once, on
+the first step that uses it, so butter used twice is missing the second time.
+
+**What it should do.** Let the model decide, seeing everything at once: the pasted text as written, the steps
+(words, and what Salt saw go in), and the voiceover. One call, for both ways of pasting.
+
+- Go by what each step does with it, not by shared words.
+- Use the recipe's own headings ("For the sauce"), its order, and hints like "divided", "plus more for
+  serving", "half the butter" and "the remaining cheese".
+- **Used in more than one step:** divide the amount when the recipe or the cook says how. When nobody does, the
+  full amount goes on the first and the later step lists it with no amount.
+- "Combine the marinade ingredients" gets every one of them, by name.
+- Amounts are the recipe's own, never worked out, unless they're being divided.
+- Oil for the pan, salt to taste and garnishes go where they're used, not all on the first step.
+
+**Checked in code, not trusted:** every pasted ingredient is on a step or left over, none is made up, and
+divided amounts add up to the recipe's. Only what truly fits nowhere asks "Which step uses these?". Steps the
+creator changed stay as they are, and nothing on screen moves twice. If the call fails, keep what was there and
+say so; don't fall back to matching words.
+
+**Score it,** before and after: the share of ingredients on the right step, for a list with no steps and for a
+full recipe. Use the test videos plus recipes with sections, divided butter, a marinade, two kinds of sugar or
+pepper, and an ingredient used three times. Show the owner the two numbers.
+
 ## 1. Saving changes to a posted recipe
 
 The frontend builder is about to make posted recipes editable (`docs/tasks/frontend.md` Task 2), so do this
