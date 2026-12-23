@@ -75,10 +75,21 @@ export function Player({
     const at = useNowPlaying.getState().startAt;
     return at?.recipeId === recipe.id ? at : null;
   });
+  const parts = chapters(
+    recipe.chapters.map((c) => c.start),
+    recipe.media.duration,
+    recipe.intro,
+  );
+  const locked = !canWatch(recipe, me);
+  const paidFrom = previewEnd(recipe.media.duration);
+  /** The end of what someone not subscribed gets. */
+  const past = (t: number) => locked && t >= paidFrom - 0.3;
   const clip = useClip(recipe.media, {
     autoplay: active,
     start: handed?.time ?? 0,
     borrow: handed?.player,
+    // The chapter bar follows the clock by itself; only these two change anything else.
+    redraw: (t) => `${chapterAt(parts, t)} ${past(t)}`,
   });
   const scrim = useCSSVariable('--color-scrim') as string;
   const [sheet, setSheet] = useState<'comments' | null>(null);
@@ -88,18 +99,11 @@ export function Player({
   const [fullStep, setFullStep] = useState(false);
   const [hearts, setHearts] = useState(0);
 
-  const parts = chapters(
-    recipe.chapters.map((c) => c.start),
-    clip.duration,
-    recipe.intro,
-  );
   const current = chapterAt(parts, clip.time);
   const part = parts[current];
-  const locked = !canWatch(recipe, me);
-  const paidFrom = previewEnd(clip.duration);
   // At the paid mark. Someone not subscribed gets the preview only, which can end a moment
   // before the mark, so its end counts too.
-  const gated = locked && (clip.time >= paidFrom - 0.3 || clip.ended);
+  const gated = past(clip.time) || (locked && clip.ended);
   // Opened from a Home card already at its paid mark: the blur carries over, no fade in again.
   const [arrivedGated] = useState(gated && Boolean(handed?.player));
 
@@ -152,7 +156,6 @@ export function Player({
     hold(false);
     clip.scrub.end(t);
   };
-  const past = (t: number) => locked && t >= paidFrom - 0.3;
   const seek = (t: number) => {
     clip.seek(locked ? Math.min(t, paidFrom - 0.1) : t);
     setSheet(null);
@@ -275,6 +278,8 @@ export function Player({
                         {/* A new step swaps in like cook mode's: blur, fade and a slide. */}
                         <Swap
                           value={current}
+                          // Two lines are always the same height; the whole step may not be.
+                          glide={fullStep}
                           render={(i) => (
                             <View className="gap-1">
                               <Text variant="caption" tone="muted" className="font-label">
@@ -405,11 +410,7 @@ export function Player({
                 <ChapterBar
                   spans={part ? parts.map((p) => p.end - p.start) : [clip.duration]}
                   current={current}
-                  progress={
-                    part
-                      ? (clip.time - part.start) / Math.max(0.1, part.end - part.start)
-                      : clip.time / clip.duration
-                  }
+                  clock={clip.clock}
                   scrub={{
                     room: 'below',
                     onStart: () => {

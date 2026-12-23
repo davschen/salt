@@ -1,6 +1,7 @@
 import { useEventListener } from 'expo';
 import { useVideoPlayer, type VideoPlayer } from 'expo-video';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 /** A video to play: a real file or URL, or (no uri) a sample stand-in on a simulated clock. */
 export type Clip = {
@@ -14,7 +15,10 @@ export type Clip = {
 export type ClipPlayback = {
   /** The real player when the clip is a picked video; null for a sample clip. */
   player: VideoPlayer | null;
+  /** The playhead, in seconds. With `redraw` it's only as fresh as the last change that mattered. */
   time: number;
+  /** The playhead as it moves, for what's drawn from it without redrawing the screen. */
+  clock: SharedValue<number>;
   duration: number;
   playing: boolean;
   toggle: () => void;
@@ -44,6 +48,11 @@ export type ClipOptions = {
   muted?: boolean;
   /** Loop only this part, [start, end] in seconds (cook mode's current step). Jumps to start when it changes. */
   range?: [number, number];
+  /**
+   * What the screen shows that depends on the time (which chapter, say): it's redrawn only when this
+   * changes, not ten times a second. Drawing that often makes every animation on it stutter.
+   */
+  redraw?: (time: number) => unknown;
   /** Begin here (seconds) instead of at 0: carrying on from where a feed card had got to. */
   start?: number;
   /**
@@ -86,7 +95,15 @@ function settings(player: VideoPlayer, next: Partial<PlayerSettings>): PlayerSet
  */
 export function useClip(
   clip: Clip | null,
-  { loop = false, autoplay = false, muted = false, range, start = 0, borrow }: ClipOptions = {},
+  {
+    loop = false,
+    autoplay = false,
+    muted = false,
+    range,
+    redraw,
+    start = 0,
+    borrow,
+  }: ClipOptions = {},
 ): ClipPlayback {
   // Read once: a player borrowed at open stays borrowed for this screen's life.
   const [borrowed] = useState(borrow);
@@ -114,7 +131,15 @@ export function useClip(
   }, [borrowed]);
   const real = Boolean(clip?.uri);
   const duration = clip?.duration ?? 0;
-  const [time, setTime] = useState(borrowed ? borrowed.currentTime : start);
+  const [time, drawTime] = useState(borrowed ? borrowed.currentTime : start);
+  const clock = useSharedValue(time);
+  /** The playhead for our own sums: `time` may lag, and asking `clock` waits for the UI thread. */
+  const at = useRef(time);
+  const setTime = (t: number) => {
+    at.current = t;
+    clock.set(t);
+    drawTime((drawn) => (redraw && redraw(drawn) === redraw(t) ? drawn : t));
+  };
   const [playing, setPlaying] = useState(borrowed ? borrowed.playing : !real && autoplay);
   const [from, to] = range ?? [0, duration];
   const ranged = Boolean(range);
@@ -124,30 +149,32 @@ export function useClip(
   const [loops, setLoops] = useState(0);
   if (ranged && from !== rangeFrom) {
     setRangeFrom(from);
-    setTime(from);
+    drawTime(from);
     setLoops(0);
   }
   const [scrubbing, setScrubbing] = useState(false);
   const wasPlaying = useRef(false);
-  // A range started over: the time jumped from its end back to its start by itself.
-  const [lastTime, setLastTime] = useState(time);
-  if (time !== lastTime) {
-    if (ranged && !scrubbing && time <= from + 0.05 && lastTime >= to - 0.5) setLoops((n) => n + 1);
-    setLastTime(time);
-  }
+  /** Back to the start of the range. A late tick from before the jump isn't another play. */
+  const startOver = () => {
+    if (at.current >= to - 0.5) setLoops((n) => n + 1);
+    setTime(from);
+  };
   useEffect(() => {
     if (real) settings(player, { muted });
   }, [real, player, muted]);
   useEffect(() => {
-    if (real && ranged) seekTo(player, from);
-  }, [from, real, ranged, player]);
+    if (!ranged) return;
+    at.current = from;
+    clock.set(from);
+    if (real) seekTo(player, from);
+  }, [from, real, ranged, player, clock]);
 
   useEventListener(player, 'timeUpdate', (e) => {
     // Under a finger the time is the finger's.
     if (!real || scrubbing) return;
     if (ranged && e.currentTime >= to - 0.08) {
       seekTo(player, from);
-      setTime(from);
+      startOver();
     } else setTime(e.currentTime);
   });
   // The last step runs to the end of the video, which stops before the check above sees its end:
@@ -160,7 +187,7 @@ export function useClip(
       return;
     }
     seekTo(player, from);
-    setTime(from);
+    startOver();
     player.play();
   });
   useEventListener(player, 'playingChange', (e) => {
@@ -169,20 +196,19 @@ export function useClip(
   });
 
   // Sample clips: advance a clock while "playing"; stop (or loop) at the end.
+  const tick = useEffectEvent(() => {
+    const next = at.current + 0.1;
+    if (next < to) return setTime(next);
+    if (loop || ranged) return startOver();
+    setPlaying(false);
+    setEnded(true);
+    setTime(to);
+  });
   useEffect(() => {
     if (real || !playing) return;
-    const id = setInterval(() => {
-      setTime((t) => {
-        const next = t + 0.1;
-        if (next < to) return next;
-        if (loop || ranged) return from;
-        setPlaying(false);
-        setEnded(true);
-        return to;
-      });
-    }, 100);
+    const id = setInterval(() => tick(), 100);
     return () => clearInterval(id);
-  }, [real, playing, from, to, loop, ranged]);
+  }, [real, playing]);
 
   const clamp = (t: number) => Math.max(0, Math.min(t, duration));
   const seek = (t: number) => {
@@ -193,7 +219,7 @@ export function useClip(
   };
   const seekBy = (delta: number) => {
     if (real) player.seekBy(delta);
-    setTime((t) => clamp(t + delta));
+    setTime(clamp(at.current + delta));
   };
   const pause = () => {
     if (real) player.pause();
@@ -226,11 +252,11 @@ export function useClip(
     if (real) {
       if (player.playing) player.pause();
       else {
-        if (time >= duration - 0.05) player.replay();
+        if (at.current >= duration - 0.05) player.replay();
         else player.play();
       }
     } else {
-      if (!playing && time >= duration - 0.05) setTime(0);
+      if (!playing && at.current >= duration - 0.05) setTime(0);
       setPlaying((p) => !p);
       setEnded(false);
     }
@@ -239,6 +265,7 @@ export function useClip(
   return {
     player: real ? player : null,
     time,
+    clock,
     duration,
     playing,
     toggle,

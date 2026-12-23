@@ -17,9 +17,8 @@ Nothing else yet.
 
 ## Next: hold the video, as on Instagram
 
-**Built and tested, on the branch `hold-the-video`** (frontend, 2026-12-23): rebase it onto the planner's changes and ship.
-
-**Wait for the planner first:** it's changing the player (`docs/claims.md`). Start once that line is gone, and fetch. 
+**Built and tested, on the branch `hold-the-video`** (frontend, 2026-12-23). The planner's changes to the player are in: rebase onto them
+and ship. The player no longer redraws as the time passes: read `clip.clock`, or add what you need to `redraw` (`docs/handoff.md`).
 
 The owner, 2026-12-23. In the full-screen player: Home's feed, a recipe, and the preview of a new one. Not cook mode.
 

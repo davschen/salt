@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Reanimated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
 import { haptic } from '../haptics';
 import { useReducedMotion } from '../reduced-motion';
@@ -40,10 +41,21 @@ export type ChapterBarProps = {
   current: number;
   /** How far through the playing chapter, 0 to 1. */
   progress?: number;
+  /** The playhead as it moves, and what it says where the bar starts (0). The bar then fills by
+   * itself, without the screen being redrawn. */
+  clock?: SharedValue<number>;
+  origin?: number;
   scrub?: Scrub;
 };
 
-export function ChapterBar({ spans, current, progress = 0, scrub }: ChapterBarProps) {
+export function ChapterBar({
+  spans,
+  current,
+  progress = 0,
+  clock,
+  origin = 0,
+  scrub,
+}: ChapterBarProps) {
   const [width, setWidth] = useState(1);
   /** The moment under the finger, while there's one. */
   const [held, setHeld] = useState<number | null>(null);
@@ -88,7 +100,9 @@ export function ChapterBar({ spans, current, progress = 0, scrub }: ChapterBarPr
               className={`overflow-hidden rounded-full ${i < shown.index ? 'bg-text/60' : 'bg-text/45'} ${
                 held === null ? (on ? 'h-1.5' : 'h-1') : on ? 'h-2.5' : 'h-1.5'
               }`}>
-              {on ? (
+              {on && clock && held === null ? (
+                <Filling clock={clock} from={origin + startOf(spans, i)} length={span} />
+              ) : on ? (
                 <View
                   className="h-full rounded-full bg-text"
                   style={{ width: `${Math.max(0, Math.min(1, filled)) * 100}%` }}
@@ -124,7 +138,8 @@ export function ChapterBar({ spans, current, progress = 0, scrub }: ChapterBarPr
       setHeld(null);
     });
 
-  const now = startOf(spans, current) + progress * (spans[current] ?? 0);
+  const begins = startOf(spans, current);
+  const now = begins + progress * (spans[current] ?? 0);
   const { up, down, lift } = ROOM[scrub.room ?? 'above'];
   const x =
     held === null
@@ -143,7 +158,12 @@ export function ChapterBar({ spans, current, progress = 0, scrub }: ChapterBarPr
         onAccessibilityAction={(e) => {
           scrub.onStart();
           scrub.onEnd(
-            nudged(spans, now, e.nativeEvent.actionName === 'increment' ? 1 : -1, within),
+            nudged(
+              spans,
+              clock ? clock.get() - origin : now,
+              e.nativeEvent.actionName === 'increment' ? 1 : -1,
+              within,
+            ),
           );
         }}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
@@ -156,6 +176,26 @@ export function ChapterBar({ spans, current, progress = 0, scrub }: ChapterBarPr
         )}
       </View>
     </GestureDetector>
+  );
+}
+
+/** The playing piece's fill, moved by the clock alone. */
+function Filling({
+  clock,
+  from,
+  length,
+}: {
+  clock: SharedValue<number>;
+  from: number;
+  length: number;
+}) {
+  const filled = useAnimatedStyle(() => ({
+    width: `${Math.max(0, Math.min(1, (clock.get() - from) / Math.max(0.1, length))) * 100}%`,
+  }));
+  return (
+    <Reanimated.View style={[{ height: '100%' }, filled]}>
+      <View className="flex-1 rounded-full bg-text" />
+    </Reanimated.View>
   );
 }
 
