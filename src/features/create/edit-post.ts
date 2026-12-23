@@ -16,7 +16,7 @@ let opened = '';
 export function editPost(recipe: Recipe) {
   const { id, title, description, serves, access, intro, chapters, media } = recipe;
   const d = useDraft.getState();
-  d.start({ uri: media.uri, duration: media.duration, hue: media.hue });
+  d.start({ uri: media.uri, duration: media.duration });
   useDraft.setState({
     ...{ postId: id, title, description, serves, access, intro },
     ...{ titled: true, described: true, asked: true, auto: 'done', preparing: false },

@@ -309,7 +309,7 @@ describe('Sound', () => {
   const shortSteps = () =>
     addTempRecipe({
       chapters: [chapter(0, 'One.'), chapter(4, 'Two.'), chapter(8, 'Three.')],
-      media: { duration: 12, hue: 0 },
+      media: { duration: 12 },
     });
   const next = () => fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
 

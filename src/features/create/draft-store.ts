@@ -236,13 +236,13 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
   },
   resume: (saved) => {
     stopUpload();
-    const { id, duration, hue, intro, steps } = saved;
+    const { id, duration, intro, steps } = saved;
     const { title, description, serves, access, leftover = [], raw = '' } = saved;
     const { toSplit, asking, library, heard = [], looked = [], first, did = [] } = saved;
     set({
       ...blank,
       savedId: id,
-      clip: { uri: draftVideo(saved), duration, hue, library },
+      clip: { uri: draftVideo(saved), duration, library },
       ...{ intro, steps, title, serves, access, leftover, heard, looked, first, did },
       // Older drafts said what the recipe is in the intro's words.
       description: description || (intro ? (placed(steps)[0]?.text ?? '') : ''),
@@ -407,7 +407,7 @@ export async function closeDraft(owner: string): Promise<{ kept: boolean; again:
     return { kept: false, again };
   }
   await saveDraft({
-    ...{ id: d.savedId, owner, uri: clip.uri, duration: clip.duration, hue: clip.hue },
+    ...{ id: d.savedId, owner, uri: clip.uri, duration: clip.duration },
     ...{ library: clip.library, raw, heard, looked },
     ...{ title, description, serves, access, leftover },
     ...(half || d.auto === 'waiting'

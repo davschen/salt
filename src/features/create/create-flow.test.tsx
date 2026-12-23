@@ -52,7 +52,7 @@ const routes = {
   'create/preview': withGestures(PreviewScreen),
 };
 
-const video = { uri: 'file:///clip.mp4', duration: 120, hue: 0 };
+const video = { uri: 'file:///clip.mp4', duration: 120 };
 const eggs: StepLine = { qty: 2, unit: '', name: 'eggs', counted: true };
 const oil: StepLine = { qty: 2, unit: 'tbsp', name: 'oil', guess: true };
 const soy: StepLine = { qty: 1, unit: 'tbsp', name: 'soy sauce', guess: true };
@@ -67,7 +67,7 @@ type Patch = Partial<ReturnType<typeof useDraft.getState>>;
 /** A recipe Salt has finished: an intro and two steps, unless told otherwise. */
 const made = (patch: Patch = {}) =>
   act(() => {
-    useDraft.getState().start({ duration: 120, hue: 0 });
+    useDraft.getState().start({ duration: 120 });
     useDraft.setState({
       ...{ auto: 'done', asked: true, title: 'Lemon soup', description: 'Bright and quick.' },
       steps: cut([0, 20, 60], ['', 'Beat the eggs.', 'Simmer.'], [[], [eggs], []]),
@@ -379,7 +379,7 @@ describe('A new recipe', () => {
   it('keeps what you pasted in a draft closed there, and asks again when it opens', async () => {
     answering();
     await renderRoutes(routes, '/create');
-    await act(() => useDraft.getState().start({ duration: 120, hue: 0 }));
+    await act(() => useDraft.getState().start({ duration: 120 }));
     await act(async () => router.push('/create/overview'));
     copy('Mix. Bake.');
     await press('Paste here');
@@ -582,7 +582,7 @@ describe('Checking the recipe', () => {
 });
 
 describe('Salt writing a step again', () => {
-  const real = { clip: { uri: 'file:///a.mp4', duration: 120, hue: 0 }, seen: frames(120) };
+  const real = { clip: { uri: 'file:///a.mp4', duration: 120 }, seen: frames(120) };
   /** Answers when you say so. */
   const later = <T,>() => {
     let answer = (_: T) => {};
@@ -930,7 +930,7 @@ describe('Closing before publishing', () => {
   it('opens a draft from before the overview, with its intro’s words as the description', async () => {
     const old = {
       ...{ id: 'old', owner: useMe.getState().id, savedAt: '2026-12-01T10:00:00Z' },
-      ...{ duration: 120, hue: 0, intro: true, title: 'Soup', description: '', serves: 2 },
+      ...{ duration: 120, intro: true, title: 'Soup', description: '', serves: 2 },
       ...{ access: 'free' as const, steps: cut([0, 20], ['My best soup.', 'Simmer.']) },
     };
     await act(() => useDrafts.setState({ drafts: [old as never] }));

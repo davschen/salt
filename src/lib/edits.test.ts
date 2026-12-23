@@ -14,7 +14,7 @@ const kept = data.keepEdits as jest.Mock;
 
 const step = newStep(0, { text: 'Chop' });
 const draft = {
-  ...{ id: 'd1', owner: 'me', savedAt: 5, duration: 9, hue: 0, intro: false, steps: [step] },
+  ...{ id: 'd1', owner: 'me', savedAt: 5, duration: 9, intro: false, steps: [step] },
   ...{ title: 'Soup', description: '', serves: 2, access: 'free' as const },
 };
 
@@ -39,7 +39,7 @@ it('sends only the owner’s own drafts, each change once, saying when Salt’s 
 
 it('notes what you do to the steps, only beside Salt’s own version', () => {
   const d = useDraft.getState;
-  d().start({ duration: 60, hue: 0 });
+  d().start({ duration: 60 });
   d().split(20);
   expect(d().did).toEqual([]);
   useDraft.setState({

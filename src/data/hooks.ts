@@ -52,6 +52,17 @@ export const useRecipe = (id: string) =>
 export const useStills = (id: string) =>
   useQuery({ queryKey: ['stills', id], queryFn: () => source.getStills(id) });
 
+/**
+ * Small pictures of the whole video in one image, for a still of any moment (`tiles`: from when, and
+ * where in the image). Null while locked, and for sample data.
+ */
+export const useStoryboard = (id: string, enabled = true) =>
+  useQuery({
+    ...{ queryKey: ['storyboard', id], queryFn: () => source.getStoryboard(id), enabled },
+    // Its link works for six hours.
+    ...{ staleTime: 5 * 60 * 60_000, gcTime: 5 * 60 * 60_000 },
+  });
+
 export function useRecipes(ids: string[]) {
   const client = useQueryClient();
   return useQuery({

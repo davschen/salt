@@ -13,7 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **(From the frontend) `Media.hue`** isn't used by any screen any more; drop it when convenient.
+Nothing now.
 
 ## 4. Learn from the owner's edits
 

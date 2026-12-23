@@ -10,7 +10,7 @@ const input = {
   serves: 2,
   intro: false,
   chapters: [],
-  media: { duration: 10, hue: 0, uri: 'file:///clip.mp4' },
+  media: { duration: 10, uri: 'file:///clip.mp4' },
 };
 const posts = () => Object.values(usePendingUploads.getState().byRecipe);
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));

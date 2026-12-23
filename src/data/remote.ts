@@ -71,7 +71,6 @@ type RecipeRow = {
   credit: string | null;
   taken_down_reason: string | null;
   duration: number;
-  hue: number;
   likes_count: number;
   calendar_count: number;
   cooks_count: number;
@@ -82,7 +81,7 @@ type RecipeRow = {
 
 const PROFILE =
   'id,name,bio,price_cents,trial_days,fee_percent,fee_until,email_on_publish,photo_url,subscribers_count,created_at';
-const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,credit,taken_down_reason,duration,hue,likes_count,calendar_count,cooks_count,posted_at,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients,timing)`;
+const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,credit,taken_down_reason,duration,likes_count,calendar_count,cooks_count,posted_at,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients,timing)`;
 
 const toCreator = (p: ProfileRow): Creator => ({
   id: p.id,
@@ -136,7 +135,6 @@ function toRecipe(r: RecipeRow): Recipe {
     media: {
       uri: undefined,
       duration: r.duration,
-      hue: r.hue,
     },
   };
 }
@@ -589,7 +587,6 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
         serves: input.serves,
         intro: input.intro,
         duration: input.media.duration,
-        hue: input.media.hue,
       })
       .select('id')
       .single(),
@@ -614,7 +611,7 @@ export async function attachVideo(recipeId: string, uploadId: string) {
 export const getStills = (recipeId: string) =>
   video<Record<number, string>>({ action: 'stills', id: recipeId });
 
-/** Small pictures of your own recipe's whole video, to change its steps by. */
+/** Small pictures of a recipe's whole video in one image; null unless you may watch all of it. */
 export const getStoryboard = (recipeId: string) =>
   video<Storyboard | null>({ action: 'storyboard', id: recipeId });
 

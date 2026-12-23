@@ -65,7 +65,7 @@ afterEach(() => {
 describe('Profile', () => {
   it('lists your drafts first: tap to carry on, or delete from the menu', async () => {
     const draft = {
-      ...{ id: 'd1', savedAt: 0, duration: 10, hue: 0, intro: true },
+      ...{ id: 'd1', savedAt: 0, duration: 10, intro: true },
       ...{ steps: [newStep(0, { text: 'Lemon soup.' })], title: '', description: '' },
       ...{ serves: 2, access: 'free' as const },
     };

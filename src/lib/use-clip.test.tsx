@@ -22,7 +22,7 @@ describe('useClip borrowing a feed card player', () => {
   it('plays through the card player, already at its time, then gives it back as it was', async () => {
     const card = cardPlayer();
     const { result, unmount } = await renderHook(() =>
-      useClip({ uri: 'https://v/x.m3u8', duration: 30, hue: 0 }, { autoplay: true, borrow: card }),
+      useClip({ uri: 'https://v/x.m3u8', duration: 30 }, { autoplay: true, borrow: card }),
     );
     expect(result.current.player).toBe(card);
     expect(result.current.time).toBe(7);
@@ -40,7 +40,7 @@ describe('useClip counting plays of a range', () => {
   it('counts each time the range starts over', async () => {
     jest.useFakeTimers();
     const { result } = await renderHook(() =>
-      useClip({ duration: 10, hue: 0 }, { autoplay: true, range: [0, 1] }),
+      useClip({ duration: 10 }, { autoplay: true, range: [0, 1] }),
     );
     expect(result.current.loops).toBe(0);
     // One tick at a time, as the app renders them.
@@ -57,9 +57,7 @@ describe('useClip counting plays of a range', () => {
 describe('useClip at the end of a video', () => {
   it('says it ended when it plays to the end without looping, and not once it plays again', async () => {
     jest.useFakeTimers();
-    const { result } = await renderHook(() =>
-      useClip({ duration: 0.5, hue: 0 }, { autoplay: true }),
-    );
+    const { result } = await renderHook(() => useClip({ duration: 0.5 }, { autoplay: true }));
     for (let i = 0; i < 7; i++) {
       await act(async () => {
         jest.advanceTimersByTime(100);
@@ -76,9 +74,7 @@ describe('useClip at the end of a video', () => {
 describe('useClip under a finger', () => {
   const player = () => Object.assign(cardPlayer(), { play: jest.fn(), pause: jest.fn() });
   const open = (card: VideoPlayer, range?: [number, number]) =>
-    renderHook(() =>
-      useClip({ uri: 'https://v/x.m3u8', duration: 30, hue: 0 }, { borrow: card, range }),
-    );
+    renderHook(() => useClip({ uri: 'https://v/x.m3u8', duration: 30 }, { borrow: card, range }));
 
   it('waits, follows roughly, then lands exactly and plays on', async () => {
     const card = player();
@@ -126,7 +122,7 @@ describe('useClip on a screen that only shows the step', () => {
     const { result } = await renderHook(() => {
       draws++;
       return useClip(
-        { duration: 10, hue: 0 },
+        { duration: 10 },
         { autoplay: true, redraw: (t) => (t < 2 ? 'step 1' : 'step 2') },
       );
     });

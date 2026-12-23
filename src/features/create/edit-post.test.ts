@@ -11,7 +11,7 @@ const timing = { label: 'Dough', verb: 'Rest', handsOn: 0, rounds: [{ wait: 600 
 const post: Recipe = {
   ...SAMPLE_RECIPES[0],
   ...{ id: 'mine', creator: ME, title: 'Buns', description: 'Soft ones', intro: true },
-  media: { duration: 30, hue: 0 },
+  media: { duration: 30 },
   chapters: [
     { start: 0, text: 'Soft ones', ingredients: [] },
     {

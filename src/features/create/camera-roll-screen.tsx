@@ -16,20 +16,8 @@ import { useVideoLibrary, videoFile, type LibraryVideo } from './use-video-libra
 
 const SAMPLE_FILE = require('../../../assets/sample/clip.mp4') as number;
 
-/** Sample camera roll for tests and the web preview: [duration in seconds, hue]. */
-const SAMPLE_ROLL: [number, number][] = [
-  [204, 0],
-  [48, 25],
-  [372, -20],
-  [95, 40],
-  [611, -35],
-  [27, 15],
-  [150, 60],
-  [263, -10],
-  [81, 30],
-  [430, -50],
-  [66, 10],
-];
+/** Sample camera roll for tests and the web preview: how long each is, in seconds. */
+const SAMPLE_ROLL = [204, 48, 372, 95, 611, 27, 150, 263, 81, 430, 66];
 
 /**
  * New recipe, step 1: pick the video from your library, newest first, like Instagram and TikTok.
@@ -63,7 +51,7 @@ export function CameraRollScreen({
     try {
       const uri = await videoFile(video.id);
       if (!useDraft.getState().preparing) return dropVideo(uri);
-      draft.start({ uri, duration: video.duration || 60, hue: 0, library: video.id });
+      draft.start({ uri, duration: video.duration || 60, library: video.id });
       useDraft.getState().startUpload();
     } catch (e) {
       logEvent('error', 'gallery', errorText(e));
@@ -104,7 +92,7 @@ export function CameraRollScreen({
       return asset.uri;
     });
     if (!useDraft.getState().preparing) return dropVideo(uri);
-    draft.start({ uri, duration: (asset.duration ?? 0) / 1000 || 60, hue: 0 });
+    draft.start({ uri, duration: (asset.duration ?? 0) / 1000 || 60 });
     useDraft.getState().startUpload();
   };
 
@@ -133,15 +121,15 @@ export function CameraRollScreen({
                 onPress={() =>
                   void Asset.fromModule(SAMPLE_FILE)
                     .downloadAsync()
-                    .then((a) => choose({ uri: a.localUri ?? a.uri, duration: 12, hue: 0 }))
+                    .then((a) => choose({ uri: a.localUri ?? a.uri, duration: 12 }))
                 }
               />
-              {SAMPLE_ROLL.map(([duration, hue], i) => (
+              {SAMPLE_ROLL.map((duration, i) => (
                 <Tile
                   key={i}
                   label={`Sample video, ${timecode(duration)}`}
                   duration={duration}
-                  onPress={() => choose({ duration, hue })}
+                  onPress={() => choose({ duration })}
                 />
               ))}
             </View>

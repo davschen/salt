@@ -53,8 +53,8 @@ a small faint spinner. Full-screen player first (feed, recipe, preview).
      in about 150 ms. A quick load shows neither, so nothing flickers.
    - Jumping again before it's there goes straight to the newest.
 3. **The still:** Mux gives a short video only ten single stills, and cook mode's Overview uses those, so take it from the storyboard (one image
-   with small pictures of the whole video), enlarged with a slight blur. Load it with the video. The backend builder opens it to everyone who
-   may watch (small fixes there). Until it's there: the poster, blurred.
+   with small pictures of the whole video), enlarged with a slight blur. Load it with the video. `useStoryboard(id)` in `@/data` has it for everyone who
+   may watch it all (`url`, `tile_width`, `tile_height`, and `tiles` with `start`, `x`, `y`), null for a locked one. Until it's there: the poster, blurred.
 4. **Measure it on the owner's phone:** how long each jump waited, in `client_logs` (area `video`, "jumped", `ms`, and whether it was loaded).
 
 Reduce Motion: no shimmer, just a lighter piece. **Done when** the owner has skipped four steps ahead right after opening a video, on wifi and on

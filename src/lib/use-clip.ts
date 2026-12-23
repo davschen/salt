@@ -9,7 +9,6 @@ import { useFreshLinks } from './fresh-links';
 export type Clip = {
   uri?: string;
   duration: number;
-  hue: number;
   /** The video's id in the phone's library, when it was picked there. */
   library?: string;
 };
