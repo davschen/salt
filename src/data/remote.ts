@@ -1,6 +1,8 @@
 import * as FileSystem from 'expo-file-system/legacy';
+import { fetch } from 'expo/fetch';
 
-import { db, must, myId } from './backend';
+import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
+import { FUNCTIONS, db, must, myId, KEY } from './backend';
 import { errorText, logEvent } from './log';
 import { useMe } from './me';
 import type { NewRecipe } from './recipes';
@@ -212,6 +214,41 @@ export async function readTiming(title: string, texts: string[]): Promise<(Timin
   // Publishing goes on without it, so nobody would notice otherwise.
   if (error) logEvent('error', 'timing', errorText(error));
   return data?.timing?.length === texts.length ? data.timing : texts.map(() => null);
+}
+
+/**
+ * Has the server read a pasted recipe, handing over each line as it comes. Throws when it can't be
+ * reached; a stream cut short just ends without its last line (`done`).
+ */
+export async function readRecipe(
+  text: string,
+  onLine: (line: RecipeLine) => void,
+  signal: AbortSignal,
+): Promise<void> {
+  const { data } = await db().auth.getSession();
+  if (!data.session) throw new Error('Sign in first');
+  const answer = await fetch(`${FUNCTIONS}/read-recipe`, {
+    method: 'POST',
+    headers: {
+      apikey: KEY,
+      authorization: `Bearer ${data.session.access_token}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ text }),
+    signal,
+  });
+  if (!answer.ok || !answer.body) throw new Error(`read-recipe ${answer.status}`);
+  const reader = answer.body.getReader();
+  const decoder = new TextDecoder();
+  let left = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (value) left += decoder.decode(value, { stream: true });
+    const lines = left.split('\n');
+    left = lines.pop() ?? '';
+    for (const line of lines) if (line.trim()) onLine(JSON.parse(line) as RecipeLine);
+    if (done) return;
+  }
 }
 
 /** Emails your subscribers about a recipe you just published (once per recipe). */

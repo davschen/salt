@@ -6,6 +6,7 @@ import {
   SAMPLE_RECIPES,
   SAMPLE_SUBSCRIBERS,
 } from './sample';
+import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import { subscribersCsv } from '../../supabase/functions/_shared/subscribers';
 import { bridgeEnd, paidEmails } from '../../supabase/functions/_shared/substack';
 import type {
@@ -261,6 +262,37 @@ export async function readTiming(_title: string, texts: string[]): Promise<(Timi
       needs: i > 0 ? [i - 1] : [],
     };
   });
+}
+
+/**
+ * Sample only: a stand-in for the server's reading. Lines that start with a number are
+ * ingredients, the others steps.
+ */
+export async function readRecipe(
+  text: string,
+  onLine: (line: RecipeLine) => void,
+  signal: AbortSignal,
+): Promise<void> {
+  const lines = text.split('\n').flatMap((l) => l.trim() || []);
+  const ingredients = lines.flatMap((l) => {
+    const [, qty, unit, name] = l.match(/^([\d.]+) ?(g|ml|cups?|tbsp|tsp)? (.+)$/) ?? [];
+    return qty ? [{ qty: Number(qty), unit: unit ?? '', name }] : [];
+  });
+  const [title, ...steps] = lines.filter((l) => !/^\d/.test(l));
+  const say = async (line: RecipeLine) => {
+    await new Promise((next) => setTimeout(next, 350));
+    if (signal.aborted) throw new Error('Stopped');
+    onLine(line);
+  };
+  if (!ingredients.length && !steps.length) return say({ type: 'not-recipe' });
+  await say({ type: 'recipe', title: title ?? '', description: '', serves: null });
+  for (const step of steps) {
+    const used = ingredients.filter((i) => step.toLowerCase().includes(i.name));
+    used.forEach((i) => ingredients.splice(ingredients.indexOf(i), 1));
+    await say({ type: 'step', text: step, ingredients: used });
+  }
+  if (ingredients.length) await say({ type: 'leftover', ingredients });
+  await say({ type: 'done' });
 }
 
 /** Sample only: no video, so no stills (the stand-in picture shows). */

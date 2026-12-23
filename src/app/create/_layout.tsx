@@ -8,6 +8,7 @@ export default function CreateLayout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="chapters" options={{ ...videoHeader, gestureEnabled: false }} />
+      <Stack.Screen name="recipe" options={{ ...header, title: '', gestureEnabled: false }} />
       <Stack.Screen name="details" options={{ ...header, title: '' }} />
     </Stack>
   );

@@ -1,3 +1,4 @@
+import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import {
   keepPreviousData,
   useMutation,
@@ -127,5 +128,8 @@ export function useDeleteRecipe() {
 export const uploadVideo = source.uploadVideo;
 /** Deletes an upload that won't be published. */
 export const discardUpload = (id: string) => source.discardUpload(id);
+/** Reads a pasted recipe; its title, steps and ingredients come one line at a time. */
+export const readRecipe = (text: string, onLine: (line: RecipeLine) => void, signal: AbortSignal) =>
+  source.readRecipe(text, onLine, signal);
 /** Each step's timing, read from what you wrote; nulls when it can't be. */
 export const readTiming = (title: string, texts: string[]) => source.readTiming(title, texts);

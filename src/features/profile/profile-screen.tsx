@@ -30,7 +30,7 @@ import {
 import { goToGallery } from '@/lib/tab-motion';
 import { useAppearance } from '@/lib/appearance';
 import { useTabBarClearance } from '@/lib/layout';
-import { deleteDraftsOf, useDrafts } from '@/lib/drafts';
+import { deleteDraftsOf, draftScreen, useDrafts } from '@/lib/drafts';
 import { foundingUntil } from '@/lib/pricing';
 import {
   Avatar,
@@ -199,11 +199,7 @@ export function ProfileScreen() {
             </View>
           </Pressable>
           {drafts.map((d) => (
-            <DraftTile
-              key={d.id}
-              draft={d}
-              onPress={() => router.push(`/create/chapters?draft=${d.id}`)}
-            />
+            <DraftTile key={d.id} draft={d} onPress={() => router.push(draftScreen(d))} />
           ))}
           {recipes.map((recipe) => (
             <RecipeTile

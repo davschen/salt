@@ -50,15 +50,15 @@ export function CameraRollScreen({
   const close = onClose ?? (() => router.back());
   const choose = (clip: Clip) => {
     useDraft.getState().start(clip);
-    router.push('/create/chapters');
+    router.push('/create/recipe');
   };
 
   // A library video can take a moment to become a file (iCloud download, edits applied), so the
-  // chapters screen opens first with its skeleton.
+  // next screen opens first.
   const pick = async (video: LibraryVideo) => {
     const draft = useDraft.getState();
     draft.prepare();
-    router.push('/create/chapters');
+    router.push('/create/recipe');
     try {
       const uri = await videoFile(video.id);
       if (!useDraft.getState().preparing) return;
@@ -73,12 +73,12 @@ export function CameraRollScreen({
   };
 
   // The phone takes a while to prepare a picked video (download from iCloud, convert to 1080p),
-  // with no progress to show. So the chapters screen opens first, showing a skeleton, and the
+  // with no progress to show. So the next screen opens first, and the
   // picker opens over it: when the picker closes you are already there.
   const browse = async () => {
     const draft = useDraft.getState();
     draft.prepare();
-    router.push('/create/chapters');
+    router.push('/create/recipe');
     await new Promise((done) => setTimeout(done, 400)); // let the screen finish sliding in
     let asset: ImagePicker.ImagePickerAsset | null = null;
     try {

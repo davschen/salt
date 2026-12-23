@@ -51,10 +51,18 @@ export function chaptersOf(steps: Step[], duration: number, intro: boolean): Cha
 export const wordsOf = (steps: Step[]): Record<string, string> =>
   Object.fromEntries(steps.map((s) => [s.id, s.text]));
 
-/** A new, empty step from `t` on, unless that leaves a sliver. */
+/** Steps written in the recipe that have no place in the video yet, in its order. */
+export const waiting = (steps: Step[]) => steps.filter((s) => s.start === null);
+
+/**
+ * A step from `t` on, unless that leaves a sliver: the next written one still without a place,
+ * else a new, empty one.
+ */
 export function splitAt(steps: Step[], t: number, duration: number): Step[] {
   const marks = placed(steps).map((s) => s.start);
   if (addMark(marks, t, duration) === marks) return steps;
+  const next = waiting(steps)[0];
+  if (next) return steps.map((s) => (s.id === next.id ? { ...s, start: t } : s));
   const before = steps.findLastIndex((s) => s.start !== null && s.start < t);
   return steps.toSpliced(before + 1, 0, newStep(t));
 }

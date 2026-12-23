@@ -7,7 +7,9 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
  * Tests and the web preview run on sample data (EXPO_PUBLIC_DATA=sample).
  */
 const URL = 'https://ljgnbqcrkiwjvvelshoc.supabase.co';
-const KEY = 'sb_publishable_217WNEUogr4uajlHGVqnpg_H0y-wVsG';
+export const KEY = 'sb_publishable_217WNEUogr4uajlHGVqnpg_H0y-wVsG';
+/** Where the server functions are, for the ones that answer bit by bit. */
+export const FUNCTIONS = `${URL}/functions/v1`;
 
 export const live = process.env.EXPO_PUBLIC_DATA !== 'sample' && process.env.NODE_ENV !== 'test';
 

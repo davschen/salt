@@ -1,18 +1,8 @@
 import { VideoView } from 'expo-video';
-import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import type { NativeStackNavigationOptions } from 'expo-router';
-import { Scissors, X } from 'lucide-react-native';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Scissors } from 'lucide-react-native';
+import { useEffect, useEffectEvent, useRef, useState, type ComponentRef } from 'react';
 import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-  type ComponentRef,
-  type ReactElement,
-} from 'react';
-import {
-  BackHandler,
   Keyboard,
   KeyboardAvoidingView,
   LayoutAnimation,
@@ -23,7 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Checkbox, IconButton, OnVideo, PlayBadge, SampleMedia, Text, toast } from '@/ui';
+import { Button, Checkbox, OnVideo, PlayBadge, SampleMedia, Text } from '@/ui';
 
 import {
   askFor,
@@ -34,11 +24,11 @@ import {
   nextReason,
   timecode,
 } from '@/lib/chapters';
-import { chaptersOf, wordsOf } from '@/lib/steps';
+import { chaptersOf, waiting, wordsOf } from '@/lib/steps';
 import { useClip } from '@/lib/use-clip';
-import { useMe } from '@/data';
 import { useDrafts } from '@/lib/drafts';
-import { closeDraft, useDraft } from './draft-store';
+import { barItem, useCloseDraft } from './close-draft';
+import { useDraft } from './draft-store';
 import { FRAME_STEP, Filmstrip } from './filmstrip';
 import { ExpandableVideo } from './expandable-video';
 import { ChapterFields, useIngredientEntry } from './ingredient-list';
@@ -63,7 +53,6 @@ export function ChaptersScreen() {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const draft = useDraft();
-  const myId = useMe((m) => m.id);
   // Opened from Profile: carry on with that draft.
   const { draft: draftId } = useLocalSearchParams<{ draft?: string }>();
   useEffect(() => {
@@ -87,6 +76,8 @@ export function ChaptersScreen() {
   const list = chaptersOf(draft.steps, clip.duration, draft.intro);
   const current = chapterAt(list, clip.time);
   const text = wordsOf(draft.steps);
+  /** Written in the recipe, and next to get a place in the video. */
+  const toPlace = waiting(draft.steps)[0];
   const [editing, setEditing] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [why, setWhy] = useState('');
@@ -108,46 +99,7 @@ export function ChaptersScreen() {
     draft.listIngredients(chapter.key, lines),
   );
 
-  const close = () => {
-    if (Keyboard.isVisible()) Keyboard.dismiss();
-    clip.pause();
-    closeDraft(myId).then(
-      (kept) => {
-        if (!kept) return;
-        // Opened from Profile, you're back there already.
-        if (draftId) toast('Draft saved');
-        else
-          toast('Draft saved in your profile', {
-            label: 'View',
-            onPress: () => router.navigate('/profile'),
-          });
-      },
-      () => toast('Couldn’t save the draft'),
-    );
-    router.back();
-  };
-  // Closing is only ever the ✕: no swipe (the stack's options), and Android's back does nothing
-  // here (it closes full screen first, see ExpandableVideo).
-  useFocusEffect(
-    useCallback(() => {
-      const back = BackHandler.addEventListener('hardwareBackPress', () => true);
-      return () => back.remove();
-    }, []),
-  );
-  // The header's buttons, 44 tall like the system's. iOS puts them on a glass of its own (a light
-  // ring round Next, and light under a light ✕), so that's turned off: the ✕ is dark on ours.
-  const barItem = (side: 'Left' | 'Right', element: ReactElement) =>
-    Platform.OS === 'ios'
-      ? {
-          [`unstable_header${side}Items`]: () => [
-            { type: 'custom', element, hidesSharedBackground: true },
-          ],
-        }
-      : { [`header${side}`]: () => element };
-  const closeHeader: NativeStackNavigationOptions = {
-    headerBackVisible: false,
-    ...barItem('Left', <IconButton icon={X} label="Close" variant="glass" bar onPress={close} />),
-  };
+  const closeHeader = useCloseDraft({ glass: true, onClose: clip.pause });
 
   const say = (line: string) => {
     setWhy(line);
@@ -223,23 +175,24 @@ export function ChaptersScreen() {
   };
 
   const split = () => {
-    const before = draft.steps.length;
+    const before = list.length;
     draft.split(clip.time);
-    if (useDraft.getState().steps.length === before) {
+    if (chaptersOf(useDraft.getState().steps, clip.duration, draft.intro).length === before) {
       say('Too close to another split');
       return;
     }
+    if (toPlace) return; // its words were written already
     // Describe the first chapter before the split still without words; if they all have
     // some, the chapter the split just started.
     const after = chaptersOf(useDraft.getState().steps, clip.duration, draft.intro);
     edit(describeAfterSplit(after, wordsOf(useDraft.getState().steps), clip.time));
   };
 
-  const reason = nextReason(list, text);
+  const reason = nextReason(list, text) || (toPlace ? 'Tap Split where the next step starts' : '');
   const next = () => {
     if (reason) {
       say(reason);
-      edit(firstUndescribed(list, text));
+      if (nextReason(list, text)) edit(firstUndescribed(list, text));
       return;
     }
     clip.pause();
@@ -342,9 +295,11 @@ export function ChaptersScreen() {
               entry={hasIngredients ? entry : null}
               onStart={begin}
             />
-            {!describing && list.length === 1 ? (
-              <Text variant="caption" tone="subtle" className="mt-auto">
-                Play, and tap Split where each step starts.
+            {!describing && (toPlace || list.length === 1) ? (
+              <Text variant="caption" tone="subtle" numberOfLines={2} className="mt-auto">
+                {toPlace
+                  ? `Tap Split where this starts: ${toPlace.text}`
+                  : 'Play, and tap Split where each step starts.'}
               </Text>
             ) : null}
           </View>

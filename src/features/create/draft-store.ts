@@ -4,8 +4,10 @@ import {
   discardUpload,
   errorText,
   logEvent,
+  readRecipe,
   uploadVideo,
   type Access,
+  type Ingredient,
   type Preview,
   type Timing,
 } from '@/data';
@@ -31,6 +33,12 @@ type Draft = {
   intro: boolean;
   /** The intro (if there is one) and the steps, in order. */
   steps: Step[];
+  /** What's in the recipe box. */
+  recipe: string;
+  /** How reading it is going; null: not asked yet, or changed since. */
+  reading: 'reading' | 'done' | 'not-recipe' | 'failed' | null;
+  /** The recipe's ingredients that no step uses (all of them, when it had no steps). */
+  leftover: StepLine[];
   /** The words the steps' timing was read from. */
   timingOf: string;
   title: string;
@@ -50,6 +58,13 @@ type Actions = {
   resume: (saved: SavedDraft) => void;
   /** Uploads the clip's file in the background, tracking progress in `upload`. */
   startUpload: () => void;
+  setRecipe: (recipe: string) => void;
+  /** Has the recipe box made into steps, which arrive one at a time. Never throws. */
+  readRecipe: () => Promise<void>;
+  /** Gives up on reading: back to the box as it was. */
+  stopReading: () => void;
+  /** On to the video without what's in the box. */
+  skipRecipe: () => void;
   split: (t: number) => void;
   unsplit: (index: number) => void;
   describe: (id: string, text: string) => void;
@@ -69,6 +84,9 @@ const blank: Draft = {
   preview: undefined,
   intro: true,
   steps: [],
+  recipe: '',
+  reading: null,
+  leftover: [],
   timingOf: '',
   title: '',
   description: '',
@@ -76,8 +94,30 @@ const blank: Draft = {
   access: 'free',
 };
 
+/** A number with no unit in a recipe is meant ("2 eggs"): nothing to ask. */
+const meant = (line: Ingredient): StepLine =>
+  line.qty !== null && !line.unit ? { ...line, counted: true } : line;
+
 const change = (steps: Step[], id: string, patch: Partial<Step>) =>
   steps.map((s) => (s.id === id ? { ...s, ...patch } : s));
+
+/**
+ * Ingredients no step uses go on the first step there is to put them on (an intro has none), so
+ * nothing you pasted is lost.
+ */
+function settle(d: Draft): Pick<Draft, 'steps' | 'leftover'> {
+  const first = placed(d.steps)[d.intro ? 1 : 0];
+  if (!first || !d.leftover.length) return { steps: d.steps, leftover: d.leftover };
+  const ingredients = [...first.ingredients, ...d.leftover];
+  return { steps: change(d.steps, first.id, { ingredients }), leftover: [] };
+}
+
+/** The reading going on, if any. */
+let reader: AbortController | null = null;
+const stopReader = () => {
+  reader?.abort();
+  reader = null;
+};
 
 /** The recipe being created. Used only by the create feature. */
 let running: { controller: AbortController; done: Promise<string> } | null = null;
@@ -120,21 +160,26 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
   ...blank,
   prepare: () => {
     stopUpload();
+    stopReader();
     set({ ...blank, preparing: true, steps: [newStep(0)] });
   },
   start: (clip) => {
     stopUpload();
+    // The phone was still preparing it: what you wrote meanwhile stays.
+    if (get().preparing) return set({ clip, preparing: false });
+    stopReader();
     set({ ...blank, clip, steps: [newStep(0)] });
   },
   resume: (saved) => {
     stopUpload();
+    stopReader();
     const { id, duration, hue, intro, steps } = saved;
-    const { title, description, serves, access } = saved;
+    const { title, description, serves, access, recipe = '', leftover = [] } = saved;
     set({
       ...blank,
       savedId: id,
       clip: { uri: draftVideo(saved), duration, hue },
-      ...{ intro, steps, title, description, serves, access },
+      ...{ intro, steps, title, description, serves, access, recipe, leftover },
     });
     get().startUpload();
   },
@@ -167,7 +212,64 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
       },
     );
   },
-  split: (t) => set((d) => ({ steps: splitAt(d.steps, t, d.clip?.duration ?? 0) })),
+  setRecipe: (recipe) => set({ recipe, reading: null }),
+  readRecipe: async () => {
+    stopReader();
+    const controller = new AbortController();
+    reader = controller;
+    // Whatever an earlier try left.
+    const clear = (d: Draft) => ({ leftover: [], steps: placed(d.steps) });
+    set((d) => ({ ...clear(d), reading: 'reading' }));
+    let about = { title: '', description: '', serves: null as number | null };
+    let end = 'failed' as 'done' | 'not-recipe' | 'failed';
+    try {
+      await readRecipe(
+        get().recipe,
+        (line) => {
+          if (reader !== controller) return;
+          if (line.type === 'recipe') about = line;
+          else if (line.type === 'step')
+            set((d) => ({
+              steps: [
+                ...d.steps,
+                newStep(null, { text: line.text, ingredients: line.ingredients.map(meant) }),
+              ],
+            }));
+          else if (line.type === 'leftover') set({ leftover: line.ingredients.map(meant) });
+          else end = line.type;
+        },
+        controller.signal,
+      );
+    } catch (e) {
+      if (!controller.signal.aborted) logEvent('error', 'recipe', errorText(e));
+      end = 'failed';
+    }
+    if (reader !== controller) return; // stopped, or closed
+    reader = null;
+    // Cut short: half a recipe would look like all of it.
+    if (end !== 'done') return set((d) => ({ ...clear(d), reading: end }));
+    set((d) => {
+      const says = about.description || about.title;
+      return {
+        reading: 'done',
+        recipe: '',
+        title: d.title || about.title,
+        description: d.description || about.description,
+        serves: about.serves ?? d.serves,
+        // The intro's sentence says what the recipe is.
+        steps: d.steps.map((s) => (s.start === 0 && !s.text ? { ...s, text: says } : s)),
+      };
+    });
+  },
+  stopReading: () => {
+    stopReader();
+    set((d) => ({ reading: null, leftover: [], steps: placed(d.steps) }));
+  },
+  skipRecipe: () => {
+    stopReader();
+    set((d) => ({ recipe: '', reading: null, leftover: [], steps: placed(d.steps) }));
+  },
+  split: (t) => set((d) => settle({ ...d, steps: splitAt(d.steps, t, d.clip?.duration ?? 0) })),
   unsplit: (index) => set((d) => ({ steps: unsplitAt(d.steps, index) })),
   describe: (id, text) => set((d) => ({ steps: change(d.steps, id, { text, touched: true }) })),
   listIngredients: (id, ingredients) =>
@@ -191,37 +293,40 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
         }),
       };
     }),
-  setIntro: (intro) => set({ intro }),
+  setIntro: (intro) => set((d) => ({ intro, ...settle({ ...d, intro }) })),
   set: (patch) => set(patch),
   reset: () => {
     stopUpload();
+    stopReader();
     set(blank);
   },
 }));
 
 /** Whether there's anything to keep: a video just picked, with nothing done to it, isn't. */
 const begun = (d: Draft) =>
-  Boolean(d.savedId || d.title.trim() || d.description.trim()) ||
+  Boolean(d.savedId || d.recipe.trim() || d.title.trim() || d.description.trim()) ||
   d.steps.length > 1 ||
   !d.intro ||
   d.steps.some((s) => s.text.trim() || s.ingredients.length);
 
 /**
  * Closing before publishing: stops the upload and keeps the recipe as a draft. Resolves with
- * whether there was anything to keep; the draft in progress is cleared once the screen has gone.
+ * whether there was anything to keep, and whether it was a draft before; the draft in progress is cleared once the screen has gone.
  */
-export async function closeDraft(owner: string): Promise<boolean> {
+export async function closeDraft(owner: string): Promise<{ kept: boolean; again: boolean }> {
+  if (useDraft.getState().reading === 'reading') useDraft.getState().stopReading();
   const d = useDraft.getState();
-  const { clip, intro, steps, title, description, serves, access } = d;
+  const { clip, intro, steps, title, description, serves, access, recipe, leftover } = d;
+  const again = Boolean(d.savedId);
   stopUpload();
   // Not at once: the screen is still sliding away. Skipped if another recipe has begun.
   setTimeout(() => {
     if (useDraft.getState().clip === clip) useDraft.getState().reset();
   }, 500);
-  if (!clip || !begun(d)) return false;
+  if (!clip || !begun(d)) return { kept: false, again };
   await saveDraft({
     ...{ id: d.savedId, owner, uri: clip.uri, duration: clip.duration, hue: clip.hue },
-    ...{ intro, steps, title, description, serves, access },
+    ...{ intro, steps, title, description, serves, access, recipe, leftover },
   });
-  return true;
+  return { kept: true, again };
 }

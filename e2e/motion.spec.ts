@@ -5,6 +5,7 @@ import { open } from './visual';
 const start = async (page: Page) => {
   const errors = await open(page, '/gallery');
   await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
   await expect(page.getByLabel('Describe Intro')).toBeVisible();
   await page.waitForTimeout(600);
   return errors;

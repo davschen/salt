@@ -75,6 +75,9 @@ appId: com.davchen.salt
 - tapOn:
     text: "Sample video with frames, 0:12"
     optional: true
+- tapOn:
+    text: "Skip"
+    optional: true
 - extendedWaitUntil:
     visible: "Next"
     timeout: 15000

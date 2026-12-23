@@ -10,6 +10,7 @@ test('create: camera roll, chapters, details and details with Paid selected', as
   await check(page, info, 'create-camera-roll', errors);
 
   await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
   await expect(page.getByLabel('Describe Intro')).toBeVisible();
   await check(page, info, 'create-chapters', errors, { background: false });
   await page.getByRole('button', { name: 'Full screen' }).click();
@@ -34,6 +35,7 @@ test('create: camera roll, chapters, details and details with Paid selected', as
 test('create: split, then describe with the video playing', async ({ page }, info) => {
   const errors = await open(page, '/gallery');
   await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
   await expect(page.getByLabel('Describe Intro')).toBeVisible();
   await page.getByRole('button', { name: 'Play or pause' }).click();
   await page.waitForTimeout(5000);
@@ -51,6 +53,7 @@ test('create: ingredients sort into rows that scroll, and the video keeps its he
   const errors = await open(page, '/gallery');
   await page.setViewportSize({ width: 390, height: 540 }); // the room a keyboard leaves
   await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByLabel('Describe Intro').click();
   await page.getByRole('checkbox', { name: 'Video has an introduction' }).click();
   await page
@@ -91,6 +94,7 @@ test('create: Publish goes to Home at the uploading post', async ({ page }, info
   });
   const errors = await open(page, '/gallery');
   await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByLabel('Describe Intro').click();
   await page.getByPlaceholder('The whole recipe in one sentence (required)').fill('Lemon soup.');
   await page.getByRole('button', { name: 'Done' }).last().click();
@@ -104,6 +108,7 @@ test('create: Publish goes to Home at the uploading post', async ({ page }, info
 test('create: closing saves a draft, shown in Profile', async ({ page }, info) => {
   const errors = await open(page, '/gallery');
   await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByLabel('Describe Intro').fill('Lemon soup.');
   await page.getByRole('button', { name: 'Done' }).last().click();
   await page.waitForTimeout(400);
@@ -125,6 +130,7 @@ test('create: closing saves a draft, shown in Profile', async ({ page }, info) =
 test('create: details lists the timers read from the steps', async ({ page }, info) => {
   const errors = await open(page, '/gallery');
   await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('checkbox', { name: 'Video has an introduction' }).click();
   await page
     .getByLabel('Describe Step 1')
@@ -137,4 +143,32 @@ test('create: details lists the timers read from the steps', async ({ page }, in
   await page.getByRole('button', { name: /^Step 1, Fold/ }).click();
   await page.waitForTimeout(600);
   await check(page, info, 'create-timer-edit', errors, { background: false });
+});
+
+test('create: paste a recipe, and it becomes steps', async ({ page }, info) => {
+  const errors = await open(page, '/gallery');
+  await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
+  await expect(page.getByLabel('Your recipe')).toBeVisible();
+  await check(page, info, 'create-recipe', errors);
+  await page
+    .getByLabel('Your recipe')
+    .fill(
+      [
+        'Crispy chili oil eggs',
+        '2 tbsp chili oil',
+        '2 eggs',
+        '1 tbsp yogurt',
+        'Heat the chili oil in a pan until it sizzles.',
+        'Crack in the eggs and baste for 3 minutes, until the edges are crispy.',
+        'Smear toast with yogurt and put the eggs on top.',
+      ].join('\n'),
+    );
+  await page.waitForTimeout(200);
+  await check(page, info, 'create-recipe-written', errors);
+  await page.getByRole('button', { name: 'Make steps' }).click();
+  await expect(page.getByText('Step 2')).toBeVisible();
+  await check(page, info, 'create-recipe-reading', errors);
+  await expect(page.getByLabel('Describe Intro')).toBeVisible();
+  await page.waitForTimeout(500);
+  await check(page, info, 'create-recipe-chapters', errors, { background: false });
 });

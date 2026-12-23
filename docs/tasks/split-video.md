@@ -13,8 +13,11 @@ provider, model name, key and request format in one file, `supabase/functions/_s
 by every function here and by `timing`. Prompts and answer checks must not depend on the provider.
 
 **The owner's decision after Task 2 (2026-12-22):** build Tasks 3 to 7. The split is a first pass
-the creator fine-tunes, so it's used with and without a written recipe, as tested. No second pass
-to weed out extra steps. **Also suggest ingredients just from watching the video**, on the step
+the creator fine-tunes, so it's used with and without a written recipe, as tested.
+**A second pass after the steps are written (owner, later the same day):** check that the video is cut
+into the right number of steps, and merge extras. Intros are the tricky part: they show cooking while
+the voiceover only says what's coming. So scan the whole transcript for where the creator starts
+instructing; everything before that is one intro. **Also suggest ingredients just from watching the video**, on the step
 where each goes in (see Task 6).
 
 ## 1. Paid previews are 10 seconds
@@ -83,6 +86,9 @@ where each goes in (see Task 6).
   in, on the step where it goes in. Take the best guess: it's a first pass, and the creator changes
   what's wrong. No amount unless it's said or written on screen. Never mix them into a written
   ingredient list.
+- **Second pass:** right after the first split, look at the steps as a list and merge what is one step
+  (an intro in several parts, one action in two shots). Again when the transcript is ready: find the
+  first moment the creator instructs, and end the intro there. A silent video keeps the first check.
 - Turn on Mux captions in the `upload` action. When ready, use them to improve cuts and words the
   creator hasn't touched. Never reword a written recipe.
 - Check that the upload belongs to the caller. Delete the caption track after reading it, because it

@@ -96,9 +96,9 @@ export function DetailsScreen() {
       preview: draft.preview,
       input: {
         title: draft.title,
-        // No description field: the intro's sentence (if any) says what the recipe is.
+        // No description field: the intro's sentence says what the recipe is, else what you pasted.
         description:
-          draft.description || (draft.intro ? (stepOf(list[0]?.key)?.text ?? '').trim() : ''),
+          (draft.intro ? (stepOf(list[0]?.key)?.text ?? '').trim() : '') || draft.description,
         access: draft.access,
         serves: draft.serves,
         intro: draft.intro,
