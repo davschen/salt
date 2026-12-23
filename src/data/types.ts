@@ -131,14 +131,4 @@ export type Subscriber = {
   source: 'salt' | 'substack';
 };
 
-/** A new recipe's steps, for the server to check against the voiceover. */
-export type ToHear = {
-  cues: Cue[];
-  length: number;
-  steps: (Written & { start: number; sure: boolean })[];
-  /** The creator wrote the steps, or the ingredients: those stay as they are. */
-  written: boolean;
-  listed: boolean;
-};
-export type Heard = { steps: HeardStep[]; differs: Differs[] };
 export type { Cue };

@@ -12,4 +12,6 @@ export type Question = {
   timeout: number;
   /** The answer is one JSON object. */
   json?: boolean;
+  /** Let it think first: better, and slower to start. */
+  think?: boolean;
 };

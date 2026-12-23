@@ -8,8 +8,11 @@ Last updated: 2026-12-22 (Claude).
 
 ## Current state
 
+**Next up (owner's brief, 2026-12-22): `docs/tasks/recipe-overview.md`.** One overview replaces the
+paste, chapters and details screens. Do the tasks in order.
+
 **Just built (2026-12-22): Salt splits a new recipe's video.** Tasks 1 to 7 of the owner's brief are
-done; Task 8 (hear the sound before the upload, `docs/tasks/split-video.md`) is built and waits for a try on a real phone; the owner is reviewing on their phone. See the session log and `docs/split-video-results.md`.
+done; Task 8 (hear the sound before the upload) is built and worked on the owner's iPhone (19 seconds for a 79-second video); the owner is reviewing on their phone. See the session log and `docs/split-video-results.md`.
 
 **Branches. If you cloned `main`, check out `feature/backend` now (`git fetch origin feature/backend && git checkout -b feature/backend FETCH_HEAD`): it is where all current work lives.** `main` holds the app up to the first merged build. `feature/backend` holds
 everything since: the Supabase backend, payments, video, and every screen change listed below.
@@ -75,6 +78,9 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-23 (Claude): First real split on the owner's iPhone (79-second video, 7 steps, "looked great"): 19.2 s of waiting. The split is now one question with the pictures and the voiceover in it, then the count review when no steps were written (`once` in `_shared/split-video.ts`), instead of up to four: same scores, the model's part 7.1 s instead of about 12 without a recipe, 4.4 with one. `listen` stays only for scoring. Reading frames is still 6 to 8 s; half as many didn't help.
+- 2026-12-23 (Claude): Checked `docs/tasks/recipe-overview.md` with the owner: Haiku first (switch if it holds up), how ingredients work, speed last. Removed `docs/tasks/split-video.md` (all done, and it contradicted the new flow; it's in git history). New go-live blocker: the privacy policy must name the AI services. Docs only.
+- 2026-12-22 (Claude): Added the owner's brief `docs/tasks/recipe-overview.md` for the next builder (docs only, no code).
 - 2026-12-22 (Claude): Task 8 built: pictures and sound are read at once from when a video is picked (`prepare` in `split-for-me.ts`), the `hear` function has AssemblyAI's sync API write out the sound (`_shared/voice.ts`, the only file that knows them), and `listen` settles the two before anything shows. Nothing changes afterwards. A voiceover more than 10 seconds behind the pictures is left out. Mux captions are gone. Pictures are now one a second (scores the same, half the wait: an iPhone reads about 22 a second). `client_logs`: area `sound` (copying and hearing), area `split` (total wait). Real iPhone, 79-second video: sound copied in 34 ms, 1.2 MB. **Not yet proven: that AssemblyAI takes our .aac files; look in the log after the owner's next try.**
 - **Before launch:** AssemblyAI may train on what free accounts send, and only paid accounts can opt out. Move to the paid plan, opt out, and name AssemblyAI (sound) and DeepSeek (pictures and text) in the privacy policy.
 - 2026-12-22 (Claude): Task 8, first step (the owner said go): `read-sound.ts` copies the AAC sound out of an MP4 or MOV in plain JavaScript, a piece at a time (checked byte for byte against ffmpeg; 3.5 MB read of a 280 MB video). For now it only runs when a video is picked and logs to `client_logs`, area `sound`; nothing is sent. Waiting for the owner to pick a video on their iPhone. Android not tried.
