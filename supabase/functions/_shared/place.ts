@@ -41,10 +41,10 @@ How to decide:
 - What Salt saw go in at a step is a strong hint, but it can miss things and name them differently.
 - Something the steps never mention still goes where a cook would add it: with the others of its group, or where this kind of dish needs it. Leave it out only if no step could use it.
 
-Most ingredients go in once. One goes in more than once when the recipe says so, when the cook does it again with more, or when steps far apart both use it (butter in the pan, then butter in the sauce). Then divide the recipe's amount between those steps, in the recipe's unit, adding up to exactly that amount. "from" says how you know:
+Most ingredients go in once. One goes in more than once when the recipe says so, when the cook does it again with more, or when steps far apart both use it (butter in the pan, then butter in the sauce). Then divide the recipe's amount between those steps, in the recipe's unit. "from" says how you know:
 - "recipe": the recipe says how much goes in when
 - "voice": the cook says it
-- "video": neither does, but Salt saw amounts at both steps. Use them as shares of the recipe's amount: it saw 2 tbsp and then 1, the recipe says 6 tbsp, so 4 and 2. Round to amounts a cook would measure.
+- "video": neither does, but Salt saw amounts at both steps. Give what Salt saw at each step as it is (2 tbsp and then 1, both in one unit), even when the recipe's amount is another: it's only used for the proportion.
 - "none": nothing shows how much goes in when. Leave "qty" null.
 "More for serving" and the like have no amount: "qty" null there, and the recipe's whole amount at the other step.
 
