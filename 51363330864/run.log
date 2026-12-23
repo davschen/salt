@@ -1,0 +1,9 @@
+commons failed: KeyError('query')
+dvids ids 0
+dvids 0 of the right length
+0 to listen to
+Traceback (most recent call last):
+  File "/home/runner/work/salt/salt/scripts/media/scout_talk.py", line 138, in <module>
+    from faster_whisper import WhisperModel  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'faster_whisper'
