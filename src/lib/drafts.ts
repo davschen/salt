@@ -3,7 +3,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { logEvent, type Access, type Cue, type Seen } from '@/data';
+import { forgetEdits, logEvent, type Access, type Cue, type Seen } from '@/data';
 
 import { stepsFrom, type KeyedByStart, type Step, type StepLine } from './steps';
 
@@ -13,6 +13,11 @@ import { stepsFrom, type KeyedByStart, type Step, type StepLine } from './steps'
  * came from can be cleared at any time).
  */
 export type SavedDraft = {
+  /** What Salt made of it, before you changed anything (salt's owner only: `edits.ts`). */
+  first?: First;
+  did?: Did[];
+  /** The `savedAt` of what the server has of your changes. */
+  sent?: number;
   id: string;
   /** Whose it is: only they see it. */
   owner: string;
@@ -41,6 +46,21 @@ export type SavedDraft = {
   serves: number;
   access: Access;
 };
+
+/** Salt's own version of a recipe, by the steps' ids. */
+export type First = {
+  title: string;
+  description: string;
+  intro: boolean;
+  steps: Pick<Step, 'id' | 'start' | 'text' | 'ingredients' | 'timing'>[];
+  leftover: StepLine[];
+};
+/** What you did to its steps, in order. */
+export type Did =
+  | { did: 'merge'; ids: string[] }
+  | { did: 'split'; id: string; at: number }
+  | { did: 'move'; id: string; to: number }
+  | { did: 'undo' };
 
 const FOLDER = `${FileSystem.documentDirectory ?? ''}drafts/`;
 const erase = (file?: string) =>
@@ -154,7 +174,10 @@ export function publishDraft(id: string): { done: () => void } {
   return { done: () => void erase(draft?.file) };
 }
 
-export const deleteDraft = (id: string) => publishDraft(id).done();
+export function deleteDraft(id: string) {
+  if (useDrafts.getState().drafts.find((d) => d.id === id)?.sent) void forgetEdits(id);
+  publishDraft(id).done();
+}
 
 /** Your account is gone, and what you hadn't published with it. */
 export const deleteDraftsOf = (owner: string) =>

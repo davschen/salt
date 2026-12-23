@@ -1,7 +1,7 @@
 import { errorText, logEvent, mergeWords, splitWords } from '@/data';
 import { placed, type Step } from '@/lib/steps';
 
-import { meant, useDraft } from './draft-store';
+import { meant, noted, useDraft } from './draft-store';
 import { picturesAt, type SmallFrame } from './read-frames';
 import { heardIn } from './split-for-me';
 
@@ -56,7 +56,8 @@ export function mergeSteps(from: number, into: number): () => void {
   const [a, b] = [there[Math.min(from, into)], there[Math.max(from, into)]];
   merge(from, into);
   const joined = useDraft.getState().steps.find((s) => s.id === a?.id);
-  const undo = () => useDraft.setState({ steps, intro, leftover });
+  const undo = () =>
+    useDraft.setState((d) => ({ steps, intro, leftover, ...noted(d, { did: 'undo' }) }));
   // An intro has no words of its own, and yours stay as you typed them.
   const plain = intro && Math.min(from, into) === 0;
   if (!joined || !b || plain || joined.typed || !a.text.trim() || !b.text.trim()) return undo;
@@ -72,7 +73,7 @@ export function splitStep(id: string, at: number, to: number): () => void {
   const { steps, intro, clip, split } = useDraft.getState();
   split(at);
   const after = placed(useDraft.getState().steps);
-  const undo = () => useDraft.setState({ steps, intro });
+  const undo = () => useDraft.setState((d) => ({ steps, intro, ...noted(d, { did: 'undo' }) }));
   const i = after.findIndex((s) => s.id === id);
   const [one, two] = [after[i], after[i + 1]];
   // One you wrote may have taken the place: it has its words.

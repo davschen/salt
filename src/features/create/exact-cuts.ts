@@ -27,6 +27,13 @@ export async function exactCuts(uri: string, frames: SmallFrame[], cues: Cue[], 
         at,
       ),
     );
+    const to = new Map(were.map((s, i) => [s.id, starts[i]]));
+    useDraft.setState(({ first }) => ({
+      first: first && {
+        ...first,
+        steps: first.steps.map((s) => ({ ...s, start: to.get(s.id) ?? s.start })),
+      },
+    }));
     let moved = 0;
     were.forEach((was, i) => {
       const { steps, opened } = useDraft.getState();

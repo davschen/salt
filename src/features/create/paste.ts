@@ -133,7 +133,16 @@ export async function withAmounts(pasted: Pasted): Promise<string> {
       leftover.push(...mine);
       return s;
     });
-    return { ...about(pasted), steps, leftover: leftover.map(meant) };
+    // Where Salt put them is its version too.
+    const first = d.first && {
+      ...d.first,
+      leftover: put.leftover.map(meant),
+      steps: d.first.steps.map((s) => {
+        const its = put.steps[were.findIndex((w) => w.id === s.id)];
+        return its ? { ...s, ingredients: its.map(meant) } : s;
+      }),
+    };
+    return { ...about(pasted), first, steps, leftover: leftover.map(meant) };
   });
   return '';
 }

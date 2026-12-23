@@ -118,7 +118,7 @@ Settled in prototypes, to add to the design system at the next sync:
 ## Launch
 | Item | Status |
 |---|---|
-| **Blocker: remove demo content** (six demo recipes use licensed test clips from Wikimedia, CC BY / BY-SA; their credits show in the player). Before any public release: `delete from public.profiles where demo;` and delete their six Mux assets (ids in `scripts/demo-media.json`) | not started |
+| **Blocker: remove demo content** (one paid demo recipe is left, Crispy fried chicken cutlet, a licensed test clip; its credit shows in the player). Before any public release: `delete from public.profiles where demo;` and delete its Mux asset (id in `scripts/demo-media.json`) | not started |
 | **Blocker: remove test recipes** (videos posted from real accounts while testing, including any not made by us). The demo cleanup misses these because they aren't marked `demo`. Some are the owner's screen recordings of other people's Instagram Reels (2026-12-23), so all of those go before anyone else gets the app, test builds included; the owner has said they'll delete them. Before any public release: the owner lists the recipes to keep, then delete the rest with the `video` function's `delete` action, which also removes the Mux video | not started |
 | **Blocker: privacy policy names the AI services.** Creators' video frames, sound and recipe text go to DeepSeek and AssemblyAI (and Anthropic, if the owner picks Haiku). `docs/legal/privacy.md` lists none of them. The owner's lawyer reviews the wording | not started |
 | Apple and Google developer accounts | not started |

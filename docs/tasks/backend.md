@@ -8,28 +8,6 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 
 **Quality decides.** Speed and cost only break ties (owner, 2026-12-23).
 
-**The frontend is waiting (2026-12-23), on two things the owner approved.** After the demo videos you're in the middle of,
-please do these before Task 4. First only the types and the sample version in `src/data`, pushed on their own, so the
-screens can start; the server can follow. Names are a suggestion.
-
-1. **What was taken down, listed in Reports.** `useTakenDown()`, owner only, newest first: what `useReports()` gives, plus
-   `settledAt`. And a `restore` action for `useSettleReport()`: visible again (a person: can post, payments carry on), with
-   its old reports staying closed. `undo` keeps reopening them, for the few seconds after a decision.
-2. **Notifications,** as in the approved mock (https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4, `prototypes/notifications/`).
-   - `News`: `id`, `kind` (`recipe`, `reply`, `subscriber`, `payout`), `at`, `isNew`, `person` (`id`, `name`, `photo`), `others`
-     (3 new subscribers on a day are one item: Ana and 2 others), `recipe` (`id`, `title`, `poster`), `commentId` and `text` (a
-     reply), `amount` in dollars (a payout).
-   - `useNews()`, a page at a time like the other lists; `useHasNews()` for the dot on the bell; `markNewsSeen()`.
-   - On `useMe`: `newsOff: kind[]` with `setNews(kind, on)`, and `quiet: creatorId[]` with `setQuiet(creatorId, on)` (one
-     person turned off). Everything is on until turned off. A kind turned off isn't listed or sent.
-   - **New recipes go to everyone who follows or subscribes,** not only those who pay. Send when the video can be
-     watched, once per recipe, never for an edit. Not to anyone blocked, nor for a suspended person or a taken-down recipe.
-   - **Replies:** comments can't be replied to yet. `Comment.replyTo` (the comment's id) and `addComment({ ..., replyTo })`.
-     One level: a reply to a reply belongs to the same comment. Tell the person replied to, not yourself.
-   - `savePushToken(token)`: the phone's Expo push token, one per device, forgotten at sign-out. Sending goes through
-     Expo's push service. Each carries where it opens: `{ kind, recipeId, commentId }`.
-   - A payout is sent when Stripe says it has left, with the real amount.
-
 ## Small fixes
 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
@@ -44,41 +22,12 @@ commit, then take the line out.
   - Remember when it was ready on the recipe, and give out no links before that. `announce` waits inside the function, which can be
     stopped halfway: have something else catch it (Mux's own message, or a look when links are asked for).
   - Closed the app meanwhile? On the next start it shows as soon as it's ready, without a restart.
-- **Let us see the owner's edits. Small, so do it even before payouts** (owner, 2026-12-23: "check out my latest edits and see what
-  you can learn"). The planner couldn't: edits stay on the phone in a draft, and Salt's first version isn't kept. All that
-  showed was one merge at 20:00 UTC, on a 32-second talking video Salt had split into 8.
-  - On the owner's account only, keep Salt's first version with the draft. Whenever they close a draft, publish or save, send both
-    versions to one table only the server can read: starts, words, ingredients, amounts, timers, which steps were merged, split or
-    moved, both transcripts, and what they pasted. No pictures, no video.
-  - **Drafts count, not only posted recipes:** the owner tests without publishing.
-  - The drafts on their phone now have no first version kept. Send those too, marked so.
-  - Each goes when its draft or recipe is deleted. Then tell the planner, on the board: it reads them with the owner.
-- **Setting up payouts is broken: do this next** (owner, 2026-12-23: "the button does nothing"). `payouts` answered 500 at 19:50
-  UTC. Stripe refuses `stripe.accounts.create` for new Connect integrations and wants Accounts v2 (`POST /v2/core/accounts`):
-  country US, Express dashboard, the platform collects fees and carries losses, a recipient that can receive transfers. Its
-  error in the function log shows the whole request. Check it against Stripe's own docs; `npm:stripe@18` may be too old for it.
-  - Everything after it has to work with such an account too: the onboarding link, `ready` in `payouts`, checkout's transfer to the
-    creator with our 10%, and what `safety` and the webhook do.
-  - No account was ever made for a real person (`billing.stripe_account_id` is empty), so there's nothing to move over.
-  - Try it in the sandbox to the end: onboarding with Stripe's test details, then a test subscription that pays the creator. Until
-    then no paid recipe can be posted. Log a failure in `client_logs` with Stripe's reason.
 - **(From the frontend) `Media.hue`** isn't used by any screen any more; drop it when convenient.
-
-## 3. No new demo videos after all
-
-The owner, 2026-12-23: they don't need them, and deleted the two that were posted on their account. They test with screen
-recordings of Instagram Reels instead.
-
-- **Post no more of them.** The `split-test` run "Old demos away, the rest of the new ones up" (51420289873) was still going at
-  19:50 UTC, stuck on installing ffmpeg, and would post the other six. Stop it, and take down any it posted.
-- **Still remove the old demos** as agreed, but keep the paid **Crispy fried chicken cutlet** (Maria's kitchen). Mux's free plan
-  holds 10 videos (six uploads failed on it today), and the owner needs the room for testing. Seeding again mustn't bring them
-  back. Leave `src/data/sample.ts` alone.
-- Then take out the one-off `demo-media` function and what only it used.
 
 ## 4. Learn from the owner's edits
 
-- What they change is collected by the first of the small fixes above.
+- What they change is in `private.edits` (SQL, server only): `what` holds `first` (Salt's version; null for drafts from before), `now`, `did`
+  (merges, splits, moves, undos), `heard`, `looked`, `raw`, `duration`. Drafts are sent when closed, and once the app opens.
 - One thing to look at already: 8 steps in 32 seconds, and the owner merged two. Taking out the limits on short videos may have
   tipped it towards too many steps. But the owner also published a 59-second silent video with all 12 of Salt's steps kept, so
   many short steps aren't wrong in themselves.

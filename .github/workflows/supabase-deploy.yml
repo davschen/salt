@@ -50,6 +50,7 @@ jobs:
             supabase db push --remote --include-all --yes
             echo "== functions"
             supabase functions deploy --remote="$PROJECT_REF" --use-api --yes
+            supabase functions delete demo-media --project-ref "$PROJECT_REF" --yes || true
           } 2>&1 | tee /tmp/ci/deploy.log
 
       - name: Record the result for agents

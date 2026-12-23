@@ -36,6 +36,7 @@ import {
 } from '@/data';
 import type { Chapter } from '@/lib/chapters';
 import { dropVideo, publishDraft, useDrafts, withVideo } from '@/lib/drafts';
+import { published, savedAgain } from '@/lib/edits';
 import { useNowPlaying } from '@/lib/now-playing';
 import { grown, growTo, TALL, usePreview } from '@/lib/preview';
 import { chaptersOf, placed, waiting } from '@/lib/steps';
@@ -325,10 +326,12 @@ function Overview({ edit }: { edit?: string }) {
     setSheet(null);
     // Straight to Home, which scrolls to the new post; saving and uploading go on behind it.
     const saved = draft.savedId ? publishDraft(draft.savedId) : null;
+    const learn = published({ ...draft, duration: clip.duration }, draft.savedId);
     publishPost({
       ...{ creator, upload: handOffUpload(), preview: draft.preview, input: recipe(estimates) },
       // Subscribers hear once there's a video to watch. Sent by the server, once per recipe.
       onLive: (id) => {
+        learn(id);
         saved?.done();
         dropVideo(clip.uri);
         if (email)
@@ -344,8 +347,10 @@ function Overview({ edit }: { edit?: string }) {
   const save = (estimates: boolean) => {
     setSheet(null);
     setWhy('');
-    saving.mutate(savedPost(estimates), {
+    const changed = savedPost(estimates);
+    saving.mutate(changed, {
       onSuccess: () => {
+        savedAgain(changed.id, changed);
         haptic('success');
         toast('Changes saved');
         leave();

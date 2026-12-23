@@ -12,7 +12,15 @@ import {
   type Timing,
 } from '@/data';
 
-import { draftVideo, dropVideo, saveDraft, type SavedDraft } from '@/lib/drafts';
+import {
+  draftVideo,
+  dropVideo,
+  saveDraft,
+  type Did,
+  type First,
+  type SavedDraft,
+} from '@/lib/drafts';
+import { sendDrafts } from '@/lib/edits';
 import { newStep, placed, splitAt, merge, moveCut, type Step, type StepLine } from '@/lib/steps';
 import type { Clip } from '@/lib/use-clip';
 
@@ -50,6 +58,9 @@ type Draft = {
   /** What Salt heard and saw in the video, kept for a merge, a split, a paste and timers. */
   heard: Cue[];
   looked: Seen[];
+  /** Salt's own version, and what you did to it: only for salt's owner (`lib/edits.ts`). */
+  first?: First;
+  did: Did[];
   /** The recipe you pasted, for Salt to make the steps by; its own steps stand in if that fails. */
   recipe: { text: string; ingredients: StepLine[] } | null;
   written: Step[];
@@ -119,6 +130,8 @@ const blank: Draft = {
   matching: false,
   heard: [],
   looked: [],
+  first: undefined,
+  did: [],
   recipe: null,
   written: [],
   pasted: false,
@@ -147,6 +160,13 @@ const reread = ({ timing }: Step): Pick<Step, 'timing'> => ({
 
 const change = (steps: Step[], id: string, patch: Partial<Step>) =>
   steps.map((s) => (s.id === id ? { ...s, ...patch } : s));
+
+/** Notes what you did, beside Salt's own version if that's kept. Dragging a cut is one move. */
+export const noted = (d: Pick<Draft, 'first' | 'did'>, now: Did): Pick<Draft, 'did'> => {
+  const last = d.did.at(-1);
+  const same = now.did === 'move' && last?.did === 'move' && last.id === now.id;
+  return { did: d.first ? [...(same ? d.did.slice(0, -1) : d.did), now] : d.did };
+};
 
 /** The steps as they're published: ingredients nobody placed go on the first there is. */
 export function homeless(d: Pick<Draft, 'steps' | 'leftover' | 'intro'>): Step[] {
@@ -208,12 +228,12 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
     stopUpload();
     const { id, duration, hue, intro, steps } = saved;
     const { title, description, serves, access, leftover = [], raw = '' } = saved;
-    const { toSplit, asking, library, heard = [], looked = [] } = saved;
+    const { toSplit, asking, library, heard = [], looked = [], first, did = [] } = saved;
     set({
       ...blank,
       savedId: id,
       clip: { uri: draftVideo(saved), duration, hue, library },
-      ...{ intro, steps, title, serves, access, leftover, heard, looked },
+      ...{ intro, steps, title, serves, access, leftover, heard, looked, first, did },
       // Older drafts said what the recipe is in the intro's words.
       description: description || (intro ? (placed(steps)[0]?.text ?? '') : ''),
       ...{ auto: toSplit ? 'waiting' : 'done', raw },
@@ -263,9 +283,24 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
         return { ...s, ingredients, touched: true, says: undefined };
       }),
     })),
-  split: (t) => set((d) => ({ steps: splitAt(d.steps, t, d.clip?.duration ?? 0) })),
-  move: (id, t) => set((d) => ({ steps: moveCut(d.steps, id, t, d.clip?.duration ?? 0) })),
-  merge: (from, into) => set((d) => merge(d, from, into)),
+  split: (t) =>
+    set((d) => ({
+      steps: splitAt(d.steps, t, d.clip?.duration ?? 0),
+      ...noted(d, {
+        ...{ did: 'split', at: t },
+        id: placed(d.steps).findLast((s) => s.start <= t)?.id ?? '',
+      }),
+    })),
+  move: (id, t) =>
+    set((d) => ({
+      steps: moveCut(d.steps, id, t, d.clip?.duration ?? 0),
+      ...noted(d, { did: 'move', id, to: t }),
+    })),
+  merge: (from, into) =>
+    set((d) => ({
+      ...merge(d, from, into),
+      ...noted(d, { did: 'merge', ids: [from, into].map((i) => placed(d.steps)[i]?.id ?? '') }),
+    })),
   describe: (id, text) =>
     set((d) => ({
       steps: d.steps.map((s) =>
@@ -283,6 +318,17 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
       return {
         // Nothing found could be a failed read: try again next time.
         timingOf: read.some(Boolean) ? of : '',
+        // Salt's own timers, while the words are still its own.
+        ...(d.first && {
+          first: {
+            ...d.first,
+            steps: d.first.steps.map((f) => {
+              const now = d.steps.find((s) => s.id === f.id);
+              const timing = byId.get(f.id);
+              return timing && now?.text === f.text ? { ...f, timing: { timing } } : f;
+            }),
+          },
+        }),
         steps: d.steps.map((s) => {
           const timing = byId.get(s.id) ?? null;
           if (!s.timing?.mine) return { ...s, timing: { timing } };
@@ -334,7 +380,7 @@ const filled = (d: Draft) =>
  */
 export async function closeDraft(owner: string): Promise<{ kept: boolean; again: boolean }> {
   const d = useDraft.getState();
-  const { clip, title, description, serves, access, leftover, raw, heard, looked } = d;
+  const { clip, title, description, serves, access, leftover, raw, heard, looked, first, did } = d;
   const again = Boolean(d.savedId);
   // A posted recipe is never a draft: what wasn't saved goes.
   const post = Boolean(d.postId);
@@ -356,8 +402,9 @@ export async function closeDraft(owner: string): Promise<{ kept: boolean; again:
     ...{ title, description, serves, access, leftover },
     ...(half || d.auto === 'waiting'
       ? { steps: [newStep(0)], intro: true, toSplit: true }
-      : { steps: d.steps, intro: d.intro }),
+      : { steps: d.steps, intro: d.intro, first, did }),
     ...(!d.asked && { asking: true as const }),
   });
+  void sendDrafts();
   return { kept: true, again };
 }
