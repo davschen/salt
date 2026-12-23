@@ -37,6 +37,10 @@ pasted recipe together into steps, words and ingredients.
   pasted was read as 2, and the video was forced into 2 (`client_logs` 137). Pasted words, amounts and order win, but a short
   method is filled in from the video, and a step is split where the video clearly shows two.
 - Amounts: pasted, then said, then on screen, then a guess from the pictures.
+- **Fit it to videos under a minute.** Nearly every cooking Reel the owner sees is that short (2026-12-23), so that's what most
+  first uploads will be: fast cuts, overlays, the recipe in a pasted caption. Today's limits come from longer ones and
+  squeeze them: at most 7 steps in 60 seconds, "a step of less than 5 seconds is rare", and steps of 4 seconds or less get
+  joined. Go by what the cook does, not by how long it's on screen. Longer videos still have to work.
 - **Must hold:** nothing reshuffles once it's on screen, and the wait after Skip or Continue is no longer than now.
 - **Done when** the owner has tried a silent video with overlays, one with a voice, and a short pasted caption.
 
