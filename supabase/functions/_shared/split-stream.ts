@@ -125,7 +125,7 @@ export function splitter(video: Video) {
   const lines = [
     ...(cues.length
       ? [
-          '{"type":"voice", "text": what the voiceover does, in a few words, "instructs": true if it tells the viewer how to make this very dish, false if it\'s a story, general tips, praise, about something else, or nonsense}',
+          '{"type":"voice", "text": what the voiceover does, in a few words, "kind": "recipe" if any of it tells the viewer how to make this very dish, "other" if all of it is a story, general tips, praise, about something else, or nonsense}',
         ]
       : []),
     // Thinking it through first gives better cuts; the second look reads it too.
@@ -223,7 +223,7 @@ export function splitter(video: Video) {
         { type: 'recipe', title: line(raw.title, 80), description: line(raw.description, 300) },
       ];
     }
-    if (raw.type === 'voice') instructs = raw.instructs === true;
+    if (raw.type === 'voice') instructs = raw.kind === 'recipe';
     if (raw.type === 'step') {
       const index = steps.length;
       const wrote = written[index];
