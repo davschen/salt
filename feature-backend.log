@@ -164,8 +164,8 @@ PASS src/data/calendar.test.ts
 
       at node_modules/react/cjs/react.development.js:911:21
 
-PASS src/lib/pricing.test.ts
 PASS src/features/create/read-sound.test.ts
+PASS src/lib/pricing.test.ts
 PASS src/data/linked.test.ts
 PASS supabase/functions/_shared/pricing.test.ts
 PASS src/ui/haptics.test.ts
@@ -177,7 +177,7 @@ PASS src/lib/time.test.ts
 PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/preview.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
-PASS src/data/pending.test.ts (5.219 s)
+PASS src/data/pending.test.ts (5.193 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.219 s)
 Test Suites: 55 passed, 55 total
 Tests:       638 passed, 638 total
 Snapshots:   0 total
-Time:        42.419 s
+Time:        43.649 s
 Ran all test suites.
