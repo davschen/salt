@@ -1,6 +1,3 @@
-      at updateClassComponent (node_modules/react-reconciler/cjs/react-reconciler.development.js:8522:25)
-      at beginWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:9605:13)
-      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
       at performUnitOfWork (node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
       at workLoopSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
       at renderRootSync (node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
@@ -121,6 +118,9 @@
       at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
       at node_modules/react/cjs/react.development.js:923:21
 
+PASS supabase/functions/_shared/notify.test.ts
+PASS src/data/tighten.test.ts
+PASS src/lib/cooks.test.ts
 PASS src/data/timing-read.test.ts
 PASS src/ui/primitives/paywall.test.tsx
 PASS src/features/create/upload-status.test.tsx
@@ -130,7 +130,7 @@ PASS src/features/create/exact-cuts.test.ts
   ● Console
 
     console.log
-      [salt:info] [exact] moved 2 of 5 {"ms":1}
+      [salt:info] [exact] moved 2 of 5 {"ms":0}
 
       at log (src/data/log.ts:19:11)
 
@@ -153,6 +153,7 @@ PASS src/features/create/exact-cuts.test.ts
 PASS supabase/functions/_shared/substack.test.ts
 PASS src/data/push.test.ts
 PASS src/ui/primitives/sheet.test.tsx
+PASS src/features/create/read-sound.test.ts
 PASS src/data/calendar.test.ts
   ● Console
 
@@ -162,7 +163,6 @@ PASS src/data/calendar.test.ts
       at node_modules/react/cjs/react.development.js:911:21
 
 PASS src/lib/pricing.test.ts
-PASS src/features/create/read-sound.test.ts
 PASS src/ui/scrub.test.ts
 PASS supabase/functions/_shared/pricing.test.ts
 PASS src/data/linked.test.ts
@@ -177,7 +177,7 @@ PASS src/lib/time.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
 PASS src/lib/preview.test.ts
 PASS src/ui/primitives/avatar.test.ts
-PASS src/data/pending.test.ts (5.147 s)
+PASS src/data/pending.test.ts (5.25 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.147 s)
 Test Suites: 68 passed, 68 total
 Tests:       724 passed, 724 total
 Snapshots:   0 total
-Time:        33.179 s
+Time:        51.258 s
 Ran all test suites.
