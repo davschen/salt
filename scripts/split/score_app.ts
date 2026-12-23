@@ -32,12 +32,18 @@ type Row = { name: string; stage: string; hits: number; cuts: number; off: numbe
 const table: Row[] = [];
 const log: unknown[] = [];
 const jobs = Object.keys(videos).flatMap((name) =>
-  [true, false].flatMap((recipe) => Array.from({ length: ROUNDS }, () => ({ name, recipe }))),
+  [1, 2].flatMap((every) =>
+    [true, false].flatMap((recipe) =>
+      Array.from({ length: ROUNDS }, () => ({ name, recipe, every })),
+    ),
+  ),
 );
-async function run({ name, recipe }: (typeof jobs)[number]) {
+async function run({ name, recipe, every }: (typeof jobs)[number]) {
   const v = videos[name];
   const real = truth[name].steps.map(([t]) => t);
-  const frames = v.frames.map(([time, path]) => ({ time, jpeg: base64(path) }));
+  const frames = v.frames
+    .filter((_, i) => every === 1 || i % every === 0)
+    .map(([time, path]) => ({ time, jpeg: base64(path) }));
   const answers: string[] = [];
   const times: number[] = [];
   const ask = async (q: Question) => {
@@ -54,7 +60,7 @@ async function run({ name, recipe }: (typeof jobs)[number]) {
       }
     }
   };
-  const mode = recipe ? 'recipe' : 'none';
+  const mode = `${every === 2 ? 'half ' : ''}${recipe ? 'recipe' : 'none'}`;
   const add = (stage: string, found: number[]) =>
     table.push({ name, stage: `${mode} ${stage}`, ...score(real, found, recipe) });
   try {

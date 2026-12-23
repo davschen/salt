@@ -153,7 +153,8 @@ export async function splitVideo(video: Video, ask: Ask): Promise<Split> {
   const { frames, length, title, written } = video;
   const cuts = hardCuts(frames);
   // The model needs about one a second; the ones between are for cuts and closer looks.
-  const seen = frames.filter((_, i) => i % 2 === 0);
+  let last = -1;
+  const seen = frames.filter((f) => f.time - last >= 0.9 && ((last = f.time), true));
   const opening: Part[] = [
     `The video is ${length.toFixed(1)} seconds long.` +
       (title ? ` Title: ${JSON.stringify(title)}.` : '') +
