@@ -18,7 +18,6 @@ checking, usually for a minute.
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing else yet.
 - **Opening a step's words in the player isn't smooth** (owner, 2026-12-23, with a recording: "I love the look of AI text revealing itself. Should be like
   that"). Frame by frame: "fla…" turns into "flaky" at once, everything above slides up for 0.3 s over an empty line, and only then does the third
   line pop in, whole. Closing, the third line and the "…" switch at once, then it all slides down over the gap.
