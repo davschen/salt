@@ -69,7 +69,6 @@ Native iPhone screenshots via `[shots]` commits.
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
 - Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll until the small title shows.
-- Try (frontend): reporting and blocking. ⋯ on someone else's recipe, comment or page; Profile has Blocked people and, only for you, Reports.
 - Veto (backend): suspending a creator pauses what their subscribers pay until it's undone.
 
 ## Open questions for the owner
