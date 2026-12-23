@@ -60,7 +60,6 @@ export function EarningsScreen() {
           icon={CalendarRange}
           label="Yearly price"
           value={`$${price * YEAR_IN_MONTHS}`}
-          trailing={null}
         />
         <RowDivider />
         <SettingsRow

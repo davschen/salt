@@ -18,12 +18,7 @@ checking, usually for a minute.
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Settings rows end in two columns** (owner, 2026-12-23, on Earnings): the values share one right edge, and the icons after them line up. On their phone the values end
-  at 347 ($9), 382 ($72) and 353 (None), and the ⌃⌄ sits 7 left of the ›. So in `SettingsRow`: a 20-wide column for the icon, its right edge at the margin,
-  the icon centred in it; the value ends 8 before it. A row without one (Yearly price) leaves the column empty; the owner knows and is fine with that.
-  - The ⌃⌄ is the system's own label, with its own margins, size and colour. The menu it opens stays iPhone's, but draw what you see closed ourselves
-    (value and icon, as in the other rows, `subtle`), here and at Shopping for on the calendar.
-  - It's the same row on Profile: check it there too. A switch or a ✓ at the end keeps its place at the margin.
+Nothing else yet.
 
 ## Next: one way in and out of a video
 

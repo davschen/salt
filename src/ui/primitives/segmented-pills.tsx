@@ -11,6 +11,18 @@ import type { SegmentedProps } from './segmented-types';
 
 export type { SegmentedProps } from './segmented-types';
 
+/** A menu's choice while it's closed: a value and an icon, in the same two columns as a settings row. */
+export function Chosen({ label }: { label: string }) {
+  return (
+    <View className="flex-row items-center gap-2">
+      <Text tone="subtle">{label}</Text>
+      <View className="w-5 items-center">
+        <Icon icon={ChevronsUpDown} size={20} />
+      </View>
+    </View>
+  );
+}
+
 /**
  * A segmented control (design system registry): a pill track whose chosen-option pill slides to
  * the option you tap. Used on every platform (the owner prefers it to iOS's own); only
@@ -70,9 +82,8 @@ export function SegmentedPills<T extends string>({
           const at = options.indexOf(chosen);
           onChange(options[(at + 1) % options.length].value);
         }}
-        className="min-h-11 flex-row items-center gap-1">
-        <Text tone="muted">{chosen.label}</Text>
-        <Icon icon={ChevronsUpDown} size={16} tone="muted" />
+        className="min-h-11 justify-center">
+        <Chosen label={chosen.label} />
       </Pressable>
     );
 

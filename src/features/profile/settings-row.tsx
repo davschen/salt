@@ -37,8 +37,7 @@ export function SettingsRow({
         className="min-h-14 flex-row items-center gap-3.5 px-5">
         <Icon icon={icon} size={20} />
         <Text className="flex-1">{label}</Text>
-        {value ? <Text tone="subtle">{value}</Text> : null}
-        {trailing}
+        <End value={value} icon={null} trailing={trailing} />
       </View>
     );
   return (
@@ -50,9 +49,22 @@ export function SettingsRow({
       className="min-h-14 flex-row items-center gap-3.5 px-5">
       <Icon icon={icon} size={20} />
       <Text className="flex-1">{label}</Text>
-      {value ? <Text tone="subtle">{value}</Text> : null}
-      {trailing === undefined ? <Icon icon={ChevronRight} size={20} /> : trailing}
+      <End value={value} icon={<Icon icon={ChevronRight} size={20} />} trailing={trailing} />
     </Pressable>
+  );
+}
+
+/**
+ * Two columns, the same in every row: the value, then 20 for the icon, empty where there's none.
+ * `Segmented`'s menu draws the same two. A switch or a ✓ sits at the edge by itself.
+ */
+function End({ value, icon, trailing }: { value?: string; icon: ReactNode; trailing?: ReactNode }) {
+  if (trailing) return trailing;
+  return (
+    <View className="flex-row items-center gap-2">
+      {value ? <Text tone="subtle">{value}</Text> : null}
+      <View className="w-5 items-center">{icon}</View>
+    </View>
   );
 }
 
