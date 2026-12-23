@@ -109,12 +109,37 @@ a timed animation or a made-up percentage.
 
 ## 7. Make the split faster
 
-- What the creator feels is the time to the first step on screen: aim for under 5 seconds.
+- What the creator feels is the time to the first step on screen: aim for under 8 seconds. The one call
+  needs the words and the pictures first. They're read side by side, so the pictures set the pace.
+- **Reading pictures didn't get faster with half as many:** 157 frames took 7.1 seconds and 79 took 7.8
+  (`client_logs` ids 50 and 54). Find out why. The film strip was reading its own frames at the same
+  time (ids 52 and 53), so they may be competing. Also try fewer frames where the picture hardly
+  changes, scored on the test videos.
 - A 79-second video took 19.2 seconds on the owner's iPhone (`client_logs` id 55, 2026-12-23 05:58
   UTC). Hearing it took 1.4 seconds, reading frames about 6, and the AI calls 15.7.
 - Aim for under 10 seconds for a video this long, without scoring worse on the test videos. Look for
   calls that can run at once, start before every frame is in, or become one.
 - One earlier try failed on a dropped request (id 48). Try again once before showing an error.
+
+## 8. Fine-tune the cuts while the words are being written
+
+The owner's idea: a quick first guess, then move each cut to the exact moment while Salt writes the
+steps, so it adds no waiting. Pictures are a second apart, so today a cut can be up to a second off even
+when Salt picked the right moment.
+
+- **Where the shot changes near a cut:** halve the gap. Read the frame in the middle, see which side
+  the change is on, and repeat 3 or 4 times. That finds the change to about a tenth of a second with a
+  few frames a cut, and no AI.
+- **Where it doesn't (one long take):** use the voiceover. Start the step just before the sentence that
+  begins it, in the pause if there is one. With no speech, leave the cut where it is.
+- **When Salt isn't sure of the moment itself:** one more question at most, for all the doubtful cuts
+  together, with closer frames and the words either side. This is for cuts that are in the wrong place,
+  which halving the gap can't fix.
+- Start as soon as the plan line arrives. A cut may shift by a second or so without being shown. Never
+  move one the creator has touched, or any after they've opened that step, previewed or published.
+- **Score it stricter:** report cuts within 0.5 seconds as well as within 2, before and after. First
+  check the marked answers are that exact themselves, against the real shot changes.
+- Keep it only if both scores hold or improve, and the wait doesn't grow.
 
 ## Tests to include
 

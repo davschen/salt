@@ -25,8 +25,6 @@ export type SavedDraft = {
   steps: Step[];
   /** Ingredients of the recipe that no step uses yet. */
   leftover?: StepLine[];
-  /** What was typed in the recipe box, while it hasn't been made into steps. */
-  recipe?: string;
   /** Closed before Salt had split the video. */
   toSplit?: true;
   title: string;
@@ -71,9 +69,8 @@ async function sweep(drafts: SavedDraft[]) {
   await Promise.all(files.filter((f) => !kept.has(f)).map(erase));
 }
 
-/** The screen a draft was closed on: still writing the recipe, or on to its steps. */
-export const draftScreen = (d: SavedDraft) =>
-  `/create/${d.recipe?.trim() ? 'recipe' : 'chapters'}?draft=${d.id}` as const;
+/** Where a draft opens. */
+export const draftScreen = (d: SavedDraft) => `/create/overview?draft=${d.id}` as const;
 
 /** Where a draft's video is, to play or upload. */
 export const draftVideo = (d: SavedDraft) => (d.file ? FOLDER + d.file : undefined);

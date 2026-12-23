@@ -24,6 +24,32 @@ worse on new ones.
 `scripts/split/run` and push to the `split-test` branch; results land on `ci/split-test`.
 `read_recipe.ts` tries the recipe reader on awkward texts the same way.
 
+## Claude Haiku 5.5 (2026-12-23)
+
+One question with everything in it, answered a line at a time (`_shared/split-stream.ts`). 15 videos, 2
+rounds. "Plan": the first line of the answer says where every step starts, before any words.
+Ingredients: how many of the 254 that go in were named, and names that match nothing.
+
+| | Cuts within 2 s | Count within one (exact) | Ingredients, wrong | Seconds, to first step |
+|---|---|---|---|---|
+| **With a recipe** | | | | |
+| DeepSeek, as the app does it | 124/138, 90% | given | 203, 1 | 4.4, 4.4 |
+| Haiku, plan | 114/138, 83% | given | 218, 6 | 2.8, 2.0 |
+| Haiku, no plan | 104/138, 75% | given | 209, 3 | 1.6, 0.8 |
+| Haiku, plan, thinking first (older prompt) | 127/138, 92% | given | 225, 5 | 10.9, 10.1 |
+| Haiku, the several passes | 70/138, 51% | given | 219, 9 | 5.0, 5.0 |
+| **Without** | | | | |
+| DeepSeek, as the app does it | 107/138, 78% | 24/30 (13) | 212, 9 | 7.1, 7.1 |
+| Haiku, plan, 320 px pictures | 101/138, 73% | 24/30 (6) | 216, 18 | 3.6, 2.1 |
+| Haiku, plan | 94/138, 68% | 21/30 (5) | 213, 8 | 3.4, 2.1 |
+| Haiku, no plan | 98/138, 71% | 20/30 (5) | 211, 6 | 2.8, 1.1 |
+| Haiku, plan, thinking first (older prompt) | 89/138, 64% | 24/30 (9) | 215, 9 | 12.1, 11.0 |
+| Haiku, the several passes | 98/138, 71% | 24/30 (10) | 187, 20 | 6.0, 6.0 |
+
+The bar was within 3 points of DeepSeek on cuts and no worse on the count. Only thinking with a recipe
+got there, and it takes 11 seconds. Putting the voiceover's sentences between the pictures they're said
+over didn't help (83% and 64%).
+
 ## The first test (2026-12-22)
 
 **With a written recipe it passes. Without one it finds enough cuts but gets the number of steps

@@ -1,33 +1,35 @@
 import { errorText, hearSound, logEvent, splitVideo, type Cue } from '@/data';
-import { newStep, placed, waiting, type Step, type StepLine } from '@/lib/steps';
+import { newStep, waiting, type Step, type StepLine } from '@/lib/steps';
 
-import { meant, settle, useDraft, type Clip } from './draft-store';
+import { meant, useDraft, type Clip } from './draft-store';
 import { readFrames, type SmallFrame } from './read-frames';
 import { readSound } from './read-sound';
 
 /**
- * Salt's first go at a new recipe: places the written steps in the video, or writes them, and
- * suggests ingredients. It goes by the pictures and by what's said, both worked out while you're
- * still writing the recipe, and shows one finished answer: after that only you change it.
+ * Salt fills in a new recipe: places the written steps in the video, or writes them, and suggests
+ * ingredients, going by the pictures and by what's said. Each step shows as soon as it's written,
+ * and from then on only you change it.
  */
 
-type Ahead = { uri: string; frames: Promise<SmallFrame[]>; voice: Promise<Cue[]> };
+type Read = { uri: string; frames: Promise<SmallFrame[]>; voice: Promise<Cue[]> };
 /** What's being read, or has been, of the video picked last. */
-let ahead: Ahead | null = null;
+let reading: Read | null = null;
 
-/** Starts reading a video's pictures and sound, unless that's been done. */
-export function prepare({ uri, duration }: Clip): Ahead | null {
+/** A video's pictures and what's said in it, read once however often it's asked. */
+function read({ uri, duration }: Clip): Read | null {
   if (!uri) return null;
-  if (ahead?.uri === uri) return ahead;
-  const mine: Ahead = {
+  if (reading?.uri === uri) return reading;
+  const onFrames = (seen: SmallFrame[]) =>
+    useDraft.setState((d) => (d.clip?.uri === uri ? { seen } : {}));
+  const mine: Read = {
     uri,
-    frames: readFrames(uri, duration),
+    frames: readFrames(uri, duration, onFrames),
     voice: voiceIn(uri, duration),
   };
-  ahead = mine;
+  reading = mine;
   // A failure isn't kept: asked again, it tries again.
   mine.frames.catch(() => {
-    if (ahead === mine) ahead = null;
+    if (reading === mine) reading = null;
   });
   return mine;
 }
@@ -55,94 +57,122 @@ const plain = ({ qty, unit, name, guess }: StepLine): StepLine => ({
   ...{ qty, unit, name },
   ...(guess && { guess }),
 });
-const pause = (ms: number) => new Promise<void>((next) => setTimeout(next, ms));
-/** Milliseconds between cuts dropping onto the strip. */
-const DROP = 130;
 /** How long the voiceover may keep you waiting after the pictures. */
 const LATE = 10_000;
 /** `late` once it has taken too long. */
 const inTime = <T>(answer: Promise<T>, late: T) =>
-  Promise.race([answer, pause(LATE).then(() => late)]);
+  Promise.race([answer, new Promise<T>((next) => setTimeout(() => next(late), LATE))]);
 
-/** `still`: the cuts come all at once (reduced motion). Never throws. */
-export async function splitForMe(still: boolean) {
+/** Never throws. Does nothing unless the draft is waiting for it. */
+export async function splitForMe() {
   const { clip, auto, steps, leftover, title } = useDraft.getState();
-  const written = waiting(steps);
   if (auto !== 'waiting' || !clip) return;
-  // A sample clip has no pictures to go by.
-  if (!clip.uri && !written.length && !leftover.length) return;
-  useDraft.setState({ auto: 'working' });
+  const written = waiting(steps);
+  useDraft.setState({ auto: 'working', phase: 'listening' });
+  const stop = new AbortController();
   const mine = () => {
     const d = useDraft.getState();
-    return d.clip === clip && d.auto === 'working';
+    const still = d.clip === clip && d.auto === 'working';
+    if (!still) stop.abort();
+    return still;
   };
   const began = Date.now();
-  const listed = leftover.length > 0 || written.some((w) => w.ingredients.length > 0);
-  try {
-    const read = prepare(clip);
-    const frames = read ? await read.frames : [];
-    const framesMs = Date.now() - began;
-    const cues = read ? await inTime(read.voice, []) : [];
-    const voiceMs = Date.now() - began;
-    const found = await splitVideo({
-      ...{ frames, cues, length: clip.duration, title, leftover: leftover.map(plain) },
-      written: written.map(({ text, ingredients }) => ({
-        ...{ text, ingredients: ingredients.map(plain) },
-      })),
-    });
-    // How long you'd wait after the recipe box, and where it goes.
-    if (read)
-      logEvent('info', 'split', cues.length ? 'pictures and voice' : 'pictures only', {
-        ...{ duration: clip.duration, framesMs, voiceMs, ms: Date.now() - began },
-        ...{ sentences: cues.length, steps: found.steps.length },
-      });
-    if (!mine()) return;
-    // You've begun splitting it yourself: yours stay.
-    if (placed(useDraft.getState().steps).length > 1) return useDraft.setState({ auto: 'done' });
+  const since = () => Date.now() - began;
+  /** The steps' ids, in the answer's order. */
+  const ids: string[] = [];
+  let ended = false;
+  let [framesMs, voiceMs, first] = [0, 0, 0];
 
-    const made = found.steps.map(({ start, sure, text, ingredients }, i): Step => {
-      const own = written[i] ?? newStep(null, { text });
-      const check = sure || start === 0 ? undefined : true;
-      const differs = found.differs.find((d) => d.step === i);
-      const says = differs && { line: differs.ingredient, qty: differs.qty, unit: differs.unit };
-      return { ...own, start, check, says, ingredients: ingredients.map(meant) };
-    });
-    const theirs = new Set(written.map((w) => w.id));
-    useDraft.setState((d) => {
-      const intro = made[0].start !== 0;
-      const about = found.description || found.title || d.description || d.title;
-      const opening = d.steps
-        .filter((s) => !theirs.has(s.id))
-        .map((s) => (s.text || s.touched ? s : { ...s, text: about }));
-      return {
-        intro,
-        title: d.title || found.title,
-        description: d.description || found.description,
-        leftover: found.leftover.map(meant),
-        // Without an intro, the first step takes the opening's place.
-        steps: intro ? opening : made.slice(0, 1),
-        dropping: intro ? made : made.slice(1),
-      };
-    });
-    while (mine() && useDraft.getState().dropping.length) {
-      useDraft.setState(({ steps: there, dropping: [next, ...rest] }) =>
-        still
-          ? { steps: [...there, next, ...rest], dropping: [] }
-          : { steps: [...there, next], dropping: rest },
-      );
-      if (!still) await pause(DROP);
-    }
-    if (!mine()) return;
+  /** Changes a step, unless you've been there. */
+  const fill = (index: number, patch: (step: Step) => Partial<Step>) =>
     useDraft.setState((d) => ({
-      ...settle(d),
-      auto: 'done',
-      made: { steps: !written.length, ingredients: !listed },
+      steps: d.steps.map((s) =>
+        s.id === ids[index] ? { ...s, pending: undefined, ...(s.touched ? {} : patch(s)) } : s,
+      ),
     }));
+
+  try {
+    const video = read(clip);
+    void video?.voice.then((cues) => {
+      if (!mine()) return;
+      const said = cues.slice(0, 6).map((c) => c.text);
+      useDraft.setState((d) => ({ said, phase: d.phase === 'listening' ? 'watching' : d.phase }));
+    });
+    const frames = video ? await video.frames : [];
+    framesMs = since();
+    const cues = video ? await inTime(video.voice, []) : [];
+    voiceMs = since();
+    if (!mine()) return;
+    useDraft.setState({ phase: 'watching' });
+
+    const ask = () =>
+      splitVideo(
+        {
+          ...{ frames, cues, length: clip.duration, title, leftover: leftover.map(plain) },
+          written: written.map(({ text, ingredients }) => ({
+            ...{ text, ingredients: ingredients.map(plain) },
+          })),
+        },
+        (line) => {
+          if (!mine()) return;
+          if (line.type === 'recipe')
+            useDraft.setState((d) => ({
+              title: d.title || line.title,
+              description: d.description || line.description,
+            }));
+          else if (line.type === 'step') {
+            first ||= since();
+            const { start, sure, text } = line;
+            const step: Step = {
+              ...(written[line.index] ?? newStep(null)),
+              ...{ start, text, check: sure || !start ? undefined : (true as const) },
+              ingredients: line.ingredients.map(meant),
+            };
+            ids.push(step.id);
+            useDraft.setState((d) => {
+              const others = d.steps.filter((s) => s.id !== step.id);
+              // The first says whether the video has an intro; without one, it takes its place.
+              if (line.index > 0) return { steps: [...others, step] };
+              const steps = start ? others : others.filter((s) => s.start !== 0);
+              return { intro: start > 0, phase: 'writing', steps: [...steps, step] };
+            });
+          } else if (line.type === 'differs') {
+            const { ingredient, qty, unit } = line;
+            fill(line.step, () => ({ says: { line: ingredient, qty, unit } }));
+          } else {
+            ended = line.type === 'done';
+            if (line.type === 'done') useDraft.setState({ leftover: line.leftover.map(meant) });
+          }
+        },
+        stop.signal,
+      );
+    // A dropped request: once more, as long as nothing of it has been shown.
+    await ask().catch((e: unknown) => {
+      if (ids.length || !mine()) throw e;
+      logEvent('info', 'split', `trying again: ${errorText(e)}`);
+      return ask();
+    });
+    if (!mine()) return;
+    if (!ended) throw new Error('The answer was cut short');
+    if (video)
+      logEvent('info', 'split', cues.length ? 'pictures and voice' : 'pictures only', {
+        ...{ duration: clip.duration, framesMs, voiceMs, first, ms: since() },
+        ...{ sentences: cues.length, steps: ids.length },
+      });
+    useDraft.setState({ auto: 'done' });
   } catch (e) {
-    logEvent('error', 'split', errorText(e));
-    if (mine()) useDraft.setState((d) => ({ ...settle(d), auto: 'failed' }));
+    logEvent('error', 'split', errorText(e), { framesMs, voiceMs, first, ms: since() });
+    if (!mine()) return;
+    // What came stays; the rest is yours to split.
+    useDraft.setState({ auto: 'failed' });
   } finally {
     // Used; a few megabytes for nothing otherwise.
-    if (ahead?.uri === clip.uri) ahead = null;
+    if (reading?.uri === clip.uri) reading = null;
   }
+}
+
+/** Salt tries again from the start, keeping what you wrote. */
+export function tryAgain() {
+  useDraft.setState({ auto: 'waiting' });
+  void splitForMe();
 }

@@ -7,7 +7,8 @@ import {
   SAMPLE_SUBSCRIBERS,
 } from './sample';
 import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
-import type { Split, Video } from '../../supabase/functions/_shared/split-video';
+import type { SplitLine, Video } from '../../supabase/functions/_shared/split-stream';
+import type { Written } from '../../supabase/functions/_shared/split-video';
 import { subscribersCsv } from '../../supabase/functions/_shared/subscribers';
 import { bridgeEnd, paidEmails } from '../../supabase/functions/_shared/substack';
 import type {
@@ -297,21 +298,67 @@ export async function readRecipe(
   await say({ type: 'done' });
 }
 
-/** Sample only: a stand-in for the server's split: what you wrote, evenly spread. */
-export async function splitVideo({ length, written, leftover }: Video): Promise<Split> {
-  await new Promise((next) => setTimeout(next, 1500));
-  const part = length / (written.length + 1);
-  return {
-    steps: written.map((w, i) => ({
-      ...{ ...w, start: part * (i + 1), sure: i !== 1 },
-      // What the pictures would add when no ingredients were written.
-      ingredients:
-        written.some((x) => x.ingredients.length) || leftover.length
-          ? w.ingredients
-          : [{ qty: 2, unit: 'tbsp', name: 'olive oil', guess: true as const }],
-    })),
-    ...{ leftover, title: '', description: '', differs: [] },
+const SAMPLE_SPLIT: Written[] = [
+  {
+    text: 'Chop half an onion finely and mix it with the mince and tomatoes.',
+    ingredients: [
+      { qty: 0.5, unit: '', name: 'onion', guess: true },
+      { qty: 200, unit: 'g', name: 'minced beef' },
+      { qty: 0.5, unit: 'can', name: 'tomatoes' },
+    ],
+  },
+  {
+    text: 'Add the garlic, sugar and Worcestershire sauce, and mix.',
+    ingredients: [
+      { qty: 1, unit: 'clove', name: 'garlic', guess: true },
+      { qty: 1, unit: 'tsp', name: 'sugar', guess: true },
+      { qty: 1, unit: 'tbsp', name: 'Worcestershire sauce' },
+    ],
+  },
+  {
+    text: 'Top with curry roux and butter, cover, and microwave for 12 minutes.',
+    ingredients: [
+      { qty: 2, unit: '', name: 'pieces curry roux' },
+      { qty: 10, unit: 'g', name: 'butter', guess: true },
+    ],
+  },
+  {
+    text: 'Mix well, spoon over rice and finish with an egg yolk.',
+    ingredients: [
+      { qty: null, unit: '', name: 'cooked rice' },
+      { qty: 1, unit: '', name: 'egg yolk' },
+    ],
+  },
+];
+
+/**
+ * Sample only: a stand-in for the server's split: what you wrote, or a curry, evenly spread and a
+ * line at a time.
+ */
+export async function splitVideo(
+  { length, title, written, leftover }: Video,
+  onLine: (line: SplitLine) => void,
+  signal: AbortSignal,
+): Promise<void> {
+  const say = async (line: SplitLine) => {
+    await new Promise((next) => setTimeout(next, 450));
+    if (signal.aborted) throw new Error('Stopped');
+    onLine(line);
   };
+  const steps = written.length ? written : SAMPLE_SPLIT;
+  const part = length / (steps.length + 1);
+  if (!title)
+    await say({
+      ...{ type: 'recipe', title: 'No-water keema curry' },
+      description: 'A rich microwave curry with no water added.',
+    });
+  for (const [index, step] of steps.entries())
+    await say({
+      ...{ type: 'step', index, text: step.text },
+      ...{ start: part * (index + 1), sure: index !== 1 },
+      ingredients: leftover.length && !written.length ? [] : step.ingredients,
+    });
+  await say({ type: 'done', leftover });
 }
 
 /** Sample only: nothing is said. */

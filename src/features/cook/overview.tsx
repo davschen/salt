@@ -1,15 +1,4 @@
-import { VideoView } from 'expo-video';
-import {
-  Check,
-  ChevronDown,
-  ChevronRight,
-  ChevronUp,
-  Minus,
-  Plus,
-  Volume2,
-  VolumeX,
-  X,
-} from 'lucide-react-native';
+import { Check, ChevronDown, ChevronRight, ChevronUp, Minus, Plus, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,9 +8,9 @@ import type { Chapter as Part } from '@/lib/chapters';
 import type { Cooking } from '@/lib/cooks';
 import { dayAndTime, needsSchedule } from '@/lib/cook-plan';
 import { amount } from '@/lib/ingredients';
+import { RecipeHero } from '@/lib/recipe-hero';
 import type { Schedule } from '@/lib/schedule';
 import { duration, totalTime } from '@/lib/timing';
-import { useClip } from '@/lib/use-clip';
 import {
   Button,
   ConfirmButton,
@@ -30,7 +19,8 @@ import {
   Icon,
   IconButton,
   NativeIconButton,
-  SampleMedia,
+  StepPicture,
+  StepRow,
   Text,
   Thumb,
 } from '@/ui';
@@ -203,24 +193,29 @@ export function Overview({
               accessibilityState={{ selected: i === current }}
               onPress={() => onStep(i)}
               className={`flex-row items-center gap-3 px-5 py-2.5 ${i === current ? 'bg-secondary' : ''}`}>
-              <View className="h-20 w-16 overflow-hidden rounded-sm bg-secondary">
-                <Thumb
-                  poster={stills?.[step.index]}
-                  // The same address but for its token: each step's own place in the video.
-                  cacheKey={`still-${recipe.id}-${step.start}`}
-                  hue={recipe.media.hue + i * 24 - 40}
-                />
-              </View>
-              <View className="flex-1 gap-0.5">
-                <Text variant="label" tone={i === current ? 'text' : 'muted'}>
-                  {at ? `${step.name} · ${at}` : step.name}
-                </Text>
+              <StepRow
+                picture={
+                  <StepPicture>
+                    <Thumb
+                      poster={stills?.[step.index]}
+                      // The same address but for its token: each step's own place in the video.
+                      cacheKey={`still-${recipe.id}-${step.start}`}
+                      hue={recipe.media.hue + i * 24 - 40}
+                    />
+                  </StepPicture>
+                }
+                name={at ? `${step.name} · ${at}` : step.name}
+                nameTone={i === current ? 'text' : 'muted'}
+                end={
+                  <>
+                    {timer ? <TimerPill timer={timer} now={now} /> : null}
+                    {done ? <Icon icon={Check} size={20} /> : null}
+                  </>
+                }>
                 <Text numberOfLines={2} tone={done && i !== current ? 'muted' : 'text'}>
                   {text}
                 </Text>
-              </View>
-              {timer ? <TimerPill timer={timer} now={now} /> : null}
-              {done ? <Icon icon={Check} size={20} /> : null}
+              </StepRow>
             </Pressable>
           );
         })}
@@ -272,46 +267,13 @@ export function Overview({
 /** "step 3" in a sentence; a recipe that's all intro has one step without a number. */
 const stepName = (step: Part) => (step.name === 'Intro' ? 'the step' : step.name.toLowerCase());
 
-/** The intro on a loop, silent until you tap it; a still when the video has no intro. */
+/** The intro on a loop; a still when the video has no intro. */
 function Hero({ recipe, introEnd }: { recipe: Recipe; introEnd: number }) {
-  const intro = recipe.intro && introEnd > 0;
-  const [muted, setMuted] = useState(true);
-  const clip = useClip(intro ? recipe.media : null, {
-    autoplay: true,
-    range: [0, introEnd || 1],
-    muted,
-  });
-  if (!intro)
-    return (
-      <View className="aspect-square w-full overflow-hidden bg-secondary">
-        <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
-      </View>
-    );
+  if (recipe.intro && introEnd > 0)
+    return <RecipeHero clip={recipe.media} until={introEnd} what="the intro" />;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={muted ? 'Play the intro with sound' : 'Mute the intro'}
-      onPress={() => {
-        haptic('select');
-        setMuted(!muted);
-      }}>
-      <View className="aspect-square w-full overflow-hidden bg-secondary">
-        {clip.player ? (
-          <VideoView
-            // No Live Text button over a paused frame (iOS).
-            allowsVideoFrameAnalysis={false}
-            player={clip.player}
-            style={{ flex: 1 }}
-            contentFit="cover"
-            nativeControls={false}
-          />
-        ) : (
-          <SampleMedia hue={recipe.media.hue} />
-        )}
-        <View className="absolute right-3 bottom-3 h-7.5 w-7.5 items-center justify-center rounded-full bg-scrim/40">
-          <Icon icon={muted ? VolumeX : Volume2} size={16} />
-        </View>
-      </View>
-    </Pressable>
+    <View className="aspect-square w-full overflow-hidden bg-secondary">
+      <Thumb poster={recipe.media.poster} hue={recipe.media.hue} />
+    </View>
   );
 }

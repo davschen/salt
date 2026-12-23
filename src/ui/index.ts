@@ -22,6 +22,7 @@ export { Skeleton, SkeletonGrid } from './primitives/skeleton';
 export { useTileWidth } from './primitives/grid';
 export { HeartBurst } from './primitives/heart-burst';
 export { ProgressBar } from './primitives/progress-bar';
+export { StepPicture, StepRow } from './primitives/step-row';
 export { Thumb } from './primitives/thumb';
 export { Menu, type MenuItem, type MenuProps } from './primitives/menu';
 export { MediaTile, type MediaTileProps } from './primitives/media-tile';
