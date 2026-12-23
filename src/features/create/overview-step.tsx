@@ -131,7 +131,7 @@ export function OverviewStep({
                 className="flex-row items-center gap-1">
                 <Icon icon={Clock} size={12} tone="subtle" />
                 {/* As big as the step's name, but lighter. */}
-                <Text variant="label" tone="subtle" className="font-body">
+                <Text variant="label-regular" tone="subtle">
                   {`${seconds} sec`}
                 </Text>
               </View>

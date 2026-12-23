@@ -112,6 +112,7 @@ React Native's letterSpacing is in points, so tracking is stored per style in po
 | body | Inter | 16 / 22 | 400 | -0.48 | as written |
 | body-strong | Inter | 16 / 22 | 500 | -0.48 | as written |
 | label | Inter | 14 / 18 | 600 | -0.28 | as written |
+| label-regular | Inter | 14 / 18 | 400 | -0.28 | as written: beside a label, as big but lighter (a step's seconds) |
 | caption | Inter | 13 / 17 | 400 | -0.13 | as written |
 | badge | Inter | 12 / 16 | 600 | -0.24 | as written |
 | button | Inter | per control size (body or label) | 500 | same as body / label | as written |
