@@ -70,9 +70,26 @@ def commons():
                 break
     print("commons titles", len(titles), flush=True)
     rows, titles = [], sorted(titles)
+    # First the lengths alone (cheap), then the details of the ones that fit.
+    right = []
     for i in range(0, len(titles), 40):
-        d = q(action="query", titles="|".join(titles[i:i + 40]), prop="videoinfo",
-              viprop="url|size|mediatype|extmetadata|derivatives")
+        try:
+            d = q(action="query", titles="|".join(titles[i:i + 40]), prop="imageinfo", iiprop="size|mediatype")
+        except RuntimeError as e:
+            print(str(e)[:150], flush=True)
+            continue
+        for p in d["query"]["pages"].values():
+            v = (p.get("imageinfo") or [{}])[0]
+            if v.get("mediatype") == "VIDEO" and MIN <= (v.get("duration") or 0) <= MAX and (v.get("height") or 0) >= 360:
+                right.append(p["title"])
+    print("right length", len(right), flush=True)
+    for i in range(0, len(right), 8):
+        try:
+            d = q(action="query", titles="|".join(right[i:i + 8]), prop="videoinfo",
+                  viprop="url|size|mediatype|extmetadata|derivatives", viextmetadatafilter="LicenseShortName|Artist|ImageDescription")
+        except RuntimeError as e:
+            print(str(e)[:150], flush=True)
+            continue
         for p in d["query"]["pages"].values():
             v = (p.get("videoinfo") or [{}])[0]
             if v.get("mediatype") != "VIDEO" or not MIN <= (v.get("duration") or 0) <= MAX:
@@ -127,7 +144,7 @@ def dvids():
 
 
 rows = []
-for name, find in (("commons", commons), ("dvids", dvids)):
+for name, find in (("commons", commons),):
     try:
         got = find()
         print(name, len(got), "of the right length", flush=True)
