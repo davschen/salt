@@ -44,6 +44,7 @@ import {
   haptic,
   Icon,
   IconButton,
+  IngredientLine,
   NativeIconButton,
   PlayBadge,
   SampleMedia,
@@ -521,12 +522,7 @@ export function Steps({
                     {chapter.ingredients.map((ing, j) => (
                       <View key={`${ing.name}-${j}`}>
                         {j > 0 ? <Divider strength="subtle" /> : null}
-                        <View className="flex-row gap-3 py-2">
-                          <Text tone="muted" className="w-22">
-                            {amount(ing, factor)}
-                          </Text>
-                          <Text className="flex-1">{ing.name}</Text>
-                        </View>
+                        <IngredientLine name={ing.name} amount={amount(ing, factor)} />
                       </View>
                     ))}
                   </View>

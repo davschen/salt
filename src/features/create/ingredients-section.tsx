@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import type { Chapter } from '@/lib/chapters';
 import { amount } from '@/lib/ingredients';
 import type { StepLine } from '@/lib/steps';
-import { Button, Divider, haptic, Icon, Text } from '@/ui';
+import { Button, Divider, haptic, Icon, IngredientLine, Text } from '@/ui';
 
 import { useDraft } from './draft-store';
 import { Chips } from './ingredient-row';
@@ -85,7 +85,7 @@ export function IngredientsSection({
             const steps = `${row.at.length > 1 ? 'Steps' : 'Step'} ${row.at
               .map((p) => p.name.replace('Step ', ''))
               .join(', ')}`;
-            const much = `${row.guess ? 'About ' : ''}${amount(row)}`;
+            const much = row.qty === null ? '' : `${row.guess ? 'About ' : ''}${amount(row)}`;
             return (
               <Pressable
                 key={`${row.name}-${row.unit}`}
@@ -95,15 +95,12 @@ export function IngredientsSection({
                 onPress={() => onStep(row.at[0].key)}
                 className="px-5">
                 <Divider strength="subtle" />
-                <View className="min-h-11 flex-row items-center gap-3 py-2">
-                  <Text tone={row.guess ? 'subtle' : 'muted'} className="w-24">
-                    {much}
-                  </Text>
-                  <Text className="flex-1">{row.name}</Text>
-                  <Text variant="caption" tone="subtle">
-                    {steps}
-                  </Text>
-                </View>
+                <IngredientLine
+                  name={row.name}
+                  note={steps}
+                  amount={much || 'As needed'}
+                  quiet={row.guess || !much}
+                />
               </Pressable>
             );
           })

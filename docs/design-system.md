@@ -321,6 +321,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | IconButton | 2026-12-11, in `src/ui` | Top bar, tab bar, controls on video (plain, secondary, glass) |
 | Divider | 2026-12-11, in `src/ui` | Every screen (full width; inset only inside an option group) |
 | NativeIconButton | 2026-12-19, in `src/ui`: the system's round icon button on iOS (Liquid Glass on 26, bordered before; `dark` on video), our secondary IconButton elsewhere | Cook mode Close and Full recipe |
+| IngredientLine | 2026-12-23, in `src/ui` | An ingredient in a list: name in sentence case, amount on the right in `label` (owner, 2026-12-23): cook mode, new recipe |
 | StepRow, StepPicture | 2026-12-23, in `src/ui` | A step in a recipe's overview (picture, name, words): cook mode's overview, new recipe |
 | Swap | 2026-12-19, in `src/ui`: swaps content when a value changes (blur, fade, 24 slide; from the right when it goes up); dark blur, for on-video screens | Cook mode step, player step line |
 | Paywall | 2026-12-20, in `src/ui`: over a paid video at the end of its free 10-second preview: heavy blur and dim as it stops, then "Subscribe for more" (title), "The full video is only available for paid subscribers of <creator>." (muted, 8 under), Subscribe · $price/month (24 under) | Player, Home card |
