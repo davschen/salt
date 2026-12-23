@@ -3,7 +3,7 @@
 @AGENTS.md
 
 **Read `AGENTS.md` first.** It holds every shared rule: the owner, the stack, commands, how a
-change ships, DeepSeek and Muse routing, design process, design system, backend and progress
+change ships, DeepSeek and Duet routing, design process, design system, backend and progress
 tracking. Then `docs/handoff.md` for where things stand. This file adds only what is specific to
 Claude's app (artifacts and connectors), which other agents don't have.
 
@@ -11,7 +11,7 @@ The owner works from their phone in the Claude app and wants to stay there.
 
 ## Routing in one line
 For each task, decide yourself whether it's easy (send to DeepSeek), hard (do it yourself) or
-browser-only (a Muse task), tell the owner in one line which you picked, and act. Details in
+browser-only (a Duet task), tell the owner in one line which you picked, and act. Details in
 `AGENTS.md`.
 
 ## Artifacts (live pages the owner opens on their phone)

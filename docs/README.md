@@ -18,7 +18,7 @@ which GitHub renders and agents can read as text.
 | [design-system.md](design-system.md) | Every visual rule, tokens and the component registry |
 | [diagrams/sitemap.md](diagrams/sitemap.md) | Map of every screen and how they connect |
 | [diagrams/frontend-architecture.md](diagrams/frontend-architecture.md) | Planned app structure: screens, components, data layer, device features |
-| [diagrams/contribution-workflow.md](diagrams/contribution-workflow.md) | How tasks are routed between the owner, Claude, DeepSeek and Muse |
+| [diagrams/contribution-workflow.md](diagrams/contribution-workflow.md) | How tasks are routed between the owner, Claude, DeepSeek and Claude Duet |
 | [diagrams/backend-infrastructure.md](diagrams/backend-infrastructure.md) | Planned backend: Expo app, Supabase, Mux, Stripe |
 | [stripe-plan.md](stripe-plan.md) | How payments and payouts work with Stripe Connect |
 | [legal/terms.md](legal/terms.md), [legal/privacy.md](legal/privacy.md) | Draft Terms of Service and Privacy Policy (placeholders in [BRACKETS]) |

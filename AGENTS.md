@@ -228,11 +228,11 @@ or a task DeepSeek already failed once.
    minutes as `DeepSeek: <title>` (or `DeepSeek: FAILED`; read `.oc/log.txt` on the branch).
 4. Review the diff, fix small mistakes, bring the result into your branch, run `npm run check`.
 
-## Browser-only work (Muse)
+## Browser-only work (Claude Duet)
 
 Tasks that need a website rather than code (store consoles, dashboards, account settings) go to
-the owner's browser agent, Muse. Give the owner a ready-to-paste instruction in a code block,
-labelled "Muse task", saying exactly what to do and what to report back. For keys, passwords or
+the owner's browser agent, Claude Duet. Give the owner a ready-to-paste instruction in a code block,
+labelled "Duet task", saying exactly what to do and what to report back. For keys, passwords or
 payments, remind the owner they can do it themselves and never ask for the values.
 
 ## Design process
