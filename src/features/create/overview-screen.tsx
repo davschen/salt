@@ -139,6 +139,7 @@ function Overview({ edit }: { edit?: string }) {
   const still = useReducedMotion();
   const previewing = usePreview((p) => p.open);
   const settled = usePreview((p) => p.settled);
+  const held = useNowPlaying((p) => p.holding);
   const keys = useKeys();
   const [barHeight, setBarHeight] = useState(0);
   /** Where the page is while the preview covers it. */
@@ -252,6 +253,7 @@ function Overview({ edit }: { edit?: string }) {
   const close = useCloseDraft({
     glass: !past && asked,
     back: previewing,
+    hidden: held,
     instead: edit ? closePosted : undefined,
   });
   if (!clip)

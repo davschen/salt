@@ -3,6 +3,7 @@ import type { VideoPlayer } from 'expo-video';
 
 import { useClip } from './use-clip';
 
+jest.mock('./fresh-links', () => ({ useFreshLinks: jest.fn() }));
 jest.mock('expo', () => ({ useEventListener: jest.fn() }));
 
 const cardPlayer = () =>

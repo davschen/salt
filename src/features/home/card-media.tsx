@@ -3,6 +3,7 @@ import { useVideoPlayer, type VideoPlayer } from 'expo-video';
 import { useEffect, useState, type RefObject } from 'react';
 
 import type { Media } from '@/data';
+import { useFreshLinks } from '@/lib/fresh-links';
 import { Paywall, Thumb, Video } from '@/ui';
 
 /** A locked recipe: where the free preview ends, who to subscribe to and how. */
@@ -71,6 +72,7 @@ function Looping({
     if (active && !walled) player.play();
     else player.pause();
   }, [active, walled, player]);
+  useFreshLinks(player, uri, active && !walled);
   useEventListener(player, 'timeUpdate', (e) => {
     if (paid && !walled && e.currentTime >= paid.at - 0.3) {
       player.pause();
