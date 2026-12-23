@@ -31,6 +31,8 @@ export type Differs = { step: number; ingredient: number; qty: number; unit: str
 
 export const MAX_FRAMES = 480;
 const MAX_STEPS = 30;
+/** Seconds: a step this short is joined to its neighbour when it's part of the same stage. */
+const SHORT = 4;
 
 const SYSTEM = `You split a recipe video into the steps of the recipe, for a cooking app where each step plays on a loop.
 
@@ -170,10 +172,11 @@ export async function splitVideo(video: Video, ask: Ask): Promise<Split> {
     ...(guess ? ['"ingredients": [{"qty": number or null, "unit": string, "name": string}]'] : []),
     ...(spare.length ? ['"uses": [numbers of the listed ingredients that first go in here]'] : []),
   ].join(', ');
+  const most = Math.round(5 + length / 30);
   const task = [
     written.length
       ? `The creator wrote these steps. Find where each one starts. Answer with exactly ${written.length}, in the same order.\n${numbered(written.map((w) => w.text))}`
-      : `There is no written recipe. Work out the steps yourself. Most videos under a minute have 3 to 6. Don't make a step of every shot.\n${STEP_WORDS}`,
+      : `There is no written recipe. Work out the steps yourself. First think of how the cook would sum the video up: the few stages of the recipe. This one has at most ${most}, probably fewer. Everything done within a stage belongs to that one step, however many shots or ingredients it takes; never make a step of every shot.\n${STEP_WORDS}`,
     ...(guess ? [INGREDIENTS] : []),
     ...(spare.length
       ? [
@@ -258,10 +261,8 @@ async function review(
   ask: (parts: Part[]) => Promise<string>,
 ): Promise<SplitStep[]> {
   if (steps.length < 2) return steps;
-  const list = steps.map((s, i) => {
-    const lasts = Math.round((steps[i + 1]?.start ?? length) - s.start);
-    return `at ${s.start}, for ${lasts} s: ${s.text}`;
-  });
+  const lasts = (i: number) => (steps[i + 1]?.start ?? length) - steps[i].start;
+  const list = steps.map((s, i) => `at ${s.start}, for ${Math.round(lasts(i))} s: ${s.text}`);
   const said = parse(
     await ask([
       `Someone split a ${length.toFixed(0)}-second video into these steps, usually too many.\n${numbered(list)}
@@ -281,14 +282,20 @@ Answer with JSON only: {"each": [{"step": number, "is": "new" or "same" or "none
   );
   const each = rows(said.each);
   if (each.length !== steps.length) return steps;
+  // It joins too much when left to itself: a stage that takes a while stays a step.
+  let spent = 0;
   const out: { of: SplitStep[]; text: string }[] = [];
   steps.forEach((step, i) => {
     const { is, text } = each[i];
     if (is === 'none') {
       // Only an opening can be left out; anywhere else it's part of what came before.
       out.at(-1)?.of.push(step);
-    } else if (is === 'same' && out.length) out.at(-1)!.of.push(step);
-    else out.push({ of: [step], text: line(text) });
+    } else if (is === 'same' && out.length && (lasts(i) <= SHORT || spent <= SHORT)) {
+      out.at(-1)!.of.push(step);
+      spent += lasts(i);
+      return;
+    } else out.push({ of: [step], text: line(text) });
+    spent = lasts(i);
   });
   return out.length ? out.map((g) => join(g.of, g.of.length > 1 ? g.text : '')) : steps;
 }
