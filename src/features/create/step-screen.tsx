@@ -1,13 +1,14 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MIN_CHAPTER, timecode } from '@/lib/chapters';
 import { chaptersOf } from '@/lib/steps';
 import { useClip } from '@/lib/use-clip';
-import { Button, ChapterBar, OnVideo, PlayBadge, Text, toast, Video } from '@/ui';
+import { Button, ChapterBar, haptic, OnVideo, PlayBadge, Text, toast, Video } from '@/ui';
 
+import { CLOSE, cutNear } from './cut-near';
 import { CutStrip } from './cut-strip';
 import { useDraft } from './draft-store';
 import { splitStep } from './rework';
@@ -36,6 +37,9 @@ export function StepScreen() {
   /** Where it plays from, once the bar is let go. */
   const [from, setFrom] = useState<number | null>(split ? bar : null);
   const [held, setHeld] = useState(false);
+  /** Looking for the exact cut near where the bar was let go; `settled` is the last one found. */
+  const looking = useRef<Promise<number | null>>(undefined);
+  const settled = useRef<number>(undefined);
   const start = part?.start ?? 0;
   const clip = useClip(video, {
     autoplay: true,
@@ -45,8 +49,36 @@ export function StepScreen() {
   if (!video || !part) return null;
 
   const watch = () => {
+    looking.current = undefined;
+    settled.current = undefined;
     setDoing('watching');
     setFrom(null);
+  };
+  const range = () => {
+    const first = doing === 'splitting' ? part.start : before.start;
+    return [first + MIN_CHAPTER, part.end - MIN_CHAPTER];
+  };
+  /** Lets go of the bar: it plays from there, and settles on the cut if there's one close by. */
+  const drop = (at: number) => {
+    setFrom(at);
+    setHeld(false);
+    clip.play();
+    looking.current = undefined;
+    // Moved off the cut it had settled on: then that's where you want it.
+    if (!video.uri || Math.abs((settled.current ?? -CLOSE * 2) - at) <= CLOSE) return;
+    const [least, most] = range();
+    const search = cutNear(video.uri, at, video.duration).then((cut) =>
+      cut === null || cut < least || cut > most ? null : cut,
+    );
+    looking.current = search;
+    void search.then((cut) => {
+      // Picked up again, or gone, meanwhile.
+      if (cut === null || looking.current !== search) return;
+      settled.current = cut;
+      setBar(cut);
+      setFrom(cut);
+      if (cut !== at) haptic('select');
+    });
   };
   const done = () => {
     if (doing === 'splitting') {
@@ -55,6 +87,13 @@ export function StepScreen() {
       return toast('Split in two', { label: 'Undo', onPress: undo });
     }
     move(part.key, bar);
+    // Said Done before it settled: it still does.
+    const search = looking.current;
+    looking.current = undefined;
+    void search?.then((cut) => {
+      const now = useDraft.getState().steps.find((s) => s.id === part.key);
+      if (cut !== null && now?.start === bar) move(part.key, cut);
+    });
     watch();
     toast(`${part.name} now starts at ${timecode(bar)}`);
   };
@@ -150,10 +189,11 @@ export function StepScreen() {
                 from={doing === 'splitting' ? part.start : before.start}
                 to={part.end}
                 at={bar}
-                least={(doing === 'splitting' ? part.start : before.start) + MIN_CHAPTER}
-                most={part.end - MIN_CHAPTER}
+                least={range()[0]}
+                most={range()[1]}
                 names={doing === 'splitting' ? [part.name, next] : [before.name, part.name]}
                 onGrab={() => {
+                  looking.current = undefined;
                   setHeld(true);
                   clip.pause();
                 }}
@@ -161,11 +201,7 @@ export function StepScreen() {
                   setBar(t);
                   clip.seek(t);
                 }}
-                onDrop={() => {
-                  setFrom(bar);
-                  setHeld(false);
-                  clip.play();
-                }}
+                onDrop={drop}
               />
               <View className="flex-row gap-2 px-5">
                 <Button

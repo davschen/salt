@@ -40,7 +40,8 @@ export function CutStrip({
   names: [string, string];
   onGrab: () => void;
   onMove: (time: number) => void;
-  onDrop: () => void;
+  /** Where it was let go. */
+  onDrop: (time: number) => void;
 }) {
   const { width: screen } = useWindowDimensions();
   const width = screen - 40;
@@ -50,7 +51,8 @@ export function CutStrip({
   /** Where the bar was when it was picked up. */
   const [held, setHeld] = useState<number | null>(null);
   const x = ((at - from) / (to - from)) * width;
-  const move = (t: number) => onMove(Math.max(least, Math.min(most, t)));
+  const within = (t: number) => Math.max(least, Math.min(most, t));
+  const move = (t: number) => onMove(within(t));
 
   // Anywhere on the strip takes the bar along; it's a small thing to hit.
   const pan = Gesture.Pan()
@@ -65,7 +67,7 @@ export function CutStrip({
       if (held !== null) move(held + (e.translationX / width) * (to - from));
     })
     .onFinalize(() => {
-      if (held !== null) onDrop();
+      if (held !== null) onDrop(at);
       setHeld(null);
     });
 
@@ -114,8 +116,9 @@ export function CutStrip({
           accessibilityValue={{ text: timecode(at) }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={(e) => {
-            move(at + (e.nativeEvent.actionName === 'increment' ? NUDGE : -NUDGE));
-            onDrop();
+            const to = at + (e.nativeEvent.actionName === 'increment' ? NUDGE : -NUDGE);
+            move(to);
+            onDrop(within(to));
           }}
           className="absolute top-5 bottom-0 w-11 items-center justify-center"
           style={{ left: x - 22 }}>

@@ -23,6 +23,7 @@ import type { SplitLine } from '../../../supabase/functions/_shared/split-stream
 import { CameraRollScreen } from './camera-roll-screen';
 import { useDraft } from './draft-store';
 import { OverviewScreen } from './overview-screen';
+import * as cutting from './cut-near';
 import * as reading from './read-frames';
 import * as sound from './read-sound';
 import { StepScreen } from './step-screen';
@@ -695,6 +696,33 @@ describe('Fixing a step', () => {
     await press('Done');
     expect(useDraft.getState().steps[1].start).toBeGreaterThan(20);
     expect(screen.getByText(/^Step 2 now starts at/)).toBeOnTheScreen();
+  });
+
+  it('settles on a cut near where you let go, unless you move it off again', async () => {
+    const near = jest.spyOn(cutting, 'cutNear').mockResolvedValue(20.62);
+    await open({ clip: video });
+    await press('Watch Step 1');
+    await press('Adjust when step starts');
+    await nudge('Where Step 1 starts');
+    expect(near).toHaveBeenCalledWith(video.uri, 20.5, 120);
+    // Half a second off the cut: yours.
+    await nudge('Where Step 1 starts');
+    expect(near).toHaveBeenCalledTimes(1);
+    await press('Done');
+    expect(useDraft.getState().steps[1].start).toBeCloseTo(21.12);
+  });
+
+  it('still settles when you say Done first', async () => {
+    let found = (_: number) => {};
+    jest.spyOn(cutting, 'cutNear').mockReturnValue(new Promise((say) => (found = say)));
+    await open({ clip: video });
+    await press('Watch Step 1');
+    await press('Adjust when step starts');
+    await nudge('Where Step 1 starts');
+    await press('Done');
+    expect(useDraft.getState().steps[1].start).toBe(20.5);
+    await act(async () => found(20.62));
+    expect(useDraft.getState().steps[1].start).toBe(20.62);
   });
 
   it('splits a step where the bar is, and can undo', async () => {
