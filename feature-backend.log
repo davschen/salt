@@ -6,9 +6,6 @@
       at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
       at node_modules/react/cjs/react.development.js:923:21
 
-PASS supabase/functions/_shared/notify.test.ts
-PASS src/features/create/draft-upload.test.ts
-PASS src/data/tighten.test.ts
 PASS src/features/profile/edit-profile-sheet.test.tsx
   ● Console
 
@@ -32,6 +29,9 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
+PASS supabase/functions/_shared/notify.test.ts
+PASS src/data/tighten.test.ts
+PASS src/features/create/draft-upload.test.ts
 PASS src/lib/cooks.test.ts
 PASS src/data/rework.test.ts
 PASS src/data/timing-read.test.ts
@@ -94,14 +94,14 @@ PASS src/ui/primitives/paywall.test.tsx
       at TimingAnimation._onUpdate [as onUpdate] (node_modules/react-native/Libraries/Animated/animations/TimingAnimation.js:167:10)
       at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
 
-PASS src/features/create/upload-status.test.tsx
 PASS src/ui/primitives/button.test.tsx
+PASS src/features/create/upload-status.test.tsx
 PASS src/lib/edits.test.ts
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
     console.log
-      [salt:info] [exact] moved 2 of 5 {"ms":0}
+      [salt:info] [exact] moved 2 of 5 {"ms":1}
 
       at log (src/data/log.ts:19:11)
 
@@ -159,14 +159,14 @@ PASS src/features/recipe/zoom-close.test.tsx
 PASS src/lib/pricing.test.ts
 PASS src/ui/scrub.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
-PASS supabase/functions/_shared/pricing.test.ts
 PASS src/data/linked.test.ts
+PASS supabase/functions/_shared/pricing.test.ts
 PASS src/ui/haptics.test.ts
-PASS src/data/ready.test.ts
 PASS src/lib/more.test.ts
+PASS src/data/ready.test.ts
 PASS src/data/preview.test.ts
-PASS src/data/trail.test.ts
 PASS src/features/create/use-video-library.test.ts
+PASS src/data/trail.test.ts
 PASS src/data/payout-needs.test.ts
 PASS src/features/create/use-cuts.test.ts
 PASS src/features/recipe/step-words.test.ts
@@ -177,7 +177,7 @@ PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
 PASS src/lib/preview.test.ts
 PASS src/ui/primitives/avatar.test.ts
-PASS src/data/pending.test.ts (5.21 s)
+PASS src/data/pending.test.ts (5.229 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.21 s)
 Test Suites: 78 passed, 78 total
 Tests:       756 passed, 756 total
 Snapshots:   0 total
-Time:        43.766 s
+Time:        56.823 s
 Ran all test suites.
