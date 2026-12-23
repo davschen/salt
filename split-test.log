@@ -13,12 +13,12 @@ PASS src/features/create/read-frames.test.ts
   ● Console
 
     console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":30,"quickMs":3,"encodeMs":1,"ms":3,"kilobytes":0}
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":30,"quickMs":1,"encodeMs":0,"ms":1,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"quickMs":2,"encodeMs":3,"ms":4,"kilobytes":0}
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"quickMs":1,"encodeMs":1,"ms":1,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
@@ -73,7 +73,7 @@ PASS src/lib/time.test.ts
 PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/preview.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
-PASS src/data/pending.test.ts (5.256 s)
+PASS src/data/pending.test.ts (5.161 s)
   ● Console
 
     console.log
@@ -147,7 +147,7 @@ FAIL src/data/split-video.test.ts
     The amounts the creator wrote. If they plainly say a different one in the voiceover (not rounding, or another unit for the same), say so in a \"differs\" line.
     1. 300 g flour·
     The lines of your answer, in this order:
-    1. {\"type\":\"voice\", \"text\": what the voiceover does, in a few words, \"instructs\": true if it tells the viewer how to make this very dish, false if it's a story, general tips, praise, about something else, or nonsense}
+    1. {\"type\":\"voice\", \"text\": what the voiceover does, in a few words, \"kind\": \"recipe\" if any of it tells the viewer how to make this very dish, \"other\" if all of it is a story, general tips, praise, about something else, or nonsense}
     2. {\"type\":\"recipe\",\"title\": the dish in a few words, \"description\": the dish in one short sentence, as its cook would introduce it}
     3. One line for each step, in order: {\"type\":\"step\",\"step\": its number, \"start\": seconds, \"line\": number of the voiceover line that gives its instruction, or null if none does, \"sure\": false if you had to guess where it starts, else true}
     4. Only if there are any, last: {\"type\":\"differs\",\"number\": number of the amount, \"qty\": number, \"unit\": string}"
@@ -196,5 +196,5 @@ FAIL src/data/tighten.test.ts
 Test Suites: 2 failed, 62 passed, 64 total
 Tests:       2 failed, 681 passed, 683 total
 Snapshots:   0 total
-Time:        48.552 s
+Time:        32.196 s
 Ran all test suites.
