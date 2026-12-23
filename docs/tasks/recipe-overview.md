@@ -8,12 +8,16 @@ at a time, in order. Delete this file when every task is done.
 creator checks it, edits anything, and publishes from there. Two screens instead of four. Splitting
 and playback become tools they open only to fix something.
 
-## 1. Prove the sound works on a phone
+## 1. Make the split faster
 
-- The owner's last try failed: `client_logs` id 48, area `split`, 2026-12-23 05:40 UTC, "Failed to
-  send a request to the Edge Function". Find out why, and fix it.
-- Confirm in the logs that AssemblyAI reads our `.aac` files and what the whole wait is, from picking
-  a video to a finished split. Everything below depends on this.
+- **The sound works on a real iPhone** (`client_logs` ids 51 and 55, 2026-12-23 05:58 UTC): a 79-second
+  video was heard in 1.4 seconds, and split into 7 steps in 19.2 seconds in all. Reading frames took
+  about 6 of those, and the AI calls 15.7.
+- So the AI calls are the wait. Find what can run at once, start before the frames are all in, or be
+  one call instead of several (see Task 7). Aim for under 10 seconds for a video this long, without
+  scoring worse on the test videos.
+- One earlier try, on the version before, failed: id 48, "Failed to send a request to the Edge
+  Function". Make sure a dropped request is tried again once before the creator sees an error.
 
 ## 2. Close a gap in paid recipes
 
@@ -73,7 +77,8 @@ and playback become tools they open only to fix something.
 - Can run any time; it doesn't hold up the tasks above.
 - On the same videos, compare DeepSeek and Claude Haiku (`claude-haiku-5-5`), each two ways: one call
   with the pictures and the transcript together, and the passes the app makes now.
-- Report cuts within 2 seconds, step count, right and wrong ingredients, seconds and cost per video.
+- Report cuts within 2 seconds, step count, right and wrong ingredients, cost and seconds per video.
+  Seconds matter most after the cuts: the AI calls are most of the wait today.
 - The key is `ANTHROPIC_API_KEY`: a GitHub secret for the test, and a Supabase function secret for the
   app. Anthropic's request format differs, so read its current docs. Only `_shared/ai.ts` changes.
 - **Don't switch the app over.** Show the owner the results and let them choose.

@@ -12,7 +12,7 @@ Last updated: 2026-12-22 (Claude).
 paste, chapters and details screens. Do the tasks in order; Task 7 (scoring Haiku) can run any time.
 
 **Just built (2026-12-22): Salt splits a new recipe's video.** Tasks 1 to 7 of the owner's brief are
-done; Task 8 (hear the sound before the upload, `docs/tasks/split-video.md`) is built and waits for a try on a real phone; the owner is reviewing on their phone. See the session log and `docs/split-video-results.md`.
+done; Task 8 (hear the sound before the upload, `docs/tasks/split-video.md`) is built and worked on the owner's iPhone (19 seconds for a 79-second video); the owner is reviewing on their phone. See the session log and `docs/split-video-results.md`.
 
 **Branches. If you cloned `main`, check out `feature/backend` now (`git fetch origin feature/backend && git checkout -b feature/backend FETCH_HEAD`): it is where all current work lives.** `main` holds the app up to the first merged build. `feature/backend` holds
 everything since: the Supabase backend, payments, video, and every screen change listed below.
