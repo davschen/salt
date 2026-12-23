@@ -70,6 +70,9 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 - Try (frontend): the ⋯ buttons stay put. Go around the app (new recipe, Home, Profile, the player), leave and come back, bring up the keyboard. If one still drops, say where. Couldn't be checked before you: iPhone simulator builds are used up until January 1.
 - Decide (frontend): the bare play icon on a step's picture is cream, so it disappears on pale food (rice, flour). Keep it, or a soft shadow behind it like the icons on video?
+- Try (backend): paste a recipe with butter used twice; each ingredient should land on its step, the butter divided.
+- Veto (backend): suspending a creator pauses what their subscribers pay until it's undone.
+- Check (backend): the owner's account was found by name in the `safety` migration; if Reports doesn't show in Profile, it wasn't.
 - Try (frontend): edit one of your posted recipes, from ⋯ → Edit in the player or on Home. Change some words, move a start, Save.
 
 ## Open questions for the owner
