@@ -157,7 +157,7 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
       play();
     }, [play]),
   );
-  const chapterBack = () => seek(parts[Math.max(0, current - 1)].start);
+  const chapterBack = () => seek(parts[Math.max(0, current - 1)]?.start ?? 0);
   // Past the last chapter there's nowhere to go.
   const chapterOn = () => {
     if (current < parts.length - 1) seek(parts[current + 1].start);
@@ -250,33 +250,41 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                     </View>
                     <Text variant="title">{recipe.title}</Text>
 
-                    {/* Tap the step to read it in full; tap again for two lines. */}
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityHint={fullStep ? 'Shows less' : 'Shows the whole step'}
-                      accessibilityState={{ expanded: fullStep }}
-                      accessibilityLiveRegion="polite"
-                      onPress={() => {
-                        // The text and everything above it glide to the new height.
-                        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-                        setFullStep((f) => !f);
-                      }}
-                      className="min-h-16">
-                      {/* A new step swaps in like cook mode's: blur, fade and a slide. */}
-                      <Swap
-                        value={current}
-                        render={(i) => (
-                          <View className="gap-1">
-                            <Text variant="caption" tone="muted" className="font-label">
-                              {parts[i]?.name}
-                            </Text>
-                            <Text variant="subheading" numberOfLines={fullStep ? undefined : 2}>
-                              {recipe.chapters[i]?.text}
-                            </Text>
-                          </View>
-                        )}
-                      />
-                    </Pressable>
+                    {/* Tap the step to read it in full; tap again for two lines. A locked recipe
+                        without an intro has no words to show but what it is. */}
+                    {part ? null : (
+                      <Text variant="subheading" numberOfLines={2} className="min-h-16">
+                        {recipe.description}
+                      </Text>
+                    )}
+                    {part ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityHint={fullStep ? 'Shows less' : 'Shows the whole step'}
+                        accessibilityState={{ expanded: fullStep }}
+                        accessibilityLiveRegion="polite"
+                        onPress={() => {
+                          // The text and everything above it glide to the new height.
+                          LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                          setFullStep((f) => !f);
+                        }}
+                        className="min-h-16">
+                        {/* A new step swaps in like cook mode's: blur, fade and a slide. */}
+                        <Swap
+                          value={current}
+                          render={(i) => (
+                            <View className="gap-1">
+                              <Text variant="caption" tone="muted" className="font-label">
+                                {parts[i]?.name}
+                              </Text>
+                              <Text variant="subheading" numberOfLines={fullStep ? undefined : 2}>
+                                {recipe.chapters[i]?.text}
+                              </Text>
+                            </View>
+                          )}
+                        />
+                      </Pressable>
+                    ) : null}
 
                     {/* The creator, bottom-aligned with the rail beside. */}
                     <View className="flex-row items-center gap-2.5">
@@ -380,10 +388,12 @@ export function Player({ recipe, active = true }: { recipe: Recipe; active?: boo
                   onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
                   onPress={(e) => seek((e.nativeEvent.locationX / barWidth) * clip.duration)}>
                   <ChapterBar
-                    spans={parts.map((p) => p.end - p.start)}
+                    spans={part ? parts.map((p) => p.end - p.start) : [clip.duration]}
                     current={current}
                     progress={
-                      part ? (clip.time - part.start) / Math.max(0.1, part.end - part.start) : 0
+                      part
+                        ? (clip.time - part.start) / Math.max(0.1, part.end - part.start)
+                        : clip.time / clip.duration
                     }
                   />
                 </Pressable>
