@@ -14,7 +14,9 @@ and playback become tools they open only to fix something.
 - Run only Claude Haiku (`claude-haiku-5-5`) on the same test videos, two ways: one call with the
   pictures and the transcript together (the owner's idea), and the passes the app makes now. Don't run
   DeepSeek again: its scores are in `docs/split-video-results.md`.
-- Compare cuts within 2 seconds, step count, right and wrong ingredients, cost and seconds per video.
+- Ask for the answer one step per line, so it can be shown as it's written (Task 3).
+- Compare cuts within 2 seconds, step count, right and wrong ingredients, cost, seconds per video,
+  and seconds until the first step is ready.
 - **If either way scores about as well as DeepSeek (within 3 points on cuts, no worse on step count),
   switch the app to it,** the faster one if both do. The owner prefers Haiku, so there's no need to ask.
   If neither does, stay on DeepSeek and show the owner the numbers.
@@ -47,13 +49,33 @@ and playback become tools they open only to fix something.
   Editing a row changes it in both places. Adding one at the top asks "Which step uses this?"
 - Keep the marks that exist on steps: "Check this cut", and where the video and the recipe disagree.
 - **Tap any text to edit it in place.** Ingredients use the existing entry fields.
-- While Salt works, say "Writing your recipe" and fill things in as they arrive. The creator can
-  already type a title. Never change anything they've touched.
+- **Show the work as it happens** (see "While Salt works" below). The creator can already type a title.
+  Never change anything they've touched.
 - **Publish** is pinned at the bottom. If Salt is still working, tapping it says "Almost done".
 - **Preview** opens the full video player as fans will see it, then comes back here.
 - If Salt fails or there's no connection: keep the video as a single step, and offer Try again. The
   creator can split, write or paste from there.
 - Saved drafts open here. Convert old ones, so nobody loses work.
+
+### While Salt works
+
+The owner's rule: never leave the creator waiting with nothing moving. Everything shown is real, never
+a timed animation or a made-up percentage.
+
+- **At once:** the video plays silently at the top, with placeholder rows for the steps below.
+- **Listening:** when the words come back (1 to 2 seconds), show a few of them passing by, in quotes, so
+  the creator sees Salt heard them. Skip this for a silent video.
+- **Watching:** the frames land one by one on a thin strip under the video as the phone reads them.
+- **Writing:** stream the model's answer and add each step the moment it's whole: thumbnail, words, then
+  its ingredients. The list at the top grows with them.
+- One status line says which part it's on: "Listening to your video", "Watching for steps", "Writing
+  step 3". It ends on "7 steps ready. Check the amounts."
+- To make that possible, the call that writes the steps answers one JSON object per line, in order, like
+  `read-recipe`, and each line is checked before it's shown. If the split still needs several calls,
+  stream the last one. A step on screen never moves or disappears by itself.
+- A light haptic as each step lands. With reduced motion, rows appear without moving. VoiceOver hears
+  the start and the end, not every row.
+- Past 15 seconds: "Still going. Longer videos take a bit more time."
 
 ## 4. Fix a step
 
@@ -83,6 +105,7 @@ and playback become tools they open only to fix something.
 
 ## 7. Make the split faster
 
+- What the creator feels is the time to the first step on screen: aim for under 5 seconds.
 - A 79-second video took 19.2 seconds on the owner's iPhone (`client_logs` id 55, 2026-12-23 05:58
   UTC). Hearing it took 1.4 seconds, reading frames about 6, and the AI calls 15.7.
 - Aim for under 10 seconds for a video this long, without scoring worse on the test videos. Look for
