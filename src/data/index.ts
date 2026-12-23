@@ -54,6 +54,7 @@ export {
   type Preview,
 } from './pending';
 export { errorText, logEvent } from './log';
+export { allDone, reportCrash, underWay } from './trail';
 export { MEALS } from './types';
 export * from './days';
 export { getSubscribersCsv, importSubstack, notifySubscribers } from './csv-export';

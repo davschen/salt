@@ -1,7 +1,7 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
-import { createVideoPlayer, type VideoPlayer } from 'expo-video';
+import { createVideoPlayer, type VideoPlayer, type VideoThumbnail } from 'expo-video';
 
-import { logEvent } from '@/data';
+import { logEvent, underWay } from '@/data';
 
 import { steady } from './steady';
 
@@ -32,24 +32,21 @@ export async function readFrames(
     const began = Date.now();
     const frames: SmallFrame[] = [];
     for (let i = 0; i < times.length; i += BATCH) {
+      void underWay(`reading pictures from ${i} of ${times.length}`);
       // Left midway, it carries on from here when you're back.
       const images = await steady(() =>
         player.generateThumbnailsAsync(times.slice(i, i + BATCH), { maxWidth: WIDTH }),
       );
+      // One after another: all at once is a suspect in a crash (2026-12-23).
       for (const image of images) {
-        // JavaScript can't see a thumbnail's pixels: this is how they get out.
-        const small = await ImageManipulator.manipulate(image).renderAsync();
-        const { base64 } = await small.saveAsync({
-          ...{ base64: true, compress: 0.6, format: SaveFormat.JPEG },
-        });
-        const time = Math.round(image.actualTime * 100) / 100;
-        if (base64 && time > (frames.at(-1)?.time ?? -1)) frames.push({ time, jpeg: base64 });
+        const small = await encoded(image);
+        if (small.jpeg && small.time > (frames.at(-1)?.time ?? -1)) frames.push(small);
       }
       onFrames([...frames]);
     }
+    void underWay('pictures read');
     logEvent('info', 'split', `read ${frames.length} of ${times.length} frames`, {
-      duration,
-      ms: Date.now() - began,
+      ...{ duration, ms: Date.now() - began },
       kilobytes: Math.round(frames.reduce((n, f) => n + f.jpeg.length, 0) / 1000),
     });
     if (!frames.length) throw new Error('No frames');
@@ -65,18 +62,22 @@ export async function picturesAt(uri: string, times: number[]): Promise<SmallFra
   try {
     await ready(player);
     const images = await player.generateThumbnailsAsync(times, { maxWidth: WIDTH });
-    return await Promise.all(
-      images.map(async (image, i) => {
-        const small = await ImageManipulator.manipulate(image).renderAsync();
-        const { base64 } = await small.saveAsync({
-          ...{ base64: true, compress: 0.6, format: SaveFormat.JPEG },
-        });
-        return { time: times[i], jpeg: base64 ?? '' };
-      }),
-    );
+    const frames: SmallFrame[] = [];
+    for (const [i, image] of images.entries())
+      frames.push({ ...(await encoded(image)), time: times[i] });
+    return frames;
   } finally {
     player.release();
   }
+}
+
+/** JavaScript can't see a thumbnail's pixels: this is how they get out. */
+async function encoded(image: VideoThumbnail): Promise<SmallFrame> {
+  const small = await ImageManipulator.manipulate(image).renderAsync();
+  const { base64 } = await small.saveAsync({
+    ...{ base64: true, compress: 0.6, format: SaveFormat.JPEG },
+  });
+  return { time: Math.round(image.actualTime * 100) / 100, jpeg: base64 ?? '' };
 }
 
 /** Asked before the video has loaded, iOS answers with no frames. */

@@ -13,8 +13,9 @@ export function PasteLater() {
   const [found, setFound] = useState<Pasted | null>(null);
 
   const keep = async (put: () => unknown, said: string) => {
-    const { steps, intro, leftover, title, description, serves, written, clip } =
-      useDraft.getState();
+    const d = useDraft.getState();
+    const { steps, intro, leftover, title, titled, description, described, serves } = d;
+    const { written, clip } = d;
     setFound(null);
     await put();
     if (useDraft.getState().clip !== clip || useDraft.getState().auto === 'failed') return;
@@ -23,7 +24,7 @@ export function PasteLater() {
       label: 'Undo',
       onPress: () =>
         useDraft.setState({
-          ...{ steps, intro, leftover, title, description, serves, written },
+          ...{ steps, intro, leftover, title, titled, description, described, serves, written },
           ...{ pasted: false, auto: 'done' },
         }),
     });

@@ -14,7 +14,7 @@ import { FollowFlow } from '@/features/creator';
 import { CalendarFlow } from '@/features/calendar';
 import { ContinueBar, CookAlarm, CookNotices } from '@/features/cook';
 import { CommentsFlow, EditFlow } from '@/features/recipe';
-import { DataProvider } from '@/data';
+import { DataProvider, reportCrash } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
 import { useTabBarClearance } from '@/lib/layout';
 import { useNativeHeader, useVideoHeader } from '@/lib/native-header';
@@ -40,6 +40,10 @@ export default function RootLayout() {
   const header = useNativeHeader();
   const videoHeader = useVideoHeader();
   const clearance = useTabBarClearance();
+
+  useEffect(() => {
+    void reportCrash();
+  }, []);
 
   useEffect(() => {
     restoreAppearance().finally(() => setThemeRestored(true));

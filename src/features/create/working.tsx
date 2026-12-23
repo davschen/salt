@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { waiting } from '@/lib/steps';
-import { Swap, Text } from '@/ui';
+import { Text } from '@/ui';
 
 import { useDraft } from './draft-store';
 
@@ -49,7 +49,12 @@ export function Working({ steps }: { steps: number }) {
     : matching || (asked && written.length && phase !== 'writing')
       ? ['Matching your recipe to the video', '']
       : phase === 'writing'
-        ? [`Writing step ${steps + 1}${left ? ` of ${steps + left}` : ''}`, '']
+        ? [
+            written.length
+              ? `Writing step ${Math.min(steps + 1, steps + left)} of ${steps + left}`
+              : `Writing step ${steps + 1}`,
+            '',
+          ]
         : [phase === 'listening' ? 'Listening to your video' : 'Watching for steps', null];
   return (
     <View className="gap-0.5 px-4 pt-11 pb-3.5">
@@ -59,16 +64,9 @@ export function Working({ steps }: { steps: number }) {
           Still going. Longer videos take a bit more time.
         </Text>
       ) : more === null ? (
-        <View className="h-4.5">
-          <Swap
-            value={Math.min(line, said.length)}
-            render={(n) => (
-              <Text variant="label" tone="muted" numberOfLines={1}>
-                {said[n] ? `“${said[n]}”` : ''}
-              </Text>
-            )}
-          />
-        </View>
+        <Text variant="label" tone="muted" numberOfLines={1}>
+          {said[line] ? `“${said[line]}”` : ' '}
+        </Text>
       ) : (
         <Text variant="label" tone="muted">
           {more}

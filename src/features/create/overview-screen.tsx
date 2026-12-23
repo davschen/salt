@@ -17,10 +17,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import {
+  allDone,
   errorText,
   logEvent,
   notifySubscribers,
   publishPost,
+  underWay,
   useCreator,
   useMe,
   type Creator,
@@ -107,6 +109,15 @@ export function OverviewScreen() {
   useEffect(() => {
     if (clip) void splitForMe();
   }, [clip, auto]);
+
+  const opened = Boolean(clip);
+  useEffect(() => {
+    if (opened) {
+      void underWay('new recipe opened');
+      logEvent('info', 'create', 'new recipe opened');
+    }
+    return () => void allDone();
+  }, [opened]);
 
   const working = matching || auto === 'working' || auto === 'waiting';
   // Only what's settled shows: nothing of Salt's own before you've answered.
@@ -289,7 +300,7 @@ export function OverviewScreen() {
       <ScrollView
         ref={scroll}
         // What comes in above (an ingredient, a longer title) doesn't move the step you're reading.
-        maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
+        maintainVisibleContentPosition={asked && working ? { minIndexForVisible: 0 } : undefined}
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
@@ -324,35 +335,37 @@ export function OverviewScreen() {
                 )}
               </View>
             ) : null}
-            <View className="gap-1.5 px-5 pt-5 pb-3.5">
-              <TextInput
-                value={draft.title}
-                onChangeText={(title) => {
-                  draft.set({ title });
-                  setWhy('');
-                }}
-                accessibilityLabel="Title"
-                placeholder="Title"
-                placeholderTextColor={subtle}
-                multiline
-                scrollEnabled={false}
-                submitBehavior="blurAndSubmit"
-                returnKeyType="done"
-                className={`${input} font-display text-title uppercase`}
-              />
-              <TextInput
-                value={draft.description}
-                onChangeText={(description) => draft.set({ description })}
-                accessibilityLabel="Description"
-                placeholder="Describe it in a sentence"
-                placeholderTextColor={subtle}
-                multiline
-                scrollEnabled={false}
-                submitBehavior="blurAndSubmit"
-                returnKeyType="done"
-                className="web:field-sizing-content font-body text-body text-text-muted"
-              />
-            </View>
+            <Appear>
+              <View className="gap-1.5 px-5 pt-5 pb-3.5">
+                <TextInput
+                  value={draft.title}
+                  onChangeText={(title) => {
+                    draft.set({ title });
+                    setWhy('');
+                  }}
+                  accessibilityLabel="Title"
+                  placeholder="Title"
+                  placeholderTextColor={subtle}
+                  multiline
+                  scrollEnabled={false}
+                  submitBehavior="blurAndSubmit"
+                  returnKeyType="done"
+                  className={`${input} font-display text-title uppercase`}
+                />
+                <TextInput
+                  value={draft.description}
+                  onChangeText={(description) => draft.set({ description })}
+                  accessibilityLabel="Description"
+                  placeholder="Describe it in a sentence"
+                  placeholderTextColor={subtle}
+                  multiline
+                  scrollEnabled={false}
+                  submitBehavior="blurAndSubmit"
+                  returnKeyType="done"
+                  className="web:field-sizing-content font-body text-body text-text-muted"
+                />
+              </View>
+            </Appear>
             <Divider />
             <View className="min-h-14 flex-row items-center gap-3 px-5 py-2">
               <Text className="flex-1">Serves</Text>

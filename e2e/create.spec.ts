@@ -2,33 +2,97 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { check, open } from './visual';
 
-/** Picks the sample video and, unless told not to, waits for Salt to finish. */
-async function pick(page: Page, finish = true) {
+const VIDEO = { name: 'Sample video, 3:24' };
+/** Picks the sample video, waits for Salt to finish and skips the question. */
+async function pick(page: Page) {
   const errors = await open(page, '/gallery');
-  await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
-  if (finish) await expect(page.getByText('4 steps ready. Check the amounts.')).toBeVisible();
+  await page.getByRole('button', VIDEO).click();
+  await expect(page.getByText('Salt has watched your video')).toBeVisible();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(page.getByText('4 steps ready')).toBeVisible();
+  await page.waitForTimeout(700);
   return errors;
 }
+const copy = (page: Page, text: string) =>
+  page.evaluate((t) => navigator.clipboard.writeText(t), text);
+test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+const RECIPE = `Keema curry
+200 g minced beef
+0.5 can tomatoes
+1 onion
+2 pieces curry roux
 
-test('create: the overview fills itself in, step by step', async ({ page }, info) => {
+Mix the minced beef, can tomatoes and onion.
+Top with the pieces curry roux and microwave for 12 minutes.
+Serve over rice.`;
+
+test('create: asks for the recipe, with the video there', async ({ page }, info) => {
   const errors = await open(page, '/gallery');
   await expect(page.getByText('Recents')).toBeVisible();
   await check(page, info, 'create-camera-roll', errors);
-  await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
-  await expect(page.getByText('Watching for steps')).toBeVisible();
-  await check(page, info, 'create-working', errors);
-  await expect(page.getByText(/^Writing step [234]/)).toBeVisible();
-  await check(page, info, 'create-writing', errors);
-  await expect(page.getByText('4 steps ready. Check the amounts.')).toBeVisible();
+  await copy(page, RECIPE);
+  await page.getByRole('button', VIDEO).click();
+  await expect(page.getByText('Got the recipe written down?')).toBeVisible();
+  await page.waitForTimeout(700);
+  await check(page, info, 'create-ask', errors);
+  await page.getByRole('button', { name: 'Type it' }).click();
+  await page.waitForTimeout(700);
+  await check(page, info, 'create-ask-typing', errors, { background: false });
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Paste recipe' }).click();
+  await expect(page.getByText('Got it. Anything to fix?')).toBeVisible();
+  await page.waitForTimeout(700);
+  await check(page, info, 'create-ask-pasted', errors);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText(/^Writing step/)).toBeVisible();
+  await page.waitForTimeout(500);
+  await check(page, info, 'create-writing', errors, { background: false });
+  await expect(page.getByText('Amounts are from your recipe')).toBeVisible();
+});
+
+test('create: the video glides from the question to the top', async ({ page }, info) => {
+  const errors = await open(page, '/gallery');
+  await page.getByRole('button', VIDEO).click();
+  await expect(page.getByText('Salt has watched your video')).toBeVisible();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  for (const at of [1, 2, 3]) {
+    await page.waitForTimeout(40);
+    await page.screenshot({ path: info.outputPath(`glide-${at}-${info.project.name}.png`) });
+  }
+  await page.waitForTimeout(700);
+  await check(page, info, 'glide-end', errors, { background: false });
+});
+
+test('create: the overview, top to bottom', async ({ page }, info) => {
+  const errors = await pick(page);
+  await check(page, info, 'create-overview', errors, { background: false });
+  await page.getByRole('button', { name: /^\d+ ingredients$/ }).click();
+  await page.getByRole('button', { name: /minced beef, Step 1$/ }).scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);
-  await check(page, info, 'create-overview', errors);
-  await page.getByLabel('Step 1, what to do').scrollIntoViewIfNeeded();
-  await page.getByLabel('Step 2, what to do').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(400);
+  await check(page, info, 'create-ingredients', errors);
+  await page.getByRole('button', { name: /minced beef, Step 1$/ }).click();
+  await page.waitForTimeout(900);
   await check(page, info, 'create-overview-steps', errors);
   await page.getByRole('button', { name: 'Step 2 options' }).click();
   await page.waitForTimeout(400);
   await check(page, info, 'create-step-menu', errors, { background: false });
+});
+
+test('create: checking the guesses one by one', async ({ page }, info) => {
+  const errors = await pick(page);
+  await page.getByRole('button', { name: '4 to check' }).click();
+  await page.waitForTimeout(900);
+  await expect(page.getByLabel('Change onion')).toBeInViewport({ ratio: 1 });
+  await check(page, info, 'create-check', errors);
+  // On the web a real click takes the focus first, which closes the row; on a phone it doesn't.
+  const right = () =>
+    page.getByRole('button', { name: 'Looks right' }).evaluate((b) => (b as HTMLElement).click());
+  await right();
+  await expect(page.getByLabel('Change garlic')).toBeFocused();
+  await page.waitForTimeout(900);
+  await expect(page.getByLabel('Change garlic')).toBeInViewport({ ratio: 1 });
+  for (let i = 0; i < 3; i++) await right();
+  await expect(page.getByText('All amounts checked')).toBeVisible();
 });
 
 test('create: fixing a step', async ({ page }, info) => {
@@ -40,7 +104,19 @@ test('create: fixing a step', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Adjust when step starts' }).click();
   await page.waitForTimeout(500);
   await check(page, info, 'create-step-adjust', errors, { background: false });
+  const bar = page.getByLabel('Where Step 2 starts');
+  const before = (await bar.boundingBox())!;
+  const [x, y] = [before.x + before.width / 2, before.y + before.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let d = 0; d <= 60; d += 6) await page.mouse.move(x + d, y);
+  const held = (await bar.boundingBox())!;
+  expect(Math.abs(held.x + held.width / 2 - (x + 60))).toBeLessThan(8); // less the few points before a drag counts
+  await check(page, info, 'create-step-drag', errors, { background: false });
+  await page.mouse.up();
   await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByText(/^Step 2 now starts at/)).toBeVisible();
+  await page.goBack();
   await page.getByRole('button', { name: 'Step 2 options' }).click();
   await page.getByText('Split this step').click();
   await expect(page.getByRole('button', { name: 'Split here' })).toBeVisible();
@@ -48,22 +124,23 @@ test('create: fixing a step', async ({ page }, info) => {
   await check(page, info, 'create-step-split', errors, { background: false });
 });
 
-test('create: paste, guesses and Paid', async ({ page }, info) => {
+test('create: guesses at Publish, Subscribers, and pasting later', async ({ page }, info) => {
   const errors = await pick(page);
-  await page.getByRole('button', { name: 'Paste my recipe' }).click();
-  await page.waitForTimeout(600);
-  await check(page, info, 'create-paste', errors, { background: false });
-  await page.mouse.click(190, 60); // outside the sheet
-  await page.waitForTimeout(500);
   await page.getByRole('button', { name: 'Publish' }).click();
   await expect(page.getByText('4 amounts are guesses. Check them?')).toBeVisible();
   await page.waitForTimeout(600);
   await check(page, info, 'create-guesses', errors, { background: false });
   await page.getByRole('button', { name: 'Check them' }).click();
-  await page.waitForTimeout(700);
-  await page.getByRole('radio', { name: /^Paid/ }).click();
-  await expect(page.getByText('Paid recipes need payouts set up first.')).toBeVisible();
+  await page.waitForTimeout(900);
+  await page.getByRole('radio', { name: 'Subscribers' }).click();
+  await expect(page.getByText(/Set up payouts first/)).toBeVisible();
+  await page.waitForTimeout(400);
   await check(page, info, 'create-paid', errors);
+  await copy(page, RECIPE);
+  await page.getByRole('button', { name: 'Paste recipe' }).click();
+  await expect(page.getByText('Use your written steps too?')).toBeVisible();
+  await page.waitForTimeout(600);
+  await check(page, info, 'create-paste-later', errors, { background: false });
 });
 
 test('create: preview', async ({ page }, info) => {
