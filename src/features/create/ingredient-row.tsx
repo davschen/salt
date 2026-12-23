@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { Plus } from 'lucide-react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
@@ -11,77 +12,90 @@ import {
   unitsFor,
 } from '@/lib/ingredients';
 import type { StepLine } from '@/lib/steps';
-import { Button, haptic, Text } from '@/ui';
+import { Button, Divider, haptic, Icon, Text } from '@/ui';
 
-const capital = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 /** The units to offer when a line's number can't stand alone ("2 pasta"), else null. */
 const asks = (line: StepLine) => (line.counted ? null : unitsFor(line));
 /** Whether it still needs an answer before it reads right. */
 export const unsettled = (line: StepLine) => asks(line) !== null;
+/** Brings a field that just opened to where the keyboard doesn't cover it. */
+export type Reveal = (field: ComponentRef<typeof View>) => void;
 
 /**
- * An ingredient, the name left and its amount right. Tapped, it's a line you type in: return
- * keeps it (a guessed amount is yours then), an emptied one goes. A bare number on something
- * nobody counts asks for its unit in one tap.
+ * An ingredient of a step, its amount left and its name right, as fans see it. Tapped, it's a line
+ * you type in: "Looks right" or return keeps it (a guessed amount is yours then), an emptied one
+ * goes. A bare number on something nobody counts asks for its unit in one tap.
  */
 export function IngredientRow({
   line,
-  note,
+  editing,
+  onEdit,
+  onReveal,
   onChange,
+  onRight,
 }: {
   line: StepLine;
-  /** Under the name: the step it's from. */
-  note?: string;
+  editing: boolean;
+  /** Opens it, or closes it. */
+  onEdit: (editing: boolean) => void;
+  onReveal: Reveal;
   /** What it becomes: nothing when it's emptied, several when you paste a list. */
   onChange: (lines: StepLine[]) => void;
+  /** You said it's right, after `onChange` if you changed it. */
+  onRight: (wasGuess: boolean) => void;
 }) {
-  const [typed, setTyped] = useState<string | null>(null);
   const units = asks(line);
-  const had = line.qty === null ? 'As needed' : amount(line);
+  const was = ingredientLine(line);
+  const much = line.qty === null ? '' : amount(line);
 
-  if (typed !== null)
+  /** What you typed takes the line's place; `right`: also when it's still the same. */
+  const keep = (typed: string, right: boolean) => {
+    if (!right && typed === was) return;
+    const next = parseIngredients(typed);
+    // An amount with no name: nothing to keep it under.
+    if (typed.trim() && !next.some((l) => l.name)) return;
+    onChange(
+      next.map((l) =>
+        // Still "just 2" if it came back as it was.
+        line.counted && !l.unit && l.qty === line.qty ? { ...l, counted: true } : l,
+      ),
+    );
+  };
+  if (editing)
     return (
       <LineField
-        value={typed}
-        onChange={setTyped}
+        start={was}
         label={`Change ${line.name}`}
-        focus
-        onDone={() => {
-          setTyped(null);
-          const next = parseIngredients(typed);
-          // An amount with no name: nothing to keep it under.
-          if (typed.trim() && !next.some((l) => l.name)) return;
-          onChange(
-            next.map((l) =>
-              // Still "just 2" if it came back as it was.
-              line.counted && !l.unit && l.qty === line.qty ? { ...l, counted: true } : l,
-            ),
-          );
+        button="Looks right"
+        onReveal={onReveal}
+        onDone={(typed) => {
+          keep(typed, true);
+          onRight(Boolean(line.guess));
+        }}
+        onLeave={(typed) => {
+          keep(typed, false);
+          onEdit(false);
         }}
       />
     );
   return (
     <>
+      <Divider strength="subtle" />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${capital(line.name)}, ${line.guess ? 'about ' : ''}${had}${note ? `. ${note}` : ''}`}
+        accessibilityLabel={[line.guess && much ? `about ${much}` : much, line.name]
+          .filter(Boolean)
+          .join(' ')}
         accessibilityHint="Changes it"
         onPress={() => {
           haptic('select');
-          setTyped(ingredientLine(line));
+          onEdit(true);
         }}
         className="min-h-11 flex-row items-center gap-3 py-2">
-        <View className="flex-1">
-          <Text>{capital(line.name)}</Text>
-          {note ? (
-            <Text variant="caption" tone="subtle">
-              {note}
-            </Text>
-          ) : null}
-        </View>
-        <Text variant="label" tone={line.guess || line.qty === null ? 'subtle' : 'text'}>
-          {line.guess ? `About ${had}` : had}
+        <Text tone={line.guess ? 'subtle' : 'muted'} className="w-24">
+          {line.guess && much ? `About ${much}` : much}
         </Text>
+        <Text className="flex-1">{line.name}</Text>
       </Pressable>
       {units ? (
         <Chips>
@@ -106,58 +120,113 @@ export function IngredientRow({
   );
 }
 
-/** The field that adds ingredients; it stays open for the next one. */
-export function AddIngredient({ onAdd }: { onAdd: (lines: StepLine[]) => void }) {
-  const [typed, setTyped] = useState('');
-  const add = (text = typed) => {
-    const lines = parseIngredients(text).filter((l) => l.name);
-    if (!lines.length) return;
-    haptic('select');
-    onAdd(lines);
-    setTyped('');
+/** "Add ingredient": a line to type in, which stays open for the next one. */
+export function AddIngredient({
+  name,
+  onReveal,
+  onAdd,
+}: {
+  /** The step's. */
+  name: string;
+  onReveal: Reveal;
+  onAdd: (lines: StepLine[]) => void;
+}) {
+  /** Which one you're adding; none while it's closed. */
+  const [nth, setNth] = useState(0);
+  const add = (typed: string) => {
+    const lines = parseIngredients(typed).filter((l) => l.name);
+    if (lines.length) onAdd(lines);
+    return lines.length > 0;
   };
+  if (nth)
+    return (
+      <LineField
+        key={nth}
+        start=""
+        label={`New ingredient for ${name}`}
+        placeholder="2 tbsp butter"
+        button="Add"
+        onReveal={onReveal}
+        onDone={(typed) => {
+          if (add(typed)) haptic('select');
+          setNth(typed.trim() ? nth + 1 : 0);
+        }}
+        onLeave={(typed) => {
+          add(typed);
+          setNth(0);
+        }}
+      />
+    );
   return (
-    <LineField
-      value={typed}
-      onChange={(text) => (text.includes('\n') ? add(text) : setTyped(text))}
-      label="Add an ingredient"
-      placeholder="Add an ingredient"
-      onDone={() => add()}
-    />
+    <>
+      <Divider strength="subtle" />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Add ingredient to ${name}`}
+        onPress={() => setNth(1)}
+        className="min-h-11 flex-row items-center gap-1.5">
+        <Icon icon={Plus} size={16} tone="muted" />
+        <Text tone="muted">Add ingredient</Text>
+      </Pressable>
+    </>
   );
 }
 
+/** One line you type in, with a button that ends it. */
 function LineField({
-  value,
-  onChange,
+  start,
   label,
   placeholder,
-  focus = false,
+  button,
+  onReveal,
   onDone,
+  onLeave,
 }: {
-  value: string;
-  onChange: (text: string) => void;
+  start: string;
   label: string;
   placeholder?: string;
-  focus?: boolean;
-  onDone: () => void;
+  button: string;
+  onReveal: Reveal;
+  /** The button, or return. */
+  onDone: (typed: string) => void;
+  /** You tapped somewhere else. */
+  onLeave: (typed: string) => void;
 }) {
   const subtle = useCSSVariable('--color-text-subtle') as string | undefined;
+  const [typed, setTyped] = useState(start);
+  const box = useRef<ComponentRef<typeof View>>(null);
+  // Done once: closing takes the keyboard away, which looks like leaving.
+  const over = useRef(false);
+  const end = (how: (typed: string) => void) => {
+    if (over.current) return;
+    over.current = true;
+    how(typed);
+  };
+  const reveal = useRef(onReveal);
+  useEffect(() => {
+    if (box.current) reveal.current(box.current);
+  }, []);
   return (
-    <TextInput
-      // Several lines only so that a pasted list arrives as lines; return is done.
-      multiline
-      submitBehavior="blurAndSubmit"
-      returnKeyType="done"
-      autoFocus={focus}
-      value={value}
-      onChangeText={onChange}
-      onBlur={onDone}
-      accessibilityLabel={label}
-      placeholder={placeholder}
-      placeholderTextColor={subtle}
-      className="web:field-sizing-content min-h-11 py-2.5 font-body text-body text-text"
-    />
+    <View
+      ref={box}
+      className="-mx-3 min-h-14 flex-row items-center gap-2 rounded-md bg-secondary pr-2 pl-3">
+      <TextInput
+        // Several lines only so that a pasted list arrives as lines; return is done.
+        multiline
+        submitBehavior="submit"
+        returnKeyType="done"
+        autoFocus
+        value={typed}
+        onChangeText={setTyped}
+        onSubmitEditing={() => end(onDone)}
+        onBlur={() => end(onLeave)}
+        accessibilityLabel={label}
+        placeholder={placeholder}
+        placeholderTextColor={subtle}
+        className="web:field-sizing-content flex-1 py-2.5 font-body text-body text-text"
+      />
+      <Button size="sm" label={button} onPress={() => end(onDone)} />
+    </View>
   );
 }
 

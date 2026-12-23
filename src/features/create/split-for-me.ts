@@ -1,9 +1,10 @@
 import { errorText, hearSound, logEvent, splitVideo, type Cue } from '@/data';
-import { newStep, waiting, type Step, type StepLine } from '@/lib/steps';
+import { newStep, placed, waiting, type Step, type StepLine } from '@/lib/steps';
 
 import { meant, useDraft, type Clip } from './draft-store';
 import { readFrames, type SmallFrame } from './read-frames';
 import { readSound } from './read-sound';
+import { steady } from './steady';
 
 /**
  * Salt fills in a new recipe: places the written steps in the video, or writes them, and suggests
@@ -12,8 +13,11 @@ import { readSound } from './read-sound';
  */
 
 type Read = { uri: string; frames: Promise<SmallFrame[]>; voice: Promise<Cue[]> };
-/** What's being read, or has been, of the video picked last. */
+/** What's being read, or has been, of the video picked last. A few megabytes, so not for longer. */
 let reading: Read | null = null;
+useDraft.subscribe((d) => {
+  if (!d.clip) reading = null;
+});
 
 /** A video's pictures and what's said in it, read once however often it's asked. */
 function read({ uri, duration }: Clip): Read | null {
@@ -41,7 +45,7 @@ async function voiceIn(uri: string, duration: number): Promise<Cue[]> {
     const sound = await readSound(uri);
     const copied = Date.now() - began;
     if (!sound) return [];
-    const cues = await hearSound(sound.bytes);
+    const cues = await steady(() => hearSound(sound.bytes));
     logEvent('info', 'sound', `heard ${cues.length} sentences`, {
       ...{ duration, copyMs: copied, ms: Date.now() - began },
       kilobytes: Math.round(sound.bytes.length / 1000),
@@ -63,16 +67,23 @@ const LATE = 10_000;
 const inTime = <T>(answer: Promise<T>, late: T) =>
   Promise.race([answer, new Promise<T>((next) => setTimeout(() => next(late), LATE))]);
 
+/** The split that's running. Another one, for the steps you pasted, takes over from it. */
+let latest: AbortController | null = null;
+
 /** Never throws. Does nothing unless the draft is waiting for it. */
 export async function splitForMe() {
-  const { clip, auto, steps, leftover, title, titled } = useDraft.getState();
+  const { clip, auto, written, leftover, title, titled } = useDraft.getState();
   if (auto !== 'waiting' || !clip) return;
-  const written = waiting(steps);
-  useDraft.setState({ auto: 'working', phase: 'listening' });
+  latest?.abort();
   const stop = new AbortController();
+  latest = stop;
+  useDraft.setState({
+    ...{ auto: 'working', phase: 'listening', intro: true },
+    steps: [newStep(0), ...written],
+  });
   const mine = () => {
     const d = useDraft.getState();
-    const still = d.clip === clip && d.auto === 'working';
+    const still = latest === stop && d.clip === clip && d.auto === 'working';
     if (!still) stop.abort();
     return still;
   };
@@ -122,8 +133,13 @@ export async function splitForMe() {
               description: d.described ? d.description : line.description,
             }));
           else if (line.type === 'step') {
+            // Asked again, it starts over: what's already there stays.
+            if (line.index < ids.length) return;
             first ||= since();
-            const { start, sure, text } = line;
+            const { sure, text } = line;
+            const least =
+              (useDraft.getState().steps.find((s) => s.id === ids.at(-1))?.start ?? -1) + 1;
+            const start = Math.max(line.start, least);
             const step: Step = {
               ...(written[line.index] ?? newStep(null)),
               ...{ start, text, check: sure || !start ? undefined : (true as const) },
@@ -147,12 +163,14 @@ export async function splitForMe() {
         },
         stop.signal,
       );
-    // A dropped request: once more, as long as nothing of it has been shown.
-    await ask().catch((e: unknown) => {
-      if (ids.length || !mine()) throw e;
-      logEvent('info', 'split', `trying again: ${errorText(e)}`);
-      return ask();
-    });
+    // A dropped request: once more.
+    const again = () =>
+      ask().catch((e: unknown) => {
+        if (!mine()) throw e;
+        logEvent('info', 'split', `trying again: ${errorText(e)}`);
+        return ask();
+      });
+    await steady(again);
     if (!mine()) return;
     if (!ended) throw new Error('The answer was cut short');
     if (video)
@@ -164,15 +182,23 @@ export async function splitForMe() {
   } catch (e) {
     logEvent('error', 'split', errorText(e), { framesMs, voiceMs, first, ms: since() });
     if (!mine()) return;
-    // What came stays; the rest is yours to split.
-    useDraft.setState((d) => ({ auto: 'failed', ...(!ids.length && { intro: false }) }));
-  } finally {
-    // Used; a few megabytes for nothing otherwise.
-    if (reading?.uri === clip.uri) reading = null;
+    // What came stays. Steps you wrote that have no place yet get one, spread over what's left.
+    useDraft.setState((d) => {
+      const lost = waiting(d.steps);
+      const from = placed(d.steps).at(-1)?.start ?? 0;
+      const each = (clip.duration - from) / (lost.length + 1);
+      const spread = lost.map((s, i): Step => ({
+        ...s,
+        start: from + each * (i + 1),
+        check: true,
+      }));
+      const steps = [...placed(d.steps), ...spread];
+      return { auto: 'failed', steps, ...(steps.length === 1 && { intro: false }) };
+    });
   }
 }
 
-/** Salt tries again from the start, keeping what you wrote. */
+/** Salt tries again from the start. */
 export function tryAgain() {
   useDraft.setState({ auto: 'waiting' });
   void splitForMe();

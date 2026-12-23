@@ -37,6 +37,16 @@ type Draft = {
   leftover: StepLine[];
   /** Salt filling in the recipe (`split-for-me.ts`), once for a video. After that only you do. */
   auto: 'waiting' | 'working' | 'done' | 'failed';
+  /** "Got the recipe written down?" is answered. Until then what Salt finds isn't shown. */
+  asked: boolean;
+  /** What you pasted or typed there. */
+  raw: string;
+  /** Your written recipe is being read, or matched to the video. */
+  matching: boolean;
+  /** Its steps, for Salt to find in the video; none, and it works them out. */
+  written: Step[];
+  /** The amounts are from your recipe. */
+  pasted: boolean;
   /** What it's on while it works. */
   phase: 'listening' | 'watching' | 'writing';
   /** The first few things said in the video, once heard. */
@@ -65,8 +75,6 @@ type Actions = {
   resume: (saved: SavedDraft) => void;
   /** Uploads the clip's file in the background, tracking progress in `upload`. */
   startUpload: () => void;
-  /** You're about to change this step: it's yours now. */
-  touch: (id: string) => void;
   /** Answers "you say 2 tsp in the video": use what you said, or keep what you wrote. */
   answer: (id: string, use: boolean) => void;
   split: (t: number) => void;
@@ -93,6 +101,11 @@ const blank: Draft = {
   steps: [],
   leftover: [],
   auto: 'waiting',
+  asked: false,
+  raw: '',
+  matching: false,
+  written: [],
+  pasted: false,
   phase: 'listening',
   said: [],
   seen: [],
@@ -171,7 +184,7 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
   resume: (saved) => {
     stopUpload();
     const { id, duration, hue, intro, steps } = saved;
-    const { title, description, serves, access, leftover = [], toSplit } = saved;
+    const { title, description, serves, access, leftover = [], toSplit, raw = '' } = saved;
     set({
       ...blank,
       savedId: id,
@@ -179,7 +192,7 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
       ...{ intro, steps, title, serves, access, leftover },
       // Older drafts said what the recipe is in the intro's words.
       description: description || (intro ? (placed(steps)[0]?.text ?? '') : ''),
-      auto: toSplit ? 'waiting' : 'done',
+      ...{ auto: toSplit ? 'waiting' : 'done', asked: !toSplit, raw },
     });
     get().startUpload();
   },
@@ -212,7 +225,6 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
       },
     );
   },
-  touch: (id) => set((d) => ({ steps: change(d.steps, id, { touched: true, says: undefined }) })),
   answer: (id, use) =>
     set((d) => ({
       steps: d.steps.map((s) => {
@@ -274,7 +286,11 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
 
 /** Whether there's anything to keep: a video just picked, with nothing done to it, isn't. */
 const begun = (d: Draft) =>
-  Boolean(d.savedId || d.title.trim() || d.description.trim()) ||
+  // Before you've answered, whatever is there Salt found by itself.
+  Boolean(d.savedId || d.raw.trim()) || (d.asked && filled(d));
+
+const filled = (d: Draft) =>
+  Boolean(d.title.trim() || d.description.trim()) ||
   d.steps.length > 1 ||
   // Failing, Salt takes the intro away itself.
   (!d.intro && d.auto !== 'failed') ||
@@ -286,10 +302,10 @@ const begun = (d: Draft) =>
  */
 export async function closeDraft(owner: string): Promise<{ kept: boolean; again: boolean }> {
   const d = useDraft.getState();
-  const { clip, title, description, serves, access, leftover } = d;
+  const { clip, title, description, serves, access, leftover, raw } = d;
   const again = Boolean(d.savedId);
   // Half a split isn't kept: it starts over when you open it again. What you wrote stays.
-  const half = d.auto === 'working' && !d.steps.some((s) => s.touched);
+  const half = !d.asked || d.matching || (d.auto === 'working' && !d.steps.some((s) => s.touched));
   stopUpload();
   // Not at once: the screen is still sliding away. Skipped if another recipe has begun.
   setTimeout(() => {
@@ -300,7 +316,7 @@ export async function closeDraft(owner: string): Promise<{ kept: boolean; again:
     ...{ id: d.savedId, owner, uri: clip.uri, duration: clip.duration, hue: clip.hue },
     ...{ title, description, serves, access, leftover },
     ...(half || d.auto === 'waiting'
-      ? { steps: [newStep(0)], intro: true, toSplit: true }
+      ? { steps: [newStep(0)], intro: true, toSplit: true, raw }
       : { steps: d.steps, intro: d.intro }),
   });
   return { kept: true, again };

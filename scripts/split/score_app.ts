@@ -19,7 +19,7 @@ const truth: Record<string, { title: string; steps: [number, string][] }> = here
 const goesIn: Record<string, string[]> = here('ingredients.json');
 const ROUNDS = 5;
 /** Names for what's being compared; `run` says what each does. */
-const WAYS = ['app'];
+const WAYS = ['neutral', 'shots', 'alone'];
 
 const base64 = (path: string) => {
   let s = '';
@@ -69,6 +69,7 @@ async function run({ name, recipe, way }: (typeof jobs)[number]) {
     frames: v.frames
       .filter((_, i) => i % 2 === 0)
       .map(([time, path]) => ({ time, jpeg: base64(path) })),
+    way,
     ...{ length: v.length, leftover: [], cues: v.cues, title: recipe ? truth[name].title : '' },
     written: recipe ? truth[name].steps.map(([, text]) => ({ text, ingredients: [] })) : [],
   };
@@ -110,9 +111,7 @@ async function run({ name, recipe, way }: (typeof jobs)[number]) {
 }
 const jobs = Object.keys(videos).flatMap((name) =>
   WAYS.flatMap((way) =>
-    [true, false].flatMap((recipe) =>
-      Array.from({ length: ROUNDS }, () => ({ name, recipe, way })),
-    ),
+    [false].flatMap((recipe) => Array.from({ length: ROUNDS }, () => ({ name, recipe, way }))),
   ),
 );
 const queue = [...jobs];
@@ -131,7 +130,7 @@ for (const way of [...new Set(rows.map((r) => r.way))].sort()) {
     `${way.padEnd(23)} cuts ${hits}/${cuts} ${Math.round((100 * hits) / cuts)}% | count exact ${mine.filter((r) => !r.off).length}, within one ${mine.filter((r) => Math.abs(r.off) <= 1).length} of ${mine.length} | ingredients ${sum((r) => r.right)}/${sum((r) => r.all)}, wrong ${sum((r) => r.wrong.length)} | seconds ${middle(mine.map((r) => r.seconds))}, first step ${middle(mine.map((r) => r.first))}, slowest ${Math.max(...mine.map((r) => r.seconds)).toFixed(1)}`,
   );
 }
-for (const r of rows.filter((x) => x.way === 'none: app'))
+for (const r of rows.filter((x) => x.way === 'none: neutral'))
   console.log(
     `${r.name}: ${r.hits}/${r.cuts} (${r.off}) real ${truth[r.name].steps.map(([t]) => t)} found ${r.steps.map((s) => s.start)}`,
   );
