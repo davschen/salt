@@ -53,7 +53,7 @@ Rules:
 
 const STEP_WORDS = `"text" is what to do, as a cook would write it for others: an instruction under 100 characters, in English unless the video's own words are in another language. Only what you can see; no times or temperatures unless they're written on screen.`;
 
-const INGREDIENTS = `"ingredients" is everything you see going in during that step, each on the step where it first goes in, by its plain name ("soy sauce", "minced garlic"). Take your best guess when it isn't certain. "qty" and "unit" only when an amount is written on screen, else null and "".`;
+const INGREDIENTS = `"ingredients" is everything you see going in during that step, each on the step where it first goes in, by its plain name ("soy sauce", "minced garlic"). Take your best guess when it isn't certain. "qty" and "unit" are the amount written on screen, with "guess": false. If none is, estimate it with "guess": true, from how much you see and what this dish usually takes for about 4 people: a round, everyday amount in tsp, tbsp, cup, g, ml or clove, or "" for things you count. Null and "" only for what nobody measures (salt and pepper to taste, water for boiling, oil for deep-frying, a garnish).`;
 
 const numbered = (lines: string[]) => lines.map((l, i) => `${i + 1}. ${l}`).join('\n');
 const parse = (said: string): Record<string, unknown> => {
@@ -174,7 +174,11 @@ export async function splitVideo(video: Video, ask: Ask): Promise<Split> {
     '"start": seconds',
     '"sure": false if the step isn’t clearly shown or you’re guessing where it starts, else true',
     ...(written.length ? [] : ['"text": string']),
-    ...(guess ? ['"ingredients": [{"qty": number or null, "unit": string, "name": string}]'] : []),
+    ...(guess
+      ? [
+          '"ingredients": [{"qty": number or null, "unit": string, "name": string, "guess": true or false}]',
+        ]
+      : []),
     ...(spare.length ? ['"uses": [numbers of the listed ingredients that first go in here]'] : []),
   ].join(', ');
   const most = Math.round(5 + length / 30);
@@ -241,8 +245,13 @@ export async function splitVideo(video: Video, ask: Ask): Promise<Split> {
   };
 }
 
-/** What the model saw going in. Amounts are on trust here: they're read off the picture. */
-const seenIn = (raw: unknown) => cleanList(raw, null);
+/** What the model saw going in. An amount is a guess unless it says it read it on screen. */
+const seenIn = (raw: unknown) =>
+  cleanList(
+    rows(raw).map((i) => ({ ...i, guess: i.guess !== false })),
+    null,
+    true,
+  );
 
 /** Joins what one step is made of: its words from the answer, everything that goes in from all. */
 function join(steps: SplitStep[], text: string): SplitStep {
@@ -381,7 +390,7 @@ export async function listen(
           : `First, does the cook describe the work in these steps as it happens? If they mostly talk about something else, "follows" is false and "steps" is []. If they do: leave out any that end before the instructing starts, and join neighbours only when the cook talks about them as one thing. Split none. Reword each from what the cook says about it: an instruction under 100 characters, in the language they speak, with the times, temperatures and signs of doneness they give. If they say nothing about it, keep its words. The steps' times come from the pictures and stay, so match by what's done, not only by when it's said.`,
         listed
           ? `The creator wrote the ingredients in the brackets. If the cook says a different amount for one, put it in "differs". Only a plain contradiction, not rounding or another unit for the same amount.`
-          : `${written ? 'Answer every step in "steps". ' : ''}For each step, give its ingredients: what's in the brackets, corrected and added to from what the cook says goes in. "qty" and "unit" only as they say them (tsp, tbsp, cup, g, ml, clove...), else null and "".`,
+          : `${written ? 'Answer every step in "steps". ' : ''}For each step, give its ingredients: what's in the brackets, corrected and added to from what the cook says goes in. "qty" and "unit" as they say them (tsp, tbsp, cup, g, ml, clove...); if they don't, keep the one in the brackets, or null and "".`,
         `Answer with JSON only: {"instructing": seconds or null${written ? '' : ', "follows": true or false'}${written && listed ? '' : `, "steps": [{"of": [numbers of the steps above it's made of]${written ? '' : ', "text": string'}${listed ? '' : ', "ingredients": [{"qty": number or null, "unit": string, "name": string}]'}}]`}${listed ? ', "differs": [{"step": number, "ingredient": number in brackets, "qty": number, "unit": string}]' : ''}}`,
       ],
     }),
@@ -390,6 +399,10 @@ export async function listen(
     ? Math.max(0, Math.min(length - 1, said.instructing))
     : null;
   const spoken = numbersIn(voice);
+  // Read on screen, or written: as good as said.
+  const known = steps.flatMap((s) =>
+    s.ingredients.flatMap((g) => (g.guess || !g.qty ? [] : [g.qty])),
+  );
   const answers = groups(said.steps, steps);
   const complete =
     answers && said.follows !== false && (!written || answers.length === steps.length);
@@ -399,7 +412,7 @@ export async function listen(
     out = answers.map((g, i) => {
       const from = g.of.map((n) => steps[n]);
       const raw = rows(said.steps)[i];
-      const heardIn = listed ? [] : cleanList(raw.ingredients, spoken);
+      const heardIn = listed ? [] : cleanList(raw.ingredients, [...spoken, ...known], true);
       const joined = join(from, written ? from[0].text : g.text);
       return {
         ...joined,

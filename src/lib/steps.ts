@@ -2,8 +2,11 @@ import type { Ingredient, Timing } from '@/data';
 
 import { addMark, chapters, MIN_CHAPTER, type Chapter } from './chapters';
 
-/** An ingredient in the making. `counted`: no unit on purpose ("2 eggs"). */
-export type StepLine = Ingredient & { counted?: true };
+/**
+ * An ingredient in the making. `counted`: no unit on purpose ("2 eggs"). `guess`: Salt estimated
+ * the amount; changing the row, or just returning on it, makes it yours.
+ */
+export type StepLine = Ingredient & { counted?: true; guess?: true };
 
 /** A step's timing: read from its words, or `mine` once you've changed it. */
 export type StepTiming = { timing: Timing | null; mine?: true };

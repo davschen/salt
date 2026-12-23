@@ -47,7 +47,9 @@ export function useIngredientEntry(lines: Line[], save: (lines: Line[]) => void)
     if (left.length || (!text.trim() && !old)) return { all: lines, left: left.length > 0 };
     // Still "Just 2" if the line came back as it was.
     const next = parseIngredients(text).map((l): Line =>
-      old?.counted && l.qty === old.qty && l.name === old.name && !l.unit ? old : l,
+      old?.counted && l.qty === old.qty && l.name === old.name && !l.unit
+        ? { ...old, guess: undefined }
+        : l,
     );
     const all = [...lines];
     all.splice(editing ?? lines.length, old ? 1 : 0, ...next);
@@ -212,7 +214,7 @@ function Rows({ entry, onStart }: PartProps) {
           <Pressable
             key={i}
             accessibilityRole="button"
-            accessibilityLabel={`Edit ${line.name}, ${amount(line) || 'as needed'}`}
+            accessibilityLabel={`Edit ${line.name}, ${line.guess ? 'about ' : ''}${amount(line) || 'as needed'}`}
             accessibilityState={{ selected: off }}
             onPress={() => {
               haptic('select');
@@ -229,8 +231,10 @@ function Rows({ entry, onStart }: PartProps) {
                 <Text variant="label">Pick a unit</Text>
               </View>
             ) : (
-              <Text variant="label" tone={off || line.qty === null ? 'subtle' : 'text'}>
-                {amount(line) || 'As needed'}
+              <Text
+                variant="label"
+                tone={off || line.guess || line.qty === null ? 'subtle' : 'text'}>
+                {line.guess ? `About ${amount(line)}` : amount(line) || 'As needed'}
               </Text>
             )}
           </Pressable>

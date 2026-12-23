@@ -75,6 +75,11 @@ export function DetailsScreen() {
   const list = chaptersOf(draft.steps, clip.duration, draft.intro);
   const current = chapterAt(list, clip.time);
   const paid = draft.access === 'paid';
+  /** Amounts Salt estimated from the video, that you haven't been over. */
+  const guesses = list
+    .filter((c) => c.name !== 'Intro')
+    .flatMap((c) => stepOf(c.key)?.ingredients ?? [])
+    .filter((l) => l.guess).length;
   const reason = publishReason(draft.title, paid, payoutsReady);
 
   const submit = () => {
@@ -111,11 +116,9 @@ export function DetailsScreen() {
           ingredients:
             c.name === 'Intro'
               ? []
-              : (stepOf(c.key)?.ingredients ?? []).map(({ qty, unit, name }) => ({
-                  qty,
-                  unit,
-                  name,
-                })),
+              : (stepOf(c.key)?.ingredients ?? []).map(({ qty, unit, name, guess }) =>
+                  guess && !draft.estimates ? { qty: null, unit: '', name } : { qty, unit, name },
+                ),
         })),
       },
       // Subscribers hear once there's a video to watch. Sent by the server, once per recipe.
@@ -219,6 +222,24 @@ export function DetailsScreen() {
             />
           </View>
         </View>
+        {guesses ? (
+          <>
+            <Divider />
+            <View className="flex-row items-center gap-3.5 px-5 py-3">
+              <View className="flex-1">
+                <Text>Use estimated amounts</Text>
+                <Text variant="caption" tone="subtle">
+                  {`We guessed ${guesses === 1 ? '1 amount' : `${guesses} amounts`} from your video. If this is off, ${guesses === 1 ? 'it says' : 'they say'} “As needed”.`}
+                </Text>
+              </View>
+              <Toggle
+                label="Use estimated amounts"
+                value={draft.estimates}
+                onChange={(estimates) => draft.set({ estimates })}
+              />
+            </View>
+          </>
+        ) : null}
         <Divider />
         <Text variant="label" tone="muted" className="px-5 pt-3.5 pb-1">
           Who can watch

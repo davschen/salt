@@ -601,6 +601,40 @@ describe('New recipe flow', () => {
     });
   });
 
+  it('marks estimated amounts, and publishes only those you confirm or turn on', async () => {
+    const save = jest.spyOn(source, 'publishRecipe');
+    const guess = (qty: number, name: string) => ({
+      qty,
+      unit: 'tbsp',
+      name,
+      guess: true as const,
+    });
+    const publish = async (on: boolean) => {
+      await act(() => start());
+      await act(() =>
+        useDraft.setState({
+          ...{ intro: false, title: 'Curry', auto: 'settled' },
+          steps: cut([0], ['Mix.'], [[guess(2, 'oil'), guess(1, 'soy sauce')]]),
+        }),
+      );
+      const { unmount } = await renderRoutes(routes, '/create/chapters');
+      // Returning on a row makes its amount yours.
+      await fireEvent.press(await screen.findByRole('button', { name: 'Edit oil, about 2 tbsp' }));
+      await fireEvent(screen.getByLabelText('Change the ingredient'), 'submitEditing');
+      expect(screen.getByRole('button', { name: 'Edit oil, 2 tbsp' })).toBeOnTheScreen();
+      await act(async () => router.push('/create/details'));
+      const toggle = await screen.findByRole('switch', { name: 'Use estimated amounts' });
+      if (on) await fireEvent.press(toggle);
+      await fireEvent.press(screen.getByRole('button', { name: 'Publish' }));
+      unmount();
+      return save.mock.lastCall![0].chapters[0].ingredients;
+    };
+    const oil = { qty: 2, unit: 'tbsp', name: 'oil' };
+    expect(await publish(false)).toEqual([oil, { qty: null, unit: '', name: 'soy sauce' }]);
+    expect(await publish(true)).toEqual([oil, { qty: 1, unit: 'tbsp', name: 'soy sauce' }]);
+    jest.restoreAllMocks();
+  });
+
   describe('fixing the split', () => {
     const open = async (starts: number[], words: string[]) => {
       await act(() => start());

@@ -5,7 +5,8 @@ export const MAX_RECIPE = 10_000;
 const MAX_STEPS = 40;
 const MAX_LIST = 60;
 
-export type Ingredient = { qty: number | null; unit: string; name: string };
+/** `guess`: nobody gave the amount, it's estimated. Never from a recipe someone wrote. */
+export type Ingredient = { qty: number | null; unit: string; name: string; guess?: true };
 
 /** What the app gets, one JSON object a line, in this order. */
 export type RecipeLine =
@@ -101,27 +102,32 @@ const SPELLED: Record<string, string> = {
 };
 const KNOWN = new Set(UNITS.split(' '));
 
-function ingredient(raw: unknown, said: number[] | null): Ingredient | null {
+function ingredient(raw: unknown, said: number[] | null, estimates: boolean): Ingredient | null {
   const i = raw as Partial<Record<keyof Ingredient, unknown>> | null;
   let name = words(i?.name, 120);
   if (!name) return null;
-  const given = words(i?.unit, 20).toLowerCase();
-  let unit = SPELLED[given] ?? given;
+  const spelled = words(i?.unit, 20).toLowerCase();
+  let unit = SPELLED[spelled] ?? spelled;
   if (unit && !KNOWN.has(unit)) [name, unit] = [`${unit} ${name}`, ''];
   const n = typeof i?.qty === 'number' && i.qty > 0 && i.qty < 100_000 ? i.qty : null;
   // An amount nobody wrote is worse than none.
   // ("Pinch of salt" is one pinch without a number.)
   const one = n === 1 && /^(pinch|dash|handful|bunch)$/.test(unit);
-  const qty = n !== null && (one || !said || said.some((s) => Math.abs(s - n) < 0.011)) ? n : null;
-  return { qty, unit: qty === null ? '' : unit, name };
+  const given = one || !said || said.some((s) => Math.abs(s - n!) < 0.011);
+  const qty = n !== null && (given || estimates) ? n : null;
+  const guess = qty !== null && estimates && (!given || (!said && i?.guess === true));
+  return { qty, unit: qty === null ? '' : unit, name, ...(guess && { guess }) };
 }
 
-/** An answer's ingredients, checked. Amounts not among the numbers `said` go; null trusts them all. */
-export const cleanList = (raw: unknown, said: number[] | null) =>
+/**
+ * An answer's ingredients, checked. Amounts not among the numbers `said` go, or with `estimates`
+ * stay as guesses; null trusts them all.
+ */
+export const cleanList = (raw: unknown, said: number[] | null, estimates = false) =>
   Array.isArray(raw)
     ? raw
         .slice(0, MAX_LIST)
-        .map((i) => ingredient(i, said))
+        .map((i) => ingredient(i, said, estimates))
         .filter((i): i is Ingredient => i !== null)
     : [];
 

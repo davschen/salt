@@ -37,7 +37,7 @@ const stepsIn = (raw: unknown): (Written & Record<string, unknown>)[] =>
   (Array.isArray(raw) ? raw : []).slice(0, 40).map((s) => ({
     ...s,
     text: words(s?.text, 500),
-    ingredients: cleanList(s?.ingredients, null),
+    ingredients: cleanList(s?.ingredients, null, true),
   }));
 
 async function heard(userId: string, body: Record<string, unknown>) {

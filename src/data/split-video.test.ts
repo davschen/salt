@@ -35,6 +35,13 @@ describe('splitting from the pictures', () => {
           { start: 4, text: 'Crack the eggs.', sure: true, ingredients: [{ name: 'eggs' }] },
           { start: 7, text: 'Beat them.', sure: true, ingredients: [{ name: 'salt' }] },
           { start: 20, text: 'Fry.', sure: false, ingredients: [{ name: 'butter' }] },
+          {
+            ...{ start: 30, text: 'Serve.', sure: true },
+            ingredients: [
+              { qty: 2, unit: 'tbsp', name: 'cheese' },
+              { qty: 1, unit: 'tsp', name: 'chives', guess: false },
+            ],
+          },
         ],
       },
       {
@@ -42,6 +49,7 @@ describe('splitting from the pictures', () => {
           { step: 1, is: 'new', text: 'Crack and beat the eggs.' },
           { step: 2, is: 'same' },
           { step: 3, is: 'new' },
+          { step: 4, is: 'new' },
         ],
       },
     );
@@ -50,6 +58,14 @@ describe('splitting from the pictures', () => {
     expect(got.steps).toEqual([
       { ...step('Crack and beat the eggs.', 'eggs', 'salt'), start: 4, sure: true },
       { ...step('Fry.', 'butter'), start: 20, sure: false },
+      {
+        ...{ start: 30, text: 'Serve.', sure: true },
+        // An amount it doesn't say it read is a guess.
+        ingredients: [
+          { qty: 2, unit: 'tbsp', name: 'cheese', guess: true },
+          { qty: 1, unit: 'tsp', name: 'chives' },
+        ],
+      },
     ]);
   });
 
@@ -125,10 +141,10 @@ describe('listening to the voiceover', () => {
     expect(got.steps).toEqual([
       {
         ...{ start: 20, sure: true, of: [1, 2], text: 'Blend the yolks with butter.' },
-        // Nobody says nine.
+        // Nobody says nine: a guess.
         ingredients: [
           { qty: 2, unit: '', name: 'yolks' },
-          { qty: null, unit: '', name: 'butter' },
+          { qty: 9, unit: 'tbsp', name: 'butter', guess: true },
         ],
       },
     ]);

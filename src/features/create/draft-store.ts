@@ -7,7 +7,6 @@ import {
   readRecipe,
   uploadVideo,
   type Access,
-  type Ingredient,
   type Preview,
   type Timing,
 } from '@/data';
@@ -56,6 +55,8 @@ type Draft = {
   description: string;
   serves: number;
   access: Access;
+  /** Publish the amounts Salt estimated too; otherwise those say "As needed". */
+  estimates: boolean;
   /** Sample only: payouts are set up in the backend later. */
 };
 
@@ -91,7 +92,9 @@ type Actions = {
   /** Your own timing for a step; null: no timer. */
   setTiming: (id: string, timing: Timing | null) => void;
   setIntro: (intro: boolean) => void;
-  set: (patch: Partial<Pick<Draft, 'title' | 'description' | 'serves' | 'access'>>) => void;
+  set: (
+    patch: Partial<Pick<Draft, 'title' | 'description' | 'serves' | 'access' | 'estimates'>>,
+  ) => void;
   reset: () => void;
 };
 
@@ -114,10 +117,11 @@ const blank: Draft = {
   description: '',
   serves: 4,
   access: 'free',
+  estimates: false,
 };
 
 /** A number with no unit in a recipe is meant ("2 eggs"): nothing to ask. */
-export const meant = (line: Ingredient): StepLine =>
+export const meant = (line: StepLine): StepLine =>
   line.qty !== null && !line.unit ? { ...line, counted: true } : line;
 
 const change = (steps: Step[], id: string, patch: Partial<Step>) =>

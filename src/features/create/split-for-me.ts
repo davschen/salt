@@ -1,5 +1,5 @@
-import { errorText, listenTo, logEvent, splitVideo, type Heard, type Ingredient } from '@/data';
-import { newStep, placed, waiting, type Step } from '@/lib/steps';
+import { errorText, listenTo, logEvent, splitVideo, type Heard } from '@/data';
+import { newStep, placed, waiting, type Step, type StepLine } from '@/lib/steps';
 
 import { meant, settle, useDraft, type Clip } from './draft-store';
 import { readFrames, type SmallFrame } from './read-frames';
@@ -25,7 +25,10 @@ export function framesOf(uri: string, duration: number): Promise<SmallFrame[]> {
   return mine.frames;
 }
 
-const plain = ({ qty, unit, name }: Ingredient): Ingredient => ({ qty, unit, name });
+const plain = ({ qty, unit, name, guess }: StepLine): StepLine => ({
+  ...{ qty, unit, name },
+  ...(guess && { guess }),
+});
 const pause = (ms: number) => new Promise((next) => setTimeout(next, ms));
 /** Milliseconds between cuts dropping onto the strip. */
 const DROP = 130;
