@@ -17,7 +17,7 @@ import { ToastHost } from '@/ui';
 
 import { HomeScreen } from '../home';
 import { PayoutsFlow } from '../payouts';
-import { PreviewScreen, RecipeFeed } from '../recipe';
+import { PreviewScreen, RecipeFeed, RecipeLayers } from '../recipe';
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import type { SplitLine } from '../../../supabase/functions/_shared/split-stream';
@@ -44,8 +44,15 @@ const withGestures = (Screen: () => React.ReactNode) =>
     );
   };
 
+const Home = () => (
+  <>
+    <HomeScreen />
+    <RecipeLayers />
+  </>
+);
+
 const routes = {
-  index: HomeScreen,
+  index: Home,
   'recipe/[id]': RecipeFeed,
   'create/index': CameraRollScreen,
   'create/overview': withGestures(OverviewScreen),

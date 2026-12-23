@@ -7,6 +7,7 @@ import { useCSSVariable } from 'uniwind';
 
 import { aboveTabBar } from '@/lib/layout';
 import { useCalendarFlow } from '@/lib/calendar-flow';
+import { go } from '@/lib/recipe-layer';
 import { Avatar, Button, Sheet, Text, useReducedMotion } from '@/ui';
 
 import { AddDrawer } from './add-drawer';
@@ -100,7 +101,7 @@ function LockedBar() {
             size="sm"
             onPress={() => {
               hideLocked();
-              router.push(`/subscribe/${creator.id}`);
+              go(router, `/subscribe/${creator.id}`);
             }}
           />
         </View>

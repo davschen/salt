@@ -15,12 +15,13 @@ import { CalendarFlow } from '@/features/calendar';
 import { ContinueBar, CookAlarm, CookNotices } from '@/features/cook';
 import { NewsFlow } from '@/features/news';
 import { PayoutsFlow } from '@/features/payouts';
-import { CommentsFlow } from '@/features/recipe';
+import { CommentsFlow, RecipeLayers } from '@/features/recipe';
 import { SafetyFlow } from '@/features/safety';
 import { DataProvider, reportCrash } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
 import { useTabBarClearance } from '@/lib/layout';
 import { useNativeHeader, useVideoHeader } from '@/lib/native-header';
+import { useLayers } from '@/lib/recipe-layer';
 import { ToastHost } from '@/ui';
 
 SplashScreen.preventAutoHideAsync();
@@ -41,6 +42,8 @@ export default function RootLayout() {
   const { theme } = useUniwind();
   const background = useCSSVariable('--color-background') as string;
   const isDark = theme === 'dark';
+  // A recipe in its layer, all the way open.
+  const playing = useLayers((s) => s.layers.some((l) => l.state === 'open' && l.away !== 'away'));
   const header = useNativeHeader();
   const videoHeader = useVideoHeader();
   const clearance = useTabBarClearance();
@@ -70,13 +73,13 @@ export default function RootLayout() {
             colors: { ...(isDark ? DarkTheme : DefaultTheme).colors, background },
           }}>
           {/* The recipe player and cook mode are always dark, whatever the app's mode. */}
-          <StatusBar style={isDark || ALWAYS_DARK.test(pathname) ? 'light' : 'dark'} />
+          <StatusBar style={isDark || playing || ALWAYS_DARK.test(pathname) ? 'light' : 'dark'} />
           <Stack
             screenOptions={{
               headerShown: false,
               contentStyle: { backgroundColor: background },
               // On iOS each screen of the stack sets the status bar; this follows the app's mode.
-              statusBarStyle: isDark ? 'light' : 'dark',
+              statusBarStyle: isDark || playing ? 'light' : 'dark',
             }}>
             {/* The tabs draw their own top bars, but keep an invisible native bar: popping back to
                 a screen without one made iOS slide the whole bar (back button too) away with the
@@ -95,7 +98,11 @@ export default function RootLayout() {
             <Stack.Screen
               name="recipe/[id]"
               // Swiping right on the video is handled by the player (RecipeFeed); iOS keeps the edge.
-              options={{ ...videoHeader, statusBarStyle: 'light' }}
+              options={({ route }) => ({
+                ...{ ...videoHeader, statusBarStyle: 'light' as const },
+                // A layer's copy (`Parked`) comes and goes unseen.
+                ...(route.params && 'parked' in route.params ? { animation: 'none' as const } : {}),
+              })}
             />
             {/* A recipe in the making closes only with its ✕, never by a swipe. */}
             <Stack.Screen name="create" options={{ gestureEnabled: false }} />
@@ -124,6 +131,7 @@ export default function RootLayout() {
             <Stack.Screen name="reports" options={{ ...header, title: 'REPORTS' }} />
             <Stack.Screen name="import" options={{ ...header, title: 'IMPORT PAYING FANS' }} />
           </Stack>
+          <RecipeLayers />
           <CalendarFlow />
           <CommentsFlow />
           <SafetyFlow />

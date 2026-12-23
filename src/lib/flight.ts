@@ -79,11 +79,11 @@ export const wordsAt = (g: number, scale: number) => {
   return interpolate(g, [0.6, 1], [0, 1], 'clamp') * interpolate(scale, [0.97, 1], [0, 1], 'clamp');
 };
 
-/** Without a finger: into its picture, or away. `landed` runs once it's there. */
-export function flyHome({ grown, placed, loose, gone }: Flight, landed: () => void) {
+/** Without a finger: into its picture, or away. `landed` runs once it's there. `still`: only fades. */
+export function flyHome({ grown, placed, loose, gone }: Flight, landed: () => void, still = false) {
   if (placed.get()) grown.set(withTiming(0, { duration: GROW }, () => scheduleOnRN(landed)));
   else {
-    loose.scale.set(withTiming(0.85, { duration: GROW }));
+    if (!still) loose.scale.set(withTiming(0.85, { duration: GROW }));
     gone.set(withTiming(1, { duration: GROW }, () => scheduleOnRN(landed)));
   }
 }

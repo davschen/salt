@@ -24,10 +24,13 @@ export function CardMedia({
   playerRef,
   paid,
   active = true,
+  lent = false,
 }: {
   media: Media;
   /** On screen: plays. Off screen: waits where it was (it starts over once let go). */
   active?: boolean;
+  /** The full player has it for now: it plays and pauses it. */
+  lent?: boolean;
   /** Holds the card's player, so opening the recipe can carry on from where it got to. */
   playerRef?: RefObject<VideoPlayer | null>;
   /** Locked: where the free preview ends, the creator's price, and how to subscribe. */
@@ -40,6 +43,7 @@ export function CardMedia({
       playerRef={playerRef}
       paid={paid}
       active={active}
+      lent={lent}
     />
   ) : (
     <Thumb poster={media.poster} />
@@ -52,9 +56,11 @@ function Looping({
   playerRef,
   paid,
   active,
+  lent,
 }: {
   uri: string;
   active: boolean;
+  lent: boolean;
   poster?: string;
   playerRef?: RefObject<VideoPlayer | null>;
   paid?: Paid;
@@ -69,9 +75,10 @@ function Looping({
   });
   // Plays only while on screen (and not stopped at the paid mark).
   useEffect(() => {
+    if (lent) return;
     if (active && !walled) player.play();
     else player.pause();
-  }, [active, walled, player]);
+  }, [active, walled, player, lent]);
   useFreshLinks(player, uri, active && !walled);
   useEventListener(player, 'timeUpdate', (e) => {
     if (paid && !walled && e.currentTime >= paid.at - 0.3) {

@@ -23,8 +23,11 @@ Nothing else yet.
 ## Next: one way in and out of a video
 
 The owner, 2026-12-23: opening a recipe, from any page, should always feel like the preview opening from the new recipe's own video, and closing it
-like closing the preview. Today Home uses iOS's zoom (`Link.AppleZoom`), and a creator's page, Profile, Search, the calendar and notifications
+like closing the preview. Before, Home used iOS's zoom, and a creator's page, Profile, Search, the calendar and notifications
 just push a page from the side.
+
+**Home does this now (2026-12-23), for the owner to try. Left: a creator's page, Profile, Search, the calendar and notifications** (`usePicture` on the
+picture and `openRecipe`; a layer can open over a parked one).
 
 **Want, from every picture that opens a recipe:**
 - Tap, and that picture itself grows to the full screen, over the page it's on (and its tab bar), in the preview's time and curve. Words and buttons
@@ -46,7 +49,6 @@ so changing one changes both. Never animate a native video's width or height (it
   and expo-router shows any page opened from a modal as a modal too, or, as a `card`, *behind* it (`NativeStackView.native.js`, `card-above-modal`). Settle
   that before anything else. Another way in: a layer at the root, over the stack, that holds the video while it moves, with the player an ordinary page
   that comes and goes without an animation.
-- With iOS's zoom gone, `CloseFromEdgeOnly` and `zoom-close.test.tsx` have nothing left to do: take them out. Keep the feed-order tests.
 
 **Home first, on the owner's phone.** Then a creator's page, Profile, Search, the calendar and notifications, all at once. Reduce Motion: a fade.
 **Done when** the owner opens and closes one from each and can't tell it from the preview.

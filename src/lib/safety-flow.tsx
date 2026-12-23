@@ -6,6 +6,8 @@ import { create } from 'zustand';
 import { errorText, logEvent, useMe, type ReportKind } from '@/data';
 import { Button, haptic, Text, toast, type MenuItem } from '@/ui';
 
+import { go } from './recipe-layer';
+
 /** What's being reported, and who made it (no id: a comment from before we kept it). */
 export type About = { kind: ReportKind; id: string; who: { id?: string; name: string } };
 
@@ -117,7 +119,7 @@ export function BlockedNote({ name }: { name: string }) {
       <Button
         label="See who you’ve blocked"
         variant="secondary"
-        onPress={() => router.push('/blocked')}
+        onPress={() => go(router, '/blocked')}
       />
     </View>
   );

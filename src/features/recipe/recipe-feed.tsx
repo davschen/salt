@@ -1,15 +1,18 @@
-import { useLocalSearchParams, usePreventZoomTransitionDismissal, useRouter } from 'expo-router';
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
+import { useContext, useEffect, useState } from 'react';
 import { Animated, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import { useFeed, useMe, usePrefetchCreator, useRecipe, type Recipe } from '@/data';
 import { loadMore } from '@/lib/more';
 import { useNowPlaying } from '@/lib/now-playing';
+import { go } from '@/lib/recipe-layer';
 import { BlockedNote } from '@/lib/safety-flow';
 import { OnVideo } from '@/ui';
 
 import { FeedPager } from './feed-pager';
+import { HostContext } from './host';
+import { Parked } from './parked';
 import { Player } from './player';
 
 /** What a finished sideways swipe on the video does: far enough, or fast enough, either way. */
@@ -30,56 +33,46 @@ export function inPlace(pages: Recipe[], feed: Recipe[]): Recipe[] {
 }
 
 /**
- * Leaves iOS's own swipe-to-close (part of the zoom from a Home card) only the left edge.
- * Otherwise it takes every swipe down, also the one for the previous video. iOS reads these limits
- * as the screen opens.
- *
- * Put it up one pass after the screen: expo-router (58.0.35) drops limits asked for on the first
- * pass, before it knows there's a zoom, and never asks again (`zoom-close.test.tsx`).
- */
-export function CloseFromEdgeOnly() {
-  usePreventZoomTransitionDismissal({ unstable_dismissalBoundsRect: { maxX: 28 } });
-  return null;
-}
-
-/**
  * /recipe/[id]: the recipe full screen, in its place in your feed, like TikTok. Swipe up for the
  * next video and down for the one before (the page follows your finger); only the one on screen
  * plays, and only it and its neighbours are mounted. Swipe left for the creator of the video on
  * screen; swipe right anywhere to go back where you came from (from the very edge, iOS's own back
- * swipe).
+ * swipe). Opened from a picture, the same `Pages` are in a layer at the root instead (`RecipeLayers`).
  */
 export function RecipeFeed() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, parked } = useLocalSearchParams<{ id: string; parked?: string }>();
+  return parked ? <Parked n={Number(parked)} /> : <Feed id={id} />;
+}
+
+function Feed({ id }: { id: string }) {
   const { data: recipe } = useRecipe(id);
   const { data: feed } = useFeed();
   const blocked = useMe((m) => m.blocked);
-  const [opened, setOpened] = useState(false);
-  // On purpose a second pass before anything is drawn: see CloseFromEdgeOnly.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useLayoutEffect(() => setOpened(true), []);
+  const focused = useIsFocused();
+  if (!recipe)
+    return (
+      <OnVideo>
+        <View className="flex-1 bg-background" />
+      </OnVideo>
+    );
+  if (blocked.some((b) => b.id === recipe.creator.id))
+    return (
+      <OnVideo>
+        <BlockedNote name={recipe.creator.name} />
+      </OnVideo>
+    );
   return (
-    <>
-      {opened ? <CloseFromEdgeOnly /> : null}
-      {!recipe ? (
-        <OnVideo>
-          <View className="flex-1 bg-background" />
-        </OnVideo>
-      ) : blocked.some((b) => b.id === recipe.creator.id) ? (
-        <OnVideo>
-          <BlockedNote name={recipe.creator.name} />
-        </OnVideo>
-      ) : (
-        // Alone until there's a feed to put it in.
-        <Pages key={feed ? 'feed' : 'alone'} recipe={recipe} />
-      )}
-    </>
+    <HostContext.Provider value={{ focused }}>
+      {/* Alone until there's a feed to put it in. */}
+      <Pages key={feed ? 'feed' : 'alone'} recipe={recipe} />
+    </HostContext.Provider>
   );
 }
 
-function Pages({ recipe }: { recipe: Recipe }) {
+export function Pages({ recipe }: { recipe: Recipe }) {
   const home = useFeed();
   const router = useRouter();
+  const { layer } = useContext(HostContext);
   const setCreator = useNowPlaying((s) => s.setCreator);
   const creatorId = useNowPlaying((s) => s.creatorId);
   const prefetchCreator = usePrefetchCreator();
@@ -122,14 +115,14 @@ function Pages({ recipe }: { recipe: Recipe }) {
     .failOffsetY([-15, 15])
     .onUpdate(({ translationX }) => dragX.setValue(translationX))
     .onEnd(({ translationX, velocityX }) => {
-      const go = sidewaysSwipe(translationX, velocityX);
-      if (go === 'back' && router.canGoBack()) {
+      const way = sidewaysSwipe(translationX, velocityX);
+      if (way === 'back' && router.canGoBack()) {
         // The pop carries on from where the finger left it.
         router.back();
         return;
       }
-      if (go === 'creator') {
-        router.push(`/creator/${creatorId ?? recipe.creator.id}`);
+      if (way === 'creator') {
+        go(router, `/creator/${creatorId ?? recipe.creator.id}`, translationX);
         // Back in place by the time you come back.
         setTimeout(() => dragX.setValue(0), 500);
         return;
@@ -156,7 +149,11 @@ function Pages({ recipe }: { recipe: Recipe }) {
     .onFinalize((_, success) => {
       if (!success) springHome();
     });
-  const swipes = Gesture.Race(sideways, down);
+  // In the layer, right (and down) takes the video in your hand instead, and it can fly home.
+  const swipes = layer
+    ? Gesture.Race(layer.drag(index === 0), sideways.activeOffsetX(-20).failOffsetX(12))
+    : Gesture.Race(sideways, down);
+  const stage = layer ? 'flex-1' : 'flex-1 bg-scrim';
   const dragged = {
     flex: 1,
     transform: [
@@ -182,7 +179,7 @@ function Pages({ recipe }: { recipe: Recipe }) {
   if (list.length === 1) {
     return (
       <GestureDetector gesture={swipes}>
-        <View className="flex-1 bg-scrim">
+        <View className={stage}>
           <Animated.View style={dragged}>
             <Player recipe={recipe} />
           </Animated.View>
@@ -193,7 +190,7 @@ function Pages({ recipe }: { recipe: Recipe }) {
 
   return (
     <GestureDetector gesture={swipes}>
-      <View className="flex-1 bg-scrim">
+      <View className={stage}>
         <Animated.View style={dragged}>
           <OnVideo>
             <FeedPager
@@ -201,6 +198,7 @@ function Pages({ recipe }: { recipe: Recipe }) {
               still={scrubbing}
               onPage={(i) => {
                 setIndex(i);
+                if (list[i]) layer?.onPage(list[i]);
                 if (i > list.length - 5) loadMore(home)();
                 const creator = list[i]?.creator.id;
                 if (creator) {
@@ -209,7 +207,7 @@ function Pages({ recipe }: { recipe: Recipe }) {
                 }
               }}>
               {list.map((r, i) => (
-                <View key={r.id} className="flex-1 bg-background">
+                <View key={r.id} className={layer ? 'flex-1' : 'flex-1 bg-background'}>
                   {Math.abs(i - index) > 1 ? null : blocked.some((b) => b.id === r.creator.id) ? (
                     <BlockedNote name={r.creator.name} />
                   ) : (

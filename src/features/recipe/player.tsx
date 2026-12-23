@@ -1,11 +1,11 @@
 import { addToCalendar, useOnCalendar } from '@/lib/calendar-flow';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Stack, useFocusEffect, useRouter, type Href } from 'expo-router';
+import { Stack, useRouter, type Href } from 'expo-router';
 import { Heart, Lock, MessageCircle, Pencil, Play, Send, Trash2 } from 'lucide-react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Pressable, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Reanimated from 'react-native-reanimated';
+import Reanimated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
@@ -22,6 +22,7 @@ import {
 } from '@/data';
 import { chapterAt, chapters, timecode } from '@/lib/chapters';
 import { useNowPlaying } from '@/lib/now-playing';
+import { go, type Showing } from '@/lib/recipe-layer';
 import { safetyItems } from '@/lib/safety-flow';
 import { loadWhole, useClip } from '@/lib/use-clip';
 import { useFollow } from '@/lib/follow-flow';
@@ -44,6 +45,7 @@ import {
 
 import { CommentsSheet } from './comments-sheet';
 import { Credit } from './credit';
+import { HostContext } from './host';
 import { RailAction } from './rail-action';
 import { SkipStill, useSince } from './skip-still';
 import { StepWords } from './step-words';
@@ -63,6 +65,7 @@ export function Player({
   active = true,
   preview = false,
   over = false,
+  copy,
 }: {
   recipe: Recipe;
   active?: boolean;
@@ -70,8 +73,12 @@ export function Player({
   preview?: boolean;
   /** The screen below draws the video: this one is see-through. */
   over?: boolean;
+  /** Only a picture of a player that's elsewhere: its clip, and whether the whole step shows. */
+  copy?: Showing;
 }) {
   const router = useRouter();
+  const { focused, layer } = useContext(HostContext);
+  const push = (href: Href) => go(router, href);
   const insets = useSafeAreaInsets();
   const guard = useSignedIn();
   const follow = useFollow();
@@ -83,6 +90,11 @@ export function Player({
     const at = useNowPlaying.getState().startAt;
     return at?.recipeId === recipe.id ? at : null;
   });
+  // Only once: the card may be gone by the next time this recipe comes by.
+  useEffect(() => {
+    if (!handed) return;
+    return () => useNowPlaying.setState((s) => (s.startAt === handed ? { startAt: null } : s));
+  }, [handed]);
   const parts = chapters(
     recipe.chapters.map((c) => c.start),
     recipe.media.duration,
@@ -92,19 +104,22 @@ export function Player({
   const paidFrom = previewEnd(recipe.media.duration);
   /** The end of what someone not subscribed gets. */
   const past = (t: number) => locked && t >= paidFrom - 0.3;
-  const clip = useClip(recipe.media, {
+  const own = useClip(copy ? null : recipe.media, {
     autoplay: active,
     start: handed?.time ?? 0,
-    borrow: handed?.player,
+    borrow: copy ? undefined : handed?.player,
     // The chapter bar follows the clock by itself; only these two change anything else.
     redraw: (t) => `${chapterAt(parts, t)} ${past(t)}`,
   });
+  const clip = copy?.clip ?? own;
   const scrim = useCSSVariable('--color-scrim') as string;
   const [sheet, setSheet] = useState<'comments' | null>(null);
   const remove = useDeleteRecipe();
   const mine = Boolean(me.id) && recipe.creator.id === me.id;
   const { width } = useWindowDimensions();
-  const [fullStep, setFullStep] = useState(false);
+  const [fullStep, setFullStep] = useState(copy?.full ?? false);
+  const show = active ? layer?.onShow : undefined;
+  useEffect(() => show?.({ recipe, clip, full: fullStep }));
   const [hearts, setHearts] = useState(0);
 
   const current = chapterAt(parts, clip.time);
@@ -113,7 +128,7 @@ export function Player({
   // before the mark, so its end counts too.
   const gated = past(clip.time) || (locked && clip.ended);
   // Opened from a Home card already at its paid mark: the blur carries over, no fade in again.
-  const [arrivedGated] = useState(gated && Boolean(handed?.player));
+  const [arrivedGated] = useState(gated && Boolean(handed?.player || copy));
 
   // Only the page on screen plays: pause when swiped away, play again when back.
   const [wasActive, setWasActive] = useState(active);
@@ -146,7 +161,7 @@ export function Player({
   const liked = me.liked.includes(recipe.id);
   const planned = useOnCalendar(recipe.id);
   const following = me.following.includes(recipe.creator.id);
-  const subscribe = guard(() => router.push(`/subscribe/${recipe.creator.id}`));
+  const subscribe = guard(() => push(`/subscribe/${recipe.creator.id}`));
   const confirmDelete = () =>
     Alert.alert(
       'Delete this recipe?',
@@ -160,7 +175,8 @@ export function Player({
           // finishes in the background (if it fails, it comes back and you're told).
           onPress: () => {
             haptic('warning');
-            if (router.canGoBack()) router.back();
+            if (layer) layer.close(true);
+            else if (router.canGoBack()) router.back();
             else router.replace('/');
             remove.mutate(recipe.id, {
               onError: (e) => {
@@ -189,17 +205,17 @@ export function Player({
   const cover = (href: Href) => {
     resume.current = !clip.paused && !clip.ended;
     clip.pause();
-    router.push(href);
+    push(href);
   };
   const startCooking = () => cover(`/cook/${recipe.id}`);
   const { play } = clip;
-  useFocusEffect(
-    useCallback(() => {
-      if (!resume.current) return;
-      resume.current = false;
-      play();
-    }, [play]),
-  );
+  useEffect(() => {
+    if (!focused || !resume.current) return;
+    resume.current = false;
+    play();
+    // Only when you're back, not whenever `play` is a new one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focused]);
   const chapterBack = () => seek(parts[Math.max(0, current - 1)]?.start ?? 0);
   // Past the last chapter there's nowhere to go.
   const chapterOn = () => {
@@ -209,7 +225,7 @@ export function Player({
   return (
     <>
       <OnVideo>
-        <View className={over ? 'flex-1' : 'flex-1 bg-background'}>
+        <View className={over || layer ? 'flex-1' : 'flex-1 bg-background'}>
           {/* Tap the left fifth for the chapter before, the right fifth for the next one, and the
               middle to pause or play. */}
           <GestureDetector gesture={gesture()}>
@@ -241,11 +257,13 @@ export function Player({
               }}
               className="absolute inset-0">
               {over ? null : (
-                <Video
-                  player={clip.player}
-                  poster={recipe.media.poster}
-                  drawn={Boolean(handed?.player)}
-                />
+                <Behind covered={layer?.covered}>
+                  <Video
+                    player={clip.player}
+                    poster={recipe.media.poster}
+                    drawn={Boolean(handed?.player || copy)}
+                  />
+                </Behind>
               )}
             </Pressable>
           </GestureDetector>
@@ -345,7 +363,7 @@ export function Player({
                           accessibilityRole="link"
                           accessibilityLabel={`${recipe.creator.name}'s page`}
                           disabled={preview}
-                          onPress={() => router.push(`/creator/${recipe.creator.id}`)}
+                          onPress={() => push(`/creator/${recipe.creator.id}`)}
                           className="shrink flex-row items-center gap-2.5">
                           <Avatar name={recipe.creator.name} size="sm" />
                           <Text variant="label" numberOfLines={1} className="shrink">
@@ -485,7 +503,9 @@ export function Player({
               </View>
             </View>
           ) : null}
-          {over || !holding ? null : <Stack.Screen options={{ headerBackVisible: false }} />}
+          {over || layer || !holding ? null : (
+            <Stack.Screen options={{ headerBackVisible: false }} />
+          )}
 
           {gated ? (
             <Paywall
@@ -493,7 +513,7 @@ export function Player({
               creator={recipe.creator}
               price={recipe.creator.price}
               onSubscribe={subscribe}
-              onPage={() => router.push(`/creator/${recipe.creator.id}`)}
+              onPage={() => push(`/creator/${recipe.creator.id}`)}
             />
           ) : null}
         </View>
@@ -508,5 +528,18 @@ export function Player({
         />
       )}
     </>
+  );
+}
+
+/** In the layer, the page's own video steps aside while the layer flies it. */
+function Behind({ covered, children }: { covered?: SharedValue<number>; children: ReactNode }) {
+  return covered ? <Fading covered={covered}>{children}</Fading> : children;
+}
+function Fading({ covered, children }: { covered: SharedValue<number>; children: ReactNode }) {
+  const style = useAnimatedStyle(() => ({ opacity: covered.get() }));
+  return (
+    <Reanimated.View className="bg-background" style={[StyleSheet.absoluteFill, style]}>
+      {children}
+    </Reanimated.View>
   );
 }

@@ -6,6 +6,7 @@ import { useCreator, useMe } from '@/data';
 import { useFollowFlow } from '@/lib/follow-flow';
 import { askPhone, lookAtPhone, offeredNews, usePhoneNews } from '@/lib/phone-news';
 import { hearFrom } from '@/lib/quiet';
+import { go } from '@/lib/recipe-layer';
 import { Avatar, Button, Divider, Sheet, Text, toast, Toggle } from '@/ui';
 
 /**
@@ -100,7 +101,7 @@ export function FollowFlow() {
                 label={`Subscribe · $${creator.price}/month`}
                 onPress={() => {
                   close();
-                  router.push(`/subscribe/${creator.id}`);
+                  go(router, `/subscribe/${creator.id}`);
                 }}
               />
             ) : (

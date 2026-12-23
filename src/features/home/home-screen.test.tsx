@@ -6,6 +6,8 @@ import { ME, useMe, type Recipe } from '@/data';
 import { SAMPLE_RECIPES } from '@/data/sample';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
+import { useLayers } from '@/lib/recipe-layer';
+
 import { renderRoutes, resetMe } from '../../../test/render';
 import { HomeScreen } from './home-screen';
 
@@ -57,6 +59,7 @@ async function renderHome() {
 
 beforeEach(resetMe);
 afterEach(() => {
+  useLayers.setState({ layers: [] });
   SAMPLE_RECIPES.splice(originalCount);
 });
 
@@ -149,14 +152,14 @@ describe('Home functionality', () => {
     await renderHome();
 
     await fireEvent.press(screen.getByRole('link', { name: 'Open Pork belly egg biscuit' }));
-    expect(screen).toHavePathname('/recipe/r-gnocchi');
+    await waitFor(() => expect(useLayers.getState().layers).toMatchObject([{ at: 'r-gnocchi' }]));
   });
 
   it('opens the recipe when the title is tapped', async () => {
     await renderHome();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Pork belly egg biscuit' }));
-    expect(screen).toHavePathname('/recipe/r-gnocchi');
+    await waitFor(() => expect(useLayers.getState().layers).toMatchObject([{ at: 'r-gnocchi' }]));
   });
 
   it('opens the creator page from the creator row', async () => {

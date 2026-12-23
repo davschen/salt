@@ -68,9 +68,10 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
+- Try (frontend): open and close videos from Home: tap, drag it right, swipe on to another video first, open its creator and come back.
+- Try (frontend): new recipe: a step's picture (Adjust start, Split), the timer sheet; Free trial in Earnings and Shopping for on the calendar (their menus).
 - Try (frontend): notifications. The bell on Home, Tell me after following someone, and Reply on a comment. A real one needs someone else: ask a friend to follow, post or reply.
 - Try (frontend): tap a long step's words in the player: the rest writes itself in. Tap again halfway.
-- Try (frontend): skip and hold in the player: no play icon flashing.
 - Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll slowly and watch the title go into the header.
 - Veto (backend): suspending a creator pauses what their subscribers pay until it's undone.
 
@@ -91,6 +92,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-23 (Claude, frontend): **A video opens out of its picture and flies back into it, from Home first**, with the preview's own numbers and code (`src/lib/flight.ts`, `flying-video.tsx`; the preview and `NewVideo` use them too). The player is a layer at the root, over the stack (`src/lib/recipe-layer.ts`, `src/features/recipe/recipe-layer.tsx`), so the page it came from is really behind it. The layer has the same `Pages` as `/recipe/[id]`, which stays for links and for pages that don't do this yet. When a page opens over it (creator, subscribe, sign in), use `go(router, href)`: it first puts a copy of the player on the stack (`parked.tsx`) and hides the layer; back at the copy they change places again. A `router.push` without `go` drops the layer. `HostContext` tells the player which of the two it's in. Swiped on: Home scrolls to that card and it flies there; no picture: it shrinks a little and fades. iOS's zoom and `CloseFromEdgeOnly` are gone. Not seen on a real phone yet: the first frame as it starts to grow, the swap with the copy, and Android, where two views can't show one player.
 - 2026-12-23 (Claude, planner): The owner approved on their phone: the price options, skipping four steps ahead, the dark buttons in light mode, holding a video, cuts you can feel, and an ingredient listed once. Payouts "inside salt" still open a Stripe window for its login: accounts with a Stripe dashboard always do. The backend moves to accounts without one (`docs/tasks/backend.md`).
 - 2026-12-23 (Claude, planner): Two player fixes from the owner's recording. **A step's words shook when they fit in two lines:** the hidden "…" left the layout, measured 0 wide, and the words were measured again, forever (`step-words.tsx`; it's only unseen now). **Black on every skip:** the cover for a jump came before its still was drawn, even over parts already loaded. The still is now drawn beforehand, unseen, and covers only when it's there; until then the video keeps its last frame (`skip-still.tsx`). Tests for both fail on the old code.
 - 2026-12-23 (Claude, backend): `useStoryboard(id)`: small pictures of the whole video for everyone who may watch it all, none for a locked one (for skipping ahead). `Media.hue` is gone from the app; the column stays, unused, with its default.
