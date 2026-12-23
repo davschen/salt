@@ -19,6 +19,8 @@ export type Video = {
   written: Written[];
   /** Ingredients the creator listed that no written step uses yet. */
   leftover: Ingredient[];
+  /** Being tried. */
+  way?: string;
 };
 
 export type SplitLine =
@@ -64,7 +66,7 @@ Answer with one JSON object per line and nothing else. No code fences, no line b
 
 const STEP_WORDS = `"text": what to do, as a cook would write it for others: an instruction under 100 characters, in English unless the video's own words are in another language. Only what you can see; no times or temperatures unless they're written on screen.`;
 const VOICE_WORDS = `"text": what to do, as the cook says it, tidied into an instruction under 100 characters, in the language they speak, with the times, temperatures and signs of doneness they give. Where they say nothing about it, what you see. Never add what's neither said nor shown.`;
-const INGREDIENTS = `"ingredients": everything that goes in during that step, each on the step where it first goes in, by its plain name ("soy sauce", "minced garlic"), the cook's own name for it if they say one. Take your best guess when it isn't certain. "qty" and "unit" are the amount said or written on screen, with "guess": false. If there is none, estimate it with "guess": true, from how much you see and what this dish usually takes for about 4 people: a round, everyday amount in tsp, tbsp, cup, g, ml or clove, or "" for things you count. Null and "" only for what nobody measures (salt and pepper to taste, water for boiling, oil for deep-frying, a garnish).`;
+const INGREDIENTS = `"ingredients": everything to eat that goes in during that step (no string, foil or tools), each on the step where it first goes in, by its plain name ("soy sauce", "minced garlic"), the cook's own name for it if they say one. Take your best guess when it isn't certain. "qty" and "unit" are the amount said or written on screen, with "guess": false. If there is none, estimate it with "guess": true, from how much you see and what this dish usually takes for about 4 people: a round, everyday amount in tsp, tbsp, cup, g, ml or clove, or "" for things you count. Null and "" only for what nobody measures (salt and pepper to taste, water for boiling, oil for deep-frying, a garnish).`;
 
 const numbered = (lines: string[]) => lines.map((l, i) => `${i + 1}. ${l}`).join('\n');
 const isTime = (t: unknown): t is number => typeof t === 'number' && Number.isFinite(t) && t >= 0;
@@ -97,6 +99,9 @@ export function splitter(video: Video) {
       : []),
   ];
   const lines = [
+    ...(video.way === 'shots' && !written.length
+      ? ['{"type":"shots", "text": one line on what happens when, with times}']
+      : []),
     ...(title
       ? []
       : [
@@ -250,15 +255,21 @@ export async function* splitLines(video: Video, { lines, ask }: Asks): AsyncGene
   const { question, line: check, end } = splitter(video);
   const settled = video.written.length > 0;
   const found: Found[] = [];
-  for await (const text of lines(question))
+  let shots = '';
+  for await (const text of lines(question)) {
+    if (text.includes('"shots"')) shots = text;
     for (const said of check(text)) {
       if (said.type === 'step' && !settled) found.push(said);
       else yield said;
     }
+  }
   const last = end();
   if (last.type === 'done') {
     // Without it the first look stands.
-    const steps = await review(found, video.length, ask).catch(() => found);
+    const steps =
+      video.way === 'alone'
+        ? found
+        : await review(found, video.length, ask, shots, video.way).catch(() => found);
     yield* steps.map((s, index) => ({ ...s, index }));
   }
   yield last;
@@ -295,6 +306,8 @@ async function review(
   steps: Found[],
   length: number,
   ask: (question: Question) => Promise<string>,
+  shots = '',
+  way = '',
 ): Promise<Found[]> {
   if (steps.length < 2) return steps;
   const lasts = (i: number) => (steps[i + 1]?.start ?? length) - steps[i].start;
@@ -303,9 +316,9 @@ async function review(
     await ask({
       ...{ system: SYSTEM_REVIEW, maxTokens: 3000, timeout: 60_000, json: true },
       parts: [
-        `Someone split a ${length.toFixed(0)}-second video into these steps, usually too many.\n${numbered(list)}
+        `Someone split a ${length.toFixed(0)}-second video into these steps, ${way === 'neutral' ? 'sometimes too many' : 'usually too many'}.\n${numbered(list)}
 
-Go through them in order. Is each one a new stage of the cooking, or still the stage before it? Still the same stage:
+${shots && `What happens: ${line(shots, 1500)}\n\n`}Go through them in order. Is each one a new stage of the cooking, or still the stage before it? Still the same stage:
 - the next thing going into the same bowl or pan, and mixing, beating or stirring what's in it
 - fetching, measuring, greasing or heating something only to use it right away
 - cutting up one thing in several ways, or the same work from another angle

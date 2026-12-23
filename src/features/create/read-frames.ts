@@ -3,6 +3,8 @@ import { createVideoPlayer, type VideoPlayer } from 'expo-video';
 
 import { logEvent } from '@/data';
 
+import { steady } from './steady';
+
 export type SmallFrame = { time: number; jpeg: string };
 
 /** The server takes 400: long videos get them further apart. */
@@ -30,9 +32,10 @@ export async function readFrames(
     const began = Date.now();
     const frames: SmallFrame[] = [];
     for (let i = 0; i < times.length; i += BATCH) {
-      const images = await player.generateThumbnailsAsync(times.slice(i, i + BATCH), {
-        maxWidth: WIDTH,
-      });
+      // Left midway, it carries on from here when you're back.
+      const images = await steady(() =>
+        player.generateThumbnailsAsync(times.slice(i, i + BATCH), { maxWidth: WIDTH }),
+      );
       for (const image of images) {
         // JavaScript can't see a thumbnail's pixels: this is how they get out.
         const small = await ImageManipulator.manipulate(image).renderAsync();

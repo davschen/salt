@@ -1,184 +1,158 @@
 import type { Question } from '../../supabase/functions/_shared/ask';
 import {
-  cuesFrom,
-  hardCuts,
-  listen,
-  splitVideo,
+  splitLines,
+  type SplitLine,
   type Video,
-} from '../../supabase/functions/_shared/split-video';
+} from '../../supabase/functions/_shared/split-stream';
+import { cuesFrom, hardCuts } from '../../supabase/functions/_shared/split-video';
 
-/** Answers questions in turn, and keeps them. */
-function model(...answers: unknown[]) {
-  const asked: Question[] = [];
-  const ask = async (q: Question) => {
-    asked.push(q);
-    return JSON.stringify(answers[asked.length - 1] ?? {});
-  };
-  return { ask, asked };
-}
-const said = (q: Question) => q.parts.filter((p) => typeof p === 'string').join('\n');
 const frames = Array.from({ length: 80 }, (_, i) => ({ time: i / 2, jpeg: 'AAAA' }));
 const video = (of: Partial<Video> = {}): Video => ({
-  ...{ frames, length: 40, title: '', written: [], leftover: [], ...of },
+  ...{ frames, length: 40, title: '', cues: [], written: [], leftover: [], ...of },
 });
-const step = (text: string, ...names: string[]) => ({
-  text,
-  ingredients: names.map((name) => ({ qty: null, unit: '', name })),
+const said = (q: Question) => q.parts.filter((p) => typeof p === 'string').join('\n');
+
+/** Splits with these lines as the answer, and this as the second look's. */
+async function split(of: Partial<Video>, answer: unknown[], review: unknown = {}) {
+  const asked: Question[] = [];
+  const got: SplitLine[] = [];
+  const lines = async function* (q: Question) {
+    asked.push(q);
+    for (const l of answer) yield typeof l === 'string' ? l : JSON.stringify(l);
+  };
+  const ask = async (q: Question) => {
+    asked.push(q);
+    if (review instanceof Error) throw review;
+    return JSON.stringify(review);
+  };
+  for await (const l of splitLines(video(of), { lines, ask })) got.push(l);
+  return { got, asked, steps: got.filter((l) => l.type === 'step') };
+}
+const step = (n: number, start: number, text: string, ...names: string[]) => ({
+  ...{ type: 'step', step: n, start, sure: true, text },
+  ingredients: names.map((name) => ({ name })),
 });
 
-describe('splitting from the pictures', () => {
-  it('writes steps, names what goes in, and joins short ones that are one stage', async () => {
-    const { ask } = model(
-      {
-        ...{ title: 'Omelette', description: 'A quick omelette.' },
-        steps: [
-          { start: 4, text: 'Crack the eggs.', sure: true, ingredients: [{ name: 'eggs' }] },
-          { start: 7, text: 'Beat them.', sure: true, ingredients: [{ name: 'salt' }] },
-          { start: 20, text: 'Fry.', sure: false, ingredients: [{ name: 'butter' }] },
-          {
-            ...{ start: 30, text: 'Serve.', sure: true },
-            ingredients: [
-              { qty: 2, unit: 'tbsp', name: 'cheese' },
-              { qty: 1, unit: 'tsp', name: 'chives', guess: false },
-            ],
-          },
-        ],
-      },
-      {
-        each: [
-          { step: 1, is: 'new', text: 'Crack and beat the eggs.' },
-          { step: 2, is: 'same' },
-          { step: 3, is: 'new' },
-          { step: 4, is: 'new' },
-        ],
-      },
-    );
-    const got = await splitVideo(video(), ask);
-    expect(got).toMatchObject({ title: 'Omelette', leftover: [] });
-    expect(got.steps).toEqual([
-      { ...step('Crack and beat the eggs.', 'eggs', 'salt'), start: 4, sure: true },
-      { ...step('Fry.', 'butter'), start: 20, sure: false },
-      {
-        ...{ start: 30, text: 'Serve.', sure: true },
-        // An amount it doesn't say it read is a guess.
-        ingredients: [
-          { qty: 2, unit: 'tbsp', name: 'cheese', guess: true },
-          { qty: 1, unit: 'tsp', name: 'chives' },
-        ],
-      },
-    ]);
-  });
-
-  it('places written steps without touching their words, and gives each one a place', async () => {
-    const written = [step('Mix.', 'flour'), step('Rest.'), step('Bake.')];
-    const { ask, asked } = model({ steps: [{ start: 5, sure: true }, {}, { start: 3 }] });
-    const got = await splitVideo(video({ written, title: 'Bread' }), ask);
-    expect(got.steps.map((s) => s.text)).toEqual(['Mix.', 'Rest.', 'Bake.']);
-    expect(got.steps[0]).toMatchObject({ start: 5, sure: true, ...written[0] });
-    expect(got.steps.map((s) => s.sure)).toEqual([true, false, false]);
-    const starts = got.steps.map((s) => s.start);
-    expect(starts).toEqual([...starts].sort((a, b) => a - b));
-    expect(new Set(starts).size).toBe(3);
-    // They have ingredients, so none are guessed.
-    expect(said(asked[0])).not.toContain('"ingredients"');
-  });
-
-  it('puts listed ingredients on the steps it finds, amounts as written', async () => {
-    const flour = { qty: 350, unit: 'g', name: 'bread flour' };
-    const salt = { qty: 12.5, unit: 'g', name: 'salt' };
-    const { ask } = model({
-      steps: [
-        { start: 0, text: 'Mix.', uses: [1] },
-        { start: 20, text: 'Bake.', uses: [1, 9] },
+describe('splitting without a written recipe', () => {
+  const answer = [
+    { type: 'recipe', title: 'Omelette', description: 'A quick omelette.' },
+    step(1, 4, 'Crack the eggs.', 'eggs'),
+    step(2, 7, 'Beat them.', 'salt'),
+    step(3, 20, 'Fry.', 'butter'),
+    {
+      ...step(4, 30, 'Serve.'),
+      ingredients: [
+        { qty: 2, unit: 'tbsp', name: 'cheese' },
+        { qty: 1, unit: 'tsp', name: 'chives', guess: false },
       ],
-    });
-    const got = await splitVideo(video({ leftover: [flour, salt] }), ask);
-    expect(got.steps.map((s) => s.ingredients)).toEqual([[flour], []]);
-    expect(got.leftover).toEqual([salt]);
+    },
+  ];
+  const same = {
+    each: [
+      { step: 1, is: 'new', text: 'Crack and beat the eggs.' },
+      { step: 2, is: 'same' },
+      { step: 3, is: 'new' },
+      { step: 4, is: 'new' },
+    ],
+  };
+
+  it('settles how many there are before any shows, joining what is one stage', async () => {
+    const { got, steps } = await split({}, answer, same);
+    expect(got[0]).toEqual({ type: 'recipe', title: 'Omelette', description: 'A quick omelette.' });
+    expect(steps.map((s) => [s.index, s.start, s.text])).toEqual([
+      [0, 4, 'Crack and beat the eggs.'],
+      [1, 20, 'Fry.'],
+      [2, 30, 'Serve.'],
+    ]);
+    expect(steps[0].ingredients.map((i) => i.name)).toEqual(['eggs', 'salt']);
+    // An estimate says so; what's written on screen doesn't.
+    expect(steps[2].ingredients).toEqual([
+      { qty: 2, unit: 'tbsp', name: 'cheese', guess: true },
+      { qty: 1, unit: 'tsp', name: 'chives' },
+    ]);
+    expect(got.at(-1)).toEqual({ type: 'done', leftover: [] });
+  });
+
+  it('keeps the first look when the second fails or doesn’t add up', async () => {
+    expect((await split({}, answer, new Error('busy'))).steps).toHaveLength(4);
+    expect((await split({}, answer, { each: [{ step: 1, is: 'new' }] })).steps).toHaveLength(4);
+  });
+
+  it('puts steps in order, inside the video, and marks the ones it had to move', async () => {
+    const { steps } = await split({}, [step(1, 10, 'Mix.'), step(2, 5, 'Bake.')]);
+    expect(steps.map((s) => [s.start, s.sure])).toEqual([
+      [10, true],
+      [11, false],
+    ]);
   });
 
   it('fails rather than make steps up from an answer it can’t read', async () => {
-    await expect(splitVideo(video(), async () => 'Sorry!')).rejects.toThrow();
-  });
-
-  it('goes on without cuts when the pictures can’t be compared', () => {
-    expect(hardCuts(frames)).toEqual([]);
+    expect((await split({}, ['Sorry!'])).got).toEqual([{ type: 'failed' }]);
   });
 });
 
-describe('listening to the voiceover', () => {
-  const steps = [
-    { ...step('Whisk yolks.', 'yolks'), start: 5, sure: true },
-    { ...step('Blend.', 'butter'), start: 20, sure: true },
-    { ...step('Pour.'), start: 30, sure: true },
+describe('splitting by the steps you wrote', () => {
+  const flour = { qty: 300, unit: 'g', name: 'flour' };
+  const written = [
+    { text: 'Mix.', ingredients: [flour] },
+    { text: 'Bake.', ingredients: [] },
   ];
+
+  it('gives each its place as it comes, without a second look or a change to your words', async () => {
+    const { steps, asked } = await split({ written, title: 'Bread' }, [
+      step(1, 3, 'Combine'),
+      step(2, 20, 'Cook'),
+      step(3, 30, 'Eat'),
+    ]);
+    expect(asked).toHaveLength(1);
+    expect(steps.map((s) => [s.start, s.text, s.ingredients])).toEqual([
+      [3, 'Mix.', [flour]],
+      [20, 'Bake.', []],
+    ]);
+  });
+
+  it('fails when one is missing', async () => {
+    expect((await split({ written }, [step(1, 3, '')])).got.at(-1)).toEqual({ type: 'failed' });
+  });
+
+  it('says where you give another amount in the video, only if you really say it', async () => {
+    const cues = [{ start: 3, end: 5, text: 'Now 250 grams of flour.' }];
+    const differs = (qty: number) => ({ type: 'differs', number: 1, qty, unit: 'g' });
+    const answer = [step(1, 3, ''), step(2, 20, '')];
+    const heard = await split({ written, cues }, [...answer, differs(250)]);
+    expect(said(heard.asked[0])).toContain('3.0: Now 250 grams of flour.');
+    expect(heard.got).toContainEqual({
+      ...{ type: 'differs', step: 0, ingredient: 0, qty: 250, unit: 'g' },
+    });
+    const other = await split({ written, cues }, [...answer, differs(400)]);
+    expect(other.got.some((l) => l.type === 'differs')).toBe(false);
+  });
+
+  it('puts listed ingredients on the steps they go in, and returns the rest', async () => {
+    const salt = { qty: 1, unit: 'tsp', name: 'salt' };
+    const { got, steps } = await split({ leftover: [flour, salt] }, [
+      { ...step(1, 3, 'Mix.'), uses: [1] },
+    ]);
+    expect(steps[0].ingredients).toEqual([flour]);
+    expect(got.at(-1)).toEqual({ type: 'done', leftover: [salt] });
+  });
+});
+
+it('goes on without cuts when the pictures can’t be compared', () => {
+  expect(hardCuts(frames)).toEqual([]);
+});
+
+it('makes sentences of words, by full stops and pauses', () => {
   const say = (from: number, text: string) =>
     text.split(' ').map((w, i) => ({ text: w, start: from + i, end: from + i + 0.9 }));
-  const cues = cuesFrom([
+  const words = [
     ...say(1, 'This is hollandaise.'),
     ...say(19.5, 'Put 2 yolks in the jug'),
     ...say(30, 'and blend.'),
+  ];
+  expect(cuesFrom(words)).toEqual([
+    { start: 1, end: 3.9, text: 'This is hollandaise.' },
+    { start: 19.5, end: 25.4, text: 'Put 2 yolks in the jug' },
+    { start: 30, end: 31.9, text: 'and blend.' },
   ]);
-  const how = { steps, written: false, listed: false, length: 40 };
-
-  it('makes sentences of words, by full stops and pauses', () => {
-    expect(cues).toEqual([
-      { start: 1, end: 3.9, text: 'This is hollandaise.' },
-      { start: 19.5, end: 25.4, text: 'Put 2 yolks in the jug' },
-      { start: 30, end: 31.9, text: 'and blend.' },
-    ]);
-  });
-
-  it('starts the first step where the instructing does, and drops what was only the intro', async () => {
-    const { ask } = model({
-      ...{ instructing: 19.5, follows: true },
-      steps: [
-        {
-          ...{ of: [2, 3], text: 'Blend the yolks with butter.' },
-          ingredients: [
-            { qty: 2, unit: '', name: 'yolks' },
-            { qty: 9, unit: 'tbsp', name: 'butter' },
-          ],
-        },
-      ],
-    });
-    const got = await listen(how, cues, ask);
-    expect(got.steps).toEqual([
-      {
-        ...{ start: 20, sure: true, of: [1, 2], text: 'Blend the yolks with butter.' },
-        // Nobody says nine: a guess.
-        ingredients: [
-          { qty: 2, unit: '', name: 'yolks' },
-          { qty: 9, unit: 'tbsp', name: 'butter', guess: true },
-        ],
-      },
-    ]);
-  });
-
-  it('leaves the steps alone when the talk isn’t about them, or there is none', async () => {
-    const alone = steps.map((s, i) => ({ ...s, of: [i] }));
-    const { ask } = model({ instructing: null, follows: false, steps: [] });
-    expect((await listen(how, cues, ask)).steps).toEqual(alone);
-    const silent = jest.fn();
-    expect((await listen(how, [], silent)).steps).toEqual(alone);
-    expect(silent).not.toHaveBeenCalled();
-  });
-
-  it('keeps a written recipe, and only says where the video gives another amount', async () => {
-    const written = [
-      { ...steps[0], ingredients: [{ qty: 3, unit: '', name: 'yolks' }] },
-      ...steps.slice(1),
-    ];
-    const { ask } = model({
-      instructing: 1,
-      differs: [
-        { step: 1, ingredient: 1, qty: 2, unit: '' },
-        { step: 1, ingredient: 1, qty: 7, unit: '' },
-        { step: 2, ingredient: 1, qty: 2, unit: 'tbsp' },
-      ],
-    });
-    const got = await listen({ ...how, steps: written, written: true, listed: true }, cues, ask);
-    expect(got.steps.map((s) => s.text)).toEqual(steps.map((s) => s.text));
-    expect(got.differs).toEqual([{ step: 0, ingredient: 0, qty: 2, unit: '' }]);
-  });
 });

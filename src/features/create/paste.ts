@@ -3,8 +3,9 @@ import { newStep, placed, type Step, type StepLine } from '@/lib/steps';
 
 import { meant, useDraft } from './draft-store';
 import { splitForMe } from './split-for-me';
+import { steady } from './steady';
 
-type Pasted = {
+export type Pasted = {
   title: string;
   description: string;
   serves: number | null;
@@ -18,66 +19,135 @@ const words = (name: string): string[] => name.toLowerCase().match(/\p{L}{3,}/gu
 const alike = (a: Ingredient, b: Ingredient) =>
   words(a.name).some((w) => words(b.name).includes(w));
 
-/**
- * Reads what you pasted and puts it in place of Salt's guesses; what you typed yourself stays.
- * With steps in it, and none of yours changed, the video is split again by them; otherwise only
- * the ingredients are used. Says what went wrong, or ''.
- */
-export async function pasteRecipe(text: string, signal: AbortSignal): Promise<string> {
-  const pasted: Pasted = { title: '', description: '', serves: null, steps: [], leftover: [] };
+/** Reads a written recipe; or says, in words for its creator, why it couldn't. */
+export async function readPasted(text: string): Promise<Pasted | string> {
+  let pasted: Pasted;
   let end = 'failed';
-  try {
-    await readRecipe(
+  const read = () => {
+    pasted = { title: '', description: '', serves: null, steps: [], leftover: [] };
+    end = 'failed';
+    return readRecipe(
       text,
       (line) => {
-        if (line.type === 'recipe') Object.assign(pasted, line);
-        else if (line.type === 'step')
+        if (line.type === 'recipe') {
+          const { title, description, serves } = line;
+          Object.assign(pasted, { title, description, serves });
+        } else if (line.type === 'step')
           pasted.steps.push({ text: line.text, ingredients: line.ingredients.map(meant) });
         else if (line.type === 'leftover') pasted.leftover = line.ingredients.map(meant);
         else end = line.type;
       },
-      signal,
+      new AbortController().signal,
     );
+  };
+  try {
+    await steady(read);
   } catch (e) {
-    if (!signal.aborted) logEvent('error', 'recipe', errorText(e));
+    logEvent('error', 'recipe', errorText(e));
     end = 'failed';
   }
-  if (signal.aborted) return '';
-  if (end === 'not-recipe') return 'That doesn’t look like a recipe. Check it, or write your own.';
+  if (end === 'not-recipe') return 'That doesn’t look like a recipe. Check it, or skip this.';
   // Cut short: half a recipe would look like all of it.
   if (end !== 'done') return 'That didn’t go through. Your recipe is still here.';
-  place(pasted);
-  return '';
+  return pasted!;
 }
 
-function place({ title, description, serves, steps, leftover }: Pasted) {
+/** What the recipe says about itself, unless you've written that yourself. */
+const about = ({ title, description, serves }: Pasted) => {
   const d = useDraft.getState();
-  const about = {
+  return {
     title: d.titled ? d.title : title || d.title,
     description: d.described ? d.description : description || d.description,
     serves: serves ?? d.serves,
+    pasted: true,
   };
-  if (steps.length && !d.steps.some((s) => s.touched)) {
-    useDraft.setState({
-      ...{ ...about, leftover, intro: true, auto: 'waiting' },
-      steps: [newStep(0), ...steps.map((s) => newStep(null, s))],
-    });
-    void splitForMe();
-    return;
-  }
-  const rest = [...steps.flatMap((s) => s.ingredients), ...leftover];
-  const put = (step: Step): Step => {
-    if (step.touched) return step;
-    // Where Salt had it, by name, or where the step's words mention it.
-    const ingredients = rest.filter(
-      (i) =>
-        step.ingredients.some((had) => alike(i, had)) ||
-        words(i.name).some((w) => words(step.text).includes(w)),
+};
+
+/** Splits the video again by the steps you wrote. What was there makes way for them. */
+export function withSteps(pasted: Pasted) {
+  const { steps, leftover } = pasted;
+  useDraft.setState({
+    ...{ ...about(pasted), leftover, auto: 'waiting' },
+    written: steps.map((s) => newStep(null, s)),
+  });
+  return splitForMe();
+}
+
+/**
+ * Puts your ingredients in place of Salt's guesses, each on the step that uses it; the steps, and
+ * whatever you changed yourself, stay. Those that fit no step are left over, to be asked about.
+ */
+export function withAmounts(pasted: Pasted) {
+  const d = useDraft.getState();
+  const there = placed(d.steps);
+  const cooking = d.intro ? there.slice(1) : there;
+  const yours = cooking.filter((s) => s.touched).flatMap((s) => s.ingredients);
+  const rest = [...pasted.steps.flatMap((s) => s.ingredients), ...pasted.leftover].filter(
+    (i) => !yours.some((had) => alike(i, had)),
+  );
+  const take = (fits: (i: StepLine) => boolean) => {
+    const some = rest.filter(fits);
+    some.forEach((i) => rest.splice(rest.indexOf(i), 1));
+    return some;
+  };
+  const free = cooking.filter((s) => !s.touched);
+  // Where Salt saw it go in; failing that, where the step's words mention it.
+  const seen = new Map(
+    free.map((s) => [s.id, take((i) => s.ingredients.some((had) => alike(i, had)))]),
+  );
+  const fill = (s: Step): Step => {
+    const mine = seen.get(s.id);
+    if (!mine) return s;
+    const named = take(
+      (i) => cooking.length === 1 || words(i.name).some((w) => words(s.text).includes(w)),
     );
-    ingredients.forEach((i) => rest.splice(rest.indexOf(i), 1));
-    return { ...step, ingredients };
+    return { ...s, ingredients: [...mine, ...named], says: undefined };
   };
-  const first = d.intro ? placed(d.steps)[0]?.id : undefined;
-  const filled = d.steps.map((s) => (s.id === first ? s : put(s)));
-  useDraft.setState({ ...about, steps: filled, leftover: rest });
+  useDraft.setState({ ...about(pasted), steps: d.steps.map(fill), leftover: rest });
+}
+
+/** Once Salt's own split is over, however it went. */
+const splitOver = () =>
+  new Promise<void>((resolve) => {
+    const over = () => !['waiting', 'working'].includes(useDraft.getState().auto);
+    if (over()) return resolve();
+    const stop = useDraft.subscribe(() => {
+      if (!over()) return;
+      stop();
+      resolve();
+    });
+  });
+
+/**
+ * Continue on the first screen: matches your recipe to the video. With steps in it the video is
+ * split by them; with only ingredients they go on the steps Salt found. Says what went wrong, or ''.
+ */
+export async function matchRecipe(raw: string): Promise<string> {
+  const { clip } = useDraft.getState();
+  useDraft.setState({ raw, asked: true, matching: true });
+  const pasted = await readPasted(raw);
+  // Closed meanwhile.
+  if (useDraft.getState().clip !== clip) return '';
+  if (typeof pasted === 'string') {
+    useDraft.setState({ asked: false, matching: false });
+    return pasted;
+  }
+  if (pasted.steps.length) {
+    void withSteps(pasted);
+    useDraft.setState({ matching: false });
+    return '';
+  }
+  await splitOver();
+  if (useDraft.getState().clip !== clip) return '';
+  withAmounts(pasted);
+  useDraft.setState({ matching: false });
+  return '';
+}
+
+/** Skip: Salt's own steps, which it has been finding since you picked the video. */
+export function skipRecipe() {
+  const { auto } = useDraft.getState();
+  // What went wrong while you decided gets another go.
+  useDraft.setState({ asked: true, raw: '', auto: auto === 'failed' ? 'waiting' : auto });
+  void splitForMe();
 }

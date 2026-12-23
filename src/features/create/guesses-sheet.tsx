@@ -6,12 +6,14 @@ import { Button, Sheet, Text } from '@/ui';
 export function GuessesSheet({
   open,
   count,
+  paid,
   onClose,
   onCheck,
   onPublish,
 }: {
   open: boolean;
   count: number;
+  paid: boolean;
   onClose: () => void;
   onCheck: () => void;
   /** With the guesses as they are, or without those amounts. */
@@ -23,8 +25,7 @@ export function GuessesSheet({
       <View className="gap-3 px-5 pt-1">
         <Text variant="subheading">{`${title}. Check ${count === 1 ? 'it' : 'them'}?`}</Text>
         <Text tone="muted">
-          We estimated what you didn’t say or show in the video. Without amounts, those ingredients
-          say “As needed”.
+          {paid ? 'Subscribers pay for exact amounts.' : 'You didn’t say these in the video.'}
         </Text>
         <View className="gap-2.5 pt-1">
           <Button size="lg" label={count === 1 ? 'Check it' : 'Check them'} onPress={onCheck} />
