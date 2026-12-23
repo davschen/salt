@@ -69,11 +69,7 @@ Native iPhone screenshots via `[shots]` commits.
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
 - Try (frontend): notifications. The bell on Home, Tell me after following someone, and Reply on a comment. A real one needs someone else: ask a friend to follow, post or reply.
-- Try (frontend; unlinked 2026-12-23): Set up payouts inside salt, with Stripe's test details.
-- Try (frontend): hold a video in the player: the middle, each side, then swipe right after. And Monthly price in Earnings.
-- Try (frontend): watch a step, wait a second, then drag in Adjust or Split: you feel each cut, and the bar holds on to it.
 - Try (frontend): tap a long step's words in the player: the rest writes itself in. Tap again halfway.
-- Try (frontend): open a video and skip four steps ahead at once, on wifi and without it.
 - Try (frontend): skip and hold in the player: no play icon flashing.
 - Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll slowly and watch the title go into the header.
 - Veto (backend): suspending a creator pauses what their subscribers pay until it's undone.
@@ -95,6 +91,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-23 (Claude, planner): The owner approved on their phone: the price options, skipping four steps ahead, the dark buttons in light mode, holding a video, cuts you can feel, and an ingredient listed once. Payouts "inside salt" still open a Stripe window for its login: accounts with a Stripe dashboard always do. The backend moves to accounts without one (`docs/tasks/backend.md`).
 - 2026-12-23 (Claude, planner): Two player fixes from the owner's recording. **A step's words shook when they fit in two lines:** the hidden "…" left the layout, measured 0 wide, and the words were measured again, forever (`step-words.tsx`; it's only unseen now). **Black on every skip:** the cover for a jump came before its still was drawn, even over parts already loaded. The still is now drawn beforehand, unseen, and covers only when it's there; until then the video keeps its last frame (`skip-still.tsx`). Tests for both fail on the old code.
 - 2026-12-23 (Claude, backend): `useStoryboard(id)`: small pictures of the whole video for everyone who may watch it all, none for a locked one (for skipping ahead). `Media.hue` is gone from the app; the column stays, unused, with its default.
 - 2026-12-23 (Claude, backend): The owner's sandbox payout account is unlinked (it was `acct_1UpwkpRpdozs9dtz`), so Stripe's sign-up inside salt shows. Not tried before them: a test sign-in on the live project was refused, so `payouts` only checks that the publishable key goes with the secret one, and Stripe's page opens if it doesn't. If the sign-up fails: `client_logs`, area `payouts`, and the function's log.
