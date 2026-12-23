@@ -55,3 +55,7 @@ verify_jwt = false
 [functions.read-recipe]
 # @supabase/server checks the user's session itself.
 verify_jwt = false
+
+[functions.rework]
+# @supabase/server checks the user's session itself.
+verify_jwt = false
