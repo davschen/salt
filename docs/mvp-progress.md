@@ -91,7 +91,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Comments and I made this photos | done | done |
 | Saves: folders on top, All grid, save-to-folder drawer | first pass (owner to review) | first pass (folders in the database, private to their owner) |
 | Meal calendar (replaces Saves; PRD 2026-12-20) | done, owner to review | all steps: prototype approved; `calendar_entries` (saves copied to Anytime); calendar-add button on Home cards and the player rail (locked on paid recipes without a subscription, with a Subscribe bar); add drawer (meal, week strip, tap to plan/move/unplan); Calendar tab (Week, Month, Today, Anytime, long press Move/Remove, subscriber look); grocery list (Today / Next 3 days / This week, merged lines, ticks kept on the phone). Saves screens, bar, drawer and folders code removed; `saves`, `folders`, `folder_items` and `saves_count` dropped (migration 20261221042314). Step 7: the app has no creator "saves" stat or Community tab yet, so "on calendars" (recipes.calendar_count, distinct people) is ready for when they're built |
-| Profile: subscriptions, earnings, settings | done (prototype: https://claude.ai/artifact/LNmTnJqc49JSb4ptwSjfR9) | first pass (owner to review); Personal info, Notifications, Privacy, Help, legal links not built yet |
+| Profile: subscriptions, earnings, settings | done (prototype: https://claude.ai/artifact/LNmTnJqc49JSb4ptwSjfR9) | first pass (owner to review); Personal info, Privacy, Help, legal links not built yet |
 
 ## Backend features
 | Feature | Status |
@@ -101,7 +101,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Video upload and signed playback (Mux) | done (direct upload, signed links, intro-only preview enforced by Mux; first real recipe published with its video) |
 | Web checkout and creator payouts (Stripe) | in progress (sandbox subscription, payment and cancel verified 2026-12-16 through the API; still to try: the hosted checkout page from the app, and a creator's payout onboarding) |
 | Webhooks | done (sandbox: a paid subscription gives access, cancelling removes it; verified 2026-12-16) |
-| Notifications | in progress: mock approved 2026-12-23, waiting for the data layer (https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4) |
+| Notifications | in progress: built as in the approved mock (https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4), owner to review. A real push on a phone not seen yet |
 | Search | done |
 | Email sender | in progress (Resend test sender: codes reach only the owner's email until salt has a domain) |
 | Phone logs for debugging (`client_logs`) | done (frames, upload, gallery, publish errors; agents read them with SQL) |

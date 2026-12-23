@@ -13,10 +13,4 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-## 1. Notifications
-
-- **The owner approved the mock on 2026-12-23:** https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4 (`prototypes/notifications/`). Build it like that: the
-  bell on Home beside Search, the list, the switches, the question in the drawer after a follow, and Reply on comments.
-- Never ask twice: `lib/notices.ts` already asks for cook timers.
-- Waiting for the types and sample data (top of `docs/tasks/backend.md`). Don't ship the question before the server can send:
-  it would promise something that doesn't happen.
+Nothing else yet.

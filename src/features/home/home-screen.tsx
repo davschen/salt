@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, SectionList, useWindowDimensions, View } from 'react-native';
 
-import { jumped, useFeed, usePendingUploads, type Recipe } from '@/data';
+import { jumped, useFeed, useHasNews, usePendingUploads, type Recipe } from '@/data';
 import { loadMore } from '@/lib/more';
 import { goToGallery } from '@/lib/tab-motion';
 import { Skeleton } from '@/ui';
@@ -41,6 +41,7 @@ export function HomeScreen() {
     setHeights((all) => (all[key] === h ? all : { ...all, [key]: h }));
 
   const guard = useSignedIn();
+  const hasNews = useHasNews();
   const newRecipe = guard(() => goToGallery(router));
   // Your posts the server's list doesn't have yet lead "New on salt".
   const byRecipe = usePendingUploads((s) => s.byRecipe);
@@ -117,7 +118,13 @@ export function HomeScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <TopBar onNew={newRecipe} onSearch={() => router.push('/search')} lined={scrolled} />
+      <TopBar
+        onNew={newRecipe}
+        hasNews={hasNews}
+        onNews={guard(() => router.push('/notifications'))}
+        onSearch={() => router.push('/search')}
+        lined={scrolled}
+      />
       {data ? null : <FeedSkeleton />}
       <View className="flex-1" style={data ? undefined : { display: 'none' }}>
         <List

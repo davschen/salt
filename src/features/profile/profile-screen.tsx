@@ -3,6 +3,7 @@ import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import {
   Ban,
+  Bell,
   Check,
   Contrast,
   Flag,
@@ -270,6 +271,12 @@ export function ProfileScreen() {
               />
             </>
           ) : null}
+          <RowDivider />
+          <SettingsRow
+            icon={Bell}
+            label="Notifications"
+            onPress={() => router.push('/notification-settings')}
+          />
           <RowDivider />
           <SettingsRow icon={Mail} label="Emails" onPress={() => router.push('/emails')} />
           <RowDivider />

@@ -47,6 +47,8 @@ jest.mock('expo-notifications', () => {
     scheduled,
     tap,
     setNotificationHandler: jest.fn(),
+    addNotificationReceivedListener: jest.fn(() => ({ remove: () => {} })),
+    getExpoPushTokenAsync: jest.fn(async () => ({ data: 'ExponentPushToken[test]' })),
     setNotificationChannelAsync: jest.fn(async () => {}),
     getPermissionsAsync: jest.fn(async () => ({ status: 'granted', granted: true })),
     requestPermissionsAsync: jest.fn(async () => ({ status: 'granted', granted: true })),

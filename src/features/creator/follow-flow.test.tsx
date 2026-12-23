@@ -1,9 +1,13 @@
 /// <reference types="jest" />
 
-import { fireEvent, screen } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import * as Notifications from 'expo-notifications';
 
 import { useMe } from '@/data';
 import { useFollowFlow } from '@/lib/follow-flow';
+import { usePhoneNews } from '@/lib/phone-news';
+import { ToastHost } from '@/ui';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
@@ -15,9 +19,19 @@ function CreatorWithFlow() {
     <>
       <CreatorScreen />
       <FollowFlow />
+      <ToastHost above={0} />
     </>
   );
 }
+
+/** What the phone answers about notifications. */
+const phone = (status: string) => {
+  const answer = { status, granted: status === 'granted' } as never;
+  jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue(answer);
+  jest.mocked(Notifications.requestPermissionsAsync).mockResolvedValue(answer);
+};
+/** Someone with nothing paid. */
+const FREE = 'c-theo';
 
 const routes = {
   'creator/[id]': CreatorWithFlow,
@@ -28,6 +42,46 @@ const routes = {
 beforeEach(() => {
   resetMe();
   useFollowFlow.setState({ creatorId: null, offered: [] });
+  usePhoneNews.setState({ says: null, offered: false });
+  void AsyncStorage.clear();
+  phone('granted');
+});
+
+describe('News of someone you follow', () => {
+  const follow = async (id: string) => {
+    await renderRoutes(routes, `/creator/${id}`);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Follow' }));
+  };
+
+  it('asks once, then the phone does', async () => {
+    phone('undetermined');
+    await follow(FREE);
+    expect(await screen.findByText('Want to know when they post a recipe?')).toBeOnTheScreen();
+    expectAccessiblePressables();
+    phone('granted');
+    await fireEvent.press(screen.getByRole('button', { name: 'Tell me' }));
+    expect(await screen.findByText(/^You’ll hear when .* posts$/)).toBeOnTheScreen();
+    expect(screen.queryByText('Want to know when they post a recipe?')).toBeNull();
+  });
+
+  it('never asks again after Not now', async () => {
+    phone('undetermined');
+    await follow(FREE);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Not now' }));
+    await act(() => {
+      useMe.setState({ following: [] });
+      useFollowFlow.setState({ creatorId: null, offered: [] });
+    });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Follow' }));
+    await waitFor(() => expect(useFollowFlow.getState().creatorId).toBeNull());
+    expect(screen.queryByText('Want to know when they post a recipe?')).toBeNull();
+  });
+
+  it('only says so when the phone has said yes already, with a way to turn them off', async () => {
+    await follow(FREE);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Turn off' }));
+    expect(useMe.getState().quiet).toEqual([FREE]);
+  });
 });
 
 describe('Follow drawer', () => {

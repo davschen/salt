@@ -1,25 +1,36 @@
-import { useState } from 'react';
-import { Trash2 } from 'lucide-react-native';
-import { Alert, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Trash2, X } from 'lucide-react-native';
+import { Alert, Pressable, TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
-import { errorText, logEvent, useAddComment, useComments, useDeleteComment, useMe } from '@/data';
+import {
+  errorText,
+  logEvent,
+  useAddComment,
+  useComments,
+  useDeleteComment,
+  useMe,
+  type Comment,
+} from '@/data';
 import { safetyItems } from '@/lib/safety-flow';
 import { timeAgo } from '@/lib/time';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { Avatar, Button, Divider, haptic, Menu, Sheet, Text } from '@/ui';
+import { Avatar, Button, Divider, haptic, IconButton, Menu, Sheet, Text } from '@/ui';
 
 export type CommentsSheetProps = {
   recipeId: string;
+  /** The one a notification is about, pointed out. */
+  point?: string;
   open: boolean;
   onClose: () => void;
 };
 
 /**
- * Comments sheet: every comment on the recipe, newest last, with a row to add your own. Your
+ * Comments sheet: every comment on the recipe, newest last, each with its replies under it, and
+ * a row to add your own. Your
  * own comments have a ⋯ to delete them (no editing).
  */
-export function CommentsSheet({ recipeId, open, onClose }: CommentsSheetProps) {
+export function CommentsSheet({ recipeId, point, open, onClose }: CommentsSheetProps) {
   const { data: comments = [] } = useComments(recipeId);
   const add = useAddComment();
   const remove = useDeleteComment();
@@ -27,11 +38,18 @@ export function CommentsSheet({ recipeId, open, onClose }: CommentsSheetProps) {
   const guard = useSignedIn();
   const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
   const [text, setText] = useState('');
+  const [answering, setAnswering] = useState<Comment | null>(null);
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
+  // Answering someone goes straight to typing.
+  useEffect(() => {
+    if (answering) field.current?.focus();
+  }, [answering]);
   const count = comments.length;
 
   const post = () => {
-    add.mutate({ recipeId, name: me.name, text });
+    add.mutate({ recipeId, name: me.name, text, replyTo: answering?.id });
     setText('');
+    setAnswering(null);
   };
 
   const confirmDelete = (id: string) =>
@@ -67,10 +85,11 @@ export function CommentsSheet({ recipeId, open, onClose }: CommentsSheetProps) {
       ) : (
         // 8 more above the first comment and below the last, so the list sits off its dividers.
         <View className="py-2">
-          {comments.map((c, i) => (
+          {threads(comments).map(({ comment: c, reply }, i) => (
             <View key={c.id}>
-              {i > 0 ? <Divider strength="subtle" /> : null}
-              <View className="flex-row gap-3 px-5 py-3">
+              {i > 0 && !reply ? <Divider strength="subtle" /> : null}
+              <View
+                className={`flex-row gap-3 py-3 pr-5 ${reply ? 'pl-16' : 'pl-5'} ${c.id === point ? 'bg-surface-subtle' : ''}`}>
                 <Avatar name={c.name} size="sm" />
                 <View className="flex-1">
                   <View className="flex-row items-baseline gap-2">
@@ -80,6 +99,16 @@ export function CommentsSheet({ recipeId, open, onClose }: CommentsSheetProps) {
                     </Text>
                   </View>
                   <Text>{c.text}</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Reply to ${c.name}`}
+                    hitSlop={{ top: 4, bottom: 8, left: 12, right: 20 }}
+                    onPress={guard(() => setAnswering(c))}
+                    className="-mb-1.5 min-h-8 justify-center self-start">
+                    <Text variant="label" tone="muted">
+                      Reply
+                    </Text>
+                  </Pressable>
                 </View>
                 {me.signedIn && c.userId === me.id ? (
                   <Menu
@@ -112,10 +141,19 @@ export function CommentsSheet({ recipeId, open, onClose }: CommentsSheetProps) {
         </View>
       )}
       <Divider />
+      {answering ? (
+        <View className="flex-row items-center justify-between pt-2 pr-3 pl-5">
+          <Text variant="label" tone="muted" numberOfLines={1} className="flex-1">
+            {`Replying to ${answering.name}`}
+          </Text>
+          <IconButton icon={X} label="Don’t reply" onPress={() => setAnswering(null)} />
+        </View>
+      ) : null}
       <View className="flex-row items-center gap-2 px-5 pt-3">
         <TextInput
+          ref={field}
           className="min-h-11 flex-1 font-body text-body text-text"
-          placeholder="Add a comment"
+          placeholder={answering ? 'Add a reply' : 'Add a comment'}
           placeholderTextColor={placeholder}
           maxLength={300}
           value={text}
@@ -131,4 +169,16 @@ export function CommentsSheet({ recipeId, open, onClose }: CommentsSheetProps) {
       </View>
     </Sheet>
   );
+}
+
+/** Each comment, then its replies; a reply whose comment is gone stands by itself. */
+function threads(comments: Comment[]) {
+  const ids = new Set(comments.map((c) => c.id));
+  const replies = (id: string) => comments.filter((c) => c.replyTo === id);
+  return comments
+    .filter((c) => !c.replyTo || !ids.has(c.replyTo))
+    .flatMap((c) => [
+      { comment: c, reply: false },
+      ...replies(c.id).map((r) => ({ comment: r, reply: true })),
+    ]);
 }
