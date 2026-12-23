@@ -48,7 +48,7 @@ These aren't new steps, but part of the one before:
 
 Where a step starts:
 - At the first moment that shows its work, including fetching or setting down what it needs. If a hard cut starts that shot, use the cut's exact time.
-- Go by the pictures: cooks often talk a little before or after they do a thing.
+- Go by the pictures: cooks often talk a little before or after they do a thing. The start is nearly always the first picture of a new shot.
 - Anything before the cooking starts is the intro and no step: a title, the finished dish, a quick preview of what's coming, showing the ingredients, talking. With no intro, the first step starts at 0.
 
 If someone speaks, the intro ends where they start instructing: the first sentence that tells the viewer to do the first thing, as part of doing it. Before that is the intro, even when the pictures already show cooking: saying hello, what the dish is, why they love it, how others make it, what's coming up ("today we're making", "I'm going to show you", "you'll need"), listing ingredients.
@@ -66,7 +66,7 @@ const line = (t: unknown, most = 240) =>
 const amountOf = (g: Ingredient) => [g.qty, g.unit, g.name].filter(Boolean).join(' ');
 
 /** The question, and what checks each line of its answer. */
-export function splitter(video: Video, { plan = true } = {}) {
+export function splitter(video: Video, { plan = true, inline = true } = {}) {
   const { frames, length, title, written, leftover } = video;
   const cuts = hardCuts(frames);
   const cues = video.cues.filter((c) => c.text.trim());
@@ -115,14 +115,16 @@ export function splitter(video: Video, { plan = true } = {}) {
   ];
   let last = -1;
   const task = [
-    ...(cues.length
+    ...(cues.length && !inline
       ? [
           `The voiceover, with times:\n<voiceover>\n${cues
             .map((c) => `${c.start.toFixed(1)}: ${line(c.text, 1000)}`)
             .join('\n')
             .slice(0, 40_000)}\n</voiceover>`,
         ]
-      : ['Nobody speaks.']),
+      : cues.length
+        ? []
+        : ['Nobody speaks.']),
     written.length
       ? `The creator wrote these ${written.length} steps. Find where each one starts: exactly ${written.length}, in the same order.\n${numbered(written.map((w) => w.text))}`
       : `There is no written recipe. Work out the steps yourself. First think of how the cook would sum the video up: the few stages of the recipe. This one has at most ${most}, probably fewer. Everything done within a stage belongs to that one step, however many shots or ingredients it takes. A step of less than 5 seconds is rare.\n${cues.length ? VOICE_WORDS : STEP_WORDS}`,
@@ -139,16 +141,35 @@ export function splitter(video: Video, { plan = true } = {}) {
       : []),
     `The lines of your answer, in this order:\n${numbered(lines)}`,
   ].join('\n\n');
+  // What's said goes between the pictures it's said over, and each new shot is marked: it's easier
+  // to tell what happens when.
+  let said = 0;
+  let shot = 0;
+  const shown = frames
+    // About one a second: any closer together are only for finding cuts.
+    .filter((f) => f.time - last >= 0.9 && ((last = f.time), true))
+    .flatMap((f): Part[] => {
+      const words: string[] = [];
+      while (inline && said < cues.length && cues[said].start <= f.time + 0.5)
+        words.push(
+          `Said from ${cues[said].start.toFixed(1)}: ${JSON.stringify(line(cues[said++].text, 1000))}`,
+        );
+      const cut = cuts.findLast((c) => c > shot && c <= f.time);
+      if (cut) shot = cut;
+      return [
+        [...words, `${cut ? `New shot at ${cut}. ` : ''}Picture at ${f.time.toFixed(1)}:`].join(
+          '\n',
+        ),
+        { jpeg: f.jpeg },
+      ];
+    });
   const parts: Part[] = [
     `The video is ${length.toFixed(1)} seconds long.` +
       (title ? ` Title: ${JSON.stringify(title)}.` : '') +
       (cuts.length
-        ? ` Hard cuts at: ${cuts.join(', ')}.`
+        ? ` Hard cuts, where a new shot starts, at: ${cuts.join(', ')}.`
         : ' There are no hard cuts: it’s one long take, so go by what the hands do.'),
-    ...frames
-      // About one a second: any closer together are only for finding cuts.
-      .filter((f) => f.time - last >= 0.9 && ((last = f.time), true))
-      .flatMap((f): Part[] => [`${f.time.toFixed(1)}:`, { jpeg: f.jpeg }]),
+    ...shown,
     task,
   ];
   const question: Question = { system: SYSTEM, parts, maxTokens: 6000, timeout: 90_000 };

@@ -16,7 +16,7 @@ const videos: Record<string, Prepared> = JSON.parse(Deno.readTextFileSync('/tmp/
 const truth: Record<string, { title: string; steps: [number, string][] }> = here('truth.json');
 const goesIn: Record<string, string[]> = here('ingredients.json');
 const ROUNDS = 2;
-const WAYS = ['plan', 'plan, big pictures', 'no plan, big pictures'];
+const WAYS = ['plan, words beside', 'plan, words apart', 'no plan, words beside'];
 
 const base64 = (path: string) => {
   let s = '';
@@ -91,7 +91,10 @@ async function run({ name, recipe, way }: (typeof jobs)[number]) {
         answer: said.join('\n--\n'),
       };
     }
-    const { question, line, end } = splitter(video, { plan: !way.startsWith('no plan') });
+    const { question, line, end } = splitter(video, {
+      plan: !way.startsWith('no plan'),
+      inline: way.includes('beside'),
+    });
     question.think = way === 'plan, thinking';
     const steps: Step[] = [];
     let starts: { start: number }[] = [];
