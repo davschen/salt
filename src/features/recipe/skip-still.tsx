@@ -6,23 +6,40 @@ import { useCSSVariable } from 'uniwind';
 
 import { useStoryboard, type Recipe } from '@/data';
 
-/** Shows at once and leaves softly, or both softly. */
-function Fade({ on, into, children }: { on: boolean; into: number; children: React.ReactNode }) {
+/** Comes and goes softly, and isn't there otherwise. */
+function Fade({ on, children }: { on: boolean; children: React.ReactNode }) {
   const [mounted, setMounted] = useState(on);
   if (on && !mounted) setMounted(true);
-  const shown = useSharedValue(on && !into ? 1 : 0);
+  const shown = useSharedValue(0);
   useEffect(() => {
-    shown.set(withTiming(on ? 1 : 0, { duration: on ? into : 180 }));
+    shown.set(withTiming(on ? 1 : 0, { duration: on ? 150 : 180 }));
     if (on) return;
     const id = setTimeout(() => setMounted(false), 200);
     return () => clearTimeout(id);
-  }, [on, into, shown]);
+  }, [on, shown]);
   const style = useAnimatedStyle(() => ({ opacity: shown.get() }));
   return mounted ? (
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
       {children}
     </Animated.View>
   ) : null;
+}
+
+/** Covers at once and leaves softly. Always there, so what's in it is drawn before it's needed. */
+function Cover({ on, children }: { on: boolean; children: React.ReactNode }) {
+  const shown = useSharedValue(0);
+  useEffect(() => {
+    shown.set(on ? 1 : withTiming(0, { duration: 180 }));
+  }, [on, shown]);
+  const style = useAnimatedStyle(() => ({ opacity: shown.get() }));
+  return (
+    <Animated.View
+      testID="skip-still"
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, { overflow: 'hidden' }, style]}>
+      {children}
+    </Animated.View>
+  );
 }
 
 /** Whether something has gone on for this long. */
@@ -41,8 +58,9 @@ export function useSince(on: boolean, ms: number) {
 
 /**
  * Over the video after a skip it has to load: a still of the moment it jumps to, from the small
- * pictures of the whole video (its poster until those are here), until the video draws. When that
- * takes a while, the system's spinner, small and faint.
+ * pictures of the whole video (its poster until those are here), until the video draws. Until the
+ * still itself is drawn the video keeps its last frame: never an empty box. When it all takes a
+ * while, the system's spinner, small and faint.
  */
 export function SkipStill({
   recipe,
@@ -57,9 +75,6 @@ export function SkipStill({
 }) {
   const { width, height } = useWindowDimensions();
   const { data: board } = useStoryboard(recipe.id, pictures);
-  useEffect(() => {
-    if (board) void Image.prefetch(board.url).catch(() => false);
-  }, [board]);
   // It keeps its picture while it fades.
   const [last, setLast] = useState(0);
   if (to !== null && to !== last) setLast(to);
@@ -68,24 +83,35 @@ export function SkipStill({
 
   const tile = board?.tiles.findLast((t) => t.start <= last + 0.3) ?? board?.tiles[0];
   const poster = recipe.media.poster;
+  const url = board && tile ? board.url : poster;
+  // The address without its signature, which changes while the picture doesn't.
+  const picture = url?.split('?')[0];
+  const [drawn, setDrawn] = useState<string>();
   return (
     <>
-      <Fade on={to !== null} into={0}>
-        <View className="flex-1 overflow-hidden bg-background">
-          {board && tile ? (
-            <Tile board={board} tile={tile} width={width} height={height} />
-          ) : poster ? (
-            <Image
-              source={{ uri: poster, cacheKey: poster.split('?')[0] }}
-              style={StyleSheet.absoluteFill}
-              contentFit="cover"
-              blurRadius={12}
-              accessible={false}
+      <Cover on={to !== null && Boolean(picture) && drawn === picture}>
+        {board && tile ? (
+          pictures ? (
+            <Tile
+              board={board}
+              tile={tile}
+              width={width}
+              height={height}
+              onDrawn={() => setDrawn(picture)}
             />
-          ) : null}
-        </View>
-      </Fade>
-      <Fade on={slow} into={150}>
+          ) : null
+        ) : poster && (to !== null || drawn === picture) ? (
+          <Image
+            source={{ uri: poster, cacheKey: picture }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            blurRadius={12}
+            accessible={false}
+            onDisplay={() => setDrawn(picture)}
+          />
+        ) : null}
+      </Cover>
+      <Fade on={slow}>
         <View className="flex-1 items-center justify-center opacity-60">
           <ActivityIndicator size="small" color={color} accessibilityLabel="Loading" />
         </View>
@@ -102,11 +128,13 @@ function Tile({
   tile,
   width,
   height,
+  onDrawn,
 }: {
   board: Board;
   tile: Board['tiles'][number];
   width: number;
   height: number;
+  onDrawn: () => void;
 }) {
   const { tile_width: w, tile_height: h, tiles } = board;
   const scale = Math.max(width / w, height / h);
@@ -127,6 +155,7 @@ function Tile({
         contentFit="fill"
         blurRadius={1}
         accessible={false}
+        onDisplay={onDrawn}
       />
     </View>
   );

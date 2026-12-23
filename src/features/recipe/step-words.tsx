@@ -129,9 +129,12 @@ export function StepWords({ text, open }: { text: string; open: boolean }) {
           style={[
             { position: 'absolute', left: cut ? cut.x - SPACE : 0, top: cut?.y ?? 0 },
             ellipsis,
-            cut ? null : { display: measured ? 'none' : 'flex' },
           ]}>
-          <Text variant="subheading">…</Text>
+          {/* Unseen when it all fits, but still there: gone, it would measure 0, and the words would
+              be measured again, over and over (they shook on the owner's phone, 2026-12-23). */}
+          <View style={{ opacity: cut ? 1 : 0 }}>
+            <Text variant="subheading">…</Text>
+          </View>
         </Animated.View>
       </Animated.View>
     </View>
