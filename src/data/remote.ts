@@ -19,6 +19,10 @@ import type {
   ImportResult,
   Timing,
   Cue,
+  NewReport,
+  Page,
+  Reported,
+  Settle,
 } from './types';
 import type { Placed, Placing } from '../../supabase/functions/_shared/place';
 import type { Half, Halves } from '../../supabase/functions/_shared/rework';
@@ -51,6 +55,7 @@ type RecipeRow = {
   intro: boolean;
   mux_playback_id: string | null;
   credit: string | null;
+  taken_down_reason: string | null;
   duration: number;
   hue: number;
   likes_count: number;
@@ -63,7 +68,7 @@ type RecipeRow = {
 
 const PROFILE =
   'id,name,bio,price_cents,trial_days,fee_percent,fee_until,email_on_publish,photo_url,subscribers_count,created_at';
-const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,credit,duration,hue,likes_count,calendar_count,cooks_count,posted_at,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients,timing)`;
+const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,credit,taken_down_reason,duration,hue,likes_count,calendar_count,cooks_count,posted_at,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients,timing)`;
 
 const toCreator = (p: ProfileRow): Creator => ({
   id: p.id,
@@ -112,6 +117,7 @@ function toRecipe(r: RecipeRow): Recipe {
       .sort((a, b) => a.position - b.position)
       .map(({ start, text, ingredients, timing }) => ({ start, text, ingredients, timing })),
     credit: r.credit ?? undefined,
+    takenDown: r.taken_down_reason ?? undefined,
     media: {
       uri: undefined,
       duration: r.duration,
@@ -120,11 +126,23 @@ function toRecipe(r: RecipeRow): Recipe {
   };
 }
 
-const recipes = () => db().from('recipes').select(RECIPE).order('posted_at', { ascending: false });
+const recipes = () =>
+  db()
+    .from('recipes')
+    .select(RECIPE, { count: 'exact' })
+    .order('posted_at', { ascending: false })
+    .order('id', { ascending: false });
+
+type Answer = { data: unknown; error: { message: string } | null; count?: number | null };
 
 /** Recipes, with short-lived signed Mux links for those that have a video (a preview only if locked). */
-async function list(query: PromiseLike<{ data: unknown; error: { message: string } | null }>) {
-  let rows = must((await query) as { data: RecipeRow[] | null; error: { message: string } | null });
+const list = async (query: PromiseLike<Answer>) => (await listed(query)).recipes;
+
+/** Those, whether there may be more, and how many there are in all. */
+async function listed(query: PromiseLike<Answer>, most = Infinity) {
+  const answer = await query;
+  let rows = must(answer as { data: RecipeRow[] | null; error: Answer['error'] });
+  const last = rows.length === most ? rows.at(-1) : undefined;
   // A recipe whose video is still uploading shows only to its creator.
   const me = (await db().auth.getSession()).data.session?.user.id;
   rows = rows.filter((r) => r.mux_playback_id || r.creator.id === me);
@@ -136,18 +154,33 @@ async function list(query: PromiseLike<{ data: unknown; error: { message: string
           ids: withVideo,
         }).catch(() => null)
       : null) ?? ({} as Record<string, { stream?: string; poster: string }>);
-  return rows.map((r) => {
+  const recipes = rows.map((r) => {
     const recipe = toRecipe(r);
     return {
       ...recipe,
       media: { ...recipe.media, uri: links[r.id]?.stream, poster: links[r.id]?.poster },
     };
   });
+  // Where the next page starts: after this one. Not a place in the list, which moves as people post.
+  const next = last ? `${last.posted_at}|${last.id}` : null;
+  return { recipes, next, total: answer.count ?? recipes.length };
 }
 
-export async function getFeed(): Promise<Feed> {
-  const all = await list(recipes().limit(60));
-  return { picks: all.filter((r) => r.pick), latest: all.filter((r) => !r.pick) };
+/** How many recipes come at a time. */
+const PAGE = 20;
+/** Only those after the page that ended here. */
+const after = (from: string) => {
+  const [at, id] = from.split('|');
+  return `posted_at.lt."${at}",and(posted_at.eq."${at}",id.lt.${id})`;
+};
+
+export async function getFeed(from: string | null = null): Promise<Feed & Page> {
+  const latest = recipes().eq('pick', false).limit(PAGE);
+  const [picks, page] = await Promise.all([
+    from ? [] : list(recipes().eq('pick', true).limit(PAGE)),
+    listed(from ? latest.or(after(from)) : latest, PAGE),
+  ]);
+  return { ...page, picks, latest: page.recipes };
 }
 
 export async function getRecipe(id: string): Promise<Recipe> {
@@ -168,14 +201,26 @@ export async function getCreator(id: string): Promise<Creator> {
   return toCreator(row as ProfileRow);
 }
 
-export async function getCreatorRecipes(creatorId: string): Promise<Recipe[]> {
-  return list(recipes().eq('creator_id', creatorId));
+export async function getCreatorRecipes(
+  creatorId: string,
+  from: string | null = null,
+): Promise<Page & { total: number }> {
+  const theirs = recipes().eq('creator_id', creatorId).limit(PAGE);
+  return listed(from ? theirs.or(after(from)) : theirs, PAGE);
 }
 
-export async function search(query: string): Promise<SearchResults> {
+export async function search(
+  query: string,
+  from: string | null = null,
+): Promise<SearchResults & Page> {
   const q = query.trim();
-  if (!q) return { recipes: [], creators: [] };
+  if (!q) return { recipes: [], creators: [], next: null };
+  // Every match, newest first; `from` is how many you've had.
   const ids = must(await db().rpc('search_recipes', { q })) as string[];
+  const at = Number(from ?? 0);
+  const next = at + PAGE < ids.length ? String(at + PAGE) : null;
+  const some = await getRecipes(ids.slice(at, at + PAGE));
+  if (from) return { recipes: some, creators: [], next };
   const people = must(
     await db().from('profiles').select(PROFILE).ilike('name', `%${q}%`).limit(20),
   ) as ProfileRow[];
@@ -192,9 +237,35 @@ export async function search(query: string): Promise<SearchResults> {
       ) as { creator_id: string }[])
     : [];
   return {
-    recipes: (await getRecipes(ids)).sort((a, b) => b.postedAt.localeCompare(a.postedAt)),
+    ...{ recipes: some, next },
     creators: people.filter((p) => posting.some((r) => r.creator_id === p.id)).map(toCreator),
   };
+}
+
+/** Reports a recipe, comment or person to salt. They aren't told. */
+export async function sendReport({ kind, id, reason, note }: NewReport) {
+  must(await db().rpc('send_report', { kind, target: id, reason, note }));
+}
+
+/** What's reported and not dealt with, newest first. Refused unless you run salt. */
+export async function getReports(): Promise<Reported[]> {
+  const found = must(await db().rpc('open_reports')) as Reported[];
+  const ids = found.flatMap((r) => (r.kind === 'recipe' ? r.id : []));
+  const links = ids.length
+    ? await video<Record<string, { poster: string }>>({ action: 'play', ids }).catch(() => ({}))
+    : {};
+  const posters = links as Record<string, { poster?: string }>;
+  return found.map((r) => ({
+    ...r,
+    recipeId: r.recipeId ?? undefined,
+    poster: posters[r.id]?.poster,
+  }));
+}
+
+/** Deals with everything reported about one thing. Refused unless you run salt. */
+export async function settleReport(settle: Settle) {
+  const { error } = await db().functions.invoke('safety', { body: { settle } });
+  if (error) throw error;
 }
 
 /** Imports your Substack paid subscriber list (the 90-day bridge). */
@@ -473,16 +544,6 @@ export async function saveRecipe({ id, title, description, ...input }: SavedReci
       ...{ access: input.access, serves: input.serves, intro: input.intro },
       chapters: input.chapters,
     }),
-  );
-}
-
-/** Changes your recipe's title and description (row-level security allows only your own). */
-export async function updateRecipe(input: { id: string; title: string; description: string }) {
-  must(
-    await db()
-      .from('recipes')
-      .update({ title: input.title.trim(), description: input.description.trim() })
-      .eq('id', input.id),
   );
 }
 

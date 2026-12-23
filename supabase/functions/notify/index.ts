@@ -38,11 +38,17 @@ export default {
 
     const { data: recipe } = await admin
       .from('recipes')
-      .select('id,creator_id,title,mux_playback_id,creator:profiles!creator_id(name)')
+      .select(
+        'id,creator_id,title,mux_playback_id,taken_down_at,creator:profiles!creator_id(name,suspended_at)',
+      )
       .eq('id', recipeId)
       .maybeSingle();
     if (!recipe) return json({ error: 'No such recipe' }, 404);
     if (recipe.creator_id !== me) return json({ error: 'Not your recipe' }, 403);
+
+    // deno-lint-ignore no-explicit-any
+    const by = [recipe.creator as any].flat()[0];
+    if (recipe.taken_down_at || by?.suspended_at) return json({ sent: 0 });
 
     // Claim the recipe first: a second call (a retry, a double tap) finds it taken.
     const claim = await admin.from('recipe_emails').insert({ recipe_id: recipeId });
@@ -60,9 +66,7 @@ export default {
       (off ?? []).map((p) => p.person_id as string),
     );
 
-    // deno-lint-ignore no-explicit-any
-    const c = recipe.creator as any;
-    const creator = (Array.isArray(c) ? c[0]?.name : c?.name) || 'A creator';
+    const creator = by?.name || 'A creator';
     const image = await cover(recipe.mux_playback_id).catch(() => undefined);
     let sent = 0;
     let failed = 0;

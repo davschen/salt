@@ -13,8 +13,13 @@ import type { SplitLine, Video } from '../../supabase/functions/_shared/split-st
 import type { Written } from '../../supabase/functions/_shared/split-video';
 import { subscribersCsv } from '../../supabase/functions/_shared/subscribers';
 import { bridgeEnd, paidEmails } from '../../supabase/functions/_shared/substack';
+import { useMe } from './me';
 import type {
   Cue,
+  NewReport,
+  Page,
+  Reported,
+  Settle,
   Comment,
   Cook,
   Creator,
@@ -35,16 +40,40 @@ const newestFirst = (list: Recipe[]) =>
   [...list].sort((a, b) => b.postedAt.localeCompare(a.postedAt));
 const missing = (what: string, id: string) => new Error(`No ${what} with id ${id}`);
 
-/** Home feed: Salt picks first, then everything else newest first. */
-export async function getFeed(): Promise<Feed> {
+/** What salt took down or closed in the sample, by kind and id. */
+const down = new Map<string, string>();
+const hidden = (person: string) =>
+  useMe.getState().blocked.some((b) => b.id === person) || down.has(`person-${person}`);
+/** The sample's recipes as you'd see them. */
+const visible = () =>
+  SAMPLE_RECIPES.flatMap((r) => {
+    const takenDown = down.get(`recipe-${r.id}`);
+    if (r.creator.id === ME.id) return takenDown === undefined ? r : { ...r, takenDown };
+    return takenDown !== undefined || hidden(r.creator.id) ? [] : r;
+  });
+
+/** How many recipes come at a time. */
+const PAGE = 20;
+const page = (list: Recipe[], after: string | null): Page => {
+  const from = Number(after ?? 0);
+  const next = from + PAGE;
+  return { recipes: list.slice(from, next), next: next < list.length ? String(next) : null };
+};
+
+/** Home feed: Salt picks first (with the first page), then everything else newest first. */
+export async function getFeed(after: string | null = null): Promise<Feed & Page> {
   await delay();
-  const all = newestFirst(SAMPLE_RECIPES);
-  return { picks: all.filter((r) => r.pick), latest: all.filter((r) => !r.pick) };
+  const all = newestFirst(visible());
+  const latest = page(
+    all.filter((r) => !r.pick),
+    after,
+  );
+  return { ...latest, picks: after ? [] : all.filter((r) => r.pick), latest: latest.recipes };
 }
 
 export async function getRecipe(id: string): Promise<Recipe> {
   await delay();
-  const recipe = SAMPLE_RECIPES.find((r) => r.id === id);
+  const recipe = visible().find((r) => r.id === id);
   if (!recipe) throw missing('recipe', id);
   return recipe;
 }
@@ -52,38 +81,45 @@ export async function getRecipe(id: string): Promise<Recipe> {
 /** Recipes by id, in the order given (the calendar). Ids that no longer exist are skipped. */
 export async function getRecipes(ids: string[]): Promise<Recipe[]> {
   await delay();
-  return ids.flatMap((id) => SAMPLE_RECIPES.filter((r) => r.id === id));
+  return ids.flatMap((id) => visible().filter((r) => r.id === id));
 }
 
 export async function getCreator(id: string): Promise<Creator> {
   await delay();
   const creator = id === ME.id ? ME : SAMPLE_CREATORS.find((c) => c.id === id);
-  if (!creator) throw missing('creator', id);
+  if (!creator || hidden(id)) throw missing('creator', id);
   // A copy, like a server answer: changes to the sample (setSettings) then show as new data.
   return { ...creator };
 }
 
-export async function getCreatorRecipes(creatorId: string): Promise<Recipe[]> {
+/** `total`: how many they've posted, on every page. */
+export async function getCreatorRecipes(
+  creatorId: string,
+  after: string | null = null,
+): Promise<Page & { total: number }> {
   await delay();
-  return newestFirst(SAMPLE_RECIPES.filter((r) => r.creator.id === creatorId));
+  const all = newestFirst(visible().filter((r) => r.creator.id === creatorId));
+  return { ...page(all, after), total: all.length };
 }
 
 /** Case-insensitive match on recipe titles, descriptions and ingredients, and creator names. */
-export async function search(query: string): Promise<SearchResults> {
+export async function search(
+  query: string,
+  after: string | null = null,
+): Promise<SearchResults & Page> {
   await delay(150);
   const q = query.trim().toLowerCase();
-  if (!q) return { recipes: [], creators: [] };
+  if (!q) return { recipes: [], creators: [], next: null };
   const has = (s: string) => s.toLowerCase().includes(q);
+  const found = visible().filter(
+    (r) =>
+      has(r.title) ||
+      has(r.description) ||
+      r.chapters.some((c) => c.ingredients.some((i) => has(i.name))),
+  );
   return {
-    recipes: newestFirst(
-      SAMPLE_RECIPES.filter(
-        (r) =>
-          has(r.title) ||
-          has(r.description) ||
-          r.chapters.some((c) => c.ingredients.some((i) => has(i.name))),
-      ),
-    ),
-    creators: SAMPLE_CREATORS.filter((c) => has(c.name)),
+    ...page(newestFirst(found), after),
+    creators: after ? [] : SAMPLE_CREATORS.filter((c) => has(c.name) && !hidden(c.id)),
   };
 }
 
@@ -149,7 +185,9 @@ export async function markCooked(input: { recipeId: string; name: string; photo:
 
 export async function getComments(recipeId: string): Promise<Comment[]> {
   await delay();
-  return [...(SAMPLE_COMMENTS[recipeId] ?? [])];
+  return (SAMPLE_COMMENTS[recipeId] ?? []).filter(
+    (c) => c.userId === ME.id || (!down.has(`comment-${c.id}`) && !hidden(c.userId ?? '')),
+  );
 }
 
 export async function addComment(input: { recipeId: string; name: string; text: string }) {
@@ -234,16 +272,6 @@ export async function saveRecipe({ id, ...input }: SavedRecipe) {
   });
 }
 
-/** Sample only: changes a recipe's title and description. */
-export async function updateRecipe(input: { id: string; title: string; description: string }) {
-  await delay();
-  const recipe = SAMPLE_RECIPES.find((r) => r.id === input.id);
-  if (recipe) {
-    recipe.title = input.title.trim();
-    recipe.description = input.description.trim();
-  }
-}
-
 /** Sample only: removes a recipe with its cooks and comments. */
 export async function deleteRecipe(id: string) {
   await delay();
@@ -260,6 +288,76 @@ export async function deleteComment(id: string) {
     const at = list.findIndex((c) => c.id === id);
     if (at >= 0) list.splice(at, 1);
   }
+}
+
+/** Sample only: two reports to start with, and what you send. */
+const reports: (NewReport & { by: string; at: string; settled?: true })[] = [];
+const started = () => {
+  if (reports.length) return;
+  const [recipe] = SAMPLE_RECIPES.filter((r) => r.creator.id !== ME.id);
+  const comment = Object.values(SAMPLE_COMMENTS)
+    .flat()
+    .find((c) => c.userId !== ME.id);
+  const at = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+  const about = { kind: 'recipe' as const, id: recipe.id };
+  reports.push(
+    {
+      ...{ ...about, by: 'Ana Ruiz', at: at(0.2) },
+      ...{ reason: 'It’s someone else’s video', note: 'I’ve seen this on another channel.' },
+    },
+    { ...about, by: 'Priya S.', at: at(1), reason: 'It’s spam, or not a recipe', note: '' },
+  );
+  if (comment)
+    reports.push({
+      ...{ kind: 'comment', id: comment.id, by: 'Theo cooks', at: at(2) },
+      ...{ reason: 'Hate or harassment', note: '' },
+    });
+};
+
+export async function sendReport(report: NewReport) {
+  started();
+  await delay();
+  reports.unshift({ ...report, by: ME.name, at: new Date().toISOString() });
+}
+
+export async function getReports(): Promise<Reported[]> {
+  started();
+  await delay();
+  const open = reports.filter((r) => !r.settled);
+  const things = [...new Map(open.map((r) => [`${r.kind}-${r.id}`, r])).values()];
+  return things
+    .flatMap(({ kind, id }): Reported[] => {
+      const mine = open
+        .filter((r) => r.kind === kind && r.id === id)
+        .sort((a, b) => b.at.localeCompare(a.at));
+      const recipeId =
+        kind === 'recipe'
+          ? id
+          : Object.keys(SAMPLE_COMMENTS).find((k) => SAMPLE_COMMENTS[k].some((c) => c.id === id));
+      const recipe = SAMPLE_RECIPES.find((r) => r.id === recipeId);
+      const comment = SAMPLE_COMMENTS[recipeId ?? '']?.find((c) => c.id === id);
+      const person = SAMPLE_CREATORS.find((c) => c.id === id);
+      const by =
+        person ?? (comment ? { id: comment.userId ?? '', name: comment.name } : recipe?.creator);
+      if (!by) return [];
+      return [
+        {
+          ...{ kind, id, recipeId, poster: recipe?.media.poster, at: mine[0].at },
+          title: person?.name ?? comment?.text ?? recipe?.title ?? '',
+          by: { id: by.id, name: by.name },
+          reports: mine.map(({ reason, by: who, note, at }) => ({ reason, by: who, note, at })),
+        },
+      ];
+    })
+    .sort((a, b) => b.at.localeCompare(a.at));
+}
+
+export async function settleReport({ kind, id, action }: Settle) {
+  await delay();
+  const mine = reports.filter((r) => r.kind === kind && r.id === id);
+  mine.forEach((r) => (r.settled = action === 'undo' ? undefined : true));
+  if (action === 'takeDown') down.set(`${kind}-${id}`, mine[0]?.reason ?? '');
+  if (action === 'undo') down.delete(`${kind}-${id}`);
 }
 
 /** Sample only: nothing to link (sample recipes have no real video). */

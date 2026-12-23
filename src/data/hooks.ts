@@ -4,14 +4,16 @@ import type { SplitLine, Video } from '../../supabase/functions/_shared/split-st
 import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import {
   keepPreviousData,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
+  type InfiniteData,
   type QueryClient,
 } from '@tanstack/react-query';
 
 import { source } from './source';
-import type { Feed, Recipe } from './types';
+import type { Page, Recipe } from './types';
 
 /** Lists carry whole recipes: put each in the cache, so opening one shows it at once. */
 function seed(client: QueryClient, recipes: Recipe[]) {
@@ -19,15 +21,24 @@ function seed(client: QueryClient, recipes: Recipe[]) {
   return recipes;
 }
 
+/** One page after another; `fetchNextPage` gets more while there's `hasNextPage`. */
+const pages = {
+  initialPageParam: null as string | null,
+  getNextPageParam: (last: Page) => last.next,
+};
+const each = <P extends Page>(data: InfiniteData<P>) => data.pages.flatMap((p) => p.recipes);
+
+/** Home: Salt's picks, and the latest a page at a time. */
 export function useFeed() {
   const client = useQueryClient();
-  return useQuery({
-    queryKey: ['feed'],
-    queryFn: async () => {
-      const feed = await source.getFeed();
+  return useInfiniteQuery({
+    ...{ queryKey: ['home'], ...pages },
+    queryFn: async ({ pageParam }) => {
+      const feed = await source.getFeed(pageParam);
       seed(client, [...feed.picks, ...feed.latest]);
       return feed;
     },
+    select: (data) => ({ picks: data.pages[0].picks, latest: each(data) }),
   });
 }
 
@@ -53,9 +64,9 @@ export function usePrefetchCreator() {
   const client = useQueryClient();
   return (id: string) => {
     void client.prefetchQuery({ queryKey: ['creator', id], queryFn: () => source.getCreator(id) });
-    void client.prefetchQuery({
-      queryKey: ['creator-recipes', id],
-      queryFn: () => source.getCreatorRecipes(id),
+    void client.prefetchInfiniteQuery({
+      ...{ queryKey: ['posted', id], ...pages },
+      queryFn: ({ pageParam }) => source.getCreatorRecipes(id, pageParam),
     });
   };
 }
@@ -71,17 +82,28 @@ export const useCreator = (id: string) =>
     enabled: Boolean(id),
   });
 
+/** A creator's recipes, a page at a time; `total` counts them all. */
 export function useCreatorRecipes(creatorId: string) {
   const client = useQueryClient();
-  return useQuery({
-    queryKey: ['creator-recipes', creatorId],
-    queryFn: async () => seed(client, await source.getCreatorRecipes(creatorId)),
-    enabled: Boolean(creatorId),
+  const query = useInfiniteQuery({
+    ...{ queryKey: ['posted', creatorId], ...pages, enabled: Boolean(creatorId) },
+    queryFn: async ({ pageParam }) => {
+      const some = await source.getCreatorRecipes(creatorId, pageParam);
+      seed(client, some.recipes);
+      return some;
+    },
+    select: (data) => ({ recipes: each(data), total: data.pages[0].total }),
   });
+  return { ...query, data: query.data?.recipes, total: query.data?.total ?? 0 };
 }
 
+/** What matches, a page of recipes at a time; people come with the first. */
 export const useSearch = (query: string) =>
-  useQuery({ queryKey: ['search', query.trim()], queryFn: () => source.search(query) });
+  useInfiniteQuery({
+    ...{ queryKey: ['search', query.trim()], ...pages },
+    queryFn: ({ pageParam }) => source.search(query, pageParam),
+    select: (data) => ({ recipes: each(data), creators: data.pages[0].creators }),
+  });
 
 export const useCooks = (recipeId: string | null) =>
   useQuery({
@@ -108,7 +130,12 @@ export const useDeleteComment = () => useWrite(source.deleteComment);
 export const useMarkCooked = () => useWrite(source.markCooked);
 /** Saves everything about a posted recipe of yours; see remote.ts. */
 export const useSaveRecipe = () => useWrite(source.saveRecipe);
-export const useUpdateRecipe = () => useWrite(source.updateRecipe);
+export const useSendReport = () => useMutation({ mutationFn: source.sendReport });
+/** What's reported, for salt's owner only (`useMe`'s `owner`). */
+export const useReports = (enabled = true) =>
+  useQuery({ queryKey: ['reports'], queryFn: () => source.getReports(), enabled });
+/** Keep it, take it down, or undo either. */
+export const useSettleReport = () => useWrite(source.settleReport);
 /** Deleting hides the recipe from every cached list at once; a failure brings it back. */
 export function useDeleteRecipe() {
   const client = useQueryClient();
@@ -118,12 +145,17 @@ export function useDeleteRecipe() {
       await client.cancelQueries();
       const before = client.getQueriesData<unknown>({});
       const drop = (list: Recipe[]) => list.filter((r) => r.id !== id);
-      client.setQueriesData<Feed>({ queryKey: ['feed'] }, (feed) =>
-        feed ? { picks: drop(feed.picks), latest: drop(feed.latest) } : feed,
-      );
-      for (const key of ['recipes', 'creator-recipes']) {
-        client.setQueriesData<Recipe[]>({ queryKey: [key] }, (list) => (list ? drop(list) : list));
-      }
+      type Pages = InfiniteData<Page & { picks?: Recipe[] }>;
+      const without = (p: Pages['pages'][number]) => ({
+        ...{ ...p, recipes: drop(p.recipes) },
+        ...(p.picks && { picks: drop(p.picks) }),
+      });
+      for (const key of ['home', 'posted', 'search'])
+        client.setQueriesData<Pages>(
+          { queryKey: [key] },
+          (data) => data && { ...data, pages: data.pages.map(without) },
+        );
+      client.setQueriesData<Recipe[]>({ queryKey: ['recipes'] }, (list) => list && drop(list));
       return { before };
     },
     onError: (_e, _id, context) => {

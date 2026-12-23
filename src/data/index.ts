@@ -9,7 +9,6 @@ export {
   useFeed,
   useMarkCooked,
   useSaveRecipe,
-  useUpdateRecipe,
   useDeleteRecipe,
   discardUpload,
   getStoryboard,
@@ -26,6 +25,9 @@ export {
   useRecipes,
   useSearch,
   useSubscribers,
+  useSendReport,
+  useReports,
+  useSettleReport,
 } from './hooks';
 export { canWatch, linkedUntil, useMe } from './me';
 export type { NewRecipe, SavedRecipe } from './recipes';
@@ -43,6 +45,8 @@ export type {
   Meal,
   Media,
   Recipe,
+  ReportKind,
+  Reported,
   Timing,
   Cue,
   SearchResults,

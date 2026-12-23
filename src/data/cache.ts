@@ -16,7 +16,7 @@ export const queryClient = new QueryClient({
 });
 
 /** What's saved on the phone between launches: what screens show first, never your library. */
-const KEPT = new Set(['feed', 'recipe', 'recipes', 'creator', 'creator-recipes', 'comments']);
+const KEPT = new Set(['home', 'recipe', 'recipes', 'creator', 'posted', 'comments']);
 const KEY = 'salt.query-cache.v1';
 /** Signed video links last 6 hours; anything older would only fail to play. */
 const MAX_AGE = 5 * 60 * 60_000;

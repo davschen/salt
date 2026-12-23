@@ -78,9 +78,14 @@ all three. Not in the timer's small video, which has no bar.
   person so you no longer see each other; and somewhere the owner can see reports and take a post down.
 - **The owner approved the mock on 2026-12-23**, blocking a creator you pay cancels the subscription (no refund)
   included: https://claude.ai/artifact/Vzoxmu7hR7uwfcx5pFQphR (`prototypes/safety/`). Build it like that.
-- Waiting for the types and sample data (top of `docs/tasks/backend.md`).
+- **The data is in**, sample and real (backend, 2026-12-23), all from `@/data`: `useSendReport()`, `useReports()`,
+  `useSettleReport()`; on `useMe` `owner`, `suspended`, `blocked`, `block({ id, name })` (throws when it fails, with
+  nothing blocked) and `unblock(id)`. A recipe has `takenDown`, the reason, for its creator only. The sample starts with
+  two things reported, and you're its owner.
 
 ## 4. Home past 60 recipes
 
 - Home loads the newest 60 and stops. Load more as people scroll. The same for a creator's page and search.
-  The pages come from the backend builder (their Task 8).
+  **The pages are in** (backend, 2026-12-23): `useFeed`, `useCreatorRecipes` and `useSearch` keep their `data` and add
+  `fetchNextPage`, `hasNextPage` and `isFetchingNextPage`. They now load 20 at a time, so this comes first: until then
+  Home stops at 20. Count a creator's recipes with `total` from `useCreatorRecipes`, not `recipes.length`.
