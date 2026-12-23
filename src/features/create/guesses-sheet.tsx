@@ -2,11 +2,12 @@ import { View } from 'react-native';
 
 import { Button, Sheet, Text } from '@/ui';
 
-/** Before publishing with amounts Salt guessed that nobody has been over. */
+/** Before publishing or saving with amounts Salt guessed that nobody has been over. */
 export function GuessesSheet({
   open,
   count,
   paid,
+  verb,
   onClose,
   onCheck,
   onPublish,
@@ -14,6 +15,7 @@ export function GuessesSheet({
   open: boolean;
   count: number;
   paid: boolean;
+  verb: 'Publish' | 'Save';
   onClose: () => void;
   onCheck: () => void;
   /** With the guesses as they are, or without those amounts. */
@@ -38,7 +40,7 @@ export function GuessesSheet({
           <Button
             size="lg"
             variant="secondary"
-            label="Publish without amounts"
+            label={`${verb} without amounts`}
             onPress={() => onPublish(false)}
           />
         </View>

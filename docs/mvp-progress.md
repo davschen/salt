@@ -69,7 +69,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Recipe: swipe through the feed | in progress | first pass, owner to review: full-screen player is a vertical pager of your feed (swipe up for the next, only the visible one plays); swipe left opens the creator's page; swipe right anywhere goes back (system gesture, follows your finger) |
 | Home: section headlines | in progress | owner's design, first pass to review: in-feed head (claw over title over line) hands off to a pinned banner (claw left of title) with the claw animation; next section pushes it away |
 | Comments: delete your own | in progress | first pass, owner to review: ⋯ on your own comments → Delete (confirm). No editing |
-| Recipe: edit and delete your own | in progress | first pass, owner to review: ⋯ on your own recipe → edit title/description, delete (confirm; removes the Mux video). Chapter editing not yet |
+| Recipe: edit and delete your own | in progress | second pass, owner to review: ⋯ on your own recipe → Edit opens the new-recipe screen filled in (everything but the video can change), with Save; delete (confirm; removes the Mux video) |
 | Recipe: ingredients and steps sheet | done | done (moved 2026-12-19 from the player to cook mode: "Full recipe" in cook's top bar; tapping a step goes to it. The player shows the video credit under the creator) |
 | Sign-up wall and paywall | done | done |
 | Creator page | done | done |

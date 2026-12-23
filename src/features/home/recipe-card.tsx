@@ -25,7 +25,6 @@ import {
   type Recipe,
 } from '@/data';
 import { useCommentsFlow } from '@/lib/comments-flow';
-import { useEditFlow } from '@/lib/edit-flow';
 import { timeAgo } from '@/lib/time';
 import { useFollow } from '@/lib/follow-flow';
 import { useNowPlaying } from '@/lib/now-playing';
@@ -98,7 +97,6 @@ function FullCard(p: RecipeCardProps) {
         onPage: () => router.push(`/creator/${r.creator.id}`),
         onSubscribe: guard(() => router.push(`/subscribe/${r.creator.id}`)),
       };
-  const showEdit = useEditFlow((f) => f.show);
   const remove = useDeleteRecipe();
   const confirmDelete = () =>
     Alert.alert(
@@ -182,8 +180,8 @@ function FullCard(p: RecipeCardProps) {
                 {
                   icon: Pencil,
                   symbol: 'pencil',
-                  label: 'Edit details',
-                  onPress: () => showEdit(r.id),
+                  label: 'Edit',
+                  onPress: () => router.push(`/create/overview?edit=${r.id}`),
                 },
                 {
                   icon: Trash2,

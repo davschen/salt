@@ -4,6 +4,7 @@ import { Minus, Plus } from 'lucide-react-native';
 import { useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
+  Alert,
   Animated,
   Keyboard,
   KeyboardAvoidingView,
@@ -25,6 +26,8 @@ import {
   underWay,
   useCreator,
   useMe,
+  useRecipe,
+  useSaveRecipe,
   type Creator,
   type Recipe,
 } from '@/data';
@@ -47,6 +50,7 @@ import {
 import { AskButtons, AskRecipe } from './ask-recipe';
 import { useCloseDraft } from './close-draft';
 import { handOffUpload, homeless, useDraft } from './draft-store';
+import { editPost, postChanged, savedPost } from './edit-post';
 import { GuessesSheet } from './guesses-sheet';
 import { unsettled, type Reveal } from './ingredient-row';
 import { NewVideo, TALL } from './new-video';
@@ -68,13 +72,36 @@ const FIELD = 200;
 /** How long "7 steps ready" stays on the video. */
 const STAY = 4000;
 
+/** A new recipe or, with `?edit=`, one of your posted ones. */
+export function OverviewScreen() {
+  const { edit } = useLocalSearchParams<{ edit?: string }>();
+  return edit ? <Posted id={edit} /> : <Overview />;
+}
+
+/** Fills the screen in with your posted recipe before it shows. Never someone else's. */
+function Posted({ id }: { id: string }) {
+  const router = useRouter();
+  const { data: recipe } = useRecipe(id);
+  const myId = useMe((m) => m.id);
+  const open = useDraft((d) => d.postId === id);
+  useEffect(() => {
+    // Once: it's read again now and then, which mustn't undo what you're changing.
+    if (!recipe || useDraft.getState().postId === id) return;
+    if (recipe.creator.id === myId) editPost(recipe);
+    else router.back();
+  }, [recipe, id, myId, router]);
+  return open ? <Overview edit={id} /> : null;
+}
+
 /**
  * New recipe, one screen the whole way through. The video stays at the top while you're asked for
  * the written recipe and Salt works; the steps land below it; then it's the finished recipe as fans
  * will see it, to check, change and publish. Watching a step, moving where it starts and splitting
  * it are a tap on its picture away.
+ *
+ * With `edit`, it's one of your posted recipes, already filled in, and Save takes Publish's place.
  */
-export function OverviewScreen() {
+function Overview({ edit }: { edit?: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -111,6 +138,7 @@ export function OverviewScreen() {
       router.back();
     });
   }, [draftId, router]);
+  const saving = useSaveRecipe();
   // Salt starts the moment there's a video, while you're still deciding.
   const { clip, auto, asked, matching, raw } = draft;
   useEffect(() => {
@@ -120,11 +148,12 @@ export function OverviewScreen() {
   const opened = Boolean(clip);
   useEffect(() => {
     if (opened) {
-      void underWay('new recipe opened');
-      logEvent('info', 'create', 'new recipe opened');
+      const what = edit ? 'posted recipe opened to edit' : 'new recipe opened';
+      void underWay(what);
+      logEvent('info', 'create', what);
     }
     return () => void allDone();
-  }, [opened]);
+  }, [opened, edit]);
 
   const working = matching || auto === 'working' || auto === 'waiting';
   // Only what's settled shows: nothing of Salt's own before you've answered.
@@ -165,7 +194,26 @@ export function OverviewScreen() {
     };
   }, [asked, working]);
 
-  const close = useCloseDraft({ glass: !past && asked });
+  const leave = () => {
+    router.back();
+    // Not at once: the screen is still sliding away. Skipped if another recipe has begun.
+    setTimeout(() => {
+      if (useDraft.getState().clip === clip) useDraft.getState().reset();
+    }, 500);
+  };
+  const closePosted = () => {
+    if (saving.isPending) return;
+    if (!postChanged()) return leave();
+    Alert.alert('Save your changes?', undefined, [
+      { text: 'Save', onPress: () => submit() },
+      { text: 'Discard', style: 'destructive', onPress: leave },
+      { text: 'Keep editing', style: 'cancel' },
+    ]);
+  };
+  const close = useCloseDraft({
+    glass: !past && asked,
+    instead: edit ? closePosted : undefined,
+  });
   if (!clip)
     return draft.preparing ? (
       <>
@@ -260,7 +308,23 @@ export function OverviewScreen() {
     router.dismissTo('/');
     draft.reset();
   };
-  const submit = () => {
+  const save = (estimates: boolean) => {
+    setSheet(null);
+    setWhy('');
+    saving.mutate(savedPost(estimates), {
+      onSuccess: () => {
+        haptic('success');
+        toast('Changes saved');
+        leave();
+      },
+      onError: (e) => {
+        logEvent('error', 'edit', `save failed: ${errorText(e)}`);
+        setWhy('Couldn’t save. Check your connection and try again.');
+      },
+    });
+  };
+  const finish = edit ? save : publish;
+  function submit() {
     if (reason) {
       setWhy(reason);
       if (reason === 'Set up payouts first') setSheet('payouts');
@@ -268,8 +332,8 @@ export function OverviewScreen() {
       setWhy('Sign in to publish');
       router.push('/sign-in');
     } else if (guesses) setSheet('guesses');
-    else publish(false);
-  };
+    else finish(false);
+  }
   const preview = () => {
     useDraft.setState({ opened: 'all' });
     usePreview.setState({
@@ -318,7 +382,7 @@ export function OverviewScreen() {
         }}
         contentContainerClassName="pb-6">
         <NewVideo clip={clip} place={asked ? 'top' : typing ? 'typing' : 'asking'} under={under}>
-          {typing || (asked && quiet) || (asked && auto === 'failed') ? null : (
+          {edit || typing || (asked && quiet) || (asked && auto === 'failed') ? null : (
             <Working steps={count} />
           )}
         </NewVideo>
@@ -418,7 +482,7 @@ export function OverviewScreen() {
                 />
               </View>
             ) : null}
-            {canEmail ? (
+            {canEmail && !edit ? (
               <Row>
                 <Text className="flex-1">Email this to my subscribers</Text>
                 <Toggle
@@ -428,7 +492,7 @@ export function OverviewScreen() {
                 />
               </Row>
             ) : null}
-            {draft.pasted || working ? null : <PasteLater />}
+            {draft.pasted || working || edit ? null : <PasteLater />}
             {guesses && !working ? (
               <Row>
                 <Text className="flex-1">
@@ -525,8 +589,9 @@ export function OverviewScreen() {
               onPress={preview}
             />
             <Button
-              label="Publish"
+              label={edit ? 'Save' : 'Publish'}
               size="lg"
+              loading={saving.isPending}
               className="flex-1"
               disabled={Boolean(reason)}
               onPressDisabled={submit}
@@ -553,12 +618,13 @@ export function OverviewScreen() {
         open={sheet === 'guesses'}
         count={guesses}
         paid={paid}
+        verb={edit ? 'Save' : 'Publish'}
         onClose={() => setSheet(null)}
         onCheck={() => {
           setSheet(null);
           checkNext();
         }}
-        onPublish={publish}
+        onPublish={finish}
       />
     </KeyboardAvoidingView>
   );

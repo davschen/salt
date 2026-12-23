@@ -13,7 +13,7 @@ import { useCSSVariable, useUniwind } from 'uniwind';
 import { FollowFlow } from '@/features/creator';
 import { CalendarFlow } from '@/features/calendar';
 import { ContinueBar, CookAlarm, CookNotices } from '@/features/cook';
-import { CommentsFlow, EditFlow } from '@/features/recipe';
+import { CommentsFlow } from '@/features/recipe';
 import { DataProvider, reportCrash } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
 import { useTabBarClearance } from '@/lib/layout';
@@ -115,7 +115,6 @@ export default function RootLayout() {
           </Stack>
           <CalendarFlow />
           <CommentsFlow />
-          <EditFlow />
           <FollowFlow />
           <ContinueBar />
           <CookAlarm />

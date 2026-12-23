@@ -68,6 +68,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
+- Try (frontend): edit one of your posted recipes, from ⋯ → Edit in the player or on Home. Change some words, move a start, Save.
+
 ## Open questions for the owner
 
 - Film strip thumbnails: fixed on the simulator; confirm on the owner's phone (`client_logs`,
@@ -85,6 +87,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-23 (Claude, frontend): Edit a posted recipe. ⋯ → Edit (player and Home) opens the new-recipe screen at `/create/overview?edit=<id>`, filled in by the backend's `editPost`; Save sends `savedPost` through `useSaveRecipe`. Closing with changes asks Save, Discard or Keep editing. Emailing subscribers and Paste recipe aren't offered there. "Use them" at Save keeps guesses marked, "Save without amounts" drops them. The old title-and-description sheet and `lib/edit-flow.ts` are gone, so `useUpdateRecipe` has no users left (backend's to remove). To check on a phone: the video, step pictures and moving a start, all from Mux. Also: the plus on "Add ingredient" is at the right edge. Seen, not changed: on Android and web, the ⋯ menu over video draws its pencil in the video's light colour, so it hardly shows in light mode.
 - 2026-12-23 (Claude, frontend): Video credits are back in the player, a quiet line under the creator, for recipes with a `credit` (`features/recipe/credit.tsx`). A credit that ends in a web address becomes a link.
 - 2026-12-23 (Claude, backend): Backend Task 1, saving a posted recipe. `save_recipe` in the database saves title, description, serves, access and all steps at once or not at all, as the person saving, so the access rules refuse anyone else's (`supabase/tests/save_recipe.sql`, 8 checks pass on a local copy of the database). It never touches the video, the date or emails. `create/edit-post.ts` opens a post in the draft store; pictures come from Mux's storyboard (one image, 50 pictures; Mux allows only 10 single stills of a video under 100 s). Not yet tried against a real video: look for `client_logs` area `edit`. A cook in progress remembers where the steps started and finds its place again when they change (`keptPlace` in `src/lib/cooks.ts`; one line each in `cook.tsx` and `continue-bar.tsx`).
 - 2026-12-23 (Claude): Task lists for the two builders, with the owner: `docs/tasks/backend.md` and `docs/tasks/frontend.md`. The backend one holds the rules agreed for the splitter (the words come first, step 1 starts at the first instruction, where amounts come from) and eight talking videos the owner approved to replace the demos; they go on the owner's account untouched, the owner edits them, and those edits become the test's right answers. Removed `docs/tasks/recipe-overview.md`: Tasks 1 to 6 and 8 are built, and what's left of Task 7 is in the backend list. Docs only, no code.

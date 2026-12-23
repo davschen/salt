@@ -28,10 +28,13 @@ export const barItem = (side: 'Left' | 'Right', element: ReactElement) =>
 export function useCloseDraft({
   glass,
   onClose,
+  instead,
 }: {
   /** Over video. */
   glass: boolean;
   onClose?: () => void;
+  /** Closing something that isn't a draft (a posted recipe): this, and nothing else. */
+  instead?: () => void;
 }): NativeStackNavigationOptions {
   const router = useRouter();
   const myId = useMe((m) => m.id);
@@ -44,6 +47,7 @@ export function useCloseDraft({
   const close = () => {
     if (Keyboard.isVisible()) Keyboard.dismiss();
     onClose?.();
+    if (instead) return instead();
     closeDraft(myId).then(
       ({ kept, again }) => {
         if (!kept) return;
