@@ -6,35 +6,11 @@
 > salt@1.0.0 typecheck
 > tsc --noEmit
 
-src/features/create/chapters-screen.tsx(33,25): error TS2305: Module '"./draft-store"' has no exported member 'Made'.
-src/features/create/chapters-screen.tsx(108,33): error TS2554: Expected 0 arguments, but got 1.
-src/features/create/chapters-screen.tsx(277,11): error TS2339: Property 'settleSteps' does not exist on type 'Draft & Actions'.
-src/features/create/chapters-screen.tsx(391,34): error TS2339: Property 'made' does not exist on type 'Draft & Actions'.
-src/features/create/chapters-screen.tsx(393,68): error TS2339: Property 'made' does not exist on type 'Draft & Actions'.
-src/features/create/chapters-screen.tsx(420,39): error TS2353: Object literal may only specify known properties, and 'made' does not exist in type '(Draft & Actions) | Partial<Draft & Actions> | ((state: Draft & Actions) => (Draft & Actions) | Partial<...>)'.
-src/features/create/chapters-screen.tsx(432,39): error TS2353: Object literal may only specify known properties, and 'made' does not exist in type '(Draft & Actions) | Partial<Draft & Actions> | ((state: Draft & Actions) => (Draft & Actions) | Partial<...>)'.
-src/features/create/create-flow.test.tsx(425,43): error TS2339: Property 'setRecipe' does not exist on type 'Draft & Actions'.
-src/features/create/create-flow.test.tsx(463,70): error TS2345: Argument of type '{ steps: { start: number; text: string; ingredients: { qty: null; unit: string; name: string; }[]; sure: boolean; }[]; title: string; description: string; leftover: never[]; differs: never[]; }' is not assignable to parameter of type 'void | Promise<void>'.
-src/features/create/create-flow.test.tsx(486,76): error TS2322: Type '(value: void | PromiseLike<void>) => void' is not assignable to type '(_: { steps: { start: number; text: string; ingredients: { qty: null; unit: string; name: string; }[]; sure: boolean; }[]; title: string; description: string; leftover: never[]; differs: never[]; }) => void'.
-  Types of parameters 'value' and '_' are incompatible.
-    Type '{ steps: { start: number; text: string; ingredients: { qty: null; unit: string; name: string; }[]; sure: boolean; }[]; title: string; description: string; leftover: never[]; differs: never[]; }' is not assignable to type 'void | PromiseLike<void>'.
-src/features/create/create-flow.test.tsx(507,72): error TS2345: Argument of type '{ steps: { start: number; text: string; ingredients: { qty: null; unit: string; name: string; }[]; sure: boolean; }[]; title: string; description: string; leftover: never[]; differs: never[]; }' is not assignable to parameter of type 'void | Promise<void>'.
-src/features/create/create-flow.test.tsx(520,72): error TS2345: Argument of type '{ steps: { start: number; text: string; ingredients: { qty: null; unit: string; name: string; }[]; sure: boolean; }[]; title: string; description: string; leftover: never[]; differs: never[]; }' is not assignable to parameter of type 'void | Promise<void>'.
-src/features/create/create-flow.test.tsx(529,60): error TS2345: Argument of type '{ steps: { start: number; text: string; ingredients: { qty: null; unit: string; name: string; }[]; sure: boolean; }[]; title: string; description: string; leftover: never[]; differs: never[]; }' is not assignable to parameter of type 'void | Promise<void>'.
-src/features/create/create-flow.test.tsx(541,11): error TS2353: Object literal may only specify known properties, and 'differs' does not exist in type 'Promise<void>'.
-src/features/create/create-flow.test.tsx(572,41): error TS2353: Object literal may only specify known properties, and 'steps' does not exist in type 'Promise<void>'.
-src/features/create/create-flow.test.tsx(594,25): error TS2345: Argument of type '{ steps: Step[]; intro: false; title: string; auto: "settled"; }' is not assignable to parameter of type '(Draft & Actions) | Partial<Draft & Actions> | ((state: Draft & Actions) => (Draft & Actions) | Partial<...>)'.
-  Type '{ steps: Step[]; intro: false; title: string; auto: "settled"; }' is not assignable to type 'Partial<Draft & Actions>'.
-    Types of property 'auto' are incompatible.
-      Type '"settled"' is not assignable to type '"done" | "failed" | "waiting" | "working" | undefined'.
-src/features/create/create-flow.test.tsx(619,70): error TS2322: Type '"settled"' is not assignable to type '"done" | "failed" | "waiting" | "working" | undefined'.
-src/features/create/paste.ts(19,52): error TS2345: Argument of type 'string' is not assignable to parameter of type 'never'.
-src/features/create/paste.ts(75,61): error TS2345: Argument of type 'string' is not assignable to parameter of type 'never'.
-src/features/create/recipe-screen.tsx(24,10): error TS2305: Module '"./split-for-me"' has no exported member 'prepare'.
-src/features/create/recipe-screen.tsx(42,11): error TS2339: Property 'recipe' does not exist on type 'Draft & Actions'.
-src/features/create/recipe-screen.tsx(42,19): error TS2339: Property 'reading' does not exist on type 'Draft & Actions'.
-src/features/create/recipe-screen.tsx(42,45): error TS2339: Property 'setRecipe' does not exist on type 'Draft & Actions'.
-src/features/create/recipe-screen.tsx(42,56): error TS2339: Property 'readRecipe' does not exist on type 'Draft & Actions'.
-src/features/create/recipe-screen.tsx(42,68): error TS2339: Property 'stopReading' does not exist on type 'Draft & Actions'.
-src/features/create/recipe-screen.tsx(42,81): error TS2339: Property 'skipRecipe' does not exist on type 'Draft & Actions'.
-src/features/create/recipe-screen.tsx(63,78): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ failed: string; 'not-recipe': string; }'.
+src/data/split-video.test.ts(5,3): error TS2305: Module '"../../supabase/functions/_shared/split-video"' has no exported member 'listen'.
+src/data/split-video.test.ts(6,3): error TS2305: Module '"../../supabase/functions/_shared/split-video"' has no exported member 'splitVideo'.
+src/data/split-video.test.ts(7,8): error TS2305: Module '"../../supabase/functions/_shared/split-video"' has no exported member 'Video'.
+src/data/split-video.test.ts(76,27): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/data/split-video.test.ts(78,27): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/data/split-video.test.ts(79,35): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/data/split-video.test.ts(96,27): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/data/split-video.test.ts(181,27): error TS7006: Parameter 's' implicitly has an 'any' type.
