@@ -139,7 +139,12 @@ describe('A new recipe', () => {
     const salt = answering();
     await pickVideo();
     expect(await screen.findByText('Watching for steps')).toBeOnTheScreen();
-    expect(salt.ask.mock.calls[0][0]).toMatchObject({ length: 120, cues: [], written: [] });
+    expect(salt.ask.mock.calls[0][0]).toMatchObject({
+      length: 120,
+      cues: [],
+      seen: [],
+      recipe: null,
+    });
     await salt.say(...lines);
     await salt.finish();
     expect(screen.getByText('Salt has watched your video')).toBeOnTheScreen();
@@ -250,9 +255,6 @@ describe('A new recipe', () => {
 
   it('splits the video by the steps you paste, whatever Salt had found', async () => {
     const salt = answering();
-    jest
-      .spyOn(source, 'placeIngredients')
-      .mockResolvedValue({ steps: [[flour], []], leftover: [], open: false });
     reads(
       { type: 'recipe', title: 'Bread', description: 'Plain bread.', serves: 8 },
       { type: 'step', text: 'Mix.', ingredients: [flour] },
@@ -272,15 +274,15 @@ describe('A new recipe', () => {
     await waitFor(() => expect(salt.ask).toHaveBeenCalledTimes(2));
     expect(useDraft.getState().title).toBe('Bread');
     expect(salt.ask.mock.lastCall![0].title).toBe('Bread');
-    expect(salt.ask.mock.lastCall![0].written).toMatchObject([
-      { text: 'Mix.', ingredients: [flour] },
-      { text: 'Bake.', ingredients: [] },
-    ]);
+    expect(salt.ask.mock.lastCall![0].recipe).toEqual({
+      text: 'Bread\n300 g flour\nMix.\nBake.\nEat.\nEnjoy.',
+      ingredients: [flour],
+    });
     expect(screen.queryByDisplayValue('Beat the eggs.')).toBeNull();
     await salt.say({
       ...{ type: 'step', index: 0, start: 9, sure: true, text: 'Mix.', ingredients: [flour] },
     });
-    expect(screen.getByText('Writing step 2 of 2')).toBeOnTheScreen();
+    expect(screen.getByText('Writing step 2')).toBeOnTheScreen();
     await salt.say({
       ...{ type: 'step', index: 1, start: 40, sure: true, text: 'Bake.', ingredients: [] },
     });
@@ -295,34 +297,21 @@ describe('A new recipe', () => {
     expect(screen.queryByText(/^Have it written down/)).toBeNull();
   });
 
-  it('waits for what Salt sees only when an ingredient is divided and nobody says how', async () => {
+  it('writes down what the video shows, for the steps and for later', async () => {
     const salt = answering();
-    const butter = (qty: number) => ({ qty, unit: 'tbsp', name: 'butter' });
-    const place = jest
-      .spyOn(source, 'placeIngredients')
-      .mockResolvedValueOnce({ steps: [[butter(6)], []], leftover: [], open: true })
-      .mockResolvedValueOnce({
-        ...{ steps: [[{ ...butter(4), guess: true }], [{ ...butter(2), guess: true }]] },
-        ...{ leftover: [], open: true },
-      });
-    reads(
-      { type: 'step', text: 'Fry.', ingredients: [butter(6)] },
-      { type: 'step', text: 'Glaze.', ingredients: [] },
-      { type: 'done' },
-    );
+    const seen = [{ at: 3, text: '2 eggs', shows: 'cracks eggs' }];
+    const look = jest.spyOn(source, 'lookAt').mockRejectedValueOnce(new Error('busy'));
+    look.mockResolvedValue(seen);
+    jest.spyOn(reading, 'readFrames').mockImplementation(async (_u, _d, _f, onPart) => {
+      onPart?.([{ time: 0, jpeg: 'big' }]);
+      return [{ time: 0, jpeg: 'x' }];
+    });
     await pickVideo();
-    copy('6 tbsp butter\nFry.\nGlaze.');
-    await press('Paste here');
-    await press('Continue');
-    await waitFor(() => expect(place).toHaveBeenCalledTimes(1));
-    expect(place.mock.lastCall![0].seen).toEqual([]);
-    await salt.say(...lines);
-    await salt.finish();
-    await waitFor(() => expect(place).toHaveBeenCalledTimes(2));
-    expect(place.mock.lastCall![0].seen).not.toEqual([]);
-    await waitFor(() =>
-      expect(useDraft.getState().written.map((s) => s.ingredients[0].qty)).toEqual([4, 2]),
-    );
+    // Once more after a failure.
+    await waitFor(() => expect(salt.ask).toHaveBeenCalled());
+    expect(look).toHaveBeenCalledTimes(2);
+    expect(salt.ask.mock.lastCall![0].seen).toEqual(seen);
+    expect(useDraft.getState().looked).toEqual(seen);
   });
 
   it('gives your steps a place when the video can’t be matched', async () => {

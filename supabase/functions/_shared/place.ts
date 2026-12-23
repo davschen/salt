@@ -1,4 +1,5 @@
 import type { Question } from './ask.ts';
+import { seenFrom, seenLines, type Seen } from './look.ts';
 import { cleanList, MAX_RECIPE, numbersIn, type Ingredient } from './read-recipe.ts';
 import type { Cue } from './split-video.ts';
 
@@ -13,8 +14,8 @@ export type Placing = {
   ingredients: Ingredient[];
   /** `yours`: its creator filled it in, so nothing is added; what's there counts as used. */
   steps: { text: string; ingredients: Ingredient[]; yours?: boolean }[];
-  /** What Salt saw go in, step by step, when those aren't the steps above. */
-  seen: { text: string; ingredients: Ingredient[] }[];
+  /** What the video shows, as `look` gave it. */
+  seen: Seen[];
   cues: Cue[];
 };
 
@@ -75,13 +76,7 @@ export function placeQuestion({ recipe, ingredients, steps, seen, cues }: Placin
         `<recipe>\n${recipe.slice(0, MAX_RECIPE).replace(/<\/?\s*recipe\s*>/gi, ' ')}\n</recipe>`,
         `Its ingredients:\n${ingredients.map((i, n) => `${n + 1}. ${itemOf(i)}`).join('\n')}`,
         `The steps:\n${told.join('\n')}`,
-        ...(seen.length
-          ? [
-              `What Salt saw in the video of it, in order (cut into steps in its own way):\n${seen
-                .map((s) => `- ${line(s.text, 300)} (${listOf(s.ingredients) || 'nothing new'})`)
-                .join('\n')}`,
-            ]
-          : []),
+        ...(seen.length ? [`What the video shows:\n<seen>\n${seenLines(seen)}\n</seen>`] : []),
         ...(spoken.length
           ? [`<voiceover>\n${spoken.join('\n').slice(0, 20_000)}\n</voiceover>`]
           : []),
@@ -221,7 +216,9 @@ export function placingFrom(raw: unknown): Placing | null {
     recipe: text(recipe, MAX_RECIPE),
     ingredients: cleanList(ingredients, null, true),
     steps: rows(steps).slice(0, 40).map(stepOf),
-    seen: rows(seen).slice(0, 40).map(stepOf),
+    seen: rows(seen)
+      .slice(0, 600)
+      .flatMap((s) => seenFrom(s) ?? []),
     cues: rows(cues)
       .slice(0, 400)
       .map((c) => ({ start: Number(c.start), end: Number(c.end), text: text(c.text, 1000) })),

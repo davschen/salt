@@ -12,6 +12,7 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 
+import type { TimingNotes } from './recipes';
 import { source } from './source';
 import type { Page, Recipe } from './types';
 
@@ -182,6 +183,9 @@ export const mergeWords = (texts: [string, string]) => source.mergeWords(texts);
 export const splitWords = (step: Halves) => source.splitWords(step);
 /** Puts a pasted recipe's ingredients on the steps; see remote.ts. */
 export const placeIngredients = (placing: Placing) => source.placeIngredients(placing);
+/** What a part of a video shows; see remote.ts. */
+export const lookAt = (frames: { time: number; jpeg: string }[]) => source.lookAt(frames);
 export const hearSound = (sound: Uint8Array<ArrayBuffer>) => source.hearSound(sound);
-/** Each step's timing, read from what you wrote; nulls when it can't be. */
-export const readTiming = (title: string, texts: string[]) => source.readTiming(title, texts);
+/** Each step's timing, from its words, your recipe, what's said and seen; nulls when nobody says. */
+export const readTiming = (title: string, texts: string[], notes: TimingNotes) =>
+  source.readTiming(title, texts, notes);

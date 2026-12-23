@@ -6,6 +6,7 @@
 import { withSupabase } from 'npm:@supabase/server';
 
 import { askAI, hasAI } from '../_shared/ai.ts';
+import { seenFrom } from '../_shared/look.ts';
 import { cleanList } from '../_shared/read-recipe.ts';
 import { placeIngredients, placingFrom } from '../_shared/place.ts';
 import { mergeWords, splitWords } from '../_shared/rework.ts';
@@ -54,9 +55,12 @@ export default {
         .slice(0, 200)
         .filter((c) => isNumber(c?.start) && isNumber(c?.end) && typeof c?.text === 'string')
         .map(({ start, end, text }: Cue) => ({ start, end, text }));
+      const seen = list(split.seen)
+        .slice(0, 600)
+        .flatMap((s) => seenFrom(s) ?? []);
       const ingredients = cleanList(split.ingredients, null, true);
       const halves = await splitWords(
-        { ...{ frames, cues, from, at, to, ingredients }, text: words(split.text) },
+        { ...{ frames, cues, seen, from, at, to, ingredients }, text: words(split.text) },
         askAI,
       );
       console.log('split', frames.length, 'frames', Boolean(halves), Date.now() - began);

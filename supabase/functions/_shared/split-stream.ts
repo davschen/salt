@@ -282,7 +282,7 @@ export async function* splitLines(video: Video, { lines, ask }: Asks): AsyncGene
   if (recipe && listed) {
     const placing = {
       ...{ recipe: recipe.text, ingredients: recipe.ingredients, cues: video.cues },
-      ...{ steps, seen: [] },
+      ...{ steps, seen: video.seen },
     };
     const placed = await placeIngredients(placing, ask);
     if (!placed) return yield { type: 'failed' };

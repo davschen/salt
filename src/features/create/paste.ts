@@ -1,6 +1,5 @@
 import { errorText, logEvent, placeIngredients, readRecipe } from '@/data';
 import { newStep, placed, type Step, type StepLine } from '@/lib/steps';
-import { toast } from '@/ui';
 
 import { meant, useDraft } from './draft-store';
 import { heardIn, inTime, plain, splitForMe } from './split-for-me';
@@ -61,20 +60,20 @@ const about = ({ title, description, serves }: Pasted) => {
   };
 };
 
-type At = { text: string; ingredients: StepLine[]; yours?: boolean };
+type At = { text: string; ingredients: StepLine[]; yours: boolean };
 /** Where each ingredient goes, seeing it all at once; null when that can't be had. */
-async function places(pasted: Pasted, steps: At[], seen: At[] = []) {
-  const { clip } = useDraft.getState();
+async function places(pasted: Pasted, steps: At[]) {
+  const { clip, looked } = useDraft.getState();
   const began = Date.now();
-  const bare = ({ text, ingredients, yours }: At) => ({
-    ...{ text, ingredients: ingredients.map(plain) },
-    ...(yours && { yours }),
-  });
   try {
     const cues = clip?.uri ? await inTime(heardIn({ ...clip, uri: clip.uri }), []) : [];
     const answer = await steady(() =>
       placeIngredients({
-        ...{ recipe: pasted.text, steps: steps.map(bare), seen: seen.map(bare), cues },
+        ...{ recipe: pasted.text, cues, seen: looked },
+        steps: steps.map(({ text, ingredients, yours }) => ({
+          ...{ text, ingredients: ingredients.map(plain) },
+          ...(yours && { yours }),
+        })),
         ingredients: [...pasted.steps.flatMap((s) => s.ingredients), ...pasted.leftover].map(plain),
       }),
     );
@@ -96,36 +95,17 @@ const cooking = () => {
 };
 
 /**
- * Splits the video again by the steps you wrote, each with its ingredients. What was there makes
- * way for them.
+ * Makes the steps again by the recipe you wrote: its words, amounts and order, and what the video
+ * adds. What was there makes way for them.
  */
-export async function withSteps(pasted: Pasted) {
-  const { clip } = useDraft.getState();
-  const own = pasted.steps.map((s) => ({ text: s.text, ingredients: [] }));
-  const over = splitIsOver();
-  let put = await places(pasted, own, over ? cooking() : []);
-  // How much goes in when can only be seen: worth waiting for what Salt sees.
-  if (put?.open && !over) {
-    await splitOver();
-    put = (await places(pasted, own, cooking())) ?? put;
-  }
-  if (useDraft.getState().clip !== clip) return;
-  // Where reading it had put them is a fair start.
-  if (!put) toast('We couldn’t check your ingredients. See that each is on the right step.');
-  const steps = pasted.steps.map((s, i) => ({
-    text: s.text,
-    ingredients: put ? (put.steps[i] ?? []).map(meant) : s.ingredients,
-  }));
+export function withSteps(pasted: Pasted) {
+  const { text, steps, leftover } = pasted;
   useDraft.setState((d) => ({
-    ...about(pasted),
-    ...{
-      leftover: put ? put.leftover.map(meant) : pasted.leftover,
-      auto: 'waiting',
-      matching: false,
-    },
+    ...{ ...about(pasted), leftover, auto: 'waiting', matching: false },
     // Your recipe's own name and words, which Salt's mustn't replace.
     titled: d.titled || Boolean(pasted.title),
     described: d.described || Boolean(pasted.description),
+    recipe: { text, ingredients: [...steps.flatMap((s) => s.ingredients), ...leftover] },
     written: steps.map((s) => newStep(null, s)),
   }));
   return splitForMe();
@@ -171,8 +151,8 @@ const splitOver = () =>
   });
 
 /**
- * Continue on the first screen: matches your recipe to the video. With steps in it the video is
- * split by them; with only ingredients they go on the steps Salt found. Says what went wrong, or ''.
+ * Continue on the first screen: matches your recipe to the video. With steps in it, Salt's are
+ * made again by them; with only ingredients they go on the steps Salt found. Says what went wrong, or ''.
  */
 export async function matchRecipe(raw: string): Promise<string> {
   const { clip } = useDraft.getState();

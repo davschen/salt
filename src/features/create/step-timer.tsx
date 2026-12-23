@@ -5,7 +5,7 @@ import { useCSSVariable } from 'uniwind';
 
 import { readTiming, type Timing } from '@/data';
 import type { Chapter } from '@/lib/chapters';
-import { wordsOf, type Step } from '@/lib/steps';
+import { placed, wordsOf, type Step } from '@/lib/steps';
 import { describeTiming, duration, parseDuration, repeats } from '@/lib/timing';
 import { Button, ConfirmButton, Divider, haptic, Icon, IconButton, Sheet, Text } from '@/ui';
 
@@ -25,8 +25,10 @@ export function useTimings(list: Chapter[], ready: boolean) {
     if (!ready || useDraft.getState().timingOf === reading) return;
     let live = true;
     const wait = setTimeout(() => {
-      const { title } = useDraft.getState();
-      void readTiming(title, JSON.parse(reading) as string[]).then((read) => {
+      const { title, recipe, raw, heard, looked, steps: now } = useDraft.getState();
+      const starts = placed(now).map((s) => s.start);
+      const notes = { recipe: recipe?.text ?? raw, starts, cues: heard, seen: looked };
+      void readTiming(title, JSON.parse(reading) as string[], notes).then((read) => {
         if (live) useDraft.getState().setRead(reading, read);
       });
     }, SETTLED);

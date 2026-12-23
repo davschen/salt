@@ -20,11 +20,13 @@ const phone = (every: number, length: number) => {
     },
   };
   jest.mocked(createVideoPlayer).mockReturnValue(player as never);
-  jest
-    .mocked(ImageManipulator.manipulate)
-    .mockImplementation(
-      () => ({ renderAsync: async () => ({ saveAsync: async () => ({ base64: 'x' }) }) }) as never,
-    );
+  jest.mocked(ImageManipulator.manipulate).mockImplementation(() => {
+    const picture = {
+      renderAsync: async () => ({ saveAsync: async () => ({ base64: 'x' }) }),
+      resize: () => picture,
+    };
+    return picture as never;
+  });
   return asked;
 };
 const gaps = (times: number[]) => times.slice(1).map((t, i) => t - times[i]);
@@ -44,4 +46,15 @@ it('fills the gaps with exact ones when they are far apart, in order and once ea
   expect(times).toEqual([...new Set(times)].sort((a, b) => a - b));
   expect(Math.max(...gaps(times))).toBeLessThanOrEqual(1.6);
   expect(seen).toEqual([...seen].sort((a, b) => a - b));
+});
+
+it('hands over each part once it’s read: every picture once, in order', async () => {
+  phone(5, 40);
+  const parts: number[][] = [];
+  const frames = await readFrames(...(['c.mp4', 40, () => {}] as const), (big) =>
+    parts.push(big.map((f) => f.time)),
+  );
+  expect(parts).toHaveLength(3);
+  expect(parts.flat()).toEqual(frames.map((f) => f.time));
+  expect(Math.max(...parts.map((p) => p.length))).toBeLessThanOrEqual(20);
 });

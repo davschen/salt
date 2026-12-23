@@ -13,43 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **(From the frontend, 2026-12-23) Does a creator have paid recipes?** Their page and the follow drawer offer Subscribe if
-  any loaded recipe is paid, and now only 20 load at first. Please add `hasPaid` to `Creator`, and use it in `creator-screen.tsx`
-  and `follow-flow.tsx` (a line each).
 - **(From the frontend) `Media.hue`** isn't used by any screen any more; drop it when convenient.
-- **Waits come from the recipe or the video, or not at all** (owner, 2026-12-23). `timing` reads only the steps' own words
-  today, so a time that was pasted or said but didn't make it into the step is lost, and the app then asked for it. Give it
-  the pasted recipe and what Salt heard and saw, and take the time from there. If nobody gave one, leave that wait out,
-  and the whole timer when it has no waits left. Never a guess. The frontend builder removes the question.
-
-## Next: two transcripts, then steps
-
-The owner, 2026-12-23, after a silent video went badly. Do this before the eight videos. The agreed rules are
-in `supabase/functions/_shared/rules.ts` now: build them into it.
-
-**Want:** Salt writes down what's **heard** and what's **seen** separately, and a last question puts those two and the
-pasted recipe together into steps, words and ingredients.
-
-- **Seen:** for each moment something changes, the words on screen copied exactly, and what the hands do to which food.
-  Text overlays are how most silent TikToks and Reels give the recipe, so without a voice they're the creator's words:
-  they decide the steps, amounts and times.
-- Send pictures big enough to read (long side about 850). At today's 200 wide, big overlays are read and small ones missed.
-  Read the video in parts of about 15 seconds, all at once, starting while it's being heard.
-- **The last question needs the pictures too, not only the two transcripts.** Tried on five silent videos (branch
-  `media/look`, `scripts/media/look.ts`; its prompts are a start). With overlays, two transcripts beat today: every
-  ingredient, and "marinate 3 hours". Without overlays, words alone did worse than today: "pale liquid", "dough" for
-  mozzarella. Naming food takes the picture and the whole dish. It took about 3 seconds more and 1 to 1.3 cents a video.
-- **Keep both transcripts** with the draft: merge, split and pasted ingredients can use them, and we can see what Salt saw.
-- **A paste no longer decides how many steps there are.** In the owner's try Salt had found 8 steps, the caption they
-  pasted was read as 2, and the video was forced into 2 (`client_logs` 137). Pasted words, amounts and order win, but a short
-  method is filled in from the video, and a step is split where the video clearly shows two.
-- Amounts: pasted, then said, then on screen, then a guess from the pictures.
-- **Fit it to videos under a minute.** Nearly every cooking Reel the owner sees is that short (2026-12-23), so that's what most
-  first uploads will be: fast cuts, overlays, the recipe in a pasted caption. Today's limits come from longer ones and
-  squeeze them: at most 7 steps in 60 seconds, "a step of less than 5 seconds is rare", and steps of 4 seconds or less get
-  joined. Go by what the cook does, not by how long it's on screen. Longer videos still have to work.
-- **Must hold:** nothing reshuffles once it's on screen, and the wait after Skip or Continue is no longer than now.
-- **Done when** the owner has tried a silent video with overlays, one with a voice, and a short pasted caption.
 
 ## 3. Eight new demo videos, split by the agent and left alone
 

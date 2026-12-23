@@ -1,3 +1,4 @@
+import type { Seen } from '../../supabase/functions/_shared/look';
 import type { Cue } from '../../supabase/functions/_shared/split-video';
 
 /** Shared data types. When Supabase arrives, these describe its rows as the app sees them. */
@@ -157,4 +158,4 @@ export type Subscriber = {
   source: 'salt' | 'substack';
 };
 
-export type { Cue };
+export type { Cue, Seen };

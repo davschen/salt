@@ -3,7 +3,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { logEvent, type Access } from '@/data';
+import { logEvent, type Access, type Cue, type Seen } from '@/data';
 
 import { stepsFrom, type KeyedByStart, type Step, type StepLine } from './steps';
 
@@ -33,6 +33,9 @@ export type SavedDraft = {
   toSplit?: true;
   /** The written recipe you had pasted or typed by then. */
   raw?: string;
+  /** What Salt heard and saw in the video. */
+  heard?: Cue[];
+  looked?: Seen[];
   title: string;
   description: string;
   serves: number;

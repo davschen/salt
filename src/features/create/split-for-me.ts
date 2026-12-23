@@ -1,5 +1,14 @@
-import { errorText, hearSound, logEvent, splitVideo, underWay, type Cue } from '@/data';
-import { newStep, placed, waiting, type Step, type StepLine } from '@/lib/steps';
+import {
+  errorText,
+  hearSound,
+  logEvent,
+  lookAt,
+  splitVideo,
+  underWay,
+  type Cue,
+  type Seen,
+} from '@/data';
+import { newStep, placed, type Step, type StepLine } from '@/lib/steps';
 
 import { meant, useDraft, type Clip } from './draft-store';
 import { exactCuts } from './exact-cuts';
@@ -8,12 +17,17 @@ import { readSound } from './read-sound';
 import { steady } from './steady';
 
 /**
- * Salt fills in a new recipe: places the written steps in the video, or writes them, and suggests
- * ingredients, going by the pictures and by what's said. Each step shows as soon as it's written,
- * and from then on only you change it.
+ * Salt fills in a new recipe: it writes down what's said in the video and what it shows, and makes
+ * the steps and ingredients from those, the pictures and the recipe you pasted. Each step shows as
+ * soon as it's settled, and from then on only you change it.
  */
 
-type Read = { uri: string; frames: Promise<SmallFrame[]>; voice: Promise<Cue[]> };
+type Read = {
+  uri: string;
+  frames: Promise<SmallFrame[]>;
+  voice: Promise<Cue[]>;
+  looks: Promise<Seen[]>;
+};
 /** What's being read, or has been, of the video picked last. A few megabytes, so not for longer. */
 let reading: Read | null = null;
 useDraft.subscribe((d) => {
@@ -26,10 +40,14 @@ function read({ uri, duration }: Clip): Read | null {
   if (reading?.uri === uri) return reading;
   const onFrames = (seen: SmallFrame[]) =>
     useDraft.setState((d) => (d.clip?.uri === uri ? { seen } : {}));
+  const parts: Promise<Seen[]>[] = [];
+  const frames = readFrames(uri, duration, onFrames, (big) => parts.push(looked(big)));
   const mine: Read = {
-    uri,
-    frames: readFrames(uri, duration, onFrames),
-    voice: voiceIn(uri, duration),
+    ...{ uri, frames, voice: voiceIn(uri, duration) },
+    looks: frames.then(
+      async () => (await Promise.all(parts)).flat(),
+      () => [],
+    ),
   };
   reading = mine;
   // A failure isn't kept: asked again, it tries again.
@@ -37,6 +55,22 @@ function read({ uri, duration }: Clip): Read | null {
     if (reading === mine) reading = null;
   });
   return mine;
+}
+
+/** What a part of the video shows. Never throws: without it, the small pictures do. */
+async function looked(big: SmallFrame[]): Promise<Seen[]> {
+  const began = Date.now();
+  const once = () => steady(() => lookAt(big));
+  try {
+    const seen = await once().catch(once);
+    logEvent('info', 'look', `${big.length} pictures, ${seen.length} lines`, {
+      ms: Date.now() - began,
+    });
+    return seen;
+  } catch (e) {
+    logEvent('error', 'look', errorText(e), { ms: Date.now() - began });
+    return [];
+  }
 }
 
 /** What's said in the video, with times in the video. Never throws: without it, pictures do. */
@@ -60,13 +94,12 @@ async function voiceIn(uri: string, duration: number): Promise<Cue[]> {
 }
 
 /** What's said in the video, heard now if it wasn't yet. */
-export const heardIn = ({ uri, duration }: { uri: string; duration: number }): Promise<Cue[]> =>
-  reading?.uri === uri
-    ? reading.voice
-    : // A posted recipe's video is streamed: there's no file to read the sound from.
-      useDraft.getState().postId
-      ? Promise.resolve([])
-      : voiceIn(uri, duration);
+export function heardIn({ uri, duration }: { uri: string; duration: number }): Promise<Cue[]> {
+  if (reading?.uri === uri) return reading.voice;
+  const { heard, postId } = useDraft.getState();
+  // A posted recipe's video is streamed: there's no file to read the sound from.
+  return heard.length || postId ? Promise.resolve(heard) : voiceIn(uri, duration);
+}
 
 export const plain = ({ qty, unit, name, guess }: StepLine): StepLine => ({
   ...{ qty, unit, name },
@@ -83,14 +116,14 @@ let latest: AbortController | null = null;
 
 /** Never throws. Does nothing unless the draft is waiting for it. */
 export async function splitForMe() {
-  const { clip, auto, written, leftover, title, titled } = useDraft.getState();
+  const { clip, auto, recipe, written, title, titled } = useDraft.getState();
   if (auto !== 'waiting' || !clip) return;
   latest?.abort();
   const stop = new AbortController();
   latest = stop;
   useDraft.setState({
     ...{ auto: 'working', phase: 'listening', intro: true },
-    steps: [newStep(0), ...written],
+    steps: [newStep(0)],
   });
   const mine = () => {
     const d = useDraft.getState();
@@ -104,7 +137,7 @@ export async function splitForMe() {
   const ids: string[] = [];
   let ended = false;
   let cuts: number[] = [];
-  let [framesMs, voiceMs, first] = [0, 0, 0];
+  let [framesMs, voiceMs, looksMs, first] = [0, 0, 0, 0];
 
   /** Changes a step, unless you've been there. */
   const fill = (index: number, patch: (step: Step) => Partial<Step>) =>
@@ -125,18 +158,18 @@ export async function splitForMe() {
     framesMs = since();
     const cues = video ? await inTime(video.voice, []) : [];
     voiceMs = since();
+    const seen = video ? await inTime(video.looks, []) : [];
+    looksMs = since();
     if (!mine()) return;
-    useDraft.setState({ phase: 'watching' });
+    useDraft.setState({ phase: 'watching', heard: cues, looked: seen });
     void underWay('asking for the steps');
 
     const ask = () =>
       splitVideo(
         {
-          ...{ frames, cues, length: clip.duration, leftover: leftover.map(plain) },
+          ...{ frames, cues, seen, length: clip.duration },
           title: titled ? title : '',
-          written: written.map(({ text, ingredients }) => ({
-            ...{ text, ingredients: ingredients.map(plain) },
-          })),
+          recipe: recipe && { text: recipe.text, ingredients: recipe.ingredients.map(plain) },
         },
         (line) => {
           if (!mine()) return;
@@ -154,7 +187,7 @@ export async function splitForMe() {
               (useDraft.getState().steps.find((s) => s.id === ids.at(-1))?.start ?? -1) + 1;
             const start = Math.max(line.start, least);
             const step: Step = {
-              ...(written[line.index] ?? newStep(null)),
+              ...newStep(null),
               ...{ start, text, check: sure || !start ? undefined : (true as const) },
               ingredients: line.ingredients.map(meant),
             };
@@ -191,8 +224,8 @@ export async function splitForMe() {
     if (!ended) throw new Error('The answer was cut short');
     if (video)
       logEvent('info', 'split', cues.length ? 'pictures and voice' : 'pictures only', {
-        ...{ duration: clip.duration, framesMs, voiceMs, first, ms: since() },
-        ...{ sentences: cues.length, steps: ids.length },
+        ...{ duration: clip.duration, framesMs, voiceMs, looksMs, first, ms: since() },
+        ...{ sentences: cues.length, seen: seen.length, steps: ids.length },
       });
     void underWay('steps ready');
     useDraft.setState({ auto: 'done' });
@@ -202,7 +235,8 @@ export async function splitForMe() {
     if (!mine()) return;
     // What came stays. Steps you wrote that have no place yet get one, spread over what's left.
     useDraft.setState((d) => {
-      const lost = waiting(d.steps);
+      // None came: those you pasted.
+      const lost = ids.length ? [] : written;
       const from = placed(d.steps).at(-1)?.start ?? 0;
       const each = (clip.duration - from) / (lost.length + 1);
       const spread = lost.map((s, i): Step => ({

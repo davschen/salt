@@ -11,6 +11,10 @@ export type SmallFrame = { time: number; jpeg: string };
 /** The server takes 400: long videos get them further apart. */
 const MOST = 360;
 const WIDTH = 200;
+/** Long side of the pictures Salt reads the words on screen in. */
+const BIG = 850;
+/** Seconds of video Salt looks at in one go. */
+const PART = 15;
 /** Read a few at a time, so a phone never holds them all. */
 const BATCH = 12;
 /** Seconds between pictures that are worth filling. */
@@ -26,6 +30,8 @@ export async function readFrames(
   duration: number,
   /** The pictures so far, as they come. */
   onFrames: (frames: SmallFrame[]) => void,
+  /** Each part of the video as soon as it's read, in pictures big enough to read the words on. */
+  onPart: (big: SmallFrame[]) => void = () => {},
 ): Promise<SmallFrame[]> {
   const player = createVideoPlayer(uri);
   try {
@@ -34,8 +40,10 @@ export async function readFrames(
     const began = Date.now();
     let frames: SmallFrame[] = [];
     let encoding = 0;
+    let big: SmallFrame[] = [];
+    let bigKilobytes = 0;
     /** Reads these moments; `quick` takes the nearest picture before each that's stored whole. */
-    const read = async (times: number[], quick: boolean) => {
+    const read = async (times: number[], quick: boolean, until: number) => {
       for (let i = 0; i < times.length; i += BATCH) {
         const some = times.slice(i, i + BATCH);
         void underWay(`reading ${quick ? 'quick' : 'exact'} pictures from ${i} of ${times.length}`);
@@ -45,12 +53,18 @@ export async function readFrames(
             // iOS insists on exact pictures, which it has to work out from the ones before, unless
             // one of the moments is past the end (expo-video's VideoThumbnailGenerator.swift).
             quick ? [...some, duration + 1] : some,
-            { maxWidth: WIDTH },
+            { maxWidth: BIG, maxHeight: BIG },
           ),
         );
         const since = Date.now();
         const small: SmallFrame[] = [];
-        for (const image of images) small.push(await encoded(image));
+        for (const image of images) {
+          // The moment past the end was only asked for to be quick.
+          if (image.actualTime >= until) continue;
+          const both = await inTwoSizes(image);
+          small.push(both.small);
+          big.push(both.big);
+        }
         encoding += Date.now() - since;
         const all = [...frames, ...small.filter((f) => f.jpeg)].sort((a, b) => a.time - b.time);
         frames = all.filter((f, k) => k === 0 || f.time > all[k - 1].time);
@@ -58,27 +72,40 @@ export async function readFrames(
       }
     };
     const times = Array.from({ length: Math.ceil(duration / step) }, (_, i) => i * step);
-    let quickMs = 0;
-    if (Platform.OS === 'ios') {
-      await read(times, true).catch((e: unknown) =>
-        logEvent('info', 'split', `quick: ${String(e)}`),
+    let quick = 0;
+    for (let from = 0; from < duration; from += PART * step) {
+      const to = Math.min(duration, from + PART * step);
+      const here = times.filter((t) => t >= from && t < to);
+      const had = frames.length;
+      big = [];
+      if (Platform.OS === 'ios')
+        await read(here, true, to).catch((e: unknown) =>
+          logEvent('info', 'split', `quick: ${String(e)}`),
+        );
+      quick += frames.length - had;
+      // What's missing after that: everything elsewhere, and on iOS only where they're far apart.
+      const near = (t: number) => {
+        const before = frames.findLast((f) => f.time <= t)?.time ?? -step;
+        const after = frames.find((f) => f.time > t)?.time ?? to;
+        return after - before <= Math.max(GAP, step * GAP) || t - before < step / 2;
+      };
+      await read(
+        here.filter((t) => !near(t)),
+        false,
+        to,
       );
-      quickMs = Date.now() - began;
+      // Once each, in order.
+      const part = big
+        .filter((f) => f.jpeg && f.time >= from)
+        .sort((a, b) => a.time - b.time)
+        .filter((f, k, all) => k === 0 || f.time > all[k - 1].time);
+      bigKilobytes += part.reduce((n, f) => n + f.jpeg.length, 0) / 1000;
+      if (part.length) onPart(part);
     }
-    const quick = frames.length;
-    // What's missing after that: everything elsewhere, and on iOS only where they're far apart.
-    const near = (t: number) => {
-      const before = frames.findLast((f) => f.time <= t)?.time ?? -step;
-      const after = frames.find((f) => f.time > t)?.time ?? duration;
-      return after - before <= Math.max(GAP, step * GAP) || t - before < step / 2;
-    };
-    await read(
-      times.filter((t) => !near(t)),
-      false,
-    );
     void underWay('pictures read');
     logEvent('info', 'split', `read ${frames.length} of ${times.length} frames`, {
-      ...{ duration, quick, quickMs, encodeMs: encoding, ms: Date.now() - began },
+      ...{ duration, quick, encodeMs: encoding, ms: Date.now() - began },
+      big: Math.round(bigKilobytes),
       kilobytes: Math.round(frames.reduce((n, f) => n + f.jpeg.length, 0) / 1000),
     });
     if (!frames.length) throw new Error('No frames');
@@ -134,6 +161,19 @@ export async function cutOut(
     if (frames.length % BATCH === 0) onFrames([...frames]);
   }
   onFrames(frames);
+}
+
+/** A thumbnail big enough to read, and small. */
+async function inTwoSizes(image: VideoThumbnail) {
+  const time = Math.round(image.actualTime * 100) / 100;
+  const full = await ImageManipulator.manipulate(image).renderAsync();
+  const little = await ImageManipulator.manipulate(full).resize({ width: WIDTH }).renderAsync();
+  const jpeg = async (of: typeof full, compress: number) =>
+    (await of.saveAsync({ ...{ base64: true, compress, format: SaveFormat.JPEG } })).base64 ?? '';
+  return {
+    big: { time, jpeg: await jpeg(full, 0.5) },
+    small: { time, jpeg: await jpeg(little, 0.6) },
+  };
 }
 
 /** JavaScript can't see a thumbnail's pixels: this is how they get out. */

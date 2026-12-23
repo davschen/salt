@@ -6,7 +6,9 @@ import {
   logEvent,
   uploadVideo,
   type Access,
+  type Cue,
   type Preview,
+  type Seen,
   type Timing,
 } from '@/data';
 
@@ -45,7 +47,11 @@ type Draft = {
   raw: string;
   /** Your written recipe is being read, or matched to the video. */
   matching: boolean;
-  /** Its steps, for Salt to find in the video; none, and it works them out. */
+  /** What Salt heard and saw in the video, kept for a merge, a split, a paste and timers. */
+  heard: Cue[];
+  looked: Seen[];
+  /** The recipe you pasted, for Salt to make the steps by; its own steps stand in if that fails. */
+  recipe: { text: string; ingredients: StepLine[] } | null;
   written: Step[];
   /** The amounts are from your recipe. */
   pasted: boolean;
@@ -111,6 +117,9 @@ const blank: Draft = {
   asked: false,
   raw: '',
   matching: false,
+  heard: [],
+  looked: [],
+  recipe: null,
   written: [],
   pasted: false,
   opened: [],
@@ -199,12 +208,12 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
     stopUpload();
     const { id, duration, hue, intro, steps } = saved;
     const { title, description, serves, access, leftover = [], raw = '' } = saved;
-    const { toSplit, asking, library } = saved;
+    const { toSplit, asking, library, heard = [], looked = [] } = saved;
     set({
       ...blank,
       savedId: id,
       clip: { uri: draftVideo(saved), duration, hue, library },
-      ...{ intro, steps, title, serves, access, leftover },
+      ...{ intro, steps, title, serves, access, leftover, heard, looked },
       // Older drafts said what the recipe is in the intro's words.
       description: description || (intro ? (placed(steps)[0]?.text ?? '') : ''),
       ...{ auto: toSplit ? 'waiting' : 'done', raw },
@@ -325,7 +334,7 @@ const filled = (d: Draft) =>
  */
 export async function closeDraft(owner: string): Promise<{ kept: boolean; again: boolean }> {
   const d = useDraft.getState();
-  const { clip, title, description, serves, access, leftover, raw } = d;
+  const { clip, title, description, serves, access, leftover, raw, heard, looked } = d;
   const again = Boolean(d.savedId);
   // A posted recipe is never a draft: what wasn't saved goes.
   const post = Boolean(d.postId);
@@ -343,7 +352,7 @@ export async function closeDraft(owner: string): Promise<{ kept: boolean; again:
   }
   await saveDraft({
     ...{ id: d.savedId, owner, uri: clip.uri, duration: clip.duration, hue: clip.hue },
-    ...{ library: clip.library, raw },
+    ...{ library: clip.library, raw, heard, looked },
     ...{ title, description, serves, access, leftover },
     ...(half || d.auto === 'waiting'
       ? { steps: [newStep(0)], intro: true, toSplit: true }

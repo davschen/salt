@@ -36,6 +36,9 @@ describe('reading timing out of the model’s answer', () => {
       1,
     ]));
 
+  it('has no timer when nobody says how long anything takes', () =>
+    expect(read({ ...fold, needs: [], rounds: [{ wait: 0 }] })[0]).toMatchObject({ rounds: [] }));
+
   it('drops a stretch that doesn’t fit its wait', () =>
     expect(
       read({
