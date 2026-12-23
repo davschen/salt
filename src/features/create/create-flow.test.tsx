@@ -543,9 +543,22 @@ describe('Checking the recipe', () => {
     await screen.findByRole('button', { name: /^Step 1 timer/ }, { timeout: 4000 });
     expect(screen.queryByText(/How long/)).toBeNull();
     await press(/^Step 1 timer/);
-    await press('No timer for this step');
-    await press('Tap again to remove the timer');
+    // Only what the button says: no name, no work, no last wait of its own.
+    const fields = () => screen.getAllByLabelText(/^(Action|Rest|Wait|Then wait|Name.*|Work.*)$/);
+    expect(fields()).toHaveLength(2);
+    const { handsOn, label } = stepAt(0).timing!.timing!;
+    await fireEvent.changeText(screen.getByLabelText('Rest'), '30 min');
+    await press('Fewer times');
+    await press('Save');
+    const changed = stepAt(0).timing!.timing!;
+    expect(changed).toMatchObject({ handsOn, label });
+    expect(changed.rounds.map((r) => r.wait).slice(0, 2)).toEqual([1800, 1800]);
+    expect(changed.rounds).toHaveLength(3);
+    await press(/^Step 1 timer/);
+    await press('Remove timer');
     expect(stepAt(0).timing).toEqual({ timing: null, mine: true });
+    await press('Undo');
+    expect(stepAt(0).timing?.timing).toEqual(changed);
   });
 
   it('merges with a neighbour, words and ingredients in order, and can undo', async () => {

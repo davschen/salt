@@ -102,6 +102,9 @@
   --text-body: 16px;
   --text-body--line-height: 22px;
   --text-body--letter-spacing: -0.48px;
+  /* Body in a field of one line. No line height: iOS puts what's typed at the bottom of a taller line. */
+  --text-field: 16px;
+  --text-field--letter-spacing: -0.48px;
   --text-label: 14px;
   --text-label--line-height: 18px;
   --text-label--letter-spacing: -0.28px;

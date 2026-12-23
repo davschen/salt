@@ -110,6 +110,7 @@ React Native's letterSpacing is in points, so tracking is stored per style in po
 | subheading | Inter | 20 / 24 | 500 | -1 | as written |
 | stat | Inter | 22 / 28 | 400 | -0.8 | numbers in a stats row (Profile) |
 | body | Inter | 16 / 22 | 400 | -0.48 | as written |
+| field | Inter | 16 / none | 400 | -0.48 | body in a field of one line (`text-field`): with a line height iOS sets the text low |
 | body-strong | Inter | 16 / 22 | 500 | -0.48 | as written |
 | label | Inter | 14 / 18 | 600 | -0.28 | as written |
 | label-regular | Inter | 14 / 18 | 400 | -0.28 | as written: beside a label, as big but lighter (a step's seconds) |

@@ -58,7 +58,7 @@ export function SignInScreen() {
           router.back();
         }, "That code didn't work. Check it, or go back and send a new one.");
 
-  const input = 'font-body text-body text-text';
+  const input = 'font-body text-field text-text';
 
   return (
     <KeyboardAvoidingView

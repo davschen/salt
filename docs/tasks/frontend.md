@@ -18,18 +18,6 @@ checking, usually for a minute.
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **The timer sheet asks only for what its button says** (owner, 2026-12-23: "I tap a label that only exposes fold, rest 30 min, 3 times, and there are 6
-  fields. Remove the ones I don't see in the button, and be more semantic"). `step-timer.tsx`, `describeTiming`:
-  - **The same things, words and order as the button.** "Fold, rest 30 min, 3 times" → **Action** Fold, **Rest** 30 min, **Repeat** − 3 times +. "Bake, then wait
-    25 min" → **Action** Bake, **Wait** 25 min. A last wait that's in the button ("…, then 1 h") → **Then wait** 1 h, as the last row. Nothing else: the
-    timer's name, the work each time and an empty last wait go.
-  - **What it no longer asks for keeps its value** (cook mode and the time plan use it). One catch: a last wait that's the same as the others isn't in
-    the button either, so it follows when Rest changes; one of 0 stays 0.
-  - "No timer for this step" becomes **Remove timer**.
-  - **Lines:** `strong` and edge to edge only under the title and above the buttons; between rows `subtle`, 20 in from both sides. That's now the rule for every
-    sheet with rows (`docs/design-system.md`, "Dividers"): Edit profile and cook mode's Timers too.
-  - Seen in the owner's screenshot: what you type sits lower than its label, and the cursor sticks out above it (the same thing they pointed out in the
-    new recipe's fields): one baseline, for the placeholder too. And the last button touches the keyboard: 16 between them.
 - **Settings rows end in two columns** (owner, 2026-12-23, on Earnings): the values share one right edge, and the icons after them line up. On their phone the values end
   at 347 ($9), 382 ($72) and 353 (None), and the ⌃⌄ sits 7 left of the ›. So in `SettingsRow`: a 20-wide column for the icon, its right edge at the margin,
   the icon centred in it; the value ends 8 before it. A row without one (Yearly price) leaves the column empty; the owner knows and is fine with that.

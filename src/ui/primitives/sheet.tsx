@@ -27,9 +27,10 @@ export type SheetProps = {
 
 export function Sheet({ open, onClose, label, size = 'fit', children }: SheetProps) {
   const insets = useSafeAreaInsets();
-  // With the keyboard up there's no home indicator to clear: the last button sits just above it.
+  // With the keyboard up there's no home indicator to clear: the last button sits 16 above it. iOS
+  // counts the keyboard from 16 higher than it draws it (the owner's phone, 2026-12-23).
   const typing = useKeyboardUp();
-  const bottom = typing ? 16 : insets.bottom + 16;
+  const bottom = typing ? (Platform.OS === 'ios' ? 32 : 16) : insets.bottom + 16;
   const surface = useCSSVariable('--color-surface') as string | undefined;
   const tall = size === 'tall';
 
