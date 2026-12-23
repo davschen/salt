@@ -24,7 +24,14 @@ def fetch(url):
 
 
 def q(**p):
-    return json.loads(fetch(API + "?" + urllib.parse.urlencode({**p, "format": "json"})))
+    d = {}
+    for wait in (0, 5, 20):
+        time.sleep(wait or 0.3)
+        d = json.loads(fetch(API + "?" + urllib.parse.urlencode({**p, "format": "json"})))
+        if "query" in d:
+            return d
+    print("no result:", str(p)[:120], str(d)[:200], flush=True)
+    return {"query": {"search": [], "categorymembers": [], "pages": {}}}
 
 
 def commons():
@@ -92,7 +99,11 @@ def dvids():
             except RuntimeError as e:
                 print(e)
                 break
-            ids.update(re.findall(r"/video/(\d+)", html))
+            found = re.findall(r"/video/(\d+)", html)
+            if not found:
+                print("dvids", term, page, len(html), re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", html))[:200], flush=True)
+                break
+            ids.update(found)
     print("dvids ids", len(ids), flush=True)
 
     def one(vid):
@@ -135,6 +146,8 @@ print(len(rows), "to listen to", flush=True)
 json.dump(rows, open(f"{OUT}/all.json", "w"), indent=0, ensure_ascii=False)
 
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "faster-whisper"], check=True)
+import site  # noqa: E402
+sys.path.append(site.getusersitepackages())
 from faster_whisper import WhisperModel  # noqa: E402
 
 DO = re.compile(r"\b(add|mix|stir|chop|slice|cook|bake|heat|pour|combine|whisk|place|put|season|cut|fry|boil|simmer|preheat|"
