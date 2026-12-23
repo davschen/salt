@@ -399,6 +399,32 @@ One rhythm per surface, so gaps never drift screen to screen.
 - **Following**: subscribing includes following, so a subscriber sees one "Subscribed" control.
   Subscribe appears only when a creator has at least one paid recipe.
 
+## iPhone's or salt's
+
+The owner's rule, 2026-12-23: **iPhone's parts move you around and interrupt you; salt's are the content.** Which one is it?
+Ask what it does, not where it is: it's the same on a page, in a sheet and on video.
+
+| Job | Use |
+|---|---|
+| Back, on a pushed page | iPhone's: the stack header's own |
+| Close, or back where there's no header | iPhone's: `NativeIconButton`, round glass (`dark` on video). Same place and size everywhere, top left |
+| Other buttons in a header | iPhone's: round glass, like close |
+| ⋯ and any list of choices from a button or a long press | iPhone's: `Menu` |
+| Tab bar, search field, sheets, keyboard, photo and share pickers, on/off switch, pop-up choice in a settings row | iPhone's, through `@/ui` where there's one |
+| "Are you sure?" | iPhone's alert, by the rule below |
+| The main thing to do, and the one beside it | salt's: `Button`, a pill, in iPhone's sheets too |
+| Choosing between views (Week / Month) | salt's: `Segmented` |
+| Acting on the content: like, comment, save, sound, play, + and −, ✓, ✕ in a field | salt's: `IconButton`, `RailAction` |
+| Cards, rows, tiles, badges, fields, progress, loading | salt's |
+| Telling you something happened, or didn't work | salt's: `toast` |
+
+- **Icons:** Lucide in salt's parts, Apple's own symbols only inside iPhone's parts. Never both in one row.
+- **A sheet** closes by its grabber or a tap outside: no ✕ in it. A `Button` at its end only when there's something to finish.
+- **"Are you sure?" goes by what you'd lose.** Can it be put back? Do it at once, with Undo in a toast. Gone for good, about money, or hard to get back
+  into? iPhone's alert: a question as its title, what goes in a line under it, the verb on the button (never OK), red only when something is lost.
+  Never "tap again".
+- **Not in the table?** iPhone's if it takes you somewhere or stops you, otherwise salt's. Add its row.
+
 ## Navigation is native
 
 Pushed screens use the native stack header (`src/lib/native-header.ts`): the system back button

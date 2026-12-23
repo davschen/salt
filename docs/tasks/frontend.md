@@ -91,3 +91,24 @@ so changing one changes both. Never animate a native video's width or height (it
 
 **Home first, on the owner's phone.** Then a creator's page, Profile, Search, the calendar and notifications, all at once. Reduce Motion: a fade.
 **Done when** the owner opens and closes one from each and can't tell it from the preview.
+
+## Then: iPhone's or salt's, the same everywhere
+
+The owner chose the rule on 2026-12-23: iPhone's parts move you around and interrupt you, salt's are the content. The table is in
+`docs/design-system.md`, "iPhone's or salt's". Go through every screen and bring it in line; nothing else about them changes.
+
+What I found that breaks it:
+- **Close and back:** sign in (small `secondary` circle), new recipe (`close-draft.tsx`, our own dark or glass disc), camera roll (a bare arrow; it still points
+  right, since that page is left of Home). All become the round glass `NativeIconButton`, top left (the camera roll's stays right), in one place and size.
+  - The new recipe's was made ours because iOS put a light glass under a light ✕ over the video; `dark` fixes that, as in cook mode. It still turns from ✕
+    into ‹ in the same spot as the preview opens, and stays readable where the page scrolls up under it.
+- **Other header buttons:** a creator's ⋯, the notifications' settings: the same glass (`barItem` turns the system's off now).
+- **"Tap again" (`ConfirmButton`) goes away:**
+  - Alert: delete account, cancel subscription (say until when they keep it), sign out (getting back in takes a code by email).
+  - At once, with Undo: remove a step's timer, start over, stop cooking (Undo brings the step and running timers back; if that turns out to be a lot,
+    an alert).
+- **The calendar's long press** is an action sheet: use `Menu`. Remove happens at once, with Undo.
+- **"Couldn't delete" and "Couldn't upload your picture"** are alerts: make them toasts, as elsewhere.
+
+One helper in `@/ui` asks the question (it's needed in eight places or so), and lint keeps `Alert`, `ActionSheetIOS` and `Switch` from React Native out of `src/features`,
+so it stays this way. **Done when** every screen matches the table in light and dark, and the owner has seen close, delete and Undo on their phone.
