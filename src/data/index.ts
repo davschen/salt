@@ -8,9 +8,11 @@ export {
   usePrefetchCreator,
   useFeed,
   useMarkCooked,
+  useSaveRecipe,
   useUpdateRecipe,
   useDeleteRecipe,
   discardUpload,
+  getStoryboard,
   readRecipe,
   splitVideo,
   mergeWords,
@@ -25,7 +27,7 @@ export {
   useSubscribers,
 } from './hooks';
 export { canWatch, linkedUntil, useMe } from './me';
-export type { NewRecipe } from './recipes';
+export type { NewRecipe, SavedRecipe } from './recipes';
 export { ME } from './sample';
 export { DataProvider } from './provider';
 export type {

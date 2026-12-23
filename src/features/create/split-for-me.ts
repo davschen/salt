@@ -61,7 +61,12 @@ async function voiceIn(uri: string, duration: number): Promise<Cue[]> {
 
 /** What's said in the video, heard now if it wasn't yet. */
 export const heardIn = ({ uri, duration }: { uri: string; duration: number }): Promise<Cue[]> =>
-  reading?.uri === uri ? reading.voice : voiceIn(uri, duration);
+  reading?.uri === uri
+    ? reading.voice
+    : // A posted recipe's video is streamed: there's no file to read the sound from.
+      useDraft.getState().postId
+      ? Promise.resolve([])
+      : voiceIn(uri, duration);
 
 const plain = ({ qty, unit, name, guess }: StepLine): StepLine => ({
   ...{ qty, unit, name },

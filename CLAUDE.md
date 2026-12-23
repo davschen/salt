@@ -21,6 +21,16 @@ publish_files after list_files for whole files).
   https://claude.ai/artifact/LypBTWLbV35qAZayq7v5xV. After updating `docs/mvp-progress.md`:
   `python3 scripts/progress-json.py > /home/claude/progress.json`, upload_asset it, then db_write
   a merge on `datasets/progress` (with ifVersion) pointing `source.url` at the new blob.
+- Builders' board "Salt builders" (what each builder is doing, live on the owner's phone): slug
+  08ea1b2a-c37d-4959-8c40-09836fbc54d1, https://claude.ai/artifact/26r5pxvHTzbX4fcJ8qLH7W (page source
+  `docs/board/`). Don't republish the page to update it. `db_get` your own document, `builders/backend` or
+  `builders/frontend`, then `db_write` a `merge` with `ifVersion`, changing only these fields:
+  - `now`: `{task, note, since}`, or null when you've nothing to do. `next`: the rest of your task file, in order.
+  - `waiting`: `[{text, kind, at}]`, `kind` is `try` (ready to try) or `decide` (needs an answer). Take an item
+    out once the owner has dealt with it.
+  - `done`: newest first, `[{text, at}]`, the last 10.
+  - `at`: now. All times are ISO, in UTC, from `date -u +%FT%TZ`.
+  Write for the owner: a few plain words about what they'll notice, no file names or jargon.
 - Web preview "Salt preview": slug 8663c10f-dadd-4259-bb83-5819bdfec0e9,
   https://claude.ai/artifact/HbWcLqtWPGUFY6UT37ZsdS. Build with `scripts/build-preview.sh preview`,
   screenshot light and dark with Playwright (Chrome at /usr/bin/google-chrome), then publish_files
@@ -36,7 +46,7 @@ publish_files after list_files for whole files).
   - Profile: 9ce7a77b-d420-4060-9e75-1b84f2d208f0, https://claude.ai/artifact/LNmTnJqc49JSb4ptwSjfR9
   - Meal calendar (PRD: https://claude.ai/artifact/CuE9jRUhik9wufM34BaKa1): 265115be-39b6-4412-8fd4-c56979483eb9, https://claude.ai/artifact/5jRpC7VHvm2eM7TxZDbtHW
   - Adding ingredients (two options; the owner picked A, built in the app): e6bee7a6-1ef9-4a4d-a7ca-fe4855cc48c4, https://claude.ai/artifact/VVd23Kd3PS6nQpXcc9HFmu
-  - New recipe overview (approved 2026-12-23; brief `docs/tasks/recipe-overview.md`): 0b5666c5-786a-494f-9786-08248fac0d5d, https://claude.ai/artifact/2QCcVPq4oEq8HAW1BCcUje
+  - New recipe overview (approved 2026-12-23, built; later feedback in `docs/handoff.md` wins): 0b5666c5-786a-494f-9786-08248fac0d5d, https://claude.ai/artifact/2QCcVPq4oEq8HAW1BCcUje
   Record new prototypes here and in `docs/mvp-progress.md`.
 - Prototype pages: the owner's phone viewer doesn't support CSS `light-dark()`; use explicit
   `:root[data-theme=dark]` rules plus a `prefers-color-scheme` media query.

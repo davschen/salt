@@ -1,0 +1,80 @@
+import { errorText, getStoryboard, logEvent, type Recipe, type SavedRecipe } from '@/data';
+import { chaptersOf, newStep, placed } from '@/lib/steps';
+
+import { homeless, meant, useDraft } from './draft-store';
+import { cutOut } from './read-frames';
+
+/** Changing a recipe you've posted, on the screen that makes new ones. */
+
+/** The recipe as it was opened, to tell whether anything has changed. */
+let opened = '';
+
+/**
+ * Opens a posted recipe of yours in the draft store. Its video streams from Mux; pictures of it
+ * come a little later, into `seen`. Salt doesn't split it again.
+ */
+export function editPost(recipe: Recipe) {
+  const { id, title, description, serves, access, intro, chapters, media } = recipe;
+  const d = useDraft.getState();
+  d.start({ uri: media.uri, duration: media.duration, hue: media.hue });
+  useDraft.setState({
+    ...{ postId: id, title, description, serves, access, intro },
+    ...{ titled: true, described: true, asked: true, auto: 'done', preparing: false },
+    // Its timers are what you posted: reading them again waits for new words.
+    timingOf: JSON.stringify(chapters.map((c, i) => (intro && i === 0 ? '' : c.text))),
+    steps: chapters.map((c) =>
+      newStep(c.start, {
+        text: c.text,
+        ingredients: c.ingredients.map(meant),
+        timing: { timing: c.timing ?? null, mine: true, posted: true },
+        touched: true,
+      }),
+    ),
+  });
+  opened = JSON.stringify(savedPost(true));
+  void pictures(id);
+}
+
+async function pictures(id: string) {
+  const began = Date.now();
+  try {
+    const board = await getStoryboard(id);
+    if (!board) return;
+    await cutOut(board, (seen) => useDraft.setState((d) => (d.postId === id ? { seen } : {})));
+    logEvent('info', 'edit', `${board.tiles.length} pictures`, { ms: Date.now() - began });
+  } catch (e) {
+    logEvent('error', 'edit', `pictures: ${errorText(e)}`);
+  }
+}
+
+/**
+ * What Save sends (`useSaveRecipe`). Unchecked amounts stay marked as guesses, or are left out
+ * when `estimates` is false.
+ */
+export function savedPost(estimates: boolean): SavedRecipe {
+  const d = useDraft.getState();
+  const { postId = '', title, description, access, serves, intro } = d;
+  const steps = placed(homeless(d));
+  return {
+    ...{ id: postId, title, description, access, serves, intro },
+    chapters: chaptersOf(steps, d.clip?.duration ?? 0, intro).map((c, i) => {
+      const step = steps[i];
+      const opening = intro && i === 0;
+      return {
+        start: c.start,
+        text: opening ? description.trim() || title.trim() : step.text,
+        timing: step.timing?.timing ?? null,
+        ingredients: opening
+          ? []
+          : step.ingredients.map(({ qty, unit, name, guess }) =>
+              guess && !estimates
+                ? { qty: null, unit: '', name }
+                : { qty, unit, name, ...(guess && { guess }) },
+            ),
+      };
+    }),
+  };
+}
+
+/** Whether there's anything to save, for "Save your changes?". */
+export const postChanged = () => JSON.stringify(savedPost(true)) !== opened;

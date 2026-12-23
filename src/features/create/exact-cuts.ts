@@ -6,8 +6,8 @@ import { tighten } from '../../../supabase/functions/_shared/tighten';
 import { useDraft } from './draft-store';
 import { withPictures, type SmallFrame } from './read-frames';
 
-/** Enough to tell two shots apart, and quick to read. */
-const WIDTH = 120;
+/** As those the split went by. Smaller ones (120) put a few cuts on the wrong side. */
+const WIDTH = 200;
 
 /**
  * Moves each step's start to the exact moment, once Salt has placed them all: the pictures it went

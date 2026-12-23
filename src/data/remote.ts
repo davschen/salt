@@ -5,7 +5,7 @@ import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import { FUNCTIONS, db, must, myId, KEY } from './backend';
 import { errorText, logEvent } from './log';
 import { useMe } from './me';
-import type { NewRecipe } from './recipes';
+import type { NewRecipe, SavedRecipe, Storyboard } from './recipes';
 import { sortCooks } from './recipes';
 import type {
   Chapter,
@@ -445,9 +445,27 @@ export async function attachVideo(recipeId: string, uploadId: string) {
 export const getStills = (recipeId: string) =>
   video<Record<number, string>>({ action: 'stills', id: recipeId });
 
+/** Small pictures of your own recipe's whole video, to change its steps by. */
+export const getStoryboard = (recipeId: string) =>
+  video<Storyboard | null>({ action: 'storyboard', id: recipeId });
+
 /** Deletes a finished upload you closed without publishing. Never throws: a sweep gets the rest. */
 export async function discardUpload(uploadId: string) {
   await video({ action: 'discard', uploadId }).catch(() => undefined);
+}
+
+/**
+ * Saves everything about your own posted recipe, all of it or none (the database refuses anyone
+ * else's). Emails nobody, and leaves its video and when it was posted alone.
+ */
+export async function saveRecipe({ id, title, description, ...input }: SavedRecipe) {
+  must(
+    await db().rpc('save_recipe', {
+      ...{ recipe: id, title: title.trim(), description: description.trim() },
+      ...{ access: input.access, serves: input.serves, intro: input.intro },
+      chapters: input.chapters,
+    }),
+  );
 }
 
 /** Changes your recipe's title and description (row-level security allows only your own). */

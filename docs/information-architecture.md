@@ -57,8 +57,8 @@ the video stays at the top the whole way through, and only what's under it chang
 1. "Got the recipe written down?": **Paste recipe**, **Type it** or **Skip**. Salt hears, watches
    and splits the video meanwhile, and shows nothing it finds until you've answered.
 2. The steps land once, already right: yours placed in the video, or Salt's own.
-3. The overview, as fans see it in cook mode: title, description, servings, who can cook it, one closed
-   ingredients row ("15 ingredients", "4 to check"), then the steps. Tap any text to change it;
+3. The overview, as fans see it in cook mode: title, description, servings, Subscribers only, Paste
+   recipe, "4 ingredients to check" if any, then the steps. Tap any text to change it;
    ingredients are changed in their step. Preview and Publish stay at the bottom.
 A step's picture opens it on a loop, to move where it starts. Its ⋯ merges or splits it. After a Skip,
 a written recipe can still be pasted for exact amounts. Closing keeps a draft in Profile.

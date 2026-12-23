@@ -8,8 +8,11 @@ Last updated: 2026-12-22 (Claude).
 
 ## Current state
 
+**Two builders from 2026-12-23** (`AGENTS.md`, "Two builders"): backend `docs/tasks/backend.md`, frontend
+`docs/tasks/frontend.md`.
+
 **Just built (2026-12-23): the new-recipe screen**, from the owner's approved prototype
-(`docs/tasks/recipe-overview.md`, Tasks 3 to 6); owner to review on their phone. **Next: Tasks 7 and 8.**
+(`prototypes/recipe-overview/`) and their feedback since; owner still reviewing on their phone.
 
 **Just built (2026-12-22): Salt splits a new recipe's video.** Tasks 1 to 7 of the owner's brief are
 done; Task 8 (hear the sound before the upload) is built and worked on the owner's iPhone (19 seconds for a 79-second video); the owner is reviewing on their phone. See the session log and `docs/split-video-results.md`.
@@ -61,6 +64,10 @@ Native iPhone screenshots via `[shots]` commits.
   the owner edits the originals in Claude's app, links in `CLAUDE.md`).
 - Wordmark generator: `scripts/wordmark.py`.
 
+## For the owner
+
+Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
+
 ## Open questions for the owner
 
 - Film strip thumbnails: fixed on the simulator; confirm on the owner's phone (`client_logs`,
@@ -78,6 +85,11 @@ Native iPhone screenshots via `[shots]` commits.
 
 ## Session log
 
+- 2026-12-23 (Claude, frontend): Video credits are back in the player, a quiet line under the creator, for recipes with a `credit` (`features/recipe/credit.tsx`). A credit that ends in a web address becomes a link.
+- 2026-12-23 (Claude, backend): Backend Task 1, saving a posted recipe. `save_recipe` in the database saves title, description, serves, access and all steps at once or not at all, as the person saving, so the access rules refuse anyone else's (`supabase/tests/save_recipe.sql`, 8 checks pass on a local copy of the database). It never touches the video, the date or emails. `create/edit-post.ts` opens a post in the draft store; pictures come from Mux's storyboard (one image, 50 pictures; Mux allows only 10 single stills of a video under 100 s). Not yet tried against a real video: look for `client_logs` area `edit`. A cook in progress remembers where the steps started and finds its place again when they change (`keptPlace` in `src/lib/cooks.ts`; one line each in `cook.tsx` and `continue-bar.tsx`).
+- 2026-12-23 (Claude): Task lists for the two builders, with the owner: `docs/tasks/backend.md` and `docs/tasks/frontend.md`. The backend one holds the rules agreed for the splitter (the words come first, step 1 starts at the first instruction, where amounts come from) and eight talking videos the owner approved to replace the demos; they go on the owner's account untouched, the owner edits them, and those edits become the test's right answers. Removed `docs/tasks/recipe-overview.md`: Tasks 1 to 6 and 8 are built, and what's left of Task 7 is in the backend list. Docs only, no code.
+- 2026-12-23 (Claude, backend): Two chats now share `feature/backend`: this one has the backend and the logic without a look, the other every screen (`docs/claims.md`). The quick picture reading is back (whole stored pictures first, exact ones only for gaps over 1.6 s), encoding one at a time; the crash of this morning came with and without it, so it wasn't the cause. To compare on a phone: `client_logs` "read N of M frames", `quick`, `quickMs`, `encodeMs`, `ms`, against 6.6 to 7.3 s for the 79-second video.
+- 2026-12-23 (Claude): Visual pass on the new recipe screen from the owner's feedback, which now wins over the prototype where they differ: Skip alone at the bottom; a taller video; quiet rows above the steps (Serves, Subscribers only, email, Paste recipe, "N ingredients to check" with Start); the gathered ingredients list is gone; a step's ingredients share its words' left edge, its length sits by its name; the step screen has the chapter bar, a play button on the video again, and one bar between two rounded pieces.
 - 2026-12-23 (Claude): Task 8, the exact cuts: after the split `create/exact-cuts.ts` moves each start to the exact shot change or sentence, in the background, on the phone, without AI (`docs/split-video-results.md`). Steps you changed, watched or previewed stay. To check on a phone: how long it takes (`client_logs`, area `exact`). Left out: a second question about doubtful cuts. Task 7 (reading pictures faster, 7 s of the 12) is what's left of `docs/tasks/recipe-overview.md`.
 - 2026-12-23 (Claude): Ingredients read the same everywhere (owner): sentence case, the amount on the right in `label` (`IngredientLine` in `@/ui`), in new recipe and both cook-mode lists. "Looks right" is a ✓ button; editing is unchanged.
 - 2026-12-23 (Claude): Drafts lost their video: `client_logs` said the file in `drafts/` didn't exist when the draft opened (ids 30, 88, 101; first seen 2026-12-22). What removed it isn't proven. A picked video is now copied straight into that folder and never moved; the launch sweep spares anything under a day old; a missing file is copied from the photo library again (`library` id), else the draft says so. A draft closed at "Got the recipe written down?" keeps what Salt had finished. A half-done split still starts over, and an unpublished upload is still discarded and sent again when the draft opens.

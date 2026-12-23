@@ -1,7 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+
+import type { Recipe } from '@/data';
 
 /**
  * What you're cooking, saved on this phone: one record per recipe, from the first step until you
@@ -43,6 +45,8 @@ export type Cooking = {
   pins?: Record<string, number>;
   /** You agreed on a schedule: what's next in it, for the phone to remind you of. */
   reminders?: Reminder[];
+  /** Where the recipe's chapters started when these steps were counted (`keptPlace`). */
+  starts?: number[];
   /** When it was last open. */
   at: number;
 };
@@ -61,8 +65,72 @@ export const useCooksReady = () =>
     () => useCookStore.persist.hasHydrated(),
   );
 
-export const useCooking = (recipeId: string): Cooking | undefined =>
-  useCookStore((s) => s.cooks[recipeId]);
+/**
+ * The same cook in the recipe as it is now: its creator may have moved, joined or split steps
+ * since. Each step you've been at becomes the one that shows that part of the video; a joined step
+ * isn't done until all of it was.
+ */
+export function keptPlace(cook: Cooking, recipe: Pick<Recipe, 'chapters' | 'intro' | 'media'>) {
+  const now = recipe.chapters.map((c) => c.start);
+  // Locked since: only the intro comes back, and that says nothing about the steps.
+  if (now.length < 2) return cook;
+  const was = cook.starts ?? now;
+  if (was.length === now.length && was.every((start, i) => start === now[i]))
+    return cook.starts ? cook : { ...cook, starts: now };
+  const { duration } = recipe.media;
+  const first = recipe.intro && now.length > 1 ? 1 : 0;
+  const end = (starts: number[], i: number) => starts[i + 1] ?? duration;
+  const middle = (starts: number[], i: number) => (starts[i] + end(starts, i)) / 2;
+  const showing = (starts: number[], t: number) => starts.findLastIndex((start) => start <= t);
+  const to = (step: number) => {
+    // Split: its first part. Joined to another: that one.
+    const part = now.findIndex((_, i) => {
+      const m = middle(now, i);
+      return m >= was[step] && m < end(was, step);
+    });
+    return Math.max(first, part >= 0 ? part : showing(now, middle(was, step)));
+  };
+  const steps = was.map((_, i) => to(i));
+  const at = (step: number) => steps[step] ?? Math.min(step, now.length - 1);
+  const finished = now.flatMap((_, i) => {
+    const from = new Set([
+      showing(was, middle(now, i)),
+      ...steps.flatMap((n, old) => (n === i ? old : [])),
+    ]);
+    return i >= first && [...from].every((old) => cook.finished.includes(old)) ? i : [];
+  });
+  const timers = cook.timers.map((t) => ({
+    ...t,
+    id: `${at(t.step)}-${t.round}`,
+    step: at(t.step),
+  }));
+  return {
+    ...cook,
+    ...{ starts: now, finished },
+    step: cook.step === null ? null : at(cook.step),
+    rounds: Object.fromEntries(
+      Object.entries(cook.rounds).map(([step, done]) => [at(Number(step)), done]),
+    ),
+    // A step has one timer: of two joined ones, the one that ends last.
+    timers: timers
+      .sort((a, b) => b.endsAt - a.endsAt)
+      .filter((t, i, all) => all.findIndex((o) => o.step === t.step) === i),
+    reminders: cook.reminders?.map((r) => ({ ...r, step: at(r.step) })),
+    // Moved by hand for steps as they were.
+    pins: undefined,
+  };
+}
+
+/** What you're cooking of this recipe, its steps counted as they are now. */
+export function useCooking(recipe: Recipe): Cooking | undefined {
+  const saved = useCookStore((s) => s.cooks[recipe.id]);
+  const cook = saved && keptPlace(saved, recipe);
+  useEffect(() => {
+    if (cook && cook !== saved)
+      useCookStore.setState((s) => ({ cooks: { ...s.cooks, [recipe.id]: cook } }));
+  }, [cook, saved, recipe.id]);
+  return cook;
+}
 
 /** Changes a recipe's cook, starting its record if it has none. */
 export function updateCook(

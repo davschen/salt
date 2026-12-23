@@ -30,7 +30,7 @@ const frameAt = (name: string, time: number) => {
       key,
       new Deno.Command('ffmpeg', {
         args: ['-v', 'error', '-ss', t, '-i', `/tmp/videos/${name}.mp4`]
-          .concat(['-frames:v', '1', '-vf', 'scale=120:-2', '-q:v', '3'])
+          .concat(['-frames:v', '1', '-vf', 'scale=200:-2', '-q:v', '3'])
           .concat(['-f', 'image2pipe', '-c:v', 'mjpeg', '-']),
       })
         .output()

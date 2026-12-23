@@ -10,4 +10,9 @@ Pushes that change only this file don't publish to Expo or run checks.
 
 | Agent | Area and paths | Branch | Started (Pacific) |
 |---|---|---|---|
-| Claude | Split video (built, owner reviewing), cook mode and time (built, owner reviewing), and creator tools Task 6 (paused): src/features/cook, src/features/create, src/features/calendar, src/features/profile, src/features/subscribe, src/lib, supabase/ | feature/backend | 2026-12-22 09:00 |
+| Claude (backend) | Everything without a look: supabase/, scripts/split, src/data, src/lib/drafts.ts and steps.ts, and in src/features/create only the logic: draft-store.ts, split-for-me.ts, read-frames.ts, read-sound.ts, exact-cuts.ts, rework.ts, paste.ts, steady.ts, use-video-library.ts. Now: reading pictures faster and the splitter's score | feature/backend | 2026-12-23 08:10 |
+| Claude (frontend) | Every screen and how it looks: src/features (except the backend's logic files in create), src/ui, src/app, e2e, prototypes, design-canvas. Now: `docs/tasks/frontend.md` | feature/backend | 2026-12-23 08:20 |
+
+Free for the frontend chat (the owner split the work, 2026-12-23): every screen, `src/ui`, `src/app`, `e2e`,
+`prototypes` and `design-canvas`. Both work on `feature/backend`, so fetch and rebase before each push. Need something
+from the other side? Add it to their task file (`docs/tasks/`) rather than changing their files.

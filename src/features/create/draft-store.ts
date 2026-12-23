@@ -22,6 +22,8 @@ export type { Clip };
 export type Upload = { progress: number; id: string | null; failed: boolean };
 
 type Draft = {
+  /** The posted recipe being changed (`edit-post.ts`); none for a new one. */
+  postId?: string;
   /** The saved draft this is, once it has been closed and opened again. */
   savedId?: string;
   clip: Clip | null;
@@ -96,6 +98,7 @@ type Actions = {
 };
 
 const blank: Draft = {
+  postId: undefined,
   savedId: undefined,
   clip: null,
   preparing: false,
@@ -127,6 +130,11 @@ const blank: Draft = {
 /** A number with no unit in a recipe is meant ("2 eggs"): nothing to ask. */
 export const meant = (line: StepLine): StepLine =>
   line.qty !== null && !line.unit ? { ...line, counted: true } : line;
+
+/** A posted step whose words change: its timer is read from them again. */
+const reread = ({ timing }: Step): Pick<Step, 'timing'> => ({
+  timing: timing?.posted ? { timing: timing.timing } : timing,
+});
 
 const change = (steps: Step[], id: string, patch: Partial<Step>) =>
   steps.map((s) => (s.id === id ? { ...s, ...patch } : s));
@@ -250,7 +258,11 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
   move: (id, t) => set((d) => ({ steps: moveCut(d.steps, id, t, d.clip?.duration ?? 0) })),
   merge: (from, into) => set((d) => merge(d, from, into)),
   describe: (id, text) =>
-    set((d) => ({ steps: change(d.steps, id, { text, touched: true, typed: true }) })),
+    set((d) => ({
+      steps: d.steps.map((s) =>
+        s.id === id ? { ...s, ...reread(s), text, touched: true, typed: true } : s,
+      ),
+    })),
   listIngredients: (id, ingredients) =>
     set((d) => ({ steps: change(d.steps, id, { ingredients, touched: true }) })),
   setTiming: (id, timing) =>
@@ -315,6 +327,8 @@ export async function closeDraft(owner: string): Promise<{ kept: boolean; again:
   const d = useDraft.getState();
   const { clip, title, description, serves, access, leftover, raw } = d;
   const again = Boolean(d.savedId);
+  // A posted recipe is never a draft: what wasn't saved goes.
+  const post = Boolean(d.postId);
   // Half a split isn't kept: it starts over when you open it again. What you wrote stays.
   const half =
     d.matching || (['waiting', 'working'].includes(d.auto) && !d.steps.some((s) => s.touched));
@@ -323,7 +337,7 @@ export async function closeDraft(owner: string): Promise<{ kept: boolean; again:
   setTimeout(() => {
     if (useDraft.getState().clip === clip) useDraft.getState().reset();
   }, 500);
-  if (!clip || !begun(d)) {
+  if (!clip || post || !begun(d)) {
     dropVideo(clip?.uri);
     return { kept: false, again };
   }

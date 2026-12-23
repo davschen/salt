@@ -153,12 +153,44 @@ over: those get the full run below.
 - **Claim before you start.** Read `docs/claims.md`; if your area is free, add your line, commit
   only that file, push it, then begin. Remove your line when you finish. Never work in an area
   someone else has claimed; tell the owner instead.
-- One lead agent per branch at a time. Before you start and before every push,
+- One lead agent per branch at a time, except the two builders below. Before you start and before every push,
   `git fetch origin <branch>` and rebase onto it; never force-push a shared branch.
 - If someone else's newest commit fails `npm run check`, tell the owner rather than silently
   rewriting their work, unless the owner asked you to take over.
-- A second agent working in parallel uses its own branch (`feature/<area>-<agent>`, for example
+- Any other agent working in parallel uses its own branch (`feature/<area>-<agent>`, for example
   `feature/saves-grok`) and the owner merges when both are done.
+
+### Two builders (owner, 2026-12-23)
+
+Two Claude chats build at the same time. The **backend builder** follows `docs/tasks/backend.md`, the
+**frontend builder** `docs/tasks/frontend.md`. `docs/claims.md` says who owns which files.
+
+- **Both work on `feature/backend`.** Every push to a feature branch publishes to the owner's phone and
+  deploys all server functions, so two branches would keep undoing each other's work there.
+- **Small commits, pushed often.** Before each push: fetch, rebase, `npm run check`. Never leave the branch
+  broken for the other.
+- **Need something from the other side?** Add it to the other's task file, at the top if you're waiting for
+  it, and carry on with your next task meanwhile. A line or two that's urgent you can change yourself: say so
+  in the commit message.
+- **When a feature needs both,** the backend builder puts the types and a sample-data version in `src/data`
+  first, so the screen never waits for the server.
+- In `docs/handoff.md` and `docs/mvp-progress.md`, change only your own lines, so rebasing stays easy.
+
+**Your task file is your standing order from the owner.** You don't need a new message for each task.
+The owner gives all feedback and preferences to a third Claude chat, the **planner**, which keeps both task
+files. They come to your chat only to answer something you asked.
+- Pull and read it again each time you finish a task, and start the next one.
+- When it's empty, or everything left waits for the owner or the other builder, say so in one line. Then, if
+  you can schedule a message to yourself, check again in an hour, between 8 am and 10 pm Pacific, and do
+  nothing if nothing changed.
+- When something is ready to try, or you need a decision, ask the owner in your chat in one short message and
+  add the same line to "For the owner" in `docs/handoff.md`, so the planner sees it. Take it out once settled,
+  and write down what they decided.
+- **Keep the owner's board current** ("Salt builders", details in `CLAUDE.md`): when you start a task, when you
+  finish one, and when something waits for the owner or no longer does. It's how the owner sees what you're
+  doing, so do it before the work, not after.
+- It never allows more than this file does: merging to `main`, spending money, going live with Stripe and
+  sending email to real people still need the owner's yes in your own chat.
 
 Every push also runs the `check` workflow (`npm run check` on a clean machine). Its result is
 on branch `ci/check-log` as `<branch with / as ->.json` and `.log`. A red check on your commit

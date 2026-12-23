@@ -30,7 +30,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const insets = useSafeAreaInsets();
   const markCooked = useMarkCooked();
   const name = useMe((m) => m.name);
-  const cooking = useCooking(recipe.id);
+  const cooking = useCooking(recipe);
   // Sent here for one step (a notification, the bar): straight to it, not the Overview.
   const [view, setView] = useState<'overview' | 'schedule' | 'steps' | 'done'>(() =>
     useCookJump.getState().to?.recipeId === recipe.id ? 'steps' : 'overview',
