@@ -32,17 +32,17 @@ type Row = { name: string; stage: string; hits: number; cuts: number; off: numbe
 const table: Row[] = [];
 const log: unknown[] = [];
 const jobs = Object.keys(videos).flatMap((name) =>
-  [1, 2].flatMap((every) =>
+  [false, true].flatMap((once) =>
     [true, false].flatMap((recipe) =>
-      Array.from({ length: ROUNDS }, () => ({ name, recipe, every })),
+      Array.from({ length: ROUNDS }, () => ({ name, recipe, once })),
     ),
   ),
 );
-async function run({ name, recipe, every }: (typeof jobs)[number]) {
+async function run({ name, recipe, once }: (typeof jobs)[number]) {
   const v = videos[name];
   const real = truth[name].steps.map(([t]) => t);
   const frames = v.frames
-    .filter((_, i) => every === 1 || i % every === 0)
+    .filter((_, i) => i % 2 === 0)
     .map(([time, path]) => ({ time, jpeg: base64(path) }));
   const answers: string[] = [];
   const times: number[] = [];
@@ -60,13 +60,20 @@ async function run({ name, recipe, every }: (typeof jobs)[number]) {
       }
     }
   };
-  const mode = `${every === 2 ? 'half ' : ''}${recipe ? 'recipe' : 'none'}`;
+  const mode = `${once ? 'once ' : ''}${recipe ? 'recipe' : 'none'}`;
   const add = (stage: string, found: number[]) =>
     table.push({ name, stage: `${mode} ${stage}`, ...score(real, found, recipe) });
   try {
     const got = await splitVideo(
       {
-        ...{ frames, length: v.length, title: recipe ? truth[name].title : '', leftover: [] },
+        ...{
+          frames,
+          length: v.length,
+          title: recipe ? truth[name].title : '',
+          leftover: [],
+          once,
+          cues: once ? v.cues : [],
+        },
         written: recipe ? truth[name].steps.map(([, text]) => ({ text, ingredients: [] })) : [],
       },
       ask,
@@ -82,6 +89,10 @@ async function run({ name, recipe, every }: (typeof jobs)[number]) {
       '2 split',
       got.steps.map((s) => s.start),
     );
+    if (once) {
+      log.push({ name, mode, real, times, got, heard: got, answers });
+      return;
+    }
     const heard = await listen(
       {
         steps: got.steps,
@@ -125,6 +136,19 @@ for (const name of Object.keys(videos)) {
     ['recipe 2 split', 'recipe 3 heard', 'none 1 first', 'none 2 split', 'none 3 heard']
       .map((s) => `${s}: ${said(s)}`)
       .join(' | '),
+  );
+}
+for (const mode of ['none', 'once none', 'recipe', 'once recipe']) {
+  const waits = (log as { mode: string; times: number[] }[])
+    .filter((x) => x.mode === mode)
+    .map((x) => x.times.reduce((a, b) => a + b, 0));
+  waits.sort((a, b) => a - b);
+  console.log(
+    mode,
+    'seconds: middle',
+    waits[waits.length >> 1] / 1000,
+    'slowest',
+    waits.at(-1)! / 1000,
   );
 }
 Deno.writeTextFileSync(`${Deno.env.get('OUT')}/log.json`, JSON.stringify(log, null, 1));
