@@ -1,59 +1,5 @@
-    [31m[1m>[22m[39m[90m 161 |[39m jest[33m.[39mmock([32m'react-native-gesture-handler'[39m[33m,[39m () [33m=>[39m ({
-     [90m     |[39m                                           [31m[1m^[22m[39m
-     [90m 162 |[39m   [33m...[39mjest[33m.[39mrequireActual([32m'react-native-gesture-handler'[39m)[33m,[39m
-     [90m 163 |[39m   [33mGestureDetector[39m[33m:[39m ({ children }[33m:[39m { children[33m:[39m unknown }) [33m=>[39m children[33m,[39m
-     [90m 164 |[39m }))[33m;[39m[0m
-
-      at warn (node_modules/react-native/Libraries/Utilities/warnOnce.js:27:11)
-      at Object.warnOnce [as DrawerLayoutAndroid] (node_modules/react-native/index.js:47:5)
-      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/mocks/gestureComponents.js:9:25)
-      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/index.js:92:31)
-          at Function.assign (<anonymous>)
-      at assign (test/setup.ts:161:43)
-      at Object.require (test/render.tsx:4:1)
-      at Object.require (src/features/news/news.test.tsx:11:1)
-
-PASS src/data/read-recipe.test.ts
-PASS src/features/create/read-frames.test.ts
-  ● Console
-
     console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":30,"encodeMs":2,"ms":3,"big":0,"kilobytes":0}
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"encodeMs":4,"ms":4,"big":0,"kilobytes":0}
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":4,"ms":4,"big":0,"kilobytes":0}
-
-      at log (src/data/log.ts:19:11)
-
-PASS src/features/recipe/step-words.test.tsx
-PASS src/data/pending.test.ts (6.807 s)
-  ● Console
-
-    console.log
-      [salt:info] [post] shown {"saved":201,"answered":702,"linked":903,"shown":905}
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [post] shown {"lastByte":0,"answered":1,"saved":200,"linked":1501,"shown":1503}
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:error] [upload] background: network
-
-      at log (src/data/log.ts:19:11)
-          at Generator.throw (<anonymous>)
-
-    console.log
-      [salt:info] [post] shown {"saved":200,"answered":701,"linked":901,"shown":903}
+      [salt:info] [post] shown {"saved":201,"answered":701,"linked":901,"shown":902}
 
       at log (src/data/log.ts:19:11)
 
@@ -91,12 +37,12 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
+PASS src/features/recipe/recipe-layer.test.tsx
 PASS supabase/functions/_shared/notify.test.ts
 PASS src/features/create/draft-upload.test.ts
 PASS src/data/tighten.test.ts
 PASS src/lib/cooks.test.ts
 PASS src/data/rework.test.ts
-PASS src/features/recipe/recipe-layer.test.tsx
 PASS src/ui/primitives/paywall.test.tsx
   ● Console
 
@@ -157,8 +103,8 @@ PASS src/ui/primitives/paywall.test.tsx
       at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
 
 PASS src/ui/primitives/button.test.tsx
-PASS src/lib/edits.test.ts
 PASS src/features/create/upload-status.test.tsx
+PASS src/lib/edits.test.ts
 PASS supabase/functions/_shared/substack.test.ts
 PASS src/features/create/exact-cuts.test.ts
   ● Console
@@ -169,7 +115,7 @@ PASS src/features/create/exact-cuts.test.ts
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [exact] moved 0 of 5 {"ms":1}
+      [salt:info] [exact] moved 0 of 5 {"ms":0}
 
       at log (src/data/log.ts:19:11)
 
@@ -198,3 +144,57 @@ PASS src/data/calendar.test.ts
 
 PASS src/features/create/read-sound.test.ts
 PASS src/lib/pricing.test.ts
+PASS src/features/recipe/recipe-feed.test.ts
+PASS src/features/create/cover.test.ts
+  ● Console
+
+    console.log
+      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":1}
+
+      at log (src/data/log.ts:19:11)
+
+    console.log
+      [salt:info] [cover] chose their own
+
+      at log (src/data/log.ts:19:11)
+
+    console.log
+      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":0}
+
+      at log (src/data/log.ts:19:11)
+
+PASS src/data/made.test.ts
+  ● Console
+
+    console.log
+      [salt:error] [photo] offline {"cooked":true,"photo":true}
+
+      at log (src/data/log.ts:19:11)
+          at Generator.throw (<anonymous>)
+
+PASS src/ui/scrub.test.ts
+PASS src/data/linked.test.ts
+PASS supabase/functions/_shared/pricing.test.ts
+PASS src/lib/more.test.ts
+PASS src/data/ready.test.ts
+PASS src/ui/haptics.test.ts
+PASS src/data/cover.test.ts
+PASS src/data/payout-needs.test.ts
+PASS src/data/preview.test.ts
+PASS src/features/create/use-video-library.test.ts
+PASS src/data/trail.test.ts
+PASS src/data/recipes.test.ts
+PASS src/ui/primitives/heart-burst.test.tsx
+PASS src/data/longest.test.ts
+PASS src/ui/optical.test.ts
+PASS src/lib/time.test.ts
+PASS src/lib/preview.test.ts
+PASS src/ui/primitives/avatar.test.ts
+PASS src/features/create/film-strip.test.ts
+PASS src/features/cook/video-size.test.ts
+
+Test Suites: 87 passed, 87 total
+Tests:       810 passed, 810 total
+Snapshots:   0 total
+Time:        62.291 s
+Ran all test suites.
