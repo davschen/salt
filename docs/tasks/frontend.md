@@ -14,7 +14,9 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- **On Home a like sends its hearts up, not left** (owner, 2026-12-24: "homepage like animation should send the hearts up not left"). `HeartBurst` (`src/ui/primitives/heart-burst.tsx`) always shoots to the left, which is right in the recipe player, where the heart
+  stands at the right edge. Give it a direction, `up` for Home (`home/recipe-card.tsx`): over the picture, 70 to 170 high, spread like a small fountain about 45 to either side and never past the screen's edge, and they keep rising as they fade instead of
+  dropping at the end. As many hearts, the same time and the same feel. The player keeps its own.
 
 ## Next: what's left of the creator tools
 
