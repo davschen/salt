@@ -26,7 +26,11 @@ The owner, 2026-12-23: opening a recipe, from any page, should always feel like 
 like closing the preview. Before, Home used iOS's zoom, and a creator's page, Profile, Search, the calendar and notifications
 just push a page from the side.
 
-**Home does this now (2026-12-23), for the owner to try. Left: a creator's page, Profile, Search, the calendar and notifications** (`usePicture` on the
+**Go ahead: the owner tried it on Home and wants it on Profile next** ("add same animation to profile page", 2026-12-23). Do Profile first and publish it, then
+the rest. The dark square a video leaves behind goes with it on every page: inside `OnVideo`, or it's the page's own cream in light mode and can't be seen (that
+was so on Home; the planner fixed it in `recipe-card.tsx`).
+
+**Home does this now (2026-12-23). Left: a creator's page, Profile, Search, the calendar and notifications** (`usePicture` on the
 picture and `openRecipe`; a layer can open over a parked one).
 
 **Want, from every picture that opens a recipe:**

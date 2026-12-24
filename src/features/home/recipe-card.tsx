@@ -42,6 +42,7 @@ import {
   Icon,
   IconButton,
   Menu,
+  OnVideo,
   Text,
   toast,
 } from '@/ui';
@@ -166,7 +167,12 @@ function FullCard(p: RecipeCardProps) {
               onPress={p.onToggleMute}
             />
           </View>
-          {lifted ? <View className="absolute inset-0 bg-background" /> : null}
+          {lifted ? (
+            // Dark in light mode too, as behind the preview's video.
+            <OnVideo>
+              <View testID="left-behind" className="absolute inset-0 bg-background" />
+            </OnVideo>
+          ) : null}
         </View>
       </Pressable>
 
