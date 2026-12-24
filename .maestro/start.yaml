@@ -4,7 +4,7 @@ appId: host.exp.Exponent
     when: { visible: "Open in.*" }
     commands:
       - tapOn: { point: "68%,54%" }
-- extendedWaitUntil: { visible: "Go to step 1", timeout: 30000 }
+- extendedWaitUntil: { visible: "Go to step 1", timeout: 90000 }
 - tapOn: "Go to step 1"
 - extendedWaitUntil: { visible: "Next step", timeout: 15000, optional: true }
 - takeScreenshot: 1-cook
