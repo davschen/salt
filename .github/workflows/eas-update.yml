@@ -67,6 +67,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p /tmp/ci
+          export EXPO_PUBLIC_BUILD="${GITHUB_SHA:0:7}"
           msg="$(printf '%s' "${COMMIT_MESSAGE:-Manual run}" | head -n 1)"
           eas update --channel preview --message "$msg" --environment preview \
             --non-interactive --json > /tmp/ci/update.json 2> /tmp/ci/update.log

@@ -71,7 +71,3 @@ verify_jwt = false
 [functions.push]
 # Called by the database with no session; it only sends what's waiting, once.
 verify_jwt = false
-
-[functions.payout-rehearsal]
-# One-off; checks GitHub's token itself.
-verify_jwt = false

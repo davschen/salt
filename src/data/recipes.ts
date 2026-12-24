@@ -641,4 +641,4 @@ export async function sweepUploads() {}
 export const videoReady = async (_id: string) => true;
 
 /** Sample data has no Stripe. */
-export const payoutSession = async (): Promise<PayoutSession | null> => null;
+export const payoutSession = async (_manage = false): Promise<PayoutSession | null> => null;

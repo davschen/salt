@@ -30,7 +30,9 @@ export function logEvent(
           message: message.slice(0, 2000),
           detail: detail ?? null,
           platform: `${Platform.OS} ${Platform.Version}`.slice(0, 40),
-          app_version: (Constants.expoConfig?.version ?? '').slice(0, 40),
+          // The commit it was published from (eas-update.yml), to tell a bug from an app not reopened.
+          app_version:
+            `${Constants.expoConfig?.version ?? ''} ${process.env.EXPO_PUBLIC_BUILD ?? ''}`.trim(),
         });
     } catch {
       // Logging must never break the app.

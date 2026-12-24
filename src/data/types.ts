@@ -101,7 +101,8 @@ export type Comment = {
 };
 
 /** What salt tells you about: a new recipe, a reply to you, new subscribers, money on its way. */
-export type NewsKind = 'recipe' | 'reply' | 'subscriber' | 'payout';
+/** `payoutNeeds`: Stripe needs something more from you to keep paying out. It can't be turned off. */
+export type NewsKind = 'recipe' | 'reply' | 'subscriber' | 'payout' | 'payoutNeeds';
 export type News = {
   id: string;
   kind: NewsKind;

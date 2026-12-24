@@ -271,10 +271,11 @@ export async function search(
 /**
  * For Stripe's sign-up inside the app: a secret that works once, and salt's publishable key. Null
  * when there's nothing to set up, or it can't be had: then `setUpPayouts` opens Stripe's own page.
+ * `manage`: for their payouts and bank account instead (`ConnectPayouts`).
  */
-export async function payoutSession(): Promise<PayoutSession | null> {
+export async function payoutSession(manage = false): Promise<PayoutSession | null> {
   const { data, error } = await db().functions.invoke<Partial<PayoutSession>>('payouts', {
-    body: { embed: true },
+    body: { embed: true, manage },
   });
   if (error) throw error;
   return data?.secret && data.key ? { secret: data.secret, key: data.key } : null;

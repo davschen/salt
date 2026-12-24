@@ -3,7 +3,7 @@
 /** News waiting to be sent, as `claim_news` gives it. */
 export type Waiting = {
   person: string;
-  kind: 'recipe' | 'reply' | 'subscriber' | 'payout';
+  kind: 'recipe' | 'reply' | 'subscriber' | 'payout' | 'payoutNeeds';
   name: string | null;
   title: string | null;
   recipeId: string | null;
@@ -42,6 +42,11 @@ function words(n: Waiting, names: string[]): [title: string, body: string] {
         : ['New subscriber', `${n.name} subscribed to you`];
     case 'payout':
       return [`${dollars(n.amount ?? 0)} is on its way to your bank`, 'It usually takes 2 days.'];
+    case 'payoutNeeds':
+      return [
+        'Stripe needs a bit more from you',
+        'Add it in Earnings to keep your payouts coming.',
+      ];
   }
 }
 

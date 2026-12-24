@@ -125,6 +125,8 @@ function wordsOf(n: News): { bold?: boolean; text: string }[] {
         : [name, { text: ' subscribed to you' }];
     case 'payout':
       return [{ bold: true, text: dollars(n.amount) }, { text: ' is on its way to your bank' }];
+    case 'payoutNeeds':
+      return [{ text: 'Stripe needs a bit more from you to keep your payouts coming' }];
   }
 }
 
