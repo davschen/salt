@@ -56,7 +56,8 @@ type MeState = {
 
 type MeActions = {
   toggle: (list: Lists, id: string) => void;
-  subscribe: (creatorId: string, plan?: 'month' | 'year') => Promise<void>;
+  /** `recipeId`: the recipe they came from, for its creator to know. */
+  subscribe: (creatorId: string, plan?: 'month' | 'year', recipeId?: string) => Promise<void>;
   unsubscribe: (creatorId: string) => Promise<void>;
   /**
    * Hides you from each other everywhere, and cancels what either of you pays the other, at once
@@ -276,13 +277,14 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       }
     })();
   },
-  subscribe: async (id, plan = 'month') => {
+  subscribe: async (id, plan = 'month', recipeId) => {
     if (live) {
       // Stripe Checkout in the browser, or (no Stripe key on the server) a free sample at once.
       const { url } = await call<{ url?: string }>('subscribe', 'POST', {
         creatorId: id,
         plan,
         returnUrl: Linking.createURL('back'),
+        ...(recipeId && { recipeId }),
       });
       if (url) await openStripe(url);
       await waitForAccess(id);

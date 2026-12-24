@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import { useCalendarFlow } from '@/lib/calendar-flow';
@@ -58,11 +58,11 @@ it('says the step, the time left, or what it’s time for', () => {
   expect(line({}, timer(1, 4 * MIN + 10_000))).toBe('Dough 4:10');
   expect(line({}, timer(2, 0, 1))).toBe('Time to fold');
   expect(line({}, timer(1, 0))).toBe('Dough’s done');
-  const reminder = { step: 1, at: NOW + 10 * MIN, title: 'Mix dough', body: '' };
+  const reminder = { step: 1, at: NOW + 10 * MIN, title: 'Time to start', body: '' };
   const due = (now: number) =>
     barLine({ recipeId: ID, cook: cook({ step: null }), reminder }, recipe, now);
-  expect(due(NOW)).toBe('Mix dough, 3:10 PM');
-  expect(due(NOW + 11 * MIN)).toBe('Time to mix');
+  expect(due(NOW)).toBe('Start by 3:10 PM');
+  expect(due(NOW + 11 * MIN)).toBe('Time to start');
 });
 
 it('goes back to the step in one tap, and gives way to the subscribe bar', async () => {
@@ -78,7 +78,7 @@ it('goes back to the step in one tap, and gives way to the subscribe bar', async
   const name = 'Continue cooking Same-day focaccia. Step 3 of 6';
   await screen.findByRole('button', { name });
   await act(async () => useCalendarFlow.getState().showLocked(recipe.creator));
-  expect(screen.queryByRole('button', { name })).toBeNull();
+  await waitFor(() => expect(screen.queryByRole('button', { name })).toBeNull());
   await act(async () => useCalendarFlow.getState().hideLocked());
   await fireEvent.press(await screen.findByRole('button', { name }));
   expect(await screen.findByText('Step 3 of 6')).toBeTruthy();

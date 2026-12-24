@@ -3,6 +3,9 @@ import { Image } from 'expo-image';
 import type { IconSize } from './icon';
 import { Placeholder } from './placeholder';
 
+/** What a picture is kept by: its address without the link's token, and after # which moment it is. */
+const withoutToken = (poster: string) => poster.replace(/\?[^#]*/, '');
+
 /**
  * A recipe's still: the poster frame from its video, fading in over the placeholder, which stays
  * when there's none. Fills its parent (give the parent a size and `overflow-hidden`). Cached on
@@ -32,7 +35,7 @@ export function Thumb({
       <Placeholder iconSize={iconSize} />
       {poster ? (
         <Image
-          source={{ uri: poster, cacheKey: cacheKey ?? poster.split('?')[0] }}
+          source={{ uri: poster, cacheKey: cacheKey ?? withoutToken(poster) }}
           style={{ position: 'absolute', inset: 0 }}
           contentFit="cover"
           cachePolicy={keep ? 'disk' : 'memory'}

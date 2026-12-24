@@ -23,7 +23,7 @@ import {
   type Meal,
 } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
-import { dayAndTime, isLong, planFor } from '@/lib/cook-plan';
+import { dayAndTime, dayName, isLong, planFor, startBy } from '@/lib/cook-plan';
 import { MEAL_LABEL, mealAt, nearestMeal, readyOf } from '@/lib/meals';
 import { clock } from '@/lib/timers';
 import { Button, haptic, Segmented, Swap, Text, Thumb, useReducedMotion } from '@/ui';
@@ -75,7 +75,7 @@ export function AddDrawer({ entryId }: { entryId: string }) {
   const item = planned.find((e) => e.id === entryId);
   const planAt = (day: string, meal: Meal, exact: boolean) =>
     item && isLong(item.recipe.chapters)
-      ? planFor(item.recipe, undefined, minute, { ready: mealAt(day, meal), pins: {}, exact })
+      ? planFor(item.recipe, undefined, minute, { ready: mealAt(day, meal), exact })
       : undefined;
   const cant = (day: string, meal: Meal) => planAt(day, meal, true) === null;
   /** Plans it there, or offers the earliest time it can be ready. */
@@ -87,7 +87,7 @@ export function AddDrawer({ entryId }: { entryId: string }) {
     }
     move({ day, meal });
   };
-  const start = entry.day ? item?.plan?.moments[0]?.at : undefined;
+  const start = entry.day && item?.plan ? startBy(item.plan) : undefined;
 
   const move = (change: { day?: string | null; meal?: Meal; readyAt?: string }) => {
     setOffer(null);
@@ -115,7 +115,7 @@ export function AddDrawer({ entryId }: { entryId: string }) {
         />
         <Text tone="muted">
           {start
-            ? `Start ${dayAndTime(start, minute)}, ready at ${clock(readyOf(entry)!)}`
+            ? `Start by ${dayAndTime(start, minute)}, ready at ${clock(readyOf(entry)!)}`
             : entry.day
               ? 'Tap the day again to move it to Anytime'
               : 'Tap a day to plan it'}
@@ -174,7 +174,7 @@ export function AddDrawer({ entryId }: { entryId: string }) {
       {offer ? (
         <View className="gap-3 px-5 pt-5">
           <Text accessibilityLiveRegion="polite">
-            {`It can’t be ready for ${MEAL_LABEL[offer.meal].toLowerCase()} on ${shortDate(offer.day)}. The earliest is ${dayAndTime(offer.ready, minute)}.`}
+            {`It can’t be ready for ${MEAL_LABEL[offer.meal].toLowerCase()} on ${dayName(mealAt(offer.day, offer.meal))}. The earliest is ${dayAndTime(offer.ready, minute)}.`}
           </Text>
           <Button
             size="sm"

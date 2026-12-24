@@ -551,10 +551,10 @@ describe('Checking the recipe', () => {
     expect(screen.queryByText(/How long/)).toBeNull();
     await press(/^Step 1 timer/);
     // Only what the button says: no name, no work, no last wait of its own.
-    const fields = () => screen.getAllByLabelText(/^(Action|Rest|Wait|Then wait|Name.*|Work.*)$/);
+    const fields = () => screen.getAllByLabelText(/^(What|How long|Every|Then|Name.*|Work.*)$/);
     expect(fields()).toHaveLength(2);
     const { handsOn, label } = stepAt(0).timing!.timing!;
-    await fireEvent.changeText(screen.getByLabelText('Rest'), '30 min');
+    await fireEvent.changeText(screen.getByLabelText('Every'), '30 min');
     await press('Fewer times');
     await press('Save');
     const changed = stepAt(0).timing!.timing!;

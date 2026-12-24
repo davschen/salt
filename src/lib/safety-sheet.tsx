@@ -3,12 +3,12 @@ import { Pressable, TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
 import { errorText, logEvent, useMe, useSendReport } from '@/data';
-import { askToBlock, useSafetyFlow, type About } from '@/lib/safety-flow';
+import { askToBlock, useSafetyFlow, type About } from './safety-flow';
 import { Button, Divider, haptic, Sheet, Text } from '@/ui';
 
-import { REASONS } from './reasons';
+import { REASONS } from './safety-reasons';
 
-/** Mounted once at the root: the report sheet, for whatever's ⋯ asked for it. */
+/** The report sheet, for whatever's ⋯ asked for it: at the root, and in cook mode, which covers that. */
 export function SafetyFlow() {
   const { about, open, close } = useSafetyFlow();
   if (!about) return null;
@@ -30,11 +30,13 @@ function Report({ about, onDone }: { about: About; onDone: () => void }) {
 
   if (send.isSuccess)
     return (
-      <View className="gap-2.5 px-5 pt-1">
-        <Text variant="subheading">Thanks. We’ll take a look.</Text>
-        <Text tone="muted">
-          {`If it breaks salt’s rules, it comes down.${who.id && !blocked ? ` You can also stop seeing ${who.name}.` : ''}`}
-        </Text>
+      <View className="gap-3 px-5 pt-1">
+        <View className="gap-1">
+          <Text variant="subheading">Thanks. We’ll take a look.</Text>
+          <Text tone="muted">
+            {`If it breaks salt’s rules, it comes down.${who.id && !blocked ? ` You can also stop seeing ${who.name}.` : ''}`}
+          </Text>
+        </View>
         <View className="gap-2.5 pt-1">
           <Button size="lg" label="Done" onPress={onDone} />
           {who.id && !blocked ? (

@@ -8,7 +8,7 @@ export { Badge, type BadgeProps, type BadgeTone } from './primitives/badge';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './primitives/button';
 export { Checkbox } from './primitives/checkbox';
 export { ChapterBar, type ChapterBarProps, type Scrub } from './primitives/chapter-bar';
-export { ask } from './ask';
+export { ask, offer } from './ask';
 export { HoldMenu, type HoldMenuProps } from './primitives/hold-menu';
 export { Divider, type DividerProps } from './primitives/divider';
 export { Icon, type IconProps, type IconSize } from './primitives/icon';
@@ -17,6 +17,7 @@ export { NativeIconButton, type NativeIconButtonProps } from './primitives/nativ
 export { Swap } from './primitives/swap';
 export { Segmented, type SegmentedProps } from './primitives/segmented';
 export { CalendarGlyph, CalendarPageGlyph } from './primitives/calendar-glyph';
+export { FLOAT_GAP, Floating, useFloatShadow } from './primitives/floating';
 export { toast, ToastHost } from './primitives/toast';
 export { Toggle } from './primitives/toggle';
 export { Skeleton, SkeletonGrid } from './primitives/skeleton';

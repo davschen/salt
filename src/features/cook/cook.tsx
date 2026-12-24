@@ -1,19 +1,19 @@
-import * as ImagePicker from 'expo-image-picker';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
-import { Camera } from 'lucide-react-native';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useMarkCooked, useMe, type Recipe } from '@/data';
+import type { Recipe } from '@/data';
+import { postCook } from '@/lib/post-cook';
 import { chapters } from '@/lib/chapters';
 import { isLong, planFor, remindersOf } from '@/lib/cook-plan';
 import { forgetCook, touchCook, updateCook, useCooking, withItem } from '@/lib/cooks';
 import { useCookJump } from '@/lib/open-cook';
+import { SafetyFlow } from '@/lib/safety-sheet';
 import { hearTimers } from '@/lib/timers';
-import { Button, haptic, OnVideo, Text, toast, ToastHost } from '@/ui';
+import { FLOAT_GAP, haptic, OnVideo, toast, ToastHost } from '@/ui';
 
+import { Finish } from './finish';
 import { Overview } from './overview';
 import { ScheduleView } from './schedule-view';
 import { Steps, type StepsHandle } from './steps';
@@ -22,14 +22,12 @@ import { bySoonest, TimersSheet } from './timers-sheet';
 
 /**
  * Cook mode: the Overview (the whole recipe, and where you are in it), the steps one at a time,
- * then a finish view that records the cook and offers to add a photo of what you made. Where you
+ * then a page to show what you made next to the original (`Finish`). Where you
  * are is saved as you go (`@/lib/cooks`), until you finish or stop cooking.
  */
 export function Cook({ recipe }: { recipe: Recipe }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const markCooked = useMarkCooked();
-  const name = useMe((m) => m.name);
   const cooking = useCooking(recipe);
   // Sent here for one step (a notification, the bar): straight to it, not the Overview.
   const [view, setView] = useState<'overview' | 'schedule' | 'steps' | 'done'>(() =>
@@ -105,17 +103,12 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     toast(says, { label: 'Undo', onPress: forgetCook(recipe.id) });
   };
 
-  const finish = (photo: boolean) => {
+  const finish = (photo?: string) => {
     // Only now is the cook over: Done can still go back to the steps.
     forgetCook(recipe.id);
-    markCooked.mutate({ recipeId: recipe.id, name, photo });
+    postCook(recipe.id, photo);
     router.back();
   };
-  const addPhoto = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'] });
-    finish(!result.canceled);
-  };
-
   return (
     <>
       <OnVideo>
@@ -144,9 +137,9 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             cooking={cooking}
             now={now}
             onClose={() => setView('overview')}
-            onAgree={(readyAt, pins) => {
-              // The effect above fills in the reminders.
-              keep(() => ({ readyAt, pins, reminders: [] }));
+            onAgree={(readyAt) => {
+              // The effect above fills in the reminder.
+              keep(() => ({ readyAt, reminders: [] }));
               setView('overview');
             }}
           />
@@ -158,6 +151,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             initial={Math.max(0, at)}
             cooking={cooking}
             timers={timers}
+            plan={plan}
             onTimers={() => {
               hearTimers();
               setSheet(true);
@@ -173,20 +167,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             onClose={() => router.back()}
           />
         ) : (
-          <View
-            className="flex-1 justify-center gap-5 bg-background px-5"
-            style={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }}>
-            <Text variant="display">Nice.</Text>
-            <Text tone="muted">Add a photo of what you made? It shows first on the recipe.</Text>
-            <Button size="lg" label="Add a photo" icon={Camera} onPress={addPhoto} />
-            <Button size="lg" variant="secondary" label="Skip" onPress={() => finish(false)} />
-            <Button
-              size="lg"
-              variant="secondary"
-              label="Back to steps"
-              onPress={() => setView('steps')}
-            />
-          </View>
+          <Finish recipe={recipe} onPost={finish} onBack={() => setView('steps')} />
         )}
       </OnVideo>
       {/* Sheets follow the app theme, so this one sits outside OnVideo. */}
@@ -201,8 +182,9 @@ export function Cook({ recipe }: { recipe: Recipe }) {
           jump(position);
         }}
       />
+      <SafetyFlow />
       {/* The root's is under cook mode, which covers the whole phone. */}
-      <ToastHost above={88} />
+      <ToastHost above={insets.bottom + 12 + 56 + FLOAT_GAP} />
     </>
   );
 }

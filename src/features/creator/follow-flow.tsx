@@ -74,12 +74,14 @@ export function FollowFlow() {
       {creator ? (
         <View className="gap-3 px-5">
           <Avatar name={creator.name} size="lg" />
-          <Text variant="heading">{`You're following ${creator.name}`}</Text>
-          <Text tone="muted">
-            {offer
-              ? 'Subscribe for every recipe, full videos and cook mode. Cancel anytime.'
-              : 'Want to know when they post a recipe?'}
-          </Text>
+          <View className="gap-1">
+            <Text variant="heading">{`You're following ${creator.name}`}</Text>
+            <Text tone="muted">
+              {offer
+                ? 'Subscribe for every recipe, full videos and cook mode. Cancel anytime.'
+                : 'Want to know when they post a recipe?'}
+            </Text>
+          </View>
           {offer ? (
             <View>
               <Divider on="surface" strength="subtle" />
@@ -94,7 +96,7 @@ export function FollowFlow() {
               <Divider on="surface" strength="subtle" />
             </View>
           ) : null}
-          <View className="gap-2 pt-2">
+          <View className="gap-2 pt-1">
             {offer ? (
               <Button
                 size="lg"

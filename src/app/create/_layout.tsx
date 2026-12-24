@@ -8,6 +8,8 @@ export default function CreateLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="overview" options={{ ...videoHeader, gestureEnabled: false }} />
       <Stack.Screen name="step" options={videoHeader} />
+      {/* Its own header: this one isn't over video. */}
+      <Stack.Screen name="thumbnail" options={{ headerShown: true }} />
       <Stack.Screen
         name="preview"
         options={({ route }) => {

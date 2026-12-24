@@ -1,4 +1,11 @@
-import { errorText, getStoryboard, logEvent, type Recipe, type SavedRecipe } from '@/data';
+import {
+  errorText,
+  getCovers,
+  getStoryboard,
+  logEvent,
+  type Recipe,
+  type SavedRecipe,
+} from '@/data';
 import { chaptersOf, newStep, placed } from '@/lib/steps';
 
 import { homeless, meant, useDraft } from './draft-store';
@@ -15,10 +22,13 @@ let opened = '';
  */
 export function editPost(recipe: Recipe) {
   const { id, title, description, serves, access, intro, chapters, media } = recipe;
+  const { coverAt, covers } = recipe;
   const d = useDraft.getState();
   d.start({ uri: media.uri, duration: media.duration });
   useDraft.setState({
-    ...{ postId: id, title, description, serves, access, intro },
+    ...{ postId: id, title, description, serves, access, intro, coverAt },
+    coverPicks: covers?.length ? covers : undefined,
+    coverMine: Boolean(covers && coverAt !== undefined && !covers.includes(coverAt)),
     ...{ titled: true, described: true, asked: true, auto: 'done', preparing: false },
     // Its timers are what you posted: reading them again waits for new words.
     timingOf: JSON.stringify(chapters.map((c, i) => (intro && i === 0 ? '' : c.text))),
@@ -33,6 +43,20 @@ export function editPost(recipe: Recipe) {
   });
   opened = JSON.stringify(savedPost(true));
   void pictures(id);
+  if (!covers?.length) void picks(id);
+}
+
+/** A recipe from before it had picks for its thumbnail gets them now. The server keeps them. */
+async function picks(id: string) {
+  const got = await getCovers(id).catch((e: unknown) => {
+    logEvent('error', 'cover', `posted: ${errorText(e)}`);
+    return [];
+  });
+  const d = useDraft.getState();
+  if (d.postId !== id) return;
+  useDraft.setState(
+    got.length ? { coverPicks: got, coverAt: d.coverAt ?? got[0] } : { coverPicks: [] },
+  );
 }
 
 async function pictures(id: string) {
@@ -57,6 +81,8 @@ export function savedPost(estimates: boolean): SavedRecipe {
   const steps = placed(homeless(d));
   return {
     ...{ id: postId, title, description, access, serves, intro },
+    // Only one you chose now: otherwise it stays as it is.
+    ...(d.coverChosen && { coverAt: d.coverAt }),
     chapters: chaptersOf(steps, d.clip?.duration ?? 0, intro).map((c, i) => {
       const step = steps[i];
       const opening = intro && i === 0;

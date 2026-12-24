@@ -10,6 +10,20 @@ test('cook: a step and the finish view', async ({ page }, info) => {
   await expect(page.getByText('Step 1 of 5')).toBeVisible();
   await check(page, info, 'cook-step', errors, { background: false });
 
+  await page.getByRole('button', { name: 'Full screen' }).click();
+  await page.waitForTimeout(500);
+  await check(page, info, 'cook-full', errors, { background: false });
+  const { width, height } = page.viewportSize()!;
+  // Dragged down it comes loose, and flies home.
+  await page.mouse.move(width / 2, height / 3);
+  await page.mouse.down();
+  await page.mouse.move(width / 2, height / 3 + 40, { steps: 4 });
+  await page.mouse.move(width / 2 + 10, height / 3 + 220, { steps: 8 });
+  await check(page, info, 'cook-loose', errors, { background: false });
+  await page.mouse.up();
+  await expect(page.getByRole('button', { name: 'Leave full screen' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Overview' })).toBeVisible();
+
   for (let i = 0; i < 4; i += 1) await page.getByRole('button', { name: 'Next step' }).click();
   await expect(page.getByText('Step 5 of 5')).toBeVisible();
   await page.getByRole('button', { name: 'Overview' }).click();
@@ -18,7 +32,7 @@ test('cook: a step and the finish view', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Back to step 5' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
 
-  await expect(page.getByText('Nice.')).toBeVisible();
+  await expect(page.getByText(/How did yours\sturn out|Be the first to\sshow/)).toBeVisible();
   await check(page, info, 'cook-finish', errors, { background: false });
 });
 
@@ -132,14 +146,11 @@ test('cook: setting a schedule', async ({ page }, info) => {
   await shot('schedule-first');
   await page.getByRole('button', { name: 'Set schedule' }).click();
   await shot('schedule-top');
-  await page.getByRole('button', { name: 'Pan dough, 4:40 PM' }).click();
-  await shot('schedule-set');
-  await page.getByText('Breakfast').click();
+  await page.getByLabel('9:30 AM', { exact: true }).click();
   await shot('schedule-cant');
-  await page.getByText('Dinner').click();
+  await page.getByLabel('7:00 PM', { exact: true }).click();
   await page.getByRole('button', { name: 'Set schedule' }).click();
-  await expect(page.getByText('Ready at Wed 7:00 PM')).toBeVisible();
-  await page.getByText(/^Step 5 · /).scrollIntoViewIfNeeded();
+  await expect(page.getByText('Ready at Wed, 12/23, 7:00 PM')).toBeVisible();
   await shot('schedule-overview');
 });
 
@@ -161,6 +172,6 @@ test('calendar: a 72-hour pizza starts days before', async ({ page }, info) => {
   await page.evaluate(() => history.pushState({}, '', '/calendar'));
   await page.evaluate(() => dispatchEvent(new PopStateEvent('popstate')));
   await page.waitForTimeout(1200);
-  await expect(page.getByText('For Saturday’s 72-hour pizza').first()).toBeVisible();
+  await expect(page.getByText('Start 72-hour pizza')).toBeVisible();
   await check(page, info, 'plan-calendar', errors, { background: false });
 });

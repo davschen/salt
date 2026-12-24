@@ -10,7 +10,7 @@ import { dayAndTime, needsSchedule } from '@/lib/cook-plan';
 import { amount } from '@/lib/ingredients';
 import { RecipeHero } from '@/lib/recipe-hero';
 import type { Schedule } from '@/lib/schedule';
-import { duration, totalTime } from '@/lib/timing';
+import { howLong } from '@/lib/timing';
 import {
   Button,
   Divider,
@@ -71,7 +71,7 @@ export function Overview({
   // The intro's too: often that's where the whole list is.
   const ingredients = recipe.chapters.flatMap((c) => c.ingredients);
   const factor = serves / recipe.serves;
-  const total = totalTime(recipe.chapters);
+  const total = howLong(recipe.chapters);
   const timers = cooking?.timers ?? [];
   // Before you start, a recipe that runs into the night needs a time to be ready first.
   const schedule = needsSchedule(cooking, whole, now);
@@ -96,7 +96,7 @@ export function Overview({
           <Text variant="title">{recipe.title}</Text>
           <Text tone="muted">
             {steps.length === 1 ? '1 step' : `${steps.length} steps`}
-            {total ? ` · ${duration(total)}` : ''}
+            {total ? ` · ${total}` : ''}
           </Text>
         </View>
 
@@ -178,14 +178,11 @@ export function Overview({
           const done = cooking?.finished.includes(step.index) ?? false;
           const text = recipe.chapters[step.index]?.text;
           const timer = timers.find((t) => t.step === step.index);
-          // When it's next needed; a running timer says it better.
-          const next = timer ? undefined : plan?.moments.find((m) => m.step === step.index);
-          const at = next && recipe.chapters[step.index].timing ? dayAndTime(next.at, now) : '';
           return (
             <Pressable
               key={step.key}
               accessibilityRole="button"
-              accessibilityLabel={`${step.name}${done ? ', done' : ''}${at ? `, ${at}` : ''}. ${text}`}
+              accessibilityLabel={`${step.name}${done ? ', done' : ''}. ${text}`}
               accessibilityState={{ selected: i === current }}
               onPress={() => onStep(i)}
               className={`flex-row items-center gap-3 px-5 py-2.5 ${i === current ? 'bg-secondary' : ''}`}>
@@ -199,7 +196,7 @@ export function Overview({
                     />
                   </StepPicture>
                 }
-                name={at ? `${step.name} · ${at}` : step.name}
+                name={step.name}
                 nameTone={i === current ? 'text' : 'muted'}
                 end={
                   <>

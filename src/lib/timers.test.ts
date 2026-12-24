@@ -114,10 +114,24 @@ describe('the focaccia, steps in order', () => {
   it('counts four folds, then the step is finished', () => {
     for (const n of [1, 2, 3, 4]) {
       start(n - 1, MIN);
-      expect(doneLine(timer(), chapters)).toBe(n < 4 ? `Time for fold ${n + 1}` : 'Dough’s done');
+      expect(doneLine(timer(), chapters, 0)).toBe(
+        n < 4 ? `Time for fold ${n + 1}` : 'Dough’s done',
+      );
       finishRound('r', 2, 4);
       expect(cook()).toMatchObject({ rounds: { 2: n }, timers: [], finished: n < 4 ? [] : [2] });
     }
+  });
+
+  it('goes back to the step for another wait, when nothing is done again', () => {
+    const timing = { label: 'Duck', verb: 'Roast', handsOn: 0, needs: [] };
+    const roast = { ...timing, rounds: [{ wait: 900 }, { wait: 3600 }] };
+    const steps: Chapter[] = [
+      { start: 0, text: '', ingredients: [] },
+      { start: 5, text: '', ingredients: [], timing: roast },
+    ];
+    const at = { step: 1, label: 'Duck' };
+    expect(doneLine({ ...at, round: 0 }, steps, 1)).toBe('Time for step 1');
+    expect(doneLine({ ...at, round: 1 }, steps, 1)).toBe('Duck’s done');
   });
 
   it('just goes along a recipe without timing', () => {

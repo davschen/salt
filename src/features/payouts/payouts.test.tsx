@@ -10,9 +10,10 @@ import { ToastHost } from '@/ui';
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { PayoutsFlow } from './payouts-flow';
+import { PayoutsScreen } from './payouts-screen';
 
 // Stripe's own part is a web page in a native window: here, a button for each way it can end.
-jest.mock('./stripe-sign-up', () => {
+jest.mock('./stripe-parts', () => {
   const { Pressable: Way } = jest.requireActual('react-native');
   return {
     StripeSignUp: (p: { onExit: () => void; onFail: (why: string) => void }) => (
@@ -20,6 +21,9 @@ jest.mock('./stripe-sign-up', () => {
         <Way accessibilityRole="button" accessibilityLabel="Finish" onPress={p.onExit} />
         <Way accessibilityLabel="Break" onPress={() => p.onFail('offline')} />
       </>
+    ),
+    StripePayouts: (p: { onFail: (why: string) => void }) => (
+      <Way accessibilityLabel="Break payouts" onPress={() => p.onFail('offline')} />
     ),
   };
 });
@@ -84,4 +88,33 @@ describe('Setting up payouts', () => {
     await begin(null);
     await waitFor(() => expect(done).toHaveBeenCalledWith('Couldn’t reach Stripe. Try again.'));
   });
+
+  it('asks only for what Stripe still needs once they are set up', async () => {
+    useMe.setState({
+      ...{ payoutsReady: true, payoutsMissing: ['a bank account'] },
+      checkPayouts: async () => {
+        useMe.setState({ payoutsMissing: [] });
+        return true;
+      },
+    });
+    jest.spyOn(sample, 'payoutSession').mockResolvedValue({ secret: 's', key: 'k' });
+    await renderRoutes({ index: Flow });
+    await act(() => usePayoutsFlow.getState().start(done));
+    expect(await screen.findByText('A bank account')).toBeOnTheScreen();
+    expect(screen.queryByText(/SSN/)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Finish' }));
+    expect(await screen.findByText('Stripe has what it needs')).toBeOnTheScreen();
+  });
+});
+
+it('shows payouts and the bank account, and tries again when Stripe can’t be reached', async () => {
+  const session = jest.spyOn(sample, 'payoutSession').mockResolvedValue(null);
+  await renderRoutes({ index: PayoutsScreen });
+  await screen.findByText('Couldn’t reach Stripe.');
+  session.mockResolvedValue({ secret: 's', key: 'k' });
+  await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+  await fireEvent.press(await screen.findByLabelText('Break payouts'));
+  expect(session).toHaveBeenLastCalledWith(true);
+  expect(await screen.findByText('Couldn’t reach Stripe.')).toBeOnTheScreen();
 });

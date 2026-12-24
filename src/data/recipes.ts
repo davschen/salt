@@ -20,6 +20,7 @@ import type {
   NewReport,
   PayoutSession,
   News,
+  Made,
   Page,
   Reported,
   Settle,
@@ -28,6 +29,8 @@ import type {
   Cook,
   Creator,
   Feed,
+  Growth,
+  ToFollow,
   ImportResult,
   Recipe,
   SearchResults,
@@ -155,6 +158,26 @@ export async function getSubscribers(): Promise<Subscriber[]> {
   return SAMPLE_SUBSCRIBERS;
 }
 
+/** Creators with something to watch: salt's picks first, then who posted last. Not you. */
+export async function getCreatorsToFollow(): Promise<ToFollow[]> {
+  await delay();
+  const theirs = newestFirst(visible()).filter((r) => r.creator.id !== ME.id);
+  return [...new Set(theirs.map((r) => r.creator.id))].map((id) => {
+    const some = theirs.filter((r) => r.creator.id === id);
+    return { creator: some[0].creator, recipes: some.length };
+  });
+}
+
+/** Where your subscribers came from since then, and how many cancelled. */
+export async function getGrowth(_since: string): Promise<Growth> {
+  await delay();
+  const mine = SAMPLE_RECIPES.filter((r) => r.creator.id === ME.id).slice(0, 5);
+  const recipes = mine.map(({ id, title, media }, i) => ({
+    ...{ id, title, poster: media.poster, joined: 9 - 2 * i },
+  }));
+  return { joined: recipes.reduce((sum, r) => sum + r.joined, 3), cancelled: 2, recipes };
+}
+
 /** Your subscribers as a CSV file's text. */
 export async function getSubscribersCsv(): Promise<string> {
   await delay();
@@ -164,7 +187,9 @@ export async function getSubscribersCsv(): Promise<string> {
 /** Everyone who cooked a recipe: people who posted a photo first, newest first within each. */
 export async function getCooks(recipeId: string): Promise<Cook[]> {
   await delay();
-  return sortCooks(SAMPLE_COOKS[recipeId] ?? []);
+  // In the sample a name is a person, with the id `getMade` gives them.
+  const cooks = (SAMPLE_COOKS[recipeId] ?? []).map((c) => ({ ...c, id: `p-${c.name}` }));
+  return eachOnce(cooks);
 }
 
 export function sortCooks(cooks: Cook[]): Cook[] {
@@ -173,19 +198,62 @@ export function sortCooks(cooks: Cook[]): Cook[] {
   );
 }
 
-/** Finishing cook mode records a cook (once per person per recipe). */
-export async function markCooked(input: { recipeId: string; name: string; photo: boolean }) {
+/** Each person once, by the last time they cooked it, with a photo if they ever posted one. */
+export function eachOnce(cooks: Cook[]): Cook[] {
+  const people = new Map<string, Cook>();
+  for (const c of sortCooks(cooks)) if (!people.has(c.id)) people.set(c.id, c);
+  return [...people.values()];
+}
+
+/** Finishing cook mode records a cook, every time. Answers with its id, for `sendPhoto`. */
+export async function markCooked(input: { recipeId: string; name: string }): Promise<string> {
   await delay();
   const list = (SAMPLE_COOKS[input.recipeId] ??= []);
-  if (list.some((c) => c.name === input.name)) return;
-  list.push({
-    id: `k-${Date.now()}`,
-    name: input.name,
-    cookedAt: new Date().toISOString(),
-    photo: input.photo,
-  });
+  const id = `k-${Date.now()}-${list.length}`;
+  list.push({ id, name: input.name, cookedAt: new Date().toISOString(), photo: false });
   const recipe = SAMPLE_RECIPES.find((r) => r.id === input.recipeId);
-  if (recipe) recipe.cookCount = list.length;
+  if (recipe) recipe.cookCount = new Set(list.map((c) => c.name)).size;
+  return id;
+}
+
+const photos = new Map<string, string>();
+const cookOf = (id: string) =>
+  Object.values(SAMPLE_COOKS)
+    .flat()
+    .find((c) => c.id === id);
+/** Puts up the photo of something you cooked (`markCooked`'s id). */
+export async function sendPhoto(id: string, uri: string) {
+  await delay();
+  const cook = cookOf(id);
+  if (!cook) throw new Error('Not your photo');
+  cook.photo = true;
+  photos.set(id, uri);
+}
+
+/** Takes a photo away: yours, or one on your own recipe. */
+export async function removePhoto(id: string) {
+  await delay();
+  const cook = cookOf(id);
+  if (cook) cook.photo = false;
+}
+
+export type MadePage = { made: Made[]; next: string | null };
+/** What people made with a recipe: your own first, then everyone else's, each newest first. */
+export async function getMade(recipeId: string, _from: string | null = null): Promise<MadePage> {
+  await delay();
+  const made = (SAMPLE_COOKS[recipeId] ?? [])
+    .filter((c) => c.photo && !down.has(`photo-${c.id}`))
+    .map((c) => ({
+      ...{
+        id: c.id,
+        at: c.cookedAt,
+        uri: photos.get(c.id),
+        mine: c.name === useMe.getState().name,
+      },
+      who: { id: `p-${c.name}`, name: c.name },
+    }))
+    .sort((a, b) => Number(b.mine) - Number(a.mine) || b.at.localeCompare(a.at));
+  return { made, next: null };
 }
 
 export async function getComments(recipeId: string): Promise<Comment[]> {
@@ -228,10 +296,17 @@ export type NewRecipe = Pick<
 > & {
   /** The moment of the video it's shown by, if one was picked. */
   coverAt?: number;
+  /** Salt's picks for it. Empty: none, and `coverAt` is your own. */
+  covers?: number[];
 };
 
 /** Sample only: the last picture, as good as any. */
-export const pickCover = async (pictures: string[]) => [pictures.length - 1];
+export const pickCover = async (pictures: string[]) => pictures.map((_, i) => i).reverse();
+/** Sample only: Salt's picks for a posted recipe, spread over its video. */
+export async function getCovers(id: string): Promise<number[]> {
+  const recipe = SAMPLE_RECIPES.find((r) => r.id === id);
+  return recipe?.covers ?? [0.8, 0.6, 0.4, 0.2].map((part) => part * (recipe?.media.duration ?? 0));
+}
 
 /** Sample only: pretends to upload over a few seconds, reporting progress from 0 to 1. */
 export function uploadVideo(
@@ -278,7 +353,7 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
 }
 
 /** A posted recipe as its creator changed it. */
-export type SavedRecipe = Omit<NewRecipe, 'media'> & { id: string };
+export type SavedRecipe = Omit<NewRecipe, 'media' | 'covers'> & { id: string };
 
 /** Sample only: saves everything about one of your own recipes. */
 export async function saveRecipe({ id, ...input }: SavedRecipe) {
@@ -350,16 +425,26 @@ function gathered(some: typeof reports): Reported[] {
       const recipeId =
         kind === 'recipe'
           ? id
-          : Object.keys(SAMPLE_COMMENTS).find((k) => SAMPLE_COMMENTS[k].some((c) => c.id === id));
+          : kind === 'photo'
+            ? Object.keys(SAMPLE_COOKS).find((k) => SAMPLE_COOKS[k].some((c) => c.id === id))
+            : Object.keys(SAMPLE_COMMENTS).find((k) => SAMPLE_COMMENTS[k].some((c) => c.id === id));
       const recipe = SAMPLE_RECIPES.find((r) => r.id === recipeId);
       const comment = SAMPLE_COMMENTS[recipeId ?? '']?.find((c) => c.id === id);
       const person = SAMPLE_CREATORS.find((c) => c.id === id);
       const by =
-        person ?? (comment ? { id: comment.userId ?? '', name: comment.name } : recipe?.creator);
+        person ??
+        (kind === 'photo' ? { id: '', name: cookOf(id)?.name ?? '' } : undefined) ??
+        (comment ? { id: comment.userId ?? '', name: comment.name } : recipe?.creator);
       if (!by) return [];
       return [
         {
-          ...{ kind, id, recipeId, poster: recipe?.media.poster, at: mine[0].at },
+          ...{
+            kind,
+            id,
+            recipeId,
+            poster: kind === 'photo' ? photos.get(id) : recipe?.media.poster,
+            at: mine[0].at,
+          },
           title: person?.name ?? comment?.text ?? recipe?.title ?? '',
           by: { id: by.id, name: by.name },
           reports: mine.map(({ reason, by: who, note, at }) => ({ reason, by: who, note, at })),

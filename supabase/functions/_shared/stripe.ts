@@ -131,6 +131,7 @@ export async function syncSubscription(s: Stripe, db: SupabaseClient, id: string
       status: sub.status,
       current_period_end: end ? new Date(end * 1000).toISOString() : null,
       cancel_at_period_end: sub.cancel_at_period_end,
+      from_recipe: sub.metadata.recipe_id ?? null,
     },
     { onConflict: 'fan_id,creator_id' },
   );

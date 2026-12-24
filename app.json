@@ -45,6 +45,13 @@
           "granularPermissions": ["video"]
         }
       ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "salt opens the camera so you can take a photo of what you made.",
+          "microphonePermission": false
+        }
+      ],
       "expo-notifications",
       [
         "expo-audio",
@@ -52,7 +59,13 @@
           "microphonePermission": false
         }
       ],
-      ["@stripe/stripe-react-native", { "merchantIdentifier": "", "enableGooglePay": false }]
+      [
+        "@stripe/stripe-react-native",
+        {
+          "merchantIdentifier": "",
+          "enableGooglePay": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 
+import { useFloatShadow } from './floating';
 import { Icon } from './icon';
 import type { MenuItem } from './menu-types';
 import { Text } from './text';
@@ -18,13 +19,14 @@ export function MenuList({
   top: number;
   onClose: () => void;
 }) {
+  const shadow = useFloatShadow();
   return (
     <Modal transparent visible={open} animationType="fade" onRequestClose={onClose}>
       <Pressable accessibilityLabel="Close menu" className="flex-1" onPress={onClose} />
       <View
         accessibilityRole="menu"
-        className="absolute right-5 min-w-52 rounded-lg border border-surface-subtle bg-surface py-1 shadow-float"
-        style={{ top }}>
+        className="absolute right-5 min-w-52 rounded-lg border border-surface-subtle bg-surface py-1"
+        style={[{ top }, shadow]}>
         {items.map((item, i) => (
           <Fragment key={item.label}>
             {i > 0 ? <View className="mx-4 h-px bg-surface-subtle" /> : null}

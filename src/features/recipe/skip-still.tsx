@@ -85,7 +85,7 @@ export function SkipStill({
   const poster = recipe.media.poster;
   const url = board && tile ? board.url : poster;
   // The address without its signature, which changes while the picture doesn't.
-  const picture = url?.split('?')[0];
+  const picture = url?.replace(/\?[^#]*/, '');
   const [drawn, setDrawn] = useState<string>();
   return (
     <>

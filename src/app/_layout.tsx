@@ -16,12 +16,12 @@ import { ContinueBar, CookAlarm, CookNotices } from '@/features/cook';
 import { NewsFlow } from '@/features/news';
 import { PayoutsFlow } from '@/features/payouts';
 import { CommentsFlow, RecipeLayers } from '@/features/recipe';
-import { SafetyFlow } from '@/features/safety';
 import { DataProvider, reportCrash } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
-import { useTabBarClearance } from '@/lib/layout';
+import { useToastPlace } from '@/lib/layout';
 import { useNativeHeader, useVideoHeader } from '@/lib/native-header';
 import { useLayers } from '@/lib/recipe-layer';
+import { SafetyFlow } from '@/lib/safety-sheet';
 import { ToastHost } from '@/ui';
 
 SplashScreen.preventAutoHideAsync();
@@ -46,7 +46,6 @@ export default function RootLayout() {
   const playing = useLayers((s) => s.layers.some((l) => l.state === 'open' && l.away !== 'away'));
   const header = useNativeHeader();
   const videoHeader = useVideoHeader();
-  const clearance = useTabBarClearance();
 
   useEffect(() => {
     void reportCrash();
@@ -126,6 +125,7 @@ export default function RootLayout() {
             />
             <Stack.Screen name="subscriptions" options={{ ...header, title: 'SUBSCRIPTIONS' }} />
             <Stack.Screen name="earnings" options={{ ...header, title: 'EARNINGS' }} />
+            <Stack.Screen name="payouts" options={{ ...header, title: 'PAYOUTS' }} />
             <Stack.Screen name="subscribers" options={{ ...header, title: 'YOUR SUBSCRIBERS' }} />
             <Stack.Screen name="emails" options={{ ...header, title: 'EMAILS' }} />
             <Stack.Screen name="blocked" options={{ ...header, title: 'BLOCKED PEOPLE' }} />
@@ -135,16 +135,20 @@ export default function RootLayout() {
           <RecipeLayers />
           <CalendarFlow />
           <CommentsFlow />
-          <SafetyFlow />
+          {/* Cook mode covers the whole phone, so it has its own. */}
+          {pathname.startsWith('/cook/') ? null : <SafetyFlow />}
           <FollowFlow />
           <NewsFlow />
           <PayoutsFlow />
           <ContinueBar />
           <CookAlarm />
           <CookNotices />
-          <ToastHost above={clearance} />
+          <Toasts />
         </ThemeProvider>
       </DataProvider>
     </GestureHandlerRootView>
   );
 }
+
+/** Of its own, so that only the toast is drawn again when its place changes. */
+const Toasts = () => <ToastHost above={useToastPlace()} />;

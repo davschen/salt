@@ -12,6 +12,8 @@ the server functions count with `tooMuch` (`supabase/functions/_shared/limits.ts
 | `recipe`: a pasted recipe read | 35 | | $0.35 |
 | `rework`: a merge, a split, ingredients placed | 100 | 5 a video | $0.50 |
 | `cover`: the best shot picked, two questions a video | 80 | 40 videos | $0.40 |
+| `photo`: a photo of what you made | 20 | | next to nothing |
+| `cook`: a recipe marked as cooked | 50 | | nothing |
 | `timing`: timers read | 150 | 7 a video | $2 |
 
 The owner chose 20 videos a day (2026-12-23; it was 60). So someone doing their worst, all day, costs salt about

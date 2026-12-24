@@ -7,7 +7,7 @@ import {
   type Cooking,
   type CookTimer,
 } from './cooks';
-import { duration, repeats } from './timing';
+import { comesBack, duration, needsOf, repeats } from './timing';
 
 /** Timers of a cook (`Cooking.timers`): starting, changing and reading them. */
 
@@ -88,9 +88,7 @@ export function finishRound(recipeId: string, step: number, of: number) {
 
 /** Can this step start: everything it needs is finished. Without timing, that's all before it. */
 export const canStart = (chapters: Chapter[], step: number, finished: number[], first: number) =>
-  (chapters[step].timing?.needs ?? chapters.map((_, i) => i).slice(first, step)).every(
-    (n) => n < first || finished.includes(n),
-  );
+  needsOf(chapters, first)[step].every((n) => finished.includes(n));
 
 /**
  * What else can be done while one step waits: unfinished steps that can start and aren't waiting
@@ -145,15 +143,21 @@ export function timeLeft(t: CookTimer, now: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-/** What to do when a timer's done: "Time for fold 3", or "Pasta's done" after the last. */
+/**
+ * What to do when a timer's done: "Time for fold 3", or "Pasta's done" after the last. With only another
+ * wait to come, nothing is done again: "Time for step 7". `first` is the first real step.
+ */
 export function doneLine(
   t: Pick<CookTimer, 'step' | 'round' | 'label'>,
   chapters: Chapter[],
+  first: number,
 ): string {
   const timing = chapters[t.step]?.timing;
-  return timing && t.round + 1 < repeats(timing)
-    ? `Time for ${timing.verb.toLowerCase()} ${t.round + 2}`
-    : `${t.label}${/s$/i.test(t.label) ? ' are' : '’s'} done`;
+  if (timing && t.round + 1 < repeats(timing))
+    return comesBack(timing)
+      ? `Time for ${timing.verb.toLowerCase()} ${t.round + 2}`
+      : `Time for step ${t.step - first + 1}`;
+  return `${t.label}${/s$/i.test(t.label) ? ' are' : '’s'} done`;
 }
 
 type Rgb = [number, number, number];

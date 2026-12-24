@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Salt schedule</title>
+<meta name="claude:search" content="A phone prototype of a cooking schedule: pick the day and time it should be ready, and read what to do when, with the rests between. The part before a long rest starts at 7:30 PM and can be moved. Dark screen with sliding day and time pills and a timeline underneath. Switch between three recipes at the top.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* salt's tokens (src/ui/tokens.css). Cook mode is dark in both themes. */
+:root{color-scheme:dark;--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sf:#241F1B;--sf-s:#2E2924;--sc:#332C26;--sc-s:#3C352E;--ac:#E9DFD1;--ac-s:#DDD2C4;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B}
+*,::before,::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{overflow:hidden;background:#000;color:var(--tx);font:400 16px/22px Inter,system-ui,sans-serif;letter-spacing:-.48px;-webkit-font-smoothing:antialiased}
+p,h1{margin:0}button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.phone{--top:max(env(safe-area-inset-top),20px);position:relative;margin:0 auto;width:100%;max-width:430px;height:100dvh;background:var(--bg);overflow:hidden}
+.phone.shot{--top:62px}
+#page{position:absolute;inset:0;overflow-y:auto;padding:calc(var(--top) + 8px + 46px + 24px) 0 130px}
+#back{position:absolute;left:20px;top:calc(var(--top) + 8px);width:46px;height:46px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);display:grid;place-items:center;z-index:2}
+/* Only for the prototype: which recipe. */
+.which{position:absolute;right:20px;top:calc(var(--top) + 11px);height:40px;display:flex;padding:3px;border-radius:99px;background:var(--bg);border:1px dashed var(--bg-x);z-index:2}
+.which button{padding:0 12px;border-radius:99px;color:var(--sb);font-weight:500;font-size:14px;letter-spacing:-.28px}.which .on{background:var(--sc);color:var(--tx)}
+/* What scrolls goes under the header, not through the back button. */
+#head{position:absolute;left:0;right:0;top:0;height:calc(var(--top) + 8px + 46px + 20px);background:linear-gradient(var(--bg) 78%,transparent);z-index:1;pointer-events:none}
+h1{font:400 44px/42px 'Instrument Serif',serif;letter-spacing:-1.3px;text-transform:uppercase;padding:0 20px;margin-left:-2px}
+/* A row of words that slides under a pill. */
+.pickrow{position:relative;height:36px}
+.pill{position:absolute;left:var(--in,20px);top:0;height:36px;border-radius:99px;background:var(--ac);border:1px solid var(--ac-s)}
+.slide{position:absolute;inset:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-left:var(--in,20px);padding-left:var(--in,20px);-webkit-mask:linear-gradient(90deg,var(--edge,transparent) 4px,#000 20px,#000 80%,transparent);mask:linear-gradient(90deg,var(--edge,transparent) 4px,#000 20px,#000 80%,transparent)}
+.slide::-webkit-scrollbar{display:none}
+.slide button{flex:none;height:36px;padding:0 12px;scroll-snap-align:start;color:var(--sb);font-variant-numeric:tabular-nums;white-space:nowrap}
+.slide .on{color:var(--on-ac);font-weight:500}
+.slide::after{content:"";flex:none;width:calc(100% - 20px)}
+#pick{margin-top:20px;display:grid;gap:17px}
+.pickrow+.pickrow::before{content:"";position:absolute;left:20px;right:20px;top:-9px;height:1px;background:var(--bg-s)}
+hr{border:0;height:1px;background:var(--bg-s);margin:24px 20px}
+/* The plan. */
+#plan{padding:0 20px;display:grid;grid-template-columns:14px minmax(0,1fr);column-gap:16px;font-variant-numeric:tabular-nums}
+.rail{position:relative}.rail::before{content:"";position:absolute;left:50%;transform:translateX(-50%)}
+.end.rail::before{top:7px;width:8px;height:8px;border-radius:99px;background:var(--ac)}
+.end.what{font-weight:500}.end{margin-top:10px}
+.cook.rail::before{top:3px;bottom:3px;width:6px;border-radius:9px;background:var(--ac)}
+.rest.rail::before{top:2px;bottom:2px;width:2px;background:repeating-linear-gradient(var(--bg-x) 0 2px,transparent 2px 7px)}
+.rest.what{color:var(--mu);padding:13px 0}
+b{display:block;font-weight:500;text-wrap:balance}.when{display:block;color:var(--mu)}
+/* Each day has its name; the rest between two days is a band of its own, a line over and under it. */
+.day{grid-column:1/-1;font-weight:500;font-size:14px;line-height:20px;letter-spacing:-.28px;color:var(--mu);padding-bottom:12px}
+.band{grid-column:1/-1;border:1px solid var(--bg-s);border-width:1px 0;color:var(--mu);padding:15px 0 15px 30px;margin:20px 0}
+/* Under the two lines, where nothing can push it. */
+.edit{height:36px;padding:0 14px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);font-weight:500;font-size:14px;letter-spacing:-.28px;margin-top:10px}
+.open{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.2,.8,.2,1)}.open.is{grid-template-rows:1fr}
+.open>div{overflow:hidden;min-height:0;margin-right:-20px}.open .pickrow{margin-top:12px;--in:0px;--edge:#000}
+#foot{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--bg-s);padding:12px 20px calc(max(env(safe-area-inset-bottom),20px) + 12px)}
+#foot button{width:100%;height:54px;border-radius:99px;background:var(--ac);border:1px solid var(--ac-s);color:var(--on-ac);font-weight:500}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <button id="back" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+  <div id="head"></div>
+  <div class="which" id="recipe" role="group" aria-label="Which recipe"><button>Duck</button><button>Dough</button><button>Bread</button></div>
+  <div id="page">
+    <h1>When should<br>it be ready?</h1>
+    <div id="pick">
+      <div class="pickrow"><div class="pill"></div><div class="slide" id="days"></div></div>
+      <div class="pickrow"><div class="pill"></div><div class="slide" id="times"></div></div>
+    </div>
+    <hr>
+    <div id="plan"></div>
+  </div>
+  <div id="foot"><button>Set schedule</button></div>
+</div>
+<script>
+{
+const q = new URLSearchParams(location.search);
+if (q.has('shot')) document.querySelector('.phone').classList.add('shot');
+const $ = (id) => document.getElementById(id);
+const NOW = new Date(2026, 11, 24, 9, 30), MIN = 60000;
+/** After work and a quick dinner. */
+const EVENING = 19 * 60 + 30;
+/** Work before a long rest is over by now. */
+const BED = 22 * 60 + 30;
+const dayAt = (n) => new Date(2026, 11, 24 + n);
+const dayName = (d) => `${d.toLocaleDateString('en-US', { weekday: 'short' })}, ${d.getMonth() + 1}/${d.getDate()}`;
+const clock = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const plus = (d, m) => new Date(+d + m * MIN);
+/** Starts are said to the quarter hour, always the earlier one: cook mode's own timers are exact. */
+const quarter = (d) => new Date(Math.floor(+d / (15 * MIN)) * 15 * MIN);
+const long = (m) => [Math.floor(m / 60) && `${Math.floor(m / 60)} h`, m % 60 && `${m % 60} min`].filter(Boolean).join(' ');
+
+/**
+ * Work, with what you do and its minutes, and rests, with theirs. A plan falls into parts at a rest that can
+ * stretch: `loose` is before it and moves as one, short rests and all; `rest` is how far it goes, in hours (none:
+ * a night); `fixed` is after it, tied to the ready time. Bread has no such rest, so all of it is fixed.
+ */
+const RECIPES = {
+  duck: { loose: [['Rub and glaze for', 30]], fixed: [['Roast and slice for about', 55]], half: 39 },
+  dough: { loose: [['Mix and knead for', 20], [null, 30], ['Stretch and fold for', 10]], rest: [16, 24], fixed: [['Shape for', 5], [null, 180]], half: 38 },
+  bread: { fixed: [['Mix for', 15], [null, 45], ['Fold on and off for', 155], [null, 60], ['Pan for', 5], [null, 70], ['Mix and bake for', 65]], half: 38 },
+};
+let recipe = (q.get('r') || 'duck').toLowerCase();
+let day = 1, half = RECIPES[recipe].half, open = q.has('open');
+/** When the loose part starts, in minutes after midnight, once you've chosen. */
+let chosen = q.has('at') ? +q.get('at') : null;
+
+/** A row of words that slides under its pill. */
+function row(el, words, at, choose) {
+  const slide = el.querySelector('.slide'), pill = el.querySelector('.pill');
+  slide.replaceChildren(...words.map((w) => Object.assign(document.createElement('button'), { textContent: w })));
+  const all = [...slide.children];
+  const x = (i) => all[i].offsetLeft - all[0].offsetLeft;
+  const wide = (b) => b.getBoundingClientRect().width;
+  let now = -1;
+  const follow = () => {
+    let i = Math.max(0, all.findLastIndex((_, n) => x(n) <= slide.scrollLeft + .5));
+    const next = all[i + 1], part = next ? (slide.scrollLeft - x(i)) / (x(i + 1) - x(i)) : 0;
+    pill.style.width = `${wide(all[i]) + (next ? (wide(next) - wide(all[i])) * part : 0)}px`;
+    if (part > .5) i++;
+    if (i === now) return;
+    const was = now;
+    now = i;
+    all.forEach((b, n) => b.classList.toggle('on', n === i));
+    if (was >= 0) choose(i);
+  };
+  all.forEach((b, i) => { b.onclick = () => slide.scrollTo({ left: x(i), behavior: 'smooth' }); });
+  slide.scrollLeft = x(at);
+  slide.onscroll = follow;
+  follow();
+}
+
+const R = () => RECIPES[recipe];
+const total = (list) => list.reduce((n, [, m]) => n + m, 0);
+const ready = () => new Date(2026, 11, 24 + day, 0, half * 30);
+/** When what's fixed begins. */
+const goes = () => plus(ready(), -total(R().fixed));
+/** The day before: when the loose part is. */
+const eve = () => dayAt(day - 1);
+/** Its first and last start, on half hours: while you're up, and as far as the rest stretches. */
+const range = () => {
+  const { rest, loose } = R(), len = total(loose), after = (h) => (plus(goes(), -h * 60 - len) - eve()) / MIN;
+  const from = Math.max(day === 1 ? 10 * 60 : 7 * 60, rest ? after(rest[1]) : 0);
+  const to = Math.min(BED - len, rest ? after(rest[0]) : BED);
+  return [Math.ceil(from / 30) * 30, Math.floor(to / 30) * 30];
+};
+/** 7:30, or as near to it as the rest and your bedtime let it. */
+const begins = () => { const [a, z] = range(); return Math.max(a, Math.min(z, chosen ?? EVENING)); };
+const between = () => {
+  if (!R().rest) return 'overnight';
+  return `about ${Math.round((goes() - plus(eve(), begins() + total(R().loose))) / MIN / 60)} h`;
+};
+const restRow = (words) => `<div class="rail rest"></div><div class="what rest">Rest ${words}</div>`;
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+const dayRow = (d) => `<div class="day">${sameDay(d, NOW) ? 'Today' : dayName(d)}</div>`;
+/** What to do and for how long, and when to start. */
+const rows = (list, at) => {
+  let t = at;
+  return list.map(([what, m]) => {
+    const a = t;
+    t = plus(t, m);
+    return what
+      ? `<div class="rail cook"></div><div class="what cook"><b>${what} ${long(m)}</b><span class="when">Start at ${clock(quarter(a))}</span></div>`
+      : restRow(long(m));
+  }).join('');
+};
+/** All on one day needs no names: it's the one you picked. */
+const plan = () => (R().loose
+  ? `${dayRow(eve())}${rows(R().loose, plus(eve(), begins()))}<div class="band">Rest ${between()}</div>${dayRow(goes())}`
+  : '') + rows(R().fixed, goes()) + `<div class="rail end"></div><div class="what end">Ready at ${clock(ready())}</div>`;
+
+function draw() {
+  [...$('recipe').children].forEach((b) => { const on = b.textContent.toLowerCase() === recipe; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const { loose } = R(), [least, last] = loose ? range() : [0, 0];
+  const early = loose ? !day || least > last || goes().getHours() < 7 : goes() < NOW || goes().getHours() < 7;
+  if (early) { $('plan').innerHTML = `<div style="grid-column:1/-1">It can’t be ready by then. Try a later ${day ? 'time' : 'day'}.</div>`; return; }
+  $('plan').innerHTML = plan();
+  if (!loose) return;
+  $('plan').querySelector('.what.cook').insertAdjacentHTML('beforeend', `<button class="edit" aria-expanded="${open}"></button><div class="open ${open ? 'is' : ''}"><div><div class="pickrow"><div class="pill"></div><div class="slide"></div></div></div></div>`);
+  const [button, box] = ['.edit', '.open'].map((c) => $('plan').querySelector(c));
+  const label = () => { button.textContent = open ? 'Done' : 'Edit start time'; button.setAttribute('aria-expanded', open); };
+  label();
+  button.onclick = () => { open = !open; box.classList.toggle('is', open); label(); };
+  const times = Array.from({ length: (last - least) / 30 + 1 }, (_, i) => least + i * 30);
+  row(box.querySelector('.pickrow'), times.map((m) => clock(plus(eve(), m))), times.indexOf(begins()), (i) => {
+    chosen = times[i];
+    // Only the words, so the row under your finger isn't touched.
+    const fresh = document.createElement('div');
+    fresh.innerHTML = plan();
+    for (const what of ['.when', '.band']) {
+      const [now, next] = [$('plan'), fresh].map((n) => [...n.querySelectorAll(what)]);
+      now.forEach((n, k) => { n.textContent = next[k].textContent; });
+    }
+  });
+}
+[...$('recipe').children].forEach((b) => { b.onclick = () => {
+  recipe = b.textContent.toLowerCase();
+  chosen = null;
+  open = false;
+  draw();
+  document.querySelector('#times').children[R().half].click();
+}; });
+document.fonts.ready.then(() => {
+  const [days, times] = document.querySelectorAll('#pick .pickrow');
+  row(days, Array.from({ length: 14 }, (_, n) => (n ? dayName(dayAt(n)) : 'Today')), day, (i) => { day = i; draw(); });
+  row(times, Array.from({ length: 48 }, (_, h) => clock(new Date(2026, 0, 1, 0, h * 30))), half, (i) => { half = i; draw(); });
+  draw();
+});
+}
+</script>
+</body>
+</html>

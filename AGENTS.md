@@ -184,8 +184,11 @@ files. They come to your chat only to answer something you asked.
 
 - Pull and read it again each time you finish a task, and start the next one.
 - When it's empty, or everything left waits for the owner or the other builder, say so in one line. Then, if
-  you can schedule a message to yourself, check again in an hour, between 8 am and 10 pm Pacific, and do
-  nothing if nothing changed.
+  you can schedule a message to yourself, check again in an hour and do nothing if nothing changed. **Hours:
+  every day from 10 am to 2:30 am in Chicago** (8 am to 12:30 am Pacific; the owner, 2026-12-24). Your last
+  check is at 2:30 am, and the next at 10 am. An older reminder of your own that says 10 pm Pacific is out of date:
+  these hours count, so write them in the next one. Keep one reminder at a time, and
+  don't make it need the owner's computer: it would wait for as long as that sleeps.
 - When something is ready to try, or you need a decision, ask the owner in your chat in one short message and
   add the same line to "For the owner" in `docs/handoff.md`, so the planner sees it. Take it out once settled,
   and write down what they decided.
@@ -201,8 +204,8 @@ files. They come to your chat only to answer something you asked.
   asks: otherwise a quick look at two or three videos is enough, a few minutes at most.
 - **The iPhone simulator is for bugs, not for everything** (owner, 2026-12-23: "be considerate when you test… you should just test for things you need to"). Use it when something
   only happens on a phone and can't be seen in the code or on the web: a hang, a crash, a native part that misbehaves. One flow that does that one thing, once before and once after the fix.
-  Everything else goes to the owner to try, as now. (`.github/workflows/freeze.yml` on the branch `try/freeze-15`: Expo Go on a GitHub Mac, no Expo build needed. It gets as far as
-  opening salt; the dev server then failed to sign its answer, so start it with `EXPO_OFFLINE=1`. Macs can take 20 minutes to come free.)
+  Everything else goes to the owner to try, as now. (`.github/workflows/feed.yml` on the branch `try/feed`: Expo Go on a GitHub Mac, no Expo build needed. Copy it for another bug; `docs/handoff.md`
+  says how far it gets.)
 - It never allows more than this file does: merging to `main`, spending money, going live with Stripe and
   sending email to real people still need the owner's yes in your own chat.
 

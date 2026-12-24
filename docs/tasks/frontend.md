@@ -9,63 +9,43 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 `prototypes/recipe-overview/`.
 
 
-(From the backend, 2026-12-23) After `checkPayouts()`, `useMe` has `payoutsMissing`: what Stripe still needs, in plain words
-("a bank account", "your SSN"), for "Not finished yet" when Stripe's sign-up closes. Not ready and nothing missing: Stripe is still
-checking, usually for a minute.
-
-
-(From the backend, 2026-12-24) **Payouts without a Stripe login.** The sign-up you built now goes straight into Stripe's form: nothing to
-change there. New for you: a creator can't log in to Stripe any more, so Earnings needs a place for their payouts and their bank
-account: `ConnectPayouts` from `@stripe/stripe-react-native`, with secrets from `payoutSession(true)`, once payouts are set up. And when
-`payoutsMissing` isn't empty though they're set up, say so in Earnings and open the sign-up again. `payoutNeeds` news opens Earnings
-(I added its line to your news screen; the words are yours to change).
-
 ## Small fixes
 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **A timer says what goes on while it runs, not "X, then wait"** (`describeTiming` in `src/lib/timing.ts`, the timer sheet, cook mode). The owner, on "Rise, then wait 30 min": "Rise then wait makes no sense." The rising
-  is the wait. "Then" only joined two things when there was something to do again, so:
-  - Once: **"Rise 30 min"**, "Bake 25 min", "Chill 12 h".
-  - The same thing several times: **"Fold every 45 min, 4 times"**, "Flip every 30 min, 2 times". With another wait at the end: "Fold every 45 min, 4 times, then 1 h".
-  - Two waits that differ, one after the other (rounds 15 min and 1 h): **"Roast 15 min, then 1 h"**. It says "Roast, rest 15 min, 2 times, then 1 h" now, which is wrong.
-  - The sheet follows the button, in its words and order: "What" (Rise) and "How long" (30 min); or "What" (Fold), "Every" (45 min), "Repeat" (4 times), and "Then" if there's one more. "Action" goes.
-  - "Time to {verb}" only where it's something you do again ("Time to fold"). For a step done once: "Time for step 7".
+Nothing else yet.
 
-## Next: the schedule says three things
+## Now: the Continue bar opens into cook mode
 
-The owner, 2026-12-24, on "When should it be ready?" with a clock time for all 11 steps of a duck: "This is just ridiculously granular. All the user has to know is maybe the total rest time and total
-cook time, with a recommended start-by time so they can get it done on time."
+The rest of "what floats at the bottom is one stack" is done. Left: iOS's zoom from the bar (`ZOOMS` in `cook/continue-bar.tsx`), being tried on the simulator (`try/float`, results on `ci/float`).
 
-- **The days stay as they are** (owner: "good is the date selector"). **The meal tabs and "Ready at − 7:20 PM +" go** ("bad is the meal/ready-by time selection UI: too crowded, not visually appealing"). My guess: one row of
-  times in the same chips as the days, right under them: AM or PM small on top, "7:30" under it, every half hour, scrolled so the chosen one is in the middle. A time it can't be ready by is dimmed as a day is, and tapping
-  it offers the earliest that works, as now. It starts on the calendar's time, else 7:00 PM. Ready times are on the half hour from now on; the meal, where the calendar needs it, comes from the time (`nearestMeal`).
-- **The list of moments goes too.** In its place, in the look of Earnings' numbers (`stat` over a caption): **Start by** on its own and biggest ("Fri 10:15 PM"), under it **Cooking** ("1 h 5 min") and **Resting**
-  ("1 day 12 h") side by side with the thin line between them. Set schedule stays, and "It can't be ready by then".
-- Now it all fits on one screen: nothing scrolls, so the title is never cut off under the back button (it was in the owner's screenshot).
-- Start by is the plan's first moment, rounded down to a quarter of an hour. The sums in `schedule.ts` stay as they are (quiet hours too): only what we say about them changes.
-- Resting is every wait where nothing cooks (rest, rise, proof, chill, marinate, soak, dry, cool, freeze, sit). Cooking is the rest: the work and what's on the heat. Rounded to 5 minutes, and to half hours
-  above 3 hours. One of them is nothing: leave its line out.
-- **Nobody moves a moment by hand any more:** `pins` and the nudges per moment go, from the store and the sums too.
-- **The same everywhere else:** no times next to the steps in Overview ("Step 5 · Sat 7:09 AM"). On the calendar, a day before the one it's planned for says one thing per recipe: "Start Peking duck by 10:15 PM",
-  not each bit of work. One reminder from the phone, at the start. After that cook mode's own timers say when a rest is over, also the next morning.
+## Then: the schedule leaves you room
 
-## Next: cook mode with a smaller video, and full screen
+Agreed with the owner, 2026-12-24: `prototypes/schedule`, now with three recipes to switch between. After backend's half (the words and times, "A schedule that leaves you room" in their file).
 
-The owner, 2026-12-24: "Shrink the video down by enough so that the whole description and 3-4 ingredients can show without scrolling. Then add a full screen button to the video player, and pressing it should transition
-smoothly to full screen. Dragging down or clicking the shrink button on the full screen player should shrink it back to original size."
+- **Two lines for each stretch, nothing under them:** "Mix and knead for 20 min", then "Start at 7:30 PM". No end time, no step numbers. The separate "Start by" line at the top goes.
+- **Days are headers, never in the lines** (owner: "if there are day differences, I want them in a header section instead of in the days. I want a divider between them as well, and anything overnight should have a divider above and
+  below it too"). "Today", "Fri, 12/25", at the page's left edge (label, muted), each over its own stretches. A rest that goes into another day is a band of its own between the two days, a subtle line over and under it, without the
+  dotted rail: "Rest overnight", "Rest about 19 h", "Rest 3 days". All on one day: no header, it's the day you picked.
+- **Edit start time**, under the two lines of a part that can move (secondary, small). It opens the sliding row you have already (`PillRow`), every half hour the rest allows, and says Done while it's open. The other times and the rest
+  follow as you slide. A recipe without such a rest has no button.
+- **"Ready at 7:00 PM"** at the end, not "Serve at": nobody serves dough.
+- **The title goes under the header when you scroll**, not through the back button (the owner's screenshot): the page's own colour behind the button, fading out below it, as in the prototype. Look at the other pages with a floating
+  back button too.
+- The calendar's "Start by …" says the same start time.
 
-- **The size:** as wide as now, and as low as it takes for the step's name, five lines of words and four ingredients to fit above the buttons without scrolling (three on the smallest phones). The same for every step
-  of a recipe, so nothing jumps when you go on. Cropped round its middle: full screen shows all of it. My guess; on the owner's phone that's roughly half the height it has now.
-- **Full screen:** a button on the video, at the bottom right by the sound (salt's own, as the sound's is). The same video grows out of its place to the whole screen, playing on from the same moment and still looping its
-  step. On it: the sound and a shrink button, nothing else. A ringing timer still shows, and tapping it goes back.
-- **Back:** the shrink button, a drag down (in your hand, as everywhere: follows the finger, gets smaller, flies home), or Android's back. Corners as in the other flights: the phone's, then the card's.
-- **The same code as the other videos** (`flight.ts`, `FlyingVideo`), with what the two hangs on 2026-12-23 taught: nothing in there changes size, and nothing native (pager, menu, sheet) is in what moves.
-- While a step waits, its timer card and the small video in its corner stay as they are.
-- Reduce Motion: a fade.
+## Next: what's left of the creator tools
 
-## Later: a creator's payouts, inside salt
+From the owner's list of what would keep a creator from coming (their doc "Creator gaps", 2026-12-20). Everything it called "now" is built. In this order, each with a quick mock first if there's something new to look at, and each after
+backend's half:
 
-Waits for the backend ("payouts without leaving salt"). Creators won't have a login at Stripe any more, so once payouts are set up, Earnings shows what has been paid out
-and when, and lets them change their bank: Stripe's `ConnectPayouts` in our look, from one row in Earnings ("Payouts", with the next one's date and amount if there is one).
+1. Only when creators ask: "Recommended by" on a creator's page (up to three creators they choose), and giving a subscription as a gift.
+
+## Later: the feed when you flip fast
+
+The owner calls the feed smooth, so no hurry. But their phone counts (`client_logs`, area `feed`): one swipe at a time misses no frames; in a quick row (about one every 0.7 s) later swipes stall 30 to 100 ms, with a third of the way
+to go. Best guess: what waits for the page to stand still (`settle` in `recipe-feed.tsx`: the next page's player, the copy in the layer, Home scrolling to its picture underneath) lands in the next swipe.
+
+- Mount two pages ahead, not one, so that nothing is urgent, and do everything else only after 300 ms without a finger or movement. Check what a second waiting video costs in loading.
+- Done when a quick row of ten has no stall over 25 ms on the owner's phone. Then `swipe-watch.ts` goes.

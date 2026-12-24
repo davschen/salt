@@ -10,15 +10,29 @@ export type StripeSignUpProps = {
   onFail: (why: string) => void;
 };
 
-/** Loaded only now: its native part throws at once in an app that doesn't have it. */
-const Embedded = lazy(() => import('./embedded-sign-up'));
+export type StripePayoutsProps = Pick<StripeSignUpProps, 'session' | 'onFail'>;
+
+/** Loaded only now: their native part throws at once in an app that doesn't have it. */
+const EmbeddedSignUp = lazy(() => import('./embedded-sign-up'));
+const EmbeddedPayouts = lazy(() => import('./embedded-payouts'));
 
 /** Stripe's sign-up, over everything. */
 export function StripeSignUp(props: StripeSignUpProps) {
   return (
     <Catch onFail={props.onFail}>
       <Suspense fallback={null}>
-        <Embedded {...props} />
+        <EmbeddedSignUp {...props} />
+      </Suspense>
+    </Catch>
+  );
+}
+
+/** Their payouts and bank account, filling its place. */
+export function StripePayouts(props: StripePayoutsProps) {
+  return (
+    <Catch onFail={props.onFail}>
+      <Suspense fallback={null}>
+        <EmbeddedPayouts {...props} />
       </Suspense>
     </Catch>
   );

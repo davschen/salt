@@ -333,14 +333,12 @@ describe('addComment', () => {
 });
 
 describe('markCooked', () => {
-  it('upserts a cook ignoring duplicates', async () => {
+  it('is a cook of its own every time, with no say about its photo', async () => {
     fake.state.session = { data: { session: { user: { id: 'u1' } } }, error: null };
-    await markCooked({ recipeId: 'r1', name: 'N', photo: true });
-    const upsert = fake.calls.find((c) => c.method === 'upsert');
-    expect(upsert!.args).toEqual([
-      { recipe_id: 'r1', user_id: 'u1', photo: true },
-      { onConflict: 'recipe_id,user_id', ignoreDuplicates: true },
-    ]);
+    fake.state.query = { data: { id: 'k1' }, error: null };
+    expect(await markCooked({ recipeId: 'r1', name: 'N' })).toBe('k1');
+    const insert = fake.calls.find((c) => c.method === 'insert');
+    expect(insert!.args).toEqual([{ recipe_id: 'r1', user_id: 'u1' }]);
   });
 });
 

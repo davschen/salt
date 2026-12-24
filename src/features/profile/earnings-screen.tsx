@@ -1,11 +1,12 @@
-import { CalendarRange, CircleDollarSign, Gift } from 'lucide-react-native';
-import { useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { CalendarRange, CircleDollarSign, Gift, Landmark } from 'lucide-react-native';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
-import { dateOf, today, useCreator, useMe } from '@/data';
+import { dateOf, today, useCreator, useGrowth, useMe } from '@/data';
 import { usePayoutsFlow } from '@/lib/payouts-flow';
 import { foundingUntil, STANDARD_FEE, TRIALS, YEAR_IN_MONTHS } from '@/lib/pricing';
-import { Button, Segmented, Text } from '@/ui';
+import { Button, Segmented, Text, Thumb } from '@/ui';
 
 import { creatorShare, earningsThisMonth } from './earnings';
 import { PriceSheet } from './price-sheet';
@@ -21,7 +22,20 @@ const TRIAL_OPTIONS = TRIALS.map((d) => ({
 export function EarningsScreen() {
   const myId = useMe((m) => m.id);
   const payoutsReady = useMe((m) => m.payoutsReady);
+  const missing = useMe((m) => m.payoutsMissing);
+  const checkPayouts = useMe((m) => m.checkPayouts);
+  const router = useRouter();
+  // Stripe may have asked for something since, or be done checking.
+  useFocusEffect(
+    useCallback(() => {
+      void checkPayouts().catch(() => undefined);
+    }, [checkPayouts]),
+  );
   const { data: mine } = useCreator(myId);
+  const { data: growth } = useGrowth();
+  const elsewhere = growth
+    ? growth.joined - growth.recipes.reduce((all, r) => all + r.joined, 0)
+    : 0;
   const setSettings = useMe((m) => m.setSettings);
   const [trouble, setTrouble] = useState('');
   const [pricing, setSettingsOpen] = useState(false);
@@ -45,8 +59,44 @@ export function EarningsScreen() {
               This month
             </Text>
           </View>
+          <View className="flex-1 gap-1 border-l border-background-subtle pl-4">
+            <Text variant="stat">{growth ? growth.cancelled : '–'}</Text>
+            <Text variant="caption" tone="subtle">
+              Cancelled
+            </Text>
+          </View>
         </View>
       </View>
+
+      {growth?.recipes.length ? (
+        <Section title="New subscribers this month">
+          {growth.recipes.map((r, i) => (
+            <View key={r.id}>
+              {i ? <RowDivider /> : null}
+              <View
+                accessible
+                accessibilityRole="text"
+                accessibilityLabel={`${r.title}, ${r.joined} new`}
+                className="flex-row items-center gap-3 px-5 py-2.5">
+                <View className="h-12.5 w-10 overflow-hidden rounded-sm bg-secondary">
+                  <Thumb poster={r.poster} cacheKey={`poster-${r.id}`} iconSize={16} />
+                </View>
+                <Text className="flex-1" numberOfLines={2}>
+                  {r.title}
+                </Text>
+                <Text variant="body-strong" className="tabular-nums">
+                  {`+${r.joined}`}
+                </Text>
+              </View>
+            </View>
+          ))}
+          {elsewhere > 0 ? (
+            <Text variant="caption" tone="subtle" className="px-5 pt-2">
+              {`${elsewhere} more came from your page.`}
+            </Text>
+          ) : null}
+        </Section>
+      ) : null}
 
       <Section title="Price">
         <SettingsRow
@@ -80,20 +130,28 @@ export function EarningsScreen() {
         New prices apply to new subscribers. Current subscribers keep their price.
       </Text>
 
-      <View className="gap-5 px-5 pt-7">
-        <Text tone="muted">
+      {payoutsReady ? (
+        <Section title="Payouts">
+          <SettingsRow
+            icon={Landmark}
+            label="Payouts and bank account"
+            onPress={() => router.push('/payouts')}
+          />
+        </Section>
+      ) : null}
+      <View className={`gap-5 px-5 ${payoutsReady ? 'pt-1' : 'pt-7'}`}>
+        <Text variant={payoutsReady ? 'caption' : 'body'} tone={payoutsReady ? 'subtle' : 'muted'}>
           {founding
             ? `Founding creator: you keep 100% until ${longDate(founding)}, then ${100 - STANDARD_FEE}%, minus card fees. Stripe pays you out to your bank.`
             : `You keep ${Math.round(creatorShare(mine) * 100)}% of what subscribers pay, minus card fees. Stripe pays you out to your bank.`}
         </Text>
-        {payoutsReady ? (
-          <Text variant="label" tone="muted">
-            Payouts are set up.
-          </Text>
-        ) : (
+        {payoutsReady && !missing.length ? null : (
           <View className="gap-2.5">
+            {payoutsReady ? (
+              <Text>{`Stripe needs ${listed(missing)} to keep paying you.`}</Text>
+            ) : null}
             <Button
-              label="Set up payouts"
+              label={payoutsReady ? 'Finish payouts' : 'Set up payouts'}
               size="lg"
               onPress={() => {
                 setTrouble('');
@@ -112,6 +170,10 @@ export function EarningsScreen() {
     </SubPage>
   );
 }
+
+/** "a bank account and your SSN". */
+const listed = (all: string[]) =>
+  all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all[all.length - 1]}` : all[0];
 
 /** "2027-12-31" → "Dec 31, 2027". */
 const longDate = (day: string) =>

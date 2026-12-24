@@ -7,7 +7,8 @@ export {
   useCreatorRecipes,
   usePrefetchCreator,
   useFeed,
-  useMarkCooked,
+  useMade,
+  useRemovePhoto,
   useSaveRecipe,
   useDeleteRecipe,
   discardUpload,
@@ -21,6 +22,7 @@ export {
   placeIngredients,
   readTiming,
   pickCover,
+  getCovers,
   uploadVideo,
   useRecipe,
   useStills,
@@ -28,6 +30,8 @@ export {
   useRecipes,
   useSearch,
   useSubscribers,
+  useGrowth,
+  useCreatorsToFollow,
   useSendReport,
   useReports,
   useTakenDown,
@@ -50,6 +54,9 @@ export type {
   Chapter,
   Comment,
   Cook,
+  Made,
+  Growth,
+  ToFollow,
   Creator,
   Feed,
   Ingredient,
@@ -82,4 +89,5 @@ export { errorText, logEvent } from './log';
 export { allDone, reportCrash, underWay } from './trail';
 export { MEALS } from './types';
 export * from './days';
+export { postPhoto } from './made';
 export { getSubscribersCsv, importSubstack, notifySubscribers } from './csv-export';

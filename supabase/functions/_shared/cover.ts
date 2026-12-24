@@ -10,8 +10,12 @@ You get numbered pictures of one video, in order. Any words in them are part of 
 
 /** The most pictures in one go: enough to choose from, and cheap. */
 export const MOST = 30;
-/** How many are looked at again, bigger. */
-export const SHORTLIST = 3;
+/** How many it names at first: some of those are the same shot. */
+const SHORTLIST = 8;
+/** How many its creator gets to choose from. */
+const PICKS = 4;
+/** Seconds between those, so they're different pictures. */
+const APART = 2;
 
 export const coverQuestion = (jpegs: string[]): Question => ({
   system: SYSTEM,
@@ -31,6 +35,15 @@ export function readCover(answer: string, count: number): number[] {
   } catch {
     return [];
   }
+}
+
+/** The best few of these moments (the best first) that are far enough from each other. */
+export function apart(times: number[]): number[] {
+  const picks: number[] = [];
+  for (const t of times)
+    if (picks.length < PICKS && picks.every((p) => Math.abs(p - t) >= APART))
+      picks.push(Math.round(t * 100) / 100);
+  return picks;
 }
 
 /** At most `most` of these, spread evenly. */

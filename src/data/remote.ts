@@ -8,21 +8,24 @@ import { errorText, logEvent } from './log';
 import { PUSH_TOKEN, useMe } from './me';
 import { failure, Limited } from './limit';
 import { heldMedia, whenReady } from './ready';
-import type {
-  NewComment,
-  NewRecipe,
-  NewsPage,
-  SavedRecipe,
-  Storyboard,
-  TimingNotes,
+import {
+  eachOnce,
+  type MadePage,
+  type NewComment,
+  type NewRecipe,
+  type NewsPage,
+  type SavedRecipe,
+  type Storyboard,
+  type TimingNotes,
 } from './recipes';
-import { sortCooks } from './recipes';
 import type {
   Chapter,
   Comment,
   Cook,
   Creator,
   Feed,
+  Growth,
+  ToFollow,
   Recipe,
   SearchResults,
   Subscriber,
@@ -75,13 +78,15 @@ type RecipeRow = {
   calendar_count: number;
   cooks_count: number;
   posted_at: string;
+  cover_at: number | null;
+  covers: number[] | null;
   creator: ProfileRow;
   chapters: (Chapter & { position: number })[];
 };
 
 const PROFILE =
   'id,name,bio,price_cents,trial_days,fee_percent,fee_until,email_on_publish,photo_url,subscribers_count,created_at';
-const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,credit,taken_down_reason,duration,likes_count,calendar_count,cooks_count,posted_at,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients,timing)`;
+const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,credit,taken_down_reason,duration,likes_count,calendar_count,cooks_count,posted_at,cover_at,covers,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients,timing)`;
 
 const toCreator = (p: ProfileRow): Creator => ({
   id: p.id,
@@ -130,6 +135,8 @@ function toRecipe(r: RecipeRow): Recipe {
     chapters: [...r.chapters]
       .sort((a, b) => a.position - b.position)
       .map(({ start, text, ingredients, timing }) => ({ start, text, ingredients, timing })),
+    coverAt: r.cover_at ?? undefined,
+    covers: r.covers ?? undefined,
     credit: r.credit ?? undefined,
     takenDown: r.taken_down_reason ?? undefined,
     media: {
@@ -296,8 +303,32 @@ async function reported<R extends Reported>(from: 'open_reports' | 'taken_down')
   const found = must(await db().rpc(from)) as R[];
   const posters = await postersOf(found.flatMap((r) => (r.kind === 'recipe' ? r.id : [])));
   return found.map((r) => ({
-    ...{ ...r, recipeId: r.recipeId ?? undefined, poster: posters[r.id]?.poster },
+    ...{ ...r, recipeId: r.recipeId ?? undefined },
+    poster: r.kind === 'photo' ? madeUri(r.by.id, r.id) : posters[r.id]?.poster,
   }));
+}
+
+/** Creators with something to watch: salt's picks first, then who posted last. Not you. */
+export async function getCreatorsToFollow(): Promise<ToFollow[]> {
+  const list = must(await db().rpc('creators_to_follow')) as { id: string; recipes: number }[];
+  if (!list.length) return [];
+  const ids = list.map((c) => c.id);
+  const rows = must(await db().from('profiles').select(PROFILE).in('id', ids)) as ProfileRow[];
+  const people = new Map(rows.map((p) => [p.id, toCreator(p)]));
+  return list.flatMap(({ id, recipes }) => {
+    const creator = people.get(id);
+    return creator ? { creator, recipes } : [];
+  });
+}
+
+/** Where your subscribers came from since then, and how many cancelled. */
+export async function getGrowth(since: string): Promise<Growth> {
+  const growth = must(await db().rpc('my_growth', { since })) as Growth;
+  const posters = await postersOf(growth.recipes.map((r) => r.id));
+  return {
+    ...growth,
+    recipes: growth.recipes.map((r) => ({ ...r, poster: posters[r.id]?.poster })),
+  };
 }
 
 /** What's reported and not dealt with, newest first. Refused unless you run salt. */
@@ -416,6 +447,10 @@ export async function pickCover(pictures: string[]): Promise<number[]> {
   return data!.best;
 }
 
+/** Salt's picks for the thumbnail of a recipe you've posted, the best first; made now if it has none. */
+export const getCovers = async (recipeId: string) =>
+  (await video<{ covers: number[] }>({ action: 'covers', recipeId })).covers;
+
 /** What a part of the video shows: the words on screen, and what the hands do. */
 export async function lookAt(frames: { time: number; jpeg: string }[]): Promise<Seen[]> {
   const { data, error } = await db().functions.invoke<{ seen: Seen[] }>('look', {
@@ -503,22 +538,85 @@ export async function getCooks(recipeId: string): Promise<Cook[]> {
     await db()
       .from('cooks')
       .select('user_id,photo,cooked_at,user:profiles(name)')
-      .eq('recipe_id', recipeId),
+      .eq('recipe_id', recipeId)
+      .order('cooked_at', { ascending: false })
+      .limit(1000),
   ) as unknown as { user_id: string; photo: boolean; cooked_at: string; user: { name: string } }[];
-  return sortCooks(
+  return eachOnce(
     rows.map((c) => ({ id: c.user_id, name: c.user.name, cookedAt: c.cooked_at, photo: c.photo })),
   );
 }
 
-export async function markCooked(input: { recipeId: string; name: string; photo: boolean }) {
-  must(
+export async function markCooked(input: { recipeId: string; name: string }): Promise<string> {
+  const { id } = must(
     await db()
       .from('cooks')
-      .upsert(
-        { recipe_id: input.recipeId, user_id: await myId(), photo: input.photo },
-        { onConflict: 'recipe_id,user_id', ignoreDuplicates: true },
-      ),
-  );
+      .insert({ recipe_id: input.recipeId, user_id: await myId() })
+      .select('id')
+      .single(),
+  ) as { id: string };
+  return id;
+}
+
+/** Where a photo is; its name is the cook's own id, which nobody can guess. */
+const madeFile = (userId: string, id: string) => `${userId}/${id}.jpg`;
+const madeUri = (userId: string, id: string) =>
+  db().storage.from('made').getPublicUrl(madeFile(userId, id)).data.publicUrl;
+
+/** Puts up the photo of something you cooked (`markCooked`'s id). Trying again is safe. */
+export async function sendPhoto(id: string, uri: string) {
+  const uid = await myId();
+  // Not Expo's own fetch, which is for the network.
+  const body = await (await globalThis.fetch(uri)).arrayBuffer();
+  const up = await db()
+    .storage.from('made')
+    .upload(madeFile(uid, id), body, { contentType: 'image/jpeg' });
+  // There already: last time only what comes after it failed.
+  const there = (up.error as { statusCode?: string } | null)?.statusCode === '409';
+  if (up.error && !there) throw up.error;
+  must(await db().rpc('show_photo', { cook: id }));
+}
+
+/** Takes a photo away: yours, or one on your own recipe. The server deletes its file. */
+export async function removePhoto(id: string) {
+  must(await db().rpc('remove_photo', { cook: id }));
+}
+
+/** What people made with a recipe: your own first, then everyone else's, each newest first. */
+export async function getMade(recipeId: string, from: string | null = null): Promise<MadePage> {
+  const me = (await db().auth.getSession()).data.session?.user.id;
+  const photos = () =>
+    db()
+      .from('cooks')
+      .select('id,cooked_at,user:profiles!inner(id,name,photo_url)')
+      .eq('recipe_id', recipeId)
+      .eq('photo', true)
+      .order('cooked_at', { ascending: false })
+      .order('id', { ascending: false });
+  let others = photos().limit(PAGE);
+  if (me) others = others.neq('user_id', me);
+  if (from) {
+    const [at, id] = from.split('|');
+    others = others.or(`cooked_at.lt."${at}",and(cooked_at.eq."${at}",id.lt.${id})`);
+  }
+  const [mine, theirs] = await Promise.all([
+    me && !from ? photos().eq('user_id', me).limit(50) : { data: [], error: null },
+    others,
+  ]);
+  type Row = {
+    id: string;
+    cooked_at: string;
+    user: { id: string; name: string; photo_url: string | null };
+  };
+  const rest = must(theirs) as unknown as Row[];
+  const last = rest.length === PAGE ? rest.at(-1) : undefined;
+  return {
+    made: [...(must(mine) as unknown as Row[]), ...rest].map(({ id, cooked_at, user }) => ({
+      ...{ id, at: cooked_at, uri: madeUri(user.id, id), mine: user.id === me },
+      who: { id: user.id, name: user.name, photo: user.photo_url ?? undefined },
+    })),
+    next: last ? `${last.cooked_at}|${last.id}` : null,
+  };
 }
 
 export async function getComments(recipeId: string): Promise<Comment[]> {
@@ -599,6 +697,7 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
         intro: input.intro,
         duration: input.media.duration,
         cover_at: input.coverAt ?? null,
+        covers: input.covers ?? null,
       })
       .select('id')
       .single(),
@@ -641,7 +740,7 @@ export async function saveRecipe({ id, title, description, ...input }: SavedReci
     await db().rpc('save_recipe', {
       ...{ recipe: id, title: title.trim(), description: description.trim() },
       ...{ access: input.access, serves: input.serves, intro: input.intro },
-      chapters: input.chapters,
+      ...{ chapters: input.chapters, cover_at: input.coverAt ?? null },
     }),
   );
 }

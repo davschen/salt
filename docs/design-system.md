@@ -164,6 +164,10 @@ option text, not full width. Dividers between rows and sections stay full width.
 **In a sheet with rows (owner, 2026-12-23):** two `strong` ones run edge to edge, under the title and above the buttons at the end. Between the
 rows they're `subtle` and stop at the content's edges, 20 from both sides.
 
+**A sheet that hugs its content is as roomy at the bottom as at the top (owner, 2026-12-24):** 37 from the sheet's edge to the title's letters, and to its
+last button. `Sheet` does the bottom (6 on an iPhone with a home indicator, which keeps 31 free by itself; 20 on one without). Yours to do: `gap-1` (4)
+between the title and its line of text, 16 above the buttons.
+
 **Everywhere else dividers run the full width of their container**, with no inset at either end.
 Pad the content rows, never the divider. Dividers between screen sections cancel
 the screen padding so they run edge to edge of the phone.
@@ -191,9 +195,14 @@ color and their fill's subtle border.
 |---|---|---|---|
 | overlay | Bottom sheets, modals | 0 -8 32 rgba(31,26,23,0.14) | none |
 
-A `float` token for menus, popovers and toasts is added when the first one is designed.
+`--shadow-float` is for menus, bars and toasts: a tight one and a wide one (0 2px 6px at 10%, 0 12px 32px at 20%; in dark, black at 40% and 50%).
+Take it with `useFloatShadow`, not a class.
 
-In dark mode, layers are shown with a lighter surface and a border instead of shadows.
+**What floats at the bottom is one stack (owner, 2026-12-24):** from the tab bar up, the bar (Continue cooking or Subscribe, never both), then the toast,
+12 between all of them. They come up from 24 below on a soft spring as they fade in, and go the same way, whatever ends them. A drag past 24, or a flick,
+takes off what's temporary; the Continue bar isn't.
+
+In dark mode, layers are shown with a lighter surface and a border instead of shadows; what floats keeps its shadow, in black.
 
 ### 6. Control sizing
 Heights are fixed tokens so controls line up across screens.
@@ -336,11 +345,11 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | ask | 2026-12-23, in `src/ui`: iPhone's alert, for "are you sure?" | Delete (recipe, draft, comment, account), sign out, cancel subscription, block, take down, leaving a changed recipe |
 | HoldMenu | 2026-12-23, in `src/ui`: press and hold something for the system's menu (iOS: the router's link menu); a `Menu` card elsewhere | A planned recipe (Move, Remove) |
 | TimerPill, DoneBanner | 2026-12-22, in `src/features/cook`: a running timer (36 high, emptying ring, label, time) and what it opens into at zero. Colours in "Timers" | Cook mode (moves to `src/ui` with its second home) |
-| ContinueBar | 2026-12-22, in `src/features/cook`: 56 high, `surface`, radius lg, float shadow, 12 above the tab bar; icon or timer ring, what's next (label), recipe title (caption), chevron. Takes the timer colours | Home, Calendar, Profile (from the root) |
+| ContinueBar | 2026-12-22, in `src/features/cook`: 56 high, `surface`, radius lg, in the stack (`Floating`); icon or timer ring, what's next (label), recipe title (caption), chevron. Takes the timer colours | Home, Calendar, Profile (from the root) |
 | ChapterBar | 2026-12-12, in `src/ui` | The player, cook mode, the step screen. With `scrub` you drag it: 44 to a finger, thicker while held, the time over the finger; in a looping step that step takes the whole bar meanwhile. No other swipe may take over a drag that starts on it |
 | MediaTile | 2026-12-12, in `src/ui` | Saves, creator page |
 | Checkbox | 2026-12-13, in `src/ui` | New recipe steps (intro), Save to folder drawer |
-| Toast | 2026-12-22, in `src/ui` (`toast()`, `ToastHost` at the root) | Draft saved: a `surface` pill with the float shadow above the tab bar, 4 seconds, one optional action |
+| Toast | 2026-12-22, in `src/ui` (`toast()`, `ToastHost` at the root) | Draft saved: a `surface` pill at the top of the stack, 4 seconds (not counting while held), one optional action, one at a time; drags away down or to a side |
 | ProgressBar | 2026-12-19, in `src/ui`; `strip`: 2 high, square, edge to edge over video | Uploads still running after publish: Home's uploading card, Profile tiles |
 | HeartBurst | 2026-12-19, in `src/ui` | Liking in the player rail and on feed cards: filled hearts in `like` red shoot left and fade (still with Reduce Motion) |
 | Skeleton, SkeletonGrid | 2026-12-19, in `src/ui` | Loading states: Home feed cards, Saves and collection grids, creator page (breathes; still with Reduce Motion) |

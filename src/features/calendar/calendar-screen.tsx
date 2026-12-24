@@ -25,7 +25,6 @@ import {
   today,
   useMe,
   weekday,
-  weekdayName,
   weekStart,
 } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
@@ -442,25 +441,21 @@ function DayColumn({
   );
 }
 
-/** Work for a later day's recipe: "Mix dough", 8:10 PM, "for Saturday’s pizza". Opens cook mode. */
-function PrepCard({ entry, name, at }: Prep) {
+/** A later day's recipe, to start on this one: "Start Peking duck by 10:15 PM". Opens cook mode. */
+function PrepCard({ entry, at }: Prep) {
   const { recipe } = entry;
-  const line = `For ${weekdayName(entry.day!)}’s ${recipe.title}`;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${name}, ${clock(at)}. ${line}`}
+      accessibilityLabel={`Start ${recipe.title} by ${clock(at)}`}
       onPress={() => router.push(`/cook/${recipe.id}`)}
       style={{ height: PREP_HEIGHT }}
       className="justify-center gap-0.5 rounded-md border border-surface-subtle bg-surface px-2">
-      <Text variant="label" numberOfLines={1}>
-        {name}
+      <Text variant="label" numberOfLines={3}>
+        {`Start ${recipe.title}`}
       </Text>
       <Text variant="caption" className="tabular-nums">
-        {clock(at)}
-      </Text>
-      <Text variant="caption" tone="muted" numberOfLines={2}>
-        {line}
+        {`by ${clock(at)}`}
       </Text>
     </Pressable>
   );

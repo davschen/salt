@@ -28,7 +28,7 @@ export type CookTimer = {
   heard?: true;
 };
 
-/** Something to be reminded of: work whose time comes with no timer running for it. */
+/** Something to be reminded of: starting, in time. */
 export type Reminder = { step: number; at: number; title: string; body: string };
 
 export type Cooking = {
@@ -41,9 +41,7 @@ export type Cooking = {
   timers: CookTimer[];
   /** When you want it ready (ms since 1970). */
   readyAt: number | null;
-  /** Starts you moved by hand in the schedule (`momentId` → ms). */
-  pins?: Record<string, number>;
-  /** You agreed on a schedule: what's next in it, for the phone to remind you of. */
+  /** You agreed on a schedule: when to start, for the phone to remind you of. */
   reminders?: Reminder[];
   /** Where the recipe's chapters started when these steps were counted (`keptPlace`). */
   starts?: number[];
@@ -116,8 +114,6 @@ export function keptPlace(cook: Cooking, recipe: Pick<Recipe, 'chapters' | 'intr
       .sort((a, b) => b.endsAt - a.endsAt)
       .filter((t, i, all) => all.findIndex((o) => o.step === t.step) === i),
     reminders: cook.reminders?.map((r) => ({ ...r, step: at(r.step) })),
-    // Moved by hand for steps as they were.
-    pins: undefined,
   };
 }
 

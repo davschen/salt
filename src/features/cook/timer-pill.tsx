@@ -181,6 +181,7 @@ export function TimerPill({
 export function DoneBanner({
   timer,
   chapters,
+  first,
   stepName,
   onGo,
   onMinute,
@@ -188,6 +189,8 @@ export function DoneBanner({
 }: {
   timer: CookTimer;
   chapters: Chapter[];
+  /** The first real step's position. */
+  first: number;
   /** "step 2". */
   stepName: string;
   onGo: () => void;
@@ -210,13 +213,13 @@ export function DoneBanner({
         ],
       }}>
       <Pressable
-        accessibilityLabel={`${doneLine(timer, chapters)}. Stop the alarm`}
+        accessibilityLabel={`${doneLine(timer, chapters, first)}. Stop the alarm`}
         accessibilityRole="button"
         onPress={onHeard}
         className="gap-3 rounded-lg p-3.5"
         style={{ backgroundColor: fill }}>
         <Text variant="subheading" style={{ color: ink }}>
-          {doneLine(timer, chapters)}
+          {doneLine(timer, chapters, first)}
         </Text>
         <View className="flex-row gap-2">
           <Button size="sm" label={`Go to ${stepName}`} onPress={onGo} />

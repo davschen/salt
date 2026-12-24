@@ -7,6 +7,7 @@ import { ME, useMe } from '@/data';
 import { SAMPLE_COMMENTS, SAMPLE_RECIPES } from '@/data/sample';
 import { source } from '@/data/source';
 import { useSafetyFlow } from '@/lib/safety-flow';
+import { SafetyFlow } from '@/lib/safety-sheet';
 import { ToastHost } from '@/ui';
 
 import { CreatorScreen } from '../creator';
@@ -14,7 +15,7 @@ import { ProfileScreen } from '../profile';
 import { RecipeFeed } from '../recipe';
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
-import { BlockedScreen, ReportsScreen, SafetyFlow } from './index';
+import { BlockedScreen, ReportsScreen } from './index';
 
 const reanimated = require('react-native-reanimated') as { useReducedMotion: () => boolean };
 reanimated.useReducedMotion = () => true;

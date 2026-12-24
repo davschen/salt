@@ -68,6 +68,9 @@ const chapter = (
 const cookCount = (id: string) => SAMPLE_RECIPES.find((r) => r.id === id)?.cookCount ?? -1;
 const cooks = (id: string) => SAMPLE_COOKS[id] ?? [];
 
+/** The page after cooking, with photos of others or without. */
+const FINISHED = /How did yours\sturn out|Be the first to\sshow yours/;
+
 async function renderCook(id: string) {
   await renderRoutes({ index: () => null, 'cook/[id]': CookScreen }, `/cook/${id}`);
   await startSteps();
@@ -160,9 +163,8 @@ describe('Cook', () => {
     expect(screen.queryByRole('button', { name: 'Next step' })).toBeNull();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
-    expect(screen.getByText('Nice.')).toBeOnTheScreen();
-    expect(screen.getByText(/Add a photo of what you made/)).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Add a photo' })).toBeOnTheScreen();
+    expect(screen.getByText(FINISHED)).toBeOnTheScreen();
+    expect(screen.getAllByRole('button', { name: 'Add your photo' })).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Skip' })).toBeOnTheScreen();
   });
 
@@ -186,7 +188,7 @@ describe('Cook', () => {
     expect(screen.getByRole('button', { name: 'Mute' })).toBeOnTheScreen();
   });
 
-  it('records a cook once per person and goes back when you skip', async () => {
+  it('records every cook, counts each person once, and goes back when you skip', async () => {
     await renderRoutes({ index: () => null, 'cook/[id]': CookScreen });
     await testRouter.push('/cook/r-gnocchi');
     await startSteps();
@@ -204,7 +206,7 @@ describe('Cook', () => {
     expect(screen).toHavePathname('/');
     await settle();
     expect(cookCount('r-gnocchi')).toBe(2);
-    expect(cooks('r-gnocchi').filter((c) => c.name === 'You')).toHaveLength(1);
+    expect(cooks('r-gnocchi').filter((c) => c.name === 'You')).toHaveLength(2);
   });
 
   it('cooks a paid recipe even without a subscription', async () => {
@@ -239,9 +241,9 @@ describe('Cook accessibility', () => {
   it('labels every pressable on the finish view', async () => {
     await renderCook('r-gnocchi');
     await cookToFinish(5, 'Done');
-    await screen.findByText('Nice.');
+    await screen.findByText(FINISHED);
     expectAccessiblePressables();
-    expect(screen.getByRole('button', { name: 'Add a photo' })).toBeOnTheScreen();
+    expect(screen.getAllByRole('button', { name: 'Add your photo' })).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Skip' })).toBeOnTheScreen();
   });
 });
@@ -264,7 +266,7 @@ describe('Cook edge cases', () => {
     expect(screen.queryByRole('button', { name: 'Next step' })).toBeNull();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
-    expect(screen.getByText('Nice.')).toBeOnTheScreen();
+    expect(screen.getByText(FINISHED)).toBeOnTheScreen();
   });
 
   it('shows long step text and long ingredient names', async () => {
@@ -428,7 +430,7 @@ describe('Overview', () => {
     expect(screen).toHavePathname('/');
   });
 
-  it('ends the cook only on Add a photo or Skip: Done can go back to the steps', async () => {
+  it('ends the cook only on Post or Skip: Done can go back to the steps', async () => {
     await renderRoutes({ index: () => null, 'cook/[id]': CookScreen });
     await testRouter.push('/cook/r-gnocchi');
     await startSteps();

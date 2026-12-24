@@ -13,13 +13,35 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **A timer's word is what goes on while it runs** (`PROMPT` in `_shared/timing.ts`). The owner, on "Rise, then wait 30 min": "Rise then wait makes no sense." Our question asks for "what you do each time" and gives "Rest" as an
-  example, so one word stands for two things. The buttons will say "Rise 30 min" and "Fold every 45 min, 4 times" (frontend has that). So for `verb`:
-  - A step done **once**: what the food does until the timer rings (Rise, Rest, Chill, Soak, Marinate, Dry, Cool, Bake, Roast, Simmer, Boil). "Ball it 3 hours before baking" is Rest, not Ball; "cover and let rise" is Rise,
-    not Cover; "brush with egg and bake" is Bake.
-  - A step done **several times**: what you do again when it rings (Fold, Flip, Baste).
-  - It has to read well with a time after it: "Rise 30 min". Check that on the recipes we have, and give the owner's own the new word where they didn't change the timer themselves (their pizza's "Ball" 3 h).
-  - The schedule adds up resting and cooking by this word (frontend's next task), so keep to a short list where one fits.
+Nothing right now.
+
+## Now: a schedule that leaves you room (the words and the sums)
+
+Agreed with the owner, 2026-12-24. The look: `prototypes/schedule` (duck, dough, bread). Frontend builds the screen on what you make here, so this comes first: all of it pure functions in `src/lib`, with tests. Their words: "before [the
+overnight rest], you could start at any time you want. I think giving a time suggestion is too prescriptive"; "the time should be set to a default that makes sense (after work and a quick din for most ppl, let's say start prepping at 7:30
+if there's leeway)"; "knowing the steps doesn't do anything for me"; "3:55 to 4:00pm is too prescriptive too".
+
+1. **Parts.** A rest that can stretch cuts the plan in two: a night, or a wait of 6 hours or more. What's before it moves as one, its short rests and all; what's after it stays tied to the ready time. Shorter rests never stretch (a dough
+   would rise too long). How far it goes: the recipe's own range, else a fifth either way (20 h: 16 to 24). Two such rests make two parts that move.
+2. **When a part that moves starts:** 7:30 PM the evening before, or as near to it as the rest allows; done by 10:30 PM, never before 7 AM. Already past it today: now. The cook remembers a time you choose, one for each part; a new ready
+   time keeps it while it still fits. The reminder to start goes by it.
+3. **What a stretch is called:** "Mix and knead for 20 min". The two verbs that take the most time (hands and heat, guesses too), in the video's order, each once; one is fine. "about" when it's partly guessed. Something done again and
+   again: "Fold on and off for 2 h 35 min" (nobody folds for two and a half hours). No verb at all: "Steps 1 to 5 for 20 min", the only place step numbers still show.
+4. **The verb has to be something you do.** `verb` says what goes on while a timer runs, so "ball it, 3 hours before baking" is Rest, and its stretch would have no name. Have the reader (`_shared/timing.ts`) also give what you do, one plain
+   verb that makes sense on its own ("Shape", "Rub", "Roast"), for every step, and read the owner's four posted recipes again. This is the timers' question, not the splitter's rules, and it runs after the split, so nobody waits for it.
+5. **Starts are said to the quarter hour**, always the earlier one (cook mode's own timers stay exact). A rest of 6 hours or more: whole hours, "about 19 h". Shorter: as it is.
+6. **Days:** the screen puts each day's stretches under a header ("Today", "Fri, 12/25"), so a start is only a time. Say which rests go into another day: they stand between the days.
+7. **A bug on the way:** a rest of 3 h shows as 2 h 55, because a stretch is made at least 5 minutes long (`stretchesOf`) and takes that from the rest.
+
+Try the words on every long recipe there is, the sample ones too, and show the owner the list in `docs/handoff.md` if any reads oddly.
+
+## Next: what's left of the creator tools
+
+The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order (sharing a clip is dropped: the owner, 2026-12-24; look again once salt has a website to link to):
+
+1. **Patreon, waits for the owner** (a Patreon developer account): "Already a member on Patreon? Connect Patreon" gives a creator's paying Patreon members their recipes here, as the Substack list does now (`linked_memberships` has room for
+   it). Prepare nothing yet.
+2. Only when creators ask: recommendations between creators, gifts, and web pages that search engines find.
 
 ## 4. Learn from the owner's edits
 

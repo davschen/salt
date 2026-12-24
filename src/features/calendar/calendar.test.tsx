@@ -258,15 +258,17 @@ describe('a 72-hour pizza', () => {
   const at = (day: number, h: number) => new Date(2026, 11, day, h).getTime();
   const planned = (e: ReturnType<typeof entry>): Planned => {
     const p = { ...e, recipe: recipe('r-pizza'), locked: false, subscriber: false };
-    return { ...p, plan: planOf(p, undefined) };
+    return { ...p, plan: planOf(p) };
   };
   afterEach(() => jest.useRealTimers());
 
-  it('for Saturday puts mixing and flour on Wednesday', () => {
+  it('for Saturday starts on Wednesday, flour too', () => {
     jest.useFakeTimers({ now: at(22, 12) });
     const list = [planned(entry('e1', 'r-pizza', SAT))];
-    expect(prepOn(list, '2026-12-23').map((p) => p.name)).toEqual(['Mix dough', 'Ball dough']);
-    expect(new Date(prepOn(list, '2026-12-23')[0].at)).toEqual(new Date(2026, 11, 23, 20, 10));
+    // Once for the recipe, when to start; 8:10 PM is the quarter before.
+    expect(prepOn(list, '2026-12-23').map((p) => new Date(p.at))).toEqual([
+      new Date(2026, 11, 23, 20, 0),
+    ]);
     expect(prepOn(list, SAT)).toEqual([]);
     const names = (from: string, days: number) => groceries(list, from, days).map((i) => i.name);
     expect(names('2026-12-22', 1)).toEqual([]);
@@ -277,7 +279,7 @@ describe('a 72-hour pizza', () => {
   it('keeps its days once it’s under way', () => {
     jest.useFakeTimers({ now: at(25, 12) });
     const list = [planned(entry('e1', 'r-pizza', SAT))];
-    expect(prepOn(list, '2026-12-23')).toHaveLength(2);
+    expect(prepOn(list, '2026-12-23')).toHaveLength(1);
   });
 
   it('can’t be planned for Friday or Saturday on Thursday evening, and offers Sunday', async () => {
@@ -295,10 +297,10 @@ describe('a 72-hour pizza', () => {
     expect(useMe.getState().calendar[0].day).toBeNull();
     expect(
       screen.getByText(
-        'It can’t be ready for dinner on Sat, Dec 26. The earliest is Sun 10:50 AM.',
+        'It can’t be ready for dinner on Sat, 12/26. The earliest is Sun, 12/27, 10:50 AM.',
       ),
     ).toBeOnTheScreen();
-    await fireEvent.press(day('Use Sun 10:50 AM'));
+    await fireEvent.press(day('Use Sun, 12/27, 10:50 AM'));
     expect(useMe.getState().calendar[0]).toMatchObject({
       ...{ day: '2026-12-27', meal: 'lunch' },
       readyAt: new Date(2026, 11, 27, 10, 50).toISOString(),

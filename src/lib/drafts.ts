@@ -42,6 +42,10 @@ export type SavedDraft = {
   looked?: Seen[];
   /** The moment of the video it's shown by. */
   coverAt?: number;
+  /** Salt's picks for that, and whether you chose it yourself. */
+  coverPicks?: number[];
+  coverChosen?: boolean;
+  coverMine?: boolean;
   title: string;
   description: string;
   serves: number;

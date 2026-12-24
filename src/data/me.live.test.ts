@@ -196,7 +196,9 @@ describe('subscribe', () => {
       ],
     };
 
-    const pending = expect(useMe.getState().subscribe('c1', 'month')).resolves.toBeUndefined();
+    const pending = expect(
+      useMe.getState().subscribe('c1', 'month', 'r1'),
+    ).resolves.toBeUndefined();
     await jest.advanceTimersByTimeAsync(1500);
     await pending;
 
@@ -206,7 +208,7 @@ describe('subscribe', () => {
       'subscribe',
       {
         method: 'POST',
-        body: { creatorId: 'c1', plan: 'month', returnUrl: 'exp://test/--/back' },
+        body: { creatorId: 'c1', plan: 'month', returnUrl: 'exp://test/--/back', recipeId: 'r1' },
       },
     ]);
     expect(useMe.getState().subscriptions).toContain('c1');

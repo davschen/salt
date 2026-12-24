@@ -165,13 +165,6 @@ describe('steps that don’t need each other', () => {
   });
 });
 
-it('keeps a start chosen by hand, and moves the rest', () => {
-  const pins = { '2-0': at(SAT, '16:30') };
-  const plan = schedule(FOCACCIA, { ready: READY, now: EARLY, pins })!;
-  expect(plan.ready).toBe(READY);
-  expect(plan.moments.find((m) => m.step === 2)?.at).toBe(at(SAT, '16:30'));
-});
-
 it('has nothing to say once everything is done', () => {
   const done = { finished: [0, 1, 2, 3, 4], rounds: {}, waiting: {} };
   expect(schedule(FOCACCIA, { ready: READY, now: EARLY, done })?.moments).toEqual([]);

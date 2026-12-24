@@ -30,7 +30,11 @@ export function Sheet({ open, onClose, label, size = 'fit', children }: SheetPro
   // With the keyboard up there's no home indicator to clear: the last button sits 16 above it. iOS
   // counts the keyboard from 16 higher than it draws it (the owner's phone, 2026-12-23).
   const typing = useKeyboardUp();
-  const bottom = typing ? (Platform.OS === 'ios' ? 32 : 16) : insets.bottom + 16;
+  const ios = Platform.OS === 'ios';
+  // As far from the last button to the sheet's edge as from its top to the title's letters: 37. An
+  // iPhone with a home indicator already keeps 31 free below what we draw.
+  const rest = ios ? (insets.bottom ? 6 : 20) : insets.bottom + 16;
+  const bottom = typing ? (ios ? 32 : 16) : rest;
   const surface = useCSSVariable('--color-surface') as string | undefined;
   const tall = size === 'tall';
 
@@ -43,7 +47,7 @@ export function Sheet({ open, onClose, label, size = 'fit', children }: SheetPro
       showDragIndicator={false}
       snapPoints={tall ? ['half', 'full'] : undefined}>
       {tall ? (
-        <TallSheetBody label={label} bottom={insets.bottom + 24}>
+        <TallSheetBody label={label} bottom={ios ? rest : insets.bottom + 24}>
           {children}
         </TallSheetBody>
       ) : (

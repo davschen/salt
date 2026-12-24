@@ -76,8 +76,10 @@ export function PasteLater() {
         onClose={() => setFound(null)}
         label="Use your written steps too?">
         <View className="gap-3 px-5 pt-1">
-          <Text variant="subheading">Use your written steps too?</Text>
-          <Text tone="muted">Your amounts go in either way.</Text>
+          <View className="gap-1">
+            <Text variant="subheading">Use your written steps too?</Text>
+            <Text tone="muted">Your amounts go in either way.</Text>
+          </View>
           <View className="gap-2.5 pt-1">
             <Button
               size="lg"

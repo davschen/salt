@@ -14,5 +14,5 @@ test('create: a step’s timer asks only for what its button says', async ({ pag
   await page.getByRole('button', { name: /^Step 2 timer/ }).click();
   await expect(page.getByRole('button', { name: 'Remove timer' })).toBeVisible();
   await page.waitForTimeout(600);
-  await check(page, info, 'timer-sheet', errors, { background: false });
+  await check(page, info, 'timer-edit', errors, { background: false });
 });

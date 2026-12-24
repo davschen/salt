@@ -26,7 +26,7 @@ import {
  * cancelled subscription runs to the end of what's paid and says when.
  */
 export function SubscribeScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, recipe } = useLocalSearchParams<{ id: string; recipe?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { data: creator } = useCreator(id);
@@ -81,12 +81,15 @@ export function SubscribeScreen() {
         {recipes.slice(0, SPOTS.length).map((r, i) => (
           <Floating key={r.id} recipe={r} spot={SPOTS[i]} index={i} />
         ))}
-        {/* Photo, name and line share one gap (12). */}
-        <View className="items-center gap-3 px-10">
-          <Avatar name={creator.name} photo={creator.photo} size="lg" />
-          <Text variant="title" className="self-stretch text-center">
-            {creator.name}
-          </Text>
+        {/* On an iPhone 20 from the photo to the capitals and 20 from them to the line below (measured on the
+            owner's): iOS sets the capitals high in their line. The web shows it uneven. */}
+        <View className="items-center px-10">
+          <Avatar name={creator.name} photo={creator.photo} size="xl" />
+          <View className="self-stretch pt-5.75 pb-0.25">
+            <Text variant="title" className="text-center">
+              {creator.name}
+            </Text>
+          </View>
           <Text tone="muted" className="self-stretch text-center">
             {ends
               ? `Your subscription ends ${endDate}. Everything stays open until then.`
@@ -151,7 +154,7 @@ export function SubscribeScreen() {
               size="lg"
               label={trial ? 'Start free trial' : 'Subscribe'}
               loading={busy}
-              onPress={done(() => me.subscribe(id, plan))}
+              onPress={done(() => me.subscribe(id, plan, recipe))}
             />
             {error ? (
               <Text variant="label" tone="muted" className="text-center">

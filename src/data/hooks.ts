@@ -11,10 +11,12 @@ import {
   type InfiniteData,
   type QueryClient,
 } from '@tanstack/react-query';
+import { useState } from 'react';
 
 import { queryClient } from './cache';
 import { useMe } from './me';
 import type { TimingNotes } from './recipes';
+import { usePendingPhotos } from './made';
 import { source } from './source';
 import type { Page, Recipe } from './types';
 
@@ -89,6 +91,30 @@ export function usePrefetchCreator() {
 export const useSubscribers = (enabled = true) =>
   useQuery({ queryKey: ['subscribers'], queryFn: () => source.getSubscribers(), enabled });
 
+/**
+ * Who to follow, for Search before you type. Without those you followed already; someone you follow
+ * from this list stays in it until you come back, so a tap doesn't make them vanish.
+ */
+export function useCreatorsToFollow() {
+  const [already] = useState(() => useMe.getState().following);
+  return useQuery({
+    queryKey: ['toFollow'],
+    queryFn: () => source.getCreatorsToFollow(),
+    select: (list) => list.filter((c) => !already.includes(c.creator.id)),
+  });
+}
+
+/** This month's new subscribers of yours: the recipes that brought them, and how many cancelled. */
+export function useGrowth(enabled = true) {
+  const now = new Date();
+  const since = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+  return useQuery({
+    queryKey: ['growth', since],
+    queryFn: () => source.getGrowth(since),
+    enabled,
+  });
+}
+
 export const useCreator = (id: string) =>
   useQuery({
     queryKey: ['creator', id],
@@ -126,6 +152,21 @@ export const useCooks = (recipeId: string | null) =>
     enabled: recipeId !== null,
   });
 
+/** What people made with a recipe: yours first, also one still on its way up (`postCook`). */
+export function useMade(recipeId: string) {
+  const sending = usePendingPhotos((s) => s.photos);
+  const query = useInfiniteQuery({
+    ...{ queryKey: ['made', recipeId], ...{ initialPageParam: null as string | null } },
+    queryFn: ({ pageParam }) => source.getMade(recipeId, pageParam),
+    getNextPageParam: (last) => last.next,
+    enabled: Boolean(recipeId),
+  });
+  const mine = sending.filter((p) => p.recipeId === recipeId).map((p) => p.made);
+  const made = query.data?.pages.flatMap((p) => p.made) ?? [];
+  const data = [...mine, ...made.filter((m) => !mine.some((p) => p.id === m.id))];
+  return { ...query, data };
+}
+
 export const useComments = (recipeId: string) =>
   useQuery({
     queryKey: ['comments', recipeId],
@@ -141,7 +182,8 @@ function useWrite<T, R>(fn: (input: T) => Promise<R>) {
 
 export const useAddComment = () => useWrite(source.addComment);
 export const useDeleteComment = () => useWrite(source.deleteComment);
-export const useMarkCooked = () => useWrite(source.markCooked);
+/** Takes a photo of what someone made away: yours, or one on your own recipe. */
+export const useRemovePhoto = () => useWrite(source.removePhoto);
 /** Saves everything about a posted recipe of yours; see remote.ts. */
 export const useSaveRecipe = () => useWrite(source.saveRecipe);
 export const useSendReport = () => useMutation({ mutationFn: source.sendReport });
@@ -231,5 +273,6 @@ export const lookAt = (frames: { time: number; jpeg: string }[]) => source.lookA
 export const hearSound = (sound: Uint8Array<ArrayBuffer>) => source.hearSound(sound);
 /** Each step's timing, from its words, your recipe, what's said and seen; nulls when nobody says. */
 export const pickCover = (pictures: string[]) => source.pickCover(pictures);
+export const getCovers = (recipeId: string) => source.getCovers(recipeId);
 export const readTiming = (title: string, texts: string[], notes: TimingNotes) =>
   source.readTiming(title, texts, notes);

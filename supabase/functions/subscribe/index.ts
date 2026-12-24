@@ -1,5 +1,5 @@
 // Subscribing, done on the server so the app can't grant itself access.
-// POST { creatorId, plan: 'month' | 'year', returnUrl } → { url } of Stripe Checkout to open
+// POST { creatorId, plan: 'month' | 'year', returnUrl, recipeId? (the one they came from) } → { url } of Stripe Checkout to open
 //   (with the creator's free trial for fans who haven't subscribed to them before),
 //   or, while STRIPE_SECRET_KEY isn't set, grants a free sample subscription → { subscribed }.
 // DELETE { creatorId } → cancels: at the end of the paid period with Stripe, at once for samples.
@@ -21,10 +21,13 @@ export default {
     if (req.method !== 'POST' && req.method !== 'DELETE')
       return json({ error: 'Method not allowed' }, 405);
     const fan = ctx.userClaims?.id;
-    const { creatorId, plan, returnUrl } = await req.json().catch(() => ({}));
+    const { creatorId, plan, returnUrl, recipeId } = await req.json().catch(() => ({}));
     if (!fan || typeof creatorId !== 'string') return json({ error: 'creatorId is required' }, 400);
     if (creatorId === fan) return json({ error: "You can't subscribe to yourself" }, 400);
     const db = ctx.supabaseAdmin;
+    // The database checks it's this creator's.
+    const from =
+      typeof recipeId === 'string' && /^[0-9a-f-]{36}$/i.test(recipeId) ? recipeId : null;
 
     const { data: current } = await db
       .from('subscriptions')
@@ -72,7 +75,7 @@ export default {
     if (!stripe) {
       const { error } = await db
         .from('subscriptions')
-        .insert({ fan_id: fan, creator_id: creatorId, plan, sample: true });
+        .insert({ fan_id: fan, creator_id: creatorId, plan, sample: true, from_recipe: from });
       if (error) return json({ error: error.message }, 500);
       await db
         .from('past_subscriptions')
@@ -94,7 +97,7 @@ export default {
     // sandbox, salt keeps the test payment.
     if (!prices.account && !creator.demo)
       return json({ error: "This creator can't take payments yet" }, 400);
-    const meta = { fan_id: fan, creator_id: creatorId };
+    const meta = { fan_id: fan, creator_id: creatorId, ...(from && { recipe_id: from }) };
     // One free trial per fan and creator: anyone who has subscribed before pays from day one.
     const { count: before } = await db
       .from('past_subscriptions')

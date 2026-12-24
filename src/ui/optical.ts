@@ -26,6 +26,9 @@ export function serifInset(fontSize: number): number {
  * smaller than its font size (display 68/62, title 44/42, wordmark 32/30) clips the tops of
  * Instrument Serif's capitals. Padding the top gives the glyphs room inside the Text box, and
  * an equal negative margin keeps the layout exactly where the tight line height puts it.
+ *
+ * This padding wins from a class: `pt-6` on a display or title `Text` does nothing. Put it on a `View`
+ * round it.
  */
 export function serifStyle(fontSize: number) {
   const room = Math.ceil(fontSize * 0.25);

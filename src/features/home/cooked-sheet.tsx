@@ -1,8 +1,8 @@
 import { View } from 'react-native';
 
-import { useCooks, type Recipe } from '@/data';
+import { useCooks, useMade, type Made, type Recipe } from '@/data';
 import { timeAgo } from '@/lib/time';
-import { Avatar, Divider, Placeholder, Sheet, Text } from '@/ui';
+import { Avatar, Divider, Sheet, Text, Thumb } from '@/ui';
 
 /**
  * Who cooked it: everyone who finished the recipe in cook mode, with when; people who posted a
@@ -10,10 +10,11 @@ import { Avatar, Divider, Placeholder, Sheet, Text } from '@/ui';
  */
 export function CookedSheet({ recipe, onClose }: { recipe: Recipe | null; onClose: () => void }) {
   const { data: cooks = [], isLoading } = useCooks(recipe?.id ?? null);
+  const { data: made } = useMade(recipe?.id ?? '');
   const count = recipe?.cookCount ?? 0;
   return (
     <Sheet open={recipe !== null} onClose={onClose} label="Who cooked it" size="tall">
-      <View className="gap-1.5 px-5 pb-3">
+      <View className="gap-1 px-5 pb-3">
         <Text variant="subheading">{count ? `${count} cooked it` : 'No one yet'}</Text>
         <Text variant="caption" tone="subtle">
           {recipe?.title}. Photos first.
@@ -38,16 +39,15 @@ export function CookedSheet({ recipe, onClose }: { recipe: Recipe | null; onClos
               </View>
               {c.photo ? (
                 <View className="h-16 w-13 overflow-hidden rounded-sm">
-                  <Placeholder iconSize={20} />
+                  <Thumb {...photoOf(made.find((m) => m.who.id === c.id))} iconSize={20} />
                 </View>
               ) : null}
             </View>
           </View>
         ))
       )}
-      <Text variant="caption" tone="subtle" className="px-5 pt-2">
-        Sample people.
-      </Text>
     </Sheet>
   );
 }
+
+const photoOf = (made?: Made) => ({ poster: made?.uri, cacheKey: made && `made-${made.id}` });
