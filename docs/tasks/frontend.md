@@ -33,6 +33,13 @@ commit, then take the line out.
   from backend.)
 
 Nothing right now.
+- **One rule for sound and full screen on video** (owner, 2026-12-24: "mute rules look good to me. gotta apply same to expand button in cook mode too"). The rules are in `docs/design-system.md` section 10; apply them everywhere:
+  - `IconButton variant="glass"` becomes the dark one (`glass-dark`, `on-glass-dark`, icon 16), so Home and the draft tile change by themselves. It's for every button on media now, so take the light one out if nothing else uses it.
+  - Hand-drawn circles use it too: `lib/recipe-hero.tsx`, `create/new-video.tsx`, the little one on the parked video in `cook/steps.tsx` (28 now, 30 then). 40% `scrim` is too light over a white plate (2.3:1, `glass-dark` is 4.7:1).
+  - Cook mode: sound and Full screen on the video, and sound and Leave full screen on the full screen, are ours and no longer Apple's (`steps.tsx`, `full-screen.tsx`). Lucide icons: `Maximize2`, `Minimize2`. Close at the top stays Apple's. The time
+    at the bottom left gets the same fill and height, on one line with them.
+  - Memory: one small store in `src/lib` with `browsing` (silent again when the app is closed: Home, the overview's intro, a new recipe) and `cooking` (kept on the phone). They replace the five `useState`s.
+  - Pictures of all six places side by side, light and dark, before you push.
 
 ## Now: the Continue bar opens into cook mode
 

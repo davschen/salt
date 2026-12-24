@@ -262,7 +262,22 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 - Optional fields carry no marker.
 
 ### 10. Controls on top of video
-- Buttons on video use the small (36px) size. No gradient behind the top bar: the buttons carry
+The owner's rules for sound and full screen, 2026-12-24:
+- **One look:** a small dark circle, 30 across with a 44 tap area: `glass-dark` with its border, a 16 icon in `on-glass-dark`
+  (`IconButton variant="glass"`). Never Apple's glass for these two, and never light glass. A time on the video has the same fill.
+- **One place:** bottom right, 12 from the edges, or 12 above the progress bar where there is one. Full screen takes the corner,
+  sound sits 8 to its left.
+- **The icon says how it is now:** a crossed-out speaker is silent. The screen reader's label says what a tap does.
+- **What plays by itself while you browse starts silent** (Home, the overview's intro, a new recipe). What you opened to watch
+  starts with sound (a recipe, a step you're editing, cook mode).
+- **A button only where it's needed:** whatever starts silent, and cook mode. The full-screen recipe feed has none: a tap pauses,
+  and the phone's own buttons do the volume.
+- **A tap on the video itself** turns the sound on only where a tap does nothing else (the overview's intro).
+- **It remembers:** while browsing there's one setting for all of it, silent again when the app is closed. Cook mode has its own,
+  kept for next time.
+
+Everything else:
+- No gradient behind the top bar: the buttons carry
   a faint, wide shadow instead (0 4px 24px, espresso at 40%). This is the one place a shadow
   isn't a layer, because video gives no reliable contrast.
 
@@ -312,8 +327,8 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
   `on-glass-dark` text: cream (#F4ECE0).
 - Only on media. On solid backgrounds use the normal fills.
 - `glass-dark` is ink at 66% (raised from 48% on 2026-12-12: the lowest value that keeps the Free badge at 4.5:1 over white).
-- Every badge is glass: Paid and Pick light, Free dark. Icon buttons on media (volume) are light
-  glass with the same `glass-subtle` border.
+- Every badge is glass: Paid and Pick light, Free dark. Icon buttons on media (sound, full screen) are
+  dark glass (section 10), since 2026-12-24.
 
 ## Components: the rule of two
 - **No component is added up front.** Components join the design system only when needed.
@@ -431,7 +446,7 @@ Ask what it does, not where it is: it's the same on a page, in a sheet and on vi
 | "Are you sure?" | iPhone's alert, by the rule below |
 | The main thing to do, and the one beside it | salt's: `Button`, a pill, in iPhone's sheets too |
 | Choosing between views (Week / Month) | salt's: `Segmented` |
-| Acting on the content: like, comment, save, sound, play, + and −, ✓, ✕ in a field | salt's: `IconButton`, `RailAction` |
+| Acting on the content: like, comment, save, sound, full screen, play, + and −, ✓, ✕ in a field | salt's: `IconButton`, `RailAction` |
 | Cards, rows, tiles, badges, fields, progress, loading | salt's |
 | Telling you something happened, or didn't work | salt's: `toast` |
 
