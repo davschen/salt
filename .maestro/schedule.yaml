@@ -1,0 +1,27 @@
+appId: host.exp.Exponent
+---
+- runFlow:
+    when: { visible: "Open in.*" }
+    commands:
+      - tapOn: { point: "68%,54%" }
+- extendedWaitUntil: { visible: "Set schedule", timeout: 90000 }
+- tapOn: "Set schedule"
+- extendedWaitUntil: { visible: "Time, .*", timeout: 15000 }
+- takeScreenshot: s1-title
+- tapOn: "Day, .*"
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: s2-day
+- tapOn: { point: "92%, 24%" }
+- tapOn: "Time, .*"
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: s3-time
+- swipe: { start: "14%, 45%", end: "14%, 39%", duration: 400 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: s4-hour-turned
+- swipe: { start: "50%, 45%", end: "50%, 53%", duration: 400 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: s5-am-rolled-back
+- tapOn: { point: "92%, 24%" }
+- tapOn: "Edit start time"
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: s6-start
