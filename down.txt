@@ -1,0 +1,4 @@
+Running on iPhone 17 Pro - iOS 26.2 - 364BE462-64FB-4DF8-8207-68405537E436
+ > Flow down
+Swipe from (45%, 25%) to (45%, 65%) in 250 ms... COMPLETED
+Take screenshot 4-pulled-down-on-the-first... COMPLETED
