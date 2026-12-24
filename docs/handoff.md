@@ -94,6 +94,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-24 (Claude, frontend): The calendar's cards have 10 under their words instead of 6 (`Room` in `card-words.tsx`).
 - 2026-12-24 (Claude, frontend): **On Home a like sends its hearts up**, over the picture (`HeartBurst way="up"`): 70 to 170 high, still rising as they fade, never past the screen's edge. The player keeps its own, to the left.
 - 2026-12-24 (Claude, frontend): **The page after cooking** has a camera with a plus (`CameraPlusGlyph`), solid borders, and a plain Skip: `Button variant="tertiary"`, only its words. Also for "Not now" after following, and Skip in a new recipe (`lg` there, as tall as the buttons that take its place).
 - 2026-12-24 (Claude, frontend): **"Next step" is "Finish step 5"**, and "Finish cooking" at the end (`nextLabel` in `steps.tsx`): it marks the step done, the arrows look around. On a step that's done already it says where it goes. **The calendar's cards end under their titles**, 10 to the letters all round (`card-words.tsx`). Days still share the tallest one's height: the words are laid out once more, unseen, and measured before anything shows (`useWordHeights`).

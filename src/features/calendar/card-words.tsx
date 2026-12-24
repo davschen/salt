@@ -4,9 +4,12 @@ import { View, type HostInstance } from 'react-native';
 import { clock } from '@/lib/timers';
 import { Text } from '@/ui';
 
-/** As much room to the letters above and below as beside them: a line has about 4 of its own over its capitals. */
+/**
+ * As much room to the letters above as beside them (a line has about 4 of its own over its capitals), and a little
+ * more below (owner, 2026-12-24).
+ */
 const Room = ({ children }: { children: ReactNode }) => (
-  <View className="gap-0.5 px-2.5 py-1.5">{children}</View>
+  <View className="gap-0.5 px-2.5 pt-1.5 pb-2.5">{children}</View>
 );
 
 /** Under a planned recipe's picture: its title, as tall as that is. */
@@ -25,7 +28,7 @@ export const PrepWords = ({ title, at }: { title: string; at: number }) => (
 );
 
 /** One line of title, until it's measured. */
-const ONE_LINE = 30;
+const ONE_LINE = 34;
 export type Words = { title: string; width: number; at?: number };
 const keyOf = ({ title, width, at }: Words) => `${title}|${width}|${at === undefined ? '' : 'by'}`;
 

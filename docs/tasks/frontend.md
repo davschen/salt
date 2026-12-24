@@ -14,8 +14,6 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **The calendar's cards: a little more room under the title** (owner, 2026-12-24: "add a little more bottom padding to the recipe titles in those recipe calendar cards"). `Room` in `calendar/card-words.tsx`: 10 under the words instead of 6, the top and sides as they
-  are, so "Start Peking duck" cards get it too. `ONE_LINE` and the 30 in `dayHeight` go up by the same 4. Quick: do it first.
 - **Comments in cook mode: the talk itself, and a subheading over every part** (owner, 2026-12-24: "the comments icon in cook mode is floating there on its lonesome, looks naked", then of the design "I like it except for the comment button, feels unbalanced. Don't
   want that thing to go full width though. I think that our step description, ingredients and now comments need subheadings", and "the ask about this step can be a tertiary button"). Picture: `prototypes/cook-schedule/comments.html`. In `cook/steps.tsx`:
   - **Three parts, each under a line in `label`, `text-muted`:** "Step 5 of 9" over the words (as now, it is their subheading), "Ingredients" over the ingredients, "Comments" (or "2 comments") over the talk. 18 between two parts, the content 4 to 8 under its

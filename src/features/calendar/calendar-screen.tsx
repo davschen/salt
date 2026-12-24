@@ -357,7 +357,7 @@ function dayHeight(days: Day[], heightOf: (words: Words) => number, inner: numbe
     ...byMeal(entries).map((g) => g.entries.map(card)),
   ]);
   const cards = days.flatMap(({ entries }) => entries.map(card));
-  const one = cards.length ? Math.max(...cards) : inner + 30;
+  const one = cards.length ? Math.max(...cards) : inner + 34;
   const tallest = Math.max(0, ...tall.map((parts) => PAD * 2 + stacked(parts)));
   const least = PAD * 2 + LABEL + one;
   const most = PAD * 2 + LABEL + MOST_CARDS * one;
