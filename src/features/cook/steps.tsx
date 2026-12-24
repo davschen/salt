@@ -25,6 +25,7 @@ import Reanimated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
+  withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -250,6 +251,11 @@ export function Steps({
   // The step's timing: how many rounds are behind you, and its timer if one is on.
   const { chapters } = recipe;
   const { data: stills } = useStills(recipe.id);
+  /** What covers a player until it's at its step. */
+  const stillOf = (i: number) => ({
+    poster: stills?.[steps[i].index],
+    posterKey: `still-${recipe.id}-${steps[i].start}`,
+  });
   const { data: comments = [] } = useComments(recipe.id);
   const said = countByStep(comments);
   const first = steps[0].index;
@@ -336,6 +342,12 @@ export function Steps({
   const controls = useAnimatedStyle(() => ({
     opacity: Math.max(0, 1 - swap.get() * 2) * Math.max(0, 1 - grown.get() * 4),
   }));
+  const { scrubbing } = front;
+  const aside = useSharedValue(0);
+  useEffect(() => {
+    aside.set(withTiming(scrubbing ? 1 : 0, { duration: 150 }));
+  }, [scrubbing, aside]);
+  const overBar = useAnimatedStyle(() => ({ opacity: 1 - aside.get() }));
   const [shape, setShape] = useState(9 / 16);
   useEffect(() => {
     let live = true;
@@ -598,9 +610,9 @@ export function Steps({
         swap={swap}
         place={{ left: (width - card) / 2, top, card }}
         shape={shape}>
-        <Video player={clipA.player} />
+        <Video player={clipA.player} wait={!clipA.there} {...stillOf(slots.a)} />
         <Animated.View pointerEvents="none" className="absolute inset-0" style={{ opacity: fade }}>
-          <Video player={clipB.player} />
+          <Video player={clipB.player} wait={!clipB.there} {...stillOf(slots.b)} />
         </Animated.View>
       </StepVideo>
 
@@ -689,8 +701,12 @@ export function Steps({
                 onPress={large.open}
               />
             </View>
-            {/* Timers of other steps, over the step bar: a banner when one has just finished. */}
-            <View pointerEvents="box-none" className="absolute inset-x-3 bottom-8 gap-2">
+            {/* Timers of other steps, over the step bar: a banner when one has just finished. They make room for
+                the time over your finger. */}
+            <Reanimated.View
+              pointerEvents={front.scrubbing ? 'none' : 'box-none'}
+              className="absolute inset-x-3 bottom-8 gap-2"
+              style={overBar}>
               {rang && timer ? (
                 <DoneBanner
                   key={timer.id}
@@ -727,7 +743,7 @@ export function Steps({
                   setEnlarged(false);
                 }}
               />
-            </View>
+            </Reanimated.View>
           </Reanimated.View>
         )}
       </View>

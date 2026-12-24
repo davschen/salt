@@ -45,6 +45,8 @@ export type ClipPlayback = {
   hurry: (on: boolean) => void;
   /** Move the playhead by a number of seconds. */
   seekBy: (delta: number) => void;
+  /** With a range: the player has got to it. Before that it shows the start of the video. */
+  there: boolean;
   /** Played to the end of the video and stopped (until it plays again). A paid recipe's video
    * for someone not subscribed is a preview only, so this is also how its paid mark shows. */
   ended: boolean;
@@ -89,6 +91,8 @@ const ROUGH = { toleranceBefore: 0.2, toleranceAfter: 0.2 };
 const EXACT = { toleranceBefore: 0, toleranceAfter: 0 };
 const FOLLOWING = { scrubbingModeEnabled: true };
 
+/** As good as at the start of its range (seconds). */
+const NEAR = 0.1;
 /** A little short of the end of what's loaded, which may not play yet. */
 const EDGE = 0.3;
 /** Whether the player has this moment already: a file on the phone always does. */
@@ -163,7 +167,7 @@ export function useClip(
   const real = Boolean(clip?.uri);
   useFreshLinks(player, clip?.uri, autoplay);
   const duration = clip?.duration ?? 0;
-  const [time, drawTime] = useState(borrowed ? borrowed.currentTime : start);
+  const [time, drawTime] = useState(range ? range[0] : borrowed ? borrowed.currentTime : start);
   const clock = useSharedValue(time);
   /** The playhead for our own sums: `time` may lag, and asking `clock` waits for the UI thread. */
   const at = useRef(time);
@@ -225,9 +229,21 @@ export function useClip(
     if (real) seekTo(player, from);
   }, [from, real, ranged, player, clock]);
 
+  const [there, setThere] = useState(!real || !ranged || from < NEAR);
+  // Standing still it may never say so: then it's there by now.
+  useEffect(() => {
+    if (there) return;
+    const id = setTimeout(() => setThere(true), 2000);
+    return () => clearTimeout(id);
+  }, [there]);
+
   useEventListener(player, 'timeUpdate', (e) => {
     // Under a finger the time is the finger's.
     if (!real || scrubbing) return;
+    if (!there) {
+      if (e.currentTime < from - NEAR) return;
+      setThere(true);
+    }
     // It moves on from there: it's playing.
     const gone = e.currentTime - (jump.current?.to ?? 0);
     if (jump.current && gone > 0.05 && gone < 3) arrived();
@@ -359,6 +375,7 @@ export function useClip(
     scrub,
     scrubbing,
     hurry,
+    there,
     ended,
   };
 }

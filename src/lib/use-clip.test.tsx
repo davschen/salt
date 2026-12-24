@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react-native';
+import { useEventListener } from 'expo';
 import type { VideoPlayer } from 'expo-video';
 
 import { useClip } from './use-clip';
@@ -121,6 +122,29 @@ describe('useClip under a finger', () => {
     await act(() => result.current.scrub.start());
     await act(() => result.current.scrub.end(3));
     expect(card.play).not.toHaveBeenCalled();
+  });
+});
+
+describe('useClip opening on a later step', () => {
+  it('isn’t there while the player still shows the start of the video', async () => {
+    const card = Object.assign(cardPlayer(), { currentTime: 0 });
+    const { result } = await renderHook(() =>
+      useClip({ uri: 'https://v/x.m3u8', duration: 30 }, { borrow: card, range: [12, 15] }),
+    );
+    const at = (currentTime: number) =>
+      act(async () => {
+        const heard = jest.mocked(useEventListener).mock.calls as unknown as [
+          unknown,
+          string,
+          (e: object) => void,
+        ][];
+        heard.findLast(([, name]) => name === 'timeUpdate')![2]({ currentTime });
+      });
+    expect(result.current.there).toBe(false);
+    await at(0.05);
+    expect(result.current).toMatchObject({ there: false, time: 12 });
+    await at(12.05);
+    expect(result.current).toMatchObject({ there: true, time: 12.05 });
   });
 });
 
