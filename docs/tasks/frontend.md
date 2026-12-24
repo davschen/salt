@@ -41,6 +41,16 @@ belong, stay on it in your hand, and shrink back into the picture with it. One t
   words, or a light copy that the real ones replace unseen.
 - The chapter bar, ‹ and the status bar's shade may keep to the screen's edges and fade as now if they look odd on the move. Reduce Motion: a fade.
 
+**Its corners: the iPhone's at the full screen, the picture's own at home** (owner, 2026-12-23: "dismissing the full video should start with iPhone corner radius and
+eventually match destination corner radius"). Now `looseAt` starts at 0 and gets rounder as it shrinks, up to 28. **Want:** from the first moment of the drag it has the
+phone's own corners, so it looks like the screen itself coming loose, and shrinks with them; on the way home they turn into the picture's (0 on Home, a tile's own elsewhere),
+exactly there as it lands. Opening is the same backwards. Corners are iOS's smooth kind (`borderCurve: 'continuous'`).
+- iOS doesn't tell an app the phone's radius without native code of our own (not in Expo Go). My guess: a small table by screen size in points, in `src/lib`: 375×667 and 414×736: 0;
+  375×812: 40; 414×896: 41; 390×844: 47; 428×926: 53; 393×852 and 430×932: 55; 402×874 (the owner's), 420×912 and 440×956: 62; anything else with a home bar: 55; Android: 28.
+  From memory, so check it on the owner's phone: too small shows a sliver of the page in the corners right as it starts.
+- Trap: the frame is stretched (`scaleX` and `scaleY` differ), so a radius on it is an oval; at 62 you'd see it. Round something that isn't stretched. The frame may be a plain
+  view with a real width and height: only the video itself must never be resized.
+
 **Home does this now (2026-12-23). Left: a creator's page, Profile, Search, the calendar and notifications** (`usePicture` on the
 picture and `openRecipe`; a layer can open over a parked one).
 
