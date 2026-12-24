@@ -8,6 +8,8 @@ import { markNewsSeen, today, useNews, type News } from '@/data';
 import { loadMore, nearEnd } from '@/lib/more';
 import { barItem } from '@/lib/native-header';
 import { usePhoneNews } from '@/lib/phone-news';
+import { openRecipe } from '@/lib/recipe-layer';
+import { RecipePicture } from '@/lib/recipe-picture';
 import { timeAgo } from '@/lib/time';
 import { Avatar, Button, Divider, Icon, NativeIconButton, Skeleton, Text, Thumb } from '@/ui';
 
@@ -75,9 +77,13 @@ export function NewsScreen() {
             <Row
               key={n.id}
               news={n}
-              onPress={() =>
-                openNews(router, { kind: n.kind, recipeId: n.recipe?.id, commentId: n.commentId })
-              }
+              onPress={() => {
+                const { kind, recipe, commentId } = n;
+                if (kind === 'recipe' && recipe) {
+                  const { id, poster } = recipe;
+                  void openRecipe(router, 'news', { id, media: { poster } }, n.id);
+                } else openNews(router, { kind, recipeId: recipe?.id, commentId });
+              }}
             />
           ))}
         </View>
@@ -151,9 +157,9 @@ function Row({ news: n, onPress }: { news: News; onPress: () => void }) {
         </Text>
       </Text>
       {n.kind === 'recipe' ? (
-        <View className="h-14 w-11 overflow-hidden rounded-sm bg-secondary">
+        <RecipePicture page="news" id={n.id} radius={8} className="h-14 w-11 rounded-sm">
           <Thumb poster={n.recipe?.poster} iconSize={16} />
-        </View>
+        </RecipePicture>
       ) : null}
     </Pressable>
   );

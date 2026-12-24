@@ -1,7 +1,7 @@
 import type { Href, useRouter } from 'expo-router';
 import type { VideoPlayer } from 'expo-video';
 import { useEffect, useRef, type ComponentRef, type RefObject } from 'react';
-import { Image, type View } from 'react-native';
+import { Image, Keyboard, type View } from 'react-native';
 import { create } from 'zustand';
 
 import type { Recipe } from '@/data';
@@ -22,11 +22,15 @@ type Box = ComponentRef<typeof View>;
  * stack, which is under the layer. So first a copy of what the player shows goes on the stack
  * (`/recipe/[id]?parked=`), and the layer hides; when you're back at the copy, they change places again.
  */
+/** A recipe to open: all of it, or only what its picture needs while the rest loads. */
+export type Opened = Recipe | { id: string; media: { poster?: string } };
+export const isWhole = (recipe: Opened): recipe is Recipe => 'chapters' in recipe;
+
 export type Layer = {
   n: number;
   /** The page it came from, and the recipe whose picture was tapped. */
   page: string;
-  recipe: Recipe;
+  recipe: Opened;
   player: VideoPlayer | null;
   spot: Spot;
   /** The video's width over its height. */
@@ -63,7 +67,9 @@ export const showing = new Map<number, Showing>();
 type Picture = {
   view: RefObject<Box | null>;
   player?: RefObject<VideoPlayer | null>;
-  radius: number;
+  /** Its corners: the upper ones and the lower. */
+  r: number;
+  low: number;
 };
 const pictures = new Map<string, Picture>();
 const nameOf = (page: string, id: string) => `${page} ${id}`;
@@ -75,18 +81,19 @@ const nameOf = (page: string, id: string) => `${page} ${id}`;
 export function usePicture(
   page: string,
   id: string,
-  radius = 0,
+  r = 0,
+  low = r,
   player?: RefObject<VideoPlayer | null>,
 ) {
   const view = useRef<Box>(null);
   useEffect(() => {
     const name = nameOf(page, id);
-    const picture = { view, player, radius };
+    const picture = { view, player, r, low };
     pictures.set(name, picture);
     return () => {
       if (pictures.get(name) === picture) pictures.delete(name);
     };
-  }, [page, id, radius, player]);
+  }, [page, id, r, low, player]);
   return view;
 }
 
@@ -96,19 +103,20 @@ export const playerIn = (page: string, id: string) =>
 /** Where a recipe's picture is on the phone's screen now; null when it isn't drawn. */
 export const spotOf = (page: string, id: string) =>
   new Promise<Spot | null>((resolve) => {
-    const { view: { current: view } = { current: null }, radius: r = 0 } =
-      pictures.get(nameOf(page, id)) ?? {};
+    const picture = pictures.get(nameOf(page, id));
+    const view = picture?.view.current;
     if (!view) return resolve(null);
+    const { r, low } = picture;
     const late = setTimeout(() => resolve(null), 100);
     view.measureInWindow((x, y, w, h) => {
       clearTimeout(late);
-      resolve(w && h ? { x: x + w / 2, y: y + h / 2, w, h, r } : null);
+      resolve(w && h ? { x: x + w / 2, y: y + h / 2, w, h, r, low } : null);
     });
   });
 
 /** A phone's own shape, until the video or its poster says otherwise. */
 const PHONE = 9 / 16;
-export const shapeOf = (recipe: Recipe, player: VideoPlayer | null) =>
+export const shapeOf = (recipe: Opened, player: VideoPlayer | null) =>
   new Promise<number>((resolve) => {
     const { width = 0, height = 0 } = player?.videoTrack?.size ?? {};
     if (width && height) return resolve(width / height);
@@ -127,11 +135,13 @@ let opening = false;
 export async function openRecipe(
   router: Router,
   page: string,
-  recipe: Recipe,
+  recipe: Opened,
   picture = recipe.id,
 ) {
   if (opening) return;
   opening = true;
+  // From Search's field.
+  Keyboard.dismiss();
   const player = playerIn(page, picture);
   const [spot, shape] = await Promise.all([spotOf(page, picture), shapeOf(recipe, player)]);
   opening = false;

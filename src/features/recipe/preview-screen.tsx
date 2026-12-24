@@ -1,13 +1,23 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { BackHandler, Pressable, useWindowDimensions } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { flightDrag, wordsAt } from '@/lib/flight';
+import { flightDrag, looseAt, wordsAt } from '@/lib/flight';
 import { useNowPlaying } from '@/lib/now-playing';
-import { flight, GROW, grown, growTo, loose, pushed, settle, usePreview } from '@/lib/preview';
+import {
+  flight,
+  GROW,
+  grown,
+  growTo,
+  loose,
+  pushed,
+  settle,
+  TALL,
+  usePreview,
+} from '@/lib/preview';
 
 import { Player } from './player';
 
@@ -28,7 +38,7 @@ function Over() {
   const recipe = usePreview((p) => p.recipe)!;
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const scrubbing = useNowPlaying((s) => s.scrubbing);
   const [leaving, setLeaving] = useState(false);
   const leave = useCallback(() => setLeaving(true), []);
@@ -68,15 +78,23 @@ function Over() {
     },
     ...{ onHome: flying, onLanded: landed },
   });
-  const words = useAnimatedStyle(() => ({
-    flex: 1,
-    opacity: wordsAt(grown.get(), loose.scale.get()),
-  }));
+  // They grow out of the video at the top with it, and stay on it in your hand.
+  const screen = { width, height };
+  const spot = { w: width, h: height * TALL };
+  const here = useSharedValue(0);
+  useEffect(() => here.set(withTiming(1, { duration: 180 })), [here]);
+  const stage = useAnimatedStyle(() => looseAt(loose.x.get(), loose.y.get(), loose.scale.get()));
+  const words = useAnimatedStyle(() => wordsAt(grown.get(), spot, screen));
+  const arrive = useAnimatedStyle(() => ({ opacity: here.get() }));
   return (
     <GestureDetector gesture={drag}>
       <Animated.View style={{ flex: 1 }}>
-        <Animated.View style={words}>
-          <Player recipe={recipe} preview over />
+        <Animated.View style={[StyleSheet.absoluteFill, arrive]}>
+          <Animated.View style={[{ flex: 1 }, stage]}>
+            <Animated.View style={[{ flex: 1 }, words]}>
+              <Player recipe={recipe} preview over />
+            </Animated.View>
+          </Animated.View>
         </Animated.View>
         {/* The new recipe's own ✕ shows through from below, as a ‹ for now. */}
         <Pressable

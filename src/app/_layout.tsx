@@ -100,8 +100,9 @@ export default function RootLayout() {
               // Swiping right on the video is handled by the player (RecipeFeed); iOS keeps the edge.
               options={({ route }) => ({
                 ...{ ...videoHeader, statusBarStyle: 'light' as const },
-                // A layer's copy (`Parked`) comes and goes unseen.
-                ...(route.params && 'parked' in route.params ? { animation: 'none' as const } : {}),
+                // Without a picture to open from (a link, a notification) it fades; a layer's copy
+                // (`Parked`) comes and goes unseen.
+                animation: route.params && 'parked' in route.params ? 'none' : 'fade',
               })}
             />
             {/* A recipe in the making closes only with its ✕, never by a swipe. */}

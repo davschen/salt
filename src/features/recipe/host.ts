@@ -16,6 +16,8 @@ export type Host = {
     close: (gone?: boolean) => void;
     /** Dragging it off; `down` too, on the feed's first video. */
     drag: (down: boolean) => ReturnType<typeof flightDrag>;
+    /** On its way: only the recipe you opened is drawn, not its neighbours. */
+    only: boolean;
     onPage: (recipe: Recipe) => void;
     onShow: (now: Showing) => void;
   };

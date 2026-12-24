@@ -68,7 +68,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
-- Try (frontend): open and close videos from Home: tap, drag it right, swipe on to another video first, open its creator and come back.
+- Try (frontend): open and close a video from Home, Profile, a creator's page, Search, the calendar and notifications. The words and the corners move with it now; look at the corners as a drag starts.
 - Try (frontend): close buttons in light and dark (new recipe, sign in), hold a planned recipe on the calendar and remove it, start over in cook mode: each with Undo.
 - Try (frontend): new recipe: a step's picture (Adjust start, Split); Free trial in Earnings and Shopping for on the calendar (their menus).
 - Try (frontend): notifications. The bell on Home, Tell me after following someone, and Reply on a comment. A real one needs someone else: ask a friend to follow, post or reply.
@@ -93,6 +93,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-23 (Claude, frontend): **The same way in and out of a video on every page**: a creator's page, Search, the calendar and notifications too (`RecipePicture`, `openRecipe`; `/recipe/[id]` by a link fades). From a notification only the poster is known: it grows while the recipe loads. **The words are part of the video:** `wordsAt` lays them out for the full screen, as wide as the frame and held to its bottom, in the frame that crops the video; they fade between a sixth and two thirds of the way, and stay in your hand. Only ‹ keeps to the screen's edge (`edgesAt`). They're drawn while the picture waits for the video's first frame; the feed's neighbours only once it's open. The preview has them too, but its page opens a moment later, so there they fade in on the way. **Corners:** the phone's own (`src/lib/phone-corners.ts`, from memory: check for slivers in the corners as a drag starts) turning into the picture's; square at rest. The frame is now a plain view that changes size; the video is still only scaled.
 - 2026-12-23 (Claude, frontend): Profile's recipes open out of their tiles and fly back too. A page does it with `RecipePicture` round the picture (`src/lib/recipe-picture.tsx`, which leaves the dark square) and `openRecipe` with the same page and id. Without a playing video the poster grows, and the player's own takes over.
 - 2026-12-23 (Claude, planner): Home: the square a video leaves behind is dark in light mode too (it was the page's own background, so it couldn't be seen). The owner wants the same way in and out on Profile next; `docs/tasks/frontend.md` says go ahead.
 - 2026-12-23 (Claude, frontend): The owner approved the timer sheet; its Remove is now a small button at the top right, and Save is alone at the bottom.

@@ -23,6 +23,7 @@ import { useCSSVariable } from 'uniwind';
 import { logEvent } from '@/data';
 import { frameAt, insideAt, looseAt, wholeOf } from '@/lib/flight';
 import { FlyingVideo } from '@/lib/flying-video';
+import { phoneCorner } from '@/lib/phone-corners';
 import {
   grown,
   loose,
@@ -93,6 +94,7 @@ export function NewVideo({
   /** As big as it is on the full screen, which it covers. */
   const screen = { width, height };
   const whole = wholeOf(shape, screen);
+  const corner = phoneCorner(screen);
   const scrim = useCSSVariable('--color-scrim') as string;
   const asking = { width: Math.min(width * 0.66, 300), height: height * 0.4 };
   const box = {
@@ -100,9 +102,6 @@ export function NewVideo({
     typing: { width: 64, height: 80, top: under, left: 20, radius: 8 },
     top: { width, height: height * TALL, top: 0, left: 0, radius: 0 },
   }[place];
-  // Full width in the shape it has while asking, which covers the other two.
-  const full = (asking.height * width) / asking.width;
-
   const w = useGlide(box.width);
   const h = useGlide(box.height);
   const x = useGlide(box.left + box.width / 2);
@@ -115,8 +114,7 @@ export function NewVideo({
   // a bounce, it takes back what the page moves, so it ends up exactly on the phone's own screen.
   // And it's what's in your hand when you drag the preview to the right.
   const stage = useAnimatedStyle(() => {
-    if (!top)
-      return { borderRadius: 0, transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }] };
+    if (!top) return { transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }] };
     const y = scrollY.get();
     const back =
       Math.max(0, y) * sizeAt(travel, grown.get(), scrollY.get()) -
@@ -128,12 +126,14 @@ export function NewVideo({
   const frame = useAnimatedStyle(() => {
     const spot = { x: x.get(), y: y.get(), w: w.get(), h: h.get(), r: r.get() };
     const g = top ? sizeAt(travel, grown.get(), scrollY.get()) : 0;
-    return frameAt(g, spot, screen, full);
+    // At rest it's simply the screen: its corners are the phone's to cut.
+    const still = grown.get() === 1 && pushed.get() === 1;
+    // And they stay its own while the page only bounces.
+    return frameAt(g, spot, screen, still ? 0 : corner, top ? grown.get() : 0);
   });
   const inside = useAnimatedStyle(() => {
-    const spot = { x: 0, y: 0, w: w.get(), h: h.get(), r: 0 };
     const g = top ? sizeAt(travel, grown.get(), scrollY.get()) : 0;
-    return insideAt(g, spot, screen, full, whole);
+    return insideAt(g, { w: w.get(), h: h.get() }, screen, whole);
   });
   const onIt = useAnimatedStyle(() => ({
     opacity: top ? interpolate(grown.get(), [0, 0.3], [1, 0], 'clamp') : 1,
@@ -150,9 +150,10 @@ export function NewVideo({
         {settled ? (
           <View className="absolute inset-x-0 top-0 bg-background" style={{ height: box.height }} />
         ) : null}
-        <FlyingVideo {...{ screen, whole, full, stage, frame, inside }}>
-          <Video player={clip.player} />
-        </FlyingVideo>
+        <FlyingVideo
+          {...{ screen, whole, stage, frame, inside }}
+          video={<Video player={clip.player} />}
+        />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={

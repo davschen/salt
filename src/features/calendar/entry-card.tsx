@@ -5,6 +5,8 @@ import { router } from 'expo-router';
 import { shortDate, useMe } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
 import { MEAL_LABEL } from '@/lib/meals';
+import { openRecipe } from '@/lib/recipe-layer';
+import { RecipePicture } from '@/lib/recipe-picture';
 import { Avatar, Badge, haptic, HoldMenu, Text, Thumb, toast, type MenuItem } from '@/ui';
 
 import { type Planned } from './entries';
@@ -36,7 +38,7 @@ export function EntryCard({
       return;
     }
     if (onPress) onPress();
-    else router.push(`/recipe/${recipe.id}`);
+    else void openRecipe(router, 'calendar', recipe, entry.id);
   };
   const when = entry.day ? `${MEAL_LABEL[entry.meal]}, ${shortDate(entry.day)}` : 'Anytime';
 
@@ -52,7 +54,12 @@ export function EntryCard({
         className={`overflow-hidden rounded-md bg-surface ${
           subscriber && !locked ? 'border-2 border-subscriber' : 'border border-surface-subtle'
         }`}>
-        <View className="aspect-square w-full overflow-hidden">
+        <RecipePicture
+          page="calendar"
+          id={entry.id}
+          // Inside the card's border; the title is right under it.
+          radius={[13, 0]}
+          className="aspect-square w-full">
           <Thumb poster={recipe.media.poster} />
           {subscriber ? (
             // The creator you subscribe to, on the cover.
@@ -67,7 +74,7 @@ export function EntryCard({
               </View>
             </View>
           ) : null}
-        </View>
+        </RecipePicture>
         <View style={{ height: ENTRY_TEXT_HEIGHT }} className="justify-center px-2">
           <Text tone={locked ? 'subtle' : 'text'} numberOfLines={2}>
             {recipe.title}

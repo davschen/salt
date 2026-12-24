@@ -1,10 +1,12 @@
 /// <reference types="jest" />
 
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { useMe } from '@/data';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
+import { useLayers } from '@/lib/recipe-layer';
+
 import { renderRoutes, resetMe } from '../../../test/render';
 import { CreatorScreen } from './creator-screen';
 
@@ -46,7 +48,8 @@ describe('Creator page', () => {
     expect(screen.getByText('Paid')).toBeOnTheScreen();
 
     await fireEvent.press(tile);
-    expect(screen).toHavePathname('/recipe/r-chicken');
+    await waitFor(() => expect(useLayers.getState().layers).toMatchObject([{ at: 'r-chicken' }]));
+    useLayers.setState({ layers: [] });
   });
 
   it('shows a Substack-linked fan their membership and when it ends', async () => {

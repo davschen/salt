@@ -208,7 +208,9 @@ export function Pages({ recipe }: { recipe: Recipe }) {
               }}>
               {list.map((r, i) => (
                 <View key={r.id} className={layer ? 'flex-1' : 'flex-1 bg-background'}>
-                  {Math.abs(i - index) > 1 ? null : blocked.some((b) => b.id === r.creator.id) ? (
+                  {Math.abs(i - index) > (layer?.only ? 0 : 1) ? null : blocked.some(
+                      (b) => b.id === r.creator.id,
+                    ) ? (
                     <BlockedNote name={r.creator.name} />
                   ) : (
                     <Player recipe={r} active={i === index} />

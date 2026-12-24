@@ -6,6 +6,8 @@ import { useCSSVariable } from 'uniwind';
 
 import { useSearch } from '@/data';
 import { loadMore, nearEnd } from '@/lib/more';
+import { openRecipe } from '@/lib/recipe-layer';
+import { RecipePicture } from '@/lib/recipe-picture';
 import { Avatar, Divider, Text, Thumb } from '@/ui';
 
 /**
@@ -94,11 +96,15 @@ export function SearchScreen() {
                     <Pressable
                       accessibilityRole="link"
                       accessibilityLabel={`Open ${r.title}`}
-                      onPress={() => router.push(`/recipe/${r.id}`)}
+                      onPress={() => void openRecipe(router, 'search', r)}
                       className="flex-row items-center gap-3 px-5 py-3">
-                      <View className="h-17.5 w-14 overflow-hidden rounded-sm bg-secondary">
+                      <RecipePicture
+                        page="search"
+                        id={r.id}
+                        radius={8}
+                        className="h-17.5 w-14 rounded-sm">
                         <Thumb poster={r.media.poster} />
-                      </View>
+                      </RecipePicture>
                       <View className="flex-1">
                         <Text variant="label" numberOfLines={2}>
                           {r.title}

@@ -6,8 +6,9 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import type { Recipe } from '@/data';
+import { useRecipe, type Recipe } from '@/data';
 import {
+  edgesAt,
   flightDrag,
   flyHome,
   frameAt,
@@ -20,15 +21,18 @@ import {
 } from '@/lib/flight';
 import { FlyingVideo } from '@/lib/flying-video';
 import { useNowPlaying } from '@/lib/now-playing';
+import { phoneCorner } from '@/lib/phone-corners';
 import {
   changeLayer,
   dropLayer,
+  isWhole,
   playerIn,
   shapeOf,
   showing,
   spotOf,
   useLayers,
   type Layer,
+  type Opened,
   type Showing,
 } from '@/lib/recipe-layer';
 import { NativeIconButton, OnVideo, useReducedMotion, Video } from '@/ui';
@@ -68,10 +72,13 @@ function Flying({ layer }: { layer: Layer }) {
   const [ready, setReady] = useState(false);
   const [full, setFull] = useState(false);
   /** The video that flies: the one of the page you're looking at. */
-  const [video, setVideo] = useState({
+  const [video, setVideo] = useState<{ recipe: Opened; player: Layer['player']; shape: number }>({
     ...{ recipe: layer.recipe, player: layer.player, shape: layer.shape },
   });
   const focused = away === 'no' && pathname === base;
+  // From a notification it's only a picture, until the recipe is in.
+  const { data } = useRecipe(layer.recipe.id);
+  const recipe = isWhole(layer.recipe) ? layer.recipe : data;
 
   const started = useRef(false);
   const start = useCallback(() => {
@@ -79,23 +86,27 @@ function Flying({ layer }: { layer: Layer }) {
     started.current = true;
     seen.set(still ? withTiming(1, { duration: FADE * 2 }) : 1);
     grown.set(withTiming(1, { duration: still ? 0 : GROW }, () => scheduleOnRN(setFull, true)));
-    setTimeout(() => setReady(true), 30);
   }, [grown, seen, still]);
   useEffect(() => {
     const id = setTimeout(start, DRAW);
     return () => clearTimeout(id);
   }, [start]);
+  // The words are drawn while the picture waits for the video's first frame, so they grow with it.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
   useEffect(() => {
     if (ready) arrived.set(withTiming(1, { duration: 180 }));
   }, [ready, arrived]);
   useEffect(() => {
-    if (!ready || !full) return;
+    if (!ready || !full || !recipe) return;
     const id = setTimeout(() => {
       covered.set(1);
       changeLayer(n, { state: 'open' });
     }, TAKE_OVER);
     return () => clearTimeout(id);
-  }, [ready, full, covered, n]);
+  }, [ready, full, covered, n, recipe]);
 
   /** Finds the picture to go home to. */
   const aim = useCallback(async () => {
@@ -126,8 +137,10 @@ function Flying({ layer }: { layer: Layer }) {
     seen.set(withTiming(0, { duration: FADE }));
     setTimeout(() => dropLayer(n), FADE + 20);
   }, [n, seen]);
+  /** Also while the recipe is still loading, or never comes. */
+  const closes = state === 'open' || (state === 'growing' && full);
   const close = async (nowhere = false) => {
-    if (state !== 'open') return;
+    if (!closes) return;
     if (nowhere) placed.set(false);
     else await aim();
     leaving();
@@ -182,17 +195,21 @@ function Flying({ layer }: { layer: Layer }) {
     );
   };
 
-  /** Full width in the shape of the picture. */
-  const tall = (layer.spot.h * width) / layer.spot.w;
   const whole = wholeOf(video.shape, screen);
+  const corner = phoneCorner(screen);
   const stage = useAnimatedStyle(() => looseAt(loose.x.get(), loose.y.get(), loose.scale.get()));
-  const frame = useAnimatedStyle(() => frameAt(grown.get(), spot.get(), screen, tall));
-  const inside = useAnimatedStyle(() => insideAt(grown.get(), spot.get(), screen, tall, whole));
+  const frame = useAnimatedStyle(() =>
+    // At rest it's simply the screen: its corners are the phone's to cut.
+    frameAt(grown.get(), spot.get(), screen, covered.get() ? 0 : corner),
+  );
+  const inside = useAnimatedStyle(() => insideAt(grown.get(), spot.get(), screen, whole));
+  const words = useAnimatedStyle(() => wordsAt(grown.get(), spot.get(), screen));
+  const arrive = useAnimatedStyle(() => ({ opacity: arrived.get() }));
+  const edges = useAnimatedStyle(() => ({
+    opacity: arrived.get() * edgesAt(grown.get(), loose.scale.get()),
+  }));
   const all = useAnimatedStyle(() => ({ opacity: seen.get() * (1 - gone.get()) }));
   const behind = useAnimatedStyle(() => ({ opacity: covered.get() }));
-  const words = useAnimatedStyle(() => ({
-    opacity: arrived.get() * wordsAt(grown.get(), loose.scale.get()),
-  }));
   const usable = state === 'open' && away === 'no';
 
   return (
@@ -202,43 +219,55 @@ function Flying({ layer }: { layer: Layer }) {
       style={[StyleSheet.absoluteFill, { opacity: away === 'away' ? 0 : 1 }]}>
       <Animated.View style={[StyleSheet.absoluteFill, all]}>
         <OnVideo>
-          <FlyingVideo {...{ screen, whole, full: tall, stage, frame, inside }}>
-            <Video
-              player={video.player}
-              poster={video.recipe.media.poster}
-              drawn={Boolean(layer.player)}
-              onDrawn={start}
+          <FlyingVideo
+            {...{ screen, whole, stage, frame, inside }}
+            video={
+              <Video
+                player={video.player}
+                poster={video.recipe.media.poster}
+                drawn={Boolean(layer.player)}
+                onDrawn={start}
+              />
+            }>
+            <Animated.View
+              pointerEvents="none"
+              className="bg-scrim"
+              style={[StyleSheet.absoluteFill, behind]}
             />
+            {/* As big as the screen whatever the frame's size, and scaled with it. */}
+            <Animated.View
+              pointerEvents={usable ? 'auto' : 'none'}
+              style={[{ position: 'absolute', top: 0, left: 0, width, height }, words]}>
+              <Animated.View style={[{ flex: 1 }, arrive]}>
+                {ready && recipe ? (
+                  <HostContext.Provider
+                    value={{
+                      focused: usable && focused,
+                      layer: {
+                        ...{ covered, drag, onPage, onShow, only: state === 'growing' },
+                        close: (g) => void close(g),
+                      },
+                    }}>
+                    <Pages recipe={recipe} />
+                  </HostContext.Provider>
+                ) : null}
+              </Animated.View>
+            </Animated.View>
           </FlyingVideo>
-          <Animated.View
-            pointerEvents="none"
-            className="bg-scrim"
-            style={[StyleSheet.absoluteFill, behind]}
-          />
-          <Animated.View
-            pointerEvents={usable ? 'auto' : 'none'}
-            style={[StyleSheet.absoluteFill, words]}>
-            {ready ? (
-              <HostContext.Provider
-                value={{
-                  focused: usable && focused,
-                  layer: { covered, close: (g) => void close(g), drag, onPage, onShow },
-                }}>
-                <Pages recipe={layer.recipe} />
-              </HostContext.Provider>
-            ) : null}
-            {holding ? null : (
-              <View className="absolute left-4" style={{ top: insets.top }}>
-                <NativeIconButton
-                  symbol="chevron.backward"
-                  icon={ChevronLeft}
-                  label="Back"
-                  dark
-                  onPress={() => void close()}
-                />
-              </View>
-            )}
-          </Animated.View>
+          {holding ? null : (
+            <Animated.View
+              pointerEvents={closes && away === 'no' ? 'auto' : 'none'}
+              className="absolute left-4"
+              style={[{ top: insets.top }, edges]}>
+              <NativeIconButton
+                symbol="chevron.backward"
+                icon={ChevronLeft}
+                label="Back"
+                dark
+                onPress={() => void close()}
+              />
+            </Animated.View>
+          )}
         </OnVideo>
       </Animated.View>
     </View>

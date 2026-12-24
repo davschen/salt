@@ -22,15 +22,16 @@ export function RecipePicture({
   page: string;
   /** The recipe's, unless it can be on the page more than once. */
   id: string;
-  /** Its corners, in points: the same as its class says. */
-  radius?: number;
+  /** Its corners, in points: the same as its class says, or the upper and lower ones. */
+  radius?: number | [number, number];
   /** The one playing in it, if there is one. */
   player?: RefObject<VideoPlayer | null>;
   className: string;
   style?: ViewStyle;
   children: ReactNode;
 }) {
-  const view = usePicture(page, id, radius, player);
+  const [r, low] = Array.isArray(radius) ? radius : [radius, radius];
+  const view = usePicture(page, id, r, low, player);
   const lifted = useLayers((s) =>
     s.layers.some(
       (l) => l.page === page && l.picture === id && (l.state === 'open' || l.state === 'leaving'),

@@ -89,3 +89,31 @@ test('profile: a recipe grows out of its tile and flies back', async ({ page }, 
   await page.waitForTimeout(900);
   await check(page, info, 'tile-home', errors);
 });
+
+for (const [where, url, name] of [
+  ['creator', '/creator/c-maria', 'Crispy fried chicken cutlet'],
+  ['news', '/notifications', /Theo cooks posted/],
+  ['calendar', '/calendar', /^Pork belly egg biscuit/],
+] as const)
+  test(`${where}: a recipe grows out of its picture and flies back`, async ({ page }, info) => {
+    const shot = (what: string) =>
+      page.screenshot({ path: info.outputPath(`${where}-${what}-${info.project.name}.png`) });
+    const errors = await open(page, url);
+    const picture = page.getByRole('button', { name }).or(page.getByRole('link', { name })).first();
+    await picture.click();
+    await page.waitForTimeout(210);
+    await shot('half');
+    await expect(page.getByRole('button', { name: 'Start cooking' })).toBeVisible();
+    await page.waitForTimeout(700);
+    await page.mouse.move(120, 300);
+    await page.mouse.down();
+    for (let d = 0; d <= 160; d += 10) await page.mouse.move(120 + d, 300 + d / 4);
+    await page.waitForTimeout(200);
+    await shot('loose');
+    await page.mouse.up();
+    await page.waitForTimeout(160);
+    await shot('flying');
+    await page.waitForTimeout(900);
+    await expect(page.getByRole('button', { name: 'Start cooking' })).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
