@@ -78,6 +78,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - Try (frontend): Earnings, Payouts and bank account: Stripe's page inside salt (needs payouts set up first).
 - Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll slowly and watch the title go into the header.
 - Try (backend): the Peking duck, planned for Saturday: its time in cook mode and on the calendar is the same one. Change it in one, look at the other. A reminder to start comes by itself.
+- Try (backend): Maria's chicken cutlet, comments on steps 2 and 4: her answers are locked for you. And the bell: a question about step 2 of your newest recipe. Open it, and answer.
 - Veto (backend): suspending a creator pauses what their subscribers pay until it's undone.
 
 ## Open questions for the owner
@@ -97,6 +98,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-24 (Claude, backend): **Comments on steps to look at.** On Maria's chicken cutlet: a question on step 2 and on step 4, each with her answer (locked for who doesn't subscribe), and a tip on step 4; in the real database, `src/data/sample.ts` and `scripts/seed-sql.ts` (which now keeps comments' ids, replies and moments). Also one question from a demo person on the owner's newest recipe, only in the database. All of it goes with `delete from public.profiles where demo`.
 - 2026-12-24 (Claude, frontend): **A notification about a comment opens its step** (`useOpenNews`): the recipe, standing still at the comment's moment, with that step's comments up over it and the talk it's in first, tinted (`setTalkAt` in `now-playing.ts`; the player reads it as it opens). One about the whole recipe opens the recipe with all its comments. Gone: a toast says so. From the bell and from the lock screen. `useFindComment` is new in `src/data/hooks.ts` (backend: yours to move). A video that begins later than 0 is covered by its picture until it's there (`there` in `useClip`).
 - 2026-12-24 (Claude, frontend): **What people say about a step shows in cook mode** (`cook/talk.tsx`): "Ingredients" and "Comments" over their parts, "Ask about this step" in plain words, and one card with the creator's newest answer, else the newest comment (`shownOf`, tested); on your own recipe the newest question you haven't answered, with Answer. **Locked answers are one still bar** (`LockedWords` in `@/ui`), and the comments sheet has one banner under its header that opens Subscribe. The sheet's header and its field stay while the comments scroll (`Sheet` takes `header` and `footer`): on iOS each is a view of its own round SwiftUI's scroll view, and SwiftUI lifts the field over the keyboard. That part hasn't been seen on an iPhone.
 - 2026-12-24 (Claude, frontend): The calendar's cards have 10 under their words instead of 6 (`Room` in `card-words.tsx`).

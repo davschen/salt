@@ -140,7 +140,7 @@ describe('Recipe functionality', () => {
     await renderRoutes(routes, '/recipe/r-chicken');
     await screen.findByText('Crispy fried chicken cutlet');
     await fireEvent.press(screen.getByRole('button', { name: 'Comments' }));
-    expect(await screen.findByText('3 comments')).toBeOnTheScreen();
+    expect(await screen.findByText('8 comments')).toBeOnTheScreen();
     expect(
       screen.getByText('Made this twice this week. The three-hour marinade is everything.'),
     ).toBeOnTheScreen();
@@ -149,7 +149,7 @@ describe('Recipe functionality', () => {
     await fireEvent.changeText(screen.getByPlaceholderText('Add a comment'), 'Looks great');
     await fireEvent.press(screen.getByRole('button', { name: 'Post' }));
     expect(await screen.findByText('Looks great')).toBeOnTheScreen();
-    expect(screen.getByText('4 comments')).toBeOnTheScreen();
+    expect(screen.getByText('9 comments')).toBeOnTheScreen();
   });
 
   it('opens sign in when a signed-out person taps like', async () => {
@@ -303,7 +303,7 @@ describe('Recipe edge cases', () => {
     await renderRoutes(routes, '/recipe/r-chicken');
     await screen.findByText('Crispy fried chicken cutlet');
     await fireEvent.press(screen.getByRole('button', { name: 'Comments' }));
-    expect(await screen.findByText('3 comments')).toBeOnTheScreen();
+    expect(await screen.findByText('8 comments')).toBeOnTheScreen();
   });
 });
 
@@ -340,7 +340,7 @@ describe('Deleting your comment', () => {
     await renderRoutes(routes, '/recipe/r-chicken');
     await screen.findByText('Crispy fried chicken cutlet');
     await fireEvent.press(screen.getByRole('button', { name: 'Comments' }));
-    await screen.findByText('3 comments');
+    await screen.findByText('8 comments');
     expect(screen.queryByRole('button', { name: 'Comment options' })).toBeNull();
   });
 });

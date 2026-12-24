@@ -36,7 +36,8 @@ for (const list of RECIPES.flatMap((r) => [
   SAMPLE_COOKS[r.id] ?? [],
   SAMPLE_COMMENTS[r.id] ?? [],
 ])) {
-  for (const p of list) people.add(p.name);
+  // A creator who answers has a page already.
+  for (const p of list) if (!CREATORS.some((c) => c.name === p.name)) people.add(p.name);
 }
 for (const name of people) {
   out.push(
@@ -66,7 +67,7 @@ for (const r of RECIPES) {
   }
   for (const c of SAMPLE_COMMENTS[r.id] ?? []) {
     out.push(
-      `insert into public.comments (recipe_id, user_id, text, created_at) values (${id(r.id)}, ${person(c.name)}, ${q(c.text)}, ${ago(c.at)});`,
+      `insert into public.comments (id, recipe_id, user_id, text, created_at, reply_to, at) values (${id(`comment:${c.id}`)}, ${id(r.id)}, ${c.userId ? id(c.userId) : person(c.name)}, ${q(c.text)}, ${ago(c.at)}, ${c.replyTo ? id(`comment:${c.replyTo}`) : 'null'}, ${c.moment ?? 'null'});`,
     );
   }
 }
