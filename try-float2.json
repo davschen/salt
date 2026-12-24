@@ -1,6 +1,6 @@
 {
-  "status": "success",
+  "status": "failure",
   "branch": "try/float2",
-  "commit": "436bb24427bd4a951d0a2a1d8c671a548a7d6058",
-  "at": "2026-12-24T15:51:36Z"
+  "commit": "c3c92cbbcb1777ca855f8a97471368a910cc6610",
+  "at": "2026-12-24T16:13:17Z"
 }
