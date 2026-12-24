@@ -20,14 +20,15 @@ p,h1{margin:0}button{font:inherit;letter-spacing:inherit;color:inherit;backgroun
 #back{position:absolute;left:20px;top:calc(var(--top) + 8px);width:46px;height:46px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);display:grid;place-items:center;z-index:2}
 h1{font:400 44px/42px 'Instrument Serif',serif;letter-spacing:-1.3px;text-transform:uppercase;text-wrap:balance;padding:0 20px;margin-left:-2px}
 .row{display:flex;overflow-x:auto;scrollbar-width:none}.row::-webkit-scrollbar{display:none}
-/* Day and time in one block, level with the title; each row slides through it. */
-#pick{position:relative;margin-top:24px}
-#pick::before{content:"";position:absolute;left:20px;top:0;height:100%;width:108px;border-radius:16px;background:var(--ac);border:1px solid var(--ac-s)}
-/* The line between them, in the block and beside it. */
-#pick::after{content:"";position:absolute;left:20px;right:20px;top:calc(50% - .5px);height:1px;background:linear-gradient(90deg,var(--ac-x) 108px,var(--bg-s) 108px)}
-.slide{position:relative;scroll-snap-type:x mandatory;scroll-padding-left:20px;padding:0 calc(100% - 128px) 0 20px;-webkit-mask:linear-gradient(90deg,transparent 8px,#000 20px,#000 72%,transparent);mask:linear-gradient(90deg,transparent 8px,#000 20px,#000 72%,transparent)}
-.slide button{flex:none;width:108px;height:46px;padding-left:16px;text-align:left;scroll-snap-align:start;color:var(--sb);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* A day and a time, each in its own pill as wide as its words. The pill stays; the row slides under it. */
+#pick{margin-top:20px;display:grid;gap:17px}
+.pickrow{position:relative;height:36px}
+.pill{position:absolute;left:20px;top:0;height:36px;border-radius:99px;background:var(--ac);border:1px solid var(--ac-s)}
+.slide{position:absolute;inset:0;gap:4px;scroll-snap-type:x mandatory;scroll-padding-left:20px;padding-left:20px;-webkit-mask:linear-gradient(90deg,transparent 4px,#000 20px,#000 80%,transparent);mask:linear-gradient(90deg,transparent 4px,#000 20px,#000 80%,transparent)}
+.slide button{flex:none;height:36px;padding:0 12px;scroll-snap-align:start;color:var(--sb);font-variant-numeric:tabular-nums;white-space:nowrap}
 .slide button.on{color:var(--on-ac);font-weight:500}
+.slide::after{content:"";flex:none;width:calc(100% - 20px)}
+.pickrow+.pickrow::before{content:"";position:absolute;left:20px;right:20px;top:-9px;height:1px;background:var(--bg-s)}
 hr{border:0;height:1px;background:var(--bg-s);margin:24px 20px}
 /* The plan: only its two ends have a time. */
 #plan{padding:0 20px;display:grid;grid-template-columns:14px 1fr;column-gap:16px;font-variant-numeric:tabular-nums}
@@ -48,7 +49,10 @@ hr{border:0;height:1px;background:var(--bg-s);margin:24px 20px}
   <button id="back" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
   <div id="page">
     <h1>When should it be ready?</h1>
-    <div id="pick"><div class="row slide" id="days"></div><div class="row slide" id="times"></div></div>
+    <div id="pick">
+      <div class="pickrow"><div class="pill"></div><div class="row slide" id="days"></div></div>
+      <div class="pickrow"><div class="pill"></div><div class="row slide" id="times"></div></div>
+    </div>
     <hr>
     <div id="plan" aria-live="polite"></div>
   </div>
@@ -72,17 +76,18 @@ const wd = (d) => d.toLocaleDateString('en-US', { weekday: 'short' });
 const clock = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 const long = (m) => [Math.floor(m / 60) && `${Math.floor(m / 60)} h`, m % 60 && `${m % 60} min`].filter(Boolean).join(' ');
 let day = 2, half = 39;
-const STEP = 108;
+/** Where a row stands when this one is in the pill. */
+const stand = (row, i) => row.children[i].offsetLeft - row.children[0].offsetLeft;
 for (let n = 0; n < 14; n++) {
   const b = document.createElement('button');
   b.textContent = `${n ? wd(dayAt(n)) : 'Today'} ${dayAt(n).getDate()}`;
-  b.onclick = () => $('days').scrollTo({ left: n * STEP, behavior: 'smooth' });
+  b.onclick = () => $('days').scrollTo({ left: stand($('days'), n), behavior: 'smooth' });
   $('days').append(b);
 }
 for (let h = 0; h < 48; h++) {
   const b = document.createElement('button');
   b.textContent = clock(new Date(2026, 0, 1, 0, h * 30));
-  b.onclick = () => $('times').scrollTo({ left: h * STEP, behavior: 'smooth' });
+  b.onclick = () => $('times').scrollTo({ left: stand($('times'), h), behavior: 'smooth' });
   $('times').append(b);
 }
 function draw() {
@@ -101,12 +106,28 @@ function draw() {
   html += `<div class="rail end last"></div><div class="what end last">Serve at ${clock(serve)}</div>`;
   $('plan').innerHTML = html;
 }
-const first = (row, count, set) => () => set(Math.max(0, Math.min(count - 1, Math.round(row.scrollLeft / STEP))));
-$('days').onscroll = first($('days'), 14, (i) => { if (i !== day) { day = i; draw(); } });
-$('times').onscroll = first($('times'), 48, (i) => { if (i !== half) { half = i; draw(); } });
+/** The one in the pill, and the pill as wide as what slides through it. */
+function follow(row, set) {
+  const all = [...row.children], x = row.scrollLeft;
+  let i = all.findLastIndex((_, n) => stand(row, n) <= x + 0.5);
+  i = Math.max(0, i);
+  const next = all[i + 1];
+  const part = next ? (x - stand(row, i)) / (stand(row, i + 1) - stand(row, i)) : 0;
+  const wide = (b) => b.getBoundingClientRect().width;
+  row.previousElementSibling.style.width = `${wide(all[i]) + (next ? (wide(next) - wide(all[i])) * part : 0)}px`;
+  set(part > 0.5 ? i + 1 : i);
+}
+const go = () => {
+  follow($('days'), (i) => { if (i !== day) { day = i; draw(); } });
+  follow($('times'), (i) => { if (i !== half) { half = i; draw(); } });
+};
 draw();
-$('days').scrollLeft = day * STEP;
-$('times').scrollLeft = half * STEP;
+document.fonts.ready.then(() => {
+  $('days').scrollLeft = stand($('days'), day);
+  $('times').scrollLeft = stand($('times'), half);
+  $('days').onscroll = $('times').onscroll = go;
+  go();
+});
 </script>
 </body>
 </html>

@@ -24,16 +24,17 @@ continues to cooking window 2, etc. until serve at the intended time."
 
 Then, on the first drawing: "I'm fine with the prototype except that the date and time look so disjointed. Also, start by <time> was so much more flexible, not as prescriptive. How do we bring that concept back." And on the second, with day and time in one block: "Fine, but it needs a
 divider in between, and perhaps the highlighted date and time should be left aligned. The start and end circles should be smaller and filled, and start by text can be smaller as well."
+And on the third (01:26, the newest, so **not the one block any more**): "I don't like how they're connected and how there's so much padding. Disconnect the date and time, have each be highlighted with less padding and hugging its content."
 
 **It's drawn: `prototypes/schedule/index.html`** (`?r=duck`, `bread` or `focaccia`, `&theme=light` or `dark`, `&shot` for an iPhone's top). Match it, in tokens. The chips for times and the three numbers were my idea, and go.
 
 - **Title:** 24 between the back button and the capitals. `pt-6` on it does nothing: `serifStyle` sets its own `paddingTop` on every serif `Text`, which wins from the class. So padding goes on a `View` round it; look for other serif
   titles with `pt-` on them, and say so in the comment on `serifStyle`. The page scrolls under the back button to the top of the screen, so nothing is ever cut at a line.
-- **Day and time are one thing:** two rows of plain text, "Sat 26" and "7:30 PM", no boxes, 46 high each. One block stands still at the left margin, level with the title: `action` with its subtle border, 108 wide, over both rows. Each
-  row slides through it by itself, 108 per step, `snapToInterval`, and snaps with one in the block; words start 16 into their step, so all line up. The rows fade out at the right, and what's before the block is gone. A hairline between
-  the rows: `background-subtle` from the block to the right margin, `action-strong` inside the block. What's in the block is `on-action` and medium, the rest `text-subtle`. The last day and the last half hour can reach the block too. A
-  tick (`haptic('select')`) for each one that passes, the plan follows once it stands still, and a tap on one brings it into the block. What can't be made is fainter; standing on it says so and offers the earliest, in the timeline's
-  place, as now. VoiceOver: each row is one adjustable control.
+- **A day and a time:** two rows of plain text, "Sat 26" and "7:30 PM", 36 high, a `subtle` line between them (8 above and below it, 20 in at both sides). Each has its own pill at the left margin, `action` with its subtle border,
+  `rounded-full`, **as wide as its words with 12 at both sides**. The pill stays, the row slides under it with 4 between two: steps aren't all as wide, so `snapToOffsets` from the measured widths, and the pill's width follows from one to
+  the next while it moves (on the UI thread, a transform or a clip rather than real width if it stutters). The rows fade out at the right, and what's before the pill is gone. What's in it is `on-action` and medium, the rest `text-subtle`.
+  The last day and the last half hour can reach the pill too. Touch areas at least 44 high. A tick (`haptic('select')`) for each one that passes, the plan follows once it stands still, and a tap on one brings it into the pill. What can't be
+  made is fainter; standing on it says so and offers the earliest, in the timeline's place, as now. VoiceOver: each row is one adjustable control.
 - The "PM" broke off because the iPhone writes a narrow no-break space (U+202F) in "7:30 PM", so `split(' ')` found nothing. The web doesn't show it. Search for other places that take `clock()` apart, and give a test that space.
 - **Line:** `Divider`, `subtle`, 20 in at both sides, 24 above and below.
 - **The timeline**, from the plan in `schedule.ts`: its moments grouped into cooking windows, in a pure function with tests.
