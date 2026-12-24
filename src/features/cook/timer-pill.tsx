@@ -208,9 +208,7 @@ export function DoneBanner({
       accessibilityLiveRegion="assertive"
       style={{
         opacity: open,
-        transform: [
-          { translateY: open.interpolate({ inputRange: [0, 1], outputRange: [-16, 0] }) },
-        ],
+        transform: [{ translateY: open.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }],
       }}>
       <Pressable
         accessibilityLabel={`${doneLine(timer, chapters, first)}. Stop the alarm`}

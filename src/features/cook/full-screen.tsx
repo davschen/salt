@@ -185,10 +185,10 @@ export function OnFullScreen({
           <View
             pointerEvents="box-none"
             className="absolute inset-x-5 items-center"
-            style={{ top: insets.top + 8 }}>
+            style={{ bottom: insets.bottom + 12 }}>
             {ringing}
           </View>
-          <View className="absolute right-3 flex-row gap-2" style={{ bottom: insets.bottom + 12 }}>
+          <View className="absolute right-5 flex-row gap-2" style={{ top: insets.top + 8 }}>
             {sound}
             <IconButton
               icon={Minimize2}

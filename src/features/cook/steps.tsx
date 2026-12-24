@@ -669,14 +669,14 @@ export function Steps({
               />
             </View>
             {/* Where you are in this step, on one line with the buttons. */}
-            <View pointerEvents="none" className="absolute bottom-6 left-3">
+            <View pointerEvents="none" className="absolute top-3 left-3">
               <Badge
                 tone="dark"
                 label={`${timecode(front.time - steps[step].start)} / ${timecode(steps[step].end - steps[step].start)}`}
               />
             </View>
-            {/* The sound and the full screen, bottom right. */}
-            <View className="absolute right-3 bottom-6 flex-row gap-2">
+            {/* The sound and the full screen, top right: the bottom has the step bar, and the video's own words. */}
+            <View className="absolute top-3 right-3 flex-row gap-2">
               {sound}
               <IconButton
                 icon={Maximize2}
@@ -685,8 +685,8 @@ export function Steps({
                 onPress={large.open}
               />
             </View>
-            {/* Timers of other steps, top centre: a banner when one has just finished. */}
-            <View pointerEvents="box-none" className="absolute inset-x-3 top-3 gap-2">
+            {/* Timers of other steps, over the step bar: a banner when one has just finished. */}
+            <View pointerEvents="box-none" className="absolute inset-x-3 bottom-8 gap-2">
               {rang && timer ? (
                 <DoneBanner
                   key={timer.id}
