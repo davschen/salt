@@ -1,0 +1,21 @@
+appId: host.exp.Exponent
+---
+- runFlow:
+    when: { visible: "Open in.*" }
+    commands:
+      - tapOn: { point: "68%,54%" }
+      - tapOn: { text: "^Open$", optional: true }
+- extendedWaitUntil: { visible: "Go to step 1|Start now|Back to step.*", timeout: 90000 }
+- tapOn: "Go to step 1|Start now|Back to step.*"
+- waitForAnimationToEnd: { timeout: 2500 }
+- swipe: { start: "50%, 80%", end: "50%, 62%", duration: 400 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: a1-step
+- tapOn: "Ask about this step"
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: a2-typing
+- inputText: "Can I use pork shoulder"
+- takeScreenshot: a3-typed
+- tapOn: "Post"
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: a4-posted
