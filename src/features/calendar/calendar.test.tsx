@@ -265,9 +265,9 @@ describe('a 72-hour pizza', () => {
   it('for Saturday starts on Wednesday, flour too', () => {
     jest.useFakeTimers({ now: at(22, 12) });
     const list = [planned(entry('e1', 'r-pizza', SAT))];
-    // Once for the recipe, when to start; 8:10 PM is the quarter before.
+    // Once for the recipe, when to start: after dinner.
     expect(prepOn(list, '2026-12-23').map((p) => new Date(p.at))).toEqual([
-      new Date(2026, 11, 23, 20, 0),
+      new Date(2026, 11, 23, 19, 30),
     ]);
     expect(prepOn(list, SAT)).toEqual([]);
     const names = (from: string, days: number) => groceries(list, from, days).map((i) => i.name);

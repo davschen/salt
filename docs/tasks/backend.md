@@ -13,18 +13,15 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- From frontend, no hurry: the schedule's new screen is in. `fromTo` and a stretch's `about`, `again` and `overnight` aren't used by any screen now, so they can go.
 
 ## Next: what's left of the creator tools
 
-The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order:
+The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order (sharing a clip is dropped: the owner, 2026-12-24; look again once salt has a website to link to):
 
-1. **Share a clip, waits for the owner** (on their board, 2026-12-24): 15 seconds out of a posted video, upright, with "Full recipe on salt", as a file the phone can save. Only the creator can make one of a paid recipe, and not past what's free.
-   What Mux can do (its docs): cut a clip out of a video, lay a picture over **all** of it, and give it as an MP4. It can't show the picture only at the end, nor join a card on. A clip takes one of the free plan's 10 videos until it's deleted
-   again; basic encoding is free, the MP4 a fraction of a cent. So: words over the whole clip can be built now. A card at the end needs a service that edits video, or doing it on the phone, which Expo Go can't.
-2. **Patreon, waits for the owner** (a Patreon developer account): "Already a member on Patreon? Connect Patreon" gives a creator's paying Patreon members their recipes here, as the Substack list does now (`linked_memberships` has room for
+1. **Patreon, waits for the owner** (a Patreon developer account): "Already a member on Patreon? Connect Patreon" gives a creator's paying Patreon members their recipes here, as the Substack list does now (`linked_memberships` has room for
    it). Prepare nothing yet.
-3. Only when creators ask: recommendations between creators, gifts, and web pages that search engines find.
+2. Only when creators ask: recommendations between creators, gifts, and web pages that search engines find.
 
 ## 4. Learn from the owner's edits
 

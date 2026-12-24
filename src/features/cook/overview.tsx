@@ -1,12 +1,13 @@
 import { Check, ChevronDown, ChevronRight, ChevronUp, Minus, Plus, X } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useStills, type Recipe } from '@/data';
 import type { Chapter as Part } from '@/lib/chapters';
 import type { Cooking } from '@/lib/cooks';
-import { dayAndTime, needsSchedule } from '@/lib/cook-plan';
+import { dayAndTime, needsSchedule, when } from '@/lib/cook-plan';
 import { amount } from '@/lib/ingredients';
 import { RecipeHero } from '@/lib/recipe-hero';
 import type { Schedule } from '@/lib/schedule';
@@ -25,6 +26,7 @@ import {
   Thumb,
 } from '@/ui';
 
+import { HeadFade } from './head-fade';
 import { TimerPill } from './timer-pill';
 
 /**
@@ -66,6 +68,14 @@ export function Overview({
 }) {
   const insets = useSafeAreaInsets();
   const [listing, setListing] = useState(false);
+  /** The video's height at the top, before you've started. */
+  const [hero, setHero] = useState(400);
+  const scroll = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      scroll.set(e.contentOffset.y);
+    },
+  });
   const { data: stills } = useStills(recipe.id);
   const started = current >= 0;
   // The intro's too: often that's where the whole list is.
@@ -82,14 +92,18 @@ export function Overview({
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         contentContainerStyle={{ paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior="never">
         {started ? (
           <View style={{ height: insets.top + 64 }} />
         ) : (
-          <Hero recipe={recipe} introEnd={steps[0].start} />
+          <View onLayout={(e) => setHero(e.nativeEvent.layout.height)}>
+            <Hero recipe={recipe} introEnd={steps[0].start} />
+          </View>
         )}
         {/* Under the video as much air as in the new recipe's Overview. */}
         <View className={`gap-1 px-5 pb-3 ${started ? 'pt-4' : 'pt-6'}`}>
@@ -131,7 +145,7 @@ export function Overview({
               onPress={onSchedule}
               className="min-h-14 flex-row items-center gap-3 px-5 py-3">
               <View className="flex-1">
-                <Text>{`Ready at ${dayAndTime(plan.ready, now)}`}</Text>
+                <Text>{`Ready ${when(plan.ready, now)}`}</Text>
                 {late || !wanted ? (
                   <Text variant="caption" tone="muted">
                     {late ? `Instead of ${dayAndTime(wanted, now)}` : 'If you start now'}
@@ -218,8 +232,9 @@ export function Overview({
             <Button label="Stop cooking" size="lg" variant="danger" onPress={onStop} />
           </View>
         ) : null}
-      </ScrollView>
+      </Animated.ScrollView>
 
+      <HeadFade scroll={scroll} after={started ? 0 : hero} />
       <View className="absolute left-5" style={{ top: insets.top + 8 }}>
         <NativeIconButton symbol="xmark" icon={X} label="Close" dark onPress={onClose} />
       </View>

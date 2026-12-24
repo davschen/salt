@@ -1,6 +1,6 @@
 import type { Chapter } from '@/data';
 
-import { needsOf, rowOf } from './timing';
+import { isLoose, needsOf, rangeOf, rowOf } from './timing';
 
 /**
  * When to do what, so a recipe is ready on time. One pure function, `schedule`, over the recipe as a row
@@ -19,7 +19,14 @@ export const QUIET: Quiet = { from: 22 * 60 + 30, to: 7 * 60 };
 
 /** One bit of hands-on work: which repeat of which step, and when. */
 export type Moment = { step: number; round: number; at: number; hands: number };
-export type Schedule = { ready: number; moments: Moment[] };
+/**
+ * What's before a rest that can stretch: it moves as one, its short rests and all. `step` is the one it
+ * begins with, `at` its start, and `choices` every start it could have that day, on the half hour.
+ */
+export type Part = { step: number; at: number; choices: number[] };
+export type Schedule = { ready: number; moments: Moment[]; parts: Part[] };
+/** Starts someone chose, in minutes after midnight, by the step a part begins with. */
+export type Begins = Record<number, number>;
 
 /** How far along a cook is. */
 export type Progress = {
@@ -40,13 +47,14 @@ type Block = {
   min: number;
   max: number;
   overnight?: true;
+  loose: boolean;
   /** Can't start before this. */
   from: number;
   /** It follows a night: as late as it can be, not as soon. */
   late?: true;
 };
-/** Possible start times, first to last, both included. */
-type Span = [number, number];
+/** Possible times, first to last, both included. */
+export type Span = [number, number];
 
 /** How early the last thing may be done, when nothing hits the ready time exactly. */
 const EARLY = HOUR;
@@ -56,17 +64,21 @@ const HORIZON = 14 * DAY;
 export const REST = 30 * MIN;
 /** A night's rest: work is done by this hour the evening before, and it goes on from this one. */
 const [EVENING, MORNING] = [22, 7];
+/** When a part that can move starts, unless you choose: after work and a quick dinner (owner, 2026-12-24). */
+const DINNER_DONE = 19 * 60 + 30;
+const HALF = 30 * MIN;
 /** The least a night's rest is. */
 const NIGHT = 8 * HOUR;
 /** Up to this hour it's still the evening before. */
-const DAWN = 5;
+export const DAWN = 5;
 
 /**
  * A start time for every repeat still to do, for `ready`. If that can't be made, the plan for the
  * earliest ready time after it that can (`ready` in the answer says which).
  *
  * On time, it works backwards from `ready` with ideal waits. Late, it works forwards from `now`,
- * so the waits still far off shrink first. Null: nothing works, even without quiet hours.
+ * so the waits still far off shrink first. What's before a long rest starts at 7:30 PM, or as near to it
+ * as the rest lets it, or when `begins` says. Null: nothing works, even without quiet hours.
  */
 export function schedule(
   steps: Steps,
@@ -76,6 +88,7 @@ export function schedule(
     quiet = QUIET,
     first = 0,
     done,
+    begins = {},
     exact = false,
   }: {
     ready: number;
@@ -84,52 +97,70 @@ export function schedule(
     /** The first real step (1 after an intro). */
     first?: number;
     done?: Progress;
+    begins?: Begins;
     /** Only this ready time: null if it can't be made. */
     exact?: boolean;
   },
 ): Schedule | null {
   const row = blocksOf(steps, first, done);
-  if (!row.length) return { ready, moments: [] };
+  if (!row.length) return { ready, moments: [], parts: [] };
   const last = row.length - 1;
-  // What you're in the middle of goes on however late it is: the quiet hours start at the next rest.
-  const going = done && row[0].from < now + REST ? row.findIndex((b) => b.wait >= REST) : -1;
   const lowest = now - HORIZON;
   const highest = Math.max(now, ready) + HORIZON;
-  /** Every start each block can have, if nothing starts before `from`. */
-  const reachable = (from: number) => {
-    const all: Span[][] = [];
-    row.forEach((b, i) => {
-      const spans: Span[] = i ? all[i - 1].flatMap((s) => after(row[i - 1], s)) : [[from, highest]];
-      all.push(
-        merge(
-          spans.flatMap(([a, z]) =>
-            free(b.hands, Math.max(a, b.from), z, i <= going ? null : quiet),
-          ),
-        ),
-      );
-    });
-    return all;
-  };
+  const going = done ? goingOn(row, now) : -1;
+  const reachable = (from: number) => startsIn(row, [from, highest], quiet, going);
   /** The starts of block `i` from which what follows can start in `next`. */
   const before = (i: number, next: Span) =>
-    startsBefore(
-      i === last ? { ...row[i], max: Math.max(row[i].max, row[i].wait + EARLY) } : row[i],
-      next,
-    );
+    startsBefore(i === last ? served(row[i]) : row[i], next);
 
   /** Backwards from the ready time, each wait as near its ideal as `can` allows. */
   const backwards = (to: number, can: Span[][]) => {
     const starts: number[] = [];
+    const parts: Part[] = [];
     let next = to;
     for (let i = last; i >= 0; i -= 1) {
       const b = row[i];
+      const part = b.loose && !done ? partBefore(i, next, can) : null;
+      if (part) {
+        starts.unshift(...part.starts);
+        parts.unshift(part.is);
+        next = part.is.at;
+        i -= part.starts.length - 1;
+        continue;
+      }
       const ends = b.overnight ? hour(eveningOf(next), -1, EVENING) : next - b.wait;
       const start = nearest(overlap(can[i], before(i, [next, next])), ends - b.hands);
       if (start === null) return null;
       starts.unshift(start);
       next = start;
     }
-    return starts;
+    return { starts, parts };
+  };
+  /** The part that ends with block `i`, moved as one to where it starts best. */
+  const partBefore = (i: number, next: number, can: Span[][]) => {
+    const from = row.findLastIndex((b, n) => n < i && b.loose) + 1;
+    let long = 0;
+    const offsets = row.slice(from, i + 1).map((b) => {
+      const at = long;
+      long += b.hands + b.wait;
+      return at;
+    });
+    const back = (spans: Span[], by: number) => spans.map(([a, z]): Span => [a - by, z - by]);
+    const spans = offsets.reduce(
+      (all, by, n) => overlap(all, back(can[from + n], by)),
+      back(before(i, [next, next]), offsets[i - from]),
+    );
+    const at = startOf(spans, {
+      ...{ ideal: row[i].overnight ? null : next - long, next, now },
+      chosen: begins[row[from].step],
+    });
+    if (at === null) return null;
+    const choices = halves(spans).filter((t) => t >= now && midnight(t) === midnight(at));
+    if (!choices.includes(at)) choices.push(at);
+    return {
+      starts: offsets.map((by) => at + by),
+      is: { step: row[from].step, at, choices: choices.sort((a, b) => a - b) },
+    };
   };
   /** Forwards from the earliest start, so it's the later waits that give. */
   const forwards = (to: number, can: Span[][]) => {
@@ -147,29 +178,36 @@ export function schedule(
       );
     }
     if (!makes[0].length) return null;
-    const starts = [row[0].late ? makes[0][makes[0].length - 1][1] : makes[0][0][0]];
+    // What's after a long rest is tied to the ready time, not to when that rest could be over.
+    const tied = backwards(to, can)?.starts;
+    const starts = [row[0].late ? (tied?.[0] ?? makes[0][makes[0].length - 1][1]) : makes[0][0][0]];
     for (let i = 1; i <= last; i += 1) {
       const b = row[i - 1];
       const end = starts[i - 1] + b.hands;
       const start = nearest(
         overlap(makes[i], after(b, [starts[i - 1], starts[i - 1]])),
-        // After a night, no sooner than it has to be.
-        end + (b.overnight ? 2 * DAY : b.wait),
+        b.loose && tied ? tied[i] : end + (b.overnight ? 2 * DAY : b.wait),
       );
       if (start === null) return null;
       starts.push(start);
     }
-    return starts;
+    return { starts, parts: [] };
   };
 
   const can = reachable(now);
+  const moves = !done && row.some((b) => b.loose);
   const plan = (to: number): Schedule | null => {
     // In a cook under way, what's next follows from what's done, not from the ready time.
     const ideal = done ? null : backwards(to, reachable(lowest));
-    const starts = ideal && ideal[0] >= now ? ideal : (forwards(to, can) ?? backwards(to, can));
+    const found =
+      ideal && ideal.starts[0] >= now
+        ? ideal
+        : ((moves ? backwards(to, can) : null) ?? forwards(to, can) ?? backwards(to, can));
+    if (!found) return null;
+    const { starts, parts } = found;
     return (
       starts && {
-        ready: to,
+        ...{ ready: to, parts },
         moments: row.map(({ step, round, hands }, i) => ({ step, round, at: starts[i], hands })),
       }
     );
@@ -184,7 +222,39 @@ export function schedule(
     const later = plan(to);
     if (later) return later;
   }
-  return quiet ? schedule(steps, { ready, now, quiet: null, first, done }) : null;
+  return quiet ? schedule(steps, { ready, now, quiet: null, first, done, begins }) : null;
+}
+
+/** What you're in the middle of goes on however late it is: up to here, the quiet hours don't count. */
+const goingOn = (row: Block[], now: number) =>
+  row[0].from < now + REST ? row.findIndex((b) => b.wait >= REST) : -1;
+/** The last bit of work, which may be done a little before it's served. */
+const served = (b: Block): Block => ({ ...b, max: Math.max(b.max, b.wait + EARLY) });
+
+/** Every start each block can have, if the first starts within `begin`. */
+function startsIn(row: Block[], begin: Span, quiet: Quiet | null, going: number) {
+  const all: Span[][] = [];
+  row.forEach((b, i) => {
+    const spans = i ? all[i - 1].flatMap((s) => after(row[i - 1], s)) : [begin];
+    all.push(
+      merge(
+        spans.flatMap(([a, z]) => free(b.hands, Math.max(a, b.from), z, i <= going ? null : quiet)),
+      ),
+    );
+  });
+  return all;
+}
+
+/** Every time it can be ready at, from `now` to `until`: exactly those `schedule` keeps to. */
+export function readyTimes(
+  steps: Steps,
+  { now, until, first = 0, done }: { now: number; until: number; first?: number; done?: Progress },
+): Span[] {
+  const row = blocksOf(steps, first, done);
+  const last = row.at(-1);
+  if (!last) return [];
+  const starts = startsIn(row, [now, until], QUIET, done ? goingOn(row, now) : -1).at(-1)!;
+  return merge(starts.flatMap((s) => after(served(last), s)));
 }
 
 /** What's still to do, each with when it can start at the soonest. */
@@ -210,11 +280,65 @@ function blocksOf(steps: Steps, first: number, done?: Progress): Block[] {
     if (!held) continue;
     const free = rest.overnight
       ? after({ hands: 0, min: 0, max: 0, overnight: true }, [ended, ended])[0][0]
-      : ended + (rest.min ?? rest.wait) * 1000;
+      : ended + rangeOf(steps[i], rest).min * 1000;
     held.from = Math.max(held.from, free);
-    if (rest.overnight) held.late = true;
+    if (isLoose(steps[i], rest)) held.late = true;
   }
   return row;
+}
+
+const midnight = (at: number) => new Date(at).setHours(0, 0, 0, 0);
+/** A time of day, in minutes after midnight, so many days from another moment. */
+const onDay = (at: number, days: number, minutes: number) => {
+  const day = new Date(at);
+  day.setHours(0, 0, 0, 0);
+  day.setDate(day.getDate() + days);
+  return day.setMinutes(minutes);
+};
+/** The half hours in some spans. */
+const halves = (spans: Span[]) =>
+  spans.flatMap(([a, z]) => {
+    const all: number[] = [];
+    for (let t = Math.ceil(a / HALF) * HALF; t <= z; t += HALF) all.push(t);
+    return all;
+  });
+
+/**
+ * When a part starts, of the times it can: the one you chose while it still fits, else 7:30 PM or as near
+ * to it as can be. `ideal`: where the recipe's own rest puts it; null for a night, which is the evening
+ * before `next`.
+ */
+function startOf(
+  spans: Span[],
+  {
+    ideal,
+    next,
+    now,
+    chosen,
+  }: { ideal: number | null; next: number; now: number; chosen?: number },
+) {
+  const near = ideal ?? onDay(eveningOf(next).getTime(), -1, DINNER_DONE);
+  const closest = (times: number[]) =>
+    times.reduce((a, b) => (Math.abs(b - near) < Math.abs(a - near) ? b : a));
+  const dayBy = (minutes: number) => [-1, 0, 1].map((d) => onDay(near, d, minutes));
+  if (chosen !== undefined) {
+    const fits = dayBy(chosen).filter((t) => spans.some(([a, z]) => t >= a && t <= z));
+    if (fits.length) return closest(fits);
+  }
+  const evening = closest(dayBy(DINNER_DONE));
+  const at = nearest(spans, evening);
+  if (at === null || at === evening) return at;
+  // A rest within the day has no evening before it: as the recipe has it.
+  const within = ideal !== null && midnight(ideal) === midnight(next);
+  const best = within ? nearest(spans, ideal)! : at;
+  // The evening has begun already: now. Otherwise on a half hour, if one fits.
+  const round = best === now ? [] : halves(spans).filter((t) => Math.abs(t - best) < HALF);
+  return round.length
+    ? nearest(
+        round.map((t): Span => [t, t]),
+        best,
+      )
+    : best;
 }
 
 type Waits = Pick<Block, 'hands' | 'min' | 'max' | 'overnight'>;

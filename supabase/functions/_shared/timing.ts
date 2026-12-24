@@ -6,6 +6,8 @@ import type { Question } from './ask.ts';
 export type Timing = {
   label: string;
   verb: string;
+  /** What you do in the step, for the schedule: "Shape for 5 min". */
+  does?: string;
   handsOn: number;
   /** `overnight`: until the next day, however long that is. Its `wait` only stands in for it. */
   rounds: { wait: number; min?: number; max?: number; overnight?: true }[];
@@ -31,6 +33,7 @@ Answer with JSON only: {"steps": [...]}, one entry for each chapter that takes w
   "position": the chapter's "position", as given,
   "label": the thing that waits, one or two words, capitalised, for a timer ("Pasta", "Dough"),
   "verb": what goes on while the timer runs, one word, capitalised, that reads well before a time ("Rise 30 min", "Bake 25 min"),
+  "does": what the cook does in this step, one plain verb, capitalised, that makes sense on its own before a time ("Shape 5 min", "Rub 10 min", "Roast 1 h"),
   "handsOn": seconds of work each time, a sensible guess (mixing 600, a fold 300, putting something in the oven 60),
   "rounds": one entry per time the step is done, each {"wait": seconds to wait after it, "min": seconds, "max": seconds} or {"overnight": true},
   "about": seconds it takes to cook, only when nobody says how long,
@@ -46,6 +49,7 @@ Rules:
 - A step that is work without a wait has "rounds": [].
 - Turning, stirring or frying while standing at the stove for under 2 minutes is work, not a wait.
 - "verb" for a step done once is what the food does until the timer rings, not what you did before it: "cover and let rise" is Rise, "ball it 3 hours before baking" is Rest, "brush with egg and bake" is Bake. Use one of these where it fits: Rise, Rest, Chill, Freeze, Soak, Marinate, Dry, Cool, Bake, Roast, Fry, Simmer, Boil, Steam. For a step done several times it's what you do again when it rings: Fold, Flip, Baste, Stir. For work without a wait it's the work: Chop, Whisk.
+- "does" is always something a person does, never Rest, Rise, Chill, Marinate, Dry or Cool: "ball it 3 hours before baking" is Shape, "rub it and chill overnight" is Rub, "hang it to dry" is Hang, "let it sit, covered" is Cover, "brush with egg and bake" is Bake. Of several things, the one that takes longest. Not Add, Put, Place, Make, Prep or Serve when a clearer verb says it.
 - "needs" lists only what this step really uses or follows. Something made separately (a sauce, a chopped topping) needs nothing.`;
 
 const isNumber = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
@@ -71,6 +75,7 @@ function step(raw: unknown, position: number): Timing | null | string {
   const t = raw as Partial<Record<keyof Timing, unknown>>;
   const label = words(t.label, 24);
   const verb = words(t.verb, 16);
+  const does = words(t.does, 16);
   if (!label || !verb) return 'names';
   if (!isNumber(t.handsOn) || t.handsOn < 0 || t.handsOn > DAY) return 'work';
   if (!Array.isArray(t.rounds) || t.rounds.length > MAX_ROUNDS) return 'rounds';
@@ -87,7 +92,11 @@ function step(raw: unknown, position: number): Timing | null | string {
   const needs = Array.isArray(t.needs)
     ? [...new Set(t.needs)].filter((n) => Number.isInteger(n) && n >= 0 && n < position)
     : [];
-  return { label, verb, handsOn, rounds: timed, ...(about && { about }), needs: needs as number[] };
+  return {
+    ...{ label, verb, ...(does && { does }), handsOn, rounds: timed },
+    ...(about && { about }),
+    needs: needs as number[],
+  };
 }
 
 type Read = {

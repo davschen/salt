@@ -279,6 +279,10 @@ jest.mock('@expo/ui/swift-ui', () => {
     Picker,
     Text: ({ children }: { children: string }) => React.createElement(Text, null, children),
     VStack: Plain,
+    HStack: Plain,
+    // The phone's calendar: its day changes with `fireEvent(calendar, 'dateChange', date)`.
+    DatePicker: ({ title, onDateChange }: { title?: string; onDateChange?: unknown }) =>
+      React.createElement(View, { accessibilityLabel: title, onDateChange }),
     ScrollView: Plain,
     Menu,
     Button,

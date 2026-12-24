@@ -66,7 +66,7 @@ describe('ready at Saturday 7:00 PM', () => {
   it('poolish', () => {
     const plan = schedule(POOLISH, { ready: READY, now: EARLY });
     expect(starts(plan)).toEqual([
-      at(FRI, '22:10'),
+      at(FRI, '20:30'),
       ...['12:20', '13:05', '15:35', '17:50', '18:40'].map((t) => at(SAT, t)),
     ]);
   });
@@ -74,7 +74,7 @@ describe('ready at Saturday 7:00 PM', () => {
   it('72-hour', () => {
     const plan = schedule(LONG, { ready: READY, now: EARLY });
     expect(starts(plan)).toEqual([
-      ...['20:10', '21:30'].map((t) => at(WED, t)),
+      ...['19:30', '20:50'].map((t) => at(WED, t)),
       ...['15:45', '17:50', '18:40'].map((t) => at(SAT, t)),
     ]);
   });
@@ -108,6 +108,49 @@ describe('running late', () => {
     expect(starts(plan)).toEqual(
       ['14:55', '15:45', '16:50', '18:00', '18:35'].map((t) => at(SAT, t)),
     );
+  });
+});
+
+describe('what’s before a long rest', () => {
+  const plan = (now: number, begins = {}, ready = READY) =>
+    schedule(DOUGH, { ready, now, begins })!;
+  // No range given: 20 hours can be 16 to 24.
+  const DOUGH = chain([20, [30]], [10, [20 * h]], [5, [3 * h]]);
+  const [first, shape] = [0, 2];
+
+  it('starts at 7:30 PM, and what’s after it stays tied to the ready time', () => {
+    const { moments, parts } = plan(EARLY);
+    expect(moments[first].at).toBe(at(FRI, '19:30'));
+    expect(moments[1].at).toBe(at(FRI, '20:20'));
+    expect(moments[shape].at).toBe(at(SAT, '15:55'));
+    // Every half hour from 24 hours before to 10:30 PM, when it's over.
+    expect(parts).toMatchObject([{ step: 0, at: at(FRI, '19:30') }]);
+    expect(parts[0].choices[0]).toBe(at(FRI, '15:00'));
+    expect(parts[0].choices.at(-1)).toBe(at(FRI, '21:30'));
+  });
+
+  it('starts now once that’s gone by', () =>
+    expect(plan(at(FRI, '20:10')).moments[first].at).toBe(at(FRI, '20:10')));
+
+  it('starts when you choose, while it fits', () => {
+    const nine = { 0: 21 * 60 };
+    expect(plan(EARLY, nine).moments[first].at).toBe(at(FRI, '21:00'));
+    expect(plan(EARLY, nine, at(SUN, '19:00')).moments[first].at).toBe(at(SAT, '21:00'));
+    // At noon the rest would be over 24 hours.
+    expect(plan(EARLY, { 0: 12 * 60 }).moments[first].at).toBe(at(FRI, '19:30'));
+  });
+
+  it('is as near to it as the rest lets it be', () => {
+    // For 11 in the morning: 16 hours before 7:55.
+    const early = plan(EARLY, {}, at(SAT, '11:00')).moments;
+    expect(early[first].at).toBe(at(FRI, '14:30'));
+    expect(early[shape].at).toBe(at(SAT, '07:55'));
+  });
+
+  it('once under way, the rest gives and the rest of the plan doesn’t', () => {
+    const done = { finished: [0], rounds: {}, waiting: { 1: at(FRI, '21:40') } };
+    const left = schedule(DOUGH, { ready: READY, now: at(FRI, '21:45'), done })!;
+    expect(starts(left)).toEqual([at(SAT, '15:55')]);
   });
 });
 

@@ -3,10 +3,10 @@ import { CalendarRange, CircleDollarSign, Gift, Landmark } from 'lucide-react-na
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
-import { dateOf, today, useCreator, useMe } from '@/data';
+import { dateOf, today, useCreator, useGrowth, useMe } from '@/data';
 import { usePayoutsFlow } from '@/lib/payouts-flow';
 import { foundingUntil, STANDARD_FEE, TRIALS, YEAR_IN_MONTHS } from '@/lib/pricing';
-import { Button, Segmented, Text } from '@/ui';
+import { Button, Segmented, Text, Thumb } from '@/ui';
 
 import { creatorShare, earningsThisMonth } from './earnings';
 import { PriceSheet } from './price-sheet';
@@ -32,6 +32,10 @@ export function EarningsScreen() {
     }, [checkPayouts]),
   );
   const { data: mine } = useCreator(myId);
+  const { data: growth } = useGrowth();
+  const elsewhere = growth
+    ? growth.joined - growth.recipes.reduce((all, r) => all + r.joined, 0)
+    : 0;
   const setSettings = useMe((m) => m.setSettings);
   const [trouble, setTrouble] = useState('');
   const [pricing, setSettingsOpen] = useState(false);
@@ -55,8 +59,44 @@ export function EarningsScreen() {
               This month
             </Text>
           </View>
+          <View className="flex-1 gap-1 border-l border-background-subtle pl-4">
+            <Text variant="stat">{growth ? growth.cancelled : '–'}</Text>
+            <Text variant="caption" tone="subtle">
+              Cancelled
+            </Text>
+          </View>
         </View>
       </View>
+
+      {growth?.recipes.length ? (
+        <Section title="New subscribers this month">
+          {growth.recipes.map((r, i) => (
+            <View key={r.id}>
+              {i ? <RowDivider /> : null}
+              <View
+                accessible
+                accessibilityRole="text"
+                accessibilityLabel={`${r.title}, ${r.joined} new`}
+                className="flex-row items-center gap-3 px-5 py-2.5">
+                <View className="h-12.5 w-10 overflow-hidden rounded-sm bg-secondary">
+                  <Thumb poster={r.poster} cacheKey={`poster-${r.id}`} iconSize={16} />
+                </View>
+                <Text className="flex-1" numberOfLines={2}>
+                  {r.title}
+                </Text>
+                <Text variant="body-strong" className="tabular-nums">
+                  {`+${r.joined}`}
+                </Text>
+              </View>
+            </View>
+          ))}
+          {elsewhere > 0 ? (
+            <Text variant="caption" tone="subtle" className="px-5 pt-2">
+              {`${elsewhere} more came from your page.`}
+            </Text>
+          ) : null}
+        </Section>
+      ) : null}
 
       <Section title="Price">
         <SettingsRow

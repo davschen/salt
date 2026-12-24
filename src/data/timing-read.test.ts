@@ -48,6 +48,11 @@ describe('reading timing out of the model’s answer', () => {
       { wait: 3600, min: 3600, max: 7200 },
     ]));
 
+  it('says what you do, when it’s told', () => {
+    expect(read({ ...fold, does: ' Shape ' })?.does).toBe('Shape');
+    expect(read(fold)).not.toHaveProperty('does');
+  });
+
   it('drops a stretch that doesn’t fit its wait', () =>
     expect(
       read({

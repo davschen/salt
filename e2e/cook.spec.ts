@@ -146,12 +146,34 @@ test('cook: setting a schedule', async ({ page }, info) => {
   await shot('schedule-first');
   await page.getByRole('button', { name: 'Set schedule' }).click();
   await shot('schedule-top');
-  await page.getByLabel('9:30 AM', { exact: true }).click();
-  await shot('schedule-cant');
-  await page.getByLabel('7:00 PM', { exact: true }).click();
+  await page.getByRole('button', { name: 'Time, 7:00 PM' }).click();
+  await shot('schedule-time');
+  await page.getByRole('radio', { name: '7:15 PM' }).click();
+  await page.getByRole('button', { name: 'Close the picker' }).click({ position: { x: 5, y: 5 } });
+  await page.getByRole('button', { name: 'Day, Tomorrow' }).click();
+  await shot('schedule-day');
+  await page.getByRole('button', { name: 'Close the picker' }).click({ position: { x: 5, y: 5 } });
   await page.getByRole('button', { name: 'Set schedule' }).click();
-  await expect(page.getByText('Ready at Wed, 12/23, 7:00 PM')).toBeVisible();
+  await expect(page.getByText('Ready tomorrow at 7:15 PM')).toBeVisible();
   await shot('schedule-overview');
+});
+
+test('cook: a schedule over days', async ({ page }, info) => {
+  await page.clock.install({ time: new Date('2026-12-22T14:00:00') });
+  const errors = await open(page, '/cook/r-pizza');
+  await page.getByRole('button', { name: 'Set schedule' }).click();
+  await page.waitForTimeout(700);
+  await check(page, info, 'schedule-days', errors, { background: false });
+  await page.getByRole('button', { name: 'Edit start time' }).first().click();
+  await page.waitForTimeout(700);
+  await check(page, info, 'schedule-start', errors, { background: false });
+  await page.getByRole('radio', { name: '8:00 PM' }).click();
+  await expect(page.getByText('Start at 8:00 PM')).toBeVisible();
+  // Beside it, on the plan.
+  await page
+    .getByText('Rest 1 h', { exact: true })
+    .click({ force: true, position: { x: 5, y: 5 } });
+  await expect(page.getByRole('radio', { name: '8:00 PM' })).toHaveCount(0);
 });
 
 test('calendar: a 72-hour pizza starts days before', async ({ page }, info) => {

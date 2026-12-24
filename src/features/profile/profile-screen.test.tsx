@@ -10,6 +10,8 @@ import { useDrafts } from '@/lib/drafts';
 import { newStep } from '@/lib/steps';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
+import * as sample from '@/data/recipes';
+
 import { hearAlert } from '../../../test/alert';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { PayoutsFlow } from '../payouts';
@@ -176,6 +178,18 @@ describe('Profile', () => {
     expect(await screen.findByText('Subscribers')).toBeOnTheScreen();
     expect(screen.getByText('This month')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Set up payouts' })).toBeOnTheScreen();
+  });
+
+  it('says which recipes brought new subscribers, and how many cancelled', async () => {
+    const theirs = { id: 'r-corn', title: 'Elote', joined: 4 };
+    jest
+      .spyOn(sample, 'getGrowth')
+      .mockResolvedValue({ joined: 6, cancelled: 3, recipes: [theirs] });
+    await renderRoutes(routes, '/earnings');
+    expect(await screen.findByLabelText('Elote, 4 new')).toBeOnTheScreen();
+    expect(screen.getByText('2 more came from your page.')).toBeOnTheScreen();
+    expect(screen.getByText('Cancelled')).toBeOnTheScreen();
+    expect(screen.getByText('3')).toBeOnTheScreen();
   });
 
   it('says payouts are set up when they are', async () => {
