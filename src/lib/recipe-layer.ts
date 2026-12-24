@@ -7,6 +7,7 @@ import { create } from 'zustand';
 import type { Recipe } from '@/data';
 
 import type { Spot } from './flight';
+import { useNowPlaying } from './now-playing';
 import type { ClipPlayback } from './use-clip';
 
 type Router = Pick<ReturnType<typeof useRouter>, 'push'>;
@@ -30,8 +31,11 @@ export type Layer = {
   spot: Spot;
   /** The video's width over its height. */
   shape: number;
-  /** The recipe on screen now, and whether you swiped to it. */
+  /** The recipe on screen now, its picture's name on that page, and whether you swiped to it. */
   at: string;
+  picture: string;
+  /** The name of the picture that was tapped. */
+  from: string;
   moved: boolean;
   state: 'growing' | 'open' | 'leaving' | 'landed';
   /** Another page is on its way over it, over it, or just gone. */
@@ -56,21 +60,33 @@ export type Showing = { recipe: Recipe; clip: ClipPlayback; full: boolean };
 export const showing = new Map<number, Showing>();
 
 /** The pictures on each page that open a recipe. */
-type Picture = { view: RefObject<Box | null>; player?: RefObject<VideoPlayer | null> };
+type Picture = {
+  view: RefObject<Box | null>;
+  player?: RefObject<VideoPlayer | null>;
+  radius: number;
+};
 const pictures = new Map<string, Picture>();
 const nameOf = (page: string, id: string) => `${page} ${id}`;
 
-/** For the view that draws a recipe's picture on a page. `player`: the one playing in it. */
-export function usePicture(page: string, id: string, player?: RefObject<VideoPlayer | null>) {
+/**
+ * For the view that draws a recipe's picture on a page. `id` is the recipe's, unless it can be there
+ * more than once. `player`: the one playing in it.
+ */
+export function usePicture(
+  page: string,
+  id: string,
+  radius = 0,
+  player?: RefObject<VideoPlayer | null>,
+) {
   const view = useRef<Box>(null);
   useEffect(() => {
     const name = nameOf(page, id);
-    const picture = { view, player };
+    const picture = { view, player, radius };
     pictures.set(name, picture);
     return () => {
       if (pictures.get(name) === picture) pictures.delete(name);
     };
-  }, [page, id, player]);
+  }, [page, id, radius, player]);
   return view;
 }
 
@@ -80,12 +96,13 @@ export const playerIn = (page: string, id: string) =>
 /** Where a recipe's picture is on the phone's screen now; null when it isn't drawn. */
 export const spotOf = (page: string, id: string) =>
   new Promise<Spot | null>((resolve) => {
-    const view = pictures.get(nameOf(page, id))?.view.current;
+    const { view: { current: view } = { current: null }, radius: r = 0 } =
+      pictures.get(nameOf(page, id)) ?? {};
     if (!view) return resolve(null);
     const late = setTimeout(() => resolve(null), 100);
     view.measureInWindow((x, y, w, h) => {
       clearTimeout(late);
-      resolve(w && h ? { x: x + w / 2, y: y + h / 2, w, h, r: 0 } : null);
+      resolve(w && h ? { x: x + w / 2, y: y + h / 2, w, h, r } : null);
     });
   });
 
@@ -107,16 +124,24 @@ export const shapeOf = (recipe: Recipe, player: VideoPlayer | null) =>
 let last = 0;
 let opening = false;
 /** Opens a recipe from its picture on this page, or as an ordinary page when there's none. */
-export async function openRecipe(router: Router, page: string, recipe: Recipe) {
+export async function openRecipe(
+  router: Router,
+  page: string,
+  recipe: Recipe,
+  picture = recipe.id,
+) {
   if (opening) return;
   opening = true;
-  const player = playerIn(page, recipe.id);
-  const [spot, shape] = await Promise.all([spotOf(page, recipe.id), shapeOf(recipe, player)]);
+  const player = playerIn(page, picture);
+  const [spot, shape] = await Promise.all([spotOf(page, picture), shapeOf(recipe, player)]);
   opening = false;
+  // Not a card's video from before.
+  if (!player && useNowPlaying.getState().startAt?.player)
+    useNowPlaying.setState({ startAt: null });
   if (!spot) return router.push(`/recipe/${recipe.id}`);
   const layer: Layer = {
     ...{ n: ++last, page, recipe, player, spot, shape },
-    ...{ at: recipe.id, moved: false, state: 'growing', away: 'no', x: 0 },
+    ...{ at: recipe.id, picture, from: picture, moved: false, state: 'growing', away: 'no', x: 0 },
   };
   useLayers.setState(({ layers }) => ({ layers: [...layers, layer] }));
 }

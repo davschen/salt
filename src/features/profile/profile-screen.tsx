@@ -37,6 +37,8 @@ import { useTabBarClearance } from '@/lib/layout';
 import { deleteDraftsOf, draftScreen, useDrafts } from '@/lib/drafts';
 import { loadMore } from '@/lib/more';
 import { foundingUntil } from '@/lib/pricing';
+import { openRecipe } from '@/lib/recipe-layer';
+import { RecipePicture } from '@/lib/recipe-picture';
 import {
   ask,
   Avatar,
@@ -243,7 +245,7 @@ export function ProfileScreen() {
             <RecipeTile
               key={recipe.id}
               recipe={recipe}
-              onPress={() => router.push(`/recipe/${recipe.id}`)}
+              onPress={() => void openRecipe(router, 'profile', recipe)}
             />
           ))}
         </View>
@@ -395,8 +397,10 @@ function RecipeTile({ recipe, onPress }: { recipe: Recipe; onPress: () => void }
       ) : null}
       {/* Its title is light: so is what shows under it before the picture comes. */}
       <OnVideo>
-        <View
-          className={`aspect-[4/5] w-full justify-end overflow-hidden bg-secondary ${upload ? 'opacity-50' : ''}`}>
+        <RecipePicture
+          page="profile"
+          id={recipe.id}
+          className={`aspect-[4/5] w-full justify-end ${upload ? 'opacity-50' : ''}`}>
           <Thumb poster={recipe.media.poster} />
           <Text
             variant="label"
@@ -404,7 +408,7 @@ function RecipeTile({ recipe, onPress }: { recipe: Recipe; onPress: () => void }
             className="absolute right-1.5 bottom-1.5 left-1.5">
             {recipe.title}
           </Text>
-        </View>
+        </RecipePicture>
       </OnVideo>
     </Pressable>
   );

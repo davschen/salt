@@ -55,3 +55,37 @@ test('home: a recipe grows out of its picture and flies back', async ({ page }, 
   await page.waitForTimeout(700);
   await expect(page.getByRole('button', { name: 'Start cooking' })).toHaveCount(0);
 });
+
+test('profile: a recipe grows out of its tile and flies back', async ({ page }, info) => {
+  const shot = (name: string) =>
+    page.screenshot({ path: info.outputPath(`${name}-${info.project.name}.png`) });
+  // Post one first: the sample has none of yours.
+  const errors = await open(page, '/gallery');
+  await page.getByRole('button', { name: 'Sample video, 3:24' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(page.getByText('4 steps ready')).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await page.getByRole('button', { name: 'Use them' }).click();
+  await expect(page.getByRole('link', { name: 'Open No-water keema curry' })).toBeVisible({
+    timeout: 15000,
+  });
+  await page.getByRole('tab', { name: 'Profile' }).click();
+  const tile = page.getByRole('button', { name: 'No-water keema curry', exact: true });
+  await tile.scrollIntoViewIfNeeded();
+  await tile.click();
+  await page.waitForTimeout(230);
+  await shot('tile-half');
+  await expect(page.getByRole('button', { name: 'Start cooking' })).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.mouse.move(120, 300);
+  await page.mouse.down();
+  for (let d = 0; d <= 160; d += 10) await page.mouse.move(120 + d, 300 + d / 4);
+  await page.waitForTimeout(200);
+  await shot('tile-loose');
+  await page.mouse.up();
+  await page.waitForTimeout(110);
+  await shot('tile-flying');
+  await page.waitForTimeout(900);
+  await check(page, info, 'tile-home', errors);
+});

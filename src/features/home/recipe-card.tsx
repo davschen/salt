@@ -28,7 +28,8 @@ import { useCommentsFlow } from '@/lib/comments-flow';
 import { timeAgo } from '@/lib/time';
 import { useFollow } from '@/lib/follow-flow';
 import { useNowPlaying } from '@/lib/now-playing';
-import { openRecipe, useLayers, usePicture } from '@/lib/recipe-layer';
+import { openRecipe, useLayers } from '@/lib/recipe-layer';
+import { RecipePicture } from '@/lib/recipe-picture';
 import { useSignedIn } from '@/lib/use-signed-in';
 import { addToCalendar, useOnCalendar } from '@/lib/calendar-flow';
 import {
@@ -42,7 +43,6 @@ import {
   Icon,
   IconButton,
   Menu,
-  OnVideo,
   Text,
   toast,
 } from '@/ui';
@@ -87,16 +87,9 @@ function FullCard(p: RecipeCardProps) {
   const { data: comments } = useComments(r.id);
   const showComments = useCommentsFlow((f) => f.show);
   const player = useRef<VideoPlayer | null>(null);
-  const picture = usePicture('home', r.id, player);
   // While a recipe is open only its video plays; this card's may be that very one.
   const lent = useLayers((s) => s.layers.some((l) => l.page === 'home' && l.recipe.id === r.id));
   const quiet = useLayers((s) => s.layers.some((l) => l.state !== 'landed'));
-  /** What the video leaves behind when you drag it off. */
-  const lifted = useLayers((s) =>
-    s.layers.some(
-      (l) => l.page === 'home' && l.at === r.id && (l.state === 'open' || l.state === 'leaving'),
-    ),
-  );
   const setStartAt = useNowPlaying((s) => s.setStartAt);
   // The full player takes over this card's video, already playing, so it carries on seamlessly.
   const remember = () =>
@@ -140,10 +133,7 @@ function FullCard(p: RecipeCardProps) {
     <View>
       {/* Opening grows this video into the full player, and closing brings it back here. */}
       <Pressable accessibilityRole="link" accessibilityLabel={`Open ${r.title}`} onPress={open}>
-        <View
-          ref={picture}
-          collapsable={false}
-          className="aspect-[4/5] w-full overflow-hidden bg-secondary">
+        <RecipePicture page="home" id={r.id} player={player} className="aspect-[4/5] w-full">
           <CardMedia
             media={r.media}
             playerRef={player}
@@ -167,13 +157,7 @@ function FullCard(p: RecipeCardProps) {
               onPress={p.onToggleMute}
             />
           </View>
-          {lifted ? (
-            // Dark in light mode too, as behind the preview's video.
-            <OnVideo>
-              <View testID="left-behind" className="absolute inset-0 bg-background" />
-            </OnVideo>
-          ) : null}
-        </View>
+        </RecipePicture>
       </Pressable>
 
       {/* Spacing on Home (design system 14): 8 from the media to the creator row, then rows

@@ -49,7 +49,7 @@ export function RecipeLayers() {
 }
 
 function Flying({ layer }: { layer: Layer }) {
-  const { n, page, state, away, at, moved } = layer;
+  const { n, page, state, away, at, picture, moved } = layer;
   const pathname = usePathname();
   const [base] = useState(pathname);
   const insets = useSafeAreaInsets();
@@ -99,13 +99,13 @@ function Flying({ layer }: { layer: Layer }) {
 
   /** Finds the picture to go home to. */
   const aim = useCallback(async () => {
-    const found = await spotOf(page, at);
+    const found = await spotOf(page, picture);
     const there = Boolean(
       found && found.y > 0 && found.y < height && found.x > 0 && found.x < width,
     );
     if (found && there) spot.set(found);
     placed.set(there && !still);
-  }, [page, at, height, width, spot, placed, still]);
+  }, [page, picture, height, width, spot, placed, still]);
   // Swiped to another video: its page scrolls to its picture meanwhile.
   useEffect(() => {
     if (!moved) return;
@@ -118,9 +118,9 @@ function Flying({ layer }: { layer: Layer }) {
     covered.set(0);
     changeLayer(n, { state: 'leaving' });
     // Another picture's own video goes on from here.
-    const own = playerIn(page, at);
+    const own = playerIn(page, picture);
     if (own && video.player && own !== video.player) own.currentTime = video.player.currentTime;
-  }, [covered, n, page, at, video.player]);
+  }, [covered, n, page, picture, video.player]);
   const landed = useCallback(() => {
     changeLayer(n, { state: 'landed' });
     seen.set(withTiming(0, { duration: FADE }));
@@ -165,7 +165,10 @@ function Flying({ layer }: { layer: Layer }) {
     });
   const onPage = (recipe: Recipe) => {
     if (recipe.id === at) return;
-    changeLayer(n, { at: recipe.id, moved: true });
+    changeLayer(n, {
+      ...{ at: recipe.id, moved: true },
+      picture: recipe.id === layer.recipe.id ? layer.from : recipe.id,
+    });
     void shapeOf(recipe, null).then((shape) =>
       setVideo((v) => (v.recipe.id === recipe.id ? { ...v, shape } : v)),
     );
@@ -200,7 +203,12 @@ function Flying({ layer }: { layer: Layer }) {
       <Animated.View style={[StyleSheet.absoluteFill, all]}>
         <OnVideo>
           <FlyingVideo {...{ screen, whole, full: tall, stage, frame, inside }}>
-            <Video player={video.player} poster={video.recipe.media.poster} drawn onDrawn={start} />
+            <Video
+              player={video.player}
+              poster={video.recipe.media.poster}
+              drawn={Boolean(layer.player)}
+              onDrawn={start}
+            />
           </FlyingVideo>
           <Animated.View
             pointerEvents="none"

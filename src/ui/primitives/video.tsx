@@ -23,7 +23,7 @@ export function Video({
 }) {
   const [cover] = useState(() => new Animated.Value(1));
   const [covered, setCovered] = useState(!drawn);
-  if (!player) return <Thumb poster={poster} />;
+  if (!player) return <Thumb poster={poster} instant={Boolean(onDrawn)} onShown={onDrawn} />;
   return (
     <>
       <VideoView

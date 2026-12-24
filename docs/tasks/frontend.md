@@ -51,8 +51,8 @@ exactly there as it lands. Opening is the same backwards. Corners are iOS's smoo
 - Trap: the frame is stretched (`scaleX` and `scaleY` differ), so a radius on it is an oval; at 62 you'd see it. Round something that isn't stretched. The frame may be a plain
   view with a real width and height: only the video itself must never be resized.
 
-**Home does this now (2026-12-23). Left: a creator's page, Profile, Search, the calendar and notifications** (`usePicture` on the
-picture and `openRecipe`; a layer can open over a parked one).
+**Home and Profile do this now (2026-12-23). Left: a creator's page, Search, the calendar and notifications** (`RecipePicture` and `openRecipe`; a layer
+can open over a parked one).
 
 **Want, from every picture that opens a recipe:**
 - Tap, and that picture itself grows to the full screen, over the page it's on (and its tab bar), in the preview's time and curve. Words and buttons

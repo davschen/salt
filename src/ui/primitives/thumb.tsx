@@ -13,6 +13,8 @@ export function Thumb({
   cacheKey,
   keep = true,
   iconSize,
+  instant = false,
+  onShown,
 }: {
   poster?: string;
   /** What tells this still from others at the same address (stills of one video by time). */
@@ -21,6 +23,9 @@ export function Thumb({
   keep?: boolean;
   /** The placeholder's. */
   iconSize?: IconSize;
+  /** It takes over from the same still somewhere else: no fade. */
+  instant?: boolean;
+  onShown?: () => void;
 }) {
   return (
     <>
@@ -31,7 +36,8 @@ export function Thumb({
           style={{ position: 'absolute', inset: 0 }}
           contentFit="cover"
           cachePolicy={keep ? 'disk' : 'memory'}
-          transition={150}
+          transition={instant ? 0 : 150}
+          onDisplay={onShown}
           accessible={false}
         />
       ) : null}
