@@ -1,14 +1,14 @@
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":30,"encodeMs":3,"ms":4,"big":0,"kilobytes":0}
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":30,"encodeMs":5,"ms":6,"big":0,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"encodeMs":2,"ms":2,"big":0,"kilobytes":0}
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"encodeMs":6,"ms":6,"big":0,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":2,"ms":3,"big":0,"kilobytes":0}
+      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":2,"ms":6,"big":0,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
@@ -73,7 +73,7 @@ PASS src/features/create/exact-cuts.test.ts
   ● Console
 
     console.log
-      [salt:info] [exact] moved 2 of 5 {"ms":0}
+      [salt:info] [exact] moved 2 of 5 {"ms":1}
 
       at log (src/data/log.ts:19:11)
 
@@ -123,23 +123,41 @@ PASS src/features/create/cover.test.ts
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":0}
+      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":1}
 
       at log (src/data/log.ts:19:11)
 
 PASS src/ui/scrub.test.ts
 PASS src/data/linked.test.ts
 PASS supabase/functions/_shared/pricing.test.ts
-PASS src/data/pending.test.ts (6.721 s)
+PASS src/data/to-follow.test.tsx
+PASS src/ui/haptics.test.ts
+PASS src/data/made.test.ts
   ● Console
 
     console.log
-      [salt:info] [post] shown {"saved":200,"answered":702,"linked":902,"shown":904}
+      [salt:error] [photo] offline {"cooked":true,"photo":true}
+
+      at log (src/data/log.ts:19:11)
+          at Generator.throw (<anonymous>)
+
+PASS src/lib/more.test.ts
+PASS src/data/ready.test.ts
+PASS src/data/cover.test.ts
+PASS src/features/create/use-video-library.test.ts
+PASS src/data/payout-needs.test.ts
+PASS src/data/preview.test.ts
+PASS src/data/trail.test.ts
+PASS src/data/pending.test.ts (6.736 s)
+  ● Console
+
+    console.log
+      [salt:info] [post] shown {"saved":201,"answered":704,"linked":904,"shown":906}
 
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [post] shown {"lastByte":0,"answered":0,"saved":202,"linked":1500,"shown":1501}
+      [salt:info] [post] shown {"lastByte":0,"answered":0,"saved":200,"linked":1501,"shown":1503}
 
       at log (src/data/log.ts:19:11)
 
@@ -150,7 +168,7 @@ PASS src/data/pending.test.ts (6.721 s)
           at Generator.throw (<anonymous>)
 
     console.log
-      [salt:info] [post] shown {"saved":200,"answered":702,"linked":902,"shown":903}
+      [salt:info] [post] shown {"saved":200,"answered":700,"linked":901,"shown":902}
 
       at log (src/data/log.ts:19:11)
 
@@ -161,40 +179,22 @@ PASS src/data/pending.test.ts (6.721 s)
           at Generator.throw (<anonymous>)
 
     console.log
-      [salt:info] [post] shown {"saved":251,"linked":251,"shown":252}
+      [salt:info] [post] shown {"saved":251,"linked":251,"shown":253}
 
       at log (src/data/log.ts:19:11)
-
-PASS src/ui/haptics.test.ts
-PASS src/data/ready.test.ts
-PASS src/lib/more.test.ts
-PASS src/features/create/use-video-library.test.ts
-PASS src/data/cover.test.ts
-PASS src/data/to-follow.test.tsx
-PASS src/data/payout-needs.test.ts
-PASS src/data/preview.test.ts
-PASS src/data/trail.test.ts
-PASS src/data/made.test.ts
-  ● Console
-
-    console.log
-      [salt:error] [photo] offline {"cooked":true,"photo":true}
-
-      at log (src/data/log.ts:19:11)
-          at Generator.throw (<anonymous>)
 
 PASS src/data/recipes.test.ts
-PASS src/data/longest.test.ts
-PASS src/features/create/film-strip.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
+PASS src/data/longest.test.ts
 PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
+PASS src/features/create/film-strip.test.ts
+PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/preview.test.ts
 PASS src/features/cook/video-size.test.ts
-PASS src/ui/primitives/avatar.test.ts
 
 Test Suites: 89 passed, 89 total
 Tests:       833 passed, 833 total
 Snapshots:   0 total
-Time:        46.039 s
+Time:        44.502 s
 Ran all test suites.
