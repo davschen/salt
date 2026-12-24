@@ -1,8 +1,4 @@
       at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
-      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14305:11)
-      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
-      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14277:11)
-      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
       at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14551:11)
       at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
       at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14305:11)
@@ -19,21 +15,24 @@
       at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
       at node_modules/react/cjs/react.development.js:923:21
 
+PASS supabase/functions/_shared/subscribers.test.ts
+PASS src/lib/timing.test.ts
+PASS src/data/read-recipe.test.ts
 PASS src/features/create/read-frames.test.ts
   ● Console
 
     console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":30,"encodeMs":2,"ms":3,"big":0,"kilobytes":0}
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":30,"encodeMs":1,"ms":2,"big":0,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"encodeMs":3,"ms":3,"big":0,"kilobytes":0}
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"encodeMs":1,"ms":3,"big":0,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":3,"ms":3,"big":0,"kilobytes":0}
+      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":8,"ms":8,"big":0,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
@@ -63,16 +62,21 @@ PASS src/features/profile/edit-profile-sheet.test.tsx
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
 PASS supabase/functions/_shared/notify.test.ts
-PASS src/data/pending.test.ts (6.729 s)
+PASS src/features/create/draft-upload.test.ts
+PASS src/data/tighten.test.ts
+PASS src/lib/cooks.test.ts
+PASS src/data/rework.test.ts
+PASS src/ui/primitives/paywall.test.tsx
+PASS src/data/pending.test.ts (6.772 s)
   ● Console
 
     console.log
-      [salt:info] [post] shown {"saved":201,"answered":701,"linked":902,"shown":904}
+      [salt:info] [post] shown {"saved":202,"answered":702,"linked":905,"shown":906}
 
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [post] shown {"lastByte":0,"answered":0,"saved":200,"linked":1503,"shown":1505}
+      [salt:info] [post] shown {"lastByte":0,"answered":0,"saved":200,"linked":1502,"shown":1503}
 
       at log (src/data/log.ts:19:11)
 
@@ -83,7 +87,7 @@ PASS src/data/pending.test.ts (6.729 s)
           at Generator.throw (<anonymous>)
 
     console.log
-      [salt:info] [post] shown {"saved":201,"answered":701,"linked":901,"shown":903}
+      [salt:info] [post] shown {"saved":200,"answered":701,"linked":901,"shown":902}
 
       at log (src/data/log.ts:19:11)
 
@@ -94,19 +98,12 @@ PASS src/data/pending.test.ts (6.729 s)
           at Generator.throw (<anonymous>)
 
     console.log
-      [salt:info] [post] shown {"saved":251,"linked":251,"shown":252}
+      [salt:info] [post] shown {"saved":253,"linked":253,"shown":254}
 
       at log (src/data/log.ts:19:11)
 
-PASS src/features/create/draft-upload.test.ts
-PASS src/data/tighten.test.ts
-PASS src/lib/cooks.test.ts
-PASS src/data/rework.test.ts
-PASS src/ui/primitives/paywall.test.tsx
-PASS src/ui/primitives/button.test.tsx
 PASS src/features/create/upload-status.test.tsx
-PASS src/lib/edits.test.ts
-PASS supabase/functions/_shared/substack.test.ts
+PASS src/ui/primitives/button.test.tsx
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
@@ -131,6 +128,8 @@ PASS src/features/create/exact-cuts.test.ts
       at log (src/data/log.ts:19:11)
           at Generator.throw (<anonymous>)
 
+PASS src/lib/edits.test.ts
+PASS supabase/functions/_shared/substack.test.ts
 PASS src/data/push.test.ts
 PASS src/features/recipe/skip-still.test.tsx
 PASS src/ui/primitives/sheet.test.tsx
@@ -146,6 +145,8 @@ PASS src/data/calendar.test.ts
 PASS src/features/create/read-sound.test.ts
 PASS src/lib/pricing.test.ts
 PASS src/features/cook/video-size.test.ts
+PASS src/features/recipe/recipe-feed.test.ts
+PASS src/ui/scrub.test.ts
 PASS src/features/create/cover.test.ts
   ● Console
 
@@ -164,14 +165,17 @@ PASS src/features/create/cover.test.ts
 
       at log (src/data/log.ts:19:11)
 
-PASS src/ui/scrub.test.ts
-PASS src/features/recipe/recipe-feed.test.ts
-PASS src/data/linked.test.ts
 PASS supabase/functions/_shared/pricing.test.ts
-PASS src/data/ready.test.ts
+PASS src/data/linked.test.ts
 PASS src/ui/haptics.test.ts
+PASS src/data/ready.test.ts
 PASS src/lib/more.test.ts
 PASS src/data/cover.test.ts
+PASS src/features/create/use-video-library.test.ts
+PASS src/data/payout-needs.test.ts
+PASS src/data/preview.test.ts
+PASS src/data/trail.test.ts
+PASS src/data/recipes.test.ts
 PASS src/data/made.test.ts
   ● Console
 
@@ -181,20 +185,16 @@ PASS src/data/made.test.ts
       at log (src/data/log.ts:19:11)
           at Generator.throw (<anonymous>)
 
-PASS src/data/payout-needs.test.ts
-PASS src/data/preview.test.ts
-PASS src/features/create/use-video-library.test.ts
-PASS src/data/trail.test.ts
 PASS src/data/longest.test.ts
 PASS src/ui/optical.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/lib/time.test.ts
-PASS src/data/recipes.test.ts
 PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/preview.test.ts
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
 
 Test Suites: 86 passed, 86 total
 Tests:       801 passed, 801 total
 Snapshots:   0 total
-Time:        50.124 s
+Time:        47.997 s
 Ran all test suites.
