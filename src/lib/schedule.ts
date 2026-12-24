@@ -53,8 +53,8 @@ type Block = {
   /** It follows a night: as late as it can be, not as soon. */
   late?: true;
 };
-/** Possible start times, first to last, both included. */
-type Span = [number, number];
+/** Possible times, first to last, both included. */
+export type Span = [number, number];
 
 /** How early the last thing may be done, when nothing hits the ready time exactly. */
 const EARLY = HOUR;
@@ -105,31 +105,13 @@ export function schedule(
   const row = blocksOf(steps, first, done);
   if (!row.length) return { ready, moments: [], parts: [] };
   const last = row.length - 1;
-  // What you're in the middle of goes on however late it is: the quiet hours start at the next rest.
-  const going = done && row[0].from < now + REST ? row.findIndex((b) => b.wait >= REST) : -1;
   const lowest = now - HORIZON;
   const highest = Math.max(now, ready) + HORIZON;
-  /** Every start each block can have, if nothing starts before `from`. */
-  const reachable = (from: number) => {
-    const all: Span[][] = [];
-    row.forEach((b, i) => {
-      const spans: Span[] = i ? all[i - 1].flatMap((s) => after(row[i - 1], s)) : [[from, highest]];
-      all.push(
-        merge(
-          spans.flatMap(([a, z]) =>
-            free(b.hands, Math.max(a, b.from), z, i <= going ? null : quiet),
-          ),
-        ),
-      );
-    });
-    return all;
-  };
+  const going = done ? goingOn(row, now) : -1;
+  const reachable = (from: number) => startsIn(row, [from, highest], quiet, going);
   /** The starts of block `i` from which what follows can start in `next`. */
   const before = (i: number, next: Span) =>
-    startsBefore(
-      i === last ? { ...row[i], max: Math.max(row[i].max, row[i].wait + EARLY) } : row[i],
-      next,
-    );
+    startsBefore(i === last ? served(row[i]) : row[i], next);
 
   /** Backwards from the ready time, each wait as near its ideal as `can` allows. */
   const backwards = (to: number, can: Span[][]) => {
@@ -241,6 +223,38 @@ export function schedule(
     if (later) return later;
   }
   return quiet ? schedule(steps, { ready, now, quiet: null, first, done, begins }) : null;
+}
+
+/** What you're in the middle of goes on however late it is: up to here, the quiet hours don't count. */
+const goingOn = (row: Block[], now: number) =>
+  row[0].from < now + REST ? row.findIndex((b) => b.wait >= REST) : -1;
+/** The last bit of work, which may be done a little before it's served. */
+const served = (b: Block): Block => ({ ...b, max: Math.max(b.max, b.wait + EARLY) });
+
+/** Every start each block can have, if the first starts within `begin`. */
+function startsIn(row: Block[], begin: Span, quiet: Quiet | null, going: number) {
+  const all: Span[][] = [];
+  row.forEach((b, i) => {
+    const spans = i ? all[i - 1].flatMap((s) => after(row[i - 1], s)) : [begin];
+    all.push(
+      merge(
+        spans.flatMap(([a, z]) => free(b.hands, Math.max(a, b.from), z, i <= going ? null : quiet)),
+      ),
+    );
+  });
+  return all;
+}
+
+/** Every time it can be ready at, from `now` to `until`: exactly those `schedule` keeps to. */
+export function readyTimes(
+  steps: Steps,
+  { now, until, first = 0, done }: { now: number; until: number; first?: number; done?: Progress },
+): Span[] {
+  const row = blocksOf(steps, first, done);
+  const last = row.at(-1);
+  if (!last) return [];
+  const starts = startsIn(row, [now, until], QUIET, done ? goingOn(row, now) : -1).at(-1)!;
+  return merge(starts.flatMap((s) => after(served(last), s)));
 }
 
 /** What's still to do, each with when it can start at the soonest. */

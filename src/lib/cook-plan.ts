@@ -1,10 +1,11 @@
-import { addDays, dayOf, weekday, type Chapter, type Recipe } from '@/data';
+import { addDays, dateOf, dayOf, weekday, type Chapter, type Recipe } from '@/data';
 
 import type { Cooking, Reminder } from './cooks';
 import {
   QUIET,
   quietBetween,
   REST,
+  readyTimes,
   schedule,
   type Begins,
   type Moment,
@@ -71,6 +72,33 @@ export function planFor(
     if (through && through.ready - now < 3 * HOUR) return through;
   }
   return schedule(chapters, { ...of, exact });
+}
+
+const midnight = (day: string) => dateOf(day).setHours(0, 0, 0, 0);
+/**
+ * The first and last time it can be ready on a day, on the quarter hour, or null: what the pickers let you
+ * choose, for the next `days`. Work it out once and ask it for each day.
+ */
+export function readyOn(
+  recipe: Pick<Recipe, 'intro' | 'chapters'>,
+  cook: Cooking | undefined,
+  now: number,
+  days = 62,
+): (day: string) => { first: number; last: number } | null {
+  const until = midnight(addDays(dayOf(new Date(now)), days));
+  const times = readyTimes(recipe.chapters, {
+    ...{ now, until, first: firstStep(recipe) },
+    done: underWay(cook) ? progressOf(cook, now) : undefined,
+  });
+  return (day) => {
+    const [from, to] = [day, addDays(day, 1)].map(midnight);
+    const on = times.flatMap(([a, z]) => {
+      const first = Math.ceil(Math.max(a, from) / QUARTER) * QUARTER;
+      const last = toQuarter(Math.min(z, to - QUARTER));
+      return first <= last ? [{ first, last }] : [];
+    });
+    return on.length ? { first: on[0].first, last: on[on.length - 1].last } : null;
+  };
 }
 
 /** Whether to agree on a schedule before starting: from now, it runs into the night. */

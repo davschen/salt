@@ -1,4 +1,4 @@
-import type { Chapter } from '@/data';
+import { addDays, type Chapter } from '@/data';
 import { SAMPLE_RECIPES } from '@/data/sample';
 
 import {
@@ -10,6 +10,8 @@ import {
   startBy,
   stepNames,
   stretchesOf,
+  isLong,
+  readyOn,
 } from './cook-plan';
 import { howLong } from './timing';
 
@@ -81,6 +83,37 @@ it('keeps a short wait and something done again in one stretch', () => {
   // Cooling for a moment before serving isn't a rest; for an hour it is.
   expect(told(step('Bake', 0, [2 * HOUR]), step('Cool', 0, [15 * MIN]))).toHaveLength(1);
   expect(told(step('Bake', 0, [2 * HOUR]), step('Cool', 0, [HOUR]))).toHaveLength(2);
+});
+
+describe('the times that work', () => {
+  const long = SAMPLE_RECIPES.filter((r) => isLong(r.chapters));
+  it.each(long.flatMap((r) => [9, 15, 21].map((h) => [r.title, h, r] as const)))(
+    '%s from %i:00: one stretch a day, and exactly what a schedule can be made for',
+    (_, h, recipe) => {
+      const now = new Date(2026, 11, 24, h).getTime();
+      const on = readyOn(recipe, undefined, now);
+      let some = 0;
+      for (let d = 0; d < 7; d += 1) {
+        const day = addDays('2026-12-24', d);
+        const times = on(day);
+        if (times) some += 1;
+        for (let q = 0; q < 96; q += 1) {
+          const ready = new Date(2026, 11, 24 + d, 0, q * 15).getTime();
+          const works = planFor(recipe, undefined, now, { ready, exact: true }) !== null;
+          const said = times !== null && ready >= times.first && ready <= times.last;
+          if (works !== said) throw new Error(`${day} ${q / 4}: ${works}, not ${said}`);
+        }
+      }
+      expect(some).toBeGreaterThan(2);
+    },
+  );
+
+  it('is quick enough for two months of days', () => {
+    const from = performance.now();
+    const on = readyOn(long[0], undefined, new Date(2026, 11, 24, 9).getTime());
+    for (let d = 0; d < 60; d += 1) expect(on(addDays('2026-12-26', d))).not.toBeNull();
+    expect(performance.now() - from).toBeLessThan(200);
+  });
 });
 
 it('goes from the start of every long recipe to its end without a gap', () => {

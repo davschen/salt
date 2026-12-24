@@ -29,6 +29,7 @@ The rest of "what floats at the bottom is one stack" is done. Left: iOS's zoom f
 - `between`: a rest that goes into another day, the band between two days.
 - `part`: only on the first stretch of what can move: Edit start time goes there. `part.choices` are the times for the row (that day's half hours; now, or an odd time, is in it too), `part.at` the one it has.
 - **Choosing one:** keep `begins` next to `ready` in the screen, `{ [part.step]: minutes after midnight }`, and give it to `planFor(recipe, cooking, now, { ready, exact: true, begins })`. Start it from `cooking?.begins`. On Set schedule save it with `readyAt`: `keep(() => ({ readyAt, begins, reminders: [] }))`. The reminder and the calendar follow; a time that no longer fits is left aside, not lost.
+- **The pickers' limits:** `readyOn(recipe, cooking, now)` once, then ask it for a day ("2026-12-26"): `{ first, last }`, on the quarter hour, or null when it can't be ready that day. Everything in between works; it covers two months. For the start, the limits are the ends of `part.choices`.
 - When the new screen is there, `from`, `to`, `about`, `again` and `overnight` of a stretch, and `fromTo`, can go.
 - The timer of any long rest, not only a night, now ends when the schedule goes on (`steps.tsx`, one line).
 
