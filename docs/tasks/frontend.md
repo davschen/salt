@@ -14,15 +14,7 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Thumbnail: hold still for finer picking.** The owner, 2026-12-24: "If my thumb has been held near the same spot for at least 1 second, the film strip should expand and allow for more fine grain control between
-  individual frames." So: a second within about 6 points of the same place, still touching: a tick (`haptic('select')`) and the strip opens up round that moment to about 2 seconds of video across its width, the moment staying under the
-  thumb. From there moving goes frame by frame, with a tick for each. Near an edge it slides on. Letting go keeps the moment and the strip closes again. The step screen's `cut-strip` already stretches for precision: the same way, so both
-  feel alike. Reduce Motion: a fade.
-
-## Pick your own thumbnail: it's on
-
-The backend's half is in, with your names, and the row shows for everyone. `coverPicks` stays `undefined` until Salt has looked (a few seconds after the steps are done), so "choosing" now lasts till then, and is over when the split failed.
-Look at it with a real video if you can; the owner is asked to try it.
+Nothing else yet.
 
 ## Next: what floats at the bottom is one stack
 

@@ -1,7 +1,6 @@
 import { Stack, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Moving, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,6 +10,7 @@ import { useClip } from '@/lib/use-clip';
 import { Button, haptic, Skeleton, Text, Thumb, Toggle, Video } from '@/ui';
 
 import { useDraft } from './draft-store';
+import { FilmStrip } from './film-strip';
 import { useThumbnail } from './thumbnail';
 import { usePictures, type Picture } from './use-pictures';
 
@@ -22,9 +22,6 @@ const [GAP, SIDE] = [8, 20];
 const FINER = 4;
 /** What the page needs besides the big picture and the row of small ones: the header (44), the row, and the button. */
 const REST = 44 + 16 + 56 + 32 + 24 + 82;
-/** Never the very end, where a video may have nothing left to show. */
-const END = 0.15;
-const NUDGE = 0.5;
 
 /**
  * The recipe's picture everywhere: one of Salt's picks, or any moment of the video. The big one is cut
@@ -158,7 +155,8 @@ export function ThumbnailScreen() {
                 : null}
           </Moving.View>
           <Moving.View {...there(!suggested)} className="absolute inset-0 px-5" style={off}>
-            <Film
+            <FilmStrip
+              uri={video.uri}
               width={width - 2 * SIDE}
               frame={wide}
               duration={duration}
@@ -172,6 +170,12 @@ export function ThumbnailScreen() {
                 clip.scrub.to(t);
               }}
               onDrop={clip.scrub.end}
+              onFrame={(t) => {
+                setOwn(t);
+                shown.current = t;
+                // Not `seek`, which notes every jump.
+                if (clip.player && video.uri) Object.assign(clip.player, { currentTime: t });
+              }}
               onNudge={setOwn}
             />
           </Moving.View>
@@ -201,95 +205,3 @@ const Small = ({ picture }: { picture?: Picture }) => (
     <Thumb poster={picture?.uri} cacheKey={picture?.name} keep={false} iconSize={16} />
   </View>
 );
-
-/** The whole video as a strip, with a frame to drag along it. */
-function Film({
-  width,
-  frame,
-  duration,
-  at,
-  pictures,
-  picture,
-  onGrab,
-  onMove,
-  onDrop,
-  onNudge,
-}: {
-  width: number;
-  /** The frame's width: as big as one of Salt's picks. */
-  frame: number;
-  duration: number;
-  at: number;
-  pictures: (Picture | undefined)[];
-  /** What's in the frame. */
-  picture?: Picture;
-  onGrab: () => void;
-  onMove: (time: number) => void;
-  onDrop: (time: number) => void;
-  /** Straight to a moment: a tap, or a little further with VoiceOver. */
-  onNudge: (time: number) => void;
-}) {
-  const last = Math.max(0, duration - END);
-  const within = (t: number) => Math.max(0, Math.min(last, t));
-  const track = Math.max(1, width - frame);
-  const x = last ? (within(at) / last) * track : 0;
-  /** To a tenth of a second. */
-  const timeAt = (left: number) => Math.round(within((left / track) * last) * 10) / 10;
-  /** Where the frame was picked up. */
-  const [held, setHeld] = useState<number | null>(null);
-  const pan = Gesture.Pan()
-    .runOnJS(true)
-    .minDistance(2)
-    .onStart((e) => {
-      const down = e.x - e.translationX;
-      // Beside the frame, it comes to the finger.
-      const inside = down >= x && down <= x + frame;
-      const from = inside ? x : down - frame / 2;
-      haptic('select');
-      setHeld(from);
-      onGrab();
-      if (!inside) onMove(timeAt(from));
-    })
-    .onUpdate((e) => {
-      if (held !== null) onMove(timeAt(held + e.translationX));
-    })
-    .onFinalize(() => {
-      if (held !== null) onDrop(at);
-      setHeld(null);
-    });
-  const tap = Gesture.Tap()
-    .runOnJS(true)
-    .onEnd((e, ok) => {
-      if (!ok) return;
-      haptic('select');
-      onNudge(timeAt(e.x - frame / 2));
-    });
-
-  return (
-    <GestureDetector gesture={Gesture.Race(pan, tap)}>
-      <View className="flex-1">
-        <View pointerEvents="none" className="flex-1 flex-row overflow-hidden rounded-md">
-          {pictures.map((p, i) => (
-            <View key={i} className="flex-1 bg-secondary">
-              <Thumb poster={p?.uri} cacheKey={p?.name} keep={false} iconSize={16} />
-            </View>
-          ))}
-        </View>
-        <View
-          accessible
-          accessibilityRole="adjustable"
-          pointerEvents="none"
-          accessibilityLabel="Moment"
-          accessibilityValue={{ text: timecode(at) }}
-          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-          onAccessibilityAction={({ nativeEvent }) =>
-            onNudge(within(at + (nativeEvent.actionName === 'increment' ? NUDGE : -NUDGE)))
-          }
-          className="absolute -inset-y-0.75 overflow-hidden rounded-lg border-3 border-action bg-background"
-          style={{ left: x, width: frame }}>
-          <Thumb poster={picture?.uri} cacheKey={picture?.name} keep={false} iconSize={16} />
-        </View>
-      </View>
-    </GestureDetector>
-  );
-}
