@@ -326,8 +326,7 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
       // Read in the video's order, as the chapters were.
       const byId = new Map(placed(d.steps).map((s, i) => [s.id, read[i] ?? null]));
       return {
-        // Nothing found could be a failed read: try again next time.
-        timingOf: read.some(Boolean) ? of : '',
+        timingOf: of,
         // Salt's own timers, while the words are still its own.
         ...(d.first && {
           first: {

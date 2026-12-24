@@ -451,7 +451,7 @@ export async function readTiming(
   _title: string,
   texts: string[],
   _notes: TimingNotes,
-): Promise<(Timing | null)[]> {
+): Promise<(Timing | null)[] | null> {
   await delay();
   return texts.map((text, i) => {
     const found = text.match(/(every|for) (\d+) (min|hour)/i);

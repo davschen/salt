@@ -13,16 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **No timers at all on a recipe full of waits** (owner, 2026-12-23: "why didn't the agent insert any timer steps?"). Their milk bread (recipe `19367771…`, `private.edits` key `post-19367771…`): the
-  steps say "rise 1-2 hours", "rise again 30-45 minutes", "bake 25-30 minutes", and every step got null. `timing` answered 200 in 1.5 s and logged nothing, so the model did
-  answer and `readAnswer` threw it all away. My guess: it left out the empty intro, so there were 6 entries for 7 steps, and one thing wrong drops every timer, silently.
-  - **Match by step, not by count:** each entry says its `position`; what's missing is null, what's broken is only that step. Don't send the intro, or any step without words.
-  - **A bad answer isn't "no timers".** When nothing comes back though a step's words give a time (a number with min, hour or day), ask once more, and log what was wrong with the
-    answer (how many entries, which check failed; never the words).
-  - The app takes nulls for an answer today and only tries again when the words change. Tell it when the read failed, so it tries again by itself a little later and before publishing (`useTimings`).
-  - Then read this recipe again and save its timers, so the owner sees them without uploading it again. It's also the test: 1 to 2 h, 30 to 45 min, 25 to 30 min.
-- **The description isn't one** on that same recipe: "This pre-cooks the flour so the rolls stay extra soft and moist." is a remark lifted from step 1. It should say what the dish is; when the
-  recipe has no such line, write one from it.
+Nothing now.
 
 ## 4. Learn from the owner's edits
 

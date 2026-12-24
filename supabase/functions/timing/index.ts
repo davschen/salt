@@ -1,12 +1,11 @@
 // Reads each step's timing out of a recipe's captions, before it's published (cook mode task 4).
-// POST { title, chapters: string[], notes?: { recipe, starts, cues, seen } } → { timing: (Timing | null)[] }, one per caption.
-// Never an error the app has to handle: without the key, or if the model fails or takes too
-// long, every step comes back null and the recipe publishes without timing.
+// POST { title, chapters: string[], notes?: { recipe, starts, cues, seen } } → { timing: (Timing | null)[], failed }, one per caption
+// (send the intro's as ""). `failed`: the words give times but none could be read, so ask again later.
 import { withSupabase } from 'npm:@supabase/server';
 
 import { askAI, hasAI } from '../_shared/ai.ts';
 import { seenFrom, seenLines } from '../_shared/look.ts';
-import { MAX_CAPTION, MAX_CHAPTERS, PROMPT, readAnswer } from '../_shared/timing.ts';
+import { MAX_CHAPTERS, readTimings } from '../_shared/timing.ts';
 import { tooMuch } from '../_shared/limits.ts';
 
 // deno-lint-ignore no-explicit-any
@@ -26,34 +25,25 @@ export default {
     const starts = list(notes.starts).map((s) => (typeof s === 'number' ? s : null));
     if (!hasAI()) {
       console.warn('timing: no key for the model');
-      return json({ timing: none });
+      return json({ timing: none, failed: true });
     }
     const enough = await tooMuch(ctx.userClaims.id, 'timing');
     if (enough) return enough;
-    try {
-      const said = await askAI({
-        system: PROMPT,
-        parts: [
-          JSON.stringify({
-            title: String(body.title ?? '').slice(0, 200),
-            chapters: texts.map((text, position) => ({
-              ...{ position, start: starts[position] ?? null },
-              text: String(text ?? '').slice(0, MAX_CAPTION),
-            })),
-            recipe: String(notes.recipe ?? '').slice(0, 10_000),
-            said: list(notes.cues)
-              .map((c) => `${Number(c?.start)}: ${String(c?.text ?? '')}`)
-              .join('\n')
-              .slice(0, 20_000),
-            seen: seenLines(list(notes.seen).flatMap((s) => seenFrom(s) ?? [])).slice(0, 20_000),
-          }),
-        ],
-        ...{ maxTokens: 8000, timeout: 25_000, json: true },
-      });
-      return json({ timing: readAnswer(said, texts.length) });
-    } catch (e) {
-      console.error('timing', (e as Error).message);
-      return json({ timing: none });
-    }
+    const read = await readTimings(
+      {
+        title: String(body.title ?? '').slice(0, 200),
+        chapters: texts.map((text, i) => ({ start: starts[i] ?? null, text: String(text ?? '') })),
+        recipe: String(notes.recipe ?? '').slice(0, 10_000),
+        said: list(notes.cues)
+          .map((c) => `${Number(c?.start)}: ${String(c?.text ?? '')}`)
+          .join('\n')
+          .slice(0, 20_000),
+        seen: seenLines(list(notes.seen).flatMap((s) => seenFrom(s) ?? [])).slice(0, 20_000),
+      },
+      askAI,
+    );
+    const found = read.timing.filter(Boolean).length;
+    console.log('timing', texts.length, 'steps', found, 'timed', read.wrong.join(', '));
+    return json({ timing: read.timing, failed: read.failed });
   }),
 };

@@ -6,7 +6,8 @@
 //   storyboard        { id } → { url, tile_width, tile_height, tiles }, or null: small pictures of
 //                     the whole video in one image, if you may watch all of it. (Mux allows only ten single
 //                     stills of a short video.)
-//   ready             → { ok }: looks whether posted videos can play yet (the database asks).
+//   ready             → { ok }: looks whether posted videos can play yet, and reads timers that
+//                     couldn't be read before posting (the database asks).
 //   delete            { recipeId } → { ok }: removes your recipe and its video on Mux.
 //   sweep             → { deleted }: removes your own videos that no recipe uses and are over an
 //                     hour old (picked but never published, or lost when the app closed). Mux's
@@ -15,9 +16,11 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import Mux from 'npm:@mux/mux-node@15';
 
 import { admin } from '../_shared/admin.ts';
+import { askAI } from '../_shared/ai.ts';
 import { emailSubscribers } from '../_shared/email-recipe.ts';
 import { tooMuch } from '../_shared/limits.ts';
 import { tooLong } from '../_shared/longest.ts';
+import { givesTime, readTimings } from '../_shared/timing.ts';
 import { stillsAt, streamParams } from '../_shared/preview.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
@@ -96,6 +99,42 @@ async function ready(recipeId: string, assetId: string): Promise<boolean> {
 }
 const said = (what: string, id: string) => (e: unknown) =>
   console.error(what, id, (e as Error).message);
+/**
+ * A recipe that was posted before its timers could be read gets them now, once. One with any timing
+ * is left alone: what's missing there, its creator took off.
+ */
+async function fillTimers(recipeId: string) {
+  const { data: r, error } = await admin
+    .from('recipes')
+    .update({ timers_read_at: new Date().toISOString() })
+    .eq('id', recipeId)
+    .is('timers_read_at', null)
+    .select('title,intro,chapters(position,start,text,timing)')
+    .maybeSingle();
+  if (error) throw error;
+  const chapters = [...(r?.chapters ?? [])].sort((a, b) => a.position - b.position);
+  if (!r || chapters.some((c) => c.timing) || !chapters.some((c) => givesTime(c.text))) return;
+  const read = await readTimings(
+    {
+      title: r.title,
+      chapters: chapters.map((c, i) => ({ start: c.start, text: r.intro && !i ? '' : c.text })),
+      ...{ recipe: '', said: '', seen: '' },
+    },
+    askAI,
+  );
+  for (const [i, c] of chapters.entries()) {
+    if (!read.timing[i]) continue;
+    // Not over a change made meanwhile.
+    const { error: failed } = await admin
+      .from('chapters')
+      .update({ timing: read.timing[i] })
+      .match({ recipe_id: recipeId, position: c.position, text: c.text })
+      .is('timing', null);
+    if (failed) throw failed;
+  }
+  console.log('timers', recipeId, read.timing.filter(Boolean).length, read.wrong.join(', '));
+}
+
 /** Looks until it is, for two minutes; after that the database asks every minute. */
 async function watch(recipeId: string, assetId: string) {
   for (let i = 0; i < 60; i++) {
@@ -188,6 +227,7 @@ Deno.serve(async (req) => {
       if (error) throw error;
       // Nobody waits here for the video to be ready.
       EdgeRuntime.waitUntil(watch(recipeId, assetId).catch(said('watch', recipeId)));
+      EdgeRuntime.waitUntil(fillTimers(recipeId).catch(said('timers', recipeId)));
       return json({ ok: true });
     }
 
@@ -228,6 +268,14 @@ Deno.serve(async (req) => {
         .limit(20);
       if (error) throw error;
       for (const r of data) await ready(r.id, r.mux_asset_id).catch(said('ready', r.id));
+      const { data: untimed } = await admin
+        .from('recipes')
+        .select('id')
+        .is('timers_read_at', null)
+        .not('mux_asset_id', 'is', null)
+        .gt('posted_at', new Date(Date.now() - 86_400_000).toISOString())
+        .limit(5);
+      for (const r of untimed ?? []) await fillTimers(r.id).catch(said('timers', r.id));
       return json({ ok: true });
     }
 

@@ -350,20 +350,21 @@ export async function importSubstack(csv: string): Promise<ImportResult> {
   return data!;
 }
 
-/** Each step's timing, read from the captions; nulls when it can't be. Never throws. */
+/** Each step's timing, read from the captions; null when that didn't work, for now. Never throws. */
 export async function readTiming(
   title: string,
   texts: string[],
   notes: TimingNotes,
-): Promise<(Timing | null)[]> {
+): Promise<(Timing | null)[] | null> {
   const { data, error } = await db()
-    .functions.invoke<{ timing: (Timing | null)[] }>('timing', {
+    .functions.invoke<{ timing: (Timing | null)[]; failed?: boolean }>('timing', {
       body: { title, chapters: texts, notes },
     })
     .catch((e: unknown) => ({ data: null, error: e }));
   // Publishing goes on without it, so nobody would notice otherwise.
   if (error) logEvent('error', 'timing', errorText(error));
-  return data?.timing?.length === texts.length ? data.timing : texts.map(() => null);
+  if (data?.failed) logEvent('error', 'timing', 'the words give times, none were read');
+  return data?.timing?.length === texts.length && !data.failed ? data.timing : null;
 }
 
 /**

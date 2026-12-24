@@ -13,6 +13,8 @@ import { useDraft } from './draft-store';
 
 /** How long after your last change the steps' timing is read again. */
 const SETTLED = 900;
+/** Couldn't be read: again after this long, and then longer. Once it's posted the server tries too. */
+const AGAIN = [8_000, 30_000, 90_000];
 
 /** Reads each step's timing from its words, whenever they've changed and Salt isn't writing. */
 export function useTimings(list: Chapter[], ready: boolean) {
@@ -24,14 +26,19 @@ export function useTimings(list: Chapter[], ready: boolean) {
   useEffect(() => {
     if (!ready || useDraft.getState().timingOf === reading) return;
     let live = true;
-    const wait = setTimeout(() => {
+    let tries = 0;
+    const look = () => {
       const { title, recipe, raw, heard, looked, steps: now } = useDraft.getState();
       const starts = placed(now).map((s) => s.start);
       const notes = { recipe: recipe?.text ?? raw, starts, cues: heard, seen: looked };
       void readTiming(title, JSON.parse(reading) as string[], notes).then((read) => {
-        if (live) useDraft.getState().setRead(reading, read);
+        if (!live) return;
+        if (read) return useDraft.getState().setRead(reading, read);
+        const later = AGAIN[tries++];
+        if (later) wait = setTimeout(look, later);
       });
-    }, SETTLED);
+    };
+    let wait = setTimeout(look, SETTLED);
     return () => {
       live = false;
       clearTimeout(wait);
