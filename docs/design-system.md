@@ -426,6 +426,7 @@ One rhythm per surface, so gaps never drift screen to screen.
   glyph (Icon `shadow`). On (liked, saved) fills the glyph. 44 is the named rail size.
 - **Chapter bar** on video: unplayed 45% of the text color, played 60%, the playing piece fills solid.
 - **Cook mode is dark** in both themes, like every screen built around video (OnVideo).
+- **Cook mode closes only with its ✕** (owner, 2026-12-24: "you should be locked in"): no drag, swipe or pinch takes you out of it.
 - **Grid tiles** (MediaTile) stay edge to edge and square; their captions sit at the 20 page inset.
 - **Hard-to-undo actions** (sign out, cancel subscription) keep the normal secondary look and ask first
   (`ask`, "iPhone's or salt's" below).
