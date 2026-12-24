@@ -10,7 +10,6 @@ import {
   X,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Stack } from 'expo-router';
 import {
   useEffect,
   useEffectEvent,
@@ -394,9 +393,7 @@ export function Steps({
   const under = { 'aria-hidden': hidden };
 
   return (
-    <View className="flex-1 bg-background">
-      {/* On the full screen a drag down is the video's, and on the Overview it's that page's. */}
-      <Stack.Screen options={{ gestureEnabled: !hidden }} />
+    <View className="flex-1 bg-background" onAccessibilityEscape={onClose}>
       <View
         {...under}
         className="flex-1"

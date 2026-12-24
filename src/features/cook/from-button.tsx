@@ -70,14 +70,17 @@ export function GrownPage({
   place,
   leaving,
   onLeave,
+  onEscape,
   onLanded,
   children,
 }: {
   by: FromButton;
   place: FromPlace;
   leaving: boolean;
-  /** It goes back into its button: none when there's no page behind it. */
+  /** It goes back into its button: none when there's no page behind it, and then it only bounces. */
   onLeave?: () => void;
+  /** VoiceOver's way out when there's nothing behind it. */
+  onEscape: () => void;
   onLanded: () => void;
   children: (drag: DragWith) => ReactNode;
 }) {
@@ -233,6 +236,7 @@ export function GrownPage({
         collapsable={false}
         pointerEvents={leaving ? 'none' : 'box-none'}
         aria-hidden={leaving}
+        onAccessibilityEscape={onLeave ?? onEscape}
         className="absolute inset-0 overflow-hidden">
         <Reanimated.View pointerEvents="none" className="bg-scrim" style={[fill, dim]} />
         <Reanimated.View pointerEvents="box-none" style={[fill, stage]}>

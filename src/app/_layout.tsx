@@ -112,10 +112,15 @@ export default function RootLayout() {
             />
             {/* A recipe in the making closes only with its ✕, never by a swipe. */}
             <Stack.Screen name="create" options={{ gestureEnabled: false }} />
-            {/* Cook mode slides up from the bottom like a drawer, and covers the whole screen. */}
+            {/* Cook mode covers the whole screen, and closes only with its ✕: no drag, swipe or pinch
+                (owner, 2026-12-24: "you should be locked in"). */}
             <Stack.Screen
               name="cook/[id]"
-              options={{ statusBarStyle: 'light', presentation: 'fullScreenModal' }}
+              options={{
+                statusBarStyle: 'light',
+                presentation: 'fullScreenModal',
+                gestureEnabled: false,
+              }}
             />
             {/* Pushed screens use the native header: system back button, serif title. */}
             <Stack.Screen name="search" options={{ ...header, title: 'SEARCH' }} />

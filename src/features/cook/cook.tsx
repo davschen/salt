@@ -184,6 +184,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
               place={{ left: 20, bottom: insets.bottom + BELOW, height: BUTTON, label: 'Overview' }}
               leaving={leaving}
               onLeave={behind ? toMine : undefined}
+              onEscape={() => router.back()}
               onLanded={() => setLeaving(false)}>
               {(drag) => (
                 <Overview
