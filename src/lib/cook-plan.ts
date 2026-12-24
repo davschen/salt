@@ -3,7 +3,7 @@ import { dayOf, daysBetween, shortDate, weekday, type Chapter, type Recipe } fro
 import type { Cooking, Reminder } from './cooks';
 import { QUIET, quietBetween, schedule, type Progress, type Schedule } from './schedule';
 import { clock } from './timers';
-import { repeats, totalTime } from './timing';
+import { comesBack, duration, totalTime } from './timing';
 
 /** A recipe's schedule for one cook, and how to say it. The sums are in `schedule.ts`. */
 
@@ -87,21 +87,86 @@ const about = (seconds: number) => {
   const step = seconds > 3 * 3600 ? 1800 : 300;
   return seconds ? Math.max(step, Math.round(seconds / step) * step) : 0;
 };
+/** Nothing to do and nothing on the heat for this long is a rest; shorter, you're still cooking. */
+const REST = 30 * 60_000;
+
+/** Part of a plan: a stretch of cooking (`steps`: numbers as you read them), or a rest between two. */
+export type Stretch = { seconds: number; steps?: number[]; again?: string };
+
 /**
- * How long a recipe takes, in seconds: resting (every wait where nothing cooks) and cooking (the
- * work, and what's on the heat).
+ * A plan as you'd tell it: cook, rest, cook, until it's served, with how long each takes. Something done
+ * again and again (folds) is one stretch from its first time to its last; `again` says how often.
  */
-export function timesOf(chapters: Chapter[]) {
-  let [resting, cooking] = [0, 0];
-  for (const chapter of chapters) {
+export function stretchesOf(
+  recipe: Pick<Recipe, 'intro' | 'chapters'>,
+  { moments, ready }: Schedule,
+): Stretch[] {
+  const { chapters } = recipe;
+  const first = firstStep(recipe);
+  if (!moments.length) return [];
+  type Busy = { from: number; to: number; steps: number[]; again?: string };
+  const busy: Busy[] = [];
+  for (const step of new Set(moments.map((m) => m.step))) {
+    const chapter = chapters[step];
     const { timing } = chapter;
-    if (!timing) continue;
-    const waits = timing.rounds.reduce((sum, r) => sum + r.wait, 0);
-    cooking += timing.handsOn * repeats(timing);
-    if (cooks(chapter)) cooking += waits;
-    else resting += waits;
+    const all = moments.filter((m) => m.step === step).sort((a, b) => a.at - b.at);
+    const over = (m: (typeof all)[number]) =>
+      m.at + m.hands + (cooks(chapter) ? (timing?.rounds[m.round]?.wait ?? 0) * 1000 : 0);
+    const steps = [step - first + 1];
+    if (timing && all.length > 1 && comesBack(timing)) {
+      const [{ wait }] = timing.rounds;
+      const verb = timing.verb.toLowerCase();
+      const again = wait
+        ? `${/^[aeiou]/.test(verb) ? 'an' : 'a'} ${verb} every ${duration(wait)}`
+        : undefined;
+      busy.push({ from: all[0].at, to: over(all[all.length - 1]), steps, again });
+      continue;
+    }
+    // Only a wait, with nothing to do for it: that's the rest itself.
+    const waits = timing?.rounds.some((r) => r.wait) && !timing.handsOn && !cooks(chapter);
+    if (!waits) busy.push(...all.map((m) => ({ from: m.at, to: over(m), steps })));
   }
-  return { resting: about(resting), cooking: about(cooking) };
+  busy.sort((a, b) => a.from - b.from);
+
+  const windows: Busy[] = [];
+  for (const b of busy) {
+    const last = windows[windows.length - 1];
+    if (!last || b.from - last.to >= REST) windows.push({ ...b });
+    else {
+      last.to = Math.max(last.to, b.to);
+      last.steps = [...new Set([...last.steps, ...b.steps])].sort((x, y) => x - y);
+      last.again ??= b.again;
+    }
+  }
+  const found: Stretch[] = [];
+  let at = Math.min(...moments.map((m) => m.at));
+  for (const { from, to, steps, again } of windows) {
+    if (from - at >= REST) found.push({ seconds: about((from - at) / 1000) });
+    found.push({ seconds: about(Math.max(1, to - from) / 1000), steps, again });
+    at = to;
+  }
+  const left = ready - at;
+  const last = windows[windows.length - 1];
+  if (left >= REST || !last) found.push({ seconds: about(left / 1000) });
+  // A short one before serving stays in its window too.
+  else if (left > 0)
+    found[found.length - 1].seconds = about((Math.max(last.to, ready) - last.from) / 1000);
+  return found;
+}
+
+/** "Step 8", "Steps 5 and 6", "Steps 1 to 5", "Steps 1 to 3 and 5". */
+export function stepNames(steps: number[]) {
+  const runs: number[][] = [];
+  for (const n of steps) {
+    const run = runs[runs.length - 1];
+    if (run && n === run[run.length - 1] + 1) run.push(n);
+    else runs.push([n]);
+  }
+  const words = runs.flatMap((r) =>
+    r.length > 2 ? [`${r[0]} to ${r[r.length - 1]}`] : r.map(String),
+  );
+  const end = words.pop();
+  return `${steps.length > 1 ? 'Steps' : 'Step'} ${words.length ? `${words.join(', ')} and ${end}` : end}`;
 }
 
 /** "7:00 PM" today, "Sat 7:00 PM" this week, "Sat, Jan 2, 7:00 PM" after that. */

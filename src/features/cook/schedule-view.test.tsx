@@ -22,6 +22,18 @@ const press = async (name: string | RegExp) => {
   await fireEvent.press(screen.getByRole('button', { name }));
   await settle();
 };
+/** A choice in one of the sliding rows. */
+const pick = async (words: string) => {
+  const [row] = screen.getAllByRole('button', { name: words, includeHiddenElements: true });
+  await fireEvent.press(row);
+  await settle();
+};
+const turn = async (row: string, actionName: string) => {
+  await fireEvent(screen.getByLabelText(row), 'accessibilityAction', {
+    nativeEvent: { actionName },
+  });
+  await settle();
+};
 const open = async (now: number) => {
   jest.useFakeTimers({ now });
   await renderRoutes({ index: () => null, 'cook/[id]': CookScreen }, `/cook/${ID}`);
@@ -50,21 +62,31 @@ it('says when it’s ready, and starts as usual, when it can be done today', asy
 it('asks for a schedule first when it runs into the night', async () => {
   await open(at(22, 20));
   await press('Set schedule');
-  // The first dinner it can make, and only what that means.
-  const start = 'Start by, Wed 12:00 PM';
-  expect(screen.getByLabelText(start)).toBeTruthy();
-  expect(screen.getByLabelText('Cooking, 1 h 25 min')).toBeTruthy();
-  expect(screen.getByLabelText('Resting, 5 h 30 min')).toBeTruthy();
-  expect(screen.queryByText(/Fold dough/)).toBeNull();
+  // The first dinner it can make. Only the plan's two ends have a time.
+  const start = 'Start by Wed 12:00 PM';
+  expect(screen.getByText(start)).toBeTruthy();
+  expect(screen.getByText('Serve at 7:00 PM')).toBeTruthy();
+  expect(screen.getAllByText(/^Rest /).length).toBeGreaterThan(0);
+  expect(screen.getByText(/a fold every 45 min/)).toBeTruthy();
   expectAccessiblePressables();
 
-  // Not by half past nine: it offers the earliest half hour that works.
-  await press('9:30 AM, can’t be ready by then');
+  // Not by half past nine: it offers the earliest half hour that works, in the timeline's place.
+  await pick('9:30 AM');
+  expect(screen.getByLabelText('Time').props.accessibilityValue).toEqual({
+    text: '9:30 AM, can’t be ready by then',
+  });
   expect(screen.getByText('It can’t be ready by then. The earliest is Wed 2:00 PM.')).toBeTruthy();
-  expect(screen.queryByLabelText(/^Start by/)).toBeNull();
+  expect(screen.queryByText(/^Start by/)).toBeNull();
   await press('Use Wed 2:00 PM');
-  await press('7:00 PM');
-  expect(screen.getByLabelText(start)).toBeTruthy();
+  expect(screen.getByText('Serve at 2:00 PM')).toBeTruthy();
+  // One control for a screen reader: a half hour or a day at a time.
+  await turn('Time', 'increment');
+  expect(screen.getByText('Serve at 2:30 PM')).toBeTruthy();
+  await turn('Day', 'increment');
+  expect(screen.getByText(/^Start by Thu/)).toBeTruthy();
+  await turn('Day', 'decrement');
+  await pick('7:00 PM');
+  expect(screen.getByText(start)).toBeTruthy();
 
   await press('Set schedule');
   expect(screen.getByText('Ready at Wed 7:00 PM')).toBeTruthy();
@@ -104,8 +126,8 @@ it('opens on the time it’s planned for in your calendar', async () => {
   });
   await open(at(22, 20));
   await press('Set schedule');
-  expect(screen.getByLabelText('12:30 PM, can’t be ready by then')).toBeSelected();
+  expect(screen.getByLabelText('Time').props.accessibilityValue.text).toMatch(/^12:30 PM, can’t/);
   // Its rests are too short to start the evening before, and 5:35 AM is too early.
   expect(screen.getByText('It can’t be ready by then. The earliest is Fri 2:00 PM.')).toBeTruthy();
-  expect(screen.getByLabelText('Wed, Dec 23, can’t be ready by then')).toBeTruthy();
+  expect(screen.getByLabelText('Day').props.accessibilityValue.text).toMatch(/^Fri 25/);
 });

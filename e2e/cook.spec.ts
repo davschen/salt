@@ -146,9 +146,9 @@ test('cook: setting a schedule', async ({ page }, info) => {
   await shot('schedule-first');
   await page.getByRole('button', { name: 'Set schedule' }).click();
   await shot('schedule-top');
-  await page.getByRole('button', { name: /^9:30 AM/ }).click();
+  await page.getByLabel('9:30 AM', { exact: true }).click();
   await shot('schedule-cant');
-  await page.getByRole('button', { name: '7:00 PM', exact: true }).click();
+  await page.getByLabel('7:00 PM', { exact: true }).click();
   await page.getByRole('button', { name: 'Set schedule' }).click();
   await expect(page.getByText('Ready at Wed 7:00 PM')).toBeVisible();
   await shot('schedule-overview');

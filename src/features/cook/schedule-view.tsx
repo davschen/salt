@@ -1,15 +1,24 @@
 import { ChevronLeft } from 'lucide-react-native';
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { addDays, dayNumber, dayOf, shortDate, useMe, weekday, type Recipe } from '@/data';
-import { dayAndTime, planFor, startBy, timesOf } from '@/lib/cook-plan';
+import { addDays, dayNumber, dayOf, useMe, weekday, type Recipe } from '@/data';
+import {
+  dayAndTime,
+  planFor,
+  startBy,
+  stepNames,
+  stretchesOf,
+  type Stretch,
+} from '@/lib/cook-plan';
 import type { Cooking } from '@/lib/cooks';
 import { mealAt, momentOn, readyOf } from '@/lib/meals';
 import { clock } from '@/lib/timers';
 import { duration } from '@/lib/timing';
 import { Button, haptic, NativeIconButton, Text } from '@/ui';
+
+import { PillRow } from './pill-row';
 
 /** Ready times are on the half hour. */
 const HALF = 30;
@@ -17,16 +26,17 @@ const HALF_MS = HALF * 60_000;
 /** How many days ahead you can choose. */
 const DAYS = 14;
 const TIMES = Array.from({ length: (24 * 60) / HALF }, (_, i) => i * HALF);
-/** A chip (w-14), the gap between two (gap-2) and the row's side (px-5), in points. */
-const [CHIP, GAP, SIDE] = [56, 8, 20];
+/** Over the back button, and its height, as in the steps. */
+const ABOVE = 8;
+const BACK = Platform.OS === 'ios' ? 46 : 44;
 
 const minutesOf = (at: number) => new Date(at).getHours() * 60 + new Date(at).getMinutes();
 const onHalf = (at: number) => Math.ceil(at / HALF_MS) * HALF_MS;
 
 /**
- * When it should be ready: a day and a time, and what that means: when to start, and how much of it is
- * cooking and how much is waiting (owner, 2026-12-24: no clock time for every step). Days and times it
- * can't be ready by are dimmed; choosing one offers the earliest that works.
+ * When it should be ready: a day and a time that slide into their pills, and the plan for it as a
+ * timeline. Days and times it can't be ready by are fainter; standing on one offers the earliest that
+ * works, in the timeline's place.
  */
 export function ScheduleView({
   recipe,
@@ -42,7 +52,6 @@ export function ScheduleView({
   onClose: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const today = dayOf(new Date(now));
   const calendar = useMe((m) => m.calendar);
   const worksAt = (at: number) =>
@@ -78,29 +87,66 @@ export function ScheduleView({
   );
   const plan = planFor(recipe, cooking, now, { ready, exact: true });
   const offer = plan ? null : earliest(ready);
-  const start = plan && startBy(plan);
-  const { cooking: work, resting } = timesOf(recipe.chapters);
-  const choose = (at: number) => {
-    haptic('select');
-    setReady(at);
-  };
-
-  /** Where a row has to be scrolled to for this chip to be in its middle. */
-  const middle = (i: number) => Math.max(0, SIDE + i * (CHIP + GAP) - (width - CHIP) / 2);
-  const dayRow = useRef<ComponentRef<typeof ScrollView>>(null);
-  const timeRow = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [dayAt, timeAt] = [middle(days.indexOf(day)), middle(time / HALF)];
-  const [first] = useState({ dayAt, timeAt });
-  const opened = useRef(false);
-  useEffect(() => {
-    dayRow.current?.scrollTo({ x: dayAt, animated: opened.current });
-    timeRow.current?.scrollTo({ x: timeAt, animated: opened.current });
-    opened.current = true;
-  }, [dayAt, timeAt]);
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top + 8 }}>
-      <View className="px-5">
+    <View className="flex-1 bg-background">
+      {/* The page goes under the back button, up to the top of the screen. */}
+      <ScrollView
+        alwaysBounceVertical={false}
+        contentContainerStyle={{ paddingTop: insets.top + ABOVE + BACK, paddingBottom: 24 }}>
+        {/* On the View: a serif Text keeps its own padding (`serifStyle`). */}
+        <View className="px-5 pt-6">
+          {/* Two even lines. */}
+          <Text variant="title">{'When should\nit be ready?'}</Text>
+        </View>
+        <View className="pt-3">
+          <PillRow
+            label="Day"
+            chosen={days.indexOf(day)}
+            choices={days.map((d, i) => ({
+              ...{ key: d, can: daysThatWork[i] },
+              words: `${d === today ? 'Today' : weekday(d)} ${dayNumber(d)}`,
+            }))}
+            onChoose={(i) => setReady(momentOn(days[i], time))}
+          />
+          <Line />
+          <PillRow
+            label="Time"
+            chosen={time / HALF}
+            choices={TIMES.map((t, i) => ({
+              ...{ key: String(t), can: timesThatWork[i] },
+              words: clock(momentOn(day, t)),
+            }))}
+            onChoose={(i) => setReady(momentOn(day, TIMES[i]))}
+          />
+        </View>
+        <View className="pt-4 pb-6">
+          <Line />
+        </View>
+        {plan ? (
+          <Timeline
+            start={startBy(plan)}
+            ready={ready}
+            now={now}
+            stretches={stretchesOf(recipe, plan)}
+          />
+        ) : offer ? (
+          <View className="gap-3 px-5">
+            <Text>{`It can’t be ready by then. The earliest is ${dayAndTime(offer, now)}.`}</Text>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="self-start"
+              label={`Use ${dayAndTime(offer, now)}`}
+              onPress={() => {
+                haptic('select');
+                setReady(offer);
+              }}
+            />
+          </View>
+        ) : null}
+      </ScrollView>
+      <View className="absolute left-5" style={{ top: insets.top + ABOVE }}>
         <NativeIconButton
           symbol="chevron.left"
           icon={ChevronLeft}
@@ -109,81 +155,6 @@ export function ScheduleView({
           onPress={onClose}
         />
       </View>
-      {/* It all fits; only the largest text sizes scroll. */}
-      <ScrollView alwaysBounceVertical={false} contentContainerStyle={{ paddingBottom: 24 }}>
-        <Text variant="title" className="px-5 pt-6 pb-4">
-          When should it be ready?
-        </Text>
-        <ScrollView
-          ref={dayRow}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentOffset={{ x: first.dayAt, y: 0 }}
-          contentContainerClassName="gap-2 px-5">
-          {days.map((d, i) => (
-            <Chip
-              key={d}
-              name={shortDate(d)}
-              small={d === today ? 'Today' : weekday(d)}
-              big={String(dayNumber(d))}
-              on={d === day}
-              can={daysThatWork[i]}
-              onPress={() => choose(momentOn(d, time))}
-            />
-          ))}
-        </ScrollView>
-        <ScrollView
-          ref={timeRow}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentOffset={{ x: first.timeAt, y: 0 }}
-          contentContainerClassName="gap-2 px-5 pt-2">
-          {TIMES.map((t, i) => {
-            const at = momentOn(day, t);
-            const [hours, half] = clock(at).split(' ');
-            return (
-              <Chip
-                key={t}
-                name={clock(at)}
-                small={half}
-                big={hours}
-                on={t === time}
-                can={timesThatWork[i]}
-                onPress={() => choose(at)}
-              />
-            );
-          })}
-        </ScrollView>
-
-        {offer ? (
-          <View className="gap-3 px-5 pt-8">
-            <Text>{`It can’t be ready by then. The earliest is ${dayAndTime(offer, now)}.`}</Text>
-            <Button
-              size="sm"
-              variant="secondary"
-              className="self-start"
-              label={`Use ${dayAndTime(offer, now)}`}
-              onPress={() => choose(offer)}
-            />
-          </View>
-        ) : (
-          <View className="gap-5 px-5 pt-8">
-            {start ? (
-              <Fact name="Start by" big>
-                {start <= now ? 'Now' : dayAndTime(start, now)}
-              </Fact>
-            ) : null}
-            <View className="flex-row">
-              {work ? <Fact name="Cooking">{duration(work)}</Fact> : null}
-              {resting ? (
-                <Fact name="Resting" beside={work > 0}>
-                  {duration(resting)}
-                </Fact>
-              ) : null}
-            </View>
-          </View>
-        )}
-      </ScrollView>
       <View
         className="border-t border-background-subtle px-5 pt-3"
         style={{ paddingBottom: insets.bottom + 12 }}>
@@ -200,69 +171,77 @@ export function ScheduleView({
   );
 }
 
-/** A day or a time to choose: dimmed when it can't be ready by then. */
-function Chip({
-  name,
-  small,
-  big,
-  on,
-  can,
-  onPress,
-}: {
-  name: string;
-  small: string;
-  big: string;
-  on: boolean;
-  can: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${name}${can ? '' : ', can’t be ready by then'}`}
-      accessibilityState={{ selected: on }}
-      onPress={onPress}
-      className={`h-16 w-14 items-center justify-center rounded-md border ${
-        on ? 'border-action-subtle bg-action' : 'border-surface-subtle bg-surface'
-      }`}>
-      <Text variant="caption" tone={on ? 'on-action' : 'subtle'}>
-        {small}
-      </Text>
-      <Text
-        variant="body-strong"
-        tone={on ? 'on-action' : can ? 'text' : 'subtle'}
-        className="tabular-nums">
-        {big}
-      </Text>
-    </Pressable>
-  );
-}
+/** Between the parts of the page, 20 in at both sides. */
+const Line = () => <View className="mx-5 h-px bg-background-subtle" />;
 
-/** One number over what it is, as in Earnings. */
-function Fact({
-  name,
-  big = false,
-  beside = false,
-  children,
+/**
+ * The plan from start to table. Only its two ends have a time (owner, 2026-12-24: a deadline to start, not
+ * a list of appointments); in between, how long you cook and how long it rests.
+ */
+function Timeline({
+  start,
+  ready,
+  now,
+  stretches,
 }: {
-  name: string;
-  big?: boolean;
-  /** Next to another one: a thin line between them. */
-  beside?: boolean;
-  children: string;
+  start: number | undefined;
+  ready: number;
+  now: number;
+  stretches: Stretch[];
 }) {
   return (
-    <View
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel={`${name}, ${children}`}
-      className={`gap-1 ${big ? '' : 'flex-1'} ${beside ? 'border-l border-background-subtle pl-4' : ''}`}>
-      <Text variant={big ? 'heading' : 'stat'} className="tabular-nums">
-        {children}
-      </Text>
-      <Text variant="caption" tone="subtle">
-        {name}
-      </Text>
+    <View className="px-5">
+      {start ? (
+        <View className="flex-row gap-4 pb-2.5">
+          <End />
+          <Text variant="body-strong" className="flex-1 tabular-nums">
+            {start <= now ? 'Start now' : `Start by ${dayAndTime(start, now)}`}
+          </Text>
+        </View>
+      ) : null}
+      {stretches.map(({ seconds, steps, again }, i) =>
+        steps ? (
+          <View key={i} accessible accessibilityRole="text" className="flex-row gap-4">
+            <View className="w-3.5 items-center py-0.75">
+              <View className="w-1.5 flex-1 rounded-full bg-action" />
+            </View>
+            <View className="min-h-11.5 flex-1">
+              <Text variant="body-strong">{`Cook ${duration(seconds)}`}</Text>
+              <Text variant="caption" tone="subtle">
+                {[stepNames(steps), again].filter(Boolean).join(', ')}
+              </Text>
+            </View>
+          </View>
+        ) : (
+          <View key={i} accessible accessibilityRole="text" className="flex-row gap-4">
+            <View className="w-3.5 items-center py-0.5">
+              <View className="flex-1 gap-1.25 overflow-hidden">
+                {DOTS.map((n) => (
+                  <View key={n} className="h-0.5 w-0.5 bg-background-strong" />
+                ))}
+              </View>
+            </View>
+            <Text tone="muted" className="flex-1 py-3.25">
+              {`Rest ${duration(seconds)}`}
+            </Text>
+          </View>
+        ),
+      )}
+      <View className="flex-row gap-4 pt-2.5">
+        <End />
+        <Text variant="body-strong" className="flex-1 tabular-nums">
+          {`Serve at ${clock(ready)}`}
+        </Text>
+      </View>
     </View>
   );
 }
+/** As many as fit show: enough for the largest text. */
+const DOTS = Array.from({ length: 7 }, (_, i) => i);
+
+/** Where the rail begins and ends. */
+const End = () => (
+  <View className="w-3.5 items-center pt-1.75">
+    <View className="h-2 w-2 rounded-full bg-action" />
+  </View>
+);
