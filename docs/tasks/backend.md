@@ -13,9 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **The first words of a locked answer** (the owner chose this over the blur, 2026-12-24: "I like B", the first words, then a fade). Where a comment is locked its text is null, so nobody can read it. Send its beginning beside it (`first`): at most five words and at
-  most a third of the answer, cut before the first number, and nothing at all when that leaves fewer than two words. Worked out in the database, never on the phone: the rest still doesn't leave the server. In the recipe's comments; the notification for the asker
-  ("answered you. Subscribe to read it") can use it too. Test: a long answer, a short one, one that starts with a number, and a subscriber, who gets all of it.
+Nothing right now.
 
 ## Then: what's left of the creator tools
 

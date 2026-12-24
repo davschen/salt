@@ -42,7 +42,7 @@ const ter=t=>`<span class="tt">${t}</span>`,ASK=ter('Ask about this step');
 const set={heads:[
  page('Nobody yet',oil,sec('Comments','',ASK)),
  page('The creator answered',[],sec('2 comments',plain('DK','Dana answered',A),ASK)),
- page('Not subscribed',[],sec('2 comments',plain('DK','Dana answered','<span>Keep it cold, but not too</span>',act('Subscribe'),'fw'))),
+ page('Not subscribed',[],sec('2 comments',plain('DK','Dana answered','<i style="display:block;height:14px;border-radius:5px;background:#332C26;margin:5px 0 2px;width:88%"></i>',act('Subscribe'),''))),
  page('With ingredients it peeks, then scrolls',oil,sec('2 comments',plain('DK','Dana answered',A),ASK)),
 ],final:[
  phone('Nobody yet',{end:askP}).replace(/<h2>.*?<\/h2>/,`<h2>${T}</h2>`),
