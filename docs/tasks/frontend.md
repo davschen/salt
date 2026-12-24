@@ -30,7 +30,7 @@ Agreed with the owner, 2026-12-24: `prototypes/schedule`, now with three recipes
   dotted rail: "Rest overnight", "Rest about 19 h", "Rest 3 days" (10 over the words, 12 under them). All on one day: no header, it's the day you picked.
 - **Edit start time**, at the right of the first stretch's two lines, for a part that can move (secondary, small; a long line wraps before it reaches it). It opens the phone's own time picker, with only the times the rest allows. The other
   times and the rest follow. A recipe without such a rest has no button.
-- **The day and time at the top are the title** (the owner chose it): "When should it be ready?" small above it (label, muted), then two lines in the title's serif, "TOMORROW" and "7:00 PM", each with a chevron. The chevrons: 24, `strokeWidth` 2.5, the text's own
+- **The day and time at the top are the title** (the owner chose it): "When should it be ready?" small above it (label, muted), then two lines in the title's serif, "TOMORROW" and "7:00 PM", each with a chevron. The chevrons: 24, `strokeWidth` 2, the text's own
   colour, their middle on the middle of the capitals (the owner found them too thin at first, then low; iOS sets our capitals high in their line, so measure it on the simulator); one points up while its picker is open.
   Tap the day: the phone's own calendar. Tap the time: its own wheel, by the quarter hour. Each floats under both lines, so what you're changing stays in view, and the title and the plan follow at once; tapping beside it closes it, there's
   no Done. Our action colour as the tint, dark like the page. **Only what works can be picked** (owner: "any

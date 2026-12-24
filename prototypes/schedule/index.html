@@ -180,7 +180,7 @@ function draw() {
 }
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const down = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+const down = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 /** What you see, and the phone's own picker over it. */
 const field = (kind, words, more = '') => `<label class="field"><span>${words}</span>${more}<input type="${kind}" aria-label="${kind === 'date' ? 'Day' : 'Time'}"></label>`;
 const opens = (input) => { input.onclick = () => { try { input.showPicker(); } catch { /* the phone opens it by itself */ } }; };
