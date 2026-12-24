@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Salt prototype: after cooking</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Cook mode is always dark: salt's dark tokens (src/ui/tokens.css). */
+:root{color-scheme:dark;--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sf:#241F1B;--sf-s:#2E2924;--sc:#332C26;--sc-s:#3C352E;--sc-x:#5D564E;--ac:#E9DFD1;--ac-s:#DDD2C4;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B}
+*,::before,::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{overflow:hidden;background:#000;color:var(--tx);font:400 16px/22px Inter,system-ui,sans-serif;letter-spacing:-.48px;-webkit-font-smoothing:antialiased}
+p,h1{margin:0}button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.phone{--top:max(env(safe-area-inset-top),20px);position:relative;margin:0 auto;width:100%;max-width:430px;height:100dvh;background:var(--bg);overflow:hidden;display:none}
+.phone.on{display:block}.phone.shot{--top:62px}
+.back{position:absolute;left:20px;top:calc(var(--top) + 8px);width:46px;height:46px;border-radius:99px;background:rgba(51,44,38,.82);border:1px solid var(--sc-s);display:grid;place-items:center;z-index:3}
+h1{font:400 44px/42px 'Instrument Serif',serif;letter-spacing:-1.3px;text-transform:uppercase;text-wrap:balance;margin-left:-2px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;display:block}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:12px 20px calc(max(env(safe-area-inset-bottom),20px) + 12px);display:grid;gap:10px;z-index:3}
+.btn{height:54px;border-radius:99px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--sc);border:1px solid var(--sc-s)}
+.btn.main{background:var(--ac);border-color:var(--ac-s);color:var(--on-ac)}
+.cap{font-size:13px;line-height:18px;letter-spacing:-.26px;color:var(--sb)}
+b{font-weight:500}
+.slot{border:1.5px dashed var(--bg-x);background:var(--sf);color:var(--mu);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%}
+.none .some,.has .empty{display:none!important}
+/* a: the original stays, the others slide past it. */
+#a .in{padding:calc(var(--top) + 78px) 0 0}
+#a h1{padding:0 20px;margin-bottom:24px}
+#a .pair{position:relative;height:316px}
+#a .orig,#a .card{width:177px}
+#a .orig{position:absolute;left:20px;top:0}
+#a .ph{height:262px;border-radius:20px;overflow:hidden;margin-bottom:10px;border:1px solid var(--bg-s)}
+#a .ph .slot{border-radius:20px}
+#a .track{position:absolute;left:205px;right:0;top:0;bottom:0;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-right:20px}
+#a .card{flex:none;scroll-snap-align:start}
+#a .strip{display:flex;gap:8px;padding:3px 23px;margin-top:10px;overflow:hidden}
+#a .strip i{flex:none;width:48px;height:48px;border-radius:8px;overflow:hidden;opacity:.6}#a .strip i.on{opacity:1;outline:2px solid var(--ac);outline-offset:2px}
+#a .strip i .slot{border-radius:8px}
+/* b: a wall, the original biggest. */
+#b .in{padding:calc(var(--top) + 78px) 0 0}
+#b h1{padding:0 20px;margin-bottom:24px}
+#b .wall{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:132px;gap:3px;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+#b .wall>*{position:relative;overflow:hidden}
+#b .big{grid-column:span 2;grid-row:span 2}
+#b .tag{position:absolute;left:10px;bottom:10px;padding:4px 10px;border-radius:99px;background:rgba(26,22,19,.72);font-size:13px;line-height:18px;letter-spacing:-.26px}
+#b .blank{background:var(--sf)}
+#b .foot,#a .foot{background:var(--bg)}
+/* c: two halves, edge to edge. */
+#c .half{position:absolute;left:0;right:0;height:50%;overflow:hidden}
+#c .up{top:0}#c .down{top:50%;border-top:3px solid var(--bg)}
+#c .down .slot{border:0;border-radius:0;justify-content:flex-start;padding-top:44px;gap:10px;text-align:center}
+#c .label{position:absolute;left:20px;bottom:16px;z-index:2;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+#c .up::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,rgba(18,14,11,.7))}
+#c .down .some::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(18,14,11,.55),transparent 30%,transparent 45%,rgba(18,14,11,.92) 82%)}
+#c .bars{position:absolute;left:20px;right:20px;top:14px;display:flex;gap:4px;z-index:2}#c .bars i{flex:1;height:3px;border-radius:9px;background:rgba(244,236,224,.35)}#c .bars i.on{background:var(--tx)}
+#c .down .label{bottom:auto;top:28px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="lt" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol></defs></svg>
+
+<div class="phone" id="a">
+  <button class="back" aria-label="Back to steps"><svg style="width:24px;height:24px"><use href="#lt"/></svg></button>
+  <div class="in">
+    <h1 class="some">How did yours turn out?</h1><h1 class="empty">Be the first to show yours</h1>
+    <div class="pair">
+      <div class="orig"><div class="ph"><img data-f="20"></div><b>The original</b><p class="cap">Theo cooks</p></div>
+      <div class="track">
+        <div class="card"><div class="ph"><button class="slot"><svg><use href="#cam"/></svg></button></div><b>Yours</b><p class="cap">Add a photo</p></div>
+        <div class="card some"><div class="ph"><img data-f="18" data-look="sepia(.2) brightness(.9)"></div><b>Priya</b><p class="cap">2 days ago</p></div>
+        <div class="card some"><div class="ph"><img data-f="19" data-look="saturate(.8) brightness(1.1)"></div><b>Sam</b><p class="cap">Last week</p></div>
+      </div>
+    </div>
+    <div class="strip some" id="strip"></div>
+    <p class="cap empty" style="padding:14px 20px 0">Nobody has posted theirs yet. The first photo shows on the recipe.</p>
+  </div>
+  <div class="foot"><button class="btn main"><svg><use href="#cam"/></svg>Add your photo</button><button class="btn">Skip</button></div>
+</div>
+
+<div class="phone" id="b">
+  <button class="back" aria-label="Back to steps"><svg style="width:24px;height:24px"><use href="#lt"/></svg></button>
+  <div class="in">
+    <h1 class="some">Now add yours</h1><h1 class="empty">Be the first</h1>
+    <div class="wall" id="wall"></div>
+  </div>
+  <div class="foot"><button class="btn main"><svg><use href="#cam"/></svg>Add your photo</button><button class="btn">Skip</button></div>
+</div>
+
+<div class="phone" id="c">
+  <button class="back" aria-label="Back to steps"><svg style="width:24px;height:24px"><use href="#lt"/></svg></button>
+  <div class="half up"><img data-f="20"><div class="label"><b>The original</b><p class="cap" style="color:var(--mu)">Theo cooks</p></div></div>
+  <div class="half down">
+    <div class="some" style="position:absolute;inset:0"><img data-f="18" data-look="sepia(.15) brightness(.92)"><div class="bars" id="bars"></div><div class="label"><b>Priya</b><p class="cap" style="color:var(--mu)">2 days ago</p></div></div>
+    <div class="slot empty"><h1>Now yours</h1><p style="max-width:260px">Nobody has posted theirs yet. Be the first.</p></div>
+  </div>
+  <div class="foot"><button class="btn main"><svg><use href="#cam"/></svg>Add your photo</button><button class="btn">Skip</button></div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+const phone = document.getElementById(q.get('idea') ?? 'a');
+phone.classList.add('on', q.get('state') === 'none' ? 'none' : 'has');
+if (q.has('shot')) phone.classList.add('shot');
+// Stand-ins for other people's photos: moments of the same video, cropped and tinted.
+const OTHERS = [['18', 'sepia(.2) brightness(.9)', '50% 40%'], ['19', 'saturate(.8) brightness(1.1)', '60% 70%'], ['17', 'brightness(1.05)', '60% 50%'], ['16', 'sepia(.25)', '55% 60%'], ['2', 'brightness(.95)', '50% 50%'], ['14', 'saturate(1.1)', '70% 60%'], ['15', 'brightness(1.15)', '50% 50%'], ['4', '', '70% 60%']];
+const img = ([f, look, at]) => `<img src="../recipe-overview/f${f}.jpg" style="filter:${look || 'none'};object-position:${at}">`;
+document.querySelectorAll('img[data-f]').forEach((i) => { i.src = `../recipe-overview/f${i.dataset.f}.jpg`; i.style.filter = i.dataset.look ?? 'none'; i.style.objectPosition = '55% 50%'; });
+document.getElementById('strip').innerHTML = `<i class="on"><span class="slot"><svg style="width:16px;height:16px"><use href="#cam"/></svg></span></i>` + OTHERS.map((o) => `<i>${img(o)}</i>`).join('');
+document.getElementById('bars').innerHTML = Array.from({ length: 9 }, (_, i) => `<i class="${i === 1 ? 'on' : ''}"></i>`).join('');
+const none = phone.classList.contains('none');
+document.getElementById('wall').innerHTML = `<div class="big">${img(['20', '', '50% 50%'])}<span class="tag">The original</span></div><button class="slot" style="height:100%"><svg><use href="#cam"/></svg><span class="cap" style="color:inherit">Yours</span></button>` +
+  (none ? '<div class="blank"></div>'.repeat(4) : OTHERS.slice(0, 7).map((o) => `<div>${img(o)}</div>`).join(''));
+</script>
+</body>
+</html>
