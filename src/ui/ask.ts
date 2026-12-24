@@ -1,4 +1,4 @@
-import { Alert } from 'react-native';
+import { ActionSheetIOS, Alert, Platform } from 'react-native';
 
 type Choice = {
   /** The verb, never "OK". */
@@ -28,3 +28,18 @@ export const ask = (
     })),
     ...(choices.length > 1 ? [{ text: no, style: 'cancel' as const }] : []),
   ]);
+
+/** A few ways to do one thing (take a photo, or choose one), from the bottom on an iPhone. */
+export const offer = (choices: Pick<Choice, 'label' | 'onPress'>[]) => {
+  if (Platform.OS !== 'ios')
+    return Alert.alert(
+      '',
+      undefined,
+      choices.map(({ label, onPress }) => ({ text: label, onPress })),
+      { cancelable: true },
+    );
+  ActionSheetIOS.showActionSheetWithOptions(
+    { options: [...choices.map((c) => c.label), 'Cancel'], cancelButtonIndex: choices.length },
+    (i) => choices[i]?.onPress(),
+  );
+};

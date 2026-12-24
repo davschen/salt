@@ -8,16 +8,21 @@ export const useCookJump = create<{ to: { recipeId: string; step: number } | nul
   to: null,
 }));
 
+/** Has cook mode open on this step. False: that cook is over (finished or stopped since). */
+export function aimCook(recipeId: string, step: number) {
+  const cook = useCookStore.getState().cooks[recipeId];
+  if (!cook) return false;
+  updateCook(recipeId, cook.serves, () => ({ step }));
+  useCookJump.setState({ to: { recipeId, step } });
+  return true;
+}
+
 /** Opens cook mode right on a step (a chapter position), from anywhere: a notification, the bar. */
 export function useOpenCook() {
   const router = useRouter();
   const pathname = usePathname();
   return (recipeId: string, step: number) => {
-    const cook = useCookStore.getState().cooks[recipeId];
-    // Finished or stopped since: there's no step to go back to.
-    if (!cook) return;
-    updateCook(recipeId, cook.serves, () => ({ step }));
-    useCookJump.setState({ to: { recipeId, step } });
+    if (!aimCook(recipeId, step)) return;
     const path = `/cook/${recipeId}` as const;
     if (pathname === path) return;
     if (pathname.startsWith('/cook/')) router.replace(path);

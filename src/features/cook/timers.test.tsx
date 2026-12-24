@@ -90,7 +90,7 @@ it('plays the focaccia from start to finish', async () => {
   await press('Start 25 min');
   await press('Finish early');
   await press('Skip timer');
-  expect(screen.getByText('Nice.')).toBeTruthy();
+  expect(screen.getByText(/How did yours\sturn out|Be the first to\sshow/)).toBeTruthy();
 });
 
 it('swaps between the timer and the video, both ways', async () => {

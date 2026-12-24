@@ -187,8 +187,8 @@ export async function getSubscribersCsv(): Promise<string> {
 /** Everyone who cooked a recipe: people who posted a photo first, newest first within each. */
 export async function getCooks(recipeId: string): Promise<Cook[]> {
   await delay();
-  // In the sample a name is a person.
-  const cooks = (SAMPLE_COOKS[recipeId] ?? []).map((c) => ({ ...c, id: c.name }));
+  // In the sample a name is a person, with the id `getMade` gives them.
+  const cooks = (SAMPLE_COOKS[recipeId] ?? []).map((c) => ({ ...c, id: `p-${c.name}` }));
   return eachOnce(cooks);
 }
 

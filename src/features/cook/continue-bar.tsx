@@ -1,48 +1,62 @@
 import { ChevronRight, CookingPot } from 'lucide-react-native';
-import { usePathname } from 'expo-router';
+import { Link, usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useRecipe, type Recipe } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
 import { firstStep } from '@/lib/cook-plan';
-import { barCook, useCookBar, type BarCook } from '@/lib/cook-bar';
+import { barCook, type BarCook } from '@/lib/cook-bar';
 import { keptPlace, useCookStore } from '@/lib/cooks';
-import { aboveTabBar, COOK_BAR_HEIGHT } from '@/lib/layout';
-import { useOpenCook } from '@/lib/open-cook';
-import { useLayers } from '@/lib/recipe-layer';
+import { aboveTabBar, COOK_BAR_HEIGHT, setBar, useOnTabs } from '@/lib/layout';
+import { aimCook, useOpenCook } from '@/lib/open-cook';
 import { clock, doneLine, hearTimers, left, timeLeft } from '@/lib/timers';
 import { comesBack, repeats } from '@/lib/timing';
-import { Text, useReducedMotion } from '@/ui';
+import { Floating, Text, useFloatShadow } from '@/ui';
 
 import { Ring, useNow, useTimerColors } from './timer-pill';
 
-const TABS = ['/', '/calendar', '/profile'];
-
 /**
  * "Step 3 of 7", "Pasta 4:10" or "Time to fold", floating above the tab bar on the main pages: one
- * tap back into the cook. Mounted once, at the root. The calendar's subscribe bar takes its place
- * while that shows.
+ * tap back into the cook, which grows out of it (iOS). Mounted once, at the root. The calendar's
+ * subscribe bar takes its place while that shows.
  */
 export function ContinueBar() {
+  const insets = useSafeAreaInsets();
   const cooks = useCookStore((s) => s.cooks);
-  const playing = useLayers((s) => s.layers.length > 0);
-  const onTabs = TABS.includes(usePathname()) && !playing;
+  const tabs = useOnTabs();
+  // Under cook mode it's as it was, so that closing goes back into it.
+  const cooking = usePathname().startsWith('/cook/');
+  const [under, setUnder] = useState(tabs);
+  if (!cooking && under !== tabs) setUnder(tabs);
+  const here = cooking ? under : tabs;
   const locked = useCalendarFlow((s) => s.locked !== null);
-  const now = useNow(onTabs && Object.keys(cooks).length > 0);
-  const current = onTabs && !locked ? barCook(cooks, now) : null;
-  return current ? <Loaded key={current.recipeId} {...current} now={now} /> : null;
+  const now = useNow(here && Object.keys(cooks).length > 0);
+  const found = here && !locked ? barCook(cooks, now) : null;
+  const { data: recipe } = useRecipe(found?.recipeId ?? '');
+  // Its steps as they are now, if it was changed since.
+  const current =
+    found && recipe ? barCook({ [found.recipeId]: keptPlace(found.cook, recipe) }, now) : null;
+  const shown = Boolean(current);
+  useEffect(() => {
+    setBar('cook', shown ? COOK_BAR_HEIGHT : 0);
+  }, [shown]);
+  return (
+    <Floating
+      item={current && recipe ? { ...current, recipe, now } : null}
+      id={current && current.recipeId}
+      bottom={aboveTabBar(insets.bottom)}>
+      {(item) => <Bar {...item} />}
+    </Floating>
+  );
 }
 
-function Loaded(props: BarCook & { now: number }) {
-  const { data: recipe } = useRecipe(props.recipeId);
-  if (!recipe) return null;
-  // Its steps as they are now, if it was changed since.
-  const cooks = { [props.recipeId]: keptPlace(props.cook, recipe) };
-  const current = barCook(cooks, props.now);
-  return current ? <Bar {...current} now={props.now} recipe={recipe} /> : null;
-}
+/**
+ * iOS's own zoom: cook mode grows out of the bar, and goes back into it, also dragged down. Off until
+ * it has been seen on the simulator (`try/float`).
+ */
+const ZOOMS = Platform.OS === 'ios' && false;
 
 /** What to say: the timer or the scheduled step if there is one, else the step you're on. */
 export function barLine({ cook, timer, reminder }: BarCook, recipe: Recipe, now: number) {
@@ -61,55 +75,52 @@ export function barLine({ cook, timer, reminder }: BarCook, recipe: Recipe, now:
 
 function Bar({ recipe, now, ...current }: BarCook & { recipe: Recipe; now: number }) {
   const { recipeId, cook, timer, reminder } = current;
-  const insets = useSafeAreaInsets();
-  const openCook = useOpenCook();
   const { fill, ink } = useTimerColors(timer ? left(timer, now) : Infinity, '--color-surface');
-  const still = useReducedMotion();
-  const [shown] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    Animated.timing(shown, { toValue: 1, duration: 220, useNativeDriver: true }).start();
-    useCookBar.setState({ shown: true });
-    return () => useCookBar.setState({ shown: false });
-  }, [shown]);
-
+  const shadow = useFloatShadow();
+  const openCook = useOpenCook();
   const line = barLine(current, recipe, now);
+  const step = timer?.step ?? reminder?.step ?? cook.step ?? 0;
+  const bar = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Continue cooking ${recipe.title}. ${line}`}
+      onPress={
+        ZOOMS
+          ? undefined
+          : () => {
+              hearTimers();
+              openCook(recipeId, step);
+            }
+      }
+      className="flex-row items-center gap-3 rounded-lg border border-surface-subtle pr-3 pl-3.5"
+      // One plain style: `Link` passes it down, and can't pass a list.
+      style={{ height: COOK_BAR_HEIGHT, backgroundColor: fill, ...shadow }}>
+      {timer ? (
+        <Ring timer={timer} now={now} ink={ink} />
+      ) : (
+        <CookingPot size={24} color={ink} strokeWidth={1.75} />
+      )}
+      <View className="flex-1">
+        <Text variant="label" className="tabular-nums" style={{ color: ink }}>
+          {line}
+        </Text>
+        <Text variant="caption" numberOfLines={1} style={{ color: ink }}>
+          {recipe.title}
+        </Text>
+      </View>
+      <ChevronRight size={20} color={ink} strokeWidth={1.75} />
+    </Pressable>
+  );
+  if (!ZOOMS) return bar;
   return (
-    <Animated.View
-      pointerEvents="box-none"
-      className="absolute inset-x-5"
-      style={{
-        bottom: aboveTabBar(insets.bottom),
-        opacity: shown,
-        transform: [
-          {
-            translateY: still ? 0 : shown.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }),
-          },
-        ],
+    <Link
+      href={`/cook/${recipeId}`}
+      asChild
+      onPress={(e) => {
+        hearTimers();
+        if (!aimCook(recipeId, step)) e.preventDefault();
       }}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Continue cooking ${recipe.title}. ${line}`}
-        onPress={() => {
-          hearTimers();
-          openCook(recipeId, timer?.step ?? reminder?.step ?? cook.step ?? 0);
-        }}
-        className="flex-row items-center gap-3 rounded-lg border border-surface-subtle pr-3 pl-3.5 shadow-float"
-        style={{ height: COOK_BAR_HEIGHT, backgroundColor: fill }}>
-        {timer ? (
-          <Ring timer={timer} now={now} ink={ink} />
-        ) : (
-          <CookingPot size={24} color={ink} strokeWidth={1.75} />
-        )}
-        <View className="flex-1">
-          <Text variant="label" className="tabular-nums" style={{ color: ink }}>
-            {line}
-          </Text>
-          <Text variant="caption" numberOfLines={1} style={{ color: ink }}>
-            {recipe.title}
-          </Text>
-        </View>
-        <ChevronRight size={20} color={ink} strokeWidth={1.75} />
-      </Pressable>
-    </Animated.View>
+      <Link.AppleZoom>{bar}</Link.AppleZoom>
+    </Link>
   );
 }

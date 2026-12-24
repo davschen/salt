@@ -3,12 +3,12 @@ import { Pressable, TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
 import { errorText, logEvent, useMe, useSendReport } from '@/data';
-import { askToBlock, useSafetyFlow, type About } from '@/lib/safety-flow';
+import { askToBlock, useSafetyFlow, type About } from './safety-flow';
 import { Button, Divider, haptic, Sheet, Text } from '@/ui';
 
-import { REASONS } from './reasons';
+import { REASONS } from './safety-reasons';
 
-/** Mounted once at the root: the report sheet, for whatever's ⋯ asked for it. */
+/** The report sheet, for whatever's ⋯ asked for it: at the root, and in cook mode, which covers that. */
 export function SafetyFlow() {
   const { about, open, close } = useSafetyFlow();
   if (!about) return null;

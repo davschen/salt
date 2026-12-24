@@ -35,7 +35,7 @@
       --color-subscriber-fill-subtle: #e3d2b3;
       --color-subscriber-fill-strong: #c9b38c;
       --shadow-overlay: 0 -8px 32px rgba(31, 26, 23, 0.14);
-      --shadow-float: 0 8px 32px rgba(31, 26, 23, 0.16);
+      --shadow-float: 0 2px 6px rgba(31, 26, 23, 0.1), 0 12px 32px rgba(31, 26, 23, 0.2);
     }
     @variant dark {
       --color-background: #1a1613;
@@ -62,7 +62,7 @@
       --color-subscriber-fill-subtle: #4e4230;
       --color-subscriber-fill-strong: #6f5e41;
       --shadow-overlay: 0 0 #0000;
-      --shadow-float: 0 0 #0000;
+      --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5);
     }
   }
 }

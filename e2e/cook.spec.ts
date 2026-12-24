@@ -32,7 +32,7 @@ test('cook: a step and the finish view', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Back to step 5' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
 
-  await expect(page.getByText('Nice.')).toBeVisible();
+  await expect(page.getByText(/How did yours\sturn out|Be the first to\sshow/)).toBeVisible();
   await check(page, info, 'cook-finish', errors, { background: false });
 });
 
