@@ -252,8 +252,8 @@ export async function splitForMe() {
       });
     void underWay('steps ready');
     useDraft.setState({ auto: 'done' });
-    if (clip.uri && useDraft.getState().coverAt === undefined)
-      void chooseCover(clip.uri, frames, cuts);
+    if (!clip.uri) useDraft.setState({ coverPicks: [] });
+    else if (!useDraft.getState().coverPicks) void chooseCover(clip.uri, frames, cuts);
     if (clip.uri) void exactCuts(clip.uri, frames, cues, cuts);
   } catch (e) {
     logEvent('error', 'split', errorText(e), { framesMs, voiceMs, first, ms: since() });

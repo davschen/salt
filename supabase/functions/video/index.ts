@@ -17,7 +17,7 @@ import Mux from 'npm:@mux/mux-node@15';
 
 import { admin } from '../_shared/admin.ts';
 import { askAI } from '../_shared/ai.ts';
-import { coverQuestion, MOST, readCover, spread } from '../_shared/cover.ts';
+import { apart, coverQuestion, MOST, readCover, spread } from '../_shared/cover.ts';
 import { emailSubscribers } from '../_shared/email-recipe.ts';
 import { tooMuch } from '../_shared/limits.ts';
 import { tooLong } from '../_shared/longest.ts';
@@ -118,6 +118,17 @@ type Board = {
   tiles: { start: number; x: number; y: number }[];
 };
 
+/** The moments of a posted video that would do as its cover, the best first, from its storyboard. */
+async function covers(pid: string): Promise<number[]> {
+  const board = await storyboard(pid);
+  const tiles = spread(board.tiles, MOST);
+  const image = await fetch(board.url);
+  if (!image.ok) throw new Error(`storyboard image ${image.status}`);
+  const pictures = cutTiles(new Uint8Array(await image.arrayBuffer()), { ...board, tiles });
+  const best = readCover(await askAI(coverQuestion(pictures)), pictures.length);
+  return best.map((i) => tiles[i].start);
+}
+
 /** A recipe whose phone didn't pick its cover gets one from the storyboard, once. */
 async function fillCover(recipeId: string) {
   const { data: r, error } = await admin
@@ -131,17 +142,16 @@ async function fillCover(recipeId: string) {
     .maybeSingle();
   if (error) throw error;
   if (!r?.mux_playback_id) return;
-  const board = await storyboard(r.mux_playback_id);
-  const tiles = spread(board.tiles, MOST);
-  const image = await fetch(board.url);
-  if (!image.ok) throw new Error(`storyboard image ${image.status}`);
-  const pictures = cutTiles(new Uint8Array(await image.arrayBuffer()), { ...board, tiles });
-  const [best] = readCover(await askAI(coverQuestion(pictures)), pictures.length);
-  if (best === undefined) return console.warn('cover', recipeId, 'none picked');
-  const cover_at = tiles[best].start;
-  const { error: failed } = await admin.from('recipes').update({ cover_at }).eq('id', recipeId);
+  const picks = apart(await covers(r.mux_playback_id));
+  if (!picks.length) return console.warn('cover', recipeId, 'none picked');
+  const { error: failed } = await admin
+    .from('recipes')
+    .update({ cover_at: picks[0], covers: picks })
+    .eq('id', recipeId)
+    // Its creator may have chosen one meanwhile.
+    .is('cover_at', null);
   if (failed) throw failed;
-  console.log('cover', recipeId, pictures.length, 'pictures, at', cover_at);
+  console.log('cover', recipeId, 'at', picks.join(', '));
 }
 
 /**
@@ -295,6 +305,31 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
+    // Your posted recipe is open to edit: its picks, made now if it has none yet.
+    if (body.action === 'covers') {
+      if (!user) return json({ error: 'Sign in first' }, 401);
+      const { data: recipe } = await admin
+        .from('recipes')
+        .select('creator_id,cover_at,covers,mux_playback_id,video_ready_at')
+        .eq('id', body.recipeId)
+        .maybeSingle();
+      if (!recipe || recipe.creator_id !== user.id) return json({ error: 'Not your recipe' }, 403);
+      if (recipe.covers?.length) return json({ covers: recipe.covers });
+      if (!recipe.mux_playback_id || !recipe.video_ready_at) return json({ covers: [] });
+      const enough = await tooMuch(user.id, 'cover');
+      if (enough) return enough;
+      // The one it has was Salt's pick, unless `covers` is empty (its creator's own).
+      const has = recipe.covers === null && recipe.cover_at !== null ? [recipe.cover_at] : [];
+      const picks = apart([...has, ...(await covers(recipe.mux_playback_id))]);
+      if (!picks.length) return json({ covers: [] });
+      const { error } = await admin
+        .from('recipes')
+        .update({ covers: picks, cover_at: recipe.cover_at ?? picks[0] })
+        .eq('id', body.recipeId);
+      if (error) throw error;
+      return json({ covers: picks });
+    }
+
     if (body.action === 'sweep') {
       if (!user) return json({ error: 'Sign in first' }, 401);
       const deleted = await clearLeftovers(user.id, 3600);
@@ -362,7 +397,10 @@ Deno.serve(async (req) => {
         });
         out[r.id] = {
           stream: `https://stream.mux.com/${pid}.m3u8?token=${token}`,
-          poster: `https://image.mux.com/${pid}/thumbnail.jpg?token=${poster}`,
+          // Phones keep it by its address without the token: the moment tells a new one from the old.
+          poster:
+            `https://image.mux.com/${pid}/thumbnail.jpg?token=${poster}` +
+            (r.cover_at === null ? '' : `#${r.cover_at}`),
         };
       }
       return json(out);

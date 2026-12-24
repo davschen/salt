@@ -80,6 +80,9 @@ export type Recipe = {
   intro: boolean;
   chapters: Chapter[];
   media: Media;
+  /** The moment of its video it's shown by, and Salt's picks for that, the best first (up to four). */
+  coverAt?: number;
+  covers?: number[];
   /** Who made the video, when it isn't the creator's own (licensed demo clips). */
   credit?: string;
   /** Salt took it down, and why: only its creator still sees it. */

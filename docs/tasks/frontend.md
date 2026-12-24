@@ -16,9 +16,10 @@ commit, then take the line out.
 
 Nothing else yet.
 
-## Waiting for the backend: pick your own thumbnail
+## Pick your own thumbnail: it's on
 
-Built, and hidden until Salt keeps its picks (`PICKS_KEPT` in `create/thumbnail.ts`; what's left is in `docs/tasks/backend.md`). When it's there: look at it with a real video, then tell the owner.
+The backend's half is in, with your names, and the row shows for everyone. `coverPicks` stays `undefined` until Salt has looked (a few seconds after the steps are done), so "choosing" now lasts till then, and is over when the split failed.
+Look at it with a real video if you can; the owner is asked to try it.
 
 ## Next: the page after cooking
 

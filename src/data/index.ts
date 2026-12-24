@@ -21,6 +21,7 @@ export {
   placeIngredients,
   readTiming,
   pickCover,
+  getCovers,
   uploadVideo,
   useRecipe,
   useStills,

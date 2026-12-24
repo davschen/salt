@@ -250,12 +250,16 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
     stopUpload();
     const { id, duration, intro, steps } = saved;
     const { title, description, serves, access, leftover = [], raw = '' } = saved;
-    const { toSplit, asking, library, heard = [], looked = [], first, did = [], coverAt } = saved;
+    const { toSplit, asking, library, heard = [], looked = [], first, did = [] } = saved;
+    const { coverAt, coverPicks, coverChosen, coverMine } = saved;
     set({
       ...blank,
       savedId: id,
       clip: { uri: draftVideo(saved), duration, library },
-      ...{ intro, steps, title, serves, access, leftover, heard, looked, first, did, coverAt },
+      ...{ intro, steps, title, serves, access, leftover, heard, looked, first, did },
+      ...{ coverAt, coverChosen, coverMine },
+      // It found none: it tries again (`openCover`).
+      coverPicks: coverPicks?.length ? coverPicks : undefined,
       // Older drafts said what the recipe is in the intro's words.
       description: description || (intro ? (placed(steps)[0]?.text ?? '') : ''),
       ...{ auto: toSplit ? 'waiting' : 'done', raw },
@@ -414,6 +418,9 @@ export async function closeDraft(owner: string): Promise<{ kept: boolean; again:
     first,
     did,
     coverAt,
+    coverPicks,
+    coverChosen,
+    coverMine,
   } = d;
   const again = Boolean(d.savedId);
   // A posted recipe is never a draft: what wasn't saved goes.
@@ -433,7 +440,8 @@ export async function closeDraft(owner: string): Promise<{ kept: boolean; again:
   await saveDraft({
     ...{ id: d.savedId, owner, uri: clip.uri, duration: clip.duration },
     ...{ library: clip.library, raw, heard, looked },
-    ...{ title, description, serves, access, leftover, coverAt },
+    ...{ title, description, serves, access, leftover },
+    ...{ coverAt, coverPicks, coverChosen, coverMine },
     ...(half || d.auto === 'waiting'
       ? { steps: [newStep(0)], intro: true, toSplit: true }
       : { steps: d.steps, intro: d.intro, first, did }),

@@ -75,13 +75,15 @@ type RecipeRow = {
   calendar_count: number;
   cooks_count: number;
   posted_at: string;
+  cover_at: number | null;
+  covers: number[] | null;
   creator: ProfileRow;
   chapters: (Chapter & { position: number })[];
 };
 
 const PROFILE =
   'id,name,bio,price_cents,trial_days,fee_percent,fee_until,email_on_publish,photo_url,subscribers_count,created_at';
-const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,credit,taken_down_reason,duration,likes_count,calendar_count,cooks_count,posted_at,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients,timing)`;
+const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,credit,taken_down_reason,duration,likes_count,calendar_count,cooks_count,posted_at,cover_at,covers,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients,timing)`;
 
 const toCreator = (p: ProfileRow): Creator => ({
   id: p.id,
@@ -130,6 +132,8 @@ function toRecipe(r: RecipeRow): Recipe {
     chapters: [...r.chapters]
       .sort((a, b) => a.position - b.position)
       .map(({ start, text, ingredients, timing }) => ({ start, text, ingredients, timing })),
+    coverAt: r.cover_at ?? undefined,
+    covers: r.covers ?? undefined,
     credit: r.credit ?? undefined,
     takenDown: r.taken_down_reason ?? undefined,
     media: {
@@ -416,6 +420,10 @@ export async function pickCover(pictures: string[]): Promise<number[]> {
   return data!.best;
 }
 
+/** Salt's picks for the thumbnail of a recipe you've posted, the best first; made now if it has none. */
+export const getCovers = async (recipeId: string) =>
+  (await video<{ covers: number[] }>({ action: 'covers', recipeId })).covers;
+
 /** What a part of the video shows: the words on screen, and what the hands do. */
 export async function lookAt(frames: { time: number; jpeg: string }[]): Promise<Seen[]> {
   const { data, error } = await db().functions.invoke<{ seen: Seen[] }>('look', {
@@ -599,6 +607,7 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
         intro: input.intro,
         duration: input.media.duration,
         cover_at: input.coverAt ?? null,
+        covers: input.covers ?? null,
       })
       .select('id')
       .single(),
@@ -641,7 +650,7 @@ export async function saveRecipe({ id, title, description, ...input }: SavedReci
     await db().rpc('save_recipe', {
       ...{ recipe: id, title: title.trim(), description: description.trim() },
       ...{ access: input.access, serves: input.serves, intro: input.intro },
-      chapters: input.chapters,
+      ...{ chapters: input.chapters, cover_at: input.coverAt ?? null },
     }),
   );
 }

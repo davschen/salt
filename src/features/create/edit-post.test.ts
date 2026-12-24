@@ -6,6 +6,7 @@ import { useDrafts } from '@/lib/drafts';
 
 import { closeDraft, useDraft } from './draft-store';
 import { editPost, postChanged, savedPost } from './edit-post';
+import { choose } from './thumbnail';
 
 const timing = { label: 'Dough', verb: 'Rest', handsOn: 0, rounds: [{ wait: 600 }], needs: [] };
 const post: Recipe = {
@@ -63,6 +64,15 @@ describe('changing a posted recipe', () => {
     draft().setRead('new', [null, null, { ...timing, label: 'Buns' }]);
     expect(step(1).timing?.timing).toMatchObject({ label: 'Dough' });
     expect(step(2).timing?.timing).toMatchObject({ label: 'Buns' });
+  });
+
+  it('gets picks for its thumbnail, with nothing to save until you choose one', async () => {
+    await settled(Promise.resolve());
+    expect(draft().coverPicks).toHaveLength(4);
+    expect(postChanged()).toBe(false);
+    choose(7.8, true);
+    expect(savedPost(true).coverAt).toBe(7.8);
+    expect(postChanged()).toBe(true);
   });
 
   it('is never kept as a draft', async () => {

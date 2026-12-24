@@ -5,10 +5,11 @@ alter table public.recipes alter column video_ready_at set default now();
 create temp table results (step text, ok boolean) on commit drop;
 do $$
 declare
-  rec uuid; owner uuid; other uuid; posted timestamptz; had int; note text;
+  rec uuid; owner uuid; other uuid; posted timestamptz; had int; note text; cover real;
   two jsonb := '[{"start":0,"text":"About"},{"start":2.5,"text":"Mix","ingredients":[{"qty":2,"unit":"tbsp","name":"oil","guess":true}],"timing":null}]';
 begin
   select r.id, r.creator_id, r.posted_at into rec, owner, posted from public.recipes r where r.duration > 5 limit 1;
+  select r.cover_at into cover from public.recipes r where r.id = rec;
   select p.id into other from public.profiles p where p.id <> owner limit 1;
   -- A paid recipe needs payouts set up.
   update public.profiles set payouts_ready = true where id = owner;
@@ -44,11 +45,22 @@ begin
   insert into results values ('with its steps, and the guess', (select count(*) = 2 from public.chapters where recipe_id = rec)
     and exists (select 1 from public.chapters where recipe_id = rec and position = 1 and start = 2.5 and timing is null
       and ingredients -> 0 ->> 'guess' = 'true'));
+  insert into results values ('its thumbnail stays when nothing is said about it',
+    (select r.cover_at is not distinct from cover from public.recipes r where r.id = rec));
+  execute 'set local role authenticated';
+  perform public.save_recipe(rec, 'Mine', 'New', 'paid', 6, true, two, 3.4);
+  execute 'reset role';
+  insert into results values ('and changes when it''s chosen', (select r.cover_at = 3.4::real from public.recipes r where r.id = rec));
+  begin
+    update public.recipes set covers = '{1,4,7,10,13}' where id = rec;
+    note := 'five';
+  exception when check_violation then note := 'refused'; end;
+  insert into results values ('four picks at most', note = 'refused');
   insert into results values ('posted when it was', (select r.posted_at = posted from public.recipes r where r.id = rec));
 
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   insert into results values ('signed out can''t call it', not has_function_privilege('anon',
-    'public.save_recipe(uuid,text,text,public.access,int,boolean,jsonb)', 'execute'));
+    'public.save_recipe(uuid,text,text,public.access,int,boolean,jsonb,real)', 'execute'));
 end $$;
 select * from results;
 rollback;

@@ -59,6 +59,7 @@ import {
 } from '@/ui';
 
 import { AskButtons, AskRecipe } from './ask-recipe';
+import { noteCover, openCover } from './cover';
 import { useCloseDraft } from './close-draft';
 import { handOffUpload, homeless, useDraft } from './draft-store';
 import { editPost, postChanged, savedPost } from './edit-post';
@@ -74,7 +75,6 @@ import { splitForMe, tryAgain } from './split-for-me';
 import { useTimings } from './step-timer';
 import { PreparingSkeleton, UploadBar } from './upload-status';
 import { PullPage } from './pull-page';
-import { PICKS_KEPT } from './thumbnail';
 import { ThumbnailRow } from './thumbnail-row';
 import { useTitleToHeader } from './title-to-header';
 import { useCutsSoon } from './use-cuts';
@@ -166,7 +166,10 @@ function Overview({ edit }: { edit?: string }) {
     useDraft.getState().prepare();
     void withVideo(saved, videoFile).then((found) => {
       if (!useDraft.getState().preparing) return; // closed meanwhile
-      if (found) return useDraft.getState().resume(found);
+      if (found) {
+        useDraft.getState().resume(found);
+        return void openCover();
+      }
       useDraft.getState().reset();
       toast('This draft’s video is missing from your phone');
       router.back();
@@ -325,6 +328,8 @@ function Overview({ edit }: { edit?: string }) {
       ...{ title: draft.title, description: draft.description },
       ...{ access: draft.access, serves: draft.serves, intro: draft.intro, media: clip },
       coverAt: draft.coverAt,
+      // Yours, before Salt's picks were there: those aren't what it is.
+      covers: draft.coverPicks?.length ? draft.coverPicks : draft.coverChosen ? [] : undefined,
       chapters: list.map((c) => {
         const step = steps.find((s) => s.id === c.key)!;
         const intro = c.name === 'Intro';
@@ -350,6 +355,7 @@ function Overview({ edit }: { edit?: string }) {
     setSheet(null);
     // Straight to Home, which scrolls to the new post; saving and uploading go on behind it.
     const saved = draft.savedId ? publishDraft(draft.savedId) : null;
+    noteCover();
     const learn = published({ ...draft, duration: clip.duration }, draft.savedId);
     publishPost({
       ...{ creator, upload: handOffUpload(), preview: draft.preview, input: recipe(estimates) },
@@ -605,12 +611,7 @@ function Overview({ edit }: { edit?: string }) {
                 </View>
               </Appear>
             </View>
-            {PICKS_KEPT ? (
-              <ThumbnailRow
-                pictureAt={pictureAt}
-                onPress={() => router.push('/create/thumbnail')}
-              />
-            ) : null}
+            <ThumbnailRow pictureAt={pictureAt} onPress={() => router.push('/create/thumbnail')} />
             <Row>
               <Text className="flex-1">Serves</Text>
               <IconButton

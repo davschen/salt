@@ -228,10 +228,17 @@ export type NewRecipe = Pick<
 > & {
   /** The moment of the video it's shown by, if one was picked. */
   coverAt?: number;
+  /** Salt's picks for it. Empty: none, and `coverAt` is your own. */
+  covers?: number[];
 };
 
 /** Sample only: the last picture, as good as any. */
-export const pickCover = async (pictures: string[]) => [pictures.length - 1];
+export const pickCover = async (pictures: string[]) => pictures.map((_, i) => i).reverse();
+/** Sample only: Salt's picks for a posted recipe, spread over its video. */
+export async function getCovers(id: string): Promise<number[]> {
+  const recipe = SAMPLE_RECIPES.find((r) => r.id === id);
+  return recipe?.covers ?? [0.8, 0.6, 0.4, 0.2].map((part) => part * (recipe?.media.duration ?? 0));
+}
 
 /** Sample only: pretends to upload over a few seconds, reporting progress from 0 to 1. */
 export function uploadVideo(
@@ -278,7 +285,7 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
 }
 
 /** A posted recipe as its creator changed it. */
-export type SavedRecipe = Omit<NewRecipe, 'media'> & { id: string };
+export type SavedRecipe = Omit<NewRecipe, 'media' | 'covers'> & { id: string };
 
 /** Sample only: saves everything about one of your own recipes. */
 export async function saveRecipe({ id, ...input }: SavedRecipe) {
