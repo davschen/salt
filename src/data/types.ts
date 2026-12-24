@@ -126,15 +126,22 @@ export type Comment = {
   id: string;
   userId?: string;
   name: string;
+  photo?: string;
+  /** Empty when it's `locked`. */
   text: string;
+  /** Its creator's answer on a paid recipe you don't subscribe to: its words aren't here. */
+  locked?: true;
+  /** The second of the video it's about, and the number of the step that has it now. Neither: the whole recipe. */
+  moment?: number;
+  step?: number;
   at: string;
   /** The comment this answers. One level: a reply to a reply answers the same comment. */
   replyTo?: string;
 };
 
-/** What salt tells you about: a new recipe, a reply to you, new subscribers, money on its way. */
+/** What salt tells you about: a new recipe, a reply to you, a comment on your recipe, new subscribers, money on its way. */
 /** `payoutNeeds`: Stripe needs something more from you to keep paying out. It can't be turned off. */
-export type NewsKind = 'recipe' | 'reply' | 'subscriber' | 'payout' | 'payoutNeeds';
+export type NewsKind = 'recipe' | 'reply' | 'comment' | 'subscriber' | 'payout' | 'payoutNeeds';
 export type News = {
   id: string;
   kind: NewsKind;
@@ -146,9 +153,10 @@ export type News = {
   /** How many more than `person` (a day's new subscribers come as one). */
   others: number;
   recipe?: { id: string; title: string; poster?: string };
-  /** The reply, and its words. */
+  /** The reply or comment, its words (none: they're for subscribers), and the step it's on. */
   commentId?: string;
   text?: string;
+  step?: number;
   /** A payout, in dollars. */
   amount?: number;
 };

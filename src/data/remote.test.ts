@@ -321,7 +321,7 @@ describe('addComment', () => {
     await addComment({ recipeId: 'r1', name: 'N', text: '  hi there  ' });
     const insert = fake.calls.find((c) => c.method === 'insert');
     expect(insert!.args).toEqual([
-      { recipe_id: 'r1', user_id: 'u1', text: 'hi there', reply_to: null },
+      { recipe_id: 'r1', user_id: 'u1', text: 'hi there', reply_to: null, at: null },
     ]);
   });
 

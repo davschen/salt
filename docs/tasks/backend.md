@@ -15,18 +15,6 @@ commit, then take the line out.
 
 Nothing right now.
 
-## Now: comments on a step
-
-Agreed with the owner, 2026-12-24: "give advice to others, ask a question to the creator, generally increase interactivity and community."
-
-- **A comment keeps a moment of the video, never a step's number** (`comments.at`, seconds, null for one about the whole recipe). Its step is whichever one has that moment now, so merging, splitting and moving steps need nothing. Paused on
-  something: that moment. Otherwise the middle of the step, so that a cut moved by a second doesn't carry it to the next step. Replies go with what they answer.
-- **Who writes:** on a paid recipe, on a step, its subscribers and its creator. On a free one anyone signed in, as now. In the database, not only on the screen; the limits, blocking, reports and taking down as for every comment.
-- **Who reads:** everyone sees them all, except that on a paid recipe **the creator's answers are locked** for who doesn't subscribe: they learn that the creator answered, not what. The words never leave the server (`remote`, search, news and
-  pushes too); test it as the paid recipes are.
-- For a recipe: how many comments each step has, in one question with the comments.
-- The creator's news says where: "Ana asked about step 3".
-
 ## Then: what's left of the creator tools
 
 The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order (sharing a clip is dropped: the owner, 2026-12-24; look again once salt has a website to link to):

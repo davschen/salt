@@ -62,7 +62,14 @@ header is not what was chosen).
 
 ## Then: comments on a step
 
-After backend's half ("Comments on a step" in their file).
+Backend's half is there:
+
+- `useComments` gives each comment's `step` (the number as you read it; none: the whole recipe) and `moment` (seconds, to play). `countByStep(comments)` in `@/lib/comments` counts them, answers too.
+- To write on a step: `addComment` with `moment: momentIn(chapters, duration, index, pausedAt)` (same file). A reply needs no moment: it goes with what it answers.
+- `locked: true`: the creator's answer, for subscribers. `text` is empty, because the words never leave the server; the blurred line has to be made up. For now the sheet says "Answered. Subscribe to read it."
+- Who can't watch a paid recipe can't write on its steps, nor answer there: the database refuses, so hide or swap the row. About the whole recipe they can, as before.
+- News has a kind `comment` ("Ana asked about step 3 of …"), with a switch in the settings ("Comments", under your recipes). The words are plain: change them as you like.
+- Sample: "Tandoor lavash" (`r-cake`) has a question on step 1 with a locked answer.
 
 - In cook mode a small count at the right of "Step 5 of 9", only when there are any, or when you may write (then the icon alone). It opens the comments sheet with this step's only, and writes there.
 - In the recipe's own comments they're all together; one on a step says "Step 3", and tapping that plays its moment.

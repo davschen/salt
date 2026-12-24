@@ -11,6 +11,7 @@ export function openNews(
   if (kind === 'subscriber') router.push('/subscribers');
   else if (kind === 'payout' || kind === 'payoutNeeds') router.push('/earnings');
   else if (!recipeId) router.push('/notifications');
-  else if (kind === 'reply') useCommentsFlow.getState().show(recipeId, commentId);
+  else if (kind === 'reply' || kind === 'comment')
+    useCommentsFlow.getState().show(recipeId, commentId);
   else router.push(`/recipe/${recipeId}`);
 }

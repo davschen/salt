@@ -543,6 +543,14 @@ export const SAMPLE_COMMENTS: Record<string, Comment[]> = {
   'r-salmon': [
     comment('m4', 'Dev Shah', 'Salting the wrap instead of the rice changed my lunches.', 30),
   ],
+  // On a step of a paid recipe: everyone reads the question, only subscribers its creator's answer.
+  'r-cake': [
+    { ...comment('m5', 'Theo Grant', 'How thin is paper-thin? Mine tears.', 6), moment: 8 },
+    {
+      ...comment('m6', ana.name, 'Thin enough to see your hand. Rest it ten minutes more.', 5),
+      ...{ userId: ana.id, replyTo: 'm5', moment: 8 },
+    },
+  ],
 };
 
 /** A sample calendar around today: a few dinners this week, a lunch, and one in Anytime. */
