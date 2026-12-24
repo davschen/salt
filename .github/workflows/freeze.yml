@@ -40,8 +40,7 @@ jobs:
           URL=$(python3 -c "import json; v=json.load(open('versions.json'))['data']['sdkVersions']; print(v['58.0.0'].get('iosClientUrl',''))")
           echo "expo go: $URL" | tee -a out/env.txt
           curl -sL "$URL" -o go.tar.gz && mkdir -p Go.app && tar -xzf go.tar.gz -C Go.app
-          APP=$(find Go.app -name Info.plist -maxdepth 3 | head -1 | xargs dirname)
-          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl install "$UDID" "$PWD/Go.app"
           xcrun simctl spawn "$UDID" defaults write host.exp.Exponent EXDevMenuIsOnboardingFinished -bool YES || true
       - name: Install Maestro
         run: |
