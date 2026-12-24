@@ -13,7 +13,8 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing now.
+- **A range rings at its start.** The milk bread's new timers came out halfway: "1-2 hours" is 1 h 30, "30-45 minutes" 38 min, "25-30 minutes" 28 min. The prompt says `wait` is the lower number, so
+  that you look in time; the model doesn't always listen. Make it so in `round()` (with a `min` and a `max`, `wait` is the `min`), and put this recipe's right.
 
 ## Next: the best-looking shot is the thumbnail
 
