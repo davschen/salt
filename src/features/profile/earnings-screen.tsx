@@ -1,5 +1,6 @@
-import { CalendarRange, CircleDollarSign, Gift } from 'lucide-react-native';
-import { useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { CalendarRange, CircleDollarSign, Gift, Landmark } from 'lucide-react-native';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
 import { dateOf, today, useCreator, useMe } from '@/data';
@@ -21,6 +22,15 @@ const TRIAL_OPTIONS = TRIALS.map((d) => ({
 export function EarningsScreen() {
   const myId = useMe((m) => m.id);
   const payoutsReady = useMe((m) => m.payoutsReady);
+  const missing = useMe((m) => m.payoutsMissing);
+  const checkPayouts = useMe((m) => m.checkPayouts);
+  const router = useRouter();
+  // Stripe may have asked for something since, or be done checking.
+  useFocusEffect(
+    useCallback(() => {
+      void checkPayouts().catch(() => undefined);
+    }, [checkPayouts]),
+  );
   const { data: mine } = useCreator(myId);
   const setSettings = useMe((m) => m.setSettings);
   const [trouble, setTrouble] = useState('');
@@ -80,20 +90,28 @@ export function EarningsScreen() {
         New prices apply to new subscribers. Current subscribers keep their price.
       </Text>
 
-      <View className="gap-5 px-5 pt-7">
-        <Text tone="muted">
+      {payoutsReady ? (
+        <Section title="Payouts">
+          <SettingsRow
+            icon={Landmark}
+            label="Payouts and bank account"
+            onPress={() => router.push('/payouts')}
+          />
+        </Section>
+      ) : null}
+      <View className={`gap-5 px-5 ${payoutsReady ? 'pt-1' : 'pt-7'}`}>
+        <Text variant={payoutsReady ? 'caption' : 'body'} tone={payoutsReady ? 'subtle' : 'muted'}>
           {founding
             ? `Founding creator: you keep 100% until ${longDate(founding)}, then ${100 - STANDARD_FEE}%, minus card fees. Stripe pays you out to your bank.`
             : `You keep ${Math.round(creatorShare(mine) * 100)}% of what subscribers pay, minus card fees. Stripe pays you out to your bank.`}
         </Text>
-        {payoutsReady ? (
-          <Text variant="label" tone="muted">
-            Payouts are set up.
-          </Text>
-        ) : (
+        {payoutsReady && !missing.length ? null : (
           <View className="gap-2.5">
+            {payoutsReady ? (
+              <Text>{`Stripe needs ${listed(missing)} to keep paying you.`}</Text>
+            ) : null}
             <Button
-              label="Set up payouts"
+              label={payoutsReady ? 'Finish payouts' : 'Set up payouts'}
               size="lg"
               onPress={() => {
                 setTrouble('');
@@ -112,6 +130,10 @@ export function EarningsScreen() {
     </SubPage>
   );
 }
+
+/** "a bank account and your SSN". */
+const listed = (all: string[]) =>
+  all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all[all.length - 1]}` : all[0];
 
 /** "2027-12-31" → "Dec 31, 2027". */
 const longDate = (day: string) =>

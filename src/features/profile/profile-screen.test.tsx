@@ -183,8 +183,16 @@ describe('Profile', () => {
       useMe.setState({ payoutsReady: true });
     });
     await renderRoutes(routes, '/earnings');
-    expect(await screen.findByText('Payouts are set up.')).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('button', { name: 'Payouts and bank account' }),
+    ).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Set up payouts' })).toBeNull();
+    // Stripe wants something more.
+    await act(() => useMe.setState({ payoutsMissing: ['a bank account', 'your SSN'] }));
+    expect(
+      screen.getByText('Stripe needs a bank account and your SSN to keep paying you.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Finish payouts' })).toBeOnTheScreen();
   });
 
   it('sets the monthly price within $1 to $100 and shows the yearly one', async () => {
@@ -374,7 +382,9 @@ describe('Profile', () => {
     await fireEvent.press(setUp);
     await fireEvent.press(await screen.findByRole('button', { name: 'Continue' }));
     await waitFor(() => expect(useMe.getState().payoutsReady).toBe(true));
-    expect(await screen.findByText('Payouts are set up.')).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('button', { name: 'Payouts and bank account' }),
+    ).toBeOnTheScreen();
   });
 
   it('shows an empty state when you have no subscriptions', async () => {

@@ -75,7 +75,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Creator page | done | done |
 | Follow → subscribe drawer | in progress | first pass, owner to review: Follow (Home card, player, creator page) follows at once, then a drawer offers Subscribe · $X/month or Not now (keeps the follow). Only for creators with paid recipes, once per creator per session, never on unfollow |
 | Cook mode | done | done; 2026-12-22, owner to review: sound returns on each new step, and closing part-way offers to resume, servings scale the steps too |
-| Cook mode and time (owner's brief 2026-12-22, 10 tasks) | in progress | Tasks 1–9 (save the whole cook, Overview, timing data, reading captions: needs `DEEPSEEK_API_KEY` in Supabase, timers with an alarm, notifications, Continue bar, schedule, calendar and groceries) built, owner to review; loud alarms wait for the owner |
+| Cook mode and time (owner's brief 2026-12-22, 10 tasks) | in progress | Tasks 1–9 (save the whole cook, Overview, timing data, reading captions: needs `DEEPSEEK_API_KEY` in Supabase, timers with an alarm, notifications, Continue bar, schedule, calendar and groceries) built, owner to review; since then a schedule of three numbers, a lower video and full screen (2026-12-24); loud alarms wait for the owner |
 | Salt splits the video (owner's brief) | done | Paid previews are 10 seconds; paste or write your recipe; Salt splits the video, suggests ingredients, going by the pictures and the voiceover together, before the upload; drag any cut by its bar; Unsplit asks which step to merge with, and can undo. Owner to review, first on a real phone. How well it splits: `docs/split-video-results.md` |
 | New recipe: one screen (replaces the paste, chapters and details screens) | in progress | Tasks 3 to 6 of `prototypes/recipe-overview/` built from the approved prototype (https://claude.ai/artifact/2QCcVPq4oEq8HAW1BCcUje), owner to review on a phone; next: faster (7), finer cuts (8) |
 | Edit a posted recipe (steps, ingredients, starts) | done (reuses the new-recipe screen) | next: `docs/tasks/frontend.md` Task 2, `docs/tasks/backend.md` Task 1 (today only title and description) |
@@ -84,7 +84,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | New recipe: step marker | done | done |
 | New recipe: drafts | in progress | first pass, owner to review: ✕ is the only way out, unfinished recipes save as drafts in Profile with a toast |
 | New recipe: chapters screen, one layout | in progress | built, owner to review: 2:3 video with a full screen button, big description text, the same fields watching and describing, description and ingredients scroll together, Split only on the main view, full screen springs back when dragged down, film strip stretches for precise drags |
-| Payouts setup | done (Stripe-hosted) | done |
+| Payouts setup | done (Stripe's form and payouts page inside salt, owner to review) | done |
 | Home feed (Salt picks, New on salt) | done | done |
 | Profile: My content and metrics | done | done |
 | Search | done | done |

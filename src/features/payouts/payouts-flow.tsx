@@ -5,7 +5,7 @@ import { errorText, logEvent, payoutSession, useMe, type PayoutSession } from '@
 import { usePayoutsFlow } from '@/lib/payouts-flow';
 import { Button, Divider, Sheet, Text, toast } from '@/ui';
 
-import { StripeSignUp } from './stripe-sign-up';
+import { StripeSignUp } from './stripe-parts';
 
 const NEEDS = [
   'Your name, address and date of birth',
@@ -18,6 +18,8 @@ const GONE = 500;
 const LOOKS = 4;
 const EVERY = 2000;
 
+/** "a bank account" → "A bank account", as Stripe asked for it. */
+const line = (need: string) => need.charAt(0).toUpperCase() + need.slice(1);
 const wait = (ms: number) => new Promise((next) => setTimeout(next, ms));
 
 /**
@@ -28,11 +30,18 @@ export function PayoutsFlow() {
   const { open, done, close } = usePayoutsFlow();
   const setUpPayouts = useMe((m) => m.setUpPayouts);
   const checkPayouts = useMe((m) => m.checkPayouts);
+  // Set up before, and Stripe wants something more: only that is asked for.
+  const again = useMe((m) => m.payoutsReady);
+  const missing = useMe((m) => m.payoutsMissing);
+  const more = again && missing.length > 0;
   const [busy, setBusy] = useState(false);
   const [session, setSession] = useState<PayoutSession | null>(null);
 
   const say = (ready: boolean) => {
-    if (ready) toast('Payouts are set up');
+    if (ready) {
+      const left = useMe.getState().payoutsMissing.length > 0;
+      if (!left) toast(more ? 'Stripe has what it needs' : 'Payouts are set up');
+    }
     done(ready ? '' : 'Not finished yet. You can carry on where you left off.');
   };
   const failed = (e: unknown) => {
@@ -62,7 +71,9 @@ export function PayoutsFlow() {
     setSession(null);
     try {
       let ready = false;
-      for (let look = 0; look < LOOKS && !ready; look++) {
+      // Already set up: until Stripe has the rest.
+      const over = () => ready && !(more && useMe.getState().payoutsMissing.length);
+      for (let look = 0; look < LOOKS && !over(); look++) {
         if (look) await wait(EVERY);
         ready = await checkPayouts();
       }
@@ -77,11 +88,15 @@ export function PayoutsFlow() {
       <Sheet open={open} onClose={close} label="Set up payouts">
         <View className="gap-4 pt-1">
           <View className="gap-1 px-5">
-            <Text variant="heading">Set up payouts</Text>
-            <Text tone="muted">It takes a few minutes. Have these ready:</Text>
+            <Text variant="heading">{more ? 'Stripe needs more' : 'Set up payouts'}</Text>
+            <Text tone="muted">
+              {more
+                ? 'To keep paying you, it asks for:'
+                : 'It takes a few minutes. Have these ready:'}
+            </Text>
           </View>
           <View>
-            {NEEDS.map((need) => (
+            {(more ? missing.map(line) : NEEDS).map((need) => (
               <View key={need}>
                 <Divider on="surface" strength="subtle" />
                 <Text className="px-5 py-3">{need}</Text>
