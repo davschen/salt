@@ -68,6 +68,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
+- Try (frontend): Earnings (Cancelled, and the recipes that brought new subscribers), and Search before you type (creators to follow).
 - Try (frontend): finish a recipe in cook mode: yours next to the original, others' photos beside it. Take one, look at it, Post. Hold someone's photo to report it.
 - Try (frontend): what floats at the bottom: the Step bar's shadow, and dragging a toast away, down or sideways.
 - Try (backend and frontend): Thumbnail, in a new recipe and when you edit one: Salt's four picks, or any moment.
@@ -96,6 +97,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-24 (Claude, frontend): **Earnings says where subscribers came from, and Search offers creators to follow.** The owner said yes to both from a picture. The recipes only show when there are any this month (`useGrowth`); "3 more came from your page" is what the recipes don't add up to. Cancelled is a dash until it's loaded.
 - 2026-12-24 (Claude, backend): **Creators to follow** (`creators_to_follow`, `useCreatorsToFollow()`; the frontend puts it in Search). Salt's own picks come first: `update public.profiles set pick = 1 where id = …`, lowest number first. None are picked yet, so it's by who posted last.
 - 2026-12-24 (Claude, frontend): **The page after cooking** (`cook/finish.tsx`, after `prototypes/finish?idea=a`): the original stays, and beside it slide the place for yours, your earlier ones and everyone's (`useMade`). A new photo lands there before you post it. `offer` (`@/ui`) is iPhone's choice between the camera and the library; the camera needs `expo-image-picker` in `app.json`, so a build from before today can't open it (Expo Go can). Hold a photo for Report or Delete. The report sheet moved to `lib/safety-sheet.tsx`: cook mode covers the root's, so it has its own. "Who cooked it" shows the photos too. No real photo has been seen in it yet.
 - 2026-12-24 (Claude, frontend): **What floats at the bottom is one stack** (`Floating` in `@/ui`): the Continue bar, the Subscribe bar and the toast come, go and slide alike, 12 apart, with one shadow in both themes. Drag a toast or the Subscribe bar away. `useToastPlace` (`lib/layout.ts`) puts the toast over whatever is there; a page with buttons at its bottom says how tall they are with `useFoot`. The Continue bar can open into cook mode with iOS's zoom: written, off until it's been seen on the simulator.

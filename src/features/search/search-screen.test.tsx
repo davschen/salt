@@ -32,6 +32,17 @@ describe('Search', () => {
     expect(await screen.findByText(hint)).toBeOnTheScreen();
   });
 
+  it('offers creators to follow until you type, and one you follow stays in it', async () => {
+    await renderRoutes(routes, '/search');
+    expect(await screen.findByText('Creators to follow')).toBeOnTheScreen();
+    expectAccessiblePressables();
+    await fireEvent.press(screen.getByRole('button', { name: 'Follow Ana bakes' }));
+    expect(await screen.findByRole('button', { name: 'Following Ana bakes' })).toBeOnTheScreen();
+
+    await typeSearch('onigiri');
+    await waitFor(() => expect(screen.queryByText('Creators to follow')).toBeNull());
+  });
+
   it('finds a recipe by title', async () => {
     await renderRoutes(routes, '/search');
     await typeSearch('onigiri');
