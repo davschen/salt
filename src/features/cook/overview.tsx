@@ -178,14 +178,11 @@ export function Overview({
           const done = cooking?.finished.includes(step.index) ?? false;
           const text = recipe.chapters[step.index]?.text;
           const timer = timers.find((t) => t.step === step.index);
-          // When it's next needed; a running timer says it better.
-          const next = timer ? undefined : plan?.moments.find((m) => m.step === step.index);
-          const at = next && recipe.chapters[step.index].timing ? dayAndTime(next.at, now) : '';
           return (
             <Pressable
               key={step.key}
               accessibilityRole="button"
-              accessibilityLabel={`${step.name}${done ? ', done' : ''}${at ? `, ${at}` : ''}. ${text}`}
+              accessibilityLabel={`${step.name}${done ? ', done' : ''}. ${text}`}
               accessibilityState={{ selected: i === current }}
               onPress={() => onStep(i)}
               className={`flex-row items-center gap-3 px-5 py-2.5 ${i === current ? 'bg-secondary' : ''}`}>
@@ -199,7 +196,7 @@ export function Overview({
                     />
                   </StepPicture>
                 }
-                name={at ? `${step.name} · ${at}` : step.name}
+                name={step.name}
                 nameTone={i === current ? 'text' : 'muted'}
                 end={
                   <>

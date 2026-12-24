@@ -49,11 +49,6 @@ const MONTH_NAMES = [
 ];
 
 export const weekday = (day: Day) => WEEKDAYS[dateOf(day).getDay()];
-/** "Saturday". */
-export const weekdayName = (day: Day) =>
-  ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][
-    dateOf(day).getDay()
-  ];
 export const dayNumber = (day: Day) => dateOf(day).getDate();
 /** "Tue, Dec 22". */
 export const shortDate = (day: Day) =>

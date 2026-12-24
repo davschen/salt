@@ -39,24 +39,6 @@ commit, then take the line out.
   - The sheet follows the button, in its words and order: "What" (Rise) and "How long" (30 min); or "What" (Fold), "Every" (45 min), "Repeat" (4 times), and "Then" if there's one more. "Action" goes.
   - "Time to {verb}" only where it's something you do again ("Time to fold"). For a step done once: "Time for step 7".
 
-## Next: the schedule says three things
-
-The owner, 2026-12-24, on "When should it be ready?" with a clock time for all 11 steps of a duck: "This is just ridiculously granular. All the user has to know is maybe the total rest time and total
-cook time, with a recommended start-by time so they can get it done on time."
-
-- **The days stay as they are** (owner: "good is the date selector"). **The meal tabs and "Ready at − 7:20 PM +" go** ("bad is the meal/ready-by time selection UI: too crowded, not visually appealing"). My guess: one row of
-  times in the same chips as the days, right under them: AM or PM small on top, "7:30" under it, every half hour, scrolled so the chosen one is in the middle. A time it can't be ready by is dimmed as a day is, and tapping
-  it offers the earliest that works, as now. It starts on the calendar's time, else 7:00 PM. Ready times are on the half hour from now on; the meal, where the calendar needs it, comes from the time (`nearestMeal`).
-- **The list of moments goes too.** In its place, in the look of Earnings' numbers (`stat` over a caption): **Start by** on its own and biggest ("Fri 10:15 PM"), under it **Cooking** ("1 h 5 min") and **Resting**
-  ("1 day 12 h") side by side with the thin line between them. Set schedule stays, and "It can't be ready by then".
-- Now it all fits on one screen: nothing scrolls, so the title is never cut off under the back button (it was in the owner's screenshot).
-- Start by is the plan's first moment, rounded down to a quarter of an hour. The sums in `schedule.ts` stay as they are (quiet hours too): only what we say about them changes.
-- Resting is every wait where nothing cooks (rest, rise, proof, chill, marinate, soak, dry, cool, freeze, sit). Cooking is the rest: the work and what's on the heat. Rounded to 5 minutes, and to half hours
-  above 3 hours. One of them is nothing: leave its line out.
-- **Nobody moves a moment by hand any more:** `pins` and the nudges per moment go, from the store and the sums too.
-- **The same everywhere else:** no times next to the steps in Overview ("Step 5 · Sat 7:09 AM"). On the calendar, a day before the one it's planned for says one thing per recipe: "Start Peking duck by 10:15 PM",
-  not each bit of work. One reminder from the phone, at the start. After that cook mode's own timers say when a rest is over, also the next morning.
-
 ## Next: cook mode with a smaller video, and full screen
 
 The owner, 2026-12-24: "Shrink the video down by enough so that the whole description and 3-4 ingredients can show without scrolling. Then add a full screen button to the video player, and pressing it should transition

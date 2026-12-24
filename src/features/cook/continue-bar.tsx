@@ -54,12 +54,7 @@ export function barLine({ cook, timer, reminder }: BarCook, recipe: Recipe, now:
       ? `Time to ${timing.verb.toLowerCase()}`
       : doneLine(timer, chapters);
   }
-  if (reminder) {
-    const verb = chapters[reminder.step]?.timing?.verb.toLowerCase();
-    return reminder.at > now || !verb
-      ? `${reminder.title}, ${clock(reminder.at)}`
-      : `Time to ${verb}`;
-  }
+  if (reminder) return reminder.at > now ? `Start by ${clock(reminder.at)}` : reminder.title;
   const first = firstStep(recipe);
   return `Step ${(cook.step ?? first) - first + 1} of ${chapters.length - first}`;
 }

@@ -144,9 +144,9 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             cooking={cooking}
             now={now}
             onClose={() => setView('overview')}
-            onAgree={(readyAt, pins) => {
-              // The effect above fills in the reminders.
-              keep(() => ({ readyAt, pins, reminders: [] }));
+            onAgree={(readyAt) => {
+              // The effect above fills in the reminder.
+              keep(() => ({ readyAt, reminders: [] }));
               setView('overview');
             }}
           />

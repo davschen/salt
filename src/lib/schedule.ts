@@ -63,7 +63,6 @@ export function schedule(
     quiet = QUIET,
     first = 0,
     done,
-    pins = {},
     exact = false,
   }: {
     ready: number;
@@ -72,8 +71,6 @@ export function schedule(
     /** The first real step (1 after an intro). */
     first?: number;
     done?: Progress;
-    /** Starts chosen by hand, by `momentId`. */
-    pins?: Record<string, number>;
     /** Only this ready time: null if it can't be made. */
     exact?: boolean;
   },
@@ -117,11 +114,8 @@ export function schedule(
   const sides = todo.filter((i) => !path.includes(i)).reverse();
 
   const lowest = now - HORIZON;
-  const spans = (b: Block, from: number, to: number) => {
-    const pin = pins[momentId(b)];
-    const open = free(b.hands, Math.max(from, b.from), to, quiet);
-    return pin === undefined ? open : overlap(open, [[pin, pin]]);
-  };
+  const spans = (b: Block, from: number, to: number) =>
+    free(b.hands, Math.max(from, b.from), to, quiet);
   const highest = Math.max(now, ready) + HORIZON;
   /** Every start each block can have, if nothing starts before `from`. */
   const reachable = (from: number) => {
@@ -203,17 +197,16 @@ export function schedule(
       const own = blocks.get(i)!;
       for (let r = own.length - 1; r >= 0; r -= 1) {
         const b = own[r];
-        const pin = pins[momentId(b)];
         const lowestStart = Math.max(
           from,
           b.from,
           ...(r < own.length - 1 ? [limit - b.max - b.hands] : []),
         );
         const start =
-          latest(b, pin ?? limit - b.wait - b.hands, lowestStart, moments, quiet) ??
+          latest(b, limit - b.wait - b.hands, lowestStart, moments, quiet) ??
           // No room for the ideal wait: anything down to the shortest.
           latest(b, limit - b.min - b.hands, lowestStart, moments, quiet);
-        if (start === null || (pin !== undefined && start !== pin)) return null;
+        if (start === null) return null;
         moments.push(moment(b, start));
         limit = start;
       }
@@ -242,10 +235,8 @@ export function schedule(
     const later = plan(to);
     if (later) return later;
   }
-  return quiet ? schedule(steps, { ready, now, quiet: null, first, done, pins }) : null;
+  return quiet ? schedule(steps, { ready, now, quiet: null, first, done }) : null;
 }
-
-export const momentId = ({ step, round }: { step: number; round: number }) => `${step}-${round}`;
 
 const moment = ({ step, round, hands }: Block, at: number): Moment => ({ step, round, at, hands });
 

@@ -35,11 +35,12 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-it('shows clock times, and starts as usual, when it can be done today', async () => {
+it('says when it’s ready, and starts as usual, when it can be done today', async () => {
   await open(at(22, 12));
   expect(screen.getByText('Ready at 6:55 PM')).toBeTruthy();
   expect(screen.getByText('If you start now')).toBeTruthy();
-  expect(screen.getByText('Step 1 · 12:00 PM')).toBeTruthy();
+  // No times for the steps.
+  expect(screen.queryByText(/^Step 1 · /)).toBeNull();
   await press('Go to step 1');
   await press('Start 45 min');
   // The first work settles the time; from then on it's compared with that.
@@ -49,31 +50,30 @@ it('shows clock times, and starts as usual, when it can be done today', async ()
 it('asks for a schedule first when it runs into the night', async () => {
   await open(at(22, 20));
   await press('Set schedule');
-  // The first dinner it can make.
-  expect(screen.getByRole('button', { name: 'Mix dough, 12:05 PM' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Fold dough 2 of 4, 1:55 PM' })).toBeTruthy();
+  // The first dinner it can make, and only what that means.
+  const start = 'Start by, Wed 12:00 PM';
+  expect(screen.getByLabelText(start)).toBeTruthy();
+  expect(screen.getByLabelText('Cooking, 1 h 25 min')).toBeTruthy();
+  expect(screen.getByLabelText('Resting, 5 h 30 min')).toBeTruthy();
+  expect(screen.queryByText(/Fold dough/)).toBeNull();
   expectAccessiblePressables();
 
-  // Not by breakfast: it offers the earliest that works.
-  await fireEvent.press(screen.getByText('Breakfast'));
-  await settle();
-  expect(screen.getByText(/^It can’t be ready by then\. The earliest is Wed 1:/)).toBeTruthy();
-  await press(/^Use Wed 1:/);
-  await fireEvent.press(screen.getByText('Dinner'));
-  await settle();
-
-  // Move the bake a quarter of an hour earlier; what's before it follows.
-  await press('Pan dough, 4:40 PM');
-  await press('Pan dough 15 minutes earlier');
-  expect(screen.getByText('4:25 PM')).toBeTruthy();
+  // Not by half past nine: it offers the earliest half hour that works.
+  await press('9:30 AM, can’t be ready by then');
+  expect(screen.getByText('It can’t be ready by then. The earliest is Wed 2:00 PM.')).toBeTruthy();
+  expect(screen.queryByLabelText(/^Start by/)).toBeNull();
+  await press('Use Wed 2:00 PM');
+  await press('7:00 PM');
+  expect(screen.getByLabelText(start)).toBeTruthy();
 
   await press('Set schedule');
   expect(screen.getByText('Ready at Wed 7:00 PM')).toBeTruthy();
-  expect(screen.getByText('Step 3 · Wed 4:25 PM')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Go to step 1' })).toBeTruthy();
   expect(cook().readyAt).toBe(at(23, 19));
-  // Reminded of the first step, and of the oil, which fits a rest.
-  expect(cook().reminders?.map((r) => r.title)).toEqual(['Mix dough', 'Mix garlic oil']);
+  // Reminded once, to start.
+  expect(cook().reminders).toMatchObject([
+    { title: 'Time to start', body: 'Same-day focaccia, ready by 7:00 PM', at: at(23, 12) },
+  ]);
 });
 
 it('says when running late moves the time', async () => {
@@ -104,8 +104,8 @@ it('opens on the time it’s planned for in your calendar', async () => {
   });
   await open(at(22, 20));
   await press('Set schedule');
-  expect(screen.getByText('12:30 PM')).toBeTruthy();
+  expect(screen.getByLabelText('12:30 PM, can’t be ready by then')).toBeSelected();
   // Its rests are too short to start the evening before, and 5:35 AM is too early.
-  expect(screen.getByText('It can’t be ready by then. The earliest is Fri 1:40 PM.')).toBeTruthy();
+  expect(screen.getByText('It can’t be ready by then. The earliest is Fri 2:00 PM.')).toBeTruthy();
   expect(screen.getByLabelText('Wed, Dec 23, can’t be ready by then')).toBeTruthy();
 });
