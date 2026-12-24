@@ -14,6 +14,11 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Bug: cook mode shrinks into the bar on Home with square corners, then snaps round** (owner, 2026-12-24: "growing looks great. Shrinking yields a corner radius bug where corner radius stays 0 until it's completely shrunk, then snaps to
+  the home bar's CR"). Very likely why: iOS takes the corners from the bar's own layer, and React Native gives a view with a visible border that doesn't clip a layer radius of 0, drawing the round border itself (`useCoreAnimationBorderRendering` in
+  `RCTViewComponentView.mm`). So: no border on the bar itself (the `Pressable` in `cook/continue-bar.tsx`, what `Link.AppleZoom` holds), only its radius, fill and shadow; the border goes on a `View` laid over it (`absolute inset-0 rounded-lg border`,
+  no touches). It must look the same at rest, in both themes and in the timer's colours. Any other thing iOS zooms from needs the same: say so where `AppleZoom` is used. Don't wait for a Mac: publish, the owner looks. If it's still square
+  then, iOS isn't reading the layer (Expo's closed pull request 51977 blames `cornerConfiguration`, which can't be set from Expo Go): use our own flight, as the Overview does out of its button.
 - **The countdown and the "you're here" dot are one thing** (owner, 2026-12-24: "missed opportunity to make the countdown and dot the same thing"). Picture: `prototypes/cook-schedule/overview.html?s=dot`. In `cook/timeline.tsx`:
   - While a timer runs where you are, its ring stands on the rail around the dot, in place of the dot's glow: the ring 24 across and 2.5 thick, the dot 10 in it. `background` behind them, so the rail doesn't run through.
   - The words move left into the column of the names: "Rest, 16:20 left", without a ring of their own. The same in an overnight rest, in a stretch with a timer, and inside what's done several times.
