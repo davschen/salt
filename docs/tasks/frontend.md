@@ -22,6 +22,28 @@ commit, then take the line out.
   - Memory: one small store in `src/lib` with `browsing` (silent again when the app is closed: Home, the overview's intro, a new recipe) and `cooking` (kept on the phone). They replace the five `useState`s.
   - Pictures of all six places side by side, light and dark, before you push.
 
+## First: the schedule page goes, the overview is the schedule
+
+The owner, 2026-12-24: the row that opens the schedule "is very confusing now that the overview IS the timeline page. I think a marriage needs to happen", then "yes, it's A, for sure" and "the time is inherited from the calendar if it was
+added". Pictures: `prototypes/cook-schedule/overview.html` (`?s=cta`, `?s=pick`). Backend's half first (`docs/tasks/backend.md`, "A schedule is a calendar entry"); the page itself you can build now on what's there.
+
+1. **Order: Serves, ingredients, Ready, the timeline.** Each control stands over what it changes. Dividers as now.
+2. **Ready is a row like Serves:** "Ready" on the left, the day and the time on the right as two `secondary` `sm` buttons, 8 apart, each under a `PickOver` as on the schedule page (the iPhone's picker, only times that work). The button is
+   `primary` while its picker is open, if you can tell. Pick, and the timeline under it moves at once. Under "Ready" one caption, the first that's true: "Instead of 7:00 PM", "On your calendar", "If you start now".
+3. **A start you can change is a button in its line:** "Start at" and the time as a button, in place of "Edit start time" (only where there's more than one time, as now). The rule: a time in a button can be changed, a time in plain text can't.
+4. **It's filled in from the start:** the calendar's day and time, else the first dinner it can make, as `schedule-view.tsx` picks now. No "Set schedule" any more: a change saves as you make it, as Serves does.
+5. **The bottom button follows the start time**, before you've started:
+   - Starts later, not on your calendar: "Start now" (`secondary`) and "Add to calendar" (`primary`), side by side, the same width. Adding puts it there with this day and time, says "On your calendar. We'll remind you at 7:30 PM" in a toast (with the day when
+     it isn't today), and the two become one. Signed out, it asks to sign in first, as on the recipe page.
+   - Starts later, on your calendar: only "Start now", full width and `secondary`: nothing needs doing yet.
+   - It's time, or nothing in it waits for later (every quick recipe): "Go to step 1" (`primary`), as now.
+   - Cooking: "Back to step 5", "Back to timer", as now.
+   "Start now" goes to step 1 and plans from now: the same time ready when its rests can stretch to it, else the nearest, and the caption says "Instead of 7:00 PM".
+6. **It goes by whether it's on the calendar, not by where you came from.** Changing Ready or the start here moves it on the calendar, and moving it there changes it here.
+7. Take out `schedule-view.tsx`, the `schedule` view in `cook.tsx` and what only they use (`HeadFade` without a scroll, `needsSchedule`). `PickOver` stays.
+
+Tests for each state of the button. Look at it on the simulator: both pickers open under their buttons, in a quick recipe, in one with a night, and in the middle of one.
+
 ## Next: what's left of the creator tools
 
 From the owner's list of what would keep a creator from coming (their doc "Creator gaps", 2026-12-20). Everything it called "now" is built. In this order, each with a quick mock first if there's something new to look at, and each after

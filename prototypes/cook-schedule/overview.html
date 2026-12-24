@@ -1,0 +1,69 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Salt prototype: the schedule lives in the overview (agreed: A, 2026-12-24)</title><!-- ?s=cta the bottom button, ?s=pick picking a time and the overnight rest, ?s=ways the three ways (A was chosen) --><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=swap"><style>
+:root{--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sc:#332C26;--sc-s:#3C352E;--ac:#E9DFD1;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B}
+*{box-sizing:border-box}body{margin:0;background:#0c0a09;color:var(--tx);font:400 16px/22px Inter;letter-spacing:-.48px;font-variant-numeric:tabular-nums}
+#o{display:flex;gap:20px;width:max-content}.w{width:402px}.cap{height:52px;display:flex;align-items:center;padding-left:20px;font-weight:500;font-size:18px}
+.p{position:relative;width:402px;height:874px;background:var(--bg);overflow:hidden}
+.in{position:absolute;left:0;right:0;top:0;padding:0 20px}
+.r{width:46px;height:46px;border-radius:99px;background:#2b2723;border:1px solid #3f3a35;display:grid;place-items:center;position:absolute;left:20px;top:70px;z-index:3}
+.fade{position:absolute;left:0;right:0;top:0;height:124px;background:linear-gradient(var(--bg) 62%,rgba(26,22,19,0));z-index:2}
+.hero{height:402px;margin:0 -20px;background:radial-gradient(120% 90% at 60% 60%,#d9b98a 0,#a87a48 38%,#5a3b24 70%,#2c1d14 100%)}
+h1{font:400 44px/42px 'Instrument Serif';letter-spacing:-1.3px;text-transform:uppercase;margin:0}
+.mu{color:var(--mu)}.sb{color:var(--sb)}.l{font-weight:500;font-size:14px;line-height:20px;letter-spacing:-.28px}.c{font-size:13px;line-height:18px;letter-spacing:-.26px}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;margin:0 -20px;padding:0 20px;border-top:1px solid var(--bg-x)}.row>:first-child{flex:1}.row.f{border:0}
+.sm{width:36px;height:36px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);display:grid;place-items:center}
+.pl{height:36px;padding:0 14px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);display:inline-flex;align-items:center;font-weight:500;font-size:14px;letter-spacing:-.28px;color:var(--tx)}
+.pl.on{background:var(--ac);color:var(--on-ac);border-color:#DDD2C4}
+.pl.in2{height:30px;padding:0 11px;margin-left:6px;vertical-align:middle}
+.hr{height:1px;background:var(--bg-x);margin:0 -20px}
+.g{display:grid;grid-template-columns:14px 1fr;column-gap:16px;padding-top:20px}
+.rail{position:relative}.rail::before{content:"";position:absolute;left:4px;width:6px;top:3px;bottom:3px;border-radius:9px;background:var(--bg-x)}
+.rail.done::before{background:var(--ac)}.rail.rest::before{left:6px;width:2px;border-radius:0;background:repeating-linear-gradient(var(--bg-x) 0 2px,transparent 2px 7px)}
+.day{grid-column:1/-1;padding-bottom:12px}.band{position:relative;grid-column:1/-1;border:solid var(--bg-s);border-width:1px 0;color:var(--mu);padding:10px 0 12px 30px;margin:20px 0}
+.band .dot{position:absolute;left:1px;top:calc(50% - 6px);width:12px;height:12px;border-radius:99px;background:var(--ac);box-shadow:0 0 0 5px rgba(233,223,209,.18)}
+b{font-weight:500}.s{display:flex;gap:12px;align-items:center;padding:7px 0}.s:last-child{padding-bottom:2px}.th{width:44px;height:55px;border-radius:8px;flex:none;background:linear-gradient(150deg,#cfa877,#6b4629)}
+.rest{color:var(--mu);padding:13px 0}
+.foot{position:absolute;bottom:0;left:0;right:0;padding:12px 20px 34px;background:var(--bg);border-top:1px solid var(--bg-s);z-index:4}.b{height:56px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--ac);color:var(--on-ac)}
+.wheel{position:absolute;z-index:6;width:250px;height:204px;border-radius:26px;background:rgba(58,54,50,.9);backdrop-filter:blur(24px);box-shadow:0 14px 50px rgba(0,0,0,.55);font-size:21px;letter-spacing:-.3px;overflow:hidden}
+.wheel .sel{position:absolute;left:10px;right:10px;top:85px;height:34px;border-radius:12px;background:rgba(255,255,255,.12)}
+.wheel div.col{position:absolute;top:0;text-align:center;width:60px}.wheel span{position:absolute;left:0;right:0;line-height:34px}
+.b{gap:8px}.b.q{background:var(--sc);color:var(--tx);border:1px solid var(--sc-s)}</style></head><body><div id="o"></div><script>
+const ic=(d,s=20,w=2,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const X='M18 6 6 18M6 6l12 12',BACK='M15 18l-6-6 6-6',DOWN='M6 9l6 6 6-6';
+const pill=(t,c='')=>`<span class="pl ${c}">${t}</span>`;
+const ring=(p)=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F4ECE0" stroke-width="2.6"><circle cx="12" cy="12" r="10" opacity=".25"/><circle cx="12" cy="12" r="10" stroke-linecap="round" stroke-dasharray="${63*p} 63" transform="rotate(-90 12 12)"/></svg>`;
+const st=(n,t)=>`<div class="s"><div class="th"></div><div><span class="c sb">Step ${n}</span><div>${t}</div></div></div>`;
+const part=(name,when,steps='',o={})=>`<div class="rail ${o.done?'done':''}"></div><div><div style="display:flex;gap:12px"><div style="flex:1"><b class="${o.done?'mu':''}">${name}</b><div class="${o.done?'sb':'mu'}">${when}</div></div>${o.edit||''}</div>${steps?`<div style="padding-top:8px">${steps}</div>`:''}</div>`;
+const rest=t=>`<div class="rail rest"></div><div class="rest">${t}</div>`;
+const day=t=>`<div class="day l mu">${t}</div>`;
+const band=(t,here)=>`<div class="band">${here?'<i class="dot"></i>':''}${t}</div>`;
+const serves=(f='')=>`<div class="row ${f}" style="min-height:60px"><span>Serves</span><div class="sm">${ic('M5 12h14',16)}</div><b style="width:24px;text-align:center">4</b><div class="sm">${ic('M12 5v14M5 12h14',16)}</div></div>`;
+const ings=`<div class="row"><span>5 ingredients</span>${ic(DOWN,20,2,'#CFC6BB')}</div>`;
+const ready=(d,t,o={})=>`<div class="row" style="min-height:60px"><div><div>Ready</div>${o.cap?`<div class="c mu">${o.cap}</div>`:''}</div><div style="display:flex;gap:8px">${pill(d,o.d)}${pill(t,o.t)}</div></div>`;
+const head=(sub)=>`<div style="padding:24px 0 12px"><h1>Overnight dough</h1><div class="mu" style="margin-top:4px">${sub}</div></div>`;
+const foot=t=>`<div class="foot" style="display:flex;gap:10px">${[].concat(t).map(x=>`<div class="b ${x[0]==='~'?'q':''}" style="flex:1">${x.replace('~','')}</div>`).join('')}</div>`;
+const big=(t)=>`<div style="display:flex;align-items:center;gap:8px;height:44px"><h1>${t}</h1><span style="margin-top:-6px">${ic(DOWN,24,2)}</span></div>`;
+const s1=st(1,'Mix the flour, salt and yeast.')+st(2,'Pour in the water and knead.'),s6=st(6,'Fold it four times, once from every side.'),s8=st(8,'Shape it into a tight ball.');
+const phone=(cap,body,o)=>`<div class="w"><div class="cap">${cap}</div><div class="p"><div class="r">${ic(o.back?BACK:X,22)}</div>${o.fade?'<div class="fade"></div>':''}<div class="in" style="top:${-(o.up||0)}px">${body}</div>${o.over||''}${foot(o.foot)}</div></div>`;
+const startP=(t,c='')=>`<span style="display:flex;align-items:center;padding-top:4px">Start at${pill(t,'in2 '+c)}</span>`;
+const plan=(o)=>`<div class="g">${day('Today')}${part('Mix and knead',o.start,s1,{edit:o.edit})}${rest('Rest 30 min')}${part('Stretch and fold',`Start at ${o.fold||'8:15 PM'}`,s6)}${band(o.night||'Rest about 19h')}${day('Tomorrow')}${part('Shape',`Start at ${o.shape||'3:45 PM'}`,s8)}${rest('Rest 3h')}${o.end||''}</div>`;
+const endRow=(t)=>`<div style="position:relative;margin-top:10px"><i style="position:absolute;left:3px;top:14px;width:8px;height:8px;border-radius:9px;background:var(--ac)"></i></div><div style="margin-top:10px;display:flex;align-items:center;gap:8px;min-height:36px">${t}</div>`;
+const SUB='9 steps · about 1h, plus overnight',GO=['~Start now','Add to calendar'];
+const page=(cap,o)=>phone(cap,`<div class="hero"></div>${head(SUB)}${serves('f')}${ings}${ready(o.day||'Tomorrow','7:00 PM',{cap:o.cap})}<div class="hr"></div>${plan({start:o.start})}`,{up:272,foot:o.foot});
+const set={
+cta:[
+ page('Not on your calendar',{start:startP('7:30 PM'),foot:['~Start now','Add to calendar']}),
+ page('On your calendar, starts later',{cap:'On your calendar',start:startP('7:30 PM'),foot:'~Start now'}),
+ page('Time to start',{cap:'On your calendar',start:'Start now',foot:'Go to step 1'}),
+],
+ways:[
+ phone('A. A row, like Serves',`<div class="hero"></div>${head(SUB)}${serves('f')}${ings}${ready('Tomorrow','7:00 PM')}<div class="hr"></div>${plan({start:startP('7:30 PM')})}`,{up:272,foot:GO}),
+ phone('B. The timeline’s own title',`<div class="hero"></div>${head(SUB)}${serves('f')}${ings}<div class="hr"></div><div style="padding:24px 0 20px;border-bottom:1px solid var(--bg-s)"><div class="l mu" style="padding-bottom:12px">When should it be ready?</div>${big('Tomorrow')}${big('7:00 PM')}</div>${plan({start:'Start at 7:30 PM',edit:'<div style="padding-top:4px">'+pill('Edit start time')+'</div>'})}`,{up:272,foot:GO}),
+ phone('C. At the end, where it happens',`<div class="hero"></div>${head(SUB)}${serves('f')}${ings}<div class="hr"></div>${plan({start:startP('7:30 PM'),end:endRow(`<b>Ready</b>${pill('Tomorrow')}${pill('7:00 PM')}`)})}<div style="height:24px"></div>`,{up:624,fade:1,foot:GO}),
+],
+pick:[
+ phone('Before you start',`<div class="hero"></div>${head(SUB)}${serves('f')}${ings}${ready('Tomorrow','7:00 PM')}<div class="hr"></div>${plan({start:startP('7:30 PM')})}`,{up:0,foot:GO}),
+ phone('Tap a time: the plan moves with it',`<div class="hero"></div>${head(SUB)}${serves('f')}${ings}${ready('Tomorrow','8:00 PM',{t:'on'})}<div class="hr"></div>${plan({start:startP('7:30 PM'),night:'Rest about 20h',shape:'4:45 PM'})}`,{up:272,foot:GO,over:`<div class="wheel" style="right:20px;top:452px"><i class="sel"></i>${[['6','7','8','9','10'],['','','00','15','30'],['','AM','PM','','']].map((c,i)=>`<div class="col" style="left:${24+i*70}px">${c.map((t,j)=>`<span style="top:${17+j*34}px;opacity:${[.25,.55,1,.55,.25][j]};font-size:${[17,19,22,19,17][j]}px">${t}</span>`).join('')}</div>`).join('')}</div>`}),
+ phone('Resting overnight',`<div style="height:126px"></div><div style="margin-top:-8px">${head(SUB)}</div>${serves('f')}${ings}${ready('Tomorrow','7:00 PM')}<div class="hr"></div><div class="g">${day('Today')}${part('Mix and knead','Done at 7:44 PM','',{done:1})}<div style="height:16px"></div><div></div>${part('Stretch and fold','Done at 8:31 PM','',{done:1})}${band(`<span style="display:flex;gap:10px;align-items:center;color:var(--tx);font-weight:500">${ring(.95)}Rest, 18h 10m left</span>`,1)}${day('Tomorrow')}${part('Shape','Start at 3:45 PM',s8)}${rest('Rest 3h')}</div>`,{back:1,foot:'Back to timer'}),
+]};
+o.innerHTML=set[new URLSearchParams(location.search).get('s')||'cta'].join('');
+</script></body></html>
