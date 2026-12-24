@@ -1,13 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
-import { useRouter } from 'expo-router';
 import { useEffect, useEffectEvent } from 'react';
 import { AppState } from 'react-native';
 
 import { useMe, type NewsKind } from '@/data';
 import { lookAtPhone } from '@/lib/phone-news';
 
-import { openNews } from './open-news';
+import { useOpenNews } from './open-news';
 
 const KINDS: string[] = [
   'recipe',
@@ -24,7 +23,7 @@ const KINDS: string[] = [
  */
 export function NewsFlow() {
   const signedIn = useMe((m) => m.signedIn);
-  const router = useRouter();
+  const openNews = useOpenNews();
   const client = useQueryClient();
   useEffect(() => {
     if (!signedIn) return;
@@ -48,7 +47,7 @@ export function NewsFlow() {
     // A cook timer's is cook mode's to open.
     if (!data?.kind || !KINDS.includes(data.kind)) return;
     Notifications.clearLastNotificationResponse();
-    openNews(router, { ...data, kind: data.kind as NewsKind });
+    openNews({ ...data, kind: data.kind as NewsKind });
   });
   useEffect(() => {
     if (signedIn && response) tapped();

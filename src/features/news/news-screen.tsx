@@ -13,11 +13,12 @@ import { RecipePicture } from '@/lib/recipe-picture';
 import { timeAgo } from '@/lib/time';
 import { Avatar, Button, Divider, Icon, NativeIconButton, Skeleton, Text, Thumb } from '@/ui';
 
-import { openNews } from './open-news';
+import { useOpenNews } from './open-news';
 
 /** /notifications, from the bell on Home: what's happened, newest first. Each opens its own page. */
 export function NewsScreen() {
   const router = useRouter();
+  const openNews = useOpenNews();
   const insets = useSafeAreaInsets();
   const list = useNews();
   const { data: news, isFetching } = list;
@@ -82,7 +83,7 @@ export function NewsScreen() {
                 if (kind === 'recipe' && recipe) {
                   const { id, poster } = recipe;
                   void openRecipe(router, 'news', { id, media: { poster } }, n.id);
-                } else openNews(router, { kind, recipeId: recipe?.id, commentId });
+                } else openNews({ kind, recipeId: recipe?.id, commentId });
               }}
             />
           ))}

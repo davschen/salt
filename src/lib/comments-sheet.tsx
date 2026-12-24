@@ -207,7 +207,7 @@ export function CommentsSheet({
       ) : (
         // 8 more above the first comment and below the last, so the list sits off its dividers.
         <View className="py-2">
-          {threads(comments, creator?.id).map(({ comment: c, reply }, i) => (
+          {threads(comments, creator?.id, point).map(({ comment: c, reply }, i) => (
             <View key={c.id}>
               {i > 0 && !reply ? <Divider strength="subtle" /> : null}
               <View
@@ -304,16 +304,21 @@ function title(count: number, step: number | undefined) {
   return count ? comments : 'Comments';
 }
 
-/** Each comment, then its replies, the creator's first; a reply whose comment is gone stands by itself. */
-function threads(comments: Comment[], creatorId: string | undefined) {
+/**
+ * Each comment, then its replies, the creator's first; a reply whose comment is gone stands by itself. The talk with
+ * the one that's pointed out comes first, so that it's in view.
+ */
+function threads(comments: Comment[], creatorId: string | undefined, point?: string) {
   const ids = new Set(comments.map((c) => c.id));
   const theirs = (c: Comment) => Boolean(c.locked || (creatorId && c.userId === creatorId));
   const replies = (id: string) =>
     comments.filter((c) => c.replyTo === id).sort((a, b) => Number(theirs(b)) - Number(theirs(a)));
-  return comments
+  const talks = comments
     .filter((c) => !c.replyTo || !ids.has(c.replyTo))
-    .flatMap((c) => [
+    .map((c) => [
       { comment: c, reply: false },
       ...replies(c.id).map((r) => ({ comment: r, reply: true })),
     ]);
+  const has = (talk: (typeof talks)[number]) => talk.some((t) => t.comment.id === point);
+  return point ? [...talks.filter(has), ...talks.filter((t) => !has(t))].flat() : talks.flat();
 }

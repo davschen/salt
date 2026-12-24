@@ -7,6 +7,8 @@ import { Linking } from 'react-native';
 import { useMe } from '@/data';
 import { SAMPLE_COMMENTS, SAMPLE_RECIPES } from '@/data/sample';
 
+import { useNowPlaying } from '@/lib/now-playing';
+
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderLoaded, renderRoutes, resetMe } from '../../../test/render';
 import { RecipeFeed } from './recipe-feed';
@@ -38,6 +40,16 @@ const routes = {
 const subscribeTo = (...ids: string[]) => act(() => useMe.setState({ subscriptions: ids }));
 
 describe('Recipe functionality', () => {
+  it('opened for a comment, stands still at its step with that step’s comments up', async () => {
+    useNowPlaying.getState().setTalkAt('r-cake', { point: 'm5', step: { number: 1, moment: 8 } });
+    await renderRoutes(routes, '/recipe/r-cake');
+    expect(await screen.findByText('2 comments on step 1')).toBeOnTheScreen();
+    expect(screen.getByText(/Mine tears/)).toBeOnTheScreen();
+    // From the rail they're all of the recipe's.
+    await fireEvent.press(screen.getAllByRole('button', { name: /^Comments/ })[0]);
+    expect(await screen.findByText('2 comments')).toBeOnTheScreen();
+  });
+
   it('shows the title, creator, follow button and chapter line of a free recipe', async () => {
     await renderRoutes(routes, '/recipe/r-gnocchi');
     expect(await screen.findByText('Pork belly egg biscuit')).toBeOnTheScreen();

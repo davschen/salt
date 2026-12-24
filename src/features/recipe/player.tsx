@@ -110,7 +110,8 @@ export function Player({
   /** The end of what someone not subscribed gets. */
   const past = (t: number) => locked && t >= paidFrom - 0.3;
   const own = useClip(copy ? null : recipe.media, {
-    autoplay: active,
+    // For a comment on a step it stands still there.
+    autoplay: active && !handed?.about?.step,
     start: handed?.time ?? 0,
     borrow: copy ? undefined : handed?.player,
     // The chapter bar follows the clock by itself; only these two change anything else.
@@ -119,6 +120,15 @@ export function Player({
   const clip = copy?.clip ?? own;
   const scrim = useCSSVariable('--color-scrim') as string;
   const [sheet, setSheet] = useState<'comments' | null>(null);
+  /** Opened for a comment: which one, and its step. Later they're all of the recipe's again. */
+  const [about, setAbout] = useState(handed?.about);
+  const [told] = useState(Boolean(about));
+  useEffect(() => {
+    if (!told) return;
+    // Once the page is there: iOS doesn't put a sheet over one that's still coming.
+    const id = setTimeout(() => setSheet('comments'), 500);
+    return () => clearTimeout(id);
+  }, [told]);
   const remove = useDeleteRecipe();
   const mine = Boolean(me.id) && recipe.creator.id === me.id;
   const { width } = useWindowDimensions();
@@ -272,6 +282,7 @@ export function Player({
                   player={clip.player}
                   poster={recipe.media.poster}
                   drawn={Boolean(handed?.player || copy)}
+                  wait={!clip.there}
                 />
               )}
             </Pressable>
@@ -422,7 +433,10 @@ export function Player({
                         icon={MessageCircle}
                         label="Comments"
                         count={comments.length}
-                        onPress={() => setSheet('comments')}
+                        onPress={() => {
+                          setAbout(undefined);
+                          setSheet('comments');
+                        }}
                       />
                       <RailAction
                         icon={CalendarGlyph}
@@ -540,6 +554,7 @@ export function Player({
       {preview || copy ? null : (
         <CommentsSheet
           recipeId={recipe.id}
+          {...about}
           onMoment={(t) => {
             seek(t);
             clip.play();

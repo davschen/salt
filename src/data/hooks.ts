@@ -174,6 +174,30 @@ export const useComments = (recipeId: string) =>
     enabled: Boolean(recipeId),
   });
 
+/**
+ * A comment as it is now, for a notification about it. Null: it's gone, or its recipe is. Throws when there's
+ * no connection.
+ */
+export function useFindComment() {
+  const client = useQueryClient();
+  return async (recipeId: string, commentId: string) => {
+    const [comments, there] = await Promise.all([
+      client.fetchQuery({
+        ...{ queryKey: ['comments', recipeId], staleTime: 0 },
+        queryFn: () => source.getComments(recipeId),
+      }),
+      client
+        .fetchQuery({ queryKey: ['recipe', recipeId], queryFn: () => source.getRecipe(recipeId) })
+        .then(() => true)
+        .catch((e: unknown) => {
+          if (e instanceof Error && e.message.startsWith('No recipe')) return false;
+          throw e;
+        }),
+    ]);
+    return (there && comments.find((c) => c.id === commentId)) || null;
+  };
+}
+
 /** Writes refresh every cached read: sample data is small, and it keeps counts honest. */
 function useWrite<T, R>(fn: (input: T) => Promise<R>) {
   const client = useQueryClient();

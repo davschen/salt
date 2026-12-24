@@ -45,7 +45,7 @@ export type ClipPlayback = {
   hurry: (on: boolean) => void;
   /** Move the playhead by a number of seconds. */
   seekBy: (delta: number) => void;
-  /** With a range: the player has got to it. Before that it shows the start of the video. */
+  /** The player has got to where it begins (`range`, `start`). Before that it shows the start of the video. */
   there: boolean;
   /** Played to the end of the video and stopped (until it plays again). A paid recipe's video
    * for someone not subscribed is a preview only, so this is also how its paid mark shows. */
@@ -236,7 +236,7 @@ export function useClip(
     if (real) seekTo(player, from);
   }, [from, real, ranged, player, clock]);
 
-  const [there, setThere] = useState(!real || !ranged || from < NEAR);
+  const [there, setThere] = useState(!real || (ranged ? from : borrowed ? 0 : start) < NEAR);
   // Another link starts over: back to where it was. Another video picked in its place starts at its beginning.
   const [playedLink, setPlayedLink] = useState(link);
   if (link !== playedLink) {
