@@ -14,6 +14,11 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **The countdown and the "you're here" dot are one thing** (owner, 2026-12-24: "missed opportunity to make the countdown and dot the same thing"). Picture: `prototypes/cook-schedule/overview.html?s=dot`. In `cook/timeline.tsx`:
+  - While a timer runs where you are, its ring stands on the rail around the dot, in place of the dot's glow: the ring 24 across and 2.5 thick, the dot 10 in it. `background` behind them, so the rail doesn't run through.
+  - The words move left into the column of the names: "Rest, 16:20 left", without a ring of their own. The same in an overnight rest, in a stretch with a timer, and inside what's done several times.
+  - A timer that runs somewhere you're not (you went on meanwhile) has its ring on the rail too, without the dot: the dot is always you, the ring is always a timer. When it's over, the ring is empty, as now.
+  - No timer: the dot with its glow, as now. One label for a screen reader: "You're here. Rest, 16 minutes left".
 - **One rule for sound and full screen on video** (owner, 2026-12-24: "mute rules look good to me. gotta apply same to expand button in cook mode too"). The rules are in `docs/design-system.md` section 10; apply them everywhere:
   - `IconButton variant="glass"` becomes the dark one (`glass-dark`, `on-glass-dark`, icon 16), so Home and the draft tile change by themselves. It's for every button on media now, so take the light one out if nothing else uses it.
   - Hand-drawn circles use it too: `lib/recipe-hero.tsx`, `create/new-video.tsx`, the little one on the parked video in `cook/steps.tsx` (28 now, 30 then). 40% `scrim` is too light over a white plate (2.3:1, `glass-dark` is 4.7:1).

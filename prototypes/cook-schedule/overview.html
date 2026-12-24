@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Salt prototype: the schedule lives in the overview (agreed: A, 2026-12-24)</title><!-- ?s=cta the bottom button, ?s=pick picking a time and the overnight rest, ?s=ways the three ways (A was chosen) --><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=swap"><style>
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Salt prototype: the schedule lives in the overview (agreed: A, 2026-12-24)</title><!-- ?s=cta the bottom button, ?s=pick picking a time and the overnight rest, ?s=ways the three ways (A was chosen), ?s=dot the dot and the countdown in one --><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=swap"><style>
 :root{--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sc:#332C26;--sc-s:#3C352E;--ac:#E9DFD1;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B}
 *{box-sizing:border-box}body{margin:0;background:#0c0a09;color:var(--tx);font:400 16px/22px Inter;letter-spacing:-.48px;font-variant-numeric:tabular-nums}
 #o{display:flex;gap:20px;width:max-content}.w{width:402px}.cap{height:52px;display:flex;align-items:center;padding-left:20px;font-weight:500;font-size:18px}
@@ -49,7 +49,17 @@ const plan=(o)=>`<div class="g">${day('Today')}${part('Mix and knead',o.start,s1
 const endRow=(t)=>`<div style="position:relative;margin-top:10px"><i style="position:absolute;left:3px;top:14px;width:8px;height:8px;border-radius:9px;background:var(--ac)"></i></div><div style="margin-top:10px;display:flex;align-items:center;gap:8px;min-height:36px">${t}</div>`;
 const SUB='9 steps · about 1h, plus overnight',GO=['~Start now','Add to calendar'];
 const page=(cap,o)=>phone(cap,`<div class="hero"></div>${head(SUB)}${serves('f')}${ings}${ready(o.day||'Tomorrow','7:00 PM',{cap:o.cap})}<div class="hr"></div>${plan({start:o.start})}`,{up:272,foot:o.foot});
+/** Where you are and what the timer has left, in one: the dot in its ring, on the rail. */
+const hereRing=(p,top='calc(50% - 12px)')=>`<svg style="position:absolute;left:-5px;top:${top};background:var(--bg);border-radius:99px" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E9DFD1" stroke-width="2.5"><circle cx="12" cy="12" r="10.5" opacity=".25"/><circle cx="12" cy="12" r="10.5" stroke-linecap="round" stroke-dasharray="${66*p} 66" transform="rotate(-90 12 12)"/><circle cx="12" cy="12" r="5" fill="#E9DFD1" stroke="none"/></svg>`;
+const hereDot=`<i style="position:absolute;left:1px;top:calc(50% - 6px);width:12px;height:12px;border-radius:99px;background:var(--ac);box-shadow:0 0 0 5px rgba(233,223,209,.18)"></i>`;
+const crop=(cap,body)=>`<div class="w"><div class="cap">${cap}</div><div class="p" style="height:330px"><div class="in" style="top:0"><div class="g">${body}</div></div></div></div>`;
+const on=(t)=>`<span style="color:var(--tx);font-weight:500">${t}</span>`;
 const set={
+dot:[
+ crop('Overnight',`${day('Today')}${part('Mix and knead','Done at 7:44 PM','',{done:1})}<div style="height:16px"></div><div></div>${part('Stretch and fold','Done at 8:31 PM','',{done:1})}<div class="band">${hereRing(.8)}${on('Rest, 15h 10m left')}</div>${day('Tomorrow')}${part('Shape','Start at 3:45 PM')}`),
+ crop('Between two steps',`${day('Today')}${part('Mix and knead','Done at 7:44 PM','',{done:1})}<div class="rail rest">${hereRing(.55)}</div><div class="rest" style="padding:20px 0">${on('Rest, 16:20 left')}</div>${part('Stretch and fold','Start at 8:15 PM',s6)}`),
+ crop('Working, no timer',`${day('Today')}${part('Mix and knead','Done at 7:44 PM','',{done:1})}${rest('Rested 30 min')}<div class="rail">${hereDot}</div><div><b>Stretch and fold</b><div class="mu">Start now</div><div style="padding-top:8px">${s6}</div></div>`),
+],
 cta:[
  page('Not on your calendar',{start:startP('7:30 PM'),foot:['~Start now','Add to calendar']}),
  page('On your calendar, starts later',{cap:'On your calendar',start:startP('7:30 PM'),foot:'~Start now'}),
@@ -63,7 +73,7 @@ ways:[
 pick:[
  phone('Before you start',`<div class="hero"></div>${head(SUB)}${serves('f')}${ings}${ready('Tomorrow','7:00 PM')}<div class="hr"></div>${plan({start:startP('7:30 PM')})}`,{up:0,foot:GO}),
  phone('Tap a time: the plan moves with it',`<div class="hero"></div>${head(SUB)}${serves('f')}${ings}${ready('Tomorrow','8:00 PM',{t:'on'})}<div class="hr"></div>${plan({start:startP('7:30 PM'),night:'Rest about 20h',shape:'4:45 PM'})}`,{up:272,foot:GO,over:`<div class="wheel" style="right:20px;top:452px"><i class="sel"></i>${[['6','7','8','9','10'],['','','00','15','30'],['','AM','PM','','']].map((c,i)=>`<div class="col" style="left:${24+i*70}px">${c.map((t,j)=>`<span style="top:${17+j*34}px;opacity:${[.25,.55,1,.55,.25][j]};font-size:${[17,19,22,19,17][j]}px">${t}</span>`).join('')}</div>`).join('')}</div>`}),
- phone('Resting overnight',`<div style="height:126px"></div><div style="margin-top:-8px">${head(SUB)}</div>${serves('f')}${ings}${ready('Tomorrow','7:00 PM')}<div class="hr"></div><div class="g">${day('Today')}${part('Mix and knead','Done at 7:44 PM','',{done:1})}<div style="height:16px"></div><div></div>${part('Stretch and fold','Done at 8:31 PM','',{done:1})}${band(`<span style="display:flex;gap:10px;align-items:center;color:var(--tx);font-weight:500">${ring(.95)}Rest, 18h 10m left</span>`,1)}${day('Tomorrow')}${part('Shape','Start at 3:45 PM',s8)}${rest('Rest 3h')}</div>`,{back:1,foot:'Back to timer'}),
+ phone('Resting overnight',`<div style="height:126px"></div><div style="margin-top:-8px">${head(SUB)}</div>${serves('f')}${ings}${ready('Tomorrow','7:00 PM')}<div class="hr"></div><div class="g">${day('Today')}${part('Mix and knead','Done at 7:44 PM','',{done:1})}<div style="height:16px"></div><div></div>${part('Stretch and fold','Done at 8:31 PM','',{done:1})}<div class="band">${hereRing(.95)}${on('Rest, 18h 10m left')}</div>${day('Tomorrow')}${part('Shape','Start at 3:45 PM',s8)}${rest('Rest 3h')}</div>`,{back:1,foot:'Back to timer'}),
 ]};
 o.innerHTML=set[new URLSearchParams(location.search).get('s')||'cta'].join('');
 </script></body></html>
