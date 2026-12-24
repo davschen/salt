@@ -63,13 +63,13 @@ it('plays the focaccia from start to finish', async () => {
   await press('Next step');
 
   // Four folds; each wait starts when you tap, not when the last one ended.
-  for (const [i, length] of ['45 min', '45 min', '45 min', '1 h'].entries()) {
+  for (const [i, length] of ['45 min', '45 min', '45 min', '1h'].entries()) {
     expect(screen.getByText(`Fold ${i + 1} of 4`)).toBeTruthy();
     await wait(10);
     const before = Date.now();
     await press(/^Rest until/);
     expect(cook().timers[0].endsAt).toBe(before + cook().timers[0].total);
-    await wait(length === '1 h' ? 60 : 45);
+    await wait(length === '1h' ? 60 : 45);
     if (i < 3) {
       expect(
         screen.getByText(`Time for the ${['second', 'third', 'fourth'][i]} fold`),

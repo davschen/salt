@@ -1,9 +1,10 @@
 import type { Chapter, Recipe } from '@/data';
 
 import type { Cooking, CookTimer } from './cooks';
-import { dayAndTime, firstStep, sameDay, stepNames, toQuarter, when } from './cook-plan';
+import { firstStep, sameDay, stepNames, toQuarter } from './cook-plan';
 import { heldBy, nameOfUnit, nthOf, runsOf, timesWord, timeOf, upper, type Run } from './repeats';
 import { REST, type Part, type Schedule } from './schedule';
+import { nextWhen, untilWhen } from './timers';
 import { cooks, doingOf, duration, guessed, isLoose, onHeat, rangeOf, rowOf } from './timing';
 
 /**
@@ -24,7 +25,7 @@ export type StepIn = Shared & {
   doneAt?: number;
 };
 export type Rest = Shared & {
-  /** "Rest 45 min", "Rested 45 min", "Rest about 19 h", "Rest overnight". */
+  /** "Rest 45 min", "Rested 45 min", "Rest about 19h", "Rest overnight". */
   words: string;
   /** The timer that runs for it. */
   timer?: CookTimer;
@@ -65,13 +66,13 @@ const HOUR = 3600;
 /** A wait shorter than this between two times isn't worth a line each: "Flip 4 times". */
 const APART = 10 * 60;
 
-/** A rest in words: "overnight", "3 h", "about 19 h", "3 days". */
+/** A rest in words: "overnight", "3h", "about 19h", "3 days". */
 function restWords(seconds: number, overnight: boolean) {
   if (overnight) return 'overnight';
   if (seconds < 6 * HOUR) return duration(Math.max(300, Math.round(seconds / 300) * 300));
   const unit = seconds < 48 * HOUR ? HOUR : 24 * HOUR;
   const n = Math.round(seconds / unit);
-  return `${Math.abs(seconds - n * unit) < 60 ? '' : 'about '}${unit === HOUR ? `${n} h` : `${n} days`}`;
+  return `${Math.abs(seconds - n * unit) < 60 ? '' : 'about '}${unit === HOUR ? `${n}h` : `${n} days`}`;
 }
 
 /** One time a step is done, where it stands in the recipe by itself (seconds from its start) and in this cook. */
@@ -370,7 +371,7 @@ export type WaitFor = {
   then?: string;
   /** What comes after it, to show: a place in `recipe.chapters`. */
   next?: number;
-  /** Why not to finish a long rest early: "It needs until tomorrow at 3:45 PM". */
+  /** Why not to finish a long rest early: "It needs until tomorrow". */
   needs?: string;
 };
 /** For a step with a wait still to come or running, else null. */
@@ -412,16 +413,16 @@ export function waitOf(
   return {
     ...{ ms, ...(until !== undefined && { until }) },
     start: clocked
-      ? `${verb} until ${dayAndTime(until, now)}`
+      ? `${verb} until ${untilWhen(until, now)}`
       : said.overnight
         ? 'Start overnight rest'
         : `Start ${duration(ms / 1000)}`,
     ...(until !== undefined
       ? {
-          then: `${next ?? 'Ready'} ${when(until, now)}`,
+          then: `${next ?? 'Ready'} ${nextWhen(until, now)}`,
         }
       : next && { then: `Then ${next.toLowerCase()}` }),
     ...(held && { next: held.step }),
-    ...(loose && until !== undefined && { needs: `It needs until ${dayAndTime(until, now)}` }),
+    ...(loose && until !== undefined && { needs: `It needs until ${untilWhen(until, now)}` }),
   };
 }

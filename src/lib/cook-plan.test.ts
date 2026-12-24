@@ -103,7 +103,7 @@ describe('a night in the middle', () => {
       // The chopping goes by while it roasts.
       { words: 'Roast and crisp', start: day(26, 17) },
     ]);
-    expect(howLong(chapters)).toBe('about 2 h 5 min, plus overnight');
+    expect(howLong(chapters)).toBe('about 2h 5m, plus overnight');
   });
 
   it('is the evening before for a breakfast too', () =>

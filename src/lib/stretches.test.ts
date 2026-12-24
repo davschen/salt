@@ -35,7 +35,7 @@ it('tells a plan as cooking, rest and cooking', () => {
     step('Roast', 5 * MIN, [15 * MIN, HOUR], 'Roast at 200°C for 15 minutes, then an hour'),
   );
   // Twelve hours can be ten: that keeps it out of the night. The step that's only a rest goes with the mixing.
-  expect(says(all)).toEqual(['Mix', 'Rest about 10 h', 'Roast for 1 h 15 min']);
+  expect(says(all)).toEqual(['Mix', 'Rest about 10h', 'Roast for 1h 15m']);
   expect(all.map(numbers)).toEqual([[1, 2], undefined, [3]]);
 });
 
@@ -46,7 +46,7 @@ it('knows what cooks from what rests, as salt read them from real recipes', () =
     step('Ball', 5 * MIN, [3 * HOUR], 'Ball it 3 hours before baking it'),
     step('Bake', 5 * MIN, [10 * MIN]),
   );
-  expect(says(all)).toEqual(['Knead and ball', 'Rest 3 h', 'Bake for 10 min']);
+  expect(says(all)).toEqual(['Knead and ball', 'Rest 3h', 'Bake for 10 min']);
   const put = (text: string) => told(step('Put', 5 * MIN, [3 * HOUR], text)).map(numbers);
   expect(put('Put it in the oven to bake')).toEqual([[1]]);
   expect(put('Put it in the fridge')).toEqual([[1], undefined]);
@@ -61,7 +61,7 @@ it('knows when a wait before serving is a rest', () => {
 it('says how long the recipe has it on the heat, never a guess, and step numbers only without a verb', () => {
   const chop = step('Chop', 10 * MIN);
   const roast = step('Roast', 5 * MIN, [15 * MIN, 2 * HOUR]);
-  expect(says(told(chop, roast))[0]).toBe('Roast for 2 h 15 min');
+  expect(says(told(chop, roast))[0]).toBe('Roast for 2h 15m');
   const guess = { ...step('Bake', MIN), timing: { ...step('Bake', MIN).timing!, about: 2 * HOUR } };
   expect(says(told(chop, guess))[0]).toBe('Chop and bake');
   expect(says(told(step('Rest', 5 * MIN, [3 * HOUR])))[0]).toBe('Step 1');
@@ -90,7 +90,7 @@ describe('what’s done again', () => {
     const all = stretchesOf(dough, planFor(dough, undefined, at(21, 19), { ready: at(26, 19) })!);
     expect(says(all)).toEqual([
       ...['Mix and knead', 'Rest 30 min', 'Stretch and fold twice'],
-      ...['Rest about 20 h', 'Shape', 'Rest 3 h'],
+      ...['Rest about 20h', 'Shape', 'Rest 3h'],
     ]);
     expect(all.map((s) => Boolean(s.between))).toEqual([false, false, false, true, false, false]);
     expect(all.map((s) => Boolean(s.part))).toEqual([true, false, false, false, false, false]);
@@ -187,9 +187,9 @@ describe('while you cook', () => {
     const wait = waitOf(dough, planFor(dough, late, evening), late, evening, 5)!;
     expect(wait.until).toBe(at(26, 15, 45));
     expect([wait.start, wait.then, wait.needs].map(clear)).toEqual([
-      'Rest until tomorrow at 3:45 PM',
-      'Shape tomorrow at 3:45 PM',
-      'It needs until tomorrow at 3:45 PM',
+      'Rest until tomorrow',
+      'Shape tomorrow',
+      'It needs until tomorrow',
     ]);
   });
 

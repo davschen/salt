@@ -38,7 +38,7 @@ test('cook: a step and the finish view', async ({ page }, info) => {
 
 test('cook: a recipe with waits says how long it takes', async ({ page }, info) => {
   const errors = await open(page, '/cook/r-focaccia');
-  await expect(page.getByText('6 steps · 6 h 55 min')).toBeVisible();
+  await expect(page.getByText('6 steps · 6h 55m')).toBeVisible();
   await check(page, info, 'cook-timed-overview', errors, { background: false });
 });
 

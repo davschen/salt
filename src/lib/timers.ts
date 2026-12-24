@@ -1,4 +1,4 @@
-import type { Chapter } from '@/data';
+import { addDays, dateOf, dayOf, type Chapter } from '@/data';
 
 import {
   updateCook as update,
@@ -8,7 +8,7 @@ import {
   type Cooking,
   type CookTimer,
 } from './cooks';
-import { heldBy, nthOf, runsOf, timeOf } from './repeats';
+import { heldBy, nthOf, runsOf, timeOf, upper } from './repeats';
 import { comesBack, cooks, doingOf, duration, needsOf, repeats } from './timing';
 
 /** Timers of a cook (`Cooking.timers`): starting, changing and reading them. */
@@ -141,10 +141,31 @@ export function nextStep(
 export const clock = (at: number) =>
   new Date(at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 
-/** What a timer shows: "4:10" under an hour, "3:45 PM" (when it's ready) before that. */
+/**
+ * When a wait ends, as short as it's clear (owner, 2026-12-24): "8:15 PM" today, "tomorrow", "Sunday" in the
+ * next six days, then "1/3". The timeline has the time that goes with another day.
+ */
+export function untilWhen(at: number, now: number): string {
+  const [day, today] = [dayOf(new Date(at)), dayOf(new Date(now))];
+  if (day <= today) return clock(at);
+  if (day === addDays(today, 1)) return 'tomorrow';
+  const date = dateOf(day);
+  return day <= addDays(today, 6)
+    ? date.toLocaleDateString('en-US', { weekday: 'long' })
+    : `${date.getMonth() + 1}/${date.getDate()}`;
+}
+/** The same after what happens then: "at 8:15 PM", "tomorrow", "on Sunday", "on 1/3". */
+export function nextWhen(at: number, now: number): string {
+  const words = untilWhen(at, now);
+  if (words === 'tomorrow') return words;
+  return `${dayOf(new Date(at)) > dayOf(new Date(now)) ? 'on' : 'at'} ${words}`;
+}
+
+/** What a timer shows: "4:10" under an hour; before that when it's over, "3:45 PM", "Tomorrow", "Sunday". */
 export function timeLeft(t: CookTimer, now: number): string {
   const ms = left(t, now);
-  if (ms >= 60 * MINUTE) return t.paused === undefined ? clock(t.endsAt) : duration(ms / 1000);
+  if (ms >= 60 * MINUTE)
+    return t.paused === undefined ? upper(untilWhen(t.endsAt, now)) : duration(ms / 1000);
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }

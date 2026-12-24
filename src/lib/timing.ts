@@ -145,7 +145,7 @@ export const totalTime = (chapters: Chapter[]): number | null =>
     ? rowOf(chapters).reduce((sum, b) => sum + b.hands + b.wait, 0)
     : null;
 
-/** How long a recipe takes, in words: "45 min", "About 1 h 10 min, plus overnight". */
+/** How long a recipe takes, in words: "45 min", "About 1h 10m, plus overnight". */
 export function howLong(chapters: Chapter[]): string | null {
   const total = totalTime(chapters);
   if (!total) return null;
@@ -157,7 +157,7 @@ export function howLong(chapters: Chapter[]): string | null {
   return `${long}${nights.length ? plus : ''}`;
 }
 
-/** "45 min", "1 h", "1 h 5 min", "3 days", "2 days 18 h". Rounds to the minute. */
+/** "45 min", "1h", "1h 5m", "3 days", "2 days 18h" (owner, 2026-12-24). Rounds to the minute. */
 export function duration(seconds: number): string {
   const min = Math.max(1, Math.round(seconds / 60));
   const days = Math.floor(min / 1440);
@@ -166,8 +166,8 @@ export function duration(seconds: number): string {
   // Next to days, minutes are noise.
   const parts = [
     days && `${days} ${days === 1 ? 'day' : 'days'}`,
-    h && `${h} h`,
-    !days && m && `${m} min`,
+    h && `${h}h`,
+    !days && m && (h ? `${m}m` : `${m} min`),
   ];
   return parts.filter(Boolean).join(' ');
 }
@@ -208,7 +208,7 @@ export const waitWords = (r: Wait) => (r.overnight ? 'overnight' : duration(r.wa
 
 /**
  * Whether a step is the same thing done again ("Fold every 45 min, 4 times", perhaps with another
- * wait after the last), and not waits that differ, one after the other ("Roast 15 min, then 1 h").
+ * wait after the last), and not waits that differ, one after the other ("Roast 15 min, then 1h").
  */
 export function comesBack({ rounds }: Timing): boolean {
   const waits = rounds.map((r) => r.wait);

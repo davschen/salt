@@ -32,7 +32,6 @@ import { useCSSVariable } from 'uniwind';
 
 import { useComments, useStills, type Recipe } from '@/data';
 import { timecode, type Chapter as Part } from '@/lib/chapters';
-import { dayName, sameDay, when } from '@/lib/cook-plan';
 import { countOf } from '@/lib/repeats';
 import { stretchName, timelineOf, waitOf } from '@/lib/stretches';
 import type { Cooking, CookTimer } from '@/lib/cooks';
@@ -53,6 +52,7 @@ import {
   pauseTimer,
   resumeTimer,
   startTimer,
+  nextWhen,
   timeLeft,
 } from '@/lib/timers';
 import { shapeOf } from '@/lib/recipe-layer';
@@ -850,11 +850,15 @@ function WaitPanel({
           <Progress size={ring} stroke={8} part={partLeft(timer, now)} ink={ink} />
         </View>
         <Text variant="label" numberOfLines={1} style={{ color: ink }}>
-          {long
-            ? `${title} until${sameDay(timer.endsAt, now) ? '' : ` ${dayName(timer.endsAt)}`}`
-            : title}
+          {long ? `${title} until` : title}
         </Text>
-        <Text variant="display" numberOfLines={1} style={[TIME, { color: ink }]}>
+        {/* Smaller when it's a long day: "Wednesday". */}
+        <Text
+          variant="display"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          className="px-6"
+          style={[TIME, { color: ink }]}>
           {timeLeft(timer, now)}
         </Text>
         <Text variant="caption" numberOfLines={1} style={{ color: ink }}>
@@ -927,7 +931,7 @@ function Next({
   return (
     <View className="mt-6">
       <Text variant="label" tone="muted" className="pb-1.5 tabular-nums">
-        {at === undefined ? 'Next' : `Next, ${when(at, now)}`}
+        {at === undefined ? 'Next' : `Next, ${nextWhen(at, now)}`}
       </Text>
       <Pressable
         accessibilityRole="button"

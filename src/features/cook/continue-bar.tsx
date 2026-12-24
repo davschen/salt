@@ -11,7 +11,7 @@ import { barCook, type BarCook } from '@/lib/cook-bar';
 import { keptPlace, useCookStore } from '@/lib/cooks';
 import { aboveTabBar, COOK_BAR_HEIGHT, setBar, useOnTabs } from '@/lib/layout';
 import { aimCook, useOpenCook } from '@/lib/open-cook';
-import { clock, doneLine, hearTimers, left, timeLeft } from '@/lib/timers';
+import { clock, doneLine, hearTimers, left, timeLeft, untilWhen } from '@/lib/timers';
 import { waitOf } from '@/lib/stretches';
 import { comesBack, cooks, repeats } from '@/lib/timing';
 import { Floating, Text, useFloatShadow } from '@/ui';
@@ -62,7 +62,10 @@ export function barLine({ cook, timer, reminder }: BarCook, recipe: Recipe, now:
   if (timer) {
     if (left(timer, now) > 0) {
       const does = chapters[timer.step] && cooks(chapters[timer.step]);
-      return `${does ? chapters[timer.step].timing!.verb : 'Rest'} ${timeLeft(timer, now)}`;
+      const verb = does ? chapters[timer.step].timing!.verb : 'Rest';
+      return timer.paused === undefined && left(timer, now) >= 3_600_000
+        ? `${verb} until ${untilWhen(timer.endsAt, now)}`
+        : `${verb} ${timeLeft(timer, now)}`;
     }
     const timing = chapters[timer.step]?.timing;
     return timing && comesBack(timing) && timer.round + 1 < repeats(timing)

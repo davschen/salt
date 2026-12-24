@@ -12,11 +12,13 @@ import {
   left,
   meanwhile,
   nextStep,
+  nextWhen,
   pauseTimer,
   resumeTimer,
   startTimer,
   timeLeft,
   timerColors,
+  untilWhen,
 } from './timers';
 
 const NOW = new Date('2026-12-22T15:00:00').getTime();
@@ -157,4 +159,16 @@ describe('a timer’s colours', () => {
       expect(contrast(fill, ink)).toBeGreaterThan(3.8);
     }
   });
+});
+
+it('says when a wait ends: a time today, else only the day', () => {
+  // A Thursday evening.
+  const at = (day: number, hour = 9) => new Date(2026, 11, day, hour).getTime();
+  const says = [at(24, 20), at(25), at(27), at(30), at(31), at(34)];
+  expect(says.map((t) => untilWhen(t, at(24, 18)).replace(/\s/g, ' '))).toEqual([
+    ...['8:00 PM', 'tomorrow', 'Sunday', 'Wednesday', '12/31', '1/3'],
+  ]);
+  expect(says.map((t) => nextWhen(t, at(24, 18)).replace(/\s/g, ' '))).toEqual([
+    ...['at 8:00 PM', 'tomorrow', 'on Sunday', 'on Wednesday', 'on 12/31', 'on 1/3'],
+  ]);
 });
