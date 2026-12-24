@@ -68,13 +68,11 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
+- Try (frontend): the duck in cook mode, not started: Ready has the day and the time, "Start at" too. Tap them: do they open out of the glass, and dark? Then Add to calendar, or Start now.
 - Try (frontend): close cook mode into the bar on Home: are the corners round all the way now?
 - Try (frontend): turn the sound on on Home, then look at another video: it stays on. Cook mode remembers its own.
-- Try (frontend): Home, open a video and flip through ten, fast. The phone measures it by itself.
-- Try (frontend): cook mode, the bubble at the right of "Step 1 of 9": ask something about that step. Then open the recipe's comments: "Step 1" plays its moment.
 - Try (frontend): cook mode on your dough, with a schedule: the overview is the timeline, each fold has its own section, a dot says where you are. Start a rest: the button, the ring and the bar say what it's for and when.
 - Try (frontend): cook mode, Overview: it grows out of its button; the arrow, a step or "Back to step" puts it back in. Pull it down a little: it bounces. Pull it far, feel the tap and let go: it goes back in.
-- Try (frontend): cook mode, Set schedule on the duck: tap the day, the time, and Edit start time. The iPhone's own pickers now, popover and all. Not seen on an iPhone yet: do they open, and in the right place?
 - Try (frontend): Earnings (Cancelled, and the recipes that brought new subscribers), and Search before you type (creators to follow).
 - Try (frontend): Earnings, Payouts and bank account: Stripe's page inside salt (needs payouts set up first).
 - Try (frontend): notifications. The bell on Home, Tell me after following someone, and Reply on a comment. A real one needs someone else: ask a friend to follow, post or reply.
@@ -98,6 +96,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-24 (Claude, frontend): **The schedule page is gone: the overview is the schedule.** Under Serves and the ingredients stands "Ready" with the day and the time as buttons, and a start you can change is a button in its line; a pick saves at once and the timeline follows. The bottom button goes by the start time: later: "Start now" and "Add to calendar" (which says when it reminds you); on your calendar: only "Start now"; time to begin: "Go to step 1". The calendar's time comes first, then what you picked on this phone, then the first dinner it can make (`cook/use-ready.ts`; it writes to the entry when there is one). On iOS a day or time is a real glass button with Apple's popover, set dark (`cook/time-button.ios.tsx`); nobody has seen that on an iPhone yet.
 - 2026-12-24 (Claude, frontend): **One rule for sound and full screen on video** (design system 10): `IconButton variant="glass"` is the dark circle everywhere (Home, the draft tile, the overview's intro, a new recipe, cook mode and its full screen), and `src/lib/sound.ts` remembers: `browsing` until the app is closed, `cooking` on the phone. **The countdown stands around the dot** on the timeline's rail (`Mark` in `cook/timeline.tsx`): the dot is always you, the ring always a timer. **The bar has no border of its own any more** (it lies over it), so that iOS should keep its corners round as cook mode shrinks into it; only the phone can tell.
 - 2026-12-24 (Claude, backend): **"Rest until Sunday", and "5h"** (the owner's words). `untilWhen` and `nextWhen` in `lib/timers.ts` say it everywhere: the button, the ring, the Continue bar ("Rest until 8:15 PM", it was "Rest 8:15 PM"), the pills, "Shape on Sunday" and "Next, tomorrow". Today a time, then "tomorrow", the day's name for six days, then "1/3". In the ring the day stands where the time was and shrinks to fit ("Wednesday"): not seen on an iPhone. Lengths: "5h", "1h 15m", alone still "45 min", "2 days 18h"; typing "5 h" works as before.
 - 2026-12-24 (Claude, frontend): **The overview's ✕ is an arrow back to your step** (it closed all of cook mode); as cook mode's first page it keeps the ✕. **It bounces, and a long pull closes it** (iOS): one movement, the list's own bounce (`Pull` in `cook/from-button.tsx`): loose from 40 of offset, a light tap at 80, and let go past that it goes into its button; to the right a drag still takes it off from anywhere. Android keeps the drag down, since its lists don't bounce. The numbers haven't been felt on a phone. A line under "Replying to" in comments.
