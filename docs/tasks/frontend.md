@@ -31,6 +31,8 @@ commit, then take the line out.
 - **While a timer runs, the step you're on comes first, and what's next under it** (owner, 2026-12-24: "those next steps should be underneath the current step and description"). In `cook/steps.tsx`: "Step 5 of 9", its words and its
   ingredients, as on any step, then `Next` with its picture, and under that `Meanwhile` ("While you wait") when there's something to do. 24 above each. A step's words don't jump any more when the timer starts or ends. ("Next, on Sunday" comes
   from backend.)
+- **Bug: the "you're here" dot is cut off by the screen's edge during an overnight rest** (the owner's screenshot, 2026-12-24). In `cook/timeline.tsx` the band has its 30 of padding itself, and the dot counts from the band's edge, not from its
+  words: it lands 30 too far left. Its middle belongs over the rail, 7 in from the band's edge. Look at it on the simulator with a long rest running.
 - **Comments: a line under "Replying to …"** (owner, 2026-12-24: "add subtle padded divider under replying to <>"). In `lib/comments-sheet.tsx`, under that row and over the field: `<Divider rows />` (subtle, 20 in from both sides), 8 under
   the row; the field keeps its 12. It comes and goes with the row.
 - **One rule for sound and full screen on video** (owner, 2026-12-24: "mute rules look good to me. gotta apply same to expand button in cook mode too"). The rules are in `docs/design-system.md` section 10; apply them everywhere:
