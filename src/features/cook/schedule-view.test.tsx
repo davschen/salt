@@ -22,9 +22,9 @@ const press = async (name: string | RegExp) => {
   await fireEvent.press(screen.getByRole('button', { name }));
   await settle();
 };
-/** A choice in the picker that's open. */
-const pick = async (words: string) => {
-  await fireEvent.press(screen.getByRole('radio', { name: words }));
+/** In the phone's own picker, which lies over what you tap. */
+const pick = async (label: string, day: number, h: number, m = 0) => {
+  await fireEvent(screen.getByLabelText(label), 'valueChange', {}, new Date(at(day, h, m)));
   await settle();
 };
 const open = async (now: number, id = ID) => {
@@ -55,9 +55,10 @@ it('says when it’s ready, and starts as usual, when it can be done today', asy
 it('asks for a schedule first when it runs into the night', async () => {
   await open(at(22, 20));
   await press('Set schedule');
-  // The first dinner it can make, said by the title.
-  expect(screen.getByRole('button', { name: 'Day, Tomorrow' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Time, 7:00 PM' })).toBeTruthy();
+  // The first dinner it can make: the title says it, to who can see it, and the picker to who can't.
+  const title = (words: string) => screen.getByText(words, { includeHiddenElements: true });
+  expect(title('Tomorrow')).toBeTruthy();
+  expect(title('7:00 PM')).toBeTruthy();
   expect(screen.getByText('Ready at 7:00 PM')).toBeTruthy();
   expect(screen.getAllByText(/^Start at /).length).toBeGreaterThan(0);
   expect(screen.getAllByText(/^Rest /).length).toBeGreaterThan(0);
@@ -66,28 +67,19 @@ it('asks for a schedule first when it runs into the night', async () => {
   expect(screen.queryByRole('header', { name: 'Tomorrow' })).toBeNull();
   expectAccessiblePressables();
 
-  // The phone's wheels: the plan follows at once, and what can't be rolls back to the nearest that can.
-  await press('Time, 7:00 PM');
-  await pick('15');
+  // By the quarter hour, and only what works: the phone rolls back from the rest.
+  const { minuteInterval, minimumDate, maximumDate } = screen.getByLabelText('Ready at').props;
+  expect(minuteInterval).toBe(15);
+  expect(minimumDate.getTime()).toBeGreaterThan(at(23, 12));
+  expect(maximumDate.getTime()).toBeLessThan(at(24, 0));
+  await pick('Ready at', 23, 19, 15);
+  expect(title('7:15 PM')).toBeTruthy();
   expect(screen.getByText('Ready at 7:15 PM')).toBeTruthy();
-  await pick('AM');
-  expect(screen.queryByText('Ready at 7:15 AM')).toBeNull();
-  await pick('PM');
-  await pick('7');
-  await pick('00');
-  // A tap beside it closes it.
-  await press('Close the picker');
-  expect(screen.queryByRole('radio')).toBeNull();
-  // Its calendar.
-  await press('Day, Tomorrow');
-  const turnTo = async (day: number) => {
-    await fireEvent(screen.getByLabelText('Day'), 'dateChange', new Date(at(day, 12)));
-    await settle();
-  };
-  await turnTo(24);
-  expect(screen.getByRole('button', { name: 'Day, Thu, 12/24' })).toBeTruthy();
-  await turnTo(23);
-  await press('Close the picker');
+  await pick('Ready at', 23, 19);
+  await pick('Day', 24, 0);
+  expect(title('Thu, 12/24')).toBeTruthy();
+  expect(screen.getByText('Ready at 7:00 PM')).toBeTruthy();
+  await pick('Day', 23, 0);
 
   await press('Set schedule');
   expect(screen.getByText('Ready tomorrow at 7:00 PM')).toBeTruthy();
@@ -128,8 +120,8 @@ it('opens on the time it’s planned for in your calendar', async () => {
   await open(at(22, 20));
   await press('Set schedule');
   // Its rests are too short to start the evening before: the nearest that works that day.
-  expect(screen.getByRole('button', { name: 'Day, Fri, 12/25' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: /^Time, (1|2):\d\d PM$/ })).toBeTruthy();
+  expect(screen.getByText('Fri, 12/25', { includeHiddenElements: true })).toBeTruthy();
+  expect(screen.getByText(/^Ready at (1|2):\d\d PM$/)).toBeTruthy();
 });
 
 it('goes by the day over a long rest, whose start can move', async () => {
@@ -139,15 +131,11 @@ it('goes by the day over a long rest, whose start can move', async () => {
   expect(screen.getByRole('header', { name: 'Fri, 12/25' })).toBeTruthy();
   expect(screen.getByText('Rest about 3 days')).toBeTruthy();
   expect(screen.getByText('Start at 7:30 PM')).toBeTruthy();
-  await press('Edit start time');
-  await pick('8');
-  await pick('00');
+  await pick('Edit start time', 22, 20);
   // Its other steps follow; when it's ready stays.
   expect(screen.getByText('Start at 8:00 PM')).toBeTruthy();
   expect(screen.getByText('Start at 9:15 PM')).toBeTruthy();
   expect(screen.getByText('Ready at 7:00 PM')).toBeTruthy();
-  await press('Close the picker');
-  expect(screen.queryByRole('radio')).toBeNull();
   await press('Set schedule');
   const saved = useCookStore.getState().cooks['r-pizza'];
   expect(Object.values(saved.begins!)).toEqual([20 * 60]);
