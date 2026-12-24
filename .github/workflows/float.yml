@@ -73,6 +73,7 @@ jobs:
           go float
           kill -INT $REC; wait $REC || true
           xcrun simctl ui "$UDID" appearance dark; sleep 3
+          go apple
           xcrun simctl io "$UDID" screenshot out/8-dark.png || true
           find run -name '*.png' | while read -r f; do cp "$f" "out/$(basename "$f")"; done
           xcrun simctl spawn "$UDID" log show --last 6m --predicate 'eventMessage CONTAINS "[salt:" OR eventMessage CONTAINS "expo-router"' --style compact 2>/dev/null | tail -200 > out/js-log.txt || true

@@ -114,9 +114,7 @@ export function Finish({
   const picture = { width: card, height: tall };
   return (
     <View className="flex-1 bg-background">
-      <ScrollView
-        alwaysBounceVertical={false}
-        contentContainerStyle={{ paddingTop: insets.top + 78, paddingBottom: 16 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 78, paddingBottom: 16 }}>
         <View className="px-5 pb-6">
           <Text variant="title">
             {/* Two even lines. */}

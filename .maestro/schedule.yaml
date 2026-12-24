@@ -6,26 +6,28 @@ appId: host.exp.Exponent
       - tapOn: { point: "68%,54%" }
 - extendedWaitUntil: { visible: "Set schedule", timeout: 90000 }
 - tapOn: "Set schedule"
-- extendedWaitUntil: { visible: "Time, .*", timeout: 15000 }
+- extendedWaitUntil: { visible: "Ready at .*", timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 2000 }
 - takeScreenshot: s1-title
-- tapOn: "Day, .*"
+- tapOn: { point: "20%, 20%" }
 - waitForAnimationToEnd: { timeout: 2000 }
 - takeScreenshot: s2-day
-- tapOn: { point: "92%, 24%" }
-- tapOn: "Time, .*"
+- tapOn: { point: "50%, 86%" }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: s2b-closed
+- tapOn: { point: "20%, 25%" }
 - waitForAnimationToEnd: { timeout: 2000 }
 - takeScreenshot: s3-time
-- swipe: { start: "14%, 45%", end: "14%, 39%", duration: 400 }
+- swipe: { start: "25%, 40%", end: "25%, 35%", duration: 400 }
 - waitForAnimationToEnd: { timeout: 2000 }
-- takeScreenshot: s4-hour-turned
-- swipe: { start: "50%, 45%", end: "50%, 53%", duration: 400 }
-- waitForAnimationToEnd: { timeout: 3000 }
-- takeScreenshot: s5-am-rolled-back
-- tapOn: { point: "92%, 24%" }
-- tapOn: "Edit start time"
+- takeScreenshot: s4-turned
+- tapOn: { point: "50%, 86%" }
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: { point: "80%, 41.5%" }
 - waitForAnimationToEnd: { timeout: 2000 }
 - takeScreenshot: s6-start
-- tapOn: { point: "50%, 82%" }
+- tapOn: { point: "50%, 86%" }
+- waitForAnimationToEnd: { timeout: 2000 }
 - tapOn: "Back"
 - extendedWaitUntil: { visible: "Close", timeout: 8000 }
 - tapOn: "Close"

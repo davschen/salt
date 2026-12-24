@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronLeft } from 'lucide-react-native';
-import { Fragment, useMemo, useState, type ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { Fragment, useMemo, useState } from 'react';
+import { Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
@@ -10,11 +10,10 @@ import type { Cooking } from '@/lib/cooks';
 import { mealAt, momentOn, readyOf } from '@/lib/meals';
 import type { Begins } from '@/lib/schedule';
 import { clock } from '@/lib/timers';
-import { Button, haptic, NativeIconButton, Text, useFloatShadow } from '@/ui';
+import { Button, haptic, NativeIconButton, Text } from '@/ui';
 
 import { HeadFade } from './head-fade';
-import { inside } from './time-parts';
-import { DayPicker, TimePicker } from './when-pickers';
+import { PickOver } from './pick-over';
 
 /** How far ahead it can be ready. */
 const DAYS = 62;
@@ -23,13 +22,20 @@ const ABOVE = 8;
 const BACK = Platform.OS === 'ios' ? 46 : 44;
 /** iOS sets the title's capitals this much higher in their line than the web (measured on the simulator). */
 const HIGH = Platform.OS === 'ios' ? 6 : 0;
+<<<<<<< HEAD
+=======
+/** So that it's 16 from the words to the capitals on the phone (owner, 2026-12-24). */
+const UNDER_WORDS = Platform.OS === 'ios' ? 17 : 6;
+>>>>>>> feb2386f40686d4e2be8699e357ab5f0b345a66a
 
+/** The nearest there is. */
+const inside = (at: number, first: number, last: number) => Math.max(first, Math.min(last, at));
 const minutesOf = (at: number) => new Date(at).getHours() * 60 + new Date(at).getMinutes();
 
 /**
  * When it should be ready, and the plan for it. The day and the time are the title: tap one for the
- * phone's own picker, which floats under them and has only what works, so there's always a plan. What's
- * before a long rest can start at another time (Edit start time).
+ * phone's own picker, which has only what works, so there's always a plan. What's before a long rest can
+ * start at another time (Edit start time).
  */
 export function ScheduleView({
   recipe,
@@ -82,37 +88,16 @@ export function ScheduleView({
   const plan = planFor(recipe, cooking, now, { ready, begins });
   const stretches = plan ? stretchesOf(recipe, plan) : [];
 
-  /** Which picker is open: one at a time, and a tap beside it closes it. */
-  const [open, setOpen] = useState<'day' | 'time' | number | null>(null);
-  const toggle = (which: 'day' | 'time' | number) => {
-    haptic('select');
-    setOpen(open === which ? null : which);
-  };
-
   return (
     <View className="flex-1 bg-background">
       {/* The page goes under the back button, up to the top of the screen. */}
       <ScrollView
-        alwaysBounceVertical={false}
-        contentContainerStyle={{
-          ...{ flexGrow: 1, paddingTop: insets.top + ABOVE + BACK },
-          // Room for a picker that opens low on the page.
-          paddingBottom: typeof open === 'number' ? 200 : 24,
-        }}>
-        {open === null ? null : (
-          <Pressable
-            accessibilityLabel="Close the picker"
-            accessibilityRole="button"
-            onPress={() => setOpen(null)}
-            className="absolute inset-0 z-1"
-          />
-        )}
-        <View
-          pointerEvents="box-none"
-          className={`px-5 pt-6 ${typeof open === 'string' ? 'z-2' : ''}`}>
+        contentContainerStyle={{ paddingTop: insets.top + ABOVE + BACK, paddingBottom: 24 }}>
+        <View className="px-5 pt-6">
           <Text variant="label" tone="muted">
             When should it be ready?
           </Text>
+<<<<<<< HEAD
           <View className="items-start" style={{ paddingTop: 6 + HIGH }}>
             <Answer
               name="Day"
@@ -140,23 +125,38 @@ export function ScheduleView({
           ) : open === 'time' && times ? (
             <Panel side="left" gap={8 + 2 * HIGH}>
               <TimePicker
+=======
+          <View className="items-start" style={{ paddingTop: UNDER_WORDS }}>
+            {limits.length ? (
+              <PickOver
+                mode="date"
+                label="Day"
+                at={ready}
+                first={momentOn(limits[0].day, 0)}
+                last={momentOn(limits[limits.length - 1].day, 24 * 60 - 1)}
+                onPick={(at) => setReady(fit(momentOn(dayOf(new Date(at)), minutesOf(ready))))}>
+                <Answer>{dayHeading(ready, now)}</Answer>
+              </PickOver>
+            ) : null}
+            {times ? (
+              <PickOver
+                mode="time"
+>>>>>>> feb2386f40686d4e2be8699e357ab5f0b345a66a
                 label="Ready at"
                 at={ready}
                 first={times.first}
                 last={times.last}
-                onAt={setReady}
-              />
-            </Panel>
-          ) : null}
+                onPick={(at) => setReady(inside(at, times.first, times.last))}>
+                <Answer>{clock(ready)}</Answer>
+              </PickOver>
+            ) : null}
+          </View>
         </View>
         <View className="mx-5 mt-5 mb-6 h-px bg-background-subtle" />
         <Plan
           ready={plan?.ready ?? ready}
           now={now}
           stretches={stretches}
-          open={typeof open === 'number' ? open : null}
-          onEdit={toggle}
-          onClose={() => setOpen(null)}
           onStart={(step, at) => setBegins({ ...begins, [step]: minutesOf(at) })}
         />
       </ScrollView>
@@ -187,29 +187,15 @@ export function ScheduleView({
 }
 
 /** One line of the title: the day, or the time. */
-function Answer({
-  name,
-  says,
-  open,
-  onPress,
-}: {
-  name: string;
-  says: string;
-  open: boolean;
-  onPress: () => void;
-}) {
+function Answer({ children }: { children: string }) {
   const color = useCSSVariable('--color-text') as string;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${name}, ${says}`}
-      accessibilityState={{ expanded: open }}
-      onPress={onPress}
-      className="min-h-11 flex-row items-center gap-2">
+    <View className="min-h-11 flex-row items-center gap-2">
       <Text variant="title" numberOfLines={1} className="tabular-nums">
-        {says}
+        {children}
       </Text>
       {/* On the middle of the capitals, which sit high in their line. */}
+<<<<<<< HEAD
       <View
         style={{ transform: [{ translateY: -2 - HIGH }, { rotate: open ? '180deg' : '0deg' }] }}>
         <ChevronDown size={24} strokeWidth={2} color={color} />
@@ -236,6 +222,11 @@ function Panel({
       }`}
       style={[shadow, { marginTop: gap }]}>
       {children}
+=======
+      <View style={{ transform: [{ translateY: -2 - HIGH }] }}>
+        <ChevronDown size={24} strokeWidth={2} color={color} />
+      </View>
+>>>>>>> feb2386f40686d4e2be8699e357ab5f0b345a66a
     </View>
   );
 }
@@ -248,18 +239,11 @@ function Plan({
   ready,
   now,
   stretches,
-  open,
-  onEdit,
-  onClose,
   onStart,
 }: {
   ready: number;
   now: number;
   stretches: Stretch[];
-  /** The part whose start is being changed, by its first step. */
-  open: number | null;
-  onEdit: (step: number) => void;
-  onClose: () => void;
   onStart: (step: number, at: number) => void;
 }) {
   const days = stretches.some((s) => !sameDay(s.start, ready));
@@ -267,6 +251,7 @@ function Plan({
   const heading = (at: number, before: number | undefined) =>
     days && (before === undefined || !sameDay(at, before)) ? dayHeading(at, now) : null;
   return (
+<<<<<<< HEAD
     <View className={`px-5 ${open === null ? '' : 'z-2'}`}>
       {/* Tapping the plan beside its picker closes it too: this part lies over the page's own way to. */}
       {open === null ? null : (
@@ -277,6 +262,9 @@ function Plan({
           className="absolute inset-0 z-1"
         />
       )}
+=======
+    <View className="px-5">
+>>>>>>> feb2386f40686d4e2be8699e357ab5f0b345a66a
       {stretches.map(({ steps, words, start, between, part: moves }, i) => {
         // With one time to start there's nothing to choose.
         const part = moves && moves.choices.length > 1 ? moves : undefined;
@@ -296,16 +284,13 @@ function Plan({
           <Fragment key={i}>
             <DayName>{heading(start, last?.start)}</DayName>
             {steps ? (
-              <View
-                pointerEvents="box-none"
-                className={`flex-row gap-4 ${part && open === part.step ? 'z-2' : ''}`}>
+              <View className="flex-row gap-4">
                 <View className="w-3.5 items-center py-0.75">
                   <View className="w-1.5 flex-1 rounded-full bg-action" />
                 </View>
                 <View
                   accessible
                   accessibilityRole="text"
-                  pointerEvents="none"
                   className={`flex-1 ${part ? 'pr-2' : ''}`}>
                   <Text variant="body-strong">{words}</Text>
                   <Text tone="muted" className="tabular-nums">
@@ -314,24 +299,21 @@ function Plan({
                 </View>
                 {part ? (
                   <View className="justify-center">
-                    <Button
-                      size="sm"
-                      variant="secondary"
+                    <PickOver
+                      mode="time"
                       label="Edit start time"
-                      onPress={() => onEdit(part.step)}
-                    />
-                  </View>
-                ) : null}
-                {part && open === part.step ? (
-                  <Panel side="right">
-                    <TimePicker
-                      label="Start at"
                       at={part.at}
                       first={Math.min(...part.choices)}
                       last={Math.max(...part.choices)}
-                      onAt={(at) => onStart(part.step, at)}
-                    />
-                  </Panel>
+                      onPick={(at) =>
+                        onStart(
+                          part.step,
+                          inside(at, Math.min(...part.choices), Math.max(...part.choices)),
+                        )
+                      }>
+                      <Button size="sm" variant="secondary" label="Edit start time" />
+                    </PickOver>
+                  </View>
                 ) : null}
               </View>
             ) : (

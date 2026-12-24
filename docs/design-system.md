@@ -372,6 +372,8 @@ rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avat
 
 ### 14. Spacing guides (2026-12-19)
 One rhythm per surface, so gaps never drift screen to screen.
+- **Every page scrolls,** also when it all fits (owner, 2026-12-24): it gives under your finger instead of standing still. That's what a `ScrollView` does unless you switch `alwaysBounceVertical` or `bounces` off, so don't.
+  Not what's a stage rather than a page: the feed, the full-screen video, a step's video and buttons (its words do).
 - **Home feed.** Every card and every section ends with 48 (`pb-12`). The first section opens with a centred hero head: the claw (96),
   16, the serif title, 8, a muted line, 24 above and 20 below. While you're in a section a 52-tall
   banner is pinned under the top bar, left-aligned at the page margin: serif caps at heading
