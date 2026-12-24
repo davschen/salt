@@ -41,16 +41,23 @@ jobs:
           CI: '1'
           EXPO_NO_TELEMETRY: '1'
         run: |
-          mkdir -p shots
+          mkdir -p shots "$HOME/.expo/codesigning/9f296385-78cf-439c-a86a-9789d71b8449"
           npx expo start --go --no-dev --minify --ios > shots/metro.txt 2>&1 &
           for i in $(seq 1 60); do grep -q "Bundled" shots/metro.txt && break; sleep 10; done
-          sleep 15
+          # The first try can fail while the bundle is made: open it again now that it's there.
+          sleep 5
+          APP=$(xcrun simctl listapps "$UDID" | grep -oE 'host\.exp\.[A-Za-z]+' | head -1); echo "app $APP" >> shots/metro.txt
+          xcrun simctl terminate "$UDID" "$APP" || true
+          xcrun simctl openurl "$UDID" "exp://127.0.0.1:8081?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1"
+          sleep 45
+          xcrun simctl io "$UDID" screenshot shots/0-opened.png || true
+          pgrep -fl -i expo > shots/processes.txt || true
           xcrun simctl io "$UDID" recordVideo --codec h264 shots/film.mp4 & FILM=$!
           maestro --device "$UDID" test --test-output-dir "$PWD/run1" .maestro/drag.yaml > shots/maestro1.txt 2>&1 || true
-          PID=$(pgrep -f "Exponent.app|Expo Go.app" | head -1); echo "pid $PID" > shots/threads.txt
+          PID=$(xcrun simctl spawn "$UDID" launchctl list | grep -i "$APP" | awk '{print $1}' | head -1); echo "pid $PID" > shots/threads.txt
           sample "$PID" 3 >> shots/threads.txt 2>&1 || true
           maestro --device "$UDID" test --test-output-dir "$PWD/run2" .maestro/after.yaml > shots/maestro2.txt 2>&1 || true
-          PID=$(pgrep -f "Exponent.app|Expo Go.app" | head -1); sample "$PID" 3 > shots/threads2.txt 2>&1 || true
+          PID=$(xcrun simctl spawn "$UDID" launchctl list | grep -i "$APP" | awk '{print $1}' | head -1); sample "$PID" 3 > shots/threads2.txt 2>&1 || true
           kill -INT $FILM; sleep 4
           find run1 run2 -name '*.png' | while read -r f; do cp "$f" "shots/$(basename "$f")"; done
           xcrun simctl spawn "$UDID" log show --last 6m --predicate 'process CONTAINS "Expo"' --style compact 2>/dev/null | grep -iE "salt:|error|fault|exception|deadlock|hang" | tail -300 > shots/app-log.txt || true
