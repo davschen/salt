@@ -68,15 +68,11 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
-- Try (frontend): Calendar, Week: labels between their lines, bolder titles, and a full day scrolled up under its date.
-- Try (frontend): cook mode closes only with its ✕ now. Opened from the bar it shows your step's picture at once.
-- Try (frontend): cook mode: the arrows at the top right only look around, and "Back to step 5" takes you back. The overview grows out of its button at the bottom left; pull it far down and it follows your finger home. The time, the sound and full screen are at the top of the video.
-- Try (frontend): cook mode's overview: tap the day, the time and "Start at". They're flat now, and a panel grows out of each, with the whole wheels in it. And open the ingredients: they unroll.
+- Try (frontend): Home, like something: the hearts go up. Calendar, Week: cards end under their titles.
+- Try (frontend): cook mode: "Finish step 5" in place of "Next step", the ingredients unroll in the overview, and the page after cooking (camera with a plus, plain Skip).
 - Try (frontend): turn the sound on on Home, then look at another video: it stays on. Cook mode remembers its own.
-- Try (frontend): cook mode on your dough, with a schedule: the overview is the timeline, each fold has its own section, a dot says where you are. Start a rest: the button, the ring and the bar say what it's for and when.
 - Try (frontend): Earnings (Cancelled, and the recipes that brought new subscribers), and Search before you type (creators to follow).
 - Try (frontend): Earnings, Payouts and bank account: Stripe's page inside salt (needs payouts set up first).
-- Try (frontend): notifications. The bell on Home, Tell me after following someone, and Reply on a comment. A real one needs someone else: ask a friend to follow, post or reply.
 - Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll slowly and watch the title go into the header.
 - Try (backend): the Peking duck, planned for Saturday: its time in cook mode and on the calendar is the same one. Change it in one, look at the other. A reminder to start comes by itself.
 - Veto (backend): suspending a creator pauses what their subscribers pay until it's undone.
