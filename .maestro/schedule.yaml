@@ -1,0 +1,33 @@
+appId: host.exp.Exponent
+---
+- runFlow:
+    when: { visible: "Open in.*" }
+    commands:
+      - tapOn: { point: "68%,54%" }
+- extendedWaitUntil: { visible: "Ready at, .*", timeout: 90000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: s1-overview
+- tapOn: "Ready at, .*"
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: s2-time
+- swipe: { start: "60%, 80%", end: "60%, 75%", duration: 400 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: s3-turned
+- tapOn: { point: "50%, 12%" }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: s4-closed
+- tapOn: "Day, .*"
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: s5-day
+- tapOn: { point: "50%, 12%" }
+- waitForAnimationToEnd: { timeout: 2000 }
+- swipe: { start: "50%, 70%", end: "50%, 35%", duration: 500 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: "Start at, .*"
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: s6-start
+- tapOn: { point: "50%, 95%" }
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: "Start now"
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: s7-step
