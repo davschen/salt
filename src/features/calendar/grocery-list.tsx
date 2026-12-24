@@ -3,7 +3,6 @@ import { Check, GripVertical } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Pressable, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { useCSSVariable } from 'uniwind';
 
 import { amount } from '@/lib/ingredients';
 import {
@@ -15,6 +14,7 @@ import {
   sentenceCase,
   Text,
   useReducedMotion,
+  useFloatShadow,
 } from '@/ui';
 
 import { arrange, move, useTicks, type Item, type Window } from './grocery';
@@ -308,7 +308,7 @@ function Line({
   divider: boolean;
   onPress: () => void;
 }) {
-  const shadow = useCSSVariable('--shadow-float') as string | undefined;
+  const shadow = useFloatShadow();
   const still = useReducedMotion();
   const qty = amount(item);
   const name = sentenceCase(item.name);
@@ -348,7 +348,7 @@ function Line({
       accessibilityLabel={`${qty ? `${qty} ` : ''}${item.name}`}
       accessibilityHint="Press and hold to drag it into place"
       onPress={press}
-      style={[{ height: ROW }, lifted ? { boxShadow: shadow } : null]}
+      style={[{ height: ROW }, lifted ? shadow : null]}
       className={`flex-row items-center gap-3 pr-3 pl-5 ${lifted ? 'bg-surface' : 'bg-background'}`}>
       {divider ? (
         <View className="absolute inset-x-0 top-0" pointerEvents="none">

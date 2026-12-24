@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Stack } from 'expo-router';
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { Animated, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import Reanimated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
@@ -319,6 +320,8 @@ export function Steps({
 
   return (
     <View className="flex-1 bg-background">
+      {/* On the full screen a drag down is the video's, not the page's. */}
+      <Stack.Screen options={{ gestureEnabled: !large.full }} />
       <View
         {...under}
         className="flex-1"

@@ -1,0 +1,10 @@
+appId: host.exp.Exponent
+---
+- tapOn: { text: "Open", optional: true }
+- extendedWaitUntil: { visible: "Go to step 1", timeout: 30000 }
+- tapOn: "Go to step 1"
+- extendedWaitUntil: { visible: "Next step", timeout: 15000, optional: true }
+- takeScreenshot: 1-cook
+- tapOn: "Close"
+- extendedWaitUntil: { visible: "Continue cooking.*", timeout: 15000 }
+- takeScreenshot: 2-bar

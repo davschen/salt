@@ -19,7 +19,7 @@ import { CommentsFlow, RecipeLayers } from '@/features/recipe';
 import { SafetyFlow } from '@/features/safety';
 import { DataProvider, reportCrash } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
-import { useTabBarClearance } from '@/lib/layout';
+import { useToastPlace } from '@/lib/layout';
 import { useNativeHeader, useVideoHeader } from '@/lib/native-header';
 import { useLayers } from '@/lib/recipe-layer';
 import { ToastHost } from '@/ui';
@@ -46,7 +46,6 @@ export default function RootLayout() {
   const playing = useLayers((s) => s.layers.some((l) => l.state === 'open' && l.away !== 'away'));
   const header = useNativeHeader();
   const videoHeader = useVideoHeader();
-  const clearance = useTabBarClearance();
 
   useEffect(() => {
     void reportCrash();
@@ -143,9 +142,12 @@ export default function RootLayout() {
           <ContinueBar />
           <CookAlarm />
           <CookNotices />
-          <ToastHost above={clearance} />
+          <Toasts />
         </ThemeProvider>
       </DataProvider>
     </GestureHandlerRootView>
   );
 }
+
+/** Of its own, so that only the toast is drawn again when its place changes. */
+const Toasts = () => <ToastHost above={useToastPlace()} />;

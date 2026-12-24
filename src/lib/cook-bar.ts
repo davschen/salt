@@ -1,5 +1,3 @@
-import { create } from 'zustand';
-
 import type { Cooking, CookTimer, Reminder } from './cooks';
 
 const HOUR = 3_600_000;
@@ -34,6 +32,3 @@ export function barCook(cooks: Record<string, Cooking>, now: number): BarCook | 
     .sort((a, b) => b.cook.at - a.cook.at);
   return due[0] ?? recent[0] ?? null;
 }
-
-/** Whether the bar shows, so the pages under it leave room at the bottom. */
-export const useCookBar = create<{ shown: boolean }>()(() => ({ shown: false }));

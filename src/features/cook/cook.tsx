@@ -13,7 +13,7 @@ import { isLong, planFor, remindersOf } from '@/lib/cook-plan';
 import { forgetCook, touchCook, updateCook, useCooking, withItem } from '@/lib/cooks';
 import { useCookJump } from '@/lib/open-cook';
 import { hearTimers } from '@/lib/timers';
-import { Button, haptic, OnVideo, Text, toast, ToastHost } from '@/ui';
+import { Button, FLOAT_GAP, haptic, OnVideo, Text, toast, ToastHost } from '@/ui';
 
 import { Overview } from './overview';
 import { ScheduleView } from './schedule-view';
@@ -202,7 +202,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
         }}
       />
       {/* The root's is under cook mode, which covers the whole phone. */}
-      <ToastHost above={88} />
+      <ToastHost above={insets.bottom + 12 + 56 + FLOAT_GAP} />
     </>
   );
 }

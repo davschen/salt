@@ -41,6 +41,7 @@ import {
 import type { Chapter } from '@/lib/chapters';
 import { dropVideo, publishDraft, useDrafts, withVideo } from '@/lib/drafts';
 import { published, savedAgain } from '@/lib/edits';
+import { useFoot } from '@/lib/layout';
 import { usePayoutsFlow } from '@/lib/payouts-flow';
 import { useNowPlaying } from '@/lib/now-playing';
 import { GROW, growTo, pushed, scrollY, usePreview } from '@/lib/preview';
@@ -146,6 +147,7 @@ function Overview({ edit }: { edit?: string }) {
   const held = useNowPlaying((p) => p.holding);
   const keys = useKeys();
   const [barHeight, setBarHeight] = useState(0);
+  useFoot(barHeight);
   /** Where the page is while the preview covers it. */
   const [scrolledTo, setScrolledTo] = useState(0);
   const [why, setWhy] = useState('');
