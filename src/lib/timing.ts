@@ -9,6 +9,13 @@ export const repeats = (t: Timing) => Math.max(1, t.rounds.length);
 export type Wait = Timing['rounds'][number];
 type Steps = (Pick<Chapter, 'timing'> & { text?: string })[];
 
+/** These go on by themselves: nobody does them. */
+const RESTS =
+  /^(rest|rise|proof|prove|chill|freeze|refrigerate|soak|marinate|dry|cool|sit|set|ferment|warm)$/i;
+/** What you do in a step, in one verb, if we know. */
+export const doingOf = ({ timing }: Steps[number]) =>
+  [timing?.does, timing?.verb].find((verb) => verb && !RESTS.test(verb));
+
 /** On the heat, or in your hands for all of it (kneading). */
 const HEAT =
   /\b(bak|roast|simmer|boil|fry|fried|brais|steam|grill|toast|sear|cook|poach|reduc|broil|saut|stew|confit|render|blanch|caramel|sous|(pre-?)?heat|microwav|smok|brown|scald|melt|air.?fr|crisp|knead|whip|whisk|beat|stir|churn)/i;
@@ -44,6 +51,20 @@ export function needsOf(chapters: Steps, first = 0): number[][] {
   return all;
 }
 
+/** A rest this long needn't be exact: a night, or this many seconds. */
+const LONG_REST = 6 * 3600;
+/** How far it goes either way when the recipe gives no range. */
+const GIVES = 0.2;
+/** Whether what's before a wait can move by itself: it's a long rest, not something on the heat. */
+export const isLoose = (chapter: Steps[number], { wait, overnight }: Wait) =>
+  Boolean(overnight) || (wait >= LONG_REST && !cooks(chapter));
+
+/** How short and how long a wait can be: the recipe's own range, or what a long rest gives. */
+export function rangeOf(chapter: Steps[number], of: Wait) {
+  const give = isLoose(chapter, of) && !of.min && !of.max ? of.wait * GIVES : 0;
+  return { min: of.min ?? of.wait - give, max: of.max ?? of.wait + give };
+}
+
 /** One bit of work and the wait after it, in seconds, until the next bit starts. */
 export type Block = {
   step: number;
@@ -54,6 +75,8 @@ export type Block = {
   min: number;
   max: number;
   overnight?: true;
+  /** A rest that can stretch: what's before it moves by itself. */
+  loose: boolean;
 };
 
 /**
@@ -67,14 +90,17 @@ export function rowOf(
   left: (step: number, round: number) => boolean = () => true,
 ): Block[] {
   const needs = needsOf(chapters, first);
-  const row = chapters.flatMap(({ timing }, step) => {
+  const row = chapters.flatMap((chapter, step) => {
     if (step < first) return [];
+    const { timing } = chapter;
     const rounds: Wait[] = timing?.rounds.length ? timing.rounds : [{ wait: timing?.about ?? 0 }];
-    return rounds.flatMap(({ wait, min = wait, max = wait, overnight }, round) =>
-      left(step, round)
-        ? [{ step, round, hands: timing?.handsOn ?? 0, wait, min, max, overnight }]
-        : [],
-    );
+    return rounds.flatMap((of, round) => {
+      if (!left(step, round)) return [];
+      const { wait, overnight } = of;
+      const loose = isLoose(chapter, of);
+      const hands = timing?.handsOn ?? 0;
+      return [{ step, round, hands, wait, ...rangeOf(chapter, of), overnight, loose }];
+    });
   });
   // From each one's start to the end: as it should be, at its shortest and at its longest.
   const [ideal, least, most] = [0, 0, 0].map(() => Array<number>(row.length + 1).fill(0));

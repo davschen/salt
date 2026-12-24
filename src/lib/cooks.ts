@@ -41,6 +41,8 @@ export type Cooking = {
   timers: CookTimer[];
   /** When you want it ready (ms since 1970). */
   readyAt: number | null;
+  /** When you chose to start what's before a long rest: minutes after midnight, by its first step. */
+  begins?: Record<number, number>;
   /** You agreed on a schedule: when to start, for the phone to remind you of. */
   reminders?: Reminder[];
   /** Where the recipe's chapters started when these steps were counted (`keptPlace`). */
@@ -109,6 +111,11 @@ export function keptPlace(cook: Cooking, recipe: Pick<Recipe, 'chapters' | 'intr
     rounds: Object.fromEntries(
       Object.entries(cook.rounds).map(([step, done]) => [at(Number(step)), done]),
     ),
+    begins:
+      cook.begins &&
+      Object.fromEntries(
+        Object.entries(cook.begins).map(([step, time]) => [at(Number(step)), time]),
+      ),
     // A step has one timer: of two joined ones, the one that ends last.
     timers: timers
       .sort((a, b) => b.endsAt - a.endsAt)

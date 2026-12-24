@@ -52,8 +52,10 @@ export type Chapter = {
 export type Timing = {
   /** What's waiting, on its timer: "Pasta". */
   label: string;
-  /** What you do each time, for "Fold 2 of 4": "Fold". */
+  /** What goes on while its timer runs: "Rise"; for something done again, what you do: "Fold". */
   verb: string;
+  /** What you do in the step, on its own: "Shape". Not there in recipes read before 2026-12-24. */
+  does?: string;
   /** Seconds of work, each time. */
   handsOn: number;
   /**

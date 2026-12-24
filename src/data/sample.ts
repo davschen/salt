@@ -469,7 +469,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
         rounds: [[66 * 60, 60 * 60, 72 * 60]],
       }),
       timed(ch(38, 'Take them out to lose their chill.'), {
-        ...{ label: 'Dough', verb: 'Warm', handsOn: 5, needs: [2] },
+        ...{ label: 'Dough', verb: 'Warm', does: 'Uncover', handsOn: 5, needs: [2] },
         rounds: [[120, 120, 180]],
       }),
       timed(ch(50, 'Heat the oven as hot as it goes, with a steel inside.'), {

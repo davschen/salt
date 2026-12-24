@@ -6,12 +6,14 @@ import {
   quietBetween,
   REST,
   schedule,
+  type Begins,
   type Moment,
+  type Part,
   type Progress,
   type Schedule,
 } from './schedule';
 import { clock } from './timers';
-import { comesBack, cooks, duration, totalTime } from './timing';
+import { comesBack, cooks, doingOf, duration, totalTime } from './timing';
 
 /** A recipe's schedule for one cook, and how to say it. The sums are in `schedule.ts`. */
 
@@ -44,19 +46,23 @@ export const underWay = (cook: Cooking | undefined): cook is Cooking =>
 
 /**
  * What's left of a long recipe and when. `ready`: for that time, or the first that works; none:
- * the cook's own, else as if you start now. `exact`: only for that time, or null. Null for a short recipe, or one without timing.
+ * the cook's own, else as if you start now. `begins`: starts you're choosing, before the cook has them. `exact`: only for that time, or null. Null for a short recipe, or one without timing.
  */
 export function planFor(
   recipe: Pick<Recipe, 'intro' | 'chapters'>,
   cook: Cooking | undefined,
   now: number,
-  { ready, exact = false }: { ready?: number; exact?: boolean } = {},
+  {
+    ready,
+    exact = false,
+    begins = cook?.begins,
+  }: { ready?: number; exact?: boolean; begins?: Begins } = {},
 ): Schedule | null {
   const { chapters } = recipe;
   if (!isLong(chapters)) return null;
   const wanted = ready ?? cook?.readyAt ?? now + totalTime(chapters)! * 1000;
   const of = {
-    ...{ ready: wanted, now, first: firstStep(recipe) },
+    ...{ ready: wanted, now, first: firstStep(recipe), begins },
     done: underWay(cook) ? progressOf(cook, now) : undefined,
   };
   // Already at it late in the evening: finishing up beats waiting for morning.
@@ -74,14 +80,15 @@ export const needsSchedule = (cook: Cooking | undefined, plan: Schedule | null, 
   );
 
 const QUARTER = 15 * 60_000;
-/** When to start: a plan's first moment, rounded down to a quarter of an hour. */
-export const startBy = ({ moments }: Schedule) =>
-  moments[0] && Math.floor(moments[0].at / QUARTER) * QUARTER;
+/** Starts are said to the quarter hour, the earlier one. */
+const toQuarter = (at: number) => Math.floor(at / QUARTER) * QUARTER;
+/** When to start: a plan's first moment. */
+export const startBy = ({ moments }: Schedule) => moments[0] && toQuarter(moments[0].at);
 
-/** When a night's rest that begins with a step is over: at the next work in the plan, or else when it's ready. */
+/** When a long rest that begins with a step is over (`isLoose`): at the next work in the plan, or else when it's ready. */
 export function nightOver({ moments, ready }: Schedule, step: number) {
   const next = moments[moments.findLastIndex((m) => m.step === step) + 1];
-  return Math.floor((next?.at ?? ready) / QUARTER) * QUARTER;
+  return toQuarter(next?.at ?? ready);
 }
 
 const FIVE = 5 * 60_000;
@@ -99,7 +106,53 @@ export type Stretch = {
   about?: boolean;
   /** A rest until the next day. */
   overnight?: boolean;
+  /** "Mix and knead for 20 min", "Rest about 19 h". */
+  words: string;
+  /** When to start it, or when the rest begins, on the quarter. */
+  start: number;
+  /** A rest that goes into another day: it stands between the two. */
+  between?: boolean;
+  /** It begins what's before a long rest, so its start can be changed. */
+  part?: Part;
 };
+
+const HOURS = 3600;
+/** A rest in words: "overnight", "3 h", "about 19 h", "3 days". */
+function restWords(seconds: number, overnight: boolean) {
+  if (overnight) return 'overnight';
+  if (seconds < 6 * HOURS) return duration(Math.max(300, Math.round(seconds / 300) * 300));
+  const unit = seconds < 48 * HOURS ? HOURS : 24 * HOURS;
+  const n = Math.round(seconds / unit);
+  return `${Math.abs(seconds - n * unit) < 60 ? '' : 'about '}${unit === HOURS ? `${n} h` : `${n} days`}`;
+}
+
+/** One step's work in a stretch: how many seconds of it, and whether it's done again and again. */
+type Doing = { step: number; does?: string; seconds: number; again?: boolean };
+/**
+ * What a stretch is called: the two things that take longest, in the video's order. What's done on and off for
+ * most of it is all it's called; without a verb it's its steps' numbers.
+ */
+function nameOf(doing: Doing[], steps: number[]) {
+  const verbs = new Map<string, Doing>();
+  for (const d of [...doing].sort((a, b) => a.step - b.step)) {
+    if (!d.does) continue;
+    const key = d.does.toLowerCase();
+    const had = verbs.get(key);
+    verbs.set(
+      key,
+      had ? { ...had, seconds: had.seconds + d.seconds, again: had.again || d.again } : d,
+    );
+  }
+  const longest = [...verbs.values()].sort((a, b) => b.seconds - a.seconds);
+  // Covering a bowl isn't worth a word.
+  const most = longest.filter((d, i) => !i || d.seconds >= 60).slice(0, 2);
+  if (!most.length) return stepNames(steps);
+  if (most[0].again) return `${most[0].does} on and off`;
+  return most
+    .sort((a, b) => a.step - b.step)
+    .map((d, i) => (i ? d.does!.toLowerCase() : d.does))
+    .join(' and ');
+}
 
 /**
  * A plan as you'd tell it: cook, rest, cook, until it's served, each to five minutes. Something done
@@ -111,7 +164,11 @@ export function stretchesOf(recipe: Pick<Recipe, 'intro' | 'chapters'>, plan: Sc
   const first = firstStep(recipe);
   if (!moments.length) return [];
   const roundOf = (m: Moment) => chapters[m.step].timing?.rounds[m.round];
-  const busy: (Stretch & { steps: number[] })[] = [];
+  type Busy = Pick<Stretch, 'from' | 'to' | 'again' | 'about'> & {
+    steps: number[];
+    doing: Doing[];
+  };
+  const busy: Busy[] = [];
   for (const step of new Set(moments.map((m) => m.step))) {
     const chapter = chapters[step];
     const { timing } = chapter;
@@ -121,18 +178,27 @@ export function stretchesOf(recipe: Pick<Recipe, 'intro' | 'chapters'>, plan: Sc
       return m.at + m.hands + (wait + (timing?.about ?? 0)) * 1000;
     };
     const of = { steps: [step - first + 1], about: Boolean(timing?.about) };
+    const doing = (seconds: number, again?: boolean): Doing[] => [
+      { step, does: doingOf(chapter), seconds, again },
+    ];
     if (timing && all.length > 1 && comesBack(timing)) {
       const [{ wait }] = timing.rounds;
       const verb = timing.verb.toLowerCase();
       const again = wait
         ? `${/^[aeiou]/.test(verb) ? 'an' : 'a'} ${verb} every ${duration(wait)}`
         : undefined;
-      busy.push({ from: all[0].at, to: over(all[all.length - 1]), again, ...of });
+      const [from, to] = [all[0].at, over(all[all.length - 1])];
+      busy.push({ from, to, again, doing: doing((to - from) / 1000, true), ...of });
       continue;
     }
     // Only a wait, with nothing to do for it: that's the rest itself.
     const waits = timing?.rounds.some((r) => r.wait) && !timing.handsOn && !cooks(chapter);
-    if (!waits) busy.push(...all.map((m) => ({ from: m.at, to: over(m), ...of })));
+    if (!waits)
+      busy.push(
+        ...all.map((m) => ({
+          ...{ from: m.at, to: over(m), doing: doing((over(m) - m.at) / 1000), ...of },
+        })),
+      );
   }
 
   const windows: typeof busy = [];
@@ -142,6 +208,7 @@ export function stretchesOf(recipe: Pick<Recipe, 'intro' | 'chapters'>, plan: Sc
     else {
       last.to = Math.max(last.to, b.to);
       last.steps = [...new Set([...last.steps, ...b.steps])].sort((x, y) => x - y);
+      last.doing = [...last.doing, ...b.doing];
       last.again ??= b.again;
       last.about ||= b.about;
     }
@@ -149,20 +216,34 @@ export function stretchesOf(recipe: Pick<Recipe, 'intro' | 'chapters'>, plan: Sc
   const found: Stretch[] = [];
   /** Where the last stretch ended. */
   let at = startBy(plan)!;
-  const restUntil = (to: number) => {
+  /** And where it really did. */
+  let was = moments[0].at;
+  const restUntil = (to: number, till: number) => {
     const night = (m: Moment) => roundOf(m)?.overnight && m.at < to && m.at + m.hands >= at - FIVE;
-    found.push({ from: at, to, overnight: moments.some(night) });
+    const overnight = moments.some(night);
+    found.push({
+      ...{ from: at, to, overnight, start: toQuarter(was), between: !sameDay(was, till) },
+      words: `Rest ${restWords((till - was) / 1000, overnight)}`,
+    });
   };
-  for (const [i, { from, to, ...of }] of windows.entries()) {
+  const parts = [...plan.parts];
+  for (const [i, { from, to, doing, ...of }] of windows.entries()) {
     // Between two there's always a rest; before the first only when the recipe begins with one.
     const begins = i || from - at >= REST ? toFive(from) : at;
-    if (begins > at) restUntil(begins);
+    if (begins > at) restUntil(begins, from);
     // A short wait before serving stays in the last one.
     const ends = i === windows.length - 1 && ready - to < REST ? ready : toFive(to);
     at = Math.max(begins + FIVE, ends);
-    found.push({ from: begins, to: at, ...of });
+    was = i === windows.length - 1 && ready - to < REST ? ready : to;
+    const long = duration(Math.max(300, Math.round((was - from) / FIVE) * 300));
+    // Its part begins here, or with a rest just before.
+    const part = parts[0] && parts[0].at <= from ? parts.shift() : undefined;
+    found.push({
+      ...{ from: begins, to: at, ...of, start: toQuarter(from), ...(part && { part }) },
+      words: `${nameOf(doing, of.steps)} for ${of.about ? 'about ' : ''}${long}`,
+    });
   }
-  if (ready - at >= REST) restUntil(ready);
+  if (ready - at >= REST) restUntil(ready, ready);
   return found;
 }
 

@@ -36,7 +36,8 @@ it('tells a plan as cooking, rest and cooking', () => {
     ),
   ).toEqual([
     { seconds: 10 * MIN, steps: [1] },
-    { seconds: 12 * HOUR },
+    // Twelve hours can be ten: that keeps it out of the night.
+    { seconds: 10 * HOUR + 25 * MIN },
     { seconds: 85 * MIN, steps: [3] },
   ]);
 });
@@ -84,6 +85,40 @@ it('goes from the start of every long recipe to its end without a gap', () => {
   }
 });
 
+it('says what you do and for how long, as salt read a real dough', () => {
+  const does = (s: Chapter, what: string) => ({ ...s, timing: { ...s.timing!, does: what } });
+  const chapters = [
+    step('Mix', 4 * MIN),
+    step('Knead', 6 * MIN, [5 * MIN]),
+    does(step('Rest', 30, [30 * MIN]), 'Cover'),
+    step('Stretch', 4 * MIN),
+    step('Fold', 4 * MIN),
+    does(step('Rest', 30, [20 * HOUR]), 'Cover'),
+    does(step('Rest', 2 * MIN, [3 * HOUR]), 'Shape'),
+  ].map((s, i) => ({ ...s, timing: { ...s.timing!, needs: i ? [i - 1] : [] } }));
+  const recipe = { intro: false, chapters };
+  const [now, ready] = [21, 26].map((d) => new Date(2026, 11, d, 19).getTime());
+  const told = stretchesOf(recipe, planFor(recipe, undefined, now, { ready })!);
+  expect(told.map((s) => s.words)).toEqual([
+    ...['Mix and knead for 15 min', 'Rest 30 min', 'Stretch and fold for 10 min'],
+    ...['Rest about 20 h', 'Shape for 5 min', 'Rest 3 h'],
+  ]);
+  expect(told.map((s) => Boolean(s.between))).toEqual([false, false, false, true, false, false]);
+  expect(told.map((s) => Boolean(s.part))).toEqual([true, false, false, false, false, false]);
+  expect(told[0].start).toBe(new Date(2026, 11, 25, 19, 30).getTime());
+});
+
+it('says it’s done on and off, and step numbers only without a verb', () => {
+  const words = (...steps: Chapter[]) => {
+    const recipe = { intro: false, chapters: steps };
+    const [now, ready] = [21, 26].map((d) => new Date(2026, 11, d, 19).getTime());
+    return stretchesOf(recipe, planFor(recipe, undefined, now, { ready })!)[0].words;
+  };
+  const fold = step('Fold', 5 * MIN, [45 * MIN, 45 * MIN, 45 * MIN, HOUR]);
+  expect(words(fold)).toBe('Fold on and off for 2 h 35 min');
+  expect(words(step('Rest', 5 * MIN, [3 * HOUR]))).toBe('Step 1 for 5 min');
+});
+
 it('names steps the short way', () => {
   expect([[8], [5, 6], [1, 2, 3, 4, 5], [1, 2, 3, 5], [1, 2, 4]].map(stepNames)).toEqual([
     ...['Step 8', 'Steps 5 and 6', 'Steps 1 to 5', 'Steps 1 to 3 and 5', 'Steps 1, 2 and 4'],
@@ -93,7 +128,7 @@ it('names steps the short way', () => {
 it('says to start on the quarter before', () => {
   const at = new Date(2026, 11, 23, 12, 5).getTime();
   const moments = [{ step: 1, round: 0, at, hands: 0 }];
-  expect(startBy({ ready: at, moments })).toBe(new Date(2026, 11, 23, 12, 0).getTime());
+  expect(startBy({ ready: at, moments, parts: [] })).toBe(new Date(2026, 11, 23, 12, 0).getTime());
 });
 
 describe('a night in the middle', () => {
@@ -119,8 +154,13 @@ describe('a night in the middle', () => {
     const plan = at(day(26, 19));
     expect(plan.moments.map((m) => m.step)).toEqual([0, 1, 2, 3, 4, 5, 6]);
     expect(stretchesOf(recipe, plan)).toMatchObject([
-      { from: day(25, 21, 45), to: day(25, 22), steps: [1, 2, 3] },
-      { overnight: true },
+      {
+        from: day(25, 19, 30),
+        to: day(25, 19, 45),
+        steps: [1, 2, 3],
+        words: 'Score and simmer for 15 min',
+      },
+      { overnight: true, between: true, words: 'Rest overnight' },
       // The chopping goes by while it roasts.
       { from: day(26, 17, 30), to: day(26, 19), steps: [4, 5, 6, 7], about: true },
     ]);
@@ -128,7 +168,7 @@ describe('a night in the middle', () => {
   });
 
   it('is the evening before for a breakfast too', () =>
-    expect(startBy(at(day(26, 9)))).toBe(day(25, 21, 45)));
+    expect(startBy(at(day(26, 9)))).toBe(day(25, 19, 30)));
 
   it('needs an evening: on the day itself it’s for tomorrow', () => {
     const now = day(26, 10);

@@ -38,7 +38,7 @@ import {
   timeLeft,
 } from '@/lib/timers';
 import { shapeOf } from '@/lib/recipe-layer';
-import { comesBack, duration } from '@/lib/timing';
+import { comesBack, duration, isLoose } from '@/lib/timing';
 import { useClip } from '@/lib/use-clip';
 import {
   Button,
@@ -251,6 +251,8 @@ export function Steps({
   const moreLabel =
     round + 1 < rounds.length ? `${timing?.verb} ${round + 2} of ${rounds.length}` : nextLabel;
   const { wait = 0, overnight } = rounds[round] ?? {};
+  // A long rest ends when the schedule goes on, not to the minute the recipe says.
+  const loose = rounds[round] && isLoose(chapters[at], rounds[round]);
   const start = () => {
     onWork();
     setEnlarged(false);
@@ -258,7 +260,7 @@ export function Steps({
     const of = { step: at, round, label: timing!.label };
     startTimer(recipe.id, {
       ...of,
-      ms: overnight && plan ? nightOver(plan, at) - Date.now() : wait * 1000,
+      ms: loose && plan ? nightOver(plan, at) - Date.now() : wait * 1000,
       notice: {
         title: doneLine(of, chapters, first),
         body: `${recipe.title}, ${steps[step].name.toLowerCase()}`,

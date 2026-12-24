@@ -168,7 +168,11 @@ async function fillTimers(recipeId: string) {
     .maybeSingle();
   if (error) throw error;
   const chapters = [...(r?.chapters ?? [])].sort((a, b) => a.position - b.position);
-  if (!r || chapters.some((c) => c.timing) || !chapters.some((c) => givesTime(c.text))) return;
+  // With timers already, they stay as they are: only what you do in each step may be missing.
+  const none = !chapters.some((c) => c.timing);
+  const needed = (c: (typeof chapters)[number]) =>
+    none ? givesTime(c.text) : c.timing && !c.timing.does;
+  if (!r || !chapters.some(needed)) return;
   const read = await readTimings(
     {
       title: r.title,
@@ -178,13 +182,16 @@ async function fillTimers(recipeId: string) {
     askAI,
   );
   for (const [i, c] of chapters.entries()) {
-    if (!read.timing[i]) continue;
-    // Not over a change made meanwhile.
-    const { error: failed } = await admin
+    const found = read.timing[i];
+    if (!found || (!none && !(needed(c) && found.does))) continue;
+    const update = admin
       .from('chapters')
-      .update({ timing: read.timing[i] })
-      .match({ recipe_id: recipeId, position: c.position, text: c.text })
-      .is('timing', null);
+      .update({ timing: none ? found : { ...c.timing, does: found.does } })
+      .match({ recipe_id: recipeId, position: c.position, text: c.text });
+    // Not over a change made meanwhile.
+    const { error: failed } = await (none
+      ? update.is('timing', null)
+      : update.eq('timing->>verb', c.timing.verb));
     if (failed) throw failed;
   }
   console.log('timers', recipeId, read.timing.filter(Boolean).length, read.wrong.join(', '));
@@ -353,7 +360,6 @@ Deno.serve(async (req) => {
         .select('id')
         .is('timers_read_at', null)
         .not('mux_asset_id', 'is', null)
-        .gt('posted_at', new Date(Date.now() - 86_400_000).toISOString())
         .limit(5);
       for (const r of untimed ?? []) await fillTimers(r.id).catch(said('timers', r.id));
       const { data: uncovered } = await admin
