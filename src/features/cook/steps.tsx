@@ -487,7 +487,7 @@ export function Steps({
                   </View>
                   <Text variant="heading">{chapter.text}</Text>
                   {chapter.ingredients.length ? (
-                    <View className="mt-4.5">
+                    <Section>
                       {/* A line's own room is above its words too: 7 from here to them. */}
                       <Text
                         variant="label"
@@ -502,9 +502,9 @@ export function Steps({
                           <IngredientLine name={ing.name} amount={amount(ing, factor)} />
                         </View>
                       ))}
-                    </View>
+                    </Section>
                   ) : null}
-                  <View className={chapter.ingredients.length ? 'mt-3.5' : 'mt-4.5'}>
+                  <Section afterRow={chapter.ingredients.length > 0}>
                     <Talk
                       comments={comments.filter((c) => c.step === i + 1)}
                       creatorId={recipe.creator.id}
@@ -520,7 +520,7 @@ export function Steps({
                         router.push(`/subscribe/${recipe.creator.id}?recipe=${recipe.id}`),
                       )}
                     />
-                  </View>
+                  </Section>
                   {/* Under the step you're on, whose words don't move when a timer starts or ends. */}
                   {i === step && waiting ? (
                     <>
@@ -539,6 +539,7 @@ export function Steps({
                         />
                       ) : null}
                       <Meanwhile
+                        afterRow={waitFor?.next !== undefined && waitFor.next !== at}
                         steps={meanwhile(chapters, cooking, at, first).map((n) => ({
                           name: steps[n - first].name,
                           text: chapters[n].text,
@@ -877,6 +878,8 @@ function WaitPanel({
   const { fill, ink } = useTimerColors(ms, '--color-surface');
   const paused = timer.paused !== undefined;
   const long = ms >= 3_600_000 && !paused;
+  const Glyph = paused ? Play : Pause;
+  const [pressed, setPressed] = useState(false);
   // As large as it can be with the small video and Pause in the corners beneath it.
   const ring = size * 0.76;
   return (
@@ -903,24 +906,44 @@ function WaitPanel({
               : (then ?? `Ready at ${clock(timer.endsAt)}`)}
         </Text>
       </View>
-      <View className="absolute right-4 bottom-4">
-        <IconButton
-          icon={paused ? Play : Pause}
-          label={paused ? 'Resume' : 'Pause'}
-          variant="secondary"
-          bar
-          onPress={() => (paused ? resumeTimer : pauseTimer)(recipeId, timer.id)}
-        />
-      </View>
+      {/* Only the icon, in the card's own ink: its bars end 16 in, level with the small video. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={paused ? 'Resume' : 'Pause'}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
+        onPress={() => {
+          haptic('tap');
+          (paused ? resumeTimer : pauseTimer)(recipeId, timer.id);
+        }}
+        className="absolute right-0.75 bottom-1.25 h-11 w-11 items-center justify-center"
+        style={{ opacity: pressed ? 0.6 : 1 }}>
+        <Glyph size={28} strokeWidth={1.5} color={ink} fill={ink} />
+      </Pressable>
     </View>
   );
 }
 
+/** A part of a step under its words, with a line over it. A row above it (`afterRow`) has room of its own. */
+const Section = ({ afterRow = false, children }: { afterRow?: boolean; children: ReactNode }) => (
+  <View className={afterRow ? 'mt-3' : 'mt-5'}>
+    <Divider />
+    <View className="pt-4">{children}</View>
+  </View>
+);
+
 /** Steps to get on with while this one waits: offered, never jumped to. */
-function Meanwhile({ steps }: { steps: { name: string; text: string; go: () => void }[] }) {
+function Meanwhile({
+  steps,
+  afterRow,
+}: {
+  steps: { name: string; text: string; go: () => void }[];
+  /** "Next" is above it. */
+  afterRow: boolean;
+}) {
   if (!steps.length) return null;
   return (
-    <View className="mt-6">
+    <Section afterRow={afterRow}>
       <Text variant="label" tone="muted" className="pb-1">
         While you wait
       </Text>
@@ -942,7 +965,7 @@ function Meanwhile({ steps }: { steps: { name: string; text: string; go: () => v
           </Pressable>
         </View>
       ))}
-    </View>
+    </Section>
   );
 }
 
@@ -963,7 +986,7 @@ function Next({
 }) {
   const now = useNow(false);
   return (
-    <View className="mt-6">
+    <Section>
       <Text variant="label" tone="muted" className="pb-1.5 tabular-nums">
         {at === undefined ? 'Next' : `Next, ${nextWhen(at, now)}`}
       </Text>
@@ -980,6 +1003,6 @@ function Next({
           <Text numberOfLines={2}>{text}</Text>
         </StepRow>
       </Pressable>
-    </View>
+    </Section>
   );
 }
