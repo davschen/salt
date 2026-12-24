@@ -31,7 +31,7 @@ h1{font:400 44px/42px 'Instrument Serif',serif;letter-spacing:-1.3px;text-transf
 .field:focus-within{outline:2px solid var(--ac);outline-offset:3px;border-radius:12px}
 /* The answer is the title. */
 .answer{padding:6px 20px 0;margin-left:-2px;font:400 44px/44px 'Instrument Serif',serif;letter-spacing:-1.3px;text-transform:uppercase}
-.answer .field{display:flex;align-items:center;gap:7px}.answer svg{color:var(--mu);margin-top:3px;transition:transform .2s}.answer .up svg{transform:rotate(180deg)}
+.answer .field{display:flex;align-items:center;gap:7px}.answer svg{color:var(--tx);position:relative;top:-2px;transition:transform .2s}.answer .up svg{transform:rotate(180deg)}
 /* What the phone shows when you tap one: drawn only for pictures (?show=day, time or start). Its own glass, our action colour. */
 .panel{position:absolute;z-index:3;border-radius:28px;background:#37312C;border:1px solid rgba(255,255,255,.09);box-shadow:0 16px 48px rgba(0,0,0,.55);font-variant-numeric:tabular-nums}
 .month{width:330px;padding:16px 14px 14px}
@@ -180,7 +180,7 @@ function draw() {
 }
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const down = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+const down = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 /** What you see, and the phone's own picker over it. */
 const field = (kind, words, more = '') => `<label class="field"><span>${words}</span>${more}<input type="${kind}" aria-label="${kind === 'date' ? 'Day' : 'Time'}"></label>`;
 const opens = (input) => { input.onclick = () => { try { input.showPicker(); } catch { /* the phone opens it by itself */ } }; };
