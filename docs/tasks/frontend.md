@@ -19,20 +19,6 @@ commit, then take the line out.
   seen on an iPhone. From now on the simulator runs beside it, never before it: for what's hard to tell from the owner's words. A run that has waited 10 minutes for a Mac: go on without it. Something breaks on their phone: put the
   last good version back first, then fix.
 
-- **The schedule's pickers have to be the iPhone's, all of it, not only what's inside** (owner, 2026-12-24: "I don't like how all the pickers show up in the schedule page now. Why don't they feel native? Feels like you built them custom").
-  They're right: the calendar and the wheels are the phone's, but the box is ours (flat brown, our border and shadow), it's just there instead of growing out of what you tapped, and the time is three wheels with a highlight each, where
-  the phone's own has one band across.
-  - Use the system's compact picker, which brings its own glass popover, its animation, its place and its closing: `@react-native-community/datetimepicker` (9.2.1, in Expo Go), `display="compact"`, one for the day and one for the time,
-    laid over the title's two lines, unseen (opacity just above 0, so that it still takes the tap; scaled to cover the line). It has what `@expo/ui`'s lacks: `minuteInterval={15}`, with `minimumDate` and `maximumDate`, from which it rolls
-    back by itself. `themeVariant="dark"`, `accentColor` our action colour. Edit start time the same, over the button.
-  - Then `when-pickers.ios.tsx`'s wheels and the floating box go. The chevrons stay down: the system doesn't say when it's open.
-  - If the tap or the popover's place isn't right like that: `Popover` from `@expo/ui/swift-ui` around the title, with the same picker (`display="spinner"`, `"inline"` for the day) inside.
-  - Look at it on the simulator once it is out, next to Apple's own (Calendar, New event), and put the pictures of both in `ci/float`.
-- **"When should it be ready?" is too close to the day and time under it** (owner, on their iPhone). iOS sets our capitals high in their line, so what the prototype shows as 17 from the words to the capitals was 5 there (`ci/float`, `s1-title.png`). Make it
-  16 on the phone, measured on the simulator, and keep the distance between the two lines.
-- **Every page scrolls, also when it all fits** (owner, 2026-12-24, about the schedule: "that page should scroll always. I don't like static feeling pages that don't scroll"). `alwaysBounceVertical` on the schedule, and on every other page
-  with a `ScrollView` or a list; look through them all for ones that switch it off. Not what is a stage rather than a page: the feed, the full-screen video, a step's video and buttons (its words do). Put it in `docs/design-system.md`
-  as a rule.
 
 ## Now: the Continue bar opens into cook mode
 
@@ -59,8 +45,7 @@ header is not what was chosen).
 2. **Repeats: each time has its own section, indented** under the stretch it's part of (`repeats.html`): the stretch's bar runs down the whole group, and inside it, 30 further in, each time has a thinner bar, its name ("First fold"), its
    start, and the rest after it. One step done four times: its picture once, under the stretch's name. A step for each time: under that time. The dot and the ring are on the inner bar while you're in it. On the schedule page the same,
    without the steps.
-3. **The overview grows out of its button and goes back into it** (owner: "page -> shrink to button then button -> expand to page"). Going to a step from it: the page shrinks into the Overview button at the top right, the step already there
-   behind it. Overview: the button grows into the page, from its own place and corners. "Back to step 5" and dragging the page down shrink it again; a drag can be turned back halfway. `flight.ts` does this for recipes. Reduce Motion: a fade.
+3. *(Done 2026-12-24: the overview grows out of its button and goes back into it, `cook/from-button.tsx`.)*
 4. **The top of a step:** the name of the stretch you're in, "Mix and knead", in the middle, in place of "Cook mode"; nothing for a recipe with only one. No on time or late: when you're late, the times move.
 5. **The timer in the schedule's words:** the button says "Rest until 8:15 PM"; in the ring, under the time that's left, "Stretch and fold at 8:15 PM"; under it that next step, with its picture. The Continue bar and the notification say
    the same. Finish early stays; before a night or a long rest it asks once ("It needs until tomorrow, 3:45 PM").
