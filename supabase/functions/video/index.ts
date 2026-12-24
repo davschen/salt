@@ -17,9 +17,11 @@ import Mux from 'npm:@mux/mux-node@15';
 
 import { admin } from '../_shared/admin.ts';
 import { askAI } from '../_shared/ai.ts';
+import { coverQuestion, MOST, readCover, spread } from '../_shared/cover.ts';
 import { emailSubscribers } from '../_shared/email-recipe.ts';
 import { tooMuch } from '../_shared/limits.ts';
 import { tooLong } from '../_shared/longest.ts';
+import { cutTiles } from '../_shared/tiles.ts';
 import { givesTime, readTimings } from '../_shared/timing.ts';
 import { stillsAt, streamParams } from '../_shared/preview.ts';
 
@@ -41,6 +43,7 @@ type Row = {
   id: string;
   duration: number;
   mux_playback_id: string | null;
+  cover_at: number | null;
   mux_asset_id: string | null;
   video_ready_at: string | null;
 };
@@ -94,11 +97,53 @@ async function ready(recipeId: string, assetId: string): Promise<boolean> {
   }
   const { data: email, error } = await admin.rpc('video_is_ready', { recipe: recipeId });
   if (error) throw error;
+  EdgeRuntime.waitUntil(fillCover(recipeId).catch(said('cover', recipeId)));
   if (email) EdgeRuntime.waitUntil(emailSubscribers(recipeId).catch(said('email', recipeId)));
   return true;
 }
 const said = (what: string, id: string) => (e: unknown) =>
   console.error(what, id, (e as Error).message);
+/** The small pictures of a whole video that Mux keeps in one image, and where that is. */
+async function storyboard(pid: string) {
+  const token = await mux.jwt.signPlaybackId(pid, { type: 'storyboard', expiration: '6h' });
+  const at = `https://image.mux.com/${pid}/storyboard`;
+  const found = await fetch(`${at}.json?token=${token}`);
+  if (!found.ok) throw new Error(`storyboard ${found.status}`);
+  const { tile_width, tile_height, tiles } = (await found.json()) as Board;
+  return { url: `${at}.jpg?token=${token}`, tile_width, tile_height, tiles };
+}
+type Board = {
+  tile_width: number;
+  tile_height: number;
+  tiles: { start: number; x: number; y: number }[];
+};
+
+/** A recipe whose phone didn't pick its cover gets one from the storyboard, once. */
+async function fillCover(recipeId: string) {
+  const { data: r, error } = await admin
+    .from('recipes')
+    .update({ cover_tried_at: new Date().toISOString() })
+    .eq('id', recipeId)
+    .is('cover_tried_at', null)
+    .is('cover_at', null)
+    .not('video_ready_at', 'is', null)
+    .select('mux_playback_id')
+    .maybeSingle();
+  if (error) throw error;
+  if (!r?.mux_playback_id) return;
+  const board = await storyboard(r.mux_playback_id);
+  const tiles = spread(board.tiles, MOST);
+  const image = await fetch(board.url);
+  if (!image.ok) throw new Error(`storyboard image ${image.status}`);
+  const pictures = cutTiles(new Uint8Array(await image.arrayBuffer()), { ...board, tiles });
+  const [best] = readCover(await askAI(coverQuestion(pictures)), pictures.length);
+  if (best === undefined) return console.warn('cover', recipeId, 'none picked');
+  const cover_at = tiles[best].start;
+  const { error: failed } = await admin.from('recipes').update({ cover_at }).eq('id', recipeId);
+  if (failed) throw failed;
+  console.log('cover', recipeId, pictures.length, 'pictures, at', cover_at);
+}
+
 /**
  * A recipe that was posted before its timers could be read gets them now, once. One with any timing
  * is left alone: what's missing there, its creator took off.
@@ -276,6 +321,15 @@ Deno.serve(async (req) => {
         .gt('posted_at', new Date(Date.now() - 86_400_000).toISOString())
         .limit(5);
       for (const r of untimed ?? []) await fillTimers(r.id).catch(said('timers', r.id));
+      const { data: uncovered } = await admin
+        .from('recipes')
+        .select('id')
+        .is('cover_at', null)
+        .is('cover_tried_at', null)
+        .not('video_ready_at', 'is', null)
+        .not('mux_asset_id', 'is', null)
+        .limit(3);
+      for (const r of uncovered ?? []) await fillCover(r.id).catch(said('cover', r.id));
       return json({ ok: true });
     }
 
@@ -286,7 +340,7 @@ Deno.serve(async (req) => {
         // As the caller: what's hidden from them has no preview either.
         asCaller
           .from('recipes')
-          .select('id,duration,mux_playback_id,mux_asset_id,video_ready_at')
+          .select('id,duration,cover_at,mux_playback_id,mux_asset_id,video_ready_at')
           .in('id', ids),
         asCaller.rpc('watchable', { ids }),
       ]);
@@ -297,7 +351,10 @@ Deno.serve(async (req) => {
         if (!pid) continue;
         // Your own, just posted: links that don't work yet would only show a gray box.
         if (!r.video_ready_at && !(r.mux_asset_id && (await ready(r.id, r.mux_asset_id)))) continue;
-        const poster = await mux.jwt.signPlaybackId(pid, { type: 'thumbnail', expiration: '1d' });
+        const poster = await mux.jwt.signPlaybackId(pid, {
+          ...{ type: 'thumbnail', expiration: '1d' },
+          ...(r.cover_at !== null && { params: { time: String(r.cover_at) } }),
+        });
         const token = await mux.jwt.signPlaybackId(pid, {
           type: 'video',
           expiration: '6h',
@@ -349,12 +406,7 @@ Deno.serve(async (req) => {
       const pid = r?.mux_playback_id;
       // It shows the whole video: nothing for a locked one.
       if (!pid || !((full ?? []) as string[]).includes(id)) return json(null);
-      const token = await mux.jwt.signPlaybackId(pid, { type: 'storyboard', expiration: '6h' });
-      const at = `https://image.mux.com/${pid}/storyboard`;
-      const found = await fetch(`${at}.json?token=${token}`);
-      if (!found.ok) throw new Error(`storyboard ${found.status}`);
-      const { tile_width, tile_height, tiles } = await found.json();
-      return json({ url: `${at}.jpg?token=${token}`, tile_width, tile_height, tiles });
+      return json(await storyboard(pid));
     }
 
     return json({ error: 'Unknown action' }, 400);

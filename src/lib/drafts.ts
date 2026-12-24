@@ -40,6 +40,8 @@ export type SavedDraft = {
   /** What Salt heard and saw in the video. */
   heard?: Cue[];
   looked?: Seen[];
+  /** The moment of the video it's shown by. */
+  coverAt?: number;
   title: string;
   description: string;
   serves: number;

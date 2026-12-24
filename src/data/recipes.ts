@@ -225,7 +225,13 @@ export type Storyboard = {
 export type NewRecipe = Pick<
   Recipe,
   'title' | 'description' | 'access' | 'serves' | 'intro' | 'chapters' | 'media'
->;
+> & {
+  /** The moment of the video it's shown by, if one was picked. */
+  coverAt?: number;
+};
+
+/** Sample only: the last picture, as good as any. */
+export const pickCover = async (pictures: string[]) => [pictures.length - 1];
 
 /** Sample only: pretends to upload over a few seconds, reporting progress from 0 to 1. */
 export function uploadVideo(

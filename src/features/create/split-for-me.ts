@@ -13,6 +13,7 @@ import {
 import type { First } from '@/lib/drafts';
 import { newStep, placed, type Step, type StepLine } from '@/lib/steps';
 
+import { chooseCover } from './cover';
 import { meant, useDraft, type Clip } from './draft-store';
 import { exactCuts } from './exact-cuts';
 import { readFrames, type SmallFrame } from './read-frames';
@@ -251,6 +252,8 @@ export async function splitForMe() {
       });
     void underWay('steps ready');
     useDraft.setState({ auto: 'done' });
+    if (clip.uri && useDraft.getState().coverAt === undefined)
+      void chooseCover(clip.uri, frames, cuts);
     if (clip.uri) void exactCuts(clip.uri, frames, cues, cuts);
   } catch (e) {
     logEvent('error', 'split', errorText(e), { framesMs, voiceMs, first, ms: since() });

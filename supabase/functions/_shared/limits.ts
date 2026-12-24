@@ -1,7 +1,7 @@
 // How often an account may use what costs salt money, a day (docs/limits.md).
 import { admin } from './admin.ts';
 
-type What = 'upload' | 'split' | 'hear' | 'look' | 'recipe' | 'rework' | 'timing';
+type What = 'upload' | 'split' | 'hear' | 'look' | 'recipe' | 'rework' | 'timing' | 'cover';
 
 /** The answer for someone who has had their day's worth, else null. A failed count lets them on. */
 export async function tooMuch(person: string, what: What): Promise<Response | null> {

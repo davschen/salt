@@ -20,6 +20,7 @@ export {
   lookAt,
   placeIngredients,
   readTiming,
+  pickCover,
   uploadVideo,
   useRecipe,
   useStills,

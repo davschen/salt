@@ -206,11 +206,11 @@ function Overview({ edit }: { edit?: string }) {
   const parts = list.filter((c) => c.name !== 'Intro');
   const pictureAt = usePictures(list.map((c) => c.start));
   useTimings(list, !working && asked && Boolean(clip));
-  // The middle frame (as the server's cover) stands in for the video while it uploads.
+  // Salt's cover, or until that's picked the middle frame, stands in for the video while it uploads.
   const { seen } = draft;
   useEffect(() => {
     const middle = seen[Math.floor(seen.length / 2)];
-    if (middle && !working)
+    if (middle && !working && useDraft.getState().coverAt === undefined)
       useDraft.setState({ preview: { uri: `data:image/jpeg;base64,${middle.jpeg}` } });
   }, [seen, working]);
 
@@ -322,6 +322,7 @@ function Overview({ edit }: { edit?: string }) {
     return {
       ...{ title: draft.title, description: draft.description },
       ...{ access: draft.access, serves: draft.serves, intro: draft.intro, media: clip },
+      coverAt: draft.coverAt,
       chapters: list.map((c) => {
         const step = steps.find((s) => s.id === c.key)!;
         const intro = c.name === 'Intro';

@@ -230,5 +230,6 @@ export const placeIngredients = (placing: Placing) => source.placeIngredients(pl
 export const lookAt = (frames: { time: number; jpeg: string }[]) => source.lookAt(frames);
 export const hearSound = (sound: Uint8Array<ArrayBuffer>) => source.hearSound(sound);
 /** Each step's timing, from its words, your recipe, what's said and seen; nulls when nobody says. */
+export const pickCover = (pictures: string[]) => source.pickCover(pictures);
 export const readTiming = (title: string, texts: string[], notes: TimingNotes) =>
   source.readTiming(title, texts, notes);

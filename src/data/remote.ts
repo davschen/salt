@@ -407,6 +407,15 @@ async function stream<Line>(
 export const readRecipe = (text: string, onLine: (line: RecipeLine) => void, signal: AbortSignal) =>
   stream('read-recipe', { text }, onLine, signal);
 
+/** Which of these pictures show the dish off best, by place, the best first. */
+export async function pickCover(pictures: string[]): Promise<number[]> {
+  const { data, error } = await db().functions.invoke<{ best: number[] }>('cover', {
+    ...{ body: { pictures }, timeout: 40_000 },
+  });
+  if (error) throw error;
+  return data!.best;
+}
+
 /** What a part of the video shows: the words on screen, and what the hands do. */
 export async function lookAt(frames: { time: number; jpeg: string }[]): Promise<Seen[]> {
   const { data, error } = await db().functions.invoke<{ seen: Seen[] }>('look', {
@@ -589,6 +598,7 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
         serves: input.serves,
         intro: input.intro,
         duration: input.media.duration,
+        cover_at: input.coverAt ?? null,
       })
       .select('id')
       .single(),

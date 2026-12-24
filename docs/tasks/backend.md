@@ -13,27 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **A range rings at its start.** The milk bread's new timers came out halfway: "1-2 hours" is 1 h 30, "30-45 minutes" 38 min, "25-30 minutes" 28 min. The prompt says `wait` is the lower number, so
-  that you look in time; the model doesn't always listen. Make it so in `round()` (with a `min` and a `max`, `wait` is the `min`), and put this recipe's right.
-
-## Next: the best-looking shot is the thumbnail
-
-The owner, 2026-12-24: "add an instruction to whichever agent is in charge of video thumbnails to pick the most aesthetic shot in the video". Nobody is in charge today: `play` asks Mux for
-`thumbnail.jpg` without a time, which is whatever happens to be in the middle.
-
-- **Pick it while the recipe is being made,** from pictures the phone has already sent or made; it never holds up the steps or posting. One question of its own, after the split: don't add
-  it to `look` or the splitter's rules, which are scored.
-- **What it's told** (the owner's wording, 2026-12-24): *Pick the one picture that would make someone hungry enough to tap. Best is the finished dish, close up, sharp and well lit, filling the
-  frame. If the video never shows it finished, pick the best-looking shot of the food being cooked. Not raw ingredients, a face or someone talking, hands in the way, words on screen, blur, or an empty
-  pan. The food has to be in the middle, because it gets cropped (4:5 and a square).* No examples of what looks good (steam, a cheese pull): the owner took them out.
-- Few pictures, small ones: say 20 to 30 that differ, leaving out those with words on screen (`looked` knows) and those right at a cut; then the best three bigger, if the small ones aren't
-  enough to tell. Say what one costs in `docs/limits.md`.
-- **Keep the moment** with the recipe (`cover_at`, seconds) and sign it into the poster's link, as the steps' stills do. No answer: the middle, as now. Everywhere a poster shows gets it: Home, Profile,
-  tiles, the calendar, notifications and emails. On a paid recipe too: it's one still.
-- The owner's own recipes get theirs as well, once.
-- Only what salt picks, for now. Choosing your own is a screen nobody has designed: that's for later, with the owner.
-
-**Done when** the owner looks at their Profile and every tile makes them hungry. Look at the picks yourself first, on a handful of videos, once.
+Nothing now.
 
 ## 4. Learn from the owner's edits
 
