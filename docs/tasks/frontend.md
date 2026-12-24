@@ -14,12 +14,6 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Cook mode: a line and a little more room between the parts of a step** (owner, 2026-12-24, drawn on his screen: "I want lines and slightly more gaps here"). Picture: `prototypes/cook-schedule/lines.html`. In `cook/steps.tsx` and `cook/talk.tsx`: a `Divider` (its usual
-  `strong`, so it reads as more than the `subtle` ones between ingredients) over Ingredients, over Comments, over Next and over "While you wait". As wide as the words and the video, not the screen. 20 between what's above and the line, 16 from the line to the words under
-  it: seen, so 12 after an ingredient, whose row has its own room, instead of today's 14 to 24. No line above the step's own words, and none after the last part. The same with a video on top and with a timer; the line comes and goes with its part. Nothing else changes.
-- **The timer's Pause: filled, and nothing behind it** (owner, 2026-12-24: "I'd like that pause icon to be filled, not outlined, and no dark background"). Same picture. In `WaitPanel` (`cook/steps.tsx`): only the icon, `filled`, 28, in the card's own ink (`useTimerColors`,
-  so it stays readable as the card turns orange), 44 to tap. Its bars end 16 from the card's right and on the small video's bottom edge. Play, when it's paused, the same. It dims a little while pressed, as it has no fill of its own to change. The design system's 10b says
-  "an icon-only Pause (44)": add "filled, no background".
 - **When a timer is done, its view says so, and nothing else does** (owner, 2026-12-24: the red banner "looks bad"; of the options "I like A", the timer that stays; "when the timer's done, you should go to the timer view even if I'm watching the video, with no option to
   see the video again unless I mark finished and go back a step"; and of the colours the deep olive, "but make the ring slightly less white"). Picture: `prototypes/cook-schedule/timer-done.html`. After the two above.
   - **The view** (`WaitPanel`): the card in a new token `timer-done` (#474B22), words in `on-timer-light`: the wait's verb in `label` ("Simmer"), "Done" in `display`, and since when in `caption` ("12 sec ago", "3 min ago", "2 h ago"). The ring is full, 8 thick, the
