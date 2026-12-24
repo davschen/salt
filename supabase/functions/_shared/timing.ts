@@ -25,7 +25,7 @@ Answer with JSON only: {"steps": [...]}, one entry for each chapter with a time 
 {
   "position": the chapter's "position", as given,
   "label": the thing that waits, one or two words, capitalised, for a timer ("Pasta", "Dough"),
-  "verb": what you do each time, one word, capitalised ("Fold", "Boil", "Rest"),
+  "verb": what goes on while the timer runs, one word, capitalised, that reads well before a time ("Rise 30 min", "Bake 25 min"),
   "handsOn": seconds of work each time, a sensible guess (mixing 600, a fold 300, putting something in the oven 60),
   "rounds": one entry per time the step is done, each {"wait": seconds to wait after it, "min": seconds, "max": seconds},
   "needs": positions of earlier chapters that must finish before this one can start
@@ -37,6 +37,7 @@ Rules:
 - A range ("10 to 12 minutes") is wait and min the lower number, max the higher. Without a range leave min and max out.
 - A step that is work without a wait has "rounds": [].
 - Turning, stirring or frying while standing at the stove for under 2 minutes is work, not a wait.
+- "verb" for a step done once is what the food does until the timer rings, not what you did before it: "cover and let rise" is Rise, "ball it 3 hours before baking" is Rest, "brush with egg and bake" is Bake. Use one of these where it fits: Rise, Rest, Chill, Freeze, Soak, Marinate, Dry, Cool, Bake, Roast, Fry, Simmer, Boil, Steam. For a step done several times it's what you do again when it rings: Fold, Flip, Baste, Stir. For work without a wait it's the work: Chop, Whisk.
 - "needs" lists only what this step really uses or follows. Something made separately (a sauce, a chopped topping) needs nothing.`;
 
 const isNumber = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);

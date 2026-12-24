@@ -13,13 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **A timer's word is what goes on while it runs** (`PROMPT` in `_shared/timing.ts`). The owner, on "Rise, then wait 30 min": "Rise then wait makes no sense." Our question asks for "what you do each time" and gives "Rest" as an
-  example, so one word stands for two things. The buttons will say "Rise 30 min" and "Fold every 45 min, 4 times" (frontend has that). So for `verb`:
-  - A step done **once**: what the food does until the timer rings (Rise, Rest, Chill, Soak, Marinate, Dry, Cool, Bake, Roast, Simmer, Boil). "Ball it 3 hours before baking" is Rest, not Ball; "cover and let rise" is Rise,
-    not Cover; "brush with egg and bake" is Bake.
-  - A step done **several times**: what you do again when it rings (Fold, Flip, Baste).
-  - It has to read well with a time after it: "Rise 30 min". Check that on the recipes we have, and give the owner's own the new word where they didn't change the timer themselves (their pizza's "Ball" 3 h).
-  - The schedule adds up resting and cooking by this word (frontend's next task), so keep to a short list where one fits.
+Nothing now.
 
 ## 4. Learn from the owner's edits
 
