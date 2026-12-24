@@ -25,6 +25,13 @@ commit, then take the line out.
   top 80% of it, then even to the bottom edge, so the bar stands on the dark part (over a white plate the steps to come are then 2.7:1, now about 1:1). It takes no touches, comes and goes with the bar (timer, full screen) and keeps the card's round
   corners. The step editor's bar lies on its video the same way (`create/step-screen.tsx`): the same gradient there. The recipe player has its own already.
 
+- **Bug: pulling cook mode down shows a white gap around Home** (the owner's screenshot, 2:05 PM on 2026-12-24: "pulling down leaves gap around the edge of homepage"). iOS's zoom makes the page behind a little smaller by itself, and what's behind that is
+  the window, which is white here. The zoom has no setting for it. First, small: give the window our page's `background`, in each mode and whenever it changes (`setBackgroundColorAsync` of `expo-system-ui`, there already), so that Home only looks a step
+  further back, as iOS's own apps do. Look at it in both modes on the simulator, pulled halfway. If iOS puts its own white view there after all, or Home's pictures still look cut off: cook mode opens and closes with our own flight (`GrownPage` out of the
+  bar, on a `transparentModal` without an animation), where what's behind stays as it is. The owner likes how it grows and shrinks now: it has to feel the same.
+- **Look into: cook mode's video as it opens** (seen in the same screenshot, step 8 of 13, just opened from the bar): the card shows the very start of the video instead of step 8 ("0:00 / 0:11" is right), and over its bottom left corner lies a small second
+  picture of the video's first frame, about 82 by 72. Most likely the players before their first seek, and one of them before it knows its place. Until step 8's own first frame is there, show its still (`useStills`), and nothing in the corner.
+
 ## Next: what's left of the creator tools
 
 From the owner's list of what would keep a creator from coming (their doc "Creator gaps", 2026-12-20). Everything it called "now" is built. In this order, each with a quick mock first if there's something new to look at, and each after
