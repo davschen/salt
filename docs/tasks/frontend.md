@@ -14,13 +14,7 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **The week on the calendar: calmer labels, a fade, and one weight for titles** (owner, 2026-12-24: "the in-calendar eyebrows should be sentence case and centered with divider lines on either side of them. When these scroll up and get hidden by the date
-  label, add gradient mask so it's not sliced off. And the circled titles of recipes need to match the more bolded font in the get ahead bits"). Picture: `prototypes/calendar-week/index.html` (now, then calmer). In `calendar/calendar-screen.tsx` and
-  `entry-card.tsx`:
-  - "Get ahead", "Breakfast", "Lunch", "Dinner": as written, 13 in `font-label`, `text-muted`, in the middle of the column with a thin line on both sides, 8 from the word, out to the cards' edges. The rows keep their heights. The weekday over the date stays
-    as it is.
-  - Under the date, what scrolls fades out over 20 instead of being cut off, only once it's scrolled (nothing is faded at rest). The column's fill is see-through (`bg-secondary/40`), so the fade needs the colour it makes over the card, in both modes.
-  - A recipe's title on its card is `label`, like "Start Peking duck", up to three lines (they fit in the 60 it has). In Anytime too, and in the flight of a title into its recipe (`RecipeTitle size`).
+Nothing right now.
 
 ## Next: what's left of the creator tools
 
