@@ -68,6 +68,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
+- Try (frontend): on Home, tap the bar of what you're cooking: cook mode grows out of it (iOS's own zoom), and Close or a drag down goes back in.
 - Try (frontend): Home, open a video and flip through ten, fast. The phone measures it by itself.
 - Try (frontend): cook mode, the bubble at the right of "Step 1 of 9": ask something about that step. Then open the recipe's comments: "Step 1" plays its moment.
 - Try (frontend): cook mode on your dough, with a schedule: the overview is the timeline, each fold has its own section, a dot says where you are. Start a rest: the button, the ring and the bar say what it's for and when.
@@ -96,6 +97,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-24 (Claude, frontend): **Cook mode grows out of the Continue bar** (`ZOOMS`, on for iOS). On the simulator the bar opens it, and Close and a drag down go back to it; the Mac was too slow for its film to show the zoom itself. And while a timer runs the step comes first, then "Next", then "While you wait", so its words don't move (owner). GitHub's ARM Macs waited up to 18 minutes that day; `macos-15-intel` starts at once but takes over half an hour.
 - 2026-12-24 (Claude, backend): **While a timer runs, the timeline says when it ends to the minute,** like the ring and the bar: "Third fold, Start at 3:04 PM" everywhere (`stretches.ts`, `ringsAt`). What comes later keeps its rounded times.
 - 2026-12-24 (Claude, frontend): **The feed when you flip fast.** What waits for the feed to stand still used to run the moment the next finger came down, so it landed in that swipe. In a quick row (a page less than a second after the last) it now waits for 300 ms without a finger or movement; one swipe at a time settles at once, as before. Two pages after yours are mounted, not one, so there's nothing to hurry for (`isMounted`, `middleFor` in `recipe-feed.tsx`), and one that waits its turn loads only 4 seconds of its video (`loadStart`), so two of them ask for little. `swipe-watch.ts` stays until the owner's phone has shown a quick row without a stall.
 - 2026-12-24 (Claude, frontend): **Comments on a step** (`src/lib/comments-sheet.tsx`, moved out of the recipe feature because cook mode opens it too). In cook mode a bubble with the count is at the right of "Step 5 of 9": it opens only that step's, and what you write keeps the moment you stopped the video on, or the step's middle (a step that stopped by itself after two plays doesn't count as pointing). In the recipe's own comments "Step 3" plays its moment, also from Home. The creator's answer comes first. Locked: "Ana answered", a blurred line (made up, never the real words) and Subscribe to read it; the row to write on a step says Subscribe too.

@@ -444,35 +444,8 @@ export function Steps({
               const chapter = recipe.chapters[steps[i].index];
               return (
                 <ScrollView
-                  // From its top when the wait begins or ends: other words are there then.
-                  key={i === step && waiting ? 'wait' : 'step'}
                   className="flex-1 px-5"
                   contentContainerStyle={{ paddingTop: FADE, paddingBottom: FADE }}>
-                  {i === step && waiting ? (
-                    <>
-                      <Meanwhile
-                        steps={meanwhile(chapters, cooking, at, first).map((n) => ({
-                          name: steps[n - first].name,
-                          text: chapters[n].text,
-                          go: () => go(n - first),
-                        }))}
-                      />
-                      {waitFor?.next !== undefined && waitFor.next !== at ? (
-                        <Next
-                          at={waitFor.until}
-                          name={steps[waitFor.next - first].name}
-                          text={chapters[waitFor.next].text}
-                          picture={
-                            <Thumb
-                              poster={stills?.[waitFor.next]}
-                              cacheKey={`still-${recipe.id}-${chapters[waitFor.next].start}`}
-                            />
-                          }
-                          onPress={() => go(waitFor.next! - first)}
-                        />
-                      ) : null}
-                    </>
-                  ) : null}
                   {/* Which step, and in a repeated one which time (or that its wait is over). */}
                   <View className="mb-1 flex-row gap-1.5">
                     <Text variant="label" tone="muted">
@@ -527,6 +500,32 @@ export function Steps({
                         </View>
                       ))}
                     </View>
+                  ) : null}
+                  {/* Under the step you're on, whose words don't move when a timer starts or ends. */}
+                  {i === step && waiting ? (
+                    <>
+                      {waitFor?.next !== undefined && waitFor.next !== at ? (
+                        <Next
+                          at={waitFor.until}
+                          name={steps[waitFor.next - first].name}
+                          text={chapters[waitFor.next].text}
+                          picture={
+                            <Thumb
+                              poster={stills?.[waitFor.next]}
+                              cacheKey={`still-${recipe.id}-${chapters[waitFor.next].start}`}
+                            />
+                          }
+                          onPress={() => go(waitFor.next! - first)}
+                        />
+                      ) : null}
+                      <Meanwhile
+                        steps={meanwhile(chapters, cooking, at, first).map((n) => ({
+                          name: steps[n - first].name,
+                          text: chapters[n].text,
+                          go: () => go(n - first),
+                        }))}
+                      />
+                    </>
                   ) : null}
                 </ScrollView>
               );
@@ -883,7 +882,7 @@ function WaitPanel({
 function Meanwhile({ steps }: { steps: { name: string; text: string; go: () => void }[] }) {
   if (!steps.length) return null;
   return (
-    <View className="mb-5">
+    <View className="mt-6">
       <Text variant="label" tone="muted" className="pb-1">
         While you wait
       </Text>
@@ -926,7 +925,7 @@ function Next({
 }) {
   const now = useNow(false);
   return (
-    <View className="mb-5">
+    <View className="mt-6">
       <Text variant="label" tone="muted" className="pb-1.5 tabular-nums">
         {at === undefined ? 'Next' : `Next, ${when(at, now)}`}
       </Text>
