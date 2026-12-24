@@ -30,6 +30,17 @@ just push a page from the side.
 the rest. The dark square a video leaves behind goes with it on every page: inside `OnVideo`, or it's the page's own cream in light mode and can't be seen (that
 was so on Home; the planner fixed it in `recipe-card.tsx`).
 
+**The words come out of the picture too, every time** (owner, 2026-12-23: "animate the text from the origin point any time there's that animation"). Now they only fade in, in
+place, at the end, and vanish as soon as you drag. **Want:** title, step words and buttons are part of the video. They grow with it from its picture to where they
+belong, stay on it in your hand, and shrink back into the picture with it. One thing moving, not a video and then text.
+- My guess at how: the words' layer gets the frame's own movement (its scale is the frame's width over the screen's, held to the frame's bottom, never stretched, cropped
+  by the frame's corners), and fades between about a sixth and two thirds of the way instead of the last bit: tiny text on a small picture is only noise. In your hand
+  it moves and shrinks with `loose` and stays visible.
+- In `flight.ts`, so the new recipe's preview, Home and every page after it get it at once. Transforms and opacity only.
+- Trap: on the way out the player's words aren't drawn yet (`ready` in `recipe-layer.tsx`). They have to be there early without the video skipping a frame: only the first video's
+  words, or a light copy that the real ones replace unseen.
+- The chapter bar, ‹ and the status bar's shade may keep to the screen's edges and fade as now if they look odd on the move. Reduce Motion: a fade.
+
 **Home does this now (2026-12-23). Left: a creator's page, Profile, Search, the calendar and notifications** (`usePicture` on the
 picture and `openRecipe`; a layer can open over a parked one).
 
