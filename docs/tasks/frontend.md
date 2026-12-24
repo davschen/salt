@@ -29,8 +29,8 @@ commit, then take the line out.
   the window, which is white here. The zoom has no setting for it. First, small: give the window our page's `background`, in each mode and whenever it changes (`setBackgroundColorAsync` of `expo-system-ui`, there already), so that Home only looks a step
   further back, as iOS's own apps do. Look at it in both modes on the simulator, pulled halfway. If iOS puts its own white view there after all, or Home's pictures still look cut off: cook mode opens and closes with our own flight (`GrownPage` out of the
   bar, on a `transparentModal` without an animation), where what's behind stays as it is. The owner likes how it grows and shrinks now: it has to feel the same.
-- **Look into: cook mode's video as it opens** (seen in the same screenshot, step 8 of 13, just opened from the bar): the card shows the very start of the video instead of step 8 ("0:00 / 0:11" is right), and over its bottom left corner lies a small second
-  picture of the video's first frame, about 82 by 72. Most likely the players before their first seek, and one of them before it knows its place. Until step 8's own first frame is there, show its still (`useStills`), and nothing in the corner.
+- **Look into: cook mode's video as it opens** (seen in the same screenshot, step 8 of 13, just opened from the bar): the card shows the very first frame of the video instead of step 8's. Most likely the player before its first seek. Until step 8's own
+  first frame is there, show its still (`useStills`). (The small picture in the corner is in the video itself: nothing to fix.)
 
 ## Next: what's left of the creator tools
 
