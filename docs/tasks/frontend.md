@@ -14,7 +14,9 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- **Cook mode: a line and a little more room between the parts of a step** (owner, 2026-12-24, drawn on his screen: "I want lines and slightly more gaps here"). Picture: `prototypes/cook-schedule/lines.html`. In `cook/steps.tsx` and `cook/talk.tsx`: a `Divider` (its usual
+  `strong`, so it reads as more than the `subtle` ones between ingredients) over Ingredients, over Comments, over Next and over "While you wait". As wide as the words and the video, not the screen. 20 between what's above and the line, 16 from the line to the words under
+  it: seen, so 12 after an ingredient, whose row has its own room, instead of today's 14 to 24. No line above the step's own words, and none after the last part. The same with a video on top and with a timer; the line comes and goes with its part. Nothing else changes.
 
 ## Next: what's left of the creator tools
 
