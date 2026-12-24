@@ -19,9 +19,8 @@ Nothing right now.
 
 The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order:
 
-1. **Share a clip, waits for the owner** (on their board, 2026-12-24): 15 seconds out of a posted video, upright, with "Full recipe on salt", as a file the phone can save. Only the creator can make one of a paid recipe, and not past what's free.
-   What Mux can do (its docs): cut a clip out of a video, lay a picture over **all** of it, and give it as an MP4. It can't show the picture only at the end, nor join a card on. A clip takes one of the free plan's 10 videos until it's deleted
-   again; basic encoding is free, the MP4 a fraction of a cent. So: words over the whole clip can be built now. A card at the end needs a service that edits video, or doing it on the phone, which Expo Go can't.
+1. **Share a clip, on hold** (owner, 2026-12-24, asked how it should say "Full recipe on salt": "you don't have to add it. i don't think it's necessary"). So no words and no card. Asked whether they still want clips at all; build nothing until they say so.
+   What Mux can do, if they do: cut a clip and give it as an MP4. It takes one of the free plan's 10 videos until it's deleted again.
 2. **Patreon, waits for the owner** (a Patreon developer account): "Already a member on Patreon? Connect Patreon" gives a creator's paying Patreon members their recipes here, as the Substack list does now (`linked_memberships` has room for
    it). Prepare nothing yet.
 3. Only when creators ask: recommendations between creators, gifts, and web pages that search engines find.

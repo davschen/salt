@@ -68,7 +68,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
-- Decide (backend): Share a clip: "Full recipe on salt" in small words over the whole clip (can be built now), or on a card at its end (needs another service, or an app outside Expo Go)?
+- Decide (backend): Share a clip: no words and no card on it (the owner, 2026-12-24). Do they still want plain clips, or none at all?
 - Try (frontend): finish a recipe in cook mode: yours next to the original, others' photos beside it. Take one, look at it, Post. Hold someone's photo to report it.
 - Try (frontend): what floats at the bottom: the Step bar's shadow, and dragging a toast away, down or sideways.
 - Try (backend and frontend): Thumbnail, in a new recipe and when you edit one: Salt's four picks, or any moment.
