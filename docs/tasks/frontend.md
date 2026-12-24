@@ -26,6 +26,10 @@ commit, then take the line out.
   - **Your own recipe:** the newest question you haven't answered, with "Answer" (`secondary`, 32 high) at the right: the sheet, replying to it.
   - It scrolls with the words when it doesn't fit; the fade over the buttons shows there's more. A new comment comes in without moving what you're reading.
   `Button` may need a height of 32 for the two in the card: add no new size, use `height`. Tests: nobody yet, a question, the creator's answer, locked, your own.
+- **A notification about a step's comment opens that step and its comments** (owner, 2026-12-24: "comments on a post go to the creator's notifications for them to go directly to that step and its comments, right?"). Not yet: the bell and the phone say the step
+  ("Mina asked about step 5 of ..."), but a tap opens all of the recipe's comments (`openNews`, `useCommentsFlow.show(recipeId, commentId)`), over whatever page you were on. It should open the recipe's video at that comment's moment, standing still, with "2 comments
+  on step 5" up over it, that comment pointed out and in view. Closing the sheet leaves you at that step; back goes to where you were. The same for a reply to you, from the bell and from the lock screen, also with the app closed. A comment without a step opens
+  the recipe with all its comments. If the comment or the recipe is gone, say so in a toast. Don't open cook mode for it: that would start a cook. Tests for each.
 
 ## Next: what's left of the creator tools
 
