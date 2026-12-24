@@ -12,6 +12,7 @@ import { keptPlace, useCookStore } from '@/lib/cooks';
 import { aboveTabBar, COOK_BAR_HEIGHT, setBar, useOnTabs } from '@/lib/layout';
 import { aimCook, useOpenCook } from '@/lib/open-cook';
 import { clock, doneLine, hearTimers, left, timeLeft, untilWhen } from '@/lib/timers';
+import { useStarts } from '@/lib/starts';
 import { waitOf } from '@/lib/stretches';
 import { comesBack, cooks, repeats } from '@/lib/timing';
 import { Floating, Text, useFloatShadow } from '@/ui';
@@ -26,6 +27,7 @@ import { Ring, useNow, useTimerColors } from './timer-pill';
 export function ContinueBar() {
   const insets = useSafeAreaInsets();
   const cooks = useCookStore((s) => s.cooks);
+  const starts = useStarts((s) => s.starts);
   const tabs = useOnTabs();
   // Under cook mode it's as it was, so that closing goes back into it.
   const cooking = usePathname().startsWith('/cook/');
@@ -33,12 +35,20 @@ export function ContinueBar() {
   if (!cooking && under !== tabs) setUnder(tabs);
   const here = cooking ? under : tabs;
   const locked = useCalendarFlow((s) => s.locked !== null);
-  const now = useNow(here && Object.keys(cooks).length > 0);
-  const found = here && !locked ? barCook(cooks, now) : null;
+  // Something planned only has to come up in its last hour.
+  const begun = Object.keys(cooks).length > 0;
+  const now = useNow(here && (begun || starts.length > 0), begun ? 250 : 30_000);
+  const found = here && !locked ? barCook(cooks, now, starts) : null;
   const { data: recipe } = useRecipe(found?.recipeId ?? '');
   // Its steps as they are now, if it was changed since.
   const current =
-    found && recipe ? barCook({ [found.recipeId]: keptPlace(found.cook, recipe) }, now) : null;
+    found && recipe
+      ? barCook(
+          { [found.recipeId]: keptPlace(found.cook, recipe) },
+          now,
+          starts.filter((s) => s.recipeId === found.recipeId),
+        )
+      : null;
   const shown = Boolean(current);
   useEffect(() => {
     setBar('cook', shown ? COOK_BAR_HEIGHT : 0);

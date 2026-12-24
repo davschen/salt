@@ -1,4 +1,5 @@
-import type { Cooking, CookTimer, Reminder } from './cooks';
+import { NOT_BEGUN, type Cooking, type CookTimer, type Reminder } from './cooks';
+import { startsLeft, type Start } from './starts';
 
 const HOUR = 3_600_000;
 
@@ -15,15 +16,22 @@ export type BarCook = {
  * within the hour, else the cook you last had open, for three hours. A longer wait (dough
  * overnight) doesn't hold the bar the whole time: it comes back for the last hour. Null: no bar.
  */
-export function barCook(cooks: Record<string, Cooking>, now: number): BarCook | null {
+export function barCook(
+  cooks: Record<string, Cooking>,
+  now: number,
+  starts: Start[] = [],
+): BarCook | null {
   const all = Object.entries(cooks).map(([recipeId, cook]) => ({ recipeId, cook }));
-  const due = all
-    .flatMap((c) => [
-      ...c.cook.timers
+  const due = [
+    ...all.flatMap((c) =>
+      c.cook.timers
         .filter((t) => t.paused === undefined)
         .map((timer) => ({ ...c, timer, at: timer.endsAt })),
-      ...(c.cook.reminders ?? []).map((reminder) => ({ ...c, reminder, at: reminder.at })),
-    ])
+    ),
+    ...startsLeft(cooks, starts).map(({ recipeId, ...reminder }) => ({
+      ...{ recipeId, cook: cooks[recipeId] ?? NOT_BEGUN, reminder, at: reminder.at },
+    })),
+  ]
     // One that came hours ago was left behind.
     .filter(({ at }) => at - now <= HOUR && at - now > -3 * HOUR)
     .sort((a, b) => a.at - b.at);

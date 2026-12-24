@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ChevronRight, ChevronUp, Minus, Plus } from 'lucide-react-native';
+import { Check, ChevronDown, ChevronUp, Minus, Plus } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Pressable, useWindowDimensions, View, type HostInstance } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -14,7 +14,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { dayOf, useStills, type Recipe } from '@/data';
 import type { Chapter as Part } from '@/lib/chapters';
-import type { Cooking } from '@/lib/cooks';
+import { NOT_BEGUN, type Cooking } from '@/lib/cooks';
 import { dayAndTime, dayHeading, startBy } from '@/lib/cook-plan';
 import { amount } from '@/lib/ingredients';
 import { momentOn } from '@/lib/meals';
@@ -389,11 +389,6 @@ export function Overview({
     </View>
   );
 }
-
-/** Before you start: all of it is still to come. */
-const NOT_BEGUN: Cooking = {
-  ...{ step: null, rounds: {}, serves: 0, finished: [], timers: [], readyAt: null, at: 0 },
-};
 
 /** "step 3" in a sentence; a recipe that's all intro has one step without a number. */
 const stepName = (step: Part) => (step.name === 'Intro' ? 'the step' : step.name.toLowerCase());

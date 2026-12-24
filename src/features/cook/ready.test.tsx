@@ -88,10 +88,10 @@ it('for later you start now or put it on your calendar, which is the same time f
   const [entry] = useMe.getState().calendar;
   expect(entry).toMatchObject({ recipeId: ID, day: '2026-12-23', meal: 'dinner' });
   expect(new Date(entry.readyAt!).getTime()).toBe(at(23, 19, 15));
+  expect(cook().reminders).toBeUndefined();
   expect(
     screen.getByText(/^On your calendar\. We’ll remind you tomorrow at 12:\d\d PM$/),
   ).toBeTruthy();
-  expect(cook().reminders).toMatchObject([{ title: 'Time to start' }]);
   // Nothing needs doing until then.
   expect(screen.getByText('On your calendar')).toBeTruthy();
   expect(button('Add to calendar')).toBeNull();
@@ -120,6 +120,16 @@ it('starts now instead, and says what it was planned for; the calendar keeps tha
   expect(screen.getByText('Instead of tomorrow at 7:00 PM')).toBeTruthy();
   expect(cook().readyAt).toBeLessThan(at(22, 23));
   expect(useMe.getState().calendar[0].day).toBe('2026-12-23');
+});
+
+it('starts from now, also late in the evening', async () => {
+  await open(at(22, 20));
+  await press('Start now');
+  await press('Overview');
+  // Seven hours, and its rests can't wait for the morning.
+  expect(button('Day, Tomorrow')).toBeTruthy();
+  expect(button(/^Ready at, 2:\d\d AM$|^Ready at, 3:\d\d AM$/)).toBeTruthy();
+  expect(screen.queryByText('Start at 7:00 AM')).toBeNull();
 });
 
 it('gives the one in Anytime its day, and asks to sign in first', async () => {
@@ -180,9 +190,8 @@ it('goes by the day over a long rest, whose start can move', async () => {
   expect(screen.getByText('Start at 9:15 PM')).toBeTruthy();
   expect(button('Ready at, 7:00 PM')).toBeTruthy();
   await press('Add to calendar');
-  const saved = useCookStore.getState().cooks['r-pizza'];
-  expect(Object.values(saved.begins!)).toEqual([20 * 60]);
-  expect(saved.reminders).toMatchObject([{ at: at(22, 20) }]);
+  // The start goes with it.
+  expect(Object.values(useMe.getState().calendar[0].begins!)).toEqual([20 * 60]);
 });
 
 it('is the overview’s timeline too: what’s done, where you are, and what’s to come', async () => {

@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 
 import { canWatch, dayOf, MEALS, useMe, useRecipes, type CalendarEntry, type Recipe } from '@/data';
-import { planFor, startBy } from '@/lib/cook-plan';
-import { readyOf } from '@/lib/meals';
-import type { Schedule } from '@/lib/schedule';
+import { planFor, startBy } from './cook-plan';
+import { readyOf } from './meals';
+import type { Schedule } from './schedule';
 
 /** An entry with its recipe, and whether you can still open it (a lapsed subscription locks it). */
 export type Planned = CalendarEntry & {
@@ -26,19 +26,21 @@ const thisMinute = () => Math.floor(Date.now() / 60_000) * 60_000;
 export function planOf(entry: Planned): Schedule | null {
   const ready = readyOf(entry);
   if (ready === null || entry.locked) return null;
-  const from = (now: number) => planFor(entry.recipe, undefined, now, { ready, exact: true });
+  const begins = entry.begins ?? undefined;
+  const from = (now: number) =>
+    planFor(entry.recipe, undefined, now, { ready, exact: true, begins });
   return from(thisMinute()) ?? from(ready - 14 * 86_400_000);
 }
 
-/** Your calendar with each entry's recipe (entries whose recipe hasn't loaded yet are left out). */
-export function usePlanned(): Planned[] {
+/** Your calendar with each entry's recipe: those whose recipe hasn't loaded yet are left out, until `loaded`. */
+export function usePlanned(): { planned: Planned[]; loaded: boolean } {
   const calendar = useMe((m) => m.calendar);
   const myId = useMe((m) => m.id);
   const subscriptions = useMe((m) => m.subscriptions);
   const linked = useMe((m) => m.linked);
   const ids = useMemo(() => [...new Set(calendar.map((e) => e.recipeId))].sort(), [calendar]);
   const { data } = useRecipes(ids);
-  return useMemo(() => {
+  const planned = useMemo(() => {
     const byId = new Map((data ?? []).map((r) => [r.id, r]));
     return calendar.flatMap((e) => {
       const recipe = byId.get(e.recipeId);
@@ -53,6 +55,7 @@ export function usePlanned(): Planned[] {
       return [{ ...entry, plan: planOf(entry) }];
     });
   }, [calendar, data, myId, subscriptions, linked]);
+  return { planned, loaded: !ids.length || Boolean(data) };
 }
 
 /** A day's entries in breakfast, lunch, dinner order (then by when they were added). */

@@ -32,7 +32,7 @@ commit, then take the line out.
 
 ## First: the overview is the schedule, what's left
 
-Built 2026-12-24 (`cook/use-ready.ts`, `cook/time-button.ios.tsx`). When backend's "a schedule is a calendar entry" is in: `useReady` goes over to their hook, and `Cooking`'s `readyAt`, `begins` and `reminders` with it. The owner looks at
+Built 2026-12-24 (`cook/use-ready.ts`, `cook/time-button.ios.tsx`). `useReady` reads and saves through backend's `@/lib/cook-schedule` since the same day. The owner looks at
 the pickers on their phone: do they open out of the glass, and dark? If they only fade: `GlassEffectContainer` with one `glassEffectId`.
 
 ## Next: what's left of the creator tools

@@ -9,20 +9,20 @@ import type { CookTimer } from '@/lib/cooks';
 import { doneLine, left, timeLeft, timerColors } from '@/lib/timers';
 import { Button, Text, useReducedMotion } from '@/ui';
 
-/** The time, a few times a second while `on`: for anything counting down. */
-export function useNow(on = true) {
+/** The time, a few times a second while `on`: for anything counting down. Less often with `every` (ms). */
+export function useNow(on = true, every = 250) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!on) return;
     const tick = () => setNow(Date.now());
     // At once too: it may have been off for hours.
     const first = setTimeout(tick, 0);
-    const id = setInterval(tick, 250);
+    const id = setInterval(tick, every);
     return () => {
       clearTimeout(first);
       clearInterval(id);
     };
-  }, [on]);
+  }, [on, every]);
   return now;
 }
 

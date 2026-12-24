@@ -15,22 +15,6 @@ commit, then take the line out.
 
 Nothing right now.
 
-## First: a schedule is a calendar entry
-
-The screen is built (frontend, 2026-12-24): `src/features/cook/use-ready.ts` is the one place that reads and saves the time, the starts and the entry. Replace its insides with yours, or tell frontend to. I added `instead` to `Cooking` (what it was
-planned for, when you started now), and `needsSchedule` is gone. One sum for you: after "Start now" at 8 PM on something of seven hours, `planFor` still says step 1 starts at 7:00 AM until something's done. Once you're on a step it should plan from now.
-
-The schedule page goes into cook mode's overview (`docs/tasks/frontend.md`, "First"), and the owner wants its time "inherited from the calendar if it was added", with "Add to calendar" where "Set schedule" was (2026-12-24). So there's one plan, not two:
-
-- **On the calendar, the entry is the schedule:** its day and time are when it's ready (`readyOf`), for cook mode, the calendar and the reminder. Changed in one, it's changed in all. Several entries of a recipe: the next one that isn't over. One in
-  Anytime has no time yet: "Add to calendar" gives that one its day instead of adding a second.
-- **The start you chose goes with it** (`begins`, now only on the phone in `cooks.ts`): a column on `calendar_entries`, so "Start by" on the calendar and the reminder say the same.
-- **The reminder comes from the entry:** "Time to start" for every planned recipe that takes a schedule (`isLong`), also when it was added from Home or the calendar, which today reminds you of nothing. Moved or taken off, the reminder follows.
-  Once you've started, none: cook mode's timers take over.
-- **Not on the calendar:** what you pick stays on the phone for next time, without a reminder.
-- **Starting doesn't move the entry.** A cook under way keeps the time it was planned for; only you change it.
-- For the frontend: one hook that says when a recipe should be ready, its chosen start and whether it's on the calendar, and one call that adds or moves it. Whoever set a schedule before this keeps it, and its reminder.
-
 ## Then: what's left of the creator tools
 
 The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order (sharing a clip is dropped: the owner, 2026-12-24; look again once salt has a website to link to):

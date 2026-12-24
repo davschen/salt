@@ -28,7 +28,7 @@ import { MEAL_LABEL, mealAt, nearestMeal, readyOf } from '@/lib/meals';
 import { clock } from '@/lib/timers';
 import { Button, haptic, Segmented, Swap, Text, Thumb, useReducedMotion } from '@/ui';
 
-import { onDay, usePlanned, type Planned } from './entries';
+import { onDay, usePlanned, type Planned } from '@/lib/planned';
 
 /** How many weeks ahead the drawer's strip reaches (half a year). */
 const WEEKS = 26;
@@ -52,7 +52,7 @@ export function AddDrawer({ entryId }: { entryId: string }) {
   const entry = useMe((m) => m.calendar.find((e) => e.id === entryId));
   const planEntry = useMe((m) => m.planEntry);
   const close = useCalendarFlow((f) => f.close);
-  const planned = usePlanned();
+  const { planned } = usePlanned();
   const still = useReducedMotion();
   const { width } = useWindowDimensions();
   const now = today();

@@ -2,7 +2,6 @@ import { ChevronLeft, X } from 'lucide-react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { View } from 'react-native';
 import Reanimated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,7 +10,7 @@ import { postCook } from '@/lib/post-cook';
 import { chapters } from '@/lib/chapters';
 import { momentIn } from '@/lib/comments';
 import { CommentsSheet } from '@/lib/comments-sheet';
-import { isLong, remindersOf, startBy, when } from '@/lib/cook-plan';
+import { isLong, startBy, underWay, when } from '@/lib/cook-plan';
 import { forgetCook, touchCook, updateCook, finishStep, useCooking } from '@/lib/cooks';
 import { useCookJump } from '@/lib/open-cook';
 import { SafetyFlow } from '@/lib/safety-sheet';
@@ -90,15 +89,10 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const now = Math.floor(ticking / 60_000) * 60_000;
   const time = useReady(recipe, cooking, now);
   const { plan } = time;
-  // What's next in an agreed schedule, kept up with what's been done.
-  const reminders = cooking?.reminders && plan ? remindersOf(recipe, cooking, plan) : undefined;
-  const upcoming = JSON.stringify(reminders);
-  useEffect(() => {
-    if (upcoming) updateCook(recipe.id, recipe.serves, () => ({ reminders: JSON.parse(upcoming) }));
-  }, [recipe, upcoming]);
-  /** The first work done on a long recipe settles when it'll be ready. */
+  /** The first work done on a long recipe settles when it'll be ready: from then on that's this cook's own. */
   const onWork = () => {
-    if (plan && !cooking?.readyAt) keep(() => ({ readyAt: plan.ready }));
+    if (plan && !(underWay(cooking) && cooking.readyAt))
+      keep(() => ({ readyAt: plan.ready, begins: time.begins }));
   };
   const nameOf = (position: number) =>
     steps.find((s) => s.index === position)?.name.toLowerCase() ?? '';

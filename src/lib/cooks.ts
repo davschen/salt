@@ -46,22 +46,40 @@ export type Cooking = {
   timers: CookTimer[];
   /** When you want it ready (ms since 1970). */
   readyAt: number | null;
+  /** You said Start now: under way, before anything's done. */
+  began?: true;
   /** When it was planned for, if you started now instead and it's ready at another time. */
   instead?: number;
   /** When you chose to start what's before a long rest: minutes after midnight, by its first step. */
   begins?: Record<number, number>;
-  /** You agreed on a schedule: when to start, for the phone to remind you of. */
+  /** Agreed on before the calendar reminded you (2026-12-24), and not on it: when to start. */
   reminders?: Reminder[];
+  /** One from before the calendar had them (2026-12-24), still to be put there (`useKeepStarts`). */
+  agreed?: true;
   /** Where the recipe's chapters started when these steps were counted (`keptPlace`). */
   starts?: number[];
   /** When it was last open. */
   at: number;
 };
 
+/** A recipe you haven't been at. */
+export const NOT_BEGUN: Cooking = {
+  ...{ step: null, rounds: {}, serves: 0, finished: [], timers: [], readyAt: null, at: 0 },
+};
+
 export const useCookStore = create<{ cooks: Record<string, Cooking> }>()(
   persist(() => ({ cooks: {} as Record<string, Cooking> }), {
     name: 'salt.cooks',
     storage: createJSONStorage(() => AsyncStorage),
+    version: 1,
+    migrate: (saved) => {
+      const { cooks } = saved as { cooks: Record<string, Cooking> };
+      return {
+        cooks: Object.fromEntries(
+          Object.entries(cooks).map(([id, c]) => [id, c.reminders ? { ...c, agreed: true } : c]),
+        ),
+      };
+    },
   }),
 );
 
@@ -157,15 +175,7 @@ export function updateCook(
   change: (cook: Cooking) => Partial<Cooking>,
 ) {
   useCookStore.setState((s) => {
-    const cook = s.cooks[recipeId] ?? {
-      step: null,
-      rounds: {},
-      serves,
-      finished: [],
-      timers: [],
-      readyAt: null,
-      at: 0,
-    };
+    const cook = s.cooks[recipeId] ?? { ...NOT_BEGUN, serves };
     return { cooks: { ...s.cooks, [recipeId]: { ...cook, ...change(cook), at: Date.now() } } };
   });
 }

@@ -52,6 +52,8 @@ type MeState = {
   quiet: string[];
   /** Your meal calendar: recipes on days, and in Anytime (no day). */
   calendar: CalendarEntry[];
+  /** It has been read: until then, empty might be wrong. */
+  calendarRead: boolean;
 };
 
 type MeActions = {
@@ -85,7 +87,7 @@ type MeActions = {
   /** Moves an entry to a day (null: back to Anytime) or another meal. */
   planEntry: (
     id: string,
-    change: { day?: string | null; meal?: Meal; readyAt?: string | null },
+    change: { day?: string | null; meal?: Meal } & Pick<CalendarEntry, 'readyAt' | 'begins'>,
   ) => void;
   /** Takes an entry off your calendar. */
   removeEntry: (id: string) => void;
@@ -134,6 +136,7 @@ const signedOut = {
   newsOff: [],
   quiet: [],
   calendar: [],
+  calendarRead: false,
 };
 
 /** Entries added in this session keep the id they were shown with; this maps it to the database's. */
@@ -202,6 +205,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   newsOff: [],
   quiet: [],
   calendar: live ? [] : sampleCalendar(),
+  calendarRead: !live,
   toggle: (list, id) => {
     const before = get()[list];
     set({ [list]: flip(before, id) });
@@ -484,7 +488,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
 
 /** Loads who you are and your lists after sign-in; clears them after sign-out. */
 export async function loadMe(userId: string | null) {
-  if (!userId) return useMe.setState({ ...signedOut, id: '', name: '' });
+  if (!userId) return useMe.setState({ ...signedOut, calendarRead: true, id: '', name: '' });
   const ids = async (table: string, key: string, owner: string) =>
     ((
       await db().from(table).select(key).eq(owner, userId).order('created_at', { ascending: false })
@@ -500,7 +504,7 @@ export async function loadMe(userId: string | null) {
         .eq('fan_id', userId),
       db()
         .from('calendar_entries')
-        .select('id,recipe_id,day,meal,ready_at,created_at')
+        .select('id,recipe_id,day,meal,ready_at,begins,created_at')
         .eq('owner_id', userId)
         .order('created_at'),
       db().from('past_subscriptions').select('creator_id').eq('fan_id', userId),
@@ -518,6 +522,7 @@ export async function loadMe(userId: string | null) {
     day: string | null;
     meal: Meal;
     ready_at: string | null;
+    begins: CalendarEntry['begins'];
     created_at: string;
   }[];
   const me = profile.data as { name: string; payouts_ready: boolean } | null;
@@ -553,14 +558,19 @@ export async function loadMe(userId: string | null) {
         .filter((r) => r.cancel_at_period_end && r.current_period_end)
         .map((r) => [r.creator_id, r.current_period_end as string]),
     ),
-    calendar: entries.map((e) => ({
-      id: e.id,
-      recipeId: e.recipe_id,
-      day: e.day,
-      meal: e.meal,
-      readyAt: e.ready_at,
-      createdAt: e.created_at,
-    })),
+    // Couldn't be read: what was there stays.
+    ...(!calendar.error && {
+      calendarRead: true,
+      calendar: entries.map((e) => ({
+        id: e.id,
+        recipeId: e.recipe_id,
+        day: e.day,
+        meal: e.meal,
+        readyAt: e.ready_at,
+        begins: e.begins,
+        createdAt: e.created_at,
+      })),
+    }),
   });
 }
 

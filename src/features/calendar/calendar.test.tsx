@@ -9,7 +9,7 @@ import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { CalendarFlow } from './calendar-flow';
 import { CalendarScreen } from './calendar-screen';
-import { planOf, prepOn, type Planned } from './entries';
+import { planOf, prepOn, type Planned } from '@/lib/planned';
 import { arrange, groceries, move, useTicks } from './grocery';
 
 const recipe = (id: string) => SAMPLE_RECIPES.find((r) => r.id === id)!;

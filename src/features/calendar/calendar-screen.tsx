@@ -33,7 +33,7 @@ import { clock } from '@/lib/timers';
 import { useTabBarClearance } from '@/lib/layout';
 import { Button, Divider, haptic, Icon, Segmented, Text, useReducedMotion } from '@/ui';
 
-import { onDay, prepOn, usePlanned, type Planned, type Prep } from './entries';
+import { onDay, prepOn, usePlanned, type Planned, type Prep } from '@/lib/planned';
 import { EntryCard, ENTRY_TEXT_HEIGHT } from './entry-card';
 import { groceries, WINDOW_DAYS, type Window } from './grocery';
 import { GroceryHeader, GroceryLines } from './grocery-list';
@@ -79,7 +79,7 @@ export function CalendarScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const { width } = useWindowDimensions();
-  const planned = usePlanned();
+  const { planned } = usePlanned();
   const openDrawer = useCalendarFlow((f) => f.openDrawer);
   const now = today();
   const first = addDays(now, -BEFORE);

@@ -108,7 +108,8 @@ export function schedule(
   const lowest = now - HORIZON;
   const highest = Math.max(now, ready) + HORIZON;
   const going = done ? goingOn(row, now) : -1;
-  const reachable = (from: number) => startsIn(row, [from, highest], quiet, going);
+  const reachable = (from: number) =>
+    startsIn(row, [from, justBegun(done) ? from : highest], quiet, going);
   /** The starts of block `i` from which what follows can start in `next`. */
   const before = (i: number, next: Span) =>
     startsBefore(i === last ? served(row[i]) : row[i], next);
@@ -225,6 +226,12 @@ export function schedule(
   return quiet ? schedule(steps, { ready, now, quiet: null, first, done, begins }) : null;
 }
 
+/** Someone said Start now: the first work is now, not when it would suit better. */
+const justBegun = (done?: Progress) =>
+  done &&
+  !done.finished.length &&
+  !Object.keys(done.waiting).length &&
+  !Object.values(done.rounds).some(Boolean);
 /** What you're in the middle of goes on however late it is: up to here, the quiet hours don't count. */
 const goingOn = (row: Block[], now: number) =>
   row[0].from < now + REST ? row.findIndex((b) => b.wait >= REST) : -1;
@@ -253,7 +260,12 @@ export function readyTimes(
   const row = blocksOf(steps, first, done);
   const last = row.at(-1);
   if (!last) return [];
-  const starts = startsIn(row, [now, until], QUIET, done ? goingOn(row, now) : -1).at(-1)!;
+  const starts = startsIn(
+    row,
+    [now, justBegun(done) ? now : until],
+    QUIET,
+    done ? goingOn(row, now) : -1,
+  ).at(-1)!;
   return merge(starts.flatMap((s) => after(served(last), s)));
 }
 

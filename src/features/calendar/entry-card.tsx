@@ -9,7 +9,7 @@ import { openRecipe } from '@/lib/recipe-layer';
 import { RecipePicture, RecipeTitle } from '@/lib/recipe-picture';
 import { Avatar, Badge, haptic, HoldMenu, Text, Thumb, toast, type MenuItem } from '@/ui';
 
-import { type Planned } from './entries';
+import { type Planned } from '@/lib/planned';
 
 /** The text under a card's cover: two lines of title (the meal is on the day's container). */
 export const ENTRY_TEXT_HEIGHT = 60;
@@ -98,11 +98,11 @@ const actions = (entry: Planned): MenuItem[] => [
     onPress: () => {
       haptic('commit');
       const { removeEntry, addToCalendar, planEntry } = useMe.getState();
-      const { day, meal, readyAt, recipe } = entry;
+      const { day, meal, readyAt, begins, recipe } = entry;
       removeEntry(entry.id);
       toast('Removed from your calendar', {
         label: 'Undo',
-        onPress: () => planEntry(addToCalendar(recipe.id), { day, meal, readyAt }),
+        onPress: () => planEntry(addToCalendar(recipe.id), { day, meal, readyAt, begins }),
       });
     },
   },

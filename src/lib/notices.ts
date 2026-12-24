@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 
 import type { Cooking } from './cooks';
+import { startsLeft, type Start } from './starts';
 
 /**
  * Notifications the phone shows by itself, with the app closed. They always follow from what's
@@ -19,10 +20,14 @@ export type Notice = {
   timer: boolean;
 };
 
-/** What should be waiting to go off: each running timer, and what's next in an agreed schedule. */
-export const noticesOf = (cooks: Record<string, Cooking>, now: number): Notice[] =>
-  Object.entries(cooks).flatMap(([recipeId, cook]) => [
-    ...cook.timers
+/** What should be waiting to go off: each running timer, and when to start what's planned. */
+export const noticesOf = (
+  cooks: Record<string, Cooking>,
+  starts: Start[],
+  now: number,
+): Notice[] => [
+  ...Object.entries(cooks).flatMap(([recipeId, cook]) =>
+    cook.timers
       .filter((t) => t.paused === undefined && t.endsAt > now)
       .map((t) => ({
         // The end time is in the id: a timer moved is a new notice, and the old one goes.
@@ -33,13 +38,14 @@ export const noticesOf = (cooks: Record<string, Cooking>, now: number): Notice[]
         step: t.step,
         timer: true,
       })),
-    ...(cook.reminders ?? [])
-      .filter((r) => r.at > now)
-      .map((r) => ({
-        ...{ id: `cook:${recipeId}:do-${r.step}:${r.at}`, recipeId, timer: false },
-        ...r,
-      })),
-  ]);
+  ),
+  ...startsLeft(cooks, starts)
+    .filter((r) => r.at > now)
+    .map(({ recipeId, step, at, title, body }) => ({
+      ...{ id: `cook:${recipeId}:do-${step}:${at}`, timer: false },
+      ...{ recipeId, step, at, title, body },
+    })),
+];
 
 const CHANNEL = 'timers';
 

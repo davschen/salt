@@ -28,6 +28,21 @@ const timer = (step: number, ms: number, round = 0): CookTimer => ({
 });
 
 describe('which cook to continue', () => {
+  it('comes up in the last hour before something planned should start', () => {
+    const start = {
+      ...{ recipeId: 'a', readyAt: NOW + 9 * HOUR, step: 1, at: NOW + 2 * HOUR },
+      ...{ title: 'Time to start', body: '' },
+    };
+    expect(barCook({}, NOW, [start])).toBeNull();
+    expect(barCook({}, NOW + HOUR, [start])).toMatchObject({
+      recipeId: 'a',
+      reminder: { step: 1 },
+    });
+    // You're at it.
+    const begun = cook({ finished: [1], readyAt: start.readyAt, at: 0 });
+    expect(barCook({ a: begun }, NOW + HOUR, [start])).toBeNull();
+  });
+
   it('none before one has started, or three hours after it was last open', () => {
     expect(barCook({ a: cook({ step: null }) }, NOW)).toBeNull();
     expect(barCook({ a: cook() }, NOW + 2.9 * HOUR)?.recipeId).toBe('a');

@@ -5,7 +5,6 @@ import { planFor } from './cook-plan';
 import type { Cooking } from './cooks';
 import { countOf } from './repeats';
 import { stretchesOf, stretchName, timelineOf, waitOf, type Stretch } from './stretches';
-import { doneLine } from './timers';
 
 const MIN = 60;
 const HOUR = 60 * MIN;

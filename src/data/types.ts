@@ -179,6 +179,8 @@ export type CalendarEntry = {
   meal: Meal;
   /** When it should be ready (ISO), if not at the meal's usual time. */
   readyAt?: string | null;
+  /** Starts you chose, in minutes after midnight, by the step a part begins with. */
+  begins?: Record<number, number> | null;
   createdAt: string;
 };
 

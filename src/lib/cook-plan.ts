@@ -1,16 +1,7 @@
 import { addDays, dateOf, dayOf, weekday, type Chapter, type Recipe } from '@/data';
 
 import type { Cooking, Reminder } from './cooks';
-import {
-  DAWN,
-  QUIET,
-  quietBetween,
-  readyTimes,
-  schedule,
-  type Begins,
-  type Progress,
-  type Schedule,
-} from './schedule';
+import { DAWN, readyTimes, schedule, type Begins, type Progress, type Schedule } from './schedule';
 import { clock } from './timers';
 import { totalTime } from './timing';
 
@@ -36,16 +27,19 @@ const progressOf = (cook: Cooking, now: number): Progress => ({
   ),
 });
 
-/** Any work done yet: having looked at a step isn't. */
+/** Started, or any work done yet: having looked at a step isn't. */
 export const underWay = (cook: Cooking | undefined): cook is Cooking =>
   Boolean(
     cook &&
-    (cook.finished.length || cook.timers.length || Object.values(cook.rounds).some(Boolean)),
+    (cook.began ||
+      cook.finished.length ||
+      cook.timers.length ||
+      Object.values(cook.rounds).some(Boolean)),
   );
 
 /**
- * What's left of a long recipe and when. `ready`: for that time, or the first that works; none:
- * the cook's own, else as if you start now. `begins`: starts you're choosing, before the cook has them. `exact`: only for that time, or null. Null for a short recipe, or one without timing.
+ * What's left of a long recipe and when. `ready`: for that time, or the first that works (null: as
+ * if you start now); none: the cook's own, else as if you start now. `begins`: starts you're choosing, before the cook has them. `exact`: only for that time, or null. Null for a short recipe, or one without timing.
  */
 export function planFor(
   recipe: Pick<Recipe, 'intro' | 'chapters'>,
@@ -55,11 +49,11 @@ export function planFor(
     ready,
     exact = false,
     begins = cook?.begins,
-  }: { ready?: number; exact?: boolean; begins?: Begins } = {},
+  }: { ready?: number | null; exact?: boolean; begins?: Begins } = {},
 ): Schedule | null {
   const { chapters } = recipe;
   if (!isLong(chapters)) return null;
-  const wanted = ready ?? cook?.readyAt ?? now + totalTime(chapters)! * 1000;
+  const wanted = (ready === undefined ? cook?.readyAt : ready) ?? now + totalTime(chapters)! * 1000;
   const of = {
     ...{ ready: wanted, now, first: firstStep(recipe), begins },
     done: underWay(cook) ? progressOf(cook, now) : undefined,
