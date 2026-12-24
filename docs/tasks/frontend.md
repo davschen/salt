@@ -21,6 +21,10 @@ commit, then take the line out.
   - A step with a timer keeps its words until then: "Rest until 8:15 PM", "Finish early", "Stretch 3 of 4"; after its last round it's "Finish step 5".
   - Looking elsewhere: "Back to step 5", as now. A recipe of one step without a number: "Finish cooking".
   Tests, `e2e/cook.spec.ts` and the comments that say "Next step" go with it; the forward arrow keeps "Next step, to look".
+- **The calendar's cards hug their titles** (owner, 2026-12-24: "these should hug the height of their titles. And padding on titles should match horizontally and vertically"). In `calendar/entry-card.tsx` the title has a fixed 60 (`ENTRY_TEXT_HEIGHT`): out
+  with it. The card ends under its words, one to three lines, with the same room all round as you see it: 10 to the letters on every side. A `label` line has about 4 of its own over and under the capitals, so that's 10 at the sides and 6 above and below. The
+  same for "Start Peking duck, by 7:30 PM" (`PREP_HEIGHT` goes too), and in Anytime, where the cards line up at the top. The days share the height of the tallest one as now, from what's really in them (`dayHeight` counts with the fixed heights: measure instead),
+  without a jump when the week opens.
 - **The page after cooking: a camera with a plus, a solid border, and a plain Skip** (owner, 2026-12-24: "is there a camera plus icon we could use here? Also I don't like the dotted border, go with solid. And do we have a tertiary button style? I want Skip in
   tertiary, no bg or border"). Picture: `prototypes/cook-schedule/finish.html` (now, then new). In `cook/finish.tsx`:
   - Lucide has no such icon, so it's a glyph of ours drawn its way, like `CalendarGlyph`: Lucide's camera with its top right corner open for the plus. Paths, on the 24 grid: `M13 4h-2.996a2 2 0 0 0-1.76 1.048l-.488.904A2 2 0 0 1 5.997 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6`,
