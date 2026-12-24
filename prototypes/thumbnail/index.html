@@ -36,14 +36,15 @@ h1{font:400 44px/42px 'Instrument Serif',serif;letter-spacing:-1.3px;text-transf
 hr{border:0;height:1px;background:var(--bg-x);margin:0}
 /* Picking one */
 #big{position:absolute;left:50%;top:calc(var(--top) + 70px);width:min(320px,calc(100% - 40px));aspect-ratio:4/5;transform:translateX(-50%);border-radius:20px;overflow:hidden;background:var(--sf)}
-#lower{position:absolute;left:0;right:0;top:calc(var(--top) + 70px + 400px + 12px)}
+#lower{position:absolute;left:0;right:0;top:calc(var(--top) + 70px + 400px + 16px)}
+#sug{width:calc(100% - 40px);margin:0 20px;padding:0;border-block:1px solid var(--bg-s)}
 .own #picks,.salt #strip{display:none!important}
-#picks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 20px 0}
+#picks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:16px 20px 0}
 #picks button{aspect-ratio:4/5;border-radius:14px;overflow:hidden;outline:2px solid transparent;outline-offset:2px}
 #picks button.on{outline-color:var(--ac)}
-#strip{position:relative;margin:28px 20px 0;height:64px;touch-action:none;cursor:ew-resize}
-#film{position:absolute;inset:0;border-radius:8px;overflow:hidden;display:flex}#film img{flex:1;width:0}
-#hold{position:absolute;top:-4px;bottom:-4px;width:56px;border-radius:10px;border:3px solid var(--ac);overflow:hidden;box-shadow:0 0 0 1px var(--bg);background:var(--bg)}
+#strip{--w:calc((100vw - 64px)/4);--w:calc((min(100vw,430px) - 64px)/4);position:relative;margin:16px 20px 0;height:calc(var(--w)*1.25);touch-action:none;cursor:ew-resize}
+#film{position:absolute;inset:0;border-radius:14px;overflow:hidden;display:flex}#film img{flex:1;width:0}
+#hold{position:absolute;top:-3px;bottom:-3px;width:var(--w);border-radius:16px;border:3px solid var(--ac);overflow:hidden;box-shadow:0 0 0 1px var(--bg);background:var(--bg)}
 </style>
 </head>
 <body>
@@ -79,19 +80,19 @@ const FRAMES = 21, PICKS = [20, 18, 14, 2];
 const src = (f) => `../recipe-overview/f${f}.jpg`;
 let at = Number(q.get('at') ?? 20), chosen = 20, pick = 20, salt = !q.has('own');
 const show = (page) => ['overview', 'pick'].forEach((p) => $(p).classList.toggle('on', p === page));
-const imgs = Array.from({ length: 10 }, (_, i) => `<img src="${src(Math.round((i / 9) * (FRAMES - 1)))}">`);
+const imgs = Array.from({ length: 6 }, (_, i) => `<img src="${src(Math.round((i / 5) * (FRAMES - 1)))}">`);
 $('film').innerHTML = imgs.join('');
 PICKS.forEach((f) => { const b = document.createElement('button'); b.innerHTML = `<img src="${src(f)}">`; b.onclick = () => { at = pick = f; draw(); }; $('picks').append(b); });
 function draw() {
   $('big').firstChild.src = $('hold').firstChild.src = src(at);
-  const w = $('strip').clientWidth - 56;
+  const w = $('strip').clientWidth - $('hold').offsetWidth;
   $('hold').style.left = `${(at / (FRAMES - 1)) * w}px`;
   [...$('picks').children].forEach((b, i) => b.classList.toggle('on', PICKS[i] === at));
   $('small').src = src(chosen);
   $('pick').classList.toggle('salt', salt);
   $('pick').classList.toggle('own', !salt);
 }
-const move = (e) => { const r = $('strip').getBoundingClientRect(); at = Math.max(0, Math.min(FRAMES - 1, Math.round(((e.clientX - r.left - 28) / (r.width - 56)) * (FRAMES - 1)))); draw(); };
+const move = (e) => { const r = $('strip').getBoundingClientRect(); at = Math.max(0, Math.min(FRAMES - 1, Math.round(((e.clientX - r.left - $('hold').offsetWidth / 2) / (r.width - $('hold').offsetWidth)) * (FRAMES - 1)))); draw(); };
 $('strip').onpointerdown = (e) => { $('strip').setPointerCapture(e.pointerId); move(e); $('strip').onpointermove = move; };
 $('strip').onpointerup = () => ($('strip').onpointermove = null);
 // Off: the strip, at the moment you were on. On again: back to the pick you had.

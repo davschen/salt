@@ -73,6 +73,8 @@ also shows our recommendation(s) for quick options." Drawn: `prototypes/thumbnai
   - **On** (how it starts): Salt's picks, up to four across the width, the best first and chosen.
   - **Off:** a strip of the whole video with a frame to drag along it, starting at the moment you were on. The big picture follows the finger; use what the step screen has for that (`cut-strip`, `useClip`'s `scrub`), rough while
     moving, exact on letting go. On again brings back the pick you had.
+  - The row has a `subtle` line above and below it, 20 in at both sides, 16 from the picture and 16 from what's under it. The strip is exactly as tall as Salt's picks, and its frame as big as one of them (a quarter of the width, 4:5),
+    so on and off look like one thing (the owner, 01:54).
   - They fade into each other in the same room, so nothing below or above moves (`&own` shows off). It opens the way you left it for this recipe. "Use this one" goes back.
   - No picks (Salt failed, or an old recipe): off, and the row isn't there. Still choosing: on, with four `Skeleton`s.
 - Also from Edit on a posted recipe. A video that was deleted from the phone meanwhile scrubs its online copy.
