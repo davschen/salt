@@ -22,8 +22,11 @@ overview at three moments, `repeats.html`, `timer.html`; the header in `timer.ht
 
 1. **Repeats are said, always** (owner: "repeats are not mentioned in the timeline. That's very important that they do get included, especially for stretch and folds").
    - The same thing in steps that follow each other: "Stretch and fold twice", "Fold 3 times". A step that says to repeat an earlier one ("repeat one more time") counts as that one. The owner's dough has two such steps, and shows only "Fold".
-   - With waits between (`rounds`): the name is "Fold 4 times", and apart from it how often: "Start at 1:00 PM, then every 45 min". Once you're at it: "Fold 3 of 4", "Next at 2:45 PM".
-   - A repeat is never dropped for a longer verb: "Mix and fold twice". Give frontend how many, and how many are done, for the rail.
+   - **Each time is an entry of its own, inside the stretch** (owner: "I want each stretch and fold, or more broadly repeated step, to get its own section, but perhaps indented so we know it's part of a greater step"). The stretch says how
+     often, "Fold 4 times", and holds "First fold", "Second fold" and so on, each with its start, its step if it has one of its own, and whether it's done (when), now or to come; and the rests between them, with the timer that runs. For a
+     pair of verbs: "First time". Steps that follow each other without a wait: the second one starts "Right after". These starts are said to five minutes, not a quarter of an hour, so that equal gaps look equal (1:00, 1:50, 2:40, 3:30).
+     In cook mode and on the Continue bar: "Fold 3 of 4".
+   - A repeat is never dropped for a longer verb: "Mix and fold twice".
    - `does` may be a pair that belongs together: "Stretch and fold". Read the owner's dough again.
 2. **The overview's timeline:** every stretch with its steps, and whether it's done (when), now, or to come; rests too, with the timer that runs for it. A recipe without rests is one stretch: then only its steps. Keep when a step was finished
    in the cook. Where you are is one place, also when two timers run: the step you're on.

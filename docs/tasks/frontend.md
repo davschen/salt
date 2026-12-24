@@ -28,7 +28,9 @@ header is not what was chosen).
 1. **One page, no tabs.** The overview's list of steps is the timeline. A recipe without rests: the plain list, as now. With a schedule: days as headers, stretches with their start and their steps under them, rests, and the night's band, the
    same parts as the schedule page (share them). "Ready tomorrow at 7:00 PM" opens the schedule. While you cook: no video at the top, done stretches fold up ("Done at 7:44 PM", fainter), the rest that runs has its ring and time, a dot on the
    rail says where you are, and the page opens there. Servings and ingredients stay at the top. A step's row still opens it.
-2. **Repeats on the rail:** a stretch done four times is a bar in four pieces, filled as they're done.
+2. **Repeats: each time has its own section, indented** under the stretch it's part of (`repeats.html`): the stretch's bar runs down the whole group, and inside it, 30 further in, each time has a thinner bar, its name ("First fold"), its
+   start, and the rest after it. One step done four times: its picture once, under the stretch's name. A step for each time: under that time. The dot and the ring are on the inner bar while you're in it. On the schedule page the same,
+   without the steps.
 3. **The overview grows out of its button and goes back into it** (owner: "page -> shrink to button then button -> expand to page"). Going to a step from it: the page shrinks into the Overview button at the top right, the step already there
    behind it. Overview: the button grows into the page, from its own place and corners. "Back to step 5" and dragging the page down shrink it again; a drag can be turned back halfway. `flight.ts` does this for recipes. Reduce Motion: a fade.
 4. **The top of a step:** the name of the stretch you're in, "Mix and knead", in the middle, in place of "Cook mode"; nothing for a recipe with only one. No on time or late: when you're late, the times move.
