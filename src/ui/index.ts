@@ -22,6 +22,7 @@ export { CalendarGlyph, CalendarPageGlyph } from './primitives/calendar-glyph';
 export { FLOAT_GAP, Floating, useFloatShadow } from './primitives/floating';
 export { toast, ToastHost } from './primitives/toast';
 export { Toggle } from './primitives/toggle';
+export { LockedWords } from './primitives/locked-words';
 export { Skeleton, SkeletonGrid } from './primitives/skeleton';
 export { Unroll, UnrollChevron, useUnroll } from './primitives/unroll';
 export { useTileWidth } from './primitives/grid';

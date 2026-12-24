@@ -371,6 +371,7 @@ Everything else:
 | ProgressBar | 2026-12-19, in `src/ui`; `strip`: 2 high, square, edge to edge over video | Uploads still running after publish: Home's uploading card, Profile tiles |
 | HeartBurst | 2026-12-19, in `src/ui` | Liking in the player rail and on feed cards: filled hearts in `like` red shoot left (on Home up, `way`) and fade (still with Reduce Motion) |
 | BarFade | 2026-12-24, in `src/ui` | Behind the step bar on a video's card (cook mode, the step editor): `scrim`, 72 high, nothing to 70%, even under the bar |
+| LockedWords | 2026-12-24, in `src/ui` | Where words are that only subscribers read: one still bar, `secondary`, 14 high (the card in cook mode, the comments sheet). Never blurred words |
 | Unroll, UnrollChevron, useUnroll | 2026-12-24, in `src/ui` | A list that opens in place under its row (ingredients in cook mode, Anytime on the calendar, a stretch that's done): it unrolls as it fades in, 300 ms, and back in 220; with Reduce Motion it only fades |
 | Skeleton, SkeletonGrid | 2026-12-19, in `src/ui` | Loading states: Home feed cards, Saves and collection grids, creator page (breathes; still with Reduce Motion) |
 | Thumb | 2026-12-19, in `src/ui` | A recipe's poster frame from Mux (disk-cached), or the sample stand-in: Saves, collections, creator tiles |

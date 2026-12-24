@@ -1,4 +1,4 @@
-import type { Chapter, Comment } from '@/data';
+import type { Chapter } from '@/data';
 
 /** Comments keep a moment of the video, never a step's number, so they follow when steps are moved or joined. */
 
@@ -15,11 +15,4 @@ export function momentIn(
   const from = chapters[step].start;
   const to = chapters[step + 1]?.start ?? duration;
   return paused !== undefined && paused >= from && paused < to ? paused : (from + to) / 2;
-}
-
-/** How many comments each step has, answers too, by the step's number. */
-export function countByStep(comments: Comment[]): Record<number, number> {
-  const counts: Record<number, number> = {};
-  for (const { step } of comments) if (step) counts[step] = (counts[step] ?? 0) + 1;
-  return counts;
 }

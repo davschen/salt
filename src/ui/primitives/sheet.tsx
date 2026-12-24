@@ -22,10 +22,21 @@ export type SheetProps = {
   /** Spoken name of the sheet. */
   label: string;
   size?: 'fit' | 'tall';
+  /** Of a tall sheet: what stays above and below its list as that scrolls; the lower one over the keyboard. */
+  header?: ReactNode;
+  footer?: ReactNode;
   children: ReactNode;
 };
 
-export function Sheet({ open, onClose, label, size = 'fit', children }: SheetProps) {
+export function Sheet({
+  open,
+  onClose,
+  label,
+  size = 'fit',
+  header,
+  footer,
+  children,
+}: SheetProps) {
   const insets = useSafeAreaInsets();
   // With the keyboard up there's no home indicator to clear: the last button sits 16 above it. iOS
   // counts the keyboard from 16 higher than it draws it (the owner's phone, 2026-12-23).
@@ -47,7 +58,11 @@ export function Sheet({ open, onClose, label, size = 'fit', children }: SheetPro
       showDragIndicator={false}
       snapPoints={tall ? ['half', 'full'] : undefined}>
       {tall ? (
-        <TallSheetBody label={label} bottom={ios ? rest : insets.bottom + 24}>
+        <TallSheetBody
+          label={label}
+          {...{ header, footer }}
+          // Under the list, or under what stays below it.
+          bottom={footer ? bottom : ios ? rest : insets.bottom + 24}>
           {children}
         </TallSheetBody>
       ) : (

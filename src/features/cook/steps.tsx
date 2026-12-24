@@ -1,7 +1,6 @@
 import {
   ChevronRight,
   Maximize2,
-  MessageCircle,
   Pause,
   Play,
   Timer,
@@ -10,6 +9,7 @@ import {
   X,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
 import {
   useEffect,
   useEffectEvent,
@@ -30,12 +30,12 @@ import Reanimated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
-import { useComments, useStills, type Recipe } from '@/data';
+import { canWatch, useComments, useMe, useStills, type Recipe } from '@/data';
 import { timecode, type Chapter as Part } from '@/lib/chapters';
 import { countOf } from '@/lib/repeats';
 import { stretchName, timelineOf, waitOf } from '@/lib/stretches';
 import type { Cooking, CookTimer } from '@/lib/cooks';
-import { countByStep } from '@/lib/comments';
+import type { Write } from '@/lib/comments-sheet';
 import { amount } from '@/lib/ingredients';
 import type { Schedule } from '@/lib/schedule';
 import { useMuted } from '@/lib/sound';
@@ -58,6 +58,7 @@ import {
 import { shapeOf } from '@/lib/recipe-layer';
 import { cooks, duration } from '@/lib/timing';
 import { useClip } from '@/lib/use-clip';
+import { useSignedIn } from '@/lib/use-signed-in';
 import {
   ask,
   Badge,
@@ -82,6 +83,7 @@ import {
 import { Arrows } from './arrows';
 import { ARROWS } from './arrows-types';
 import { OnFullScreen, StepVideo, useFullScreen } from './full-screen';
+import { Talk } from './talk';
 import { DoneBanner, partLeft, Progress, TimerPill, useNow, useTimerColors } from './timer-pill';
 import { FADE, THUMB } from './video-size';
 
@@ -156,7 +158,7 @@ export function Steps({
   /** "Finish step 5" or "Finish cooking" was tapped on this step. */
   onFinished: (step: number) => void;
   /** Opens the comments on this step; `paused`: where the video stands still, if you stopped it on something. */
-  onComments: (step: number, paused: number | undefined) => void;
+  onComments: (step: number, paused: number | undefined, write?: Write) => void;
   /** Opens the Timers sheet. */
   onTimers: () => void;
   onOverview: () => void;
@@ -256,7 +258,11 @@ export function Steps({
     posterKey: `still-${recipe.id}-${steps[i].start}`,
   });
   const { data: comments = [] } = useComments(recipe.id);
-  const said = countByStep(comments);
+  const me = useMe();
+  const router = useRouter();
+  const guard = useSignedIn();
+  const yours = Boolean(me.id) && recipe.creator.id === me.id;
+  const mayWrite = canWatch(recipe, me);
   const first = steps[0].index;
   const at = steps[step].index;
   const timing = chapters[at].timing;
@@ -459,6 +465,8 @@ export function Steps({
               const chapter = recipe.chapters[steps[i].index];
               return (
                 <ScrollView
+                  // What comes in under what you're reading doesn't move it.
+                  maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
                   className="flex-1 px-5"
                   contentContainerStyle={{ paddingTop: FADE, paddingBottom: FADE }}>
                   {/* Which step, and in a repeated one which time. */}
@@ -476,35 +484,18 @@ export function Steps({
                         </Text>
                       </>
                     ) : null}
-                    <View className="flex-1" />
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={
-                        said[i + 1]
-                          ? `${said[i + 1]} ${said[i + 1] === 1 ? 'comment' : 'comments'} on this step`
-                          : 'Comment on this step'
-                      }
-                      hitSlop={{ top: 6, bottom: 6, left: 16, right: 20 }}
-                      onPress={() => {
-                        const from = steps[i].start;
-                        // It stops at its first frame by itself: that isn't you pointing at something.
-                        onComments(
-                          i,
-                          front.paused && front.time > from + 0.5 ? front.time : undefined,
-                        );
-                      }}
-                      className="-my-1.5 min-h-8 min-w-8 flex-row items-center justify-end gap-1.5">
-                      <Icon icon={MessageCircle} size={16} tone="muted" />
-                      {said[i + 1] ? (
-                        <Text variant="label" tone="muted" className="tabular-nums">
-                          {said[i + 1]}
-                        </Text>
-                      ) : null}
-                    </Pressable>
                   </View>
                   <Text variant="heading">{chapter.text}</Text>
                   {chapter.ingredients.length ? (
-                    <View className="mt-4">
+                    <View className="mt-4.5">
+                      {/* A line's own room is above its words too: 7 from here to them. */}
+                      <Text
+                        variant="label"
+                        tone="muted"
+                        accessibilityRole="header"
+                        className="-mb-1">
+                        Ingredients
+                      </Text>
                       {chapter.ingredients.map((ing, j) => (
                         <View key={`${ing.name}-${j}`}>
                           {j > 0 ? <Divider strength="subtle" /> : null}
@@ -513,6 +504,23 @@ export function Steps({
                       ))}
                     </View>
                   ) : null}
+                  <View className={chapter.ingredients.length ? 'mt-3.5' : 'mt-4.5'}>
+                    <Talk
+                      comments={comments.filter((c) => c.step === i + 1)}
+                      creatorId={recipe.creator.id}
+                      mine={yours}
+                      mayWrite={mayWrite}
+                      onOpen={(write) => {
+                        const from = steps[i].start;
+                        // It stops at its first frame by itself: that isn't you pointing at something.
+                        const stopped = front.paused && front.time > from + 0.5;
+                        onComments(i, stopped ? front.time : undefined, write);
+                      }}
+                      onSubscribe={guard(() =>
+                        router.push(`/subscribe/${recipe.creator.id}?recipe=${recipe.id}`),
+                      )}
+                    />
+                  </View>
                   {/* Under the step you're on, whose words don't move when a timer starts or ends. */}
                   {i === step && waiting ? (
                     <>

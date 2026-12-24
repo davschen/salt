@@ -9,7 +9,7 @@ import type { Recipe } from '@/data';
 import { postCook } from '@/lib/post-cook';
 import { chapters } from '@/lib/chapters';
 import { momentIn } from '@/lib/comments';
-import { CommentsSheet } from '@/lib/comments-sheet';
+import { CommentsSheet, type Write } from '@/lib/comments-sheet';
 import { isLong, startBy, underWay, when } from '@/lib/cook-plan';
 import { forgetCook, touchCook, updateCook, finishStep, useCooking } from '@/lib/cooks';
 import { useCookJump } from '@/lib/open-cook';
@@ -80,9 +80,13 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const player = useRef<StepsHandle>(null);
   const [sheet, setSheet] = useState(false);
   /** Comments on a step, and whether they're up. */
-  const [asking, setAsking] = useState<{ number: number; moment: number; open: boolean } | null>(
-    null,
-  );
+  const [asking, setAsking] = useState<{
+    number: number;
+    moment: number;
+    open: boolean;
+    /** Ready to type, a new one or an answer. */
+    write?: Write;
+  } | null>(null);
   const timers = bySoonest(cooking?.timers ?? []);
   // Clock times, to the minute; a long recipe's plan moves on as you do.
   const ticking = useNow(timers.length > 0 || isLong(recipe.chapters));
@@ -153,11 +157,11 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             timers={timers}
             plan={plan}
             minute={now}
-            onComments={(step, paused) =>
+            onComments={(step, paused, write) =>
               setAsking({
                 number: step + 1,
                 moment: momentIn(recipe.chapters, recipe.media.duration, steps[step].index, paused),
-                open: true,
+                ...{ open: true, write },
               })
             }
             onTimers={() => {
@@ -276,6 +280,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
         <CommentsSheet
           recipeId={recipe.id}
           step={asking}
+          write={asking.write}
           open={asking.open}
           onClose={() => setAsking({ ...asking, open: false })}
         />

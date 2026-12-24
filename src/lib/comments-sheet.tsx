@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { useRouter } from 'expo-router';
-import { Trash2, X } from 'lucide-react-native';
-import { Platform, Pressable, TextInput, View, type TextStyle } from 'react-native';
+import { ChevronRight, Trash2, X } from 'lucide-react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
 import {
@@ -18,7 +18,22 @@ import {
 import { safetyItems } from '@/lib/safety-flow';
 import { timeAgo } from '@/lib/time';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { ask, Avatar, Button, Divider, haptic, IconButton, Menu, Sheet, Text } from '@/ui';
+import {
+  ask,
+  Avatar,
+  Button,
+  Divider,
+  haptic,
+  Icon,
+  IconButton,
+  LockedWords,
+  Menu,
+  Sheet,
+  Text,
+} from '@/ui';
+
+/** Opens ready to type: a new one, or an answer to one. */
+export type Write = 'new' | { answer: string };
 
 export type CommentsSheetProps = {
   recipeId: string;
@@ -26,6 +41,7 @@ export type CommentsSheetProps = {
   point?: string;
   /** Only what's about one step, and what you write is: its number, and the moment of the video to keep. */
   step?: { number: number; moment: number };
+  write?: Write;
   /** Plays the moment a comment is about. None: its step is only said. */
   onMoment?: (moment: number) => void;
   open: boolean;
@@ -41,6 +57,7 @@ export function CommentsSheet({
   recipeId,
   point,
   step,
+  write,
   onMoment,
   open,
   onClose,
@@ -59,6 +76,20 @@ export function CommentsSheet({
   const [why, setWhy] = useState('');
   const [answering, setAnswering] = useState<Comment | null>(null);
   const field = useRef<ComponentRef<typeof TextInput>>(null);
+  const [wasOpen, setWasOpen] = useState(false);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    const to = typeof write === 'object' ? all.find((c) => c.id === write.answer) : undefined;
+    // What you were writing keeps who it was for.
+    if (open && (to || !text)) setAnswering(to ?? null);
+  }
+  // Once the sheet is up: before that iOS doesn't take it.
+  const types = open && Boolean(write);
+  useEffect(() => {
+    if (!types) return;
+    const id = setTimeout(() => field.current?.focus(), 450);
+    return () => clearTimeout(id);
+  }, [types]);
   // Answering someone goes straight to typing.
   useEffect(() => {
     if (answering) field.current?.focus();
@@ -71,6 +102,27 @@ export function CommentsSheet({
     onClose();
     if (creator) router.push(`/subscribe/${creator.id}?recipe=${recipeId}`);
   });
+
+  const someLocked = comments.some((c) => c.locked) && Boolean(recipe && !canWatch(recipe, me));
+  const header = (
+    <>
+      <View className="gap-1.5 px-5 pb-3">
+        <Text variant="subheading">{title(count, step?.number)}</Text>
+      </View>
+      <Divider />
+      {someLocked ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={subscribe}
+          className="h-11 flex-row items-center gap-2 bg-surface-subtle pr-4 pl-5">
+          <Text variant="label" numberOfLines={1} className="flex-1">
+            Subscribe to read responses from the creator
+          </Text>
+          <Icon icon={ChevronRight} size={16} tone="subtle" />
+        </Pressable>
+      ) : null}
+    </>
+  );
 
   const post = () => {
     add.mutate({ recipeId, name: me.name, text, replyTo: answering?.id, moment: step?.moment });
@@ -95,12 +147,57 @@ export function CommentsSheet({
       },
     ]);
 
-  return (
-    <Sheet open={open} onClose={onClose} label="Comments" size="tall">
-      <View className="gap-1.5 px-5 pb-3">
-        <Text variant="subheading">{title(count, step?.number)}</Text>
-      </View>
+  const footer = (
+    <>
       <Divider />
+      {why ? (
+        <Text variant="label" tone="muted" role="alert" className="px-5 pt-3">
+          {why}
+        </Text>
+      ) : null}
+      {answering ? (
+        <>
+          <View className="flex-row items-center justify-between pt-2 pr-3 pb-2 pl-5">
+            <Text variant="label" tone="muted" numberOfLines={1} className="flex-1">
+              {`Replying to ${answering.name}`}
+            </Text>
+            <IconButton icon={X} label="Don’t reply" onPress={() => setAnswering(null)} />
+          </View>
+          <Divider rows />
+        </>
+      ) : null}
+      {mayWrite ? (
+        <View className="flex-row items-center gap-2 px-5 pt-3">
+          <TextInput
+            ref={field}
+            className="min-h-11 flex-1 font-body text-body text-text"
+            placeholder={answering ? 'Add a reply' : step ? 'Ask, or share a tip' : 'Add a comment'}
+            placeholderTextColor={placeholder}
+            maxLength={300}
+            value={text}
+            onChangeText={setText}
+          />
+          <Button
+            size="sm"
+            label="Post"
+            disabled={!text.trim()}
+            onPressDisabled={() => {}}
+            onPress={guard(post)}
+          />
+        </View>
+      ) : (
+        <View className="flex-row items-center gap-3 px-5 pt-3">
+          <Text tone="muted" className="flex-1">
+            Subscribers can ask and answer about a step
+          </Text>
+          <Button size="sm" label="Subscribe" onPress={subscribe} />
+        </View>
+      )}
+    </>
+  );
+
+  return (
+    <Sheet {...{ open, onClose, header, footer }} label="Comments" size="tall">
       {count === 0 ? (
         <Text tone="muted" className="px-5 py-4">
           {step
@@ -143,23 +240,14 @@ export function CommentsSheet({
                     ) : null}
                   </View>
                   {c.locked ? (
-                    <>
-                      {/* Made up: the answer's own words aren't on this phone. */}
-                      <Text
-                        accessibilityElementsHidden
-                        importantForAccessibility="no-hide-descendants"
-                        aria-hidden
-                        numberOfLines={1}
-                        style={BLURRED}>
-                        Let it rest a little longer than you think, then
-                      </Text>
-                      <Button
-                        size="sm"
-                        label="Subscribe to read it"
-                        className="mt-2.5 self-start"
-                        onPress={subscribe}
-                      />
-                    </>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`${c.name.split(' ')[0]} answered. For subscribers`}
+                      hitSlop={{ top: 4, bottom: 8 }}
+                      className="-mb-2.5 min-h-8"
+                      onPress={subscribe}>
+                      <LockedWords className="w-4/5" />
+                    </Pressable>
                   ) : (
                     <Text>{c.text}</Text>
                   )}
@@ -206,58 +294,9 @@ export function CommentsSheet({
           ))}
         </View>
       )}
-      <Divider />
-      {why ? (
-        <Text variant="label" tone="muted" role="alert" className="px-5 pt-3">
-          {why}
-        </Text>
-      ) : null}
-      {answering ? (
-        <>
-          <View className="flex-row items-center justify-between pt-2 pr-3 pb-2 pl-5">
-            <Text variant="label" tone="muted" numberOfLines={1} className="flex-1">
-              {`Replying to ${answering.name}`}
-            </Text>
-            <IconButton icon={X} label="Don’t reply" onPress={() => setAnswering(null)} />
-          </View>
-          <Divider rows />
-        </>
-      ) : null}
-      {mayWrite ? (
-        <View className="flex-row items-center gap-2 px-5 pt-3">
-          <TextInput
-            ref={field}
-            className="min-h-11 flex-1 font-body text-body text-text"
-            placeholder={answering ? 'Add a reply' : step ? 'Ask, or share a tip' : 'Add a comment'}
-            placeholderTextColor={placeholder}
-            maxLength={300}
-            value={text}
-            onChangeText={setText}
-          />
-          <Button
-            size="sm"
-            label="Post"
-            disabled={!text.trim()}
-            onPressDisabled={() => {}}
-            onPress={guard(post)}
-          />
-        </View>
-      ) : (
-        <View className="flex-row items-center gap-3 px-5 pt-3">
-          <Text tone="muted" className="flex-1">
-            Subscribers can ask and answer about a step
-          </Text>
-          <Button size="sm" label="Subscribe" onPress={subscribe} />
-        </View>
-      )}
     </Sheet>
   );
 }
-
-/** Unreadable, and clearly words. */
-const BLURRED = (
-  Platform.OS === 'web' ? { filter: 'blur(5px)' } : { filter: [{ blur: 5 }] }
-) as TextStyle;
 
 function title(count: number, step: number | undefined) {
   const comments = count === 1 ? '1 comment' : `${count || 'No'} comments`;

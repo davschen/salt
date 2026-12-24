@@ -231,13 +231,35 @@ test('comments on a step, and an answer for subscribers', async ({ page }, info)
   await page.goto('/cook/r-gnocchi');
   await page.getByRole('button', { name: 'Go to step 1' }).click();
   await page.waitForTimeout(800);
-  await page.getByRole('button', { name: 'Comment on this step' }).click();
+  const down = () =>
+    page.getByRole('button', { name: 'Finish step 1' }).evaluate(() => {
+      for (const e of document.querySelectorAll('div'))
+        if (getComputedStyle(e).overflowY === 'auto') e.scrollTop = 999;
+    });
+  await down();
+  await page.waitForTimeout(200);
+  await check(page, info, 'talk-none', errors, { background: false });
+  await page.getByRole('button', { name: 'Ask about this step' }).click();
   await page.getByPlaceholder('Ask, or share a tip').fill('Can I use pork shoulder?');
   await page.getByRole('button', { name: 'Post' }).click();
   await expect(page.getByText('1 comment on step 1')).toBeVisible();
   await page.waitForTimeout(600);
   await check(page, info, 'comments-step', errors, { background: false });
-  await page.keyboard.press('Escape');
+  await page.mouse.click(195, 60);
   await page.waitForTimeout(600);
+  await down();
+  await page.waitForTimeout(200);
   await check(page, info, 'comments-count', errors, { background: false });
+  // Its creator's answer, for someone who doesn't subscribe.
+  await page.goto('/cook/r-cake');
+  await page.getByRole('button', { name: 'Go to step 1' }).click();
+  await page.waitForTimeout(800);
+  await expect(page.getByText('Ana answered')).toBeVisible();
+  await down();
+  await page.waitForTimeout(200);
+  await check(page, info, 'talk-locked', errors, { background: false });
+  await page.getByRole('button', { name: /^Ana answered/ }).click();
+  await expect(page.getByText('Subscribers can ask and answer about a step')).toBeVisible();
+  await page.waitForTimeout(600);
+  await check(page, info, 'comments-step-locked', errors, { background: false });
 });

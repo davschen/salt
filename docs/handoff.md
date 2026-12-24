@@ -94,6 +94,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-24 (Claude, frontend): **What people say about a step shows in cook mode** (`cook/talk.tsx`): "Ingredients" and "Comments" over their parts, "Ask about this step" in plain words, and one card with the creator's newest answer, else the newest comment (`shownOf`, tested); on your own recipe the newest question you haven't answered, with Answer. **Locked answers are one still bar** (`LockedWords` in `@/ui`), and the comments sheet has one banner under its header that opens Subscribe. The sheet's header and its field stay while the comments scroll (`Sheet` takes `header` and `footer`): on iOS each is a view of its own round SwiftUI's scroll view, and SwiftUI lifts the field over the keyboard. That part hasn't been seen on an iPhone.
 - 2026-12-24 (Claude, frontend): The calendar's cards have 10 under their words instead of 6 (`Room` in `card-words.tsx`).
 - 2026-12-24 (Claude, frontend): **On Home a like sends its hearts up**, over the picture (`HeartBurst way="up"`): 70 to 170 high, still rising as they fade, never past the screen's edge. The player keeps its own, to the left.
 - 2026-12-24 (Claude, frontend): **The page after cooking** has a camera with a plus (`CameraPlusGlyph`), solid borders, and a plain Skip: `Button variant="tertiary"`, only its words. Also for "Not now" after following, and Skip in a new recipe (`lg` there, as tall as the buttons that take its place).
