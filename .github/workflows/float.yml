@@ -5,6 +5,8 @@ on:
   push:
     branches: ['try/float']
 
+concurrency: { group: float, cancel-in-progress: true }
+
 permissions:
   contents: write
 

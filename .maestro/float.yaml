@@ -13,8 +13,7 @@ appId: host.exp.Exponent
 - extendedWaitUntil: { visible: "Close", timeout: 15000 }
 - tapOn: "Overview"
 - takeScreenshot: 5-overview
-- tapOn: "More.*"
-- takeScreenshot: 6-menu
+- scrollUntilVisible: { element: "Stop cooking", direction: DOWN, timeout: 20000 }
 - tapOn: "Stop cooking"
 - takeScreenshot: 7-toast
 - swipe: { start: "50%, 88%", end: "95%, 88%", duration: 250 }
