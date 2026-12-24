@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Salt prototype: the schedule lives in the overview (agreed: A, 2026-12-24)</title><!-- ?s=cta the bottom button, ?s=pick picking a time and the overnight rest, ?s=ways the three ways (A was chosen), ?s=dot the dot and the countdown in one --><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=swap"><style>
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Salt prototype: the schedule lives in the overview (agreed: A, 2026-12-24)</title><!-- ?s=cta the bottom button, ?s=pick picking a time and the overnight rest, ?s=ways the three ways (A was chosen), ?s=flat the flat pickers, ?s=dot the dot and the countdown in one --><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=swap"><style>
 :root{--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sc:#332C26;--sc-s:#3C352E;--ac:#E9DFD1;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B}
 *{box-sizing:border-box}body{margin:0;background:#0c0a09;color:var(--tx);font:400 16px/22px Inter;letter-spacing:-.48px;font-variant-numeric:tabular-nums}
 #o{display:flex;gap:20px;width:max-content}.w{width:402px}.cap{height:52px;display:flex;align-items:center;padding-left:20px;font-weight:500;font-size:18px}
@@ -54,7 +54,12 @@ const hereRing=(p,top='calc(50% - 12px)')=>`<svg style="position:absolute;left:-
 const hereDot=`<i style="position:absolute;left:1px;top:calc(50% - 6px);width:12px;height:12px;border-radius:99px;background:var(--ac);box-shadow:0 0 0 5px rgba(233,223,209,.18)"></i>`;
 const crop=(cap,body)=>`<div class="w"><div class="cap">${cap}</div><div class="p" style="height:330px"><div class="in" style="top:0"><div class="g">${body}</div></div></div></div>`;
 const on=(t)=>`<span style="color:var(--tx);font-weight:500">${t}</span>`;
+const rows=(o={})=>`<div style="height:126px"></div><div style="margin-top:-8px">${head(SUB)}</div>${serves('f')}${ings}${ready('Tomorrow','7:00 PM')}<div class="hr"></div>`;
 const set={
+flat:[
+ phone('Flat, like − and +',`${rows()}${plan({start:startP('7:30 PM')})}`,{foot:GO}),
+ phone('Open: under its button, no beak',`${rows()}${plan({start:startP('7:30 PM')})}`,{foot:GO,over:`<div style="position:absolute;z-index:6;right:20px;top:395px;width:280px;height:216px;border-radius:24px;background:var(--sc);border:1px solid var(--sc-s);box-shadow:0 12px 40px rgba(0,0,0,.45);font-size:21px;letter-spacing:-.3px;overflow:hidden"><i style="position:absolute;left:10px;right:10px;top:90px;height:34px;border-radius:12px;background:rgba(255,255,255,.08)"></i>${[['5','6','7','8','9'],['30','45','00','15','30'],['','AM','PM','','']].map((c,i)=>`<div class="wh" style="position:absolute;top:0;width:60px;text-align:center;left:${36+i*74}px">${c.map((t,j)=>`<span style="position:absolute;left:0;right:0;line-height:34px;top:${22+j*34}px;opacity:${[.25,.55,1,.55,.25][j]};font-size:${[17,19,22,19,17][j]}px">${t}</span>`).join('')}</div>`).join('')}</div>`}),
+],
 dot:[
  crop('Overnight',`${day('Today')}${part('Mix and knead','Done at 7:44 PM','',{done:1})}<div style="height:16px"></div><div></div>${part('Stretch and fold','Done at 8:31 PM','',{done:1})}<div class="band">${hereRing(.8)}${on('Rest, 15h 10m left')}</div>${day('Tomorrow')}${part('Shape','Start at 3:45 PM')}`),
  crop('Between two steps',`${day('Today')}${part('Mix and knead','Done at 7:44 PM','',{done:1})}<div class="rail rest">${hereRing(.55)}</div><div class="rest" style="padding:20px 0">${on('Rest, 16:20 left')}</div>${part('Stretch and fold','Start at 8:15 PM',s6)}`),
