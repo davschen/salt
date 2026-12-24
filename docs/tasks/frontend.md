@@ -24,23 +24,7 @@ commit, then take the line out.
 
 The rest of "what floats at the bottom is one stack" is done. Left: iOS's zoom from the bar (`ZOOMS` in `cook/continue-bar.tsx`), being tried on the simulator (`try/float`, results on `ci/float`).
 
-## Next: comments on a step
-
-Backend's half is there:
-
-- `useComments` gives each comment's `step` (the number as you read it; none: the whole recipe) and `moment` (seconds, to play). `countByStep(comments)` in `@/lib/comments` counts them, answers too.
-- To write on a step: `addComment` with `moment: momentIn(chapters, duration, index, pausedAt)` (same file). A reply needs no moment: it goes with what it answers.
-- `locked: true`: the creator's answer, for subscribers. `text` is empty, because the words never leave the server; the blurred line has to be made up. For now the sheet says "Answered. Subscribe to read it."
-- Who can't watch a paid recipe can't write on its steps, nor answer there: the database refuses, so hide or swap the row. About the whole recipe they can, as before.
-- News has a kind `comment` ("Ana asked about step 3 of …"), with a switch in the settings ("Comments", under your recipes). The words are plain: change them as you like.
-- Sample: "Tandoor lavash" (`r-cake`) has a question on step 1 with a locked answer.
-
-- In cook mode a small count at the right of "Step 5 of 9", only when there are any, or when you may write (then the icon alone). It opens the comments sheet with this step's only, and writes there.
-- In the recipe's own comments they're all together; one on a step says "Step 3", and tapping that plays its moment.
-- The creator's answer comes first under a question. Locked, on a paid recipe: their picture and "Maria answered", the words as a blurred line, and Subscribe. The row to write on a step says Subscribe too, for who can't.
-- No choice to show or hide the time yet: the step is enough.
-
-## Then: what's left of the creator tools
+## Next: what's left of the creator tools
 
 From the owner's list of what would keep a creator from coming (their doc "Creator gaps", 2026-12-20). Everything it called "now" is built. In this order, each with a quick mock first if there's something new to look at, and each after
 backend's half:

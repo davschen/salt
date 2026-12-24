@@ -207,3 +207,23 @@ test('calendar: a 72-hour pizza starts days before', async ({ page }, info) => {
   await expect(page.getByText('Start 72-hour pizza')).toBeVisible();
   await check(page, info, 'plan-calendar', errors, { background: false });
 });
+
+test('comments on a step, and an answer for subscribers', async ({ page }, info) => {
+  const errors = await open(page, '/recipe/r-cake');
+  await page.getByRole('button', { name: 'Comments' }).first().click();
+  await expect(page.getByText('Ana answered')).toBeVisible();
+  await page.waitForTimeout(600);
+  await check(page, info, 'comments-locked', errors, { background: false });
+  await page.goto('/cook/r-gnocchi');
+  await page.getByRole('button', { name: 'Go to step 1' }).click();
+  await page.waitForTimeout(800);
+  await page.getByRole('button', { name: 'Comment on this step' }).click();
+  await page.getByPlaceholder('Ask, or share a tip').fill('Can I use pork shoulder?');
+  await page.getByRole('button', { name: 'Post' }).click();
+  await expect(page.getByText('1 comment on step 1')).toBeVisible();
+  await page.waitForTimeout(600);
+  await check(page, info, 'comments-step', errors, { background: false });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(600);
+  await check(page, info, 'comments-count', errors, { background: false });
+});

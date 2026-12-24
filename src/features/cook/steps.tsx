@@ -1,6 +1,7 @@
 import {
   ChevronRight,
   Maximize2,
+  MessageCircle,
   Pause,
   Play,
   Timer,
@@ -29,12 +30,13 @@ import Reanimated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
-import { useStills, type Recipe } from '@/data';
+import { useComments, useStills, type Recipe } from '@/data';
 import { timecode, type Chapter as Part } from '@/lib/chapters';
 import { dayName, sameDay, when } from '@/lib/cook-plan';
 import { countOf } from '@/lib/repeats';
 import { stretchName, timelineOf, waitOf } from '@/lib/stretches';
 import type { Cooking, CookTimer } from '@/lib/cooks';
+import { countByStep } from '@/lib/comments';
 import { amount } from '@/lib/ingredients';
 import type { Schedule } from '@/lib/schedule';
 import {
@@ -117,6 +119,7 @@ export function Steps({
   onWork,
   onFinished,
   onTimers,
+  onComments,
   onOverview,
   onDone,
   onClose,
@@ -147,6 +150,8 @@ export function Steps({
   onWork: () => void;
   /** Next step or Done was tapped on this step. */
   onFinished: (step: number) => void;
+  /** Opens the comments on this step; `paused`: where the video stands still, if you stopped it on something. */
+  onComments: (paused: number | undefined) => void;
   /** Opens the Timers sheet. */
   onTimers: () => void;
   onOverview: () => void;
@@ -237,6 +242,8 @@ export function Steps({
   // The step's timing: how many rounds are behind you, and its timer if one is on.
   const { chapters } = recipe;
   const { data: stills } = useStills(recipe.id);
+  const { data: comments = [] } = useComments(recipe.id);
+  const said = countByStep(comments);
   const first = steps[0].index;
   const at = steps[step].index;
   const timing = chapters[at].timing;
@@ -485,6 +492,30 @@ export function Steps({
                         </Text>
                       </>
                     ) : null}
+                    <View className="flex-1" />
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        said[i + 1]
+                          ? `${said[i + 1]} ${said[i + 1] === 1 ? 'comment' : 'comments'} on this step`
+                          : 'Comment on this step'
+                      }
+                      hitSlop={{ top: 6, bottom: 6, left: 16, right: 20 }}
+                      onPress={() => {
+                        const from = steps[i].start;
+                        // It stops at its first frame by itself: that isn't you pointing at something.
+                        onComments(
+                          front.paused && front.time > from + 0.5 ? front.time : undefined,
+                        );
+                      }}
+                      className="-my-1.5 min-h-8 min-w-8 flex-row items-center justify-end gap-1.5">
+                      <Icon icon={MessageCircle} size={16} tone="muted" />
+                      {said[i + 1] ? (
+                        <Text variant="label" tone="muted" className="tabular-nums">
+                          {said[i + 1]}
+                        </Text>
+                      ) : null}
+                    </Pressable>
                   </View>
                   <Text variant="heading">{chapter.text}</Text>
                   {chapter.ingredients.length ? (

@@ -1,4 +1,5 @@
 import { addToCalendar, useOnCalendar } from '@/lib/calendar-flow';
+import { CommentsSheet } from '@/lib/comments-sheet';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, useRouter, type Href } from 'expo-router';
 import { Heart, Lock, MessageCircle, Pencil, Play, Send, Trash2 } from 'lucide-react-native';
@@ -45,7 +46,6 @@ import {
   Video,
 } from '@/ui';
 
-import { CommentsSheet } from './comments-sheet';
 import { Credit } from './credit';
 import { HostContext } from './host';
 import { RailAction } from './rail-action';
@@ -534,6 +534,10 @@ export function Player({
       {preview || copy ? null : (
         <CommentsSheet
           recipeId={recipe.id}
+          onMoment={(t) => {
+            seek(t);
+            clip.play();
+          }}
           open={sheet === 'comments'}
           onClose={() => setSheet(null)}
         />
