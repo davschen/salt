@@ -13,7 +13,11 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- **"Rest until Sunday"** (the owner, 2026-12-24, about cook mode: "if the day of the week is upcoming, just say 'Rest until Sunday' for example. If it's like next Sunday or later then you can say the date"). On the button, in the ring, on the
+  Continue bar and in the notification: today a time ("Rest until 8:15 PM"), tomorrow "Rest until tomorrow", within the next six days only the day's name, from seven days on "Rest until 1/3". No time with another day: the timeline has it.
+  What comes after it the same way: "Shape on Sunday", "Shape tomorrow".
+- **"5 h" is "5h"** (owner), in `duration`, so everywhere: "Rest 5h", "Rest about 19h", "Roast for 1h 15m". My guess for the rest: with hours the minutes get an m ("1h 15m"), alone they stay "45 min"; days stay "3 days". Reading "5 h" when
+  someone types it still works.
 
 ## Then: what's left of the creator tools
 
