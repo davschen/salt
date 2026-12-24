@@ -104,6 +104,10 @@ export const loadWhole = (player: VideoPlayer, seconds: number, on: boolean) =>
     bufferOptions: { preferredForwardBufferDuration: on ? seconds : 0 },
   });
 
+/** Loads only the first seconds of a video that waits its turn. `on` false goes back to what the phone finds enough. */
+export const loadStart = (player: VideoPlayer, on: boolean) =>
+  void Object.assign(player, { bufferOptions: { preferredForwardBufferDuration: on ? 4 : 0 } });
+
 /** Applies settings to a player and returns the ones it had. */
 function settings(player: VideoPlayer, next: Partial<PlayerSettings>): PlayerSettings {
   const was = {

@@ -25,7 +25,7 @@ import { chapterAt, chapters, timecode } from '@/lib/chapters';
 import { useNowPlaying } from '@/lib/now-playing';
 import { go, type Showing } from '@/lib/recipe-layer';
 import { safetyItems } from '@/lib/safety-flow';
-import { loadWhole, useClip } from '@/lib/use-clip';
+import { loadStart, loadWhole, useClip } from '@/lib/use-clip';
 import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
 import {
@@ -160,6 +160,12 @@ export function Player({
     loadWhole(player, seconds, true);
     return () => loadWhole(player, seconds, false);
   }, [player, staying, seconds]);
+  // Waiting its turn, it loads only its first seconds: there are two of them ahead.
+  useEffect(() => {
+    if (!player || active || !online) return;
+    loadStart(player, true);
+    return () => loadStart(player, false);
+  }, [player, active, online]);
   const waitsFor = clip.coming?.waits && !gated && !clip.scrubbing ? clip.coming.to : null;
   const shimmer = useSince(waitsFor !== null, 300);
 
