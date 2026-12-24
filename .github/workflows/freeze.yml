@@ -1,0 +1,77 @@
+# Tries to make salt hang in Expo Go on an iPhone simulator (short pulls on an open recipe), and says
+# where it's stuck. Only on try/** branches; results on ci/freeze-fixed.
+name: freeze
+
+on:
+  push:
+    branches: ['try/**']
+
+permissions:
+  contents: write
+
+jobs:
+  hang:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Real videos in the sample recipes
+        run: |
+          python3 - <<'P'
+          import re
+          p='src/data/sample.ts'; s=open(p).read()
+          u='https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8'
+          s,n=re.subn(r"media: \{ (?=duration)", "media: { uri: '%s', "%u, s)
+          print('videos', n); open(p,'w').write(s)
+          P
+      - name: Boot an iPhone simulator with Expo Go
+        run: |
+          mkdir -p out
+          xcodebuild -version | tee out/env.txt
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[(r,x['name'],x['udid']) for r in d for x in d[r] if x['name'].endswith('Pro') and x['name'].startswith('iPhone')]; c.sort(); print(c[-1][2]); print(c, file=sys.stderr)" 2>> out/env.txt)
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" | tail -1
+          curl -s https://api.expo.dev/v2/versions/latest > versions.json
+          URL=$(python3 -c "import json; v=json.load(open('versions.json'))['data']['sdkVersions']; print(v['58.0.0'].get('iosClientUrl',''))")
+          echo "expo go: $URL" | tee -a out/env.txt
+          curl -sL "$URL" -o go.tar.gz && mkdir -p Go.app && tar -xzf go.tar.gz -C Go.app
+          APP=$(find Go.app -name Info.plist -maxdepth 3 | head -1 | xargs dirname)
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl spawn "$UDID" defaults write host.exp.Exponent EXDevMenuIsOnboardingFinished -bool YES || true
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Start salt
+        run: |
+          EXPO_PUBLIC_DATA=sample EXPO_PUBLIC_DEBUG=1 CI=1 nohup npx expo start --no-dev --minify --port 8081 > out/metro.txt 2>&1 &
+          for i in $(seq 60); do curl -s localhost:8081/status | grep -q running && break; sleep 2; done
+          curl -s -o /dev/null -w 'manifest %{http_code}\n' -H 'expo-platform: ios' localhost:8081 | tee -a out/env.txt
+          xcrun simctl openurl "$UDID" exp://127.0.0.1:8081
+          sleep 100
+          xcrun simctl io "$UDID" screenshot out/0-start.png
+      - name: Pull until it hangs
+        run: |
+          maestro --device "$UDID" test --test-output-dir "$PWD/run" --debug-output "$PWD/run/debug" .maestro/freeze.yaml > out/maestro.txt 2>&1 || echo "flow failed" | tee out/failed.txt
+          xcrun simctl io "$UDID" screenshot out/9-end.png || true
+          PID=$(pgrep -f "Expo Go.app/Expo Go|Exponent.app" | head -1); echo "pid $PID" | tee -a out/env.txt
+          ps -o pid,%cpu,time,command -p "$PID" | cut -c1-200 | tee -a out/env.txt
+          sample "$PID" 3 -file out/sample-1.txt || true
+          sleep 4
+          sample "$PID" 3 -file out/sample-2.txt || true
+          find run -name '*.png' | while read -r f; do cp "$f" "out/$(basename "$f")"; done
+      - name: Publish to ci/freeze-fixed
+        if: always()
+        run: |
+          mkdir pub && cd pub && git init -q
+          git config user.name "freeze"; git config user.email "ci@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git checkout -q -b ci/freeze-fixed
+          cp -R ../out/. . 2>/dev/null || true
+          printf '{"commit":"%s","run":"%s","status":"%s","at":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "${{ job.status }}" "$(date -u +%FT%TZ)" > meta.json
+          git add -A && git commit -qm "Freeze for ${GITHUB_SHA::7}" && git push -q -f origin ci/freeze-fixed

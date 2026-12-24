@@ -1,0 +1,46 @@
+appId: host.exp.Exponent
+---
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible: "Salt picks"
+    timeout: 90000
+- takeScreenshot: 1-home
+- repeat:
+    times: 12
+    commands:
+      - tapOn:
+          text: "Open .*"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Start cooking"
+          timeout: 10000
+      - swipe:
+          start: 30%, 45%
+          end: 44%, 46%
+          duration: 60
+      - extendedWaitUntil:
+          visible: "Open .*"
+          timeout: 10000
+- takeScreenshot: 2-after-flicks
+- repeat:
+    times: 8
+    commands:
+      - tapOn:
+          text: "Open .*"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Start cooking"
+          timeout: 10000
+      - swipe:
+          start: 20%, 45%
+          end: 70%, 50%
+          duration: 300
+      - extendedWaitUntil:
+          visible: "Open .*"
+          timeout: 10000
+- takeScreenshot: 3-after-drags
