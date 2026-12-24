@@ -16,27 +16,11 @@ commit, then take the line out.
 
 Nothing else yet.
 
-## Next after that: pick your own thumbnail
+## Waiting for the backend: pick your own thumbnail
 
-**Approved** (the owner, 2026-12-24, 01:55: "Sure, build it"), so before the page after cooking.
+Built, and hidden until Salt keeps its picks (`PICKS_KEPT` in `create/thumbnail.ts`; what's left is in `docs/tasks/backend.md`). When it's there: look at it with a real video, then tell the owner.
 
-The owner, 2026-12-24: "At the end of the day we should let the user pick their own thumbnail. We can add that in the header's overview section as 'Thumbnail.' Tapping on it allows them to scrub through the video to find a thumbnail, but
-also shows our recommendation(s) for quick options." Drawn: `prototypes/thumbnail/index.html` (tap the row; `?page=pick`, `&theme`, `&shot`). Backend has the picks and the saving ("the owner's own thumbnail" in its file).
-
-- **The row:** "Thumbnail", the first of the quiet rows under the description in New recipe, with the one it has now small at the right (32 by 40) and an arrow. While Salt is still choosing: a `Skeleton` in its place; the row works already.
-- **The page:** the picture big, in 4:5 as Home shows it, so what gets cut off is plain to see. Under it the row **"Use suggested thumbnail"** with our `Toggle` (the owner, on the first drawing: "Add a setting row above saying 'use
-  suggested thumbnail', and if it's on we show the suggestions, and if not we show the film strip"), and below that one of the two, never both:
-  - **On** (how it starts): Salt's picks, up to four across the width, the best first and chosen.
-  - **Off:** a strip of the whole video with a frame to drag along it, starting at the moment you were on. The big picture follows the finger; use what the step screen has for that (`cut-strip`, `useClip`'s `scrub`), rough while
-    moving, exact on letting go. On again brings back the pick you had.
-  - The row has a `subtle` line above and below it, 20 in at both sides, 16 from the picture and 16 from what's under it. The strip is exactly as tall as Salt's picks, and its frame as big as one of them (a quarter of the width, 4:5),
-    so on and off look like one thing (the owner, 01:54).
-  - They fade into each other in the same room, so nothing below or above moves (`&own` shows off). It opens the way you left it for this recipe. "Use this one" goes back.
-  - No picks (Salt failed, or an old recipe): off, and the row isn't there. Still choosing: on, with four `Skeleton`s.
-- Also from Edit on a posted recipe. A video that was deleted from the phone meanwhile scrubs its online copy.
-- My guesses: up to four picks, no picture from the library (it's always a moment of the video).
-
-## Then: the page after cooking
+## Next: the page after cooking
 
 The owner, 2026-12-24, on "Nice. Add a photo of what you made?": "This page is not good. I want it to show some history of photos compared to the original creator's thumbnail. If there are none, the user should get prompted to post the
 first one." They chose **`prototypes/finish/index.html?idea=a`** (`&state=has` or `none`, `&shot`), and yes: all of someone's photos show if they cook it more than once. Match it, in tokens; b and c can go from the file. Backend makes the

@@ -49,6 +49,12 @@ type Draft = {
   upload: Upload | null;
   /** The moment Salt picked for the poster (`cover.ts`). */
   coverAt?: number;
+  /** Salt's picks, best first: none yet, or an empty list when it found none. */
+  coverPicks?: number[];
+  /** You chose it yourself (`thumbnail.ts`), so a pick that comes in later leaves it alone. */
+  coverChosen?: boolean;
+  /** And off the strip, not from Salt's picks. */
+  coverMine?: boolean;
   /** A frame of the video, for the blurred preview while it uploads after publishing. */
   preview?: Preview;
   intro: boolean;
@@ -132,6 +138,9 @@ const blank: Draft = {
   preparing: false,
   upload: null,
   coverAt: undefined,
+  coverPicks: undefined,
+  coverChosen: undefined,
+  coverMine: undefined,
   preview: undefined,
   intro: true,
   steps: [],

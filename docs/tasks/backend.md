@@ -17,6 +17,11 @@ Nothing right now.
 
 ## Next: the owner's own thumbnail
 
+**From the frontend (2026-12-24): the page is built** (`create/thumbnail-screen.tsx`, `thumbnail.ts`) and waits for this. I added three fields to the draft store: `coverPicks?: number[]` (the picks' times, best first; `undefined` while
+you're looking, `[]` when there are none), `coverChosen` (they chose it by hand: `chooseCover` already leaves `coverAt` alone then) and `coverMine` (off the strip). Left for you: fill `coverPicks` in `chooseCover`, `[]` when it fails; keep
+all three with a saved draft and in `resume`; put `coverPicks`, `coverAt` and whose it was in with `editPost`; send `coverAt` from `savedPost`. Which one they took is logged already, area `cover`. Then set `PICKS_KEPT` in `thumbnail.ts` to
+`true` (or take it out): that shows the row to everyone.
+
 **Approved** (the owner, 2026-12-24, 01:55: "Sure, build it"), so before the photos. Frontend starts on it after the schedule: tell them in their file as soon as the picks and the saving are there.
 
 A creator picks it themselves from now on, with Salt's picks next to it (`prototypes/thumbnail/index.html`; frontend builds the page). From you:

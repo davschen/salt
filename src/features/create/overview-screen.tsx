@@ -74,6 +74,8 @@ import { splitForMe, tryAgain } from './split-for-me';
 import { useTimings } from './step-timer';
 import { PreparingSkeleton, UploadBar } from './upload-status';
 import { PullPage } from './pull-page';
+import { PICKS_KEPT } from './thumbnail';
+import { ThumbnailRow } from './thumbnail-row';
 import { useTitleToHeader } from './title-to-header';
 import { useCutsSoon } from './use-cuts';
 import { usePictures } from './use-pictures';
@@ -603,6 +605,12 @@ function Overview({ edit }: { edit?: string }) {
                 </View>
               </Appear>
             </View>
+            {PICKS_KEPT ? (
+              <ThumbnailRow
+                pictureAt={pictureAt}
+                onPress={() => router.push('/create/thumbnail')}
+              />
+            ) : null}
             <Row>
               <Text className="flex-1">Serves</Text>
               <IconButton

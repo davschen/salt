@@ -34,7 +34,8 @@ export async function chooseCover(uri: string, frames: SmallFrame[], cuts: numbe
     const bigger = await withPictures(uri, BIG, (at) => at(best.map((f) => f.time)))
       .then(async (big) => (await pick(big))[0] ?? big[0])
       .catch(() => best[0]);
-    if (!mine()) return;
+    // Chosen by hand meanwhile: that stays.
+    if (!mine() || useDraft.getState().coverChosen) return;
     useDraft.setState({
       coverAt: bigger.time,
       preview: { uri: `data:image/jpeg;base64,${bigger.jpeg}` },
