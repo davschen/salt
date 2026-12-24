@@ -14,10 +14,7 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **A notification about a step's comment opens that step and its comments** (owner, 2026-12-24: "comments on a post go to the creator's notifications for them to go directly to that step and its comments, right?"). Not yet: the bell and the phone say the step
-  ("Mina asked about step 5 of ..."), but a tap opens all of the recipe's comments (`openNews`, `useCommentsFlow.show(recipeId, commentId)`), over whatever page you were on. It should open the recipe's video at that comment's moment, standing still, with "2 comments
-  on step 5" up over it, that comment pointed out and in view. Closing the sheet leaves you at that step; back goes to where you were. The same for a reply to you, from the bell and from the lock screen, also with the app closed. A comment without a step opens
-  the recipe with all its comments. If the comment or the recipe is gone, say so in a toast. Don't open cook mode for it: that would start a cook. Tests for each.
+Nothing right now.
 
 ## Next: what's left of the creator tools
 
