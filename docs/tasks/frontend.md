@@ -14,7 +14,15 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- **The schedule's pickers have to be the iPhone's, all of it, not only what's inside** (owner, 2026-12-24: "I don't like how all the pickers show up in the schedule page now. Why don't they feel native? Feels like you built them custom").
+  They're right: the calendar and the wheels are the phone's, but the box is ours (flat brown, our border and shadow), it's just there instead of growing out of what you tapped, and the time is three wheels with a highlight each, where
+  the phone's own has one band across.
+  - Use the system's compact picker, which brings its own glass popover, its animation, its place and its closing: `@react-native-community/datetimepicker` (9.2.1, in Expo Go), `display="compact"`, one for the day and one for the time,
+    laid over the title's two lines, unseen (opacity just above 0, so that it still takes the tap; scaled to cover the line). It has what `@expo/ui`'s lacks: `minuteInterval={15}`, with `minimumDate` and `maximumDate`, from which it rolls
+    back by itself. `themeVariant="dark"`, `accentColor` our action colour. Edit start time the same, over the button.
+  - Then `when-pickers.ios.tsx`'s wheels and the floating box go. The chevrons stay down: the system doesn't say when it's open.
+  - If the tap or the popover's place isn't right like that: `Popover` from `@expo/ui/swift-ui` around the title, with the same picker (`display="spinner"`, `"inline"` for the day) inside.
+  - Look at it on the simulator before it goes out, next to Apple's own (Calendar, New event), and put the pictures of both in `ci/float`.
 
 ## Now: the Continue bar opens into cook mode
 
