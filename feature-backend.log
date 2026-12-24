@@ -10,3 +10,18 @@
 > salt@1.0.0 lint
 > eslint src
 
+
+> salt@1.0.0 format:check
+> prettier --check src
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> salt@1.0.0 test:db
+> node scripts/test-db.mjs
+
+Database: 85 passed, 0 failed
+
+> salt@1.0.0 test
+> jest
+
