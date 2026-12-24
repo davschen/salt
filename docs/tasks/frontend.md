@@ -29,10 +29,11 @@ commit, then take the line out.
   `Button` may need a height of 32 for the two in the card: add no new size, use `height`. Tests: nobody yet, a question, the creator's answer, locked, your own.
 - **Locked answers in the comments sheet: a bar each, and one banner on top** (owner, 2026-12-24: the blur "looks a little janky"; "one light skeleton bar, no shimmer"; then "subscribe to read it looks bad. I need just one slightly contrasted background banner at the
   top under the comments header saying subscribe to read responses from the creator"). Picture: `prototypes/cook-schedule/comments-list.html`. In `lib/comments-sheet.tsx`:
-  - **The banner only informs** (owner: "the CTA should stay at the bottom like how it was. Banner should be informational, not a CTA"): right under the header's line, the sheet's full width, 44 high, filled with `surface-subtle`, no border: "Subscribe to read
-    responses from the creator" in `label`, `text`. No chevron, no press state, not a button. It stays while the comments scroll. There when at least one answer here is locked, on a step and in all of the recipe's comments; gone the moment you subscribe.
-  - **Each locked answer:** "Dana answered" and the same still bar as in the card, about eight tenths wide. Nothing under it: no button, no "Subscribe to read it", no "Reply". A tap on the bar opens Subscribe (planner's guess: in all of the recipe's comments
-    there's no other way to it). The `Button`, the made-up words and `BLURRED` go. A screen reader hears "Dana answered. For subscribers", as a button that opens Subscribe.
+  - **The banner, a way in too** (owner: "the CTA should stay at the bottom like how it was", then "maybe the banner should also be a CTA. Nothing wrong with a little more nudging"): right under the header's line, the sheet's full width, 44 high, filled with
+    `surface-subtle`, no border: "Subscribe to read responses from the creator" in `label`, `text`, and a small chevron right in `text-subtle`. The whole row is the button and opens Subscribe. It stays while the comments scroll. There when at least one answer
+    here is locked, on a step and in all of the recipe's comments; gone the moment you subscribe.
+  - **Each locked answer:** "Dana answered" and the same still bar as in the card, about eight tenths wide. Nothing under it: no button, no "Subscribe to read it", no "Reply". A tap on the bar opens Subscribe too (planner's guess).
+    The `Button`, the made-up words and `BLURRED` go. A screen reader hears "Dana answered. For subscribers", as a button that opens Subscribe.
   - **"Subscribers can ask and answer about a step" with its "Subscribe" button stays** as it is now, at the bottom of a step's comments.
   - **That row, or the field for who can write** (planner's guess): stands at the bottom of the sheet, over the keyboard when it's up, the comments scroll behind it. Now it comes after the last comment.
   Tests: a locked answer, two of them (one banner), none locked (no banner, the row still there), subscribed (no banner, the field).
