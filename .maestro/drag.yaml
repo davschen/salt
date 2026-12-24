@@ -1,0 +1,23 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil:
+    visible: "Salt picks"
+    timeout: 120000
+    optional: true
+- takeScreenshot: 1-home
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "Close"
+    optional: true
+- takeScreenshot: 2-home
+- tapOn:
+    text: "Open Pork belly egg biscuit"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 3-open
+- swipe:
+    start: 20%, 35%
+    end: 85%, 42%
+    duration: 500

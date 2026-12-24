@@ -1,0 +1,15 @@
+appId: host.exp.Exponent
+---
+- takeScreenshot: 4-after
+- tapOn:
+    text: "Open Pork belly egg biscuit"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 5-again
+- swipe:
+    start: 20%, 35%
+    end: 85%, 42%
+    duration: 300
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 6-after-again

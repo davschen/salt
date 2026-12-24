@@ -1,0 +1,68 @@
+# The app in Expo Go on an iPhone simulator, as the owner runs it, with real (streamed) video. Needs no EAS build.
+# Runs on branches called try/**. Results go to the ci/expo-go branch, one folder per commit: screenshots, a film,
+# the JavaScript log, and what every thread was doing after the drag.
+name: expo-go
+on:
+  push:
+    branches: ['try/**']
+permissions:
+  contents: write
+concurrency:
+  group: expo-go
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Real video in the sample recipes
+        run: |
+          perl -pi -e "s#media: \{ duration: (\d+) \}#media: { duration: \$1, uri: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' }#" src/data/sample.ts
+          grep -c m3u8 src/data/sample.ts
+      - name: Boot an iPhone
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) for x in d[r] if x['name'].startswith('iPhone 1') and 'Pro' in x['name'] and 'Max' not in x['name']))")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID"; xcrun simctl list devices booted
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Open salt in Expo Go, and drag a video off
+        env:
+          EXPO_PUBLIC_DATA: sample
+          EXPO_PUBLIC_DEBUG: '1'
+          CI: '1'
+          EXPO_NO_TELEMETRY: '1'
+        run: |
+          mkdir -p shots
+          npx expo start --go --no-dev --minify --ios > shots/metro.txt 2>&1 &
+          for i in $(seq 1 60); do grep -q "Bundled" shots/metro.txt && break; sleep 10; done
+          sleep 15
+          xcrun simctl io "$UDID" recordVideo --codec h264 shots/film.mp4 & FILM=$!
+          maestro --device "$UDID" test --test-output-dir "$PWD/run1" .maestro/drag.yaml > shots/maestro1.txt 2>&1 || true
+          PID=$(pgrep -f "Exponent.app|Expo Go.app" | head -1); echo "pid $PID" > shots/threads.txt
+          sample "$PID" 3 >> shots/threads.txt 2>&1 || true
+          maestro --device "$UDID" test --test-output-dir "$PWD/run2" .maestro/after.yaml > shots/maestro2.txt 2>&1 || true
+          PID=$(pgrep -f "Exponent.app|Expo Go.app" | head -1); sample "$PID" 3 > shots/threads2.txt 2>&1 || true
+          kill -INT $FILM; sleep 4
+          find run1 run2 -name '*.png' | while read -r f; do cp "$f" "shots/$(basename "$f")"; done
+          xcrun simctl spawn "$UDID" log show --last 6m --predicate 'process CONTAINS "Expo"' --style compact 2>/dev/null | grep -iE "salt:|error|fault|exception|deadlock|hang" | tail -300 > shots/app-log.txt || true
+          cp -R ~/Library/Logs/DiagnosticReports/*Expo* shots/ 2>/dev/null || true
+      - name: Publish to ci/expo-go
+        if: always()
+        run: |
+          RUN="${GITHUB_SHA::7}"
+          mkdir pub && cd pub && git init -q
+          git config user.name "expo-go"; git config user.email "ci@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin ci/expo-go; then git checkout -q -B ci/expo-go FETCH_HEAD; else git checkout -q -b ci/expo-go; fi
+          rm -rf ./*; mkdir -p "$RUN" && cp -R ../shots/. "$RUN"/ 2>/dev/null || true
+          printf '{"commit":"%s","status":"%s","at":"%s"}\n' "$GITHUB_SHA" "${{ job.status }}" "$(date -u +%FT%TZ)" > latest.json
+          git add -A && git commit -qm "Expo Go run for $RUN" && git push -q origin ci/expo-go
