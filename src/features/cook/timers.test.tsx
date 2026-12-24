@@ -55,7 +55,7 @@ it('plays the focaccia from start to finish', async () => {
   expect(screen.getByText(/^0:\d\d \/ 0:\d\d$/)).toBeTruthy();
   expect(screen.queryByText('Skip timer')).toBeNull();
   // Mix, then 45 minutes; garlic oil can be made meanwhile, and is only offered.
-  await press('Start 45 min');
+  await press(/^Rest until/);
   expect(screen.getByText('45:00')).toBeTruthy();
   expect(screen.getByText('While you wait')).toBeTruthy();
   expect(screen.getByText('Step 1 of 6')).toBeTruthy();
@@ -67,7 +67,7 @@ it('plays the focaccia from start to finish', async () => {
     expect(screen.getByText(`Fold ${i + 1} of 4`)).toBeTruthy();
     await wait(10);
     const before = Date.now();
-    await press(`Start ${length}`);
+    await press(/^Rest until/);
     expect(cook().timers[0].endsAt).toBe(before + cook().timers[0].total);
     await wait(length === '1 h' ? 60 : 45);
     if (i < 3) {
@@ -81,8 +81,8 @@ it('plays the focaccia from start to finish', async () => {
   expect(screen.getByText('Step 3 of 6')).toBeTruthy();
 
   // Pan proof: over an hour says when it's ready.
-  await press('Start 1 h 15 min');
-  expect(screen.getByText('Ready at')).toBeTruthy();
+  await press(/^Rest until/);
+  expect(screen.getByText('Rest until')).toBeTruthy();
   await press(/^Step 4\. /);
   expect(screen.getByText('Step 4 of 6')).toBeTruthy();
   // The oil is done, and the bake needs the proof: back to the timer.
@@ -91,9 +91,9 @@ it('plays the focaccia from start to finish', async () => {
   await wait(75);
   // The oil is already made, so Next skips it.
   await press('Go to step 5');
-  await press('Start 25 min');
+  await press(/^Bake until/);
   await press('Finish early');
-  await press('Start 20 min');
+  await press(/^Rest until/);
   await press('Finish early');
   expect(screen.getByText(/How did yours\sturn out|Be the first to\sshow/)).toBeTruthy();
 });
@@ -101,7 +101,7 @@ it('plays the focaccia from start to finish', async () => {
 it('swaps between the timer and the video, both ways', async () => {
   await open();
   await press('Go to step 1');
-  await press('Start 45 min');
+  await press(/^Rest until/);
   await press('Show the video');
   expect(screen.queryByText('Finish early')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Show the video' })).toBeNull();
@@ -124,7 +124,7 @@ it('fills the screen and goes back, and a timer that rings leads back too', asyn
   expect(screen.queryByRole('button', { name: 'Leave full screen' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Overview' })).toBeTruthy();
 
-  await press('Start 45 min');
+  await press(/^Rest until/);
   await press('Show the video');
   await press('Full screen');
   expect(screen.queryByRole('button', { name: /^Dough/ })).toBeNull();

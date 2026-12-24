@@ -1,4 +1,5 @@
 import { addToCalendar, useOnCalendar } from '@/lib/calendar-flow';
+import { CommentsSheet } from '@/lib/comments-sheet';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, useRouter, type Href } from 'expo-router';
 import { Heart, Lock, MessageCircle, Pencil, Play, Send, Trash2 } from 'lucide-react-native';
@@ -24,7 +25,7 @@ import { chapterAt, chapters, timecode } from '@/lib/chapters';
 import { useNowPlaying } from '@/lib/now-playing';
 import { go, type Showing } from '@/lib/recipe-layer';
 import { safetyItems } from '@/lib/safety-flow';
-import { loadWhole, useClip } from '@/lib/use-clip';
+import { loadStart, loadWhole, useClip } from '@/lib/use-clip';
 import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
 import {
@@ -45,7 +46,6 @@ import {
   Video,
 } from '@/ui';
 
-import { CommentsSheet } from './comments-sheet';
 import { Credit } from './credit';
 import { HostContext } from './host';
 import { RailAction } from './rail-action';
@@ -160,6 +160,12 @@ export function Player({
     loadWhole(player, seconds, true);
     return () => loadWhole(player, seconds, false);
   }, [player, staying, seconds]);
+  // Waiting its turn, it loads only its first seconds: there are two of them ahead.
+  useEffect(() => {
+    if (!player || active || !online) return;
+    loadStart(player, true);
+    return () => loadStart(player, false);
+  }, [player, active, online]);
   const waitsFor = clip.coming?.waits && !gated && !clip.scrubbing ? clip.coming.to : null;
   const shimmer = useSince(waitsFor !== null, 300);
 
@@ -534,6 +540,10 @@ export function Player({
       {preview || copy ? null : (
         <CommentsSheet
           recipeId={recipe.id}
+          onMoment={(t) => {
+            seek(t);
+            clip.play();
+          }}
           open={sheet === 'comments'}
           onClose={() => setSheet(null)}
         />

@@ -30,3 +30,28 @@ const here = () =>
       resolve();
     });
   });
+
+/**
+ * Asks once more when the first try fails, or beside it when it's still silent after `ms`: a lost connection can
+ * take an iPhone 40 seconds to notice. The first answer counts.
+ */
+export const orAgain = <T>(work: () => Promise<T>, ms: number) =>
+  new Promise<T>((resolve, reject) => {
+    let [tries, failed] = [0, 0];
+    const ask = () => {
+      tries++;
+      work().then(done(resolve), (e: unknown) => {
+        failed++;
+        if (tries < 2) {
+          clearTimeout(late);
+          ask();
+        } else if (failed === tries) reject(e as Error);
+      });
+    };
+    const done = (then: (answer: T) => void) => (answer: T) => {
+      clearTimeout(late);
+      then(answer);
+    };
+    const late = setTimeout(ask, ms);
+    ask();
+  });

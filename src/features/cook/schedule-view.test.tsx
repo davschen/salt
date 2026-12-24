@@ -47,7 +47,7 @@ it('says when it’s ready, and starts as usual, when it can be done today', asy
   // No times for the steps.
   expect(screen.queryByText(/^Step 1 · /)).toBeNull();
   await press('Go to step 1');
-  await press('Start 45 min');
+  await press(/^Rest until/);
   // The first work settles the time; from then on it's compared with that.
   expect(cook().readyAt).toBe(at(22, 18, 55));
 });
@@ -140,4 +140,36 @@ it('goes by the day over a long rest, whose start can move', async () => {
   const saved = useCookStore.getState().cooks['r-pizza'];
   expect(Object.values(saved.begins!)).toEqual([20 * 60]);
   expect(saved.reminders).toMatchObject([{ at: at(22, 20) }]);
+});
+
+it('is the overview’s timeline too: what’s done, where you are, and what’s to come', async () => {
+  const now = at(22, 14, 40);
+  useCookStore.setState({
+    cooks: {
+      [ID]: {
+        ...{ step: 2, rounds: { 2: 1 }, serves: 8, finished: [1], readyAt: at(22, 19) },
+        ...{ at: now, times: { '1-0': { worked: at(22, 12, 15) } } },
+        timers: [
+          {
+            ...{ id: '2-1', step: 2, round: 1, label: 'Dough', total: 45 * 60_000 },
+            ...{ endsAt: at(22, 15, 4), notice: { title: '', body: '' } },
+          },
+        ],
+      },
+    },
+  });
+  await open(now);
+  // Done is folded up, and a tap shows its step.
+  expect(screen.getByText('Done at 12:15 PM')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /^Step 1, done/ })).toBeNull();
+  await press(/^Mix/);
+  expect(screen.getByRole('button', { name: /^Step 1, done/ })).toBeTruthy();
+  // Each fold has its own section; you're in the rest after the second.
+  for (const name of ['First fold', 'Second fold', 'Third fold', 'Fourth fold'])
+    expect(screen.getByText(name)).toBeTruthy();
+  expect(screen.getByText(/^Rest, 2\d:\d\d left$/)).toBeTruthy();
+  expect(screen.getAllByLabelText('You’re here')).toHaveLength(1);
+  // A step still opens.
+  await press(/^Step 3\. /);
+  expect(screen.getByText('Step 3 of 6')).toBeTruthy();
 });

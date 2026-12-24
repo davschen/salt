@@ -15,8 +15,27 @@ import { HostContext } from './host';
 import { Parked } from './parked';
 import { Player } from './player';
 
+/** Flipping fast (a page less than `ROW` after the last): no finger and no movement for `QUIET`, and only then is
+ * there time for more than the video itself. One swipe at a time doesn't need that. */
+const ROW = 1000;
+const QUIET = 300;
 /** If the pager never says that it stopped. */
 const SETTLED = 800;
+/** Pages ready after the one you're on: two, so that flipping fast doesn't have to wait for one. */
+const AHEAD = 2;
+
+/**
+ * Whether a page is mounted, with the feed's middle at `rest`: that one, the one before it and two after it.
+ * The page you're on always is.
+ */
+export const isMounted = (i: number, index: number, rest: number, only = false) =>
+  i === index || (only ? i === rest : i >= rest - 1 && i <= rest + AHEAD);
+/**
+ * Where that middle has to be now you've come to a page: where it was, or here when the next one (or the one
+ * before, going back) isn't there yet. That can't wait until you stand still.
+ */
+export const middleFor = (page: number, rest: number) =>
+  isMounted(page + 1, page, rest) && isMounted(Math.max(0, page - 1), page, rest) ? rest : page;
 
 /** What a finished sideways swipe on the video does: far enough, or fast enough, either way. */
 export function sidewaysSwipe(translationX: number, velocityX: number): 'back' | 'creator' | null {
@@ -41,7 +60,7 @@ export function inPlace(pages: Recipe[], feed: Recipe[]): Recipe[] {
  *
  * Opened from a picture, the same `Pages` are in a layer at the root instead (`RecipeLayers`). From Home
  * they're a feed, like TikTok: swipe up for the next video and down for the one before (the page follows
- * your finger); only the one on screen plays, and only it and its neighbours are mounted.
+ * your finger); only the one on screen plays, and only it, the one before and the two after it are mounted.
  */
 export function RecipeFeed() {
   const { id, parked } = useLocalSearchParams<{ id: string; parked?: string }>();
@@ -104,9 +123,13 @@ export function Pages({ recipe }: { recipe: Recipe }) {
   const [index, setIndex] = useState(first);
   /** Where the feed last stood still. Everything that isn't the video itself waits for that. */
   const [rest, setRest] = useState(first);
-  const on = useRef({ page: first, rest: first });
+  const on = useRef({ page: first, rest: first, since: 0, row: false });
   const late = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(late.current), []);
+  const settleIn = (ms: number) => {
+    clearTimeout(late.current);
+    late.current = setTimeout(settle, ms);
+  };
   const settle = () => {
     clearTimeout(late.current);
     const { page } = on.current;
@@ -224,15 +247,23 @@ export function Pages({ recipe }: { recipe: Recipe }) {
               first={first}
               still={scrubbing}
               onPage={(i) => {
-                on.current.page = i;
+                const now = Date.now();
+                on.current = {
+                  ...on.current,
+                  page: i,
+                  since: now,
+                  row: now - on.current.since < ROW,
+                };
                 setIndex(i);
-                clearTimeout(late.current);
-                late.current = setTimeout(settle, SETTLED);
+                setRest((was) => middleFor(i, was));
+                settleIn(SETTLED);
               }}
-              onRest={settle}>
+              onHold={() => clearTimeout(late.current)}
+              onLet={() => settleIn(SETTLED)}
+              onRest={() => (on.current.row ? settleIn(QUIET) : settle())}>
               {list.map((r, i) => (
                 <View key={r.id} className={layer ? 'flex-1' : 'flex-1 bg-background'}>
-                  {i !== index && Math.abs(i - rest) > (layer?.only ? 0 : 1) ? null : blocked.some(
+                  {!isMounted(i, index, rest, layer?.only) ? null : blocked.some(
                       (b) => b.id === r.creator.id,
                     ) ? (
                     <BlockedNote name={r.creator.name} />

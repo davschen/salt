@@ -13,11 +13,13 @@ const THERE = 4;
  * scroll view, not `react-native-pager-view`: that turns a sideways one on its side, and every page in it back.
  *
  * It only says something once a page is there. Whatever we do while it moves (playing the next video is enough)
- * makes it snag; what we do after that nobody sees.
+ * makes it snag; what we do after that nobody sees, unless you've already flipped on.
  */
 export function FeedPager({
   first,
   onPage,
+  onHold,
+  onLet,
   onRest,
   still,
   children,
@@ -28,7 +30,10 @@ export function FeedPager({
   still: boolean;
   /** Another page is there. */
   onPage: (i: number) => void;
-  /** It has stopped, or a finger takes it on from here. */
+  /** A finger is on it; and off it again, with the page still on its way. */
+  onHold: () => void;
+  onLet: () => void;
+  /** It has stopped. */
   onRest: () => void;
   children: ReactNode;
 }) {
@@ -52,12 +57,12 @@ export function FeedPager({
   };
   const onScroll = useAnimatedScrollHandler({
     onBeginDrag: ({ contentOffset: { y } }) => {
-      // Caught on its way: the page after this one has to be ready.
       arrive(y);
-      scheduleOnRN(onRest);
+      scheduleOnRN(onHold);
       watch.held(y);
     },
     onEndDrag: () => {
+      scheduleOnRN(onLet);
       watch.letGo();
     },
     onScroll: ({ contentOffset: { y } }) => {

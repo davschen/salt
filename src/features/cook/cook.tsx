@@ -8,6 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Recipe } from '@/data';
 import { postCook } from '@/lib/post-cook';
 import { chapters } from '@/lib/chapters';
+import { momentIn } from '@/lib/comments';
+import { CommentsSheet } from '@/lib/comments-sheet';
 import { isLong, planFor, remindersOf } from '@/lib/cook-plan';
 import { forgetCook, touchCook, updateCook, finishStep, useCooking } from '@/lib/cooks';
 import { useCookJump } from '@/lib/open-cook';
@@ -70,6 +72,10 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     updateCook(recipe.id, recipe.serves, change);
   const player = useRef<StepsHandle>(null);
   const [sheet, setSheet] = useState(false);
+  /** Comments on a step, and whether they're up. */
+  const [asking, setAsking] = useState<{ number: number; moment: number; open: boolean } | null>(
+    null,
+  );
   const timers = bySoonest(cooking?.timers ?? []);
   // Clock times, to the minute; a long recipe's plan moves on as you do.
   const ticking = useNow(timers.length > 0 || isLong(recipe.chapters));
@@ -140,6 +146,19 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             cooking={cooking}
             timers={timers}
             plan={plan}
+            minute={now}
+            onComments={(paused) =>
+              setAsking({
+                number: Math.max(0, at) + 1,
+                moment: momentIn(
+                  recipe.chapters,
+                  recipe.media.duration,
+                  steps[Math.max(0, at)].index,
+                  paused,
+                ),
+                open: true,
+              })
+            }
             onTimers={() => {
               hearTimers();
               setSheet(true);
@@ -243,6 +262,14 @@ export function Cook({ recipe }: { recipe: Recipe }) {
           jump(position);
         }}
       />
+      {asking ? (
+        <CommentsSheet
+          recipeId={recipe.id}
+          step={asking}
+          open={asking.open}
+          onClose={() => setAsking({ ...asking, open: false })}
+        />
+      ) : null}
       <SafetyFlow />
       {/* The root's is under cook mode, which covers the whole phone. */}
       <ToastHost above={insets.bottom + 12 + 56 + FLOAT_GAP} />

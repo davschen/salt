@@ -220,6 +220,18 @@ describe('A new recipe', () => {
     expect(salt.ask.mock.calls[0][0].cues).toEqual([]);
   });
 
+  it('asks again when nothing comes, long before the phone notices the connection is gone', async () => {
+    jest.useFakeTimers();
+    const ask = jest.spyOn(source, 'splitVideo').mockReturnValue(new Promise(() => {}));
+    await pickVideo();
+    for (let i = 0; i < 11; i++) await act(async () => jest.advanceTimersByTime(1000));
+    expect(ask).toHaveBeenCalledTimes(1);
+    for (let i = 0; i < 3; i++) await act(async () => jest.advanceTimersByTime(1000));
+    expect(ask).toHaveBeenCalledTimes(2);
+    expect(ask.mock.calls[0][2].aborted).toBe(true);
+    expect(ask.mock.calls[1][2].aborted).toBe(false);
+  });
+
   it('keeps the video as one step without a connection, and tries again', async () => {
     const ask = jest.spyOn(source, 'splitVideo').mockRejectedValue(new Error('offline'));
     await pickVideo();

@@ -18,7 +18,7 @@ import { meant, useDraft, type Clip } from './draft-store';
 import { exactCuts } from './exact-cuts';
 import { readFrames, type SmallFrame } from './read-frames';
 import { readSound } from './read-sound';
-import { steady } from './steady';
+import { orAgain, steady } from './steady';
 
 /**
  * Salt fills in a new recipe: it writes down what's said in the video and what it shows, and makes
@@ -49,7 +49,8 @@ function read({ uri, duration }: Clip): Read | null {
   const mine: Read = {
     ...{ uri, frames, voice: voiceIn(uri, duration) },
     looks: frames.then(
-      async () => (await Promise.all(parts)).flat(),
+      // A part that's late is left out by itself.
+      async () => (await Promise.all(parts.map((part) => inTime(part, [])))).flat(),
       () => [],
     ),
   };
@@ -61,12 +62,14 @@ function read({ uri, duration }: Clip): Read | null {
   return mine;
 }
 
+/** Longer than nearly every look (3 seconds) and listen (1 second) takes, so it's probably lost. */
+const SLOW = 6000;
+
 /** What a part of the video shows. Never throws: without it, the small pictures do. */
 async function looked(big: SmallFrame[]): Promise<Seen[]> {
   const began = Date.now();
-  const once = () => steady(() => lookAt(big));
   try {
-    const seen = await once().catch(once);
+    const seen = await orAgain(() => steady(() => lookAt(big)), SLOW);
     logEvent('info', 'look', `${big.length} pictures, ${seen.length} lines`, {
       ms: Date.now() - began,
     });
@@ -85,7 +88,7 @@ async function voiceIn(uri: string, duration: number): Promise<Cue[]> {
     const copied = Date.now() - began;
     void underWay('sound copied');
     if (!sound) return [];
-    const cues = await steady(() => hearSound(sound.bytes));
+    const cues = await orAgain(() => steady(() => hearSound(sound.bytes)), SLOW);
     logEvent('info', 'sound', `heard ${cues.length} sentences`, {
       ...{ duration, copyMs: copied, ms: Date.now() - began },
       kilobytes: Math.round(sound.bytes.length / 1000),
@@ -114,6 +117,9 @@ const LATE = 10_000;
 /** `late` once it has taken too long. */
 export const inTime = <T>(answer: Promise<T>, late: T) =>
   Promise.race([answer, new Promise<T>((next) => setTimeout(() => next(late), LATE))]);
+
+/** Steps begin 2 to 4 seconds after they're asked for. Silent this long, the connection is probably lost. */
+const SILENT = 12_000;
 
 /** The split that's running. Another one, for the steps you pasted, takes over from it. */
 let latest: AbortController | null = null;
@@ -170,13 +176,13 @@ export async function splitForMe() {
     framesMs = since();
     const cues = video ? await inTime(video.voice, []) : [];
     voiceMs = since();
-    const seen = video ? await inTime(video.looks, []) : [];
+    const seen = video ? await video.looks : [];
     looksMs = since();
     if (!mine()) return;
     useDraft.setState({ phase: 'watching', heard: cues, looked: seen });
     void underWay('asking for the steps');
 
-    const ask = () =>
+    const ask = (signal: AbortSignal, said?: () => void) =>
       splitVideo(
         {
           ...{ frames, cues, seen, length: clip.duration },
@@ -184,7 +190,8 @@ export async function splitForMe() {
           recipe: recipe && { text: recipe.text, ingredients: recipe.ingredients.map(plain) },
         },
         (line) => {
-          if (!mine()) return;
+          if (!mine() || signal.aborted) return;
+          said?.();
           if (line.type === 'recipe') {
             made(() => ({ title: line.title, description: line.description }));
             useDraft.setState((d) => ({
@@ -231,14 +238,37 @@ export async function splitForMe() {
             }
           }
         },
-        stop.signal,
+        signal,
       );
-    // A dropped request: once more.
+    /** Asks, and gives up when nothing comes for too long, rather than when the phone notices. */
+    const listen = async () => {
+      const one = new AbortController();
+      const end = () => one.abort();
+      stop.signal.addEventListener('abort', end);
+      let quiet: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const wait = () => {
+            clearTimeout(quiet);
+            quiet = setTimeout(() => {
+              one.abort();
+              reject(new Error('Nothing came'));
+            }, SILENT);
+          };
+          wait();
+          ask(one.signal, wait).then(resolve, reject);
+        });
+      } finally {
+        clearTimeout(quiet);
+        stop.signal.removeEventListener('abort', end);
+      }
+    };
+    // A dropped request: once more, this time for as long as it takes.
     const again = () =>
-      ask().catch((e: unknown) => {
+      listen().catch((e: unknown) => {
         if (!mine() || e instanceof Limited) throw e;
         logEvent('info', 'split', `trying again: ${errorText(e)}`);
-        return ask();
+        return ask(stop.signal);
       });
     await steady(again);
     if (!mine()) return;

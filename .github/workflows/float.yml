@@ -12,8 +12,14 @@ permissions:
 
 jobs:
   swipe:
-    runs-on: macos-15
-    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mac: macos-15, to: ci/float }
+          - { mac: macos-15-intel, to: ci/float-intel }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -83,7 +89,7 @@ jobs:
           mkdir pub && cd pub && git init -q
           git config user.name "feed"; git config user.email "ci@users.noreply.github.com"
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
-          git checkout -q -b "ci/float"
+          git checkout -q -b "${{ matrix.to }}"
           cp -R ../out/. . 2>/dev/null || true
           printf '{"commit":"%s","status":"%s","at":"%s"}\n' "$GITHUB_SHA" "${{ job.status }}" "$(date -u +%FT%TZ)" > meta.json
-          git add -A && git commit -qm "Float for ${GITHUB_SHA::7}" && git push -q -f origin "ci/float"
+          git add -A && git commit -qm "Float for ${GITHUB_SHA::7}" && git push -q -f origin "${{ matrix.to }}"

@@ -66,7 +66,7 @@ it('follows a timer: pause, a minute more, finishing early and stopping', async 
   await open();
   await press('Go to step 1');
   const from = Date.now();
-  await press('Start 45 min');
+  await press(/^Rest until/);
   expect(waiting()).toHaveLength(1);
   expect(waiting()[0].content).toMatchObject({
     title: 'Time to fold',
@@ -86,7 +86,7 @@ it('follows a timer: pause, a minute more, finishing early and stopping', async 
   expect(waiting()).toHaveLength(0);
 
   // Step 2's first fold, then the whole cook is stopped.
-  await press('Start 45 min');
+  await press(/^Rest until/);
   expect(waiting()[0].content.title).toBe('Time for the second fold');
   await act(async () => useCookStore.setState({ cooks: {} }));
   await settle();
@@ -105,7 +105,7 @@ it('asks at the first timer, not before, and timers run without a yes', async ()
   await open();
   await press('Go to step 1');
   expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
-  await press('Start 45 min');
+  await press(/^Rest until/);
   expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
   expect(waiting()).toHaveLength(0);
   expect(screen.getByText('While you wait')).toBeTruthy();
