@@ -30,7 +30,8 @@ if there's leeway)"; "knowing the steps doesn't do anything for me"; "3:55 to 4:
 4. **The verb has to be something you do.** `verb` says what goes on while a timer runs, so "ball it, 3 hours before baking" is Rest, and its stretch would have no name. Have the reader (`_shared/timing.ts`) also give what you do, one plain
    verb that makes sense on its own ("Shape", "Rub", "Roast"), for every step, and read the owner's four posted recipes again. This is the timers' question, not the splitter's rules, and it runs after the split, so nobody waits for it.
 5. **Starts are said to the quarter hour**, always the earlier one (cook mode's own timers stay exact). A rest of 6 hours or more: whole hours, "about 19 h". Shorter: as it is.
-6. **A bug on the way:** a rest of 3 h shows as 2 h 55, because a stretch is made at least 5 minutes long (`stretchesOf`) and takes that from the rest.
+6. **Days:** the screen puts each day's stretches under a header ("Today", "Fri, 12/25"), so a start is only a time. Say which rests go into another day: they stand between the days.
+7. **A bug on the way:** a rest of 3 h shows as 2 h 55, because a stretch is made at least 5 minutes long (`stretchesOf`) and takes that from the rest.
 
 Try the words on every long recipe there is, the sample ones too, and show the owner the list in `docs/handoff.md` if any reads oddly.
 

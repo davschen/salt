@@ -44,6 +44,9 @@ hr{border:0;height:1px;background:var(--bg-s);margin:24px 20px}
 .rest.rail::before{top:2px;bottom:2px;width:2px;background:repeating-linear-gradient(var(--bg-x) 0 2px,transparent 2px 7px)}
 .rest.what{color:var(--mu);padding:13px 0}
 b{display:block;font-weight:500;text-wrap:balance}.when{display:block;color:var(--mu)}
+/* Each day has its name; the rest between two days is a band of its own, a line over and under it. */
+.day{grid-column:1/-1;font-weight:500;font-size:14px;line-height:20px;letter-spacing:-.28px;color:var(--mu);padding-bottom:12px}
+.band{grid-column:1/-1;border:1px solid var(--bg-s);border-width:1px 0;color:var(--mu);padding:15px 0 15px 30px;margin:20px 0}
 /* Under the two lines, where nothing can push it. */
 .edit{height:36px;padding:0 14px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);font-weight:500;font-size:14px;letter-spacing:-.28px;margin-top:10px}
 .open{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.2,.8,.2,1)}.open.is{grid-template-rows:1fr}
@@ -148,20 +151,23 @@ const between = () => {
   return `about ${Math.round((goes() - plus(eve(), begins() + total(R().loose))) / MIN / 60)} h`;
 };
 const restRow = (words) => `<div class="rail rest"></div><div class="what rest">Rest ${words}</div>`;
-/** What to do and for how long, and when to start. The day only when it's another than the line before. */
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+const dayRow = (d) => `<div class="day">${sameDay(d, NOW) ? 'Today' : dayName(d)}</div>`;
+/** What to do and for how long, and when to start. */
 const rows = (list, at) => {
-  let t = at, was = null;
+  let t = at;
   return list.map(([what, m]) => {
     const a = t;
     t = plus(t, m);
-    if (!what) return restRow(long(m));
-    const name = a.toDateString() === was ? '' : a.toDateString() === NOW.toDateString() ? ' today' : ` ${dayName(a)}`;
-    was = a.toDateString();
-    return `<div class="rail cook"></div><div class="what cook"><b>${what} ${long(m)}</b><span class="when">Start${name} at ${clock(quarter(a))}</span></div>`;
+    return what
+      ? `<div class="rail cook"></div><div class="what cook"><b>${what} ${long(m)}</b><span class="when">Start at ${clock(quarter(a))}</span></div>`
+      : restRow(long(m));
   }).join('');
 };
-const plan = () => (R().loose ? rows(R().loose, plus(eve(), begins())) + restRow(between()) : '') + rows(R().fixed, goes())
-  + `<div class="rail end"></div><div class="what end">Ready at ${clock(ready())}</div>`;
+/** All on one day needs no names: it's the one you picked. */
+const plan = () => (R().loose
+  ? `${dayRow(eve())}${rows(R().loose, plus(eve(), begins()))}<div class="band">Rest ${between()}</div>${dayRow(goes())}`
+  : '') + rows(R().fixed, goes()) + `<div class="rail end"></div><div class="what end">Ready at ${clock(ready())}</div>`;
 
 function draw() {
   [...$('recipe').children].forEach((b) => { const on = b.textContent.toLowerCase() === recipe; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -181,7 +187,7 @@ function draw() {
     // Only the words, so the row under your finger isn't touched.
     const fresh = document.createElement('div');
     fresh.innerHTML = plan();
-    for (const what of ['.when', '.rest.what']) {
+    for (const what of ['.when', '.band']) {
       const [now, next] = [$('plan'), fresh].map((n) => [...n.querySelectorAll(what)]);
       now.forEach((n, k) => { n.textContent = next[k].textContent; });
     }
