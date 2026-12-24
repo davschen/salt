@@ -25,7 +25,13 @@ account: `ConnectPayouts` from `@stripe/stripe-react-native`, with secrets from 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing else yet.
+- **A timer says what goes on while it runs, not "X, then wait"** (`describeTiming` in `src/lib/timing.ts`, the timer sheet, cook mode). The owner, on "Rise, then wait 30 min": "Rise then wait makes no sense." The rising
+  is the wait. "Then" only joined two things when there was something to do again, so:
+  - Once: **"Rise 30 min"**, "Bake 25 min", "Chill 12 h".
+  - The same thing several times: **"Fold every 45 min, 4 times"**, "Flip every 30 min, 2 times". With another wait at the end: "Fold every 45 min, 4 times, then 1 h".
+  - Two waits that differ, one after the other (rounds 15 min and 1 h): **"Roast 15 min, then 1 h"**. It says "Roast, rest 15 min, 2 times, then 1 h" now, which is wrong.
+  - The sheet follows the button, in its words and order: "What" (Rise) and "How long" (30 min); or "What" (Fold), "Every" (45 min), "Repeat" (4 times), and "Then" if there's one more. "Action" goes.
+  - "Time to {verb}" only where it's something you do again ("Time to fold"). For a step done once: "Time for step 7".
 
 ## Next: the schedule says three things
 
