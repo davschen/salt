@@ -15,6 +15,25 @@ commit, then take the line out.
 
 Nothing now.
 
+## Next: the best-looking shot is the thumbnail
+
+The owner, 2026-12-24: "add an instruction to whichever agent is in charge of video thumbnails to pick the most aesthetic shot in the video". Nobody is in charge today: `play` asks Mux for
+`thumbnail.jpg` without a time, which is whatever happens to be in the middle.
+
+- **Pick it while the recipe is being made,** from pictures the phone has already sent or made; it never holds up the steps or posting. One question of its own, after the split: don't add
+  it to `look` or the splitter's rules, which are scored.
+- **What it's told** (my words, the owner has seen them): *Pick the one picture that would make someone hungry enough to tap. Best is the finished dish, close up, sharp and well lit,
+  filling the frame: a cut, a pour, steam, a pull of cheese. Then food at its best while it cooks. Not: raw ingredients, a face or someone talking, hands in the way, words on screen, blur, a picture
+  between two shots, or an empty pan. It's shown cropped to 4:5 and to a square, so the food has to be in the middle.*
+- Few pictures, small ones: say 20 to 30 that differ, leaving out those with words on screen (`looked` knows) and those right at a cut; then the best three bigger, if the small ones aren't
+  enough to tell. Say what one costs in `docs/limits.md`.
+- **Keep the moment** with the recipe (`cover_at`, seconds) and sign it into the poster's link, as the steps' stills do. No answer: the middle, as now. Everywhere a poster shows gets it: Home, Profile,
+  tiles, the calendar, notifications and emails. On a paid recipe too: it's one still.
+- The owner's own recipes get theirs as well, once.
+- Only what salt picks, for now. Choosing your own is a screen nobody has designed: that's for later, with the owner.
+
+**Done when** the owner looks at their Profile and every tile makes them hungry. Look at the picks yourself first, on a handful of videos, once.
+
 ## 4. Learn from the owner's edits
 
 - What they change is in `private.edits` (SQL, server only): `what` holds `first` (Salt's version; null for drafts from before), `now`, `did`
