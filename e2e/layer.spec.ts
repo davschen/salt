@@ -115,5 +115,15 @@ for (const [where, url, name] of [
     await shot('flying');
     await page.waitForTimeout(900);
     await expect(page.getByRole('button', { name: 'Start cooking' })).toHaveCount(0);
+    // Only Home is a feed: here, up takes it off too.
+    await picture.click();
+    await expect(page.getByRole('button', { name: 'Start cooking' })).toBeVisible();
+    await page.waitForTimeout(700);
+    await page.mouse.move(150, 420);
+    await page.mouse.down();
+    for (let d = 0; d <= 160; d += 10) await page.mouse.move(150, 420 - d);
+    await page.mouse.up();
+    await page.waitForTimeout(1000);
+    await expect(page.getByRole('button', { name: 'Start cooking' })).toHaveCount(0);
     expect(errors).toEqual([]);
   });

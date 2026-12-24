@@ -15,14 +15,29 @@ export type MediaTileProps = {
   /** What the media is in, instead of a plain box: something that opens out of it, say. */
   frame?: (media: ReactNode, className: string) => ReactNode;
   title: string;
+  /** What the title is in, like `frame`. */
+  titleFrame?: (title: ReactNode) => ReactNode;
   caption?: string;
   /** Pinned bottom-left over the media, e.g. a Paid or Free Badge. */
   badge?: ReactNode;
   onPress: () => void;
 };
 
-export function MediaTile({ poster, title, caption, badge, onPress, frame }: MediaTileProps) {
+export function MediaTile({
+  poster,
+  title,
+  caption,
+  badge,
+  onPress,
+  frame,
+  titleFrame,
+}: MediaTileProps) {
   const width = useTileWidth(2);
+  const name = (
+    <Text variant="label" numberOfLines={2}>
+      {title}
+    </Text>
+  );
   const media = (
     <>
       <Thumb poster={poster} />
@@ -41,9 +56,7 @@ export function MediaTile({ poster, title, caption, badge, onPress, frame }: Med
         <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">{media}</View>
       )}
       <View className="gap-0.5 px-5 pt-2 pb-4">
-        <Text variant="label" numberOfLines={2}>
-          {title}
-        </Text>
+        {titleFrame ? titleFrame(name) : name}
         {caption ? (
           <Text variant="caption" tone="subtle" numberOfLines={1}>
             {caption}

@@ -1,5 +1,5 @@
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Animated, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
@@ -14,6 +14,9 @@ import { FeedPager } from './feed-pager';
 import { HostContext } from './host';
 import { Parked } from './parked';
 import { Player } from './player';
+
+/** If the pager never says that it stopped. */
+const SETTLED = 800;
 
 /** What a finished sideways swipe on the video does: far enough, or fast enough, either way. */
 export function sidewaysSwipe(translationX: number, velocityX: number): 'back' | 'creator' | null {
@@ -33,11 +36,12 @@ export function inPlace(pages: Recipe[], feed: Recipe[]): Recipe[] {
 }
 
 /**
- * /recipe/[id]: the recipe full screen, in its place in your feed, like TikTok. Swipe up for the
- * next video and down for the one before (the page follows your finger); only the one on screen
- * plays, and only it and its neighbours are mounted. Swipe left for the creator of the video on
- * screen; swipe right anywhere to go back where you came from (from the very edge, iOS's own back
- * swipe). Opened from a picture, the same `Pages` are in a layer at the root instead (`RecipeLayers`).
+ * /recipe/[id]: one recipe full screen, from a link. Swipe left for its creator; swipe right anywhere
+ * to go back where you came from (from the very edge, iOS's own back swipe).
+ *
+ * Opened from a picture, the same `Pages` are in a layer at the root instead (`RecipeLayers`). From Home
+ * they're a feed, like TikTok: swipe up for the next video and down for the one before (the page follows
+ * your finger); only the one on screen plays, and only it and its neighbours are mounted.
  */
 export function RecipeFeed() {
   const { id, parked } = useLocalSearchParams<{ id: string; parked?: string }>();
@@ -46,7 +50,6 @@ export function RecipeFeed() {
 
 function Feed({ id }: { id: string }) {
   const { data: recipe } = useRecipe(id);
-  const { data: feed } = useFeed();
   const blocked = useMe((m) => m.blocked);
   const focused = useIsFocused();
   if (!recipe)
@@ -63,8 +66,7 @@ function Feed({ id }: { id: string }) {
     );
   return (
     <HostContext.Provider value={{ focused }}>
-      {/* Alone until there's a feed to put it in. */}
-      <Pages key={feed ? 'feed' : 'alone'} recipe={recipe} />
+      <Pages recipe={recipe} />
     </HostContext.Provider>
   );
 }
@@ -89,15 +91,36 @@ export function Pages({ recipe }: { recipe: Recipe }) {
     prefetchCreator(firstCreator);
   }, [firstCreator, setCreator, prefetchCreator]);
 
-  const feed = home.data ? inPlace([], [...home.data.picks, ...home.data.latest]) : [];
-  // One from elsewhere (the calendar, a creator's page) comes before the feed.
+  // Only Home is a feed. From anywhere else it's just the one you opened (owner, 2026-12-24).
+  const feed =
+    layer?.feed && home.data ? inPlace([], [...home.data.picks, ...home.data.latest]) : [];
   const [pages, setPages] = useState(() =>
     feed.some((r) => r.id === recipe.id) ? feed : [recipe, ...feed],
   );
   const list = inPlace(pages, feed);
   if (list.length !== pages.length) setPages(list);
   const [first] = useState(() => list.findIndex((r) => r.id === recipe.id));
+  /** The video that plays: from when its page is there. */
   const [index, setIndex] = useState(first);
+  /** Where the feed last stood still. Everything that isn't the video itself waits for that. */
+  const [rest, setRest] = useState(first);
+  const on = useRef({ page: first, rest: first });
+  const late = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(late.current), []);
+  const settle = () => {
+    clearTimeout(late.current);
+    const { page } = on.current;
+    if (page === on.current.rest) return;
+    on.current.rest = page;
+    setRest(page);
+    if (list[page]) layer?.onPage(list[page]);
+    if (page > list.length - 5) loadMore(home)();
+    const creator = list[page]?.creator.id;
+    if (creator) {
+      setCreator(creator);
+      prefetchCreator(creator);
+    }
+  };
 
   // Sideways swipes. iOS's full-screen back swipe fought the up/down feed (it started, then
   // snapped back), so the stack keeps only its edge swipe and this handles the rest of the
@@ -149,9 +172,13 @@ export function Pages({ recipe }: { recipe: Recipe }) {
     .onFinalize((_, success) => {
       if (!success) springHome();
     });
-  // In the layer, right (and down) takes the video in your hand instead, and it can fly home.
+  // In the layer the video comes loose in your hand instead, and it can fly home: to the right, down on
+  // the feed's first video, and up or down where there's no feed.
   const swipes = layer
-    ? Gesture.Race(layer.drag(index === 0), sideways.activeOffsetX(-20).failOffsetX(12))
+    ? Gesture.Race(
+        layer.drag(!layer.feed ? 'any' : index === 0 ? 'down' : 'right'),
+        sideways.activeOffsetX(-20).failOffsetX(12),
+      )
     : Gesture.Race(sideways, down);
   const stage = layer ? 'flex-1' : 'flex-1 bg-scrim';
   const dragged = {
@@ -197,18 +224,15 @@ export function Pages({ recipe }: { recipe: Recipe }) {
               first={first}
               still={scrubbing}
               onPage={(i) => {
+                on.current.page = i;
                 setIndex(i);
-                if (list[i]) layer?.onPage(list[i]);
-                if (i > list.length - 5) loadMore(home)();
-                const creator = list[i]?.creator.id;
-                if (creator) {
-                  setCreator(creator);
-                  prefetchCreator(creator);
-                }
-              }}>
+                clearTimeout(late.current);
+                late.current = setTimeout(settle, SETTLED);
+              }}
+              onRest={settle}>
               {list.map((r, i) => (
                 <View key={r.id} className={layer ? 'flex-1' : 'flex-1 bg-background'}>
-                  {Math.abs(i - index) > (layer?.only ? 0 : 1) ? null : blocked.some(
+                  {i !== index && Math.abs(i - rest) > (layer?.only ? 0 : 1) ? null : blocked.some(
                       (b) => b.id === r.creator.id,
                     ) ? (
                     <BlockedNote name={r.creator.name} />

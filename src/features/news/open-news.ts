@@ -9,7 +9,7 @@ export function openNews(
   { kind, recipeId, commentId }: { kind: NewsKind; recipeId?: string; commentId?: string },
 ) {
   if (kind === 'subscriber') router.push('/subscribers');
-  else if (kind === 'payout') router.push('/earnings');
+  else if (kind === 'payout' || kind === 'payoutNeeds') router.push('/earnings');
   else if (!recipeId) router.push('/notifications');
   else if (kind === 'reply') useCommentsFlow.getState().show(recipeId, commentId);
   else router.push(`/recipe/${recipeId}`);

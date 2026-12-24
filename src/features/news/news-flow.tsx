@@ -9,7 +9,13 @@ import { lookAtPhone } from '@/lib/phone-news';
 
 import { openNews } from './open-news';
 
-const KINDS: string[] = ['recipe', 'reply', 'subscriber', 'payout'] satisfies NewsKind[];
+const KINDS: string[] = [
+  'recipe',
+  'reply',
+  'subscriber',
+  'payout',
+  'payoutNeeds',
+] satisfies NewsKind[];
 
 /**
  * Mounted once at the root: lets salt reach a phone that has said yes (also for a cook timer),

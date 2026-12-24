@@ -38,7 +38,7 @@ import { deleteDraftsOf, draftScreen, useDrafts } from '@/lib/drafts';
 import { loadMore } from '@/lib/more';
 import { foundingUntil } from '@/lib/pricing';
 import { openRecipe } from '@/lib/recipe-layer';
-import { RecipePicture } from '@/lib/recipe-picture';
+import { RecipePicture, RecipeTitle } from '@/lib/recipe-picture';
 import {
   ask,
   Avatar,
@@ -402,12 +402,16 @@ function RecipeTile({ recipe, onPress }: { recipe: Recipe; onPress: () => void }
           id={recipe.id}
           className={`aspect-[4/5] w-full justify-end ${upload ? 'opacity-50' : ''}`}>
           <Thumb poster={recipe.media.poster} />
-          <Text
-            variant="label"
-            numberOfLines={2}
+          <RecipeTitle
+            page="profile"
+            id={recipe.id}
+            size={14}
+            onVideo
             className="absolute right-1.5 bottom-1.5 left-1.5">
-            {recipe.title}
-          </Text>
+            <Text variant="label" numberOfLines={2}>
+              {recipe.title}
+            </Text>
+          </RecipeTitle>
         </RecipePicture>
       </OnVideo>
     </Pressable>

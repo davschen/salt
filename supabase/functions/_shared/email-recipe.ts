@@ -11,7 +11,7 @@ const RESEND = Deno.env.get('RESEND_API_KEY');
 const FROM = Deno.env.get('RESEND_FROM') ?? 'salt <onboarding@resend.dev>';
 const BASE = Deno.env.get('SUPABASE_URL')!;
 
-async function cover(playbackId: string | null) {
+async function cover(playbackId: string | null, at: number | null) {
   if (!playbackId || !Deno.env.get('MUX_SIGNING_KEY_ID')) return undefined;
   const mux = new Mux({
     tokenId: Deno.env.get('MUX_TOKEN_ID'),
@@ -20,15 +20,18 @@ async function cover(playbackId: string | null) {
     jwtPrivateKey: Deno.env.get('MUX_SIGNING_KEY_PRIVATE'),
   });
   // Long enough to open the email weeks later.
-  const token = await mux.jwt.signPlaybackId(playbackId, { type: 'thumbnail', expiration: '60d' });
-  return `https://image.mux.com/${playbackId}/thumbnail.jpg?width=880&token=${token}`;
+  const token = await mux.jwt.signPlaybackId(playbackId, {
+    ...{ type: 'thumbnail', expiration: '60d' },
+    params: { width: '880', ...(at !== null && { time: String(at) }) },
+  });
+  return `https://image.mux.com/${playbackId}/thumbnail.jpg?token=${token}`;
 }
 
 export async function emailSubscribers(recipeId: string) {
   const { data: recipe } = await admin
     .from('recipes')
     .select(
-      'id,creator_id,title,mux_playback_id,taken_down_at,creator:profiles!creator_id(name,suspended_at)',
+      'id,creator_id,title,mux_playback_id,cover_at,taken_down_at,creator:profiles!creator_id(name,suspended_at)',
     )
     .eq('id', recipeId)
     .maybeSingle();
@@ -56,7 +59,7 @@ export async function emailSubscribers(recipeId: string) {
   );
 
   const creator = by?.name || 'A creator';
-  const image = await cover(recipe.mux_playback_id).catch(() => undefined);
+  const image = await cover(recipe.mux_playback_id, recipe.cover_at).catch(() => undefined);
   let sent = 0;
   let failed = 0;
 

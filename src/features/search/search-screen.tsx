@@ -7,7 +7,7 @@ import { useCSSVariable } from 'uniwind';
 import { useSearch } from '@/data';
 import { loadMore, nearEnd } from '@/lib/more';
 import { openRecipe } from '@/lib/recipe-layer';
-import { RecipePicture } from '@/lib/recipe-picture';
+import { RecipePicture, RecipeTitle } from '@/lib/recipe-picture';
 import { Avatar, Divider, Text, Thumb } from '@/ui';
 
 /**
@@ -106,9 +106,11 @@ export function SearchScreen() {
                         <Thumb poster={r.media.poster} />
                       </RecipePicture>
                       <View className="flex-1">
-                        <Text variant="label" numberOfLines={2}>
-                          {r.title}
-                        </Text>
+                        <RecipeTitle page="search" id={r.id} size={14}>
+                          <Text variant="label" numberOfLines={2}>
+                            {r.title}
+                          </Text>
+                        </RecipeTitle>
                         <Text variant="caption" tone="subtle">
                           {r.creator.name}
                         </Text>

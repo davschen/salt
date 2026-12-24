@@ -32,5 +32,7 @@ export type MenuProps = {
    * bordered style.
    */
   glass?: boolean;
+  /** Only how it looks, with nothing of iPhone's in it: for a copy that moves (`rail` on iOS). */
+  still?: boolean;
   label?: string;
 };

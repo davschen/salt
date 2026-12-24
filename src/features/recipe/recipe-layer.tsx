@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { useRecipe, type Recipe } from '@/data';
+import { logEvent, useRecipe, type Recipe } from '@/data';
 import {
   edgesAt,
   fadeAt,
@@ -15,10 +15,14 @@ import {
   frameAt,
   GROW,
   insideAt,
+  lateFadeAt,
   looseAt,
   lowerAt,
   makeFlight,
+  titleAt,
+  turnedAt,
   wholeOf,
+  type Ways,
 } from '@/lib/flight';
 import { FlyingVideo } from '@/lib/flying-video';
 import { useNowPlaying } from '@/lib/now-playing';
@@ -31,14 +35,18 @@ import {
   shapeOf,
   showing,
   spotOf,
+  titleIn,
+  titleOf,
   useLayers,
   type Layer,
   type Opened,
   type Showing,
+  type Title,
 } from '@/lib/recipe-layer';
-import { NativeIconButton, OnVideo, useReducedMotion, Video } from '@/ui';
+import { NativeIconButton, OnVideo, Text, useReducedMotion, Video } from '@/ui';
 
 import { HostContext } from './host';
+import { Player } from './player';
 import { Pages } from './recipe-feed';
 
 /** How long the picture may wait for the video's first frame before it grows. */
@@ -46,6 +54,18 @@ const DRAW = 120;
 /** From all the way there, until the page's own video takes over. */
 const TAKE_OVER = 200;
 const FADE = 120;
+/** The player's title, in points (`title`). */
+const TITLE = 44;
+/** After something moved in the player (the whole step opened), until it stands still. */
+const STILL = 400;
+/** Longer than any way home: after this it's gone anyway, and we hear of it. */
+const LOST = 2000;
+const TOP_LEFT = { position: 'absolute', top: 0, left: 0, transformOrigin: 'left top' } as const;
+/** For the copy: a page nobody is on. */
+const UNDER = { focused: false };
+/** What makes the copy look different. The rest it follows by itself (`clip.clock`). */
+const lookOf = ({ recipe, clip, full }: Showing) =>
+  [recipe.id, full, clip.time, clip.duration, clip.paused, clip.ended].join(' ');
 
 /** Mounted once at the root, over the stack: recipes opened from their pictures (`openRecipe`). */
 export function RecipeLayers() {
@@ -81,13 +101,37 @@ function Flying({ layer }: { layer: Layer }) {
   const { data } = useRecipe(layer.recipe.id);
   const recipe = isWhole(layer.recipe) ? layer.recipe : data;
 
+  /** The title that flies: how it looks by the picture, and how wide it is in the player. */
+  const [title, setTitle] = useState<Title | null>(still ? null : layer.title);
+  const [wide, setWide] = useState(0);
+  const from = useSharedValue({ x: title?.x ?? 0, y: title?.y ?? 0, size: title?.size ?? TITLE });
+  const to = useSharedValue({ x: 0, y: 0, size: TITLE });
+
+  /** The video has a frame up, and the title knows where it goes. */
+  const drawn = useRef(false);
+  const goal = useRef(false);
   const started = useRef(false);
   const start = useCallback(() => {
     if (started.current) return;
     started.current = true;
+    // Nowhere to go in time: this once it only fades, with the other words.
+    if (goal.current) changeLayer(n, { titled: true });
+    else setTitle(null);
     seen.set(still ? withTiming(1, { duration: FADE * 2 }) : 1);
     grown.set(withTiming(1, { duration: still ? 0 : GROW }, () => scheduleOnRN(setFull, true)));
-  }, [grown, seen, still]);
+  }, [grown, seen, still, n]);
+  const flies = Boolean(title);
+  const begin = () => {
+    if (drawn.current && (goal.current || !flies)) start();
+  };
+  /** Where the title is in the player. */
+  const aimTitle = useCallback(async () => {
+    const found = await titleIn(showing.get(n));
+    if (!found) return;
+    to.set({ x: found.x, y: found.y, size: TITLE });
+    setWide(found.w);
+    goal.current = true;
+  }, [n, to]);
   useEffect(() => {
     const id = setTimeout(start, DRAW);
     return () => clearTimeout(id);
@@ -97,9 +141,12 @@ function Flying({ layer }: { layer: Layer }) {
     const id = requestAnimationFrame(() => setReady(true));
     return () => cancelAnimationFrame(id);
   }, []);
+  /** What the page shows, drawn again on the video that flies. */
+  const [copy, setCopy] = useState<Showing | null>(null);
+  const copied = Boolean(copy);
   useEffect(() => {
-    if (ready) arrived.set(withTiming(1, { duration: 180 }));
-  }, [ready, arrived]);
+    if (copied) arrived.set(withTiming(1, { duration: 180 }));
+  }, [copied, arrived]);
   useEffect(() => {
     if (!ready || !full || !recipe) return;
     const id = setTimeout(() => {
@@ -109,15 +156,29 @@ function Flying({ layer }: { layer: Layer }) {
     return () => clearTimeout(id);
   }, [ready, full, covered, n, recipe]);
 
-  /** Finds the picture to go home to. */
+  /** Finds the picture to go home to, and the title by it. */
   const aim = useCallback(async () => {
-    const found = await spotOf(page, picture);
+    const [found, by] = await Promise.all([
+      spotOf(page, picture),
+      titleOf(page, picture),
+      aimTitle(),
+    ]);
     const there = Boolean(
       found && found.y > 0 && found.y < height && found.x > 0 && found.x < width,
     );
     if (found && there) spot.set(found);
     placed.set(there && !still);
-  }, [page, picture, height, width, spot, placed, still]);
+    const flown = there && !still && goal.current ? by : null;
+    if (flown) from.set({ x: flown.x, y: flown.y, size: flown.size });
+    setTitle((was) => (was && flown && was.words === flown.words ? was : flown));
+    changeLayer(n, { titled: Boolean(flown) });
+  }, [page, picture, height, width, spot, placed, still, n, from, aimTitle]);
+  // It may have moved in the player since: the step under it opened, say.
+  useEffect(() => {
+    if (!copy) return;
+    const id = setTimeout(() => void aimTitle(), STILL);
+    return () => clearTimeout(id);
+  }, [copy, aimTitle]);
   // Swiped to another video: its page scrolls to its picture meanwhile.
   useEffect(() => {
     if (!moved) return;
@@ -133,6 +194,15 @@ function Flying({ layer }: { layer: Layer }) {
     const own = playerIn(page, picture);
     if (own && video.player && own !== video.player) own.currentTime = video.player.currentTime;
   }, [covered, n, page, picture, video.player]);
+  const leaves = state === 'leaving';
+  useEffect(() => {
+    if (!leaves) return;
+    const id = setTimeout(() => {
+      logEvent('error', 'flight', 'never came home');
+      dropLayer(n);
+    }, LOST);
+    return () => clearTimeout(id);
+  }, [leaves, n]);
   const landed = useCallback(() => {
     changeLayer(n, { state: 'landed' });
     seen.set(withTiming(0, { duration: FADE }));
@@ -162,10 +232,10 @@ function Flying({ layer }: { layer: Layer }) {
     if (away === 'no' && pathname !== base && !pathname.startsWith('/cook/')) dropLayer(n);
   }, [away, pathname, base, n]);
 
-  const drag = (down: boolean) =>
+  const drag = (ways: Ways) =>
     flightDrag(flight, {
       enabled: state === 'open' && focused && !scrubbing,
-      ...{ down, width },
+      ...{ ways, width },
       onStart: () => {
         'worklet';
         covered.set(0);
@@ -177,23 +247,33 @@ function Flying({ layer }: { layer: Layer }) {
       },
       ...{ onHome: leaving, onLanded: landed },
     });
+  /** The video that flies and its copy: what the page shows. */
+  const draw = (now: Showing) => {
+    const { recipe, clip } = now;
+    setCopy((was) => (was && lookOf(was) === lookOf(now) ? was : now));
+    setVideo((v) =>
+      v.recipe.id === recipe.id && v.player === clip.player
+        ? v
+        : { ...v, recipe, player: clip.player },
+    );
+  };
+  /** Stopped on another video. */
   const onPage = (recipe: Recipe) => {
     if (recipe.id === at) return;
     changeLayer(n, {
       ...{ at: recipe.id, moved: true },
       picture: recipe.id === layer.recipe.id ? layer.from : recipe.id,
     });
+    const now = showing.get(n);
+    if (now?.recipe.id === recipe.id) draw(now);
     void shapeOf(recipe, null).then((shape) =>
       setVideo((v) => (v.recipe.id === recipe.id ? { ...v, shape } : v)),
     );
   };
   const onShow = (now: Showing) => {
     showing.set(n, now);
-    const { recipe } = now;
-    const { player } = now.clip;
-    setVideo((v) =>
-      v.recipe.id === recipe.id && v.player === player ? v : { ...v, recipe, player },
-    );
+    // Another video, still on its way in: drawing it here too would make the swipe snag.
+    if (now.recipe.id === at) draw(now);
   };
 
   const whole = wholeOf(video.shape, screen);
@@ -207,13 +287,24 @@ function Flying({ layer }: { layer: Layer }) {
     lowerAt(grown.get(), spot.get(), screen, covered.get() ? 0 : corner),
   );
   const inside = useAnimatedStyle(() => insideAt(grown.get(), spot.get(), screen, whole));
-  const words = useAnimatedStyle(() => ({ opacity: fadeAt(grown.get()) }));
-  const arrive = useAnimatedStyle(() => ({ opacity: arrived.get() }));
+  const words = useAnimatedStyle(() => ({
+    opacity: arrived.get() * (flies ? lateFadeAt(grown.get()) : fadeAt(grown.get())),
+  }));
+  const mine = useAnimatedStyle(() =>
+    titleAt(grown.get(), from.get(), to.get(), title?.size ?? TITLE),
+  );
+  const players = useAnimatedStyle(() => titleAt(grown.get(), from.get(), to.get(), TITLE));
+  const before = useAnimatedStyle(() => ({
+    opacity: 1 - turnedAt(grown.get(), from.get(), to.get(), spot.get(), screen),
+  }));
+  const after = useAnimatedStyle(() => ({
+    opacity: turnedAt(grown.get(), from.get(), to.get(), spot.get(), screen),
+  }));
   const edges = useAnimatedStyle(() => ({
     opacity: arrived.get() * edgesAt(grown.get(), loose.scale.get()),
   }));
   const all = useAnimatedStyle(() => ({ opacity: seen.get() * (1 - gone.get()) }));
-  const behind = useAnimatedStyle(() => ({ opacity: covered.get() }));
+  const there = useAnimatedStyle(() => ({ opacity: covered.get() }));
   const usable = state === 'open' && away === 'no';
 
   return (
@@ -230,33 +321,70 @@ function Flying({ layer }: { layer: Layer }) {
                 player={video.player}
                 poster={video.recipe.media.poster}
                 drawn={Boolean(layer.player)}
-                onDrawn={start}
+                onDrawn={() => {
+                  drawn.current = true;
+                  begin();
+                }}
               />
             }>
-            <Animated.View
-              pointerEvents="none"
-              className="bg-scrim"
-              style={[StyleSheet.absoluteFill, behind]}
-            />
-            <Animated.View
-              pointerEvents={usable ? 'auto' : 'none'}
-              style={[StyleSheet.absoluteFill, words]}>
-              <Animated.View style={[{ flex: 1 }, arrive]}>
-                {ready && recipe ? (
-                  <HostContext.Provider
-                    value={{
-                      focused: usable && focused,
-                      layer: {
-                        ...{ covered, drag, onPage, onShow, only: state === 'growing' },
-                        close: (g) => void close(g),
-                      },
-                    }}>
-                    <Pages recipe={recipe} />
-                  </HostContext.Provider>
-                ) : null}
+            {copy ? (
+              <Animated.View
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                aria-hidden
+                style={[StyleSheet.absoluteFill, words]}>
+                <HostContext.Provider value={UNDER}>
+                  <Player recipe={copy.recipe} copy={copy} over active={false} untitled={flies} />
+                </HostContext.Provider>
+              </Animated.View>
+            ) : null}
+          </FlyingVideo>
+        </OnVideo>
+        {title ? (
+          // On the video in your hand, and off to its place by the picture when you let go.
+          <Animated.View
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            aria-hidden
+            style={[StyleSheet.absoluteFill, stage]}>
+            <Animated.View style={[TOP_LEFT, { width: title.w }, mine]}>
+              <Animated.View style={before}>
+                {title.onVideo ? <OnVideo>{title.words}</OnVideo> : title.words}
               </Animated.View>
             </Animated.View>
-          </FlyingVideo>
+            {copy && wide ? (
+              <OnVideo>
+                <Animated.View style={[TOP_LEFT, { width: wide }, players]}>
+                  <Animated.View style={after}>
+                    <Text variant="title">{copy.recipe.title}</Text>
+                  </Animated.View>
+                </Animated.View>
+              </OnVideo>
+            ) : null}
+          </Animated.View>
+        ) : null}
+        <OnVideo>
+          {/* What you use, once it's there. It never moves: a native pager and menus that did hung the app
+              (2026-12-23). On its way and in your hand, the copy of it above is what you see. */}
+          <Animated.View
+            pointerEvents={usable ? 'auto' : 'none'}
+            style={[StyleSheet.absoluteFill, there]}>
+            <View className="absolute inset-0 bg-scrim" />
+            {ready && recipe ? (
+              <HostContext.Provider
+                value={{
+                  focused: usable && focused,
+                  layer: {
+                    ...{ drag, onPage, onShow, only: state === 'growing', feed: page === 'home' },
+                    onTitle: () => void aimTitle().then(begin),
+                    close: (g) => void close(g),
+                  },
+                }}>
+                <Pages recipe={recipe} />
+              </HostContext.Provider>
+            ) : null}
+          </Animated.View>
           {holding ? null : (
             <Animated.View
               pointerEvents={closes && away === 'no' ? 'auto' : 'none'}

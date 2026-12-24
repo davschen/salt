@@ -65,7 +65,7 @@ function Over() {
 
   const drag = flightDrag(flight, {
     enabled: !scrubbing && !leaving && settled,
-    ...{ down: true, width },
+    ...{ ways: 'down', width },
     onStart: () => {
       'worklet';
       // Still covered, so nobody sees it come back.

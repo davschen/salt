@@ -271,10 +271,11 @@ export async function search(
 /**
  * For Stripe's sign-up inside the app: a secret that works once, and salt's publishable key. Null
  * when there's nothing to set up, or it can't be had: then `setUpPayouts` opens Stripe's own page.
+ * `manage`: for their payouts and bank account instead (`ConnectPayouts`).
  */
-export async function payoutSession(): Promise<PayoutSession | null> {
+export async function payoutSession(manage = false): Promise<PayoutSession | null> {
   const { data, error } = await db().functions.invoke<Partial<PayoutSession>>('payouts', {
-    body: { embed: true },
+    body: { embed: true, manage },
   });
   if (error) throw error;
   return data?.secret && data.key ? { secret: data.secret, key: data.key } : null;
@@ -349,20 +350,21 @@ export async function importSubstack(csv: string): Promise<ImportResult> {
   return data!;
 }
 
-/** Each step's timing, read from the captions; nulls when it can't be. Never throws. */
+/** Each step's timing, read from the captions; null when that didn't work, for now. Never throws. */
 export async function readTiming(
   title: string,
   texts: string[],
   notes: TimingNotes,
-): Promise<(Timing | null)[]> {
+): Promise<(Timing | null)[] | null> {
   const { data, error } = await db()
-    .functions.invoke<{ timing: (Timing | null)[] }>('timing', {
+    .functions.invoke<{ timing: (Timing | null)[]; failed?: boolean }>('timing', {
       body: { title, chapters: texts, notes },
     })
     .catch((e: unknown) => ({ data: null, error: e }));
   // Publishing goes on without it, so nobody would notice otherwise.
   if (error) logEvent('error', 'timing', errorText(error));
-  return data?.timing?.length === texts.length ? data.timing : texts.map(() => null);
+  if (data?.failed) logEvent('error', 'timing', 'the words give times, none were read');
+  return data?.timing?.length === texts.length && !data.failed ? data.timing : null;
 }
 
 /**
@@ -404,6 +406,15 @@ async function stream<Line>(
 /** Has the server read a pasted recipe. */
 export const readRecipe = (text: string, onLine: (line: RecipeLine) => void, signal: AbortSignal) =>
   stream('read-recipe', { text }, onLine, signal);
+
+/** Which of these pictures show the dish off best, by place, the best first. */
+export async function pickCover(pictures: string[]): Promise<number[]> {
+  const { data, error } = await db().functions.invoke<{ best: number[] }>('cover', {
+    ...{ body: { pictures }, timeout: 40_000 },
+  });
+  if (error) throw error;
+  return data!.best;
+}
 
 /** What a part of the video shows: the words on screen, and what the hands do. */
 export async function lookAt(frames: { time: number; jpeg: string }[]): Promise<Seen[]> {
@@ -587,6 +598,7 @@ export async function publishRecipe(input: NewRecipe): Promise<Recipe> {
         serves: input.serves,
         intro: input.intro,
         duration: input.media.duration,
+        cover_at: input.coverAt ?? null,
       })
       .select('id')
       .single(),

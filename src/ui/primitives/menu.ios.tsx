@@ -19,6 +19,7 @@ import {
 import { Asset } from 'expo-asset';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useEffect, useState, type ComponentProps } from 'react';
+import { Image as Picture, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
 import type { MenuProps } from './menu-types';
@@ -57,7 +58,13 @@ const STILL = { ignoreSafeArea: 'all', alignment: 'center' } as const;
  * the tap. The system draws the menu's text in its own font; apps can't change it.
  */
 
-export function Menu({ items, variant = 'secondary', label = 'More', glass = false }: MenuProps) {
+export function Menu({
+  items,
+  variant = 'secondary',
+  label = 'More',
+  glass = false,
+  still = false,
+}: MenuProps) {
   const dot = useDots();
   const text = useCSSVariable('--color-text') as string;
   const onSecondary = useCSSVariable('--color-on-secondary') as string;
@@ -68,6 +75,12 @@ export function Menu({ items, variant = 'secondary', label = 'More', glass = fal
   const filled = variant === 'secondary';
 
   const target = rail ? 44 : 36;
+  if (still && rail)
+    return (
+      <View className="size-11 items-center justify-center">
+        <Picture source={ELLIPSIS} tintColor={text} style={{ width: 28, height: 28 }} />
+      </View>
+    );
   const drawn = [
     foregroundStyle(filled ? onSecondary : text),
     frame({ width: rail ? 28 : 20, height: rail ? 28 : 20 }),

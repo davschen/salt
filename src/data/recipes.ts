@@ -225,7 +225,13 @@ export type Storyboard = {
 export type NewRecipe = Pick<
   Recipe,
   'title' | 'description' | 'access' | 'serves' | 'intro' | 'chapters' | 'media'
->;
+> & {
+  /** The moment of the video it's shown by, if one was picked. */
+  coverAt?: number;
+};
+
+/** Sample only: the last picture, as good as any. */
+export const pickCover = async (pictures: string[]) => [pictures.length - 1];
 
 /** Sample only: pretends to upload over a few seconds, reporting progress from 0 to 1. */
 export function uploadVideo(
@@ -451,7 +457,7 @@ export async function readTiming(
   _title: string,
   texts: string[],
   _notes: TimingNotes,
-): Promise<(Timing | null)[]> {
+): Promise<(Timing | null)[] | null> {
   await delay();
   return texts.map((text, i) => {
     const found = text.match(/(every|for) (\d+) (min|hour)/i);
@@ -641,4 +647,4 @@ export async function sweepUploads() {}
 export const videoReady = async (_id: string) => true;
 
 /** Sample data has no Stripe. */
-export const payoutSession = async (): Promise<PayoutSession | null> => null;
+export const payoutSession = async (_manage = false): Promise<PayoutSession | null> => null;

@@ -72,6 +72,6 @@ verify_jwt = false
 # Called by the database with no session; it only sends what's waiting, once.
 verify_jwt = false
 
-[functions.payout-rehearsal]
-# One-off; checks GitHub's token itself.
+[functions.cover]
+# @supabase/server checks the user's session itself.
 verify_jwt = false

@@ -1,14 +1,16 @@
-// Creator payouts with Stripe Connect (Accounts v2: Express dashboard, Stripe-hosted onboarding).
+// Creator payouts with Stripe Connect (Accounts v2, with no Stripe dashboard: Stripe's own form, shown in
+// salt, collects what it needs).
 // salt collects the payments and passes the creator's share on, so an account only has to receive
 // transfers (a "recipient").
 // POST { returnUrl } → { ready } when payouts work, else { ready: false, url } to continue onboarding.
 // POST { embed: true } → { ready, secret, key } for Stripe's onboarding inside the app: a session for
 //   this once, never kept or logged, and salt's publishable key (null until it's set).
+// POST { embed: true, manage: true } → the same, for their payouts and their bank account.
 // GET → { ready, missing } after checking Stripe again (the app calls this when the creator comes
 //   back). `missing`: what Stripe still needs, in plain words; none while Stripe is checking.
 import { withSupabase } from 'npm:@supabase/server';
 
-import { missingFrom } from '../_shared/payout-needs.ts';
+import { BANK, missingFrom } from '../_shared/payout-needs.ts';
 import { backUrl, billing, json, stripe } from '../_shared/stripe.ts';
 
 /** salt's publishable key, if it goes with the secret one: both for the sandbox, or both live. */
@@ -35,7 +37,8 @@ export default {
           {
             contact_email: ctx.userClaims?.email,
             display_name: who?.name || undefined,
-            dashboard: 'express',
+            // No Stripe login: they sign up and look after it inside salt.
+            dashboard: 'none',
             // What we know already, so there's less to type.
             identity: {
               ...{ country: 'us', entity_type: 'individual' },
@@ -66,22 +69,39 @@ export default {
       if (!account) return json({ ready: false, missing: [] });
 
       const now = await stripe.v2.core.accounts.retrieve(account, {
-        include: ['configuration.recipient', 'requirements'],
+        include: ['configuration.recipient', 'requirements', 'defaults'],
       });
       const can = now.configuration?.recipient?.capabilities?.stripe_balance;
-      const ready = can?.stripe_transfers?.status === 'active';
+      const missing = missingFrom(now.requirements?.entries);
+      // Stripe takes money for them without a bank account, but it would stay there.
+      const ready = can?.stripe_transfers?.status === 'active' && !missing.includes(BANK);
       await db.from('profiles').update({ payouts_ready: ready }).eq('id', me);
-      if (ready) return json({ ready, missing: [] });
-      if (req.method !== 'POST')
-        return json({ ready, missing: missingFrom(now.requirements?.entries) });
+      if (req.method !== 'POST') return json({ ready, missing });
 
-      const { returnUrl, embed } = await req.json().catch(() => ({}));
+      const { returnUrl, embed, manage } = await req.json().catch(() => ({}));
+      if (!manage && ready && !missing.length) return json({ ready, missing });
       if (embed) {
         const key = publishable();
         if (!key) return json({ ready, secret: null, key });
+        // Accounts made before 2026-12-24 have a Stripe login, and Stripe insists on it.
+        const ours = now.defaults?.responsibilities?.requirements_collector === 'application';
+        const features = {
+          disable_stripe_user_authentication: ours,
+          external_account_collection: true,
+        };
         const session = await stripe.accountSessions.create({
           account,
-          components: { account_onboarding: { enabled: true } },
+          components: manage
+            ? {
+                payouts: {
+                  enabled: true,
+                  features: {
+                    ...{ ...features, edit_payout_schedule: false },
+                    ...{ instant_payouts: false, standard_payouts: false },
+                  },
+                },
+              }
+            : { account_onboarding: { enabled: true, features } },
         });
         return json({ ready, secret: session.client_secret, key });
       }

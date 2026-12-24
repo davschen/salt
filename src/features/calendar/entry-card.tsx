@@ -6,7 +6,7 @@ import { shortDate, useMe } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
 import { MEAL_LABEL } from '@/lib/meals';
 import { openRecipe } from '@/lib/recipe-layer';
-import { RecipePicture } from '@/lib/recipe-picture';
+import { RecipePicture, RecipeTitle } from '@/lib/recipe-picture';
 import { Avatar, Badge, haptic, HoldMenu, Text, Thumb, toast, type MenuItem } from '@/ui';
 
 import { type Planned } from './entries';
@@ -76,9 +76,11 @@ export function EntryCard({
           ) : null}
         </RecipePicture>
         <View style={{ height: ENTRY_TEXT_HEIGHT }} className="justify-center px-2">
-          <Text tone={locked ? 'subtle' : 'text'} numberOfLines={2}>
-            {recipe.title}
-          </Text>
+          <RecipeTitle page="calendar" id={entry.id} size={16}>
+            <Text tone={locked ? 'subtle' : 'text'} numberOfLines={2}>
+              {recipe.title}
+            </Text>
+          </RecipeTitle>
         </View>
       </Pressable>
     </HoldMenu>

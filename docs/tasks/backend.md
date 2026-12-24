@@ -13,30 +13,13 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Say which build the phone runs** in `client_logs`: `app_version` is always 1.0.0, so we can't tell a bug from an app that hasn't been reopened (it was
-  that on 2026-12-23, with the cuts). The commit's first 7 letters, put in by `eas-update.yml` (an `EXPO_PUBLIC_` variable, say).
-
-## Now: payouts without leaving salt
-
-The owner, 2026-12-23, on the sign-up "inside salt": "It's actually just one screen pulling up that makes you set up Stripe outside of the app anyway. Is there no
-direct API?" They're right. Our accounts have Stripe's own dashboard (`dashboard: 'express'`), and for those Stripe makes everyone sign in to Stripe, in a window of
-its own, before its form opens; that can't be turned off. (On their phone: the session was made, and they closed it 20 seconds later.)
-
-**Want:** Continue in Earnings goes straight into Stripe's form, in salt's look. No Stripe window, no Stripe login, to the end.
-
-**How:** accounts without a Stripe dashboard, where salt is the one collecting what Stripe needs. The form stays Stripe's (same component), so Stripe still keeps up
-with what the law asks. Not our own form through the API: that means handling SSNs and reworking it every six months.
-- `payouts` creates the account with `dashboard: 'none'` and `defaults.responsibilities.requirements_collector: 'application'` (fees and losses stay ours, as now), and the
-  session with `components.account_onboarding.features.disable_stripe_user_authentication: true`, which Stripe only allows for such accounts.
-  https://docs.stripe.com/connect/supported-embedded-components/account-onboarding.md?platform=react-native
-- An account's kind can't be changed: unlink the owner's sandbox one so they get a new one, and mind that anyone with an old one still works.
-- The page that opens when the form doesn't load has to work for these too (Stripe's hosted onboarding does); check that.
-- **Rehearse it in the sandbox to the end:** test details, transfers `active`, a paid subscription splits as before.
-- If Stripe refuses any of it for a `recipient`, stop and write what it said in `docs/handoff.md`: the planner decides.
-
-**What salt takes on by it** (put it in `docs/stripe-plan.md`): creators can't log in to Stripe, so salt shows them their payouts and lets them change their bank. Make sessions
-for that too (`payouts` in Stripe's components, `ConnectPayouts` in the app); frontend builds the screen. When Stripe needs something more, salt has to
-say so: a notification and `payoutsMissing`, and the form opens again. Check who files the 1099s for these accounts and what that costs.
+- **A timer's word is what goes on while it runs** (`PROMPT` in `_shared/timing.ts`). The owner, on "Rise, then wait 30 min": "Rise then wait makes no sense." Our question asks for "what you do each time" and gives "Rest" as an
+  example, so one word stands for two things. The buttons will say "Rise 30 min" and "Fold every 45 min, 4 times" (frontend has that). So for `verb`:
+  - A step done **once**: what the food does until the timer rings (Rise, Rest, Chill, Soak, Marinate, Dry, Cool, Bake, Roast, Simmer, Boil). "Ball it 3 hours before baking" is Rest, not Ball; "cover and let rise" is Rise,
+    not Cover; "brush with egg and bake" is Bake.
+  - A step done **several times**: what you do again when it rings (Fold, Flip, Baste).
+  - It has to read well with a time after it: "Rise 30 min". Check that on the recipes we have, and give the owner's own the new word where they didn't change the timer themselves (their pizza's "Ball" 3 h).
+  - The schedule adds up resting and cooking by this word (frontend's next task), so keep to a short list where one fits.
 
 ## 4. Learn from the owner's edits
 

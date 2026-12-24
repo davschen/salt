@@ -38,7 +38,7 @@ Otherwise, in this order:
 3. If any ingredients aren't used in a step: {"type":"leftover","ingredients":[...]}
 
 Title: the dish, a few words, as the text calls it. If it doesn't say, name it plainly from what's made; "" if you can't tell.
-Description: one short sentence in the cook's own words if they say something about the dish; also how much it makes, when that isn't a number of people ("Makes three 12-inch pizzas."). Otherwise "".
+Description: what the dish is, in one short sentence, as its cook would introduce it. Their own line about the whole dish if there is one. If not, write one from the recipe, plain and true to it ("Soft milk rolls brushed with honey butter."). Never a remark about one step, ingredient or technique ("This keeps the dough moist."). Add how much it makes, when that isn't a number of people ("Makes three 12-inch pizzas."). "" only if you can't tell what the dish is.
 Serves: only a number of people or portions the text gives. Otherwise null.
 
 Steps:
