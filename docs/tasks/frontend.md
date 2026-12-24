@@ -23,7 +23,7 @@ commit, then take the line out.
   - Then `when-pickers.ios.tsx`'s wheels and the floating box go. The chevrons stay down: the system doesn't say when it's open.
   - If the tap or the popover's place isn't right like that: `Popover` from `@expo/ui/swift-ui` around the title, with the same picker (`display="spinner"`, `"inline"` for the day) inside.
   - Look at it on the simulator before it goes out, next to Apple's own (Calendar, New event), and put the pictures of both in `ci/float`.
-- **"When should it be ready?" is too close to the day and time under it** (owner, on their iPhone). iOS sets our capitals high in their line, so what the prototype shows as 17 from the words to the capitals is about half that there. Make it
+- **"When should it be ready?" is too close to the day and time under it** (owner, on their iPhone). iOS sets our capitals high in their line, so what the prototype shows as 17 from the words to the capitals was 5 there (`ci/float`, `s1-title.png`). Make it
   16 on the phone, measured on the simulator, and keep the distance between the two lines.
 - **Every page scrolls, also when it all fits** (owner, 2026-12-24, about the schedule: "that page should scroll always. I don't like static feeling pages that don't scroll"). `alwaysBounceVertical` on the schedule, and on every other page
   with a `ScrollView` or a list; look through them all for ones that switch it off. Not what is a stage rather than a page: the feed, the full-screen video, a step's video and buttons (its words do). Put it in `docs/design-system.md`
