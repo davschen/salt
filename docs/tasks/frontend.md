@@ -38,9 +38,16 @@ The owner, 2026-12-24: the row that opens the schedule "is very confusing now th
 added". Pictures: `prototypes/cook-schedule/overview.html` (`?s=cta`, `?s=pick`). Backend's half first (`docs/tasks/backend.md`, "A schedule is a calendar entry"); the page itself you can build now on what's there.
 
 1. **Order: Serves, ingredients, Ready, the timeline.** Each control stands over what it changes. Dividers as now.
-2. **Ready is a row like Serves:** "Ready" on the left, the day and the time on the right as two `secondary` `sm` buttons, 8 apart, each under a `PickOver` as on the schedule page (the iPhone's picker, only times that work). The button is
-   `primary` while its picker is open, if you can tell. Pick, and the timeline under it moves at once. Under "Ready" one caption, the first that's true: "Instead of 7:00 PM", "On your calendar", "If you start now".
-3. **A start you can change is a button in its line:** "Start at" and the time as a button, in place of "Edit start time" (only where there's more than one time, as now). The rule: a time in a button can be changed, a time in plain text can't.
+2. **Ready is a row like Serves:** "Ready" on the left, the day and the time on the right, 8 apart: two of iPhone's own glass buttons, as large as our `sm` (see 2b). Pick, and the timeline under it moves at once. Under "Ready" one caption, the
+   first that's true: "Instead of 7:00 PM", "On your calendar", "If you start now".
+2b. **The pickers feel like glass, and are dark** (owner, 2026-12-24: "color bug with chevron. Remember cook mode forces dark. Also, why don't these pickers feel like liquid when they present, like the rest of Liquid Glass does?").
+   - Not liquid: Apple turns a glass button into the popover that opens from it, and ours opens from a picker at 2% opacity over a title, so there's no glass to turn into anything. The day and the time become real glass buttons (`Button` with `glass` in
+     `@expo/ui`, saying "Tomorrow" and "7:00 PM"), each opening iOS's `Popover` with Apple's calendar or wheels in it. SwiftUI's wheels know no quarter hours: put the picker we have now in it (`display="inline"` / `"spinner"`, through `RNHostView`), so only times
+     that work can be chosen, as now. No arrow. If it still only fades on the simulator, morph it with `GlassEffectContainer` and one `glassEffectId` for the button and the panel. If neither works out in about an hour, tell the planner.
+   - The colour: the popover follows the phone's mode, light here, while the accent is cook mode's cream. It has to be dark, like all of cook mode: `themeVariant` on the picker doesn't reach the popover, so set it where the popover is shown
+     (`colorScheme` / `preferredColorScheme`). Look at it with the phone in light mode: glass, month, chevrons, the chosen day. The same for whatever else iOS opens over cook mode: its alerts and menus.
+   - `PickOver` on iOS goes with this; Android and the web keep theirs.
+3. **A start you can change is a button in its line:** "Start at" and the time as the same glass button, in place of "Edit start time" (only where there's more than one time, as now). The rule: a time in a button can be changed, a time in plain text can't.
 4. **It's filled in from the start:** the calendar's day and time, else the first dinner it can make, as `schedule-view.tsx` picks now. No "Set schedule" any more: a change saves as you make it, as Serves does.
 5. **The bottom button follows the start time**, before you've started:
    - Starts later, not on your calendar: "Start now" (`secondary`) and "Add to calendar" (`primary`), side by side, the same width. Adding puts it there with this day and time, says "On your calendar. We'll remind you at 7:30 PM" in a toast (with the day when
@@ -50,7 +57,7 @@ added". Pictures: `prototypes/cook-schedule/overview.html` (`?s=cta`, `?s=pick`)
    - Cooking: "Back to step 5", "Back to timer", as now.
    "Start now" goes to step 1 and plans from now: the same time ready when its rests can stretch to it, else the nearest, and the caption says "Instead of 7:00 PM".
 6. **It goes by whether it's on the calendar, not by where you came from.** Changing Ready or the start here moves it on the calendar, and moving it there changes it here.
-7. Take out `schedule-view.tsx`, the `schedule` view in `cook.tsx` and what only they use (`HeadFade` without a scroll, `needsSchedule`). `PickOver` stays.
+7. Take out `schedule-view.tsx`, the `schedule` view in `cook.tsx` and what only they use (`HeadFade` without a scroll, `needsSchedule`).
 
 Tests for each state of the button. Look at it on the simulator: both pickers open under their buttons, in a quick recipe, in one with a night, and in the middle of one.
 
