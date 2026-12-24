@@ -117,14 +117,20 @@ PASS src/ui/primitives/paywall.test.tsx
 
 PASS src/features/create/upload-status.test.tsx
 PASS src/ui/primitives/button.test.tsx
-PASS src/lib/edits.test.ts
 PASS src/features/recipe/recipe-layer.test.tsx
+PASS src/lib/edits.test.ts
 PASS supabase/functions/_shared/substack.test.ts
+PASS src/data/push.test.ts
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
     console.log
-      [salt:info] [exact] moved 2 of 5 {"ms":1}
+      [salt:info] [exact] moved 2 of 5 {"ms":0}
+
+      at log (src/data/log.ts:19:11)
+
+    console.log
+      [salt:info] [exact] moved 0 of 5 {"ms":5}
 
       at log (src/data/log.ts:19:11)
 
@@ -134,17 +140,11 @@ PASS src/features/create/exact-cuts.test.ts
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [exact] moved 0 of 5 {"ms":0}
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:error] [exact] no {"ms":1}
+      [salt:error] [exact] no {"ms":0}
 
       at log (src/data/log.ts:19:11)
           at Generator.throw (<anonymous>)
 
-PASS src/data/push.test.ts
 PASS src/features/recipe/skip-still.test.tsx
 PASS src/ui/primitives/sheet.test.tsx
 PASS src/features/create/use-cuts.test.ts
@@ -160,24 +160,24 @@ PASS src/features/create/read-sound.test.ts
 PASS src/lib/pricing.test.ts
 PASS src/ui/scrub.test.ts
 PASS src/data/linked.test.ts
-PASS supabase/functions/_shared/pricing.test.ts
-PASS src/ui/haptics.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
+PASS src/ui/haptics.test.ts
+PASS supabase/functions/_shared/pricing.test.ts
 PASS src/lib/more.test.ts
 PASS src/data/ready.test.ts
 PASS src/data/payout-needs.test.ts
-PASS src/data/preview.test.ts
 PASS src/features/create/use-video-library.test.ts
+PASS src/data/preview.test.ts
 PASS src/data/cover.test.ts
 PASS src/data/trail.test.ts
 PASS src/data/recipes.test.ts
-PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/data/longest.test.ts
+PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
-PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/preview.test.ts
-PASS src/data/pending.test.ts (5.213 s)
+PASS src/ui/primitives/avatar.test.ts
+PASS src/data/pending.test.ts (5.167 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.213 s)
 Test Suites: 81 passed, 81 total
 Tests:       773 passed, 773 total
 Snapshots:   0 total
-Time:        51.554 s
+Time:        37.821 s
 Ran all test suites.
