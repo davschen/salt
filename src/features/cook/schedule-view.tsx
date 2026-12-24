@@ -21,6 +21,8 @@ const DAYS = 62;
 /** Over the back button, and its height, as in the steps. */
 const ABOVE = 8;
 const BACK = Platform.OS === 'ios' ? 46 : 44;
+/** iOS sets the title's capitals this much higher in their line than the web (measured on the simulator). */
+const HIGH = Platform.OS === 'ios' ? 6 : 0;
 
 const minutesOf = (at: number) => new Date(at).getHours() * 60 + new Date(at).getMinutes();
 
@@ -111,7 +113,7 @@ export function ScheduleView({
           <Text variant="label" tone="muted">
             When should it be ready?
           </Text>
-          <View className="items-start pt-1.5">
+          <View className="items-start" style={{ paddingTop: 6 + HIGH }}>
             <Answer
               name="Day"
               says={dayHeading(ready, now)}
@@ -126,7 +128,7 @@ export function ScheduleView({
             />
           </View>
           {open === 'day' && limits.length ? (
-            <Panel side="left">
+            <Panel side="left" gap={8 + 2 * HIGH}>
               <DayPicker
                 day={day}
                 first={limits[0].day}
@@ -136,7 +138,7 @@ export function ScheduleView({
               />
             </Panel>
           ) : open === 'time' && times ? (
-            <Panel side="left">
+            <Panel side="left" gap={8 + 2 * HIGH}>
               <TimePicker
                 label="Ready at"
                 at={ready}
@@ -208,7 +210,8 @@ function Answer({
         {says}
       </Text>
       {/* On the middle of the capitals, which sit high in their line. */}
-      <View style={{ transform: [{ translateY: -2 }, { rotate: open ? '180deg' : '0deg' }] }}>
+      <View
+        style={{ transform: [{ translateY: -2 - HIGH }, { rotate: open ? '180deg' : '0deg' }] }}>
         <ChevronDown size={24} strokeWidth={2} color={color} />
       </View>
     </Pressable>
@@ -216,14 +219,22 @@ function Answer({
 }
 
 /** What a picker floats on, under what it changes. */
-function Panel({ side, children }: { side: 'left' | 'right'; children: ReactNode }) {
+function Panel({
+  side,
+  gap = 8,
+  children,
+}: {
+  side: 'left' | 'right';
+  gap?: number;
+  children: ReactNode;
+}) {
   const shadow = useFloatShadow();
   return (
     <View
-      className={`absolute top-full z-2 mt-2 rounded-xl border border-surface-strong bg-secondary p-2 ${
+      className={`absolute top-full z-2 rounded-xl border border-surface-strong bg-secondary p-2 ${
         side === 'left' ? 'left-5' : 'right-0'
       }`}
-      style={shadow}>
+      style={[shadow, { marginTop: gap }]}>
       {children}
     </View>
   );
@@ -266,7 +277,9 @@ function Plan({
           className="absolute inset-0 z-1"
         />
       )}
-      {stretches.map(({ steps, words, start, between, part }, i) => {
+      {stretches.map(({ steps, words, start, between, part: moves }, i) => {
+        // With one time to start there's nothing to choose.
+        const part = moves && moves.choices.length > 1 ? moves : undefined;
         // The last line that was under a day: a rest between two is under neither.
         const last = stretches.slice(0, i).findLast((s) => !s.between);
         if (between)
