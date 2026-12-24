@@ -8,15 +8,16 @@ import { errorText, logEvent } from './log';
 import { PUSH_TOKEN, useMe } from './me';
 import { failure, Limited } from './limit';
 import { heldMedia, whenReady } from './ready';
-import type {
-  NewComment,
-  NewRecipe,
-  NewsPage,
-  SavedRecipe,
-  Storyboard,
-  TimingNotes,
+import {
+  eachOnce,
+  type MadePage,
+  type NewComment,
+  type NewRecipe,
+  type NewsPage,
+  type SavedRecipe,
+  type Storyboard,
+  type TimingNotes,
 } from './recipes';
-import { sortCooks } from './recipes';
 import type {
   Chapter,
   Comment,
@@ -300,7 +301,8 @@ async function reported<R extends Reported>(from: 'open_reports' | 'taken_down')
   const found = must(await db().rpc(from)) as R[];
   const posters = await postersOf(found.flatMap((r) => (r.kind === 'recipe' ? r.id : [])));
   return found.map((r) => ({
-    ...{ ...r, recipeId: r.recipeId ?? undefined, poster: posters[r.id]?.poster },
+    ...{ ...r, recipeId: r.recipeId ?? undefined },
+    poster: r.kind === 'photo' ? madeUri(r.by.id, r.id) : posters[r.id]?.poster,
   }));
 }
 
@@ -511,22 +513,85 @@ export async function getCooks(recipeId: string): Promise<Cook[]> {
     await db()
       .from('cooks')
       .select('user_id,photo,cooked_at,user:profiles(name)')
-      .eq('recipe_id', recipeId),
+      .eq('recipe_id', recipeId)
+      .order('cooked_at', { ascending: false })
+      .limit(1000),
   ) as unknown as { user_id: string; photo: boolean; cooked_at: string; user: { name: string } }[];
-  return sortCooks(
+  return eachOnce(
     rows.map((c) => ({ id: c.user_id, name: c.user.name, cookedAt: c.cooked_at, photo: c.photo })),
   );
 }
 
-export async function markCooked(input: { recipeId: string; name: string; photo: boolean }) {
-  must(
+export async function markCooked(input: { recipeId: string; name: string }): Promise<string> {
+  const { id } = must(
     await db()
       .from('cooks')
-      .upsert(
-        { recipe_id: input.recipeId, user_id: await myId(), photo: input.photo },
-        { onConflict: 'recipe_id,user_id', ignoreDuplicates: true },
-      ),
-  );
+      .insert({ recipe_id: input.recipeId, user_id: await myId() })
+      .select('id')
+      .single(),
+  ) as { id: string };
+  return id;
+}
+
+/** Where a photo is; its name is the cook's own id, which nobody can guess. */
+const madeFile = (userId: string, id: string) => `${userId}/${id}.jpg`;
+const madeUri = (userId: string, id: string) =>
+  db().storage.from('made').getPublicUrl(madeFile(userId, id)).data.publicUrl;
+
+/** Puts up the photo of something you cooked (`markCooked`'s id). Trying again is safe. */
+export async function sendPhoto(id: string, uri: string) {
+  const uid = await myId();
+  // Not Expo's own fetch, which is for the network.
+  const body = await (await globalThis.fetch(uri)).arrayBuffer();
+  const up = await db()
+    .storage.from('made')
+    .upload(madeFile(uid, id), body, { contentType: 'image/jpeg' });
+  // There already: last time only what comes after it failed.
+  const there = (up.error as { statusCode?: string } | null)?.statusCode === '409';
+  if (up.error && !there) throw up.error;
+  must(await db().rpc('show_photo', { cook: id }));
+}
+
+/** Takes a photo away: yours, or one on your own recipe. The server deletes its file. */
+export async function removePhoto(id: string) {
+  must(await db().rpc('remove_photo', { cook: id }));
+}
+
+/** What people made with a recipe: your own first, then everyone else's, each newest first. */
+export async function getMade(recipeId: string, from: string | null = null): Promise<MadePage> {
+  const me = (await db().auth.getSession()).data.session?.user.id;
+  const photos = () =>
+    db()
+      .from('cooks')
+      .select('id,cooked_at,user:profiles!inner(id,name,photo_url)')
+      .eq('recipe_id', recipeId)
+      .eq('photo', true)
+      .order('cooked_at', { ascending: false })
+      .order('id', { ascending: false });
+  let others = photos().limit(PAGE);
+  if (me) others = others.neq('user_id', me);
+  if (from) {
+    const [at, id] = from.split('|');
+    others = others.or(`cooked_at.lt."${at}",and(cooked_at.eq."${at}",id.lt.${id})`);
+  }
+  const [mine, theirs] = await Promise.all([
+    me && !from ? photos().eq('user_id', me).limit(50) : { data: [], error: null },
+    others,
+  ]);
+  type Row = {
+    id: string;
+    cooked_at: string;
+    user: { id: string; name: string; photo_url: string | null };
+  };
+  const rest = must(theirs) as unknown as Row[];
+  const last = rest.length === PAGE ? rest.at(-1) : undefined;
+  return {
+    made: [...(must(mine) as unknown as Row[]), ...rest].map(({ id, cooked_at, user }) => ({
+      ...{ id, at: cooked_at, uri: madeUri(user.id, id), mine: user.id === me },
+      who: { id: user.id, name: user.name, photo: user.photo_url ?? undefined },
+    })),
+    next: last ? `${last.cooked_at}|${last.id}` : null,
+  };
 }
 
 export async function getComments(recipeId: string): Promise<Comment[]> {

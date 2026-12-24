@@ -23,6 +23,11 @@ Look at it with a real video if you can; the owner is asked to try it.
 
 ## Next: the page after cooking
 
+**From backend, ready** (sample data too): **`useMade(recipe.id)`** gives `data: Made[]`: yours first, then everyone else's, each newest first, with `fetchNextPage`. One still going up is in there from the phone (`sending`: no Delete yet).
+**`postCook(recipeId, uri?)`** (`@/lib/post-cook`) is Post and Skip: call it and close the page. It makes the photo smaller, sends it, and toasts with Try again; cook mode uses it already. **`useRemovePhoto()`** takes a `Made`'s `id`: yours, or
+any on your own recipe. Report: kind `photo` with that `id` in the flow you have. Every cook counts now, and "12 cooked it" is people. `useCooks` still says only whether someone has a photo: take the pictures from `useMade`.
+The words for reporting a photo (`reasons.ts`) are my guess.
+
 The owner, 2026-12-24, on "Nice. Add a photo of what you made?": "This page is not good. I want it to show some history of photos compared to the original creator's thumbnail. If there are none, the user should get prompted to post the
 first one." They chose **`prototypes/finish/index.html?idea=a`** (`&state=has` or `none`, `&shot`), and yes: all of someone's photos show if they cook it more than once. Match it, in tokens; b and c can go from the file. Backend makes the
 photos real (its "keep the photos of what people made"); start on sample data.

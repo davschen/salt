@@ -75,3 +75,7 @@ verify_jwt = false
 [functions.cover]
 # @supabase/server checks the user's session itself.
 verify_jwt = false
+
+[functions.sweep]
+# Called by the database with no session; it only deletes files nothing shows.
+verify_jwt = false

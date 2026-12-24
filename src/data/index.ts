@@ -7,7 +7,8 @@ export {
   useCreatorRecipes,
   usePrefetchCreator,
   useFeed,
-  useMarkCooked,
+  useMade,
+  useRemovePhoto,
   useSaveRecipe,
   useDeleteRecipe,
   discardUpload,
@@ -51,6 +52,7 @@ export type {
   Chapter,
   Comment,
   Cook,
+  Made,
   Creator,
   Feed,
   Ingredient,
@@ -83,4 +85,5 @@ export { errorText, logEvent } from './log';
 export { allDone, reportCrash, underWay } from './trail';
 export { MEALS } from './types';
 export * from './days';
+export { postPhoto } from './made';
 export { getSubscribersCsv, importSubstack, notifySubscribers } from './csv-export';

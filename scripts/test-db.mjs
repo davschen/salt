@@ -32,7 +32,9 @@ const SUPABASE = `
   create table storage.buckets (id text primary key, name text, public bool,
     file_size_limit bigint, allowed_mime_types text[]);
   create table storage.objects (id uuid default gen_random_uuid(), bucket_id text, name text,
-    owner uuid, owner_id text);
+    owner uuid, owner_id text, created_at timestamptz default now());
+  grant usage on schema storage to public; grant insert, select on storage.objects to authenticated;
+  alter table storage.objects enable row level security;
   create function storage.foldername(name text) returns text[] language sql as
     $$ select string_to_array(name, '/') $$;`;
 // Three people, and a paid recipe of the first's.

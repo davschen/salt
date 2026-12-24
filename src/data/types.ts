@@ -92,6 +92,18 @@ export type Recipe = {
 /** Someone who finished the recipe in cook mode; some post a photo of what they made. */
 export type Cook = { id: string; name: string; cookedAt: string; photo: boolean };
 
+/** A photo of what someone made with a recipe. They can cook it, and show it, many times. */
+export type Made = {
+  id: string;
+  /** None in the sample. */
+  uri?: string;
+  at: string;
+  who: { id: string; name: string; photo?: string };
+  mine: boolean;
+  /** Yours, still on its way up: it can't be taken away yet. */
+  sending?: boolean;
+};
+
 /** A comment; `userId` says whose it is (only they can delete it). */
 export type Comment = {
   id: string;
@@ -146,16 +158,16 @@ export type CalendarEntry = {
 };
 
 /** What can be reported. */
-export type ReportKind = 'recipe' | 'comment' | 'person';
+export type ReportKind = 'recipe' | 'comment' | 'person' | 'photo';
 export type NewReport = { kind: ReportKind; id: string; reason: string; note: string };
 /** A reported thing with all its reports, as only salt's owner sees it. */
 export type Reported = {
   kind: ReportKind;
   id: string;
-  /** The recipe's title, the comment's words, or the person's name. */
+  /** The recipe's title (a photo's too), the comment's words, or the person's name. */
   title: string;
   by: { id: string; name: string };
-  /** The recipe to open: itself, or the one the comment is on. */
+  /** The recipe to open: itself, or the one the comment or photo is on. */
   recipeId?: string;
   poster?: string;
   /** The newest report. */

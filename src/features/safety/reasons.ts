@@ -11,6 +11,13 @@ export const REASONS: Record<ReportKind, string[]> = {
     'Something else',
   ],
   comment: ['Hate or harassment', 'It’s spam', 'The advice could hurt someone', 'Something else'],
+  photo: [
+    'It’s someone else’s photo',
+    'It isn’t this recipe',
+    'Nudity or violence',
+    'Hate or harassment',
+    'Something else',
+  ],
   person: [
     'They’re pretending to be someone',
     'They post other people’s videos',

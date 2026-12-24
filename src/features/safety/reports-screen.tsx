@@ -18,7 +18,9 @@ import { timeAgo } from '@/lib/time';
 import { ask, Button, Divider, Icon, Sheet, Text, Thumb, toast } from '@/ui';
 
 const madeBy = ({ kind, by }: Reported) =>
-  kind === 'person' ? 'Account' : `${kind === 'recipe' ? 'Recipe' : 'Comment'} by ${by.name}`;
+  kind === 'person'
+    ? 'Account'
+    : `${{ recipe: 'Recipe', comment: 'Comment', photo: 'Photo' }[kind]} by ${by.name}`;
 const titled = ({ kind, title }: Reported) => (kind === 'comment' ? `“${title}”` : title);
 
 /**
@@ -220,7 +222,11 @@ export function ReportsScreen() {
               <Button
                 size="lg"
                 variant="secondary"
-                label={shown.kind === 'person' ? 'See their page' : `See the ${shown.kind}`}
+                label={
+                  shown.kind === 'person'
+                    ? 'See their page'
+                    : `See the ${shown.kind === 'photo' ? 'recipe' : shown.kind}`
+                }
                 onPress={() => see(shown)}
               />
               <Button
@@ -238,11 +244,11 @@ export function ReportsScreen() {
   );
 }
 
-/** A recipe's still, or what kind of thing it is. */
+/** A recipe's still, the photo, or what kind of thing it is. */
 function Picture({ thing }: { thing: Reported }) {
   return (
     <View className="h-20 w-16 items-center justify-center overflow-hidden rounded-sm bg-secondary">
-      {thing.kind === 'recipe' ? (
+      {thing.kind === 'recipe' || thing.kind === 'photo' ? (
         <Thumb poster={thing.poster} />
       ) : (
         <Icon icon={thing.kind === 'comment' ? MessageCircle : User} />

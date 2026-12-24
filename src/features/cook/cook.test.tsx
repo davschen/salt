@@ -186,7 +186,7 @@ describe('Cook', () => {
     expect(screen.getByRole('button', { name: 'Mute' })).toBeOnTheScreen();
   });
 
-  it('records a cook once per person and goes back when you skip', async () => {
+  it('records every cook, counts each person once, and goes back when you skip', async () => {
     await renderRoutes({ index: () => null, 'cook/[id]': CookScreen });
     await testRouter.push('/cook/r-gnocchi');
     await startSteps();
@@ -204,7 +204,7 @@ describe('Cook', () => {
     expect(screen).toHavePathname('/');
     await settle();
     expect(cookCount('r-gnocchi')).toBe(2);
-    expect(cooks('r-gnocchi').filter((c) => c.name === 'You')).toHaveLength(1);
+    expect(cooks('r-gnocchi').filter((c) => c.name === 'You')).toHaveLength(2);
   });
 
   it('cooks a paid recipe even without a subscription', async () => {

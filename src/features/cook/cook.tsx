@@ -6,7 +6,8 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useMarkCooked, useMe, type Recipe } from '@/data';
+import type { Recipe } from '@/data';
+import { postCook } from '@/lib/post-cook';
 import { chapters } from '@/lib/chapters';
 import { isLong, planFor, remindersOf } from '@/lib/cook-plan';
 import { forgetCook, touchCook, updateCook, useCooking, withItem } from '@/lib/cooks';
@@ -28,8 +29,6 @@ import { bySoonest, TimersSheet } from './timers-sheet';
 export function Cook({ recipe }: { recipe: Recipe }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const markCooked = useMarkCooked();
-  const name = useMe((m) => m.name);
   const cooking = useCooking(recipe);
   // Sent here for one step (a notification, the bar): straight to it, not the Overview.
   const [view, setView] = useState<'overview' | 'schedule' | 'steps' | 'done'>(() =>
@@ -105,15 +104,15 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     toast(says, { label: 'Undo', onPress: forgetCook(recipe.id) });
   };
 
-  const finish = (photo: boolean) => {
+  const finish = (photo?: string) => {
     // Only now is the cook over: Done can still go back to the steps.
     forgetCook(recipe.id);
-    markCooked.mutate({ recipeId: recipe.id, name, photo });
+    postCook(recipe.id, photo);
     router.back();
   };
   const addPhoto = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'] });
-    finish(!result.canceled);
+    finish(result.assets?.[0]?.uri);
   };
 
   return (
@@ -179,7 +178,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             <Text variant="display">Nice.</Text>
             <Text tone="muted">Add a photo of what you made? It shows first on the recipe.</Text>
             <Button size="lg" label="Add a photo" icon={Camera} onPress={addPhoto} />
-            <Button size="lg" variant="secondary" label="Skip" onPress={() => finish(false)} />
+            <Button size="lg" variant="secondary" label="Skip" onPress={() => finish()} />
             <Button
               size="lg"
               variant="secondary"

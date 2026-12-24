@@ -15,20 +15,7 @@ commit, then take the line out.
 
 Nothing right now.
 
-## Next: keep the photos of what people made
-
-The owner, 2026-12-24, on the page after cooking: "I want it to show some history of photos compared to the original creator's thumbnail. If there are none, the user should get prompted to post the first one." They chose
-`prototypes/finish/index.html` (`?idea=a`), and yes: someone who cooks it five times shows all five. Today `cooks` only remembers *that* there was a photo; the picture itself is thrown away. Frontend builds the page and needs from you
-(tell them in their file what it's called; do the sample data first, so they can start):
-
-- **Every cook is its own row**, no longer one per person and recipe. "12 cooked it" keeps counting people, each once.
-- **The picture:** made at most 1600 on its long side and saved anew as JPEG on the phone, which also takes out **where it was taken**. Stored like profile pictures (own folder, a name nobody can guess). It shows from the phone at once and
-  goes up in the background; if that fails, a toast with Try again.
-- **Reading:** a recipe's photos, newest first, in pages, with who, when and whether it's yours. The same rules as comments: nobody blocked, suspended or taken down.
-- **Taking away:** your own, any time. A creator can take one off their own recipe. Everyone else reports it (`photo` as a kind in `send_report`, and in our Reports). With a recipe or an account its files go too.
-- Rows that say `photo` without a picture lose that. Add photos to the daily limits (20 a day). Checks in `test:db`: nobody adds or removes someone else's.
-
-## Then: what's left of the creator tools
+## Next: what's left of the creator tools
 
 The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order:
 
