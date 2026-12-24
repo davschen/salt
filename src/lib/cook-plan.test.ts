@@ -108,6 +108,18 @@ describe('the times that work', () => {
     },
   );
 
+  it('doesn’t offer the middle of the night', () => {
+    // Shaped at 10 in the evening, and three hours to go.
+    const shape = step('Shape', 5 * MIN, [3 * HOUR]);
+    const on = readyOn(
+      { intro: false, chapters: [shape] },
+      undefined,
+      new Date(2026, 11, 24, 9).getTime(),
+    );
+    const at = (h: number, m: number) => new Date(2026, 11, 26, h, m).getTime();
+    expect(on('2026-12-26')).toEqual({ first: at(10, 15), last: at(23, 45) });
+  });
+
   it('is quick enough for two months of days', () => {
     const from = performance.now();
     const on = readyOn(long[0], undefined, new Date(2026, 11, 24, 9).getTime());

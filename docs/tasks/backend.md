@@ -13,8 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **The schedule changed after you began it** (the owner, 10:02 to 10:17 Chicago, 2026-12-24). Read "A schedule that leaves you room" again: no made-up minutes in the words (3: "Mix and knead", not "for 20 min"), "Tomorrow" across the app (6),
-  and the first and last time that work on each day (7). The look is settled and frontend waits for your half.
+Nothing right now.
 
 ## Next: what's left of the creator tools
 

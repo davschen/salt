@@ -2,6 +2,7 @@ import { addDays, dateOf, dayOf, weekday, type Chapter, type Recipe } from '@/da
 
 import type { Cooking, Reminder } from './cooks';
 import {
+  DAWN,
   QUIET,
   quietBetween,
   REST,
@@ -91,7 +92,8 @@ export function readyOn(
     done: underWay(cook) ? progressOf(cook, now) : undefined,
   });
   return (day) => {
-    const [from, to] = [day, addDays(day, 1)].map(midnight);
+    // Nobody wants it ready at two in the night: what a late start could still make then isn't offered.
+    const [from, to] = [midnight(day) + DAWN * HOUR, midnight(addDays(day, 1))];
     const on = times.flatMap(([a, z]) => {
       const first = Math.ceil(Math.max(a, from) / QUARTER) * QUARTER;
       const last = toQuarter(Math.min(z, to - QUARTER));

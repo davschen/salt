@@ -70,7 +70,7 @@ const HALF = 30 * MIN;
 /** The least a night's rest is. */
 const NIGHT = 8 * HOUR;
 /** Up to this hour it's still the evening before. */
-const DAWN = 5;
+export const DAWN = 5;
 
 /**
  * A start time for every repeat still to do, for `ready`. If that can't be made, the plan for the
