@@ -7,16 +7,39 @@ import { Icon } from './icon';
 import { haptic } from '../haptics';
 import { useReducedMotion } from '../reduced-motion';
 
-type Particle = { id: number; x: number; y: number; turn: number; delay: number; time: number };
+/** `left` where the heart stands at the right edge (the player), `up` where it stands at the left (Home). */
+type Way = 'left' | 'up';
+type Particle = {
+  id: number;
+  x: number;
+  y: number;
+  end: number;
+  turn: number;
+  delay: number;
+  time: number;
+};
 
 const COUNT = 21;
 
-/** Where each heart flies: up and to the left, on its own arc, a little at random. */
-function particles(seed: number): Particle[] {
+/** Going up they spread this far to the right, and to the left as far as Home's edge lets them. */
+const [RIGHT, LEFT] = [45, 24];
+
+/** Where each heart flies, on its own arc, a little at random, and how high it is at the end. */
+function flies(way: Way, i: number) {
+  if (way === 'up') {
+    const side = Math.random() * 2 - 1;
+    const end = -(70 + Math.random() * 100);
+    // Still rising as it fades.
+    return { x: side * (side < 0 ? LEFT : RIGHT), y: end * 0.75, end };
+  }
+  const y = -(12 + Math.random() * 84) + (i % 2 ? 18 : 0);
+  return { x: -(56 + Math.random() * 96), y, end: y + 22 };
+}
+
+function particles(seed: number, way: Way): Particle[] {
   return Array.from({ length: COUNT }, (_, i) => ({
     id: seed * 100 + i,
-    x: -(56 + Math.random() * 96),
-    y: -(12 + Math.random() * 84) + (i % 2 ? 18 : 0),
+    ...flies(way, i),
     turn: Math.random() * 50 - 25,
     delay: i * 9 + Math.random() * 40,
     time: 720 + Math.random() * 360,
@@ -25,16 +48,16 @@ function particles(seed: number): Particle[] {
 
 /**
  * A cannon of hearts for a like: small filled hearts (our heart, in `like` red) shoot out to the
- * left on scattered arcs, growing a little as they fade. Sits over the heart it fires from
+ * left, or up like a small fountain (`way`), on scattered arcs, growing a little as they fade. Sits over the heart it fires from
  * (an absolutely positioned, centred layer that takes no taps). Bump `fire` to shoot once.
  * Nothing moves when Reduce Motion is on. Also the like's haptics (a firm tap, then a flurry).
  */
-export function HeartBurst({ fire }: { fire: number }) {
+export function HeartBurst({ fire, way = 'left' }: { fire: number; way?: Way }) {
   const [bursts, setBursts] = useState<{ seed: number; list: Particle[] }[]>([]);
   const [shot, setShot] = useState(fire);
   if (fire !== shot) {
     setShot(fire);
-    if (fire > 0) setBursts((b) => [...b, { seed: fire, list: particles(fire) }]);
+    if (fire > 0) setBursts((b) => [...b, { seed: fire, list: particles(fire, way) }]);
   }
   return (
     <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
@@ -90,7 +113,7 @@ function Burst({ list, onDone }: { list: Particle[]; onDone: () => void }) {
               {
                 translateY: t[i].interpolate({
                   inputRange: [0, 0.5, 1],
-                  outputRange: [0, p.y, p.y + 22],
+                  outputRange: [0, p.y, p.end],
                 }),
               },
               {

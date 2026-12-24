@@ -369,7 +369,7 @@ Everything else:
 | Checkbox | 2026-12-13, in `src/ui` | New recipe steps (intro), Save to folder drawer |
 | Toast | 2026-12-22, in `src/ui` (`toast()`, `ToastHost` at the root) | Draft saved: a `surface` pill at the top of the stack, 4 seconds (not counting while held), one optional action, one at a time; drags away down or to a side |
 | ProgressBar | 2026-12-19, in `src/ui`; `strip`: 2 high, square, edge to edge over video | Uploads still running after publish: Home's uploading card, Profile tiles |
-| HeartBurst | 2026-12-19, in `src/ui` | Liking in the player rail and on feed cards: filled hearts in `like` red shoot left and fade (still with Reduce Motion) |
+| HeartBurst | 2026-12-19, in `src/ui` | Liking in the player rail and on feed cards: filled hearts in `like` red shoot left (on Home up, `way`) and fade (still with Reduce Motion) |
 | BarFade | 2026-12-24, in `src/ui` | Behind the step bar on a video's card (cook mode, the step editor): `scrim`, 72 high, nothing to 70%, even under the bar |
 | Unroll, UnrollChevron, useUnroll | 2026-12-24, in `src/ui` | A list that opens in place under its row (ingredients in cook mode, Anytime on the calendar, a stretch that's done): it unrolls as it fades in, 300 ms, and back in 220; with Reduce Motion it only fades |
 | Skeleton, SkeletonGrid | 2026-12-19, in `src/ui` | Loading states: Home feed cards, Saves and collection grids, creator page (breathes; still with Reduce Motion) |
