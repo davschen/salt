@@ -14,7 +14,10 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing else yet.
+- **Thumbnail: hold still for finer picking.** The owner, 2026-12-24: "If my thumb has been held near the same spot for at least 1 second, the film strip should expand and allow for more fine grain control between
+  individual frames." So: a second within about 6 points of the same place, still touching: a tick (`haptic('select')`) and the strip opens up round that moment to about 2 seconds of video across its width, the moment staying under the
+  thumb. From there moving goes frame by frame, with a tick for each. Near an edge it slides on. Letting go keeps the moment and the strip closes again. The step screen's `cut-strip` already stretches for precision: the same way, so both
+  feel alike. Reduce Motion: a fade.
 
 ## Pick your own thumbnail: it's on
 
