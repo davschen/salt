@@ -7,7 +7,7 @@ import type { Recipe } from '@/data';
 import { postCook } from '@/lib/post-cook';
 import { chapters } from '@/lib/chapters';
 import { isLong, planFor, remindersOf } from '@/lib/cook-plan';
-import { forgetCook, touchCook, updateCook, useCooking, withItem } from '@/lib/cooks';
+import { forgetCook, touchCook, updateCook, finishStep, useCooking } from '@/lib/cooks';
 import { useCookJump } from '@/lib/open-cook';
 import { SafetyFlow } from '@/lib/safety-sheet';
 import { hearTimers } from '@/lib/timers';
@@ -159,9 +159,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             factor={serves / recipe.serves}
             onStep={(step) => keep(() => ({ step: steps[step].index }))}
             onWork={onWork}
-            onFinished={(step) =>
-              keep((c) => ({ finished: withItem(c.finished, steps[step].index) }))
-            }
+            onFinished={(step) => keep((c) => finishStep(c, steps[step].index))}
             onOverview={() => setView('overview')}
             onDone={() => setView('done')}
             onClose={() => router.back()}

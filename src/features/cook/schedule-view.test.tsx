@@ -61,7 +61,7 @@ it('asks for a schedule first when it runs into the night', async () => {
   expect(screen.getByText('Ready at 7:00 PM')).toBeTruthy();
   expect(screen.getAllByText(/^Start at /).length).toBeGreaterThan(0);
   expect(screen.getAllByText(/^Rest /).length).toBeGreaterThan(0);
-  expect(screen.getByText('Fold every 45 min, 4 times')).toBeTruthy();
+  expect(screen.getByText('Fold 4 times')).toBeTruthy();
   // All on one day: it's in the title, so no header says it again.
   expect(screen.queryByRole('header', { name: 'Tomorrow' })).toBeNull();
   expectAccessiblePressables();

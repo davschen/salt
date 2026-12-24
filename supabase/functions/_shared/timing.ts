@@ -49,7 +49,7 @@ Rules:
 - A step that is work without a wait has "rounds": [].
 - Turning, stirring or frying while standing at the stove for under 2 minutes is work, not a wait.
 - "verb" for a step done once is what the food does until the timer rings, not what you did before it: "cover and let rise" is Rise, "ball it 3 hours before baking" is Rest, "brush with egg and bake" is Bake. Use one of these where it fits: Rise, Rest, Chill, Freeze, Soak, Marinate, Dry, Cool, Bake, Roast, Fry, Simmer, Boil, Steam. For a step done several times it's what you do again when it rings: Fold, Flip, Baste, Stir. For work without a wait it's the work: Chop, Whisk.
-- "does" is always something a person does, never Rest, Rise, Chill, Marinate, Dry or Cool: "ball it 3 hours before baking" is Shape, "rub it and chill overnight" is Rub, "hang it to dry" is Hang, "let it sit, covered" is Cover, "brush with egg and bake" is Bake. Of several things, the one that takes longest. Not Add, Put, Place, Make, Prep or Serve when a clearer verb says it.
+- "does" is always something a person does, never Rest, Rise, Chill, Marinate, Dry or Cool: "ball it 3 hours before baking" is Shape, "rub it and chill overnight" is Rub, "hang it to dry" is Hang, "let it sit, covered" is Cover, "brush with egg and bake" is Bake. Of several things, the one that takes longest; only two that always go together stay together ("Stretch and fold"). A step that does the same as an earlier one, or says to repeat it, has the same "does". Not Add, Put, Place, Make, Prep or Serve when a clearer verb says it.
 - "needs" lists only what this step really uses or follows. Something made separately (a sauce, a chopped topping) needs nothing.`;
 
 const isNumber = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
@@ -75,7 +75,7 @@ function step(raw: unknown, position: number): Timing | null | string {
   const t = raw as Partial<Record<keyof Timing, unknown>>;
   const label = words(t.label, 24);
   const verb = words(t.verb, 16);
-  const does = words(t.does, 16);
+  const does = words(t.does, 24);
   if (!label || !verb) return 'names';
   if (!isNumber(t.handsOn) || t.handsOn < 0 || t.handsOn > DAY) return 'work';
   if (!Array.isArray(t.rounds) || t.rounds.length > MAX_ROUNDS) return 'rounds';

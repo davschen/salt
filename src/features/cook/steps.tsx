@@ -18,7 +18,8 @@ import { useCSSVariable } from 'uniwind';
 
 import type { Recipe } from '@/data';
 import { timecode, type Chapter as Part } from '@/lib/chapters';
-import { dayName, nightOver, sameDay } from '@/lib/cook-plan';
+import { dayName, sameDay } from '@/lib/cook-plan';
+import { waitOf } from '@/lib/stretches';
 import type { Cooking, CookTimer } from '@/lib/cooks';
 import { amount } from '@/lib/ingredients';
 import type { Schedule } from '@/lib/schedule';
@@ -38,7 +39,7 @@ import {
   timeLeft,
 } from '@/lib/timers';
 import { shapeOf } from '@/lib/recipe-layer';
-import { comesBack, duration, isLoose } from '@/lib/timing';
+import { comesBack, duration } from '@/lib/timing';
 import { useClip } from '@/lib/use-clip';
 import {
   Button,
@@ -245,8 +246,6 @@ export function Steps({
   const moreLabel =
     round + 1 < rounds.length ? `${timing?.verb} ${round + 2} of ${rounds.length}` : nextLabel;
   const { wait = 0, overnight } = rounds[round] ?? {};
-  // A long rest ends when the schedule goes on, not to the minute the recipe says.
-  const loose = rounds[round] && isLoose(chapters[at], rounds[round]);
   const start = () => {
     onWork();
     setEnlarged(false);
@@ -254,7 +253,8 @@ export function Steps({
     const of = { step: at, round, label: timing!.label };
     startTimer(recipe.id, {
       ...of,
-      ms: loose && plan ? nightOver(plan, at) - Date.now() : wait * 1000,
+      // As the schedule has it: a long rest ends when that goes on, not to the minute the recipe says.
+      ms: waitOf(recipe, plan, cooking, Date.now(), at)?.ms ?? wait * 1000,
       notice: {
         title: doneLine(of, chapters, first),
         body: `${recipe.title}, ${steps[step].name.toLowerCase()}`,

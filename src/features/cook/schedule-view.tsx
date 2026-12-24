@@ -5,10 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import { addDays, dayOf, useMe, type Recipe } from '@/data';
-import { dayHeading, planFor, readyOn, sameDay, stretchesOf, type Stretch } from '@/lib/cook-plan';
+import { dayHeading, planFor, readyOn, sameDay } from '@/lib/cook-plan';
 import type { Cooking } from '@/lib/cooks';
 import { mealAt, momentOn, readyOf } from '@/lib/meals';
 import type { Begins } from '@/lib/schedule';
+import { stretchesOf } from '@/lib/stretches';
 import { clock } from '@/lib/timers';
 import { Button, haptic, NativeIconButton, Text, useFloatShadow } from '@/ui';
 
@@ -255,7 +256,7 @@ function Plan({
 }: {
   ready: number;
   now: number;
-  stretches: Stretch[];
+  stretches: ReturnType<typeof stretchesOf>;
   /** The part whose start is being changed, by its first step. */
   open: number | null;
   onEdit: (step: number) => void;

@@ -38,6 +38,11 @@ export type Cooking = {
   rounds: Record<number, number>;
   serves: number;
   finished: number[];
+  /**
+   * When each repeat's work was done and when its wait was over (ms since 1970), by `step-round`. Not there for
+   * what was done before 2026-12-24.
+   */
+  times?: Record<string, { worked?: number; over?: number }>;
   timers: CookTimer[];
   /** When you want it ready (ms since 1970). */
   readyAt: number | null;
@@ -111,6 +116,14 @@ export function keptPlace(cook: Cooking, recipe: Pick<Recipe, 'chapters' | 'intr
     rounds: Object.fromEntries(
       Object.entries(cook.rounds).map(([step, done]) => [at(Number(step)), done]),
     ),
+    times:
+      cook.times &&
+      Object.fromEntries(
+        Object.entries(cook.times).map(([key, times]) => {
+          const [step, round] = key.split('-').map(Number);
+          return [`${at(step)}-${round}`, times];
+        }),
+      ),
     begins:
       cook.begins &&
       Object.fromEntries(
@@ -169,6 +182,18 @@ export const forgetCook = (recipeId: string) => {
     if (was) useCookStore.setState((s) => ({ cooks: { ...s.cooks, [recipeId]: was } }));
   };
 };
+
+/** Notes when a repeat's work was done, or its wait was over; the first time counts. */
+export const timed = (cook: Cooking, step: number, round: number, what: 'worked' | 'over') => {
+  const key = `${step}-${round}`;
+  return { ...cook.times, [key]: { [what]: Date.now(), ...cook.times?.[key] } };
+};
+
+/** A step is finished: all of it, or what was left of it. */
+export const finishStep = (cook: Cooking, step: number) => ({
+  finished: withItem(cook.finished, step),
+  times: timed(cook, step, Math.max(0, (cook.rounds[step] ?? 1) - 1), 'over'),
+});
 
 /** The list with `item` in it once. */
 export const withItem = (list: number[], item: number) =>

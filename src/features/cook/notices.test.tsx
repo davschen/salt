@@ -69,7 +69,7 @@ it('follows a timer: pause, a minute more, finishing early and stopping', async 
   await press('Start 45 min');
   expect(waiting()).toHaveLength(1);
   expect(waiting()[0].content).toMatchObject({
-    title: 'Dough’s done',
+    title: 'Time to fold',
     body: 'Same-day focaccia, step 1',
     data: { recipeId: ID, step: 1 },
   });
@@ -87,7 +87,7 @@ it('follows a timer: pause, a minute more, finishing early and stopping', async 
 
   // Step 2's first fold, then the whole cook is stopped.
   await press('Start 45 min');
-  expect(waiting()[0].content.title).toBe('Time for fold 2');
+  expect(waiting()[0].content.title).toBe('Time for the second fold');
   await act(async () => useCookStore.setState({ cooks: {} }));
   await settle();
   expect(waiting()).toHaveLength(0);

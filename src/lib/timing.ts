@@ -16,6 +16,10 @@ const RESTS =
 export const doingOf = ({ timing }: Steps[number]) =>
   [timing?.does, timing?.verb].find((verb) => verb && !RESTS.test(verb));
 
+/** A step that puts something away to rest, and hardly more: "Cover it and leave it for half an hour". */
+export const isRest = ({ timing }: Steps[number]) =>
+  Boolean(timing && RESTS.test(timing.verb) && timing.handsOn <= 60);
+
 /** On the heat, or in your hands for all of it (kneading). */
 const HEAT =
   /\b(bak|roast|simmer|boil|fry|fried|brais|steam|grill|toast|sear|cook|poach|reduc|broil|saut|stew|confit|render|blanch|caramel|sous|(pre-?)?heat|microwav|smok|brown|scald|melt|air.?fr|crisp|knead|whip|whisk|beat|stir|churn)/i;
