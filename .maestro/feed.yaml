@@ -1,7 +1,7 @@
 appId: host.exp.Exponent
 ---
 - extendedWaitUntil:
-    visible: "Open .*"
+    visible: "Salt picks"
     timeout: 60000
 - takeScreenshot: 1-home
 - tapOn:
