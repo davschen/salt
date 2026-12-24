@@ -23,9 +23,9 @@ The owner, 2026-12-24: "add an instruction to whichever agent is in charge of vi
 
 - **Pick it while the recipe is being made,** from pictures the phone has already sent or made; it never holds up the steps or posting. One question of its own, after the split: don't add
   it to `look` or the splitter's rules, which are scored.
-- **What it's told** (my words, the owner has seen them): *Pick the one picture that would make someone hungry enough to tap. Best is the finished dish, close up, sharp and well lit,
-  filling the frame: a cut, a pour, steam, a pull of cheese. Then food at its best while it cooks. Not: raw ingredients, a face or someone talking, hands in the way, words on screen, blur, a picture
-  between two shots, or an empty pan. It's shown cropped to 4:5 and to a square, so the food has to be in the middle.*
+- **What it's told** (the owner's wording, 2026-12-24): *Pick the one picture that would make someone hungry enough to tap. Best is the finished dish, close up, sharp and well lit, filling the
+  frame. If the video never shows it finished, pick the best-looking shot of the food being cooked. Not raw ingredients, a face or someone talking, hands in the way, words on screen, blur, or an empty
+  pan. The food has to be in the middle, because it gets cropped (4:5 and a square).* No examples of what looks good (steam, a cheese pull): the owner took them out.
 - Few pictures, small ones: say 20 to 30 that differ, leaving out those with words on screen (`looked` knows) and those right at a cut; then the best three bigger, if the small ones aren't
   enough to tell. Say what one costs in `docs/limits.md`.
 - **Keep the moment** with the recipe (`cover_at`, seconds) and sign it into the poster's link, as the steps' stills do. No answer: the middle, as now. Everywhere a poster shows gets it: Home, Profile,
