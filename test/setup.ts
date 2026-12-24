@@ -279,10 +279,6 @@ jest.mock('@expo/ui/swift-ui', () => {
     Picker,
     Text: ({ children }: { children: string }) => React.createElement(Text, null, children),
     VStack: Plain,
-    HStack: Plain,
-    // The phone's calendar: its day changes with `fireEvent(calendar, 'dateChange', date)`.
-    DatePicker: ({ title, onDateChange }: { title?: string; onDateChange?: unknown }) =>
-      React.createElement(View, { accessibilityLabel: title, onDateChange }),
     ScrollView: Plain,
     Menu,
     Button,
@@ -321,6 +317,16 @@ jest.mock('expo-router/build/link/preview/native', () => {
             accessibilityLabel: p.title,
             onPress: p.onSelected,
           }),
+  };
+});
+
+// iOS's own date and time picker: `fireEvent(picker, 'valueChange', {}, date)` picks.
+jest.mock('@react-native-community/datetimepicker', () => {
+  const React = jest.requireActual('react');
+  const { View } = jest.requireActual('react-native');
+  return {
+    __esModule: true,
+    default: (props: object) => React.createElement(View, props),
   };
 });
 
