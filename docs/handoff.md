@@ -68,6 +68,9 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
+- Try (frontend): cook mode: the comments under a step's ingredients, and "Ask about this step" (the keyboard, and the field right above it: not seen on an iPhone).
+- Try (frontend): comments on a paid recipe you don't subscribe to: one banner, a bar for each answer; both ends stay while it scrolls.
+- Try (frontend): the bell: a comment or a reply about a step opens the recipe there, with that step's comments.
 - Try (frontend): Home, like something: the hearts go up. Calendar, Week: cards end under their titles.
 - Try (frontend): cook mode: "Finish step 5" in place of "Next step", the ingredients unroll in the overview, and the page after cooking (camera with a plus, plain Skip).
 - Try (frontend): turn the sound on on Home, then look at another video: it stays on. Cook mode remembers its own.
