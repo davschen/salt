@@ -120,7 +120,7 @@ PASS src/features/create/exact-cuts.test.ts
   ● Console
 
     console.log
-      [salt:info] [exact] moved 2 of 5 {"ms":0}
+      [salt:info] [exact] moved 2 of 5 {"ms":1}
 
       at log (src/data/log.ts:19:11)
 
@@ -142,10 +142,11 @@ PASS src/features/create/exact-cuts.test.ts
 
 PASS supabase/functions/_shared/substack.test.ts
 PASS src/data/push.test.ts
-PASS src/features/recipe/skip-still.test.tsx
 PASS src/features/recipe/recipe-layer.test.tsx
-PASS src/ui/primitives/sheet.test.tsx
+PASS src/features/recipe/skip-still.test.tsx
 PASS src/lib/cook-plan.test.ts
+PASS src/ui/primitives/sheet.test.tsx
+PASS src/features/create/use-cuts.test.ts
 PASS src/data/calendar.test.ts
   ● Console
 
@@ -154,14 +155,13 @@ PASS src/data/calendar.test.ts
 
       at node_modules/react/cjs/react.development.js:911:21
 
-PASS src/features/create/use-cuts.test.ts
 PASS src/features/create/read-sound.test.ts
 PASS src/lib/pricing.test.ts
 PASS src/features/cook/video-size.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
 PASS src/ui/scrub.test.ts
-PASS supabase/functions/_shared/pricing.test.ts
 PASS src/data/linked.test.ts
+PASS supabase/functions/_shared/pricing.test.ts
 PASS src/ui/haptics.test.ts
 PASS src/data/ready.test.ts
 PASS src/lib/more.test.ts
@@ -177,7 +177,7 @@ PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
 PASS src/lib/preview.test.ts
 PASS src/ui/primitives/avatar.test.ts
-PASS src/data/pending.test.ts (5.557 s)
+PASS src/data/pending.test.ts (5.184 s)
   ● Console
 
     console.log
@@ -196,5 +196,5 @@ PASS src/data/pending.test.ts (5.557 s)
 Test Suites: 83 passed, 83 total
 Tests:       786 passed, 786 total
 Snapshots:   0 total
-Time:        42.056 s
+Time:        39.534 s
 Ran all test suites.
