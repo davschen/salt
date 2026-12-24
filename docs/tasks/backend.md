@@ -41,8 +41,7 @@ The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each
 
 ## 5. Faster, where quality holds
 
-- Reading the pictures took 7 of the 12 seconds on the owner's iPhone. You've started on this ("Read the
-  video's stored pictures first"): check it on the owner's phone (`client_logs`, area `split`), because an
-  earlier quick way was taken out while a crash was being found. Also measure whether the video playing
-  meanwhile slows it.
+- Reading the pictures is quick now (1 second for a minute of video, 4 for two, on the owner's phone, with the video playing). A
+  recipe takes 8 to 12 seconds; what's left is looking (3 to 5) and writing the first step (2 to 4). Lost connections, which made two
+  of the last twenty take 31 and 46 seconds, are asked again after 6 to 12 since 2026-12-24: check `client_logs` (area `split`, "trying again").
 - Get the number of steps right without losing real cuts under 4 seconds (`docs/split-video-results.md`).
