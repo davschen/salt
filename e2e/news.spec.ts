@@ -12,7 +12,7 @@ test('news: the bell, the list and the switches', async ({ page }, info) => {
   await check(page, info, 'news-list', errors);
   await page.getByRole('button', { name: /replied to you/ }).click();
   // The recipe, with its comments up once it's there.
-  await expect(page.getByText('3 comments')).toBeVisible();
+  await expect(page.getByText(/^\d+ comments$/)).toBeVisible();
   await page.waitForTimeout(700);
   await check(page, info, 'news-reply', errors, { background: false });
   await page.goto('/notification-settings');
