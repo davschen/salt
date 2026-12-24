@@ -1,0 +1,26 @@
+buns 0 - | 
+buns 1 Whisk | does Whisk |  | about - | Whisk milk and flour to a paste.
+buns 2 Knead | does Knead |  | about - | Knead the dough for 8 minutes.
+buns 3 Rise | does Cover | 60 | about - | Cover and let rise 1-2 hours.
+buns 4 Rise | does Shape | 30 | about - | Shape into 12 balls, cover and let rise again for 30 minutes.
+buns 5 Bake | does Bake | 25 | about - | Brush with egg wash and bake 25-30 minutes at 180C.
+buns 6 Brush | does Brush |  | about - | Brush with butter.
+pizza 0 Mix | does Mix |  | about - | Mix flour, water and salt.
+pizza 1 Fold | does Fold | 30,30,30,0 | about - | Stretch and fold every 30 minutes, 4 times.
+pizza 2 Chill | does Chill | 1440 | about - | Leave in the fridge for 24 hours.
+pizza 3 Rest | does Shape | 180 | about - | Ball it 3 hours before baking it.
+pizza 4 Bake | does Bake | 7 | about - | Top and bake for 7 minutes.
+duck 0 Trim | does Trim |  | about - | Clean the duck and trim the wings.
+duck 1 Stir | does Stir |  | about - | Stir honey and vinegar into a glaze.
+duck 2 Brush | does Brush |  | about - | Hang it up and brush the glaze on.
+duck 3 Chill | does Rub | night | about - | Rub spices inside and chill on a rack overnight.
+duck 4 Roast | does Roast |  | about 5400 | Roast on low until the fat runs.
+duck 5 Cut | does Cut |  | about - | Prepare the toppings: cut cucumber into sticks.
+duck 6 Roast | does Roast |  | about 900 | Turn up the heat to crisp the skin.
+duck 7 Slice | does Slice |  | about - | Slice the meat.
+duck 8 Assemble | does Assemble |  | about - | Put meat and sauce on a pancake and eat.
+chicken 0 Marinate | does Mix | 120 | about - | Mix soy, garlic and sugar and leave the chicken in it for 2 hours.
+chicken 1 Rest | does Coat | 15 | about - | Coat in flour and set on a rack for 15 minutes.
+chicken 2 Fry | does Fry | 6,5 | about - | Fry for 6 minutes, drain, and leave to stand for 5 minutes.
+chicken 3 Flip | does Grill | 3,3,3,0 | about - | Grill the skewers, turning every 3 minutes, 4 times.
+chicken 4 Soak | does Soak | 10 | about - | Soak the noodles in hot water for 10 minutes.
