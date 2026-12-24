@@ -14,7 +14,7 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing else yet.
+Nothing right now.
 
 ## Now: the Continue bar opens into cook mode
 

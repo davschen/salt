@@ -306,7 +306,7 @@ describe('Cook edge cases', () => {
   });
 });
 
-describe('Sound', () => {
+describe('Watching a step', () => {
   afterEach(() => jest.useRealTimers());
   const shortSteps = () =>
     addTempRecipe({
@@ -315,17 +315,20 @@ describe('Sound', () => {
     });
   const next = () => fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
 
-  it('goes off after two plays, and each new step brings it back', async () => {
+  it('plays twice, then waits for you, with the sound as you left it', async () => {
     jest.useFakeTimers();
     await renderCook(shortSteps().id);
+    for (let i = 0; i < 70; i += 1) await settle(100);
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
+    for (let i = 0; i < 20; i += 1) await settle(100);
+    expect(screen.getByRole('button', { name: 'Play' })).toBeOnTheScreen();
+    expect(screen.getByText('0:00 / 0:04')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Mute' })).toBeOnTheScreen();
-    for (let i = 0; i < 90; i += 1) await settle(100);
-    expect(screen.getByRole('button', { name: 'Unmute' })).toBeOnTheScreen();
     await next();
-    expect(screen.getByRole('button', { name: 'Mute' })).toBeOnTheScreen();
-    // Back before the crossfade ends: that step already played twice, and is heard again.
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
+    // Back before the crossfade ends: that step had stopped, and plays again.
     await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
-    expect(screen.getByRole('button', { name: 'Mute' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
   });
 
   it('stays off on new steps when you muted it yourself', async () => {

@@ -37,20 +37,25 @@ describe('useClip borrowing a feed card player', () => {
   });
 });
 
-describe('useClip counting plays of a range', () => {
-  it('counts each time the range starts over', async () => {
+describe('useClip with a number of plays', () => {
+  it('stops at the first frame of its range, and plays as many more when you tap', async () => {
     jest.useFakeTimers();
     const { result } = await renderHook(() =>
-      useClip({ duration: 10 }, { autoplay: true, range: [0, 1] }),
+      useClip({ duration: 10 }, { autoplay: true, range: [2, 3], plays: 2 }),
     );
-    expect(result.current.loops).toBe(0);
     // One tick at a time, as the app renders them.
-    for (let i = 0; i < 23; i++) {
-      await act(async () => {
-        jest.advanceTimersByTime(100);
-      });
-    }
-    expect(result.current.loops).toBe(2);
+    const run = async (ticks: number) => {
+      for (let i = 0; i < ticks; i++) await act(async () => jest.advanceTimersByTime(100));
+    };
+    await run(15);
+    expect(result.current.paused).toBe(false);
+    await run(10);
+    expect(result.current).toMatchObject({ paused: true, playing: false, time: 2 });
+    await act(async () => result.current.toggle());
+    await run(15);
+    expect(result.current.playing).toBe(true);
+    await run(10);
+    expect(result.current.paused).toBe(true);
     jest.useRealTimers();
   });
 });
@@ -75,7 +80,9 @@ describe('useClip at the end of a video', () => {
 describe('useClip under a finger', () => {
   const player = () => Object.assign(cardPlayer(), { play: jest.fn(), pause: jest.fn() });
   const open = (card: VideoPlayer, range?: [number, number]) =>
-    renderHook(() => useClip({ uri: 'https://v/x.m3u8', duration: 30 }, { borrow: card, range }));
+    renderHook(() =>
+      useClip({ uri: 'https://v/x.m3u8', duration: 30 }, { borrow: card, range, plays: 1 }),
+    );
 
   it('waits, follows roughly, then lands exactly and plays on', async () => {
     const card = player();
@@ -104,7 +111,8 @@ describe('useClip under a finger', () => {
     expect(result.current.time).toBeCloseTo(8.85);
     await act(() => result.current.scrub.to(0));
     expect(result.current.time).toBe(5);
-    expect(result.current.loops).toBe(0);
+    await act(() => result.current.scrub.end(5));
+    expect(result.current.paused).toBe(false);
   });
 
   it('stays paused if it was', async () => {

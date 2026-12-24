@@ -42,6 +42,17 @@ import { haptic, Icon, OnVideo, Video } from '@/ui';
  * keyboard, or across the top. */
 export type Place = 'asking' | 'typing' | 'top';
 const GLIDE = 450;
+/** Its place while you're asked for the recipe, which `PreparingSkeleton` keeps for it. */
+export const askingBox = (screen: { width: number; height: number }, under: number) => {
+  const width = Math.min(screen.width * 0.66, 300);
+  return {
+    width,
+    height: screen.height * 0.4,
+    top: under,
+    left: (screen.width - width) / 2,
+    radius: 20,
+  };
+};
 /** A phone's own shape, until a picture says otherwise. */
 const PHONE = 9 / 16;
 
@@ -96,9 +107,8 @@ export function NewVideo({
   const whole = wholeOf(shape, screen);
   const corner = phoneCorner(screen);
   const scrim = useCSSVariable('--color-scrim') as string;
-  const asking = { width: Math.min(width * 0.66, 300), height: height * 0.4 };
   const box = {
-    asking: { ...asking, top: under, left: (width - asking.width) / 2, radius: 20 },
+    asking: askingBox(screen, under),
     typing: { width: 64, height: 80, top: under, left: 20, radius: 8 },
     top: { width, height: height * TALL, top: 0, left: 0, radius: 0 },
   }[place];

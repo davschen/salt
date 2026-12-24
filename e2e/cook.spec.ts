@@ -84,7 +84,7 @@ test('cook: timers, from starting one to it being done', async ({ page }, info) 
   await page.clock.fastForward('01:00');
   await shot('timer-banner');
   await page.getByRole('button', { name: 'Go to step 1' }).click();
-  await expect(page.getByText('Reference from video')).toBeVisible();
+  await expect(page.getByText('Step 1 of 6')).toBeVisible();
   await shot('timer-done');
 });
 

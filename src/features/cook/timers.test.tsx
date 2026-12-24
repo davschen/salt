@@ -51,13 +51,15 @@ it('plays the focaccia from start to finish', async () => {
   await open();
   await press('Go to step 1');
   expect(screen.getByText('Step 1 of 6')).toBeTruthy();
+  // The time in the video, on a step with a timer too, which you can't skip.
+  expect(screen.getByText(/^0:\d\d \/ 0:\d\d$/)).toBeTruthy();
+  expect(screen.queryByText('Skip timer')).toBeNull();
   // Mix, then 45 minutes; garlic oil can be made meanwhile, and is only offered.
   await press('Start 45 min');
   expect(screen.getByText('45:00')).toBeTruthy();
   expect(screen.getByText('While you wait')).toBeTruthy();
   expect(screen.getByText('Step 1 of 6')).toBeTruthy();
   await wait(45);
-  expect(screen.getByText('Reference from video')).toBeTruthy();
   await press('Next step');
 
   // Four folds; each wait starts when you tap, not when the last one ended.
@@ -89,7 +91,8 @@ it('plays the focaccia from start to finish', async () => {
   await press('Go to step 5');
   await press('Start 25 min');
   await press('Finish early');
-  await press('Skip timer');
+  await press('Start 20 min');
+  await press('Finish early');
   expect(screen.getByText(/How did yours\sturn out|Be the first to\sshow/)).toBeTruthy();
 });
 

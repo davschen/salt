@@ -1,7 +1,11 @@
 import { Check, ChevronDown, ChevronRight, ChevronUp, Minus, Plus, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedScrollHandler,
+  useSharedValue,
+  type SharedValue,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useStills, type Recipe } from '@/data';
@@ -9,7 +13,7 @@ import type { Chapter as Part } from '@/lib/chapters';
 import type { Cooking } from '@/lib/cooks';
 import { dayAndTime, needsSchedule, when } from '@/lib/cook-plan';
 import { amount } from '@/lib/ingredients';
-import { RecipeHero } from '@/lib/recipe-hero';
+import { RecipeHero, Stretchy } from '@/lib/recipe-hero';
 import type { Schedule } from '@/lib/schedule';
 import { howLong } from '@/lib/timing';
 import {
@@ -102,7 +106,7 @@ export function Overview({
           <View style={{ height: insets.top + 64 }} />
         ) : (
           <View onLayout={(e) => setHero(e.nativeEvent.layout.height)}>
-            <Hero recipe={recipe} introEnd={steps[0].start} />
+            <Hero recipe={recipe} introEnd={steps[0].start} scroll={scroll} />
           </View>
         )}
         {/* Under the video as much air as in the new recipe's Overview. */}
@@ -263,12 +267,22 @@ export function Overview({
 const stepName = (step: Part) => (step.name === 'Intro' ? 'the step' : step.name.toLowerCase());
 
 /** The intro on a loop; a still when the video has no intro. */
-function Hero({ recipe, introEnd }: { recipe: Recipe; introEnd: number }) {
+function Hero({
+  recipe,
+  introEnd,
+  scroll,
+}: {
+  recipe: Recipe;
+  introEnd: number;
+  scroll: SharedValue<number>;
+}) {
   if (recipe.intro && introEnd > 0)
-    return <RecipeHero clip={recipe.media} until={introEnd} what="the intro" />;
+    return <RecipeHero clip={recipe.media} until={introEnd} what="the intro" scroll={scroll} />;
   return (
-    <View className="aspect-square w-full overflow-hidden bg-secondary">
-      <Thumb poster={recipe.media.poster} />
+    <View className="aspect-square w-full">
+      <Stretchy scroll={scroll}>
+        <Thumb poster={recipe.media.poster} />
+      </Stretchy>
     </View>
   );
 }
