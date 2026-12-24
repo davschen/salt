@@ -11,7 +11,7 @@ import { Avatar, Badge, haptic, HoldMenu, Text, Thumb, toast, type MenuItem } fr
 
 import { type Planned } from '@/lib/planned';
 
-/** The text under a card's cover: two lines of title (the meal is on the day's container). */
+/** The text under a card's cover: up to three lines of title (the meal is on the day's container). */
 export const ENTRY_TEXT_HEIGHT = 60;
 
 /**
@@ -76,8 +76,8 @@ export function EntryCard({
           ) : null}
         </RecipePicture>
         <View style={{ height: ENTRY_TEXT_HEIGHT }} className="justify-center px-2">
-          <RecipeTitle page="calendar" id={entry.id} size={16}>
-            <Text tone={locked ? 'subtle' : 'text'} numberOfLines={2}>
+          <RecipeTitle page="calendar" id={entry.id} size={14}>
+            <Text variant="label" tone={locked ? 'subtle' : 'text'} numberOfLines={3}>
               {recipe.title}
             </Text>
           </RecipeTitle>

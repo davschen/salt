@@ -2,6 +2,12 @@ import { useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import Animated, {
+  interpolate,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
@@ -306,6 +312,8 @@ const LABEL_TOP = 6;
 /** The day's weekday and date at the top of its container. */
 const DAY_HEAD = 8 + 17 + 2 + 32 + 4;
 const LABEL = LABEL_TOP + 16 + 4;
+/** What scrolls fades out this far under the date. */
+const HEAD_FADE = 20;
 const CARD_GAP = 6;
 const MEAL_GAP = 10;
 /** A piece of earlier work: its name, time, and two lines saying what it's for. */
@@ -356,6 +364,30 @@ export function dayHeight(planned: Planned[], card: number) {
   return Math.min(most, Math.max(least, tallest));
 }
 
+/** Over a day's cards: what they're for, in the middle of a thin line. */
+const PartLabel = ({ children }: { children: string }) => (
+  <View
+    className="flex-row items-center gap-2"
+    style={{ marginTop: LABEL_TOP, marginBottom: 4 - CARD_GAP }}>
+    <View className="h-px flex-1 bg-secondary-subtle" />
+    <Text variant="badge" tone="muted" numberOfLines={1}>
+      {children}
+    </Text>
+    <View className="h-px flex-1 bg-secondary-subtle" />
+  </View>
+);
+
+/** The colour one makes over another, see-through as it is (`part`): a gradient can't start from that. */
+const mixed = (over: string, under: string, part: number) =>
+  `#${[1, 3, 5]
+    .map((i) => {
+      const [a, b] = [over, under].map((c) => parseInt(c.slice(i, i + 2), 16));
+      return Math.round(a * part + b * (1 - part))
+        .toString(16)
+        .padStart(2, '0');
+    })
+    .join('')}`;
+
 /** One day of the week view: a container with its weekday and date, then its meals. */
 function DayColumn({
   day,
@@ -374,6 +406,16 @@ function DayColumn({
   prep: Prep[];
 }) {
   const groups = byMeal(entries);
+  // Under the date what scrolls fades out, once it has scrolled at all.
+  const scrolled = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrolled.set(e.contentOffset.y);
+  });
+  const fade = useAnimatedStyle(() => ({
+    opacity: interpolate(scrolled.get(), [0, PAD + LABEL_TOP], [0, 1], 'clamp'),
+  }));
+  const [over, under] = useCSSVariable(['--color-secondary', '--color-surface']) as string[];
+  const fill = mixed(over, under, 0.4);
   return (
     <View style={{ width }} className="px-1.5">
       <View
@@ -394,39 +436,39 @@ function DayColumn({
           </View>
         </View>
         {groups.length || prep.length ? (
-          <ScrollView
-            nestedScrollEnabled
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ padding: PAD, gap: MEAL_GAP }}>
-            {prep.length ? (
-              <View style={{ gap: CARD_GAP }}>
-                <Text
-                  variant="badge"
-                  tone="subtle"
-                  className="uppercase"
-                  style={{ marginTop: LABEL_TOP, marginBottom: 4 - CARD_GAP }}>
-                  Get ahead
-                </Text>
-                {prep.map((p) => (
-                  <PrepCard key={`${p.entry.id}-${p.at}`} {...p} />
-                ))}
-              </View>
-            ) : null}
-            {groups.map((g) => (
-              <View key={g.meal} style={{ gap: CARD_GAP }}>
-                <Text
-                  variant="badge"
-                  tone="subtle"
-                  className="uppercase"
-                  style={{ marginTop: LABEL_TOP, marginBottom: 4 - CARD_GAP }}>
-                  {MEAL_LABEL[g.meal]}
-                </Text>
-                {g.entries.map((e) => (
-                  <EntryCard key={e.id} entry={e} />
-                ))}
-              </View>
-            ))}
-          </ScrollView>
+          <View className="flex-1">
+            <Animated.ScrollView
+              nestedScrollEnabled
+              showsVerticalScrollIndicator={false}
+              onScroll={onScroll}
+              scrollEventThrottle={16}
+              contentContainerStyle={{ padding: PAD, gap: MEAL_GAP }}>
+              {prep.length ? (
+                <View style={{ gap: CARD_GAP }}>
+                  <PartLabel>Get ahead</PartLabel>
+                  {prep.map((p) => (
+                    <PrepCard key={`${p.entry.id}-${p.at}`} {...p} />
+                  ))}
+                </View>
+              ) : null}
+              {groups.map((g) => (
+                <View key={g.meal} style={{ gap: CARD_GAP }}>
+                  <PartLabel>{MEAL_LABEL[g.meal]}</PartLabel>
+                  {g.entries.map((e) => (
+                    <EntryCard key={e.id} entry={e} />
+                  ))}
+                </View>
+              ))}
+            </Animated.ScrollView>
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                { position: 'absolute', top: 0, left: 0, right: 0, height: HEAD_FADE },
+                fade,
+              ]}>
+              <LinearGradient colors={[fill, `${fill}00`]} style={{ flex: 1 }} />
+            </Animated.View>
+          </View>
         ) : (
           <View className="flex-1 items-center justify-center px-2">
             <Text variant="caption" tone="subtle" className="text-center">
