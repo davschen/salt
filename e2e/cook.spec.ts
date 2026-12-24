@@ -212,10 +212,11 @@ test('calendar: a 72-hour pizza starts days before', async ({ page }, info) => {
   await page.evaluate(() => history.pushState({}, '', '/calendar'));
   await page.evaluate(() => dispatchEvent(new PopStateEvent('popstate')));
   await page.waitForTimeout(1200);
-  await expect(page.getByText('Start 72-hour pizza')).toBeVisible();
+  // First: the week lays its words out once more, unseen, to know its height.
+  await expect(page.getByText('Start 72-hour pizza').first()).toBeVisible();
   await check(page, info, 'plan-calendar', errors, { background: false });
   // Scrolled, a day's cards fade out under its date.
-  await page.getByText('Start 72-hour pizza').hover();
+  await page.getByText('Start 72-hour pizza').first().hover();
   await page.mouse.wheel(0, 30);
   await page.waitForTimeout(300);
   await check(page, info, 'plan-scrolled', errors, { background: false });

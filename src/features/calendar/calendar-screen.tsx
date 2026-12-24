@@ -32,7 +32,8 @@ import { useTabBarClearance } from '@/lib/layout';
 import { Button, Divider, haptic, Segmented, Text, Unroll, UnrollChevron, useUnroll } from '@/ui';
 
 import { onDay, prepOn, usePlanned, type Planned, type Prep } from '@/lib/planned';
-import { EntryCard, ENTRY_TEXT_HEIGHT } from './entry-card';
+import { PrepWords, useWordHeights, type Words } from './card-words';
+import { EntryCard } from './entry-card';
 import { groceries, WINDOW_DAYS, type Window } from './grocery';
 import { GroceryHeader, GroceryLines } from './grocery-list';
 import { MonthPager, type MonthPagerHandle } from './month-pager';
@@ -100,8 +101,8 @@ export function CalendarScreen() {
   const inside = width - PANEL_MARGIN * 2 - PANEL_BORDER * 2;
   // Two and a half days show, so the next one peeks in to say the row swipes.
   const column = (inside - EDGE) / DAYS_SHOWN;
-  // A card inside a day's container: the column less its gutters and the container's padding.
-  const card = column - GUTTER * 2 - 2 - PAD * 2 + ENTRY_TEXT_HEIGHT;
+  // A card's width in a day's container: the column less its gutters and the container's border and padding.
+  const inner = column - GUTTER * 2 - 2 - PAD * 2;
 
   const toToday = () => {
     setStart(now);
@@ -116,7 +117,14 @@ export function CalendarScreen() {
   const ahead = calendar.filter((e) => e.day && e.day >= now).length;
   const waiting = calendar.filter((e) => !e.day).length;
   const items = groceries(planned, now, WINDOW_DAYS[window]);
-  const height = dayHeight(planned, card);
+  const busy = busyDays(planned);
+  const { measurer, heightOf } = useWordHeights(
+    busy.flatMap(({ entries, prep }) => [
+      ...entries.map((e) => wordsOf(e, inner).words),
+      ...prep.map((p) => prepWords(p, inner)),
+    ]),
+  );
+  const height = dayHeight(busy, heightOf, inner);
   const todayShown =
     view === 'week'
       ? daysBetween(start, now) >= 0 && daysBetween(start, now) < Math.floor(DAYS_SHOWN)
@@ -256,7 +264,7 @@ export function CalendarScreen() {
                     <ScrollView
                       horizontal
                       showsHorizontalScrollIndicator={false}
-                      contentContainerClassName="gap-3 px-5">
+                      contentContainerClassName="items-start gap-3 px-5">
                       {anytime.map((e) => (
                         <EntryCard
                           key={e.id}
@@ -301,6 +309,7 @@ export function CalendarScreen() {
           </View>
         ) : null}
       </View>
+      {measurer}
     </View>
   );
 }
@@ -316,8 +325,6 @@ const LABEL = LABEL_TOP + 16 + 4;
 const HEAD_FADE = 20;
 const CARD_GAP = 6;
 const MEAL_GAP = 10;
-/** A piece of earlier work: its name, time, and two lines saying what it's for. */
-const PREP_HEIGHT = 92;
 /** A container grows to its day's recipes, up to this many cards tall; past that it scrolls. */
 const MOST_CARDS = 1.75;
 
@@ -327,42 +334,57 @@ const byMeal = (entries: Planned[]) =>
     (g) => g.entries.length,
   );
 
-/** How tall a day's container needs to be to show all of it. */
-function naturalHeight(entries: Planned[], prep: number, card: number) {
-  const groups = byMeal(entries);
-  const ahead = prep ? LABEL + prep * PREP_HEIGHT + (prep - 1) * CARD_GAP : 0;
-  if (!groups.length) return prep ? PAD * 2 + ahead : 0;
-  return (
-    PAD * 2 +
-    (prep ? ahead + MEAL_GAP : 0) +
-    groups.reduce(
-      (h, g) => h + LABEL + g.entries.length * card + (g.entries.length - 1) * CARD_GAP,
-      0,
-    ) +
-    (groups.length - 1) * MEAL_GAP
-  );
-}
+/** A stack of parts, each with its label and its cards. */
+const stacked = (parts: number[][]) =>
+  parts.reduce(
+    (h, cards) => h + LABEL + cards.reduce((a, b) => a + b) + (cards.length - 1) * CARD_GAP,
+    0,
+  ) +
+  (parts.length - 1) * MEAL_GAP;
 
 /**
  * The height every day's container shares: the tallest day's, between one card (so an empty day
  * still reads as a slot) and 1.75 cards (past that, a day scrolls inside its container).
  */
-export function dayHeight(planned: Planned[], card: number) {
-  const days = [
+function dayHeight(days: Day[], heightOf: (words: Words) => number, inner: number) {
+  const card = (e: Planned) => {
+    const { border, words } = wordsOf(e, inner);
+    // Its picture is square.
+    return inner + heightOf(words) + border;
+  };
+  const tall = days.map(({ entries, prep }) => [
+    ...(prep.length ? [prep.map((p) => heightOf(prepWords(p, inner)) + 2)] : []),
+    ...byMeal(entries).map((g) => g.entries.map(card)),
+  ]);
+  const cards = days.flatMap(({ entries }) => entries.map(card));
+  const one = cards.length ? Math.max(...cards) : inner + 30;
+  const tallest = Math.max(0, ...tall.map((parts) => PAD * 2 + stacked(parts)));
+  const least = PAD * 2 + LABEL + one;
+  const most = PAD * 2 + LABEL + MOST_CARDS * one;
+  return Math.min(most, Math.max(least, tallest));
+}
+
+type Day = { entries: Planned[]; prep: Prep[] };
+/** Every day with something on it. */
+const busyDays = (planned: Planned[]): Day[] =>
+  [
     ...new Set(
       planned.flatMap((e) =>
         e.day ? [e.day, ...(e.plan?.moments ?? []).map((m) => dayOf(new Date(m.at)))] : [],
       ),
     ),
-  ];
-  const tallest = Math.max(
-    0,
-    ...days.map((d) => naturalHeight(onDay(planned, d), prepOn(planned, d).length, card)),
-  );
-  const least = PAD * 2 + LABEL + card;
-  const most = PAD * 2 + LABEL + MOST_CARDS * card;
-  return Math.min(most, Math.max(least, tallest));
-}
+  ]
+    .map((d) => ({ entries: onDay(planned, d), prep: prepOn(planned, d) }))
+    .filter((d) => d.entries.length || d.prep.length);
+
+/** What stands under a card's picture, inside its border (thicker on a subscriber recipe). */
+const wordsOf = ({ recipe, subscriber, locked }: Planned, inner: number) => {
+  const border = subscriber && !locked ? 4 : 2;
+  return { border, words: { title: recipe.title, width: inner - border } };
+};
+const prepWords = ({ entry, at }: Prep, inner: number): Words => ({
+  ...{ title: entry.recipe.title, width: inner - 2, at },
+});
 
 /** Over a day's cards: what they're for, in the middle of a thin line. */
 const PartLabel = ({ children }: { children: string }) => (
@@ -489,14 +511,8 @@ function PrepCard({ entry, at }: Prep) {
       accessibilityRole="button"
       accessibilityLabel={`Start ${recipe.title} by ${clock(at)}`}
       onPress={() => router.push(`/cook/${recipe.id}`)}
-      style={{ height: PREP_HEIGHT }}
-      className="justify-center gap-0.5 rounded-md border border-surface-subtle bg-surface px-2">
-      <Text variant="label" numberOfLines={3}>
-        {`Start ${recipe.title}`}
-      </Text>
-      <Text variant="caption" className="tabular-nums">
-        {`by ${clock(at)}`}
-      </Text>
+      className="rounded-md border border-surface-subtle bg-surface">
+      <PrepWords title={recipe.title} at={at} />
     </Pressable>
   );
 }
