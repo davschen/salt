@@ -8,7 +8,7 @@ import type { CookTimer } from '@/lib/cooks';
 import type { Rest, StepIn, Stretch, Time } from '@/lib/stretches';
 import { clock, left } from '@/lib/timers';
 import { duration } from '@/lib/timing';
-import { haptic, Icon, StepRow, Text, Unroll } from '@/ui';
+import { haptic, Icon, StepRow, Text, Unroll, useUnroll } from '@/ui';
 
 import { partLeft, Progress } from './timer-pill';
 
@@ -144,7 +144,7 @@ function Work({
   // What's behind you is folded up: a tap shows it again.
   const [opened, setOpened] = useState(false);
   const folds = Boolean(cook) && state === 'done';
-  const all = !folds || opened;
+  const unrolls = useUnroll(!folds || opened);
   const done = times ? times.filter((t) => t.state === 'done').length / times.length : 0;
   const part = !cook || state === 'done' ? 1 : done;
   const inStep = steps.some((s) => s.here) || times?.some((t) => t.here || t.rest?.here);
@@ -189,7 +189,7 @@ function Work({
       ) : (
         head
       )}
-      <Unroll open={all}>
+      <Unroll by={unrolls}>
         {cook && steps.length ? (
           <View className="pt-2">
             {steps.map((s) => (

@@ -23,7 +23,7 @@ import { useCalendarFlow } from '@/lib/calendar-flow';
 import { MEAL_LABEL } from '@/lib/meals';
 import { clock } from '@/lib/timers';
 import { useTabBarClearance } from '@/lib/layout';
-import { Button, Divider, haptic, Segmented, Text, Unroll, UnrollChevron } from '@/ui';
+import { Button, Divider, haptic, Segmented, Text, Unroll, UnrollChevron, useUnroll } from '@/ui';
 
 import { onDay, prepOn, usePlanned, type Planned, type Prep } from '@/lib/planned';
 import { EntryCard, ENTRY_TEXT_HEIGHT } from './entry-card';
@@ -83,6 +83,7 @@ export function CalendarScreen() {
   const [window, setWindow] = useState<Window>('three');
   const [dragging, setDragging] = useState(false);
   const [anytimeOpen, setAnytimeOpen] = useState(false);
+  const unrolls = useUnroll(anytimeOpen);
   // Where the grocery list's header sits in the page, and whether it's pinned to the top.
   const [groceryAt, setGroceryAt] = useState<number | null>(null);
   const [pinned, setPinned] = useState(false);
@@ -241,9 +242,9 @@ export function CalendarScreen() {
                 <Text tone="muted" className="flex-1">
                   {waiting}
                 </Text>
-                <UnrollChevron open={anytimeOpen} />
+                <UnrollChevron by={unrolls} />
               </Pressable>
-              <Unroll open={anytimeOpen}>
+              <Unroll by={unrolls}>
                 <View className="pt-3">
                   {anytime.length ? (
                     <ScrollView

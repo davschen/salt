@@ -35,6 +35,7 @@ import {
   Thumb,
   Unroll,
   UnrollChevron,
+  useUnroll,
 } from '@/ui';
 
 import type { DragWith } from './from-button';
@@ -88,6 +89,7 @@ export function Overview({
 }) {
   const insets = useSafeAreaInsets();
   const [listing, setListing] = useState(false);
+  const unrolls = useUnroll(listing);
   /** The video's height at the top, before you've started. */
   const [hero, setHero] = useState(400);
   const scroll = useSharedValue(0);
@@ -230,9 +232,9 @@ export function Overview({
                       ? '1 ingredient'
                       : `${ingredients.length} ingredients`}
                   </Text>
-                  <UnrollChevron open={listing} />
+                  <UnrollChevron by={unrolls} />
                 </Pressable>
-                <Unroll open={listing}>
+                <Unroll by={unrolls}>
                   {ingredients.map((ing, i) => (
                     <View key={i} className="px-5">
                       <Divider strength="subtle" />

@@ -61,6 +61,7 @@ import { useClip } from '@/lib/use-clip';
 import {
   ask,
   Badge,
+  BarFade,
   Button,
   ChapterBar,
   Divider,
@@ -644,6 +645,9 @@ export function Steps({
         ) : null}
         {small ? null : (
           <Reanimated.View pointerEvents="box-none" className="absolute inset-0" style={controls}>
+            <View pointerEvents="none" className="absolute inset-0 overflow-hidden rounded-lg">
+              <BarFade />
+            </View>
             <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
               <PlayBadge visible={front.paused && !front.scrubbing && !large.full} />
             </View>

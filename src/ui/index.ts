@@ -7,6 +7,7 @@ export { Avatar, initials, type AvatarProps, type AvatarSize } from './primitive
 export { Badge, type BadgeProps, type BadgeTone } from './primitives/badge';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './primitives/button';
 export { Checkbox } from './primitives/checkbox';
+export { BarFade } from './primitives/bar-fade';
 export { ChapterBar, type ChapterBarProps, type Scrub } from './primitives/chapter-bar';
 export { ask, offer } from './ask';
 export { HoldMenu, type HoldMenuProps } from './primitives/hold-menu';
@@ -21,7 +22,7 @@ export { FLOAT_GAP, Floating, useFloatShadow } from './primitives/floating';
 export { toast, ToastHost } from './primitives/toast';
 export { Toggle } from './primitives/toggle';
 export { Skeleton, SkeletonGrid } from './primitives/skeleton';
-export { Unroll, UnrollChevron } from './primitives/unroll';
+export { Unroll, UnrollChevron, useUnroll } from './primitives/unroll';
 export { useTileWidth } from './primitives/grid';
 export { HeartBurst } from './primitives/heart-burst';
 export { ProgressBar } from './primitives/progress-bar';
