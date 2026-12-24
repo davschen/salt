@@ -46,23 +46,9 @@ And on the third (01:26, the newest, so **not the one block any more**): "I don'
   - Lengths on 5 minutes, and half hours above 3 hours.
 - Look at it at the owner's size (402 by 874, 62 on top) in light and dark next to the prototype, with a recipe of one window, two and four, before it goes to them.
 
-## Then: the page after cooking
+## Next after that: pick your own thumbnail
 
-The owner, 2026-12-24, on "Nice. Add a photo of what you made?": "This page is not good. I want it to show some history of photos compared to the original creator's thumbnail. If there are none, the user should get prompted to post the
-first one." They chose **`prototypes/finish/index.html?idea=a`** (`&state=has` or `none`, `&shot`), and yes: all of someone's photos show if they cook it more than once. Match it, in tokens; b and c can go from the file. Backend makes the
-photos real (its "keep the photos of what people made"); start on sample data.
-
-- **The original stays on the left:** the recipe's own thumbnail, with its creator. **Beside it a row that slides**, one card at a time: first the empty place for yours, then your own earlier ones ("Yours, 3 weeks ago"), then everybody else's,
-  newest first, with name and when. The small pictures under it do the same with a tap.
-- **None yet:** "Be the first to show yours", the empty place, and one line under it. No small pictures.
-- **Add your photo** (also a tap on the empty place): iPhone's own choice between taking one and the library. It lands in the empty place right away, next to the original: that's the moment this page is for. The buttons are then "Post" and
-  "Change photo". Post closes the page; it goes up in the background.
-- **Skip** still counts as cooked. "Back to steps" is the round arrow at the top left, as on the other pages.
-- Press and hold a photo: Report, or Delete when it's yours (or on your own recipe).
-- "Who cooked it" on Home shows the real photos too, and "Sample people." goes there.
-- My guesses, to look at once it's on the phone: the order in the row, and the words.
-
-## Then: pick your own thumbnail
+**Approved** (the owner, 2026-12-24, 01:55: "Sure, build it"), so before the page after cooking.
 
 The owner, 2026-12-24: "At the end of the day we should let the user pick their own thumbnail. We can add that in the header's overview section as 'Thumbnail.' Tapping on it allows them to scrub through the video to find a thumbnail, but
 also shows our recommendation(s) for quick options." Drawn: `prototypes/thumbnail/index.html` (tap the row; `?page=pick`, `&theme`, `&shot`). Backend has the picks and the saving ("the owner's own thumbnail" in its file).
@@ -79,6 +65,22 @@ also shows our recommendation(s) for quick options." Drawn: `prototypes/thumbnai
   - No picks (Salt failed, or an old recipe): off, and the row isn't there. Still choosing: on, with four `Skeleton`s.
 - Also from Edit on a posted recipe. A video that was deleted from the phone meanwhile scrubs its online copy.
 - My guesses: up to four picks, no picture from the library (it's always a moment of the video).
+
+## Then: the page after cooking
+
+The owner, 2026-12-24, on "Nice. Add a photo of what you made?": "This page is not good. I want it to show some history of photos compared to the original creator's thumbnail. If there are none, the user should get prompted to post the
+first one." They chose **`prototypes/finish/index.html?idea=a`** (`&state=has` or `none`, `&shot`), and yes: all of someone's photos show if they cook it more than once. Match it, in tokens; b and c can go from the file. Backend makes the
+photos real (its "keep the photos of what people made"); start on sample data.
+
+- **The original stays on the left:** the recipe's own thumbnail, with its creator. **Beside it a row that slides**, one card at a time: first the empty place for yours, then your own earlier ones ("Yours, 3 weeks ago"), then everybody else's,
+  newest first, with name and when. The small pictures under it do the same with a tap.
+- **None yet:** "Be the first to show yours", the empty place, and one line under it. No small pictures.
+- **Add your photo** (also a tap on the empty place): iPhone's own choice between taking one and the library. It lands in the empty place right away, next to the original: that's the moment this page is for. The buttons are then "Post" and
+  "Change photo". Post closes the page; it goes up in the background.
+- **Skip** still counts as cooked. "Back to steps" is the round arrow at the top left, as on the other pages.
+- Press and hold a photo: Report, or Delete when it's yours (or on your own recipe).
+- "Who cooked it" on Home shows the real photos too, and "Sample people." goes there.
+- My guesses, to look at once it's on the phone: the order in the row, and the words.
 
 ## Then: what's left of the creator tools
 

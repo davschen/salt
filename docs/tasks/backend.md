@@ -23,6 +23,16 @@ commit, then take the line out.
   - **Measure it:** log each post's parts in ms (saved, last byte, answered, linked, shown) as area `post`, so next time we don't have to work it out from the server.
   - Done when 100 and the post come together on the owner's phone, also with a video that finished uploading long before Publish.
 
+## Next: the owner's own thumbnail
+
+**Approved** (the owner, 2026-12-24, 01:55: "Sure, build it"), so before the photos. Frontend starts on it after the schedule: tell them in their file as soon as the picks and the saving are there.
+
+A creator picks it themselves from now on, with Salt's picks next to it (`prototypes/thumbnail/index.html`; frontend builds the page). From you:
+
+- **Keep up to four picks**, best first, not only the winner: times in the draft and with the recipe, at least two seconds apart, so they're four different pictures. Recipes that have one already get the rest when they're next edited.
+- **What they choose wins**, also over a pick that comes in later, and is kept in the draft. `save_recipe` can change it on a posted recipe; the poster's address then changes with it, so nobody keeps seeing the old one.
+- Any moment works, to a tenth of a second. Log which they took (`pick 1` to `4`, or their own): that tells us how good the picks are.
+
 ## Next: keep the photos of what people made
 
 The owner, 2026-12-24, on the page after cooking: "I want it to show some history of photos compared to the original creator's thumbnail. If there are none, the user should get prompted to post the first one." They chose
@@ -35,14 +45,6 @@ The owner, 2026-12-24, on the page after cooking: "I want it to show some histor
 - **Reading:** a recipe's photos, newest first, in pages, with who, when and whether it's yours. The same rules as comments: nobody blocked, suspended or taken down.
 - **Taking away:** your own, any time. A creator can take one off their own recipe. Everyone else reports it (`photo` as a kind in `send_report`, and in our Reports). With a recipe or an account its files go too.
 - Rows that say `photo` without a picture lose that. Add photos to the daily limits (20 a day). Checks in `test:db`: nobody adds or removes someone else's.
-
-## Then: the owner's own thumbnail
-
-A creator picks it themselves from now on, with Salt's picks next to it (`prototypes/thumbnail/index.html`; frontend builds the page). From you:
-
-- **Keep up to four picks**, best first, not only the winner: times in the draft and with the recipe, at least two seconds apart, so they're four different pictures. Recipes that have one already get the rest when they're next edited.
-- **What they choose wins**, also over a pick that comes in later, and is kept in the draft. `save_recipe` can change it on a posted recipe; the poster's address then changes with it, so nobody keeps seeing the old one.
-- Any moment works, to a tenth of a second. Log which they took (`pick 1` to `4`, or their own): that tells us how good the picks are.
 
 ## Then: what's left of the creator tools
 
