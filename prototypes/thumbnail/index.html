@@ -31,17 +31,19 @@ h1{font:400 44px/42px 'Instrument Serif',serif;letter-spacing:-1.3px;text-transf
 .row span:first-child{flex:1}
 .row i{width:32px;height:40px;border-radius:8px;overflow:hidden}
 .num{display:flex;align-items:center;gap:12px}.num u{width:36px;height:36px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);display:grid;place-items:center;text-decoration:none}
-.sw{width:50px;height:30px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);position:relative}.sw::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:99px;background:#fff}
+.sw{width:50px;height:30px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);position:relative}.sw::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:99px;background:#fff;transition:left .2s}
+.salt #sw{background:var(--ac);border-color:var(--ac-s)}.salt #sw::after{left:22px;background:var(--on-ac)}
 hr{border:0;height:1px;background:var(--bg-x);margin:0}
 /* Picking one */
 #big{position:absolute;left:50%;top:calc(var(--top) + 70px);width:min(320px,calc(100% - 40px));aspect-ratio:4/5;transform:translateX(-50%);border-radius:20px;overflow:hidden;background:var(--sf)}
-#lower{position:absolute;left:0;right:0;top:calc(var(--top) + 70px + 400px + 20px)}
-#picks{display:flex;gap:8px;padding:8px 20px 0}
-#picks button{width:56px;height:70px;border-radius:8px;overflow:hidden;outline:2px solid transparent;outline-offset:2px}
+#lower{position:absolute;left:0;right:0;top:calc(var(--top) + 70px + 400px + 12px)}
+.own #picks,.salt #strip{display:none!important}
+#picks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 20px 0}
+#picks button{aspect-ratio:4/5;border-radius:14px;overflow:hidden;outline:2px solid transparent;outline-offset:2px}
 #picks button.on{outline-color:var(--ac)}
-#strip{position:relative;margin:20px 20px 0;height:56px;touch-action:none;cursor:ew-resize}
+#strip{position:relative;margin:28px 20px 0;height:64px;touch-action:none;cursor:ew-resize}
 #film{position:absolute;inset:0;border-radius:8px;overflow:hidden;display:flex}#film img{flex:1;width:0}
-#hold{position:absolute;top:-4px;bottom:-4px;width:48px;border-radius:10px;border:3px solid var(--ac);overflow:hidden;box-shadow:0 0 0 1px var(--bg);background:var(--bg)}
+#hold{position:absolute;top:-4px;bottom:-4px;width:56px;border-radius:10px;border:3px solid var(--ac);overflow:hidden;box-shadow:0 0 0 1px var(--bg);background:var(--bg)}
 </style>
 </head>
 <body>
@@ -61,7 +63,7 @@ hr{border:0;height:1px;background:var(--bg-x);margin:0}
     <div class="head">Thumbnail</div>
     <div id="big"><img></div>
     <div id="lower">
-      <p class="cap" style="padding:0 20px">Salt’s picks</p>
+      <button class="row" id="sug"><span>Use suggested thumbnail</span><span class="sw" id="sw"></span></button>
       <div id="picks"></div>
       <div id="strip"><div id="film"></div><div id="hold"><img></div></div>
     </div>
@@ -75,25 +77,29 @@ if (q.has('shot')) document.querySelector('.phone').classList.add('shot');
 const $ = (id) => document.getElementById(id);
 const FRAMES = 21, PICKS = [20, 18, 14, 2];
 const src = (f) => `../recipe-overview/f${f}.jpg`;
-let at = Number(q.get('at') ?? 20), chosen = 20;
+let at = Number(q.get('at') ?? 20), chosen = 20, pick = 20, salt = !q.has('own');
 const show = (page) => ['overview', 'pick'].forEach((p) => $(p).classList.toggle('on', p === page));
 const imgs = Array.from({ length: 10 }, (_, i) => `<img src="${src(Math.round((i / 9) * (FRAMES - 1)))}">`);
 $('film').innerHTML = imgs.join('');
-PICKS.forEach((f) => { const b = document.createElement('button'); b.innerHTML = `<img src="${src(f)}">`; b.onclick = () => { at = f; draw(); }; $('picks').append(b); });
+PICKS.forEach((f) => { const b = document.createElement('button'); b.innerHTML = `<img src="${src(f)}">`; b.onclick = () => { at = pick = f; draw(); }; $('picks').append(b); });
 function draw() {
   $('big').firstChild.src = $('hold').firstChild.src = src(at);
-  const w = $('strip').clientWidth - 48;
+  const w = $('strip').clientWidth - 56;
   $('hold').style.left = `${(at / (FRAMES - 1)) * w}px`;
   [...$('picks').children].forEach((b, i) => b.classList.toggle('on', PICKS[i] === at));
   $('small').src = src(chosen);
+  $('pick').classList.toggle('salt', salt);
+  $('pick').classList.toggle('own', !salt);
 }
-const move = (e) => { const r = $('strip').getBoundingClientRect(); at = Math.max(0, Math.min(FRAMES - 1, Math.round(((e.clientX - r.left - 24) / (r.width - 48)) * (FRAMES - 1)))); draw(); };
+const move = (e) => { const r = $('strip').getBoundingClientRect(); at = Math.max(0, Math.min(FRAMES - 1, Math.round(((e.clientX - r.left - 28) / (r.width - 56)) * (FRAMES - 1)))); draw(); };
 $('strip').onpointerdown = (e) => { $('strip').setPointerCapture(e.pointerId); move(e); $('strip').onpointermove = move; };
 $('strip').onpointerup = () => ($('strip').onpointermove = null);
+// Off: the strip, at the moment you were on. On again: back to the pick you had.
+$('sug').onclick = () => { salt = !salt; if (salt) at = pick; draw(); draw(); };
 $('open').onclick = () => { at = chosen; show('pick'); draw(); };
 $('back').onclick = () => show('overview');
 $('use').onclick = () => { chosen = at; draw(); show('overview'); };
-show(q.get('page') ?? 'overview'); draw();
+show(q.get('page') ?? 'overview'); draw(); draw();
 </script>
 </body>
 </html>

@@ -68,8 +68,13 @@ The owner, 2026-12-24: "At the end of the day we should let the user pick their 
 also shows our recommendation(s) for quick options." Drawn: `prototypes/thumbnail/index.html` (tap the row; `?page=pick`, `&theme`, `&shot`). Backend has the picks and the saving ("the owner's own thumbnail" in its file).
 
 - **The row:** "Thumbnail", the first of the quiet rows under the description in New recipe, with the one it has now small at the right (32 by 40) and an arrow. While Salt is still choosing: a `Skeleton` in its place; the row works already.
-- **The page:** the picture big, in 4:5 as Home shows it, so what gets cut off is plain to see. Under it "Salt's picks" (up to four, the best first and chosen from the start), then a strip of the whole video with a frame to drag along it.
-  The big picture follows the finger; use what the step screen has for that (`cut-strip`, `useClip`'s `scrub`), rough while moving, exact on letting go. A tick when it passes one of Salt's picks. "Use this one" goes back.
+- **The page:** the picture big, in 4:5 as Home shows it, so what gets cut off is plain to see. Under it the row **"Use suggested thumbnail"** with our `Toggle` (the owner, on the first drawing: "Add a setting row above saying 'use
+  suggested thumbnail', and if it's on we show the suggestions, and if not we show the film strip"), and below that one of the two, never both:
+  - **On** (how it starts): Salt's picks, up to four across the width, the best first and chosen.
+  - **Off:** a strip of the whole video with a frame to drag along it, starting at the moment you were on. The big picture follows the finger; use what the step screen has for that (`cut-strip`, `useClip`'s `scrub`), rough while
+    moving, exact on letting go. On again brings back the pick you had.
+  - They fade into each other in the same room, so nothing below or above moves (`&own` shows off). It opens the way you left it for this recipe. "Use this one" goes back.
+  - No picks (Salt failed, or an old recipe): off, and the row isn't there. Still choosing: on, with four `Skeleton`s.
 - Also from Edit on a posted recipe. A video that was deleted from the phone meanwhile scrubs its online copy.
 - My guesses: up to four picks, no picture from the library (it's always a moment of the video).
 
