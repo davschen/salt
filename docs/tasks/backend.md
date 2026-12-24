@@ -36,6 +36,27 @@ The owner, 2026-12-24, on the page after cooking: "I want it to show some histor
 - **Taking away:** your own, any time. A creator can take one off their own recipe. Everyone else reports it (`photo` as a kind in `send_report`, and in our Reports). With a recipe or an account its files go too.
 - Rows that say `photo` without a picture lose that. Add photos to the daily limits (20 a day). Checks in `test:db`: nobody adds or removes someone else's.
 
+## Then: the owner's own thumbnail
+
+A creator picks it themselves from now on, with Salt's picks next to it (`prototypes/thumbnail/index.html`; frontend builds the page). From you:
+
+- **Keep up to four picks**, best first, not only the winner: times in the draft and with the recipe, at least two seconds apart, so they're four different pictures. Recipes that have one already get the rest when they're next edited.
+- **What they choose wins**, also over a pick that comes in later, and is kept in the draft. `save_recipe` can change it on a posted recipe; the poster's address then changes with it, so nobody keeps seeing the old one.
+- Any moment works, to a tenth of a second. Log which they took (`pick 1` to `4`, or their own): that tells us how good the picks are.
+
+## Then: what's left of the creator tools
+
+The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order:
+
+1. **Where subscribers came from:** the recipe someone subscribed from goes along to Stripe Checkout and back into our own table; cancellations with their date from the webhook we have. Per creator: this month's top five recipes, and how
+   many cancelled.
+2. **Share a clip:** 15 seconds out of a posted video, upright, with "Full recipe on salt" at its end, as a file the phone can save. Look first at what Mux can do by itself (a clip of an asset, an overlay, joining), and what one costs. Only
+   the creator can make one of a paid recipe, and not past what's free.
+3. **Creators to follow:** a list for Search: who posted lately and has recipes to watch, hand-picked ones first; nobody blocked or suspended.
+4. **Patreon, waits for the owner** (a Patreon developer account): "Already a member on Patreon? Connect Patreon" gives a creator's paying Patreon members their recipes here, as the Substack list does now (`linked_memberships` has room for
+   it). Prepare nothing yet.
+5. Only when creators ask: recommendations between creators, gifts, and web pages that search engines find.
+
 ## 4. Learn from the owner's edits
 
 - What they change is in `private.edits` (SQL, server only): `what` holds `first` (Salt's version; null for drafts from before), `now`, `did`

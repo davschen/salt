@@ -62,6 +62,27 @@ photos real (its "keep the photos of what people made"); start on sample data.
 - "Who cooked it" on Home shows the real photos too, and "Sample people." goes there.
 - My guesses, to look at once it's on the phone: the order in the row, and the words.
 
+## Then: pick your own thumbnail
+
+The owner, 2026-12-24: "At the end of the day we should let the user pick their own thumbnail. We can add that in the header's overview section as 'Thumbnail.' Tapping on it allows them to scrub through the video to find a thumbnail, but
+also shows our recommendation(s) for quick options." Drawn: `prototypes/thumbnail/index.html` (tap the row; `?page=pick`, `&theme`, `&shot`). Backend has the picks and the saving ("the owner's own thumbnail" in its file).
+
+- **The row:** "Thumbnail", the first of the quiet rows under the description in New recipe, with the one it has now small at the right (32 by 40) and an arrow. While Salt is still choosing: a `Skeleton` in its place; the row works already.
+- **The page:** the picture big, in 4:5 as Home shows it, so what gets cut off is plain to see. Under it "Salt's picks" (up to four, the best first and chosen from the start), then a strip of the whole video with a frame to drag along it.
+  The big picture follows the finger; use what the step screen has for that (`cut-strip`, `useClip`'s `scrub`), rough while moving, exact on letting go. A tick when it passes one of Salt's picks. "Use this one" goes back.
+- Also from Edit on a posted recipe. A video that was deleted from the phone meanwhile scrubs its online copy.
+- My guesses: up to four picks, no picture from the library (it's always a moment of the video).
+
+## Then: what's left of the creator tools
+
+From the owner's list of what would keep a creator from coming (their doc "Creator gaps", 2026-12-20). Everything it called "now" is built. In this order, each with a quick mock first if there's something new to look at, and each after
+backend's half:
+
+1. **Where subscribers came from** (Earnings): the five recipes that brought the most new subscribers this month, each with its number, and a third number on top, "Cancelled", next to This month.
+2. **Share a clip** (after publishing): a sheet that offers 15 seconds of the finished dish or a step, upright, ending on "Full recipe on salt", to save to the camera roll or share. No link in it until salt has a website.
+3. **Creators to follow** in Search before you type anything: picture, name, how many recipes, Follow.
+4. Only when creators ask: "Recommended by" on a creator's page (up to three creators they choose), and giving a subscription as a gift.
+
 ## Later: the feed when you flip fast
 
 The owner calls the feed smooth, so no hurry. But their phone counts (`client_logs`, area `feed`): one swipe at a time misses no frames; in a quick row (about one every 0.7 s) later swipes stall 30 to 100 ms, with a third of the way
