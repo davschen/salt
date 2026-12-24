@@ -1,0 +1,4 @@
+appId: host.exp.Exponent
+---
+- swipe: { start: "45%, 25%", end: "45%, 65%", duration: 250, waitToSettleTimeoutMs: 1500 }
+- takeScreenshot: 4-pulled-down-on-the-first

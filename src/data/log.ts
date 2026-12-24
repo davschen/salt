@@ -17,6 +17,7 @@ export function logEvent(
 ) {
   // Also in the console, so simulator runs (app-log.txt from ios-screens) show it.
   console.log(`[salt:${kind}] [${area}] ${message}`, detail ? JSON.stringify(detail) : '');
+  void fetch('http://127.0.0.1:9099/', { method: 'POST', body: `${Date.now()} log ${area} ${message} ${JSON.stringify(detail ?? null)}` }).catch(() => {});
   if (!live) return;
   void (async () => {
     try {

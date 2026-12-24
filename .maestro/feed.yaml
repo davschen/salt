@@ -1,0 +1,22 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil:
+    visible: "Open .*"
+    timeout: 60000
+- takeScreenshot: 1-home
+- tapOn:
+    text: "Open .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Start cooking"
+    timeout: 20000
+- swipe: { start: "45%, 60%", end: "45%, 20%", duration: 180, waitToSettleTimeoutMs: 1500 }
+- swipe: { start: "45%, 60%", end: "45%, 20%", duration: 180, waitToSettleTimeoutMs: 1500 }
+- swipe: { start: "45%, 60%", end: "45%, 20%", duration: 180, waitToSettleTimeoutMs: 1500 }
+- takeScreenshot: 2-fourth
+- swipe: { start: "45%, 60%", end: "45%, 20%", duration: 120, waitToSettleTimeoutMs: 1500 }
+- swipe: { start: "45%, 25%", end: "45%, 65%", duration: 180, waitToSettleTimeoutMs: 1500 }
+- swipe: { start: "45%, 25%", end: "45%, 65%", duration: 180, waitToSettleTimeoutMs: 1500 }
+- swipe: { start: "45%, 25%", end: "45%, 65%", duration: 180, waitToSettleTimeoutMs: 1500 }
+- swipe: { start: "45%, 25%", end: "45%, 65%", duration: 180, waitToSettleTimeoutMs: 1500 }
+- takeScreenshot: 3-first-again

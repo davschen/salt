@@ -4,6 +4,7 @@ import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useSwipeWatch } from './swipe-watch';
+import { note } from './ticks';
 
 /** This close to a page, in points, you no longer see it move. */
 const THERE = 4;
@@ -48,23 +49,27 @@ export function FeedPager({
     if (page === at.get()) return;
     at.set(page);
     watch.there();
+    scheduleOnRN(note, 'page', Date.now());
     scheduleOnRN(onPage, page);
   };
   const onScroll = useAnimatedScrollHandler({
     onBeginDrag: ({ contentOffset: { y } }) => {
       // Caught on its way: the page after this one has to be ready.
+      scheduleOnRN(note, 'held', Date.now());
       arrive(y);
       scheduleOnRN(onRest);
       watch.held(y);
     },
     onEndDrag: () => {
       watch.letGo();
+      scheduleOnRN(note, 'let go', Date.now());
     },
     onScroll: ({ contentOffset: { y } }) => {
       watch.moved(y, Math.abs(near(y) * height - y));
       if (Math.abs(y - near(y) * height) < THERE) arrive(y);
     },
     onMomentumEnd: ({ contentOffset: { y } }) => {
+      scheduleOnRN(note, 'rest', Date.now());
       arrive(y);
       scheduleOnRN(onRest);
     },

@@ -48,6 +48,7 @@ import { NativeIconButton, OnVideo, Text, useReducedMotion, Video } from '@/ui';
 import { HostContext } from './host';
 import { Player } from './player';
 import { Pages } from './recipe-feed';
+import { Ticks } from './ticks';
 
 /** How long the picture may wait for the video's first frame before it grows. */
 const DRAW = 120;
@@ -312,6 +313,7 @@ function Flying({ layer }: { layer: Layer }) {
       accessibilityViewIsModal={usable}
       pointerEvents={away === 'away' || state === 'landed' ? 'none' : 'auto'}
       style={[StyleSheet.absoluteFill, { opacity: away === 'away' ? 0 : 1 }]}>
+      <Ticks />
       <Animated.View style={[StyleSheet.absoluteFill, all]}>
         <OnVideo>
           <FlyingVideo
