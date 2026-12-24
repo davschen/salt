@@ -69,7 +69,6 @@ Native iPhone screenshots via `[shots]` commits.
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
 - Try (frontend): the duck in cook mode, not started: Ready has the day and the time, "Start at" too. Tap them: do they open out of the glass, and dark? Then Add to calendar, or Start now.
-- Try (frontend): close cook mode into the bar on Home: are the corners round all the way now?
 - Try (frontend): turn the sound on on Home, then look at another video: it stays on. Cook mode remembers its own.
 - Try (frontend): cook mode on your dough, with a schedule: the overview is the timeline, each fold has its own section, a dot says where you are. Start a rest: the button, the ring and the bar say what it's for and when.
 - Try (frontend): cook mode, Overview: it grows out of its button; the arrow, a step or "Back to step" puts it back in. Pull it down a little: it bounces. Pull it far, feel the tap and let go: it goes back in.
