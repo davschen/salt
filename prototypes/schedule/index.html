@@ -7,10 +7,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* salt's own tokens (src/ui/tokens.css). Explicit dark rules: the owner's viewer has no light-dark(). */
-:root{color-scheme:light;--bg:#F4ECE0;--bg-s:#E6DED3;--bg-x:#C4BCB3;--sf:#FBF6EE;--sf-s:#EDE8E1;--sc:#DDD6CC;--sc-s:#D0C9C0;--sc-x:#B0A9A1;--ac:#1A1613;--ac-s:#26221E;--tx:#1F1A17;--mu:#5A524C;--sb:#6B635C;--on-ac:#F4ECE0}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sf:#241F1B;--sf-s:#2E2924;--sc:#332C26;--sc-s:#3C352E;--sc-x:#5D564E;--ac:#E9DFD1;--ac-s:#DDD2C4;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sf:#241F1B;--sf-s:#2E2924;--sc:#332C26;--sc-s:#3C352E;--sc-x:#5D564E;--ac:#E9DFD1;--ac-s:#DDD2C4;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:light;--bg:#F4ECE0;--bg-s:#E6DED3;--bg-x:#C4BCB3;--sf:#FBF6EE;--sf-s:#EDE8E1;--sc:#DDD6CC;--sc-s:#D0C9C0;--sc-x:#B0A9A1;--ac:#1A1613;--ac-s:#26221E;--tx:#1F1A17;--mu:#5A524C;--sb:#6B635C;--on-ac:#F4ECE0;--ac-x:#4A4641}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sf:#241F1B;--sf-s:#2E2924;--sc:#332C26;--sc-s:#3C352E;--sc-x:#5D564E;--ac:#E9DFD1;--ac-s:#DDD2C4;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B;--ac-x:#AFA193}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sf:#241F1B;--sf-s:#2E2924;--sc:#332C26;--sc-s:#3C352E;--sc-x:#5D564E;--ac:#E9DFD1;--ac-s:#DDD2C4;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B;--ac-x:#AFA193}
+*,::before,::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{overflow:hidden;background:var(--bg-s);color:var(--tx);font:400 16px/22px Inter,system-ui,sans-serif;letter-spacing:-.48px;-webkit-font-smoothing:antialiased}
 p,h1{margin:0}button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -20,42 +20,25 @@ p,h1{margin:0}button{font:inherit;letter-spacing:inherit;color:inherit;backgroun
 #back{position:absolute;left:20px;top:calc(var(--top) + 8px);width:46px;height:46px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);display:grid;place-items:center;z-index:2}
 h1{font:400 44px/42px 'Instrument Serif',serif;letter-spacing:-1.3px;text-transform:uppercase;text-wrap:balance;padding:0 20px;margin-left:-2px}
 .row{display:flex;overflow-x:auto;scrollbar-width:none}.row::-webkit-scrollbar{display:none}
-/* a: one place in the middle for both; the days and the half hours slide through it. */
+/* Day and time in one block, level with the title; each row slides through it. */
 #pick{position:relative;margin-top:24px}
-#pick::before{content:"";position:absolute;left:50%;top:0;height:100%;width:116px;margin-left:-58px;border-radius:20px;background:var(--ac);border:1px solid var(--ac-s)}
-.slide{position:relative;scroll-snap-type:x mandatory;-webkit-mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
-.slide button{flex:none;height:48px;scroll-snap-align:center;display:grid;place-items:center;color:var(--sb);font-variant-numeric:tabular-nums;white-space:nowrap}
+#pick::before{content:"";position:absolute;left:20px;top:0;height:100%;width:108px;border-radius:16px;background:var(--ac);border:1px solid var(--ac-s)}
+/* The line between them, in the block and beside it. */
+#pick::after{content:"";position:absolute;left:20px;right:20px;top:calc(50% - .5px);height:1px;background:linear-gradient(90deg,var(--ac-x) 108px,var(--bg-s) 108px)}
+.slide{position:relative;scroll-snap-type:x mandatory;scroll-padding-left:20px;padding:0 calc(100% - 128px) 0 20px;-webkit-mask:linear-gradient(90deg,transparent 8px,#000 20px,#000 72%,transparent);mask:linear-gradient(90deg,transparent 8px,#000 20px,#000 72%,transparent)}
+.slide button{flex:none;width:108px;height:46px;padding-left:16px;text-align:left;scroll-snap-align:start;color:var(--sb);font-variant-numeric:tabular-nums;white-space:nowrap}
 .slide button.on{color:var(--on-ac);font-weight:500}
-#days{padding:0 calc(50% - 54px)}#days button{width:108px}
-#times{padding:0 calc(50% - 54px)}#times button{width:108px}
-.a #days button{height:44px;padding-top:6px}.a #times button{height:44px;padding-bottom:6px}
-/* b: one card, two rows alike. */
-.b #pick{margin:24px 20px 0;border-radius:20px;background:var(--sf);border:1px solid var(--sf-s);overflow:hidden}
-.b #pick::before{display:none}
-.b .slide+.slide{border-top:1px solid var(--sf-s)}
-.b .slide::before{content:"";position:sticky;left:calc(50% - 0px);flex:none;width:0}
-.b #days{padding:6px calc(50% - 54px)}.b #times{padding:6px calc(50% - 54px)}
-.b .slide button.on{background:var(--ac);border-radius:14px}
-/* c: the days as they were; the times hang from the one you chose. */
-.c #pick::before{display:none}
-.c #days{gap:8px;padding:0 20px;mask:none;-webkit-mask:none;scroll-snap-type:none}
-.c #days button{width:56px;height:64px;border-radius:16px;border:1px solid var(--sf-s);background:var(--sf);color:var(--tx);line-height:20px;white-space:normal;font-weight:500;align-content:center}
-.c #days button span{font-size:13px;color:var(--sb);font-weight:400;letter-spacing:-.26px;display:block}
-.c #days button.on{background:var(--ac);border-color:var(--ac-s);color:var(--on-ac);border-radius:16px 16px 0 0;height:76px;padding-bottom:12px}.c #days button.on span{color:inherit}
-.c #bar{margin:0 20px;border-radius:16px;background:var(--ac);overflow:hidden}
-.c #times button{color:var(--on-ac);opacity:.55}.c #times button.on{opacity:1}
-.c #days{height:76px}
 hr{border:0;height:1px;background:var(--bg-s);margin:24px 20px}
 /* The plan: only its two ends have a time. */
 #plan{padding:0 20px;display:grid;grid-template-columns:14px 1fr;column-gap:16px;font-variant-numeric:tabular-nums}
 .rail{position:relative}.rail::before{content:"";position:absolute;left:50%;transform:translateX(-50%)}
-.end.rail::before{top:9px;width:12px;height:12px;border-radius:99px;border:2px solid var(--ac)}
-.end.what{font-weight:500}.first.what{font-size:24px;line-height:30px;letter-spacing:-1px}.last.rail::before{top:5px!important}
+.end.rail::before{top:7px;width:8px;height:8px;border-radius:99px;background:var(--ac)}
+.end.what{font-weight:500}
 .cook.rail::before{top:3px;bottom:3px;width:6px;border-radius:9px;background:var(--ac)}
 .rest.rail::before{top:2px;bottom:2px;width:2px;background:repeating-linear-gradient(var(--bg-x) 0 2px,transparent 2px 7px)}
 .what b{font-weight:500}.what small{display:block;font-size:13px;line-height:18px;letter-spacing:-.26px;color:var(--sb)}
 .cook.what{min-height:46px}.rest.what{color:var(--mu);padding:13px 0}
-.first{margin-bottom:14px}.last{margin-top:14px}
+.first{margin-bottom:10px}.last{margin-top:10px}
 #foot{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--bg-s);padding:12px 20px calc(max(env(safe-area-inset-bottom),20px) + 12px)}
 #foot button{width:100%;height:54px;border-radius:99px;background:var(--ac);border:1px solid var(--ac-s);color:var(--on-ac);font-weight:500}
 </style>
@@ -65,7 +48,7 @@ hr{border:0;height:1px;background:var(--bg-s);margin:24px 20px}
   <button id="back" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
   <div id="page">
     <h1>When should it be ready?</h1>
-    <div id="pick"><div class="row slide" id="days"></div><div id="bar"><div class="row slide" id="times"></div></div></div>
+    <div id="pick"><div class="row slide" id="days"></div><div class="row slide" id="times"></div></div>
     <hr>
     <div id="plan" aria-live="polite"></div>
   </div>
@@ -89,20 +72,17 @@ const wd = (d) => d.toLocaleDateString('en-US', { weekday: 'short' });
 const clock = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 const long = (m) => [Math.floor(m / 60) && `${Math.floor(m / 60)} h`, m % 60 && `${m % 60} min`].filter(Boolean).join(' ');
 let day = 2, half = 39;
-const pick = q.get('pick') ?? 'a';
-document.querySelector('.phone').classList.add(pick);
-const [DAY, TIME] = [108, 108];
+const STEP = 108;
 for (let n = 0; n < 14; n++) {
   const b = document.createElement('button');
-  const name = n ? wd(dayAt(n)) : 'Today';
-  b.innerHTML = pick === 'c' ? `<div><span>${name}</span>${dayAt(n).getDate()}</div>` : `${name} ${dayAt(n).getDate()}`;
-  b.onclick = () => (pick === 'c' ? ((day = n), draw()) : $('days').scrollTo({ left: n * DAY, behavior: 'smooth' }));
+  b.textContent = `${n ? wd(dayAt(n)) : 'Today'} ${dayAt(n).getDate()}`;
+  b.onclick = () => $('days').scrollTo({ left: n * STEP, behavior: 'smooth' });
   $('days').append(b);
 }
 for (let h = 0; h < 48; h++) {
   const b = document.createElement('button');
   b.textContent = clock(new Date(2026, 0, 1, 0, h * 30));
-  b.onclick = () => $('times').scrollTo({ left: h * TIME, behavior: 'smooth' });
+  b.onclick = () => $('times').scrollTo({ left: h * STEP, behavior: 'smooth' });
   $('times').append(b);
 }
 function draw() {
@@ -121,12 +101,12 @@ function draw() {
   html += `<div class="rail end last"></div><div class="what end last">Serve at ${clock(serve)}</div>`;
   $('plan').innerHTML = html;
 }
-const middle = (row, size, count, set) => () => { const i = Math.max(0, Math.min(count - 1, Math.round(row.scrollLeft / size))); set(i); };
-if (pick !== 'c') $('days').onscroll = middle($('days'), DAY, 14, (i) => { if (i !== day) { day = i; draw(); } });
-$('times').onscroll = middle($('times'), TIME, 48, (i) => { if (i !== half) { half = i; draw(); } });
+const first = (row, count, set) => () => set(Math.max(0, Math.min(count - 1, Math.round(row.scrollLeft / STEP))));
+$('days').onscroll = first($('days'), 14, (i) => { if (i !== day) { day = i; draw(); } });
+$('times').onscroll = first($('times'), 48, (i) => { if (i !== half) { half = i; draw(); } });
 draw();
-if (pick !== 'c') $('days').scrollLeft = day * DAY;
-$('times').scrollLeft = half * TIME;
+$('days').scrollLeft = day * STEP;
+$('times').scrollLeft = half * STEP;
 </script>
 </body>
 </html>
