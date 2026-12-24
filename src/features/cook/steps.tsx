@@ -10,7 +10,15 @@ import {
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Stack } from 'expo-router';
-import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { Animated, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import Reanimated, {
   useAnimatedStyle,
@@ -21,10 +29,11 @@ import Reanimated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
-import type { Recipe } from '@/data';
+import { useStills, type Recipe } from '@/data';
 import { timecode, type Chapter as Part } from '@/lib/chapters';
-import { dayName, sameDay } from '@/lib/cook-plan';
-import { waitOf } from '@/lib/stretches';
+import { dayName, sameDay, when } from '@/lib/cook-plan';
+import { countOf } from '@/lib/repeats';
+import { stretchName, timelineOf, waitOf } from '@/lib/stretches';
 import type { Cooking, CookTimer } from '@/lib/cooks';
 import { amount } from '@/lib/ingredients';
 import type { Schedule } from '@/lib/schedule';
@@ -44,9 +53,10 @@ import {
   timeLeft,
 } from '@/lib/timers';
 import { shapeOf } from '@/lib/recipe-layer';
-import { comesBack, duration } from '@/lib/timing';
+import { comesBack, cooks, duration } from '@/lib/timing';
 import { useClip } from '@/lib/use-clip';
 import {
+  ask,
   Button,
   ChapterBar,
   Divider,
@@ -56,6 +66,8 @@ import {
   IngredientLine,
   NativeIconButton,
   PlayBadge,
+  StepRow,
+  Thumb,
   Swap,
   Text,
   useReducedMotion,
@@ -71,6 +83,8 @@ const SWAP = { mass: 1, damping: 30, stiffness: 240, overshootClamping: true };
 
 /** The close button's height: iOS's own large glass circle, or our stand-in for it. */
 export const CLOSE_SIZE = Platform.OS === 'ios' ? 46 : 36;
+/** About how wide Overview is. */
+const OVERVIEW = 98;
 /** Round the header and the buttons (`Button size="lg"`), to the edges and the card. */
 export const ABOVE = 8;
 const UNDER_HEADER = 16;
@@ -97,6 +111,7 @@ export function Steps({
   cooking,
   timers,
   plan,
+  minute,
   factor,
   onStep,
   onWork,
@@ -123,6 +138,8 @@ export function Steps({
   timers: CookTimer[];
   /** A long recipe's: when a night's rest is over. */
   plan: Schedule | null;
+  /** The time to the minute, which goes on without a timer too. */
+  minute: number;
   /** Servings you're cooking for over the recipe's own: scales every amount. */
   factor: number;
   onStep: (step: number) => void;
@@ -219,6 +236,7 @@ export function Steps({
 
   // The step's timing: how many rounds are behind you, and its timer if one is on.
   const { chapters } = recipe;
+  const { data: stills } = useStills(recipe.id);
   const first = steps[0].index;
   const at = steps[step].index;
   const timing = chapters[at].timing;
@@ -227,6 +245,8 @@ export function Steps({
   const timer = timers.find((t) => t.step === at);
   const now = useNow(timers.length > 0);
   const rang = timer ? left(timer, now) <= 0 : false;
+  /** What the wait is: heat is what it says, the rest is a rest. */
+  const waits = cooks(chapters[at]) ? (timing?.verb ?? 'Rest') : 'Rest';
   const waiting = Boolean(timer) && !rang;
   const small = waiting && !enlarged;
   const others = timers.filter((t) => t !== timer);
@@ -235,6 +255,12 @@ export function Steps({
   const ringing = others.find((t) => !t.heard && left(t, now) <= 0);
   const pills = [...(own ? [own] : []), ...others.filter((t) => t !== ringing)];
 
+  /** What this step's wait is for, in the schedule's words. */
+  const waitFor = waitOf(recipe, plan, cooking, timer ? now : minute, at);
+  /** "Fold 3 of 4". */
+  const count = countOf(chapters, first, { step: at, round });
+  /** The stretch it's in: "Mix and knead". */
+  const within = stretchName(timelineOf(recipe, plan, cooking), at);
   const target = nextStep(chapters, cooking, at, first);
   const nextLabel =
     target === null
@@ -262,7 +288,7 @@ export function Steps({
   };
   const moreLabel =
     round + 1 < rounds.length ? `${timing?.verb} ${round + 2} of ${rounds.length}` : nextLabel;
-  const { wait = 0, overnight } = rounds[round] ?? {};
+  const { wait = 0 } = rounds[round] ?? {};
   const start = () => {
     onWork();
     setEnlarged(false);
@@ -362,8 +388,14 @@ export function Steps({
           </View>
           {/* Centred on the phone, whatever the buttons' widths. */}
           <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
-            <Text variant="label" tone="muted">
-              Cook mode
+            <Text
+              variant="label"
+              tone="muted"
+              numberOfLines={2}
+              className="text-center"
+              // Clear of Overview, the wider of the two.
+              style={{ maxWidth: width - 2 * (20 + OVERVIEW + 12) }}>
+              {within}
             </Text>
           </View>
         </View>
@@ -386,11 +418,8 @@ export function Steps({
                 timer={timer}
                 now={now}
                 size={card}
-                title={
-                  rounds.length > 1
-                    ? `${timing?.verb} ${round + 1} of ${rounds.length}`
-                    : timer.label
-                }
+                title={waits}
+                then={waitFor?.then}
               />
             </Reanimated.View>
           ) : null}
@@ -408,25 +437,41 @@ export function Steps({
               const chapter = recipe.chapters[steps[i].index];
               return (
                 <ScrollView
+                  // From its top when the wait begins or ends: other words are there then.
+                  key={i === step && waiting ? 'wait' : 'step'}
                   className="flex-1 px-5"
                   contentContainerStyle={{ paddingTop: FADE, paddingBottom: FADE }}>
                   {i === step && waiting ? (
-                    <Meanwhile
-                      steps={meanwhile(chapters, cooking, at, first).map((n) => ({
-                        name: steps[n - first].name,
-                        text: chapters[n].text,
-                        go: () => go(n - first),
-                      }))}
-                    />
+                    <>
+                      <Meanwhile
+                        steps={meanwhile(chapters, cooking, at, first).map((n) => ({
+                          name: steps[n - first].name,
+                          text: chapters[n].text,
+                          go: () => go(n - first),
+                        }))}
+                      />
+                      {waitFor?.next !== undefined && waitFor.next !== at ? (
+                        <Next
+                          at={waitFor.until}
+                          name={steps[waitFor.next - first].name}
+                          text={chapters[waitFor.next].text}
+                          picture={
+                            <Thumb
+                              poster={stills?.[waitFor.next]}
+                              cacheKey={`still-${recipe.id}-${chapters[waitFor.next].start}`}
+                            />
+                          }
+                          onPress={() => go(waitFor.next! - first)}
+                        />
+                      ) : null}
+                    </>
                   ) : null}
                   {/* Which step, and in a repeated one which time (or that its wait is over). */}
                   <View className="mb-1 flex-row gap-1.5">
                     <Text variant="label" tone="muted">
                       {`Step ${i + 1} of ${steps.length}`}
                     </Text>
-                    {i === step &&
-                    (rang || (rounds.length > 1 && round < rounds.length)) &&
-                    !waiting ? (
+                    {i === step && (rang || (count && round < rounds.length)) && !waiting ? (
                       <>
                         <Text variant="label" tone="muted">
                           ·
@@ -436,7 +481,7 @@ export function Steps({
                           timer &&
                           !(timing && !comesBack(timing) && round + 1 < rounds.length)
                             ? doneLine(timer, chapters, first)
-                            : `${timing?.verb} ${round + 1} of ${rounds.length}`}
+                            : count}
                         </Text>
                       </>
                     ) : null}
@@ -493,14 +538,21 @@ export function Steps({
               label="Finish early"
               variant="secondary"
               className="flex-1"
-              onPress={endRound}
+              onPress={() =>
+                // A long rest is worth a question, once.
+                waitFor?.needs
+                  ? ask('Finish this rest early?', `${waitFor.needs}.`, [
+                      { label: 'Finish early', onPress: endRound },
+                    ])
+                  : endRound()
+              }
             />
           ) : rang || !wait ? (
             <Button size="lg" label={moreLabel} className="flex-1" onPress={endRound} />
           ) : (
             <Button
               size="lg"
-              label={overnight ? 'Start overnight rest' : `Start ${duration(wait)}`}
+              label={waitFor?.start ?? `Start ${duration(wait)}`}
               icon={Timer}
               className="flex-1"
               onPress={start}
@@ -743,13 +795,17 @@ function WaitPanel({
   now,
   size,
   title,
+  then,
 }: {
   recipeId: string;
   timer: CookTimer;
   now: number;
   /** The card's side. */
   size: number;
+  /** "Rest", "Bake". */
   title: string;
+  /** "Stretch and fold at 8:15 PM". */
+  then?: string;
 }) {
   const ms = left(timer, now);
   const { fill, ink } = useTimerColors(ms, '--color-surface');
@@ -765,9 +821,7 @@ function WaitPanel({
         </View>
         <Text variant="label" numberOfLines={1} style={{ color: ink }}>
           {long
-            ? sameDay(timer.endsAt, now)
-              ? 'Ready at'
-              : `Ready ${dayName(timer.endsAt)}`
+            ? `${title} until${sameDay(timer.endsAt, now) ? '' : ` ${dayName(timer.endsAt)}`}`
             : title}
         </Text>
         <Text variant="display" numberOfLines={1} style={[TIME, { color: ink }]}>
@@ -777,8 +831,8 @@ function WaitPanel({
           {paused
             ? 'Paused'
             : long
-              ? `${title}, ${duration(ms / 1000)} left`
-              : `Ready at ${clock(timer.endsAt)}`}
+              ? `${duration(ms / 1000)} left`
+              : (then ?? `Ready at ${clock(timer.endsAt)}`)}
         </Text>
       </View>
       <View className="absolute right-4 bottom-4">
@@ -820,6 +874,44 @@ function Meanwhile({ steps }: { steps: { name: string; text: string; go: () => v
           </Pressable>
         </View>
       ))}
+    </View>
+  );
+}
+
+/** What this wait is for: the step after it, and when. */
+function Next({
+  at,
+  name,
+  text,
+  picture,
+  onPress,
+}: {
+  /** On the clock, with a schedule. */
+  at?: number;
+  name: string;
+  text: string;
+  picture: ReactNode;
+  onPress: () => void;
+}) {
+  const now = useNow(false);
+  return (
+    <View className="mb-5">
+      <Text variant="label" tone="muted" className="pb-1.5 tabular-nums">
+        {at === undefined ? 'Next' : `Next, ${when(at, now)}`}
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${name}. ${text}`}
+        onPress={onPress}
+        className="min-h-14 flex-row items-center gap-3 py-2">
+        <StepRow
+          picture={
+            <View className="h-13.75 w-11 overflow-hidden rounded-sm bg-secondary">{picture}</View>
+          }
+          name={name}>
+          <Text numberOfLines={2}>{text}</Text>
+        </StepRow>
+      </Pressable>
     </View>
   );
 }

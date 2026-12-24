@@ -1,9 +1,10 @@
 import { Check, ChevronDown, ChevronRight, ChevronUp, Minus, Plus } from 'lucide-react-native';
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Pressable, useWindowDimensions, View, type HostInstance } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedReaction,
+  useAnimatedRef,
   useAnimatedScrollHandler,
   useSharedValue,
   type SharedValue,
@@ -18,6 +19,7 @@ import { dayAndTime, needsSchedule, when } from '@/lib/cook-plan';
 import { amount } from '@/lib/ingredients';
 import { RecipeHero, Stretchy } from '@/lib/recipe-hero';
 import type { Schedule } from '@/lib/schedule';
+import { timelineOf } from '@/lib/stretches';
 import { howLong } from '@/lib/timing';
 import {
   Button,
@@ -34,6 +36,7 @@ import {
 
 import type { DragWith } from './from-button';
 import { HeadFade } from './head-fade';
+import { Timeline } from './timeline';
 import { TimerPill } from './timer-pill';
 
 /**
@@ -104,10 +107,40 @@ export function Overview({
   const late = plan && wanted && plan.ready - wanted >= 60_000;
   const onTimer = started && timers.some((t) => t.step === steps[current].index);
 
+  const picture = (at: number) => (
+    <Thumb
+      poster={stills?.[at]}
+      // The same address but for its token: each step's own place in the video.
+      cacheKey={`still-${recipe.id}-${recipe.chapters[at].start}`}
+    />
+  );
+  // One list: with rests it's the timeline, without them the plain steps.
+  const timeline = timelineOf(recipe, plan, cooking ?? NOT_BEGUN);
+  const rests = timeline.some((s) => !s.steps || s.times);
+  // It opens where you are, when that's further down than you'd see.
+  const { height } = useWindowDimensions();
+  const list = useAnimatedRef<Animated.ScrollView>();
+  const body = useRef<HostInstance>(null);
+  const hereRef = useRef<HostInstance>(null);
+  const listTop = useRef(0);
+  const [placed, setPlaced] = useState(false);
+  const place = () => {
+    if (placed || !started) return;
+    setPlaced(true);
+    const all = body.current;
+    if (all)
+      hereRef.current?.measureLayout(all, (_x, y) => {
+        const at = listTop.current + y;
+        if (at > height * 0.6) list.current?.scrollTo({ y: at - height * 0.35, animated: false });
+      });
+  };
+
   return (
     <View className="flex-1 bg-background">
       <GestureDetector gesture={drag.scrolls}>
         <Animated.ScrollView
+          ref={list}
+          onContentSizeChange={place}
           scrollEnabled={!drag.still}
           bounces={drag.bounces}
           onScroll={onScroll}
@@ -205,43 +238,56 @@ export function Overview({
           ) : null}
 
           <Divider />
-          {steps.map((step, i) => {
-            const done = cooking?.finished.includes(step.index) ?? false;
-            const text = recipe.chapters[step.index]?.text;
-            const timer = timers.find((t) => t.step === step.index);
-            return (
-              <Pressable
-                key={step.key}
-                accessibilityRole="button"
-                accessibilityLabel={`${step.name}${done ? ', done' : ''}. ${text}`}
-                accessibilityState={{ selected: i === current }}
-                onPress={() => onStep(i)}
-                className={`flex-row items-center gap-3 px-5 py-2.5 ${i === current ? 'bg-secondary' : ''}`}>
-                <StepRow
-                  picture={
-                    <StepPicture>
-                      <Thumb
-                        poster={stills?.[step.index]}
-                        // The same address but for its token: each step's own place in the video.
-                        cacheKey={`still-${recipe.id}-${step.start}`}
-                      />
-                    </StepPicture>
-                  }
-                  name={step.name}
-                  nameTone={i === current ? 'text' : 'muted'}
-                  end={
-                    <>
-                      {timer ? <TimerPill timer={timer} now={now} /> : null}
-                      {done ? <Icon icon={Check} size={20} /> : null}
-                    </>
-                  }>
-                  <Text numberOfLines={2} tone={done && i !== current ? 'muted' : 'text'}>
-                    {text}
-                  </Text>
-                </StepRow>
-              </Pressable>
-            );
-          })}
+          {rests ? (
+            <View
+              ref={body}
+              collapsable={false}
+              className="pt-5"
+              onLayout={(e) => {
+                listTop.current = e.nativeEvent.layout.y;
+              }}>
+              <Timeline
+                stretches={timeline}
+                ready={plan?.ready}
+                now={now}
+                cook={{
+                  ...{ now, picture, hereRef },
+                  words: (at) => recipe.chapters[at].text,
+                  onStep: (at) => onStep(steps.findIndex((s) => s.index === at)),
+                }}
+              />
+            </View>
+          ) : (
+            steps.map((step, i) => {
+              const done = cooking?.finished.includes(step.index) ?? false;
+              const text = recipe.chapters[step.index]?.text;
+              const timer = timers.find((t) => t.step === step.index);
+              return (
+                <Pressable
+                  key={step.key}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${step.name}${done ? ', done' : ''}. ${text}`}
+                  accessibilityState={{ selected: i === current }}
+                  onPress={() => onStep(i)}
+                  className={`flex-row items-center gap-3 px-5 py-2.5 ${i === current ? 'bg-secondary' : ''}`}>
+                  <StepRow
+                    picture={<StepPicture>{picture(step.index)}</StepPicture>}
+                    name={step.name}
+                    nameTone={i === current ? 'text' : 'muted'}
+                    end={
+                      <>
+                        {timer ? <TimerPill timer={timer} now={now} /> : null}
+                        {done ? <Icon icon={Check} size={20} /> : null}
+                      </>
+                    }>
+                    <Text numberOfLines={2} tone={done && i !== current ? 'muted' : 'text'}>
+                      {text}
+                    </Text>
+                  </StepRow>
+                </Pressable>
+              );
+            })
+          )}
 
           {started ? (
             <View className="gap-2.5 px-5 pt-6">
@@ -273,6 +319,11 @@ export function Overview({
     </View>
   );
 }
+
+/** Before you start: all of it is still to come. */
+const NOT_BEGUN: Cooking = {
+  ...{ step: null, rounds: {}, serves: 0, finished: [], timers: [], readyAt: null, at: 0 },
+};
 
 /** "step 3" in a sentence; a recipe that's all intro has one step without a number. */
 const stepName = (step: Part) => (step.name === 'Intro' ? 'the step' : step.name.toLowerCase());

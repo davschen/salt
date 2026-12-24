@@ -24,33 +24,7 @@ commit, then take the line out.
 
 The rest of "what floats at the bottom is one stack" is done. Left: iOS's zoom from the bar (`ZOOMS` in `cook/continue-bar.tsx`), being tried on the simulator (`try/float`, results on `ci/float`).
 
-## Next: the overview is the timeline
-
-Agreed with the owner, 2026-12-24, after backend's half ("Cook mode knows the schedule" in their file). The look: `prototypes/cook-schedule` (`index.html`: a simple recipe, with a schedule, while cooking; `repeats.html`; `timer.html`, whose
-header is not what was chosen).
-
-**From backend, ready** (`src/lib/stretches.ts`, `repeats.ts`):
-
-- `timelineOf(recipe, plan, cooking)`: all of it, done or not; `plan` may be null (no times then). Each stretch has `words`, `state` (done, now, next), `start` (not for a stretch you're in the middle of), `doneAt` (not known for cooks begun before this), `steps` (chapter
-  position `step`, `number`, `state`, `here`), `times` for repeats and `timer`. A rest is one without `steps`: "Rest 45 min", "Rested 45 min", with its `timer`. `here` is on exactly one step, time or rest: the dot. `between` and `part` as before.
-- `times`: `name` ("First fold"), `start`, `follows` ("Right after"), `doneAt`, `rest` (the same as other rests), and `step` when each time has its own; otherwise the step is in the stretch's `steps`. The schedule page has them from `stretchesOf` too.
-- `stretchName(timeline, step)`: the top of a step, null for a recipe with only one.
-- `waitOf(recipe, plan, cooking, now, step)`: `start` for the button, `then` for under the ring and the notification, `next` (the chapter to show), `until`, and `needs` (ask that before Finish early on a long rest). Its `ms` is what the timer runs, as `steps.tsx` does already.
-  "Rest until 8:15 PM" needs a `now` that ticks, also without a timer. Under ten minutes it says "Start 5 min": a clock time is no help then.
-- `countOf(chapters, first, { step, round })`: "Fold 3 of 4", also across steps; null when it isn't repeated. `doneLine` says "Time for the third fold", "Time to shape".
-
-1. **One page, no tabs.** The overview's list of steps is the timeline. A recipe without rests: the plain list, as now. With a schedule: days as headers, stretches with their start and their steps under them, rests, and the night's band, the
-   same parts as the schedule page (share them). "Ready tomorrow at 7:00 PM" opens the schedule. While you cook: no video at the top, done stretches fold up ("Done at 7:44 PM", fainter), the rest that runs has its ring and time, a dot on the
-   rail says where you are, and the page opens there. Servings and ingredients stay at the top. A step's row still opens it.
-2. **Repeats: each time has its own section, indented** under the stretch it's part of (`repeats.html`): the stretch's bar runs down the whole group, and inside it, 30 further in, each time has a thinner bar, its name ("First fold"), its
-   start, and the rest after it. One step done four times: its picture once, under the stretch's name. A step for each time: under that time. The dot and the ring are on the inner bar while you're in it. On the schedule page the same,
-   without the steps.
-3. *(Done 2026-12-24: the overview grows out of its button and goes back into it, `cook/from-button.tsx`.)*
-4. **The top of a step:** the name of the stretch you're in, "Mix and knead", in the middle, in place of "Cook mode"; nothing for a recipe with only one. No on time or late: when you're late, the times move.
-5. **The timer in the schedule's words:** the button says "Rest until 8:15 PM"; in the ring, under the time that's left, "Stretch and fold at 8:15 PM"; under it that next step, with its picture. The Continue bar and the notification say
-   the same. Finish early stays; before a night or a long rest it asks once ("It needs until tomorrow, 3:45 PM").
-
-## Then: comments on a step
+## Next: comments on a step
 
 Backend's half is there:
 

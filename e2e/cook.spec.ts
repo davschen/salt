@@ -51,7 +51,7 @@ test('cook: timers, from starting one to it being done', async ({ page }, info) 
   };
   await page.getByRole('button', { name: 'Go to step 1' }).click();
   await shot('timer-ready');
-  await page.getByRole('button', { name: 'Start 45 min' }).click();
+  await page.getByRole('button', { name: /^Rest until/ }).click();
   await expect(page.getByText('While you wait')).toBeVisible();
   await shot('timer-running');
   // Full width, less the screen's padding, as a timer and as a video.
@@ -86,6 +86,29 @@ test('cook: timers, from starting one to it being done', async ({ page }, info) 
   await page.getByRole('button', { name: 'Go to step 1' }).click();
   await expect(page.getByText('Step 1 of 6')).toBeVisible();
   await shot('timer-done');
+});
+
+test('cook: the overview while you cook is the timeline', async ({ page }, info) => {
+  const now = new Date('2026-12-22T14:40:00').getTime();
+  await page.clock.install({ time: now });
+  const errors = await open(page, '/');
+  await page.evaluate((at) => {
+    const t = { id: '2-1', step: 2, round: 1, label: 'Dough', total: 2_700_000 };
+    const timer = { ...t, endsAt: at + 1_450_000, notice: { title: '', body: '' } };
+    const times = { '1-0': { worked: at - 9_000_000 }, '2-0': { worked: at - 4_000_000 } };
+    const cook = { step: 2, rounds: { 2: 1 }, serves: 8, finished: [1], timers: [timer], at };
+    const state = { cooks: { 'r-focaccia': { ...cook, times, readyAt: at + 15_600_000 } } };
+    localStorage.setItem('salt.cooks', JSON.stringify({ state, version: 0 }));
+  }, now);
+  await page.goto('/cook/r-focaccia');
+  await page.waitForTimeout(1200);
+  await check(page, info, 'timeline-cooking', errors, { background: false });
+  await page.getByRole('button', { name: 'Back to timer' }).click();
+  await page.waitForTimeout(900);
+  await check(page, info, 'timeline-timer', errors, { background: false });
+  await page.goto('/profile');
+  await page.waitForTimeout(1200);
+  await check(page, info, 'timeline-bar', errors);
 });
 
 test('cook: a long wait says when it is ready', async ({ page }, info) => {

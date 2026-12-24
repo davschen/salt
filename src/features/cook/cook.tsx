@@ -140,6 +140,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             cooking={cooking}
             timers={timers}
             plan={plan}
+            minute={now}
             onTimers={() => {
               hearTimers();
               setSheet(true);

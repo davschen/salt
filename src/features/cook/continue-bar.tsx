@@ -1,18 +1,19 @@
 import { ChevronRight, CookingPot } from 'lucide-react-native';
 import { Link, usePathname } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useRecipe, type Recipe } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
-import { firstStep } from '@/lib/cook-plan';
+import { firstStep, planFor } from '@/lib/cook-plan';
 import { barCook, type BarCook } from '@/lib/cook-bar';
 import { keptPlace, useCookStore } from '@/lib/cooks';
 import { aboveTabBar, COOK_BAR_HEIGHT, setBar, useOnTabs } from '@/lib/layout';
 import { aimCook, useOpenCook } from '@/lib/open-cook';
 import { clock, doneLine, hearTimers, left, timeLeft } from '@/lib/timers';
-import { comesBack, repeats } from '@/lib/timing';
+import { waitOf } from '@/lib/stretches';
+import { comesBack, cooks, repeats } from '@/lib/timing';
 import { Floating, Text, useFloatShadow } from '@/ui';
 
 import { Ring, useNow, useTimerColors } from './timer-pill';
@@ -62,7 +63,10 @@ const ZOOMS = Platform.OS === 'ios' && false;
 export function barLine({ cook, timer, reminder }: BarCook, recipe: Recipe, now: number) {
   const { chapters } = recipe;
   if (timer) {
-    if (left(timer, now) > 0) return `${timer.label} ${timeLeft(timer, now)}`;
+    if (left(timer, now) > 0) {
+      const does = chapters[timer.step] && cooks(chapters[timer.step]);
+      return `${does ? chapters[timer.step].timing!.verb : 'Rest'} ${timeLeft(timer, now)}`;
+    }
     const timing = chapters[timer.step]?.timing;
     return timing && comesBack(timing) && timer.round + 1 < repeats(timing)
       ? `Time to ${timing.verb.toLowerCase()}`
@@ -79,6 +83,15 @@ function Bar({ recipe, now, ...current }: BarCook & { recipe: Recipe; now: numbe
   const shadow = useFloatShadow();
   const openCook = useOpenCook();
   const line = barLine(current, recipe, now);
+  // What it's for, in the schedule's words. Its end stands still, so once a minute is enough.
+  const minute = Math.floor(now / 60_000) * 60_000;
+  const then = useMemo(
+    () =>
+      timer && timer.paused === undefined && timer.endsAt > minute
+        ? waitOf(recipe, planFor(recipe, cook, minute), cook, minute, timer.step)?.then
+        : undefined,
+    [recipe, cook, timer, minute],
+  );
   const step = timer?.step ?? reminder?.step ?? cook.step ?? 0;
   const bar = (
     <Pressable
@@ -105,7 +118,7 @@ function Bar({ recipe, now, ...current }: BarCook & { recipe: Recipe; now: numbe
           {line}
         </Text>
         <Text variant="caption" numberOfLines={1} style={{ color: ink }}>
-          {recipe.title}
+          {then ?? recipe.title}
         </Text>
       </View>
       <ChevronRight size={20} color={ink} strokeWidth={1.75} />

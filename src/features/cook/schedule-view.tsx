@@ -1,11 +1,11 @@
 import { ChevronDown, ChevronLeft } from 'lucide-react-native';
-import { Fragment, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import { addDays, dayOf, useMe, type Recipe } from '@/data';
-import { dayHeading, planFor, readyOn, sameDay } from '@/lib/cook-plan';
+import { dayHeading, planFor, readyOn } from '@/lib/cook-plan';
 import type { Cooking } from '@/lib/cooks';
 import { mealAt, momentOn, readyOf } from '@/lib/meals';
 import type { Begins } from '@/lib/schedule';
@@ -15,6 +15,7 @@ import { Button, haptic, NativeIconButton, Text } from '@/ui';
 
 import { HeadFade } from './head-fade';
 import { PickOver } from './pick-over';
+import { Timeline } from './timeline';
 
 /** How far ahead it can be ready. */
 const DAYS = 62;
@@ -84,7 +85,6 @@ export function ScheduleView({
   const day = dayOf(new Date(ready));
   const times = limits.find((l) => l.day === day);
   const plan = planFor(recipe, cooking, now, { ready, begins });
-  const stretches = plan ? stretchesOf(recipe, plan) : [];
 
   return (
     <View className="flex-1 bg-background">
@@ -121,11 +121,33 @@ export function ScheduleView({
           </View>
         </View>
         <View className="mx-5 mt-5 mb-6 h-px bg-background-subtle" />
-        <Plan
+        <Timeline
           ready={plan?.ready ?? ready}
           now={now}
-          stretches={stretches}
-          onStart={(step, at) => setBegins({ ...begins, [step]: minutesOf(at) })}
+          stretches={plan ? stretchesOf(recipe, plan) : []}
+          edit={({ part }) =>
+            // With one time to start there's nothing to choose.
+            part && part.choices.length > 1 ? (
+              <View className="justify-center">
+                <PickOver
+                  mode="time"
+                  label="Edit start time"
+                  at={part.at}
+                  first={Math.min(...part.choices)}
+                  last={Math.max(...part.choices)}
+                  onPick={(at) =>
+                    setBegins({
+                      ...begins,
+                      [part.step]: minutesOf(
+                        inside(at, Math.min(...part.choices), Math.max(...part.choices)),
+                      ),
+                    })
+                  }>
+                  <Button size="sm" variant="secondary" label="Edit start time" />
+                </PickOver>
+              </View>
+            ) : null
+          }
         />
       </ScrollView>
       <HeadFade />
@@ -169,114 +191,3 @@ function Answer({ children }: { children: string }) {
     </View>
   );
 }
-
-/**
- * The plan as you'd tell it: what to do and when to start it, and the rests between. With more than one day
- * each has its name over its own part, and a rest that goes into another stands between the two.
- */
-function Plan({
-  ready,
-  now,
-  stretches,
-  onStart,
-}: {
-  ready: number;
-  now: number;
-  stretches: ReturnType<typeof stretchesOf>;
-  onStart: (step: number, at: number) => void;
-}) {
-  const days = stretches.some((s) => !sameDay(s.start, ready));
-  /** The day a line is under, when that's another than the one before it. */
-  const heading = (at: number, before: number | undefined) =>
-    days && (before === undefined || !sameDay(at, before)) ? dayHeading(at, now) : null;
-  return (
-    <View className="px-5">
-      {stretches.map(({ steps, words, start, between, part: moves }, i) => {
-        // With one time to start there's nothing to choose.
-        const part = moves && moves.choices.length > 1 ? moves : undefined;
-        // The last line that was under a day: a rest between two is under neither.
-        const last = stretches.slice(0, i).findLast((s) => !s.between);
-        if (between)
-          return (
-            <View
-              key={i}
-              accessible
-              accessibilityRole="text"
-              className="my-5 border-y border-background-subtle pt-2.5 pb-3 pl-7.5">
-              <Text tone="muted">{words}</Text>
-            </View>
-          );
-        return (
-          <Fragment key={i}>
-            <DayName>{heading(start, last?.start)}</DayName>
-            {steps ? (
-              <View className="flex-row gap-4">
-                <View className="w-3.5 items-center py-0.75">
-                  <View className="w-1.5 flex-1 rounded-full bg-action" />
-                </View>
-                <View
-                  accessible
-                  accessibilityRole="text"
-                  className={`flex-1 ${part ? 'pr-2' : ''}`}>
-                  <Text variant="body-strong">{words}</Text>
-                  <Text tone="muted" className="tabular-nums">
-                    {start <= now ? 'Start now' : `Start at ${clock(start)}`}
-                  </Text>
-                </View>
-                {part ? (
-                  <View className="justify-center">
-                    <PickOver
-                      mode="time"
-                      label="Edit start time"
-                      at={part.at}
-                      first={Math.min(...part.choices)}
-                      last={Math.max(...part.choices)}
-                      onPick={(at) =>
-                        onStart(
-                          part.step,
-                          inside(at, Math.min(...part.choices), Math.max(...part.choices)),
-                        )
-                      }>
-                      <Button size="sm" variant="secondary" label="Edit start time" />
-                    </PickOver>
-                  </View>
-                ) : null}
-              </View>
-            ) : (
-              <View accessible accessibilityRole="text" className="flex-row gap-4">
-                <View className="w-3.5 items-center py-0.5">
-                  <View className="flex-1 gap-1.25 overflow-hidden">
-                    {DOTS.map((n) => (
-                      <View key={n} className="h-0.5 w-0.5 bg-background-strong" />
-                    ))}
-                  </View>
-                </View>
-                <Text tone="muted" className="flex-1 py-3.25">
-                  {words}
-                </Text>
-              </View>
-            )}
-          </Fragment>
-        );
-      })}
-      <DayName>{heading(ready, stretches.findLast((s) => !s.between)?.start)}</DayName>
-      <View className="flex-row gap-4 pt-2.5">
-        <View className="w-3.5 items-center pt-1.75">
-          <View className="h-2 w-2 rounded-full bg-action" />
-        </View>
-        <Text variant="body-strong" className="flex-1 tabular-nums">
-          {`Ready at ${clock(ready)}`}
-        </Text>
-      </View>
-    </View>
-  );
-}
-/** As many as fit show: enough for the largest text. */
-const DOTS = Array.from({ length: 7 }, (_, i) => i);
-
-const DayName = ({ children }: { children: string | null }) =>
-  children ? (
-    <Text variant="label" tone="muted" accessibilityRole="header" className="pb-3">
-      {children}
-    </Text>
-  ) : null;
