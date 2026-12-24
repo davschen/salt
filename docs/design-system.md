@@ -265,8 +265,8 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 The owner's rules for sound and full screen, 2026-12-24:
 - **One look:** a small dark circle, 30 across with a 44 tap area: `glass-dark` with its border, a 16 icon in `on-glass-dark`
   (`IconButton variant="glass"`). Never Apple's glass for these two, and never light glass. A time on the video has the same fill.
-- **One place:** bottom right, 12 from the edges, or 12 above the progress bar where there is one. Full screen takes the corner,
-  sound sits 8 to its left.
+- **One place:** bottom right, 12 from the edges. In cook mode top right, on the card and on the full screen: its bottom has the step
+  bar, and often the video's own words. Full screen takes the corner, sound sits 8 to its left.
 - **The icon says how it is now:** a crossed-out speaker is silent. The screen reader's label says what a tap does.
 - **What plays by itself while you browse starts silent** (Home, the overview's intro, a new recipe). What you opened to watch
   starts with sound (a recipe, a step you're editing, cook mode).
