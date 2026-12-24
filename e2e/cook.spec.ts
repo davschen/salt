@@ -10,6 +10,20 @@ test('cook: a step and the finish view', async ({ page }, info) => {
   await expect(page.getByText('Step 1 of 5')).toBeVisible();
   await check(page, info, 'cook-step', errors, { background: false });
 
+  await page.getByRole('button', { name: 'Full screen' }).click();
+  await page.waitForTimeout(500);
+  await check(page, info, 'cook-full', errors, { background: false });
+  const { width, height } = page.viewportSize()!;
+  // Dragged down it comes loose, and flies home.
+  await page.mouse.move(width / 2, height / 3);
+  await page.mouse.down();
+  await page.mouse.move(width / 2, height / 3 + 40, { steps: 4 });
+  await page.mouse.move(width / 2 + 10, height / 3 + 220, { steps: 8 });
+  await check(page, info, 'cook-loose', errors, { background: false });
+  await page.mouse.up();
+  await expect(page.getByRole('button', { name: 'Leave full screen' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Overview' })).toBeVisible();
+
   for (let i = 0; i < 4; i += 1) await page.getByRole('button', { name: 'Next step' }).click();
   await expect(page.getByText('Step 5 of 5')).toBeVisible();
   await page.getByRole('button', { name: 'Overview' }).click();

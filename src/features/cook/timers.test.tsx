@@ -106,6 +106,29 @@ it('swaps between the timer and the video, both ways', async () => {
   expect(screen.queryByText('Timers')).toBeNull();
 });
 
+it('fills the screen and goes back, and a timer that rings leads back too', async () => {
+  await open();
+  await press('Go to step 1');
+  await press('Full screen');
+  expect(screen.getByRole('button', { name: 'Leave full screen' })).toBeTruthy();
+  // Nothing behind it for a screen reader.
+  expect(screen.queryByRole('button', { name: 'Overview' })).toBeNull();
+  await press('Mute');
+  expect(screen.getByRole('button', { name: 'Unmute' })).toBeTruthy();
+  await press('Leave full screen');
+  expect(screen.queryByRole('button', { name: 'Leave full screen' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Overview' })).toBeTruthy();
+
+  await press('Start 45 min');
+  await press('Show the video');
+  await press('Full screen');
+  expect(screen.queryByRole('button', { name: /^Dough/ })).toBeNull();
+  await wait(45);
+  await press('Dough, done');
+  expect(screen.queryByRole('button', { name: 'Leave full screen' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Next step' })).toBeTruthy();
+});
+
 describe('several timers', () => {
   const timer = (step: number, label: string, ms: number): CookTimer => ({
     ...{
