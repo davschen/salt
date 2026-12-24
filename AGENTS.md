@@ -199,6 +199,9 @@ files. They come to your chat only to answer something you asked.
 - **Guess well, ship, let the owner test** (owner, 2026-12-23). Take your best reading of a bug or an idea, build it, push it
   and say what to try. `npm run check` stays. Scored test runs of the splitter are for choosing a model or when the owner
   asks: otherwise a quick look at two or three videos is enough, a few minutes at most.
+- **The iPhone simulator is for bugs, not for everything** (owner, 2026-12-23: "be considerate when you test… you should just test for things you need to"). Use it when something
+  only happens on a phone and can't be seen in the code or on the web: a hang, a crash, a native part that misbehaves. One flow that does that one thing, once before and once after the fix.
+  Everything else goes to the owner to try, as now. (`freeze.yml` on `try/**` branches: salt in Expo Go on a GitHub Mac; it uses no Expo builds.)
 - It never allows more than this file does: merging to `main`, spending money, going live with Stripe and
   sending email to real people still need the owner's yes in your own chat.
 
