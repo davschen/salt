@@ -34,7 +34,9 @@ if there's leeway)"; "knowing the steps doesn't do anything for me"; "3:55 to 4:
 5. **Starts are said to the quarter hour**, always the earlier one (cook mode's own timers stay exact). A rest of 6 hours or more: whole hours, "about 19 h". Shorter: as it is.
 6. **Days:** the screen puts each day's stretches under a header ("Today", "Tomorrow", "Sat, 12/26"), so a start is only a time. Say which rests go into another day: they stand between the days. The owner: "any time the next day is tomorrow it should say that", so in `dayName` and
    `dayAndTime`, for the whole app: "Ready tomorrow at 7:00 PM".
-7. **A bug on the way:** a rest of 3 h shows as 2 h 55, because a stretch is made at least 5 minutes long (`stretchesOf`) and takes that from the rest.
+7. **The times that work, by day:** the first and last time it can be ready on a day, to the quarter hour, or null (the pickers' limits, in place of trying every half hour). With today's sums they're one unbroken stretch on every day
+   for every long recipe, tried at 9 AM, 3 PM and 9 PM; keep it so and test it. Quick enough for the days of a month.
+8. **A bug on the way:** a rest of 3 h shows as 2 h 55, because a stretch is made at least 5 minutes long (`stretchesOf`) and takes that from the rest.
 
 Try the words on every long recipe there is, the sample ones too, and show the owner the list in `docs/handoff.md` if any reads oddly.
 

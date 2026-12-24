@@ -33,7 +33,9 @@ Agreed with the owner, 2026-12-24: `prototypes/schedule`, now with three recipes
 - **The day and time at the top are the title** (the owner chose it): "When should it be ready?" small above it (label, muted), then two lines in the title's serif, "TOMORROW" and "7:00 PM", each with a chevron. The chevrons as heavy as the
   letters' thick strokes: 24, `strokeWidth` 3 ("they're too thin for the words next to them"), text-muted; one points up while its picker is open.
   Tap the day: the phone's own calendar. Tap the time: its own wheel, by the quarter hour. Each floats under both lines, so what you're changing stays in view, and the title and the plan follow at once; tapping beside it closes it, there's
-  no Done. Our action colour as the tint, dark like the page. Days it can't be ready by are greyed out in the calendar; for a time that's too soon, the line that offers the earliest stays as it is now.
+  no Done. Our action colour as the tint, dark like the page. **Only what works can be picked** (owner: "any
+  chance that we can limit the time picker to only be able to select times that work?"): the calendar greys out days it can't be ready on, and the wheel has the day's first and last time as its limits (iOS greys the rest and rolls back
+  from it). Another day where the time doesn't work: the nearest that does, at once in the title. So "It can't be ready by then" and its button go from this page.
   How it should look open: `prototypes/schedule/index.html?show=day` (`time`, `start`). `PillRow` goes.
 - **"Ready at 7:00 PM"** at the end, not "Serve at": nobody serves dough.
 - The calendar's "Start by …" says the same start time.

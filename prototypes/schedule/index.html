@@ -150,13 +150,25 @@ const plan = () => (R().loose
   ? `${dayRow(eve())}${rows(R().loose, plus(eve(), begins()))}<div class="band">Rest ${between()}</div>${dayRow(goes())}`
   : '') + rows(R().fixed, goes()) + `<div class="rail end"></div><div class="what end">Ready at ${clock(ready())}</div>`;
 
+/** Whether it can be ready then. On any day the times that work are one stretch (checked on every recipe). */
+const works = (m) => {
+  const was = mins;
+  mins = m;
+  const { loose } = R(), [least, last] = loose ? range() : [0, 0];
+  const yes = m <= 22 * 60 + 30 && goes() >= plus(dayAt(day), 7 * 60) && goes() > NOW && (!loose || (day > 0 && least <= last));
+  mins = was;
+  return yes;
+};
+/** The first and last time that work on the day, to the quarter hour: all the time picker lets you choose. */
+const limits = () => { const all = Array.from({ length: 96 }, (_, i) => i * 15).filter(works); return [all[0], all.at(-1)]; };
+/** Another day, or a time that doesn't work: the nearest that does. */
+const fit = () => { const [a, z] = limits(); mins = Math.max(a, Math.min(z, mins)); };
+
 function draw() {
   [...$('recipe').children].forEach((b) => { const on = b.textContent.toLowerCase() === recipe; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  const { loose } = R(), [least, last] = loose ? range() : [0, 0];
-  const early = loose ? !day || least > last || goes().getHours() < 7 : goes() < NOW || goes().getHours() < 7;
-  if (early) { $('plan').innerHTML = `<div style="grid-column:1/-1">It can’t be ready by then. Try a later ${day ? 'time' : 'day'}.</div>`; return; }
   $('plan').innerHTML = plan();
-  if (!loose) return;
+  if (!R().loose) return;
+  const [least, last] = range();
   const top = $('plan').querySelector('.what.cook');
   top.classList.add('first');
   top.insertAdjacentHTML('beforeend', field('time', 'Edit start time').replace('class="field"', 'class="field edit"'));
@@ -179,7 +191,9 @@ function pick() {
   date.value = iso(ready());
   // Days it can't be ready by aren't there to choose.
   date.min = iso(dayAt(R().loose ? 1 : 0));
-  time.value = `${pad(ready().getHours())}:${pad(ready().getMinutes())}`;
+  const hm = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+  time.value = hm(mins);
+  [time.min, time.max] = limits().map(hm);
   [date, time].forEach(opens);
   const said = () => $('pick').querySelectorAll('.field span');
   const say = () => {
@@ -188,8 +202,10 @@ function pick() {
     fresh.querySelectorAll('.field span').forEach((n, i) => { said()[i].textContent = n.textContent; });
     draw();
   };
-  date.oninput = () => { if (!date.value) return; const [y, m, d] = date.value.split('-').map(Number); day = Math.round((new Date(y, m - 1, d) - dayAt(0)) / 86400000); say(); };
-  time.oninput = () => { if (!time.value) return; const [h, m] = time.value.split(':').map(Number); mins = h * 60 + m; say(); };
+  date.oninput = () => { if (!date.value) return; const [y, m, d] = date.value.split('-').map(Number); day = Math.round((new Date(y, m - 1, d) - dayAt(0)) / 86400000); fit(); say(); [time.min, time.max] = limits().map(hm); time.value = hm(mins); };
+  time.oninput = () => { if (!time.value) return; const [h, m] = time.value.split(':').map(Number); mins = h * 60 + m; fit(); say(); };
+  // The web's picker shows every time; what's typed goes to the nearest that works.
+  time.onchange = () => { time.value = hm(mins); };
 }
 /** The phone's pickers, open, for a picture: the page itself opens the real ones. */
 function show(which) {
