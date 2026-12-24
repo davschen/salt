@@ -1,22 +1,25 @@
+import { X } from 'lucide-react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Recipe } from '@/data';
 import { postCook } from '@/lib/post-cook';
 import { chapters } from '@/lib/chapters';
 import { isLong, planFor, remindersOf } from '@/lib/cook-plan';
-import { forgetCook, touchCook, updateCook, useCooking, withItem } from '@/lib/cooks';
+import { forgetCook, touchCook, updateCook, finishStep, useCooking } from '@/lib/cooks';
 import { useCookJump } from '@/lib/open-cook';
 import { SafetyFlow } from '@/lib/safety-sheet';
 import { hearTimers } from '@/lib/timers';
-import { FLOAT_GAP, haptic, OnVideo, toast, ToastHost } from '@/ui';
+import { FLOAT_GAP, haptic, NativeIconButton, OnVideo, toast, ToastHost } from '@/ui';
 
 import { Finish } from './finish';
+import { GrownPage, useFromButton } from './from-button';
 import { Overview } from './overview';
 import { ScheduleView } from './schedule-view';
-import { Steps, type StepsHandle } from './steps';
+import { ABOVE, CLOSE_SIZE, Steps, type StepsHandle } from './steps';
 import { useNow } from './timer-pill';
 import { bySoonest, TimersSheet } from './timers-sheet';
 
@@ -33,6 +36,10 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const [view, setView] = useState<'overview' | 'schedule' | 'steps' | 'done'>(() =>
     useCookJump.getState().to?.recipeId === recipe.id ? 'steps' : 'overview',
   );
+  /** The steps stay where they are under the Overview, which grows out of its button and goes back in. */
+  const [behind, setBehind] = useState(view === 'steps');
+  const [leaving, setLeaving] = useState(false);
+  const page = useFromButton(view === 'overview');
   // Opening and closing both count as being here (the Continue bar shows for hours after).
   useEffect(() => {
     touchCook(recipe.id);
@@ -50,6 +57,14 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const steps = recipe.intro && list.length > 1 ? list.slice(1) : list;
   // The saved step, unless the recipe has lost it since.
   const at = steps.findIndex((s) => s.index === cooking?.step);
+  /** What the page showed when it left: it doesn't change on its way. */
+  const [left, setLeft] = useState({ cooking, at });
+  const toSteps = () => {
+    setLeft({ cooking, at });
+    setBehind(true);
+    setLeaving(true);
+    setView('steps');
+  };
   const serves = cooking?.serves ?? recipe.serves;
   const keep = (change: Parameters<typeof updateCook>[2]) =>
     updateCook(recipe.id, recipe.serves, change);
@@ -74,7 +89,8 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     steps.find((s) => s.index === position)?.name.toLowerCase() ?? '';
   const goTo = (step: number) => {
     keep(() => ({ step: steps[step].index }));
-    setView('steps');
+    if (behind) player.current?.go(step, true);
+    toSteps();
   };
 
   /** To a step from outside the player: on the steps it crossfades there, else it opens them. */
@@ -112,43 +128,15 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   return (
     <>
       <OnVideo>
-        {view === 'overview' ? (
-          <Overview
-            recipe={recipe}
-            steps={steps}
-            cooking={cooking}
-            current={at}
-            plan={plan}
-            now={timers.length ? ticking : now}
-            serves={serves}
-            onSchedule={() => setView('schedule')}
-            onServes={(n) => keep(() => ({ serves: n }))}
-            onStep={goTo}
-            onClose={() => router.back()}
-            onStartOver={() => letGo('Started over')}
-            onStop={() => {
-              letGo('Stopped cooking');
-              router.back();
-            }}
-          />
-        ) : view === 'schedule' ? (
-          <ScheduleView
-            recipe={recipe}
-            cooking={cooking}
-            now={now}
-            onClose={() => setView('overview')}
-            onAgree={(readyAt, begins) => {
-              // The effect above fills in the reminder.
-              keep(() => ({ readyAt, begins, reminders: [] }));
-              setView('overview');
-            }}
-          />
-        ) : view === 'steps' ? (
+        {view === 'steps' || (behind && view !== 'done') ? (
           <Steps
             recipe={recipe}
             steps={steps}
             ref={player}
             initial={Math.max(0, at)}
+            covered={view !== 'steps'}
+            buttonless={view !== 'steps' || leaving}
+            buttonWidth={page.width}
             cooking={cooking}
             timers={timers}
             plan={plan}
@@ -159,16 +147,89 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             factor={serves / recipe.serves}
             onStep={(step) => keep(() => ({ step: steps[step].index }))}
             onWork={onWork}
-            onFinished={(step) =>
-              keep((c) => ({ finished: withItem(c.finished, steps[step].index) }))
-            }
-            onOverview={() => setView('overview')}
+            onFinished={(step) => keep((c) => finishStep(c, steps[step].index))}
+            onOverview={() => {
+              page.reset();
+              setLeaving(false);
+              setView('overview');
+            }}
             onDone={() => setView('done')}
             onClose={() => router.back()}
           />
-        ) : (
-          <Finish recipe={recipe} onPost={finish} onBack={() => setView('steps')} />
-        )}
+        ) : null}
+        {view === 'overview' || (leaving && view === 'steps') ? (
+          <>
+            <GrownPage
+              by={page}
+              place={{ right: 20, top: insets.top + ABOVE, height: CLOSE_SIZE, label: 'Overview' }}
+              leaving={leaving}
+              onLeave={behind ? toSteps : undefined}
+              onLanded={() => setLeaving(false)}>
+              {(drag) => (
+                <Overview
+                  recipe={recipe}
+                  steps={steps}
+                  {...(leaving
+                    ? { cooking: left.cooking, current: left.at }
+                    : { cooking, current: at })}
+                  plan={plan}
+                  now={timers.length ? ticking : now}
+                  serves={serves}
+                  drag={drag}
+                  onSchedule={() => setView('schedule')}
+                  onServes={(n) => keep(() => ({ serves: n }))}
+                  onStep={goTo}
+                  onStartOver={() => {
+                    letGo('Started over');
+                    // From the beginning: the steps you were at aren't behind it any more.
+                    setBehind(false);
+                  }}
+                  onStop={() => {
+                    letGo('Stopped cooking');
+                    router.back();
+                  }}
+                />
+              )}
+            </GrownPage>
+            {/* In the steps it's at the same place, so it stays while the page comes and goes. */}
+            <View
+              pointerEvents={leaving ? 'none' : 'auto'}
+              aria-hidden={leaving}
+              className="absolute left-5"
+              style={{ top: insets.top + ABOVE }}>
+              <NativeIconButton
+                symbol="xmark"
+                icon={X}
+                label="Close"
+                dark
+                onPress={() => router.back()}
+              />
+            </View>
+          </>
+        ) : view === 'schedule' ? (
+          <View className="absolute inset-0">
+            <ScheduleView
+              recipe={recipe}
+              cooking={cooking}
+              now={now}
+              onClose={() => setView('overview')}
+              onAgree={(readyAt, begins) => {
+                // The effect above fills in the reminder.
+                keep(() => ({ readyAt, begins, reminders: [] }));
+                setView('overview');
+              }}
+            />
+          </View>
+        ) : view === 'done' ? (
+          <Finish
+            recipe={recipe}
+            onPost={finish}
+            onBack={() => {
+              setLeaving(false);
+              setView('steps');
+            }}
+          />
+        ) : null}
       </OnVideo>
       {/* Sheets follow the app theme, so this one sits outside OnVideo. */}
       <TimersSheet

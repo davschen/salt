@@ -2,12 +2,14 @@ import type { Chapter } from '@/data';
 
 import {
   updateCook as update,
+  timed,
   useCookStore,
   withItem,
   type Cooking,
   type CookTimer,
 } from './cooks';
-import { comesBack, duration, needsOf, repeats } from './timing';
+import { heldBy, nthOf, runsOf, timeOf } from './repeats';
+import { comesBack, cooks, doingOf, duration, needsOf, repeats } from './timing';
 
 /** Timers of a cook (`Cooking.timers`): starting, changing and reading them. */
 
@@ -39,7 +41,10 @@ export function startTimer(
     id: `${of.step}-${of.round}`,
     ...{ ...of, total: ms, endsAt: Date.now() + ms },
   };
-  updateCook(recipeId, (c) => ({ timers: [...c.timers.filter((t) => t.step !== of.step), timer] }));
+  updateCook(recipeId, (c) => ({
+    timers: [...c.timers.filter((t) => t.step !== of.step), timer],
+    times: timed(c, of.step, of.round, 'worked'),
+  }));
 }
 
 export const pauseTimer = (recipeId: string, id: string) =>
@@ -81,6 +86,7 @@ export function finishRound(recipeId: string, step: number, of: number) {
     return {
       rounds: { ...c.rounds, [step]: round },
       timers: c.timers.filter((t) => t.step !== step),
+      times: timed(c, step, round - 1, 'over'),
       ...(round >= of && { finished: withItem(c.finished, step) }),
     };
   });
@@ -144,19 +150,26 @@ export function timeLeft(t: CookTimer, now: number): string {
 }
 
 /**
- * What to do when a timer's done: "Time for fold 3", or "Pasta's done" after the last. With only another
- * wait to come, nothing is done again: "Time for step 7". `first` is the first real step.
+ * What to do when a timer's done: "Time for the third fold", "Time to shape", or "Focaccia's done" when it's off
+ * the heat or nothing comes after it. With only another wait to come: "Time for step 7". `first` is the first
+ * real step.
  */
 export function doneLine(
   t: Pick<CookTimer, 'step' | 'round' | 'label'>,
   chapters: Chapter[],
   first: number,
 ): string {
-  const timing = chapters[t.step]?.timing;
+  const chapter = chapters[t.step];
+  const { timing } = chapter;
+  const next = timing && heldBy(chapters, first, t);
+  const time = next && timeOf(runsOf(chapters, first), next);
+  if (time?.n) return `Time for the ${nthOf(time.run, time.n)}`;
   if (timing && t.round + 1 < repeats(timing))
     return comesBack(timing)
       ? `Time for ${timing.verb.toLowerCase()} ${t.round + 2}`
       : `Time for step ${t.step - first + 1}`;
+  const does = next && !cooks(chapter) && (time?.run.verb ?? doingOf(chapters[next.step]));
+  if (does) return `Time to ${does.toLowerCase()}`;
   return `${t.label}${/s$/i.test(t.label) ? ' are' : '’s'} done`;
 }
 

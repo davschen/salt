@@ -15,6 +15,7 @@ const GROUPS: { title: string; kinds: [NewsKind, string][] }[] = [
   {
     title: 'Your recipes',
     kinds: [
+      ['comment', 'Comments'],
       ['subscriber', 'New subscribers'],
       ['payout', 'Payouts'],
     ],

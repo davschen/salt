@@ -57,7 +57,7 @@ it('says the step, the time left, or what it’s time for', () => {
   expect(line({ step: 3 })).toBe('Step 3 of 6');
   expect(line({}, timer(1, 4 * MIN + 10_000))).toBe('Dough 4:10');
   expect(line({}, timer(2, 0, 1))).toBe('Time to fold');
-  expect(line({}, timer(1, 0))).toBe('Dough’s done');
+  expect(line({}, timer(1, 0))).toBe('Time to fold');
   const reminder = { step: 1, at: NOW + 10 * MIN, title: 'Time to start', body: '' };
   const due = (now: number) =>
     barLine({ recipeId: ID, cook: cook({ step: null }), reminder }, recipe, now);

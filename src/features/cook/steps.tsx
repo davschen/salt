@@ -12,13 +12,19 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Stack } from 'expo-router';
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { Animated, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
-import Reanimated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Reanimated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  type SharedValue,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import type { Recipe } from '@/data';
 import { timecode, type Chapter as Part } from '@/lib/chapters';
-import { dayName, nightOver, sameDay } from '@/lib/cook-plan';
+import { dayName, sameDay } from '@/lib/cook-plan';
+import { waitOf } from '@/lib/stretches';
 import type { Cooking, CookTimer } from '@/lib/cooks';
 import { amount } from '@/lib/ingredients';
 import type { Schedule } from '@/lib/schedule';
@@ -38,7 +44,7 @@ import {
   timeLeft,
 } from '@/lib/timers';
 import { shapeOf } from '@/lib/recipe-layer';
-import { comesBack, duration, isLoose } from '@/lib/timing';
+import { comesBack, duration } from '@/lib/timing';
 import { useClip } from '@/lib/use-clip';
 import {
   Button,
@@ -64,16 +70,17 @@ import { FADE, THUMB } from './video-size';
 const SWAP = { mass: 1, damping: 30, stiffness: 240, overshootClamping: true };
 
 /** The close button's height: iOS's own large glass circle, or our stand-in for it. */
-const CLOSE_SIZE = Platform.OS === 'ios' ? 46 : 36;
+export const CLOSE_SIZE = Platform.OS === 'ios' ? 46 : 36;
 /** Round the header and the buttons (`Button size="lg"`), to the edges and the card. */
-const ABOVE = 8;
+export const ABOVE = 8;
 const UNDER_HEADER = 16;
 const BELOW = 12;
 
 /** The video's two players take turns, so a step change can crossfade between them. */
 type Slot = 'a' | 'b';
 
-export type StepsHandle = { go: (step: number) => void };
+/** `unseen`: under the Overview, so there's nothing to watch change. */
+export type StepsHandle = { go: (step: number, unseen?: boolean) => void };
 
 /** A step plays this often, then waits at its first frame until you tap it (owner, 2026-12-24). */
 const PLAYS = 2;
@@ -84,6 +91,9 @@ export function Steps({
   recipe,
   steps,
   initial,
+  covered,
+  buttonless,
+  buttonWidth,
   cooking,
   timers,
   plan,
@@ -102,6 +112,12 @@ export function Steps({
   steps: Part[];
   /** The step to open on (an index into `steps`). */
   initial: number;
+  /** The Overview is over it: the video stands still, and nothing here is there to use. */
+  covered: boolean;
+  /** The Overview is out of its button, which is only its place then. */
+  buttonless: boolean;
+  /** Says how wide that button is. */
+  buttonWidth: SharedValue<number>;
   cooking: Cooking | undefined;
   /** Every timer of this cook, soonest first. */
   timers: CookTimer[];
@@ -163,7 +179,8 @@ export function Steps({
   const [enlarged, setEnlarged] = useState(false);
 
   // Next and Back: the video crossfades to the new step while the words swap (see Swap).
-  const go = (to: number) => {
+  const [unseenSwaps, setUnseenSwaps] = useState(0);
+  const go = (to: number, unseen = false) => {
     // Already here (its row in the Timers sheet): back from the big video to its timer.
     if (to === step) return setEnlarged(false);
     const was = front;
@@ -186,7 +203,8 @@ export function Steps({
         s.front === next ? { ...s, [next === 'a' ? 'b' : 'a']: Math.min(to + 1, lastStep) } : s,
       );
     };
-    if (still) {
+    if (unseen) setUnseenSwaps((n) => n + 1);
+    if (still || unseen) {
       fade.setValue(target);
       settle({ finished: true });
     } else
@@ -245,8 +263,6 @@ export function Steps({
   const moreLabel =
     round + 1 < rounds.length ? `${timing?.verb} ${round + 2} of ${rounds.length}` : nextLabel;
   const { wait = 0, overnight } = rounds[round] ?? {};
-  // A long rest ends when the schedule goes on, not to the minute the recipe says.
-  const loose = rounds[round] && isLoose(chapters[at], rounds[round]);
   const start = () => {
     onWork();
     setEnlarged(false);
@@ -254,7 +270,8 @@ export function Steps({
     const of = { step: at, round, label: timing!.label };
     startTimer(recipe.id, {
       ...of,
-      ms: loose && plan ? nightOver(plan, at) - Date.now() : wait * 1000,
+      // As the schedule has it: a long rest ends when that goes on, not to the minute the recipe says.
+      ms: waitOf(recipe, plan, cooking, Date.now(), at)?.ms ?? wait * 1000,
       notice: {
         title: doneLine(of, chapters, first),
         body: `${recipe.title}, ${steps[step].name.toLowerCase()}`,
@@ -284,9 +301,22 @@ export function Steps({
     };
   }, [recipe]);
 
+  // Under the Overview the video stands still.
+  const hold = useEffectEvent((on: boolean) => {
+    if (on || !small) front.freeze(on);
+  });
+  const wasCovered = useRef(false);
+  useEffect(() => {
+    if (covered !== wasCovered.current) hold(covered);
+    wasCovered.current = covered;
+  }, [covered]);
+
   // It's time: the video is back, to look at while you do the next round.
   const wasRang = useRef(rang);
-  const replay = useEffectEvent(() => front.play());
+  const replay = useEffectEvent(() => {
+    front.play();
+    if (covered) front.freeze(true);
+  });
   useEffect(() => {
     if (rang && !wasRang.current) replay();
     wasRang.current = rang;
@@ -304,16 +334,14 @@ export function Steps({
   );
   // On the full screen only a timer that rings: this step's, or another's.
   const rings = rang && !timer?.heard ? timer : ringing;
-  // Under the full screen nothing is there for a screen reader.
-  const under = {
-    accessibilityElementsHidden: large.full,
-    importantForAccessibility: large.full ? ('no-hide-descendants' as const) : ('auto' as const),
-  };
+  // Under the full screen or the Overview nothing is there for a screen reader.
+  const hidden = large.full || covered;
+  const under = { 'aria-hidden': hidden };
 
   return (
     <View className="flex-1 bg-background">
-      {/* On the full screen a drag down is the video's, not the page's. */}
-      <Stack.Screen options={{ gestureEnabled: !large.full }} />
+      {/* On the full screen a drag down is the video's, and on the Overview it's that page's. */}
+      <Stack.Screen options={{ gestureEnabled: !hidden }} />
       <View
         {...under}
         className="flex-1"
@@ -321,13 +349,17 @@ export function Steps({
         <View className="flex-row items-center px-5" style={{ height: CLOSE_SIZE }}>
           <NativeIconButton symbol="xmark" icon={X} label="Close" dark onPress={onClose} />
           <View className="flex-1" />
-          <Button
-            label="Overview"
-            size="bar"
-            variant="secondary"
-            height={CLOSE_SIZE}
-            onPress={onOverview}
-          />
+          <View
+            onLayout={(e) => buttonWidth.set(e.nativeEvent.layout.width)}
+            style={{ opacity: buttonless ? 0 : 1 }}>
+            <Button
+              label="Overview"
+              size="bar"
+              variant="secondary"
+              height={CLOSE_SIZE}
+              onPress={onOverview}
+            />
+          </View>
           {/* Centred on the phone, whatever the buttons' widths. */}
           <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
             <Text variant="label" tone="muted">
@@ -367,6 +399,8 @@ export function Steps({
         {/* The step's words; they swap with a blur and a slide as you go. */}
         <View className="flex-1">
           <Swap
+            // Under the Overview the words change without their swap.
+            key={unseenSwaps}
             className="flex-1"
             fill
             value={step}

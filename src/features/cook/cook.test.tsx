@@ -404,6 +404,17 @@ describe('Overview', () => {
     expect(await screen.findByText('Step 4 of 5')).toBeOnTheScreen();
   });
 
+  it('goes back into its button, and the step under it stands still meanwhile', async () => {
+    await renderCook('r-gnocchi');
+    await fireEvent.press(button('Overview'));
+    // Nothing of the step is there to use, and the page is there once.
+    expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Close' })).toHaveLength(1);
+    await fireEvent.press(button('Back to step 1'));
+    expect(button('Pause')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Back to step 1' })).toBeNull();
+  });
+
   it('is on the same step three days later, with its servings and repeats', async () => {
     const cook = { step: 3, rounds: { 3: 2 }, serves: 6, finished: [1, 2], timers: [] };
     const at = Date.now() - 72 * 3_600_000;

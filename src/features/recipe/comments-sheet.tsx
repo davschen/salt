@@ -99,7 +99,10 @@ export function CommentsSheet({ recipeId, point, open, onClose }: CommentsSheetP
                       {timeAgo(c.at)}
                     </Text>
                   </View>
-                  <Text>{c.text}</Text>
+                  {/* Until its own look is built. */}
+                  <Text tone={c.locked ? 'muted' : undefined}>
+                    {c.locked ? 'Answered. Subscribe to read it.' : c.text}
+                  </Text>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Reply to ${c.name}`}

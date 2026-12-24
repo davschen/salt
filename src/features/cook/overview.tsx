@@ -1,12 +1,15 @@
-import { Check, ChevronDown, ChevronRight, ChevronUp, Minus, Plus, X } from 'lucide-react-native';
+import { Check, ChevronDown, ChevronRight, ChevronUp, Minus, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
+  useAnimatedReaction,
   useAnimatedScrollHandler,
   useSharedValue,
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { useStills, type Recipe } from '@/data';
 import type { Chapter as Part } from '@/lib/chapters';
@@ -23,20 +26,20 @@ import {
   Icon,
   IconButton,
   IngredientLine,
-  NativeIconButton,
   StepPicture,
   StepRow,
   Text,
   Thumb,
 } from '@/ui';
 
+import type { DragWith } from './from-button';
 import { HeadFade } from './head-fade';
 import { TimerPill } from './timer-pill';
 
 /**
  * The whole recipe on one screen, and where you are in it: what cook mode opens on. Before you
  * start, the intro plays at the top (silent until tapped); once cooking it's down to the title,
- * so the steps come first. Tapping a step goes to it.
+ * so the steps come first. Tapping a step goes to it. Its ✕ isn't in it: that stays while the page moves.
  */
 export function Overview({
   recipe,
@@ -46,10 +49,10 @@ export function Overview({
   plan: whole,
   now,
   serves,
+  drag,
   onServes,
   onSchedule,
   onStep,
-  onClose,
   onStartOver,
   onStop,
 }: {
@@ -62,11 +65,12 @@ export function Overview({
   plan: Schedule | null;
   now: number;
   serves: number;
+  /** Dragging the page down, back into its button. */
+  drag: DragWith;
   onServes: (serves: number) => void;
   /** Opens the schedule, to pick when it's ready. */
   onSchedule: () => void;
   onStep: (step: number) => void;
-  onClose: () => void;
   onStartOver: () => void;
   onStop: () => void;
 }) {
@@ -80,6 +84,12 @@ export function Overview({
       scroll.set(e.contentOffset.y);
     },
   });
+  useAnimatedReaction(
+    () => scroll.get() <= 0.5,
+    (now, before) => {
+      if (before !== null && now !== before) scheduleOnRN(drag.onTop, now);
+    },
+  );
   const { data: stills } = useStills(recipe.id);
   const started = current >= 0;
   // The intro's too: often that's where the whole list is.
@@ -96,152 +106,153 @@ export function Overview({
 
   return (
     <View className="flex-1 bg-background">
-      <Animated.ScrollView
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        contentContainerStyle={{ paddingBottom: 24 }}
-        showsVerticalScrollIndicator={false}
-        contentInsetAdjustmentBehavior="never">
-        {started ? (
-          <View style={{ height: insets.top + 64 }} />
-        ) : (
-          <View onLayout={(e) => setHero(e.nativeEvent.layout.height)}>
-            <Hero recipe={recipe} introEnd={steps[0].start} scroll={scroll} />
+      <GestureDetector gesture={drag.scrolls}>
+        <Animated.ScrollView
+          scrollEnabled={!drag.still}
+          bounces={drag.bounces}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          contentContainerStyle={{ paddingBottom: 24 }}
+          showsVerticalScrollIndicator={false}
+          contentInsetAdjustmentBehavior="never">
+          {started ? (
+            <View style={{ height: insets.top + 64 }} />
+          ) : (
+            <View onLayout={(e) => setHero(e.nativeEvent.layout.height)}>
+              <Hero recipe={recipe} introEnd={steps[0].start} scroll={scroll} />
+            </View>
+          )}
+          {/* Under the video as much air as in the new recipe's Overview. */}
+          <View className={`gap-1 px-5 pb-3 ${started ? 'pt-4' : 'pt-6'}`}>
+            <Text variant="title">{recipe.title}</Text>
+            <Text tone="muted">
+              {steps.length === 1 ? '1 step' : `${steps.length} steps`}
+              {total ? ` · ${total}` : ''}
+            </Text>
           </View>
-        )}
-        {/* Under the video as much air as in the new recipe's Overview. */}
-        <View className={`gap-1 px-5 pb-3 ${started ? 'pt-4' : 'pt-6'}`}>
-          <Text variant="title">{recipe.title}</Text>
-          <Text tone="muted">
-            {steps.length === 1 ? '1 step' : `${steps.length} steps`}
-            {total ? ` · ${total}` : ''}
-          </Text>
-        </View>
 
-        <View className="flex-row items-center gap-3 px-5 py-3">
-          <Text className="flex-1">Serves</Text>
-          <IconButton
-            icon={Minus}
-            label="Fewer servings"
-            variant="secondary"
-            iconSize={16}
-            disabled={serves <= 1}
-            onPress={() => onServes(Math.max(1, serves - 1))}
-          />
-          <Text variant="body-strong" className="w-6 text-center">
-            {serves}
-          </Text>
-          <IconButton
-            icon={Plus}
-            label="More servings"
-            variant="secondary"
-            iconSize={16}
-            onPress={() => onServes(serves + 1)}
-          />
-        </View>
+          <View className="flex-row items-center gap-3 px-5 py-3">
+            <Text className="flex-1">Serves</Text>
+            <IconButton
+              icon={Minus}
+              label="Fewer servings"
+              variant="secondary"
+              iconSize={16}
+              disabled={serves <= 1}
+              onPress={() => onServes(Math.max(1, serves - 1))}
+            />
+            <Text variant="body-strong" className="w-6 text-center">
+              {serves}
+            </Text>
+            <IconButton
+              icon={Plus}
+              label="More servings"
+              variant="secondary"
+              iconSize={16}
+              onPress={() => onServes(serves + 1)}
+            />
+          </View>
 
-        {plan ? (
-          <>
-            <Divider />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityHint="Opens the schedule"
-              onPress={onSchedule}
-              className="min-h-14 flex-row items-center gap-3 px-5 py-3">
-              <View className="flex-1">
-                <Text>{`Ready ${when(plan.ready, now)}`}</Text>
-                {late || !wanted ? (
-                  <Text variant="caption" tone="muted">
-                    {late ? `Instead of ${dayAndTime(wanted, now)}` : 'If you start now'}
-                  </Text>
-                ) : null}
-              </View>
-              <Icon icon={ChevronRight} size={20} tone="muted" />
-            </Pressable>
-          </>
-        ) : null}
+          {plan ? (
+            <>
+              <Divider />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityHint="Opens the schedule"
+                onPress={onSchedule}
+                className="min-h-14 flex-row items-center gap-3 px-5 py-3">
+                <View className="flex-1">
+                  <Text>{`Ready ${when(plan.ready, now)}`}</Text>
+                  {late || !wanted ? (
+                    <Text variant="caption" tone="muted">
+                      {late ? `Instead of ${dayAndTime(wanted, now)}` : 'If you start now'}
+                    </Text>
+                  ) : null}
+                </View>
+                <Icon icon={ChevronRight} size={20} tone="muted" />
+              </Pressable>
+            </>
+          ) : null}
 
-        {ingredients.length ? (
-          <>
-            <Divider />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: listing }}
-              accessibilityLabel={
-                ingredients.length === 1 ? '1 ingredient' : `${ingredients.length} ingredients`
-              }
-              onPress={() => {
-                haptic('select');
-                setListing(!listing);
-              }}
-              className="min-h-14 flex-row items-center px-5">
-              <Text className="flex-1">
-                {ingredients.length === 1 ? '1 ingredient' : `${ingredients.length} ingredients`}
-              </Text>
-              <Icon icon={listing ? ChevronUp : ChevronDown} size={20} tone="muted" />
-            </Pressable>
-            {listing
-              ? ingredients.map((ing, i) => (
-                  <View key={i} className="px-5">
-                    <Divider strength="subtle" />
-                    <IngredientLine name={ing.name} amount={amount(ing, factor)} />
-                  </View>
-                ))
-              : null}
-          </>
-        ) : null}
-
-        <Divider />
-        {steps.map((step, i) => {
-          const done = cooking?.finished.includes(step.index) ?? false;
-          const text = recipe.chapters[step.index]?.text;
-          const timer = timers.find((t) => t.step === step.index);
-          return (
-            <Pressable
-              key={step.key}
-              accessibilityRole="button"
-              accessibilityLabel={`${step.name}${done ? ', done' : ''}. ${text}`}
-              accessibilityState={{ selected: i === current }}
-              onPress={() => onStep(i)}
-              className={`flex-row items-center gap-3 px-5 py-2.5 ${i === current ? 'bg-secondary' : ''}`}>
-              <StepRow
-                picture={
-                  <StepPicture>
-                    <Thumb
-                      poster={stills?.[step.index]}
-                      // The same address but for its token: each step's own place in the video.
-                      cacheKey={`still-${recipe.id}-${step.start}`}
-                    />
-                  </StepPicture>
+          {ingredients.length ? (
+            <>
+              <Divider />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: listing }}
+                accessibilityLabel={
+                  ingredients.length === 1 ? '1 ingredient' : `${ingredients.length} ingredients`
                 }
-                name={step.name}
-                nameTone={i === current ? 'text' : 'muted'}
-                end={
-                  <>
-                    {timer ? <TimerPill timer={timer} now={now} /> : null}
-                    {done ? <Icon icon={Check} size={20} /> : null}
-                  </>
-                }>
-                <Text numberOfLines={2} tone={done && i !== current ? 'muted' : 'text'}>
-                  {text}
+                onPress={() => {
+                  haptic('select');
+                  setListing(!listing);
+                }}
+                className="min-h-14 flex-row items-center px-5">
+                <Text className="flex-1">
+                  {ingredients.length === 1 ? '1 ingredient' : `${ingredients.length} ingredients`}
                 </Text>
-              </StepRow>
-            </Pressable>
-          );
-        })}
+                <Icon icon={listing ? ChevronUp : ChevronDown} size={20} tone="muted" />
+              </Pressable>
+              {listing
+                ? ingredients.map((ing, i) => (
+                    <View key={i} className="px-5">
+                      <Divider strength="subtle" />
+                      <IngredientLine name={ing.name} amount={amount(ing, factor)} />
+                    </View>
+                  ))
+                : null}
+            </>
+          ) : null}
 
-        {started ? (
-          <View className="gap-2.5 px-5 pt-6">
-            <Button label="Start over" size="lg" variant="secondary" onPress={onStartOver} />
-            <Button label="Stop cooking" size="lg" variant="danger" onPress={onStop} />
-          </View>
-        ) : null}
-      </Animated.ScrollView>
+          <Divider />
+          {steps.map((step, i) => {
+            const done = cooking?.finished.includes(step.index) ?? false;
+            const text = recipe.chapters[step.index]?.text;
+            const timer = timers.find((t) => t.step === step.index);
+            return (
+              <Pressable
+                key={step.key}
+                accessibilityRole="button"
+                accessibilityLabel={`${step.name}${done ? ', done' : ''}. ${text}`}
+                accessibilityState={{ selected: i === current }}
+                onPress={() => onStep(i)}
+                className={`flex-row items-center gap-3 px-5 py-2.5 ${i === current ? 'bg-secondary' : ''}`}>
+                <StepRow
+                  picture={
+                    <StepPicture>
+                      <Thumb
+                        poster={stills?.[step.index]}
+                        // The same address but for its token: each step's own place in the video.
+                        cacheKey={`still-${recipe.id}-${step.start}`}
+                      />
+                    </StepPicture>
+                  }
+                  name={step.name}
+                  nameTone={i === current ? 'text' : 'muted'}
+                  end={
+                    <>
+                      {timer ? <TimerPill timer={timer} now={now} /> : null}
+                      {done ? <Icon icon={Check} size={20} /> : null}
+                    </>
+                  }>
+                  <Text numberOfLines={2} tone={done && i !== current ? 'muted' : 'text'}>
+                    {text}
+                  </Text>
+                </StepRow>
+              </Pressable>
+            );
+          })}
+
+          {started ? (
+            <View className="gap-2.5 px-5 pt-6">
+              <Button label="Start over" size="lg" variant="secondary" onPress={onStartOver} />
+              <Button label="Stop cooking" size="lg" variant="danger" onPress={onStop} />
+            </View>
+          ) : null}
+        </Animated.ScrollView>
+      </GestureDetector>
 
       <HeadFade scroll={scroll} after={started ? 0 : hero} />
-      <View className="absolute left-5" style={{ top: insets.top + 8 }}>
-        <NativeIconButton symbol="xmark" icon={X} label="Close" dark onPress={onClose} />
-      </View>
       <View
         className="border-t border-background-subtle px-5 pt-3"
         style={{ paddingBottom: insets.bottom + 12 }}>

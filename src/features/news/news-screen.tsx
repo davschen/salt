@@ -113,7 +113,21 @@ function wordsOf(n: News): { bold?: boolean; text: string }[] {
     case 'recipe':
       return [name, { text: ' posted ' }, { bold: true, text: n.recipe?.title ?? 'a recipe' }];
     case 'reply':
-      return [name, { text: ` replied to you: “${n.text ?? ''}”` }];
+      return n.text === undefined
+        ? [name, { text: ' answered you. Subscribe to read it' }]
+        : [name, { text: ` replied to you: “${n.text}”` }];
+    case 'comment': {
+      const [verb, about] = [
+        n.text?.includes('?') ? 'asked' : 'wrote',
+        n.step ? `step ${n.step} of ` : '',
+      ];
+      return [
+        name,
+        { text: ` ${verb} about ${about}` },
+        { bold: true, text: n.recipe?.title ?? 'your recipe' },
+        { text: `: “${n.text ?? ''}”` },
+      ];
+    }
     case 'subscriber':
       return n.others
         ? [

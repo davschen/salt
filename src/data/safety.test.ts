@@ -96,3 +96,15 @@ describe('news, in the sample', () => {
     expect(SAMPLE_COMMENTS[recipeId].slice(-2).map((c) => c.replyTo)).toEqual([first.id, first.id]);
   });
 });
+
+it('keeps a creator’s answer on a paid recipe for who subscribes', async () => {
+  useMe.setState({ subscriptions: [] });
+  expect(await now(sample.getComments('r-cake'))).toMatchObject([
+    { step: 1, text: expect.stringContaining('?') },
+    { step: 1, text: '', locked: true },
+  ]);
+  useMe.setState({ subscriptions: ['c-ana'] });
+  expect((await now(sample.getComments('r-cake')))[1]).toMatchObject({
+    text: expect.stringMatching(/hand/),
+  });
+});

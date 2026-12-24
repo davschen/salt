@@ -159,7 +159,7 @@ test('cook: a schedule over days', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Set schedule' }).click();
   await page.waitForTimeout(700);
   await check(page, info, 'schedule-days', errors, { background: false });
-  await page.getByLabel('Edit start time').fill('20:00');
+  await page.locator('input[aria-label="Edit start time"]').fill('20:00');
   await expect(page.getByText('Start at 8:00 PM')).toBeVisible();
 });
 

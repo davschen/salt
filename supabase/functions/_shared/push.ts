@@ -3,12 +3,15 @@
 /** News waiting to be sent, as `claim_news` gives it. */
 export type Waiting = {
   person: string;
-  kind: 'recipe' | 'reply' | 'subscriber' | 'payout' | 'payoutNeeds';
+  kind: 'recipe' | 'reply' | 'comment' | 'subscriber' | 'payout' | 'payoutNeeds';
   name: string | null;
   title: string | null;
   recipeId: string | null;
   commentId: string | null;
+  /** Null for a creator's answer that's for subscribers. */
   text: string | null;
+  /** The number of the step a comment is on. */
+  step: number | null;
   /** In dollars. */
   amount: number | null;
   tokens: string[] | null;
@@ -28,6 +31,8 @@ const listed = (names: string[]) => {
   const all = more ? [...some, `${more} more`] : some;
   return all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0];
 };
+/** "Ana asked about step 3", or wrote. */
+const asks = (text: string | null | undefined) => Boolean(text?.includes('?'));
 const dollars = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 
 function words(n: Waiting, names: string[]): [title: string, body: string] {
@@ -35,7 +40,13 @@ function words(n: Waiting, names: string[]): [title: string, body: string] {
     case 'recipe':
       return [n.name ?? 'salt', `New recipe: ${n.title}`];
     case 'reply':
-      return [`${n.name} replied to you`, short(n.text ?? '')];
+      return n.text === null
+        ? [`${n.name} answered you`, `Subscribe to read it: ${n.title}`]
+        : [`${n.name} replied to you`, short(n.text)];
+    case 'comment': {
+      const about = n.step ? `step ${n.step}` : 'your recipe';
+      return [`${n.name} ${asks(n.text) ? 'asked' : 'wrote'} about ${about}`, short(n.text ?? '')];
+    }
     case 'subscriber':
       return names.length > 1
         ? [`${names.length} new subscribers`, listed(names)]

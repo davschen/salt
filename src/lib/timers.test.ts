@@ -115,7 +115,7 @@ describe('the focaccia, steps in order', () => {
     for (const n of [1, 2, 3, 4]) {
       start(n - 1, MIN);
       expect(doneLine(timer(), chapters, 0)).toBe(
-        n < 4 ? `Time for fold ${n + 1}` : 'Dough’s done',
+        n < 4 ? `Time for the ${['', 'second', 'third', 'fourth'][n]} fold` : 'Time to pan',
       );
       finishRound('r', 2, 4);
       expect(cook()).toMatchObject({ rounds: { 2: n }, timers: [], finished: n < 4 ? [] : [2] });

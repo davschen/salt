@@ -13,7 +13,9 @@ export function PickOver({ mode, label, at, first, last, onPick, children }: Pic
   const day = dayOf(new Date(at));
   return (
     <View>
-      <View pointerEvents="none">{children}</View>
+      <View aria-hidden pointerEvents="none">
+        {children}
+      </View>
       <input
         type={mode}
         aria-label={label}

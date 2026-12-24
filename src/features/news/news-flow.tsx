@@ -12,6 +12,7 @@ import { openNews } from './open-news';
 const KINDS: string[] = [
   'recipe',
   'reply',
+  'comment',
   'subscriber',
   'payout',
   'payoutNeeds',

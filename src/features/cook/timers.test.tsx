@@ -71,7 +71,9 @@ it('plays the focaccia from start to finish', async () => {
     expect(cook().timers[0].endsAt).toBe(before + cook().timers[0].total);
     await wait(length === '1 h' ? 60 : 45);
     if (i < 3) {
-      expect(screen.getByText(`Time for fold ${i + 2}`)).toBeTruthy();
+      expect(
+        screen.getByText(`Time for the ${['second', 'third', 'fourth'][i]} fold`),
+      ).toBeTruthy();
       await press(`Fold ${i + 2} of 4`);
     }
   }
@@ -187,7 +189,7 @@ describe('several timers', () => {
     await start([timer(1, 'Dough', 5 * MIN)]);
     expect(createAudioPlayer).not.toHaveBeenCalled();
     await wait(5);
-    expect(screen.getByText('Dough’s done')).toBeTruthy();
+    expect(screen.getByText('Time to fold')).toBeTruthy();
     expect(createAudioPlayer).toHaveBeenCalledTimes(1);
     const player = jest.mocked(createAudioPlayer).mock.results[0].value as { remove: jest.Mock };
     expect(player.remove).not.toHaveBeenCalled();
@@ -202,6 +204,6 @@ describe('several timers', () => {
     const player = jest.mocked(createAudioPlayer).mock.results[0].value as { remove: jest.Mock };
     await wait(2.1);
     expect(player.remove).toHaveBeenCalled();
-    expect(screen.getByText('Dough’s done')).toBeTruthy();
+    expect(screen.getByText('Time to fold')).toBeTruthy();
   });
 });
