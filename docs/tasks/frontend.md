@@ -14,7 +14,13 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- **The page after cooking: a camera with a plus, a solid border, and a plain Skip** (owner, 2026-12-24: "is there a camera plus icon we could use here? Also I don't like the dotted border, go with solid. And do we have a tertiary button style? I want Skip in
+  tertiary, no bg or border"). Picture: `prototypes/cook-schedule/finish.html` (now, then new). In `cook/finish.tsx`:
+  - Lucide has no such icon, so it's a glyph of ours drawn its way, like `CalendarGlyph`: Lucide's camera with its top right corner open for the plus. Paths, on the 24 grid: `M13 4h-2.996a2 2 0 0 0-1.76 1.048l-.488.904A2 2 0 0 1 5.997 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6`,
+    `M19 2v6M16 5h6`, and a circle at 12, 13 of 3. In the place for your photo (24), in the small one (16), and on "Add your photo".
+  - Both places: `border-background-strong`, solid. No dashed or dotted borders anywhere in salt.
+  - `Button variant="tertiary"`, new: no fill and no border, the label in `text`; pressed, the label goes to `text-muted`; disabled, `text-subtle` and still no fill. It feels like a secondary one. Under a main button it's `md` (48) and 4 below, since it has no edge of its own.
+    For the way past a question: Skip here, Skip in a new recipe (`create/ask-recipe.tsx`), "Not now" after following (`creator/follow-flow.tsx`).
 
 ## Next: what's left of the creator tools
 

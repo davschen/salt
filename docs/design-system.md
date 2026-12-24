@@ -219,6 +219,9 @@ Heights are fixed tokens so controls line up across screens.
 | button-lg | 56 | 24 | body size, button weight | pill |
 | input | 48 | 14 | body | radius md |
 
+**Tertiary** (owner, 2026-12-24): a button without a fill or a border, for the way past a question (Skip, Not now). Under a main
+button it's `md`, 4 below. Never the only way on, and never two of them together. Borders are always solid: no dashed or dotted ones.
+
 ### 7. Optical padding with icons
 An icon's drawn shape sits inside an invisible box with built-in empty space, so the side of
 a component with an icon looks more padded than the side with text. Rule: **the visible gap
@@ -243,7 +246,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 ### 8. Disabled states (one rule, everywhere, forever)
 - **Look:** a disabled control keeps its shape and size, so nothing shifts when it turns on. It
   takes the `secondary` fill with `secondary-subtle` border, and its label and icon turn
-  `text-subtle`. This is the same for every variant (primary, secondary, icon button); a ghost
+  `text-subtle`. This is the same for every variant (primary, secondary, icon button); a tertiary
   button keeps no fill and only its text turns `text-subtle`. Never lower opacity: it looks
   different on every background and lets video show through.
 - **Behavior:** a disabled control is never silent. Tapping it shows one short line next to it

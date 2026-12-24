@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Salt prototype: finish, with a plain Skip</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=swap"><style>
+:root{--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sf:#241F1B;--sc:#332C26;--sc-s:#3C352E;--ac:#E9DFD1;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B}
+*{box-sizing:border-box}body{margin:0;background:#0c0a09;color:var(--tx);font:400 16px/22px Inter;letter-spacing:-.48px}
+#o{display:flex;gap:20px;width:max-content}.w{width:402px}.cap{height:52px;display:flex;align-items:center;padding-left:20px;font-weight:500;font-size:18px}
+.p{position:relative;width:402px;height:874px;background:var(--bg);overflow:hidden;padding:62px 20px 0}
+.r{width:46px;height:46px;margin-top:8px;border-radius:99px;background:#2b2723;border:1px solid #3f3a35;display:grid;place-items:center}
+h1{font:400 44px/42px 'Instrument Serif';letter-spacing:-1.3px;text-transform:uppercase;margin:24px 0}
+.row{display:flex;gap:8px}.c{width:177px}.im{height:262px;border-radius:20px;border:1px solid var(--bg-s);background:radial-gradient(120% 90% at 60% 60%,#d9b98a 0,#a87a48 38%,#5a3b24 70%,#2c1d14 100%)}.sl{background:var(--sf);border:1px solid var(--bg-x);display:grid;place-items:center;color:var(--mu)}.c b{font-weight:500;display:block;padding-top:10px}.c small{font-size:13px;line-height:17px;color:var(--sb);letter-spacing:-.13px}
+.sm{display:flex;gap:8px;padding:14px 3px}.sm div{width:48px;height:48px;border-radius:8px}.foot{position:absolute;left:20px;right:20px;bottom:46px}.b{height:56px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:500;background:var(--ac);color:var(--on-ac)}.q{margin-top:10px;background:var(--sc);color:var(--tx);border:1px solid var(--sc-s)}.t{margin-top:4px;height:48px;background:none;color:var(--tx)}
+</style></head><body><div id="o"></div><script>
+const ic=(d,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${s>18?1.75:2}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const cam='<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>';
+const plus='<path d="M13 4h-2.996a2 2 0 0 0-1.76 1.048l-.488.904A2 2 0 0 1 5.997 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6M19 2v6M16 5h6"/><circle cx="12" cy="13" r="3"/>';
+const back='<path d="M15 18l-6-6 6-6"/>';
+const page=(cap,i,dash,skip)=>`<div class="w"><div class="cap">${cap}</div><div class="p"><div class="r">${ic(back,22)}</div><h1>How did yours<br>turn out?</h1><div class="row"><div class="c"><div class="im"></div><b>The original</b><small>Salt kitchen</small></div><div class="c"><div class="im sl" style="${dash?'border-style:dashed':''}">${ic(i,dash?20:24)}</div><b>Yours</b><small>Add a photo</small></div></div><div class="foot"><div class="b">${ic(i,20)}Add your photo</div>${skip}</div></div></div>`;
+o.innerHTML=page('Now',cam,1,'<div class="b q">Skip</div>')+page('Camera plus, solid, plain Skip',plus,0,'<div class="b t">Skip</div>');
+</script></body></html>

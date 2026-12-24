@@ -268,7 +268,8 @@ payments, remind the owner they can do it themselves and never ask for the value
 - Tokens only: no raw colours, sizes, fonts, radii or shadows in components.
 - Type: Instrument Serif caps for display and title (wordmark is lowercase); Inter for the rest.
   Variants: display, title, heading, subheading, stat, body, label, caption, badge.
-- Buttons are pills. Variants: primary, secondary, danger (secondary pill with a danger label).
+- Buttons are pills. Variants: primary, secondary, tertiary (no fill or border: the way past a question, like Skip), danger
+  (secondary pill with a danger label). No dashed or dotted borders.
 - Every fill has a `subtle` and a `strong` border token; CTAs carry their fill's subtle border.
 - Dividers run full width, but not between options in one group, nor between the rows of a sheet (`subtle`, 20 in from both sides).
 - Disabled: same shape, `secondary` fill, `text-subtle` label, never lowered opacity; tapping says
