@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Salt prototype: forward through steps you've done</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"><style>
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Salt prototype: arrows at the top, the overview at the bottom</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"><style>
 :root{--bg:#1A1613;--sc:#332C26;--sc-s:#3C352E;--ac:#E9DFD1;--tx:#F4ECE0;--mu:#CFC6BB;--on-ac:#2A211B}
 *{box-sizing:border-box}body{margin:0;background:#0c0a09;color:var(--tx);font:400 16px/22px Inter;letter-spacing:-.48px;font-variant-numeric:tabular-nums}
 #o{display:flex;gap:20px;width:max-content}.w{width:402px}.cap{height:52px;display:flex;align-items:center;padding-left:20px;font-weight:500;font-size:18px}
@@ -12,11 +12,13 @@
 .g{position:absolute;bottom:22px;height:30px;border-radius:99px;background:rgba(31,26,23,.66);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;letter-spacing:-.26px}
 h2{margin:4px 0 0;font:400 22px/30px Inter;letter-spacing:-.66px}
 .foot{position:absolute;bottom:46px;left:20px;right:20px;display:flex;gap:8px}.b{height:56px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--ac);color:var(--on-ac);flex:1}.q{flex:none;width:56px;background:var(--sc);color:var(--tx);border:1px solid var(--sc-s)}
-</style></head><body><div id="o"></div><script>
+.pair{height:46px;border-radius:99px;background:#2b2723;border:1px solid #3f3a35;display:flex;align-items:center;padding:0 5px}.pair span{width:40px;display:grid;place-items:center}.pair .off{opacity:.32}.ov{flex:none;width:auto;padding:0 22px;background:var(--sc);color:var(--tx);border:1px solid var(--sc-s)}</style></head><body><div id="o"></div><script>
 const ic=(d,s=22,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 const L=ic('M15 18l-6-6 6-6'),R=ic('M9 18l6-6-6-6'),X=ic('M18 6 6 18M6 6l12 12'),BIG=ic('M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',16),SND=ic('M11 4.7 6.4 8.3H3v7.4h3.4L11 19.3zM16 9a5 5 0 0 1 0 6M19.4 18.4a9 9 0 0 0 0-12.8',16);
-const phone=(cap,name,n,text,foot)=>`<div class="w"><div class="cap">${cap}</div><div class="p"><div class="top"><div class="r">${X}</div><div class="mid l mu">${name}</div><div class="pill">Overview</div></div><div class="v"><span class="g" style="left:12px;padding:0 10px">0:04 / 0:09</span><span class="g" style="right:12px;width:30px">${BIG}</span><span class="g" style="right:50px;width:30px">${SND}</span><div class="bar">${Array.from({length:9},(_,i)=>`<i class="${i+1<n?'d':i+1===n?'n':''}"></i>`).join('')}</div></div><div style="padding-top:18px"><span class="l mu">Step ${n} of 9</span><h2>${text}</h2></div><div class="foot">${foot}</div></div></div>`;
-o.innerHTML=phone('Where you are','Stretch and fold',5,'Stretch one side of the dough up and fold it over.',`<div class="b q">${L}</div><div class="b">Next step</div>`)
-+phone('You went back to look','Mix and knead',2,'Pour in the water and mix until no dry flour is left.',`<div class="b q">${L}</div><div class="b q">${R}</div><div class="b">Back to step 5</div>`)
-+phone('Forward, one at a time','Mix and knead',3,'Knead until the dough is smooth.',`<div class="b q">${L}</div><div class="b q">${R}</div><div class="b">Back to step 5</div>`);
+const pair=(f)=>`<div class="pair"><span>${L}</span><span class="${f?'':'off'}">${R}</span></div>`;
+const phone=(cap,name,n,text,right,foot,me=n)=>`<div class="w"><div class="cap">${cap}</div><div class="p"><div class="top"><div class="r">${X}</div><div class="mid l mu">${name}</div>${right}</div><div class="v"><span class="g" style="left:12px;padding:0 10px">0:04 / 0:09</span><span class="g" style="right:12px;width:30px">${BIG}</span><span class="g" style="right:50px;width:30px">${SND}</span><div class="bar">${Array.from({length:9},(_,i)=>`<i class="${i+1<n?'d':i+1===n?'n':''}"></i>`).join('')}</div></div><div style="padding-top:18px"><span class="l mu">Step ${n} of 9</span><h2>${text}</h2></div><div class="foot">${foot}</div></div></div>`;
+const S5='Stretch one side of the dough up and fold it over.',S2='Pour in the water and mix until no dry flour is left.';
+o.innerHTML=phone('Now','Stretch and fold',5,S5,'<div class="pill">Overview</div>','<div class="b ov" style="padding:0 24px">Back</div><div class="b">Next step</div>')
++phone('Your idea','Stretch and fold',5,S5,pair(1),'<div class="b ov">Overview</div><div class="b">Next step</div>')
++phone('Looking back at step 2','Mix and knead',2,S2,pair(1),'<div class="b ov">Overview</div><div class="b">Back to step 5</div>');
 </script></body></html>
