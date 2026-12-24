@@ -862,12 +862,10 @@ function WaitPanel({
         <Text variant="label" numberOfLines={1} style={{ color: ink }}>
           {long ? `${title} until` : title}
         </Text>
-        {/* Smaller when it's a long day: "Wednesday". */}
+        {/* A day is a word, too wide at the size of a time: "Wednesday". */}
         <Text
-          variant="display"
+          variant={long && !/\d/.test(timeLeft(timer, now)) ? 'title' : 'display'}
           numberOfLines={1}
-          adjustsFontSizeToFit
-          className="px-6"
           style={[TIME, { color: ink }]}>
           {timeLeft(timer, now)}
         </Text>
