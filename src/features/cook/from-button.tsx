@@ -53,6 +53,8 @@ export type DragWith = {
   scrolls: ReturnType<typeof Gesture.Native>;
   /** Whether it stands at its top: only then does a drag down take the page off. */
   onTop: (top: boolean) => void;
+  /** Something is open over it, with swipes of its own: the page stays. */
+  onPanel: (open: boolean) => void;
   /** The page is in your hand: the list keeps still. */
   still: boolean;
   pull: Pull;
@@ -87,6 +89,7 @@ export function GrownPage({
   const shown = useSharedValue(1);
   const [held, setHeld] = useState(false);
   const [top, setTop] = useState(true);
+  const [panel, setPanel] = useState(false);
   const [scrolls] = useState(() => Gesture.Native());
   /** Let go of on its way home: it's flying already. */
   const thrown = useSharedValue(false);
@@ -158,7 +161,11 @@ export function GrownPage({
   };
   // Android's lists don't bounce: there a drag down from the top takes it off. To the right it does anywhere.
   const drag = flightDrag(flight, {
-    ...{ enabled: can && (IOS || top || held) && !still, ways: IOS ? 'right' : 'down', width },
+    ...{
+      enabled: can && !panel && (IOS || top || held) && !still,
+      ways: IOS ? 'right' : 'down',
+      width,
+    },
     onStart: () => {
       'worklet';
       scheduleOnRN(setHeld, true);
@@ -232,7 +239,7 @@ export function GrownPage({
           <Reanimated.View pointerEvents="box-none" style={[cut, frame]}>
             <Reanimated.View pointerEvents="box-none" style={[cut, lower]}>
               <Reanimated.View pointerEvents="box-none" style={[fill, inside]}>
-                {children({ scrolls, onTop: setTop, still: held, pull })}
+                {children({ scrolls, onTop: setTop, onPanel: setPanel, still: held, pull })}
               </Reanimated.View>
               <Reanimated.View
                 pointerEvents="none"

@@ -367,6 +367,7 @@ Everything else:
 | Toast | 2026-12-22, in `src/ui` (`toast()`, `ToastHost` at the root) | Draft saved: a `surface` pill at the top of the stack, 4 seconds (not counting while held), one optional action, one at a time; drags away down or to a side |
 | ProgressBar | 2026-12-19, in `src/ui`; `strip`: 2 high, square, edge to edge over video | Uploads still running after publish: Home's uploading card, Profile tiles |
 | HeartBurst | 2026-12-19, in `src/ui` | Liking in the player rail and on feed cards: filled hearts in `like` red shoot left and fade (still with Reduce Motion) |
+| Unroll, UnrollChevron | 2026-12-24, in `src/ui` | A list that opens in place under its row (ingredients in cook mode, Anytime on the calendar, a stretch that's done): it unrolls as it fades in, 300 ms, and back in 220; with Reduce Motion it only fades |
 | Skeleton, SkeletonGrid | 2026-12-19, in `src/ui` | Loading states: Home feed cards, Saves and collection grids, creator page (breathes; still with Reduce Motion) |
 | Thumb | 2026-12-19, in `src/ui` | A recipe's poster frame from Mux (disk-cached), or the sample stand-in: Saves, collections, creator tiles |
 | Menu | 2026-12-19, in `src/ui` (second use) | Profile ⋯ (edit, share), your own recipe ⋯ on video (edit details, delete in danger) |
@@ -443,6 +444,7 @@ Ask what it does, not where it is: it's the same on a page, in a sheet and on vi
 | Other buttons in a header | iPhone's: round glass, like close |
 | ⋯ and any list of choices from a button or a long press | iPhone's: `Menu` |
 | Tab bar, search field, sheets, keyboard, photo and share pickers, on/off switch, pop-up choice in a settings row | iPhone's, through `@/ui` where there's one |
+| Picking a day or a time in place | salt's flat button and panel (`cook/panel.tsx`: it grows out of its button, 8 under it), with iPhone's own calendar or wheels in it |
 | "Are you sure?" | iPhone's alert, by the rule below |
 | The main thing to do, and the one beside it | salt's: `Button`, a pill, in iPhone's sheets too |
 | Choosing between views (Week / Month) | salt's: `Segmented` |

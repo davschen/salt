@@ -8,7 +8,7 @@ import type { CookTimer } from '@/lib/cooks';
 import type { Rest, StepIn, Stretch, Time } from '@/lib/stretches';
 import { clock, left } from '@/lib/timers';
 import { duration } from '@/lib/timing';
-import { haptic, Icon, StepRow, Text } from '@/ui';
+import { haptic, Icon, StepRow, Text, Unroll } from '@/ui';
 
 import { partLeft, Progress } from './timer-pill';
 
@@ -185,27 +185,29 @@ function Work({
       ) : (
         head
       )}
-      {cook && all && steps.length ? (
-        <View className="pt-2">
-          {steps.map((s) => (
-            <Step
-              key={s.step}
-              // With a timer it's said beside that.
-              is={stretch.timer ? { ...s, here: undefined } : s}
-              cook={cook}
-              side={RAIL}
-              gap={16}
-            />
-          ))}
-        </View>
-      ) : null}
-      {times && all ? (
-        <View className="pt-3.5 pb-1">
-          {times.map((t, i) => (
-            <Once key={i} time={t} last={i === times.length - 1} now={now} cook={cook} />
-          ))}
-        </View>
-      ) : null}
+      <Unroll open={all}>
+        {cook && steps.length ? (
+          <View className="pt-2">
+            {steps.map((s) => (
+              <Step
+                key={s.step}
+                // With a timer it's said beside that.
+                is={stretch.timer ? { ...s, here: undefined } : s}
+                cook={cook}
+                side={RAIL}
+                gap={16}
+              />
+            ))}
+          </View>
+        ) : null}
+        {times ? (
+          <View className="pt-3.5 pb-1">
+            {times.map((t, i) => (
+              <Once key={i} time={t} last={i === times.length - 1} now={now} cook={cook} />
+            ))}
+          </View>
+        ) : null}
+      </Unroll>
     </Line>
   );
 }

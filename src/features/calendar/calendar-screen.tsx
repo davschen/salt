@@ -1,13 +1,5 @@
 import { useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react-native';
-import {
-  FlatList,
-  LayoutAnimation,
-  Pressable,
-  ScrollView,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,7 +23,7 @@ import { useCalendarFlow } from '@/lib/calendar-flow';
 import { MEAL_LABEL } from '@/lib/meals';
 import { clock } from '@/lib/timers';
 import { useTabBarClearance } from '@/lib/layout';
-import { Button, Divider, haptic, Icon, Segmented, Text, useReducedMotion } from '@/ui';
+import { Button, Divider, haptic, Segmented, Text, Unroll, UnrollChevron } from '@/ui';
 
 import { onDay, prepOn, usePlanned, type Planned, type Prep } from '@/lib/planned';
 import { EntryCard, ENTRY_TEXT_HEIGHT } from './entry-card';
@@ -91,7 +83,6 @@ export function CalendarScreen() {
   const [window, setWindow] = useState<Window>('three');
   const [dragging, setDragging] = useState(false);
   const [anytimeOpen, setAnytimeOpen] = useState(false);
-  const still = useReducedMotion();
   // Where the grocery list's header sits in the page, and whether it's pinned to the top.
   const [groceryAt, setGroceryAt] = useState<number | null>(null);
   const [pinned, setPinned] = useState(false);
@@ -235,7 +226,7 @@ export function CalendarScreen() {
             <View className="px-5">
               <Divider strength="subtle" />
             </View>
-            <View className="gap-3 pt-2">
+            <View className="pt-2">
               {/* Collapsed to start: a tap shows the recipes waiting for a day. */}
               <Pressable
                 accessibilityRole="button"
@@ -243,7 +234,6 @@ export function CalendarScreen() {
                 accessibilityLabel={`Anytime, ${waiting}`}
                 onPress={() => {
                   haptic('select');
-                  if (!still) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
                   setAnytimeOpen((o) => !o);
                 }}
                 className="min-h-12 flex-row items-center gap-2 px-5">
@@ -251,24 +241,31 @@ export function CalendarScreen() {
                 <Text tone="muted" className="flex-1">
                   {waiting}
                 </Text>
-                <View style={{ transform: [{ rotate: anytimeOpen ? '180deg' : '0deg' }] }}>
-                  <Icon icon={ChevronDown} size={20} tone="muted" />
-                </View>
+                <UnrollChevron open={anytimeOpen} />
               </Pressable>
-              {!anytimeOpen ? null : anytime.length ? (
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerClassName="gap-3 px-5">
-                  {anytime.map((e) => (
-                    <EntryCard key={e.id} entry={e} width={120} onPress={() => openDrawer(e.id)} />
-                  ))}
-                </ScrollView>
-              ) : (
-                <Text tone="muted" className="px-5">
-                  Recipes you add without a day wait here. Tap one to give it a day.
-                </Text>
-              )}
+              <Unroll open={anytimeOpen}>
+                <View className="pt-3">
+                  {anytime.length ? (
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerClassName="gap-3 px-5">
+                      {anytime.map((e) => (
+                        <EntryCard
+                          key={e.id}
+                          entry={e}
+                          width={120}
+                          onPress={() => openDrawer(e.id)}
+                        />
+                      ))}
+                    </ScrollView>
+                  ) : (
+                    <Text tone="muted" className="px-5">
+                      Recipes you add without a day wait here. Tap one to give it a day.
+                    </Text>
+                  )}
+                </View>
+              </Unroll>
             </View>
           </View>
 

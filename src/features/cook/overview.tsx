@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ChevronUp, Minus, Plus } from 'lucide-react-native';
+import { Check, Minus, Plus } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Pressable, useWindowDimensions, View, type HostInstance } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -33,10 +33,13 @@ import {
   StepRow,
   Text,
   Thumb,
+  Unroll,
+  UnrollChevron,
 } from '@/ui';
 
 import type { DragWith } from './from-button';
 import { HeadFade } from './head-fade';
+import { PanelHost } from './panel';
 import { TimeButton } from './time-button';
 import { Timeline } from './timeline';
 import { TimerPill } from './timer-pill';
@@ -159,233 +162,238 @@ export function Overview({
 
   return (
     <View className="flex-1 bg-background">
-      <GestureDetector gesture={drag.scrolls}>
-        <Animated.ScrollView
-          ref={list}
-          onContentSizeChange={place}
-          scrollEnabled={!drag.still}
-          onScroll={onScroll}
-          scrollEventThrottle={16}
-          contentContainerStyle={{ paddingBottom: 24 }}
-          showsVerticalScrollIndicator={false}
-          contentInsetAdjustmentBehavior="never">
-          {started ? (
-            <View style={{ height: insets.top + 64 }} />
-          ) : (
-            <View onLayout={(e) => setHero(e.nativeEvent.layout.height)}>
-              <Hero recipe={recipe} introEnd={steps[0].start} scroll={scroll} />
+      <PanelHost onOpen={drag.onPanel}>
+        <GestureDetector gesture={drag.scrolls}>
+          <Animated.ScrollView
+            ref={list}
+            onContentSizeChange={place}
+            scrollEnabled={!drag.still}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            contentContainerStyle={{ paddingBottom: 24 }}
+            showsVerticalScrollIndicator={false}
+            contentInsetAdjustmentBehavior="never">
+            {started ? (
+              <View style={{ height: insets.top + 64 }} />
+            ) : (
+              <View onLayout={(e) => setHero(e.nativeEvent.layout.height)}>
+                <Hero recipe={recipe} introEnd={steps[0].start} scroll={scroll} />
+              </View>
+            )}
+            {/* Under the video as much air as in the new recipe's Overview. */}
+            <View className={`gap-1 px-5 pb-3 ${started ? 'pt-4' : 'pt-6'}`}>
+              <Text variant="title">{recipe.title}</Text>
+              <Text tone="muted">
+                {steps.length === 1 ? '1 step' : `${steps.length} steps`}
+                {total ? ` · ${total}` : ''}
+              </Text>
             </View>
-          )}
-          {/* Under the video as much air as in the new recipe's Overview. */}
-          <View className={`gap-1 px-5 pb-3 ${started ? 'pt-4' : 'pt-6'}`}>
-            <Text variant="title">{recipe.title}</Text>
-            <Text tone="muted">
-              {steps.length === 1 ? '1 step' : `${steps.length} steps`}
-              {total ? ` · ${total}` : ''}
-            </Text>
-          </View>
 
-          <View className="flex-row items-center gap-3 px-5 py-3">
-            <Text className="flex-1">Serves</Text>
-            <IconButton
-              icon={Minus}
-              label="Fewer servings"
-              variant="secondary"
-              iconSize={16}
-              disabled={serves <= 1}
-              onPress={() => onServes(Math.max(1, serves - 1))}
-            />
-            <Text variant="body-strong" className="w-6 text-center">
-              {serves}
-            </Text>
-            <IconButton
-              icon={Plus}
-              label="More servings"
-              variant="secondary"
-              iconSize={16}
-              onPress={() => onServes(serves + 1)}
-            />
-          </View>
+            <View className="flex-row items-center gap-3 px-5 py-3">
+              <Text className="flex-1">Serves</Text>
+              <IconButton
+                icon={Minus}
+                label="Fewer servings"
+                variant="secondary"
+                iconSize={16}
+                disabled={serves <= 1}
+                onPress={() => onServes(Math.max(1, serves - 1))}
+              />
+              <Text variant="body-strong" className="w-6 text-center">
+                {serves}
+              </Text>
+              <IconButton
+                icon={Plus}
+                label="More servings"
+                variant="secondary"
+                iconSize={16}
+                onPress={() => onServes(serves + 1)}
+              />
+            </View>
 
-          {ingredients.length ? (
-            <>
-              <Divider />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: listing }}
-                accessibilityLabel={
-                  ingredients.length === 1 ? '1 ingredient' : `${ingredients.length} ingredients`
-                }
-                onPress={() => {
-                  haptic('select');
-                  setListing(!listing);
-                }}
-                className="min-h-14 flex-row items-center px-5">
-                <Text className="flex-1">
-                  {ingredients.length === 1 ? '1 ingredient' : `${ingredients.length} ingredients`}
-                </Text>
-                <Icon icon={listing ? ChevronUp : ChevronDown} size={20} tone="muted" />
-              </Pressable>
-              {listing
-                ? ingredients.map((ing, i) => (
+            {ingredients.length ? (
+              <>
+                <Divider />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: listing }}
+                  accessibilityLabel={
+                    ingredients.length === 1 ? '1 ingredient' : `${ingredients.length} ingredients`
+                  }
+                  onPress={() => {
+                    haptic('select');
+                    setListing(!listing);
+                  }}
+                  className="min-h-14 flex-row items-center px-5">
+                  <Text className="flex-1">
+                    {ingredients.length === 1
+                      ? '1 ingredient'
+                      : `${ingredients.length} ingredients`}
+                  </Text>
+                  <UnrollChevron open={listing} />
+                </Pressable>
+                <Unroll open={listing}>
+                  {ingredients.map((ing, i) => (
                     <View key={i} className="px-5">
                       <Divider strength="subtle" />
                       <IngredientLine name={ing.name} amount={amount(ing, factor)} />
                     </View>
-                  ))
-                : null}
-            </>
-          ) : null}
+                  ))}
+                </Unroll>
+              </>
+            ) : null}
 
-          {plan ? (
-            <>
-              <Divider />
-              <View className="min-h-15 flex-row items-center gap-2 px-5 py-3">
-                <View className="flex-1">
-                  <Text>Ready</Text>
-                  {caption ? (
-                    <Text variant="caption" tone="muted">
-                      {caption}
-                    </Text>
+            {plan ? (
+              <>
+                <Divider />
+                <View className="min-h-15 flex-row items-center gap-2 px-5 py-3">
+                  <View className="flex-1">
+                    <Text>Ready</Text>
+                    {caption ? (
+                      <Text variant="caption" tone="muted">
+                        {caption}
+                      </Text>
+                    ) : null}
+                  </View>
+                  {limits.length ? (
+                    <TimeButton
+                      mode="date"
+                      label="Day"
+                      says={dayHeading(ready, now)}
+                      at={ready}
+                      first={momentOn(limits[0].day, 0)}
+                      last={momentOn(limits[limits.length - 1].day, 24 * 60 - 1)}
+                      onPick={time.pickDay}
+                    />
                   ) : null}
-                </View>
-                {limits.length ? (
                   <TimeButton
-                    mode="date"
-                    label="Day"
-                    says={dayHeading(ready, now)}
+                    mode="time"
+                    label="Ready at"
+                    says={clock(ready)}
                     at={ready}
-                    first={momentOn(limits[0].day, 0)}
-                    last={momentOn(limits[limits.length - 1].day, 24 * 60 - 1)}
-                    onPick={time.pickDay}
+                    first={times?.first ?? ready}
+                    last={times?.last ?? ready}
+                    onPick={time.pick}
                   />
-                ) : null}
-                <TimeButton
-                  mode="time"
-                  label="Ready at"
-                  says={clock(ready)}
-                  at={ready}
-                  first={times?.first ?? ready}
-                  last={times?.last ?? ready}
-                  onPick={time.pick}
+                </View>
+              </>
+            ) : null}
+
+            <Divider />
+            {rests ? (
+              <View
+                ref={body}
+                collapsable={false}
+                className="pt-5"
+                onLayout={(e) => {
+                  listTop.current = e.nativeEvent.layout.y;
+                }}>
+                <Timeline
+                  stretches={timeline}
+                  ready={plan?.ready}
+                  edit={({ part }) =>
+                    // With one time to start there's nothing to choose.
+                    part && part.choices.length > 1 ? (
+                      <TimeButton
+                        mode="time"
+                        label="Start at"
+                        edge="left"
+                        says={clock(part.at)}
+                        at={part.at}
+                        first={Math.min(...part.choices)}
+                        last={Math.max(...part.choices)}
+                        onPick={(at) =>
+                          time.begin(
+                            part.step,
+                            inside(at, Math.min(...part.choices), Math.max(...part.choices)),
+                          )
+                        }
+                      />
+                    ) : null
+                  }
+                  now={now}
+                  cook={{
+                    ...{ now, picture, hereRef },
+                    words: (at) => recipe.chapters[at].text,
+                    onStep: (at) => onStep(steps.findIndex((s) => s.index === at)),
+                  }}
                 />
               </View>
-            </>
-          ) : null}
+            ) : (
+              steps.map((step, i) => {
+                const done = cooking?.finished.includes(step.index) ?? false;
+                const text = recipe.chapters[step.index]?.text;
+                const timer = timers.find((t) => t.step === step.index);
+                return (
+                  <Pressable
+                    key={step.key}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${step.name}${done ? ', done' : ''}. ${text}`}
+                    accessibilityState={{ selected: i === current }}
+                    onPress={() => onStep(i)}
+                    className={`flex-row items-center gap-3 px-5 py-2.5 ${i === current ? 'bg-secondary' : ''}`}>
+                    <StepRow
+                      picture={<StepPicture>{picture(step.index)}</StepPicture>}
+                      name={step.name}
+                      nameTone={i === current ? 'text' : 'muted'}
+                      end={
+                        <>
+                          {timer ? <TimerPill timer={timer} now={now} /> : null}
+                          {done ? <Icon icon={Check} size={20} /> : null}
+                        </>
+                      }>
+                      <Text numberOfLines={2} tone={done && i !== current ? 'muted' : 'text'}>
+                        {text}
+                      </Text>
+                    </StepRow>
+                  </Pressable>
+                );
+              })
+            )}
 
-          <Divider />
-          {rests ? (
-            <View
-              ref={body}
-              collapsable={false}
-              className="pt-5"
-              onLayout={(e) => {
-                listTop.current = e.nativeEvent.layout.y;
-              }}>
-              <Timeline
-                stretches={timeline}
-                ready={plan?.ready}
-                edit={({ part }) =>
-                  // With one time to start there's nothing to choose.
-                  part && part.choices.length > 1 ? (
-                    <TimeButton
-                      mode="time"
-                      label="Start at"
-                      says={clock(part.at)}
-                      at={part.at}
-                      first={Math.min(...part.choices)}
-                      last={Math.max(...part.choices)}
-                      onPick={(at) =>
-                        time.begin(
-                          part.step,
-                          inside(at, Math.min(...part.choices), Math.max(...part.choices)),
-                        )
-                      }
-                    />
-                  ) : null
-                }
-                now={now}
-                cook={{
-                  ...{ now, picture, hereRef },
-                  words: (at) => recipe.chapters[at].text,
-                  onStep: (at) => onStep(steps.findIndex((s) => s.index === at)),
-                }}
+            {started ? (
+              <View className="gap-2.5 px-5 pt-6">
+                <Button label="Start over" size="lg" variant="secondary" onPress={onStartOver} />
+                <Button label="Stop cooking" size="lg" variant="danger" onPress={onStop} />
+              </View>
+            ) : null}
+          </Animated.ScrollView>
+        </GestureDetector>
+
+        <HeadFade scroll={scroll} after={started ? 0 : hero} />
+        <View
+          className="border-t border-background-subtle px-5 pt-3"
+          style={{ paddingBottom: insets.bottom + 12 }}>
+          {later ? (
+            <View className="flex-row gap-2">
+              <Button
+                size="lg"
+                variant="secondary"
+                className="flex-1"
+                label="Start now"
+                haptic="commit"
+                onPress={onStartNow}
               />
+              {/* On it already, nothing needs doing until it's time. */}
+              {time.onCalendar ? null : (
+                <Button size="lg" className="flex-1" label="Add to calendar" onPress={onAdd} />
+              )}
             </View>
           ) : (
-            steps.map((step, i) => {
-              const done = cooking?.finished.includes(step.index) ?? false;
-              const text = recipe.chapters[step.index]?.text;
-              const timer = timers.find((t) => t.step === step.index);
-              return (
-                <Pressable
-                  key={step.key}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${step.name}${done ? ', done' : ''}. ${text}`}
-                  accessibilityState={{ selected: i === current }}
-                  onPress={() => onStep(i)}
-                  className={`flex-row items-center gap-3 px-5 py-2.5 ${i === current ? 'bg-secondary' : ''}`}>
-                  <StepRow
-                    picture={<StepPicture>{picture(step.index)}</StepPicture>}
-                    name={step.name}
-                    nameTone={i === current ? 'text' : 'muted'}
-                    end={
-                      <>
-                        {timer ? <TimerPill timer={timer} now={now} /> : null}
-                        {done ? <Icon icon={Check} size={20} /> : null}
-                      </>
-                    }>
-                    <Text numberOfLines={2} tone={done && i !== current ? 'muted' : 'text'}>
-                      {text}
-                    </Text>
-                  </StepRow>
-                </Pressable>
-              );
-            })
-          )}
-
-          {started ? (
-            <View className="gap-2.5 px-5 pt-6">
-              <Button label="Start over" size="lg" variant="secondary" onPress={onStartOver} />
-              <Button label="Stop cooking" size="lg" variant="danger" onPress={onStop} />
-            </View>
-          ) : null}
-        </Animated.ScrollView>
-      </GestureDetector>
-
-      <HeadFade scroll={scroll} after={started ? 0 : hero} />
-      <View
-        className="border-t border-background-subtle px-5 pt-3"
-        style={{ paddingBottom: insets.bottom + 12 }}>
-        {later ? (
-          <View className="flex-row gap-2">
             <Button
               size="lg"
-              variant="secondary"
-              className="flex-1"
-              label="Start now"
-              haptic="commit"
-              onPress={onStartNow}
+              label={
+                onTimer
+                  ? 'Back to timer'
+                  : started
+                    ? `Back to ${stepName(steps[current])}`
+                    : `Go to ${stepName(steps[0])}`
+              }
+              onPress={() => onStep(started ? current : 0)}
             />
-            {/* On it already, nothing needs doing until it's time. */}
-            {time.onCalendar ? null : (
-              <Button size="lg" className="flex-1" label="Add to calendar" onPress={onAdd} />
-            )}
-          </View>
-        ) : (
-          <Button
-            size="lg"
-            label={
-              onTimer
-                ? 'Back to timer'
-                : started
-                  ? `Back to ${stepName(steps[current])}`
-                  : `Go to ${stepName(steps[0])}`
-            }
-            onPress={() => onStep(started ? current : 0)}
-          />
-        )}
-      </View>
+          )}
+        </View>
+      </PanelHost>
     </View>
   );
 }

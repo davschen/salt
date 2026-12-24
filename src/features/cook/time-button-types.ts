@@ -8,6 +8,8 @@ export type TimeButtonProps = {
   at: number;
   first: number;
   last: number;
+  /** Which edge of the button what opens is in line with: the right one unless it says so. */
+  edge?: 'left' | 'right';
   onPick: (at: number) => void;
 };
 

@@ -21,6 +21,7 @@ export { FLOAT_GAP, Floating, useFloatShadow } from './primitives/floating';
 export { toast, ToastHost } from './primitives/toast';
 export { Toggle } from './primitives/toggle';
 export { Skeleton, SkeletonGrid } from './primitives/skeleton';
+export { Unroll, UnrollChevron } from './primitives/unroll';
 export { useTileWidth } from './primitives/grid';
 export { HeartBurst } from './primitives/heart-burst';
 export { ProgressBar } from './primitives/progress-bar';

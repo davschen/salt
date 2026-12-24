@@ -32,8 +32,8 @@ const pick = async (name: RegExp, day: number, h: number, m = 0) => {
     new Date(at(day, h, m)),
   );
   await settle();
-  // Closed again.
-  await press(name);
+  // A tap beside it closes it.
+  await press(/^Close, /);
 };
 const button = (name: string | RegExp) => screen.queryByRole('button', { name });
 const open = async (now: number, id = ID) => {
@@ -80,7 +80,7 @@ it('for later you start now or put it on your calendar, which is the same time f
   expect(minimumDate.getTime()).toBeGreaterThan(at(23, 12));
   expect(maximumDate.getTime()).toBeLessThan(at(24, 0));
   await fireEvent(screen.getByLabelText('Ready at'), 'valueChange', {}, new Date(at(23, 19, 15)));
-  await settle();
+  await press(/^Close, /);
   expect(button('Ready at, 7:15 PM')).toBeTruthy();
   expect(cook().readyAt).toBe(at(23, 19, 15));
 
@@ -128,7 +128,7 @@ it('starts from now, also late in the evening', async () => {
   await press('Overview');
   // Seven hours, and its rests can't wait for the morning.
   expect(button('Day, Tomorrow')).toBeTruthy();
-  expect(button(/^Ready at, 2:\d\d AM$|^Ready at, 3:\d\d AM$/)).toBeTruthy();
+  expect(button(/^Ready at, [23]:(00|15|30|45) AM$/)).toBeTruthy();
   expect(screen.queryByText('Start at 7:00 AM')).toBeNull();
 });
 
@@ -161,7 +161,8 @@ it('says when running late moves the time', async () => {
     },
   });
   await open(at(22, 14, 40));
-  expect(button('Ready at, 7:25 PM')).toBeTruthy();
+  expect(button('Ready at, 7:30 PM')).toBeTruthy();
+  // The quarter after 7:25, as its wheels have it.
   expect(screen.getByText('Instead of 7:00 PM')).toBeTruthy();
 });
 

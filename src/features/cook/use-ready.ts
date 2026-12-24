@@ -10,6 +10,10 @@ import { mealAt, momentOn } from '@/lib/meals';
 const DAYS = 62;
 
 const minutesOf = (at: number) => new Date(at).getHours() * 60 + new Date(at).getMinutes();
+/** On the quarter hour, the next one: late by ten minutes is said as 3:30, as its picker can. */
+const QUARTER = 15 * 60_000;
+const nextQuarter = (at: number) =>
+  Math.ceil((Math.round(at / 60_000) * 60_000) / QUARTER) * QUARTER;
 /** The nearest there is. */
 export const inside = (at: number, first: number, last: number) =>
   Math.max(first, Math.min(last, at));
@@ -57,7 +61,7 @@ export function useReady(recipe: Recipe, cooking: Cooking | undefined, now: numb
         ? limits
         : [{ day: dayOf(new Date(plan.ready)), first: plan.ready, last: plan.ready }],
     /** For the pickers: when it will be ready, which can be later than you wanted. */
-    ready: plan?.ready ?? ready,
+    ready: nextQuarter(plan?.ready ?? ready),
     /** The time it was planned for, when you started at another. */
     instead: cooking?.instead ?? (cooks ? wanted : undefined),
     onCalendar,
