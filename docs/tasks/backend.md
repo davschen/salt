@@ -13,7 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- From frontend, no hurry: the schedule's new screen is in. `fromTo` and a stretch's `about`, `again` and `overnight` aren't used by any screen now, so they can go.
 
 ## Next: what's left of the creator tools
 
