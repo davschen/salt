@@ -1,3 +1,5 @@
+     [90m 164 |[39m }))[33m;[39m[0m
+
       at warn (node_modules/react-native/Libraries/Utilities/warnOnce.js:27:11)
       at Object.warnOnce [as DrawerLayoutAndroid] (node_modules/react-native/index.js:47:5)
       at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/mocks/gestureComponents.js:9:25)
@@ -7,8 +9,6 @@
       at Object.require (test/render.tsx:4:1)
       at Object.require (src/features/news/news.test.tsx:11:1)
 
-PASS src/data/read-recipe.test.ts
-PASS src/lib/timing.test.ts
 PASS src/features/create/read-frames.test.ts
   ● Console
 
@@ -18,12 +18,12 @@ PASS src/features/create/read-frames.test.ts
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"encodeMs":7,"ms":10,"big":0,"kilobytes":0}
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"encodeMs":4,"ms":6,"big":0,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":4,"ms":4,"big":0,"kilobytes":0}
+      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":1,"ms":3,"big":0,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
@@ -119,13 +119,11 @@ PASS src/ui/primitives/paywall.test.tsx
 PASS src/features/create/upload-status.test.tsx
 PASS src/features/recipe/recipe-layer.test.tsx
 PASS src/ui/primitives/button.test.tsx
-PASS src/lib/edits.test.ts
-PASS supabase/functions/_shared/substack.test.ts
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
     console.log
-      [salt:info] [exact] moved 2 of 5 {"ms":0}
+      [salt:info] [exact] moved 2 of 5 {"ms":1}
 
       at log (src/data/log.ts:19:11)
 
@@ -145,6 +143,8 @@ PASS src/features/create/exact-cuts.test.ts
       at log (src/data/log.ts:19:11)
           at Generator.throw (<anonymous>)
 
+PASS src/lib/edits.test.ts
+PASS supabase/functions/_shared/substack.test.ts
 PASS src/data/push.test.ts
 PASS src/features/recipe/skip-still.test.tsx
 PASS src/ui/primitives/sheet.test.tsx
@@ -161,8 +161,8 @@ PASS src/features/create/read-sound.test.ts
 PASS src/lib/pricing.test.ts
 PASS src/ui/scrub.test.ts
 PASS src/data/linked.test.ts
-PASS supabase/functions/_shared/pricing.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
+PASS supabase/functions/_shared/pricing.test.ts
 PASS src/ui/haptics.test.ts
 PASS src/lib/more.test.ts
 PASS src/data/ready.test.ts
@@ -171,13 +171,13 @@ PASS src/features/create/use-video-library.test.ts
 PASS src/data/trail.test.ts
 PASS src/data/payout-needs.test.ts
 PASS src/data/recipes.test.ts
-PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/data/longest.test.ts
+PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
 PASS src/lib/preview.test.ts
 PASS src/ui/primitives/avatar.test.ts
-PASS src/data/pending.test.ts (5.242 s)
+PASS src/data/pending.test.ts (5.268 s)
   ● Console
 
     console.log
@@ -194,7 +194,7 @@ PASS src/data/pending.test.ts (5.242 s)
 
 
 Test Suites: 80 passed, 80 total
-Tests:       766 passed, 766 total
+Tests:       767 passed, 767 total
 Snapshots:   0 total
-Time:        57.771 s
+Time:        57.481 s
 Ran all test suites.
