@@ -157,6 +157,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             initial={Math.max(0, at)}
             cooking={cooking}
             timers={timers}
+            plan={plan}
             onTimers={() => {
               hearTimers();
               setSheet(true);

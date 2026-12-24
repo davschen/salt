@@ -7,7 +7,7 @@ import {
   type Cooking,
   type CookTimer,
 } from './cooks';
-import { comesBack, duration, repeats } from './timing';
+import { comesBack, duration, needsOf, repeats } from './timing';
 
 /** Timers of a cook (`Cooking.timers`): starting, changing and reading them. */
 
@@ -88,9 +88,7 @@ export function finishRound(recipeId: string, step: number, of: number) {
 
 /** Can this step start: everything it needs is finished. Without timing, that's all before it. */
 export const canStart = (chapters: Chapter[], step: number, finished: number[], first: number) =>
-  (chapters[step].timing?.needs ?? chapters.map((_, i) => i).slice(first, step)).every(
-    (n) => n < first || finished.includes(n),
-  );
+  needsOf(chapters, first)[step].every((n) => finished.includes(n));
 
 /**
  * What else can be done while one step waits: unfinished steps that can start and aren't waiting

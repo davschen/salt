@@ -56,8 +56,13 @@ export type Timing = {
   verb: string;
   /** Seconds of work, each time. */
   handsOn: number;
-  /** The wait after each time, in seconds, and how far it can stretch. None: no wait at all. */
-  rounds: { wait: number; min?: number; max?: number }[];
+  /**
+   * The wait after each time, in seconds, and how far it can stretch. None: no wait at all. `overnight`:
+   * until the next day, however long that is; its `wait` only stands in for it.
+   */
+  rounds: { wait: number; min?: number; max?: number; overnight?: true }[];
+  /** Nobody says how long it cooks: our guess in seconds, to plan with. Never a timer. */
+  about?: number;
   /** Chapter positions that must finish first. */
   needs: number[];
 };

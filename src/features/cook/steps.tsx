@@ -17,8 +17,10 @@ import { useCSSVariable } from 'uniwind';
 
 import type { Recipe } from '@/data';
 import { timecode, type Chapter as Part } from '@/lib/chapters';
+import { dayName, nightOver, sameDay } from '@/lib/cook-plan';
 import type { Cooking, CookTimer } from '@/lib/cooks';
 import { amount } from '@/lib/ingredients';
+import type { Schedule } from '@/lib/schedule';
 import {
   addMinute,
   clock,
@@ -55,7 +57,7 @@ import {
 
 import { OnFullScreen, StepVideo, useFullScreen } from './full-screen';
 import { DoneBanner, partLeft, Progress, TimerPill, useNow, useTimerColors } from './timer-pill';
-import { FADE, THUMB, videoHeight } from './video-size';
+import { FADE, THUMB } from './video-size';
 
 /** Between the two: a soft landing, no bounce (the words below move with the card). */
 const SWAP = { mass: 1, damping: 30, stiffness: 240, overshootClamping: true };
@@ -65,7 +67,6 @@ const CLOSE_SIZE = Platform.OS === 'ios' ? 46 : 36;
 /** Round the header and the buttons (`Button size="lg"`), to the edges and the card. */
 const ABOVE = 8;
 const UNDER_HEADER = 16;
-const BUTTONS = 56;
 const BELOW = 12;
 
 /** The video's two players take turns, so a step change can crossfade between them. */
@@ -81,6 +82,7 @@ export function Steps({
   initial,
   cooking,
   timers,
+  plan,
   factor,
   onStep,
   onWork,
@@ -99,6 +101,8 @@ export function Steps({
   cooking: Cooking | undefined;
   /** Every timer of this cook, soonest first. */
   timers: CookTimer[];
+  /** A long recipe's: when a night's rest is over. */
+  plan: Schedule | null;
   /** Servings you're cooking for over the recipe's own: scales every amount. */
   factor: number;
   onStep: (step: number) => void;
@@ -113,12 +117,10 @@ export function Steps({
   onClose: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  // The video or timer card: the screen's width, less 20 either side.
-  const { width, height, fontScale } = useWindowDimensions();
+  // The video or timer card, square: the screen's width, less 20 either side.
+  const { width } = useWindowDimensions();
   const card = width - 40;
   const top = insets.top + ABOVE + CLOSE_SIZE + UNDER_HEADER;
-  const room = height - top - BUTTONS - insets.bottom - BELOW;
-  const high = videoHeight({ room, card, font: fontScale });
   const lastStep = steps.length - 1;
   const [step, setStep] = useState(initial);
   const rangeOf = (i: number): [number, number] => [steps[i].start, steps[i].end];
@@ -247,7 +249,7 @@ export function Steps({
   };
   const moreLabel =
     round + 1 < rounds.length ? `${timing?.verb} ${round + 2} of ${rounds.length}` : nextLabel;
-  const wait = rounds[round]?.wait ?? 0;
+  const { wait = 0, overnight } = rounds[round] ?? {};
   const start = () => {
     onWork();
     setEnlarged(false);
@@ -255,21 +257,19 @@ export function Steps({
     const of = { step: at, round, label: timing!.label };
     startTimer(recipe.id, {
       ...of,
-      ms: wait * 1000,
+      ms: overnight && plan ? nightOver(plan, at) - Date.now() : wait * 1000,
       notice: {
         title: doneLine(of, chapters, first),
         body: `${recipe.title}, ${steps[step].name.toLowerCase()}`,
       },
     });
   };
-  // The swap between the two: one value moves the card's height, the video and what's on top.
+  // The swap between the two: one value moves the video and what's on top.
   const swap = useSharedValue(small ? 1 : 0);
   useEffect(() => {
     const to = small ? 1 : 0;
     swap.set(still ? to : withSpring(to, SWAP));
   }, [small, still, swap]);
-  // Only the card on the page changes height. The video is over it, and only moved and scaled.
-  const frame = useAnimatedStyle(() => ({ height: high + (card - high) * swap.get() }));
   const panel = useAnimatedStyle(() => ({ opacity: swap.get() }));
   const corner = useAnimatedStyle(() => ({ opacity: Math.max(0, swap.get() * 4 - 3) }));
   const large = useFullScreen();
@@ -344,7 +344,7 @@ export function Steps({
         <Reanimated.View
           testID="cook-card"
           // Sized outright: from an aspect ratio alone, iOS made it narrower than the screen's padding.
-          style={[{ width: card, marginTop: UNDER_HEADER }, frame]}
+          style={{ width: card, height: card, marginTop: UNDER_HEADER }}
           className="self-center overflow-hidden rounded-lg bg-secondary">
           {/* Under the video, which covers it as it grows. */}
           {waiting && timer ? (
@@ -471,7 +471,7 @@ export function Steps({
           ) : (
             <Button
               size="lg"
-              label={`Start ${duration(wait)}`}
+              label={overnight ? 'Start overnight rest' : `Start ${duration(wait)}`}
               icon={Timer}
               className="flex-1"
               onPress={start}
@@ -483,7 +483,7 @@ export function Steps({
       <StepVideo
         by={large}
         swap={swap}
-        place={{ left: (width - card) / 2, top, card, high }}
+        place={{ left: (width - card) / 2, top, card }}
         shape={shape}>
         <Video player={clipA.player} />
         <Animated.View pointerEvents="none" className="absolute inset-0" style={{ opacity: fade }}>
@@ -496,7 +496,7 @@ export function Steps({
         {...under}
         pointerEvents="box-none"
         className="absolute self-center"
-        style={{ top, width: card, height: small ? card : high }}>
+        style={{ top, width: card, height: card }}>
         {/* Tap to pause or play; the small one on a timer opens it up. */}
         <Pressable
           accessibilityRole="button"
@@ -757,7 +757,11 @@ function WaitPanel({
           <Progress size={ring} stroke={8} part={partLeft(timer, now)} ink={ink} />
         </View>
         <Text variant="label" numberOfLines={1} style={{ color: ink }}>
-          {long ? 'Ready at' : title}
+          {long
+            ? sameDay(timer.endsAt, now)
+              ? 'Ready at'
+              : `Ready ${dayName(timer.endsAt)}`
+            : title}
         </Text>
         <Text variant="display" numberOfLines={1} style={[TIME, { color: ink }]}>
           {timeLeft(timer, now)}

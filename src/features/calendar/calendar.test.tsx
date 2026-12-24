@@ -297,10 +297,10 @@ describe('a 72-hour pizza', () => {
     expect(useMe.getState().calendar[0].day).toBeNull();
     expect(
       screen.getByText(
-        'It can’t be ready for dinner on Sat, Dec 26. The earliest is Sun 10:50 AM.',
+        'It can’t be ready for dinner on Sat, 12/26. The earliest is Sun, 12/27, 10:50 AM.',
       ),
     ).toBeOnTheScreen();
-    await fireEvent.press(day('Use Sun 10:50 AM'));
+    await fireEvent.press(day('Use Sun, 12/27, 10:50 AM'));
     expect(useMe.getState().calendar[0]).toMatchObject({
       ...{ day: '2026-12-27', meal: 'lunch' },
       readyAt: new Date(2026, 11, 27, 10, 50).toISOString(),

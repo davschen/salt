@@ -1,9 +1,17 @@
-import { dayOf, daysBetween, shortDate, weekday, type Chapter, type Recipe } from '@/data';
+import { dayOf, weekday, type Chapter, type Recipe } from '@/data';
 
 import type { Cooking, Reminder } from './cooks';
-import { QUIET, quietBetween, schedule, type Progress, type Schedule } from './schedule';
+import {
+  QUIET,
+  quietBetween,
+  REST,
+  schedule,
+  type Moment,
+  type Progress,
+  type Schedule,
+} from './schedule';
 import { clock } from './timers';
-import { comesBack, duration, totalTime } from './timing';
+import { comesBack, cooks, duration, totalTime } from './timing';
 
 /** A recipe's schedule for one cook, and how to say it. The sums are in `schedule.ts`. */
 
@@ -70,87 +78,91 @@ const QUARTER = 15 * 60_000;
 export const startBy = ({ moments }: Schedule) =>
   moments[0] && Math.floor(moments[0].at / QUARTER) * QUARTER;
 
-/** On the heat, or in your hands for all of it (kneading). */
-const HEAT =
-  /\b(bak|roast|simmer|boil|fry|fried|brais|steam|grill|toast|sear|cook|poach|reduc|broil|saut|stew|confit|render|blanch|caramel|sous|(pre-?)?heat|microwav|smok|brown|scald|melt|air.?fr|knead|whip|whisk|beat|stir|churn)/i;
-/** These only say where it goes: the step's words say what happens there. */
-const PLACED = /^(put|place|set|leave|transfer|slide|cover|return)\b/i;
-const COLD =
-  /\b(rest|rise|rising|proof|prov|chill|marinat|soak|dry|cool|freez|sit|fridge|refrigerat|overnight)/i;
-/** Whether something is on the heat during a step's waits. When it isn't clear, it rests. */
-const cooks = ({ timing, text }: Chapter) => {
-  const verb = timing?.verb ?? '';
-  return PLACED.test(verb) ? HEAT.test(text) && !COLD.test(text) : HEAT.test(verb);
-};
-/** To 5 minutes, and to half hours above 3 hours. */
-const about = (seconds: number) => {
-  const step = seconds > 3 * 3600 ? 1800 : 300;
-  return seconds ? Math.max(step, Math.round(seconds / step) * step) : 0;
-};
-/** Nothing to do and nothing on the heat for this long is a rest; shorter, you're still cooking. */
-const REST = 30 * 60_000;
+/** When a night's rest that begins with a step is over: at the next work in the plan, or else when it's ready. */
+export function nightOver({ moments, ready }: Schedule, step: number) {
+  const next = moments[moments.findLastIndex((m) => m.step === step) + 1];
+  return Math.floor((next?.at ?? ready) / QUARTER) * QUARTER;
+}
 
-/** Part of a plan: a stretch of cooking (`steps`: numbers as you read them), or a rest between two. */
-export type Stretch = { seconds: number; steps?: number[]; again?: string };
+const FIVE = 5 * 60_000;
+const toFive = (at: number) => Math.round(at / FIVE) * FIVE;
+
+/** Part of a plan, from when to when: a stretch of cooking, or a rest between two. */
+export type Stretch = {
+  from: number;
+  to: number;
+  /** What you cook: step numbers as you read them. None: it rests. */
+  steps?: number[];
+  /** How often something is done again: "a fold every 45 min". */
+  again?: string;
+  /** How long it cooks is partly our guess. */
+  about?: boolean;
+  /** A rest until the next day. */
+  overnight?: boolean;
+};
 
 /**
- * A plan as you'd tell it: cook, rest, cook, until it's served, with how long each takes. Something done
+ * A plan as you'd tell it: cook, rest, cook, until it's served, each to five minutes. Something done
  * again and again (folds) is one stretch from its first time to its last; `again` says how often.
  */
-export function stretchesOf(
-  recipe: Pick<Recipe, 'intro' | 'chapters'>,
-  { moments, ready }: Schedule,
-): Stretch[] {
+export function stretchesOf(recipe: Pick<Recipe, 'intro' | 'chapters'>, plan: Schedule): Stretch[] {
   const { chapters } = recipe;
+  const { moments, ready } = plan;
   const first = firstStep(recipe);
   if (!moments.length) return [];
-  type Busy = { from: number; to: number; steps: number[]; again?: string };
-  const busy: Busy[] = [];
+  const roundOf = (m: Moment) => chapters[m.step].timing?.rounds[m.round];
+  const busy: (Stretch & { steps: number[] })[] = [];
   for (const step of new Set(moments.map((m) => m.step))) {
     const chapter = chapters[step];
     const { timing } = chapter;
-    const all = moments.filter((m) => m.step === step).sort((a, b) => a.at - b.at);
-    const over = (m: (typeof all)[number]) =>
-      m.at + m.hands + (cooks(chapter) ? (timing?.rounds[m.round]?.wait ?? 0) * 1000 : 0);
-    const steps = [step - first + 1];
+    const all = moments.filter((m) => m.step === step);
+    const over = (m: Moment) => {
+      const wait = roundOf(m)?.overnight || !cooks(chapter) ? 0 : (roundOf(m)?.wait ?? 0);
+      return m.at + m.hands + (wait + (timing?.about ?? 0)) * 1000;
+    };
+    const of = { steps: [step - first + 1], about: Boolean(timing?.about) };
     if (timing && all.length > 1 && comesBack(timing)) {
       const [{ wait }] = timing.rounds;
       const verb = timing.verb.toLowerCase();
       const again = wait
         ? `${/^[aeiou]/.test(verb) ? 'an' : 'a'} ${verb} every ${duration(wait)}`
         : undefined;
-      busy.push({ from: all[0].at, to: over(all[all.length - 1]), steps, again });
+      busy.push({ from: all[0].at, to: over(all[all.length - 1]), again, ...of });
       continue;
     }
     // Only a wait, with nothing to do for it: that's the rest itself.
     const waits = timing?.rounds.some((r) => r.wait) && !timing.handsOn && !cooks(chapter);
-    if (!waits) busy.push(...all.map((m) => ({ from: m.at, to: over(m), steps })));
+    if (!waits) busy.push(...all.map((m) => ({ from: m.at, to: over(m), ...of })));
   }
-  busy.sort((a, b) => a.from - b.from);
 
-  const windows: Busy[] = [];
-  for (const b of busy) {
+  const windows: typeof busy = [];
+  for (const b of busy.sort((x, y) => x.from - y.from)) {
     const last = windows[windows.length - 1];
     if (!last || b.from - last.to >= REST) windows.push({ ...b });
     else {
       last.to = Math.max(last.to, b.to);
       last.steps = [...new Set([...last.steps, ...b.steps])].sort((x, y) => x - y);
       last.again ??= b.again;
+      last.about ||= b.about;
     }
   }
   const found: Stretch[] = [];
-  let at = Math.min(...moments.map((m) => m.at));
-  for (const { from, to, steps, again } of windows) {
-    if (from - at >= REST) found.push({ seconds: about((from - at) / 1000) });
-    found.push({ seconds: about(Math.max(1, to - from) / 1000), steps, again });
-    at = to;
+  /** Where the last stretch ended. */
+  let at = startBy(plan)!;
+  const restUntil = (to: number) => {
+    const night = (m: Moment) => roundOf(m)?.overnight && m.at < to && m.at + m.hands >= at - FIVE;
+    found.push({ from: at, to, overnight: moments.some(night) });
+  };
+  for (const [i, { from, to, ...of }] of windows.entries()) {
+    // Between two there's always a rest; before the first only when the recipe begins with one.
+    const begins = i || from - at >= REST ? toFive(from) : at;
+    if (begins > at) restUntil(begins);
+    // A short wait before serving stays in the last one.
+    const ends = i === windows.length - 1 && ready - to < REST ? ready : toFive(to);
+    at = Math.max(begins + FIVE, ends);
+    found.push({ from: begins, to: at, ...of });
   }
-  const left = ready - at;
-  const last = windows[windows.length - 1];
-  if (left >= REST || !last) found.push({ seconds: about(left / 1000) });
-  // A short one before serving stays in its window too.
-  else if (left > 0)
-    found[found.length - 1].seconds = about((Math.max(last.to, ready) - last.from) / 1000);
+  if (ready - at >= REST) restUntil(ready);
   return found;
 }
 
@@ -169,12 +181,24 @@ export function stepNames(steps: number[]) {
   return `${steps.length > 1 ? 'Steps' : 'Step'} ${words.length ? `${words.join(', ')} and ${end}` : end}`;
 }
 
-/** "7:00 PM" today, "Sat 7:00 PM" this week, "Sat, Jan 2, 7:00 PM" after that. */
-export function dayAndTime(at: number, now: number) {
-  const day = dayOf(new Date(at));
-  const away = daysBetween(dayOf(new Date(now)), day);
-  if (away === 0) return clock(at);
-  return Math.abs(away) < 7 ? `${weekday(day)} ${clock(at)}` : `${shortDate(day)}, ${clock(at)}`;
+/** "Sat, 12/26" (owner, 2026-12-24). */
+export function dayName(at: number) {
+  const date = new Date(at);
+  return `${weekday(dayOf(date))}, ${date.getMonth() + 1}/${date.getDate()}`;
+}
+export const sameDay = (a: number, b: number) => dayOf(new Date(a)) === dayOf(new Date(b));
+/** "7:00 PM" on the day it is `now`, else "Sat, 12/26, 7:00 PM". */
+export const dayAndTime = (at: number, now: number) =>
+  sameDay(at, now) ? clock(at) : `${dayName(at)}, ${clock(at)}`;
+
+/** "5:40 to 7:00 PM", "11:30 AM to 12:10 PM"; on another day than `now`, "Sat, 12/26, 5:40 to 7:00 PM". */
+export function fromTo(from: number, to: number, now: number) {
+  const [a, b] = [from, to].map(clock);
+  // AM and PM once, when both are in the same half of the day (a phone's space there can be a narrow one).
+  const half = /\s?[AP]M$/;
+  const short = a.match(half)?.[0] === b.match(half)?.[0] ? a.replace(half, '') : a;
+  const until = sameDay(from, to) ? b : dayAndTime(to, from);
+  return `${sameDay(from, now) ? '' : `${dayName(from)}, `}${sameDay(from, to) ? short : a} to ${until}`;
 }
 
 /**

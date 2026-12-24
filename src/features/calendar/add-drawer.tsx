@@ -23,7 +23,7 @@ import {
   type Meal,
 } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
-import { dayAndTime, isLong, planFor, startBy } from '@/lib/cook-plan';
+import { dayAndTime, dayName, isLong, planFor, startBy } from '@/lib/cook-plan';
 import { MEAL_LABEL, mealAt, nearestMeal, readyOf } from '@/lib/meals';
 import { clock } from '@/lib/timers';
 import { Button, haptic, Segmented, Swap, Text, Thumb, useReducedMotion } from '@/ui';
@@ -174,7 +174,7 @@ export function AddDrawer({ entryId }: { entryId: string }) {
       {offer ? (
         <View className="gap-3 px-5 pt-5">
           <Text accessibilityLiveRegion="polite">
-            {`It can’t be ready for ${MEAL_LABEL[offer.meal].toLowerCase()} on ${shortDate(offer.day)}. The earliest is ${dayAndTime(offer.ready, minute)}.`}
+            {`It can’t be ready for ${MEAL_LABEL[offer.meal].toLowerCase()} on ${dayName(mealAt(offer.day, offer.meal))}. The earliest is ${dayAndTime(offer.ready, minute)}.`}
           </Text>
           <Button
             size="sm"

@@ -6,7 +6,7 @@ import { useCSSVariable } from 'uniwind';
 import { readTiming, type Timing } from '@/data';
 import type { Chapter } from '@/lib/chapters';
 import { placed, wordsOf, type Step } from '@/lib/steps';
-import { comesBack, describeTiming, duration, parseDuration } from '@/lib/timing';
+import { comesBack, describeTiming, parseWait, waitWords, type Wait } from '@/lib/timing';
 import { Button, Divider, haptic, Icon, IconButton, Sheet, Text, toast } from '@/ui';
 
 import { useDraft } from './draft-store';
@@ -84,6 +84,8 @@ export function StepTimer({ step, name }: { step: Step; name: string }) {
   );
 }
 
+const same = (a: Wait, b: Wait) => a.wait === b.wait && a.overnight === b.overnight;
+
 /** Only what the button says, in its words and order. What isn't there keeps its value. */
 function Form({
   name,
@@ -97,15 +99,16 @@ function Form({
   const { rounds } = timing;
   const often = comesBack(timing);
   const between = rounds[0].wait;
-  const after = rounds[rounds.length - 1].wait;
+  const last = rounds[rounds.length - 1];
+  const after = last.wait;
   // The last wait has a row of its own only when it's another one.
   const own = often && after > 0 && after !== between;
   const [verb, setVerb] = useState(timing.verb);
   const [times, setTimes] = useState(rounds.length);
   // The waits with a row: each of them, or for something done again how often, and the one after it.
   const [waits, setWaits] = useState(() =>
-    (often ? [between, own ? after : 0] : rounds.map((r) => r.wait)).map((w) =>
-      w ? duration(w) : '',
+    (often ? [rounds[0], own ? last : { wait: 0 }] : rounds).map((r) =>
+      r.wait ? waitWords(r) : '',
     ),
   );
   const [why, setWhy] = useState('');
@@ -113,22 +116,21 @@ function Form({
     setWaits((all) => all.map((w, i) => (i === at ? to : w)));
 
   const save = () => {
-    const read = waits.map((w) => (w.trim() ? parseDuration(w) : 0));
-    if (read.some((w) => w === null)) {
-      setWhy('Write times like “45 min” or “1 h 30”');
+    const read = waits.map(parseWait);
+    if (read.some((r) => !r)) {
+      setWhy('Write times like “45 min”, “1 h 30” or “overnight”');
       return;
     }
-    const said = read as number[];
     // A wait you didn't change keeps how far it can stretch.
-    const kept = (i: number, wait: number) => (rounds[i]?.wait === wait ? rounds[i] : { wait });
+    const kept = (r: Wait, i: number) => (rounds[i] && same(rounds[i], r) ? rounds[i] : r);
+    const said = (read as Wait[]).map(kept);
     const [each, final] = said;
     // Without a row, a last wait like the others follows them, and none stays none.
-    const end = own ? final : after === between || times === 1 ? each : after;
+    const at = rounds.length - 1;
+    const end = own ? kept(final, at) : after === between || times === 1 ? kept(each, at) : last;
     const again = () =>
-      Array.from({ length: times }, (_, i) =>
-        i < times - 1 ? kept(i, each) : end === after ? rounds[rounds.length - 1] : { wait: end },
-      );
-    const some = said.map((w, i) => kept(i, w)).filter((r) => r.wait);
+      Array.from({ length: times }, (_, i) => (i < times - 1 ? kept(each, i) : end));
+    const some = said.filter((r) => r.wait);
     onSave({
       ...timing,
       verb: verb.trim() || timing.verb,

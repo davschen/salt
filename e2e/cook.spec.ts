@@ -150,7 +150,7 @@ test('cook: setting a schedule', async ({ page }, info) => {
   await shot('schedule-cant');
   await page.getByLabel('7:00 PM', { exact: true }).click();
   await page.getByRole('button', { name: 'Set schedule' }).click();
-  await expect(page.getByText('Ready at Wed 7:00 PM')).toBeVisible();
+  await expect(page.getByText('Ready at Wed, 12/23, 7:00 PM')).toBeVisible();
   await shot('schedule-overview');
 });
 

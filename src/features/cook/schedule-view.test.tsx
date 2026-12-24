@@ -63,11 +63,15 @@ it('asks for a schedule first when it runs into the night', async () => {
   await open(at(22, 20));
   await press('Set schedule');
   // The first dinner it can make. Only the plan's two ends have a time.
-  const start = 'Start by Wed 12:00 PM';
+  const start = 'Start by Wed, 12/23, 12:00 PM';
   expect(screen.getByText(start)).toBeTruthy();
   expect(screen.getByText('Serve at 7:00 PM')).toBeTruthy();
   expect(screen.getAllByText(/^Rest /).length).toBeGreaterThan(0);
   expect(screen.getByText(/a fold every 45 min/)).toBeTruthy();
+  // Each stretch of cooking says from when to when.
+  expect(screen.getAllByText(/^\d+:\d\d.* to \d+:\d\d/).length).toBe(
+    screen.getAllByText(/^Cook /).length,
+  );
   expectAccessiblePressables();
 
   // Not by half past nine: it offers the earliest half hour that works, in the timeline's place.
@@ -75,9 +79,11 @@ it('asks for a schedule first when it runs into the night', async () => {
   expect(screen.getByLabelText('Time').props.accessibilityValue).toEqual({
     text: '9:30 AM, can’t be ready by then',
   });
-  expect(screen.getByText('It can’t be ready by then. The earliest is Wed 2:00 PM.')).toBeTruthy();
+  expect(
+    screen.getByText('It can’t be ready by then. The earliest is Wed, 12/23, 2:00 PM.'),
+  ).toBeTruthy();
   expect(screen.queryByText(/^Start by/)).toBeNull();
-  await press('Use Wed 2:00 PM');
+  await press('Use Wed, 12/23, 2:00 PM');
   expect(screen.getByText('Serve at 2:00 PM')).toBeTruthy();
   // One control for a screen reader: a half hour or a day at a time.
   await turn('Time', 'increment');
@@ -89,7 +95,7 @@ it('asks for a schedule first when it runs into the night', async () => {
   expect(screen.getByText(start)).toBeTruthy();
 
   await press('Set schedule');
-  expect(screen.getByText('Ready at Wed 7:00 PM')).toBeTruthy();
+  expect(screen.getByText('Ready at Wed, 12/23, 7:00 PM')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Go to step 1' })).toBeTruthy();
   expect(cook().readyAt).toBe(at(23, 19));
   // Reminded once, to start.
@@ -128,6 +134,8 @@ it('opens on the time it’s planned for in your calendar', async () => {
   await press('Set schedule');
   expect(screen.getByLabelText('Time').props.accessibilityValue.text).toMatch(/^12:30 PM, can’t/);
   // Its rests are too short to start the evening before, and 5:35 AM is too early.
-  expect(screen.getByText('It can’t be ready by then. The earliest is Fri 2:00 PM.')).toBeTruthy();
-  expect(screen.getByLabelText('Day').props.accessibilityValue.text).toMatch(/^Fri 25/);
+  expect(
+    screen.getByText('It can’t be ready by then. The earliest is Fri, 12/25, 2:00 PM.'),
+  ).toBeTruthy();
+  expect(screen.getByLabelText('Day').props.accessibilityValue.text).toMatch(/^Fri, 12\/25/);
 });

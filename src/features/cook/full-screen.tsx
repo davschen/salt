@@ -93,14 +93,14 @@ export type FullScreen = ReturnType<typeof useFullScreen>;
 export function StepVideo({
   by: { flight, shown },
   swap,
-  place: { left, top, card, high },
+  place: { left, top, card },
   shape,
   children,
 }: {
   by: FullScreen;
   swap: SharedValue<number>;
-  /** The card on the page: the video's height in it is `high`. */
-  place: { left: number; top: number; card: number; high: number };
+  /** The card on the page, square. */
+  place: { left: number; top: number; card: number };
   /** The video's width over its height. */
   shape: number;
   children: ReactNode;
@@ -116,16 +116,16 @@ export function StepVideo({
   // All the way there and not in your hand, its corners are the phone's own: square.
   const frame = useAnimatedStyle(() => {
     const there = grown.get() === 1 && loose.scale.get() === 1;
-    const spot = videoSpot(swap.get(), { left, top, card, high });
+    const spot = videoSpot(swap.get(), { left, top, card });
     return frameAt(grown.get(), spot, screen, there ? 0 : corner);
   });
   const lower = useAnimatedStyle(() => {
     const there = grown.get() === 1 && loose.scale.get() === 1;
-    const spot = videoSpot(swap.get(), { left, top, card, high });
+    const spot = videoSpot(swap.get(), { left, top, card });
     return lowerAt(grown.get(), spot, screen, there ? 0 : corner);
   });
   const inside = useAnimatedStyle(() =>
-    insideAt(grown.get(), videoSpot(swap.get(), { left, top, card, high }), screen, whole),
+    insideAt(grown.get(), videoSpot(swap.get(), { left, top, card }), screen, whole),
   );
   return <FlyingVideo {...{ screen, whole, stage, frame, lower, inside }} video={children} />;
 }

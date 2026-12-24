@@ -1,28 +1,121 @@
 import type { Chapter, Timing } from '@/data';
 
+/** What a wait until the next day counts as where a number is needed. */
+export const NIGHT = 12 * 3600;
+
 /** How many times a step is done: once, or once per round (four folds). */
 export const repeats = (t: Timing) => Math.max(1, t.rounds.length);
 
+export type Wait = Timing['rounds'][number];
+type Steps = (Pick<Chapter, 'timing'> & { text?: string })[];
+
+/** On the heat, or in your hands for all of it (kneading). */
+const HEAT =
+  /\b(bak|roast|simmer|boil|fry|fried|brais|steam|grill|toast|sear|cook|poach|reduc|broil|saut|stew|confit|render|blanch|caramel|sous|(pre-?)?heat|microwav|smok|brown|scald|melt|air.?fr|crisp|knead|whip|whisk|beat|stir|churn)/i;
+/** These only say where it goes: the step's words say what happens there. */
+const PLACED = /^(put|place|set|leave|transfer|slide|cover|return)\b/i;
+const COLD =
+  /\b(rest|rise|rising|proof|prov|chill|marinat|soak|dry|cool|freez|sit|fridge|refrigerat|overnight)/i;
+/** Whether something is on the heat during a step's waits. When it isn't clear, it rests. */
+export const cooks = ({ timing, text = '' }: Steps[number]) => {
+  const verb = timing?.verb ?? '';
+  return PLACED.test(verb) ? HEAT.test(text) && !COLD.test(text) : HEAT.test(verb);
+};
+
 /**
- * The whole recipe's time in seconds, from the first step to the last wait: steps that don't
- * need each other overlap, as far as one pair of hands allows. Null when no step has timing.
+ * The earlier steps each one waits for. What the timing says can be wrong, so two things hold whatever it
+ * says: a night's rest holds up everything after it, and a rest that no step asks for holds up the next.
  */
-export function totalTime(chapters: Chapter[]): number | null {
-  const ends: number[] = [];
-  let hands = 0;
-  let any = false;
-  chapters.forEach(({ timing }, i) => {
-    if (!timing) {
-      ends[i] = 0;
-      return;
-    }
-    any = true;
-    const work = timing.handsOn * repeats(timing);
-    const start = Math.max(0, ...timing.needs.map((n) => ends[n] ?? 0));
-    hands += work;
-    ends[i] = start + work + timing.rounds.reduce((sum, r) => sum + r.wait, 0);
+export function needsOf(chapters: Steps, first = 0): number[][] {
+  const all = chapters.map(({ timing }, i) =>
+    (timing?.needs ?? chapters.map((_, n) => n)).filter((n) => n >= first && n < i),
+  );
+  chapters.forEach((chapter, i) => {
+    const rest = chapter.timing?.rounds.at(-1);
+    if (i < first || !rest?.wait) return;
+    const asked = all.some((needs) => needs.includes(i));
+    const held = rest.overnight
+      ? all.slice(i + 1)
+      : asked || cooks(chapter)
+        ? []
+        : all.slice(i + 1, i + 2);
+    for (const needs of held) if (!needs.includes(i)) needs.push(i);
   });
-  return any ? Math.max(hands, ...ends) : null;
+  return all;
+}
+
+/** One bit of work and the wait after it, in seconds, until the next bit starts. */
+export type Block = {
+  step: number;
+  round: number;
+  hands: number;
+  /** As it should be, and how short and long it can be. */
+  wait: number;
+  min: number;
+  max: number;
+  overnight?: true;
+};
+
+/**
+ * A recipe as one row of work and waits, in its video's order: nobody jumps ahead or back. Work that
+ * doesn't need the wait before it goes into that wait, at its end. `left`: which repeats of which steps
+ * are still to do (all of them).
+ */
+export function rowOf(
+  chapters: Steps,
+  first = 0,
+  left: (step: number, round: number) => boolean = () => true,
+): Block[] {
+  const needs = needsOf(chapters, first);
+  const row = chapters.flatMap(({ timing }, step) => {
+    if (step < first) return [];
+    const rounds: Wait[] = timing?.rounds.length ? timing.rounds : [{ wait: timing?.about ?? 0 }];
+    return rounds.flatMap(({ wait, min = wait, max = wait, overnight }, round) =>
+      left(step, round)
+        ? [{ step, round, hands: timing?.handsOn ?? 0, wait, min, max, overnight }]
+        : [],
+    );
+  });
+  // From each one's start to the end: as it should be, at its shortest and at its longest.
+  const [ideal, least, most] = [0, 0, 0].map(() => Array<number>(row.length + 1).fill(0));
+  for (let i = row.length - 1; i >= 0; i -= 1) {
+    const b = row[i];
+    // What the wait is for: the step's next repeat, or the first step that needs it. None: serving.
+    const found = row.findIndex(
+      (o, n) => n > i && (o.step === b.step || needs[o.step].includes(b.step)),
+    );
+    const until = found < 0 ? row.length : found;
+    // Some of it goes by while you do what's in between.
+    const min = Math.max(0, b.min - (least[i + 1] - least[until]));
+    const wait = Math.max(min, b.wait - (ideal[i + 1] - ideal[until]));
+    const max = Math.max(wait, b.max - (most[i + 1] - most[until]));
+    Object.assign(b, { min, wait, max });
+    ideal[i] = b.hands + wait + ideal[i + 1];
+    least[i] = b.hands + min + least[i + 1];
+    most[i] = b.hands + max + most[i + 1];
+  }
+  return row;
+}
+
+/**
+ * The whole recipe's time in seconds, from the first step to the last wait (a night counts as 12 hours).
+ * Null when no step has timing.
+ */
+export const totalTime = (chapters: Chapter[]): number | null =>
+  chapters.some((c) => c.timing)
+    ? rowOf(chapters).reduce((sum, b) => sum + b.hands + b.wait, 0)
+    : null;
+
+/** How long a recipe takes, in words: "45 min", "About 1 h 10 min, plus overnight". */
+export function howLong(chapters: Chapter[]): string | null {
+  const total = totalTime(chapters);
+  if (!total) return null;
+  const nights = chapters.flatMap((c) => c.timing?.rounds.filter((r) => r.overnight) ?? []);
+  const awake = total - nights.reduce((sum, r) => sum + r.wait, 0);
+  const guessed = chapters.some((c) => c.timing?.about);
+  const long = guessed ? `about ${duration(Math.round(awake / 300) * 300)}` : duration(awake);
+  const plus = nights.length > 1 ? `, plus ${nights.length} nights` : ', plus overnight';
+  return `${long}${nights.length ? plus : ''}`;
 }
 
 /** "45 min", "1 h", "1 h 5 min", "3 days", "2 days 18 h". Rounds to the minute. */
@@ -64,6 +157,16 @@ export function parseDuration(text: string): number | null {
   return seconds <= 7 * 86_400 ? Math.round(seconds) : null;
 }
 
+/** What someone typed as a wait: a time, "overnight", or nothing at all. */
+export function parseWait(text: string): Wait | null {
+  if (/^over ?night$/i.test(text.trim())) return { wait: NIGHT, overnight: true };
+  const wait = text.trim() ? parseDuration(text) : 0;
+  return wait === null ? null : { wait };
+}
+
+/** A wait in words: "30 min", "overnight". */
+export const waitWords = (r: Wait) => (r.overnight ? 'overnight' : duration(r.wait));
+
 /**
  * Whether a step is the same thing done again ("Fold every 45 min, 4 times", perhaps with another
  * wait after the last), and not waits that differ, one after the other ("Roast 15 min, then 1 h").
@@ -80,15 +183,14 @@ export function comesBack({ rounds }: Timing): boolean {
 
 /** A step's timing in words: what goes on, and for how long. "Rise 30 min". */
 export function describeTiming(timing: Timing): string {
-  const { verb } = timing;
-  const waits = timing.rounds.map((r) => r.wait);
+  const { verb, rounds } = timing;
   if (!comesBack(timing)) {
-    const each = waits.filter(Boolean).map(duration);
+    const each = rounds.filter((r) => r.wait).map(waitWords);
     return each.length ? `${verb} ${each.join(', then ')}` : verb;
   }
-  const [between] = waits;
-  const last = waits[waits.length - 1];
-  const often = `${waits.length} times`;
-  const again = between ? `${verb} every ${duration(between)}, ${often}` : `${verb} ${often}`;
-  return last && last !== between ? `${again}, then ${duration(last)}` : again;
+  const [between] = rounds;
+  const last = rounds[rounds.length - 1];
+  const often = `${rounds.length} times`;
+  const again = between.wait ? `${verb} every ${waitWords(between)}, ${often}` : `${verb} ${often}`;
+  return last.wait && last.wait !== between.wait ? `${again}, then ${waitWords(last)}` : again;
 }

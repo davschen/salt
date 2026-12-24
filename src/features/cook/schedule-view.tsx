@@ -3,9 +3,11 @@ import { useMemo, useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { addDays, dayNumber, dayOf, useMe, weekday, type Recipe } from '@/data';
+import { addDays, dayOf, useMe, type Recipe } from '@/data';
 import {
   dayAndTime,
+  dayName,
+  fromTo,
   planFor,
   startBy,
   stepNames,
@@ -105,7 +107,7 @@ export function ScheduleView({
             chosen={days.indexOf(day)}
             choices={days.map((d, i) => ({
               ...{ key: d, can: daysThatWork[i] },
-              words: `${d === today ? 'Today' : weekday(d)} ${dayNumber(d)}`,
+              words: d === today ? 'Today' : dayName(momentOn(d, 0)),
             }))}
             onChoose={(i) => setReady(momentOn(days[i], time))}
           />
@@ -175,8 +177,8 @@ export function ScheduleView({
 const Line = () => <View className="mx-5 h-px bg-background-subtle" />;
 
 /**
- * The plan from start to table. Only its two ends have a time (owner, 2026-12-24: a deadline to start, not
- * a list of appointments); in between, how long you cook and how long it rests.
+ * The plan from start to table: when to start by, each stretch of cooking from when to when, and the rests
+ * between them (owner, 2026-12-24). A day is only said when it's another than the line before.
  */
 function Timeline({
   start,
@@ -199,15 +201,19 @@ function Timeline({
           </Text>
         </View>
       ) : null}
-      {stretches.map(({ seconds, steps, again }, i) =>
-        steps ? (
+      {stretches.map(({ from, to, steps, again, about, overnight }, i) => {
+        const long = duration((to - from) / 1000);
+        return steps ? (
           <View key={i} accessible accessibilityRole="text" className="flex-row gap-4">
             <View className="w-3.5 items-center py-0.75">
               <View className="w-1.5 flex-1 rounded-full bg-action" />
             </View>
-            <View className="min-h-11.5 flex-1">
-              <Text variant="body-strong">{`Cook ${duration(seconds)}`}</Text>
-              <Text variant="caption" tone="subtle">
+            <View className="flex-1">
+              <Text variant="body-strong">{`Cook ${about ? 'about ' : ''}${long}`}</Text>
+              <Text tone="muted" className="tabular-nums">
+                {fromTo(from, to, stretches[i - 1]?.from ?? start ?? now)}
+              </Text>
+              <Text variant="caption" tone="subtle" className="pt-0.5">
                 {[stepNames(steps), again].filter(Boolean).join(', ')}
               </Text>
             </View>
@@ -222,15 +228,15 @@ function Timeline({
               </View>
             </View>
             <Text tone="muted" className="flex-1 py-3.25">
-              {`Rest ${duration(seconds)}`}
+              {`Rest ${overnight ? 'overnight' : long}`}
             </Text>
           </View>
-        ),
-      )}
+        );
+      })}
       <View className="flex-row gap-4 pt-2.5">
         <End />
         <Text variant="body-strong" className="flex-1 tabular-nums">
-          {`Serve at ${clock(ready)}`}
+          {`Serve at ${dayAndTime(ready, stretches.at(-1)?.from ?? ready)}`}
         </Text>
       </View>
     </View>

@@ -2,7 +2,7 @@
 import type { Chapter, Timing } from '@/data';
 import { SAMPLE_RECIPES } from '@/data/sample';
 
-import { describeTiming, duration, parseDuration, totalTime } from './timing';
+import { describeTiming, duration, needsOf, parseDuration, parseWait, totalTime } from './timing';
 
 const step = (timing?: Partial<Timing>): Chapter => ({
   start: 0,
@@ -70,7 +70,20 @@ describe('a step’s timing in words', () => {
     [{ ...fold(30, 30), verb: 'Flip' }, 'Flip every 30 min, 2 times'],
     [fold(0, 60), 'Fold 2 times, then 1 h'],
     [{ ...fold(0), verb: 'Bake' }, 'Bake'],
+    [{ ...fold(), verb: 'Chill', rounds: [parseWait('Overnight')!] }, 'Chill overnight'],
   ])('%#', (timing, words) => {
     expect(describeTiming(timing)).toBe(words);
   });
+});
+
+it('makes a step wait for a night, or for a rest nobody asks for, whatever its timing says', () => {
+  const night = step({ verb: 'Chill', rounds: [{ wait: 1, overnight: true }] });
+  expect(needsOf([step({}), night, step({}), step({ needs: [2] })])).toEqual([[], [], [1], [2, 1]]);
+  const rise = step({ verb: 'Rise', rounds: [{ wait: 3600 }] });
+  expect(needsOf([rise, step({}), step({})])).toEqual([[], [0], []]);
+  // Something else needs it, or it's on the heat: get on with the rest meanwhile.
+  expect(needsOf([rise, step({}), step({ needs: [0] })])[1]).toEqual([]);
+  expect(needsOf([{ ...rise, timing: { ...rise.timing!, verb: 'Roast' } }, step({})])[1]).toEqual(
+    [],
+  );
 });

@@ -37,7 +37,7 @@ hr{border:0;height:1px;background:var(--bg-s);margin:24px 20px}
 .end.what{font-weight:500}
 .cook.rail::before{top:3px;bottom:3px;width:6px;border-radius:9px;background:var(--ac)}
 .rest.rail::before{top:2px;bottom:2px;width:2px;background:repeating-linear-gradient(var(--bg-x) 0 2px,transparent 2px 7px)}
-.what b{font-weight:500}.what small{display:block;font-size:13px;line-height:18px;letter-spacing:-.26px;color:var(--sb)}
+.what b{display:block;font-weight:500}.what span{display:block;color:var(--mu)}.what small{display:block;font-size:13px;line-height:18px;letter-spacing:-.26px;color:var(--sb)}
 .cook.what{min-height:46px}.rest.what{color:var(--mu);padding:13px 0}
 .first{margin-bottom:10px}.last{margin-top:10px}
 #foot{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--bg-s);padding:12px 20px calc(max(env(safe-area-inset-bottom),20px) + 12px)}
@@ -61,7 +61,7 @@ hr{border:0;height:1px;background:var(--bg-s);margin:24px 20px}
 <script>
 // Minutes, from the first thing to do to serving: c(ooking) or r(esting), and which steps.
 const RECIPES = {
-  duck: [['c', 10, 'Steps 1 to 5'], ['r', 720], ['c', 25, 'Steps 6 to 12']],
+  duck: [['c', 30, 'Steps 1 to 6'], ['r', 'overnight'], ['c', 80, 'Steps 7 to 12', 'about ']],
   bread: [['c', 25, 'Steps 1 to 3'], ['r', 90], ['c', 15, 'Steps 5 and 6'], ['r', 30], ['c', 30, 'Step 8']],
   focaccia: [['c', 175, 'Steps 1 and 2, a fold every 45 min'], ['r', 1080], ['c', 20, 'Step 4'], ['r', 120], ['c', 35, 'Steps 6 and 7']],
 };
@@ -73,6 +73,7 @@ const $ = (id) => document.getElementById(id);
 const TODAY = new Date(2026, 11, 24);
 const dayAt = (n) => new Date(2026, 11, 24 + n);
 const wd = (d) => d.toLocaleDateString('en-US', { weekday: 'short' });
+const dayName = (d) => `${wd(d)}, ${d.getMonth() + 1}/${d.getDate()}`;
 const clock = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 const long = (m) => [Math.floor(m / 60) && `${Math.floor(m / 60)} h`, m % 60 && `${m % 60} min`].filter(Boolean).join(' ');
 let day = 2, half = 39;
@@ -80,7 +81,7 @@ let day = 2, half = 39;
 const stand = (row, i) => row.children[i].offsetLeft - row.children[0].offsetLeft;
 for (let n = 0; n < 14; n++) {
   const b = document.createElement('button');
-  b.textContent = `${n ? wd(dayAt(n)) : 'Today'} ${dayAt(n).getDate()}`;
+  b.textContent = n ? dayName(dayAt(n)) : 'Today';
   b.onclick = () => $('days').scrollTo({ left: stand($('days'), n), behavior: 'smooth' });
   $('days').append(b);
 }
@@ -94,15 +95,34 @@ function draw() {
   [...$('days').children].forEach((b, n) => b.classList.toggle('on', n === day));
   [...$('times').children].forEach((b, h) => b.classList.toggle('on', h === half));
   const serve = new Date(2026, 11, 24 + day, 0, half * 30);
+  // Back from serving. A night is the evening before: work's done by 10.
+  const back = (d, m) => new Date(d - m * 60000);
+  const times = [];
+  let to = serve;
+  for (const [, m] of [...plan].reverse()) {
+    const from = m === 'overnight' ? new Date(to.getFullYear(), to.getMonth(), to.getDate() - 1, 22) : back(to, m);
+    times.unshift([from, to]);
+    to = from;
+  }
   // The latest moment to start, on a quarter of an hour.
   const quarter = 15 * 60000;
-  const start = new Date(Math.floor((serve - plan.reduce((s, [, m]) => s + m, 0) * 60000) / quarter) * quarter);
-  const name = (d) => (d.toDateString() === TODAY.toDateString() ? '' : wd(d));
-  let html = `<div class="rail end first"></div><div class="what end first">Start by ${name(start)} ${clock(start)}</div>`;
-  for (const [kind, m, steps] of plan)
+  const start = new Date(Math.floor(times[0][0] / quarter) * quarter);
+  times[0][0] = start;
+  const same = (a, b) => a.toDateString() === b.toDateString();
+  const on = (d, was) => (same(d, was) ? '' : `${dayName(d)}, `);
+  const fromTo = ([a, b], was) => {
+    const half = clock(a).slice(-3) === clock(b).slice(-3) && same(a, b) ? clock(a).slice(0, -3) : clock(a);
+    return `${on(a, was)}${half} to ${on(b, a)}${clock(b)}`;
+  };
+  let html = `<div class="rail end first"></div><div class="what end first">Start by ${on(start, TODAY)}${clock(start)}</div>`;
+  let was = start;
+  plan.forEach(([kind, m, steps, about = ''], i) => {
+    const mins = Math.round((times[i][1] - times[i][0]) / 60000);
     html += kind === 'c'
-      ? `<div class="rail cook"></div><div class="what cook"><b>Cook ${long(m)}</b><small>${steps}</small></div>`
-      : `<div class="rail rest"></div><div class="what rest">Rest ${long(m)}</div>`;
+      ? `<div class="rail cook"></div><div class="what cook"><b>Cook ${about}${long(mins)}</b><span>${fromTo(times[i], was)}</span><small>${steps}</small></div>`
+      : `<div class="rail rest"></div><div class="what rest">Rest ${m === 'overnight' ? m : long(m)}</div>`;
+    was = times[i][0];
+  });
   html += `<div class="rail end last"></div><div class="what end last">Serve at ${clock(serve)}</div>`;
   $('plan').innerHTML = html;
 }

@@ -60,6 +60,33 @@ describe('reading timing out of the model’s answer', () => {
     ).toEqual([{ wait: 600, max: 720 }, { wait: 0 }]));
 });
 
+describe('a night', () => {
+  it('is its own kind of wait', () =>
+    expect(read({ ...fold, rounds: [{ overnight: true }] })?.rounds).toEqual([
+      { wait: 43_200, overnight: true },
+    ]));
+
+  it('isn’t hours just because the answer says so, unless the words do', async () => {
+    const texts = ['Chill it overnight.', 'Chill it overnight, for 14 hours or so.'];
+    const chapters = texts.map((text, start) => ({ start, text }));
+    const chill = { ...fold, verb: 'Chill', rounds: [{ wait: 50_400 }], needs: [] };
+    const { timing } = await readTimings(
+      { title: '', chapters, recipe: '', said: '', seen: '' },
+      async () => answer(at(0, chill), at(1, chill)),
+    );
+    expect(timing.map((t) => t?.rounds)).toEqual([
+      [{ wait: 43_200, overnight: true }],
+      [{ wait: 50_400 }],
+    ]);
+  });
+});
+
+it('keeps a guess of how long it cooks only when nobody says, and never as a timer', () => {
+  expect(read({ ...fold, rounds: [], about: 4500 })).toMatchObject({ rounds: [], about: 4500 });
+  expect(read({ ...fold, about: 4500 })).not.toHaveProperty('about');
+  expect(read({ ...fold, rounds: [], about: -1 })).not.toHaveProperty('about');
+});
+
 describe('asking for timers', () => {
   const rise = { ...fold, verb: 'Rise', rounds: [{ wait: 3600, max: 7200 }], needs: [] };
   const question = {
@@ -89,7 +116,9 @@ describe('asking for timers', () => {
 
   it('knows a time worth a timer', () => {
     expect(
-      ['Fry 1 minute', 'Fry 10 min', 'Rest 2 days', 'Add 5 mint leaves'].map(givesTime),
-    ).toEqual([false, true, true, false]);
+      ['Fry 1 minute', 'Fry 10 min', 'Rest 2 days', 'Add 5 mint leaves', 'Chill overnight'].map(
+        givesTime,
+      ),
+    ).toEqual([false, true, true, false, true]);
   });
 });
