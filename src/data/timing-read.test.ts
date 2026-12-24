@@ -43,6 +43,11 @@ describe('reading timing out of the model’s answer', () => {
   it('has no timer when nobody says how long anything takes', () =>
     expect(read({ ...fold, rounds: [{ wait: 0 }] })).toMatchObject({ rounds: [] }));
 
+  it('rings at the start of a range, not in the middle', () =>
+    expect(read({ ...fold, rounds: [{ wait: 5400, min: 3600, max: 7200 }] })?.rounds).toEqual([
+      { wait: 3600, min: 3600, max: 7200 },
+    ]));
+
   it('drops a stretch that doesn’t fit its wait', () =>
     expect(
       read({

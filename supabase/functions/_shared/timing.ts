@@ -51,6 +51,8 @@ function round(raw: unknown): Timing['rounds'][number] | null {
   // A stretch only means something around a known wait.
   if (wait && isNumber(r.min) && r.min > 0 && r.min <= wait) out.min = Math.round(r.min);
   if (wait && isNumber(r.max) && r.max >= wait && r.max <= MAX_WAIT) out.max = Math.round(r.max);
+  // A range counts from its start, wherever in it the answer put the wait.
+  if (out.min && out.max) out.wait = out.min;
   return out;
 }
 
