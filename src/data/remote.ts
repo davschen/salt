@@ -25,6 +25,7 @@ import type {
   Creator,
   Feed,
   Growth,
+  ToFollow,
   Recipe,
   SearchResults,
   Subscriber,
@@ -305,6 +306,19 @@ async function reported<R extends Reported>(from: 'open_reports' | 'taken_down')
     ...{ ...r, recipeId: r.recipeId ?? undefined },
     poster: r.kind === 'photo' ? madeUri(r.by.id, r.id) : posters[r.id]?.poster,
   }));
+}
+
+/** Creators with something to watch: salt's picks first, then who posted last. Not you. */
+export async function getCreatorsToFollow(): Promise<ToFollow[]> {
+  const list = must(await db().rpc('creators_to_follow')) as { id: string; recipes: number }[];
+  if (!list.length) return [];
+  const ids = list.map((c) => c.id);
+  const rows = must(await db().from('profiles').select(PROFILE).in('id', ids)) as ProfileRow[];
+  const people = new Map(rows.map((p) => [p.id, toCreator(p)]));
+  return list.flatMap(({ id, recipes }) => {
+    const creator = people.get(id);
+    return creator ? { creator, recipes } : [];
+  });
 }
 
 /** Where your subscribers came from since then, and how many cancelled. */

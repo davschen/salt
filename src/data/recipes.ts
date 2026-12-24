@@ -30,6 +30,7 @@ import type {
   Creator,
   Feed,
   Growth,
+  ToFollow,
   ImportResult,
   Recipe,
   SearchResults,
@@ -155,6 +156,16 @@ export async function notifySubscribers(_recipeId: string): Promise<{ sent: numb
 export async function getSubscribers(): Promise<Subscriber[]> {
   await delay();
   return SAMPLE_SUBSCRIBERS;
+}
+
+/** Creators with something to watch: salt's picks first, then who posted last. Not you. */
+export async function getCreatorsToFollow(): Promise<ToFollow[]> {
+  await delay();
+  const theirs = newestFirst(visible()).filter((r) => r.creator.id !== ME.id);
+  return [...new Set(theirs.map((r) => r.creator.id))].map((id) => {
+    const some = theirs.filter((r) => r.creator.id === id);
+    return { creator: some[0].creator, recipes: some.length };
+  });
 }
 
 /** Where your subscribers came from since then, and how many cancelled. */

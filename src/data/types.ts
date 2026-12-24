@@ -97,6 +97,9 @@ export type Recipe = {
 /** Someone who finished the recipe in cook mode; some post a photo of what they made. */
 export type Cook = { id: string; name: string; cookedAt: string; photo: boolean };
 
+/** Someone to follow, with how many recipes they have to watch. */
+export type ToFollow = { creator: Creator; recipes: number };
+
 /** How your subscribers changed since a moment, and the (up to five) recipes that brought the most. */
 export type Growth = {
   joined: number;

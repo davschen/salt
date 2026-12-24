@@ -19,12 +19,12 @@ Nothing right now.
 
 The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order:
 
-1. **Share a clip:** 15 seconds out of a posted video, upright, with "Full recipe on salt" at its end, as a file the phone can save. Look first at what Mux can do by itself (a clip of an asset, an overlay, joining), and what one costs. Only
-   the creator can make one of a paid recipe, and not past what's free.
-2. **Creators to follow:** a list for Search: who posted lately and has recipes to watch, hand-picked ones first; nobody blocked or suspended.
-3. **Patreon, waits for the owner** (a Patreon developer account): "Already a member on Patreon? Connect Patreon" gives a creator's paying Patreon members their recipes here, as the Substack list does now (`linked_memberships` has room for
+1. **Share a clip, waits for the owner** (on their board, 2026-12-24): 15 seconds out of a posted video, upright, with "Full recipe on salt", as a file the phone can save. Only the creator can make one of a paid recipe, and not past what's free.
+   What Mux can do (its docs): cut a clip out of a video, lay a picture over **all** of it, and give it as an MP4. It can't show the picture only at the end, nor join a card on. A clip takes one of the free plan's 10 videos until it's deleted
+   again; basic encoding is free, the MP4 a fraction of a cent. So: words over the whole clip can be built now. A card at the end needs a service that edits video, or doing it on the phone, which Expo Go can't.
+2. **Patreon, waits for the owner** (a Patreon developer account): "Already a member on Patreon? Connect Patreon" gives a creator's paying Patreon members their recipes here, as the Substack list does now (`linked_memberships` has room for
    it). Prepare nothing yet.
-4. Only when creators ask: recommendations between creators, gifts, and web pages that search engines find.
+3. Only when creators ask: recommendations between creators, gifts, and web pages that search engines find.
 
 ## 4. Learn from the owner's edits
 

@@ -11,6 +11,7 @@ import {
   type InfiniteData,
   type QueryClient,
 } from '@tanstack/react-query';
+import { useState } from 'react';
 
 import { queryClient } from './cache';
 import { useMe } from './me';
@@ -89,6 +90,19 @@ export function usePrefetchCreator() {
 /** Your own subscribers (creators only; loads when `enabled`). */
 export const useSubscribers = (enabled = true) =>
   useQuery({ queryKey: ['subscribers'], queryFn: () => source.getSubscribers(), enabled });
+
+/**
+ * Who to follow, for Search before you type. Without those you followed already; someone you follow
+ * from this list stays in it until you come back, so a tap doesn't make them vanish.
+ */
+export function useCreatorsToFollow() {
+  const [already] = useState(() => useMe.getState().following);
+  return useQuery({
+    queryKey: ['toFollow'],
+    queryFn: () => source.getCreatorsToFollow(),
+    select: (list) => list.filter((c) => !already.includes(c.creator.id)),
+  });
+}
 
 /** This month's new subscribers of yours: the recipes that brought them, and how many cancelled. */
 export function useGrowth(enabled = true) {
