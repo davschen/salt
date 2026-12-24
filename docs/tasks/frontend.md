@@ -14,23 +14,7 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Bug: cook mode shrinks into the bar on Home with square corners, then snaps round** (owner, 2026-12-24: "growing looks great. Shrinking yields a corner radius bug where corner radius stays 0 until it's completely shrunk, then snaps to
-  the home bar's CR"). Very likely why: iOS takes the corners from the bar's own layer, and React Native gives a view with a visible border that doesn't clip a layer radius of 0, drawing the round border itself (`useCoreAnimationBorderRendering` in
-  `RCTViewComponentView.mm`). So: no border on the bar itself (the `Pressable` in `cook/continue-bar.tsx`, what `Link.AppleZoom` holds), only its radius, fill and shadow; the border goes on a `View` laid over it (`absolute inset-0 rounded-lg border`,
-  no touches). It must look the same at rest, in both themes and in the timer's colours. Any other thing iOS zooms from needs the same: say so where `AppleZoom` is used. Don't wait for a Mac: publish, the owner looks. If it's still square
-  then, iOS isn't reading the layer (Expo's closed pull request 51977 blames `cornerConfiguration`, which can't be set from Expo Go): use our own flight, as the Overview does out of its button.
-- **The countdown and the "you're here" dot are one thing** (owner, 2026-12-24: "missed opportunity to make the countdown and dot the same thing"). Picture: `prototypes/cook-schedule/overview.html?s=dot`. In `cook/timeline.tsx`:
-  - While a timer runs where you are, its ring stands on the rail around the dot, in place of the dot's glow: the ring 24 across and 2.5 thick, the dot 10 in it. `background` behind them, so the rail doesn't run through.
-  - The words move left into the column of the names: "Rest, 16:20 left", without a ring of their own. The same in an overnight rest, in a stretch with a timer, and inside what's done several times.
-  - A timer that runs somewhere you're not (you went on meanwhile) has its ring on the rail too, without the dot: the dot is always you, the ring is always a timer. When it's over, the ring is empty, as now.
-  - No timer: the dot with its glow, as now. One label for a screen reader: "You're here. Rest, 16 minutes left".
-- **One rule for sound and full screen on video** (owner, 2026-12-24: "mute rules look good to me. gotta apply same to expand button in cook mode too"). The rules are in `docs/design-system.md` section 10; apply them everywhere:
-  - `IconButton variant="glass"` becomes the dark one (`glass-dark`, `on-glass-dark`, icon 16), so Home and the draft tile change by themselves. It's for every button on media now, so take the light one out if nothing else uses it.
-  - Hand-drawn circles use it too: `lib/recipe-hero.tsx`, `create/new-video.tsx`, the little one on the parked video in `cook/steps.tsx` (28 now, 30 then). 40% `scrim` is too light over a white plate (2.3:1, `glass-dark` is 4.7:1).
-  - Cook mode: sound and Full screen on the video, and sound and Leave full screen on the full screen, are ours and no longer Apple's (`steps.tsx`, `full-screen.tsx`). Lucide icons: `Maximize2`, `Minimize2`. Close at the top stays Apple's. The time
-    at the bottom left gets the same fill and height, on one line with them.
-  - Memory: one small store in `src/lib` with `browsing` (silent again when the app is closed: Home, the overview's intro, a new recipe) and `cooking` (kept on the phone). They replace the five `useState`s.
-  - Pictures of all six places side by side, light and dark, before you push.
+Nothing right now.
 
 ## First: the schedule page goes, the overview is the schedule
 
