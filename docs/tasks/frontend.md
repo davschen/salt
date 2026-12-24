@@ -14,7 +14,16 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing else yet.
+- **Cook mode's Overview: the video stays at the top** while the page scrolls over it, the same as a new recipe's Overview (owner, 2026-12-24: "should add the video sticky to top thing just like upload").
+- **A step plays twice, then stops** (owner: "let's pause on third play instead of muting. That does the same trick"). In `steps.tsx`, where the sound now goes off after two plays: pause at the step's first frame, the play button on it. A tap
+  plays it twice more. The sound stays as you left it, so what kept track of that muting goes.
+- **The time stays on every step's video**, "0:04 / 0:12" at the bottom left, timed or not, and "Reference from video" goes with it. **Skip timer goes** (owner: "skip timer shouldn't replace the timestamp"; once there's a schedule "we
+  shouldn't let them skip"). My guess, one rule for all: you start the timer, and there's Finish early for food that's done sooner.
+- **The page while the phone gets your video** (`PreparingSkeleton`): the shape of the page that comes next, the one that asks for your recipe (`Place` "asking": the video's place, the paste box, the buttons), in `Skeleton` blocks that shimmer.
+  No bar, no words on it (a screen reader still hears "Preparing your video"). When the video is there it takes its block's place without a jump.
+- **Choosing from the iPhone's own picker is slow because we ask for it:** `videoExportPreset: H264_1920x1080` (`browse` in `camera-roll-screen.tsx`) has the phone convert the whole video first. The gallery copies the file as it is. Do the same:
+  `Passthrough` and `preferredAssetRepresentationMode: Current`. Better still, with an `assetId` and access to the library, take the gallery's road (`videoFile`). Log how long each takes, both ways (`client_logs`, area `gallery`), and try a long 4K
+  one from iCloud: bigger files take longer to send, but that happens while you write.
 
 ## Now: the Continue bar opens into cook mode
 
