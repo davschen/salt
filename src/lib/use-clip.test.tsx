@@ -5,7 +5,6 @@ import type { VideoPlayer } from 'expo-video';
 import { useClip } from './use-clip';
 
 jest.mock('@/data', () => ({ logEvent: jest.fn() }));
-jest.mock('./fresh-links', () => ({ useFreshLinks: jest.fn() }));
 jest.mock('expo', () => ({ useEventListener: jest.fn() }));
 
 const cardPlayer = () =>
@@ -145,6 +144,61 @@ describe('useClip opening on a later step', () => {
     expect(result.current).toMatchObject({ there: false, time: 12 });
     await at(12.05);
     expect(result.current).toMatchObject({ there: true, time: 12.05 });
+  });
+});
+
+describe('useClip whose recipe is asked for again', () => {
+  const mocked = jest.requireMock<{ useVideoPlayer: (uri: string) => VideoPlayer }>('expo-video');
+  const say = (name: string, e: object) =>
+    act(async () => {
+      const heard = jest.mocked(useEventListener).mock.calls as unknown as [
+        unknown,
+        string,
+        (e: object) => void,
+      ][];
+      // As it last drew: for the status two hooks listen, the link's and the clip's own.
+      const last = heard.filter(([, is]) => is === name).slice(name === 'statusChange' ? -2 : -1);
+      last.forEach(([, , f]) => f(e));
+    });
+  const open = async () => {
+    const player = Object.assign(cardPlayer(), { currentTime: 0, status: 'readyToPlay' });
+    const uris: string[] = [];
+    jest.spyOn(mocked, 'useVideoPlayer').mockImplementation((uri) => {
+      if (uris.at(-1) !== uri) uris.push(uri);
+      return player;
+    });
+    const hook = await renderHook(
+      ({ uri }: { uri: string }) =>
+        useClip({ uri, duration: 30 }, { autoplay: true, range: [12, 20] }),
+      { initialProps: { uri: 'https://v/x.m3u8?token=1' } },
+    );
+    await say('timeUpdate', { currentTime: 14 });
+    return { ...hook, player, uris };
+  };
+  afterEach(() => jest.restoreAllMocks());
+
+  it('keeps the link that works, and plays on', async () => {
+    const { result, rerender, uris } = await open();
+    await rerender({ uri: 'https://v/x.m3u8?token=2' });
+    expect(uris).toEqual(['https://v/x.m3u8?token=1']);
+    await say('timeUpdate', { currentTime: 14.5 });
+    expect(result.current).toMatchObject({ there: true, time: 14.5 });
+  });
+
+  it('takes the new one when it fails, and is back at the same second of its step', async () => {
+    const { result, rerender, player, uris } = await open();
+    await say('statusChange', { status: 'error', error: { message: 'expired' } });
+    await rerender({ uri: 'https://v/x.m3u8?token=2' });
+    expect(uris.at(-1)).toBe('https://v/x.m3u8?token=2');
+    // The new source begins at 0, which nobody sees.
+    player.currentTime = 0;
+    await say('timeUpdate', { currentTime: 0.1 });
+    expect(result.current).toMatchObject({ there: false, time: 14 });
+    await say('statusChange', { status: 'readyToPlay' });
+    expect(player.currentTime).toBe(14);
+    expect(player.play).toHaveBeenCalled();
+    await say('timeUpdate', { currentTime: 14.1 });
+    expect(result.current).toMatchObject({ there: true, time: 14.1 });
   });
 });
 

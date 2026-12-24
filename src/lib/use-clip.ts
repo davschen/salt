@@ -5,7 +5,7 @@ import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 import { logEvent } from '@/data';
 
-import { useFreshLinks } from './fresh-links';
+import { useFreshLinks, useSteadyLink } from './fresh-links';
 
 /** A video to play: a real file or URL, or (no uri) a sample stand-in on a simulated clock. */
 export type Clip = {
@@ -142,7 +142,9 @@ export function useClip(
 ): ClipPlayback {
   // Read once: a player borrowed at open stays borrowed for this screen's life.
   const [borrowed] = useState(borrow);
-  const own = useVideoPlayer(borrowed ? null : (clip?.uri ?? null), (p) => {
+  const links = useSteadyLink(clip?.uri);
+  const { link } = links;
+  const own = useVideoPlayer(borrowed ? null : (link ?? null), (p) => {
     p.loop = loop;
     p.muted = muted;
     // Often enough to catch a looping step's end before the next step's first frame shows.
@@ -165,7 +167,6 @@ export function useClip(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [borrowed]);
   const real = Boolean(clip?.uri);
-  useFreshLinks(player, clip?.uri, autoplay);
   const duration = clip?.duration ?? 0;
   const [time, drawTime] = useState(range ? range[0] : borrowed ? borrowed.currentTime : start);
   const clock = useSharedValue(time);
@@ -182,6 +183,8 @@ export function useClip(
   );
   const [from, to] = range ?? [0, duration];
   const ranged = Boolean(range);
+  // It goes back to its place, and on, below.
+  useFreshLinks(player, links, false, false);
 
   // A new range starts at its beginning (state adjusted during render; the real player seeks below).
   const [rangeFrom, setRangeFrom] = useState(from);
@@ -203,6 +206,9 @@ export function useClip(
   const [fast, setFast] = useState(false);
   const [scrubbing, setScrubbing] = useState(false);
   const wasPlaying = useRef(false);
+  /** Where the player has to get to first: it begins at 0, also when its link is replaced. */
+  const goal = useRef(from);
+  const frozen = useRef(false);
   /** Plays of the range since it last began to play. */
   const played = useRef(0);
   const stop = () => {
@@ -225,23 +231,44 @@ export function useClip(
   useEffect(() => {
     if (!ranged) return;
     at.current = from;
+    goal.current = from;
     clock.set(from);
     if (real) seekTo(player, from);
   }, [from, real, ranged, player, clock]);
 
   const [there, setThere] = useState(!real || !ranged || from < NEAR);
-  // Standing still it may never say so: then it's there by now.
+  // Another link starts over: back to where it was. Another video picked in its place starts at its beginning.
+  const [playedLink, setPlayedLink] = useState(link);
+  if (link !== playedLink) {
+    setPlayedLink(link);
+    if (real && !borrowed && (ranged || link?.split('?')[0] === playedLink?.split('?')[0]))
+      setThere(false);
+  }
+  useEffect(() => {
+    goal.current = at.current;
+  }, [link]);
+  const isNear = (t: number) => t >= goal.current - NEAR && t < goal.current + 3;
+  /** Ready to play: is it where it should be? If not, it's sent there (again). */
+  const arrive = () => {
+    if (!isNear(player.currentTime)) seekTo(player, goal.current);
+    else setThere(true);
+    if (!paused && !frozen.current) player.play();
+  };
+  const check = useEffectEvent(arrive);
+  // Standing still it may never say so.
   useEffect(() => {
     if (there) return;
-    const id = setTimeout(() => setThere(true), 2000);
-    return () => clearTimeout(id);
-  }, [there]);
+    const id = setInterval(() => {
+      if (player.status === 'readyToPlay') check();
+    }, 1000);
+    return () => clearInterval(id);
+  }, [there, player]);
 
   useEventListener(player, 'timeUpdate', (e) => {
     // Under a finger the time is the finger's.
     if (!real || scrubbing) return;
     if (!there) {
-      if (e.currentTime < from - NEAR) return;
+      if (!isNear(e.currentTime)) return;
       setThere(true);
     }
     // It moves on from there: it's playing.
@@ -256,7 +283,7 @@ export function useClip(
   // start it over from here too.
   const [ended, setEnded] = useState(false);
   useEventListener(player, 'playToEnd', () => {
-    if (!real) return;
+    if (!real || !there) return;
     if (!ranged) {
       if (!loop) setEnded(true);
       return;
@@ -271,6 +298,7 @@ export function useClip(
   });
 
   useEventListener(player, 'statusChange', ({ status }) => {
+    if (!there && status === 'readyToPlay') arrive();
     if (!jump.current) return;
     if (status === 'loading') setComing({ to: jump.current.to, waits: true });
     // Paused, it only has to show the picture.
@@ -295,6 +323,7 @@ export function useClip(
   const clamp = (t: number) => Math.max(0, Math.min(t, duration));
   const place = (t: number) => {
     const target = clamp(t);
+    goal.current = target;
     if (real) seekTo(player, target);
     setTime(target);
     setEnded(false);
@@ -318,11 +347,13 @@ export function useClip(
     setEnded(false);
   };
   const play = () => {
+    frozen.current = false;
     setPaused(false);
     played.current = 0;
     go();
   };
   const freeze = (on: boolean) => {
+    frozen.current = on;
     if (on) stop();
     else if (!paused && !ended) go();
   };

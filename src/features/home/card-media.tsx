@@ -3,7 +3,7 @@ import { useVideoPlayer, type VideoPlayer } from 'expo-video';
 import { useEffect, useState, type RefObject } from 'react';
 
 import type { Media } from '@/data';
-import { useFreshLinks } from '@/lib/fresh-links';
+import { useFreshLinks, useSteadyLink } from '@/lib/fresh-links';
 import { Paywall, Thumb, Video } from '@/ui';
 
 /** A locked recipe: where the free preview ends, who to subscribe to and how. */
@@ -67,7 +67,8 @@ function Looping({
 }) {
   // Reached the paid mark: stopped, blurred, offering to subscribe.
   const [walled, setWalled] = useState(false);
-  const player = useVideoPlayer(uri, (p) => {
+  const links = useSteadyLink(uri);
+  const player = useVideoPlayer(links.link ?? null, (p) => {
     p.muted = true;
     // Paid: no looping past the preview (all that someone not subscribed gets).
     p.loop = !paid;
@@ -79,7 +80,7 @@ function Looping({
     if (active && !walled) player.play();
     else player.pause();
   }, [active, walled, player, lent]);
-  useFreshLinks(player, uri, active && !walled);
+  useFreshLinks(player, links, active && !walled);
   useEventListener(player, 'timeUpdate', (e) => {
     if (paid && !walled && e.currentTime >= paid.at - 0.3) {
       player.pause();
