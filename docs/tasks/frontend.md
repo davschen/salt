@@ -25,24 +25,7 @@ account: `ConnectPayouts` from `@stripe/stripe-react-native`, with secrets from 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Cook mode's Overview: more room above the title** (`features/cook/overview.tsx`). The owner: "Add more top padding above the words. Whatever the end result is should match with the other overview page." So `pt-6`
-  under the video, as New recipe's Overview has (it's `pt-4` now). Measured on their phone: 12 points to the capitals now, 20 after, the same as at the sides. Once you've started and there's no video on top,
-  the title stays where it is. Nothing else moves.
-
-## Next: the title flies too
-
-The owner, 2026-12-23: by "animate the text from the origin point any time there's that animation" they meant this: **the title under the picture on Home flies up and
-becomes the player's title,** and flies back under the picture when you close it. Everywhere the title stands by the picture it opens from (Home, a creator's page, Profile, Search,
-the calendar, notifications). The planner read it as "all the words grow with the video", which you built; that stays for what has no place of its own on the page.
-
-- **One title, not two.** It moves in the same time and curve as the video, from its exact place and size on the page to its exact place and size in the player. Its colour changes on the way
-  (dark on cream to light on video). Where it stood on the page is empty until it's back, as the picture leaves its dark square.
-- The two often break into lines differently and have other sizes, even other fonts (the calendar, notifications). My guess: both texts at the same moving place and
-  scale, one fading into the other early on the way, never letters stretched. In the player it sits lower than the button above it: nothing may jump when the real title takes over.
-- In your hand it stays on the video with the other words. Let go and it leaves the video for its place under the picture.
-- Swiped on to another video: to that one's title, when its card is on the page. No title by the picture: as now.
-- Transforms and opacity only, and nothing native in what moves (`recipe-layer.tsx`: the page stays put, a copy flies; the app hung twice on 2026-12-23).
-- Reduce Motion: a fade.
+Nothing else yet.
 
 ## Next: the schedule says three things
 

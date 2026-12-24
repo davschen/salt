@@ -19,6 +19,8 @@ export type Host = {
     only: boolean;
     onPage: (recipe: Recipe) => void;
     onShow: (now: Showing) => void;
+    /** The title of the video on screen has its place. */
+    onTitle: () => void;
   };
 };
 export const HostContext = createContext<Host>({ focused: true });

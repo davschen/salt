@@ -11,7 +11,7 @@ import { hearFrom } from '@/lib/quiet';
 import { BlockedNote, safetyItems } from '@/lib/safety-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
 import { openRecipe } from '@/lib/recipe-layer';
-import { RecipePicture } from '@/lib/recipe-picture';
+import { RecipePicture, RecipeTitle } from '@/lib/recipe-picture';
 import {
   Avatar,
   Badge,
@@ -203,6 +203,11 @@ export function CreatorScreen({
                 <RecipePicture page={page} id={recipe.id} className={className}>
                   {media}
                 </RecipePicture>
+              )}
+              titleFrame={(title) => (
+                <RecipeTitle page={page} id={recipe.id} size={14}>
+                  {title}
+                </RecipeTitle>
               )}
               onPress={() => void openRecipe(router, page, recipe)}
             />

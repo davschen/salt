@@ -29,7 +29,7 @@ import { timeAgo } from '@/lib/time';
 import { useFollow } from '@/lib/follow-flow';
 import { useNowPlaying } from '@/lib/now-playing';
 import { openRecipe, useLayers } from '@/lib/recipe-layer';
-import { RecipePicture } from '@/lib/recipe-picture';
+import { RecipePicture, RecipeTitle } from '@/lib/recipe-picture';
 import { useSignedIn } from '@/lib/use-signed-in';
 import { addToCalendar, useOnCalendar } from '@/lib/calendar-flow';
 import {
@@ -213,7 +213,9 @@ function FullCard(p: RecipeCardProps) {
             above the title was 6 and below it 28. These make the gap from the avatar down to the
             title (18) and from the title down to the action icons the same. */}
         <Pressable accessibilityRole="button" onPress={open} style={TITLE_ROOM}>
-          <Text variant="title">{r.title}</Text>
+          <RecipeTitle page="home" id={r.id} size={44}>
+            <Text variant="title">{r.title}</Text>
+          </RecipeTitle>
         </Pressable>
 
         <View className="flex-row items-center gap-4">

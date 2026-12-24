@@ -107,6 +107,11 @@ export const fadeAt = (g: number) => {
   'worklet';
   return interpolate(g, [1 / 6, 2 / 3], [0, 1], 'clamp');
 };
+/** The same when the title flies by itself: it comes past where they are, so they wait for it. */
+export const lateFadeAt = (g: number) => {
+  'worklet';
+  return interpolate(g, [0.75, 1], [0, 1], 'clamp');
+};
 /**
  * The words when they're not in the frame but on a page over it (the preview's): laid out for the full
  * screen, as wide as the frame at any size and held to its bottom.
@@ -122,6 +127,33 @@ export const wordsAt = (g: number, spot: { w: number; h: number }, screen: Size)
       { scale },
     ],
   };
+};
+/** Where a title's box begins, and how big its letters are. */
+export type Place = { x: number; y: number; size: number };
+/**
+ * The title, between its place by the picture (`from`) and the one in the player (`to`). It's drawn twice,
+ * in the page's type and the player's (`own`: the size this one is set in), always at the same place
+ * and as big as the other, so one turns into the other without letters stretching. From its upper left.
+ */
+export const titleAt = (g: number, from: Place, to: Place, own: number) => {
+  'worklet';
+  const between = (a: number, b: number) => a + (b - a) * g;
+  return {
+    transform: [
+      { translateX: between(from.x, to.x) },
+      { translateY: between(from.y, to.y) },
+      { scale: between(from.size, to.size) / own },
+    ],
+  };
+};
+/** How much of it is the player's by now: it turns as the lower edge of the video passes it. */
+export const turnedAt = (g: number, from: Place, to: Place, spot: Spot, screen: Size) => {
+  'worklet';
+  // How far under that edge its first line is by the picture, and above it in the player.
+  const under = from.y + from.size / 2 - (spot.y + spot.h / 2);
+  const above = screen.height - (to.y + to.size / 2);
+  const passes = Math.max(0.08, under / Math.max(1, under + above));
+  return interpolate(g, [passes - 0.06, passes + 0.06], [0, 1], 'clamp');
 };
 /** In your hand. */
 export const looseAt = (x: number, y: number, scale: number) => {

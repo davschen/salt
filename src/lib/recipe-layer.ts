@@ -1,12 +1,12 @@
 import type { Href, useRouter } from 'expo-router';
 import type { VideoPlayer } from 'expo-video';
-import { useEffect, useRef, type ComponentRef, type RefObject } from 'react';
+import { useEffect, useRef, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Image, Keyboard, type View } from 'react-native';
 import { create } from 'zustand';
 
 import type { Recipe } from '@/data';
 
-import type { Spot } from './flight';
+import type { Place, Spot } from './flight';
 import { useNowPlaying } from './now-playing';
 import type { ClipPlayback } from './use-clip';
 
@@ -33,6 +33,10 @@ export type Layer = {
   recipe: Opened;
   player: VideoPlayer | null;
   spot: Spot;
+  /** The title by that picture, which flies too. */
+  title: Title | null;
+  /** The page's own title is hidden: it's the one that flies, or that turned into the player's. */
+  titled: boolean;
   /** The video's width over its height. */
   shape: number;
   /** The recipe on screen now, its picture's name on that page, and whether you swiped to it. */
@@ -60,7 +64,13 @@ export const dropLayer = (n: number) => {
 };
 
 /** What each layer's player shows, for its copy on the stack. */
-export type Showing = { recipe: Recipe; clip: ClipPlayback; full: boolean };
+export type Showing = {
+  recipe: Recipe;
+  clip: ClipPlayback;
+  full: boolean;
+  /** Where its title is. */
+  title: RefObject<Box | null>;
+};
 export const showing = new Map<number, Showing>();
 
 /** The pictures on each page that open a recipe. */
@@ -97,22 +107,62 @@ export function usePicture(
   return view;
 }
 
+/** The titles by those pictures, each as it's drawn there. */
+type TitleBy = { view: RefObject<Box | null>; size: number; onVideo: boolean; words: ReactNode };
+export type Title = Place & { w: number; onVideo: boolean; words: ReactNode };
+const titles = new Map<string, TitleBy>();
+
+/** For the view round a recipe's title on a page; the same page and id as its picture. */
+export function useTitle(
+  page: string,
+  id: string,
+  { size, onVideo, words }: Omit<TitleBy, 'view'>,
+) {
+  const view = useRef<Box>(null);
+  useEffect(() => {
+    const name = nameOf(page, id);
+    const title = { view, size, onVideo, words };
+    titles.set(name, title);
+    return () => {
+      if (titles.get(name) === title) titles.delete(name);
+    };
+  });
+  return view;
+}
+
+/** Where a view is on the phone's screen now; null when it isn't drawn. */
+const boxOf = (view: Box | null | undefined) =>
+  new Promise<{ x: number; y: number; w: number; h: number } | null>((resolve) => {
+    if (!view) return resolve(null);
+    const late = setTimeout(() => resolve(null), 100);
+    view.measureInWindow((x, y, w, h) => {
+      clearTimeout(late);
+      resolve(w && h ? { x, y, w, h } : null);
+    });
+  });
+
+export async function titleOf(page: string, id: string): Promise<Title | null> {
+  const title = titles.get(nameOf(page, id));
+  const box = await boxOf(title?.view.current);
+  if (!title || !box) return null;
+  const { size, onVideo, words } = title;
+  return { x: box.x, y: box.y, w: box.w, size, onVideo, words };
+}
+/** The player's own title. */
+export const titleIn = (now: Showing | undefined) => boxOf(now?.title.current);
+
 export const playerIn = (page: string, id: string) =>
   pictures.get(nameOf(page, id))?.player?.current ?? null;
 
 /** Where a recipe's picture is on the phone's screen now; null when it isn't drawn. */
-export const spotOf = (page: string, id: string) =>
-  new Promise<Spot | null>((resolve) => {
-    const picture = pictures.get(nameOf(page, id));
-    const view = picture?.view.current;
-    if (!view) return resolve(null);
-    const { r, low } = picture;
-    const late = setTimeout(() => resolve(null), 100);
-    view.measureInWindow((x, y, w, h) => {
-      clearTimeout(late);
-      resolve(w && h ? { x: x + w / 2, y: y + h / 2, w, h, r, low } : null);
-    });
-  });
+export async function spotOf(page: string, id: string): Promise<Spot | null> {
+  const picture = pictures.get(nameOf(page, id));
+  const box = await boxOf(picture?.view.current);
+  if (!picture || !box) return null;
+  const { r, low } = picture;
+  const { x, y, w, h } = box;
+  return { x: x + w / 2, y: y + h / 2, w, h, r, low };
+}
 
 /** A phone's own shape, until the video or its poster says otherwise. */
 const PHONE = 9 / 16;
@@ -143,14 +193,18 @@ export async function openRecipe(
   // From Search's field.
   Keyboard.dismiss();
   const player = playerIn(page, picture);
-  const [spot, shape] = await Promise.all([spotOf(page, picture), shapeOf(recipe, player)]);
+  const [spot, title, shape] = await Promise.all([
+    spotOf(page, picture),
+    titleOf(page, picture),
+    shapeOf(recipe, player),
+  ]);
   opening = false;
   // Not a card's video from before.
   if (!player && useNowPlaying.getState().startAt?.player)
     useNowPlaying.setState({ startAt: null });
   if (!spot) return router.push(`/recipe/${recipe.id}`);
   const layer: Layer = {
-    ...{ n: ++last, page, recipe, player, spot, shape },
+    ...{ n: ++last, page, recipe, player, spot, title, titled: false, shape },
     ...{ at: recipe.id, picture, from: picture, moved: false, state: 'growing', away: 'no', x: 0 },
   };
   useLayers.setState(({ layers }) => ({ layers: [...layers, layer] }));

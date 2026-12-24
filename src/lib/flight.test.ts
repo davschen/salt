@@ -1,4 +1,4 @@
-import { frameAt, insideAt, lowerAt, wholeOf, wordsAt } from './flight';
+import { titleAt, turnedAt, frameAt, insideAt, lowerAt, wholeOf, wordsAt } from './flight';
 
 const screen = { width: 402, height: 874 };
 const tile = { x: 200, y: 500, w: 133, h: 166, r: 8, low: 0 };
@@ -64,4 +64,27 @@ it('keeps the words as wide as the frame and on its bottom', () => {
   }
   expect(wordsAt(0.1, tile, screen).opacity).toBe(0);
   expect(wordsAt(0.7, tile, screen).opacity).toBe(1);
+});
+
+it('draws both titles in one place, and as big as each other', () => {
+  const [from, to] = [
+    { x: 20, y: 600, size: 14 },
+    { x: 24, y: 500, size: 44 },
+  ];
+  for (const g of [0, 0.4, 1]) {
+    const [page, player] = [14, 44].map((own) => move(titleAt(g, from, to, own)));
+    expect([page.translateX, page.translateY]).toEqual([player.translateX, player.translateY]);
+    expect(page.scale * 14).toBeCloseTo(player.scale * 44);
+  }
+  // Its own size exactly at its own end.
+  expect(move(titleAt(0, from, to, 14)).scale).toBe(1);
+  expect(move(titleAt(1, from, to, 44)).scale).toBe(1);
+  // The picture ends at 500: the video's edge, going down to 874, meets the title coming up.
+  const spot = { x: 201, y: 400, w: 402, h: 200, r: 0 };
+  const turned = (g: number) => turnedAt(g, from, to, spot, screen);
+  expect([turned(0), turned(1)]).toEqual([0, 1]);
+  const edge = (g: number) => 500 + (874 - 500) * g;
+  const line = (g: number) => 607 + (522 - 607) * g;
+  const half = [...Array(100).keys()].map((i) => i / 100).find((g) => turned(g) >= 0.5)!;
+  expect(Math.abs(edge(half) - line(half))).toBeLessThan(6);
 });

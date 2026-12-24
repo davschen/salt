@@ -91,7 +91,8 @@ export function Overview({
         ) : (
           <Hero recipe={recipe} introEnd={steps[0].start} />
         )}
-        <View className="gap-1 px-5 pt-4 pb-3">
+        {/* Under the video as much air as in the new recipe's Overview. */}
+        <View className={`gap-1 px-5 pb-3 ${started ? 'pt-4' : 'pt-6'}`}>
           <Text variant="title">{recipe.title}</Text>
           <Text tone="muted">
             {steps.length === 1 ? '1 step' : `${steps.length} steps`}
