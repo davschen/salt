@@ -1,0 +1,2 @@
+pid 
+sample[20560]: sample cannot find any existing process you have access to which has a name like ''; try running with `sudo`.

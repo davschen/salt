@@ -1,0 +1,18 @@
+Starting project at /Users/runner/work/salt/salt
+Using src/app as the root directory for Expo Router.
+React Compiler enabled
+Metro is running in CI mode, reloads are disabled. Remove CI=true to enable watch mode.
+Starting Metro Bundler
+
+› Opening exp://192.168.64.6:8081?__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1 on iPhone 17 Pro
+- Fetching Expo Go
+- Installing Expo Go on iPhone 17 Pro
+› Opening the iOS simulator, this might take a moment.
+Waiting on http://localhost:8081
+
+An update for expo is available: 58.1.2 → ~58.1.5
+9 other packages may need updating. Run npx expo install --check for details.
+Logs for your project will appear below.
+Error: ENOENT: no such file or directory, rename '/Users/runner/.expo/codesigning/9f296385-78cf-439c-a86a-9789d71b8449/development-code-signing-settings-2.json.8yQt0UvMCNKXFyWZAg1kbyGHNDQI6FvTT4SMovfjwHI' -> '/Users/runner/.expo/codesigning/9f296385-78cf-439c-a86a-9789d71b8449/development-code-signing-settings-2.json'
+iOS  ERROR  HTTP response error 500: {"error":"Error: ENOENT: no such file or directory, rename '/Users/runner/.expo/codesigning/9f296385-78cf-439c-a86a-9789d71b8449/development-code-signing-settings-2.json.8yQt0UvMCNKXFyWZAg1kbyGHNDQI6FvTT4SMovfjwHI' -> '/Users/runner/.expo/codesigning/9f296385-78cf-439c-a86a-9789d71b8449/development-code-signing-settings-2.json'"}
+iOS Bundled 105527ms node_modules/expo-router/entry.js (4913 modules)

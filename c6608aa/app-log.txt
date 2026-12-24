@@ -1,0 +1,300 @@
+2026-12-24 06:01:16.965 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-24 06:01:16.969 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e772a0> {pid=7951} {uid=[ID:1 hash:0x0]}
+2026-12-24 06:01:16.969 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-24 06:01:16.969 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.01s
+2026-12-24 06:01:16.970 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-24 06:01:16.970 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] ScrollView is not actually a child of Other, including at this point anyway (rdar://problem/20738636)
+2026-12-24 06:01:16.970 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+)} (error: (null))
+2026-12-24 06:01:16.970 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e77ed0> (error: (null))
+2026-12-24 06:01:17.154 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-24 06:01:17.154 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-24 06:01:17.154 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-24 06:01:17.154 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 7951 for query
+2026-12-24 06:01:17.154 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-24 06:01:17.154 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-24 06:01:17.154 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-24 06:01:17.154 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-24 06:01:17.154 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-24 06:01:17.154 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-24 06:01:17.155 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e6b780> {pid=7951} {uid=[ID:4 hash:0x10f6196c0]}
+2026-12-24 06:01:17.155 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-24 06:01:17.155 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+2026-12-24 06:01:17.155 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-24 06:01:17.159 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e720a0> {pid=7951} {uid=[ID:1 hash:0x0]}
+2026-12-24 06:01:17.159 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-24 06:01:17.159 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.00s
+2026-12-24 06:01:17.160 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-24 06:01:17.160 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] ScrollView is not actually a child of Other, including at this point anyway (rdar://problem/20738636)
+2026-12-24 06:01:17.160 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+)} (error: (null))
+2026-12-24 06:01:17.160 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e6f000> (error: (null))
+2026-12-24 06:01:17.390 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-24 06:01:17.390 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-24 06:01:17.390 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-24 06:01:17.390 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 7951 for query
+2026-12-24 06:01:17.390 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-24 06:01:17.390 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-24 06:01:17.390 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-24 06:01:17.390 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-24 06:01:17.391 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-24 06:01:17.391 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-24 06:01:17.391 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e69b90> {pid=7951} {uid=[ID:4 hash:0x10f6196c0]}
+2026-12-24 06:01:17.391 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-24 06:01:17.391 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+2026-12-24 06:01:17.391 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-24 06:01:17.395 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e6c930> {pid=7951} {uid=[ID:1 hash:0x0]}
+2026-12-24 06:01:17.395 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-24 06:01:17.395 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.00s
+2026-12-24 06:01:17.396 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-24 06:01:17.396 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] ScrollView is not actually a child of Other, including at this point anyway (rdar://problem/20738636)
+2026-12-24 06:01:17.396 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+)} (error: (null))
+2026-12-24 06:01:17.396 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e72a00> (error: (null))
+2026-12-24 06:01:17.570 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-24 06:01:17.570 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-24 06:01:17.570 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-24 06:01:17.570 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 7951 for query
+2026-12-24 06:01:17.570 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-24 06:01:17.570 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-24 06:01:17.570 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-24 06:01:17.571 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-24 06:01:17.571 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-24 06:01:17.571 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-24 06:01:17.571 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e6ba20> {pid=7951} {uid=[ID:4 hash:0x10f6196c0]}
+2026-12-24 06:01:17.571 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-24 06:01:17.571 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+2026-12-24 06:01:17.571 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-24 06:01:17.576 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e6b7e0> {pid=7951} {uid=[ID:1 hash:0x0]}
+2026-12-24 06:01:17.576 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-24 06:01:17.576 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.00s
+2026-12-24 06:01:17.576 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-24 06:01:17.576 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] ScrollView is not actually a child of Other, including at this point anyway (rdar://problem/20738636)
+2026-12-24 06:01:17.576 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+)} (error: (null))
+2026-12-24 06:01:17.576 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e71800> (error: (null))
+2026-12-24 06:01:17.777 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-24 06:01:17.777 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-24 06:01:17.777 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-24 06:01:17.777 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 7951 for query
+2026-12-24 06:01:17.777 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-24 06:01:17.777 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-24 06:01:17.777 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-24 06:01:17.777 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-24 06:01:17.777 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-24 06:01:17.777 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-24 06:01:17.778 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e78000> {pid=7951} {uid=[ID:4 hash:0x10f6196c0]}
+2026-12-24 06:01:17.778 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-24 06:01:17.778 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+2026-12-24 06:01:17.778 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-24 06:01:17.783 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e70450> {pid=7951} {uid=[ID:1 hash:0x0]}
+2026-12-24 06:01:17.783 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-24 06:01:17.783 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.01s
+2026-12-24 06:01:17.783 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-24 06:01:17.783 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] ScrollView is not actually a child of Other, including at this point anyway (rdar://problem/20738636)
+2026-12-24 06:01:17.783 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+)} (error: (null))
+2026-12-24 06:01:17.783 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e76f40> (error: (null))
+2026-12-24 06:01:17.957 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-24 06:01:17.957 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-24 06:01:17.957 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-24 06:01:17.957 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 7951 for query
+2026-12-24 06:01:17.957 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-24 06:01:17.957 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-24 06:01:17.957 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-24 06:01:17.957 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-24 06:01:17.957 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-24 06:01:17.957 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-24 06:01:17.958 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e6db60> {pid=7951} {uid=[ID:4 hash:0x10f6196c0]}
+2026-12-24 06:01:17.958 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-24 06:01:17.958 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+2026-12-24 06:01:17.958 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-24 06:01:17.961 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e6f060> {pid=7951} {uid=[ID:1 hash:0x0]}
+2026-12-24 06:01:17.962 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-24 06:01:17.962 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.00s
+2026-12-24 06:01:17.962 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-24 06:01:17.962 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] ScrollView is not actually a child of Other, including at this point anyway (rdar://problem/20738636)
+2026-12-24 06:01:17.962 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+)} (error: (null))
+2026-12-24 06:01:17.962 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e6cf90> (error: (null))
+2026-12-24 06:01:18.144 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-24 06:01:18.144 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-24 06:01:18.144 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-24 06:01:18.144 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 7951 for query
+2026-12-24 06:01:18.144 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-24 06:01:18.144 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-24 06:01:18.144 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-24 06:01:18.144 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-24 06:01:18.144 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-24 06:01:18.144 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-24 06:01:18.145 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e6f690> {pid=7951} {uid=[ID:4 hash:0x10f6196c0]}
+2026-12-24 06:01:18.145 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-24 06:01:18.145 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+2026-12-24 06:01:18.145 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-24 06:01:18.149 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e6f450> {pid=7951} {uid=[ID:1 hash:0x0]}
+2026-12-24 06:01:18.149 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-24 06:01:18.149 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.00s
+2026-12-24 06:01:18.149 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-24 06:01:18.149 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] ScrollView is not actually a child of Other, including at this point anyway (rdar://problem/20738636)
+2026-12-24 06:01:18.149 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+)} (error: (null))
+2026-12-24 06:01:18.149 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e73510> (error: (null))
+2026-12-24 06:01:18.317 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-24 06:01:18.317 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-24 06:01:18.317 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-24 06:01:18.317 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 7951 for query
+2026-12-24 06:01:18.317 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-24 06:01:18.317 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-24 06:01:18.317 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-24 06:01:18.317 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-24 06:01:18.317 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-24 06:01:18.317 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-24 06:01:18.317 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e6e460> {pid=7951} {uid=[ID:4 hash:0x10f6196c0]}
+2026-12-24 06:01:18.317 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-24 06:01:18.317 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+2026-12-24 06:01:18.317 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-24 06:01:18.322 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e70360> {pid=7951} {uid=[ID:1 hash:0x0]}
+2026-12-24 06:01:18.322 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-24 06:01:18.322 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.01s
+2026-12-24 06:01:18.322 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-24 06:01:18.322 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] ScrollView is not actually a child of Other, including at this point anyway (rdar://problem/20738636)
+2026-12-24 06:01:18.322 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+)} (error: (null))
+2026-12-24 06:01:18.322 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e71740> (error: (null))
+2026-12-24 06:01:18.490 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-24 06:01:18.490 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-24 06:01:18.490 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-24 06:01:18.490 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 7951 for query
+2026-12-24 06:01:18.490 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-24 06:01:18.490 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-24 06:01:18.490 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-24 06:01:18.490 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-24 06:01:18.490 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-24 06:01:18.490 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-24 06:01:18.491 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e69ce0> {pid=7951} {uid=[ID:4 hash:0x10f6196c0]}
+2026-12-24 06:01:18.491 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-24 06:01:18.491 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+2026-12-24 06:01:18.491 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-24 06:01:18.495 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e740f0> {pid=7951} {uid=[ID:1 hash:0x0]}
+2026-12-24 06:01:18.495 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-24 06:01:18.495 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.00s
+2026-12-24 06:01:18.495 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-24 06:01:18.495 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] ScrollView is not actually a child of Other, including at this point anyway (rdar://problem/20738636)
+2026-12-24 06:01:18.495 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+)} (error: (null))
+2026-12-24 06:01:18.495 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e78180> (error: (null))
+2026-12-24 06:01:18.689 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-24 06:01:18.689 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-24 06:01:18.689 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-24 06:01:18.689 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 7951 for query
+2026-12-24 06:01:18.689 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-24 06:01:18.689 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-24 06:01:18.689 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-24 06:01:18.689 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-24 06:01:18.689 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-24 06:01:18.689 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-24 06:01:18.690 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e700c0> {pid=7951} {uid=[ID:4 hash:0x10f6196c0]}
+2026-12-24 06:01:18.690 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-24 06:01:18.690 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+2026-12-24 06:01:18.691 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-24 06:01:18.695 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e6bae0> {pid=7951} {uid=[ID:1 hash:0x0]}
+2026-12-24 06:01:18.695 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-24 06:01:18.695 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.01s
+2026-12-24 06:01:18.695 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-24 06:01:18.695 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] ScrollView is not actually a child of Other, including at this point anyway (rdar://problem/20738636)
+2026-12-24 06:01:18.695 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+)} (error: (null))
+2026-12-24 06:01:18.695 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e75da0> (error: (null))
+2026-12-24 06:01:18.899 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-24 06:01:18.899 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-24 06:01:18.899 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-24 06:01:18.899 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 7951 for query
+2026-12-24 06:01:18.899 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-24 06:01:18.899 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-24 06:01:18.899 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-24 06:01:18.900 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-24 06:01:18.900 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-24 06:01:18.900 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-24 06:01:18.900 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e6e340> {pid=7951} {uid=[ID:4 hash:0x10f6196c0]}
+2026-12-24 06:01:18.900 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-24 06:01:18.900 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+2026-12-24 06:01:18.901 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-24 06:01:18.907 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e6ccf0> {pid=7951} {uid=[ID:1 hash:0x0]}
+2026-12-24 06:01:18.908 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-24 06:01:18.908 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.01s
+2026-12-24 06:01:18.908 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-24 06:01:18.908 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] ScrollView is not actually a child of Other, including at this point anyway (rdar://problem/20738636)
+2026-12-24 06:01:18.908 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+)} (error: (null))
+2026-12-24 06:01:18.908 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e70030> (error: (null))
+2026-12-24 06:01:19.184 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-24 06:01:19.184 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-24 06:01:19.184 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-24 06:01:19.184 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 7951 for query
+2026-12-24 06:01:19.184 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-24 06:01:19.184 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-24 06:01:19.184 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-24 06:01:19.184 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-24 06:01:19.184 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-24 06:01:19.184 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-24 06:01:19.185 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e76d30> {pid=7951} {uid=[ID:4 hash:0x10f6196c0]}
+2026-12-24 06:01:19.185 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-24 06:01:19.185 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+2026-12-24 06:01:19.185 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-24 06:01:19.190 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e700f0> {pid=7951} {uid=[ID:1 hash:0x0]}
+2026-12-24 06:01:19.190 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-24 06:01:19.190 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.01s
+2026-12-24 06:01:19.190 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-24 06:01:19.190 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] ScrollView is not actually a child of Other, including at this point anyway (rdar://problem/20738636)
+2026-12-24 06:01:19.190 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+)} (error: (null))
+2026-12-24 06:01:19.190 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e73fc0> (error: (null))
+2026-12-24 06:01:19.414 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-24 06:01:19.414 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-24 06:01:19.414 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-24 06:01:19.414 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 7951 for query
+2026-12-24 06:01:19.414 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-24 06:01:19.414 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-24 06:01:19.414 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-24 06:01:19.414 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-24 06:01:19.414 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-24 06:01:19.414 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-24 06:01:19.415 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e740f0> {pid=7951} {uid=[ID:4 hash:0x10f6196c0]}
+2026-12-24 06:01:19.415 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-24 06:01:19.415 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+2026-12-24 06:01:19.415 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-24 06:01:19.420 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e77cf0> {pid=7951} {uid=[ID:1 hash:0x0]}
+2026-12-24 06:01:19.420 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-24 06:01:19.420 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.01s
+2026-12-24 06:01:19.420 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-24 06:01:19.420 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] ScrollView is not actually a child of Other, including at this point anyway (rdar://problem/20738636)
+2026-12-24 06:01:19.420 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+)} (error: (null))
+2026-12-24 06:01:19.420 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e72a60> (error: (null))
+2026-12-24 06:01:19.648 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-24 06:01:19.648 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-24 06:01:19.648 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-24 06:01:19.648 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 7951 for query
+2026-12-24 06:01:19.648 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-24 06:01:19.648 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-24 06:01:19.648 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-24 06:01:19.648 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-24 06:01:19.648 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-24 06:01:19.648 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-24 06:01:19.648 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000e73930> {pid=7951} {uid=[ID:4 hash:0x10f6196c0]}
+2026-12-24 06:01:19.648 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-24 06:01:19.648 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+2026-12-24 06:01:19.648 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-24 06:01:19.652 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000e78090> {pid=7951} {uid=[ID:1 hash:0x0]}
+2026-12-24 06:01:19.653 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-24 06:01:19.653 Df Expo Go[7951:6cae] [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.00s
+2026-12-24 06:01:19.653 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-24 06:01:19.653 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] ScrollView is not actually a child of Other, including at this point anyway (rdar://problem/20738636)
+2026-12-24 06:01:19.653 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+)} (error: (null))
+2026-12-24 06:01:19.653 Df Expo Go[7951:1029a] [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000e76d30> (error: (null))
+2026-12-24 06:01:28.452 Df Expo Go[7951:11175] [com.apple.dt.xctest:Default] Connection from client with pid 22196 was invalidated.
+2026-12-24 06:01:28.486 Df Expo Go[7951:11175] [com.apple.dt.automationmode:Default] Handling posted change notification (com.apple.dt.automationmode.state-changed)
+2026-12-24 06:01:28.493 Df Expo Go[7951:11175] [com.apple.dt.automationmode:Default] XAM shared observer connecting to com.apple.dt.automationmode.reader
+2026-12-24 06:01:28.545 Df Expo Go[7951:11175] [com.apple.dt.automationmode:Default] Comparing previous enabled state (1) to current enabled state (0)
+2026-12-24 06:01:28.546 Df Expo Go[7951:11170] [com.apple.dt.xctest:Default] Automation Mode has been disabled, existing connections will be invalidated.
