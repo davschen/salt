@@ -19,6 +19,7 @@ import {
   lowerAt,
   makeFlight,
   wholeOf,
+  type Ways,
 } from '@/lib/flight';
 import { FlyingVideo } from '@/lib/flying-video';
 import { useNowPlaying } from '@/lib/now-playing';
@@ -182,10 +183,10 @@ function Flying({ layer }: { layer: Layer }) {
     if (away === 'no' && pathname !== base && !pathname.startsWith('/cook/')) dropLayer(n);
   }, [away, pathname, base, n]);
 
-  const drag = (down: boolean) =>
+  const drag = (ways: Ways) =>
     flightDrag(flight, {
       enabled: state === 'open' && focused && !scrubbing,
-      ...{ down, width },
+      ...{ ways, width },
       onStart: () => {
         'worklet';
         covered.set(0);
@@ -285,7 +286,7 @@ function Flying({ layer }: { layer: Layer }) {
                 value={{
                   focused: usable && focused,
                   layer: {
-                    ...{ drag, onPage, onShow, only: state === 'growing' },
+                    ...{ drag, onPage, onShow, only: state === 'growing', feed: page === 'home' },
                     close: (g) => void close(g),
                   },
                 }}>

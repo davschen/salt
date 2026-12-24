@@ -143,15 +143,18 @@ export function flyHome({ grown, placed, loose, gone }: Flight, landed: () => vo
   }
 }
 
+/** Which ways take a video off, besides to the right: `down`, or `any` when up and down turn no page. */
+export type Ways = 'right' | 'down' | 'any';
+
 /**
- * Dragged right (or down), the video comes loose: it follows the finger and gets smaller, over the
+ * Dragged right (or down, or up), the video comes loose: it follows the finger and gets smaller, over the
  * page it came from. Let go and it glides back into its place there; a tiny, slow drag goes nowhere.
  */
 export function flightDrag(
   { grown, loose, placed, gone }: Flight,
   {
     enabled,
-    down,
+    ways,
     width,
     onStart,
     onStay,
@@ -159,8 +162,7 @@ export function flightDrag(
     onLanded,
   }: {
     enabled: boolean;
-    /** Downward counts too. */
-    down: boolean;
+    ways: Ways;
     width: number;
     /** These two on the UI thread: it comes loose, and it's back over everything. */
     onStart: () => void;
@@ -171,7 +173,12 @@ export function flightDrag(
   },
 ) {
   const drag = Gesture.Pan().enabled(enabled).activeOffsetX(16).failOffsetX(-12);
-  return (down ? drag.activeOffsetY(16).failOffsetY(-12) : drag.failOffsetY([-15, 15]))
+  const pan = {
+    right: () => drag.failOffsetY([-15, 15]),
+    down: () => drag.activeOffsetY(16).failOffsetY(-12),
+    any: () => drag.activeOffsetY([-16, 16]),
+  }[ways]();
+  return pan
     .onStart(() => {
       onStart();
     })
@@ -183,7 +190,11 @@ export function flightDrag(
     })
     .onEnd(({ translationX, translationY, velocityX, velocityY }) => {
       const right = translationX > width * 0.2 || (translationX > 20 && velocityX > 500);
-      const under = down && (translationY > width * 0.25 || (translationY > 20 && velocityY > 500));
+      // Up counts as down does, where it counts at all.
+      const turned = ways === 'any' && translationY < 0 ? -1 : 1;
+      const far = translationY * turned;
+      const under =
+        ways !== 'right' && (far > width * 0.25 || (far > 20 && velocityY * turned > 500));
       const home = right || under;
       if (home) scheduleOnRN(onHome);
       if (home && !placed.get()) {
