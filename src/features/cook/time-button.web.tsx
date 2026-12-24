@@ -2,19 +2,20 @@ import { View } from 'react-native';
 
 import { dayOf } from '@/data';
 import { momentOn } from '@/lib/meals';
+import { Button } from '@/ui';
 
-import { QUARTER, type PickOverProps } from './pick-over-types';
+import { QUARTER, type TimeButtonProps } from './time-button-types';
 
 const timeOf = (at: number) => new Date(at).toTimeString().slice(0, 5);
 
 /** The web preview: the browser's own field, lying unseen over ours. */
-export function PickOver({ mode, label, at, first, last, onPick, children }: PickOverProps) {
+export function TimeButton({ mode, label, says, at, first, last, onPick }: TimeButtonProps) {
   const say = mode === 'date' ? (t: number) => dayOf(new Date(t)) : timeOf;
   const day = dayOf(new Date(at));
   return (
     <View>
       <View aria-hidden pointerEvents="none">
-        {children}
+        <Button size="sm" variant="secondary" label={says} />
       </View>
       <input
         type={mode}

@@ -228,12 +228,25 @@ jest.mock('@expo/ui/swift-ui', () => {
         : null,
     );
   }
-  function Button({ onPress, label }: { onPress: () => void; label?: string }) {
+  function Button({
+    onPress,
+    label,
+    modifiers = [],
+  }: {
+    onPress: () => void;
+    label?: string;
+    modifiers?: { name: string; args: unknown[] }[];
+  }) {
     const title = label;
+    const named = modifiers.find((m) => m.name === 'accessibilityLabel')?.args[0];
     const inMenu = React.useContext(InMenu);
     return React.createElement(
       Pressable,
-      { accessibilityRole: inMenu ? 'menuitem' : 'button', accessibilityLabel: title, onPress },
+      {
+        accessibilityRole: inMenu ? 'menuitem' : 'button',
+        accessibilityLabel: (named as string | undefined) ?? title,
+        onPress,
+      },
       React.createElement(Text, null, title),
     );
   }
@@ -273,9 +286,15 @@ jest.mock('@expo/ui/swift-ui', () => {
       }),
     );
   }
+  // A popover: what opens it, and what's in it while it's open.
+  const Popover = ({ isPresented, children }: { isPresented?: boolean; children: unknown[] }) =>
+    React.createElement(React.Fragment, null, children[0], isPresented ? children[1] : null);
+  Popover.Trigger = Plain;
+  Popover.Content = Plain;
   return {
     Host: Plain,
     RNHostView: Plain,
+    Popover,
     Picker,
     Text: ({ children }: { children: string }) => React.createElement(Text, null, children),
     VStack: Plain,

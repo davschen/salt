@@ -1,22 +1,23 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { Pressable, View } from 'react-native';
+import { Button } from '@/ui';
 
-import { QUARTER, type PickOverProps } from './pick-over-types';
+import { QUARTER, type TimeButtonProps } from './time-button-types';
 
 /** Android: a tap opens the system's own dialog. It can't limit the time: the screen takes the nearest. */
-export function PickOver({ mode, label, at, first, last, onPick, children }: PickOverProps) {
+export function TimeButton({ mode, label, says, at, first, last, onPick }: TimeButtonProps) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
+    <Button
+      size="sm"
+      variant="secondary"
+      label={says}
+      accessibilityLabel={`${label}, ${says}`}
       onPress={() =>
         DateTimePickerAndroid.open({
           ...{ mode, value: new Date(at), minuteInterval: QUARTER },
           ...(mode === 'date' && { minimumDate: new Date(first), maximumDate: new Date(last) }),
           onValueChange: (_, date) => onPick(date.getTime()),
         })
-      }>
-      <View pointerEvents="none">{children}</View>
-    </Pressable>
+      }
+    />
   );
 }

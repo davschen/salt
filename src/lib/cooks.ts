@@ -46,6 +46,8 @@ export type Cooking = {
   timers: CookTimer[];
   /** When you want it ready (ms since 1970). */
   readyAt: number | null;
+  /** When it was planned for, if you started now instead and it's ready at another time. */
+  instead?: number;
   /** When you chose to start what's before a long rest: minutes after midnight, by its first step. */
   begins?: Record<number, number>;
   /** You agreed on a schedule: when to start, for the phone to remind you of. */

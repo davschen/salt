@@ -12,13 +12,14 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { useStills, type Recipe } from '@/data';
+import { dayOf, useStills, type Recipe } from '@/data';
 import type { Chapter as Part } from '@/lib/chapters';
 import type { Cooking } from '@/lib/cooks';
-import { dayAndTime, needsSchedule, when } from '@/lib/cook-plan';
+import { dayAndTime, dayHeading, startBy } from '@/lib/cook-plan';
 import { amount } from '@/lib/ingredients';
+import { momentOn } from '@/lib/meals';
 import { RecipeHero, Stretchy } from '@/lib/recipe-hero';
-import type { Schedule } from '@/lib/schedule';
+import { clock } from '@/lib/timers';
 import { timelineOf } from '@/lib/stretches';
 import { howLong } from '@/lib/timing';
 import {
@@ -36,8 +37,10 @@ import {
 
 import type { DragWith } from './from-button';
 import { HeadFade } from './head-fade';
+import { TimeButton } from './time-button';
 import { Timeline } from './timeline';
 import { TimerPill } from './timer-pill';
+import { inside, type Ready } from './use-ready';
 
 /**
  * The whole recipe on one screen, and where you are in it: what cook mode opens on. Before you
@@ -49,13 +52,14 @@ export function Overview({
   steps,
   cooking,
   current,
-  plan: whole,
+  when: time,
   now,
   serves,
   drag,
   onServes,
-  onSchedule,
   onStep,
+  onStartNow,
+  onAdd,
   onStartOver,
   onStop,
 }: {
@@ -64,16 +68,18 @@ export function Overview({
   cooking: Cooking | undefined;
   /** The step you're on (an index into `steps`), or -1 before you've started. */
   current: number;
-  /** When to do what, for a recipe long enough to need it. */
-  plan: Schedule | null;
+  /** When it's ready and what to do when, for a recipe long enough to need it. */
+  when: Ready;
   now: number;
   serves: number;
   /** Dragging the page down, back into its button. */
   drag: DragWith;
   onServes: (serves: number) => void;
-  /** Opens the schedule, to pick when it's ready. */
-  onSchedule: () => void;
   onStep: (step: number) => void;
+  /** Before its time: from now on instead. */
+  onStartNow: () => void;
+  /** On your calendar, at the time that's picked. */
+  onAdd: () => void;
   onStartOver: () => void;
   onStop: () => void;
 }) {
@@ -108,11 +114,19 @@ export function Overview({
   const factor = serves / recipe.serves;
   const total = howLong(recipe.chapters);
   const timers = cooking?.timers ?? [];
-  // Before you start, a recipe that runs into the night needs a time to be ready first.
-  const schedule = needsSchedule(cooking, whole, now);
-  const plan = schedule ? null : whole;
-  const wanted = cooking?.readyAt;
-  const late = plan && wanted && plan.ready - wanted >= 60_000;
+  const { plan, limits, ready, instead } = time;
+  const times = limits.find((l) => l.day === dayOf(new Date(ready)));
+  const start = plan ? startBy(plan) : undefined;
+  /** It doesn't start yet. */
+  const later = !started && start !== undefined && start > now;
+  const caption =
+    instead && Math.abs(ready - instead) >= 60_000
+      ? `Instead of ${dayAndTime(instead, now)}`
+      : time.onCalendar
+        ? 'On your calendar'
+        : !started && !later
+          ? 'If you start now'
+          : null;
   const onTimer = started && timers.some((t) => t.step === steps[current].index);
 
   const picture = (at: number) => (
@@ -193,27 +207,6 @@ export function Overview({
             />
           </View>
 
-          {plan ? (
-            <>
-              <Divider />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityHint="Opens the schedule"
-                onPress={onSchedule}
-                className="min-h-14 flex-row items-center gap-3 px-5 py-3">
-                <View className="flex-1">
-                  <Text>{`Ready ${when(plan.ready, now)}`}</Text>
-                  {late || !wanted ? (
-                    <Text variant="caption" tone="muted">
-                      {late ? `Instead of ${dayAndTime(wanted, now)}` : 'If you start now'}
-                    </Text>
-                  ) : null}
-                </View>
-                <Icon icon={ChevronRight} size={20} tone="muted" />
-              </Pressable>
-            </>
-          ) : null}
-
           {ingredients.length ? (
             <>
               <Divider />
@@ -244,6 +237,42 @@ export function Overview({
             </>
           ) : null}
 
+          {plan ? (
+            <>
+              <Divider />
+              <View className="min-h-15 flex-row items-center gap-2 px-5 py-3">
+                <View className="flex-1">
+                  <Text>Ready</Text>
+                  {caption ? (
+                    <Text variant="caption" tone="muted">
+                      {caption}
+                    </Text>
+                  ) : null}
+                </View>
+                {limits.length ? (
+                  <TimeButton
+                    mode="date"
+                    label="Day"
+                    says={dayHeading(ready, now)}
+                    at={ready}
+                    first={momentOn(limits[0].day, 0)}
+                    last={momentOn(limits[limits.length - 1].day, 24 * 60 - 1)}
+                    onPick={time.pickDay}
+                  />
+                ) : null}
+                <TimeButton
+                  mode="time"
+                  label="Ready at"
+                  says={clock(ready)}
+                  at={ready}
+                  first={times?.first ?? ready}
+                  last={times?.last ?? ready}
+                  onPick={time.pick}
+                />
+              </View>
+            </>
+          ) : null}
+
           <Divider />
           {rests ? (
             <View
@@ -256,6 +285,25 @@ export function Overview({
               <Timeline
                 stretches={timeline}
                 ready={plan?.ready}
+                edit={({ part }) =>
+                  // With one time to start there's nothing to choose.
+                  part && part.choices.length > 1 ? (
+                    <TimeButton
+                      mode="time"
+                      label="Start at"
+                      says={clock(part.at)}
+                      at={part.at}
+                      first={Math.min(...part.choices)}
+                      last={Math.max(...part.choices)}
+                      onPick={(at) =>
+                        time.begin(
+                          part.step,
+                          inside(at, Math.min(...part.choices), Math.max(...part.choices)),
+                        )
+                      }
+                    />
+                  ) : null
+                }
                 now={now}
                 cook={{
                   ...{ now, picture, hereRef },
@@ -309,19 +357,34 @@ export function Overview({
       <View
         className="border-t border-background-subtle px-5 pt-3"
         style={{ paddingBottom: insets.bottom + 12 }}>
-        <Button
-          size="lg"
-          label={
-            schedule
-              ? 'Set schedule'
-              : onTimer
+        {later ? (
+          <View className="flex-row gap-2">
+            <Button
+              size="lg"
+              variant="secondary"
+              className="flex-1"
+              label="Start now"
+              haptic="commit"
+              onPress={onStartNow}
+            />
+            {/* On it already, nothing needs doing until it's time. */}
+            {time.onCalendar ? null : (
+              <Button size="lg" className="flex-1" label="Add to calendar" onPress={onAdd} />
+            )}
+          </View>
+        ) : (
+          <Button
+            size="lg"
+            label={
+              onTimer
                 ? 'Back to timer'
                 : started
                   ? `Back to ${stepName(steps[current])}`
                   : `Go to ${stepName(steps[0])}`
-          }
-          onPress={() => (schedule ? onSchedule() : onStep(started ? current : 0))}
-        />
+            }
+            onPress={() => onStep(started ? current : 0)}
+          />
+        )}
       </View>
     </View>
   );

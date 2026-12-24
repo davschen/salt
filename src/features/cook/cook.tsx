@@ -11,19 +11,20 @@ import { postCook } from '@/lib/post-cook';
 import { chapters } from '@/lib/chapters';
 import { momentIn } from '@/lib/comments';
 import { CommentsSheet } from '@/lib/comments-sheet';
-import { isLong, planFor, remindersOf } from '@/lib/cook-plan';
+import { isLong, remindersOf, startBy, when } from '@/lib/cook-plan';
 import { forgetCook, touchCook, updateCook, finishStep, useCooking } from '@/lib/cooks';
 import { useCookJump } from '@/lib/open-cook';
 import { SafetyFlow } from '@/lib/safety-sheet';
 import { hearTimers } from '@/lib/timers';
+import { useSignedIn } from '@/lib/use-signed-in';
 import { FLOAT_GAP, haptic, NativeIconButton, OnVideo, toast, ToastHost } from '@/ui';
 
 import { Finish } from './finish';
 import { GrownPage, useFromButton } from './from-button';
 import { Overview } from './overview';
-import { ScheduleView } from './schedule-view';
 import { ABOVE, CLOSE_SIZE, Steps, type StepsHandle } from './steps';
 import { useNow } from './timer-pill';
+import { useReady } from './use-ready';
 import { bySoonest, TimersSheet } from './timers-sheet';
 
 /**
@@ -33,10 +34,11 @@ import { bySoonest, TimersSheet } from './timers-sheet';
  */
 export function Cook({ recipe }: { recipe: Recipe }) {
   const router = useRouter();
+  const guard = useSignedIn();
   const insets = useSafeAreaInsets();
   const cooking = useCooking(recipe);
   // Sent here for one step (a notification, the bar): straight to it, not the Overview.
-  const [view, setView] = useState<'overview' | 'schedule' | 'steps' | 'done'>(() =>
+  const [view, setView] = useState<'overview' | 'steps' | 'done'>(() =>
     useCookJump.getState().to?.recipeId === recipe.id ? 'steps' : 'overview',
   );
   /** The steps stay where they are under the Overview, which grows out of its button and goes back in. */
@@ -86,7 +88,8 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   // Clock times, to the minute; a long recipe's plan moves on as you do.
   const ticking = useNow(timers.length > 0 || isLong(recipe.chapters));
   const now = Math.floor(ticking / 60_000) * 60_000;
-  const plan = planFor(recipe, cooking, now);
+  const time = useReady(recipe, cooking, now);
+  const { plan } = time;
   // What's next in an agreed schedule, kept up with what's been done.
   const reminders = cooking?.reminders && plan ? remindersOf(recipe, cooking, plan) : undefined;
   const upcoming = JSON.stringify(reminders);
@@ -197,11 +200,20 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                   {...(leaving
                     ? { cooking: left.cooking, current: left.at }
                     : { cooking, current: at })}
-                  plan={plan}
+                  when={time}
                   now={timers.length ? ticking : now}
                   serves={serves}
                   drag={drag}
-                  onSchedule={() => setView('schedule')}
+                  onStartNow={() => {
+                    time.startNow();
+                    goTo(0);
+                  }}
+                  onAdd={guard(() => {
+                    haptic('success');
+                    time.add();
+                    const start = plan && startBy(plan);
+                    if (start) toast(`On your calendar. We’ll remind you ${when(start, now)}`);
+                  })}
                   onServes={(n) => keep(() => ({ serves: n }))}
                   onStep={goTo}
                   onStartOver={() => {
@@ -244,20 +256,6 @@ export function Cook({ recipe }: { recipe: Recipe }) {
               )}
             </Reanimated.View>
           </>
-        ) : view === 'schedule' ? (
-          <View className="absolute inset-0">
-            <ScheduleView
-              recipe={recipe}
-              cooking={cooking}
-              now={now}
-              onClose={() => setView('overview')}
-              onAgree={(readyAt, begins) => {
-                // The effect above fills in the reminder.
-                keep(() => ({ readyAt, begins, reminders: [] }));
-                setView('overview');
-              }}
-            />
-          </View>
         ) : view === 'done' ? (
           <Finish
             recipe={recipe}

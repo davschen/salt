@@ -22,11 +22,20 @@ const press = async (name: string | RegExp) => {
   await fireEvent.press(screen.getByRole('button', { name }));
   await settle();
 };
-/** In the phone's own picker, which lies over what you tap. */
-const pick = async (label: string, day: number, h: number, m = 0) => {
-  await fireEvent(screen.getByLabelText(label), 'valueChange', {}, new Date(at(day, h, m)));
+/** Opens a day's or a time's button and picks in the phone's own picker. */
+const pick = async (name: RegExp, day: number, h: number, m = 0) => {
+  await press(name);
+  await fireEvent(
+    screen.getByLabelText(name.source.replace(/[\\^,]/g, '')),
+    'valueChange',
+    {},
+    new Date(at(day, h, m)),
+  );
   await settle();
+  // Closed again.
+  await press(name);
 };
+const button = (name: string | RegExp) => screen.queryByRole('button', { name });
 const open = async (now: number, id = ID) => {
   jest.useFakeTimers({ now });
   await renderRoutes({ index: () => null, 'cook/[id]': CookScreen }, `/cook/${id}`);
@@ -40,55 +49,90 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-it('says when it’s ready, and starts as usual, when it can be done today', async () => {
+const [DAY, TIME, START] = [/^Day,/, /^Ready at,/, /^Start at,/];
+
+it('starts at once when it’s time, for the first dinner it can make', async () => {
   await open(at(22, 12));
-  expect(screen.getByText('Ready at 6:55 PM')).toBeTruthy();
+  expect(button('Day, Today')).toBeTruthy();
+  expect(button('Ready at, 7:00 PM')).toBeTruthy();
   expect(screen.getByText('If you start now')).toBeTruthy();
-  // No times for the steps.
-  expect(screen.queryByText(/^Step 1 · /)).toBeNull();
+  expect(button('Add to calendar')).toBeNull();
   await press('Go to step 1');
   await press(/^Rest until/);
-  // The first work settles the time; from then on it's compared with that.
-  expect(cook().readyAt).toBe(at(22, 18, 55));
+  expect(cook().readyAt).toBe(at(22, 19));
 });
 
-it('asks for a schedule first when it runs into the night', async () => {
+it('for later you start now or put it on your calendar, which is the same time from then on', async () => {
   await open(at(22, 20));
-  await press('Set schedule');
-  // The first dinner it can make: the title says it, to who can see it, and the picker to who can't.
-  const title = (words: string) => screen.getByText(words, { includeHiddenElements: true });
-  expect(title('Tomorrow')).toBeTruthy();
-  expect(title('7:00 PM')).toBeTruthy();
-  expect(screen.getByText('Ready at 7:00 PM')).toBeTruthy();
+  // The first dinner it can make.
+  expect(button('Day, Tomorrow')).toBeTruthy();
+  expect(button('Ready at, 7:00 PM')).toBeTruthy();
+  expect(button('Start now')).toBeTruthy();
+  expect(button(/^Go to step/)).toBeNull();
   expect(screen.getAllByText(/^Start at /).length).toBeGreaterThan(0);
-  expect(screen.getAllByText(/^Rest /).length).toBeGreaterThan(0);
-  expect(screen.getByText('Fold 4 times')).toBeTruthy();
-  // All on one day: it's in the title, so no header says it again.
-  expect(screen.queryByRole('header', { name: 'Tomorrow' })).toBeNull();
+  expect(screen.getByText('Fourth fold')).toBeTruthy();
   expectAccessiblePressables();
 
-  // By the quarter hour, and only what works: the phone rolls back from the rest.
+  // By the quarter hour, only what works, and it's saved as you pick.
+  await press(TIME);
   const { minuteInterval, minimumDate, maximumDate } = screen.getByLabelText('Ready at').props;
   expect(minuteInterval).toBe(15);
   expect(minimumDate.getTime()).toBeGreaterThan(at(23, 12));
   expect(maximumDate.getTime()).toBeLessThan(at(24, 0));
-  await pick('Ready at', 23, 19, 15);
-  expect(title('7:15 PM')).toBeTruthy();
-  expect(screen.getByText('Ready at 7:15 PM')).toBeTruthy();
-  await pick('Ready at', 23, 19);
-  await pick('Day', 24, 0);
-  expect(title('Thu, 12/24')).toBeTruthy();
-  expect(screen.getByText('Ready at 7:00 PM')).toBeTruthy();
-  await pick('Day', 23, 0);
+  await fireEvent(screen.getByLabelText('Ready at'), 'valueChange', {}, new Date(at(23, 19, 15)));
+  await settle();
+  expect(button('Ready at, 7:15 PM')).toBeTruthy();
+  expect(cook().readyAt).toBe(at(23, 19, 15));
 
-  await press('Set schedule');
-  expect(screen.getByText('Ready tomorrow at 7:00 PM')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Go to step 1' })).toBeTruthy();
-  expect(cook().readyAt).toBe(at(23, 19));
-  // Reminded once, to start.
-  expect(cook().reminders).toMatchObject([
-    { title: 'Time to start', body: 'Same-day focaccia, ready by 7:00 PM', at: at(23, 12) },
-  ]);
+  await press('Add to calendar');
+  const [entry] = useMe.getState().calendar;
+  expect(entry).toMatchObject({ recipeId: ID, day: '2026-12-23', meal: 'dinner' });
+  expect(new Date(entry.readyAt!).getTime()).toBe(at(23, 19, 15));
+  expect(
+    screen.getByText(/^On your calendar\. We’ll remind you tomorrow at 12:\d\d PM$/),
+  ).toBeTruthy();
+  expect(cook().reminders).toMatchObject([{ title: 'Time to start' }]);
+  // Nothing needs doing until then.
+  expect(screen.getByText('On your calendar')).toBeTruthy();
+  expect(button('Add to calendar')).toBeNull();
+  expect(button('Start now')).toBeTruthy();
+
+  // Changed here it moves there, and moved there it changes here.
+  await pick(DAY, 24, 0);
+  expect(useMe.getState().calendar).toHaveLength(1);
+  expect(useMe.getState().calendar[0].day).toBe('2026-12-24');
+  await act(() => useMe.getState().planEntry(entry.id, { day: '2026-12-25', meal: 'dinner' }));
+  expect(button('Day, Fri, 12/25')).toBeTruthy();
+  expect(button('Ready at, 7:00 PM')).toBeTruthy();
+});
+
+it('starts now instead, and says what it was planned for; the calendar keeps that', async () => {
+  useMe.setState({
+    calendar: [
+      { ...{ id: 'e', recipeId: ID, day: '2026-12-23', meal: 'dinner' }, createdAt: '2026-12-20' },
+    ],
+  });
+  await open(at(22, 14));
+  expect(screen.getByText('On your calendar')).toBeTruthy();
+  await press('Start now');
+  expect(screen.getByText('Step 1 of 6')).toBeTruthy();
+  await press('Overview');
+  expect(screen.getByText('Instead of tomorrow at 7:00 PM')).toBeTruthy();
+  expect(cook().readyAt).toBeLessThan(at(22, 23));
+  expect(useMe.getState().calendar[0].day).toBe('2026-12-23');
+});
+
+it('gives the one in Anytime its day, and asks to sign in first', async () => {
+  useMe.setState({
+    signedIn: false,
+    calendar: [
+      { ...{ id: 'e', recipeId: ID, day: null, meal: 'dinner' }, createdAt: '2026-12-20' },
+    ],
+  });
+  await open(at(22, 20));
+  await press('Add to calendar');
+  expect(useMe.getState().calendar[0].day).toBeNull();
+  await act(() => useMe.setState({ signedIn: true }));
 });
 
 it('says when running late moves the time', async () => {
@@ -107,36 +151,35 @@ it('says when running late moves the time', async () => {
     },
   });
   await open(at(22, 14, 40));
-  expect(screen.getByText('Ready at 7:25 PM')).toBeTruthy();
+  expect(button('Ready at, 7:25 PM')).toBeTruthy();
   expect(screen.getByText('Instead of 7:00 PM')).toBeTruthy();
 });
 
-it('opens on the time it’s planned for in your calendar', async () => {
+it('opens on the time it’s planned for in your calendar, or the nearest that works', async () => {
   useMe.setState({
     calendar: [
       { ...{ id: 'e', recipeId: ID, day: '2026-12-25', meal: 'lunch' }, createdAt: '2026-12-20' },
     ],
   });
   await open(at(22, 20));
-  await press('Set schedule');
-  // Its rests are too short to start the evening before: the nearest that works that day.
-  expect(screen.getByText('Fri, 12/25', { includeHiddenElements: true })).toBeTruthy();
-  expect(screen.getByText(/^Ready at (1|2):\d\d PM$/)).toBeTruthy();
+  // Its rests are too short to start the evening before.
+  expect(button('Day, Fri, 12/25')).toBeTruthy();
+  expect(button(/^Ready at, (1|2):\d\d PM$/)).toBeTruthy();
 });
 
 it('goes by the day over a long rest, whose start can move', async () => {
   await open(at(22, 14), 'r-pizza');
-  await press('Set schedule');
   expect(screen.getByRole('header', { name: 'Today' })).toBeTruthy();
   expect(screen.getByRole('header', { name: 'Fri, 12/25' })).toBeTruthy();
   expect(screen.getByText('Rest about 3 days')).toBeTruthy();
-  expect(screen.getByText('Start at 7:30 PM')).toBeTruthy();
-  await pick('Edit start time', 22, 20);
+  // A time that can change is a button.
+  expect(button('Start at, 7:30 PM')).toBeTruthy();
+  await pick(START, 22, 20);
   // Its other steps follow; when it's ready stays.
-  expect(screen.getByText('Start at 8:00 PM')).toBeTruthy();
+  expect(button('Start at, 8:00 PM')).toBeTruthy();
   expect(screen.getByText('Start at 9:15 PM')).toBeTruthy();
-  expect(screen.getByText('Ready at 7:00 PM')).toBeTruthy();
-  await press('Set schedule');
+  expect(button('Ready at, 7:00 PM')).toBeTruthy();
+  await press('Add to calendar');
   const saved = useCookStore.getState().cooks['r-pizza'];
   expect(Object.values(saved.begins!)).toEqual([20 * 60]);
   expect(saved.reminders).toMatchObject([{ at: at(22, 20) }]);

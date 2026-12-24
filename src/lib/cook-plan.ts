@@ -100,12 +100,6 @@ export function readyOn(
   };
 }
 
-/** Whether to agree on a schedule before starting: from now, it runs into the night. */
-export const needsSchedule = (cook: Cooking | undefined, plan: Schedule | null, now: number) =>
-  Boolean(
-    plan && !cook?.reminders && !underWay(cook) && quietBetween(now, plan.ready, QUIET).length,
-  );
-
 const QUARTER = 15 * 60_000;
 /** Starts are said to the quarter hour, the earlier one. */
 export const toQuarter = (at: number) => Math.floor(at / QUARTER) * QUARTER;

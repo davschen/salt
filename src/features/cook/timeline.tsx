@@ -43,7 +43,7 @@ export function Timeline({
   ready?: number;
   now: number;
   cook?: AsYouCook;
-  /** Beside a stretch whose start can move. */
+  /** The start of a stretch that can move, as a button: a time in plain text can't be changed. */
   edit?: (stretch: Stretch) => ReactNode;
 }) {
   const at = (s: Stretch) => s.start ?? s.doneAt ?? (s.state === 'now' ? now : undefined);
@@ -158,9 +158,15 @@ function Work({
           {words}
         </Text>
         {/* With a section for each time, those say when. */}
-        {times && !folds ? null : <When of={stretch} now={now} here={here} />}
+        {edit && !folds ? (
+          <View className="min-h-9 flex-row items-center gap-2 pt-1">
+            <Text tone="muted">Start at</Text>
+            {edit}
+          </View>
+        ) : times && !folds ? null : (
+          <When of={stretch} now={now} here={here} />
+        )}
       </View>
-      {edit}
     </View>
   );
   return (

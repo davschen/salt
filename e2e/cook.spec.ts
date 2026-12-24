@@ -49,7 +49,7 @@ test('cook: timers, from starting one to it being done', async ({ page }, info) 
     await page.waitForTimeout(700);
     await check(page, info, name, errors, { background: false });
   };
-  await page.getByRole('button', { name: 'Go to step 1' }).click();
+  await page.getByRole('button', { name: 'Start now' }).click();
   await shot('timer-ready');
   await page.getByRole('button', { name: /^Rest until/ }).click();
   await expect(page.getByText('While you wait')).toBeVisible();
@@ -159,31 +159,36 @@ test('cook: the Continue bar on the main pages', async ({ page }, info) => {
   await expect(page.getByText('Step 2 of 6')).toBeVisible();
 });
 
-test('cook: setting a schedule', async ({ page }, info) => {
+test('cook: when it should be ready', async ({ page }, info) => {
   await page.clock.install({ time: new Date('2026-12-22T20:00:00') });
   const errors = await open(page, '/cook/r-focaccia');
   const shot = async (name: string) => {
     await page.waitForTimeout(700);
     await check(page, info, name, errors, { background: false });
   };
-  await shot('schedule-first');
-  await page.getByRole('button', { name: 'Set schedule' }).click();
-  await shot('schedule-top');
-  await page.getByLabel('Ready at').fill('19:15');
-  await expect(page.getByText('Ready at 7:15 PM')).toBeVisible();
-  await page.getByRole('button', { name: 'Set schedule' }).click();
-  await expect(page.getByText('Ready tomorrow at 7:15 PM')).toBeVisible();
-  await shot('schedule-overview');
+  await shot('ready-first');
+  await page.locator('input[aria-label="Ready at"]').fill('19:15');
+  await expect(page.getByText('7:15 PM')).toBeVisible();
+  await page.getByText('Fourth fold').scrollIntoViewIfNeeded();
+  await shot('ready-timeline');
+  await page.getByRole('button', { name: 'Add to calendar' }).click();
+  await expect(page.getByText(/^On your calendar. We’ll remind you tomorrow/).first()).toBeVisible();
+  await shot('ready-added');
+  await page.getByRole('button', { name: 'Start now' }).click();
+  await page.waitForTimeout(700);
+  await page.getByRole('button', { name: 'Overview' }).click();
+  await expect(page.getByText('Instead of tomorrow at 7:15 PM')).toBeVisible();
+  await shot('ready-instead');
 });
 
-test('cook: a schedule over days', async ({ page }, info) => {
+test('cook: ready days ahead', async ({ page }, info) => {
   await page.clock.install({ time: new Date('2026-12-22T14:00:00') });
   const errors = await open(page, '/cook/r-pizza');
-  await page.getByRole('button', { name: 'Set schedule' }).click();
+  await page.locator('input[aria-label="Start at"]').scrollIntoViewIfNeeded();
   await page.waitForTimeout(700);
-  await check(page, info, 'schedule-days', errors, { background: false });
-  await page.locator('input[aria-label="Edit start time"]').fill('20:00');
-  await expect(page.getByText('Start at 8:00 PM')).toBeVisible();
+  await check(page, info, 'ready-days', errors, { background: false });
+  await page.locator('input[aria-label="Start at"]').fill('20:00');
+  await expect(page.getByText('8:00 PM')).toBeVisible();
 });
 
 test('calendar: a 72-hour pizza starts days before', async ({ page }, info) => {
