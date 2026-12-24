@@ -47,8 +47,12 @@ the calendar, notifications). The planner read it as "all the words grow with th
 The owner, 2026-12-24, on "When should it be ready?" with a clock time for all 11 steps of a duck: "This is just ridiculously granular. All the user has to know is maybe the total rest time and total
 cook time, with a recommended start-by time so they can get it done on time."
 
-- **The screen:** day, meal and Ready at stay. The whole list of moments goes. In its place: **Start by** (the biggest: "Fri 10:15 PM"), **Cooking** ("1 h 5 min") and **Resting** ("1 day 12 h"). Set schedule stays.
-  "It can't be ready by then" stays too.
+- **The days stay as they are** (owner: "good is the date selector"). **The meal tabs and "Ready at − 7:20 PM +" go** ("bad is the meal/ready-by time selection UI: too crowded, not visually appealing"). My guess: one row of
+  times in the same chips as the days, right under them: AM or PM small on top, "7:30" under it, every half hour, scrolled so the chosen one is in the middle. A time it can't be ready by is dimmed as a day is, and tapping
+  it offers the earliest that works, as now. It starts on the calendar's time, else 7:00 PM. Ready times are on the half hour from now on; the meal, where the calendar needs it, comes from the time (`nearestMeal`).
+- **The list of moments goes too.** In its place, in the look of Earnings' numbers (`stat` over a caption): **Start by** on its own and biggest ("Fri 10:15 PM"), under it **Cooking** ("1 h 5 min") and **Resting**
+  ("1 day 12 h") side by side with the thin line between them. Set schedule stays, and "It can't be ready by then".
+- Now it all fits on one screen: nothing scrolls, so the title is never cut off under the back button (it was in the owner's screenshot).
 - Start by is the plan's first moment, rounded down to a quarter of an hour. The sums in `schedule.ts` stay as they are (quiet hours too): only what we say about them changes.
 - Resting is every wait where nothing cooks (rest, rise, proof, chill, marinate, soak, dry, cool, freeze, sit). Cooking is the rest: the work and what's on the heat. Rounded to 5 minutes, and to half hours
   above 3 hours. One of them is nothing: leave its line out.
