@@ -179,6 +179,11 @@ jest.mock('react-native-pager-view', () => {
   return { __esModule: true, default: Pager };
 });
 
+// Nor does the feed scroll: the web's own, which shows only the recipe it opens on.
+jest.mock('../src/features/recipe/feed-pager', () =>
+  jest.requireActual('../src/features/recipe/feed-pager.web'),
+);
+
 // The native iOS menu (@expo/ui/swift-ui) doesn't render in Jest: the trigger is a button that
 // shows the items as menu items.
 jest.mock('@expo/ui/swift-ui', () => {

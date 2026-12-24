@@ -100,7 +100,7 @@ export function Pages({ recipe }: { recipe: Recipe }) {
   const list = inPlace(pages, feed);
   if (list.length !== pages.length) setPages(list);
   const [first] = useState(() => list.findIndex((r) => r.id === recipe.id));
-  /** The video that plays: from halfway to it. */
+  /** The video that plays: from when its page is there. */
   const [index, setIndex] = useState(first);
   /** Where the feed last stood still. Everything that isn't the video itself waits for that. */
   const [rest, setRest] = useState(first);
