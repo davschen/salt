@@ -191,9 +191,9 @@ export function DoneBanner({
   chapters: Chapter[];
   /** The first real step's position. */
   first: number;
-  /** "step 2". */
-  stepName: string;
-  onGo: () => void;
+  /** "step 2", and the way there. None for the step you're on. */
+  stepName?: string;
+  onGo?: () => void;
   onMinute: () => void;
   onHeard: () => void;
 }) {
@@ -222,7 +222,7 @@ export function DoneBanner({
           {doneLine(timer, chapters, first)}
         </Text>
         <View className="flex-row gap-2">
-          <Button size="sm" label={`Go to ${stepName}`} onPress={onGo} />
+          {onGo ? <Button size="sm" label={`Go to ${stepName}`} onPress={onGo} /> : null}
           <Button size="sm" variant="secondary" label="+1 min" onPress={onMinute} />
         </View>
       </Pressable>

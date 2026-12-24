@@ -21,7 +21,7 @@ import { FLOAT_GAP, haptic, NativeIconButton, OnVideo, toast, ToastHost } from '
 import { Finish } from './finish';
 import { GrownPage, useFromButton } from './from-button';
 import { Overview } from './overview';
-import { ABOVE, CLOSE_SIZE, Steps, type StepsHandle } from './steps';
+import { ABOVE, BELOW, BUTTON, Steps, type StepsHandle } from './steps';
 import { useNow } from './timer-pill';
 import { useReady } from './use-ready';
 import { bySoonest, TimersSheet } from './timers-sheet';
@@ -102,6 +102,9 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     toSteps();
   };
 
+  /** Back to where you are, also when you'd only been looking at another. */
+  const toMine = () => goTo(Math.max(0, at));
+
   /** To a step from outside the player: on the steps it crossfades there, else it opens them. */
   const jump = (position: number) => {
     const step = steps.findIndex((s) => s.index === position);
@@ -150,15 +153,10 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             timers={timers}
             plan={plan}
             minute={now}
-            onComments={(paused) =>
+            onComments={(step, paused) =>
               setAsking({
-                number: Math.max(0, at) + 1,
-                moment: momentIn(
-                  recipe.chapters,
-                  recipe.media.duration,
-                  steps[Math.max(0, at)].index,
-                  paused,
-                ),
+                number: step + 1,
+                moment: momentIn(recipe.chapters, recipe.media.duration, steps[step].index, paused),
                 open: true,
               })
             }
@@ -183,9 +181,9 @@ export function Cook({ recipe }: { recipe: Recipe }) {
           <>
             <GrownPage
               by={page}
-              place={{ right: 20, top: insets.top + ABOVE, height: CLOSE_SIZE, label: 'Overview' }}
+              place={{ left: 20, bottom: insets.bottom + BELOW, height: BUTTON, label: 'Overview' }}
               leaving={leaving}
-              onLeave={behind ? toSteps : undefined}
+              onLeave={behind ? toMine : undefined}
               onLanded={() => setLeaving(false)}>
               {(drag) => (
                 <Overview
@@ -237,7 +235,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                   icon={ChevronLeft}
                   label={`Back to ${nameOf(steps[Math.max(0, at)].index)}`}
                   dark
-                  onPress={toSteps}
+                  onPress={toMine}
                 />
               ) : (
                 <NativeIconButton

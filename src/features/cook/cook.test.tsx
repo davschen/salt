@@ -145,15 +145,37 @@ describe('Cook', () => {
 
   it('keeps Back disabled on step 1 and lets Next step advance', async () => {
     await renderCook('r-gnocchi');
-    expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Previous step' })).toBeDisabled();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
     expect(await screen.findByText('Step 2 of 5')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Back' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Previous step' })).toBeEnabled();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Previous step' }));
     expect(await screen.findByText('Step 1 of 5')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Previous step' })).toBeDisabled();
+  });
+
+  it('looks through the steps with the arrows, with your place as it was', async () => {
+    await renderCook('r-gnocchi');
+    const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+    for (let i = 0; i < 3; i += 1) await press('Next step');
+    const place = () => useCookStore.getState().cooks['r-gnocchi'];
+    const was = { step: place().step, finished: place().finished };
+    let now = 4;
+    // Back three, and forward to the last, one you haven't come to yet.
+    for (const at of [3, 2, 1, 2, 3, 4, 5]) {
+      await press(at < now ? 'Previous step' : 'Next step, to look');
+      now = at;
+      expect(await screen.findByText(`Step ${at} of 5`)).toBeOnTheScreen();
+      expect(place()).toMatchObject(was);
+      if (at === 4) expect(screen.queryByRole('button', { name: 'Back to step 4' })).toBeNull();
+      else expect(screen.getByRole('button', { name: 'Back to step 4' })).toBeOnTheScreen();
+    }
+    expect(screen.getByRole('button', { name: 'Next step, to look' })).toBeDisabled();
+    await press('Back to step 4');
+    expect(await screen.findByText('Step 4 of 5')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Next step' })).toBeOnTheScreen();
   });
 
   it('shows Done on the last step, and Done opens the finish view', async () => {
@@ -234,7 +256,7 @@ describe('Cook accessibility', () => {
     expect(screen.getByRole('button', { name: 'Close' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Mute' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Previous step' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Next step' })).toBeEnabled();
   });
 
@@ -327,7 +349,7 @@ describe('Watching a step', () => {
     await next();
     expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
     // Back before the crossfade ends: that step had stopped, and plays again.
-    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Previous step' }));
     expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
   });
 

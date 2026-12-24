@@ -24,7 +24,8 @@ test('cook: a step and the finish view', async ({ page }, info) => {
   await expect(page.getByRole('button', { name: 'Leave full screen' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Overview' })).toBeVisible();
 
-  for (let i = 0; i < 4; i += 1) await page.getByRole('button', { name: 'Next step' }).click();
+  for (let i = 0; i < 4; i += 1)
+    await page.getByRole('button', { name: 'Next step', exact: true }).click();
   await expect(page.getByText('Step 5 of 5')).toBeVisible();
   await page.getByRole('button', { name: 'Overview' }).click();
   await page.waitForTimeout(400);
@@ -172,7 +173,9 @@ test('cook: when it should be ready', async ({ page }, info) => {
   await page.getByText('Fourth fold').scrollIntoViewIfNeeded();
   await shot('ready-timeline');
   await page.getByRole('button', { name: 'Add to calendar' }).click();
-  await expect(page.getByText(/^On your calendar. We’ll remind you tomorrow/).first()).toBeVisible();
+  await expect(
+    page.getByText(/^On your calendar. We’ll remind you tomorrow/).first(),
+  ).toBeVisible();
   await shot('ready-added');
   await page.getByRole('button', { name: 'Start now' }).click();
   await page.waitForTimeout(700);

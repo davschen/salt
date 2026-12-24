@@ -56,7 +56,7 @@ import {
   timeLeft,
 } from '@/lib/timers';
 import { shapeOf } from '@/lib/recipe-layer';
-import { comesBack, cooks, duration } from '@/lib/timing';
+import { cooks, duration } from '@/lib/timing';
 import { useClip } from '@/lib/use-clip';
 import {
   ask,
@@ -78,6 +78,8 @@ import {
   Video,
 } from '@/ui';
 
+import { Arrows } from './arrows';
+import { ARROWS } from './arrows-types';
 import { OnFullScreen, StepVideo, useFullScreen } from './full-screen';
 import { DoneBanner, partLeft, Progress, TimerPill, useNow, useTimerColors } from './timer-pill';
 import { FADE, THUMB } from './video-size';
@@ -87,12 +89,12 @@ const SWAP = { mass: 1, damping: 30, stiffness: 240, overshootClamping: true };
 
 /** The close button's height: iOS's own large glass circle, or our stand-in for it. */
 export const CLOSE_SIZE = Platform.OS === 'ios' ? 46 : 36;
-/** About how wide Overview is. */
-const OVERVIEW = 98;
 /** Round the header and the buttons (`Button size="lg"`), to the edges and the card. */
 export const ABOVE = 8;
+/** The buttons at the bottom, `size="lg"`. */
+export const BUTTON = 56;
 const UNDER_HEADER = 16;
-const BELOW = 12;
+export const BELOW = 12;
 
 /** The video's two players take turns, so a step change can crossfade between them. */
 type Slot = 'a' | 'b';
@@ -153,7 +155,7 @@ export function Steps({
   /** Next step or Done was tapped on this step. */
   onFinished: (step: number) => void;
   /** Opens the comments on this step; `paused`: where the video stands still, if you stopped it on something. */
-  onComments: (paused: number | undefined) => void;
+  onComments: (step: number, paused: number | undefined) => void;
   /** Opens the Timers sheet. */
   onTimers: () => void;
   onOverview: () => void;
@@ -204,14 +206,15 @@ export function Steps({
 
   // Next and Back: the video crossfades to the new step while the words swap (see Swap).
   const [unseenSwaps, setUnseenSwaps] = useState(0);
-  const go = (to: number, unseen = false) => {
+  const go = (to: number, unseen = false, looks = false) => {
+    // Where you are is kept, unless you're only looking.
+    if (!looks) onStep(to);
     // Already here (its row in the Timers sheet): back from the big video to its timer.
     if (to === step) return setEnlarged(false);
     const was = front;
     const next: Slot = slots.front === 'a' ? 'b' : 'a';
     // The other player becomes the front at once (a quick second tap just turns back again).
     setStep(to);
-    onStep(to);
     setEnlarged(false);
     setSlots((s) => ({ ...s, [next]: to, front: next }));
     // Always from the very start of the step, wherever that player last stopped.
@@ -239,7 +242,9 @@ export function Steps({
         useNativeDriver: true,
       }).start(settle);
   };
-  useImperativeHandle(ref, () => ({ go }));
+  /** The arrows only look: nothing is done by it, and your place stays. */
+  const look = (to: number) => go(to, false, true);
+  useImperativeHandle(ref, () => ({ go: (to, unseen) => go(to, unseen) }));
 
   // The step's timing: how many rounds are behind you, and its timer if one is on.
   const { chapters } = recipe;
@@ -270,6 +275,9 @@ export function Steps({
   const count = countOf(chapters, first, { step: at, round });
   /** The stretch it's in: "Mix and knead". */
   const within = stretchName(timelineOf(recipe, plan, cooking), at);
+  /** Your place, and whether the arrows have taken you away from it. */
+  const mine = steps.findIndex((s) => s.index === cooking?.step);
+  const looking = mine >= 0 && mine !== step;
   const target = nextStep(chapters, cooking, at, first);
   const nextLabel =
     target === null
@@ -383,17 +391,12 @@ export function Steps({
         <View className="flex-row items-center px-5" style={{ height: CLOSE_SIZE }}>
           <NativeIconButton symbol="xmark" icon={X} label="Close" dark onPress={onClose} />
           <View className="flex-1" />
-          <View
-            onLayout={(e) => buttonWidth.set(e.nativeEvent.layout.width)}
-            style={{ opacity: buttonless ? 0 : 1 }}>
-            <Button
-              label="Overview"
-              size="bar"
-              variant="secondary"
-              height={CLOSE_SIZE}
-              onPress={onOverview}
-            />
-          </View>
+          <Arrows
+            canBack={step > 0}
+            canForward={step < lastStep}
+            onBack={() => look(step - 1)}
+            onForward={() => look(step + 1)}
+          />
           {/* Centred on the phone, whatever the buttons' widths. */}
           <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
             <Text
@@ -401,8 +404,8 @@ export function Steps({
               tone="muted"
               numberOfLines={2}
               className="text-center"
-              // Clear of Overview, the wider of the two.
-              style={{ maxWidth: width - 2 * (20 + OVERVIEW + 12) }}>
+              // Clear of the arrows, the wider of the two.
+              style={{ maxWidth: width - 2 * (20 + ARROWS.width + 12) }}>
               {within}
             </Text>
           </View>
@@ -447,22 +450,18 @@ export function Steps({
                 <ScrollView
                   className="flex-1 px-5"
                   contentContainerStyle={{ paddingTop: FADE, paddingBottom: FADE }}>
-                  {/* Which step, and in a repeated one which time (or that its wait is over). */}
+                  {/* Which step, and in a repeated one which time. */}
                   <View className="mb-1 flex-row gap-1.5">
                     <Text variant="label" tone="muted">
                       {`Step ${i + 1} of ${steps.length}`}
                     </Text>
-                    {i === step && (rang || (count && round < rounds.length)) && !waiting ? (
+                    {i === step && count && round < rounds.length && !waiting ? (
                       <>
                         <Text variant="label" tone="muted">
                           ·
                         </Text>
                         <Text variant="label" tone="muted">
-                          {rang &&
-                          timer &&
-                          !(timing && !comesBack(timing) && round + 1 < rounds.length)
-                            ? doneLine(timer, chapters, first)
-                            : count}
+                          {count}
                         </Text>
                       </>
                     ) : null}
@@ -479,6 +478,7 @@ export function Steps({
                         const from = steps[i].start;
                         // It stops at its first frame by itself: that isn't you pointing at something.
                         onComments(
+                          i,
                           front.paused && front.time > from + 0.5 ? front.time : undefined,
                         );
                       }}
@@ -537,25 +537,25 @@ export function Steps({
         </View>
 
         <View className="flex-row gap-2 px-5">
-          {rang && timer ? (
+          {/* The Overview grows out of it. */}
+          <View
+            onLayout={(e) => buttonWidth.set(e.nativeEvent.layout.width)}
+            style={{ opacity: buttonless ? 0 : 1 }}>
+            <Button size="lg" label="Overview" variant="secondary" onPress={onOverview} />
+          </View>
+          {looking ? (
+            // Only looking: the one thing to do is go back to where you are.
             <Button
               size="lg"
-              label="+1 min"
-              variant="secondary"
-              onPress={() => addMinute(recipe.id, timer.id)}
+              label={
+                timers.some((t) => t.step === steps[mine].index)
+                  ? 'Back to timer'
+                  : `Back to ${steps[mine].name.toLowerCase()}`
+              }
+              className="flex-1"
+              onPress={() => go(mine)}
             />
-          ) : (
-            <Button
-              size="lg"
-              label="Back"
-              variant="secondary"
-              haptic="select"
-              disabled={step === 0}
-              onPressDisabled={() => {}}
-              onPress={() => go(step - 1)}
-            />
-          )}
-          {round >= rounds.length ? (
+          ) : round >= rounds.length ? (
             <Button
               size="lg"
               label={nextLabel}
@@ -687,6 +687,16 @@ export function Steps({
             </View>
             {/* Timers of other steps, top centre: a banner when one has just finished. */}
             <View pointerEvents="box-none" className="absolute inset-x-3 top-3 gap-2">
+              {rang && timer ? (
+                <DoneBanner
+                  key={timer.id}
+                  timer={timer}
+                  chapters={chapters}
+                  first={first}
+                  onHeard={hearTimers}
+                  onMinute={() => addMinute(recipe.id, timer.id)}
+                />
+              ) : null}
               {ringing ? (
                 <DoneBanner
                   key={ringing.id}

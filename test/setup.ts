@@ -245,6 +245,7 @@ jest.mock('@expo/ui/swift-ui', () => {
       {
         accessibilityRole: inMenu ? 'menuitem' : 'button',
         accessibilityLabel: (named as string | undefined) ?? title,
+        disabled: modifiers.some((m) => m.name === 'disabled' && m.args[0]),
         onPress,
       },
       React.createElement(Text, null, title),
@@ -298,6 +299,7 @@ jest.mock('@expo/ui/swift-ui', () => {
     Picker,
     Text: ({ children }: { children: string }) => React.createElement(Text, null, children),
     VStack: Plain,
+    HStack: Plain,
     ScrollView: Plain,
     Menu,
     Button,

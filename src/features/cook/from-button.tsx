@@ -29,8 +29,8 @@ export type Pull = {
   end: (y: number) => void;
 };
 
-/** Where the page comes from: the button's right and top edge on the screen, its height and its words. */
-export type FromPlace = { right: number; top: number; height: number; label: string };
+/** Where the page comes from: the button's left and bottom edge, from the screen's, its height and its words. */
+export type FromPlace = { left: number; bottom: number; height: number; label: string };
 /** `width`: the button's, which it says itself. `there`: the page is all the way open to begin with. */
 export function useFromButton(there: boolean) {
   const [flight] = useState(() => {
@@ -59,7 +59,7 @@ export type DragWith = {
 };
 
 /**
- * A page that grows out of a button at the top right, and shrinks back into it: with `leaving`, pulled down
+ * A page that grows out of a button at the bottom left, and shrinks back into it: with `leaving`, pulled down
  * from its top, or dragged to the right. As in every flight (`flight.ts`) nothing in it changes size: the page is as big as the
  * screen throughout, scaled behind two windows, with its top on the button's.
  */
@@ -177,8 +177,8 @@ export function GrownPage({
   /** The button: its middle, its size and its corners. */
   const spotOf = (w: number) => {
     'worklet';
-    const { right, top: y, height: h } = place;
-    return { x: width - right - w / 2, y: y + h / 2, w, h, r: h / 2 };
+    const { left: x, bottom, height: h } = place;
+    return { x: x + w / 2, y: height - bottom - h / 2, w, h, r: h / 2 };
   };
   const stage = useAnimatedStyle(() => ({
     ...looseAt(loose.x.get(), loose.y.get(), loose.scale.get()),
@@ -247,7 +247,7 @@ export function GrownPage({
             importantForAccessibility="no-hide-descendants"
             className="items-center justify-center"
             style={[fill, label]}>
-            <Text variant="label">{place.label}</Text>
+            <Text variant="button">{place.label}</Text>
           </Reanimated.View>
         </Reanimated.View>
       </View>
