@@ -7,9 +7,10 @@ import { scheduleOnRN } from 'react-native-worklets';
  * One set of numbers for the preview of a new recipe (`preview.ts`) and every recipe you open
  * (`recipe-layer.ts`): change it here and both change.
  *
- * Never animate a video's width or height: resizing a native one on every frame closed the app on the
- * owner's iPhone (2026-12-23). It's as big as on the full screen, and only scaled, inside a frame that
- * crops it (`FlyingVideo`).
+ * Never animate a width or a height here, of the video or of anything round it: resizing a native
+ * video on every frame closed the app on the owner's iPhone, and resizing the frame with the player in
+ * it froze it (both 2026-12-23). Everything is as big as on the full screen, and only moved and scaled
+ * behind two windows that crop it (`FlyingVideo`).
  */
 export const makeFlight = () => ({
   /** The video's size: 0 in its picture, 1 the full screen. */
@@ -40,57 +41,84 @@ export const wholeOf = (shape: number, { width, height }: Size): Size => ({
  * Where things are now, as styles. They take the values themselves: an animated style only follows
  * the ones it reads with its own hands.
  */
-/** The frame's size: its picture's at 0, all of the screen at 1. */
+/**
+ * The frame's size: its picture's at 0, all of the screen at 1. `scale` is how wide that is of the
+ * screen, and `long` its height before that scale: never more than the screen's, as no picture is
+ * narrower for its height than a phone.
+ */
 const sizeAt = (g: number, spot: { w: number; h: number }, { width, height }: Size) => {
   'worklet';
-  return { width: spot.w + (width - spot.w) * g, height: spot.h + (height - spot.h) * g };
+  const wide = spot.w + (width - spot.w) * g;
+  const high = spot.h + (height - spot.h) * g;
+  const scale = wide / width;
+  return { wide, high, scale, long: Math.min(height, high / scale) };
 };
 /**
- * The frame: a plain view, so it may change size. Its corners are its picture's at home and the
- * phone's own (`corner`) all the way open, so what you drag off looks like the screen itself. `round`:
- * how far they are, when that isn't `g`.
+ * The frame, as two windows as big as the screen. The upper one, moved and scaled to the frame, cuts
+ * its top and sides; the lower one, in it, is slid up until its bottom is the frame's. Corners are the
+ * picture's at home and the phone's own (`corner`) all the way open, so what you drag off looks like the
+ * screen itself. `round`: how far they are, when that isn't `g`.
  */
 export const frameAt = (g: number, spot: Spot, screen: Size, corner: number, round = g) => {
   'worklet';
-  const { width, height } = sizeAt(g, spot, screen);
+  const { high, scale } = sizeAt(g, spot, screen);
   const to = (from: number, all: number) => from + (all - from) * g;
-  const turn = (own: number) => own + (corner - own) * round;
-  const [high, low] = [turn(spot.r), turn(spot.low ?? spot.r)];
   return {
-    ...{ width, height, borderTopLeftRadius: high, borderTopRightRadius: high },
-    ...{ borderBottomLeftRadius: low, borderBottomRightRadius: low },
+    borderRadius: (spot.r + (corner - spot.r) * round) / scale,
     transform: [
-      { translateX: to(spot.x, screen.width / 2) - width / 2 },
-      { translateY: to(spot.y, screen.height / 2) - height / 2 },
+      { translateX: to(spot.x, screen.width / 2) - screen.width / 2 },
+      // Scaled round its middle, with its top on the frame's.
+      {
+        translateY: to(spot.y, screen.height / 2) - high / 2 - (screen.height * (1 - scale)) / 2,
+      },
+      { scale },
     ],
   };
 };
-/** The video in it: always as big as on the full screen, scaled to cover the frame, in its middle. */
+export const lowerAt = (
+  g: number,
+  spot: Omit<Spot, 'x' | 'y'>,
+  screen: Size,
+  corner: number,
+  round = g,
+) => {
+  'worklet';
+  const { scale, long } = sizeAt(g, spot, screen);
+  const low = spot.low ?? spot.r;
+  return {
+    borderRadius: (low + (corner - low) * round) / scale,
+    transform: [{ translateY: long - screen.height }],
+  };
+};
+/** The video in them: always as big as on the full screen, scaled to cover the frame, in its middle. */
 export const insideAt = (g: number, spot: { w: number; h: number }, screen: Size, whole: Size) => {
   'worklet';
-  const { width, height } = sizeAt(g, spot, screen);
+  const { long } = sizeAt(g, spot, screen);
   return {
     transform: [
-      { translateX: (width - whole.width) / 2 },
-      { translateY: (height - whole.height) / 2 },
-      { scale: Math.max(width / whole.width, height / whole.height) },
+      { translateX: (screen.width - whole.width) / 2 },
+      { translateY: screen.height - long / 2 - whole.height / 2 },
+      { scale: Math.max(screen.width / whole.width, long / whole.height) },
     ],
   };
 };
+/** The words and buttons: on a small picture they'd only be noise, so they come after a sixth of the way. */
+export const fadeAt = (g: number) => {
+  'worklet';
+  return interpolate(g, [1 / 6, 2 / 3], [0, 1], 'clamp');
+};
 /**
- * The words and buttons, laid out for the full screen: part of the video, so as wide as the frame at
- * any size and held to its bottom. On a small picture they'd only be noise, so they come after a sixth
- * of the way.
+ * The words when they're not in the frame but on a page over it (the preview's): laid out for the full
+ * screen, as wide as the frame at any size and held to its bottom.
  */
 export const wordsAt = (g: number, spot: { w: number; h: number }, screen: Size) => {
   'worklet';
-  const { width, height } = sizeAt(g, spot, screen);
-  const scale = width / screen.width;
+  const { wide, high, scale } = sizeAt(g, spot, screen);
   return {
-    opacity: interpolate(g, [1 / 6, 2 / 3], [0, 1], 'clamp'),
+    opacity: fadeAt(g),
     transform: [
-      { translateX: (width - screen.width) / 2 },
-      { translateY: height - (scale * screen.height) / 2 - screen.height / 2 },
+      { translateX: (wide - screen.width) / 2 },
+      { translateY: high - (scale * screen.height) / 2 - screen.height / 2 },
       { scale },
     ],
   };

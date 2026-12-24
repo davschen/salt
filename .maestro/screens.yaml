@@ -14,6 +14,23 @@ appId: com.davchen.salt
 - takeScreenshot: 01-home
 - scroll
 - takeScreenshot: 02-home-scrolled
+# A recipe opens out of its picture, and is dragged off again. It froze here on the owner's phone
+# (2026-12-23): if it does, nothing after this works either.
+- scrollUntilVisible:
+    element: "Open Pork belly egg biscuit"
+    direction: UP
+    optional: true
+- tapOn:
+    text: "Open Pork belly egg biscuit"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 02b-recipe-open
+- swipe:
+    start: 20%, 35%
+    end: 85%, 42%
+    duration: 500
+- waitForAnimationToEnd
+- takeScreenshot: 02c-recipe-dragged-off
 - openLink: salt://recipe/r-gnocchi
 - tapOn:
     text: "Open"

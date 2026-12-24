@@ -9,15 +9,16 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useRecipe, type Recipe } from '@/data';
 import {
   edgesAt,
+  fadeAt,
   flightDrag,
   flyHome,
   frameAt,
   GROW,
   insideAt,
   looseAt,
+  lowerAt,
   makeFlight,
   wholeOf,
-  wordsAt,
 } from '@/lib/flight';
 import { FlyingVideo } from '@/lib/flying-video';
 import { useNowPlaying } from '@/lib/now-playing';
@@ -202,8 +203,11 @@ function Flying({ layer }: { layer: Layer }) {
     // At rest it's simply the screen: its corners are the phone's to cut.
     frameAt(grown.get(), spot.get(), screen, covered.get() ? 0 : corner),
   );
+  const lower = useAnimatedStyle(() =>
+    lowerAt(grown.get(), spot.get(), screen, covered.get() ? 0 : corner),
+  );
   const inside = useAnimatedStyle(() => insideAt(grown.get(), spot.get(), screen, whole));
-  const words = useAnimatedStyle(() => wordsAt(grown.get(), spot.get(), screen));
+  const words = useAnimatedStyle(() => ({ opacity: fadeAt(grown.get()) }));
   const arrive = useAnimatedStyle(() => ({ opacity: arrived.get() }));
   const edges = useAnimatedStyle(() => ({
     opacity: arrived.get() * edgesAt(grown.get(), loose.scale.get()),
@@ -220,7 +224,7 @@ function Flying({ layer }: { layer: Layer }) {
       <Animated.View style={[StyleSheet.absoluteFill, all]}>
         <OnVideo>
           <FlyingVideo
-            {...{ screen, whole, stage, frame, inside }}
+            {...{ screen, whole, stage, frame, lower, inside }}
             video={
               <Video
                 player={video.player}
@@ -234,10 +238,9 @@ function Flying({ layer }: { layer: Layer }) {
               className="bg-scrim"
               style={[StyleSheet.absoluteFill, behind]}
             />
-            {/* As big as the screen whatever the frame's size, and scaled with it. */}
             <Animated.View
               pointerEvents={usable ? 'auto' : 'none'}
-              style={[{ position: 'absolute', top: 0, left: 0, width, height }, words]}>
+              style={[StyleSheet.absoluteFill, words]}>
               <Animated.View style={[{ flex: 1 }, arrive]}>
                 {ready && recipe ? (
                   <HostContext.Provider

@@ -21,7 +21,7 @@ import Animated, {
 import { useCSSVariable } from 'uniwind';
 
 import { logEvent } from '@/data';
-import { frameAt, insideAt, looseAt, wholeOf } from '@/lib/flight';
+import { frameAt, insideAt, looseAt, lowerAt, wholeOf } from '@/lib/flight';
 import { FlyingVideo } from '@/lib/flying-video';
 import { phoneCorner } from '@/lib/phone-corners';
 import {
@@ -131,6 +131,12 @@ export function NewVideo({
     // And they stay its own while the page only bounces.
     return frameAt(g, spot, screen, still ? 0 : corner, top ? grown.get() : 0);
   });
+  const lower = useAnimatedStyle(() => {
+    const spot = { w: w.get(), h: h.get(), r: r.get() };
+    const g = top ? sizeAt(travel, grown.get(), scrollY.get()) : 0;
+    const still = grown.get() === 1 && pushed.get() === 1;
+    return lowerAt(g, spot, screen, still ? 0 : corner, top ? grown.get() : 0);
+  });
   const inside = useAnimatedStyle(() => {
     const g = top ? sizeAt(travel, grown.get(), scrollY.get()) : 0;
     return insideAt(g, { w: w.get(), h: h.get() }, screen, whole);
@@ -151,7 +157,7 @@ export function NewVideo({
           <View className="absolute inset-x-0 top-0 bg-background" style={{ height: box.height }} />
         ) : null}
         <FlyingVideo
-          {...{ screen, whole, stage, frame, inside }}
+          {...{ screen, whole, stage, frame, lower, inside }}
           video={<Video player={clip.player} />}
         />
         <Pressable
