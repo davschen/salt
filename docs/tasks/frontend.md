@@ -24,12 +24,13 @@ The rest of "what floats at the bottom is one stack" is done. Left: iOS's zoom f
 
 Agreed with the owner, 2026-12-24: `prototypes/schedule`, now with three recipes to switch between. After backend's half (the words and times, "A schedule that leaves you room" in their file).
 
-- **Two lines for each stretch, nothing under them:** "Mix and knead for 20 min", then "Start at 7:30 PM". No end time, no step numbers. The separate "Start by" line at the top goes.
+- **Two lines for each stretch, nothing under them:** "Mix and knead", then "Start at 7:30 PM". Minutes only where the recipe gives them ("Roast for 1 h 15 min"); no end time, no step numbers. The separate "Start by" line at the top goes.
 - **Days are headers, never in the lines** (owner: "if there are day differences, I want them in a header section instead of in the days. I want a divider between them as well, and anything overnight should have a divider above and
-  below it too"). "Today", "Fri, 12/25", at the page's left edge (label, muted), each over its own stretches. A rest that goes into another day is a band of its own between the two days, a subtle line over and under it, without the
-  dotted rail: "Rest overnight", "Rest about 19 h", "Rest 3 days". All on one day: no header, it's the day you picked.
-- **Edit start time**, under the two lines of a part that can move (secondary, small). It opens the sliding row you have already (`PillRow`), every half hour the rest allows, and says Done while it's open. The other times and the rest
-  follow as you slide. A recipe without such a rest has no button.
+  below it too"). "Today", "Tomorrow", "Sat, 12/26", at the page's left edge (label, muted), each over its own stretches. A rest that goes into another day is a band of its own between the two days, a subtle line over and under it, without the
+  dotted rail: "Rest overnight", "Rest about 19 h", "Rest 3 days" (10 over the words, 12 under them). All on one day: no header, it's the day you picked.
+- **Edit start time**, at the right of the first stretch's two lines, for a part that can move (secondary, small; a long line wraps before it reaches it). It opens the phone's own time picker, with only the times the rest allows. The other
+  times and the rest follow. A recipe without such a rest has no button.
+- **The day and time at the top: wait, the owner is choosing** (three pickers in the prototype, all with "When should it be ready?" small above them). The sliding rows go, so don't spend time on `PillRow`.
 - **"Ready at 7:00 PM"** at the end, not "Serve at": nobody serves dough.
 - **The title goes under the header when you scroll**, not through the back button (the owner's screenshot): the page's own colour behind the button, fading out below it, as in the prototype. Look at the other pages with a floating
   back button too.

@@ -25,12 +25,15 @@ if there's leeway)"; "knowing the steps doesn't do anything for me"; "3:55 to 4:
    would rise too long). How far it goes: the recipe's own range, else a fifth either way (20 h: 16 to 24). Two such rests make two parts that move.
 2. **When a part that moves starts:** 7:30 PM the evening before, or as near to it as the rest allows; done by 10:30 PM, never before 7 AM. Already past it today: now. The cook remembers a time you choose, one for each part; a new ready
    time keeps it while it still fits. The reminder to start goes by it.
-3. **What a stretch is called:** "Mix and knead for 20 min". The two verbs that take the most time (hands and heat, guesses too), in the video's order, each once; one is fine. "about" when it's partly guessed. Something done again and
-   again: "Fold on and off for 2 h 35 min" (nobody folds for two and a half hours). No verb at all: "Steps 1 to 5 for 20 min", the only place step numbers still show.
+3. **What a stretch is called:** what you do, and no minutes we made up. "Mix and knead": the two verbs that take the most time (hands and heat), in the video's order, each once; one is fine. The owner: "if it doesn't say that in the
+   recipe, we can just say the verb instructions and the start time". So `handsOn` and `about` stay for the sums only and never show. Minutes show where the recipe gives them and they are the point: when what takes longest is on the heat,
+   it stands alone with its time ("Roast for 1 h 15 min"); something done again and again says how often ("Fold every 45 min, 4 times"). No verb at all: "Steps 1 to 5", the only place step numbers still show.
+   A guess still decides when to start, so plan guessed cooking a quarter longer: better ready early than late.
 4. **The verb has to be something you do.** `verb` says what goes on while a timer runs, so "ball it, 3 hours before baking" is Rest, and its stretch would have no name. Have the reader (`_shared/timing.ts`) also give what you do, one plain
    verb that makes sense on its own ("Shape", "Rub", "Roast"), for every step, and read the owner's four posted recipes again. This is the timers' question, not the splitter's rules, and it runs after the split, so nobody waits for it.
 5. **Starts are said to the quarter hour**, always the earlier one (cook mode's own timers stay exact). A rest of 6 hours or more: whole hours, "about 19 h". Shorter: as it is.
-6. **Days:** the screen puts each day's stretches under a header ("Today", "Fri, 12/25"), so a start is only a time. Say which rests go into another day: they stand between the days.
+6. **Days:** the screen puts each day's stretches under a header ("Today", "Tomorrow", "Sat, 12/26"), so a start is only a time. Say which rests go into another day: they stand between the days. The owner: "any time the next day is tomorrow it should say that", so in `dayName` and
+   `dayAndTime`, for the whole app: "Ready tomorrow at 7:00 PM".
 7. **A bug on the way:** a rest of 3 h shows as 2 h 55, because a stretch is made at least 5 minutes long (`stretchesOf`) and takes that from the rest.
 
 Try the words on every long recipe there is, the sample ones too, and show the owner the list in `docs/handoff.md` if any reads oddly.
