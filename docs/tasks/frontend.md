@@ -20,6 +20,18 @@ Nothing else yet.
 
 The rest of "what floats at the bottom is one stack" is done. Left: iOS's zoom from the bar (`ZOOMS` in `cook/continue-bar.tsx`), being tried on the simulator (`try/float`, results on `ci/float`).
 
+## Then: the schedule leaves you room
+
+Agreed with the owner, 2026-12-24: `prototypes/schedule`, now with three recipes to switch between. After backend's half (the words and times, "A schedule that leaves you room" in their file).
+
+- **Two lines for each stretch, nothing under them:** "Mix and knead for 20 min", then "Start today at 7:30 PM". The day only when it's another than the line before; no end time, no step numbers. The separate "Start by" line at the top goes.
+- **Edit start time**, under the two lines of a part that can move (secondary, small). It opens the sliding row you have already (`PillRow`), every half hour the rest allows, and says Done while it's open. The other times and the rest
+  follow as you slide. A recipe without such a rest has no button.
+- **"Ready at 7:00 PM"** at the end, not "Serve at": nobody serves dough.
+- **The title goes under the header when you scroll**, not through the back button (the owner's screenshot): the page's own colour behind the button, fading out below it, as in the prototype. Look at the other pages with a floating
+  back button too.
+- The calendar's "Start by …" says the same start time.
+
 ## Next: what's left of the creator tools
 
 From the owner's list of what would keep a creator from coming (their doc "Creator gaps", 2026-12-20). Everything it called "now" is built. In this order, each with a quick mock first if there's something new to look at, and each after

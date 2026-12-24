@@ -15,6 +15,25 @@ commit, then take the line out.
 
 Nothing right now.
 
+## Now: a schedule that leaves you room (the words and the sums)
+
+Agreed with the owner, 2026-12-24. The look: `prototypes/schedule` (duck, dough, bread). Frontend builds the screen on what you make here, so this comes first: all of it pure functions in `src/lib`, with tests. Their words: "before [the
+overnight rest], you could start at any time you want. I think giving a time suggestion is too prescriptive"; "the time should be set to a default that makes sense (after work and a quick din for most ppl, let's say start prepping at 7:30
+if there's leeway)"; "knowing the steps doesn't do anything for me"; "3:55 to 4:00pm is too prescriptive too".
+
+1. **Parts.** A rest that can stretch cuts the plan in two: a night, or a wait of 6 hours or more. What's before it moves as one, its short rests and all; what's after it stays tied to the ready time. Shorter rests never stretch (a dough
+   would rise too long). How far it goes: the recipe's own range, else a fifth either way (20 h: 16 to 24). Two such rests make two parts that move.
+2. **When a part that moves starts:** 7:30 PM the evening before, or as near to it as the rest allows; done by 10:30 PM, never before 7 AM. Already past it today: now. The cook remembers a time you choose, one for each part; a new ready
+   time keeps it while it still fits. The reminder to start goes by it.
+3. **What a stretch is called:** "Mix and knead for 20 min". The two verbs that take the most time (hands and heat, guesses too), in the video's order, each once; one is fine. "about" when it's partly guessed. Something done again and
+   again: "Fold on and off for 2 h 35 min" (nobody folds for two and a half hours). No verb at all: "Steps 1 to 5 for 20 min", the only place step numbers still show.
+4. **The verb has to be something you do.** `verb` says what goes on while a timer runs, so "ball it, 3 hours before baking" is Rest, and its stretch would have no name. Have the reader (`_shared/timing.ts`) also give what you do, one plain
+   verb that makes sense on its own ("Shape", "Rub", "Roast"), for every step, and read the owner's four posted recipes again. This is the timers' question, not the splitter's rules, and it runs after the split, so nobody waits for it.
+5. **Starts are said to the quarter hour**, always the earlier one (cook mode's own timers stay exact). A rest of 6 hours or more: whole hours, "about 19 h". Shorter: as it is.
+6. **A bug on the way:** a rest of 3 h shows as 2 h 55, because a stretch is made at least 5 minutes long (`stretchesOf`) and takes that from the rest.
+
+Try the words on every long recipe there is, the sample ones too, and show the owner the list in `docs/handoff.md` if any reads oddly.
+
 ## Next: what's left of the creator tools
 
 The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order (sharing a clip is dropped: the owner, 2026-12-24; look again once salt has a website to link to):
