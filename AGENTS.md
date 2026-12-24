@@ -187,7 +187,8 @@ files. They come to your chat only to answer something you asked.
   you can schedule a message to yourself, check again in an hour and do nothing if nothing changed. **Hours:
   every day from 10 am to 2:30 am in Chicago** (8 am to 12:30 am Pacific; the owner, 2026-12-24). Your last
   check is at 2:30 am, and the next at 10 am. An older reminder of your own that says 10 pm Pacific is out of date:
-  these hours count, so write them in the next one. Keep one reminder at a time.
+  these hours count, so write them in the next one. Keep one reminder at a time, and
+  don't make it need the owner's computer: it would wait for as long as that sleeps.
 - When something is ready to try, or you need a decision, ask the owner in your chat in one short message and
   add the same line to "For the owner" in `docs/handoff.md`, so the planner sees it. Take it out once settled,
   and write down what they decided.

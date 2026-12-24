@@ -46,6 +46,22 @@ And on the third (01:26, the newest, so **not the one block any more**): "I don'
   - Lengths on 5 minutes, and half hours above 3 hours.
 - Look at it at the owner's size (402 by 874, 62 on top) in light and dark next to the prototype, with a recipe of one window, two and four, before it goes to them.
 
+## Then: the page after cooking
+
+The owner, 2026-12-24, on "Nice. Add a photo of what you made?": "This page is not good. I want it to show some history of photos compared to the original creator's thumbnail. If there are none, the user should get prompted to post the
+first one." They chose **`prototypes/finish/index.html?idea=a`** (`&state=has` or `none`, `&shot`), and yes: all of someone's photos show if they cook it more than once. Match it, in tokens; b and c can go from the file. Backend makes the
+photos real (its "keep the photos of what people made"); start on sample data.
+
+- **The original stays on the left:** the recipe's own thumbnail, with its creator. **Beside it a row that slides**, one card at a time: first the empty place for yours, then your own earlier ones ("Yours, 3 weeks ago"), then everybody else's,
+  newest first, with name and when. The small pictures under it do the same with a tap.
+- **None yet:** "Be the first to show yours", the empty place, and one line under it. No small pictures.
+- **Add your photo** (also a tap on the empty place): iPhone's own choice between taking one and the library. It lands in the empty place right away, next to the original: that's the moment this page is for. The buttons are then "Post" and
+  "Change photo". Post closes the page; it goes up in the background.
+- **Skip** still counts as cooked. "Back to steps" is the round arrow at the top left, as on the other pages.
+- Press and hold a photo: Report, or Delete when it's yours (or on your own recipe).
+- "Who cooked it" on Home shows the real photos too, and "Sample people." goes there.
+- My guesses, to look at once it's on the phone: the order in the row, and the words.
+
 ## Later: the feed when you flip fast
 
 The owner calls the feed smooth, so no hurry. But their phone counts (`client_logs`, area `feed`): one swipe at a time misses no frames; in a quick row (about one every 0.7 s) later swipes stall 30 to 100 ms, with a third of the way
