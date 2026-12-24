@@ -20,6 +20,7 @@ import { clock } from '@/lib/timers';
 import { duration } from '@/lib/timing';
 import { Button, haptic, NativeIconButton, Text } from '@/ui';
 
+import { HeadFade } from './head-fade';
 import { PillRow } from './pill-row';
 
 /** Ready times are on the half hour. */
@@ -148,6 +149,7 @@ export function ScheduleView({
           </View>
         ) : null}
       </ScrollView>
+      <HeadFade />
       <View className="absolute left-5" style={{ top: insets.top + ABOVE }}>
         <NativeIconButton
           symbol="chevron.left"

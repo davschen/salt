@@ -30,6 +30,8 @@ import {
   type MenuItem,
 } from '@/ui';
 
+import { HeadFade } from './head-fade';
+
 /** Round the page, and between two cards. */
 const [SIDE, GAP] = [20, 8];
 /** A photo's height for its width, and never lower than this. */
@@ -220,6 +222,7 @@ export function Finish({
           </ScrollView>
         ) : null}
       </ScrollView>
+      <HeadFade />
       <View className="absolute left-5" style={{ top: insets.top + 8 }}>
         <NativeIconButton
           symbol="chevron.left"

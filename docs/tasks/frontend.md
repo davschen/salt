@@ -36,8 +36,6 @@ Agreed with the owner, 2026-12-24: `prototypes/schedule`, now with three recipes
   no Done. Our action colour as the tint, dark like the page. Days it can't be ready by are greyed out in the calendar; for a time that's too soon, the line that offers the earliest stays as it is now.
   How it should look open: `prototypes/schedule/index.html?show=day` (`time`, `start`). `PillRow` goes.
 - **"Ready at 7:00 PM"** at the end, not "Serve at": nobody serves dough.
-- **The title goes under the header when you scroll**, not through the back button (the owner's screenshot): the page's own colour behind the button, fading out below it, as in the prototype. Look at the other pages with a floating
-  back button too.
 - The calendar's "Start by …" says the same start time.
 
 ## Next: what's left of the creator tools
