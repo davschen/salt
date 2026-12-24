@@ -5,6 +5,7 @@ import { InstrumentSerif_400Regular } from '@expo-google-fonts/instrument-serif'
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useCSSVariable, useUniwind } from 'uniwind';
@@ -71,10 +72,12 @@ export default function RootLayout() {
             colors: { ...(isDark ? DarkTheme : DefaultTheme).colors, background },
           }}>
           {/* The recipe player and cook mode are always dark, whatever the app's mode. */}
+          <StatusBar style={isDark || playing || ALWAYS_DARK.test(pathname) ? 'light' : 'dark'} />
           <Stack
             screenOptions={{
               headerShown: false,
               contentStyle: { backgroundColor: background },
+              // On iOS each screen of the stack sets the status bar; this follows the app's mode.
             }}>
             {/* The tabs draw their own top bars, but keep an invisible native bar: popping back to
                 a screen without one made iOS slide the whole bar (back button too) away with the
@@ -94,7 +97,7 @@ export default function RootLayout() {
               name="recipe/[id]"
               // Swiping right on the video is handled by the player (RecipeFeed); iOS keeps the edge.
               options={({ route }) => ({
-                ...videoHeader,
+                ...{ ...videoHeader },
                 // Without a picture to open from (a link, a notification) it fades; a layer's copy
                 // (`Parked`) comes and goes unseen.
                 animation: route.params && 'parked' in route.params ? 'none' : 'fade',

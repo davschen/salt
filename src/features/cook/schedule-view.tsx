@@ -22,11 +22,8 @@ const ABOVE = 8;
 const BACK = Platform.OS === 'ios' ? 46 : 44;
 /** iOS sets the title's capitals this much higher in their line than the web (measured on the simulator). */
 const HIGH = Platform.OS === 'ios' ? 6 : 0;
-<<<<<<< HEAD
-=======
 /** So that it's 16 from the words to the capitals on the phone (owner, 2026-12-24). */
 const UNDER_WORDS = Platform.OS === 'ios' ? 17 : 6;
->>>>>>> feb2386f40686d4e2be8699e357ab5f0b345a66a
 
 /** The nearest there is. */
 const inside = (at: number, first: number, last: number) => Math.max(first, Math.min(last, at));
@@ -97,35 +94,6 @@ export function ScheduleView({
           <Text variant="label" tone="muted">
             When should it be ready?
           </Text>
-<<<<<<< HEAD
-          <View className="items-start" style={{ paddingTop: 6 + HIGH }}>
-            <Answer
-              name="Day"
-              says={dayHeading(ready, now)}
-              open={open === 'day'}
-              onPress={() => toggle('day')}
-            />
-            <Answer
-              name="Time"
-              says={clock(ready)}
-              open={open === 'time'}
-              onPress={() => toggle('time')}
-            />
-          </View>
-          {open === 'day' && limits.length ? (
-            <Panel side="left" gap={8 + 2 * HIGH}>
-              <DayPicker
-                day={day}
-                first={limits[0].day}
-                last={limits[limits.length - 1].day}
-                works={(d) => limits.some((l) => l.day === d)}
-                onDay={(d) => setReady(fit(momentOn(d, minutesOf(ready))))}
-              />
-            </Panel>
-          ) : open === 'time' && times ? (
-            <Panel side="left" gap={8 + 2 * HIGH}>
-              <TimePicker
-=======
           <View className="items-start" style={{ paddingTop: UNDER_WORDS }}>
             {limits.length ? (
               <PickOver
@@ -141,7 +109,6 @@ export function ScheduleView({
             {times ? (
               <PickOver
                 mode="time"
->>>>>>> feb2386f40686d4e2be8699e357ab5f0b345a66a
                 label="Ready at"
                 at={ready}
                 first={times.first}
@@ -195,38 +162,9 @@ function Answer({ children }: { children: string }) {
         {children}
       </Text>
       {/* On the middle of the capitals, which sit high in their line. */}
-<<<<<<< HEAD
-      <View
-        style={{ transform: [{ translateY: -2 - HIGH }, { rotate: open ? '180deg' : '0deg' }] }}>
-        <ChevronDown size={24} strokeWidth={2} color={color} />
-      </View>
-    </Pressable>
-  );
-}
-
-/** What a picker floats on, under what it changes. */
-function Panel({
-  side,
-  gap = 8,
-  children,
-}: {
-  side: 'left' | 'right';
-  gap?: number;
-  children: ReactNode;
-}) {
-  const shadow = useFloatShadow();
-  return (
-    <View
-      className={`absolute top-full z-2 rounded-xl border border-surface-strong bg-secondary p-2 ${
-        side === 'left' ? 'left-5' : 'right-0'
-      }`}
-      style={[shadow, { marginTop: gap }]}>
-      {children}
-=======
       <View style={{ transform: [{ translateY: -2 - HIGH }] }}>
         <ChevronDown size={24} strokeWidth={2} color={color} />
       </View>
->>>>>>> feb2386f40686d4e2be8699e357ab5f0b345a66a
     </View>
   );
 }
@@ -251,20 +189,7 @@ function Plan({
   const heading = (at: number, before: number | undefined) =>
     days && (before === undefined || !sameDay(at, before)) ? dayHeading(at, now) : null;
   return (
-<<<<<<< HEAD
-    <View className={`px-5 ${open === null ? '' : 'z-2'}`}>
-      {/* Tapping the plan beside its picker closes it too: this part lies over the page's own way to. */}
-      {open === null ? null : (
-        <Pressable
-          accessible={false}
-          onPress={onClose}
-          testID="beside"
-          className="absolute inset-0 z-1"
-        />
-      )}
-=======
     <View className="px-5">
->>>>>>> feb2386f40686d4e2be8699e357ab5f0b345a66a
       {stretches.map(({ steps, words, start, between, part: moves }, i) => {
         // With one time to start there's nothing to choose.
         const part = moves && moves.choices.length > 1 ? moves : undefined;

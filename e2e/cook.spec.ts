@@ -162,8 +162,6 @@ test('cook: a schedule over days', async ({ page }, info) => {
   await page.getByLabel('Edit start time').fill('20:00');
   await expect(page.getByText('Start at 8:00 PM')).toBeVisible();
 });
-  await expect(page.getByRole('radio', { name: '8:00 PM' })).toHaveCount(0);
-});
 
 test('calendar: a 72-hour pizza starts days before', async ({ page }, info) => {
   await page.clock.install({ time: new Date('2026-12-22T12:00:00') });
