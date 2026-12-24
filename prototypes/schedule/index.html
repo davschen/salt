@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Salt schedule</title>
-<meta name="claude:search" content="A phone prototype of a cooking schedule: pick the day and time it should be ready, and read what to do when, with the rests between. The part before a long rest starts at 7:30 PM and can be moved. Dark screen with a day and time picker and a timeline underneath. Switch between three recipes and three pickers at the top.">
+<meta name="claude:search" content="A phone prototype of a cooking schedule: pick the day and time it should be ready, and read what to do when, with the rests between. The part before a long rest starts at 7:30 PM and can be moved. Dark screen with a day and time picker and a timeline underneath. Switch between three recipes at the top.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* salt's tokens (src/ui/tokens.css). Cook mode is dark in both themes. */
@@ -21,7 +21,6 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 /* Only for the prototype: which recipe. */
 .which{position:absolute;right:20px;top:calc(var(--top) + 11px);height:40px;display:flex;padding:3px;border-radius:99px;background:var(--bg);border:1px dashed var(--bg-x);z-index:2}
 .which button{padding:0 9px;border-radius:99px;color:var(--sb);font-weight:500;font-size:14px;letter-spacing:-.28px}.which .on{background:var(--sc);color:var(--tx)}
-#recipe{right:128px}
 /* What scrolls goes under the header, not through the back button. */
 #head{position:absolute;left:0;right:0;top:0;height:calc(var(--top) + 8px + 46px + 20px);background:linear-gradient(var(--bg) 78%,transparent);z-index:1;pointer-events:none}
 h1{font:400 44px/42px 'Instrument Serif',serif;letter-spacing:-1.3px;text-transform:uppercase;padding:0 20px;margin-left:-2px}
@@ -30,18 +29,19 @@ h1{font:400 44px/42px 'Instrument Serif',serif;letter-spacing:-1.3px;text-transf
 .field{position:relative;display:block;width:max-content}
 .field input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;margin:0;padding:0;-webkit-appearance:none;appearance:none;cursor:pointer}
 .field:focus-within{outline:2px solid var(--ac);outline-offset:3px;border-radius:12px}
-/* 1. The small ones. */
-.chips{display:flex;gap:8px;padding:10px 20px 0}
-.chips .field{height:36px;padding:0 13px;display:flex;align-items:center;border-radius:99px;background:rgba(120,120,128,.32);letter-spacing:-.3px;font-variant-numeric:tabular-nums}
-/* 2. The answer is the title. */
+/* The answer is the title. */
 .answer{padding:6px 20px 0;margin-left:-2px;font:400 44px/44px 'Instrument Serif',serif;letter-spacing:-1.3px;text-transform:uppercase}
-.answer .field{display:flex;align-items:center;gap:8px}.answer svg{color:var(--sb);margin-top:2px}
-/* 3. The wheels. */
-.wheels{position:relative;margin:8px 20px 0;height:136px;display:grid;grid-template-columns:1.6fr .6fr .6fr .7fr;font-size:20px;letter-spacing:-.4px;font-variant-numeric:tabular-nums;-webkit-mask:linear-gradient(transparent,#000 34%,#000 66%,transparent);mask:linear-gradient(transparent,#000 34%,#000 66%,transparent)}
-.wheels::before{content:"";position:absolute;left:0;right:0;top:51px;height:34px;border-radius:99px;background:rgba(120,120,128,.24)}
-.wheel{overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:51px 0;text-align:center;position:relative}.wheel::-webkit-scrollbar{display:none}
-.wheel div{height:34px;line-height:34px;scroll-snap-align:center;color:var(--sb)}.wheel .on{color:var(--tx)}
-.wheel:first-of-type{text-align:right;padding-right:10px}
+.answer .field{display:flex;align-items:center;gap:7px}.answer svg{color:var(--mu);margin-top:3px;transition:transform .2s}.answer .up svg{transform:rotate(180deg)}
+/* What the phone shows when you tap one: drawn only for pictures (?show=day, time or start). Its own glass, our action colour. */
+.panel{position:absolute;z-index:3;border-radius:28px;background:#37312C;border:1px solid rgba(255,255,255,.09);box-shadow:0 16px 48px rgba(0,0,0,.55);font-variant-numeric:tabular-nums}
+.month{width:330px;padding:16px 14px 14px}
+.month header{display:flex;align-items:center;gap:22px;padding:0 8px 10px;font-weight:600;font-size:17px;letter-spacing:-.4px}.month header span{flex:1}.month header svg{color:var(--ac)}.month header svg.no{opacity:.3}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:19px;letter-spacing:-.4px}
+.grid i{font:600 12px/24px Inter;letter-spacing:0;color:var(--sb)}.grid span{height:42px;line-height:42px;width:42px;margin:0 auto;border-radius:99px}.grid .no{opacity:.28}.grid .on{background:var(--ac);color:var(--on-ac);font-weight:600}
+.wheels{width:236px;height:196px;display:grid;grid-template-columns:repeat(3,1fr);padding:0 14px;text-align:center;font-size:21px;letter-spacing:-.4px;overflow:hidden}
+.wheels::before{content:"";position:absolute;left:10px;right:10px;top:81px;height:34px;border-radius:99px;background:rgba(255,255,255,.1)}
+.wheels div{position:relative;padding-top:13px;-webkit-mask:linear-gradient(transparent 4%,#000 42%,#000 58%,transparent 96%);mask:linear-gradient(transparent 4%,#000 42%,#000 58%,transparent 96%)}
+.wheels span{display:block;height:34px;line-height:34px;color:var(--mu)}.wheels .on{color:var(--tx)}.wheels .no{opacity:.35}
 hr{border:0;height:1px;background:var(--bg-s);margin:20px 20px 24px}
 /* The plan. */
 #plan{padding:0 20px;display:grid;grid-template-columns:14px minmax(0,1fr);column-gap:16px;font-variant-numeric:tabular-nums}
@@ -68,7 +68,6 @@ b{display:block;font-weight:500;text-wrap:balance}.when{display:block;color:var(
   <button id="back" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
   <div id="head"></div>
   <div class="which" id="recipe" role="group" aria-label="Which recipe"><button>Duck</button><button>Dough</button><button>Bread</button></div>
-  <div class="which" id="picker" role="group" aria-label="Which picker"><button>1</button><button>2</button><button>3</button></div>
   <div id="page">
     <div id="pick"></div>
     <hr>
@@ -108,7 +107,6 @@ const RECIPES = {
   bread: { fixed: [['Mix', 15], [null, 45], ['Fold every 45 min, 4 times', 155], [null, 60], ['Pan', 5], [null, 70], ['Bake for 25 min', 65]], at: 19 * 60 },
 };
 let recipe = (q.get('r') || 'duck').toLowerCase();
-let picker = q.get('p') || '1';
 /** The day, counted from today, and the minutes after its midnight. */
 let day = 1, mins = RECIPES[recipe].at;
 /** When the loose part starts, in minutes after midnight, once you've chosen. */
@@ -153,8 +151,7 @@ const plan = () => (R().loose
   : '') + rows(R().fixed, goes()) + `<div class="rail end"></div><div class="what end">Ready at ${clock(ready())}</div>`;
 
 function draw() {
-  for (const [id, is] of [['recipe', recipe], ['picker', picker]])
-    [...$(id).children].forEach((b) => { const on = b.textContent.toLowerCase() === is; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  [...$('recipe').children].forEach((b) => { const on = b.textContent.toLowerCase() === recipe; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const { loose } = R(), [least, last] = loose ? range() : [0, 0];
   const early = loose ? !day || least > last || goes().getHours() < 7 : goes() < NOW || goes().getHours() < 7;
   if (early) { $('plan').innerHTML = `<div style="grid-column:1/-1">It can’t be ready by then. Try a later ${day ? 'time' : 'day'}.</div>`; return; }
@@ -171,19 +168,13 @@ function draw() {
 }
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const down = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+const down = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 /** What you see, and the phone's own picker over it. */
 const field = (kind, words, more = '') => `<label class="field"><span>${words}</span>${more}<input type="${kind}" aria-label="${kind === 'date' ? 'Day' : 'Time'}"></label>`;
 const opens = (input) => { input.onclick = () => { try { input.showPicker(); } catch { /* the phone opens it by itself */ } }; };
-/** The three, and what they say. */
-const PICKERS = {
-  1: () => `<p class="eyebrow">When should it be ready?</p><div class="chips">${field('date', ready().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))}${field('time', clock(ready()))}</div>`,
-  2: () => `<p class="eyebrow">When should it be ready?</p><div class="answer">${field('date', dayWord(ready()), down)}${field('time', clock(ready()), down)}</div>`,
-  3: () => '<p class="eyebrow">When should it be ready?</p><div class="wheels"></div>',
-};
+const answer = () => `<p class="eyebrow">When should it be ready?</p><div class="answer">${field('date', dayWord(ready()), down)}${field('time', clock(ready()), down)}</div>`;
 function pick() {
-  $('pick').innerHTML = PICKERS[picker]();
-  if (picker === '3') return wheels();
+  $('pick').innerHTML = answer();
   const [date, time] = $('pick').querySelectorAll('input');
   date.value = iso(ready());
   // Days it can't be ready by aren't there to choose.
@@ -193,38 +184,39 @@ function pick() {
   const said = () => $('pick').querySelectorAll('.field span');
   const say = () => {
     const fresh = document.createElement('div');
-    fresh.innerHTML = PICKERS[picker]();
+    fresh.innerHTML = answer();
     fresh.querySelectorAll('.field span').forEach((n, i) => { said()[i].textContent = n.textContent; });
     draw();
   };
   date.oninput = () => { if (!date.value) return; const [y, m, d] = date.value.split('-').map(Number); day = Math.round((new Date(y, m - 1, d) - dayAt(0)) / 86400000); say(); };
   time.oninput = () => { if (!time.value) return; const [h, m] = time.value.split(':').map(Number); mins = h * 60 + m; say(); };
 }
-/** Three wheels and a half, as the phone draws them. */
-function wheels() {
-  const h = Math.floor(mins / 60);
-  const lists = [
-    [Array.from({ length: 14 }, (_, n) => (n ? dayAt(n).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '') : 'Today')), day],
-    [Array.from({ length: 12 }, (_, n) => n || 12), h % 12],
-    [['00', '15', '30', '45'], Math.round((mins % 60) / 15) % 4],
-    [['AM', 'PM'], h < 12 ? 0 : 1],
-  ];
-  const at = lists.map(([, i]) => i);
-  const box = $('pick').querySelector('.wheels');
-  box.innerHTML = lists.map(([words]) => `<div class="wheel">${words.map((w) => `<div>${w}</div>`).join('')}</div>`).join('');
-  [...box.children].forEach((wheel, k) => {
-    const show = () => [...wheel.children].forEach((n, i) => n.classList.toggle('on', i === at[k]));
-    wheel.scrollTop = at[k] * 34;
-    show();
-    wheel.onscroll = () => {
-      const i = Math.max(0, Math.min(wheel.children.length - 1, Math.round(wheel.scrollTop / 34)));
-      if (i === at[k]) return;
-      at[k] = i;
-      show();
-      [day, mins] = [at[0], ((at[1] % 12) + at[3] * 12) * 60 + at[2] * 15];
-      draw();
-    };
-  });
+/** The phone's pickers, open, for a picture: the page itself opens the real ones. */
+function show(which) {
+  const chevron = (d, no) => `<svg class="${no ? 'no' : ''}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const panel = document.createElement('div');
+  let at;
+  if (which === 'day') {
+    at = $('pick').querySelector('.field');
+    panel.className = 'panel month';
+    const least = R().loose ? 25 : 24;
+    panel.innerHTML = `<header><span>December 2026</span>${chevron('m15 18-6-6 6-6', true)}${chevron('m9 18 6-6-6-6')}</header><div class="grid">${['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map((d) => `<i>${d}</i>`).join('')}<span></span><span></span>${Array.from({ length: 31 }, (_, i) => `<span class="${i + 1 === ready().getDate() ? 'on' : i + 1 < least ? 'no' : ''}">${i + 1}</span>`).join('')}</div>`;
+  } else {
+    const start = which === 'start';
+    at = start ? $('plan').querySelector('.edit') : $('pick').querySelectorAll('.field')[1];
+    const time = start ? begins() : mins, h = Math.floor(time / 60), m = (time % 60) / 15;
+    const col = (list) => `<div>${list.map((w, i) => `<span class="${i === 2 ? 'on' : ''}">${w}</span>`).join('')}</div>`;
+    const near = (n, all) => [-2, -1, 0, 1, 2].map((d) => all[(n + d + all.length * 2) % all.length]);
+    panel.className = 'panel wheels';
+    panel.innerHTML = col(near(h % 12, [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])) + col(near(m, ['00', '15', '30', '45'])) + col(['', 'AM', 'PM', '', '']);
+  }
+  at.classList.add('up');
+  const [box, phone] = [at, $('page').parentNode].map((n) => n.getBoundingClientRect());
+  document.querySelector('.phone').append(panel);
+  // Under both lines of the title, so what you're changing stays in view.
+  const under = which === 'start' ? box.bottom : $('pick').getBoundingClientRect().bottom;
+  panel.style.top = `${under - phone.top + 10}px`;
+  panel.style.left = which === 'start' ? `${box.right - phone.left - panel.offsetWidth}px` : '20px';
 }
 [...$('recipe').children].forEach((b) => { b.onclick = () => {
   recipe = b.textContent.toLowerCase();
@@ -232,8 +224,7 @@ function wheels() {
   pick();
   draw();
 }; });
-[...$('picker').children].forEach((b) => { b.onclick = () => { picker = b.textContent; pick(); draw(); }; });
-document.fonts.ready.then(() => { pick(); draw(); });
+document.fonts.ready.then(() => { pick(); draw(); if (q.has('show')) show(q.get('show')); });
 }
 </script>
 </body>
