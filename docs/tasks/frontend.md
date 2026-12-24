@@ -14,7 +14,14 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- **Cook mode: forward through steps you've done** (owner, 2026-12-24: "in cook mode, you can't go forward a step if you've already completed it, only back and then forward to your current step"). Picture:
+  `prototypes/cook-schedule/steps.html`. At the bottom of a step (`cook/steps.tsx`):
+  - Back is a round button with a chevron, 56 across, `secondary`, always in the same place ("Back" for a screen reader). Alone beside "Next step" while you're where you are.
+  - When the main button would skip the next step (`target !== at + 1`, and there is one), a second one, forward, comes between them, 8 apart. It goes one step on and only looks: nothing is marked done, no timer starts or stops.
+  - On a step you've done the main button then says "Back to step 5" (or "Back to timer", as now); on one you haven't, "Go to step 6", as now. On the last one before yours it's "Next step" again, and the forward one is gone.
+  - A finished recipe the same: "Done", with back and forward beside it. With a timer on this step nothing changes ("Finish early", "+1 min").
+  - Forward comes and goes with the words' own fade; Back doesn't move. On a small phone with large text the main button keeps one line.
+  Tests: back three and forward three, one at a time, with nothing marked; "Back to step 5" from each.
 
 ## First: the schedule page goes, the overview is the schedule
 
