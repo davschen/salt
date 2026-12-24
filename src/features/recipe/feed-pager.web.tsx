@@ -7,6 +7,7 @@ export function FeedPager({
 }: {
   first: number;
   onPage: (i: number) => void;
+  onRest: () => void;
   still: boolean;
   children: ReactNode;
 }) {

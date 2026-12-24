@@ -1,5 +1,5 @@
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Animated, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
@@ -14,6 +14,9 @@ import { FeedPager } from './feed-pager';
 import { HostContext } from './host';
 import { Parked } from './parked';
 import { Player } from './player';
+
+/** If the pager never says that it stopped. */
+const SETTLED = 800;
 
 /** What a finished sideways swipe on the video does: far enough, or fast enough, either way. */
 export function sidewaysSwipe(translationX: number, velocityX: number): 'back' | 'creator' | null {
@@ -97,7 +100,27 @@ export function Pages({ recipe }: { recipe: Recipe }) {
   const list = inPlace(pages, feed);
   if (list.length !== pages.length) setPages(list);
   const [first] = useState(() => list.findIndex((r) => r.id === recipe.id));
+  /** The video that plays: from halfway to it. */
   const [index, setIndex] = useState(first);
+  /** Where the feed last stood still. Everything that isn't the video itself waits for that. */
+  const [rest, setRest] = useState(first);
+  const on = useRef({ page: first, rest: first });
+  const late = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(late.current), []);
+  const settle = () => {
+    clearTimeout(late.current);
+    const { page } = on.current;
+    if (page === on.current.rest) return;
+    on.current.rest = page;
+    setRest(page);
+    if (list[page]) layer?.onPage(list[page]);
+    if (page > list.length - 5) loadMore(home)();
+    const creator = list[page]?.creator.id;
+    if (creator) {
+      setCreator(creator);
+      prefetchCreator(creator);
+    }
+  };
 
   // Sideways swipes. iOS's full-screen back swipe fought the up/down feed (it started, then
   // snapped back), so the stack keeps only its edge swipe and this handles the rest of the
@@ -197,18 +220,15 @@ export function Pages({ recipe }: { recipe: Recipe }) {
               first={first}
               still={scrubbing}
               onPage={(i) => {
+                on.current.page = i;
                 setIndex(i);
-                if (list[i]) layer?.onPage(list[i]);
-                if (i > list.length - 5) loadMore(home)();
-                const creator = list[i]?.creator.id;
-                if (creator) {
-                  setCreator(creator);
-                  prefetchCreator(creator);
-                }
-              }}>
+                clearTimeout(late.current);
+                late.current = setTimeout(settle, SETTLED);
+              }}
+              onRest={settle}>
               {list.map((r, i) => (
                 <View key={r.id} className={layer ? 'flex-1' : 'flex-1 bg-background'}>
-                  {Math.abs(i - index) > (layer?.only ? 0 : 1) ? null : blocked.some(
+                  {i !== index && Math.abs(i - rest) > (layer?.only ? 0 : 1) ? null : blocked.some(
                       (b) => b.id === r.creator.id,
                     ) ? (
                     <BlockedNote name={r.creator.name} />

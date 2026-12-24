@@ -197,24 +197,33 @@ function Flying({ layer }: { layer: Layer }) {
       },
       ...{ onHome: leaving, onLanded: landed },
     });
+  /** The video that flies and its copy: what the page shows. */
+  const draw = (now: Showing) => {
+    const { recipe, clip } = now;
+    setCopy((was) => (was && lookOf(was) === lookOf(now) ? was : now));
+    setVideo((v) =>
+      v.recipe.id === recipe.id && v.player === clip.player
+        ? v
+        : { ...v, recipe, player: clip.player },
+    );
+  };
+  /** Stopped on another video. */
   const onPage = (recipe: Recipe) => {
     if (recipe.id === at) return;
     changeLayer(n, {
       ...{ at: recipe.id, moved: true },
       picture: recipe.id === layer.recipe.id ? layer.from : recipe.id,
     });
+    const now = showing.get(n);
+    if (now?.recipe.id === recipe.id) draw(now);
     void shapeOf(recipe, null).then((shape) =>
       setVideo((v) => (v.recipe.id === recipe.id ? { ...v, shape } : v)),
     );
   };
   const onShow = (now: Showing) => {
     showing.set(n, now);
-    setCopy((was) => (was && lookOf(was) === lookOf(now) ? was : now));
-    const { recipe } = now;
-    const { player } = now.clip;
-    setVideo((v) =>
-      v.recipe.id === recipe.id && v.player === player ? v : { ...v, recipe, player },
-    );
+    // Another video, still on its way in: drawing it here too would make the swipe snag.
+    if (now.recipe.id === at) draw(now);
   };
 
   const whole = wholeOf(video.shape, screen);
