@@ -124,9 +124,18 @@ function Form({
 
   return (
     <View className="gap-3 pt-1">
-      <Text variant="heading" className="px-5">
-        {`${name} timer`}
-      </Text>
+      <View className="flex-row items-center justify-between gap-3 px-5">
+        <Text variant="heading" className="shrink">
+          {`${name} timer`}
+        </Text>
+        <Button
+          label="Remove"
+          accessibilityLabel="Remove timer"
+          size="sm"
+          variant="danger"
+          onPress={() => onSave(null)}
+        />
+      </View>
       <View>
         <Divider />
         <Row label="Action" value={verb} onChange={setVerb} max={16} />
@@ -183,9 +192,8 @@ function Form({
           {why}
         </Text>
       ) : null}
-      <View className="gap-2.5 px-5 pt-2">
+      <View className="px-5 pt-2">
         <Button label="Save" size="lg" onPress={save} />
-        <Button label="Remove timer" size="lg" variant="danger" onPress={() => onSave(null)} />
       </View>
     </View>
   );

@@ -18,9 +18,7 @@ checking, usually for a minute.
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Remove timer: smaller, at the top right of the sheet** (owner, 2026-12-23, with a drawing). A `sm` `danger` button on the title's line, its right edge at the
-  margin and centred on "Step 6 timer". It says "Remove" (the title says of what; VoiceOver still hears "Remove timer"). It does what it does now, Undo
-  included. Save is alone at the bottom, and the sheet gets that much shorter.
+Nothing else yet.
 
 ## Next: one way in and out of a video
 
