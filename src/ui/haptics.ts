@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
  * What an action feels like (design system section 8, haptics). Pick by what the tap means:
  * - `select`: choosing among options or moving between them (tabs, save, checkbox, chapter, step).
  * - `tap`: an ordinary button (secondary and icon buttons, opening a sheet, play and pause).
- * - `commit`: the main action on a screen (primary buttons: Next step, Publish, Subscribe).
+ * - `commit`: the main action on a screen (primary buttons: Finish step 5, Publish, Subscribe).
  * - `warning`: destructive, or not possible yet (danger buttons, disabled taps, deleting).
  * - `success`: something finished (cook mode's Done, published).
  * - `error`: something failed.

@@ -60,7 +60,7 @@ it('plays the focaccia from start to finish', async () => {
   expect(screen.getByText('While you wait')).toBeTruthy();
   expect(screen.getByText('Step 1 of 6')).toBeTruthy();
   await wait(45);
-  await press('Next step');
+  await press('Finish step 1');
 
   // Four folds; each wait starts when you tap, not when the last one ended.
   for (const [i, length] of ['45 min', '45 min', '45 min', '1h'].entries()) {
@@ -77,7 +77,7 @@ it('plays the focaccia from start to finish', async () => {
       await press(`Fold ${i + 2} of 4`);
     }
   }
-  await press('Next step');
+  await press('Finish step 2');
   expect(screen.getByText('Step 3 of 6')).toBeTruthy();
 
   // Pan proof: over an hour says when it's ready.
@@ -86,11 +86,16 @@ it('plays the focaccia from start to finish', async () => {
   await press(/^Step 4\. /);
   expect(screen.getByText('Step 4 of 6')).toBeTruthy();
   // The oil is done, and the bake needs the proof: back to the timer.
-  await press('Back to timer');
+  await press('Finish step 4');
   expect(screen.getByText('Step 3 of 6')).toBeTruthy();
+  // Done already, it says where it goes instead.
+  await press('Next step, to look');
+  expect(screen.getByRole('button', { name: 'Back to timer' })).toBeTruthy();
+  await press('Back to timer');
   await wait(75);
-  // The oil is already made, so Next skips it.
-  await press('Go to step 5');
+  // The oil is already made, so it goes past that.
+  await press('Finish step 3');
+  expect(screen.getByText('Step 5 of 6')).toBeTruthy();
   await press(/^Bake until/);
   await press('Finish early');
   await press(/^Rest until/);
@@ -131,7 +136,7 @@ it('fills the screen and goes back, and a timer that rings leads back too', asyn
   await wait(45);
   await press('Dough, done');
   expect(screen.queryByRole('button', { name: 'Leave full screen' })).toBeNull();
-  expect(screen.getByRole('button', { name: 'Next step' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Finish step 1' })).toBeTruthy();
 });
 
 describe('several timers', () => {

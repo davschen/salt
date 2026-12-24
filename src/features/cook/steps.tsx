@@ -153,7 +153,7 @@ export function Steps({
   onStep: (step: number) => void;
   /** Something is about to be marked done, or a timer started. */
   onWork: () => void;
-  /** Next step or Done was tapped on this step. */
+  /** "Finish step 5" or "Finish cooking" was tapped on this step. */
   onFinished: (step: number) => void;
   /** Opens the comments on this step; `paused`: where the video stands still, if you stopped it on something. */
   onComments: (step: number, paused: number | undefined) => void;
@@ -173,7 +173,7 @@ export function Steps({
   const rangeOf = (i: number): [number, number] => [steps[i].start, steps[i].end];
 
   // Two players over the same video. The front one plays the current step; the back one waits,
-  // paused, at the next step, so Next crossfades at once (Back waits a beat for its seek).
+  // paused, at the next step, so going on crossfades at once (going back waits a beat for its seek).
   const [slots, setSlots] = useState({
     a: initial,
     b: Math.min(initial + 1, lastStep),
@@ -205,7 +205,7 @@ export function Steps({
   // While a step waits its timer takes the video's place; the small video opens it up again.
   const [enlarged, setEnlarged] = useState(false);
 
-  // Next and Back: the video crossfades to the new step while the words swap (see Swap).
+  // Going on and back: the video crossfades to the new step while the words swap (see Swap).
   const [unseenSwaps, setUnseenSwaps] = useState(0);
   const go = (to: number, unseen = false, looks = false) => {
     // Where you are is kept, unless you're only looking.
@@ -285,11 +285,12 @@ export function Steps({
   const mine = steps.findIndex((s) => s.index === cooking?.step);
   const looking = mine >= 0 && mine !== step;
   const target = nextStep(chapters, cooking, at, first);
+  // The arrows look around; this marks your step done and moves you on, and says so (owner, 2026-12-24).
   const nextLabel =
     target === null
-      ? 'Done'
-      : target === at + 1
-        ? 'Next step'
+      ? 'Finish cooking'
+      : !cooking?.finished.includes(at)
+        ? `Finish ${steps[step].name.toLowerCase()}`
         : timers.some((t) => t.step === target)
           ? 'Back to timer'
           : `Go to ${steps[target - first].name.toLowerCase()}`;

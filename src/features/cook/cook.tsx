@@ -132,7 +132,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   };
 
   const finish = (photo?: string) => {
-    // Only now is the cook over: Done can still go back to the steps.
+    // Only now is the cook over: that page can still go back to the steps.
     forgetCook(recipe.id);
     postCook(recipe.id, photo);
     router.back();

@@ -25,13 +25,13 @@ test('cook: a step and the finish view', async ({ page }, info) => {
   await expect(page.getByRole('button', { name: 'Overview' })).toBeVisible();
 
   for (let i = 0; i < 4; i += 1)
-    await page.getByRole('button', { name: 'Next step', exact: true }).click();
+    await page.getByRole('button', { name: `Finish step ${i + 1}` }).click();
   await expect(page.getByText('Step 5 of 5')).toBeVisible();
   await page.getByRole('button', { name: 'Overview' }).click();
   await page.waitForTimeout(400);
   await check(page, info, 'cook-overview-started', errors, { background: false });
   await page.getByRole('button', { name: 'Back to step 5' }).last().click();
-  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('button', { name: 'Finish cooking' }).click();
 
   await expect(page.getByText(/How did yours\sturn out|Be the first to\sshow/)).toBeVisible();
   await check(page, info, 'cook-finish', errors, { background: false });
