@@ -25,3 +25,9 @@ appId: host.exp.Exponent
 - tapOn: "Edit start time"
 - waitForAnimationToEnd: { timeout: 2000 }
 - takeScreenshot: s6-start
+- tapOn: { point: "50%, 82%" }
+- tapOn: "Back"
+- extendedWaitUntil: { visible: "Close", timeout: 8000 }
+- tapOn: "Close"
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: s7-home
