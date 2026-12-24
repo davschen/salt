@@ -1,3 +1,4 @@
+import { notifyManager, type InfiniteData } from '@tanstack/react-query';
 import { create } from 'zustand';
 
 import { queryClient } from './cache';
@@ -5,7 +6,7 @@ import { errorText, logEvent } from './log';
 import { holdMedia } from './ready';
 import type { NewRecipe } from './recipes';
 import { source } from './source';
-import type { Creator, Recipe } from './types';
+import type { Creator, Page, Recipe } from './types';
 
 /** A frame of the video still on the phone, for the blurred preview (an expo-image source). */
 export type Preview = { uri: string };
@@ -13,6 +14,7 @@ export type Preview = { uri: string };
 export type PendingUpload = {
   /** The recipe as Home shows it before the server's list has it. */
   recipe: Recipe;
+  /** 0 to 1, never going back. All of it counts: at 1 the post is there. */
   progress: number;
   failed: boolean;
   preview?: Preview;
@@ -54,6 +56,33 @@ export type Post = {
   onLive?: (recipeId: string) => void;
 };
 
+/** The video's bytes are this much of the way; linking it, about 3 seconds, is the rest. */
+const BYTES = 0.9;
+/** Towards this while it's linked, ever slower: how long that takes isn't known. */
+const NEARLY = 0.99;
+const TICK = 200;
+const PACE = 2500;
+
+type Lists = InfiniteData<Page & { latest?: Recipe[]; total?: number }>;
+/** Puts a recipe that's just been posted at the top of the lists that are open, without fetching them. */
+function show(recipe: Recipe) {
+  const { id, creator } = recipe;
+  queryClient.setQueryData(['recipe', id], recipe);
+  const first = (list: Recipe[]) => [recipe, ...list.filter((r) => r.id !== id)];
+  for (const queryKey of [['home'], ['posted', creator.id]])
+    queryClient.setQueryData<Lists>(queryKey, (data) => {
+      if (!data?.pages.length) return data;
+      const [top, ...rest] = data.pages;
+      const isNew = !data.pages.some((p) => p.recipes.some((r) => r.id === id));
+      const page = {
+        ...{ ...top, recipes: first(top.recipes) },
+        ...(top.latest && { latest: first(top.latest) }),
+        ...(top.total !== undefined && { total: top.total + Number(isNew) }),
+      };
+      return { ...data, pages: [page, ...rest] };
+    });
+}
+
 /**
  * Publishes in the background: the post appears at once, then the recipe is saved, the upload
  * finishes and the video is linked. If a step fails, Try again carries on from that step.
@@ -69,10 +98,37 @@ export function publishPost({ input, creator, upload, preview, onSent, onLive }:
     usePendingUploads.setState((s) =>
       s.byRecipe[id] ? { byRecipe: { ...s.byRecipe, [id]: { ...s.byRecipe[id], ...change } } } : s,
     );
+  /** What took how long since the tap on Publish, in ms; 0 for what was done by then. */
+  const began = Date.now();
+  const took: Record<string, number> = {};
+  const note = (what: string) => void (took[what] ??= Date.now() - began);
+  /** Never back, also when it's sent again. */
+  const reach = (progress: number) => {
+    const now = usePendingUploads.getState().byRecipe[id]?.progress ?? 0;
+    if (progress > now) patch({ progress });
+  };
+  let creeping: ReturnType<typeof setInterval> | undefined;
+  const stand = () => {
+    clearInterval(creeping);
+    creeping = undefined;
+  };
+  const sentSoFar = (fraction: number) => {
+    reach(BYTES * fraction);
+    if (fraction < 1 || creeping || !usePendingUploads.getState().byRecipe[id]) return;
+    note('lastByte');
+    const from = Date.now();
+    creeping = setInterval(
+      () => reach(NEARLY - (NEARLY - BYTES) * Math.exp((from - Date.now()) / PACE)),
+      TICK,
+    );
+  };
   const watch = (sent?: Promise<string>) => {
     sendFailed = false;
     sent?.then(
-      (done) => (uploadId = done),
+      (done) => {
+        uploadId = done;
+        note('answered');
+      },
       () => (sendFailed = true),
     );
   };
@@ -87,33 +143,48 @@ export function publishPost({ input, creator, upload, preview, onSent, onLive }:
 
   const run = async () => {
     patch({ failed: false });
+    if (uploadId) sentSoFar(1);
     try {
       if (!saved) {
         const recipe = await source.publishRecipe(input);
         saved = true;
+        note('saved');
         rename(recipe);
       }
       if (upload) {
         if (sendFailed && !uploadId) {
-          patch({ progress: 0 });
-          sending = source.uploadVideo(upload.uri, (progress) => patch({ progress }));
+          sending = source.uploadVideo(upload.uri, sentSoFar);
           watch(sending);
         }
         await source.attachVideo(id, uploadId ?? (await sending!));
       }
     } catch (e) {
+      stand();
       logEvent('error', saved ? 'upload' : 'publish', `background: ${errorText(e)}`);
       patch({ failed: true });
       return;
     }
+    stand();
+    note('linked');
+    // We have all of it here: the finished recipe takes the post's place in one breath.
+    const media = upload ? { ...input.media, poster: preview?.uri } : input.media;
+    if (upload) holdMedia(id, media);
+    const { recipe } = usePendingUploads.getState().byRecipe[id] ?? {};
+    if (recipe) show({ ...recipe, media });
+    // Screens hear about their lists a moment later, in this queue: the card leaves right behind.
+    await new Promise<void>((gone) =>
+      notifyManager.schedule(() => {
+        usePendingUploads.setState((s) => {
+          const { [id]: _, ...rest } = s.byRecipe;
+          return { byRecipe: rest };
+        });
+        gone();
+      }),
+    );
+    note('shown');
+    logEvent('info', 'post', 'shown', took);
     onSent?.(id);
-    if (upload) holdMedia(id, { ...input.media, poster: preview?.uri });
-    // The lists first, so the finished recipe takes the post's place without a gap.
-    await queryClient.invalidateQueries();
-    usePendingUploads.setState((s) => {
-      const { [id]: _, ...rest } = s.byRecipe;
-      return { byRecipe: rest };
-    });
+    void queryClient.invalidateQueries();
     if (await source.videoReady(id)) onLive?.(id);
   };
 
@@ -132,7 +203,7 @@ export function publishPost({ input, creator, upload, preview, onSent, onLive }:
           onCalendars: 0,
           cookCount: 0,
         },
-        progress: upload ? upload.progress : 1,
+        progress: upload ? BYTES * upload.progress : BYTES,
         failed: false,
         preview,
         retry: () => void run(),
@@ -140,6 +211,7 @@ export function publishPost({ input, creator, upload, preview, onSent, onLive }:
     },
     jumpTo: id,
   }));
-  upload?.listen((progress) => patch({ progress }));
+  if (upload) sentSoFar(upload.progress);
+  upload?.listen(sentSoFar);
   void run();
 }

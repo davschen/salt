@@ -13,15 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **At 100% your post is there** (`src/data/pending.ts`). The owner: "After publishing, the uploading percentage stays at 100 for a few seconds before we see anything. At 100, it should be visible. If there's a part of the process that
-  we're not counting, add it." There is: 100 only means the last byte has left the phone. Their last post (07:36 UTC, 2026-12-24, from the logs): then came Mux's own "got it", 0.7 s of `attach`, and about 2 s of fetching every list again
-  (`await queryClient.invalidateQueries()`), and only then the post.
-  - **Don't wait for the lists.** We have the whole recipe and its video on the phone: once `attach` is done, put it in the lists that are open (Home, their profile) ourselves with `holdMedia`, take the uploading card away in the same
-    breath, and fetch the lists behind it. No blink and no double when the real one comes in.
-  - **Count the rest.** The bytes are 0 to 90. From there it goes on, slower and slower, towards 99 while Mux answers and `attach` runs (about 3 s), and 100 is the moment the post shows. It never goes back, also after Try again. The same number
-    for Home's card and the tile on Profile. If the upload was done before they tapped Publish, it starts at 90.
-  - **Measure it:** log each post's parts in ms (saved, last byte, answered, linked, shown) as area `post`, so next time we don't have to work it out from the server.
-  - Done when 100 and the post come together on the owner's phone, also with a video that finished uploading long before Publish.
+Nothing right now.
 
 ## Next: the owner's own thumbnail
 

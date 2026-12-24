@@ -79,7 +79,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Salt splits the video (owner's brief) | done | Paid previews are 10 seconds; paste or write your recipe; Salt splits the video, suggests ingredients, going by the pictures and the voiceover together, before the upload; drag any cut by its bar; Unsplit asks which step to merge with, and can undo. Owner to review, first on a real phone. How well it splits: `docs/split-video-results.md` |
 | New recipe: one screen (replaces the paste, chapters and details screens) | in progress | Tasks 3 to 6 of `prototypes/recipe-overview/` built from the approved prototype (https://claude.ai/artifact/2QCcVPq4oEq8HAW1BCcUje), owner to review on a phone; next: faster (7), finer cuts (8) |
 | Edit a posted recipe (steps, ingredients, starts) | done (reuses the new-recipe screen) | next: `docs/tasks/frontend.md` Task 2, `docs/tasks/backend.md` Task 1 (today only title and description) |
-| New recipe: publish while uploading | in progress | second pass, owner to review: Publish goes straight to Home at your post: blurred preview, "Uploading…", percent and a thin strip until the video is in |
+| New recipe: publish while uploading | in progress | second pass, owner to review: Publish goes straight to Home at your post: blurred preview, "Uploading…", percent and a thin strip until the video is in; the percent counts linking too, and the post is there at the end of it |
 | New recipe: upload | done | done (real gallery with full or limited access; background upload; first real recipe published with its video) |
 | New recipe: step marker | done | done |
 | New recipe: drafts | in progress | first pass, owner to review: ✕ is the only way out, unfinished recipes save as drafts in Profile with a toast |
