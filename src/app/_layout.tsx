@@ -78,7 +78,6 @@ export default function RootLayout() {
               headerShown: false,
               contentStyle: { backgroundColor: background },
               // On iOS each screen of the stack sets the status bar; this follows the app's mode.
-              statusBarStyle: isDark || playing ? 'light' : 'dark',
             }}>
             {/* The tabs draw their own top bars, but keep an invisible native bar: popping back to
                 a screen without one made iOS slide the whole bar (back button too) away with the
@@ -109,7 +108,7 @@ export default function RootLayout() {
             {/* Cook mode slides up from the bottom like a drawer, and covers the whole screen. */}
             <Stack.Screen
               name="cook/[id]"
-              options={{ statusBarStyle: 'light', presentation: 'fullScreenModal' }}
+              options={{ presentation: 'fullScreenModal' }}
             />
             {/* Pushed screens use the native header: system back button, serif title. */}
             <Stack.Screen name="search" options={{ ...header, title: 'SEARCH' }} />
