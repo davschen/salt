@@ -14,6 +14,11 @@ For each task, decide yourself whether it's easy (send to DeepSeek), hard (do it
 browser-only (a Duet task), tell the owner in one line which you picked, and act. Details in
 `AGENTS.md`.
 
+## Say when it's live
+When something is being published, give the clock time it should be live, in the owner's time (Chicago), and what's in
+it (owner, 2026-12-24: "I like when you tell me what time"). A run takes 4 to 6 minutes: `gh run list -w eas-update`
+says when it began. For work a builder hasn't started, say when they next check their list instead.
+
 ## Artifacts (live pages the owner opens on their phone)
 The repo holds the source of each; republish after changing it (edit_version for small edits;
 publish_files after list_files for whole files).
