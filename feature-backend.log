@@ -1,21 +1,3 @@
-
-      at log (src/data/log.ts:19:11)
-
-    console.log
-      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":2,"ms":2,"big":0,"kilobytes":0}
-
-      at log (src/data/log.ts:19:11)
-
-PASS src/features/recipe/step-words.test.tsx
-PASS src/features/profile/edit-profile-sheet.test.tsx
-  ● Console
-
-    console.warn
-      DrawerLayoutAndroid is deprecated and will be removed in a future release. Use 'react-native-drawer-layout' instead. See https://reactnavigation.org/docs/drawer-layout/
-
-    [0m [90m 159 |[39m [90m// Gestures (swipes) aren't simulated in Jest: GestureDetector just draws its child. Swipe logic[39m
-     [90m 160 |[39m [90m// lives in plain functions that tests call directly.[39m
-    [31m[1m>[22m[39m[90m 161 |[39m jest[33m.[39mmock([32m'react-native-gesture-handler'[39m[33m,[39m () [33m=>[39m ({
      [90m     |[39m                                           [31m[1m^[22m[39m
      [90m 162 |[39m   [33m...[39mjest[33m.[39mrequireActual([32m'react-native-gesture-handler'[39m)[33m,[39m
      [90m 163 |[39m   [33mGestureDetector[39m[33m:[39m ({ children }[33m:[39m { children[33m:[39m unknown }) [33m=>[39m children[33m,[39m
@@ -139,34 +121,48 @@ PASS src/features/create/read-sound.test.ts
 PASS src/lib/pricing.test.ts
 PASS src/features/cook/video-size.test.ts
 PASS src/features/recipe/recipe-feed.test.ts
-PASS src/ui/scrub.test.ts
-PASS supabase/functions/_shared/pricing.test.ts
-PASS src/data/linked.test.ts
-PASS src/ui/haptics.test.ts
-PASS src/data/ready.test.ts
-PASS src/lib/more.test.ts
-PASS src/data/payout-needs.test.ts
-PASS src/data/preview.test.ts
-PASS src/data/cover.test.ts
-PASS src/features/create/use-video-library.test.ts
-PASS src/data/trail.test.ts
-PASS src/ui/primitives/heart-burst.test.tsx
-PASS src/data/recipes.test.ts
-PASS src/data/longest.test.ts
-PASS src/ui/optical.test.ts
-PASS src/lib/time.test.ts
-PASS src/ui/primitives/avatar.test.ts
-PASS src/lib/preview.test.ts
-PASS src/data/pending.test.ts (6.747 s)
+PASS src/features/create/cover.test.ts
   ● Console
 
     console.log
-      [salt:info] [post] shown {"saved":200,"answered":702,"linked":902,"shown":904}
+      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":1}
 
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [post] shown {"lastByte":0,"answered":0,"saved":201,"linked":1501,"shown":1502}
+      [salt:info] [cover] chose their own
+
+      at log (src/data/log.ts:19:11)
+
+    console.log
+      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":0}
+
+      at log (src/data/log.ts:19:11)
+
+PASS src/ui/scrub.test.ts
+PASS src/data/linked.test.ts
+PASS src/ui/haptics.test.ts
+PASS supabase/functions/_shared/pricing.test.ts
+PASS src/data/ready.test.ts
+PASS src/lib/more.test.ts
+PASS src/data/cover.test.ts
+PASS src/features/create/use-video-library.test.ts
+PASS src/data/payout-needs.test.ts
+PASS src/data/preview.test.ts
+PASS src/data/trail.test.ts
+PASS src/data/recipes.test.ts
+PASS src/data/longest.test.ts
+PASS src/ui/primitives/heart-burst.test.tsx
+PASS src/data/pending.test.ts (6.763 s)
+  ● Console
+
+    console.log
+      [salt:info] [post] shown {"saved":201,"answered":703,"linked":904,"shown":906}
+
+      at log (src/data/log.ts:19:11)
+
+    console.log
+      [salt:info] [post] shown {"lastByte":0,"answered":1,"saved":201,"linked":1501,"shown":1503}
 
       at log (src/data/log.ts:19:11)
 
@@ -188,13 +184,17 @@ PASS src/data/pending.test.ts (6.747 s)
           at Generator.throw (<anonymous>)
 
     console.log
-      [salt:info] [post] shown {"saved":256,"linked":256,"shown":257}
+      [salt:info] [post] shown {"saved":251,"linked":251,"shown":253}
 
       at log (src/data/log.ts:19:11)
 
+PASS src/ui/optical.test.ts
+PASS src/lib/time.test.ts
+PASS src/lib/preview.test.ts
+PASS src/ui/primitives/avatar.test.ts
 
-Test Suites: 84 passed, 84 total
-Tests:       794 passed, 794 total
+Test Suites: 85 passed, 85 total
+Tests:       799 passed, 799 total
 Snapshots:   0 total
-Time:        40.22 s
+Time:        44.277 s
 Ran all test suites.
