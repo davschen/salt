@@ -22,22 +22,25 @@ The owner, 2026-12-24, on the schedule as it is now: "Jeez this looks so bad. Fr
 30 minute increments can go in a scrollable horizontal list: snaps to the closest dragged number, keeps the middle one highlighted. Padded subtle full width line divider. Start timeline from cooking window 1, rest x minutes, timeline
 continues to cooking window 2, etc. until serve at the intended time."
 
+Then, on the first drawing: "I'm fine with the prototype except that the date and time look so disjointed. Also, start by <time> was so much more flexible, not as prescriptive. How do we bring that concept back."
+
 **It's drawn: `prototypes/schedule/index.html`** (`?r=duck`, `bread` or `focaccia`, `&theme=light` or `dark`, `&shot` for an iPhone's top). Match it, in tokens. The chips for times and the three numbers were my idea, and go.
+It has three ways to pick (`&pick=a`, `b`, `c`), and the owner is looking at them now: **build a**, my guess, and look here again before you publish, in case they chose another.
 
 - **Title:** 24 between the back button and the capitals. `pt-6` on it does nothing: `serifStyle` sets its own `paddingTop` on every serif `Text`, which wins from the class. So padding goes on a `View` round it; look for other serif
   titles with `pt-` on them, and say so in the comment on `serifStyle`. The page scrolls under the back button to the top of the screen, so nothing is ever cut at a line.
-- **Times:** one row of plain text, no boxes, "7:30 PM" as one piece. The place in the middle stands still (a `secondary` pill, 104 by 48) and the row slides through it: 108 per half hour, `snapToInterval`, fades out at both sides. What's
-  in the middle is `text` and medium, the rest `text-subtle`. A tick (`haptic('select')`) for each one that passes, the timeline follows once it stands still, and a tap on one brings it to the middle. A time that can't be made is
-  fainter; standing on it says so and offers the earliest, in the timeline's place, as now.
+- **Day and time are one thing (a):** two rows of plain text, "Sat 26" and "7:30 PM", no boxes. One block in the middle stands still, `action` with its subtle border, 116 by 88 and `rounded-xl`-ish as drawn, over both rows; each row
+  slides through it by itself, 108 per step, `snapToInterval`, fading out at both sides. What's in the block is `on-action` and medium, the rest `text-subtle`. A tick (`haptic('select')`) for each one that passes, the plan follows
+  once it stands still, and a tap on one brings it to the middle. What can't be made is fainter; standing on it says so and offers the earliest, in the timeline's place, as now. VoiceOver: each row is one adjustable control.
 - The "PM" broke off because the iPhone writes a narrow no-break space (U+202F) in "7:30 PM", so `split(' ')` found nothing. The web doesn't show it. Search for other places that take `clock()` apart, and give a test that space.
 - **Line:** `Divider`, `subtle`, 20 in at both sides, 24 above and below.
 - **The timeline**, from the plan in `schedule.ts`: its moments grouped into cooking windows, in a pure function with tests.
   - A window goes on until there's half an hour or more with nothing to do and nothing on the heat: that's the rest between two windows. Baking and simmering is cooking. A shorter wait stays inside its window. A step you do again
     and again (folds) is one window from its first time to its last, with "a fold every 45 min" in its small line.
-  - A window: when it starts, "Cook 25 min", and small which steps ("Steps 6 to 12"). A rest: "Rest 12 h". The last line: "Serve", at the time they chose. If it rests before serving (dough cooling), that's a rest too.
-  - The day stands small under a time when it's another day than the line above, so always under the first.
-  - Times and lengths on 5 minutes, and they have to add up: each start is the one before plus what's between. Serve is exactly the chosen time.
-  - The first line says "Now" instead of a time when you'd have to start right away.
+  - **Only the two ends have a time.** First, the biggest: "Start by Sat 6:45 AM" (`heading`): the plan's first moment, down to a quarter of an hour, so there's always some slack; without the day when it's today, and "Start now"
+    when it's now. Last: "Serve at 7:30 PM". In between only how long: "Cook 10 min" with small which steps ("Steps 1 to 5"), "Rest 12 h". No clock times there: it's a deadline to start, not a list of appointments, and cook mode's
+    timers say when a rest is over. If it rests before serving (dough cooling), that's a rest too.
+  - Lengths on 5 minutes, and half hours above 3 hours.
 - Look at it at the owner's size (402 by 874, 62 on top) in light and dark next to the prototype, with a recipe of one window, two and four, before it goes to them.
 
 ## Later: the feed when you flip fast
