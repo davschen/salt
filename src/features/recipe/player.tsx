@@ -172,10 +172,10 @@ export function Player({
   }, [player, staying, seconds]);
   // Waiting its turn, it loads only its first seconds: there are two of them ahead.
   useEffect(() => {
-    if (!player || active || !online) return;
+    if (!player || active || !online || copy) return;
     loadStart(player, true);
     return () => loadStart(player, false);
-  }, [player, active, online]);
+  }, [player, active, online, copy]);
   const waitsFor = clip.coming?.waits && !gated && !clip.scrubbing ? clip.coming.to : null;
   const shimmer = useSince(waitsFor !== null, 300);
 

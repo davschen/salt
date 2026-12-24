@@ -4,6 +4,7 @@ import { useEffect, useState, type RefObject } from 'react';
 
 import type { Media } from '@/data';
 import { useFreshLinks, useSteadyLink } from '@/lib/fresh-links';
+import { useLends } from '@/lib/players';
 import { Paywall, Thumb, Video } from '@/ui';
 
 /** A locked recipe: where the free preview ends, who to subscribe to and how. */
@@ -81,6 +82,8 @@ function Looping({
     else player.pause();
   }, [active, walled, player, lent]);
   useFreshLinks(player, links, active && !walled);
+  // The full player may have it.
+  useLends(player);
   useEventListener(player, 'timeUpdate', (e) => {
     if (paid && !walled && e.currentTime >= paid.at - 0.3) {
       player.pause();

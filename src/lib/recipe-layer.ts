@@ -58,6 +58,8 @@ export const changeLayer = (n: number, next: Partial<Layer>) =>
   useLayers.setState(({ layers }) => ({
     layers: layers.map((l) => (l.n === n ? { ...l, ...next } : l)),
   }));
+/** As it is at this moment, not as it was last drawn. */
+export const layerNow = (n: number) => useLayers.getState().layers.find((l) => l.n === n);
 export const dropLayer = (n: number) => {
   showing.delete(n);
   useLayers.setState(({ layers }) => ({ layers: layers.filter((l) => l.n !== n) }));

@@ -145,6 +145,9 @@ export function Pages({ recipe }: { recipe: Recipe }) {
     }
   };
 
+  // Taken in your hand or closed before it's quiet: what you see is what goes home.
+  useEffect(() => layer?.settleBy(settle));
+
   // Sideways swipes. iOS's full-screen back swipe fought the up/down feed (it started, then
   // snapped back), so the stack keeps only its edge swipe and this handles the rest of the
   // screen: the video follows the finger; let go to the right to go back, to the left to open
