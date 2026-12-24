@@ -60,11 +60,15 @@ describe('a step’s timing in words', () => {
     rounds: waits.map((w) => ({ wait: w * 60 })),
   });
   it.each([
-    [fold(45, 45, 45, 45), 'Fold, rest 45 min, 4 times'],
-    [fold(45, 45, 45, 60), 'Fold, rest 45 min, 4 times, then 1 h'],
-    [fold(45, 45, 45, 0), 'Fold, rest 45 min, 4 times'],
-    [fold(0, 0), 'Fold, 2 times'],
-    [{ ...fold(25), verb: 'Bake' }, 'Bake, then wait 25 min'],
+    [fold(45, 45, 45, 45), 'Fold every 45 min, 4 times'],
+    [fold(45, 45, 45, 60), 'Fold every 45 min, 4 times, then 1 h'],
+    [fold(45, 45, 45, 0), 'Fold every 45 min, 4 times'],
+    [fold(0, 0), 'Fold 2 times'],
+    [{ ...fold(25), verb: 'Bake' }, 'Bake 25 min'],
+    [{ ...fold(15, 60), verb: 'Roast' }, 'Roast 15 min, then 1 h'],
+    [{ ...fold(15, 60, 5), verb: 'Roast' }, 'Roast 15 min, then 1 h, then 5 min'],
+    [{ ...fold(30, 30), verb: 'Flip' }, 'Flip every 30 min, 2 times'],
+    [fold(0, 60), 'Fold 2 times, then 1 h'],
     [{ ...fold(0), verb: 'Bake' }, 'Bake'],
   ])('%#', (timing, words) => {
     expect(describeTiming(timing)).toBe(words);

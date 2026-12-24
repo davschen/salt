@@ -13,7 +13,7 @@ import { aboveTabBar, COOK_BAR_HEIGHT } from '@/lib/layout';
 import { useOpenCook } from '@/lib/open-cook';
 import { useLayers } from '@/lib/recipe-layer';
 import { clock, doneLine, hearTimers, left, timeLeft } from '@/lib/timers';
-import { repeats } from '@/lib/timing';
+import { comesBack, repeats } from '@/lib/timing';
 import { Text, useReducedMotion } from '@/ui';
 
 import { Ring, useNow, useTimerColors } from './timer-pill';
@@ -50,9 +50,9 @@ export function barLine({ cook, timer, reminder }: BarCook, recipe: Recipe, now:
   if (timer) {
     if (left(timer, now) > 0) return `${timer.label} ${timeLeft(timer, now)}`;
     const timing = chapters[timer.step]?.timing;
-    return timing && timer.round + 1 < repeats(timing)
+    return timing && comesBack(timing) && timer.round + 1 < repeats(timing)
       ? `Time to ${timing.verb.toLowerCase()}`
-      : doneLine(timer, chapters);
+      : doneLine(timer, chapters, firstStep(recipe));
   }
   if (reminder) return reminder.at > now ? `Start by ${clock(reminder.at)}` : reminder.title;
   const first = firstStep(recipe);

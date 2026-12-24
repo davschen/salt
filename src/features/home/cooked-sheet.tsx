@@ -13,7 +13,7 @@ export function CookedSheet({ recipe, onClose }: { recipe: Recipe | null; onClos
   const count = recipe?.cookCount ?? 0;
   return (
     <Sheet open={recipe !== null} onClose={onClose} label="Who cooked it" size="tall">
-      <View className="gap-1.5 px-5 pb-3">
+      <View className="gap-1 px-5 pb-3">
         <Text variant="subheading">{count ? `${count} cooked it` : 'No one yet'}</Text>
         <Text variant="caption" tone="subtle">
           {recipe?.title}. Photos first.

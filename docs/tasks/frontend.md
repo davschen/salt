@@ -25,21 +25,7 @@ account: `ConnectPayouts` from `@stripe/stripe-react-native`, with secrets from 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Sheets that hug their content are balanced, top and bottom** (`Sheet` in `@/ui`, so all of them). The owner, on "Use your written steps too?": "Title too far from description, buttons too far from the bottom. I'm okay with
-  some bottom padding, but it has to balance with the top."
-  - **Bottom:** measured on their phone, the last button ends 81 points above the sheet's edge, while the title's letters start 37 under its top. The phone already keeps about 31 free below what we draw (the timer sheet shows the
-    same), and we add `insets.bottom + 16` to that. So on an iPhone with a home indicator add only 6, which makes it 37 on both ends; on one without, 20. Android and the keyboard's own number stay as they are.
-  - **Title to its line of text:** 4, as Monthly price and Set up payouts have it, not 12. So too in the sheets for guesses, following someone and "Thanks. We'll take a look." The room above the buttons stays 16.
-  - **All of them** (the owner sent "4 amounts are guesses" too, with the same 81 points: "Can you fix for all our modals"). So also the tall ones (comments, who cooked it, a report): scrolled to the end, `insets.bottom + 24`
-    comes on top of the phone's own room there as well. Go through every `<Sheet` once, in light and dark.
-  - Put both in `docs/design-system.md`, so the next sheet is right by itself.
-- **A timer says what goes on while it runs, not "X, then wait"** (`describeTiming` in `src/lib/timing.ts`, the timer sheet, cook mode). The owner, on "Rise, then wait 30 min": "Rise then wait makes no sense." The rising
-  is the wait. "Then" only joined two things when there was something to do again, so:
-  - Once: **"Rise 30 min"**, "Bake 25 min", "Chill 12 h".
-  - The same thing several times: **"Fold every 45 min, 4 times"**, "Flip every 30 min, 2 times". With another wait at the end: "Fold every 45 min, 4 times, then 1 h".
-  - Two waits that differ, one after the other (rounds 15 min and 1 h): **"Roast 15 min, then 1 h"**. It says "Roast, rest 15 min, 2 times, then 1 h" now, which is wrong.
-  - The sheet follows the button, in its words and order: "What" (Rise) and "How long" (30 min); or "What" (Fold), "Every" (45 min), "Repeat" (4 times), and "Then" if there's one more. "Action" goes.
-  - "Time to {verb}" only where it's something you do again ("Time to fold"). For a step done once: "Time for step 7".
+Nothing else yet.
 
 ## Next: cook mode with a smaller video, and full screen
 

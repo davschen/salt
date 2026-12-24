@@ -30,11 +30,13 @@ function Report({ about, onDone }: { about: About; onDone: () => void }) {
 
   if (send.isSuccess)
     return (
-      <View className="gap-2.5 px-5 pt-1">
-        <Text variant="subheading">Thanks. We’ll take a look.</Text>
-        <Text tone="muted">
-          {`If it breaks salt’s rules, it comes down.${who.id && !blocked ? ` You can also stop seeing ${who.name}.` : ''}`}
-        </Text>
+      <View className="gap-3 px-5 pt-1">
+        <View className="gap-1">
+          <Text variant="subheading">Thanks. We’ll take a look.</Text>
+          <Text tone="muted">
+            {`If it breaks salt’s rules, it comes down.${who.id && !blocked ? ` You can also stop seeing ${who.name}.` : ''}`}
+          </Text>
+        </View>
         <View className="gap-2.5 pt-1">
           <Button size="lg" label="Done" onPress={onDone} />
           {who.id && !blocked ? (

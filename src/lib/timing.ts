@@ -64,16 +64,31 @@ export function parseDuration(text: string): number | null {
   return seconds <= 7 * 86_400 ? Math.round(seconds) : null;
 }
 
-/** A step's timing in words: "Fold, rest 45 min, 4 times", "Bake, then wait 25 min". */
-export function describeTiming({ verb, rounds }: Timing): string {
-  if (!rounds.length) return verb;
+/**
+ * Whether a step is the same thing done again ("Fold every 45 min, 4 times", perhaps with another
+ * wait after the last), and not waits that differ, one after the other ("Roast 15 min, then 1 h").
+ */
+export function comesBack({ rounds }: Timing): boolean {
   const waits = rounds.map((r) => r.wait);
+  const last = waits.pop();
+  return (
+    waits.length > 0 &&
+    waits.every((w) => w === waits[0]) &&
+    (waits.length > 1 || !waits[0] || !last || last === waits[0])
+  );
+}
+
+/** A step's timing in words: what goes on, and for how long. "Rise 30 min". */
+export function describeTiming(timing: Timing): string {
+  const { verb } = timing;
+  const waits = timing.rounds.map((r) => r.wait);
+  if (!comesBack(timing)) {
+    const each = waits.filter(Boolean).map(duration);
+    return each.length ? `${verb} ${each.join(', then ')}` : verb;
+  }
+  const [between] = waits;
   const last = waits[waits.length - 1];
-  if (waits.length === 1) return last ? `${verb}, then wait ${duration(last)}` : verb;
-  const between = waits[0];
-  const parts = [verb];
-  if (between) parts.push(`rest ${duration(between)}`);
-  parts.push(`${waits.length} times`);
-  if (last && last !== between) parts.push(`then ${duration(last)}`);
-  return parts.join(', ');
+  const often = `${waits.length} times`;
+  const again = between ? `${verb} every ${duration(between)}, ${often}` : `${verb} ${often}`;
+  return last && last !== between ? `${again}, then ${duration(last)}` : again;
 }

@@ -6,7 +6,7 @@ import { useCSSVariable } from 'uniwind';
 import { readTiming, type Timing } from '@/data';
 import type { Chapter } from '@/lib/chapters';
 import { placed, wordsOf, type Step } from '@/lib/steps';
-import { describeTiming, duration, parseDuration } from '@/lib/timing';
+import { comesBack, describeTiming, duration, parseDuration } from '@/lib/timing';
 import { Button, Divider, haptic, Icon, IconButton, Sheet, Text, toast } from '@/ui';
 
 import { useDraft } from './draft-store';
@@ -95,37 +95,44 @@ function Form({
   onSave: (timing: Timing | null) => void;
 }) {
   const { rounds } = timing;
-  const often = rounds.length > 1;
+  const often = comesBack(timing);
   const between = rounds[0].wait;
   const after = rounds[rounds.length - 1].wait;
   // The last wait has a row of its own only when it's another one.
-  const [own] = useState(often && after > 0 && after !== between);
+  const own = often && after > 0 && after !== between;
   const [verb, setVerb] = useState(timing.verb);
   const [times, setTimes] = useState(rounds.length);
-  const [wait, setWait] = useState(between ? duration(between) : '');
-  const [last, setLast] = useState(own ? duration(after) : '');
+  // The waits with a row: each of them, or for something done again how often, and the one after it.
+  const [waits, setWaits] = useState(() =>
+    (often ? [between, own ? after : 0] : rounds.map((r) => r.wait)).map((w) =>
+      w ? duration(w) : '',
+    ),
+  );
   const [why, setWhy] = useState('');
+  const change = (at: number) => (to: string) =>
+    setWaits((all) => all.map((w, i) => (i === at ? to : w)));
 
   const save = () => {
-    const [each, final] = [wait, last].map((t) => (t.trim() ? parseDuration(t) : 0));
-    if (each === null || final === null) {
+    const read = waits.map((w) => (w.trim() ? parseDuration(w) : 0));
+    if (read.some((w) => w === null)) {
       setWhy('Write times like “45 min” or “1 h 30”');
       return;
     }
+    const said = read as number[];
+    // A wait you didn't change keeps how far it can stretch.
+    const kept = (i: number, wait: number) => (rounds[i]?.wait === wait ? rounds[i] : { wait });
+    const [each, final] = said;
     // Without a row, a last wait like the others follows them, and none stays none.
     const end = own ? final : after === between || times === 1 ? each : after;
-    // A wait you didn't change keeps how far it can stretch.
-    const kept = (i: number) => (each === between && i < rounds.length - 1 ? rounds[i] : null);
+    const again = () =>
+      Array.from({ length: times }, (_, i) =>
+        i < times - 1 ? kept(i, each) : end === after ? rounds[rounds.length - 1] : { wait: end },
+      );
+    const some = said.map((w, i) => kept(i, w)).filter((r) => r.wait);
     onSave({
       ...timing,
       verb: verb.trim() || timing.verb,
-      rounds: Array.from({ length: times }, (_, i) =>
-        i < times - 1
-          ? (kept(i) ?? { wait: each })
-          : end === after
-            ? rounds[rounds.length - 1]
-            : { wait: end },
-      ),
+      rounds: often ? again() : some.length ? some : [{ wait: 0 }],
     });
   };
 
@@ -145,20 +152,15 @@ function Form({
       </View>
       <View>
         <Divider />
-        <Row label="Action" value={verb} onChange={setVerb} max={16} />
-        {between || !often ? (
-          <>
-            <Divider rows />
-            <Row
-              label={often ? 'Rest' : 'Wait'}
-              value={wait}
-              onChange={setWait}
-              placeholder="None"
-            />
-          </>
-        ) : null}
+        <Row label="What" value={verb} onChange={setVerb} max={16} />
         {often ? (
           <>
+            {between ? (
+              <>
+                <Divider rows />
+                <Row label="Every" value={waits[0]} onChange={change(0)} placeholder="None" />
+              </>
+            ) : null}
             <Divider rows />
             <View className="flex-row items-center gap-2 px-5 py-2">
               <Text variant="label" tone="muted" className="flex-1">
@@ -184,14 +186,26 @@ function Form({
                 onPress={() => setTimes(Math.min(20, times + 1))}
               />
             </View>
+            {own ? (
+              <>
+                <Divider rows />
+                <Row label="Then" value={waits[1]} onChange={change(1)} placeholder="None" />
+              </>
+            ) : null}
           </>
-        ) : null}
-        {own ? (
-          <>
-            <Divider rows />
-            <Row label="Then wait" value={last} onChange={setLast} placeholder="None" />
-          </>
-        ) : null}
+        ) : (
+          waits.map((wait, i) => (
+            <View key={i}>
+              <Divider rows />
+              <Row
+                label={i ? 'Then' : 'How long'}
+                value={wait}
+                onChange={change(i)}
+                placeholder="None"
+              />
+            </View>
+          ))
+        )}
         <Divider />
       </View>
       {why ? (

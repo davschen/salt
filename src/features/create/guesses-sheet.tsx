@@ -25,10 +25,12 @@ export function GuessesSheet({
   return (
     <Sheet open={open} onClose={onClose} label={title}>
       <View className="gap-3 px-5 pt-1">
-        <Text variant="subheading">{`${title}. Check ${count === 1 ? 'it' : 'them'}?`}</Text>
-        <Text tone="muted">
-          {paid ? 'Subscribers pay for exact amounts.' : 'You didn’t say these in the video.'}
-        </Text>
+        <View className="gap-1">
+          <Text variant="subheading">{`${title}. Check ${count === 1 ? 'it' : 'them'}?`}</Text>
+          <Text tone="muted">
+            {paid ? 'Subscribers pay for exact amounts.' : 'You didn’t say these in the video.'}
+          </Text>
+        </View>
         <View className="gap-2.5 pt-1">
           <Button size="lg" label={count === 1 ? 'Check it' : 'Check them'} onPress={onCheck} />
           <Button

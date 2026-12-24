@@ -164,6 +164,10 @@ option text, not full width. Dividers between rows and sections stay full width.
 **In a sheet with rows (owner, 2026-12-23):** two `strong` ones run edge to edge, under the title and above the buttons at the end. Between the
 rows they're `subtle` and stop at the content's edges, 20 from both sides.
 
+**A sheet that hugs its content is as roomy at the bottom as at the top (owner, 2026-12-24):** 37 from the sheet's edge to the title's letters, and to its
+last button. `Sheet` does the bottom (6 on an iPhone with a home indicator, which keeps 31 free by itself; 20 on one without). Yours to do: `gap-1` (4)
+between the title and its line of text, 16 above the buttons.
+
 **Everywhere else dividers run the full width of their container**, with no inset at either end.
 Pad the content rows, never the divider. Dividers between screen sections cancel
 the screen padding so they run edge to edge of the phone.

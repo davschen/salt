@@ -34,7 +34,7 @@ import {
   startTimer,
   timeLeft,
 } from '@/lib/timers';
-import { duration } from '@/lib/timing';
+import { comesBack, duration } from '@/lib/timing';
 import { useClip } from '@/lib/use-clip';
 import {
   Button,
@@ -251,7 +251,7 @@ export function Steps({
       ...of,
       ms: wait * 1000,
       notice: {
-        title: doneLine(of, chapters),
+        title: doneLine(of, chapters, first),
         body: `${recipe.title}, ${steps[step].name.toLowerCase()}`,
       },
     });
@@ -452,6 +452,7 @@ export function Steps({
                 key={ringing.id}
                 timer={ringing}
                 chapters={chapters}
+                first={first}
                 stepName={steps[ringing.step - first].name.toLowerCase()}
                 onHeard={hearTimers}
                 onMinute={() => addMinute(recipe.id, ringing.id)}
@@ -510,8 +511,10 @@ export function Steps({
                         ·
                       </Text>
                       <Text variant="label" tone="muted">
-                        {rang && timer
-                          ? doneLine(timer, chapters)
+                        {rang &&
+                        timer &&
+                        !(timing && !comesBack(timing) && round + 1 < rounds.length)
+                          ? doneLine(timer, chapters, first)
                           : `${timing?.verb} ${round + 1} of ${rounds.length}`}
                       </Text>
                     </>
