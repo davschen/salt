@@ -60,7 +60,8 @@ export function Timeline({
       {stretches.map((s, i) =>
         s.between ? (
           <View key={i} className="my-5 border-y border-background-subtle pt-2.5 pb-3 pl-7.5">
-            {s.here ? <Dot side={RAIL} gap={16} innerRef={cook?.hereRef} /> : null}
+            {/* From the band's own edge, not from its words, which stand 30 in. */}
+            {s.here ? <Dot side={RAIL} gap={16 - 30} innerRef={cook?.hereRef} /> : null}
             <Pause rest={s} now={now} />
           </View>
         ) : (
