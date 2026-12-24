@@ -6,49 +6,14 @@
 > salt@1.0.0 typecheck
 > tsc --noEmit
 
-e2e/cook.spec.ts(166,1): error TS1128: Declaration or statement expected.
-e2e/cook.spec.ts(166,2): error TS1128: Declaration or statement expected.
-src/features/cook/schedule-view.tsx(25,1): error TS1185: Merge conflict marker encountered.
-src/features/cook/schedule-view.tsx(26,1): error TS1185: Merge conflict marker encountered.
-src/features/cook/schedule-view.tsx(29,1): error TS1185: Merge conflict marker encountered.
-src/features/cook/schedule-view.tsx(99,18): error TS1005: '</' expected.
-src/features/cook/schedule-view.tsx(100,1): error TS1185: Merge conflict marker encountered.
-src/features/cook/schedule-view.tsx(128,1): error TS1185: Merge conflict marker encountered.
-src/features/cook/schedule-view.tsx(144,1): error TS1185: Merge conflict marker encountered.
-src/features/cook/schedule-view.tsx(151,17): error TS17002: Expected corresponding JSX closing tag for 'TimePicker'.
-src/features/cook/schedule-view.tsx(152,21): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
-src/features/cook/schedule-view.tsx(153,13): error TS17002: Expected corresponding JSX closing tag for 'Panel'.
-src/features/cook/schedule-view.tsx(154,9): error TS1005: ')' expected.
-src/features/cook/schedule-view.tsx(155,9): error TS2657: JSX expressions must have one parent element.
-src/features/cook/schedule-view.tsx(162,7): error TS1128: Declaration or statement expected.
-src/features/cook/schedule-view.tsx(163,7): error TS2657: JSX expressions must have one parent element.
-src/features/cook/schedule-view.tsx(185,5): error TS1128: Declaration or statement expected.
-src/features/cook/schedule-view.tsx(186,3): error TS1109: Expression expected.
-src/features/cook/schedule-view.tsx(197,75): error TS1005: '</' expected.
-src/features/cook/schedule-view.tsx(198,1): error TS1185: Merge conflict marker encountered.
-src/features/cook/schedule-view.tsx(203,5): error TS1128: Declaration or statement expected.
-src/features/cook/schedule-view.tsx(204,3): error TS1109: Expression expected.
-src/features/cook/schedule-view.tsx(229,1): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`?
-src/features/cook/schedule-view.tsx(229,2): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`?
-src/features/cook/schedule-view.tsx(229,3): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`?
-src/features/cook/schedule-view.tsx(229,4): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`?
-src/features/cook/schedule-view.tsx(229,5): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`?
-src/features/cook/schedule-view.tsx(229,6): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`?
-src/features/cook/schedule-view.tsx(229,7): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`?
-src/features/cook/schedule-view.tsx(254,1): error TS1185: Merge conflict marker encountered.
-src/features/cook/schedule-view.tsx(255,6): error TS17008: JSX element 'View' has no corresponding closing tag.
-src/features/cook/schedule-view.tsx(267,1): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`?
-src/features/cook/schedule-view.tsx(267,2): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`?
-src/features/cook/schedule-view.tsx(267,3): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`?
-src/features/cook/schedule-view.tsx(267,4): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`?
-src/features/cook/schedule-view.tsx(267,5): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`?
-src/features/cook/schedule-view.tsx(267,6): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`?
-src/features/cook/schedule-view.tsx(267,7): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`?
-src/features/cook/schedule-view.tsx(347,1): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
-src/features/cook/schedule-view.tsx(349,33): error TS1005: '}' expected.
-src/features/cook/schedule-view.tsx(349,37): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
-src/features/cook/schedule-view.tsx(349,48): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`?
-src/features/cook/schedule-view.tsx(351,42): error TS1005: '}' expected.
-src/features/cook/schedule-view.tsx(351,58): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
-src/features/cook/schedule-view.tsx(351,62): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`?
-src/features/cook/schedule-view.tsx(357,1): error TS1005: '</' expected.
+
+> salt@1.0.0 lint
+> eslint src
+
+
+> salt@1.0.0 format:check
+> prettier --check src
+
+Checking formatting...
+[[33mwarn[39m] src/app/_layout.tsx
+[[33mwarn[39m] Code style issues found in the above file. Run Prettier with --write to fix.
