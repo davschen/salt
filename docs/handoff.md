@@ -72,10 +72,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - Try (frontend): cook mode: the lower video, its full-screen button by the sound, and dragging it back down.
 - Try (frontend): a step's timer in a new recipe ("Rise 30 min"; tap it: What, How long), and any sheet with buttons: the same room at the top and the bottom.
 - Try (frontend): cook mode, Set schedule: pick a day and a half hour, also one it can't be ready by. Then look at the calendar the day it starts.
-- Try (frontend): open a video from Home, Profile, a creator's page, Search or the calendar, and close it: the title flies with it.
-- Try (frontend): new recipe: a step's picture (Adjust start, Split); Free trial in Earnings and Shopping for on the calendar (their menus).
 - Try (frontend): notifications. The bell on Home, Tell me after following someone, and Reply on a comment. A real one needs someone else: ask a friend to follow, post or reply.
-- Try (frontend): tap a long step's words in the player: the rest writes itself in. Tap again halfway.
 - Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll slowly and watch the title go into the header.
 - Veto (backend): suspending a creator pauses what their subscribers pay until it's undone.
 
