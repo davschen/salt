@@ -74,7 +74,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - Try (frontend): cook mode, the bubble at the right of "Step 1 of 9": ask something about that step. Then open the recipe's comments: "Step 1" plays its moment.
 - Try (frontend): cook mode on your dough, with a schedule: the overview is the timeline, each fold has its own section, a dot says where you are. Start a rest: the button, the ring and the bar say what it's for and when.
 - Try (frontend): cook mode, Overview: it grows out of its button. Drag it down, let go, or tap a step: it goes back in.
-- Try (frontend): cook mode, Set schedule on the duck: tap the day, the time, and Edit start time. The iPhone's own pickers now, popover and all.
+- Try (frontend): cook mode, Set schedule on the duck: tap the day, the time, and Edit start time. The iPhone's own pickers now, popover and all. Not seen on an iPhone yet: do they open, and in the right place?
 - Try (frontend): Earnings (Cancelled, and the recipes that brought new subscribers), and Search before you type (creators to follow).
 - Try (frontend): finish a recipe in cook mode: yours next to the original, others' photos beside it. Take one, look at it, Post. Hold someone's photo to report it.
 - Try (frontend): what floats at the bottom: the Step bar's shadow, and dragging a toast away, down or sideways.

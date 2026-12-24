@@ -14,11 +14,7 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Don't hold finished work back for the simulator** (the owner, 2026-12-24, about "GitHub has no free Mac": "is that really a blocker to testing on an iPhone? Gotta be a better way besides waiting"). Their iPhone is the test: nobody else has
-  the app yet. Put what's waiting on `try/float2` (the pickers, the overview out of its button, the timers' words) on `feature/backend` now, once `npm run check` and a look in the browser are fine, and say on the board that it hasn't been
-  seen on an iPhone. From now on the simulator runs beside it, never before it: for what's hard to tell from the owner's words. A run that has waited 10 minutes for a Mac: go on without it. Something breaks on their phone: put the
-  last good version back first, then fix.
-
+Nothing right now.
 
 ## Now: the Continue bar opens into cook mode
 
