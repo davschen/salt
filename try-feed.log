@@ -1,0 +1,20 @@
+
+> salt@1.0.0 check
+> npm run typecheck && npm run lint && npm run format:check && npm run test:db && npm test
+
+
+> salt@1.0.0 typecheck
+> tsc --noEmit
+
+
+> salt@1.0.0 lint
+> eslint src
+
+
+> salt@1.0.0 format:check
+> prettier --check src
+
+Checking formatting...
+[[33mwarn[39m] src/data/log.ts
+[[33mwarn[39m] src/features/recipe/ticks.tsx
+[[33mwarn[39m] Code style issues found in 2 files. Run Prettier with --write to fix.
