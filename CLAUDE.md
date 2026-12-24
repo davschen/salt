@@ -53,6 +53,7 @@ publish_files after list_files for whole files).
   - New recipe overview (approved 2026-12-23, built; later feedback in `docs/handoff.md` wins): 0b5666c5-786a-494f-9786-08248fac0d5d, https://claude.ai/artifact/2QCcVPq4oEq8HAW1BCcUje
   - Reporting and blocking (`prototypes/safety`): ead237ef-7b06-4f4b-b2fd-57e89991ad1c, https://claude.ai/artifact/Vzoxmu7hR7uwfcx5pFQphR
   - Notifications (`prototypes/notifications`): a09bfd38-612d-49c3-983a-162516740e4b, https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4
+  - Schedule, three ways to loosen the part before a rest (`prototypes/schedule-times`, the owner is choosing): 4d69dfd2-9bde-4f61-8b06-76d8829564ee, https://claude.ai/artifact/AZSgRnUiBo13Fqrg7CWdjb
   Record new prototypes here and in `docs/mvp-progress.md`.
 - Prototype pages: the owner's phone viewer doesn't support CSS `light-dark()`; use explicit
   `:root[data-theme=dark]` rules plus a `prefers-color-scheme` media query.
