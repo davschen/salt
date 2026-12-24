@@ -39,6 +39,7 @@ import type { Cooking, CookTimer } from '@/lib/cooks';
 import { countByStep } from '@/lib/comments';
 import { amount } from '@/lib/ingredients';
 import type { Schedule } from '@/lib/schedule';
+import { useMuted } from '@/lib/sound';
 import {
   addMinute,
   clock,
@@ -59,6 +60,7 @@ import { comesBack, cooks, duration } from '@/lib/timing';
 import { useClip } from '@/lib/use-clip';
 import {
   ask,
+  Badge,
   Button,
   ChapterBar,
   Divider,
@@ -174,7 +176,7 @@ export function Steps({
     b: Math.min(initial + 1, lastStep),
     front: 'a' as Slot,
   });
-  const [muted, setMuted] = useState(false);
+  const [muted, toggleMuted] = useMuted('cooking');
   // The time under the video counts whole seconds; the chapter bar follows the clock by itself.
   const secondsInto = (i: number) => (t: number) => Math.floor(t - steps[i].start);
   // Only the front player is heard, so a step fading out doesn't talk over the next.
@@ -356,13 +358,12 @@ export function Steps({
   }, [rang]);
 
   const sound = (
-    <NativeIconButton
-      symbol={muted ? 'speaker.slash.fill' : 'speaker.wave.2.fill'}
+    <IconButton
       icon={muted ? VolumeX : Volume2}
       label={muted ? 'Unmute' : 'Mute'}
-      dark
+      variant="glass"
       haptic="select"
-      onPress={() => setMuted(!muted)}
+      onPress={toggleMuted}
     />
   );
   // On the full screen only a timer that rings: this step's, or another's.
@@ -635,8 +636,9 @@ export function Steps({
               { left: THUMB.in, top: card - THUMB.in - THUMB.h, width: THUMB.w, height: THUMB.h },
               corner,
             ]}>
-            <View className="h-7 w-7 items-center justify-center rounded-full bg-scrim/40">
-              <Icon icon={Maximize2} size={16} />
+            {/* The small video is the button. */}
+            <View aria-hidden>
+              <IconButton icon={Maximize2} label="Show the video" variant="glass" />
             </View>
           </Reanimated.View>
         ) : null}
@@ -666,22 +668,20 @@ export function Steps({
                 }}
               />
             </View>
-            {/* Where you are in this step, bottom left. */}
-            <View
-              pointerEvents="none"
-              className="absolute bottom-7 left-3 rounded-full bg-scrim/40 px-2 py-1">
-              <Text variant="caption" className="font-label tabular-nums">
-                {`${timecode(front.time - steps[step].start)} / ${timecode(steps[step].end - steps[step].start)}`}
-              </Text>
+            {/* Where you are in this step, on one line with the buttons. */}
+            <View pointerEvents="none" className="absolute bottom-6 left-3">
+              <Badge
+                tone="dark"
+                label={`${timecode(front.time - steps[step].start)} / ${timecode(steps[step].end - steps[step].start)}`}
+              />
             </View>
             {/* The sound and the full screen, bottom right. */}
             <View className="absolute right-3 bottom-6 flex-row gap-2">
               {sound}
-              <NativeIconButton
-                symbol="arrow.up.left.and.arrow.down.right"
+              <IconButton
                 icon={Maximize2}
                 label="Full screen"
-                dark
+                variant="glass"
                 onPress={large.open}
               />
             </View>

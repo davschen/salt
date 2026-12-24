@@ -1,10 +1,11 @@
 import { Volume2, VolumeX } from 'lucide-react-native';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
-import { haptic, Icon, Video } from '@/ui';
+import { haptic, IconButton, Video } from '@/ui';
 
+import { useMuted } from './sound';
 import { useClip, type Clip } from './use-clip';
 
 /** The top of a recipe's overview: part of the video on a loop, silent until you tap it. */
@@ -22,7 +23,7 @@ export function RecipeHero({
   /** Its page's scroll. */
   scroll: SharedValue<number>;
 }) {
-  const [muted, setMuted] = useState(true);
+  const [muted, toggle] = useMuted('browsing');
   const clip = useClip(video, { autoplay: true, range: [0, until || 1], muted });
   return (
     <Pressable
@@ -30,14 +31,15 @@ export function RecipeHero({
       accessibilityLabel={muted ? `Play ${what} with sound` : `Mute ${what}`}
       onPress={() => {
         haptic('select');
-        setMuted(!muted);
+        toggle();
       }}>
       <View className="aspect-square w-full">
         <Stretchy scroll={scroll}>
           <Video player={clip.player} />
         </Stretchy>
-        <View className="absolute right-3 bottom-3 h-7.5 w-7.5 items-center justify-center rounded-full bg-scrim/40">
-          <Icon icon={muted ? VolumeX : Volume2} size={16} />
+        {/* The whole video is the button: this only shows how it is. */}
+        <View pointerEvents="none" aria-hidden className="absolute right-3 bottom-3">
+          <IconButton icon={muted ? VolumeX : Volume2} label="Sound" variant="glass" />
         </View>
       </View>
     </Pressable>

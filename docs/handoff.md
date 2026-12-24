@@ -68,7 +68,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
-- Try (frontend): on Home, tap the bar of what you're cooking: cook mode grows out of it (iOS's own zoom), and Close or a drag down goes back in.
+- Try (frontend): close cook mode into the bar on Home: are the corners round all the way now?
+- Try (frontend): turn the sound on on Home, then look at another video: it stays on. Cook mode remembers its own.
 - Try (frontend): Home, open a video and flip through ten, fast. The phone measures it by itself.
 - Try (frontend): cook mode, the bubble at the right of "Step 1 of 9": ask something about that step. Then open the recipe's comments: "Step 1" plays its moment.
 - Try (frontend): cook mode on your dough, with a schedule: the overview is the timeline, each fold has its own section, a dot says where you are. Start a rest: the button, the ring and the bar say what it's for and when.
@@ -97,6 +98,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-24 (Claude, frontend): **One rule for sound and full screen on video** (design system 10): `IconButton variant="glass"` is the dark circle everywhere (Home, the draft tile, the overview's intro, a new recipe, cook mode and its full screen), and `src/lib/sound.ts` remembers: `browsing` until the app is closed, `cooking` on the phone. **The countdown stands around the dot** on the timeline's rail (`Mark` in `cook/timeline.tsx`): the dot is always you, the ring always a timer. **The bar has no border of its own any more** (it lies over it), so that iOS should keep its corners round as cook mode shrinks into it; only the phone can tell.
 - 2026-12-24 (Claude, frontend): **The overview's ✕ is an arrow back to your step** (it closed all of cook mode); as cook mode's first page it keeps the ✕. **It bounces, and a long pull closes it** (iOS): one movement, the list's own bounce (`Pull` in `cook/from-button.tsx`): loose from 40 of offset, a light tap at 80, and let go past that it goes into its button; to the right a drag still takes it off from anywhere. Android keeps the drag down, since its lists don't bounce. The numbers haven't been felt on a phone. A line under "Replying to" in comments.
 - 2026-12-24 (Claude, frontend): **Cook mode grows out of the Continue bar** (`ZOOMS`, on for iOS). On the simulator the bar opens it, and Close and a drag down go back to it; the Mac was too slow for its film to show the zoom itself. And while a timer runs the step comes first, then "Next", then "While you wait", so its words don't move (owner). GitHub's ARM Macs waited up to 18 minutes that day; `macos-15-intel` starts at once but takes over half an hour.
 - 2026-12-24 (Claude, backend): **While a timer runs, the timeline says when it ends to the minute,** like the ring and the bar: "Third fold, Start at 3:04 PM" everywhere (`stretches.ts`, `ringsAt`). What comes later keeps its rounded times.

@@ -25,7 +25,7 @@ import {
 } from '@/lib/flight';
 import { FlyingVideo } from '@/lib/flying-video';
 import { phoneCorner } from '@/lib/phone-corners';
-import { haptic, NativeIconButton, PlayBadge, useReducedMotion } from '@/ui';
+import { haptic, IconButton, PlayBadge, useReducedMotion } from '@/ui';
 
 import { videoSpot } from './video-size';
 
@@ -188,13 +188,12 @@ export function OnFullScreen({
             style={{ top: insets.top + 8 }}>
             {ringing}
           </View>
-          <View className="absolute right-5 flex-row gap-2" style={{ bottom: insets.bottom + 12 }}>
+          <View className="absolute right-3 flex-row gap-2" style={{ bottom: insets.bottom + 12 }}>
             {sound}
-            <NativeIconButton
-              symbol="arrow.down.right.and.arrow.up.left"
+            <IconButton
               icon={Minimize2}
               label="Leave full screen"
-              dark
+              variant="glass"
               onPress={by.close}
             />
           </View>

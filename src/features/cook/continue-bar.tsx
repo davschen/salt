@@ -102,9 +102,15 @@ function Bar({ recipe, now, ...current }: BarCook & { recipe: Recipe; now: numbe
               openCook(recipeId, step);
             }
       }
-      className="flex-row items-center gap-3 rounded-lg border border-surface-subtle pr-3 pl-3.5"
+      className="flex-row items-center gap-3 rounded-lg pr-3.25 pl-3.75"
       // One plain style: `Link` passes it down, and can't pass a list.
       style={{ height: COOK_BAR_HEIGHT, backgroundColor: fill, ...shadow }}>
+      {/* Its border isn't its own: iOS zooms into this view with the corners of its layer, and React Native
+          leaves those square on a view that has a border. */}
+      <View
+        pointerEvents="none"
+        className="absolute inset-0 rounded-lg border border-surface-subtle"
+      />
       {timer ? (
         <Ring timer={timer} now={now} ink={ink} />
       ) : (
@@ -130,6 +136,7 @@ function Bar({ recipe, now, ...current }: BarCook & { recipe: Recipe; now: numbe
         hearTimers();
         if (!aimCook(recipeId, step)) e.preventDefault();
       }}>
+      {/* What it holds can't have a border: see `Bar`. */}
       <Link.AppleZoom>{bar}</Link.AppleZoom>
     </Link>
   );

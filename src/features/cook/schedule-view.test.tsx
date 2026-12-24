@@ -168,7 +168,8 @@ it('is the overview’s timeline too: what’s done, where you are, and what’s
   for (const name of ['First fold', 'Second fold', 'Third fold', 'Fourth fold'])
     expect(screen.getByText(name)).toBeTruthy();
   expect(screen.getByText(/^Rest, 2\d:\d\d left$/)).toBeTruthy();
-  expect(screen.getAllByLabelText('You’re here')).toHaveLength(1);
+  expect(screen.getAllByLabelText(/^You’re here/)).toHaveLength(1);
+  expect(screen.getByLabelText(/^You’re here\. Rest, 2\d minutes left$/)).toBeTruthy();
   // A step still opens.
   await press(/^Step 3\. /);
   expect(screen.getByText('Step 3 of 6')).toBeTruthy();
