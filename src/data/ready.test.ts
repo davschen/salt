@@ -15,7 +15,7 @@ it('plays the phone’s copy until the links come, looking once however often it
     .mockResolvedValueOnce(undefined)
     .mockRejectedValueOnce(new Error('offline'))
     .mockResolvedValue({ poster: undefined });
-  holdMedia('r1', { uri: 'file:///a.mp4', duration: 9, hue: 0 });
+  holdMedia('r1', { uri: 'file:///a.mp4', duration: 9 });
   const done = whenReady('r1', links);
   expect(whenReady('r1', links)).toBe(done);
   await jest.advanceTimersByTimeAsync(3000);

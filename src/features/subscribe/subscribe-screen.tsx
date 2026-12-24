@@ -8,9 +8,9 @@ import { timecode } from '@/lib/chapters';
 import { trialLead, YEAR_IN_MONTHS } from '@/lib/pricing';
 import { useCreator, useCreatorRecipes, useMe, type Recipe } from '@/data';
 import {
+  ask,
   Avatar,
   Button,
-  ConfirmButton,
   Divider,
   Icon,
   NativeIconButton,
@@ -99,13 +99,24 @@ export function SubscribeScreen() {
 
       {ends ? null : subscribed ? (
         <View className="gap-2 px-5">
-          <ConfirmButton
+          <Button
             size="lg"
             variant="secondary"
             label="Cancel subscription"
-            confirmLabel="Tap again to cancel"
             loading={busy}
-            onConfirm={done(() => me.unsubscribe(id))}
+            onPress={() =>
+              ask(
+                `Cancel your subscription to ${creator.name}?`,
+                'You keep everything until the time you’ve paid for ends.',
+                [
+                  {
+                    ...{ label: 'Cancel subscription', loses: true },
+                    onPress: done(() => me.unsubscribe(id)),
+                  },
+                ],
+                'Keep it',
+              )
+            }
           />
           {error ? (
             <Text variant="label" tone="muted" className="text-center">

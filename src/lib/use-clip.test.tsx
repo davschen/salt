@@ -3,6 +3,7 @@ import type { VideoPlayer } from 'expo-video';
 
 import { useClip } from './use-clip';
 
+jest.mock('@/data', () => ({ logEvent: jest.fn() }));
 jest.mock('./fresh-links', () => ({ useFreshLinks: jest.fn() }));
 jest.mock('expo', () => ({ useEventListener: jest.fn() }));
 
@@ -22,7 +23,7 @@ describe('useClip borrowing a feed card player', () => {
   it('plays through the card player, already at its time, then gives it back as it was', async () => {
     const card = cardPlayer();
     const { result, unmount } = await renderHook(() =>
-      useClip({ uri: 'https://v/x.m3u8', duration: 30, hue: 0 }, { autoplay: true, borrow: card }),
+      useClip({ uri: 'https://v/x.m3u8', duration: 30 }, { autoplay: true, borrow: card }),
     );
     expect(result.current.player).toBe(card);
     expect(result.current.time).toBe(7);
@@ -40,7 +41,7 @@ describe('useClip counting plays of a range', () => {
   it('counts each time the range starts over', async () => {
     jest.useFakeTimers();
     const { result } = await renderHook(() =>
-      useClip({ duration: 10, hue: 0 }, { autoplay: true, range: [0, 1] }),
+      useClip({ duration: 10 }, { autoplay: true, range: [0, 1] }),
     );
     expect(result.current.loops).toBe(0);
     // One tick at a time, as the app renders them.
@@ -57,9 +58,7 @@ describe('useClip counting plays of a range', () => {
 describe('useClip at the end of a video', () => {
   it('says it ended when it plays to the end without looping, and not once it plays again', async () => {
     jest.useFakeTimers();
-    const { result } = await renderHook(() =>
-      useClip({ duration: 0.5, hue: 0 }, { autoplay: true }),
-    );
+    const { result } = await renderHook(() => useClip({ duration: 0.5 }, { autoplay: true }));
     for (let i = 0; i < 7; i++) {
       await act(async () => {
         jest.advanceTimersByTime(100);
@@ -76,9 +75,7 @@ describe('useClip at the end of a video', () => {
 describe('useClip under a finger', () => {
   const player = () => Object.assign(cardPlayer(), { play: jest.fn(), pause: jest.fn() });
   const open = (card: VideoPlayer, range?: [number, number]) =>
-    renderHook(() =>
-      useClip({ uri: 'https://v/x.m3u8', duration: 30, hue: 0 }, { borrow: card, range }),
-    );
+    renderHook(() => useClip({ uri: 'https://v/x.m3u8', duration: 30 }, { borrow: card, range }));
 
   it('waits, follows roughly, then lands exactly and plays on', async () => {
     const card = player();
@@ -126,7 +123,7 @@ describe('useClip on a screen that only shows the step', () => {
     const { result } = await renderHook(() => {
       draws++;
       return useClip(
-        { duration: 10, hue: 0 },
+        { duration: 10 },
         { autoplay: true, redraw: (t) => (t < 2 ? 'step 1' : 'step 2') },
       );
     });
@@ -142,5 +139,38 @@ describe('useClip on a screen that only shows the step', () => {
     expect(result.current.time).toBeCloseTo(2, 0);
     expect(draws - before).toBeLessThanOrEqual(3);
     jest.useRealTimers();
+  });
+});
+
+describe('useClip on its way to another place', () => {
+  const listen = jest.requireMock('expo').useEventListener as jest.Mock;
+  const say = (event: string, payload: object) =>
+    act(async () => listen.mock.calls.findLast((c) => c[1] === event)![2](payload));
+  const online = async (buffered: number) => {
+    const card = { ...cardPlayer(), bufferedPosition: buffered, status: 'readyToPlay' };
+    const hook = await renderHook(() =>
+      useClip({ uri: 'https://v/x.m3u8', duration: 60 }, { autoplay: true, borrow: card as never }),
+    );
+    return hook.result;
+  };
+
+  it('says when that part has to load, until it plays from there', async () => {
+    const clip = await online(10);
+    await act(async () => clip.current.seek(40));
+    expect(clip.current.coming).toEqual({ to: 40, waits: true });
+    // Straight to the newest.
+    await act(async () => clip.current.seek(50));
+    await say('timeUpdate', { currentTime: 40.2 });
+    expect(clip.current.coming).toEqual({ to: 50, waits: true });
+    await say('timeUpdate', { currentTime: 50.1 });
+    expect(clip.current.coming).toBeNull();
+  });
+
+  it('doesn’t wait for what’s loaded, unless the player says so after all', async () => {
+    const clip = await online(60);
+    await act(async () => clip.current.seek(40));
+    expect(clip.current.coming).toEqual({ to: 40, waits: false });
+    await say('statusChange', { status: 'loading' });
+    expect(clip.current.coming).toEqual({ to: 40, waits: true });
   });
 });

@@ -4,7 +4,7 @@
 //   play              { ids } → { [recipeId]: { stream, poster } }: short-lived signed links.
 //                     None for a video that can't play yet. Full video if you may watch it; otherwise a short preview, enforced by Mux.
 //   storyboard        { id } → { url, tile_width, tile_height, tiles }, or null: small pictures of
-//                     your own recipe's whole video in one image. (Mux allows only ten single
+//                     the whole video in one image, if you may watch all of it. (Mux allows only ten single
 //                     stills of a short video.)
 //   ready             → { ok }: looks whether posted videos can play yet (the database asks).
 //   delete            { recipeId } → { ok }: removes your recipe and its video on Mux.
@@ -17,6 +17,7 @@ import Mux from 'npm:@mux/mux-node@15';
 import { admin } from '../_shared/admin.ts';
 import { emailSubscribers } from '../_shared/email-recipe.ts';
 import { tooMuch } from '../_shared/limits.ts';
+import { tooLong } from '../_shared/longest.ts';
 import { stillsAt, streamParams } from '../_shared/preview.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
@@ -78,8 +79,16 @@ declare const EdgeRuntime: { waitUntil: (work: Promise<unknown>) => void };
  * followers hear, and its subscribers are emailed if its creator wanted that.
  */
 async function ready(recipeId: string, assetId: string): Promise<boolean> {
-  const { status } = await mux.video.assets.retrieve(assetId);
+  const { status, duration } = await mux.video.assets.retrieve(assetId);
   if (status !== 'ready') return false;
+  if (tooLong(duration ?? 0)) {
+    // Mux may only know by now. The app doesn't let anyone get here.
+    console.warn('too long', recipeId, duration);
+    const none = { mux_asset_id: null, mux_playback_id: null };
+    await admin.from('recipes').update(none).eq('id', recipeId);
+    await mux.video.assets.delete(assetId);
+    return false;
+  }
   const { data: email, error } = await admin.rpc('video_is_ready', { recipe: recipeId });
   if (error) throw error;
   if (email) EdgeRuntime.waitUntil(emailSubscribers(recipeId).catch(said('email', recipeId)));
@@ -166,6 +175,10 @@ Deno.serve(async (req) => {
       if (asset.passthrough !== user.id) {
         console.warn('attach: upload', uploadId, 'passthrough', asset.passthrough);
         return json({ error: 'Not your upload' }, 403);
+      }
+      if (tooLong(asset.duration ?? 0)) {
+        await mux.video.assets.delete(assetId);
+        return json({ error: 'Videos can be up to 10 minutes' }, 413);
       }
       const playback = asset.playback_ids?.find((p) => p.policy === 'signed')?.id;
       const { error } = await admin
@@ -280,16 +293,15 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === 'storyboard') {
-      if (!user) return json({ error: 'Sign in first' }, 401);
-      const { data: r } = await admin
-        .from('recipes')
-        .select('creator_id,mux_playback_id')
-        .eq('id', String(body.id))
-        .maybeSingle();
-      if (!r || r.creator_id !== user.id) return json({ error: 'Not your recipe' }, 403);
-      const pid = r.mux_playback_id;
-      if (!pid) return json(null);
-      const token = await mux.jwt.signPlaybackId(pid, { type: 'storyboard', expiration: '1h' });
+      const id = String(body.id);
+      const [{ data: r }, { data: full }] = await Promise.all([
+        asCaller.from('recipes').select('mux_playback_id').eq('id', id).maybeSingle(),
+        asCaller.rpc('watchable', { ids: [id] }),
+      ]);
+      const pid = r?.mux_playback_id;
+      // It shows the whole video: nothing for a locked one.
+      if (!pid || !((full ?? []) as string[]).includes(id)) return json(null);
+      const token = await mux.jwt.signPlaybackId(pid, { type: 'storyboard', expiration: '6h' });
       const at = `https://image.mux.com/${pid}/storyboard`;
       const found = await fetch(`${at}.json?token=${token}`);
       if (!found.ok) throw new Error(`storyboard ${found.status}`);

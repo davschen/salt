@@ -129,8 +129,11 @@ export function OverviewStep({
                 accessibilityRole="text"
                 accessibilityLabel={`${seconds} seconds`}
                 className="flex-row items-center gap-1">
-                <Icon icon={Clock} size={16} tone="subtle" />
-                <Text variant="caption" tone="subtle">{`${seconds} sec`}</Text>
+                <Icon icon={Clock} size={12} tone="subtle" />
+                {/* As big as the step's name, but lighter. */}
+                <Text variant="label-regular" tone="subtle">
+                  {`${seconds} sec`}
+                </Text>
               </View>
               {busy || (step.check && !step.touched) ? (
                 <Text variant="label" accessibilityLiveRegion="polite">

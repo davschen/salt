@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Animated, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Reanimated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import Reanimated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
 
 import { haptic } from '../haptics';
 import { useReducedMotion } from '../reduced-motion';
@@ -45,6 +51,8 @@ export type ChapterBarProps = {
    * itself, without the screen being redrawn. */
   clock?: SharedValue<number>;
   origin?: number;
+  /** The playing piece still has to load: it shimmers. */
+  loading?: boolean;
   scrub?: Scrub;
 };
 
@@ -54,6 +62,7 @@ export function ChapterBar({
   progress = 0,
   clock,
   origin = 0,
+  loading = false,
   scrub,
 }: ChapterBarProps) {
   const [width, setWidth] = useState(1);
@@ -100,6 +109,7 @@ export function ChapterBar({
               className={`overflow-hidden rounded-full ${i < shown.index ? 'bg-text/60' : 'bg-text/45'} ${
                 held === null ? (on ? 'h-1.5' : 'h-1') : on ? 'h-2.5' : 'h-1.5'
               }`}>
+              {on && loading ? <Shimmer still={still} /> : null}
               {on && clock && held === null ? (
                 <Filling clock={clock} from={origin + startOf(spans, i)} length={span} />
               ) : on ? (
@@ -195,6 +205,21 @@ function Filling({
   return (
     <Reanimated.View style={[{ height: '100%' }, filled]}>
       <View className="flex-1 rounded-full bg-text" />
+    </Reanimated.View>
+  );
+}
+
+/** A light that runs along a piece while it loads; just a lighter piece with less motion. */
+function Shimmer({ still }: { still: boolean }) {
+  const at = useSharedValue(0);
+  useEffect(() => {
+    if (!still) at.set(withRepeat(withTiming(1, { duration: 1000 }), -1));
+  }, [at, still]);
+  const run = useAnimatedStyle(() => ({ left: `${at.get() * 140 - 40}%` }));
+  if (still) return <View className="absolute inset-0 bg-text/40" />;
+  return (
+    <Reanimated.View style={[{ position: 'absolute', top: 0, bottom: 0, width: '40%' }, run]}>
+      <View className="flex-1 rounded-full bg-text/60" />
     </Reanimated.View>
   );
 }

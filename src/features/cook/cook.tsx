@@ -12,7 +12,7 @@ import { isLong, planFor, remindersOf } from '@/lib/cook-plan';
 import { forgetCook, touchCook, updateCook, useCooking, withItem } from '@/lib/cooks';
 import { useCookJump } from '@/lib/open-cook';
 import { hearTimers } from '@/lib/timers';
-import { Button, OnVideo, Text } from '@/ui';
+import { Button, haptic, OnVideo, Text, toast, ToastHost } from '@/ui';
 
 import { Overview } from './overview';
 import { ScheduleView } from './schedule-view';
@@ -99,6 +99,12 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     return useCookJump.subscribe(() => asked());
   }, []);
 
+  /** Your place and the timers go; Undo brings both back. */
+  const letGo = (says: string) => {
+    haptic('commit');
+    toast(says, { label: 'Undo', onPress: forgetCook(recipe.id) });
+  };
+
   const finish = (photo: boolean) => {
     // Only now is the cook over: Done can still go back to the steps.
     forgetCook(recipe.id);
@@ -126,9 +132,9 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             onServes={(n) => keep(() => ({ serves: n }))}
             onStep={goTo}
             onClose={() => router.back()}
-            onStartOver={() => forgetCook(recipe.id)}
+            onStartOver={() => letGo('Started over')}
             onStop={() => {
-              forgetCook(recipe.id);
+              letGo('Stopped cooking');
               router.back();
             }}
           />
@@ -195,6 +201,8 @@ export function Cook({ recipe }: { recipe: Recipe }) {
           jump(position);
         }}
       />
+      {/* The root's is under cook mode, which covers the whole phone. */}
+      <ToastHost above={88} />
     </>
   );
 }

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import { useMe } from '@/data';
-import { Button, Divider, IconButton, Text } from '@/ui';
+import { Button, Divider, NativeIconButton, Text } from '@/ui';
 
 /**
  * Sign-in modal, two steps: name and email, then the code we email. Same layout both times:
@@ -58,7 +58,7 @@ export function SignInScreen() {
           router.back();
         }, "That code didn't work. Check it, or go back and send a new one.");
 
-  const input = 'font-body text-body text-text';
+  const input = 'font-body text-field text-text';
 
   return (
     <KeyboardAvoidingView
@@ -68,8 +68,8 @@ export function SignInScreen() {
       <View
         className="flex-1 px-5"
         style={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}>
-        <View className="items-end">
-          <IconButton icon={X} label="Close" variant="secondary" onPress={() => router.back()} />
+        <View className="items-start">
+          <NativeIconButton symbol="xmark" icon={X} label="Close" onPress={() => router.back()} />
         </View>
 
         <View className="flex-1 gap-5 pt-8">

@@ -23,6 +23,7 @@ export {
   uploadVideo,
   useRecipe,
   useStills,
+  useStoryboard,
   useRecipes,
   useSearch,
   useSubscribers,

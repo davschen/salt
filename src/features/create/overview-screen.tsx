@@ -4,7 +4,6 @@ import { Minus, Plus } from 'lucide-react-native';
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
-  Alert,
   Animated,
   Keyboard,
   KeyboardAvoidingView,
@@ -47,6 +46,7 @@ import { useNowPlaying } from '@/lib/now-playing';
 import { GROW, growTo, pushed, scrollY, usePreview } from '@/lib/preview';
 import { chaptersOf, placed, waiting } from '@/lib/steps';
 import {
+  ask,
   Button,
   Divider,
   haptic,
@@ -75,6 +75,7 @@ import { useTimings } from './step-timer';
 import { PreparingSkeleton, UploadBar } from './upload-status';
 import { PullPage } from './pull-page';
 import { useTitleToHeader } from './title-to-header';
+import { useCutsSoon } from './use-cuts';
 import { usePictures } from './use-pictures';
 import { videoFile } from './use-video-library';
 import { ready, Working } from './working';
@@ -186,6 +187,8 @@ function Overview({ edit }: { edit?: string }) {
     if (clip) void splitForMe();
   }, [clip, auto]);
 
+  useCutsSoon();
+
   const opened = Boolean(clip);
   useEffect(() => {
     if (opened) {
@@ -245,17 +248,24 @@ function Overview({ edit }: { edit?: string }) {
   const closePosted = () => {
     if (saving.isPending) return;
     if (!postChanged()) return leave();
-    Alert.alert('Save your changes?', undefined, [
-      { text: 'Save', onPress: () => submit() },
-      { text: 'Discard', style: 'destructive', onPress: leave },
-      { text: 'Keep editing', style: 'cancel' },
-    ]);
+    ask(
+      'Save your changes?',
+      undefined,
+      [
+        { label: 'Save', onPress: () => submit() },
+        { label: 'Discard', loses: true, onPress: leave },
+      ],
+      'Keep editing',
+    );
   };
   const close = useCloseDraft({
     glass: !past && asked,
     back: previewing,
     hidden: held,
     instead: edit ? closePosted : undefined,
+    returning: Boolean(edit ?? draftId),
+    // With changes to a posted recipe only the ✕ can ask what to do with them.
+    swipe: !previewing && !sheet && !saving.isPending && (edit ? !postChanged() : Boolean(draftId)),
   });
   if (!clip)
     return draft.preparing ? (

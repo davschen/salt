@@ -23,15 +23,15 @@ export function useHold(clip: ClipPlayback, enabled: boolean) {
   const start = (x: number) => {
     const atSide = x < width / 5 || x > (width * 4) / 5;
     haptic('tap');
-    setHeld({ side: atSide, was: clip.playing });
+    setHeld({ side: atSide, was: !clip.paused && !clip.ended });
     if (atSide) clip.play();
-    else clip.pause();
+    else clip.freeze(true);
   };
   const stop = () => {
     if (!held) return;
     setHeld(null);
-    if (held.was) clip.play();
-    else clip.pause();
+    if (!held.side) clip.freeze(false);
+    else if (!held.was) clip.pause();
   };
   // It reached the paywall meanwhile: that's the end of it, and it stays stopped.
   if (held && !enabled) setHeld(null);

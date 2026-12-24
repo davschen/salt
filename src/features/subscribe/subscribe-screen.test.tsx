@@ -7,6 +7,7 @@ import { useMe } from '@/data';
 import { SAMPLE_CREATORS } from '@/data/sample';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
+import { hearAlert } from '../../../test/alert';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { SubscribeScreen } from './subscribe-screen';
 
@@ -75,12 +76,15 @@ describe('Subscribe functionality', () => {
 
   it('shows Cancel subscription for a subscribed creator and removes it', async () => {
     await act(() => useMe.setState({ subscriptions: ['c-maria'] }));
+    const { say } = hearAlert();
     await openSubscribe();
     expect(
       screen.getByText("You're subscribed. Every recipe, full videos and cook mode."),
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Cancel subscription' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Tap again to cancel' }));
+    // Asked first: nothing is lost by the first tap.
+    expect(useMe.getState().subscriptions).toContain('c-maria');
+    await say('Cancel subscription');
     expect(screen).toHavePathname('/');
     expect(useMe.getState().subscriptions).not.toContain('c-maria');
   });

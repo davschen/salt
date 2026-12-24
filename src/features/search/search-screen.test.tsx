@@ -1,10 +1,12 @@
 /// <reference types="jest" />
 
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { useMe } from '@/data';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
+import { useLayers } from '@/lib/recipe-layer';
+
 import { renderRoutes, resetMe } from '../../../test/render';
 import { SearchScreen } from './search-screen';
 
@@ -72,7 +74,8 @@ describe('Search', () => {
 
     await fireEvent.press(await screen.findByRole('link', { name: 'Open Pork belly egg biscuit' }));
 
-    expect(screen).toHavePathname('/recipe/r-gnocchi');
+    await waitFor(() => expect(useLayers.getState().layers).toMatchObject([{ at: 'r-gnocchi' }]));
+    useLayers.setState({ layers: [] });
   });
 
   it('opens a creator result', async () => {

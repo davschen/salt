@@ -11,7 +11,7 @@ beforeEach(() => {
   jest
     .spyOn(reading, 'withPictures')
     .mockImplementation(async (_u, _w, work) => work(async () => []));
-  useDraft.getState().start({ uri: 'file:///a.mp4', duration: 60, hue: 0 });
+  useDraft.getState().start({ uri: 'file:///a.mp4', duration: 60 });
   useDraft.setState({ steps: [0, 10, 20, 30, 40].map((at) => newStep(at)) });
 });
 afterEach(() => {

@@ -7,29 +7,31 @@ import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorText, live, logEvent } from '@/data';
-import { Button, Icon, IconButton, OnVideo, Placeholder, Text, useTileWidth } from '@/ui';
+import {
+  Button,
+  Icon,
+  NativeIconButton,
+  OnVideo,
+  Placeholder,
+  Text,
+  toast,
+  useTileWidth,
+} from '@/ui';
 
 import { timecode } from '@/lib/chapters';
 import { dropVideo, keepVideo } from '@/lib/drafts';
+import { tooLong } from '../../../supabase/functions/_shared/longest';
 import { useDraft, type Clip } from './draft-store';
 import { useVideoLibrary, videoFile, type LibraryVideo } from './use-video-library';
 
+/** Said at once, before anything is read or sent. */
+const sayTooLong = () =>
+  toast('Videos can be up to 10 minutes. Trim it in Photos, then pick it again.');
+
 const SAMPLE_FILE = require('../../../assets/sample/clip.mp4') as number;
 
-/** Sample camera roll for tests and the web preview: [duration in seconds, hue]. */
-const SAMPLE_ROLL: [number, number][] = [
-  [204, 0],
-  [48, 25],
-  [372, -20],
-  [95, 40],
-  [611, -35],
-  [27, 15],
-  [150, 60],
-  [263, -10],
-  [81, 30],
-  [430, -50],
-  [66, 10],
-];
+/** Sample camera roll for tests and the web preview: how long each is, in seconds. */
+const SAMPLE_ROLL = [204, 48, 372, 95, 611, 27, 150, 263, 81, 430, 66];
 
 /**
  * New recipe, step 1: pick the video from your library, newest first, like Instagram and TikTok.
@@ -50,6 +52,7 @@ export function CameraRollScreen({
   const library = useVideoLibrary(live && active);
   const close = onClose ?? (() => router.back());
   const choose = (clip: Clip) => {
+    if (tooLong(clip.duration)) return sayTooLong();
     useDraft.getState().start(clip);
     router.push('/create/overview');
   };
@@ -57,13 +60,14 @@ export function CameraRollScreen({
   // A library video can take a moment to become a file (iCloud download, edits applied), so the
   // next screen opens first.
   const pick = async (video: LibraryVideo) => {
+    if (tooLong(video.duration)) return sayTooLong();
     const draft = useDraft.getState();
     draft.prepare();
     router.push('/create/overview');
     try {
       const uri = await videoFile(video.id);
       if (!useDraft.getState().preparing) return dropVideo(uri);
-      draft.start({ uri, duration: video.duration || 60, hue: 0, library: video.id });
+      draft.start({ uri, duration: video.duration || 60, library: video.id });
       useDraft.getState().startUpload();
     } catch (e) {
       logEvent('error', 'gallery', errorText(e));
@@ -94,9 +98,11 @@ export function CameraRollScreen({
       asset = null;
     }
     if (!useDraft.getState().preparing) return; // left the screen meanwhile
-    if (!asset) {
+    const seconds = (asset?.duration ?? 0) / 1000;
+    if (!asset || tooLong(seconds)) {
       draft.reset();
       router.back();
+      if (asset) sayTooLong();
       return;
     }
     const uri = await keepVideo(asset.uri).catch((e: unknown) => {
@@ -104,16 +110,21 @@ export function CameraRollScreen({
       return asset.uri;
     });
     if (!useDraft.getState().preparing) return dropVideo(uri);
-    draft.start({ uri, duration: (asset.duration ?? 0) / 1000 || 60, hue: 0 });
+    draft.start({ uri, duration: seconds || 60 });
     useDraft.getState().startUpload();
   };
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top + 8 }}>
       <View className="flex-row items-center justify-between px-3 pb-2">
-        <View className="w-9" />
+        <View className="w-12" />
         <Text variant="label">New recipe</Text>
-        <IconButton icon={ChevronRight} label="Back to Home" iconSize={24} onPress={close} />
+        <NativeIconButton
+          symbol="chevron.forward"
+          icon={ChevronRight}
+          label="Back to Home"
+          onPress={close}
+        />
       </View>
       {live ? (
         <LibraryGallery library={library} onPick={pick} onChooseOne={browse} />
@@ -133,15 +144,15 @@ export function CameraRollScreen({
                 onPress={() =>
                   void Asset.fromModule(SAMPLE_FILE)
                     .downloadAsync()
-                    .then((a) => choose({ uri: a.localUri ?? a.uri, duration: 12, hue: 0 }))
+                    .then((a) => choose({ uri: a.localUri ?? a.uri, duration: 12 }))
                 }
               />
-              {SAMPLE_ROLL.map(([duration, hue], i) => (
+              {SAMPLE_ROLL.map((duration, i) => (
                 <Tile
                   key={i}
                   label={`Sample video, ${timecode(duration)}`}
                   duration={duration}
-                  onPress={() => choose({ duration, hue })}
+                  onPress={() => choose({ duration })}
                 />
               ))}
             </View>

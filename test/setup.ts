@@ -296,6 +296,25 @@ jest.mock(
     ),
 );
 
+// Press and hold (`HoldMenu` on iOS, the router's link menu): the view, and its choices beside it.
+jest.mock('expo-router/build/link/preview/native', () => {
+  const React = jest.requireActual('react');
+  const { Pressable } = jest.requireActual('react-native');
+  return {
+    ...jest.requireActual('expo-router/build/link/preview/native'),
+    NativeLinkPreview: ({ children }: { children?: unknown }) =>
+      React.createElement(React.Fragment, null, children),
+    NativeLinkPreviewAction: (p: { title: string; onSelected: () => void; children?: unknown }) =>
+      p.children
+        ? React.createElement(React.Fragment, null, p.children)
+        : React.createElement(Pressable, {
+            accessibilityRole: 'menuitem',
+            accessibilityLabel: p.title,
+            onPress: p.onSelected,
+          }),
+  };
+});
+
 // Native sheets (@expo/ui) don't render in Jest: show the content while presented.
 jest.mock('@expo/ui', () => {
   const React = jest.requireActual('react');

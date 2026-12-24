@@ -14,6 +14,7 @@ export type TextVariant =
   | 'body'
   | 'body-strong'
   | 'label'
+  | 'label-regular'
   | 'caption'
   | 'badge'
   | 'button'
@@ -41,6 +42,8 @@ const VARIANT: Record<TextVariant, string> = {
   body: 'font-body text-body',
   'body-strong': 'font-body-strong text-body',
   label: 'font-label text-label',
+  // Beside a label, as big but lighter.
+  'label-regular': 'font-body text-label',
   caption: 'font-body text-caption',
   badge: 'font-label text-badge',
   button: 'font-button text-body',

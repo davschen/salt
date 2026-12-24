@@ -6,10 +6,11 @@ import { withSupabase } from 'npm:@supabase/server';
 import { cuesFrom } from '../_shared/split-video.ts';
 import { canHear, writeOut } from '../_shared/voice.ts';
 import { tooMuch } from '../_shared/limits.ts';
+import { aacSeconds, tooLong } from '../_shared/longest.ts';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
-/** Twenty minutes at a phone's best sound. */
-const MOST = 40_000_000;
+/** Ten minutes at a phone's best sound. */
+const MOST = 25_000_000;
 
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
@@ -19,7 +20,8 @@ export default {
     if (Number(req.headers.get('content-length')) > MOST) return json({ error: 'Too long' }, 413);
     const sound = await req.arrayBuffer();
     if (!sound.byteLength) return json({ error: 'Send the sound' }, 400);
-    if (sound.byteLength > MOST) return json({ error: 'Too long' }, 413);
+    if (sound.byteLength > MOST || tooLong(aacSeconds(new Uint8Array(sound))))
+      return json({ error: 'Too long' }, 413);
     const enough = await tooMuch(ctx.userClaims.id, 'hear');
     if (enough) return enough;
     const began = Date.now();

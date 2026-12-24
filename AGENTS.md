@@ -262,12 +262,14 @@ payments, remind the owner they can do it themselves and never ask for the value
   Variants: display, title, heading, subheading, stat, body, label, caption, badge.
 - Buttons are pills. Variants: primary, secondary, danger (secondary pill with a danger label).
 - Every fill has a `subtle` and a `strong` border token; CTAs carry their fill's subtle border.
-- Dividers run full width; the only inset is between options in one group.
+- Dividers run full width, but not between options in one group, nor between the rows of a sheet (`subtle`, 20 in from both sides).
 - Disabled: same shape, `secondary` fill, `text-subtle` label, never lowered opacity; tapping says
   what's missing.
 - Shadows only on real layers (sheets, menus, toasts).
 - Rule of two: a component moves into `src/ui` the second time it's needed, and is added to the
   registry in `docs/design-system.md`.
+- iPhone's parts move you around and interrupt you (back, close, menus, sheets, switches, alerts); salt's are the content (pill
+  buttons, tabs, like, save, + and −, toasts). The table is in `docs/design-system.md`, "iPhone's or salt's".
 - Navigation is native: system stack headers and back buttons (`src/lib/native-header.ts`),
   native search field, native sheets (`Sheet` in `@/ui` wraps `@expo/ui` BottomSheet), native
   menus on iOS (`Menu` in `@/ui`); never a round back button. The main pages are a swipeable

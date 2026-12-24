@@ -5,6 +5,7 @@ import { Animated, SectionList, useWindowDimensions, View } from 'react-native';
 
 import { jumped, useFeed, useHasNews, usePendingUploads, type Recipe } from '@/data';
 import { loadMore } from '@/lib/more';
+import { useLayers } from '@/lib/recipe-layer';
 import { goToGallery } from '@/lib/tab-motion';
 import { Skeleton } from '@/ui';
 
@@ -82,12 +83,18 @@ export function HomeScreen() {
   // cards above are (or you scroll yourself).
   const list = useRef<SectionList<Recipe, { title: string; subtitle: string }>>(null);
   const jumpTo = usePendingUploads((s) => s.jumpTo);
-  const target = sections.findIndex((s) => s.data.some((r) => r.id === jumpTo));
+  // Or a recipe is open over Home and you swiped to another: its card, so it can fly home there.
+  const flown = useLayers((s) => {
+    const open = s.layers.find((l) => l.page === 'home' && l.state === 'open');
+    return open?.moved ? open.at : null;
+  });
+  const goal = jumpTo ?? flown;
+  const target = sections.findIndex((s) => s.data.some((r) => r.id === goal));
   const before = target < 0 ? [] : sections.slice(0, target).flatMap((s) => s.data);
   const own = target < 0 ? [] : sections[target].data;
   const above = own.slice(
     0,
-    own.findIndex((r) => r.id === jumpTo),
+    own.findIndex((r) => r.id === goal),
   );
   const jumpY =
     target < 0
@@ -102,10 +109,10 @@ export function HomeScreen() {
   useEffect(() => {
     if (jumpY === null) return;
     list.current?.getScrollResponder()?.scrollTo({ y: jumpY, animated: false });
-    if (!settled) return;
+    if (!settled || !jumpTo) return;
     const done = setTimeout(jumped, 600);
     return () => clearTimeout(done);
-  }, [jumpY, settled, contentHeight]);
+  }, [jumpY, settled, jumpTo, contentHeight]);
 
   // The cards mostly on screen (their videos play; the rest wait). One unchanging callback for
   // the list, so it lives in state.

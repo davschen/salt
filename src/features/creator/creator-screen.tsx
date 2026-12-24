@@ -10,6 +10,8 @@ import { barItem } from '@/lib/native-header';
 import { hearFrom } from '@/lib/quiet';
 import { BlockedNote, safetyItems } from '@/lib/safety-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
+import { openRecipe } from '@/lib/recipe-layer';
+import { RecipePicture } from '@/lib/recipe-picture';
 import {
   Avatar,
   Badge,
@@ -88,9 +90,12 @@ export function CreatorScreen({
       toast(quiet ? `You’ll hear when ${creator.name} posts` : `Turned off for ${creator.name}`);
     },
   };
+  /** Several creators' pages can be open at once. */
+  const page = `creator ${id}`;
   const options = (
     <Menu
-      variant="plain"
+      variant="native"
+      glass
       label={`Options for ${creator.name}`}
       items={[
         ...(following ? [hearItem] : []),
@@ -194,7 +199,12 @@ export function CreatorScreen({
                   <Badge label="Free" tone="dark" icon={LockOpen} />
                 )
               }
-              onPress={() => router.push(`/recipe/${recipe.id}`)}
+              frame={(media, className) => (
+                <RecipePicture page={page} id={recipe.id} className={className}>
+                  {media}
+                </RecipePicture>
+              )}
+              onPress={() => void openRecipe(router, page, recipe)}
             />
           ))}
         </View>

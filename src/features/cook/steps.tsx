@@ -361,7 +361,7 @@ export function Steps({
             </Animated.View>
           </Pressable>
           <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
-            <PlayBadge visible={!front.playing && !small && !front.scrubbing} />
+            <PlayBadge visible={front.paused && !small && !front.scrubbing} />
           </View>
         </Reanimated.View>
         {waiting ? (

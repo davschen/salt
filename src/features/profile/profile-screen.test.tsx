@@ -10,6 +10,7 @@ import { useDrafts } from '@/lib/drafts';
 import { newStep } from '@/lib/steps';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
+import { hearAlert } from '../../../test/alert';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { PayoutsFlow } from '../payouts';
 import { EarningsScreen } from './earnings-screen';
@@ -65,7 +66,7 @@ afterEach(() => {
 describe('Profile', () => {
   it('lists your drafts first: tap to carry on, or delete from the menu', async () => {
     const draft = {
-      ...{ id: 'd1', savedAt: 0, duration: 10, hue: 0, intro: true },
+      ...{ id: 'd1', savedAt: 0, duration: 10, intro: true },
       ...{ steps: [newStep(0, { text: 'Lemon soup.' })], title: '', description: '' },
       ...{ serves: 2, access: 'free' as const },
     };
@@ -132,19 +133,21 @@ describe('Profile', () => {
     expect(screen.getByRole('radio', { name: 'System' })).not.toBeChecked();
   });
 
-  it('signs out after a second tap', async () => {
+  it('asks before signing out', async () => {
+    const { say } = hearAlert();
     await renderRoutes(routes);
     await fireEvent.press(await screen.findByRole('button', { name: 'Sign out' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Tap again to sign out' }));
+    expect(useMe.getState().signedIn).toBe(true);
+    await say('Sign out');
     expect(useMe.getState().signedIn).toBe(false);
   });
 
-  it('deletes the account after a second tap (sample mode signs out)', async () => {
+  it('asks before deleting the account (sample mode signs out)', async () => {
+    const { say } = hearAlert();
     await renderRoutes(routes);
     await fireEvent.press(await screen.findByRole('button', { name: 'Delete account' }));
-    await act(async () => {
-      fireEvent.press(screen.getByRole('button', { name: 'Tap again to delete for good' }));
-    });
+    expect(useMe.getState().signedIn).toBe(true);
+    await say('Delete account');
     expect(useMe.getState().signedIn).toBe(false);
   });
 
@@ -215,11 +218,12 @@ describe('Profile', () => {
 
   it('offers a free trial of none, 7 or 14 days', async () => {
     await renderRoutes(routes, '/earnings');
-    expect(await screen.findByRole('radio', { name: 'None' })).toBeChecked();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Free trial, None' }));
+    expect(screen.getByRole('radio', { name: 'None' })).toBeChecked();
     await act(async () => {
       fireEvent.press(screen.getByRole('radio', { name: '7 days' }));
     });
-    await waitFor(() => expect(screen.getByRole('radio', { name: '7 days' })).toBeChecked());
+    expect(await screen.findByRole('button', { name: 'Free trial, 7 days' })).toBeOnTheScreen();
   });
 
   it('shows a founding creator their 0% fee on Earnings and Profile', async () => {
@@ -424,21 +428,6 @@ describe('Profile', () => {
     expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Light' })).not.toBeChecked();
     expect(screen.getByRole('radio', { name: 'Dark' })).not.toBeChecked();
-  });
-
-  it('asks before deleting the account and resets after five seconds', async () => {
-    await renderRoutes(routes);
-    await screen.findByRole('button', { name: 'Delete account' });
-    jest.useFakeTimers();
-    await fireEvent.press(screen.getByRole('button', { name: 'Delete account' }));
-    expect(screen.getByRole('button', { name: 'Tap again to delete for good' })).toBeOnTheScreen();
-    expect(useMe.getState().signedIn).toBe(true);
-
-    await act(async () => {
-      jest.advanceTimersByTime(5000);
-    });
-    expect(screen.getByRole('button', { name: 'Delete account' })).toBeOnTheScreen();
-    expect(useMe.getState().signedIn).toBe(true);
   });
 
   it('renders a very long name without throwing', async () => {

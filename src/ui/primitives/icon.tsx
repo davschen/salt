@@ -5,10 +5,11 @@ import { useCSSVariable } from 'uniwind';
 import type { TextTone } from './text';
 
 /**
- * The four icon sizes (design system section 11). Every icon is drawn on a 24 grid with a
+ * The icon sizes (design system section 11); 12 only beside small text,
+ * where the line is 2 to stay 1 point thick. Every icon is drawn on a 24 grid with a
  * 1.5 stroke, so the stroke scales with the size: 16 → 1px, 20 → 1.25, 24 → 1.5, 28 → 1.75.
  */
-export type IconSize = 16 | 20 | 24 | 28;
+export type IconSize = 12 | 16 | 20 | 24 | 28;
 
 const STROKE = 1.5;
 
@@ -74,7 +75,7 @@ export function Icon({
     <Glyph
       size={size}
       color={color}
-      strokeWidth={STROKE}
+      strokeWidth={size === 12 ? 2 : STROKE}
       fill={filled ? color : 'none'}
       fillOpacity={filled === 'tint' ? 0.12 : 1}
       accessibilityElementsHidden

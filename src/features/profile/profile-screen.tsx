@@ -17,7 +17,7 @@ import {
   Wallet,
 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Share, View } from 'react-native';
+import { Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -37,11 +37,13 @@ import { useTabBarClearance } from '@/lib/layout';
 import { deleteDraftsOf, draftScreen, useDrafts } from '@/lib/drafts';
 import { loadMore } from '@/lib/more';
 import { foundingUntil } from '@/lib/pricing';
+import { openRecipe } from '@/lib/recipe-layer';
+import { RecipePicture } from '@/lib/recipe-picture';
 import {
+  ask,
   Avatar,
   Badge,
   Button,
-  ConfirmButton,
   Divider,
   haptic,
   Icon,
@@ -49,6 +51,7 @@ import {
   ProgressBar,
   Text,
   Thumb,
+  toast,
   useTileWidth,
 } from '@/ui';
 
@@ -127,9 +130,31 @@ export function ProfileScreen() {
       haptic('success');
     } catch (e) {
       logEvent('error', 'profile', `photo upload failed: ${errorText(e)}`);
-      Alert.alert('Couldn’t upload your picture', 'Check your connection and try again.');
+      toast('Couldn’t upload your picture. Check your connection and try again');
     }
   };
+  const leave = () =>
+    ask('Sign out of salt?', 'To get back in, you’ll need a new code by email.', [
+      { label: 'Sign out', onPress: () => void signOut() },
+    ]);
+  const deleteAll = () =>
+    ask(
+      'Delete your account?',
+      'Your recipes go, and your subscriptions end. This can’t be undone.',
+      [
+        {
+          ...{ label: 'Delete account', loses: true },
+          onPress: () => {
+            setDeleting(true);
+            setDeleteError('');
+            deleteAccount()
+              .then(() => deleteDraftsOf(myId))
+              .catch(() => setDeleteError("Couldn't delete your account. Try again."))
+              .finally(() => setDeleting(false));
+          },
+        },
+      ],
+    );
   const joined = mine?.joined
     ? new Date(mine.joined).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
     : null;
@@ -220,7 +245,7 @@ export function ProfileScreen() {
             <RecipeTile
               key={recipe.id}
               recipe={recipe}
-              onPress={() => router.push(`/recipe/${recipe.id}`)}
+              onPress={() => void openRecipe(router, 'profile', recipe)}
             />
           ))}
         </View>
@@ -317,27 +342,13 @@ export function ProfileScreen() {
         </Section>
 
         <View className="gap-2.5 px-5 pt-9">
-          <ConfirmButton
-            label="Sign out"
-            confirmLabel="Tap again to sign out"
-            size="lg"
-            variant="secondary"
-            onConfirm={() => void signOut()}
-          />
-          <ConfirmButton
+          <Button label="Sign out" size="lg" variant="secondary" onPress={leave} />
+          <Button
             label="Delete account"
-            confirmLabel="Tap again to delete for good"
             size="lg"
             variant="danger"
             loading={deleting}
-            onConfirm={() => {
-              setDeleting(true);
-              setDeleteError('');
-              deleteAccount()
-                .then(() => deleteDraftsOf(myId))
-                .catch(() => setDeleteError("Couldn't delete your account. Try again."))
-                .finally(() => setDeleting(false));
-            }}
+            onPress={deleteAll}
           />
           {deleteError ? (
             <Text variant="label" tone="danger">
@@ -386,8 +397,10 @@ function RecipeTile({ recipe, onPress }: { recipe: Recipe; onPress: () => void }
       ) : null}
       {/* Its title is light: so is what shows under it before the picture comes. */}
       <OnVideo>
-        <View
-          className={`aspect-[4/5] w-full justify-end overflow-hidden bg-secondary ${upload ? 'opacity-50' : ''}`}>
+        <RecipePicture
+          page="profile"
+          id={recipe.id}
+          className={`aspect-[4/5] w-full justify-end ${upload ? 'opacity-50' : ''}`}>
           <Thumb poster={recipe.media.poster} />
           <Text
             variant="label"
@@ -395,7 +408,7 @@ function RecipeTile({ recipe, onPress }: { recipe: Recipe; onPress: () => void }
             className="absolute right-1.5 bottom-1.5 left-1.5">
             {recipe.title}
           </Text>
-        </View>
+        </RecipePicture>
       </OnVideo>
     </Pressable>
   );

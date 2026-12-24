@@ -309,7 +309,7 @@ describe('Sound', () => {
   const shortSteps = () =>
     addTempRecipe({
       chapters: [chapter(0, 'One.'), chapter(4, 'Two.'), chapter(8, 'Three.')],
-      media: { duration: 12, hue: 0 },
+      media: { duration: 12 },
     });
   const next = () => fireEvent.press(screen.getByRole('button', { name: 'Next step' }));
 
@@ -410,20 +410,20 @@ describe('Overview', () => {
     expect(saved()).toMatchObject(cook);
   });
 
-  it('starts over in place, and Stop cooking leaves; both ask first', async () => {
+  it('starts over in place, and Stop cooking leaves; Undo brings either back', async () => {
     await renderRoutes({ index: () => null, 'cook/[id]': CookScreen });
     await testRouter.push('/cook/r-gnocchi');
     await startSteps();
     await fireEvent.press(button('Overview'));
     await fireEvent.press(button('Start over'));
-    expect(saved()).toBeDefined();
-    await fireEvent.press(button('Tap again to start over'));
     expect(saved()).toBeUndefined();
+    await fireEvent.press(button('Undo'));
+    expect(saved()).toBeDefined();
+    await fireEvent.press(button('Start over'));
 
     await fireEvent.press(button('Go to step 1'));
     await fireEvent.press(button('Overview'));
     await fireEvent.press(button('Stop cooking'));
-    await fireEvent.press(button('Tap again to stop cooking'));
     expect(saved()).toBeUndefined();
     expect(screen).toHavePathname('/');
   });

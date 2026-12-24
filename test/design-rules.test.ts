@@ -48,6 +48,8 @@ describe('Design rules', () => {
 
       for (const pattern of patterns) {
         for (const match of source.matchAll(pattern)) {
+          // The owner's one smaller icon, by a step's seconds (2026-12-23).
+          if (match[0] === '<Icon icon={Clock} size={12}') continue;
           const sizes = resolveIconSizes(match[1], source);
           if (sizes === 'typed') continue;
           if (!sizes || sizes.some((size) => !ICON_SIZES.includes(size))) {
@@ -81,6 +83,8 @@ describe('Design rules', () => {
   // The *-types files are shared by a primitive and its iOS version, which index.ts reaches through it.
   const INTERNAL = [
     'glass',
+    'hold-menu-types',
+    'menu-list',
     'menu-types',
     'native-icon-button-types',
     'sheet-body',

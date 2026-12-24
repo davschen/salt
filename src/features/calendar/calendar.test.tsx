@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { addDays, dayNumber, shortDate, today, useMe, type Meal, type Recipe } from '@/data';
 import { addToCalendar, useCalendarFlow } from '@/lib/calendar-flow';
 import { SAMPLE_RECIPES } from '@/data/sample';
+import { ToastHost } from '@/ui';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
@@ -28,6 +29,13 @@ beforeEach(async () => {
     useTicks.setState({ ticked: [], order: [] });
   });
 });
+
+const withToasts = () => (
+  <>
+    <CalendarScreen />
+    <ToastHost above={0} />
+  </>
+);
 
 describe('Add drawer', () => {
   it('adds to Anytime, then a tap plans a day, another moves it, the same one sends it back', async () => {
@@ -98,16 +106,16 @@ describe('Calendar tab', () => {
     await renderRoutes({ index: CalendarScreen });
     expect(await screen.findByText('2 planned · 1 anytime')).toBeOnTheScreen();
     expect(
-      await screen.findByRole('button', {
+      await screen.findByRole('link', {
         name: `Pork belly egg biscuit. Dinner, ${shortDate(now)}`,
       }),
     ).toBeOnTheScreen();
     // Anytime starts collapsed.
-    expect(screen.queryByRole('button', { name: 'No-water keema curry. Anytime' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'No-water keema curry. Anytime' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Anytime, 1' }));
-    expect(screen.getByRole('button', { name: 'No-water keema curry. Anytime' })).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: 'No-water keema curry. Anytime' })).toBeOnTheScreen();
     expect(screen.getByText('Grocery list')).toBeOnTheScreen();
-    expect(screen.getByRole('radio', { name: 'Next 3 days' })).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Shopping for, Next 3 days' })).toBeOnTheScreen();
     expectAccessiblePressables();
 
     // Ticking a line strikes it through, then it sinks, ticked, to the bottom.
@@ -118,10 +126,22 @@ describe('Calendar tab', () => {
     expect(screen.getAllByRole('checkbox').at(-1)).toBeChecked();
   });
 
+  it('takes a recipe off at once, and Undo puts it back where it was', async () => {
+    useMe.setState({ calendar: [entry('e1', 'r-gnocchi', now)] });
+    await renderRoutes({ index: withToasts });
+    await screen.findByRole('link', { name: /^Pork belly egg biscuit/ });
+    await fireEvent.press(screen.getByRole('menuitem', { name: 'Remove' }));
+    expect(useMe.getState().calendar).toEqual([]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(useMe.getState().calendar).toMatchObject([
+      { recipeId: 'r-gnocchi', day: now, meal: 'dinner' },
+    ]);
+  });
+
   it('opens a day from the month view in the week view', async () => {
     useMe.setState({ calendar: [entry('e1', 'r-gnocchi', now)] });
     await renderRoutes({ index: CalendarScreen });
-    await screen.findByRole('button', { name: /^Pork belly egg biscuit/ });
+    await screen.findByRole('link', { name: /^Pork belly egg biscuit/ });
     await fireEvent.press(screen.getByRole('radio', { name: 'Month' }));
     console.log(
       'DBG',
@@ -143,7 +163,7 @@ describe('Calendar tab', () => {
       calendar: [entry('e1', 'r-chicken', now)],
     });
     await renderRoutes({ index: CalendarScreen });
-    const card = await screen.findByRole('button', { name: new RegExp(`^${chicken.title}`) });
+    const card = await screen.findByRole('link', { name: new RegExp(`^${chicken.title}`) });
     expect(card.props.accessibilityLabel).not.toMatch(/Subscriber recipe|Locked/);
   });
 

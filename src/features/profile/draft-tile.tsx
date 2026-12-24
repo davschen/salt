@@ -2,11 +2,11 @@ import { Image } from 'expo-image';
 import { createVideoPlayer, type VideoThumbnail } from 'expo-video';
 import { Pencil, Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { errorText, logEvent } from '@/data';
 import { deleteDraft, draftVideo, type SavedDraft } from '@/lib/drafts';
-import { Badge, Menu, OnVideo, Placeholder, Text, useTileWidth } from '@/ui';
+import { ask, Badge, Menu, OnVideo, Placeholder, Text, useTileWidth } from '@/ui';
 
 /** Stills already taken this run, by draft. */
 const stills = new Map<string, VideoThumbnail>();
@@ -52,9 +52,8 @@ export function DraftTile({ draft, onPress }: { draft: SavedDraft; onPress: () =
   const name =
     draft.title.trim() || draft.steps.find((s) => s.text.trim())?.text || 'Untitled recipe';
   const remove = () =>
-    Alert.alert('Delete this draft?', 'It can’t be undone.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => deleteDraft(draft.id) },
+    ask('Delete this draft?', 'It can’t be undone.', [
+      { label: 'Delete', loses: true, onPress: () => deleteDraft(draft.id) },
     ]);
   return (
     <View style={{ width: tile }}>

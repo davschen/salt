@@ -13,26 +13,30 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **An ingredient is listed twice when it's only used again** (owner, 2026-12-23; the rule is agreed with them). Nothing was pasted, so it's the
-  split, not `place.ts`. In their last post (`09361ab9`) five things came back in a later step, each with the very same amount. `INGREDIENTS`
-  says "listed at the first only" already, but Salt writes a step at a time and doesn't look back. So make it answer, and let the code decide:
-  - **When an ingredient was listed at an earlier step, the answer has to say which it is:** the same food coming back (and from which step), or
-    more of it. The code drops the ones that are the same, and any repeat that doesn't say.
-  - **The test, for `rules.ts`:** does the cook use what's already prepped or cooked, or get more of it out? Chopped shallot going into the
-    pan, seared steak being sliced: the same. Butter in the pan, then more butter in the sauce, or another pinch of salt: new.
-  - **Can't tell? The same.** A doubled amount spoils the shopping list; a missing second one is a small miss. The same amount both times is a
-    strong sign of the same food.
-  - Used in parts later (some herbs in the sauce, the rest on top): once, at the first step, with the whole amount.
-  - Names may differ a little ("herbs", "chopped herbs"), so the step it came from counts for more than the name.
-  - Something listed under a new name for what was made earlier ("the sauce") isn't an ingredient either.
-  - Merging and splitting steps (`rework.ts`) keep to it too. A quick look at two or three of the owner's own videos is enough.
-- **Let the owner go through payouts again.** They added `STRIPE_PUBLISHABLE_KEY` (2026-12-23), but finished Stripe's old page earlier today,
-  so Earnings says "Payouts are set up" and the sign-up inside salt never shows. Unlink their sandbox account: `stripe_account_id` empty and
-  `payouts_ready` off for the owner's profile only. The next account needs a new idempotency key: `account-v2-<id>` was used today with
-  other details, which Stripe refuses. First check with a session of your own that the key works, then tell them on the board to try.
-- **(From the frontend) What's still missing for payouts:** after the sign-up inside the app closes, let `payouts`' GET also answer `missing`,
-  a few plain words from the account's requirements ("a bank account"), so the app can say it. Today it only says `ready`.
-- **(From the frontend) `Media.hue`** isn't used by any screen any more; drop it when convenient.
+- **Say which build the phone runs** in `client_logs`: `app_version` is always 1.0.0, so we can't tell a bug from an app that hasn't been reopened (it was
+  that on 2026-12-23, with the cuts). The commit's first 7 letters, put in by `eas-update.yml` (an `EXPO_PUBLIC_` variable, say).
+
+## Now: payouts without leaving salt
+
+The owner, 2026-12-23, on the sign-up "inside salt": "It's actually just one screen pulling up that makes you set up Stripe outside of the app anyway. Is there no
+direct API?" They're right. Our accounts have Stripe's own dashboard (`dashboard: 'express'`), and for those Stripe makes everyone sign in to Stripe, in a window of
+its own, before its form opens; that can't be turned off. (On their phone: the session was made, and they closed it 20 seconds later.)
+
+**Want:** Continue in Earnings goes straight into Stripe's form, in salt's look. No Stripe window, no Stripe login, to the end.
+
+**How:** accounts without a Stripe dashboard, where salt is the one collecting what Stripe needs. The form stays Stripe's (same component), so Stripe still keeps up
+with what the law asks. Not our own form through the API: that means handling SSNs and reworking it every six months.
+- `payouts` creates the account with `dashboard: 'none'` and `defaults.responsibilities.requirements_collector: 'application'` (fees and losses stay ours, as now), and the
+  session with `components.account_onboarding.features.disable_stripe_user_authentication: true`, which Stripe only allows for such accounts.
+  https://docs.stripe.com/connect/supported-embedded-components/account-onboarding.md?platform=react-native
+- An account's kind can't be changed: unlink the owner's sandbox one so they get a new one, and mind that anyone with an old one still works.
+- The page that opens when the form doesn't load has to work for these too (Stripe's hosted onboarding does); check that.
+- **Rehearse it in the sandbox to the end:** test details, transfers `active`, a paid subscription splits as before.
+- If Stripe refuses any of it for a `recipient`, stop and write what it said in `docs/handoff.md`: the planner decides.
+
+**What salt takes on by it** (put it in `docs/stripe-plan.md`): creators can't log in to Stripe, so salt shows them their payouts and lets them change their bank. Make sessions
+for that too (`payouts` in Stripe's components, `ConnectPayouts` in the app); frontend builds the screen. When Stripe needs something more, salt has to
+say so: a notification and `payoutsMissing`, and the form opens again. Check who files the 1099s for these accounts and what that costs.
 
 ## 4. Learn from the owner's edits
 

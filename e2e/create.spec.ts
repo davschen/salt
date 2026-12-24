@@ -100,10 +100,10 @@ test('create: checking the guesses one by one', async ({ page }, info) => {
 test('create: fixing a step', async ({ page }, info) => {
   const errors = await pick(page);
   await page.getByRole('button', { name: 'Watch Step 2' }).click();
-  await expect(page.getByRole('button', { name: 'Adjust when step starts' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Adjust start' })).toBeVisible();
   await page.waitForTimeout(500);
   await check(page, info, 'create-step', errors, { background: false });
-  await page.getByRole('button', { name: 'Adjust when step starts' }).click();
+  await page.getByRole('button', { name: 'Adjust start' }).click();
   await page.waitForTimeout(500);
   await check(page, info, 'create-step-adjust', errors, { background: false });
   const bar = page.getByLabel('Where Step 2 starts');
@@ -216,4 +216,13 @@ test('edit: a posted recipe on the same screen', async ({ page }, info) => {
   await expect(page.getByLabel('Title')).toBeHidden();
   await page.waitForTimeout(700);
   await check(page, info, 'edit-saved', errors, { background: false });
+});
+
+test('create: a video that is too long', async ({ page }, info) => {
+  const errors = await open(page, '/gallery');
+  await page.getByRole('button', { name: 'Sample video, 10:11' }).click();
+  await expect(page.getByText(/^Videos can be up to 10 minutes/)).toBeVisible();
+  await page.waitForTimeout(500);
+  await check(page, info, 'create-too-long', errors, { background: false });
+  await expect(page).toHaveURL(/gallery/);
 });

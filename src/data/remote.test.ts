@@ -135,7 +135,6 @@ const row = (over: Record<string, unknown> = {}) => ({
   intro: true,
   mux_playback_id: 'p0' as string | null,
   duration: 100,
-  hue: 5,
   likes_count: 10,
   cooks_count: 7,
   posted_at: '2026-01-01T00:00:00Z',

@@ -110,8 +110,10 @@ React Native's letterSpacing is in points, so tracking is stored per style in po
 | subheading | Inter | 20 / 24 | 500 | -1 | as written |
 | stat | Inter | 22 / 28 | 400 | -0.8 | numbers in a stats row (Profile) |
 | body | Inter | 16 / 22 | 400 | -0.48 | as written |
+| field | Inter | 16 / none | 400 | -0.48 | body in a field of one line (`text-field`): with a line height iOS sets the text low |
 | body-strong | Inter | 16 / 22 | 500 | -0.48 | as written |
 | label | Inter | 14 / 18 | 600 | -0.28 | as written |
+| label-regular | Inter | 14 / 18 | 400 | -0.28 | as written: beside a label, as big but lighter (a step's seconds) |
 | caption | Inter | 13 / 17 | 400 | -0.13 | as written |
 | badge | Inter | 12 / 16 | 600 | -0.24 | as written |
 | button | Inter | per control size (body or label) | 500 | same as body / label | as written |
@@ -127,7 +129,7 @@ Semantic tokens; text contrast checked against WCAG AA (4.5:1 for normal text).
 | background | #F4ECE0 | #1A1613 | App background |
 | surface | #FBF6EE | #241F1B | Cards, sheets |
 | secondary | #DDD6CC | #332C26 | Secondary buttons, segmented controls, media placeholders |
-| action | #4A3426 | #E9DFD1 | Primary buttons, paid badge (espresso in light, cream in dark) |
+| action | #1A1613 | #E9DFD1 | Primary buttons, paid badge (dark mode's background in light, cream in dark; the owner, 2026-12-23) |
 | on-action | #F4ECE0 | #2A211B | Text on action (9.9:1 light) |
 | on-secondary | #1F1A17 | #F4ECE0 | Text on secondary |
 | text | #1F1A17 | #F4ECE0 | Primary text |
@@ -151,7 +153,7 @@ secondary pill with its label and icon in `danger`. Never a danger-filled pill.
 | background | #E6DED3 / #C4BCB3 | #26221E / #4A4641 |
 | surface | #EDE8E1 / #C9C4BE | #2E2924 / #514C46 |
 | secondary | #D0C9C0 / #B0A9A1 | #3C352E / #5D564E |
-| action | #3F2C21 / #715F51 | #DDD2C4 / #AFA193 |
+| action | #26221E / #4A4641 | #DDD2C4 / #AFA193 |
 
 Classes: `border-surface-subtle` for an outline, `h-px bg-surface-strong` for a divider.
 
@@ -159,8 +161,11 @@ Classes: `border-surface-subtle` for an outline, `h-px bg-surface-strong` for a 
 Paid under "Who can watch"), the divider uses the fill's `subtle` border and is inset to the
 option text, not full width. Dividers between rows and sections stay full width.
 
-**Dividers always run the full width of their container**, with no inset at either end, no
-exceptions. Pad the content rows, never the divider. Dividers between screen sections cancel
+**In a sheet with rows (owner, 2026-12-23):** two `strong` ones run edge to edge, under the title and above the buttons at the end. Between the
+rows they're `subtle` and stop at the content's edges, 20 from both sides.
+
+**Everywhere else dividers run the full width of their container**, with no inset at either end.
+Pad the content rows, never the divider. Dividers between screen sections cancel
 the screen padding so they run edge to edge of the phone.
 
 ### 3. Radius
@@ -280,7 +285,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
   size (12, 18, 22, 26): round to the nearest of the four.
 - Selected or on states fill the shape rather than thickening the stroke.
 - In the app: Lucide with `strokeWidth={1.5}` and `absoluteStrokeWidth` off (its default),
-  wrapped in one Icon component that only accepts 16, 20, 24 or 28.
+  wrapped in one Icon component that only accepts 16, 20, 24 or 28 (and 12, with a line of 2, by a step's seconds).
 - Logos and filled glyphs (the claw mark, the play triangle) are not icons and keep their own
   sizes.
 - App icon (from "Logo · claw" on the canvas): the claw mark in cream `#F4ECE0` at 59% of the
@@ -316,7 +321,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | Avatar | 2026-12-10; in `src/ui` 2026-12-11 | Home feed cards, recipe view (creator row, comments) |
 | Badge | 2026-12-11, in `src/ui` | Home feed cards, recipe creation (camera roll) |
 | Text | 2026-12-11, in `src/ui` | Every screen (type styles and tones; serif inset built in) |
-| Icon | 2026-12-11, in `src/ui` | Every screen (sizes 16, 20, 24, 28 only) |
+| Icon | 2026-12-11, in `src/ui` | Every screen (sizes 16, 20, 24, 28 only; 12 for the clock by a step's seconds) |
 | Button | 2026-12-11, in `src/ui` | Every screen (sm, md, lg; primary, secondary; disabled rule built in) |
 | IconButton | 2026-12-11, in `src/ui` | Top bar, tab bar, controls on video (plain, secondary, glass) |
 | Divider | 2026-12-11, in `src/ui` | Every screen (full width; inset only inside an option group) |
@@ -328,7 +333,8 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | PlayBadge | 2026-12-20, in `src/ui`: the play button over a paused video; disc then glyph come into focus (blur 10 to 0, fade, slight scale) on pause, reverse on play | Player, cook mode, new recipe (chapters, details) |
 | Sheet | 2026-12-11, in `src/ui`; native since 2026-12-14 (`@expo/ui` BottomSheet: system grabber, swipe and tap outside to close; `size="tall"` for long lists) | Who cooked it, comments, recipe, save to folder, new collection, edit profile, payouts |
 | OnVideo | 2026-12-11, in `src/ui` | Chapters screen: forces the dark token set on video |
-| ConfirmButton | 2026-12-12, in `src/ui` | Sign out (Profile), Cancel subscription |
+| ask | 2026-12-23, in `src/ui`: iPhone's alert, for "are you sure?" | Delete (recipe, draft, comment, account), sign out, cancel subscription, block, take down, leaving a changed recipe |
+| HoldMenu | 2026-12-23, in `src/ui`: press and hold something for the system's menu (iOS: the router's link menu); a `Menu` card elsewhere | A planned recipe (Move, Remove) |
 | TimerPill, DoneBanner | 2026-12-22, in `src/features/cook`: a running timer (36 high, emptying ring, label, time) and what it opens into at zero. Colours in "Timers" | Cook mode (moves to `src/ui` with its second home) |
 | ContinueBar | 2026-12-22, in `src/features/cook`: 56 high, `surface`, radius lg, float shadow, 12 above the tab bar; icon or timer ring, what's next (label), recipe title (caption), chevron. Takes the timer colours | Home, Calendar, Profile (from the root) |
 | ChapterBar | 2026-12-12, in `src/ui` | The player, cook mode, the step screen. With `scrub` you drag it: 44 to a finger, thicker while held, the time over the finger; in a looping step that step takes the whole bar meanwhile. No other swipe may take over a drag that starts on it |
@@ -393,11 +399,38 @@ One rhythm per surface, so gaps never drift screen to screen.
 - **Chapter bar** on video: unplayed 45% of the text color, played 60%, the playing piece fills solid.
 - **Cook mode is dark** in both themes, like every screen built around video (OnVideo).
 - **Grid tiles** (MediaTile) stay edge to edge and square; their captions sit at the 20 page inset.
-- **Hard-to-undo actions** (sign out, cancel subscription) keep the normal secondary look and use
-  ConfirmButton: the first tap asks ("Tap again to…"), a second tap acts.
+- **Hard-to-undo actions** (sign out, cancel subscription) keep the normal secondary look and ask first
+  (`ask`, "iPhone's or salt's" below).
 - **Tap targets** reach 44: small buttons (36) and icon buttons (36, glass 30) extend their hit area.
 - **Following**: subscribing includes following, so a subscriber sees one "Subscribed" control.
   Subscribe appears only when a creator has at least one paid recipe.
+
+## iPhone's or salt's
+
+The owner's rule, 2026-12-23: **iPhone's parts move you around and interrupt you; salt's are the content.** Which one is it?
+Ask what it does, not where it is: it's the same on a page, in a sheet and on video.
+
+| Job | Use |
+|---|---|
+| Back, on a pushed page | iPhone's: the stack header's own |
+| Close, or back where there's no header | iPhone's: `NativeIconButton`, round glass (`dark` on video). Same place and size everywhere, top left |
+| Other buttons in a header | iPhone's: round glass, like close |
+| ⋯ and any list of choices from a button or a long press | iPhone's: `Menu` |
+| Tab bar, search field, sheets, keyboard, photo and share pickers, on/off switch, pop-up choice in a settings row | iPhone's, through `@/ui` where there's one |
+| "Are you sure?" | iPhone's alert, by the rule below |
+| The main thing to do, and the one beside it | salt's: `Button`, a pill, in iPhone's sheets too |
+| Choosing between views (Week / Month) | salt's: `Segmented` |
+| Acting on the content: like, comment, save, sound, play, + and −, ✓, ✕ in a field | salt's: `IconButton`, `RailAction` |
+| Cards, rows, tiles, badges, fields, progress, loading | salt's |
+| Telling you something happened, or didn't work | salt's: `toast` |
+
+- **Icons:** Lucide in salt's parts, Apple's own symbols only inside iPhone's parts. Never both in one row.
+- **A sheet** closes by its grabber or a tap outside: no ✕ in it. A `Button` at its end only when there's something to finish.
+  In a sheet that changes something, removing it is a small `danger` button at the top right, on the title's line, never next to Save.
+- **"Are you sure?" goes by what you'd lose.** Can it be put back? Do it at once, with Undo in a toast. Gone for good, about money, or hard to get back
+  into? iPhone's alert: a question as its title, what goes in a line under it, the verb on the button (never OK), red only when something is lost.
+  Never "tap again".
+- **Not in the table?** iPhone's if it takes you somewhere or stops you, otherwise salt's. Add its row.
 
 ## Navigation is native
 

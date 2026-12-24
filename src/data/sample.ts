@@ -125,7 +125,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
     cookCount: 5,
     serves: 2,
     credit: 'Video: Lee Kum Kee Kitchen, CC BY 3.0',
-    media: { duration: 59, hue: 0 },
+    media: { duration: 59 },
     chapters: [
       ch(
         0,
@@ -177,7 +177,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
     cookCount: 1,
     serves: 2,
     credit: "Video: Chef's Roll, CC BY 3.0",
-    media: { duration: 42, hue: -18 },
+    media: { duration: 42 },
     chapters: [
       ch(
         0,
@@ -228,7 +228,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
     cookCount: 2,
     serves: 6,
     credit: 'Video: Bigkotech, CC BY-SA 4.0',
-    media: { duration: 47, hue: 28 },
+    media: { duration: 47 },
     chapters: [
       ch(
         0,
@@ -275,7 +275,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
     cookCount: 8,
     serves: 2,
     credit: 'Video: Ryuji’s Buzz Recipes, CC BY 4.0',
-    media: { duration: 56, hue: -34 },
+    media: { duration: 56 },
     chapters: [
       ch(0, 'Salt from high up, fluff the rice, and shape gently so the grains stay loose.'),
       ch(
@@ -303,7 +303,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
     cookCount: 0,
     serves: 2,
     credit: 'Video: Ryuji’s Buzz Recipes, CC BY 4.0',
-    media: { duration: 33, hue: 14 },
+    media: { duration: 33 },
     chapters: [
       ch(0, 'Mince, tomatoes and curry roux in one container, microwaved, over rice with a yolk.'),
       ch(
@@ -348,7 +348,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
     cookCount: 3,
     serves: 10,
     credit: 'Video: RG72, CC BY-SA 4.0',
-    media: { duration: 48, hue: -8 },
+    media: { duration: 48 },
     chapters: [
       ch(0, 'Paper-thin dough, a cushion to carry it, and thirty seconds on a hot tandoor wall.'),
       ch(
@@ -374,7 +374,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
     likes: 6,
     cookCount: 0,
     serves: 8,
-    media: { duration: 96, hue: 12 },
+    media: { duration: 96 },
     chapters: [
       ch(0, 'A wet dough, four folds and a hot oven: focaccia by dinner.'),
       timed(
@@ -454,7 +454,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
     likes: 9,
     cookCount: 0,
     serves: 4,
-    media: { duration: 80, hue: 4 },
+    media: { duration: 80 },
     chapters: [
       ch(0, 'Mix it on Wednesday, eat it on Saturday.'),
       timed(ch(6, 'Mix the dough until smooth, then cover.', '600 g bread flour', '390 g water'), {

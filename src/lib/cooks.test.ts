@@ -2,7 +2,7 @@
 import { keptPlace, type Cooking } from './cooks';
 
 const recipe = (starts: number[], intro = true) => ({
-  ...{ intro, media: { duration: 60, hue: 0 } },
+  ...{ intro, media: { duration: 60 } },
   chapters: starts.map((start) => ({ start, text: '', ingredients: [] })),
 });
 const timer = (step: number, endsAt: number) => ({

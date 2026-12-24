@@ -9,10 +9,10 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react-native';
-import { Link, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import type { VideoPlayer } from 'expo-video';
 import { useRef, useState } from 'react';
-import { Alert, Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import {
   canWatch,
@@ -28,9 +28,12 @@ import { useCommentsFlow } from '@/lib/comments-flow';
 import { timeAgo } from '@/lib/time';
 import { useFollow } from '@/lib/follow-flow';
 import { useNowPlaying } from '@/lib/now-playing';
+import { openRecipe, useLayers } from '@/lib/recipe-layer';
+import { RecipePicture } from '@/lib/recipe-picture';
 import { useSignedIn } from '@/lib/use-signed-in';
 import { addToCalendar, useOnCalendar } from '@/lib/calendar-flow';
 import {
+  ask,
   Avatar,
   Badge,
   Button,
@@ -41,6 +44,7 @@ import {
   IconButton,
   Menu,
   Text,
+  toast,
 } from '@/ui';
 
 import { previewEnd } from '../../../supabase/functions/_shared/preview';
@@ -83,6 +87,9 @@ function FullCard(p: RecipeCardProps) {
   const { data: comments } = useComments(r.id);
   const showComments = useCommentsFlow((f) => f.show);
   const player = useRef<VideoPlayer | null>(null);
+  // While a recipe is open only its video plays; this card's may be that very one.
+  const lent = useLayers((s) => s.layers.some((l) => l.page === 'home' && l.recipe.id === r.id));
+  const quiet = useLayers((s) => s.layers.some((l) => l.state !== 'landed'));
   const setStartAt = useNowPlaying((s) => s.setStartAt);
   // The full player takes over this card's video, already playing, so it carries on seamlessly.
   const remember = () =>
@@ -99,21 +106,19 @@ function FullCard(p: RecipeCardProps) {
       };
   const remove = useDeleteRecipe();
   const confirmDelete = () =>
-    Alert.alert(
+    ask(
       'Delete this recipe?',
       'The video, chapters, likes and comments go with it. This can’t be undone.',
       [
-        { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Delete',
-          style: 'destructive',
+          ...{ label: 'Delete', loses: true },
           // It leaves Home at once; if the delete fails, it comes back and you're told.
           onPress: () => {
             haptic('warning');
             remove.mutate(r.id, {
               onError: (e) => {
                 logEvent('error', 'recipe', `delete failed: ${errorText(e)}`);
-                Alert.alert('Couldn’t delete', 'Check your connection and try again.');
+                toast('Couldn’t delete. Check your connection and try again');
               },
             });
           },
@@ -122,37 +127,38 @@ function FullCard(p: RecipeCardProps) {
     );
   const open = () => {
     remember();
-    router.push(`/recipe/${r.id}`);
+    void openRecipe(router, 'home', r);
   };
   return (
     <View>
-      {/* Opening grows the full player out of this video (iOS's zoom transition, iOS 18+;
-          a normal push elsewhere), and swiping the player down shrinks it back here. */}
-      <Link href={`/recipe/${r.id}`} asChild onPress={remember}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Open ${r.title}`}>
-          <Link.AppleZoom>
-            <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
-              <CardMedia media={r.media} playerRef={player} paid={paid} active={p.active ?? true} />
-              <View className="absolute inset-x-3 bottom-3 flex-row items-end justify-between">
-                <View className="flex-row gap-1.5">
-                  {r.access === 'paid' ? (
-                    <Badge label="Paid" icon={Lock} />
-                  ) : (
-                    <Badge label="Free" tone="dark" icon={LockOpen} />
-                  )}
-                  {r.pick ? <Badge label="Pick" glyph={<Mark />} /> : null}
-                </View>
-                <IconButton
-                  icon={p.muted ? VolumeX : Volume2}
-                  label={p.muted ? 'Turn sound on' : 'Turn sound off'}
-                  variant="glass"
-                  onPress={p.onToggleMute}
-                />
-              </View>
+      {/* Opening grows this video into the full player, and closing brings it back here. */}
+      <Pressable accessibilityRole="link" accessibilityLabel={`Open ${r.title}`} onPress={open}>
+        <RecipePicture page="home" id={r.id} player={player} className="aspect-[4/5] w-full">
+          <CardMedia
+            media={r.media}
+            playerRef={player}
+            paid={paid}
+            active={(p.active ?? true) && !quiet}
+            lent={lent}
+          />
+          <View className="absolute inset-x-3 bottom-3 flex-row items-end justify-between">
+            <View className="flex-row gap-1.5">
+              {r.access === 'paid' ? (
+                <Badge label="Paid" icon={Lock} />
+              ) : (
+                <Badge label="Free" tone="dark" icon={LockOpen} />
+              )}
+              {r.pick ? <Badge label="Pick" glyph={<Mark />} /> : null}
             </View>
-          </Link.AppleZoom>
-        </Pressable>
-      </Link>
+            <IconButton
+              icon={p.muted ? VolumeX : Volume2}
+              label={p.muted ? 'Turn sound on' : 'Turn sound off'}
+              variant="glass"
+              onPress={p.onToggleMute}
+            />
+          </View>
+        </RecipePicture>
+      </Pressable>
 
       {/* Spacing on Home (design system 14): 8 from the media to the creator row, then rows
           4 apart. The creator and action rows are 44 tall (tap targets). */}

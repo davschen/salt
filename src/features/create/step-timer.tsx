@@ -6,8 +6,8 @@ import { useCSSVariable } from 'uniwind';
 import { readTiming, type Timing } from '@/data';
 import type { Chapter } from '@/lib/chapters';
 import { placed, wordsOf, type Step } from '@/lib/steps';
-import { describeTiming, duration, parseDuration, repeats } from '@/lib/timing';
-import { Button, ConfirmButton, Divider, haptic, Icon, IconButton, Sheet, Text } from '@/ui';
+import { describeTiming, duration, parseDuration } from '@/lib/timing';
+import { Button, Divider, haptic, Icon, IconButton, Sheet, Text, toast } from '@/ui';
 
 import { useDraft } from './draft-store';
 
@@ -67,6 +67,9 @@ export function StepTimer({ step, name }: { step: Step; name: string }) {
           onSave={(next) => {
             setTiming(step.id, next);
             setEditing(false);
+            if (next) return;
+            haptic('warning');
+            toast('Timer removed', { label: 'Undo', onPress: () => setTiming(step.id, t) });
           }}
         />
       </Sheet>
@@ -74,7 +77,7 @@ export function StepTimer({ step, name }: { step: Step; name: string }) {
   );
 }
 
-/** One step's timing: how many times, the waits, the work, and what the timer says. */
+/** Only what the button says, in its words and order. What isn't there keeps its value. */
 function Form({
   name,
   timing,
@@ -84,84 +87,104 @@ function Form({
   timing: Timing;
   onSave: (timing: Timing | null) => void;
 }) {
-  const said = (seconds: number) => (seconds ? duration(seconds) : '');
   const { rounds } = timing;
+  const often = rounds.length > 1;
+  const between = rounds[0].wait;
+  const after = rounds[rounds.length - 1].wait;
+  // The last wait has a row of its own only when it's another one.
+  const [own] = useState(often && after > 0 && after !== between);
   const [verb, setVerb] = useState(timing.verb);
-  const [label, setLabel] = useState(timing.label);
-  const [times, setTimes] = useState(repeats(timing));
-  const [wait, setWait] = useState(said(rounds[0]?.wait ?? 0));
-  const [last, setLast] = useState(said(rounds[rounds.length - 1]?.wait ?? 0));
-  const [work, setWork] = useState(said(timing.handsOn));
+  const [times, setTimes] = useState(rounds.length);
+  const [wait, setWait] = useState(between ? duration(between) : '');
+  const [last, setLast] = useState(own ? duration(after) : '');
   const [why, setWhy] = useState('');
 
   const save = () => {
-    const [each, final, hands] = [wait, times > 1 ? last : wait, work].map((t) =>
-      t.trim() ? parseDuration(t) : 0,
-    );
-    if (each === null || final === null || hands === null) {
+    const [each, final] = [wait, last].map((t) => (t.trim() ? parseDuration(t) : 0));
+    if (each === null || final === null) {
       setWhy('Write times like “45 min” or “1 h 30”');
       return;
     }
+    // Without a row, a last wait like the others follows them, and none stays none.
+    const end = own ? final : after === between || times === 1 ? each : after;
     // A wait you didn't change keeps how far it can stretch.
-    const round = (seconds: number, i: number) =>
-      rounds[i]?.wait === seconds ? rounds[i] : { wait: seconds };
+    const kept = (i: number) => (each === between && i < rounds.length - 1 ? rounds[i] : null);
     onSave({
       ...timing,
       verb: verb.trim() || timing.verb,
-      label: label.trim() || timing.label,
-      handsOn: hands,
-      rounds: Array.from({ length: times }, (_, i) => round(i === times - 1 ? final : each, i)),
+      rounds: Array.from({ length: times }, (_, i) =>
+        i < times - 1
+          ? (kept(i) ?? { wait: each })
+          : end === after
+            ? rounds[rounds.length - 1]
+            : { wait: end },
+      ),
     });
   };
 
   return (
     <View className="gap-3 pt-1">
-      <Text variant="heading" className="px-5">
-        {`${name} timer`}
-      </Text>
+      <View className="flex-row items-center justify-between gap-3 px-5">
+        <Text variant="heading" className="shrink">
+          {`${name} timer`}
+        </Text>
+        <Button
+          label="Remove"
+          accessibilityLabel="Remove timer"
+          size="sm"
+          variant="danger"
+          onPress={() => onSave(null)}
+        />
+      </View>
       <View>
-        <Row label="What you do" value={verb} onChange={setVerb} max={16} />
-        <Row label="Name on the timer" value={label} onChange={setLabel} max={24} />
         <Divider />
-        <View className="flex-row items-center gap-3 px-5 py-3">
-          <Text variant="label" tone="muted" className="flex-1">
-            How many times
-          </Text>
-          <IconButton
-            icon={Minus}
-            label="Fewer times"
-            variant="secondary"
-            iconSize={16}
-            disabled={times <= 1}
-            onPress={() => setTimes(Math.max(1, times - 1))}
-          />
-          <Text variant="body-strong" className="w-6 text-center">
-            {times}
-          </Text>
-          <IconButton
-            icon={Plus}
-            label="More times"
-            variant="secondary"
-            iconSize={16}
-            disabled={times >= 20}
-            onPress={() => setTimes(Math.min(20, times + 1))}
-          />
-        </View>
-        <Row
-          label={times > 1 ? 'Wait between' : 'Wait'}
-          value={wait}
-          onChange={setWait}
-          placeholder="None"
-        />
-        {times > 1 ? (
-          <Row label="Wait after the last" value={last} onChange={setLast} placeholder="None" />
+        <Row label="Action" value={verb} onChange={setVerb} max={16} />
+        {between || !often ? (
+          <>
+            <Divider rows />
+            <Row
+              label={often ? 'Rest' : 'Wait'}
+              value={wait}
+              onChange={setWait}
+              placeholder="None"
+            />
+          </>
         ) : null}
-        <Row
-          label={times > 1 ? 'Work each time' : 'Work'}
-          value={work}
-          onChange={setWork}
-          placeholder="None"
-        />
+        {often ? (
+          <>
+            <Divider rows />
+            <View className="flex-row items-center gap-2 px-5 py-2">
+              <Text variant="label" tone="muted" className="flex-1">
+                Repeat
+              </Text>
+              <IconButton
+                icon={Minus}
+                label="Fewer times"
+                variant="secondary"
+                iconSize={16}
+                disabled={times <= 1}
+                onPress={() => setTimes(Math.max(1, times - 1))}
+              />
+              <Text className="min-w-16 text-center">
+                {times === 1 ? 'Once' : `${times} times`}
+              </Text>
+              <IconButton
+                icon={Plus}
+                label="More times"
+                variant="secondary"
+                iconSize={16}
+                disabled={times >= 20}
+                onPress={() => setTimes(Math.min(20, times + 1))}
+              />
+            </View>
+          </>
+        ) : null}
+        {own ? (
+          <>
+            <Divider rows />
+            <Row label="Then wait" value={last} onChange={setLast} placeholder="None" />
+          </>
+        ) : null}
         <Divider />
       </View>
       {why ? (
@@ -169,18 +192,8 @@ function Form({
           {why}
         </Text>
       ) : null}
-      <View className="gap-2.5 px-5 pt-2">
+      <View className="px-5 pt-2">
         <Button label="Save" size="lg" onPress={save} />
-        <ConfirmButton
-          label="No timer for this step"
-          confirmLabel="Tap again to remove the timer"
-          size="lg"
-          variant="danger"
-          onConfirm={() => {
-            haptic('warning');
-            onSave(null);
-          }}
-        />
       </View>
     </View>
   );
@@ -201,23 +214,20 @@ function Row({
 }) {
   const subtle = useCSSVariable('--color-text-subtle') as string | undefined;
   return (
-    <>
-      <Divider />
-      <View className="flex-row items-center gap-3 px-5">
-        <Text variant="label" tone="muted" className="flex-1">
-          {label}
-        </Text>
-        <TextInput
-          value={value}
-          onChangeText={onChange}
-          placeholder={placeholder}
-          placeholderTextColor={subtle}
-          maxLength={max}
-          returnKeyType="done"
-          accessibilityLabel={label}
-          className="min-h-12 w-40 text-right font-body text-body text-text"
-        />
-      </View>
-    </>
+    <View className="flex-row items-center gap-3 px-5">
+      <Text variant="label" tone="muted" className="flex-1">
+        {label}
+      </Text>
+      <TextInput
+        value={value}
+        onChangeText={onChange}
+        placeholder={placeholder}
+        placeholderTextColor={subtle}
+        maxLength={max}
+        returnKeyType="done"
+        accessibilityLabel={label}
+        className="min-h-12 w-40 text-right font-body text-field text-text"
+      />
+    </View>
   );
 }

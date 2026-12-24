@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Trash2, X } from 'lucide-react-native';
-import { Alert, Pressable, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
 import {
@@ -15,7 +15,7 @@ import {
 import { safetyItems } from '@/lib/safety-flow';
 import { timeAgo } from '@/lib/time';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { Avatar, Button, Divider, haptic, IconButton, Menu, Sheet, Text } from '@/ui';
+import { ask, Avatar, Button, Divider, haptic, IconButton, Menu, Sheet, Text } from '@/ui';
 
 export type CommentsSheetProps = {
   recipeId: string;
@@ -38,6 +38,8 @@ export function CommentsSheet({ recipeId, point, open, onClose }: CommentsSheetP
   const guard = useSignedIn();
   const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
   const [text, setText] = useState('');
+  /** Here, since a toast would be under the sheet. */
+  const [why, setWhy] = useState('');
   const [answering, setAnswering] = useState<Comment | null>(null);
   const field = useRef<ComponentRef<typeof TextInput>>(null);
   // Answering someone goes straight to typing.
@@ -53,17 +55,16 @@ export function CommentsSheet({ recipeId, point, open, onClose }: CommentsSheetP
   };
 
   const confirmDelete = (id: string) =>
-    Alert.alert('Delete this comment?', 'It can’t be undone.', [
-      { text: 'Cancel', style: 'cancel' },
+    ask('Delete this comment?', 'It can’t be undone.', [
       {
-        text: 'Delete',
-        style: 'destructive',
+        ...{ label: 'Delete', loses: true },
         onPress: () => {
           haptic('warning');
+          setWhy('');
           remove.mutate(id, {
             onError: (e) => {
               logEvent('error', 'comments', `delete failed: ${errorText(e)}`);
-              Alert.alert('Couldn’t delete', 'Check your connection and try again.');
+              setWhy('Couldn’t delete that. Check your connection and try again');
             },
           });
         },
@@ -141,6 +142,11 @@ export function CommentsSheet({ recipeId, point, open, onClose }: CommentsSheetP
         </View>
       )}
       <Divider />
+      {why ? (
+        <Text variant="label" tone="muted" role="alert" className="px-5 pt-3">
+          {why}
+        </Text>
+      ) : null}
       {answering ? (
         <View className="flex-row items-center justify-between pt-2 pr-3 pl-5">
           <Text variant="label" tone="muted" numberOfLines={1} className="flex-1">

@@ -17,7 +17,7 @@ import { ToastHost } from '@/ui';
 
 import { HomeScreen } from '../home';
 import { PayoutsFlow } from '../payouts';
-import { PreviewScreen, RecipeFeed } from '../recipe';
+import { PreviewScreen, RecipeFeed, RecipeLayers } from '../recipe';
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import type { SplitLine } from '../../../supabase/functions/_shared/split-stream';
@@ -26,6 +26,7 @@ import { useDraft } from './draft-store';
 import { OverviewScreen } from './overview-screen';
 import * as cutting from './cut-near';
 import * as reading from './read-frames';
+import * as knowing from './use-cuts';
 import * as sound from './read-sound';
 import { StepScreen } from './step-screen';
 
@@ -43,8 +44,15 @@ const withGestures = (Screen: () => React.ReactNode) =>
     );
   };
 
+const Home = () => (
+  <>
+    <HomeScreen />
+    <RecipeLayers />
+  </>
+);
+
 const routes = {
-  index: HomeScreen,
+  index: Home,
   'recipe/[id]': RecipeFeed,
   'create/index': CameraRollScreen,
   'create/overview': withGestures(OverviewScreen),
@@ -52,7 +60,7 @@ const routes = {
   'create/preview': withGestures(PreviewScreen),
 };
 
-const video = { uri: 'file:///clip.mp4', duration: 120, hue: 0 };
+const video = { uri: 'file:///clip.mp4', duration: 120 };
 const eggs: StepLine = { qty: 2, unit: '', name: 'eggs', counted: true };
 const oil: StepLine = { qty: 2, unit: 'tbsp', name: 'oil', guess: true };
 const soy: StepLine = { qty: 1, unit: 'tbsp', name: 'soy sauce', guess: true };
@@ -67,7 +75,7 @@ type Patch = Partial<ReturnType<typeof useDraft.getState>>;
 /** A recipe Salt has finished: an intro and two steps, unless told otherwise. */
 const made = (patch: Patch = {}) =>
   act(() => {
-    useDraft.getState().start({ duration: 120, hue: 0 });
+    useDraft.getState().start({ duration: 120 });
     useDraft.setState({
       ...{ auto: 'done', asked: true, title: 'Lemon soup', description: 'Bright and quick.' },
       steps: cut([0, 20, 60], ['', 'Beat the eggs.', 'Simmer.'], [[], [eggs], []]),
@@ -379,7 +387,7 @@ describe('A new recipe', () => {
   it('keeps what you pasted in a draft closed there, and asks again when it opens', async () => {
     answering();
     await renderRoutes(routes, '/create');
-    await act(() => useDraft.getState().start({ duration: 120, hue: 0 }));
+    await act(() => useDraft.getState().start({ duration: 120 }));
     await act(async () => router.push('/create/overview'));
     copy('Mix. Bake.');
     await press('Paste here');
@@ -542,9 +550,22 @@ describe('Checking the recipe', () => {
     await screen.findByRole('button', { name: /^Step 1 timer/ }, { timeout: 4000 });
     expect(screen.queryByText(/How long/)).toBeNull();
     await press(/^Step 1 timer/);
-    await press('No timer for this step');
-    await press('Tap again to remove the timer');
+    // Only what the button says: no name, no work, no last wait of its own.
+    const fields = () => screen.getAllByLabelText(/^(Action|Rest|Wait|Then wait|Name.*|Work.*)$/);
+    expect(fields()).toHaveLength(2);
+    const { handsOn, label } = stepAt(0).timing!.timing!;
+    await fireEvent.changeText(screen.getByLabelText('Rest'), '30 min');
+    await press('Fewer times');
+    await press('Save');
+    const changed = stepAt(0).timing!.timing!;
+    expect(changed).toMatchObject({ handsOn, label });
+    expect(changed.rounds.map((r) => r.wait).slice(0, 2)).toEqual([1800, 1800]);
+    expect(changed.rounds).toHaveLength(3);
+    await press(/^Step 1 timer/);
+    await press('Remove timer');
     expect(stepAt(0).timing).toEqual({ timing: null, mine: true });
+    await press('Undo');
+    expect(stepAt(0).timing?.timing).toEqual(changed);
   });
 
   it('merges with a neighbour, words and ingredients in order, and can undo', async () => {
@@ -582,7 +603,7 @@ describe('Checking the recipe', () => {
 });
 
 describe('Salt writing a step again', () => {
-  const real = { clip: { uri: 'file:///a.mp4', duration: 120, hue: 0 }, seen: frames(120) };
+  const real = { clip: { uri: 'file:///a.mp4', duration: 120 }, seen: frames(120) };
   /** Answers when you say so. */
   const later = <T,>() => {
     let answer = (_: T) => {};
@@ -680,31 +701,54 @@ describe('Fixing a step', () => {
         });
     });
 
+  it('splits from the step itself, and Cancel goes back to watching it', async () => {
+    await open({ intro: false });
+    const count = useDraft.getState().steps.length;
+    await press('Watch Step 1');
+    await press('Split');
+    await press('Cancel');
+    await press('Split');
+    await press('Split here');
+    expect(useDraft.getState().steps).toHaveLength(count + 1);
+  });
+
   it('opens on a loop; only a step with one before it can start elsewhere', async () => {
     await open({ intro: false });
     await press('Watch Step 1');
     expect(await screen.findByRole('button', { name: 'Play or pause' })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Adjust when step starts' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Adjust start' })).toBeNull();
     await act(() => router.back());
     await press('Watch Step 2');
-    await press('Adjust when step starts');
+    await press('Adjust start');
     await nudge('Where Step 2 starts');
     expectAccessiblePressables();
     // Nothing moves until you say so.
     await press('Cancel');
     expect(useDraft.getState().steps[1].start).toBe(20);
-    await press('Adjust when step starts');
+    await press('Adjust start');
     await nudge('Where Step 2 starts', 2);
     await press('Done');
     expect(useDraft.getState().steps[1].start).toBeGreaterThan(20);
     expect(screen.getByText(/^Step 2 now starts at/)).toBeOnTheScreen();
   });
 
+  it('sticks to a cut it knows, and then nothing moves', async () => {
+    jest.spyOn(knowing, 'useCuts').mockReturnValue([20.6]);
+    const near = jest.spyOn(cutting, 'cutNear');
+    await open({ clip: video });
+    await press('Watch Step 1');
+    await press('Adjust start');
+    await nudge('Where Step 1 starts');
+    await press('Done');
+    expect(useDraft.getState().steps[1].start).toBe(20.6);
+    expect(near).not.toHaveBeenCalled();
+  });
+
   it('settles on a cut near where you let go, unless you move it off again', async () => {
     const near = jest.spyOn(cutting, 'cutNear').mockResolvedValue(20.62);
     await open({ clip: video });
     await press('Watch Step 1');
-    await press('Adjust when step starts');
+    await press('Adjust start');
     await nudge('Where Step 1 starts');
     expect(near).toHaveBeenCalledWith(video.uri, 20.5, 120);
     // Half a second off the cut: yours.
@@ -719,7 +763,7 @@ describe('Fixing a step', () => {
     jest.spyOn(cutting, 'cutNear').mockReturnValue(new Promise((say) => (found = say)));
     await open({ clip: video });
     await press('Watch Step 1');
-    await press('Adjust when step starts');
+    await press('Adjust start');
     await nudge('Where Step 1 starts');
     await press('Done');
     expect(useDraft.getState().steps[1].start).toBe(20.5);
@@ -927,10 +971,26 @@ describe('Closing before publishing', () => {
     expect(useDrafts.getState().drafts).toEqual([]);
   });
 
+  it('keeps a draft you swipe back from as the ✕ does, once', async () => {
+    await renderRoutes(routes, '/create');
+    await made();
+    await act(async () => router.push('/create/overview'));
+    await press('Close');
+    await waitFor(() => expect(useDrafts.getState().drafts).toHaveLength(1));
+    await act(() => useDraft.getState().reset());
+    const [draft] = useDrafts.getState().drafts;
+    await act(async () => router.push(draftScreen(draft)));
+    await fireEvent.changeText(await screen.findByDisplayValue('Simmer.'), 'Boil.');
+    // What iPhone's swipe ends in.
+    await act(async () => router.back());
+    await waitFor(() => expect(useDrafts.getState().drafts[0].steps[2].text).toBe('Boil.'));
+    expect(useDrafts.getState().drafts).toHaveLength(1);
+  });
+
   it('opens a draft from before the overview, with its intro’s words as the description', async () => {
     const old = {
       ...{ id: 'old', owner: useMe.getState().id, savedAt: '2026-12-01T10:00:00Z' },
-      ...{ duration: 120, hue: 0, intro: true, title: 'Soup', description: '', serves: 2 },
+      ...{ duration: 120, intro: true, title: 'Soup', description: '', serves: 2 },
       ...{ access: 'free' as const, steps: cut([0, 20], ['My best soup.', 'Simmer.']) },
     };
     await act(() => useDrafts.setState({ drafts: [old as never] }));

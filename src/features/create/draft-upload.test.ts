@@ -18,7 +18,7 @@ describe('draft upload', () => {
   });
 
   it('tracks upload progress and stores the upload id', async () => {
-    useDraft.getState().start({ uri: 'file:///a.mp4', duration: 60, hue: 0 });
+    useDraft.getState().start({ uri: 'file:///a.mp4', duration: 60 });
     useDraft.getState().startUpload();
 
     await act(async () => {
@@ -35,7 +35,7 @@ describe('draft upload', () => {
   it('deletes a finished upload that is closed, not one handed off to publishing', async () => {
     const discard = jest.spyOn(source, 'discardUpload');
     const upload = async () => {
-      useDraft.getState().start({ uri: 'file:///a.mp4', duration: 60, hue: 0 });
+      useDraft.getState().start({ uri: 'file:///a.mp4', duration: 60 });
       useDraft.getState().startUpload();
       await act(async () => jest.advanceTimersByTime(6000));
     };
@@ -50,7 +50,7 @@ describe('draft upload', () => {
   });
 
   it('prepare clears the clip and sets preparing, start sets preparing false', async () => {
-    useDraft.getState().start({ uri: 'file:///a.mp4', duration: 60, hue: 0 });
+    useDraft.getState().start({ uri: 'file:///a.mp4', duration: 60 });
     expect(useDraft.getState().clip?.uri).toBe('file:///a.mp4');
     expect(useDraft.getState().preparing).toBe(false);
 
@@ -58,8 +58,8 @@ describe('draft upload', () => {
     expect(useDraft.getState().clip).toBeNull();
     expect(useDraft.getState().preparing).toBe(true);
 
-    useDraft.getState().start({ duration: 30, hue: 1 });
+    useDraft.getState().start({ duration: 30 });
     expect(useDraft.getState().preparing).toBe(false);
-    expect(useDraft.getState().clip).toEqual({ duration: 30, hue: 1 });
+    expect(useDraft.getState().clip).toEqual({ duration: 30 });
   });
 });

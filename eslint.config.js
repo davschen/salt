@@ -1,6 +1,14 @@
 const expoConfig = require('eslint-config-expo/flat');
 const prettierConfig = require('eslint-config-prettier');
 
+const FEATURE_IMPORTS = [
+  { group: ['@/ui/*'], message: "Import the design library only from '@/ui'." },
+  {
+    group: ['@/features/*'],
+    message: 'A feature must not import another feature; move shared code to @/ui or @/lib.',
+  },
+];
+
 module.exports = [
   ...expoConfig,
   {
@@ -84,19 +92,23 @@ module.exports = [
   },
   {
     files: ['src/features/*/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: FEATURE_IMPORTS }] },
+  },
+  {
+    // docs/design-system.md, "iPhone's or salt's". Tests may listen in on the alert.
+    files: ['src/features/*/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
-          patterns: [
+          patterns: FEATURE_IMPORTS,
+          paths: [
             {
-              group: ['@/ui/*'],
-              message: "Import the design library only from '@/ui'.",
-            },
-            {
-              group: ['@/features/*'],
+              name: 'react-native',
+              importNames: ['Alert', 'ActionSheetIOS', 'Switch'],
               message:
-                'A feature must not import another feature; move shared code to @/ui or @/lib.',
+                "Use `ask`, `Menu`, `HoldMenu` or `Toggle` from '@/ui' (docs/design-system.md, \"iPhone's or salt's\").",
             },
           ],
         },

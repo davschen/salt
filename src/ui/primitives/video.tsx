@@ -12,15 +12,18 @@ export function Video({
   player,
   poster,
   drawn = false,
+  onDrawn,
 }: {
   player: VideoPlayer | null;
   poster?: string;
   /** The player already has a frame up (one borrowed from another view): nothing in between. */
   drawn?: boolean;
+  /** Its first frame is on the screen. */
+  onDrawn?: () => void;
 }) {
   const [cover] = useState(() => new Animated.Value(1));
   const [covered, setCovered] = useState(!drawn);
-  if (!player) return <Thumb poster={poster} />;
+  if (!player) return <Thumb poster={poster} instant={Boolean(onDrawn)} onShown={onDrawn} />;
   return (
     <>
       <VideoView
@@ -30,11 +33,12 @@ export function Video({
         style={StyleSheet.absoluteFill}
         contentFit="cover"
         nativeControls={false}
-        onFirstFrameRender={() =>
+        onFirstFrameRender={() => {
+          onDrawn?.();
           Animated.timing(cover, { toValue: 0, duration: 150, useNativeDriver: true }).start(() =>
             setCovered(false),
-          )
-        }
+          );
+        }}
       />
       {covered ? (
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: cover }]}>

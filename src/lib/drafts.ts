@@ -23,7 +23,6 @@ export type SavedDraft = {
   owner: string;
   savedAt: number;
   duration: number;
-  hue: number;
   /** The video's file name in `FOLDER`. The folder's own address changes with app updates. None for sample clips. */
   file?: string;
   intro: boolean;

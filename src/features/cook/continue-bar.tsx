@@ -11,6 +11,7 @@ import { barCook, useCookBar, type BarCook } from '@/lib/cook-bar';
 import { keptPlace, useCookStore } from '@/lib/cooks';
 import { aboveTabBar, COOK_BAR_HEIGHT } from '@/lib/layout';
 import { useOpenCook } from '@/lib/open-cook';
+import { useLayers } from '@/lib/recipe-layer';
 import { clock, doneLine, hearTimers, left, timeLeft } from '@/lib/timers';
 import { repeats } from '@/lib/timing';
 import { Text, useReducedMotion } from '@/ui';
@@ -26,7 +27,8 @@ const TABS = ['/', '/calendar', '/profile'];
  */
 export function ContinueBar() {
   const cooks = useCookStore((s) => s.cooks);
-  const onTabs = TABS.includes(usePathname());
+  const playing = useLayers((s) => s.layers.length > 0);
+  const onTabs = TABS.includes(usePathname()) && !playing;
   const locked = useCalendarFlow((s) => s.locked !== null);
   const now = useNow(onTabs && Object.keys(cooks).length > 0);
   const current = onTabs && !locked ? barCook(cooks, now) : null;

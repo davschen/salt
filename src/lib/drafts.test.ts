@@ -31,7 +31,7 @@ jest.mock('expo-file-system/legacy', () => {
 const { files } = FileSystem as unknown as { files: Set<string> };
 
 const work = {
-  ...{ owner: 'me', duration: 10, hue: 0, intro: true, steps: [newStep(0)] },
+  ...{ owner: 'me', duration: 10, intro: true, steps: [newStep(0)] },
   ...{ title: 'Soup', description: '', serves: 2, access: 'free' as const },
 };
 const drafts = () => useDrafts.getState().drafts;
@@ -111,7 +111,7 @@ it('keeps the video while a published draft uploads, and deletes it with a delet
 it('converts drafts saved before steps had ids', async () => {
   const eggs = [{ qty: 2, unit: '', name: 'eggs' }];
   const old = {
-    ...{ id: 'd', owner: 'me', savedAt: 1, duration: 60, hue: 0, title: 'Old', description: '' },
+    ...{ id: 'd', owner: 'me', savedAt: 1, duration: 60, title: 'Old', description: '' },
     ...{ serves: 4, access: 'free', intro: true, marks: [0, 20.5] },
     text: { '0.00': 'Biscuits', '20.50': 'Rest 30 minutes' },
     ingredients: { '20.50': eggs },

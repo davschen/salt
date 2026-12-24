@@ -30,12 +30,12 @@ export function TimersSheet({
       <Text variant="heading" className="px-5 pt-1 pb-3">
         Timers
       </Text>
-      {timers.map((t) => {
+      {timers.map((t, i) => {
         const done = left(t, now) <= 0;
         const paused = t.paused !== undefined;
         return (
           <View key={t.id}>
-            <Divider />
+            <Divider rows={i > 0} />
             <View className="flex-row items-center gap-2 pr-5">
               <Pressable
                 accessibilityRole="button"

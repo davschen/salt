@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { MessageCircle, User } from 'lucide-react-native';
 import { Fragment, useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -15,7 +15,7 @@ import {
   type TakenDown,
 } from '@/data';
 import { timeAgo } from '@/lib/time';
-import { Button, Divider, Icon, Sheet, Text, Thumb, toast } from '@/ui';
+import { ask, Button, Divider, Icon, Sheet, Text, Thumb, toast } from '@/ui';
 
 const madeBy = ({ kind, by }: Reported) =>
   kind === 'person' ? 'Account' : `${kind === 'recipe' ? 'Recipe' : 'Comment'} by ${by.name}`;
@@ -64,7 +64,7 @@ export function ReportsScreen() {
   const askDown = (thing: Reported) => {
     const { kind, by } = thing;
     const person = kind === 'person';
-    Alert.alert(
+    ask(
       person ? `Suspend ${by.name}?` : 'Take it down?',
       person
         ? 'Everything they posted is hidden, they can’t post, and their subscribers aren’t charged meanwhile.'
@@ -72,10 +72,9 @@ export function ReportsScreen() {
           ? `Nobody else sees it any more. ${by.name} sees that salt took it down, and why.`
           : 'Nobody else sees it any more.',
       [
-        { text: 'Cancel', style: 'cancel' },
         {
-          text: person ? 'Suspend' : 'Take it down',
-          style: 'destructive',
+          label: person ? 'Suspend' : 'Take it down',
+          loses: true,
           onPress: () => act(thing, 'takeDown'),
         },
       ],
@@ -84,15 +83,14 @@ export function ReportsScreen() {
   const askBack = (thing: TakenDown) => {
     const { kind, id, by } = thing;
     const person = kind === 'person';
-    Alert.alert(
+    ask(
       person ? `Bring ${by.name} back?` : 'Put it back?',
       person
         ? 'Everything they posted shows again, they can post, and their subscribers are charged again.'
         : 'Everyone can see it again.',
       [
-        { text: 'Cancel', style: 'cancel' },
         {
-          text: person ? 'Bring back' : 'Put it back',
+          label: person ? 'Bring back' : 'Put it back',
           onPress: () =>
             settle.mutate(
               { kind, id, action: 'restore' },

@@ -12,6 +12,7 @@ import { CLOSE, cutNear } from './cut-near';
 import { CutStrip } from './cut-strip';
 import { useDraft } from './draft-store';
 import { splitStep } from './rework';
+import { useCuts } from './use-cuts';
 
 /** From the status bar to the video: the native header (44) and some air. */
 const HEADER = 56;
@@ -41,6 +42,8 @@ export function StepScreen() {
   const looking = useRef<Promise<number | null>>(undefined);
   const settled = useRef<number>(undefined);
   const start = part?.start ?? 0;
+  /** Known before you drag: then the bar sticks to them, and nothing moves once it's let go. */
+  const cuts = useCuts((split ? part : (before ?? part))?.start ?? 0, part?.end ?? 0);
   const clip = useClip(video, {
     autoplay: true,
     start: from ?? start,
@@ -65,7 +68,7 @@ export function StepScreen() {
     clip.play();
     looking.current = undefined;
     // Moved off the cut it had settled on: then that's where you want it.
-    if (!video.uri || Math.abs((settled.current ?? -CLOSE * 2) - at) <= CLOSE) return;
+    if (cuts || !video.uri || Math.abs((settled.current ?? -CLOSE * 2) - at) <= CLOSE) return;
     const [least, most] = range();
     const search = cutNear(video.uri, at, video.duration).then((cut) =>
       cut === null || cut < least || cut > most ? null : cut,
@@ -77,7 +80,7 @@ export function StepScreen() {
       settled.current = cut;
       setBar(cut);
       setFrom(cut);
-      if (cut !== at) haptic('select');
+      if (cut !== at) haptic('tap');
     });
   };
   const done = () => {
@@ -98,8 +101,15 @@ export function StepScreen() {
     toast(`${part.name} now starts at ${timecode(bar)}`);
   };
   const next = part.name === 'Intro' ? 'Step 1' : 'New step';
+  /** Brings up the strip, with the bar here. */
+  const change = (to: 'adjusting' | 'splitting', at: number) => {
+    setBar(at);
+    setFrom(at);
+    setDoing(to);
+  };
   // Too short to be two.
   const splits = part.end - part.start >= 2 * MIN_CHAPTER;
+  const tooShort = () => toast('This is too short to split');
 
   return (
     <OnVideo>
@@ -127,7 +137,7 @@ export function StepScreen() {
             className="flex-1 overflow-hidden rounded-lg">
             <Video player={clip.player} />
             <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
-              <PlayBadge visible={!clip.playing && !held && !clip.scrubbing} />
+              <PlayBadge visible={clip.paused && !held && !clip.scrubbing} />
             </View>
             {held ? (
               <View className="absolute inset-x-0 bottom-10 items-center">
@@ -170,18 +180,26 @@ export function StepScreen() {
                   {steps.find((s) => s.id === part.key)?.text || 'No words yet'}
                 </Text>
               )}
-              {before ? (
+              <View className="flex-row gap-2">
+                {before ? (
+                  <Button
+                    size="lg"
+                    variant="secondary"
+                    className="flex-1"
+                    label="Adjust start"
+                    onPress={() => change('adjusting', part.start)}
+                  />
+                ) : null}
                 <Button
                   size="lg"
                   variant="secondary"
-                  label="Adjust when step starts"
-                  onPress={() => {
-                    setBar(part.start);
-                    setFrom(part.start);
-                    setDoing('adjusting');
-                  }}
+                  className="flex-1"
+                  label="Split"
+                  disabled={!splits}
+                  onPressDisabled={tooShort}
+                  onPress={() => change('splitting', (part.start + part.end) / 2)}
                 />
-              ) : null}
+              </View>
             </View>
           ) : (
             <>
@@ -189,13 +207,14 @@ export function StepScreen() {
                 from={doing === 'splitting' ? part.start : before.start}
                 to={part.end}
                 at={bar}
+                cuts={cuts ?? []}
                 least={range()[0]}
                 most={range()[1]}
                 names={doing === 'splitting' ? [part.name, next] : [before.name, part.name]}
                 onGrab={() => {
                   looking.current = undefined;
                   setHeld(true);
-                  clip.pause();
+                  clip.freeze(true);
                 }}
                 onMove={(t) => {
                   setBar(t);
@@ -215,7 +234,7 @@ export function StepScreen() {
                   className="flex-1"
                   label={doing === 'splitting' ? 'Split here' : 'Done'}
                   disabled={doing === 'splitting' && !splits}
-                  onPressDisabled={() => toast('This is too short to split')}
+                  onPressDisabled={tooShort}
                   onPress={done}
                 />
               </View>

@@ -10,6 +10,7 @@ import { cleanList, MAX_RECIPE } from '../_shared/read-recipe.ts';
 import { splitLines, type SplitLine } from '../_shared/split-stream.ts';
 import { MAX_FRAMES, type Cue, type Frame } from '../_shared/split-video.ts';
 import { tooMuch } from '../_shared/limits.ts';
+import { tooLong } from '../_shared/longest.ts';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const isNumber = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
@@ -34,6 +35,7 @@ export default {
     if (!hasAI()) return json({ error: 'Not available' }, 503);
     const body = await req.json().catch(() => ({}));
     if (!isNumber(body.length) || body.length <= 0) return json({ error: 'How long is it?' }, 400);
+    if (tooLong(body.length)) return json({ error: 'Too long' }, 413);
     const frames: Frame[] = (Array.isArray(body.frames) ? body.frames : []).filter(
       (f: Partial<Frame> | null) =>
         isNumber(f?.time) && typeof f?.jpeg === 'string' && f.jpeg.length < 100_000,
