@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Salt prototype: a locked answer in the comments</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=swap"><style>
+*{box-sizing:border-box}body{margin:0;background:#0c0a09;font:400 16px/22px Inter;letter-spacing:-.48px;color:#F4ECE0}
+#o{display:flex;gap:20px;width:max-content}.w{width:402px}.cap{height:52px;display:flex;align-items:center;padding-left:20px;font-weight:500;font-size:18px}
+.p{position:relative;width:402px;height:760px;background:#12100d;overflow:hidden}
+.light{--bg:#FBF6EE;--tx:#1F1A17;--mu:#5A524C;--sb:#6B635C;--ln:#C9C4BE;--ls:#E9E3DA;--av:#DDD6CC;--avs:#D0C9C0;--ac:#1A1613;--on:#F4ECE0;--gr:#C9C4BE}
+.dark{--bg:#241F1B;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--ln:#514C46;--ls:#332E29;--av:#332C26;--avs:#3C352E;--ac:#E9DFD1;--on:#2A211B;--gr:#5D564E}
+.s{position:absolute;left:0;right:0;top:62px;bottom:0;border-radius:36px 36px 0 0;background:var(--bg);color:var(--tx);display:flex;flex-direction:column}
+.grab{width:36px;height:5px;border-radius:9px;background:var(--gr);margin:10px auto 0}.h{padding:16px 20px 14px;font-weight:500;font-size:20px;line-height:26px;letter-spacing:-.6px;border-bottom:1px solid var(--ln)}
+.li{padding:8px 0;flex:1}.c{display:flex;gap:12px;padding:12px 20px;position:relative}.c.r{padding-left:64px}.top{border-top:1px solid var(--ls)}
+.av{flex:none;width:32px;height:32px;border-radius:99px;background:var(--av);border:1px solid var(--avs);display:grid;place-items:center;font:400 15px/1 'Instrument Serif'}.r .av{width:28px;height:28px;font-size:13px}
+.m{flex:1;min-width:0}.n{display:flex;gap:8px;align-items:center;font-weight:500;font-size:14px;line-height:18px;letter-spacing:-.28px}.n small{font-weight:400;font-size:13px;letter-spacing:-.13px;color:var(--sb)}.n u{text-underline-offset:3px;font-size:13px;letter-spacing:-.13px}
+.t{padding-top:2px}.rp{font-weight:500;font-size:14px;line-height:18px;letter-spacing:-.28px;color:var(--mu);padding-top:7px}.go{color:var(--tx)}
+.fade span{display:inline-block;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 35%,transparent)}
+.d{align-self:flex-start;color:var(--tx);margin-top:4px;letter-spacing:1px;font-weight:500;line-height:10px}
+.ft{border-top:1px solid var(--ln);display:flex;gap:12px;align-items:center;padding:12px 20px 40px}.ft span{flex:1;color:var(--sb)}.b{height:36px;padding:0 14px;border-radius:99px;display:flex;align-items:center;font-weight:500;font-size:14px;letter-spacing:-.28px;background:var(--ac);color:var(--on)}.off{background:var(--av);color:var(--sb);border:1px solid var(--avs)}
+</style></head><body><div id="o"></div><script>
+const c=(a,n,ago,t,o={})=>`<div class="c ${o.r?'r':''} ${o.top?'top':''}"><span class="av">${a}</span><div class="m"><div class="n">${n}<small>${ago}</small>${o.step?`<u>Step ${o.step}</u>`:''}</div>${o.lock?`<div class="t fade"><span>${t}</span></div><div class="rp go">Subscribe to read it</div>`:`<div class="t">${t}</div><div class="rp">Reply</div>`}</div><span class="d">···</span></div>`;
+const sheet=(cap,mode,h,list,ft)=>`<div class="w"><div class="cap">${cap}</div><div class="p"><div class="s ${mode}"><div class="grab"></div><div class="h">${h}</div><div class="li">${list}</div><div class="ft">${ft}</div></div></div></div>`;
+const Q=c('MK','Mina','2h','Does the fridge temperature matter?'),A=o=>c('DK','Dana answered','1h','Keep it cold, but not too',{r:1,lock:1,...o});
+const TIP=c('TR','Theo','Yesterday','I put a plate on top instead of plastic wrap and it worked just as well for me.',{top:1});
+const sub='<span>Subscribers can ask and answer about a step</span><div class="b">Subscribe</div>',add='<span>Add a comment</span><div class="b off">Post</div>';
+const all=c('MK','Mina','2h','Does the fridge temperature matter?',{step:5})+A()+c('JP','June','Yesterday','Can I use bread flour instead of 00?',{top:1,step:1})+c('DK','Dana answered','Yesterday','Yes, but use a little',{r:1,lock:1})+c('TR','Theo','Tuesday','Best dough I have made at home.',{top:1});
+o.innerHTML=sheet('On one step','light','3 comments on step 5',Q+A()+TIP,sub)+sheet('The same, dark','dark','3 comments on step 5',Q+A()+TIP,sub)+sheet('All of the recipe’s comments','light','5 comments',all,add);
+</script></body></html>
