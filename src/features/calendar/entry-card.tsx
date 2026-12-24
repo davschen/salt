@@ -34,7 +34,7 @@ export function EntryCard({
   const open = () => {
     if (locked) {
       haptic('warning');
-      useCalendarFlow.getState().showLocked(recipe.creator, true);
+      useCalendarFlow.getState().showLocked(recipe.creator, true, recipe.id);
       return;
     }
     if (onPress) onPress();

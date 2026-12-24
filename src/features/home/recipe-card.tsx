@@ -102,7 +102,7 @@ function FullCard(p: RecipeCardProps) {
         creator: r.creator,
         price: r.creator.price,
         onPage: () => router.push(`/creator/${r.creator.id}`),
-        onSubscribe: guard(() => router.push(`/subscribe/${r.creator.id}`)),
+        onSubscribe: guard(() => router.push(`/subscribe/${r.creator.id}?recipe=${r.id}`)),
       };
   const remove = useDeleteRecipe();
   const confirmDelete = () =>

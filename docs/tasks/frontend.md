@@ -76,6 +76,8 @@ From the owner's list of what would keep a creator from coming (their doc "Creat
 backend's half:
 
 1. **Where subscribers came from** (Earnings): the five recipes that brought the most new subscribers this month, each with its number, and a third number on top, "Cancelled", next to This month.
+   **From backend, ready** (sample data too): `useGrowth()` gives `joined`, `cancelled` and `recipes` (up to five: `id`, `title`, `poster`, `joined`), all since the 1st. `joined` can be more than the recipes add up to: the rest came from your page.
+   Opening Subscribe from a recipe takes `?recipe=<id>` along (player, Home, calendar do).
 2. **Share a clip** (after publishing): a sheet that offers 15 seconds of the finished dish or a step, upright, ending on "Full recipe on salt", to save to the camera roll or share. No link in it until salt has a website.
 3. **Creators to follow** in Search before you type anything: picture, name, how many recipes, Follow.
 4. Only when creators ask: "Recommended by" on a creator's page (up to three creators they choose), and giving a subscription as a gift.

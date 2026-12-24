@@ -13,11 +13,13 @@ type Flow = {
   drawer: boolean;
   /** A paid recipe's creator, while the "subscribe to add" bar shows. */
   locked: Creator | null;
+  /** The recipe it's about: if they subscribe, that's what brought them. */
+  lockedRecipe?: string;
   /** The bar is for an entry whose subscription ended ("Resubscribe"), not a new add. */
   lapsed: boolean;
   openDrawer: (entryId: string) => void;
   close: () => void;
-  showLocked: (creator: Creator, lapsed?: boolean) => void;
+  showLocked: (creator: Creator, lapsed?: boolean, recipeId?: string) => void;
   hideLocked: () => void;
 };
 
@@ -28,7 +30,8 @@ export const useCalendarFlow = create<Flow>()((set) => ({
   lapsed: false,
   openDrawer: (entryId) => set({ entryId, drawer: true, locked: null }),
   close: () => set({ drawer: false }),
-  showLocked: (creator, lapsed = false) => set({ locked: creator, lapsed }),
+  showLocked: (creator, lapsed = false, lockedRecipe) =>
+    set({ locked: creator, lapsed, lockedRecipe }),
   hideLocked: () => set({ locked: null }),
 }));
 
@@ -45,7 +48,7 @@ export function addToCalendar(recipe: Recipe) {
   const me = useMe.getState();
   const flow = useCalendarFlow.getState();
   if (!canWatch(recipe, me)) {
-    flow.showLocked(recipe.creator);
+    flow.showLocked(recipe.creator, false, recipe.id);
     return 'locked' as const;
   }
   const mine = me.calendar.filter((e) => e.recipeId === recipe.id);

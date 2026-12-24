@@ -26,7 +26,7 @@ import {
  * cancelled subscription runs to the end of what's paid and says when.
  */
 export function SubscribeScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, recipe } = useLocalSearchParams<{ id: string; recipe?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { data: creator } = useCreator(id);
@@ -154,7 +154,7 @@ export function SubscribeScreen() {
               size="lg"
               label={trial ? 'Start free trial' : 'Subscribe'}
               loading={busy}
-              onPress={done(() => me.subscribe(id, plan))}
+              onPress={done(() => me.subscribe(id, plan, recipe))}
             />
             {error ? (
               <Text variant="label" tone="muted" className="text-center">

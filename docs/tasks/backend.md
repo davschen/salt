@@ -19,14 +19,12 @@ Nothing right now.
 
 The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order:
 
-1. **Where subscribers came from:** the recipe someone subscribed from goes along to Stripe Checkout and back into our own table; cancellations with their date from the webhook we have. Per creator: this month's top five recipes, and how
-   many cancelled.
-2. **Share a clip:** 15 seconds out of a posted video, upright, with "Full recipe on salt" at its end, as a file the phone can save. Look first at what Mux can do by itself (a clip of an asset, an overlay, joining), and what one costs. Only
+1. **Share a clip:** 15 seconds out of a posted video, upright, with "Full recipe on salt" at its end, as a file the phone can save. Look first at what Mux can do by itself (a clip of an asset, an overlay, joining), and what one costs. Only
    the creator can make one of a paid recipe, and not past what's free.
-3. **Creators to follow:** a list for Search: who posted lately and has recipes to watch, hand-picked ones first; nobody blocked or suspended.
-4. **Patreon, waits for the owner** (a Patreon developer account): "Already a member on Patreon? Connect Patreon" gives a creator's paying Patreon members their recipes here, as the Substack list does now (`linked_memberships` has room for
+2. **Creators to follow:** a list for Search: who posted lately and has recipes to watch, hand-picked ones first; nobody blocked or suspended.
+3. **Patreon, waits for the owner** (a Patreon developer account): "Already a member on Patreon? Connect Patreon" gives a creator's paying Patreon members their recipes here, as the Substack list does now (`linked_memberships` has room for
    it). Prepare nothing yet.
-5. Only when creators ask: recommendations between creators, gifts, and web pages that search engines find.
+4. Only when creators ask: recommendations between creators, gifts, and web pages that search engines find.
 
 ## 4. Learn from the owner's edits
 

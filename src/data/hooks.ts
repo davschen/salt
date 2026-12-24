@@ -90,6 +90,17 @@ export function usePrefetchCreator() {
 export const useSubscribers = (enabled = true) =>
   useQuery({ queryKey: ['subscribers'], queryFn: () => source.getSubscribers(), enabled });
 
+/** This month's new subscribers of yours: the recipes that brought them, and how many cancelled. */
+export function useGrowth(enabled = true) {
+  const now = new Date();
+  const since = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+  return useQuery({
+    queryKey: ['growth', since],
+    queryFn: () => source.getGrowth(since),
+    enabled,
+  });
+}
+
 export const useCreator = (id: string) =>
   useQuery({
     queryKey: ['creator', id],

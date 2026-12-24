@@ -36,7 +36,7 @@ function LockedBar() {
   const insets = useSafeAreaInsets();
   const shadow = useCSSVariable('--shadow-float') as string | undefined;
   const still = useReducedMotion();
-  const { locked, lapsed, hideLocked } = useCalendarFlow();
+  const { locked, lockedRecipe, lapsed, hideLocked } = useCalendarFlow();
   const bottom = aboveTabBar(insets.bottom);
   const [height, setHeight] = useState(120);
   const [y] = useState(() => new Animated.Value(0));
@@ -101,7 +101,10 @@ function LockedBar() {
             size="sm"
             onPress={() => {
               hideLocked();
-              go(router, `/subscribe/${creator.id}`);
+              go(
+                router,
+                `/subscribe/${creator.id}${lockedRecipe ? `?recipe=${lockedRecipe}` : ''}`,
+              );
             }}
           />
         </View>

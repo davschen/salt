@@ -29,6 +29,7 @@ import type {
   Cook,
   Creator,
   Feed,
+  Growth,
   ImportResult,
   Recipe,
   SearchResults,
@@ -154,6 +155,16 @@ export async function notifySubscribers(_recipeId: string): Promise<{ sent: numb
 export async function getSubscribers(): Promise<Subscriber[]> {
   await delay();
   return SAMPLE_SUBSCRIBERS;
+}
+
+/** Where your subscribers came from since then, and how many cancelled. */
+export async function getGrowth(_since: string): Promise<Growth> {
+  await delay();
+  const mine = SAMPLE_RECIPES.filter((r) => r.creator.id === ME.id).slice(0, 5);
+  const recipes = mine.map(({ id, title, media }, i) => ({
+    ...{ id, title, poster: media.poster, joined: 9 - 2 * i },
+  }));
+  return { joined: recipes.reduce((sum, r) => sum + r.joined, 3), cancelled: 2, recipes };
 }
 
 /** Your subscribers as a CSV file's text. */

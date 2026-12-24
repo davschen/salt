@@ -168,7 +168,7 @@ export function Player({
   const liked = me.liked.includes(recipe.id);
   const planned = useOnCalendar(recipe.id);
   const following = me.following.includes(recipe.creator.id);
-  const subscribe = guard(() => push(`/subscribe/${recipe.creator.id}`));
+  const subscribe = guard(() => push(`/subscribe/${recipe.creator.id}?recipe=${recipe.id}`));
   const confirmDelete = () =>
     ask(
       'Delete this recipe?',

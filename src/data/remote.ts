@@ -24,6 +24,7 @@ import type {
   Cook,
   Creator,
   Feed,
+  Growth,
   Recipe,
   SearchResults,
   Subscriber,
@@ -304,6 +305,16 @@ async function reported<R extends Reported>(from: 'open_reports' | 'taken_down')
     ...{ ...r, recipeId: r.recipeId ?? undefined },
     poster: r.kind === 'photo' ? madeUri(r.by.id, r.id) : posters[r.id]?.poster,
   }));
+}
+
+/** Where your subscribers came from since then, and how many cancelled. */
+export async function getGrowth(since: string): Promise<Growth> {
+  const growth = must(await db().rpc('my_growth', { since })) as Growth;
+  const posters = await postersOf(growth.recipes.map((r) => r.id));
+  return {
+    ...growth,
+    recipes: growth.recipes.map((r) => ({ ...r, poster: posters[r.id]?.poster })),
+  };
 }
 
 /** What's reported and not dealt with, newest first. Refused unless you run salt. */

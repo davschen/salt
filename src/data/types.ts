@@ -97,6 +97,13 @@ export type Recipe = {
 /** Someone who finished the recipe in cook mode; some post a photo of what they made. */
 export type Cook = { id: string; name: string; cookedAt: string; photo: boolean };
 
+/** How your subscribers changed since a moment, and the (up to five) recipes that brought the most. */
+export type Growth = {
+  joined: number;
+  cancelled: number;
+  recipes: { id: string; title: string; poster?: string; joined: number }[];
+};
+
 /** A photo of what someone made with a recipe. They can cook it, and show it, many times. */
 export type Made = {
   id: string;
