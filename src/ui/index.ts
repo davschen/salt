@@ -17,6 +17,7 @@ export { IconButton, type IconButtonProps, type IconButtonVariant } from './prim
 export { NativeIconButton, type NativeIconButtonProps } from './primitives/native-icon-button';
 export { Swap } from './primitives/swap';
 export { Segmented, type SegmentedProps } from './primitives/segmented';
+export { CameraPlusGlyph } from './primitives/camera-plus-glyph';
 export { CalendarGlyph, CalendarPageGlyph } from './primitives/calendar-glyph';
 export { FLOAT_GAP, Floating, useFloatShadow } from './primitives/floating';
 export { toast, ToastHost } from './primitives/toast';

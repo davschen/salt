@@ -10,8 +10,11 @@ import { Text, type TextTone } from './text';
 
 /** `bar`: in a native header, as tall as the system's own round buttons (44). */
 export type ButtonSize = 'sm' | 'bar' | 'md' | 'lg';
-/** `danger`: a secondary pill with the label in danger, for destructive actions. */
-export type ButtonVariant = 'primary' | 'secondary' | 'danger';
+/**
+ * `danger`: a secondary pill with the label in danger, for destructive actions. `tertiary`: only its words, for the way
+ * past a question (Skip, Not now). Under a main button it's `md`, and 4 below: it has no edge of its own.
+ */
+export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger';
 
 /** Control sizing (design system section 6): height class, side padding, label style, icon size. */
 const SIZE: Record<
@@ -27,6 +30,7 @@ const SIZE: Record<
 const VARIANT: Record<ButtonVariant, { box: string; tone: TextTone }> = {
   primary: { box: 'bg-action border-action-subtle', tone: 'on-action' },
   secondary: { box: 'bg-secondary border-secondary-subtle', tone: 'on-secondary' },
+  tertiary: { box: 'border-transparent', tone: 'text' },
   danger: { box: 'bg-secondary border-secondary-subtle', tone: 'danger' },
 };
 
@@ -58,6 +62,7 @@ export type ButtonProps = Omit<PressableProps, 'children' | 'disabled'> & {
 const HAPTIC: Record<ButtonVariant, HapticKind> = {
   primary: 'commit',
   secondary: 'tap',
+  tertiary: 'tap',
   danger: 'warning',
 };
 
@@ -79,10 +84,10 @@ export function Button({
 }: ButtonProps) {
   const press = usePressed({ onPressIn, onPressOut });
   const s = SIZE[size];
-  const v = disabled
-    ? { box: 'bg-secondary border-secondary-subtle', tone: 'subtle' as const }
-    : VARIANT[variant];
-  const spinner = useCSSVariable(TONE_VAR[v.tone]) as string | undefined;
+  const plain = variant === 'tertiary';
+  const box = disabled && !plain ? VARIANT.secondary.box : VARIANT[variant].box;
+  const tone = disabled ? 'subtle' : plain && press.pressed ? 'muted' : VARIANT[variant].tone;
+  const spinner = useCSSVariable(TONE_VAR[tone]) as string | undefined;
   return (
     <Pressable
       accessibilityRole="button"
@@ -104,7 +109,7 @@ export function Button({
       }
       // Small buttons are 36 tall; the hit area reaches 44.
       hitSlop={size === 'sm' ? 4 : undefined}
-      className={`flex-row items-center justify-center gap-1.5 rounded-full border ${s.box} ${v.box} ${className ?? ''}`}
+      className={`flex-row items-center justify-center gap-1.5 rounded-full border ${s.box} ${box} ${className ?? ''}`}
       style={{
         paddingLeft: icon ? opticalPadding(s.pad, s.icon) : s.pad,
         paddingRight: s.pad,
@@ -114,16 +119,16 @@ export function Button({
       {...rest}
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}>
-      {/* Pressed: a light scrim over the fill. */}
-      {press.pressed ? (
+      {/* Pressed: a light scrim over the fill, where there is one. */}
+      {press.pressed && !plain ? (
         <View pointerEvents="none" className="absolute inset-0 rounded-full bg-scrim/10" />
       ) : null}
       {/* The label stays laid out (hidden) while loading, so the button keeps its width. */}
       <View
         className={`flex-row items-center gap-1.5 ${loading ? 'opacity-0' : ''}`}
         importantForAccessibility={loading ? 'no-hide-descendants' : 'auto'}>
-        {icon ? <Icon icon={icon} size={s.icon} tone={v.tone} /> : null}
-        <Text variant={s.text} tone={v.tone}>
+        {icon ? <Icon icon={icon} size={s.icon} tone={tone} /> : null}
+        <Text variant={s.text} tone={tone}>
           {label}
         </Text>
       </View>

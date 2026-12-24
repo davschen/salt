@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import { Camera, ChevronLeft, Trash2 } from 'lucide-react-native';
+import { ChevronLeft, Trash2 } from 'lucide-react-native';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,6 +19,7 @@ import { timeAgo } from '@/lib/time';
 import {
   ask,
   Button,
+  CameraPlusGlyph,
   haptic,
   HoldMenu,
   Icon,
@@ -107,8 +108,8 @@ export function Finish({
   const slot = photo ? (
     <Thumb poster={photo} keep={false} instant />
   ) : (
-    <View className="flex-1 items-center justify-center rounded-lg border border-dashed border-background-strong bg-surface">
-      <Icon icon={Camera} size={20} tone="muted" />
+    <View className="flex-1 items-center justify-center rounded-lg border border-background-strong bg-surface">
+      <Icon icon={CameraPlusGlyph} size={24} tone="muted" />
     </View>
   );
   const picture = { width: card, height: tall };
@@ -207,8 +208,8 @@ export function Finish({
                   ) : photo ? (
                     <Thumb poster={photo} keep={false} iconSize={16} />
                   ) : (
-                    <View className="flex-1 items-center justify-center rounded-sm border border-dashed border-background-strong bg-surface">
-                      <Icon icon={Camera} size={16} tone="muted" />
+                    <View className="flex-1 items-center justify-center rounded-sm border border-background-strong bg-surface">
+                      <Icon icon={CameraPlusGlyph} size={16} tone="muted" />
                     </View>
                   )}
                 </View>
@@ -237,10 +238,10 @@ export function Finish({
             <Button size="lg" variant="secondary" label="Change photo" onPress={add} />
           </>
         ) : (
-          <>
-            <Button size="lg" label="Add your photo" icon={Camera} onPress={add} />
-            <Button size="lg" variant="secondary" label="Skip" onPress={() => onPost()} />
-          </>
+          <View className="gap-1">
+            <Button size="lg" label="Add your photo" icon={CameraPlusGlyph} onPress={add} />
+            <Button variant="tertiary" label="Skip" onPress={() => onPost()} />
+          </View>
         )}
       </View>
     </View>
