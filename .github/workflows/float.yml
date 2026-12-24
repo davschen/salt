@@ -3,7 +3,7 @@ name: float
 
 on:
   push:
-    branches: ['try/float']
+    branches: ['try/float*']
 
 concurrency: { group: float, cancel-in-progress: true }
 
