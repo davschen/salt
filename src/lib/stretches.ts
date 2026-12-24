@@ -32,7 +32,7 @@ export type Rest = Shared & {
 /** One time of several: "Second fold". */
 export type Time = Shared & {
   name: string;
-  /** To five minutes, so that equal waits look equal. */
+  /** To five minutes, so that equal waits look equal; to the minute once a timer runs for it. */
   start?: number;
   /** Nothing to wait for after the one before: "Right after". */
   follows?: true;
@@ -46,7 +46,7 @@ export type Time = Shared & {
 export type Stretch = Rest & {
   /** The words without a time: "Roast". For the top of a step. */
   name: string;
-  /** When to start it, or when the rest begins, on the quarter. None without a schedule. */
+  /** When to start it, or when the rest begins, on the quarter; to the minute once a timer runs for it. None without a schedule. */
   start?: number;
   doneAt?: number;
   /** Its steps, but for those in `times`. */
@@ -207,6 +207,18 @@ export function timelineOf(recipe: Timed, plan: Schedule | null, cook?: Cooking)
   const windows = windowsOf(chapters, bits, runs);
   if (!windows.length) return [];
 
+  /** What a running timer is for starts when that ends, to the minute, as the timer itself says. */
+  const rings = new Map(
+    cook?.timers.flatMap((t) => {
+      const held = t.paused === undefined && heldBy(chapters, first, t);
+      return held ? [[keyOf(held.step, held.round), t.endsAt] as const] : [];
+    }),
+  );
+  const ringsAt = ({ step, round, at }: Bit) => {
+    const end = rings.get(keyOf(step, round));
+    return at !== undefined && end !== undefined && Math.abs(at - end) < 60_000 ? end : undefined;
+  };
+
   const on = cook?.step ?? null;
   const waits = (b: Bit) => Boolean(b.timer) && b.done;
   /** You're on a step whose wait runs: then you're at that rest, not at the step. */
@@ -265,7 +277,9 @@ export function timelineOf(recipe: Timed, plan: Schedule | null, cook?: Cooking)
       return {
         name: upper(nthOf(run, timeOf([run], b)!.n)),
         ...{ state: stateOf([b], is), ...here(is) },
-        ...(b.at !== undefined && { start: Math.round((b.at - shift) / FIVE) * FIVE }),
+        ...(b.at !== undefined && {
+          start: ringsAt(b) ?? Math.round((b.at - shift) / FIVE) * FIVE,
+        }),
         ...(n && gap(n - 1) < 60 && { follows: true as const }),
         ...(b.done && { doneAt: b.doneAt }),
         ...(own && { step: stepIn(b.step) }),
@@ -293,7 +307,8 @@ export function timelineOf(recipe: Timed, plan: Schedule | null, cook?: Cooking)
   windows.forEach((w, i) => {
     const work = w.bits.filter((b) => !isWait(chapters[b.step]));
     const next = windows[i + 1];
-    const starts = work.find((b) => !b.done)?.at;
+    const begins = work.find((b) => !b.done);
+    const starts = begins?.at;
     const before = !i && w.bits[0].from < w.from ? w.bits[0] : undefined;
     if (before && (w.from - before.from) * 1000 >= REST)
       rest(restAfter([before], w.from - before.from, work[0]), before.at ?? before.doneAt, starts);
@@ -303,7 +318,7 @@ export function timelineOf(recipe: Timed, plan: Schedule | null, cook?: Cooking)
     const state = stateOf(work, is);
     found.push({
       ...{ ...nameOf(chapters, w, runs, first), state, ...here(is), ...timesOf(w) },
-      ...(starts !== undefined && { start: toQuarter(starts) }),
+      ...(starts !== undefined && { start: ringsAt(begins!) ?? toQuarter(starts) }),
       ...(state === 'done' && { doneAt: lastOf(work) }),
       ...(part && { part }),
       ...(() => {

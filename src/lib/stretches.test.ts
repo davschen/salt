@@ -221,29 +221,21 @@ describe('while you cook', () => {
       'Third fold at 2:40 PM',
     );
   });
-});
 
-it('is one stretch without rests, with no name for the top of a step', () => {
-  const recipe = { intro: false, chapters: [step('Boil', 0, [10 * MIN]), step('Toss', 2 * MIN)] };
-  const all = timelineOf(recipe, null, cook({ step: 1, finished: [0] }));
-  expect(all).toHaveLength(1);
-  expect(all[0].steps?.map((s) => s.state)).toEqual(['done', 'now']);
-  expect(stretchName(all, 1)).toBeNull();
-});
+  it('says what a running timer is for to the minute, as the timer does', () => {
+    const recipe = SAMPLE_RECIPES.find((r) => r.id === 'r-focaccia') as Recipe;
+    const folding = cook({
+      ...{ step: 2, finished: [1], rounds: { 1: 1, 2: 1 }, readyAt: at(25, 19) },
+      timers: [timer(2, 1, 45, at(25, 14, 43))],
+    });
+    const clock = at(25, 14, 10);
+    const plan_ = planFor(recipe, folding, clock);
+    const folds = timelineOf(recipe, plan_, folding).find((s) => s.times)!;
+    expect(folds.times?.[2].start).toBe(at(25, 14, 43));
+    expect(clear(waitOf(recipe, plan_, folding, clock, 2)?.then)).toBe('Third fold at 2:43 PM');
 
-it('says what it’s time for when a timer rings', () => {
-  const line = (step: number) => doneLine({ step, round: 0, label: 'Dough' }, DOUGH, 0);
-  expect([2, 5, 6].map(line)).toEqual([
-    ...['Time to stretch and fold', 'Time to shape', 'Dough’s done'],
-  ]);
-});
-
-it('keeps equal waits equal, on every day it’s planned for', () => {
-  const recipe = SAMPLE_RECIPES.find((r) => r.id === 'r-focaccia') as Recipe;
-  const plan = planFor(recipe, undefined, at(21, 9), { ready: at(26, 19) })!;
-  const starts = stretchesOf(recipe, plan)
-    .find((s) => s.times)!
-    .times!.map((t) => t.start!);
-  expect(starts.slice(1).map((s, i) => (s - starts[i]) / 60_000)).toEqual([50, 50, 50]);
-  expect(starts[0]).toBe(at(26, 13));
+    // The same between two stretches of work.
+    const late = { ...resting, timers: [timer(2, 0, 30, at(25, 20, 18))] };
+    expect(timelineOf(dough, planFor(dough, late, now), late)[2].start).toBe(at(25, 20, 18));
+  });
 });

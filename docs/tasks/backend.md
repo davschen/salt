@@ -13,7 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- From frontend, no hurry: while a timer runs, the time after it is said to five minutes in the timeline ("Third fold, Start at 3:05 PM") and to the minute in the ring and on the bar ("Third fold at 3:04 PM"). One of the two should give.
+Nothing right now.
 
 ## Then: what's left of the creator tools
 
