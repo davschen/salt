@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Salt prototype: the week, calmer labels</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"><style>
+:root{--bg:#F3ECE3;--sf:#FAF6EE;--sf-s:#EBE4DA;--sc:#DAD5CD;--sc-s:#CCC6BD;--col:#EDE9E1;--tx:#1F1A17;--mu:#5A524C;--sb:#6E665F;--line:#CFC8BE}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--tx);font:400 16px/22px Inter;letter-spacing:-.48px;font-variant-numeric:tabular-nums}
+#o{display:flex;gap:24px;width:max-content;background:#e9e2d8;padding:0 0 24px}.w{width:402px}.cap{height:52px;display:flex;align-items:center;padding-left:20px;font-weight:500;font-size:18px}
+.card{margin:0 12px;padding:16px 6px;background:var(--sf);border:1px solid var(--sf-s);border-radius:20px;display:flex}
+.d{width:148px;padding:0 6px;flex:none}.c{position:relative;height:404px;border:1px solid var(--sc-s);border-radius:20px;background:var(--col);overflow:hidden}
+.h{position:absolute;left:0;right:0;top:0;height:63px;padding-top:8px;text-align:center;z-index:3}.h small{display:block;font-size:13px;line-height:17px;letter-spacing:-.26px;color:var(--sb)}.h b{display:inline-grid;place-items:center;width:32px;height:32px;margin-top:2px;border-radius:99px;font-weight:500}.h .on{background:var(--tx);color:#FAF6EE}
+.s{position:absolute;left:0;right:0;top:63px;bottom:0;overflow:hidden}.i{padding:6px;position:relative}
+.fade{position:absolute;left:0;right:0;top:63px;height:20px;z-index:2;background:linear-gradient(var(--col),rgba(237,233,225,0))}
+.e{font-weight:500;font-size:13px;line-height:18px;letter-spacing:-.26px;color:var(--mu);margin:6px 0 6px}.old{font-weight:600;font-size:12px;letter-spacing:-.1px;text-transform:uppercase;color:var(--sb)}
+.new{display:flex;align-items:center;gap:8px}.new::before,.new::after{content:"";flex:1;height:1px;background:var(--line)}
+.k{border:1px solid var(--sf-s);border-radius:12px;background:var(--sf);overflow:hidden;margin-bottom:10px}.p{height:92px;padding:0 8px;display:flex;flex-direction:column;justify-content:center;gap:2px}.t{font-weight:500;font-size:14px;line-height:18px;letter-spacing:-.28px}.k small{font-size:13px;line-height:18px;letter-spacing:-.26px}
+.im{height:122px;background:radial-gradient(120% 90% at 60% 60%,#d9b98a 0,#a87a48 38%,#5a3b24 70%,#2c1d14 100%)}.x{height:60px;padding:0 8px;display:flex;align-items:center}
+</style></head><body><div id="o"></div><script>
+const day=(n,num,on,up,fade,html)=>`<div class="d"><div class="c"><div class="h"><small style="${on?'color:var(--tx)':''}">${n}</small><b class="${on?'on':''}">${num}</b></div>${fade?'<div class="fade"></div>':''}<div class="s"><div class="i" style="top:${-up}px">${html}</div></div></div></div>`;
+const side=(cap,neu,up)=>{const e=t=>`<div class="e ${neu?'new':'old'}">${t}</div>`,prep=`<div class="k p"><div class="t">Start Overnight dough</div><small>by 7:30 PM</small></div>`,meal=t=>`<div class="k"><div class="im"></div><div class="x"><div class="${neu?'t':''}">${t}</div></div></div>`;
+return `<div class="w"><div class="cap">${cap}</div><div class="card" style="overflow:hidden">${day('TODAY','24',1,0,0,e('Get ahead')+prep)}${day('FRI','25',0,up,neu,e('Get ahead')+prep+e('Dinner')+meal('Overnight dough with olive oil'))}${day('SAT','26',0,0,0,e('Dinner')+meal('Tomato butter pasta'))}</div></div>`};
+o.innerHTML=side('Now',0,12)+side('Calmer',1,12);
+</script></body></html>
