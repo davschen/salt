@@ -1,5 +1,4 @@
 import { createContext } from 'react';
-import type { SharedValue } from 'react-native-reanimated';
 
 import type { Recipe } from '@/data';
 import type { flightDrag } from '@/lib/flight';
@@ -10,8 +9,6 @@ export type Host = {
   /** Nothing is over it. */
   focused: boolean;
   layer?: {
-    /** 1 while the page draws its own video; 0 while the layer flies it. */
-    covered: SharedValue<number>;
     /** `gone`: there's nothing to go home to (it was deleted). */
     close: (gone?: boolean) => void;
     /** Dragging it off; `down` too, on the feed's first video. */

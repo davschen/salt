@@ -2,10 +2,10 @@ import { addToCalendar, useOnCalendar } from '@/lib/calendar-flow';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, useRouter, type Href } from 'expo-router';
 import { Heart, Lock, MessageCircle, Pencil, Play, Send, Trash2 } from 'lucide-react-native';
-import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Pressable, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Reanimated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import Reanimated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
@@ -119,7 +119,8 @@ export function Player({
   const remove = useDeleteRecipe();
   const mine = Boolean(me.id) && recipe.creator.id === me.id;
   const { width } = useWindowDimensions();
-  const [fullStep, setFullStep] = useState(copy?.full ?? false);
+  const [opened, setFullStep] = useState(false);
+  const fullStep = copy?.full ?? opened;
   const show = active ? layer?.onShow : undefined;
   useEffect(() => show?.({ recipe, clip, full: fullStep }));
   const [hearts, setHearts] = useState(0);
@@ -225,7 +226,7 @@ export function Player({
   return (
     <>
       <OnVideo>
-        <View className={over || layer ? 'flex-1' : 'flex-1 bg-background'}>
+        <View className={over ? 'flex-1' : 'flex-1 bg-background'}>
           {/* Tap the left fifth for the chapter before, the right fifth for the next one, and the
               middle to pause or play. */}
           <GestureDetector gesture={gesture()}>
@@ -257,13 +258,11 @@ export function Player({
               }}
               className="absolute inset-0">
               {over ? null : (
-                <Behind covered={layer?.covered}>
-                  <Video
-                    player={clip.player}
-                    poster={recipe.media.poster}
-                    drawn={Boolean(handed?.player || copy)}
-                  />
-                </Behind>
+                <Video
+                  player={clip.player}
+                  poster={recipe.media.poster}
+                  drawn={Boolean(handed?.player || copy)}
+                />
               )}
             </Pressable>
           </GestureDetector>
@@ -439,6 +438,7 @@ export function Player({
                       {mine ? (
                         <Menu
                           variant="rail"
+                          still={Boolean(copy)}
                           label="Recipe options"
                           items={[
                             {
@@ -460,6 +460,7 @@ export function Player({
                         // Someone else's: report it, or block them.
                         <Menu
                           variant="rail"
+                          still={Boolean(copy)}
                           label="Recipe options"
                           items={safetyItems(
                             { kind: 'recipe', id: recipe.id, who: recipe.creator },
@@ -520,7 +521,7 @@ export function Player({
       </OnVideo>
 
       {/* Sheets follow the app theme, so they sit outside OnVideo. */}
-      {preview ? null : (
+      {preview || copy ? null : (
         <CommentsSheet
           recipeId={recipe.id}
           open={sheet === 'comments'}
@@ -528,18 +529,5 @@ export function Player({
         />
       )}
     </>
-  );
-}
-
-/** In the layer, the page's own video steps aside while the layer flies it. */
-function Behind({ covered, children }: { covered?: SharedValue<number>; children: ReactNode }) {
-  return covered ? <Fading covered={covered}>{children}</Fading> : children;
-}
-function Fading({ covered, children }: { covered: SharedValue<number>; children: ReactNode }) {
-  const style = useAnimatedStyle(() => ({ opacity: covered.get() }));
-  return (
-    <Reanimated.View className="bg-background" style={[StyleSheet.absoluteFill, style]}>
-      {children}
-    </Reanimated.View>
   );
 }

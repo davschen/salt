@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { useRecipe, type Recipe } from '@/data';
+import { logEvent, useRecipe, type Recipe } from '@/data';
 import {
   edgesAt,
   fadeAt,
@@ -39,6 +39,7 @@ import {
 import { NativeIconButton, OnVideo, useReducedMotion, Video } from '@/ui';
 
 import { HostContext } from './host';
+import { Player } from './player';
 import { Pages } from './recipe-feed';
 
 /** How long the picture may wait for the video's first frame before it grows. */
@@ -46,6 +47,13 @@ const DRAW = 120;
 /** From all the way there, until the page's own video takes over. */
 const TAKE_OVER = 200;
 const FADE = 120;
+/** Longer than any way home: after this it's gone anyway, and we hear of it. */
+const LOST = 2000;
+/** For the copy: a page nobody is on. */
+const UNDER = { focused: false };
+/** What makes the copy look different. The rest it follows by itself (`clip.clock`). */
+const lookOf = ({ recipe, clip, full }: Showing) =>
+  [recipe.id, full, clip.time, clip.duration, clip.paused, clip.ended].join(' ');
 
 /** Mounted once at the root, over the stack: recipes opened from their pictures (`openRecipe`). */
 export function RecipeLayers() {
@@ -97,9 +105,12 @@ function Flying({ layer }: { layer: Layer }) {
     const id = requestAnimationFrame(() => setReady(true));
     return () => cancelAnimationFrame(id);
   }, []);
+  /** What the page shows, drawn again on the video that flies. */
+  const [copy, setCopy] = useState<Showing | null>(null);
+  const copied = Boolean(copy);
   useEffect(() => {
-    if (ready) arrived.set(withTiming(1, { duration: 180 }));
-  }, [ready, arrived]);
+    if (copied) arrived.set(withTiming(1, { duration: 180 }));
+  }, [copied, arrived]);
   useEffect(() => {
     if (!ready || !full || !recipe) return;
     const id = setTimeout(() => {
@@ -133,6 +144,15 @@ function Flying({ layer }: { layer: Layer }) {
     const own = playerIn(page, picture);
     if (own && video.player && own !== video.player) own.currentTime = video.player.currentTime;
   }, [covered, n, page, picture, video.player]);
+  const leaves = state === 'leaving';
+  useEffect(() => {
+    if (!leaves) return;
+    const id = setTimeout(() => {
+      logEvent('error', 'flight', 'never came home');
+      dropLayer(n);
+    }, LOST);
+    return () => clearTimeout(id);
+  }, [leaves, n]);
   const landed = useCallback(() => {
     changeLayer(n, { state: 'landed' });
     seen.set(withTiming(0, { duration: FADE }));
@@ -189,6 +209,7 @@ function Flying({ layer }: { layer: Layer }) {
   };
   const onShow = (now: Showing) => {
     showing.set(n, now);
+    setCopy((was) => (was && lookOf(was) === lookOf(now) ? was : now));
     const { recipe } = now;
     const { player } = now.clip;
     setVideo((v) =>
@@ -207,13 +228,12 @@ function Flying({ layer }: { layer: Layer }) {
     lowerAt(grown.get(), spot.get(), screen, covered.get() ? 0 : corner),
   );
   const inside = useAnimatedStyle(() => insideAt(grown.get(), spot.get(), screen, whole));
-  const words = useAnimatedStyle(() => ({ opacity: fadeAt(grown.get()) }));
-  const arrive = useAnimatedStyle(() => ({ opacity: arrived.get() }));
+  const words = useAnimatedStyle(() => ({ opacity: arrived.get() * fadeAt(grown.get()) }));
   const edges = useAnimatedStyle(() => ({
     opacity: arrived.get() * edgesAt(grown.get(), loose.scale.get()),
   }));
   const all = useAnimatedStyle(() => ({ opacity: seen.get() * (1 - gone.get()) }));
-  const behind = useAnimatedStyle(() => ({ opacity: covered.get() }));
+  const there = useAnimatedStyle(() => ({ opacity: covered.get() }));
   const usable = state === 'open' && away === 'no';
 
   return (
@@ -233,30 +253,37 @@ function Flying({ layer }: { layer: Layer }) {
                 onDrawn={start}
               />
             }>
-            <Animated.View
-              pointerEvents="none"
-              className="bg-scrim"
-              style={[StyleSheet.absoluteFill, behind]}
-            />
-            <Animated.View
-              pointerEvents={usable ? 'auto' : 'none'}
-              style={[StyleSheet.absoluteFill, words]}>
-              <Animated.View style={[{ flex: 1 }, arrive]}>
-                {ready && recipe ? (
-                  <HostContext.Provider
-                    value={{
-                      focused: usable && focused,
-                      layer: {
-                        ...{ covered, drag, onPage, onShow, only: state === 'growing' },
-                        close: (g) => void close(g),
-                      },
-                    }}>
-                    <Pages recipe={recipe} />
-                  </HostContext.Provider>
-                ) : null}
+            {copy ? (
+              <Animated.View
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                aria-hidden
+                style={[StyleSheet.absoluteFill, words]}>
+                <HostContext.Provider value={UNDER}>
+                  <Player recipe={copy.recipe} copy={copy} over active={false} />
+                </HostContext.Provider>
               </Animated.View>
-            </Animated.View>
+            ) : null}
           </FlyingVideo>
+          {/* What you use, once it's there. It never moves: a native pager and menus that did hung the app
+              (2026-12-23). On its way and in your hand, the copy of it above is what you see. */}
+          <Animated.View
+            pointerEvents={usable ? 'auto' : 'none'}
+            style={[StyleSheet.absoluteFill, there]}>
+            <View className="absolute inset-0 bg-scrim" />
+            {ready && recipe ? (
+              <HostContext.Provider
+                value={{
+                  focused: usable && focused,
+                  layer: {
+                    ...{ drag, onPage, onShow, only: state === 'growing' },
+                    close: (g) => void close(g),
+                  },
+                }}>
+                <Pages recipe={recipe} />
+              </HostContext.Provider>
+            ) : null}
+          </Animated.View>
           {holding ? null : (
             <Animated.View
               pointerEvents={closes && away === 'no' ? 'auto' : 'none'}
