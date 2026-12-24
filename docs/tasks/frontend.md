@@ -25,7 +25,9 @@ account: `ConnectPayouts` from `@stripe/stripe-react-native`, with secrets from 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing else yet.
+- **Cook mode's Overview: more room above the title** (`features/cook/overview.tsx`). The owner: "Add more top padding above the words. Whatever the end result is should match with the other overview page." So `pt-6`
+  under the video, as New recipe's Overview has (it's `pt-4` now). Measured on their phone: 12 points to the capitals now, 20 after, the same as at the sides. Once you've started and there's no video on top,
+  the title stays where it is. Nothing else moves.
 
 ## Next: the title flies too
 
