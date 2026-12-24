@@ -6,12 +6,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addDays, dayOf, useMe, type Recipe } from '@/data';
 import {
   dayAndTime,
-  dayName,
+  dayHeading,
   fromTo,
   planFor,
   startBy,
   stepNames,
   stretchesOf,
+  when,
   type Stretch,
 } from '@/lib/cook-plan';
 import type { Cooking } from '@/lib/cooks';
@@ -108,7 +109,7 @@ export function ScheduleView({
             chosen={days.indexOf(day)}
             choices={days.map((d, i) => ({
               ...{ key: d, can: daysThatWork[i] },
-              words: d === today ? 'Today' : dayName(momentOn(d, 0)),
+              words: dayHeading(momentOn(d, 0), now),
             }))}
             onChoose={(i) => setReady(momentOn(days[i], time))}
           />
@@ -238,7 +239,7 @@ function Timeline({
       <View className="flex-row gap-4 pt-2.5">
         <End />
         <Text variant="body-strong" className="flex-1 tabular-nums">
-          {`Serve at ${dayAndTime(ready, stretches.at(-1)?.from ?? ready)}`}
+          {`Serve ${when(ready, stretches.at(-1)?.from ?? ready)}`}
         </Text>
       </View>
     </View>

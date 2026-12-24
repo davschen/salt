@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStills, type Recipe } from '@/data';
 import type { Chapter as Part } from '@/lib/chapters';
 import type { Cooking } from '@/lib/cooks';
-import { dayAndTime, needsSchedule } from '@/lib/cook-plan';
+import { dayAndTime, needsSchedule, when } from '@/lib/cook-plan';
 import { amount } from '@/lib/ingredients';
 import { RecipeHero } from '@/lib/recipe-hero';
 import type { Schedule } from '@/lib/schedule';
@@ -145,7 +145,7 @@ export function Overview({
               onPress={onSchedule}
               className="min-h-14 flex-row items-center gap-3 px-5 py-3">
               <View className="flex-1">
-                <Text>{`Ready at ${dayAndTime(plan.ready, now)}`}</Text>
+                <Text>{`Ready ${when(plan.ready, now)}`}</Text>
                 {late || !wanted ? (
                   <Text variant="caption" tone="muted">
                     {late ? `Instead of ${dayAndTime(wanted, now)}` : 'If you start now'}

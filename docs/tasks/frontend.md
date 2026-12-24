@@ -24,12 +24,12 @@ The rest of "what floats at the bottom is one stack" is done. Left: iOS's zoom f
 
 **From backend, ready.** `stretchesOf(recipe, plan)` gives the lines:
 
-- `words`: "Mix and knead for 20 min", "Rest about 19 h", "Rest overnight". Use it as it is.
-- `start`: when to start it, on the quarter; its day is the header it goes under. `steps`: it's something to do; none: a rest.
+- `words`: "Mix and knead", "Roast for 1 h 15 min", "Fold every 45 min, 4 times", "Rest about 19 h", "Rest overnight". Use it as it is.
+- `start`: when to start it, on the quarter; `dayHeading(start, now)` is the header it goes under ("Today", "Tomorrow", "Sat, 12/26"). For "Ready …": `when(ready, now)`, "tomorrow at 7:00 PM". Tomorrow is said everywhere already. `steps`: it's something to do; none: a rest.
 - `between`: a rest that goes into another day, the band between two days.
 - `part`: only on the first stretch of what can move: Edit start time goes there. `part.choices` are the times for the row (that day's half hours; now, or an odd time, is in it too), `part.at` the one it has.
 - **Choosing one:** keep `begins` next to `ready` in the screen, `{ [part.step]: minutes after midnight }`, and give it to `planFor(recipe, cooking, now, { ready, exact: true, begins })`. Start it from `cooking?.begins`. On Set schedule save it with `readyAt`: `keep(() => ({ readyAt, begins, reminders: [] }))`. The reminder and the calendar follow; a time that no longer fits is left aside, not lost.
-- When the new screen is there, `from`, `to`, `again` and `overnight` of a stretch, and `fromTo`, can go.
+- When the new screen is there, `from`, `to`, `about`, `again` and `overnight` of a stretch, and `fromTo`, can go.
 - The timer of any long rest, not only a night, now ends when the schedule goes on (`steps.tsx`, one line).
 
 Agreed with the owner, 2026-12-24: `prototypes/schedule`, now with three recipes to switch between. After backend's half (the words and times, "A schedule that leaves you room" in their file).

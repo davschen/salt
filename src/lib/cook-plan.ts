@@ -1,4 +1,4 @@
-import { dayOf, weekday, type Chapter, type Recipe } from '@/data';
+import { addDays, dayOf, weekday, type Chapter, type Recipe } from '@/data';
 
 import type { Cooking, Reminder } from './cooks';
 import {
@@ -13,7 +13,7 @@ import {
   type Schedule,
 } from './schedule';
 import { clock } from './timers';
-import { comesBack, cooks, doingOf, duration, totalTime } from './timing';
+import { comesBack, cooks, doingOf, duration, guessed, onHeat, totalTime } from './timing';
 
 /** A recipe's schedule for one cook, and how to say it. The sums are in `schedule.ts`. */
 
@@ -106,7 +106,7 @@ export type Stretch = {
   about?: boolean;
   /** A rest until the next day. */
   overnight?: boolean;
-  /** "Mix and knead for 20 min", "Rest about 19 h". */
+  /** "Mix and knead", "Roast for 1 h 15 min", "Rest about 19 h". */
   words: string;
   /** When to start it, or when the rest begins, on the quarter. */
   start: number;
@@ -126,11 +126,21 @@ function restWords(seconds: number, overnight: boolean) {
   return `${Math.abs(seconds - n * unit) < 60 ? '' : 'about '}${unit === HOURS ? `${n} h` : `${n} days`}`;
 }
 
-/** One step's work in a stretch: how many seconds of it, and whether it's done again and again. */
-type Doing = { step: number; does?: string; seconds: number; again?: boolean };
+/** One step's work in a stretch. */
+type Doing = {
+  step: number;
+  does?: string;
+  /** How long it takes, our guesses too: only to tell what the stretch is mostly about. */
+  seconds: number;
+  /** The recipe's own time on the heat. */
+  given: number;
+  /** Done again and again: "Fold every 45 min, 4 times". */
+  again?: string;
+};
 /**
- * What a stretch is called: the two things that take longest, in the video's order. What's done on and off for
- * most of it is all it's called; without a verb it's its steps' numbers.
+ * What a stretch is called: the two things that take longest, in the video's order. Never with minutes we made
+ * up (owner, 2026-12-24): only what's mostly on the heat for a time the recipe gives says it, alone, and what's
+ * done again and again says how often. Without a verb it's its steps' numbers.
  */
 function nameOf(doing: Doing[], steps: number[]) {
   const verbs = new Map<string, Doing>();
@@ -138,17 +148,18 @@ function nameOf(doing: Doing[], steps: number[]) {
     if (!d.does) continue;
     const key = d.does.toLowerCase();
     const had = verbs.get(key);
-    verbs.set(
-      key,
-      had ? { ...had, seconds: had.seconds + d.seconds, again: had.again || d.again } : d,
-    );
+    const [seconds, given] = [d.seconds + (had?.seconds ?? 0), d.given + (had?.given ?? 0)];
+    verbs.set(key, { ...(had ?? d), seconds, given, again: had?.again ?? d.again });
   }
   const longest = [...verbs.values()].sort((a, b) => b.seconds - a.seconds);
+  if (!longest.length) return stepNames(steps);
+  const [{ does, given, again }] = longest;
+  if (again) return again;
+  if (given) return `${does} for ${duration(given)}`;
   // Covering a bowl isn't worth a word.
-  const most = longest.filter((d, i) => !i || d.seconds >= 60).slice(0, 2);
-  if (!most.length) return stepNames(steps);
-  if (most[0].again) return `${most[0].does} on and off`;
-  return most
+  return longest
+    .filter((d, i) => !i || d.seconds >= 60)
+    .slice(0, 2)
     .sort((a, b) => a.step - b.step)
     .map((d, i) => (i ? d.does!.toLowerCase() : d.does))
     .join(' and ');
@@ -175,20 +186,18 @@ export function stretchesOf(recipe: Pick<Recipe, 'intro' | 'chapters'>, plan: Sc
     const all = moments.filter((m) => m.step === step);
     const over = (m: Moment) => {
       const wait = roundOf(m)?.overnight || !cooks(chapter) ? 0 : (roundOf(m)?.wait ?? 0);
-      return m.at + m.hands + (wait + (timing?.about ?? 0)) * 1000;
+      return m.at + m.hands + (wait + guessed(timing)) * 1000;
     };
     const of = { steps: [step - first + 1], about: Boolean(timing?.about) };
-    const doing = (seconds: number, again?: boolean): Doing[] => [
-      { step, does: doingOf(chapter), seconds, again },
+    const doing = (seconds: number, more: Partial<Doing> = {}): Doing[] => [
+      { step, does: doingOf(chapter), seconds, given: 0, ...more },
     ];
     if (timing && all.length > 1 && comesBack(timing)) {
       const [{ wait }] = timing.rounds;
-      const verb = timing.verb.toLowerCase();
-      const again = wait
-        ? `${/^[aeiou]/.test(verb) ? 'an' : 'a'} ${verb} every ${duration(wait)}`
-        : undefined;
+      const every = wait ? ` every ${duration(wait)},` : '';
+      const often = { again: `${timing.verb}${every} ${timing.rounds.length} times` };
       const [from, to] = [all[0].at, over(all[all.length - 1])];
-      busy.push({ from, to, again, doing: doing((to - from) / 1000, true), ...of });
+      busy.push({ from, to, ...often, ...of, doing: doing((to - from) / 1000, often) });
       continue;
     }
     // Only a wait, with nothing to do for it: that's the rest itself.
@@ -196,7 +205,10 @@ export function stretchesOf(recipe: Pick<Recipe, 'intro' | 'chapters'>, plan: Sc
     if (!waits)
       busy.push(
         ...all.map((m) => ({
-          ...{ from: m.at, to: over(m), doing: doing((over(m) - m.at) / 1000), ...of },
+          ...{ from: m.at, to: over(m), ...of },
+          doing: doing((over(m) - m.at) / 1000, {
+            given: onHeat(chapter) ? (roundOf(m)?.wait ?? 0) : 0,
+          }),
         })),
       );
   }
@@ -235,12 +247,11 @@ export function stretchesOf(recipe: Pick<Recipe, 'intro' | 'chapters'>, plan: Sc
     const ends = i === windows.length - 1 && ready - to < REST ? ready : toFive(to);
     at = Math.max(begins + FIVE, ends);
     was = i === windows.length - 1 && ready - to < REST ? ready : to;
-    const long = duration(Math.max(300, Math.round((was - from) / FIVE) * 300));
     // Its part begins here, or with a rest just before.
     const part = parts[0] && parts[0].at <= from ? parts.shift() : undefined;
     found.push({
       ...{ from: begins, to: at, ...of, start: toQuarter(from), ...(part && { part }) },
-      words: `${nameOf(doing, of.steps)} for ${of.about ? 'about ' : ''}${long}`,
+      words: nameOf(doing, of.steps),
     });
   }
   if (ready - at >= REST) restUntil(ready, ready);
@@ -263,14 +274,33 @@ export function stepNames(steps: number[]) {
 }
 
 /** "Sat, 12/26" (owner, 2026-12-24). */
-export function dayName(at: number) {
+function dated(at: number) {
   const date = new Date(at);
   return `${weekday(dayOf(date))}, ${date.getMonth() + 1}/${date.getDate()}`;
 }
+/** "tomorrow" when it is (owner, 2026-12-24), else "Sat, 12/26". In a sentence; `dayHeading` stands alone. */
+export const dayName = (at: number, now = Date.now()) =>
+  dayOf(new Date(at)) === addDays(dayOf(new Date(now)), 1) ? 'tomorrow' : dated(at);
+/** "tomorrow", "on Sat, 12/26". */
+export const onDate = (at: number, now: number) => {
+  const day = dayName(at, now);
+  return day === 'tomorrow' ? day : `on ${day}`;
+};
+/** "Today", "Tomorrow", "Sat, 12/26". */
+export function dayHeading(at: number, now = Date.now()) {
+  if (sameDay(at, now)) return 'Today';
+  return dayName(at, now) === 'tomorrow' ? 'Tomorrow' : dated(at);
+}
 export const sameDay = (a: number, b: number) => dayOf(new Date(a)) === dayOf(new Date(b));
-/** "7:00 PM" on the day it is `now`, else "Sat, 12/26, 7:00 PM". */
-export const dayAndTime = (at: number, now: number) =>
-  sameDay(at, now) ? clock(at) : `${dayName(at)}, ${clock(at)}`;
+/** "7:00 PM" on the day it is `now`, "tomorrow at 7:00 PM", "Sat, 12/26, 7:00 PM". */
+export function dayAndTime(at: number, now: number) {
+  if (sameDay(at, now)) return clock(at);
+  const day = dayName(at, now);
+  return `${day}${day === 'tomorrow' ? ' at' : ','} ${clock(at)}`;
+}
+/** After "Ready": "at 7:00 PM", "tomorrow at 7:00 PM", "Sat, 12/26, 7:00 PM". */
+export const when = (at: number, now: number) =>
+  `${sameDay(at, now) ? 'at ' : ''}${dayAndTime(at, now)}`;
 
 /** "5:40 to 7:00 PM", "11:30 AM to 12:10 PM"; on another day than `now`, "Sat, 12/26, 5:40 to 7:00 PM". */
 export function fromTo(from: number, to: number, now: number) {
@@ -278,8 +308,8 @@ export function fromTo(from: number, to: number, now: number) {
   // AM and PM once, when both are in the same half of the day (a phone's space there can be a narrow one).
   const half = /\s?[AP]M$/;
   const short = a.match(half)?.[0] === b.match(half)?.[0] ? a.replace(half, '') : a;
-  const until = sameDay(from, to) ? b : dayAndTime(to, from);
-  return `${sameDay(from, now) ? '' : `${dayName(from)}, `}${sameDay(from, to) ? short : a} to ${until}`;
+  const until = sameDay(from, to) ? b : `${dated(to)}, ${b}`;
+  return `${sameDay(from, now) ? '' : `${dated(from)}, `}${sameDay(from, to) ? short : a} to ${until}`;
 }
 
 /**

@@ -19,6 +19,8 @@ export const doingOf = ({ timing }: Steps[number]) =>
 /** On the heat, or in your hands for all of it (kneading). */
 const HEAT =
   /\b(bak|roast|simmer|boil|fry|fried|brais|steam|grill|toast|sear|cook|poach|reduc|broil|saut|stew|confit|render|blanch|caramel|sous|(pre-?)?heat|microwav|smok|brown|scald|melt|air.?fr|crisp|knead|whip|whisk|beat|stir|churn)/i;
+/** That's you, not the stove; or only the oven, with nothing in it yet. */
+const NOT_COOKING = /\b(knead|whip|whisk|beat|stir|churn|(pre-?)?heat)/i;
 /** These only say where it goes: the step's words say what happens there. */
 const PLACED = /^(put|place|set|leave|transfer|slide|cover|return)\b/i;
 const COLD =
@@ -28,6 +30,13 @@ export const cooks = ({ timing, text = '' }: Steps[number]) => {
   const verb = timing?.verb ?? '';
   return PLACED.test(verb) ? HEAT.test(text) && !COLD.test(text) : HEAT.test(verb);
 };
+
+/** The same, and it's food that's on it. */
+export const onHeat = (chapter: Steps[number]) =>
+  cooks(chapter) && !NOT_COOKING.test(chapter.timing?.verb ?? '');
+
+/** How long to plan for what nobody gives a time for: our guess and a quarter, so it's early rather than late. */
+export const guessed = (timing: Timing | null | undefined) => (timing?.about ?? 0) * 1.25;
 
 /**
  * The earlier steps each one waits for. What the timing says can be wrong, so two things hold whatever it
@@ -93,7 +102,7 @@ export function rowOf(
   const row = chapters.flatMap((chapter, step) => {
     if (step < first) return [];
     const { timing } = chapter;
-    const rounds: Wait[] = timing?.rounds.length ? timing.rounds : [{ wait: timing?.about ?? 0 }];
+    const rounds: Wait[] = timing?.rounds.length ? timing.rounds : [{ wait: guessed(timing) }];
     return rounds.flatMap((of, round) => {
       if (!left(step, round)) return [];
       const { wait, overnight } = of;

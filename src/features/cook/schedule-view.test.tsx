@@ -63,11 +63,11 @@ it('asks for a schedule first when it runs into the night', async () => {
   await open(at(22, 20));
   await press('Set schedule');
   // The first dinner it can make. Only the plan's two ends have a time.
-  const start = 'Start by Wed, 12/23, 12:00 PM';
+  const start = 'Start by tomorrow at 12:00 PM';
   expect(screen.getByText(start)).toBeTruthy();
   expect(screen.getByText('Serve at 7:00 PM')).toBeTruthy();
   expect(screen.getAllByText(/^Rest /).length).toBeGreaterThan(0);
-  expect(screen.getByText(/a fold every 45 min/)).toBeTruthy();
+  expect(screen.getByText(/Fold every 45 min, 4 times/)).toBeTruthy();
   // Each stretch of cooking says from when to when.
   expect(screen.getAllByText(/^\d+:\d\d.* to \d+:\d\d/).length).toBe(
     screen.getAllByText(/^Cook /).length,
@@ -80,10 +80,10 @@ it('asks for a schedule first when it runs into the night', async () => {
     text: '9:30 AM, can’t be ready by then',
   });
   expect(
-    screen.getByText('It can’t be ready by then. The earliest is Wed, 12/23, 2:00 PM.'),
+    screen.getByText('It can’t be ready by then. The earliest is tomorrow at 2:00 PM.'),
   ).toBeTruthy();
   expect(screen.queryByText(/^Start by/)).toBeNull();
-  await press('Use Wed, 12/23, 2:00 PM');
+  await press('Use tomorrow at 2:00 PM');
   expect(screen.getByText('Serve at 2:00 PM')).toBeTruthy();
   // One control for a screen reader: a half hour or a day at a time.
   await turn('Time', 'increment');
@@ -95,7 +95,7 @@ it('asks for a schedule first when it runs into the night', async () => {
   expect(screen.getByText(start)).toBeTruthy();
 
   await press('Set schedule');
-  expect(screen.getByText('Ready at Wed, 12/23, 7:00 PM')).toBeTruthy();
+  expect(screen.getByText('Ready tomorrow at 7:00 PM')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Go to step 1' })).toBeTruthy();
   expect(cook().readyAt).toBe(at(23, 19));
   // Reminded once, to start.
