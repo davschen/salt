@@ -13,7 +13,11 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- **Something to see in the new comments** (planner, 2026-12-24: no recipe in the real database has a comment on a step, so the owner can't see the locked bar, the banner or the notification that opens a step). Straight in the database, no app change:
+  - On Maria's kitchen's demo recipe "Crispy fried chicken cutlet" (paid, the owner isn't subscribed): on step 2 a question from one demo person and Maria's answer, on step 4 another question with her answer, and a tip from someone else. Your own words, about
+    that step. It goes into `src/data/sample.ts` and `scripts/seed-sql.ts` as well, so a new seed has them.
+  - On the owner's newest recipe: one question from a demo person on its second step, so that the bell has something to open and he sees "Answer". Only in the database: nothing about his recipes in the repo.
+  All of it from demo profiles, so `delete from public.profiles where demo` takes it away before launch. Then put on his board where to look.
 
 ## Then: what's left of the creator tools
 
