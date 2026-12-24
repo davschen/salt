@@ -14,6 +14,10 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Bug: the overview's ✕ closes all of cook mode.** The owner, 2026-12-24: "overview back button should be chevron back. Bug right now is that tapping its x dismisses cook mode." Opened from a step it has the back chevron
+  (`chevron.left`, "Back to step 5" for a screen reader), which shrinks it into its button, as "Back to step 5" and dragging down do. Only as cook mode's first page, with no step behind it, it keeps the ✕, which closes. Android's back the
+  same. A test for both.
+
 - **While a timer runs, the step you're on comes first, and what's next under it** (owner, 2026-12-24: "those next steps should be underneath the current step and description"). In `cook/steps.tsx`: "Step 5 of 9", its words and its
   ingredients, as on any step, then `Next` with its picture, and under that `Meanwhile` ("While you wait") when there's something to do. 24 above each. A step's words don't jump any more when the timer starts or ends. ("Next, on Sunday" comes
   from backend.)
