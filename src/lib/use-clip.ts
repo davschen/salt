@@ -45,8 +45,6 @@ export type ClipPlayback = {
   hurry: (on: boolean) => void;
   /** Move the playhead by a number of seconds. */
   seekBy: (delta: number) => void;
-  /** Times the range has played through and started over since it was set (cook mode). */
-  loops: number;
   /** Played to the end of the video and stopped (until it plays again). A paid recipe's video
    * for someone not subscribed is a preview only, so this is also how its paid mark shows. */
   ended: boolean;
@@ -59,6 +57,8 @@ export type ClipOptions = {
   muted?: boolean;
   /** Loop only this part, [start, end] in seconds (cook mode's current step). Jumps to start when it changes. */
   range?: [number, number];
+  /** With a range: pauses at its first frame after this many plays; playing it again gives as many more. */
+  plays?: number;
   /**
    * What the screen shows that depends on the time (which chapter, say): it's redrawn only when this
    * changes, not ten times a second. Drawing that often makes every animation on it stutter.
@@ -126,6 +126,7 @@ export function useClip(
     autoplay = false,
     muted = false,
     range,
+    plays = Infinity,
     redraw,
     start = 0,
     borrow,
@@ -176,11 +177,9 @@ export function useClip(
 
   // A new range starts at its beginning (state adjusted during render; the real player seeks below).
   const [rangeFrom, setRangeFrom] = useState(from);
-  const [loops, setLoops] = useState(0);
   if (ranged && from !== rangeFrom) {
     setRangeFrom(from);
     drawTime(from);
-    setLoops(0);
   }
   const [coming, setComing] = useState<ClipPlayback['coming']>(null);
   /** The jump under way: where, since when, and whether that part was loaded. */
@@ -196,10 +195,21 @@ export function useClip(
   const [fast, setFast] = useState(false);
   const [scrubbing, setScrubbing] = useState(false);
   const wasPlaying = useRef(false);
+  /** Plays of the range since it last began to play. */
+  const played = useRef(0);
+  const stop = () => {
+    if (real) player.pause();
+    else setPlaying(false);
+  };
+  const pause = () => {
+    setPaused(true);
+    stop();
+  };
   /** Back to the start of the range. A late tick from before the jump isn't another play. */
   const startOver = () => {
-    if (at.current >= to - 0.5) setLoops((n) => n + 1);
+    if (at.current >= to - 0.5) played.current += 1;
     setTime(from);
+    if (played.current >= plays) pause();
   };
   useEffect(() => {
     if (real) settings(player, { muted });
@@ -233,7 +243,7 @@ export function useClip(
     }
     seekTo(player, from);
     startOver();
-    player.play();
+    if (played.current < plays) player.play();
   });
   useEventListener(player, 'playingChange', (e) => {
     if (real) setPlaying(e.isPlaying);
@@ -282,21 +292,14 @@ export function useClip(
     if (real) player.seekBy(delta);
     setTime(clamp(at.current + delta));
   };
-  const stop = () => {
-    if (real) player.pause();
-    else setPlaying(false);
-  };
   const go = () => {
     if (real) player.play();
     else setPlaying(true);
     setEnded(false);
   };
-  const pause = () => {
-    setPaused(true);
-    stop();
-  };
   const play = () => {
     setPaused(false);
+    played.current = 0;
     go();
   };
   const freeze = (on: boolean) => {
@@ -352,7 +355,6 @@ export function useClip(
     scrub,
     scrubbing,
     hurry,
-    loops,
     ended,
   };
 }

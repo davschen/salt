@@ -75,7 +75,10 @@ type Slot = 'a' | 'b';
 
 export type StepsHandle = { go: (step: number) => void };
 
-/** The steps, one at a time, each looping its own part of the video. */
+/** A step plays this often, then waits at its first frame until you tap it (owner, 2026-12-24). */
+const PLAYS = 2;
+
+/** The steps, one at a time, each playing its own part of the video. */
 export function Steps({
   ref,
   recipe,
@@ -126,7 +129,7 @@ export function Steps({
   const [step, setStep] = useState(initial);
   const rangeOf = (i: number): [number, number] => [steps[i].start, steps[i].end];
 
-  // Two players over the same video. The front one loops the current step; the back one waits,
+  // Two players over the same video. The front one plays the current step; the back one waits,
   // paused, at the next step, so Next crossfades at once (Back waits a beat for its seek).
   const [slots, setSlots] = useState({
     a: initial,
@@ -134,20 +137,18 @@ export function Steps({
     front: 'a' as Slot,
   });
   const [muted, setMuted] = useState(false);
-  // You muted it yourself: new steps stay silent too.
-  const [silenced, setSilenced] = useState(false);
-  // You turned the sound back on: it stays on.
-  const [keepSound, setKeepSound] = useState(false);
   // The time under the video counts whole seconds; the chapter bar follows the clock by itself.
   const secondsInto = (i: number) => (t: number) => Math.floor(t - steps[i].start);
   // Only the front player is heard, so a step fading out doesn't talk over the next.
   const clipA = useClip(recipe.media, {
     autoplay: true,
+    plays: PLAYS,
     range: rangeOf(slots.a),
     redraw: secondsInto(slots.a),
     muted: muted || slots.front !== 'a',
   });
   const clipB = useClip(recipe.media, {
+    plays: PLAYS,
     range: rangeOf(slots.b),
     redraw: secondsInto(slots.b),
     muted: muted || slots.front !== 'b',
@@ -157,11 +158,6 @@ export function Steps({
   // 0 shows player a, 1 shows player b (it sits on top).
   const [fade] = useState(() => new Animated.Value(0));
   const still = useReducedMotion();
-
-  // After two plays of a step the sound goes off by itself (the mute button shows it); the next
-  // step brings it back. `heard`: plays this player had already counted when the step began.
-  const [heard, setHeard] = useState(0);
-  if (!keepSound && !muted && front.loops - heard >= 2) setMuted(true);
 
   // While a step waits its timer takes the video's place; the small video opens it up again.
   const [enlarged, setEnlarged] = useState(false);
@@ -176,8 +172,6 @@ export function Steps({
     setStep(to);
     onStep(to);
     setEnlarged(false);
-    if (!silenced) setMuted(false);
-    setHeard(slots[next] === to ? back.loops : 0);
     setSlots((s) => ({ ...s, [next]: to, front: next }));
     // Always from the very start of the step, wherever that player last stopped.
     back.seek(steps[to].start);
@@ -305,11 +299,7 @@ export function Steps({
       label={muted ? 'Unmute' : 'Mute'}
       dark
       haptic="select"
-      onPress={() => {
-        setKeepSound(muted);
-        setSilenced(!muted);
-        setMuted(!muted);
-      }}
+      onPress={() => setMuted(!muted)}
     />
   );
   // On the full screen only a timer that rings: this step's, or another's.
@@ -560,36 +550,14 @@ export function Steps({
                 }}
               />
             </View>
-            {/* Where you are in this step, bottom left. Not on a timed step: two times would be one
-            too many. */}
-            {rounds.length ? (
-              rang ? (
-                <View
-                  pointerEvents="none"
-                  className="absolute bottom-7 left-3 rounded-full bg-scrim/40 px-2.5 py-1">
-                  <Text variant="caption" className="font-label">
-                    Reference from video
-                  </Text>
-                </View>
-              ) : round < rounds.length && !timer && wait > 0 ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Skip timer"
-                  hitSlop={8}
-                  onPress={endRound}
-                  className="absolute bottom-6 left-3 h-9 justify-center rounded-full bg-scrim/40 px-3.5">
-                  <Text variant="label">Skip timer</Text>
-                </Pressable>
-              ) : null
-            ) : (
-              <View
-                pointerEvents="none"
-                className="absolute bottom-7 left-3 rounded-full bg-scrim/40 px-2 py-1">
-                <Text variant="caption" className="font-label tabular-nums">
-                  {`${timecode(front.time - steps[step].start)} / ${timecode(steps[step].end - steps[step].start)}`}
-                </Text>
-              </View>
-            )}
+            {/* Where you are in this step, bottom left. */}
+            <View
+              pointerEvents="none"
+              className="absolute bottom-7 left-3 rounded-full bg-scrim/40 px-2 py-1">
+              <Text variant="caption" className="font-label tabular-nums">
+                {`${timecode(front.time - steps[step].start)} / ${timecode(steps[step].end - steps[step].start)}`}
+              </Text>
+            </View>
             {/* The sound and the full screen, bottom right. */}
             <View className="absolute right-3 bottom-6 flex-row gap-2">
               {sound}
