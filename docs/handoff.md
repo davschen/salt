@@ -68,17 +68,12 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
-- Try (frontend): new recipe, the plus tile, a long video: is it quicker, and does the shimmering page turn into the next one without a jump?
-- Try (frontend): cook mode: a step plays twice and stops (tap: twice more), the time stays on timed steps, no Skip timer. Overview: pull it down, the video stays at the top and stretches, like in a new recipe.
 - Try (frontend): Home, open a video and flip through ten, fast. The phone measures it by itself.
 - Try (frontend): cook mode, the bubble at the right of "Step 1 of 9": ask something about that step. Then open the recipe's comments: "Step 1" plays its moment.
 - Try (frontend): cook mode on your dough, with a schedule: the overview is the timeline, each fold has its own section, a dot says where you are. Start a rest: the button, the ring and the bar say what it's for and when.
 - Try (frontend): cook mode, Overview: it grows out of its button. Drag it down, let go, or tap a step: it goes back in.
 - Try (frontend): cook mode, Set schedule on the duck: tap the day, the time, and Edit start time. The iPhone's own pickers now, popover and all. Not seen on an iPhone yet: do they open, and in the right place?
 - Try (frontend): Earnings (Cancelled, and the recipes that brought new subscribers), and Search before you type (creators to follow).
-- Try (frontend): finish a recipe in cook mode: yours next to the original, others' photos beside it. Take one, look at it, Post. Hold someone's photo to report it.
-- Try (frontend): what floats at the bottom: the Step bar's shadow, and dragging a toast away, down or sideways.
-- Try (frontend): Thumbnail, "Use suggested thumbnail" off: hold still on the strip for a second. It opens up, to go frame by frame.
 - Try (frontend): Earnings, Payouts and bank account: Stripe's page inside salt (needs payouts set up first).
 - Try (frontend): notifications. The bell on Home, Tell me after following someone, and Reply on a comment. A real one needs someone else: ask a friend to follow, post or reply.
 - Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll slowly and watch the title go into the header.
