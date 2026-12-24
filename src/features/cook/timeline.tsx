@@ -153,14 +153,18 @@ function Work({
   const head = (
     <View className="flex-row gap-2">
       <Mark of={mark} now={now} side={RAIL} gap={16} innerRef={cook?.hereRef} />
-      <View accessible={!folds} accessibilityRole={folds ? undefined : 'text'} className="flex-1">
+      <View
+        // One line to a screen reader, unless there's a button in it, which it couldn't reach.
+        accessible={!folds && !edit}
+        accessibilityRole={folds || edit ? undefined : 'text'}
+        className="flex-1">
         <Text variant="body-strong" tone={folds ? 'muted' : 'text'}>
           {words}
         </Text>
         {/* With a section for each time, those say when. */}
         {edit && !folds ? (
           <View className="min-h-9 flex-row items-center gap-2 pt-1">
-            <Text tone="muted">Start at</Text>
+            <Text tone="muted">{isNow(stretch.start, now) ? 'Start' : 'Start at'}</Text>
             {edit}
           </View>
         ) : times && !folds ? null : (
@@ -321,6 +325,10 @@ const Dots = ({ rest }: { rest: Rest }) => (
 );
 /** As many as fit show: enough for the largest text. */
 const DOTS = Array.from({ length: 12 }, (_, i) => i);
+
+/** It starts at once: "now", not a minute no picker has. */
+export const isNow = (start: number | undefined, now: number) =>
+  start !== undefined && start < now + 60_000;
 
 type Marked = { here?: boolean; timer?: CookTimer };
 /** The ring's size, which is as wide as the dot's glow. */

@@ -12,7 +12,7 @@ const DAYS = 62;
 const minutesOf = (at: number) => new Date(at).getHours() * 60 + new Date(at).getMinutes();
 /** On the quarter hour, the next one: late by ten minutes is said as 3:30, as its picker can. */
 const QUARTER = 15 * 60_000;
-const nextQuarter = (at: number) =>
+export const nextQuarter = (at: number) =>
   Math.ceil((Math.round(at / 60_000) * 60_000) / QUARTER) * QUARTER;
 /** The nearest there is. */
 export const inside = (at: number, first: number, last: number) =>

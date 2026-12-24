@@ -227,3 +227,12 @@ it('is the overview’s timeline too: what’s done, where you are, and what’s
   await press(/^Step 3\. /);
   expect(screen.getByText('Step 3 of 6')).toBeTruthy();
 });
+
+it('says a start that’s now as that, and a screen reader finds its button', async () => {
+  await open(at(22, 19, 52), 'r-pizza');
+  const now = screen.getByRole('button', { name: 'Start at, Now' });
+  for (let up = now.parent; up; up = up.parent) expect(up.props.accessible).not.toBe(true);
+  await press(START);
+  // The wheels start on the next quarter.
+  expect(screen.getByLabelText('Start at').props.value.getTime()).toBe(at(22, 20));
+});

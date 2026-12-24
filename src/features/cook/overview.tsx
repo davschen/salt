@@ -41,9 +41,9 @@ import type { DragWith } from './from-button';
 import { HeadFade } from './head-fade';
 import { PanelHost } from './panel';
 import { TimeButton } from './time-button';
-import { Timeline } from './timeline';
+import { isNow, Timeline } from './timeline';
 import { TimerPill } from './timer-pill';
-import { inside, type Ready } from './use-ready';
+import { inside, nextQuarter, type Ready } from './use-ready';
 
 /**
  * The whole recipe on one screen, and where you are in it: what cook mode opens on. Before you
@@ -298,8 +298,8 @@ export function Overview({
                         mode="time"
                         label="Start at"
                         edge="left"
-                        says={clock(part.at)}
-                        at={part.at}
+                        says={isNow(part.at, now) ? 'Now' : clock(part.at)}
+                        at={nextQuarter(part.at)}
                         first={Math.min(...part.choices)}
                         last={Math.max(...part.choices)}
                         onPick={(at) =>
