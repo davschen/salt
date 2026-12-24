@@ -1,0 +1,67 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Salt prototype: the talk about a step (C)</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=swap"><style>
+:root{--bg:#1A1613;--sc:#332C26;--sc-s:#3C352E;--ac:#E9DFD1;--tx:#F4ECE0;--mu:#CFC6BB;--on-ac:#2A211B}
+*{box-sizing:border-box}body{margin:0;background:#0c0a09;color:var(--tx);font:400 16px/22px Inter;letter-spacing:-.48px;font-variant-numeric:tabular-nums}
+#o{display:flex;gap:20px;width:max-content}.w{width:402px}.cap{height:52px;display:flex;align-items:center;padding-left:20px;font-weight:500;font-size:18px}
+.p{position:relative;width:402px;height:874px;background:var(--bg);overflow:hidden;padding:62px 20px 0}
+.top{position:relative;height:46px;display:flex;justify-content:space-between;align-items:center;margin-top:8px}.mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.r{width:46px;height:46px;border-radius:99px;background:#2b2723;border:1px solid #3f3a35;display:grid;place-items:center}
+.pill{height:46px;padding:0 16px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);display:flex;align-items:center;font-weight:500;font-size:14px;letter-spacing:-.28px}
+.l{font-weight:500;font-size:14px;line-height:20px;letter-spacing:-.28px}.mu{color:var(--mu)}
+.v{position:relative;height:362px;border-radius:20px;margin-top:16px;overflow:hidden;background:radial-gradient(120% 90% at 60% 60%,#d9b98a 0,#a87a48 38%,#5a3b24 70%,#2c1d14 100%)}
+.bar{position:absolute;left:12px;right:12px;bottom:10px;display:flex;gap:3px}.bar i{flex:1;height:4px;border-radius:9px;background:rgba(255,255,255,.4)}.bar .d{background:rgba(255,255,255,.65)}.bar .n{background:linear-gradient(90deg,#fff 45%,rgba(255,255,255,.4) 45%)}
+.g{position:absolute;top:12px;height:30px;border-radius:99px;background:rgba(31,26,23,.66);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;letter-spacing:-.26px}
+h2{margin:4px 0 0;font:400 22px/30px Inter;letter-spacing:-.66px}
+.foot{position:absolute;bottom:46px;left:20px;right:20px;display:flex;gap:8px}.b{height:56px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--ac);color:var(--on-ac);flex:1}.q{flex:none;width:56px;background:var(--sc);color:var(--tx);border:1px solid var(--sc-s)}
+.pair{height:46px;border-radius:99px;background:#2b2723;border:1px solid #3f3a35;display:flex;align-items:center;padding:0 5px}.pair span{width:40px;display:grid;place-items:center}.pair .off{opacity:.32}.ov{flex:none;width:auto;padding:0 22px;background:var(--sc);color:var(--tx);border:1px solid var(--sc-s)}.ing{display:flex;justify-content:space-between;min-height:44px;align-items:center}.ing b{font-weight:500;font-size:14px;letter-spacing:-.28px}.dv{height:1px;background:#26221E}.av{flex:none;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);display:grid;place-items:center;font:400 13px/1 'Instrument Serif'}.cr{display:flex;gap:12px;align-items:center;min-height:64px;padding:10px 0}.cr .tx{flex:1;min-width:0}.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb{color:#A39A90}.c13{font-size:13px;line-height:18px;letter-spacing:-.26px}.pl{height:36px;padding:0 14px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:14px;letter-spacing:-.28px}.blur{filter:blur(4px)}.sq{height:300px!important}.cc{margin-top:12px;padding:12px;border-radius:16px;background:#241F1B;border:1px solid #2E2924}.hd{display:flex;align-items:center;gap:8px;min-height:24px}.hd .nm{font-weight:500;font-size:14px;line-height:18px;letter-spacing:-.28px;flex:1}.ct{display:flex;align-items:center;gap:5px;font-weight:500;font-size:14px;line-height:18px;letter-spacing:-.28px;color:var(--mu)}.bd{padding:6px 0 0 32px;line-height:22px}.two{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.qq{color:var(--sb,#A39A90);font-size:14px;line-height:19px;letter-spacing:-.28px;padding:6px 0 0 32px}.ask{margin-top:12px;height:36px;padding:0 14px 0 11px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:14px;letter-spacing:-.28px}.sub{margin:10px 0 0 32px;height:36px;padding:0 14px;border-radius:99px;background:var(--ac);color:var(--on-ac);display:inline-flex;align-items:center;font-weight:500;font-size:14px;letter-spacing:-.28px}.crop{position:relative;width:402px;height:280px;background:var(--bg);padding:20px 20px 0;overflow:hidden}
+#o.grid{display:grid;grid-template-columns:repeat(3,402px);gap:0 20px}.cc{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px;border-radius:16px}.cc .m{flex:1;min-width:0}.cc .n{font-size:13px;line-height:17px;letter-spacing:-.13px;color:#A39A90}.cc .x{line-height:21px;font-size:16px;letter-spacing:-.48px;margin-top:2px}.cc .ct{font-size:13px;line-height:17px;gap:4px;color:#A39A90}.cc .do{align-self:center;height:32px;padding:0 12px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);display:flex;align-items:center;font-weight:500;font-size:14px;letter-spacing:-.28px}
+.foot{bottom:0!important;left:0!important;right:0!important;padding:12px 20px 46px;background:var(--bg)}.foot::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px;background:linear-gradient(rgba(26,22,19,0),var(--bg))}.sec{padding-top:18px}.sh .tt{font-weight:500;font-size:14px;line-height:20px;letter-spacing:-.28px;color:var(--tx)}.sh{display:flex;align-items:center;justify-content:space-between;min-height:20px}.sh .do{height:32px;margin:-6px 0;padding:0 13px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);display:flex;align-items:center;font-weight:500;font-size:14px;letter-spacing:-.28px}.sec .ing{min-height:36px}.sec .ing:first-of-type{margin-top:2px}.sec .cc{margin-top:8px}.wd{height:292px;overflow:hidden;padding-top:18px}</style></head><body><div id="o"></div><script>
+const ic=(d,s=22,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const L=ic('M15 18l-6-6 6-6'),R=ic('M9 18l6-6-6-6'),X=ic('M18 6 6 18M6 6l12 12'),BIG=ic('M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',16),SND=ic('M11 4.7 6.4 8.3H3v7.4h3.4L11 19.3zM16 9a5 5 0 0 1 0 6M19.4 18.4a9 9 0 0 0 0-12.8',16);
+const pair=`<div class="pair"><span>${L}</span><span>${R}</span></div>`;
+const BUB='<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>';
+const bub=(z,w=2)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${BUB}</svg>`;
+const chev=`<span class="mu" style="display:grid">${ic('M9 18l6-6-6-6',20)}</span>`;
+const phone=(cap,o)=>`<div class="w"><div class="cap">${cap}</div><div class="p"><div class="top"><div class="r">${X}</div><div class="mid l mu">Stretch and fold</div>${pair}</div><div class="v"><span class="g" style="left:12px;padding:0 10px">0:04 / 0:09</span>${o.video||''}<span class="g" style="right:12px;width:30px">${BIG}</span><span class="g" style="right:50px;width:30px">${SND}</span><div class="bar">${Array.from({length:9},(_,i)=>`<i class="${i<4?'d':i===4?'n':''}"></i>`).join('')}</div></div><div style="padding-top:18px"><div style="display:flex;justify-content:space-between;align-items:center;min-height:20px"><span class="l mu">Step 5 of 9${o.after||''}</span>${o.right||''}</div><h2>Stretch one side of the dough up and fold it over.</h2><div style="padding-top:16px"><div class="ing"><span>Olive oil</span><b>1 tbsp</b></div>${o.end||''}</div></div><div class="foot"><div class="b ov">Overview</div><div class="b">Finish step 5</div></div></div></div>`;
+const av=(t,z=32)=>`<span class="av" style="width:${z}px;height:${z}px">${t}</span>`;
+const row=(i,a,b,r=chev)=>`<div class="dv" style="margin-top:4px"></div><div class="cr">${i}<div class="tx"><div class="one">${a}</div>${b?`<div class="c13 sb one">${b}</div>`:''}</div>${r}</div>`;
+const cnt=n=>`<span class="ct">${bub(16,1.9)}${n}</span>`;
+const card=(who,name,body,right,cls='two')=>`<div class="cc">${av(who,28)}<div class="m"><div class="n">${name}</div><div class="x ${cls}">${body}</div></div>${right}</div>`;
+const act=t=>`<span class="do">${t}</span>`;
+const askP=`<div class="ask">${bub(16,1.9)}Ask about this step</div>`;
+const A='Keep it at 38°F. Any warmer and the dough rises too fast.',Q='Does the fridge temperature matter?';
+const answered=card('DK','Dana answered',A,cnt(2));
+const locked=card('DK','Dana answered',A,act('Subscribe'),'one blur');
+const crop=(cap,html,ing=1)=>`<div class="w"><div class="cap">${cap}</div><div class="crop"><span class="l mu">Step 5 of 9</span><h2>Cover the dough and let it rest in the fridge.</h2><div style="padding-top:12px">${ing?'<div class="ing"><span>Olive oil</span><b>1 tbsp</b></div>':''}${html}</div></div></div>`;
+const T='Cover the dough and let it rest in the fridge.';
+const sec=(h,body,right='')=>`<div class="sec"><div class="sh"><span class="l mu">${h}</span>${right}</div>${body}</div>`;
+const ings=(list)=>sec('Ingredients',list.map(([a,b])=>`<div class="ing"><span>${a}</span><b>${b}</b></div>`).join(''));
+const page=(cap,list,talk)=>`<div class="w"><div class="cap">${cap}</div><div class="p"><div class="top"><div class="r">${X}</div><div class="mid l mu">Rest overnight</div>${pair}</div><div class="v"><span class="g" style="left:12px;padding:0 10px">0:04 / 0:09</span><span class="g" style="right:12px;width:30px">${BIG}</span><span class="g" style="right:50px;width:30px">${SND}</span><div class="bar">${Array.from({length:9},(_,i)=>`<i class="${i<4?'d':i===4?'n':''}"></i>`).join('')}</div></div><div class="wd"><span class="l mu">Step 5 of 9</span><h2>${T}</h2>${list.length?ings(list):''}${talk}</div><div class="foot"><div class="b ov">Overview</div><div class="b">Finish step 5</div></div></div></div>`;
+const oil=[['Olive oil','1 tbsp']],four=[['Olive oil','1 tbsp'],['Bread flour','4 cups'],['Warm water','1½ cups'],['Sea salt','2 tsp']];
+const plain=(who,name,body,right='',cls='two')=>card(who,name,body,right,cls);
+const ter=t=>`<span class="tt">${t}</span>`,ASK=ter('Ask about this step');
+const set={heads:[
+ page('Nobody yet',oil,sec('Comments','',ASK)),
+ page('The creator answered',[],sec('2 comments',plain('DK','Dana answered',A),ASK)),
+ page('Not subscribed',[],sec('2 comments',plain('DK','Dana answered',A,act('Subscribe'),'one blur'))),
+ page('With ingredients it peeks, then scrolls',oil,sec('2 comments',plain('DK','Dana answered',A),ASK)),
+],final:[
+ phone('Nobody yet',{end:askP}).replace(/<h2>.*?<\/h2>/,`<h2>${T}</h2>`),
+ phone('The creator answered',{end:answered}).replace(/<h2>.*?<\/h2>/,`<h2>${T}</h2>`),
+ phone('Not subscribed',{end:locked}).replace(/<h2>.*?<\/h2>/,`<h2>${T}</h2>`),
+],states:[
+ crop('A question, no answer yet',card('MK','Mina asked',Q,cnt(1))),
+ crop('A tip from someone',card('TR','Theo','I put a plate on top instead of plastic wrap and it worked just as well for me.',cnt(4))),
+ crop('Your own recipe: a new question',card('MK','Mina asked',Q,act('Answer'))),
+],ideas:[
+ phone('Now',{right:`<span class="mu">${bub(16)}</span>`}),
+ phone('A. A few words',{after:' · <span style="text-decoration:underline;text-underline-offset:3px;color:var(--tx)">2 comments</span>'}),
+ phone('B. With its friends on the video',{video:`<span class="g" style="right:88px;padding:0 10px;gap:5px">${bub(14)}2</span>`}),
+ phone('C. A line of the talk itself',{end:row(av('MK'),'Does the fridge temperature matter?','Mina and 1 more')}),
+],pick:[
+ phone('Nobody yet',{end:row(`<span class="mu" style="width:32px;display:grid;place-items:center">${bub(20)}</span>`,'<span class="mu">Ask about this step</span>','')}),
+ phone('The creator answered',{end:row(av('DK'),'Keep it at 38°F, it matters a lot.','Dana answered · 2 comments')}),
+ phone('Not subscribed',{end:row(av('DK'),'<span class="blur">Keep it at 38 it matters a lot</span>','Dana answered. Subscribe to read it')}),
+]};
+if((new URLSearchParams(location.search).get('s')||'heads')==='states')o.className='grid';
+o.innerHTML=set[new URLSearchParams(location.search).get('s')||'heads'].join('');
+</script></body></html>

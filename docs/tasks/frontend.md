@@ -14,7 +14,18 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- **Comments in cook mode: the talk itself, and a subheading over every part** (owner, 2026-12-24: "the comments icon in cook mode is floating there on its lonesome, looks naked", then of the design "I like it except for the comment button, feels unbalanced. Don't
+  want that thing to go full width though. I think that our step description, ingredients and now comments need subheadings", and "the ask about this step can be a tertiary button"). Picture: `prototypes/cook-schedule/comments.html`. In `cook/steps.tsx`:
+  - **Three parts, each under a line in `label`, `text-muted`:** "Step 5 of 9" over the words (as now, it is their subheading), "Ingredients" over the ingredients, "Comments" (or "2 comments") over the talk. 18 between two parts, the content 4 to 8 under its
+    line. A part with nothing in it isn't there, but Comments always is. The bubble beside "Step 5 of 9" goes. "Next" and "While you wait" have the same line already and come after them.
+  - **On the comments' line, right:** "Ask about this step", tertiary, `label` size, its edge on the ingredients' amounts, 44 to tap. It opens the step's comments with the field ready. On your own recipe "Add a tip". Not there for someone who can't write (a paid
+    recipe, not subscribed).
+  - **Under it, when there are any, one card:** `surface` with its subtle border, radius 16, 12 inside; the avatar (28), "Dana answered" / "Mina asked" (it has a question mark) / just the name in `caption` `text-subtle`, and the words in `body`, two lines at most. The
+    creator's newest answer first, else the newest comment. A tap opens the step's comments there. Nothing else in the corner: the line has the count.
+  - **Locked** (the creator's answer, not subscribed): the made-up words blurred on one line, as in the sheet, and "Subscribe" (`secondary`, 32 high) at the right of the card.
+  - **Your own recipe:** the newest question you haven't answered, with "Answer" (`secondary`, 32 high) at the right: the sheet, replying to it.
+  - It scrolls with the words when it doesn't fit; the fade over the buttons shows there's more. A new comment comes in without moving what you're reading.
+  `Button` may need a height of 32 for the two in the card: add no new size, use `height`. Tests: nobody yet, a question, the creator's answer, locked, your own.
 
 ## Next: what's left of the creator tools
 
