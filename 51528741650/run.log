@@ -1,0 +1,17 @@
+buns 0 - | 
+buns 1 - | Whisk milk and flour to a paste.
+buns 2 Knead | Knead |  | Knead the dough for 8 minutes.
+buns 3 Rise | Dough | 60 | Cover and let rise 1-2 hours.
+buns 4 Rise | Buns | 30 | Shape into 12 balls, cover and let rise again for 30 minutes.
+buns 5 Bake | Buns | 25 | Brush with egg wash and bake 25-30 minutes at 180C.
+buns 6 - | Brush with butter.
+pizza 0 Mix | Dough |  | Mix flour, water and salt.
+pizza 1 Fold | Dough | 30,30,30,0 | Stretch and fold every 30 minutes, 4 times.
+pizza 2 Chill | Dough | 1440 | Leave in the fridge for 24 hours.
+pizza 3 Rest | Dough | 180 | Ball it 3 hours before baking it.
+pizza 4 Bake | Pizza | 7 | Top and bake for 7 minutes.
+chicken 0 Marinate | Chicken | 120 | Mix soy, garlic and sugar and leave the chicken in it for 2 hours.
+chicken 1 Rest | Coating | 15 | Coat in flour and set on a rack for 15 minutes.
+chicken 2 Fry | Chicken | 6,5 | Fry for 6 minutes, drain, and leave to stand for 5 minutes.
+chicken 3 Flip | Skewers | 3,3,3,0 | Grill the skewers, turning every 3 minutes, 4 times.
+chicken 4 Soak | Noodles | 10 | Soak the noodles in hot water for 10 minutes.
