@@ -263,6 +263,9 @@ function Overview({ edit }: { edit?: string }) {
     back: previewing,
     hidden: held,
     instead: edit ? closePosted : undefined,
+    returning: Boolean(edit ?? draftId),
+    // With changes to a posted recipe only the ✕ can ask what to do with them.
+    swipe: !previewing && !sheet && !saving.isPending && (edit ? !postChanged() : Boolean(draftId)),
   });
   if (!clip)
     return draft.preparing ? (

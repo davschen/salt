@@ -971,6 +971,22 @@ describe('Closing before publishing', () => {
     expect(useDrafts.getState().drafts).toEqual([]);
   });
 
+  it('keeps a draft you swipe back from as the ✕ does, once', async () => {
+    await renderRoutes(routes, '/create');
+    await made();
+    await act(async () => router.push('/create/overview'));
+    await press('Close');
+    await waitFor(() => expect(useDrafts.getState().drafts).toHaveLength(1));
+    await act(() => useDraft.getState().reset());
+    const [draft] = useDrafts.getState().drafts;
+    await act(async () => router.push(draftScreen(draft)));
+    await fireEvent.changeText(await screen.findByDisplayValue('Simmer.'), 'Boil.');
+    // What iPhone's swipe ends in.
+    await act(async () => router.back());
+    await waitFor(() => expect(useDrafts.getState().drafts[0].steps[2].text).toBe('Boil.'));
+    expect(useDrafts.getState().drafts).toHaveLength(1);
+  });
+
   it('opens a draft from before the overview, with its intro’s words as the description', async () => {
     const old = {
       ...{ id: 'old', owner: useMe.getState().id, savedAt: '2026-12-01T10:00:00Z' },

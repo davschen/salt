@@ -18,11 +18,7 @@ checking, usually for a minute.
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **A draft opened from Profile can be dragged back** (owner, 2026-12-23): iPhone's own swipe to the right takes you back to Profile, as on any page, and does what the ✕ does
-  (saved, "Draft saved"). It's off now on purpose (`gestureEnabled: false` on `create` and `overview`). My guess: also for a posted recipe opened to edit, when nothing has
-  changed; with changes the swipe stays off, so the ✕ can ask. A brand new recipe keeps only the ✕.
-  - The draft has to be saved however you leave: on the page going away, not on the tap. A swipe you let go of halfway changes nothing.
-  - It mustn't fight with the preview's drag to the right, moving a step, or the bar in a step's Adjust.
+Nothing else yet.
 
 ## Later: a creator's payouts, inside salt
 
