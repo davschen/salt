@@ -24,7 +24,32 @@ commit, then take the line out.
 The backend's half is in, with your names, and the row shows for everyone. `coverPicks` stays `undefined` until Salt has looked (a few seconds after the steps are done), so "choosing" now lasts till then, and is over when the split failed.
 Look at it with a real video if you can; the owner is asked to try it.
 
-## Next: the page after cooking
+## Next: what floats at the bottom is one stack
+
+The owner, 2026-12-24, about the "Step 3 of 7" bar: "This needs a drop shadow. And there needs to be a stack hierarchy: smaller toasts should present on the same layer but above these. Temporary toasts should always be dismissible
+with a drag, and should always animate in/out. They should share the same bg color, border color, shadow. And the gap between it and the elements in the stack should be consistent. This step banner in particular needs to animate into the
+cook mode page."
+
+Today there are three, each on its own: `ContinueBar`, `ToastHost` and the calendar's `LockedBar`, with their own places, shadows and ways in and out.
+
+1. **One stack at the root**, 20 in from the sides. From the tab bar up: the bar (Continue cooking, or the calendar's Subscribe bar, never both), then the toast. 12 between the tab bar, the bar and the toast, always; without a bar the
+   toast sits 12 over the tab bar, and on a page without tabs 12 over that page's own buttons or the safe area. When the bar comes or goes under a toast, the toast slides to its new place. One toast at a time: a new one takes the old
+   one's place, which leaves first.
+2. **One look**: `surface`, `border-surface-subtle`, one shadow. The bar keeps radius lg and a toast stays a pill. The shadow the owner misses may not draw at all on a phone (`LockedBar` reads `--shadow-float` by hand, the others use
+   the class; and in dark mode the token is empty): look on the simulator. My guess for the token: a tight one and a wide one, `0 2px 6px` at 10% and `0 12px 32px` at 20% of the same brown; in dark, black at 40% and 50%. A timer still
+   colours the bar in its last minute.
+3. **In and out, always**: up from 24 below while it fades in, on a soft spring, and back the same way: when its time is up, when it's dragged, when its button is tapped, when another takes its place, and when the Continue bar is no
+   longer needed (now it just vanishes). Reduce Motion: only the fade.
+4. **Drag a toast away**, down or to either side: it follows the finger; past 24 points or with a flick it goes on that way and out, else it springs back. Its time stops while it's held. The Subscribe bar too. The Continue bar isn't
+   temporary: it doesn't drag away.
+5. **The Continue bar opens into cook mode**: it grows from its place and its corners into the whole page while its words fade into the page's, and closing goes back into the bar, also when you drag the page down. As Music's small player
+   does. Try iOS's own zoom (`Link.AppleZoom` in Expo Router) first, it's the least code and you can drag it back; the bar is outside the stack, so check that it finds it. If not, `flight.ts` does this for recipes. From anywhere else
+   cook mode opens as it does now.
+
+My guesses, for the owner to change: 12 between everything, one toast at a time, the shadow's strength, 24 points to let go. Put the numbers in `docs/design-system.md` (Toast, ContinueBar, shadows). This needs the simulator: the shadow, the
+drag and the growing only show there.
+
+## Then: the page after cooking
 
 **From backend, ready** (sample data too): **`useMade(recipe.id)`** gives `data: Made[]`: yours first, then everyone else's, each newest first, with `fetchNextPage`. One still going up is in there from the phone (`sending`: no Delete yet).
 **`postCook(recipeId, uri?)`** (`@/lib/post-cook`) is Post and Skip: call it and close the page. It makes the photo smaller, sends it, and toasts with Try again; cook mode uses it already. **`useRemovePhoto()`** takes a `Made`'s `id`: yours, or
