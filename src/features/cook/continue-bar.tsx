@@ -56,7 +56,7 @@ export function ContinueBar() {
  * iOS's own zoom: cook mode grows out of the bar, and goes back into it, also dragged down. Off until
  * it has been seen on the simulator (`try/float`).
  */
-const ZOOMS = Platform.OS === 'ios' && false;
+const ZOOMS = Platform.OS === 'ios';
 
 /** What to say: the timer or the scheduled step if there is one, else the step you're on. */
 export function barLine({ cook, timer, reminder }: BarCook, recipe: Recipe, now: number) {

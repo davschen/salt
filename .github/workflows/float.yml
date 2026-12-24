@@ -1,0 +1,85 @@
+# What floats at the bottom, and cook mode growing out of the bar, in Expo Go on an iPhone simulator. Results on ci/float.
+name: float
+
+on:
+  push:
+    branches: ['try/float']
+
+concurrency: { group: float, cancel-in-progress: true }
+
+permissions:
+  contents: write
+
+jobs:
+  swipe:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Real videos in the sample recipes, and the version to try
+        run: |
+          mkdir -p out
+          python3 - <<'P'
+          import re
+          p='src/data/sample.ts'; s=open(p).read()
+          u='https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8'
+          s,n=re.subn(r"media: \{ (?=duration)", "media: { uri: '%s', "%u, s)
+          print('videos', n); open(p,'w').write(s)
+          P
+      - name: Boot an iPhone simulator with Expo Go
+        run: |
+          xcodebuild -version | tee out/env.txt
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[(r,x['name'],x['udid']) for r in d for x in d[r] if x['name'].endswith('Pro') and x['name'].startswith('iPhone')]; c.sort(); print(c[-1][2]); print(c[-1], file=sys.stderr)" 2>> out/env.txt)
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" | tail -1
+          curl -s https://api.expo.dev/v2/versions/latest > versions.json
+          URL=$(python3 -c "import json; v=json.load(open('versions.json'))['data']['sdkVersions']; print(v['58.0.0'].get('iosClientUrl',''))")
+          curl -sL "$URL" -o go.tar.gz && mkdir -p Go.app && tar -xzf go.tar.gz -C Go.app
+          xcrun simctl install "$UDID" "$PWD/Go.app"
+          xcrun simctl spawn "$UDID" defaults write host.exp.Exponent EXDevMenuIsOnboardingFinished -bool YES || true
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Start salt
+        run: |
+          mkdir -p "$HOME/.expo/codesigning/9f296385-78cf-439c-a86a-9789d71b8449"
+          start() { env "$@" EXPO_PUBLIC_DATA=sample CI=1 nohup npx expo start --no-dev --minify --port 8081 > out/metro.txt 2>&1 & for i in $(seq 60); do curl -s localhost:8081/status | grep -q running && break; sleep 2; done; }
+          ask() { curl -s -o manifest.json -w '%{http_code}' -H 'expo-platform: ios' -H 'accept: application/expo+json' -H 'expo-expect-signature: sig, keyid="expo-root", alg="rsa-v1_5-sha256"' localhost:8081; }
+          start A=1; code=$(ask); echo "manifest $code" | tee -a out/env.txt
+          if [ "$code" != 200 ]; then cp out/metro.txt out/metro-online.txt; pkill -f "expo start" || true; sleep 3; start EXPO_OFFLINE=1; echo "offline manifest $(ask)" | tee -a out/env.txt; fi
+          URL=$(python3 -c "import json; print(json.load(open('manifest.json'))['launchAsset']['url'])")
+          curl -s -o /dev/null -w 'bundle %{http_code} %{size_download} %{time_total}s\n' "$URL" | tee -a out/env.txt
+          xcrun simctl openurl "$UDID" exp://127.0.0.1:8081
+          sleep 25
+          xcrun simctl io "$UDID" screenshot out/0-start.png
+      - name: Float
+        run: |
+          go() { maestro --device "$UDID" test --test-output-dir "$PWD/run" --debug-output "$PWD/run/debug" ".maestro/$1.yaml" > "out/$1.txt" 2>&1 || echo "$1 failed" | tee -a out/failed.txt; }
+          go first
+          xcrun simctl openurl "$UDID" exp://127.0.0.1:8081/--/cook/r-focaccia
+          sleep 6
+          go start
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force out/float.mov & REC=$!
+          sleep 2
+          go float
+          kill -INT $REC; wait $REC || true
+          xcrun simctl ui "$UDID" appearance dark; sleep 3
+          xcrun simctl io "$UDID" screenshot out/8-dark.png || true
+          find run -name '*.png' | while read -r f; do cp "$f" "out/$(basename "$f")"; done
+          xcrun simctl spawn "$UDID" log show --last 6m --predicate 'eventMessage CONTAINS "[salt:" OR eventMessage CONTAINS "expo-router"' --style compact 2>/dev/null | tail -200 > out/js-log.txt || true
+      - name: Publish
+        if: always()
+        run: |
+          mkdir pub && cd pub && git init -q
+          git config user.name "feed"; git config user.email "ci@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git checkout -q -b "ci/float"
+          cp -R ../out/. . 2>/dev/null || true
+          printf '{"commit":"%s","status":"%s","at":"%s"}\n' "$GITHUB_SHA" "${{ job.status }}" "$(date -u +%FT%TZ)" > meta.json
+          git add -A && git commit -qm "Float for ${GITHUB_SHA::7}" && git push -q -f origin "ci/float"
