@@ -18,6 +18,9 @@ commit, then take the line out.
   tall it is (`full`) comes later, with `onLayout`, after 19 rows have been drawn. Until then the height is 0 times something; by then the ease-out is most of the way, so it jumps there. Closing knows its height from the start. So: start opening only
   once the list has been laid out (from its `onLayout`, each time it's put in anew, not from the effect), the chevron with it. If the rows themselves still cost the first frames, put them in unseen once the page stands still. The same for everything that uses
   `Unroll` (Anytime on the calendar, a stretch that's done). Check: film it on the simulator, or on the web take the height at every frame while the phone's processor is slowed down 6 times: it must go up in small steps.
+- **The time over your finger is too far from the step bar** (owner, 2026-12-24, dragging it in cook mode: "too much gap here"). In `src/ui/primitives/chapter-bar.tsx` it stands 50 up (`ROOM.above.lift`) to clear the buttons that were right above the bar;
+  those are at the top of the video now. 20 between the bar and the time, as you see it (55 now): near, and still over your thumb. The same in the step editor. Other steps' timers stand there now: they fade while you drag and come back when you let go. The
+  recipe player's (`below`) stays.
 - **A small dark gradient under cook mode's step bar** (owner, 2026-12-24: "let's add a small dark gradient here so you can see the bars better"). In `cook/steps.tsx`, on the video card behind the bar only: `scrim`, 72 high, from nothing to 70% over the
   top 80% of it, then even to the bottom edge, so the bar stands on the dark part (over a white plate the steps to come are then 2.7:1, now about 1:1). It takes no touches, comes and goes with the bar (timer, full screen) and keeps the card's round
   corners. The step editor's bar lies on its video the same way (`create/step-screen.tsx`): the same gradient there. The recipe player has its own already.
