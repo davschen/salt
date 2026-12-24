@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
-import { BackHandler, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Platform, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Reanimated, {
   interpolate,
@@ -11,10 +11,23 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { flightDrag, flyHome, frameAt, GROW, looseAt, lowerAt, makeFlight } from '@/lib/flight';
 import { phoneCorner } from '@/lib/phone-corners';
-import { Text, useReducedMotion } from '@/ui';
+import { haptic, Text, useReducedMotion } from '@/ui';
 
 /** Reduce Motion: it only fades. */
 const FADES = 180;
+const IOS = Platform.OS === 'ios';
+/**
+ * iOS: a pull from the top is the list's own bounce. Past `COMES` of it the page comes loose, a little smaller
+ * the further (`SMALL` at `FAR`), and let go past `GOES` it goes back into its button. Short of that it only bounces.
+ */
+const [COMES, GOES, FAR, SMALL] = [40, 80, 100, 0.92];
+
+/** What a list's pull does to the page: all on the UI thread, with its offset. */
+export type Pull = {
+  begin: (y: number) => void;
+  move: (y: number) => void;
+  end: (y: number) => void;
+};
 
 /** Where the page comes from: the button's right and top edge on the screen, its height and its words. */
 export type FromPlace = { right: number; top: number; height: number; label: string };
@@ -42,13 +55,12 @@ export type DragWith = {
   onTop: (top: boolean) => void;
   /** The page is in your hand: the list keeps still. */
   still: boolean;
-  /** At its top a pull is that drag: it doesn't bounce there too. */
-  bounces: boolean;
+  pull: Pull;
 };
 
 /**
- * A page that grows out of a button at the top right, and shrinks back into it: with `leaving`, or in your
- * hand, dragged down. As in every flight (`flight.ts`) nothing in it changes size: the page is as big as the
+ * A page that grows out of a button at the top right, and shrinks back into it: with `leaving`, pulled down
+ * from its top, or dragged to the right. As in every flight (`flight.ts`) nothing in it changes size: the page is as big as the
  * screen throughout, scaled behind two windows, with its top on the button's.
  */
 export function GrownPage({
@@ -103,6 +115,7 @@ export function GrownPage({
     else grow();
   }, [leaving]);
   const back = useEffectEvent(() => onLeave?.());
+  const leave = () => onLeave?.();
   const can = Boolean(onLeave) && !leaving;
   useEffect(() => {
     if (!can) return;
@@ -113,8 +126,39 @@ export function GrownPage({
     return () => heard.remove();
   }, [can]);
 
+  /** A pull that began at the top; and far enough to go when you let go. */
+  const pulling = useSharedValue(false);
+  const goes = useSharedValue(false);
+  const pulls = IOS && can;
+  const pull: Pull = {
+    begin: (y) => {
+      'worklet';
+      pulling.set(pulls && y <= 0.5);
+      goes.set(false);
+    },
+    move: (y) => {
+      'worklet';
+      if (!pulling.get()) return;
+      const far = -y;
+      if (!still) loose.scale.set(interpolate(far, [COMES, FAR], [1, SMALL], 'clamp'));
+      // One tap to feel: let go now and it goes.
+      if (far >= GOES !== goes.get()) {
+        goes.set(far >= GOES);
+        if (far >= GOES) scheduleOnRN(haptic, 'tap');
+      }
+    },
+    end: (y) => {
+      'worklet';
+      if (!pulling.get() || -y < GOES) return;
+      // The bounce runs back under it on its own.
+      pulling.set(false);
+      loose.scale.set(withTiming(1, { duration: GROW }));
+      scheduleOnRN(leave);
+    },
+  };
+  // Android's lists don't bounce: there a drag down from the top takes it off. To the right it does anywhere.
   const drag = flightDrag(flight, {
-    ...{ enabled: can && (top || held) && !still, ways: 'down', width },
+    ...{ enabled: can && (IOS || top || held) && !still, ways: IOS ? 'right' : 'down', width },
     onStart: () => {
       'worklet';
       scheduleOnRN(setHeld, true);
@@ -188,7 +232,7 @@ export function GrownPage({
           <Reanimated.View pointerEvents="box-none" style={[cut, frame]}>
             <Reanimated.View pointerEvents="box-none" style={[cut, lower]}>
               <Reanimated.View pointerEvents="box-none" style={[fill, inside]}>
-                {children({ scrolls, onTop: setTop, still: held, bounces: !(can && top) })}
+                {children({ scrolls, onTop: setTop, still: held, pull })}
               </Reanimated.View>
               <Reanimated.View
                 pointerEvents="none"

@@ -213,12 +213,15 @@ export function CommentsSheet({
         </Text>
       ) : null}
       {answering ? (
-        <View className="flex-row items-center justify-between pt-2 pr-3 pl-5">
-          <Text variant="label" tone="muted" numberOfLines={1} className="flex-1">
-            {`Replying to ${answering.name}`}
-          </Text>
-          <IconButton icon={X} label="Don’t reply" onPress={() => setAnswering(null)} />
-        </View>
+        <>
+          <View className="flex-row items-center justify-between pt-2 pr-3 pb-2 pl-5">
+            <Text variant="label" tone="muted" numberOfLines={1} className="flex-1">
+              {`Replying to ${answering.name}`}
+            </Text>
+            <IconButton icon={X} label="Don’t reply" onPress={() => setAnswering(null)} />
+          </View>
+          <Divider rows />
+        </>
       ) : null}
       {mayWrite ? (
         <View className="flex-row items-center gap-2 px-5 pt-3">

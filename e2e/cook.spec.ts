@@ -29,7 +29,7 @@ test('cook: a step and the finish view', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Overview' }).click();
   await page.waitForTimeout(400);
   await check(page, info, 'cook-overview-started', errors, { background: false });
-  await page.getByRole('button', { name: 'Back to step 5' }).click();
+  await page.getByRole('button', { name: 'Back to step 5' }).last().click();
   await page.getByRole('button', { name: 'Done' }).click();
 
   await expect(page.getByText(/How did yours\sturn out|Be the first to\sshow/)).toBeVisible();

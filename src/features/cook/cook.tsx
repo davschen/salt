@@ -1,8 +1,9 @@
-import { X } from 'lucide-react-native';
+import { ChevronLeft, X } from 'lucide-react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { View } from 'react-native';
+import Reanimated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Recipe } from '@/data';
@@ -60,9 +61,14 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   // The saved step, unless the recipe has lost it since.
   const at = steps.findIndex((s) => s.index === cooking?.step);
   /** What the page showed when it left: it doesn't change on its way. */
-  const [left, setLeft] = useState({ cooking, at });
+  const [left, setLeft] = useState({ cooking, at, behind });
+  // The arrow comes and goes with the page, over the steps' own ✕.
+  const { grown } = page.flight;
+  const arrow = useAnimatedStyle(() => ({
+    opacity: interpolate(grown.get(), [0.5, 1], [0, 1], 'clamp'),
+  }));
   const toSteps = () => {
-    setLeft({ cooking, at });
+    setLeft({ cooking, at, behind });
     setBehind(true);
     setLeaving(true);
     setView('steps');
@@ -210,20 +216,33 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                 />
               )}
             </GrownPage>
-            {/* In the steps it's at the same place, so it stays while the page comes and goes. */}
-            <View
+            {/* Back to the step behind it. As cook mode's first page it closes that, like the steps' own ✕. */}
+            <Reanimated.View
               pointerEvents={leaving ? 'none' : 'auto'}
               aria-hidden={leaving}
               className="absolute left-5"
-              style={{ top: insets.top + ABOVE }}>
-              <NativeIconButton
-                symbol="xmark"
-                icon={X}
-                label="Close"
-                dark
-                onPress={() => router.back()}
-              />
-            </View>
+              style={[
+                { top: insets.top + ABOVE },
+                (leaving ? left.behind : behind) ? arrow : null,
+              ]}>
+              {(leaving ? left.behind : behind) ? (
+                <NativeIconButton
+                  symbol="chevron.left"
+                  icon={ChevronLeft}
+                  label={`Back to ${nameOf(steps[Math.max(0, at)].index)}`}
+                  dark
+                  onPress={toSteps}
+                />
+              ) : (
+                <NativeIconButton
+                  symbol="xmark"
+                  icon={X}
+                  label="Close"
+                  dark
+                  onPress={() => router.back()}
+                />
+              )}
+            </Reanimated.View>
           </>
         ) : view === 'schedule' ? (
           <View className="absolute inset-0">

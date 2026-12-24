@@ -400,19 +400,28 @@ describe('Overview', () => {
     await fireEvent.press(button(/^Step 4/));
     expect(await screen.findByText('Step 4 of 5')).toBeOnTheScreen();
     await fireEvent.press(button('Overview'));
-    await fireEvent.press(button('Back to step 4'));
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Back to step 4' })[1]);
     expect(await screen.findByText('Step 4 of 5')).toBeOnTheScreen();
   });
 
   it('goes back into its button, and the step under it stands still meanwhile', async () => {
-    await renderCook('r-gnocchi');
+    await renderRoutes({ index: () => null, 'cook/[id]': CookScreen });
+    await testRouter.push('/cook/r-gnocchi');
+    // Its first page closes cook mode: there's no step behind it.
+    expect(await screen.findByRole('button', { name: 'Close' })).toBeOnTheScreen();
+    await startSteps();
     await fireEvent.press(button('Overview'));
-    // Nothing of the step is there to use, and the page is there once.
+    // Nothing of the step is there to use.
     expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
-    expect(screen.getAllByRole('button', { name: 'Close' })).toHaveLength(1);
-    await fireEvent.press(button('Back to step 1'));
-    expect(button('Pause')).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Back to step 1' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+    // Both the arrow at the top and the button at the bottom go back, and cook mode stays.
+    for (const which of [0, 1]) {
+      await fireEvent.press(screen.getAllByRole('button', { name: 'Back to step 1' })[which]);
+      expect(button('Pause')).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'Back to step 1' })).toBeNull();
+      expect(screen).toHavePathname('/cook/r-gnocchi');
+      await fireEvent.press(button('Overview'));
+    }
   });
 
   it('is on the same step three days later, with its servings and repeats', async () => {

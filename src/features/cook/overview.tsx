@@ -82,9 +82,17 @@ export function Overview({
   /** The video's height at the top, before you've started. */
   const [hero, setHero] = useState(400);
   const scroll = useSharedValue(0);
+  const { begin, move, end } = drag.pull;
   const onScroll = useAnimatedScrollHandler({
+    onBeginDrag: (e) => {
+      begin(e.contentOffset.y);
+    },
     onScroll: (e) => {
       scroll.set(e.contentOffset.y);
+      move(e.contentOffset.y);
+    },
+    onEndDrag: (e) => {
+      end(e.contentOffset.y);
     },
   });
   useAnimatedReaction(
@@ -142,7 +150,6 @@ export function Overview({
           ref={list}
           onContentSizeChange={place}
           scrollEnabled={!drag.still}
-          bounces={drag.bounces}
           onScroll={onScroll}
           scrollEventThrottle={16}
           contentContainerStyle={{ paddingBottom: 24 }}
