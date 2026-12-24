@@ -20,7 +20,31 @@ Nothing right now.
 
 The rest of "what floats at the bottom is one stack" is done. Left: iOS's zoom from the bar (`ZOOMS` in `cook/continue-bar.tsx`), being tried on the simulator (`try/float`, results on `ci/float`).
 
-## Next: what's left of the creator tools
+## Next: the overview is the timeline
+
+Agreed with the owner, 2026-12-24, after backend's half ("Cook mode knows the schedule" in their file). The look: `prototypes/cook-schedule` (`index.html`: a simple recipe, with a schedule, while cooking; `repeats.html`; `timer.html`, whose
+header is not what was chosen).
+
+1. **One page, no tabs.** The overview's list of steps is the timeline. A recipe without rests: the plain list, as now. With a schedule: days as headers, stretches with their start and their steps under them, rests, and the night's band, the
+   same parts as the schedule page (share them). "Ready tomorrow at 7:00 PM" opens the schedule. While you cook: no video at the top, done stretches fold up ("Done at 7:44 PM", fainter), the rest that runs has its ring and time, a dot on the
+   rail says where you are, and the page opens there. Servings and ingredients stay at the top. A step's row still opens it.
+2. **Repeats on the rail:** a stretch done four times is a bar in four pieces, filled as they're done.
+3. **The overview grows out of its button and goes back into it** (owner: "page -> shrink to button then button -> expand to page"). Going to a step from it: the page shrinks into the Overview button at the top right, the step already there
+   behind it. Overview: the button grows into the page, from its own place and corners. "Back to step 5" and dragging the page down shrink it again; a drag can be turned back halfway. `flight.ts` does this for recipes. Reduce Motion: a fade.
+4. **The top of a step:** the name of the stretch you're in, "Mix and knead", in the middle, in place of "Cook mode"; nothing for a recipe with only one. No on time or late: when you're late, the times move.
+5. **The timer in the schedule's words:** the button says "Rest until 8:15 PM"; in the ring, under the time that's left, "Stretch and fold at 8:15 PM"; under it that next step, with its picture. The Continue bar and the notification say
+   the same. Finish early stays; before a night or a long rest it asks once ("It needs until tomorrow, 3:45 PM").
+
+## Then: comments on a step
+
+After backend's half ("Comments on a step" in their file).
+
+- In cook mode a small count at the right of "Step 5 of 9", only when there are any, or when you may write (then the icon alone). It opens the comments sheet with this step's only, and writes there.
+- In the recipe's own comments they're all together; one on a step says "Step 3", and tapping that plays its moment.
+- The creator's answer comes first under a question. Locked, on a paid recipe: their picture and "Maria answered", the words as a blurred line, and Subscribe. The row to write on a step says Subscribe too, for who can't.
+- No choice to show or hide the time yet: the step is enough.
+
+## Then: what's left of the creator tools
 
 From the owner's list of what would keep a creator from coming (their doc "Creator gaps", 2026-12-20). Everything it called "now" is built. In this order, each with a quick mock first if there's something new to look at, and each after
 backend's half:

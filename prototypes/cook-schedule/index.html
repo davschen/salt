@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Salt prototype: cook mode knows the schedule (ideas, not agreed)</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap"><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Salt prototype: cook mode knows the schedule </title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap"><style>
 :root{--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sf:#241F1B;--sf-s:#2E2924;--sc:#332C26;--sc-s:#3C352E;--ac:#E9DFD1;--ac-s:#DDD2C4;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B}
 *{box-sizing:border-box}body{margin:0;background:#0c0a09;color:var(--tx);font:400 16px/22px Inter;letter-spacing:-.48px;font-variant-numeric:tabular-nums}
 #tops,#pages{display:flex;gap:20px;width:max-content}#pages{margin-top:20px}
@@ -26,7 +26,7 @@ b{font-weight:500;display:block}.s{display:flex;gap:12px;align-items:center;padd
 const x='<div class="r"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="M18 6 6 18M6 6l12 12"/></svg></div>';
 const step=(mid,pill)=>`<div class="p"><div class="top">${x}<div class="mid">${mid}</div>${pill||'<div class="pill">Overview</div>'}</div><div class="v"><span class="t">0:04 / 0:09</span><div class="bar">${Array.from({length:9},(_,i)=>`<i class="${i<4?'d':''}"></i>`).join('')}</div></div><div style="padding-top:18px"><span class="l mu">Step 5 of 9</span><h2>Cover the dough and let it rest.</h2></div></div>`;
 const ring='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#F4ECE0" stroke-width="2.5"><circle cx="10" cy="10" r="8" opacity=".25"/><circle cx="10" cy="10" r="8" stroke-linecap="round" stroke-dasharray="38 51" transform="rotate(-90 10 10)"/></svg>';
-tops.innerHTML=step('<span class="l">Mix and knead</span>')+step('<div class="mini"><i class="d" style="width:34px"></i><u class="d"></u><em></em><u></u><i style="width:20px"></i><u></u><u></u><u></u><u></u><i style="width:14px"></i></div>')+step('',`<div class="pill">${ring}8:15 PM</div>`);
+tops.innerHTML=step('<span class="l">Mix and knead</span>');
 const s=(n,t)=>`<div class="s"><div class="th"></div><div><span class="c">Step ${n}</span><div>${t}</div></div></div>`;
 const part=(cls,name,when,steps='',dim='')=>`<div class="rail ${cls}"></div><div class="${dim}"><b>${name}</b>${when?`<span class="mu">${when}</span>`:''}${steps?`<div style="padding-top:8px">${steps}</div>`:''}</div>`;
 const minus='<div class="r" style="width:36px;height:36px;font-size:18px">–</div><span style="font-weight:500">4</span><div class="r" style="width:36px;height:36px;font-size:18px">+</div>';

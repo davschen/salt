@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Salt prototype: cook mode knows the schedule (ideas, not agreed)</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap"><style>
+:root{--bg:#1A1613;--bg-s:#26221E;--bg-x:#4A4641;--sf:#241F1B;--sf-s:#2E2924;--sc:#332C26;--sc-s:#3C352E;--ac:#E9DFD1;--ac-s:#DDD2C4;--tx:#F4ECE0;--mu:#CFC6BB;--sb:#A39A90;--on-ac:#2A211B}
+*{box-sizing:border-box}body{margin:0;background:#0c0a09;color:var(--tx);font:400 16px/22px Inter;letter-spacing:-.48px;font-variant-numeric:tabular-nums}
+#tops,#pages{display:flex;gap:20px;width:max-content}#pages{margin-top:20px}
+.p{position:relative;width:402px;height:940px;background:var(--bg);overflow:hidden;flex:none;padding:62px 20px 0}#tops .p{height:590px}
+.top{position:relative;height:46px;display:flex;justify-content:space-between;align-items:center;margin-top:8px;z-index:2}
+.r{width:46px;height:46px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);display:grid;place-items:center}
+.pill{height:46px;padding:0 16px;border-radius:99px;background:var(--sc);border:1px solid var(--sc-s);display:flex;align-items:center;gap:8px;font-weight:500;font-size:14px;letter-spacing:-.28px}
+.mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.l{font-weight:500;font-size:14px;line-height:20px;letter-spacing:-.28px}.c{font-size:13px;line-height:18px;letter-spacing:-.26px;color:var(--sb)}.mu{color:var(--mu)}
+.v{position:relative;height:362px;border-radius:20px;margin-top:16px;overflow:hidden;background:radial-gradient(120% 90% at 60% 60%,#d9b98a 0,#a87a48 38%,#5a3b24 70%,#2c1d14 100%)}
+.hero{position:absolute;left:0;right:0;top:0;height:330px;background:radial-gradient(120% 90% at 60% 60%,#d9b98a 0,#a87a48 38%,#5a3b24 70%,#2c1d14 100%)}
+.v .t{position:absolute;left:12px;bottom:26px;padding:4px 8px;border-radius:99px;background:rgba(0,0,0,.42);font-weight:500;font-size:13px;line-height:18px}
+.bar{position:absolute;left:12px;right:12px;bottom:10px;display:flex;gap:3px}.bar i{flex:1;height:4px;border-radius:9px;background:rgba(255,255,255,.4)}.bar .d{background:#fff}
+h2{margin:4px 0 0;font:500 22px/30px Inter;letter-spacing:-.66px}h1{font:400 44px/42px 'Instrument Serif';letter-spacing:-1.3px;text-transform:uppercase;margin:0}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;margin:0 -20px;padding:0 20px;border-top:1px solid var(--bg-x)}.row>:first-child{flex:1}
+.g{display:grid;grid-template-columns:14px 1fr;column-gap:16px;border-top:1px solid var(--bg-x);margin:0 -20px;padding:20px 20px 0}
+.rail{position:relative}.rail::before{content:"";position:absolute;left:4px;width:6px;top:3px;bottom:3px;border-radius:9px;background:var(--bg-x)}.rail.n::before{display:none}.rail.n{display:flex;flex-direction:column;gap:5px;padding:3px 0;align-items:center}.rail.n i{flex:1;width:6px;border-radius:9px;background:var(--bg-x)}.rail.n .d{background:var(--ac)}.rail.n .now{outline:0;background:linear-gradient(var(--ac) 40%,var(--bg-x) 40%)}
+.rail.done::before{background:var(--ac)}.rail.rest::before{left:6px;width:2px;border-radius:0;background:repeating-linear-gradient(var(--bg-x) 0 2px,transparent 2px 7px)}
+.rail.now::before{background:repeating-linear-gradient(var(--ac) 0 2px,transparent 2px 7px)}.rail.now::after{content:"";position:absolute;left:1px;top:calc(50% - 6px);width:12px;height:12px;border-radius:99px;background:var(--ac);box-shadow:0 0 0 5px rgba(233,223,209,.18)}
+.day{grid-column:1/-1;padding-bottom:12px}.band{grid-column:1/-1;border:solid var(--bg-s);border-width:1px 0;color:var(--mu);padding:10px 0 12px 30px;margin:18px 0}
+b{font-weight:500;display:block}.s{display:flex;gap:12px;align-items:center;padding:7px 0}.s:last-child{padding-bottom:2px}.th{width:44px;height:55px;border-radius:8px;flex:none;background:linear-gradient(150deg,#cfa877,#6b4629)}.dim{opacity:.55}
+.rest{color:var(--mu);padding:13px 0}
+.foot{position:absolute;bottom:0;left:0;right:0;padding:12px 20px 46px;background:var(--bg);border-top:1px solid var(--bg-s)}.b{height:56px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--ac);color:var(--on-ac)}
+.mini{display:flex;align-items:center;gap:4px}.mini i{height:6px;border-radius:9px;background:var(--bg-x)}.mini .d{background:var(--ac)}.mini u{width:2px;height:2px;background:var(--bg-x)}.mini u.d{background:var(--ac)}.mini em{width:10px;height:10px;border-radius:99px;background:var(--ac);box-shadow:0 0 0 4px rgba(233,223,209,.18);margin:0 3px}
+</style></head><body><div id="tops"></div><div id="pages"></div><script>
+const x='<div class="r"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="M18 6 6 18M6 6l12 12"/></svg></div>';
+const step=(mid,pill)=>`<div class="p"><div class="top">${x}<div class="mid">${mid}</div>${pill||'<div class="pill">Overview</div>'}</div><div class="v"><span class="t">0:04 / 0:09</span><div class="bar">${Array.from({length:9},(_,i)=>`<i class="${i<4?'d':''}"></i>`).join('')}</div></div><div style="padding-top:18px"><span class="l mu">Step 5 of 9</span><h2>Cover the dough and let it rest.</h2></div></div>`;
+const ring='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#F4ECE0" stroke-width="2.5"><circle cx="10" cy="10" r="8" opacity=".25"/><circle cx="10" cy="10" r="8" stroke-linecap="round" stroke-dasharray="38 51" transform="rotate(-90 10 10)"/></svg>';
+tops.innerHTML=step('<span class="l">Mix and knead</span>')+step('<div class="mini"><i class="d" style="width:34px"></i><u class="d"></u><em></em><u></u><i style="width:20px"></i><u></u><u></u><u></u><u></u><i style="width:14px"></i></div>')+step('',`<div class="pill">${ring}8:15 PM</div>`);
+const s=(n,t)=>`<div class="s"><div class="th"></div><div><span class="c">Step ${n}</span><div>${t}</div></div></div>`;
+const part=(cls,name,when,steps='',dim='')=>`<div class="rail ${cls}"></div><div class="${dim}"><b>${name}</b>${when?`<span class="mu">${when}</span>`:''}${steps?`<div style="padding-top:8px">${steps}</div>`:''}</div>`;
+const minus='<div class="r" style="width:36px;height:36px;font-size:18px">–</div><span style="font-weight:500">4</span><div class="r" style="width:36px;height:36px;font-size:18px">+</div>';
+const chev='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CFC6BB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',down=chev.replace('M9 18l6-6-6-6','M6 9l6 6 6-6');
+
+const times=(cls,n,done,name,when,steps='')=>`<div class="rail n ${cls}">${Array.from({length:n},(_,i)=>`<i class="${i<done?'d':i===done&&done?'now':''}"></i>`).join('')}</div><div><b>${name}</b><span class="mu">${when}</span>${steps?`<div style="padding-top:8px">${steps}</div>`:''}</div>`;
+const restRow=(t)=>`<div class="rail rest"></div><div class="rest">${t}</div>`;
+const end=(t)=>`<div style="position:relative;height:22px;margin-top:10px"><i style="position:absolute;left:3px;top:7px;width:8px;height:8px;border-radius:9px;background:var(--ac)"></i></div><b style="margin-top:10px">Ready at ${t}</b>`;
+const wrap=(list)=>`<div class="p" style="height:640px;padding-top:0"><div class="g" style="border:0;padding-top:28px">${list}</div></div>`;
+pages.innerHTML=wrap(`<div class="day l mu">Today</div>${part('','Mix and knead','Start at 7:30 PM',s(1,'Mix the flour, salt and yeast.'))}${restRow('Rest 30 min')}${times('',2,0,'Stretch and fold twice','Start at 8:15 PM',s(6,'Fold it four times, once from every side.')+s(7,'Then fold it once more.'))}<div class="band">Rest about 19 h</div><div class="day l mu">Tomorrow</div>${part('','Shape','Start at 3:45 PM')}`)
++wrap(`${part('','Mix','Start at 12:00 PM')}${restRow('Rest 45 min')}${times('tall',4,0,'Fold 4 times','Start at 1:00 PM, then every 45 min',s(2,'Fold the dough over itself from every side.'))}${restRow('Rest 1 h')}${part('','Pan','Start at 4:30 PM')}${restRow('Rest 1 h 10 min')}${part('','Bake for 25 min','Start at 5:45 PM')}${end('7:00 PM')}`)
++wrap(`${part('done','Mix','Done at 12:10 PM','','dim')}${restRow('Rested 45 min').replace('class="rest"','class="rest dim"')}${times('tall',4,2,'Fold 3 of 4',`<span style="display:flex;gap:8px;align-items:center;color:var(--tx)">${ring}Next at 2:45 PM</span>`,s(2,'Fold the dough over itself from every side.'))}${restRow('Rest 1 h')}${part('','Pan','Start at 4:30 PM')}${restRow('Rest 1 h 10 min')}${part('','Bake for 25 min','Start at 5:45 PM')}${end('7:00 PM')}`);
+tops.remove();
+</script></body></html>
