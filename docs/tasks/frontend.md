@@ -14,7 +14,9 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- **A small dark gradient under cook mode's step bar** (owner, 2026-12-24: "let's add a small dark gradient here so you can see the bars better"). In `cook/steps.tsx`, on the video card behind the bar only: `scrim`, 72 high, from nothing to 70% over the
+  top 80% of it, then even to the bottom edge, so the bar stands on the dark part (over a white plate the steps to come are then 2.7:1, now about 1:1). It takes no touches, comes and goes with the bar (timer, full screen) and keeps the card's round
+  corners. The step editor's bar lies on its video the same way (`create/step-screen.tsx`): the same gradient there. The recipe player has its own already.
 
 ## Next: what's left of the creator tools
 
