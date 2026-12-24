@@ -30,6 +30,8 @@ commit, then take the line out.
   - **Bottom:** measured on their phone, the last button ends 81 points above the sheet's edge, while the title's letters start 37 under its top. The phone already keeps about 31 free below what we draw (the timer sheet shows the
     same), and we add `insets.bottom + 16` to that. So on an iPhone with a home indicator add only 6, which makes it 37 on both ends; on one without, 20. Android and the keyboard's own number stay as they are.
   - **Title to its line of text:** 4, as Monthly price and Set up payouts have it, not 12. So too in the sheets for guesses, following someone and "Thanks. We'll take a look." The room above the buttons stays 16.
+  - **All of them** (the owner sent "4 amounts are guesses" too, with the same 81 points: "Can you fix for all our modals"). So also the tall ones (comments, who cooked it, a report): scrolled to the end, `insets.bottom + 24`
+    comes on top of the phone's own room there as well. Go through every `<Sheet` once, in light and dark.
   - Put both in `docs/design-system.md`, so the next sheet is right by itself.
 - **A timer says what goes on while it runs, not "X, then wait"** (`describeTiming` in `src/lib/timing.ts`, the timer sheet, cook mode). The owner, on "Rise, then wait 30 min": "Rise then wait makes no sense." The rising
   is the wait. "Then" only joined two things when there was something to do again, so:
