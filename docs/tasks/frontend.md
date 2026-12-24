@@ -23,6 +23,9 @@ commit, then take the line out.
   - Then `when-pickers.ios.tsx`'s wheels and the floating box go. The chevrons stay down: the system doesn't say when it's open.
   - If the tap or the popover's place isn't right like that: `Popover` from `@expo/ui/swift-ui` around the title, with the same picker (`display="spinner"`, `"inline"` for the day) inside.
   - Look at it on the simulator before it goes out, next to Apple's own (Calendar, New event), and put the pictures of both in `ci/float`.
+- **Every page scrolls, also when it all fits** (owner, 2026-12-24, about the schedule: "that page should scroll always. I don't like static feeling pages that don't scroll"). `alwaysBounceVertical` on the schedule, and on every other page
+  with a `ScrollView` or a list; look through them all for ones that switch it off. Not what is a stage rather than a page: the feed, the full-screen video, a step's video and buttons (its words do). Put it in `docs/design-system.md`
+  as a rule.
 
 ## Now: the Continue bar opens into cook mode
 
