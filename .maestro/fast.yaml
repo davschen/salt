@@ -6,5 +6,5 @@ appId: host.exp.Exponent
     times: 25
     commands:
       - tapOn: { point: "50%,85%", waitToSettleTimeoutMs: 0, retryTapIfNoChange: false }
-      - tapOn: { point: "10%,10.5%", waitToSettleTimeoutMs: 0, retryTapIfNoChange: false }
+      - tapOn: { point: "11%,11%", waitToSettleTimeoutMs: 0, retryTapIfNoChange: false }
 - takeScreenshot: t1
