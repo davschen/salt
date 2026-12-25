@@ -126,7 +126,7 @@ async function run({ way, name }: (typeof jobs)[number]) {
     const got = mine.map((i) => (i.qty === null ? null : grams(i.qty, i.unit, cup, each)));
     const sum = got.some((g) => g === null) ? null : got.reduce((a, b) => a! + b!, 0)!;
     guesses.push({
-      ...{ name, what: pattern, salt: pattern === 'salt', real: `${qty} ${unit}` },
+      ...{ name, what: pattern, salt: pattern.endsWith('salt'), real: `${qty} ${unit}` },
       times: sum && sum / grams(qty, unit, cup, each)!,
       said: mine.map((i) => `${i.qty} ${i.unit} ${i.name}`).join(' + '),
     });

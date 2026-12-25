@@ -58,7 +58,7 @@ export const TODAY = `everything to eat that goes in during that step (no string
 export const INGREDIENTS = `everything to eat that goes in during that step (no string, foil or tools), each on the step where it first goes in, by its plain name ("soy sauce", "minced garlic"), the cook's own name for it if they say one. Take your best guess when it isn't certain. "qty" and "unit" are the amount the cook says or, if they don't, the amount written on screen, with "guess": false. If there is neither, estimate it with "guess": true, as below. A round, everyday amount in tsp, tbsp, cup, g, ml, clove or pinch, or "" for things you count. Every ingredient gets an amount, salt and garnishes too. Null and "" only for water for boiling and oil for deep-frying.`;
 
 /** How much there is of everything (agreed word for word with the owner, 2026-12-25). */
-export const HOW_MUCH = `First decide how much food this is: the dish or pan, how big it is next to a hand, how full, and how many people it feeds. A number the cook says or writes wins. Then give every amount for that many people. What you see go in comes first. For the rest, use what a good cook knows about this dish and what would fit in it.`;
+export const HOW_MUCH = `First decide how much food this is: the dish or pan, how big it is next to a hand, how full, and how many people it feeds. A number the cook says or writes wins. Then give every amount for that many people. What you see go in comes first. For the rest, use what a good cook knows about this dish and what would fit in it. Never give the bottle, jar or packet something comes out of. Give how much goes in.`;
 
 /** What a good cook knows. In our own words, from: */
 export const YARDSTICKS = [
