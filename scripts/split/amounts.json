@@ -4,7 +4,7 @@
   "tomato": {"half": "tune", "file": "4/40/20160722-AMS-LSC-9000_%28Farmers_Market-Food_Demo-Spanish_Tomato_Salad%29.webm", "serves": [4, 4], "from": "USDA, flickr.com/photos/usdagov/28496167321",
     "amounts": [["tomato", 2, "", 180, 150], ["garlic", 2, "clove", 136, 4], ["parsley", 1, "tbsp", 50, 0.5], ["oil", 3, "tbsp", 216, 0]]},
   "tilapia": {"half": "tune", "file": "5/59/Baked_Tilapia_3-5_English_Final_%2852197043752%29.webm", "serves": [6, 6], "from": "USDA, theicn.org, Baked Tilapia Fish Fillets, ages 3-5, 6 servings",
-    "amounts": [["tilapia|fish|fillet", 13.5, "oz", 200, 64], ["crumb|panko", 0.25, "cup", 100, 0], ["herb|proven|season", 1, "tsp", 48, 0], ["mayo", 4, "tsp", 220, 0]]},
+    "amounts": [["tilapia|fish|fillet", 13.5, "oz", 200, 64], ["crumb|panko", 0.25, "cup", 100, 0], ["herb|proven", 1, "tsp", 48, 0], ["mayo", 4, "tsp", 220, 0]]},
   "hollandaise": {"half": "tune", "file": "1/16/The_Food_Lab_-_How_To_Make_1-Minute_Hollandaise.webm", "serves": [4, 4], "from": "Serious Eats, Foolproof 2-Minute Hollandaise",
     "amounts": [["egg|yolk", 1, "", 240, 18], ["water", 1, "tsp", 237, 0], ["lemon", 1, "tsp", 240, 45], ["butter", 1, "stick", 227, 113]]},
   "caprese": {"half": "check", "file": "c/cf/20160701-AMS-LSC-9000-Blueberry_Caprese_Salad.webm", "serves": [4, 6], "from": "USDA, flickr.com/photos/usdagov/28183512232",

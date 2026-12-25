@@ -55,14 +55,22 @@ const ready = new Map(
       const seen = (
         await Promise.all(parts.map((p) => patiently(() => askAI(lookQuestion(p)).then(readLook))))
       ).flat();
+      const numbered = (t: number) => {
+        const now = seen.findLast((s) => s.at <= t + 0.5);
+        return Boolean(now && /\d/.test(now.text) && t - now.at < 8);
+      };
       const written = seen.map((s) => s.text).filter((t) => /\d/.test(t));
       console.log(`${name}: ${v.length.toFixed(0)} s, ${v.words.length} words. With numbers on screen: ${JSON.stringify([...new Set(written)].slice(0, 12))}`);
       return [
         name,
         {
-          ...{ frames: await pictures(v.path, 'fps=1:round=up,scale=200:-2', '3'), length: v.length, title: '', recipe: null },
+          // Not the pictures with a number on them either.
+          ...{ frames: (await pictures(v.path, 'fps=1:round=up,scale=200:-2', '3')).filter((f) => !numbered(f.time)), length: v.length, title: '', recipe: null },
           cues: cuesFrom(v.words).map((c) => ({ ...c, text: hidden(c.text) })),
-          seen: seen.map((s): Seen => ({ ...s, text: hidden(s.text) })),
+          seen: seen.map((s): Seen => ({
+            ...{ ...s, text: hidden(s.text) },
+            shows: /\d/.test(s.text) ? hidden(s.shows) : s.shows,
+          })),
         },
       ] as const;
     }),
@@ -107,7 +115,7 @@ async function run({ way, name }: (typeof jobs)[number]) {
   const guesses: Guess[] = [];
   let missing = 0;
   for (const [pattern, qty, unit, cup, each] of truth[name].amounts) {
-    const mine = row.all.filter((i) => new RegExp(pattern, 'i').test(i.name));
+    const mine = row.all.filter((i) => new RegExp(`^(?!.*(black pepper|peppercorn))(${pattern})|^(?!.*(black pepper|peppercorn)).*(${pattern})`, 'i').test(i.name));
     if (!mine.length) {
       missing++;
       continue;
