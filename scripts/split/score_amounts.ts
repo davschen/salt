@@ -86,6 +86,8 @@ const grams = (qty: number, unit: string, cup: number, each: number) =>
 type Guess = { name: string; what: string; real: string; times: number | null; said: string; salt: boolean };
 type Row = { way: string; name: string; guesses: Guess[]; missing: number; serves: number | null; size: string; first: number; seconds: number; steps: number };
 const rows: Row[] = [];
+/** Everything it answered, to try a change on without asking again. */
+const answers: { way: string; name: string; round: number; raw: string[] }[] = [];
 const jobs = WAYS.flatMap((way) => [...ready.keys()].flatMap((name) => Array.from({ length: ROUNDS }, (_, round) => ({ way, name, round }))));
 async function run({ way, name, round }: (typeof jobs)[number]) {
   const row = await patiently(async () => {
@@ -94,8 +96,10 @@ async function run({ way, name, round }: (typeof jobs)[number]) {
     let [serves, size]: [number | null, string] = [null, ''];
     const all: { name: string; qty: number | null; unit: string }[] = [];
     let steps = 0;
+    const raw: string[] = [];
     const lines = async function* (q: Parameters<typeof streamLines>[0]) {
       for await (const l of streamLines(q)) {
+        raw.push(l);
         if (l.includes('"size"')) size = l;
         yield l;
       }
@@ -110,7 +114,7 @@ async function run({ way, name, round }: (typeof jobs)[number]) {
       all.push(...said.ingredients);
     }
     if (!steps) throw new Error('no steps');
-    return { all, first, serves, size, steps, seconds: (Date.now() - began) / 1000 };
+    return { raw, all, first, serves, size, steps, seconds: (Date.now() - began) / 1000 };
   });
   const guesses: Guess[] = [];
   let missing = 0;
@@ -128,6 +132,7 @@ async function run({ way, name, round }: (typeof jobs)[number]) {
       said: mine.map((i) => `${i.qty} ${i.unit} ${i.name}`).join(' + '),
     });
   }
+  answers.push({ way, name, round, raw: row.raw });
   rows.push({ way, name, guesses, missing, ...row, steps: row.steps });
 }
 const queue = [...jobs];
@@ -163,3 +168,5 @@ for (const way of WAYS)
     }
   }
 Deno.writeTextFileSync(`${Deno.env.get('OUT')}/amounts.json`, JSON.stringify(rows, null, 1));
+
+Deno.writeTextFileSync(`${Deno.env.get('OUT')}/answers.json`, JSON.stringify(answers));
