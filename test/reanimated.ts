@@ -46,6 +46,7 @@ export const useAnimatedScrollHandler =
   (e: Scrolled) =>
     onScroll?.(e.nativeEvent);
 export const useAnimatedStyle = <T>(style: () => T) => style();
+export const useAnimatedProps = useAnimatedStyle;
 export const withSpring = <T>(to: T, _config?: object, done?: Done) => {
   done?.(true);
   return to;

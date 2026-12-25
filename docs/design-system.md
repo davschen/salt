@@ -286,17 +286,21 @@ Everything else:
 
 ### 10b. Timers (cook mode, 2026-12-22)
 - One colour rule for every timer, pill and full-size alike: `secondary` until the last minute,
-  then a gradual change over 60 seconds to `timer-due` (#E8743B), then `timer-over` (#C9301F) at
-  zero. Nothing else in the app uses these two.
+  then a gradual change over 60 seconds to `timer-due` (#E8743B), then `timer-done` (#474B22, a deep olive)
+  at zero. Nothing else in the app uses these two.
 - Text and ring are `on-timer-light` (cream) or `on-timer-dark` (ink), whichever reads better on
-  the fill at that moment: cream on dark, ink on orange, cream on red (`timerColors` in
+  the fill at that moment: cream on dark, ink on orange, cream on olive (`timerColors` in
   `src/lib/timers.ts`).
-- The clock icon wiggles in the last minute and the pill pulses at zero until tapped; with
-  reduced motion only the colour changes.
+- The clock icon wiggles in the last minute. At zero a pill's ring is full with a check in it ("Simmer Done"),
+  and it pulses until tapped; with reduced motion only the colour changes.
 - The full-size timer is a square card on `surface`, as wide as the video it stands in for (the
   screen less 20 either side): an 8-thick ring that empties, its label, the time in `display` and
   when it's ready inside, 14 apart; the small video and an icon-only Pause (44, filled, no background) in the bottom
   corners. Swapping with the video, the video shrinks into its corner and grows back.
+- Done, the card says so itself (owner, 2026-12-24; `DonePanel`): it turns `timer-done` in 300 ms while the ring fills once in 600, at
+  78% of the ink; inside, what it was ("Simmer", label), "Done" (`display`), how long ago (`caption`) and "+1 min" (36 high, `on-timer-dark` at
+  28% behind it). No video and no Pause with it. It takes you there once from anywhere in cook mode, but not under your finger or while a sheet,
+  a picker or a question is open; the big button then takes no taps for half a second. The first touch stops the alarm.
 - Under an hour a timer counts down ("4:10"); longer, it says when it's ready ("3:45 PM").
 
 ### 11. Icon sizes (four, no others)
@@ -362,7 +366,7 @@ Everything else:
 | OnVideo | 2026-12-11, in `src/ui` | Chapters screen: forces the dark token set on video |
 | ask | 2026-12-23, in `src/ui`: iPhone's alert, for "are you sure?" | Delete (recipe, draft, comment, account), sign out, cancel subscription, block, take down, leaving a changed recipe |
 | HoldMenu | 2026-12-23, in `src/ui`: press and hold something for the system's menu (iOS: the router's link menu); a `Menu` card elsewhere | A planned recipe (Move, Remove) |
-| TimerPill, DoneBanner | 2026-12-22, in `src/features/cook`: a running timer (36 high, emptying ring, label, time) and what it opens into at zero. Colours in "Timers" | Cook mode (moves to `src/ui` with its second home) |
+| TimerPill, DonePanel | 2026-12-22, in `src/features/cook`: a running timer (36 high, emptying ring, label, time) and the timer's card at zero. Colours in "Timers" | Cook mode (moves to `src/ui` with its second home) |
 | ContinueBar | 2026-12-22, in `src/features/cook`: 56 high, `surface`, radius lg, in the stack (`Floating`); icon or timer ring, what's next (label), recipe title (caption), chevron. Takes the timer colours | Home, Calendar, Profile (from the root) |
 | ChapterBar | 2026-12-12, in `src/ui` | The player, cook mode, the step screen. With `scrub` you drag it: 44 to a finger, thicker while held, the time over the finger; in a looping step that step takes the whole bar meanwhile. No other swipe may take over a drag that starts on it |
 | MediaTile | 2026-12-12, in `src/ui` | Saves, creator page |

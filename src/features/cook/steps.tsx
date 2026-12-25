@@ -40,7 +40,6 @@ import { amount } from '@/lib/ingredients';
 import type { Schedule } from '@/lib/schedule';
 import { useMuted } from '@/lib/sound';
 import {
-  addMinute,
   clock,
   finishRound,
   doneLine,
@@ -54,9 +53,10 @@ import {
   startTimer,
   nextWhen,
   timeLeft,
+  waitVerb,
 } from '@/lib/timers';
 import { shapeOf } from '@/lib/recipe-layer';
-import { cooks, duration } from '@/lib/timing';
+import { duration } from '@/lib/timing';
 import { useClip } from '@/lib/use-clip';
 import { useSignedIn } from '@/lib/use-signed-in';
 import {
@@ -84,8 +84,9 @@ import { Arrows } from './arrows';
 import { ARROWS } from './arrows-types';
 import { OnFullScreen, StepVideo, useFullScreen } from './full-screen';
 import { Talk } from './talk';
-import { DoneBanner, partLeft, Progress, TimerPill, useNow, useTimerColors } from './timer-pill';
-import { FADE, THUMB } from './video-size';
+import { DonePanel } from './done-panel';
+import { partLeft, Progress, TimerPill, useNow, useTimerColors } from './timer-pill';
+import { FADE, RING, THUMB, TIME } from './video-size';
 
 /** Between the two: a soft landing, no bounce (the words below move with the card). */
 const SWAP = { mass: 1, damping: 30, stiffness: 240, overshootClamping: true };
@@ -103,7 +104,14 @@ export const BELOW = 12;
 type Slot = 'a' | 'b';
 
 /** `unseen`: under the Overview, so there's nothing to watch change. */
-export type StepsHandle = { go: (step: number, unseen?: boolean) => void };
+export type StepsHandle = {
+  go: (step: number, unseen?: boolean) => void;
+  /** To a timer that's done; your place stays. False: not now, the video is in your hand. */
+  show: (step: number, unseen?: boolean) => boolean;
+};
+
+/** The big button under a finished timer takes no taps this long: you may have been about to tap something else. */
+const CALM = 500;
 
 /** A step plays this often, then waits at its first frame until you tap it (owner, 2026-12-24). */
 const PLAYS = 2;
@@ -183,10 +191,12 @@ export function Steps({
   });
   const [muted, toggleMuted] = useMuted('cooking');
   // The time under the video counts whole seconds; the chapter bar follows the clock by itself.
+  /** A step that waits, or is done waiting, opens on its timer: its video stands still. */
+  const [plays] = useState(() => !timers.some((t) => t.step === steps[initial].index));
   const secondsInto = (i: number) => (t: number) => Math.floor(t - steps[i].start);
   // Only the front player is heard, so a step fading out doesn't talk over the next.
   const clipA = useClip(recipe.media, {
-    autoplay: true,
+    autoplay: plays,
     plays: PLAYS,
     range: rangeOf(slots.a),
     redraw: secondsInto(slots.a),
@@ -222,8 +232,8 @@ export function Steps({
     setSlots((s) => ({ ...s, [next]: to, front: next }));
     // Always from the very start of the step, wherever that player last stopped.
     back.seek(steps[to].start);
-    // A step that's waiting shows its timer; its small video stays still.
-    if (!timers.some((t) => t.step === steps[to].index && !isDone(t, Date.now()))) back.play();
+    // A step with a timer shows that; its video stays still.
+    if (!timers.some((t) => t.step === steps[to].index)) back.play();
     const target = next === 'b' ? 1 : 0;
     // Once the new step shows, the old player pauses and waits at the step after it.
     const settle = ({ finished }: { finished: boolean }) => {
@@ -246,8 +256,11 @@ export function Steps({
       }).start(settle);
   };
   /** The arrows only look: nothing is done by it, and your place stays. */
-  const look = (to: number) => go(to, false, true);
-  useImperativeHandle(ref, () => ({ go: (to, unseen) => go(to, unseen) }));
+  const look = (to: number) => {
+    hearTimers();
+    go(to, false, true);
+  };
+  const large = useFullScreen();
 
   // The step's timing: how many rounds are behind you, and its timer if one is on.
   const { chapters } = recipe;
@@ -272,14 +285,30 @@ export function Steps({
   const now = useNow(timers.length > 0);
   const rang = timer ? left(timer, now) <= 0 : false;
   /** What the wait is: heat is what it says, the rest is a rest. */
-  const waits = cooks(chapters[at]) ? (timing?.verb ?? 'Rest') : 'Rest';
+  const waits = waitVerb(chapters[at]);
   const waiting = Boolean(timer) && !rang;
-  const small = waiting && !enlarged;
+  /** Its timer is in the video's place, running or done. */
+  const small = Boolean(timer) && !enlarged;
+  /** The timer's done, and its view says so. */
+  const done = rang && small;
+  useImperativeHandle(ref, () => ({
+    go: (to, unseen) => go(to, unseen),
+    show: (to, unseen) => {
+      // One that's done already, before you: that first.
+      if (done && timer?.seen && !covered && to !== step) return false;
+      const held = front.scrubbing || large.state === 'leaving';
+      if (held || large.flight.loose.scale.get() !== 1) return false;
+      large.close();
+      go(to, unseen, true);
+      return true;
+    },
+  }));
   const others = timers.filter((t) => t !== timer);
   // Under the big video this step's own timer is a pill too, always first: the way back to it.
-  const own = waiting && enlarged ? timer : undefined;
-  const ringing = others.find((t) => !t.heard && left(t, now) <= 0);
-  const pills = [...(own ? [own] : []), ...others.filter((t) => t !== ringing)];
+  const own = enlarged ? timer : undefined;
+  const pills = [...(own ? [own] : []), ...others];
+  /** Another one that's done: where you go from here. */
+  const other = others.find((t) => isDone(t, now));
 
   /** What this step's wait is for, in the schedule's words. */
   const waitFor = waitOf(recipe, plan, cooking, timer ? now : minute, at);
@@ -290,29 +319,42 @@ export function Steps({
   /** Your place, and whether the arrows have taken you away from it. */
   const mine = steps.findIndex((s) => s.index === cooking?.step);
   const looking = mine >= 0 && mine !== step;
+  /** Your place, if a timer that's done has taken you away from it, or the arrows have. */
+  const place = looking && !cooking?.finished.includes(steps[mine].index) ? mine : undefined;
   const target = nextStep(chapters, cooking, at, first);
   // The arrows look around; this marks your step done and moves you on, and says so (owner, 2026-12-24).
   const nextLabel =
-    target === null
+    target === null && !other && place === undefined
       ? 'Finish cooking'
       : !cooking?.finished.includes(at)
         ? `Finish ${steps[step].name.toLowerCase()}`
-        : timers.some((t) => t.step === target)
+        : target === null || timers.some((t) => t.step === target)
           ? 'Back to timer'
           : `Go to ${steps[target - first].name.toLowerCase()}`;
+  /** Until when the big button takes no taps. */
+  const calm = useRef(0);
+  useEffect(() => {
+    if (done) calm.current = Date.now() + CALM;
+  }, [done, at]);
   const goNext = () => {
     onWork();
     onFinished(step);
-    if (target === null) onDone();
+    // The next timer that's done, then back to your place.
+    if (other) go(other.step - first, false, place !== undefined);
+    else if (place !== undefined) go(place);
+    else if (target === null) onDone();
     else go(target - first);
   };
   /** This round is over: the next one, or the next step. */
   const endRound = () => {
+    if (Date.now() < calm.current) return;
     onWork();
     hearTimers();
     setEnlarged(false);
     finishRound(recipe.id, at, rounds.length);
     if (round + 1 >= rounds.length) return goNext();
+    // Now you're at this one.
+    if (looking) onStep(step);
     front.seek(steps[step].start);
     front.play();
   };
@@ -340,9 +382,14 @@ export function Steps({
     const to = small ? 1 : 0;
     swap.set(still ? to : withSpring(to, SWAP));
   }, [small, still, swap]);
+  // A finished timer has no video with it.
+  const gone = useSharedValue(done ? 1 : 0);
+  useEffect(() => {
+    const to = done ? 1 : 0;
+    gone.set(still ? to : withTiming(to, { duration: 200 }));
+  }, [done, still, gone]);
   const panel = useAnimatedStyle(() => ({ opacity: swap.get() }));
   const corner = useAnimatedStyle(() => ({ opacity: Math.max(0, swap.get() * 4 - 3) }));
-  const large = useFullScreen();
   const { grown } = large.flight;
   // What's on the video makes room for the timer, and for the full screen.
   const controls = useAnimatedStyle(() => ({
@@ -373,16 +420,11 @@ export function Steps({
     wasCovered.current = covered;
   }, [covered]);
 
-  // It's time: the video is back, to look at while you do the next round.
-  const wasRang = useRef(rang);
-  const replay = useEffectEvent(() => {
-    front.play();
-    if (covered) front.freeze(true);
-  });
+  // Done: the video makes way for that.
+  const stop = useEffectEvent(() => front.pause());
   useEffect(() => {
-    if (rang && !wasRang.current) replay();
-    wasRang.current = rang;
-  }, [rang]);
+    if (done) stop();
+  }, [done]);
 
   const sound = (
     <IconButton
@@ -393,8 +435,6 @@ export function Steps({
       onPress={toggleMuted}
     />
   );
-  // On the full screen only a timer that rings: this step's, or another's.
-  const rings = rang && !timer?.heard ? timer : ringing;
   // Under the full screen or the Overview nothing is there for a screen reader.
   const hidden = large.full || covered;
   const under = { 'aria-hidden': hidden };
@@ -434,21 +474,31 @@ export function Steps({
           style={{ width: card, height: card, marginTop: UNDER_HEADER }}
           className="self-center overflow-hidden rounded-lg bg-secondary">
           {/* Under the video, which covers it as it grows. */}
-          {waiting && timer ? (
+          {timer ? (
             <Reanimated.View
               className="absolute inset-0"
               style={panel}
               pointerEvents={small ? 'auto' : 'none'}
               accessibilityElementsHidden={!small}
               importantForAccessibility={small ? 'auto' : 'no-hide-descendants'}>
-              <WaitPanel
-                recipeId={recipe.id}
-                timer={timer}
-                now={now}
-                size={card}
-                title={waits}
-                then={waitFor?.then}
-              />
+              {rang ? (
+                <DonePanel
+                  key={timer.id}
+                  recipeId={recipe.id}
+                  {...{ timer, now }}
+                  size={card}
+                  title={waits}
+                />
+              ) : (
+                <WaitPanel
+                  recipeId={recipe.id}
+                  timer={timer}
+                  now={now}
+                  size={card}
+                  title={waits}
+                  then={waitFor?.then}
+                />
+              )}
             </Reanimated.View>
           ) : null}
         </Reanimated.View>
@@ -474,7 +524,7 @@ export function Steps({
                     <Text variant="label" tone="muted">
                       {`Step ${i + 1} of ${steps.length}`}
                     </Text>
-                    {i === step && count && round < rounds.length && !waiting ? (
+                    {i === step && count && round < rounds.length && !timer ? (
                       <>
                         <Text variant="label" tone="muted">
                           ·
@@ -563,7 +613,7 @@ export function Steps({
             style={{ opacity: buttonless ? 0 : 1 }}>
             <Button size="lg" label="Overview" variant="secondary" onPress={onOverview} />
           </View>
-          {looking ? (
+          {looking && !done ? (
             // Only looking: the one thing to do is go back to where you are.
             <Button
               size="lg"
@@ -614,7 +664,7 @@ export function Steps({
 
       <StepVideo
         by={large}
-        swap={swap}
+        {...{ swap, gone }}
         place={{ left: (width - card) / 2, top, card }}
         shape={shape}>
         <Video player={clipA.player} wait={!clipA.there} {...stillOf(slots.a)} />
@@ -630,24 +680,26 @@ export function Steps({
         className="absolute self-center"
         style={{ top, width: card, height: card }}>
         {/* Tap to pause or play; the small one on a timer opens it up. */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={small ? 'Show the video' : front.playing ? 'Pause' : 'Play'}
-          onPress={() => {
-            haptic('tap');
-            hearTimers();
-            if (small) {
-              setEnlarged(true);
-              front.play();
-            } else front.toggle();
-          }}
-          className="absolute"
-          style={
-            small
-              ? { left: THUMB.in, bottom: THUMB.in, width: THUMB.w, height: THUMB.h }
-              : { top: 0, right: 0, bottom: 0, left: 0 }
-          }
-        />
+        {done ? null : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={small ? 'Show the video' : front.playing ? 'Pause' : 'Play'}
+            onPress={() => {
+              haptic('tap');
+              hearTimers();
+              if (small) {
+                setEnlarged(true);
+                front.play();
+              } else front.toggle();
+            }}
+            className="absolute"
+            style={
+              small
+                ? { left: THUMB.in, bottom: THUMB.in, width: THUMB.w, height: THUMB.h }
+                : { top: 0, right: 0, bottom: 0, left: 0 }
+            }
+          />
+        )}
         {waiting ? (
           <Reanimated.View
             pointerEvents="none"
@@ -708,42 +760,21 @@ export function Steps({
                 onPress={large.open}
               />
             </View>
-            {/* Timers of other steps, over the step bar: a banner when one has just finished. They make room for
-                the time over your finger. */}
+            {/* Timers of other steps, over the step bar. They make room for the time over your finger. */}
             <Reanimated.View
               pointerEvents={front.scrubbing ? 'none' : 'box-none'}
-              className="absolute inset-x-3 bottom-8 gap-2"
+              className="absolute inset-x-3 bottom-8"
               style={overBar}>
-              {rang && timer ? (
-                <DoneBanner
-                  key={timer.id}
-                  timer={timer}
-                  chapters={chapters}
-                  first={first}
-                  onHeard={hearTimers}
-                  onMinute={() => addMinute(recipe.id, timer.id)}
-                />
-              ) : null}
-              {ringing ? (
-                <DoneBanner
-                  key={ringing.id}
-                  timer={ringing}
-                  chapters={chapters}
-                  first={first}
-                  stepName={steps[ringing.step - first].name.toLowerCase()}
-                  onHeard={hearTimers}
-                  onMinute={() => addMinute(recipe.id, ringing.id)}
-                  onGo={() => {
-                    hearTimers();
-                    go(ringing.step - first);
-                  }}
-                />
-              ) : null}
               <Pills
                 timers={pills}
                 own={own}
                 now={now}
+                verbOf={(t) => waitVerb(chapters[t.step])}
                 onPress={onTimers}
+                onDone={(t) => {
+                  haptic('tap');
+                  look(t.step - first);
+                }}
                 onOwn={() => {
                   haptic('tap');
                   front.pause();
@@ -762,20 +793,6 @@ export function Steps({
           paused={front.paused}
           onToggle={front.toggle}
           sound={sound}
-          ringing={
-            rings ? (
-              <TimerPill
-                timer={rings}
-                now={now}
-                hint="Goes back to cook mode"
-                onPress={() => {
-                  // This step's own has nothing more to say there.
-                  if (rings === timer) hearTimers();
-                  large.close();
-                }}
-              />
-            ) : null
-          }
         />
       ) : null}
     </View>
@@ -803,19 +820,23 @@ function EdgeFades() {
 
 /**
  * Two timers as pills, then how many more. They open the Timers sheet, but for this step's `own`,
- * which swaps the big video back for the timer.
+ * which swaps the big video back for the timer, and one that's done, which takes you to it.
  */
 function Pills({
   timers,
   own,
   now,
+  verbOf,
   onPress,
+  onDone,
   onOwn,
 }: {
   timers: CookTimer[];
   own?: CookTimer;
   now: number;
+  verbOf: (timer: CookTimer) => string;
   onPress: () => void;
+  onDone: (timer: CookTimer) => void;
   onOwn: () => void;
 }) {
   const more = timers.length - 2;
@@ -827,8 +848,15 @@ function Pills({
           key={t.id}
           timer={t}
           now={now}
-          hint={t === own ? 'Shows the timer' : 'Opens your timers'}
-          onPress={t === own ? onOwn : onPress}
+          verb={verbOf(t)}
+          hint={
+            t === own
+              ? 'Shows the timer'
+              : isDone(t, now)
+                ? 'Goes to its step'
+                : 'Opens your timers'
+          }
+          onPress={t === own ? onOwn : isDone(t, now) ? () => onDone(t) : onPress}
         />
       ))}
       {more > 0 ? (
@@ -844,16 +872,6 @@ function Pills({
     </View>
   );
 }
-
-/**
- * The time's line at Instrument Serif's own height (68 at 1.3). Squeezed to `display`'s 62, iOS
- * draws the digits 13 higher than the web does, onto the label. The digits take 17 to 68 of it;
- * the margins leave 14 clear above and below them.
- */
-const TIME = {
-  ...{ lineHeight: 88, paddingTop: 0, marginTop: -3, marginBottom: -6, marginLeft: 0 },
-  fontVariant: ['tabular-nums' as const],
-};
 
 /** A square card where the video was, while the step waits: a ring that empties around the time. */
 function WaitPanel({
@@ -880,8 +898,7 @@ function WaitPanel({
   const long = ms >= 3_600_000 && !paused;
   const Glyph = paused ? Play : Pause;
   const [pressed, setPressed] = useState(false);
-  // As large as it can be with the small video and Pause in the corners beneath it.
-  const ring = size * 0.76;
+  const ring = size * RING;
   return (
     <View className="flex-1 items-center justify-center" style={{ backgroundColor: fill }}>
       <View className="items-center justify-center" style={{ width: ring, height: ring }}>

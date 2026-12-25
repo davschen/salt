@@ -5,10 +5,12 @@ import { SAMPLE_RECIPES } from '@/data/sample';
 import { useCookStore, type Cooking, type CookTimer } from './cooks';
 import {
   addMinute,
+  agoWords,
   contrast,
   doneLine,
   finishRound,
   hearTimers,
+  ingOf,
   left,
   meanwhile,
   nextStep,
@@ -133,7 +135,7 @@ describe('the focaccia, steps in order', () => {
     ];
     const at = { step: 1, label: 'Duck' };
     expect(doneLine({ ...at, round: 0 }, steps, 1)).toBe('Time for step 1');
-    expect(doneLine({ ...at, round: 1 }, steps, 1)).toBe('Duck’s done');
+    expect(doneLine({ ...at, round: 1 }, steps, 1)).toBe('Done roasting');
   });
 
   it('just goes along a recipe without timing', () => {
@@ -143,14 +145,25 @@ describe('the focaccia, steps in order', () => {
   });
 });
 
+it('says what’s done from the verb', () => {
+  expect(['Simmer', 'Bake', 'Fry', 'Set', 'Boil', 'Air fry', 'Rest'].map(ingOf)).toEqual([
+    ...['Simmering', 'Baking', 'Frying', 'Setting', 'Boiling', 'Air frying', 'Resting'],
+  ]);
+  const plain: Chapter[] = [{ start: 0, text: '', ingredients: [] }];
+  expect(doneLine({ step: 0, round: 0, label: 'Sauce' }, plain, 0)).toBe('Time’s up');
+  expect([200, 12_900, 185_000, 7_300_000].map(agoWords)).toEqual([
+    ...['1 sec ago', '12 sec ago', '3 min ago', '2 h ago'],
+  ]);
+});
+
 describe('a timer’s colours', () => {
   // The tokens' values, to check the text against.
   // eslint-disable-next-line no-restricted-syntax
-  const c = { rest: '#332c26', due: '#e8743b', over: '#c9301f', dark: '#1f1a17', light: '#f4ece0' };
-  it('stays dark, turns over the last minute, and is red at zero', () => {
+  const c = { rest: '#332c26', due: '#e8743b', done: '#474b22', dark: '#1f1a17', light: '#f4ece0' };
+  it('stays dark, turns over the last minute, and is olive at zero', () => {
     expect(timerColors(5 * MIN, c)).toEqual({ fill: c.rest, ink: c.light });
     expect(timerColors(1, c)).toEqual({ fill: c.due, ink: c.dark });
-    expect(timerColors(0, c)).toEqual({ fill: c.over, ink: c.light });
+    expect(timerColors(0, c)).toEqual({ fill: c.done, ink: c.light });
   });
   it('is readable at every moment', () => {
     for (let s = 0; s <= 61; s += 1) {

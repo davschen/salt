@@ -26,6 +26,8 @@ export type CookTimer = {
   notice: { title: string; body: string };
   /** It rang, and someone tapped it. */
   heard?: true;
+  /** Cook mode has shown you it's done. */
+  seen?: true;
 };
 
 /** Something to be reminded of: starting, in time. */

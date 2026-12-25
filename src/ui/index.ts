@@ -9,7 +9,7 @@ export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from '.
 export { Checkbox } from './primitives/checkbox';
 export { BarFade } from './primitives/bar-fade';
 export { ChapterBar, type ChapterBarProps, type Scrub } from './primitives/chapter-bar';
-export { ask, offer } from './ask';
+export { ask, asking, offer } from './ask';
 export { HoldMenu, type HoldMenuProps } from './primitives/hold-menu';
 export { Divider, type DividerProps } from './primitives/divider';
 export { Icon, type IconProps, type IconSize } from './primitives/icon';

@@ -2,6 +2,7 @@ import { ChevronLeft, X } from 'lucide-react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { View, type GestureResponderEvent } from 'react-native';
 import Reanimated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,10 +14,19 @@ import { CommentsSheet, type Write } from '@/lib/comments-sheet';
 import { isLong, startBy, underWay, when } from '@/lib/cook-plan';
 import { forgetCook, touchCook, updateCook, finishStep, useCooking } from '@/lib/cooks';
 import { useCookJump } from '@/lib/open-cook';
+import { useSafetyFlow } from '@/lib/safety-flow';
 import { SafetyFlow } from '@/lib/safety-sheet';
-import { hearTimers } from '@/lib/timers';
+import { hearTimers, isDone, seeTimer } from '@/lib/timers';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { FLOAT_GAP, haptic, NativeIconButton, OnVideo, toast, ToastHost } from '@/ui';
+import {
+  asking as questioned,
+  FLOAT_GAP,
+  haptic,
+  NativeIconButton,
+  OnVideo,
+  toast,
+  ToastHost,
+} from '@/ui';
 
 import { Finish } from './finish';
 import { GrownPage, useFromButton } from './from-button';
@@ -25,6 +35,9 @@ import { ABOVE, BELOW, BUTTON, Steps, type StepsHandle } from './steps';
 import { useNow } from './timer-pill';
 import { useReady } from './use-ready';
 import { bySoonest, TimersSheet } from './timers-sheet';
+
+/** A finger down longer than this has left without a word (ms). */
+const HELD = 10_000;
 
 /**
  * Cook mode: the Overview (the whole recipe, and where you are in it), the steps one at a time,
@@ -78,6 +91,8 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const keep = (change: Parameters<typeof updateCook>[2]) =>
     updateCook(recipe.id, recipe.serves, change);
   const player = useRef<StepsHandle>(null);
+  /** The steps open here, not on your place: a timer that's done. */
+  const [opensOn, setOpensOn] = useState<number | null>(null);
   const [sheet, setSheet] = useState(false);
   /** Comments on a step, and whether they're up. */
   const [asking, setAsking] = useState<{
@@ -101,6 +116,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const nameOf = (position: number) =>
     steps.find((s) => s.index === position)?.name.toLowerCase() ?? '';
   const goTo = (step: number) => {
+    setOpensOn(null);
     keep(() => ({ step: steps[step].index }));
     if (behind) player.current?.go(step, true);
     toSteps();
@@ -129,6 +145,37 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     return useCookJump.subscribe(() => asked());
   }, []);
 
+  /**
+   * A timer that's done takes you to it, once (owner, 2026-12-24): from the video, the full screen, the Overview
+   * or another step. Not under your finger, or while a sheet, a picker or a question is open.
+   */
+  const finger = useRef(0);
+  const [picking, setPicking] = useState(false);
+  const reporting = useSafetyFlow((s) => s.open);
+  const over =
+    sheet || asking?.open || reporting || (picking && view === 'overview') || view === 'done';
+  const due = timers.find((t) => isDone(t, ticking) && !t.seen);
+  const touched = ({ nativeEvent }: GestureResponderEvent) => {
+    finger.current = nativeEvent.touches.length ? Date.now() : 0;
+  };
+  const take = useEffectEvent(() => {
+    if (!due || over || questioned() || Date.now() - finger.current < HELD) return;
+    const step = steps.findIndex((s) => s.index === due.step);
+    if (step < 0) return;
+    if (view === 'overview') {
+      if (page.flight.loose.scale.get() !== 1) return;
+      if (behind) {
+        if (!player.current?.show(step, true)) return;
+      } else setOpensOn(step);
+      toSteps();
+    } else if (leaving || !player.current?.show(step)) return;
+    seeTimer(recipe.id, due.id);
+  });
+  useEffect(() => {
+    const id = setTimeout(() => take(), 0);
+    return () => clearTimeout(id);
+  }, [ticking]);
+
   /** Your place and the timers go; Undo brings both back. */
   const letGo = (says: string) => {
     haptic('commit');
@@ -142,14 +189,22 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     router.back();
   };
   return (
-    <>
+    <View
+      className="flex-1"
+      // The first tap anywhere stops the alarm.
+      onTouchStart={(e) => {
+        touched(e);
+        hearTimers();
+      }}
+      onTouchEnd={touched}
+      onTouchCancel={touched}>
       <OnVideo>
         {view === 'steps' || (behind && view !== 'done') ? (
           <Steps
             recipe={recipe}
             steps={steps}
             ref={player}
-            initial={Math.max(0, at)}
+            initial={opensOn ?? Math.max(0, at)}
             covered={view !== 'steps'}
             buttonless={view !== 'steps' || leaving}
             buttonWidth={page.width}
@@ -200,7 +255,13 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                   when={time}
                   now={timers.length ? ticking : now}
                   serves={serves}
-                  drag={drag}
+                  drag={{
+                    ...drag,
+                    onPanel: (open) => {
+                      drag.onPanel(open);
+                      setPicking(open);
+                    },
+                  }}
                   onStartNow={() => {
                     time.startNow();
                     goTo(0);
@@ -288,6 +349,6 @@ export function Cook({ recipe }: { recipe: Recipe }) {
       <SafetyFlow />
       {/* The root's is under cook mode, which covers the whole phone. */}
       <ToastHost above={insets.bottom + 12 + 56 + FLOAT_GAP} />
-    </>
+    </View>
   );
 }

@@ -83,10 +83,22 @@ test('cook: timers, from starting one to it being done', async ({ page }, info) 
   await page.getByRole('button', { name: 'Back to timer' }).click();
   await page.getByRole('button', { name: /^Step 4\. / }).click();
   await page.clock.fastForward('01:00');
-  await shot('timer-banner');
-  await page.getByRole('button', { name: 'Go to step 1' }).click();
+  // It goes to the step by itself.
   await expect(page.getByText('Step 1 of 6')).toBeVisible();
+  await page.clock.runFor(1000);
   await shot('timer-done');
+  await page.getByRole('button', { name: 'Next step, to look' }).click();
+  await expect(page.getByText('Step 2 of 6')).toBeVisible();
+  await shot('timer-done-pill');
+  await page.getByRole('button', { name: 'Overview' }).click();
+  await shot('timer-done-overview');
+  await page.getByRole('button', { name: 'Back to step 4' }).last().click();
+  // The Overview is back in its button first; the pill pulses, so it never stands still.
+  await page.waitForTimeout(900);
+  await page.getByRole('button', { name: 'Rest, done' }).click({ force: true });
+  await page.getByRole('button', { name: '+1 min' }).click();
+  await expect(page.getByRole('button', { name: 'Show the video' })).toBeVisible();
+  await shot('timer-again');
 });
 
 test('cook: the overview while you cook is the timeline', async ({ page }, info) => {

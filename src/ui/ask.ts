@@ -1,5 +1,13 @@
 import { ActionSheetIOS, Alert, Platform } from 'react-native';
 
+let up = 0;
+/** One of these is open: nothing should change under it. */
+export const asking = () => up > 0;
+const answered = (then?: () => void) => () => {
+  up -= 1;
+  then?.();
+};
+
 type Choice = {
   /** The verb, never "OK". */
   label: string;
@@ -18,16 +26,18 @@ export const ask = (
   choices: Choice[],
   /** The way out. */
   no = 'Cancel',
-) =>
+) => {
+  up += 1;
   Alert.alert(question, what, [
     // With one verb the way out comes first, as iPhone does it; among several it's last.
-    ...(choices.length === 1 ? [{ text: no, style: 'cancel' as const }] : []),
+    ...(choices.length === 1 ? [{ text: no, style: 'cancel' as const, onPress: answered() }] : []),
     ...choices.map(({ label, onPress, loses }) => ({
-      ...{ text: label, onPress },
+      ...{ text: label, onPress: answered(onPress) },
       ...(loses ? { style: 'destructive' as const } : {}),
     })),
-    ...(choices.length > 1 ? [{ text: no, style: 'cancel' as const }] : []),
+    ...(choices.length > 1 ? [{ text: no, style: 'cancel' as const, onPress: answered() }] : []),
   ]);
+};
 
 /** A few ways to do one thing (take a photo, or choose one), from the bottom on an iPhone. */
 export const offer = (choices: Pick<Choice, 'label' | 'onPress'>[]) => {
@@ -38,8 +48,9 @@ export const offer = (choices: Pick<Choice, 'label' | 'onPress'>[]) => {
       choices.map(({ label, onPress }) => ({ text: label, onPress })),
       { cancelable: true },
     );
+  up += 1;
   ActionSheetIOS.showActionSheetWithOptions(
     { options: [...choices.map((c) => c.label), 'Cancel'], cancelButtonIndex: choices.length },
-    (i) => choices[i]?.onPress(),
+    (i) => answered(choices[i]?.onPress)(),
   );
 };

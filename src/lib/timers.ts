@@ -60,16 +60,23 @@ export const addMinute = (recipeId: string, id: string) =>
     const now = Date.now();
     return t.endsAt > now
       ? { ...t, endsAt: t.endsAt + MINUTE, total: t.total + MINUTE }
-      : { ...t, endsAt: now + MINUTE, total: MINUTE, heard: undefined };
+      : { ...t, endsAt: now + MINUTE, total: MINUTE, heard: undefined, seen: undefined };
   });
 
+/** Cook mode has shown you it's done: it doesn't take you there a second time. */
+export const seeTimer = (recipeId: string, id: string) =>
+  change(recipeId, id, (t) => ({ ...t, seen: true }));
+
+const rings = (t: CookTimer) => !t.heard && isDone(t, Date.now());
 /** Tapped after it rang: the alarm and the pulsing stop. */
-export const hearTimers = () =>
+export const hearTimers = () => {
+  // On every touch in cook mode: nothing to save while nothing rings.
+  if (!Object.values(useCookStore.getState().cooks).some((c) => c.timers.some(rings))) return;
   useCookStore.setState((s) => ({
     cooks: Object.fromEntries(
       Object.entries(s.cooks).map(([id, c]) => [
         id,
-        c.timers.some((t) => !t.heard && isDone(t, Date.now()))
+        c.timers.some(rings)
           ? {
               ...c,
               timers: c.timers.map((t) => (isDone(t, Date.now()) ? { ...t, heard: true } : t)),
@@ -78,6 +85,7 @@ export const hearTimers = () =>
       ]),
     ),
   }));
+};
 
 /** One repeat of a step is over (its wait too, or skipped): on to the next, or the step's done. */
 export function finishRound(recipeId: string, step: number, of: number) {
@@ -171,7 +179,7 @@ export function timeLeft(t: CookTimer, now: number): string {
 }
 
 /**
- * What to do when a timer's done: "Time for the third fold", "Time to shape", or "Focaccia's done" when it's off
+ * What to do when a timer's done: "Time for the third fold", "Time to shape", or "Done simmering" when it's off
  * the heat or nothing comes after it. With only another wait to come: "Time for step 7". `first` is the first
  * real step.
  */
@@ -191,7 +199,33 @@ export function doneLine(
       : `Time for step ${t.step - first + 1}`;
   const does = next && !cooks(chapter) && (time?.run.verb ?? doingOf(chapters[next.step]));
   if (does) return `Time to ${does.toLowerCase()}`;
-  return `${t.label}${/s$/i.test(t.label) ? ' are' : '’s'} done`;
+  // What's done is the simmering, not the sauce (owner, 2026-12-24).
+  return timing ? `Done ${ingOf(waitVerb(chapter)).toLowerCase()}` : 'Time’s up';
+}
+
+/** What a step's wait is: heat is what it says ("Simmer"), the rest is a rest. */
+export const waitVerb = (chapter: Chapter | undefined) =>
+  (chapter && cooks(chapter) && chapter.timing?.verb) || 'Rest';
+
+/** "Simmer" to "Simmering", "Bake" to "Baking", "Set" to "Setting"; of more words, the first. */
+export function ingOf(verb: string) {
+  if (/^sous.?vide$/i.test(verb)) return 'Cooking';
+  if (/^air.?fry$/i.test(verb)) return 'Air frying';
+  const [first, ...rest] = verb.split(' ');
+  const stem = /[^eoy]e$/i.test(first)
+    ? first.slice(0, -1)
+    : // One short syllable doubles its last letter.
+      /^[^aeiou]*[aeiou][^aeiouwxy]$/i.test(first)
+      ? first + first.slice(-1)
+      : first;
+  return [`${stem}ing`, ...rest].join(' ');
+}
+
+/** How long ago: "12 sec ago", "3 min ago", "2 h ago". */
+export function agoWords(ms: number) {
+  const s = Math.max(1, Math.floor(ms / 1000));
+  if (s < 60) return `${s} sec ago`;
+  return s < 3600 ? `${Math.floor(s / 60)} min ago` : `${Math.floor(s / 3600)} h ago`;
 }
 
 type Rgb = [number, number, number];
@@ -209,15 +243,15 @@ export const contrast = (a: string, b: string) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-export type TimerColors = { rest: string; due: string; over: string; dark: string; light: string };
+export type TimerColors = { rest: string; due: string; done: string; dark: string; light: string };
 
 /**
- * A timer's fill and text: `rest` until its last minute, then gradually `due`, then `over` at
+ * A timer's fill and text: `rest` until its last minute, then gradually `due`, then `done` at
  * zero. The text is whichever of light and dark reads better on that fill.
  */
 export function timerColors(ms: number, c: TimerColors): { fill: string; ink: string } {
   let fill = c.rest;
-  if (ms <= 0) fill = c.over;
+  if (ms <= 0) fill = c.done;
   else if (ms < MINUTE) {
     const [from, to] = [rgb(c.rest), rgb(c.due)];
     const k = 1 - ms / MINUTE;
