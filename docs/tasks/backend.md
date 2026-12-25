@@ -36,6 +36,10 @@ What's wrong today: nothing ever guesses Serves (`serves: 4` in `draft-store.ts`
 > First decide how much food this is: the dish or pan, how big it is next to a hand, how full, and how many people it feeds. A number the cook says or writes wins. Then give every amount for that many people. What you see go in comes first. For the rest, use what a good
 > cook knows about this dish and what would fit in it.
 
+**And one more line, agreed by the owner** (01:31; the first run wrote "1 bottle olive oil" and "1 jar honey" all over): it goes with the amounts, in versions 2 and 3.
+
+> Never give the bottle, jar or packet something comes out of. Give how much goes in.
+
 - It answers with a line of its own before the first step: what it's cooked in, how full, and how many it serves. So the amounts are written after that's decided. Out of `INGREDIENTS` go "salt is "1 pinch", a garnish "1 tbsp"" and the half it replaces; every ingredient still gets an
   amount. `SEEING` may add once what it's cooked in, about how big and how full: the pictures there are bigger.
 - Serves goes into the draft, unless the creator has changed it or their pasted recipe gives it. The order for what counts stays: pasted, said, on screen, guessed. No change on screen.
