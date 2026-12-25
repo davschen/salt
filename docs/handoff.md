@@ -68,6 +68,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
+- Try (backend): Earnings, "This month": about $47.72 for the 7 sample subscribers, after both fees. And finish setting up payouts (sandbox): then the new fees can be tried with a test payment.
 - Try (backend): a new recipe from a video where somebody talks: open a few steps. Do they start right on the cut?
 - Try (backend): search "chicken": the mapo tofu is gone, and recipes called chicken come first.
 - Try (frontend): Home: turn the sound on, scroll to another video, open one and come back, go to Calendar.
