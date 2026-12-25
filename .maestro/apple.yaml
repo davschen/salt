@@ -1,0 +1,16 @@
+appId: com.apple.mobilecal
+---
+- launchApp
+- waitForAnimationToEnd: { timeout: 5000 }
+- tapOn: { text: "Continue", optional: true }
+- tapOn: { text: "Allow.*", optional: true }
+- takeScreenshot: a0-calendar
+- tapOn: { text: "Add.*|New.*", optional: true }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: a1-new-event
+- tapOn: { text: ".*2026.*", index: 0, optional: true }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: a2-day
+- tapOn: { text: ".*:00.*M", index: 0, optional: true }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: a3-time

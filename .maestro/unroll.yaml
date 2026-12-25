@@ -1,0 +1,20 @@
+appId: host.exp.Exponent
+---
+- runFlow:
+    when: { visible: "Open in.*" }
+    commands:
+      - tapOn: { point: "68%,54%" }
+      - tapOn: { text: "^Open$", optional: true }
+- extendedWaitUntil: { visible: ".*ingredients", timeout: 120000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: u1
+- tapOn: ".*ingredients"
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: u2-open
+- tapOn: ".*ingredients"
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: ".*ingredients"
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: ".*ingredients"
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: u3-closed
