@@ -1,15 +1,17 @@
+import { tighten as old } from '../../supabase/functions/_shared/tighten-old.ts';
+import { hardCuts } from '../../supabase/functions/_shared/split-video.ts';
 // How exact the cuts are: first whether the marked answers (truth.json) sit on a real shot change,
 // then starts Salt gave in earlier runs (starts.json), as they were and after `tighten`.
-import { tighten } from '../../supabase/functions/_shared/tighten.ts';
+import { exactly, tighten } from '../../supabase/functions/_shared/tighten.ts';
 import {
   difference,
-  hardCuts,
   tinyOf,
-  type Cue,
+  cuesFrom,
+  type Word,
   type Frame,
 } from '../../supabase/functions/_shared/split-video.ts';
 
-type Prepared = { length: number; frames: [number, string][]; cues: Cue[] };
+type Prepared = { length: number; frames: [number, string][]; words: Word[] };
 const here = (n: string) => JSON.parse(Deno.readTextFileSync(new URL(n, import.meta.url)));
 const videos: Record<string, Prepared> = JSON.parse(
   Deno.readTextFileSync('/tmp/prepared/all.json'),
@@ -87,34 +89,61 @@ const within = (real: number[], found: number[], most: number) => {
     return at >= 0;
   }).length;
 };
+const found: Record<string, number[]> = {};
 const sums: Record<string, number[]> = {};
+const by: Record<string, number> = {};
 const worse: string[] = [];
+const talkedOver: string[] = [];
+let voiced = 0;
+let overBefore = 0;
+const kindOf = (c: unknown[]) => c.length > 2;
 for (const run of runs) {
   const v = videos[run.name];
   if (!v || !run.starts.length) continue;
   const frames = v.frames
     .filter((_, i) => i % 2 === 0)
     .map(([time, path]) => ({ time, jpeg: base64(Deno.readFileSync(path)) }));
-  const after = await tighten(run.starts, frames, v.cues, hardCuts(frames), (times) =>
+  const cues = cuesFrom(v.words);
+  const cuts = (found[run.name] ??= await exactly(frames, (times) =>
     Promise.all(times.map((t) => frameAt(run.name, t))),
-  );
+  ));
+  const placed = tighten(run.starts, cues, cuts);
+  const after = placed.map((p) => p.at);
+  const before = await old(run.starts, frames, cues, hardCuts(frames), (times) => Promise.all(times.map((t) => frameAt(run.name, t))));
+  const oldOver = kindOf(cues) ? before.filter((at) => at && cues.some((c) => c.start < at - 0.35 && c.end > at + 0.3)).length : 0;
+  overBefore += oldOver;
   const real = exact[run.name];
-  const row = (sums[run.way] ??= [0, 0, 0, 0, 0, 0, 0]);
+  const kind = cues.length > 2 ? 'talking' : 'silent';
+  const row = (sums[`${kind}, ${run.way}`] ??= [0, 0, 0, 0, 0, 0, 0]);
   row[0] += real.filter((t) => t > 0).length;
   [2, 0.5, 0.2].forEach((most, i) => {
-    row[1 + i * 2] += within(real, run.starts, most);
+    row[1 + i * 2] += within(real, before, most);
     row[2 + i * 2] += within(real, after, most);
   });
-  run.starts.forEach((s, i) => {
+  after.forEach((at, i) => {
     const off = (x: number) => Math.min(...real.map((t) => Math.abs(t - x)));
-    if (off(after[i]) > off(s) + 0.2 && off(s) < 2)
-      worse.push(`${run.name} ${s}>${after[i]} real ${real.join(',')}`);
+    if (off(at) > off(before[i]) + 0.2 && off(before[i]) < 2)
+      worse.push(`${run.name} ${before[i]}>${at} real ${real.join(',')}`);
+    if (kind === 'silent' || !at) return;
+    voiced++;
+    by[placed[i].by ?? 'stayed'] = (by[placed[i].by ?? 'stayed'] ?? 0) + 1;
+    // The sentence that began before this step, still being said when it starts.
+    const over = cues.find((c) => c.start < at - 0.35 && c.end > at + 0.3);
+    if (over)
+      talkedOver.push(`${run.name} ${at} (${placed[i].by}): ${(over.end - at).toFixed(2)} s left`);
   });
 }
-for (const [way, [all, ...n]] of Object.entries(sums)) {
+for (const [way, [all, ...n]] of Object.entries(sums).sort()) {
   const p = (x: number) => `${x} ${Math.round((100 * x) / all)}%`;
   console.log(
     `${way}: of ${all} | within 2 s ${p(n[0])} > ${p(n[1])} | 0.5 s ${p(n[2])} > ${p(n[3])} | 0.2 s ${p(n[4])} > ${p(n[5])}`,
   );
 }
-console.log('WORSE\n' + [...new Set(worse)].join('\n'));
+console.log(`Talking, ${voiced} starts: ${JSON.stringify(by)}`);
+const times = (list: string[]) =>
+  [...new Set(list)].map((l) => `${list.filter((x) => x === l).length}x ${l}`).join('\n');
+console.log(`THE LAST SENTENCE STILL GOING, ${talkedOver.length}\n${times(talkedOver)}`);
+console.log(`WORSE, ${worse.length}\n${times(worse)}`);
+
+console.log('Still going, before:', overBefore);
+for (const [n, v] of Object.entries(videos)) console.log(n, 'sentences', cuesFrom(v.words).length, 'cuts', JSON.stringify(found[n]), 'real', JSON.stringify(exact[n]));
