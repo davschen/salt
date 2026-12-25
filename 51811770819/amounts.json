@@ -1,0 +1,273 @@
+[
+ {
+  "way": "safe",
+  "name": "crepe",
+  "guesses": [
+   {
+    "name": "crepe",
+    "what": "flour",
+    "salt": false,
+    "real": "1 cup",
+    "times": 0.5,
+    "said": "0.5 cup flour"
+   },
+   {
+    "name": "crepe",
+    "what": "milk",
+    "salt": false,
+    "real": "1 cup",
+    "times": 0.5,
+    "said": "0.5 cup milk"
+   },
+   {
+    "name": "crepe",
+    "what": "egg",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  egg"
+   }
+  ],
+  "missing": 1,
+  "raw": [
+   "{\"type\":\"stages\",\"text\":\"Make the crepe batter; cook the crepe; fill and fold with chocolate spread and banana\"}",
+   "{\"type\":\"recipe\",\"title\":\"Chocolate Banana Crepe\",\"description\":\"A thin egg crepe filled with chocolate hazelnut spread and sliced banana, folded into quarters.\"}",
+   "{\"type\":\"size\",\"dish\":\"a small frying pan and a grey plate, one crepe each\",\"finished\":71,\"portion\":\"one folded crepe quarter\",\"all\":\"one crepe\",\"serves\":1,\"keeps\":null}",
+   "{\"type\":\"step\",\"step\":1,\"start\":5,\"sure\":true,\"text\":\"Crack the egg into a bowl, add milk and flour, and beat with a hand mixer until smooth.\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"egg\",\"guess\":false,\"before\":null,\"more\":false},{\"qty\":0.5,\"unit\":\"cup\",\"name\":\"milk\",\"guess\":true,\"before\":null,\"more\":false},{\"qty\":0.5,\"unit\":\"cup\",\"name\":\"flour\",\"guess\":true,\"before\":null,\"more\":false}]}",
+   "{\"type\":\"step\",\"step\":2,\"start\":24,\"sure\":true,\"text\":\"Heat a frying pan, pour in the batter, cook until set, then fold in half and slide onto a plate.\",\"ingredients\":[]}",
+   "{\"type\":\"step\",\"step\":3,\"start\":54,\"sure\":true,\"text\":\"Spread chocolate hazelnut spread over the crepe, top with sliced banana, and fold into quarters.\",\"ingredients\":[{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"chocolate hazelnut spread\",\"guess\":true,\"before\":null,\"more\":false},{\"qty\":1,\"unit\":\"\",\"name\":\"banana\",\"guess\":false,\"before\":null,\"more\":false}]}"
+  ],
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "milk",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "flour",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "chocolate hazelnut spread",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "banana"
+   }
+  ],
+  "first": 2.107,
+  "serves": 1,
+  "size": "{\"type\":\"size\",\"dish\":\"a small frying pan and a grey plate, one crepe each\",\"finished\":71,\"portion\":\"one folded crepe quarter\",\"all\":\"one crepe\",\"serves\":1,\"keeps\":null}",
+  "steps": 3,
+  "seconds": 2.541
+ },
+ {
+  "way": "safe",
+  "name": "berrycake",
+  "guesses": [
+   {
+    "name": "berrycake",
+    "what": "flour",
+    "salt": false,
+    "real": "1.5 cup",
+    "times": 1,
+    "said": "1.5 cup flour"
+   },
+   {
+    "name": "berrycake",
+    "what": "baking powder",
+    "salt": false,
+    "real": "1.5 tsp",
+    "times": 1.3333333333333333,
+    "said": "2 tsp baking powder"
+   },
+   {
+    "name": "berrycake",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 1,
+    "said": "0.5 tsp salt"
+   },
+   {
+    "name": "berrycake",
+    "what": "butter",
+    "salt": false,
+    "real": "8 tbsp",
+    "times": 1.125,
+    "said": "1 tbsp butter + 8 tbsp unsalted butter"
+   },
+   {
+    "name": "berrycake",
+    "what": "sugar",
+    "salt": false,
+    "real": "0.97 cup",
+    "times": 1.2242268041237114,
+    "said": "1 cup sugar + 1 tbsp sugar + 2 tbsp sugar"
+   },
+   {
+    "name": "berrycake",
+    "what": "egg",
+    "salt": false,
+    "real": "2.6 ",
+    "times": 1.1538461538461537,
+    "said": "2  whole eggs + 1  egg white"
+   },
+   {
+    "name": "berrycake",
+    "what": "vanilla",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp vanilla extract"
+   },
+   {
+    "name": "berrycake",
+    "what": "milk",
+    "salt": false,
+    "real": "0.333 cup",
+    "times": 1.5015015015015014,
+    "said": "0.5 cup whole milk"
+   },
+   {
+    "name": "berrycake",
+    "what": "berr",
+    "salt": false,
+    "real": "2 cup",
+    "times": 0.5,
+    "said": "0.5 cup blueberries + 0.5 cup raspberries"
+   },
+   {
+    "name": "berrycake",
+    "what": "cream",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup heavy whipping cream"
+   }
+  ],
+  "missing": 0,
+  "raw": [
+   "{\"type\":\"stages\",\"text\":\"Grease the pan and cream butter with sugar; beat in eggs, vanilla, flour and milk; fold in berries; pour into pan, sugar and bake; whip lemon cream; slice, top and serve\"}",
+   "{\"type\":\"recipe\",\"title\":\"Easy Berry Cake with Lemon Whipped Cream\",\"description\":\"A tender butter cake studded with blueberries and raspberries, topped with lemon whipped cream and fresh berries.\"}",
+   "{\"type\":\"size\",\"dish\":\"round dark cake pan, about 9 inches across, filled three-quarters\",\"finished\":140,\"portion\":\"one wedge of cake with a spoonful of cream and three berries\",\"all\":\"one 9-inch round cake with a bowl of lemon whipped cream\",\"serves\":8,\"keeps\":null}",
+   "{\"type\":\"step\",\"step\":1,\"start\":15.5,\"sure\":true,\"text\":\"Grease a round cake pan with butter.\",\"ingredients\":[{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"butter\",\"guess\":true,\"before\":null,\"more\":false}]}",
+   "{\"type\":\"step\",\"step\":2,\"start\":19.5,\"sure\":true,\"text\":\"Put butter and sugar in the mixer bowl and cream them with the paddle.\",\"ingredients\":[{\"qty\":8,\"unit\":\"tbsp\",\"name\":\"unsalted butter\",\"guess\":false,\"before\":null,\"more\":false},{\"qty\":1,\"unit\":\"cup\",\"name\":\"sugar\",\"guess\":false,\"before\":null,\"more\":false}]}",
+   "{\"type\":\"step\",\"step\":3,\"start\":39.5,\"sure\":false,\"text\":\"Beat in the eggs, egg white, vanilla, flour mixture and milk.\",\"ingredients\":[{\"qty\":2,\"unit\":\"\",\"name\":\"whole eggs\",\"guess\":false,\"before\":null,\"more\":false},{\"qty\":1,\"unit\":\"\",\"name\":\"egg white\",\"guess\":false,\"before\":null,\"more\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"vanilla extract\",\"guess\":false,\"before\":null,\"more\":false},{\"qty\":1.5,\"unit\":\"cup\",\"name\":\"flour\",\"guess\":false,\"before\":null,\"more\":false},{\"qty\":2,\"unit\":\"tsp\",\"name\":\"baking powder\",\"guess\":false,\"before\":null,\"more\":false},{\"qty\":0.5,\"unit\":\"tsp\",\"name\":\"salt\",\"guess\":false,\"before\":null,\"more\":false},{\"qty\":0.5,\"unit\":\"cup\",\"name\":\"whole milk\",\"guess\":false,\"before\":null,\"more\":false}]}",
+   "{\"type\":\"step\",\"step\":4,\"start\":62.5,\"sure\":true,\"text\":\"Fold the blueberries and raspberries into the batter.\",\"ingredients\":[{\"qty\":0.5,\"unit\":\"cup\",\"name\":\"blueberries\",\"guess\":true,\"before\":null,\"more\":false},{\"qty\":0.5,\"unit\":\"cup\",\"name\":\"raspberries\",\"guess\":true,\"before\":null,\"more\":false}]}",
+   "{\"type\":\"step\",\"step\":5,\"start\":77.5,\"sure\":true,\"text\":\"Pour the batter into the pan, smooth it, tap out bubbles and sprinkle with sugar.\",\"ingredients\":[{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"sugar\",\"guess\":true,\"before\":2,\"more\":true}]}",
+   "{\"type\":\"step\",\"step\":6,\"start\":93.5,\"sure\":true,\"text\":\"Bake the cake, then cool it in the pan on a rack.\",\"ingredients\":[]}",
+   "{\"type\":\"step\",\"step\":7,\"start\":100.5,\"sure\":true,\"text\":\"Whip the cream with lemon zest, juice and sugar until thick.\",\"ingredients\":[{\"qty\":1,\"unit\":\"cup\",\"name\":\"heavy whipping cream\",\"guess\":false,\"before\":null,\"more\":false},{\"qty\":1,\"unit\":\"tsp\",\"name\":\"lemon zest\",\"guess\":false,\"before\":null,\"more\":false},{\"qty\":1,\"unit\":\"tbsp\",\"name\":\"lemon juice\",\"guess\":false,\"before\":null,\"more\":false},{\"qty\":2,\"unit\":\"tbsp\",\"name\":\"sugar\",\"guess\":true,\"before\":2,\"more\":true}]}",
+   "{\"type\":\"step\",\"step\":8,\"start\":118.5,\"sure\":true,\"text\":\"Slice the cake, top with whipped cream and berries, and serve.\",\"ingredients\":[{\"qty\":1,\"unit\":\"\",\"name\":\"raspberry\",\"guess\":false,\"before\":4,\"more\":false},{\"qty\":2,\"unit\":\"\",\"name\":\"blueberries\",\"guess\":false,\"before\":4,\"more\":false}]}"
+  ],
+  "all": [
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 8,
+    "unit": "tbsp",
+    "name": "unsalted butter"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "sugar"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "whole eggs"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg white"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "vanilla extract"
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "flour"
+   },
+   {
+    "qty": 2,
+    "unit": "tsp",
+    "name": "baking powder"
+   },
+   {
+    "qty": 0.5,
+    "unit": "tsp",
+    "name": "salt"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "whole milk"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "blueberries",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "raspberries",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "heavy whipping cream"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon zest"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "lemon juice"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   }
+  ],
+  "first": 2.373,
+  "serves": 8,
+  "size": "{\"type\":\"size\",\"dish\":\"round dark cake pan, about 9 inches across, filled three-quarters\",\"finished\":140,\"portion\":\"one wedge of cake with a spoonful of cream and three berries\",\"all\":\"one 9-inch round cake with a bowl of lemon whipped cream\",\"serves\":8,\"keeps\":null}",
+  "steps": 8,
+  "seconds": 4.151
+ }
+]
