@@ -2,7 +2,7 @@ import type { Part, Question } from './ask.ts';
 import { seenLines, type Seen } from './look.ts';
 import { placeIngredients } from './place.ts';
 import { cleanList, MAX_RECIPE, numbersIn, quantity, type Ingredient } from './read-recipe.ts';
-import { plainName } from './same-food.ts';
+import { apart, plainName } from './same-food.ts';
 import {
   AGAIN,
   HOW_LONG,
@@ -204,8 +204,8 @@ export function splitter(video: Video) {
   const known = numbersIn([...cues, ...seen].map((c) => c.text).join('\n'));
   const starts: number[] = [];
   let count = 0;
-  /** Every ingredient listed so far, by its plain name. */
-  const listed = new Set<string>();
+  /** The amounts of every ingredient listed so far, by its plain name. */
+  const listed = new Map<string, Ingredient[]>();
   const spoken = numbersIn(cues.map((c) => c.text).join('\n'));
   /** Amounts they say that differ from what they wrote. */
   const says: { wrote: Ingredient; qty: number; unit: string }[] = [];
@@ -238,17 +238,22 @@ export function splitter(video: Video) {
       );
       starts.push(placed.start);
       count++;
-      const names: string[] = [];
+      const names: [string, Ingredient[]][] = [];
       const found = (Array.isArray(raw.ingredients) ? raw.ingredients : []).flatMap((i) => {
         const name = plainName(line(i?.name));
-        // Used again isn't listed again: only more of it is, and only when the answer says so.
+        const amount = cleanList([i], null, true);
+        // Used again isn't listed again, only more of it: when the answer says so, or when it
+        // says nothing and gives another amount than any before.
         const before = Number(i?.before) >= 1 && Number(i?.before) <= index;
-        if ((before || listed.has(name)) && i?.more !== true) return [];
-        names.push(name);
+        const had = listed.get(name);
+        const more = had?.length && amount[0] && had.every((h) => apart(h, amount[0]));
+        if ((before || (had && !more)) && i?.more !== true) return [];
+        names.push([name, amount]);
         // An amount is a guess unless it's said, or read on screen.
         return [{ ...i, guess: i?.guess !== false && !known.includes(quantity(i?.qty)) }];
       });
-      for (const name of names) listed.add(name);
+      for (const [name, amount] of names)
+        listed.set(name, [...(listed.get(name) ?? []), ...amount]);
       return [
         {
           ...{ type: 'step', index, start: placed.start, sure: placed.sure && raw.sure !== false },

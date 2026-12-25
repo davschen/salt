@@ -13,16 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **First: the cake loses its butter, and it's live** (planner, 2026-12-25, from your run 51750245444). The pan gets 1 tbsp, the batter 8 tbsp.
-  In all 5 rounds of the version that shipped, the list says only "1 tbsp unsalted butter": the batter's is gone. Every round, in every version, that
-  calls the pan's butter plain "butter" keeps both; every round that calls it "unsalted butter" loses the 8 tbsp. So look at `read` in
-  `split-stream.ts` first: a name that's already listed is thrown away unless the answer says `more`. Best guess, not checked against the raw answer:
-  the answer had the 8 tbsp and left `more` out. Look at the raw answer before you change anything.
-  - Fix, best guess: the same name with a clearly different amount is more of it, also without `more` (`AGAIN` already says that the same amount
-    twice means the same food). The same amount, or no amount: still thrown away.
-  - Tests: butter for the pan, then a lot more in the batter (both stay, in this order and the other way round); a chopped onion that comes back
-    with the same amount (once); a sauce used twice (once).
-  - Then the cake again, 5 rounds: the batter's butter should be there in all of them. And see that the other dishes don't get doubles.
+Nothing right now.
 
 - **Searching "chicken" finds a mapo tofu** (owner, 2026-12-25), because of 1 tsp of chicken bouillon. In `search_recipes`, best guess:
   - What only tastes of it doesn't count: bouillon, stock, broth, chicken or beef powder, fish sauce, oyster sauce. It does once the search says so itself ("chicken stock", "fish sauce"). Cocoa powder still counts for "cocoa".
@@ -31,7 +22,7 @@ commit, then take the line out.
 
 ## Now: amounts that work together
 
-After the butter fix in Small fixes. The owner's worry: Salt's amounts should really make the dish. Crepe batter with the wrong flour and milk is soup, or a biscuit.
+The owner's worry: Salt's amounts should really make the dish. Crepe batter with the wrong flour and milk is soup, or a biscuit.
 
 - **The wording, agreed with the owner word for word (2026-12-25, 02:18; it replaces the line about batters from 02:11).** It goes at the end of `HOW_MUCH`:
   > Some amounts only work together: in anything that rises, sets, thickens, holds together or soaks up liquid. First settle the ratio of the main ingredients that makes this dish. Then give amounts that keep it. If one goes up, the others go up too. Numbers the cook says or writes stay as they are.

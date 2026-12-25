@@ -107,6 +107,29 @@ describe('splitting without a written recipe', () => {
     ]);
   });
 
+  it('keeps the batter’s butter when the pan had some, though the answer doesn’t say it’s more', async () => {
+    const used = async (...some: [qty: number | null, unit: string, name: string][]) => {
+      const { steps } = await split(
+        {},
+        some.map(([qty, unit, name], i) => ({
+          ...step(i + 1, i * 5, 'Do.'),
+          ingredients: [{ qty, unit, name, before: null, more: false }],
+        })),
+      );
+      return steps.map((s) => s.ingredients.map((i) => `${i.qty} ${i.unit}`.trim()).join());
+    };
+    const butter = 'unsalted butter';
+    expect(await used([1, 'tbsp', butter], [8, 'tbsp', butter])).toEqual(['1 tbsp', '8 tbsp']);
+    expect(await used([0.5, 'cup', butter], [1, 'tbsp', butter])).toEqual(['0.5 cup', '1 tbsp']);
+    // The same food again: the same amount, in other words or units, or one that can't be compared.
+    expect(await used([1, '', 'onion'], [1, '', 'chopped onion'])).toEqual(['1', '']);
+    expect(await used([1, '', 'onion'], [1, 'cup', 'chopped onion'])).toEqual(['1', '']);
+    expect(await used([0.25, 'cup', 'soy sauce'], [4, 'tbsp', 'soy sauce'])).toEqual([
+      ...['0.25 cup', ''],
+    ]);
+    expect(await used([2, 'tbsp', 'sauce'], [null, '', 'sauce'])).toEqual(['2 tbsp', '']);
+  });
+
   it('puts steps in order, inside the video, and marks the ones it had to move', async () => {
     const { steps } = await split({}, [step(1, 10, 'Mix.'), step(2, 5, 'Bake.')]);
     expect(steps.map((s) => [s.start, s.sure])).toEqual([
