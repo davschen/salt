@@ -140,12 +140,23 @@ export function useCreatorRecipes(creatorId: string) {
   return { ...query, data: query.data?.recipes, total: query.data?.total ?? 0 };
 }
 
-/** What matches, a page of recipes at a time; people come with the first. */
+/**
+ * What matches, a page of recipes at a time; people come with the first. Until the answer to other words is in,
+ * the last one stays: `words` says which it's for.
+ */
 export const useSearch = (query: string) =>
   useInfiniteQuery({
     ...{ queryKey: ['search', query.trim()], ...pages },
-    queryFn: ({ pageParam }) => source.search(query, pageParam),
-    select: (data) => ({ recipes: each(data), creators: data.pages[0].creators }),
+    queryFn: async ({ pageParam }) => ({
+      ...(await source.search(query, pageParam)),
+      words: query.trim(),
+    }),
+    select: (data) => {
+      const { creators, words } = data.pages[0];
+      return { recipes: each(data), creators, words };
+    },
+    enabled: query.trim() !== '',
+    placeholderData: keepPreviousData,
   });
 
 export const useCooks = (recipeId: string | null) =>
