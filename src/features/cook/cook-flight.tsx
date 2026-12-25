@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
-import { BackHandler, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Pressable, useWindowDimensions, View } from 'react-native';
 import Reanimated, {
   Easing,
   interpolate,
@@ -16,7 +16,7 @@ import { aboveTabBar, COOK_BAR_HEIGHT, useStack } from '@/lib/layout';
 import { useCookFrom } from '@/lib/open-cook';
 import { phoneCorner } from '@/lib/phone-corners';
 import { PlayersWait } from '@/lib/players';
-import { OnVideo, useReducedMotion } from '@/ui';
+import { haptic, OnVideo, useReducedMotion } from '@/ui';
 
 import { BarFace, useBarColors, useBarItem } from './continue-bar';
 
@@ -81,13 +81,35 @@ export function CookFlight({
     return () => useCookFrom.setState({ up: false });
   }, []);
 
-  const gone = () => router.back();
+  /** Tapped again on its way back, it turns round: by then it isn't leaving any more. */
+  const goes = useSharedValue(false);
+  const gone = () => {
+    if (goes.get()) router.back();
+  };
   const close = () => {
     if (leaving) return;
+    goes.set(true);
     setLeaving(true);
     setByBar(from === 'bar' && isUp && bar !== null);
-    if (still) shown.set(withTiming(0, { duration: FADES }, () => scheduleOnRN(gone)));
-    else grown.set(withTiming(0, FLIES, () => scheduleOnRN(gone)));
+    // Only once it's there: iOS takes a page away for good, and gets stuck when that's asked for halfway.
+    if (still)
+      shown.set(
+        withTiming(0, { duration: FADES }, (done) => {
+          if (done) scheduleOnRN(gone);
+        }),
+      );
+    else
+      grown.set(
+        withTiming(0, FLIES, (done) => {
+          if (done) scheduleOnRN(gone);
+        }),
+      );
+  };
+  const turn = () => {
+    goes.set(false);
+    setLeaving(false);
+    if (still) shown.set(withTiming(1, { duration: FADES }));
+    else grown.set(withTiming(1, FLIES));
   };
   useEffect(() => {
     (globalThis as { shut?: () => void }).shut = close;
@@ -145,12 +167,9 @@ export function CookFlight({
   const fill = { position: 'absolute', top: 0, left: 0, width, height } as const;
   const cut = { ...fill, overflow: 'hidden', borderCurve: 'continuous' } as const;
   return (
-    <View
-      className="flex-1 overflow-hidden"
-      accessibilityViewIsModal
-      pointerEvents={leaving ? 'none' : 'auto'}>
+    <View className="flex-1 overflow-hidden" accessibilityViewIsModal>
       <Reanimated.View pointerEvents="none" className="bg-scrim" style={[fill, dim]} />
-      <Reanimated.View style={[fill, stage]}>
+      <Reanimated.View pointerEvents={leaving ? 'none' : 'auto'} style={[fill, stage]}>
         <Reanimated.View style={[cut, frame]}>
           <Reanimated.View style={[cut, lower]}>
             <Reanimated.View style={[fill, inside]}>
@@ -187,6 +206,19 @@ export function CookFlight({
           </Reanimated.View>
         ) : null}
       </Reanimated.View>
+      {/* The bar takes a tap already while it's still on its way into it. */}
+      {leaving && byBar ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Continue cooking"
+          onPress={() => {
+            haptic('tap');
+            turn();
+          }}
+          className="absolute"
+          style={{ left: SIDE, right: SIDE, top: spot.y - h / 2, height: h }}
+        />
+      ) : null}
     </View>
   );
 }
