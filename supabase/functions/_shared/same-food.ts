@@ -27,3 +27,16 @@ export function apart(a: Amount, b: Amount): boolean {
 const TOOL =
   /^((ceramic |metal )?(baking|pie) (beads|beans|weights)|((kitchen|butcher'?s) )?(string|twine)|(baking |parchment |wax )paper|(aluminum |aluminium |tin )?foil|plastic wrap|cling ?film|(tooth|cocktail )picks?|cocktail sticks?|((wooden|bamboo|metal) )?skewers?)$/i;
 export const isTool = (name: string) => TOOL.test(name.trim());
+
+type Line = Amount & { name: string; guess?: true };
+/** A step's list with a food that's there twice, in the same unit, as one line: two slurries of 1 tbsp are 2. */
+export const together = <T extends Line>(list: T[]) =>
+  list.reduce<T[]>((all, i) => {
+    const at = all.findIndex(
+      (had) => plainName(had.name) === plainName(i.name) && had.unit === i.unit && had.qty && i.qty,
+    );
+    if (at < 0) return [...all, i];
+    const had = all[at];
+    const both = { ...had, qty: Math.round((had.qty! + i.qty!) * 100) / 100 };
+    return all.with(at, i.guess ? { ...both, guess: true } : both);
+  }, []);

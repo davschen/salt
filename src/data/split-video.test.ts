@@ -134,6 +134,25 @@ describe('splitting without a written recipe', () => {
     expect(await used([2, 'tbsp', 'sauce'], [null, '', 'sauce'])).toEqual(['2 tbsp', '']);
   });
 
+  it('takes a number for a food’s amount only when it’s that food’s', async () => {
+    const cues = [
+      { start: 4, end: 9, text: 'Make a layer of cream, for 1 minute, with 2 cups milk.' },
+    ];
+    const of = (qty: number, unit: string, name: string) => ({ qty, unit, name, guess: true });
+    const { steps } = await split({ cues }, [
+      { ...step(1, 5, 'Do.'), ingredients: [of(1, 'tsp', 'cinnamon'), of(2, 'cup', 'milk')] },
+    ]);
+    expect(steps[0].ingredients.map((i) => i.guess ?? false)).toEqual([true, false]);
+  });
+
+  it('adds up a food that’s in one step twice', async () => {
+    const slurry = { qty: 1, unit: 'tbsp', name: 'starch slurry', more: true };
+    const { steps } = await split({}, [
+      { ...step(1, 5, 'Do.'), ingredients: [slurry, slurry, { ...slurry, qty: 1, unit: 'cup' }] },
+    ]);
+    expect(steps[0].ingredients.map((i) => `${i.qty} ${i.unit}`)).toEqual(['2 tbsp', '1 cup']);
+  });
+
   it('leaves out what nobody eats, like baking beads', async () => {
     const names = ['Baking beads', 'pie weights', 'foil', 'string beans', 'baking powder'];
     const { steps } = await split({}, [
