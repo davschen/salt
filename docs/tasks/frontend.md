@@ -24,10 +24,18 @@ commit, then take the line out.
     itself, so this needs `createVideoPlayer` and our own release.
   - On the way: `useFreshLinks` (`lib/fresh-links.ts`) still reads and sets its player without `withPlayer`.
   - Done when 50 times fast is fine on the simulator, also with the recipe player and Home's cards. Publish it by itself.
-- **Behind the app it's still white, in light and in dark** (owner, 2026-12-25). `SystemUI.setBackgroundColorAsync` colors the window that expo-system-ui finds; in Expo Go that may not be the one you
-  see, and he only uses Expo Go. Check in Expo Go on the simulator, not in our own build: what `getBackgroundColorAsync` says after setting it, and what color shows round Home behind a tall
-  sheet. Best guess: our `background` on the root view too (`GestureHandlerRootView` has none), and `backgroundColor` in `app.json` for Expo Go. If only a real build can do it, say so and leave it: the
-  planner tells the owner. The planner has asked him where he sees it.
+- **Then: cook mode opens and closes with our own motion, a touch slower and easing out more; and no white round Home** (owner, 2026-12-25 08:10, with a recording of closing into the Continue bar).
+  - The white: iOS's zoom (`Link.AppleZoom` in `continue-bar.tsx`) makes Home a little smaller meanwhile, by about 3% on each side, and behind Home is the window, white in Expo Go in both modes.
+    `SystemUI.setBackgroundColorAsync` doesn't reach that one. Our color on the root view wouldn't help: that view is what shrinks.
+  - The speed: iOS's zoom has no time or curve to set, as far as the planner knows (its options are the dimming, the place it goes to and the swipe). In the recording it takes 0.32 s.
+  - So, best guess: cook mode grows out of the bar and goes back into it with our own flight, as the Overview does with its button (`GrownPage`, `lib/flight.ts`), over a Home that stays where it is
+    at its full size. **500 ms both ways, `Easing.bezier(0.25, 1, 0.5, 1)`**; only for cook mode, the other flights keep theirs. The dark page fades into the bar's own colors over the last part.
+    The rule in `flight.ts` stands: nothing in it changes size.
+  - Opened from a recipe, the calendar or a notification there's no bar to come out of: it slides up and down with the same time and curve.
+  - Still closes only with its X: no drag, swipe or pinch. Reduce Motion: a fade.
+  - The step's picture stays till the page is gone: in the recording the video goes blank at the tap, before anything moves. Home's card is a gray box until 0.1 s after the page has landed:
+    its still should be there from the start. And two frames are lost right as it starts (75 ms): what's heavy waits until it has landed.
+  - Keep `SystemUI`'s line only if something still shows the window (a tall sheet?). See it in Expo Go on the simulator, light and dark, and film it. Goes out after the crash fix, by itself.
 
 ## Next: what's left of the creator tools
 
