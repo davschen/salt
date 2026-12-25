@@ -15,6 +15,41 @@ commit, then take the line out.
 
 Nothing right now.
 
+## Now: guess how many it feeds first, then how much goes in
+
+The owner, 2026-12-25: "we could make our ingredient amount guesser a bit smarter: use general cooking knowledge and the dish size in the video to make an educated guess; real-life examples from reputable sources; and the agent needs to guess how many people the dish
+serves as first things first." He agreed the words below and asked for **updates as the tests come in**.
+
+What's wrong today: nothing ever guesses Serves (`serves: 4` in `draft-store.ts`; all seven recipes he posted say 4, a whole roast among them), and `INGREDIENTS` in `rules.ts` tells the model that salt is "1 pinch" and a garnish "1 tbsp", however big the dish is.
+
+**The rule, agreed word for word** (a constant of its own in `rules.ts`, used in the split):
+
+> First decide how much food this is: the dish or pan, how big it is next to a hand, how full, and how many people it feeds. A number the cook says or writes wins. Then give every amount for that many people. What you see go in comes first. For the rest, use what a good
+> cook knows about this dish and what would fit in it.
+
+- It answers with a line of its own before the first step: what it's cooked in, how full, and how many it serves. So the amounts are written after that's decided. Out of `INGREDIENTS` go "salt is "1 pinch", a garnish "1 tbsp"" and the half it replaces; every ingredient still gets an
+  amount. `SEEING` may add once what it's cooked in, about how big and how full: the pictures there are bigger.
+- Serves goes into the draft, unless the creator has changed it or their pasted recipe gives it. The order for what counts stays: pasted, said, on screen, guessed. No change on screen.
+
+**The yardsticks** (our words; keep where each comes from as a comment):
+- A gratin takes about 1 cup of cream or milk per pound of potatoes: 2 lb feeds 4 to 6, 4 lb fills a 3-quart dish and feeds 8 to 10. (America's Test Kitchen, recipes 1236 and 2098)
+- An 8-inch square dish holds 2 quarts, a 9 by 13 holds 3. (Simply Recipes, casserole conversion guide)
+- Per person: 100 g of dry pasta, or 1/3 cup of raw rice. (Love Food Hate Waste portion guide)
+- A roast: 1 tsp of kosher salt per pound. (America's Test Kitchen, article 162)
+
+Suggest more where the test shows it's off again and again, but show them to the planner first: the owner agrees every line.
+
+**The test.** Three versions on the same videos, 5 rounds each: (1) today's; (2) the rule; (3) the rule and the yardsticks. The best ships; if 3 isn't clearly better than 2, ship 2 (fewer words).
+- The right answers come only from **a recipe the video's own maker published**, with how many it serves. Not from us: the pastes in `place_cases.ts` are written by hand, so they don't count here. Where to look: The Food Lab's hollandaise (Serious Eats); the USDA demos in
+  `silent.json`; more USDA and VA Healthy Teaching Kitchen videos, which are in the public domain and have official recipes. Eight or more if you can. None of the owner's videos, and nothing from them in the repo.
+- Hide what gives it away: take the numbers out of the voiceover and out of the words on screen before the question. Score only what it had to guess.
+- Tune the wording of the answer line and the like on half of the videos, and report the other half apart. Say how many videos it was.
+- Report, for each version: how many amounts are within 1.5 times the real one, and within 2 times (same units, by weight where it needs converting); Serves within 2 people of the real one; salt apart from the rest; and the worst three misses in words. Then that steps and starts
+  didn't get worse (`score_app`), and what it adds to the time until the first step.
+
+**Report as you go:** after each version, put its numbers in `docs/split-video-results.md` ("How much goes in, and for how many") and push, and say it in `now.note` on the board in one line ("Today's version: 41 of 90 amounts close"). Don't wait for all three. The planner
+tells the owner.
+
 ## Then: what's left of the creator tools
 
 The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order (sharing a clip is dropped: the owner, 2026-12-24; look again once salt has a website to link to):
