@@ -5,7 +5,7 @@ import { errorText, logEvent } from '@/data';
 import { useCooksReady, useCookStore } from '@/lib/cooks';
 import { noticesOf, syncNotices } from '@/lib/notices';
 import { useOpenCook } from '@/lib/open-cook';
-import { useKeepStarts, useStarts } from '@/lib/starts';
+import { useKeepStarts, useStarts, useStartsReady } from '@/lib/starts';
 import { hearTimers } from '@/lib/timers';
 
 // With the app open, a timer rings and shows for itself; a schedule's reminder still needs saying.
@@ -21,7 +21,8 @@ Notifications.setNotificationHandler({
 
 /** Keeps the phone's notifications in step with the timers, and opens the step one is about. */
 export function CookNotices() {
-  const ready = useCooksReady();
+  const read = useCooksReady();
+  const ready = useStartsReady() && read;
   useKeepStarts();
   useEffect(() => {
     if (!ready) return;

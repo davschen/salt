@@ -1,10 +1,12 @@
 /// <reference types="jest" />
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { Text } from 'react-native';
 
 import { useCalendarFlow } from '@/lib/calendar-flow';
 import { barCook } from '@/lib/cook-bar';
+import { useStarts } from '@/lib/starts';
 import { useCookStore, type Cooking, type CookTimer } from '@/lib/cooks';
 import { SAMPLE_RECIPES } from '@/data/sample';
 
@@ -97,4 +99,47 @@ it('goes back to the step in one tap, and gives way to the subscribe bar', async
   await act(async () => useCalendarFlow.getState().hideLocked());
   await fireEvent.press(await screen.findByRole('button', { name }));
   expect(await screen.findByText('Step 3 of 6')).toBeTruthy();
+});
+
+const Home = () => (
+  <>
+    <Text>Home</Text>
+    <ContinueBar />
+  </>
+);
+
+it('opens once, however often it is tapped', async () => {
+  resetMe();
+  useCookStore.setState({ cooks: { [ID]: cook({ at: Date.now() }) } });
+  await renderRoutes({ index: Home, 'cook/[id]': CookScreen }, '/');
+  const bar = await screen.findByRole('button', { name: /^Continue cooking/ });
+  const press = bar.props.onClick as (e: object) => void;
+  await act(async () => {
+    press({});
+    press({});
+  });
+  await screen.findByText('Step 3 of 6');
+  expect(router.canGoBack()).toBe(true);
+  await act(async () => router.back());
+  expect(router.canGoBack()).toBe(false);
+});
+
+it('opens what is planned and not begun on its Overview, and begins nothing', async () => {
+  resetMe();
+  const at = Date.now() + 10 * MIN;
+  const start = {
+    recipeId: ID,
+    readyAt: at + 7 * HOUR,
+    step: 1,
+    at,
+    title: 'Time to start',
+    body: '',
+  };
+  useCookStore.setState({ cooks: {} });
+  useStarts.setState({ starts: [start] });
+  await renderRoutes({ index: Home, 'cook/[id]': CookScreen }, '/');
+  await fireEvent.press(await screen.findByRole('button', { name: /Start by/ }));
+  expect(await screen.findByRole('button', { name: 'Start now' })).toBeOnTheScreen();
+  expect(useCookStore.getState().cooks[ID]?.step ?? null).toBeNull();
+  useStarts.setState({ starts: [] });
 });

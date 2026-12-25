@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -25,6 +25,13 @@ export const useStarts = create<{ starts: Start[] }>()(
     storage: createJSONStorage(() => AsyncStorage),
   }),
 );
+
+/** Whether they've been read from the phone: a reminder can be what opens the app. */
+export const useStartsReady = () =>
+  useSyncExternalStore(
+    (changed) => useStarts.persist.onFinishHydration(changed),
+    () => useStarts.persist.hasHydrated(),
+  );
 
 /** Follows the calendar: planned, moved or taken off, the reminder goes along. Mounted once. */
 export function useKeepStarts() {

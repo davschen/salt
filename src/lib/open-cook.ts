@@ -2,6 +2,7 @@ import { usePathname, useRouter } from 'expo-router';
 import { create } from 'zustand';
 
 import { updateCook, useCookStore } from './cooks';
+import { useStarts } from './starts';
 
 /** A step cook mode was asked to open on, until it has. */
 export const useCookJump = create<{ to: { recipeId: string; step: number } | null }>()(() => ({
@@ -24,17 +25,23 @@ export function aimCook(recipeId: string, step: number) {
   return true;
 }
 
-/** Opens cook mode right on a step (a chapter position), from anywhere: a notification, the bar. */
+/**
+ * Opens cook mode right on a step (a chapter position), from anywhere: a notification, the bar. What's planned
+ * and not begun opens on its Overview, and stays not begun. A cook that's over since does nothing.
+ */
 export function useOpenCook() {
   const router = useRouter();
   const pathname = usePathname();
   return (recipeId: string, step: number, from: 'bar' | 'below' = 'below') => {
-    if (!aimCook(recipeId, step)) return;
+    const cook = useCookStore.getState().cooks[recipeId];
+    if (cook && cook.step !== null) aimCook(recipeId, step);
+    else if (!cook && !useStarts.getState().starts.some((s) => s.recipeId === recipeId)) return;
     const path = `/cook/${recipeId}` as const;
     if (pathname === path) return;
     const cooking = pathname.startsWith('/cook/');
     useCookFrom.setState({ from: cooking ? 'nowhere' : from });
     if (cooking) router.replace(path);
-    else router.push(path);
+    // Not `push`: a second quick tap would open a second one under the first.
+    else router.navigate(path);
   };
 }

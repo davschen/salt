@@ -509,7 +509,7 @@ function PrepCard({ entry, at }: Prep) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Start ${recipe.title} by ${clock(at)}`}
-      onPress={() => router.push(`/cook/${recipe.id}`)}
+      onPress={() => router.navigate(`/cook/${recipe.id}`)}
       className="rounded-md border border-surface-subtle bg-surface">
       <PrepWords title={recipe.title} at={at} />
     </Pressable>

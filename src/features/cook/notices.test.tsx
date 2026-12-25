@@ -142,6 +142,26 @@ it('opens cook mode on the step a tapped notification is about', async () => {
   expect(screen.getByText('Step 1 of 6')).toBeTruthy();
 });
 
+it('opens the Overview when it’s time to start something planned, and nothing once it’s over', async () => {
+  await open('/');
+  const tap = async () => {
+    await act(async () =>
+      phone.tap({ notification: { request: { content: { data: { recipeId: ID, step: 1 } } } } }),
+    );
+    await settle(1000);
+  };
+  await tap();
+  expect(screen.getByText('Home')).toBeOnTheScreen();
+  const at = Date.now() + 10 * MIN;
+  const words = { title: 'Time to start', body: '' };
+  useStarts.setState({
+    starts: [{ recipeId: ID, readyAt: at + 420 * MIN, step: 1, at, ...words }],
+  });
+  await tap();
+  expect(screen.getByRole('button', { name: 'Go to step 1' })).toBeOnTheScreen();
+  expect(useCookStore.getState().cooks[ID]?.step ?? null).toBeNull();
+});
+
 describe('what’s on the calendar', () => {
   const at = (day: number, h: number) => new Date(2026, 11, day, h).getTime();
   const recipe = { id: ID, serves: 8 };
