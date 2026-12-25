@@ -14,6 +14,16 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **It doesn't crash, it freezes, and it still does** (owner, 2026-12-25 08:49, with 6054958). So it's not the player: our guess was wrong. Opening and closing cook mode fast leaves the app stuck.
+  Closing late enough is fine, which looked like "once the video plays" and may only be time.
+  - Likely, read in the code and not seen: react-native-screens' `setModalViewControllers` (`ios/RNSScreenStack.mm`). It sets `_updatingModals = YES` and only lets go of it at the end of a transition. With the
+    next one asked for while the last is going, it can leave without that: `if (previous.beingDismissed) return;`, a `transitionCoordinator` that's nil, or a zoom that was interrupted and never says it's
+    done. From then on every change is only noted: JS thinks cook mode is open and iOS doesn't, or the other way round. Nothing in the logs, no crash report, as we saw.
+  - So the next task, cook mode's own motion, is also the fix, if cook mode no longer comes and goes through a native modal transition: best guess a layer at the root, as the recipe player is
+    (`RecipeLayers`), or at least a screen without any animation of iOS's that's only popped once our flight has landed. Tapped on its way, it turns round, as the Overview does.
+  - See it first on the simulator with the old one: open and close 0.1, 0.2 and 0.3 s apart, then tap something and see whether it answers. `try/float10` looked for a crash, so read it again for this.
+  - Done when 50 times fast leaves Home answering, from the bar, a recipe and the calendar.
+  - The player change of 6054958 comes out again, unless the simulator shows it does something: it was for the wrong cause, and it makes a video wait.
 - **First: opening and closing cook mode fast ends the app** (owner, 2026-12-25 08:03, build 7fd86d0). His words: once the video loads and starts playing, no crash; closed before that, a crash. The
   phone logged nothing at all, not even in `crash`, so it's probably native. Likely, not proven: expo-video lets go of a player that's still starting. Three days old and open at Expo, on SDK 58,
   the same picture: github.com/expo/expo/issues/55909 (several HLS players starting, released and made again; `videoTrackChange` in `VideoPlayer.safeEmit`).
