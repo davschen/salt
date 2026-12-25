@@ -9,7 +9,7 @@ import {
   quantity,
   type Ingredient,
 } from './read-recipe.ts';
-import { apart, plainName } from './same-food.ts';
+import { apart, isTool, plainName } from './same-food.ts';
 import {
   AGAIN,
   HOW_LONG,
@@ -258,6 +258,7 @@ export function splitter(video: Video) {
       const names: [string, Ingredient[]][] = [];
       const found = (Array.isArray(raw.ingredients) ? raw.ingredients : []).flatMap((i) => {
         const name = plainName(line(i?.name));
+        if (isTool(line(i?.name))) return [];
         const amount = cleanList([i], null, true);
         // Used again isn't listed again, only more of it: when the answer says so, or when it
         // says nothing and gives another amount than any before.

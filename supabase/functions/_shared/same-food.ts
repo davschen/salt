@@ -22,3 +22,8 @@ export function apart(a: Amount, b: Amount): boolean {
   const times = (a.qty * size) / (b.qty * sized);
   return kind === other && (times >= 1.5 || times <= 1 / 1.5);
 }
+
+/** Things a recipe uses that nobody eats. The whole name, so string beans stay. */
+const TOOL =
+  /^((ceramic |metal )?(baking|pie) (beads|beans|weights)|((kitchen|butcher'?s) )?(string|twine)|(baking |parchment |wax )paper|(aluminum |aluminium |tin )?foil|plastic wrap|cling ?film|(tooth|cocktail )picks?|cocktail sticks?|((wooden|bamboo|metal) )?skewers?)$/i;
+export const isTool = (name: string) => TOOL.test(name.trim());

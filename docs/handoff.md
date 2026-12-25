@@ -102,6 +102,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-25 (Claude, backend): **Baking beads are no ingredient.** The owner's new draft listed a cup of them, though the rule says no tools. A check in code now (`isTool` in `_shared/same-food.ts`), no new words for the AI. A pasted recipe keeps what it says.
 - 2026-12-25 (Claude, backend): **The name.** The owner keeps "salt", with words after a colon in the App Store ("Salt: Cook with Creators", the owner said yes at 14:01). Three other cooking apps are called Salt: Salt: Recipe Organizer (US App Store), SALT for Cooking (creators' cooking videos, India), Salt Recipe App (saltrecipeapp.com). A trademark lawyer's check comes before a logo or inviting creators.
   cookwithsalt.com was free at 14:00 ($12.99, then $22.99 at GoDaddy; $11.81 a year at Porkbun). The owner said yes to it and buys it themselves, and wants an LLC (state still to say); then a page for the terms, an address for questions, and Resend's sender on it.
 - 2026-12-25 (Claude, backend): **How salt sells in the stores is decided** (owner, 13:56): iPhone in the US first, on our own checkout; then Android and other countries at higher prices that cover the store's cut, as Substack does. `docs/stripe-plan.md`, "Going live". Nothing to build for the first. For the planner: the owner still has to choose company or sole owner, an address for questions and a page for the terms.

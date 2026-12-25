@@ -134,6 +134,17 @@ describe('splitting without a written recipe', () => {
     expect(await used([2, 'tbsp', 'sauce'], [null, '', 'sauce'])).toEqual(['2 tbsp', '']);
   });
 
+  it('leaves out what nobody eats, like baking beads', async () => {
+    const names = ['Baking beads', 'pie weights', 'foil', 'string beans', 'baking powder'];
+    const { steps } = await split({}, [
+      {
+        ...step(1, 5, 'Do.'),
+        ingredients: names.map((name) => ({ qty: 1, unit: 'cup', name, guess: true })),
+      },
+    ]);
+    expect(steps[0].ingredients.map((i) => i.name)).toEqual(['string beans', 'baking powder']);
+  });
+
   describe('food that keeps', () => {
     const cue = (text: string) => [{ start: 5, end: 9, text }];
     const amounts = async (of: Partial<Video>, keeps: unknown, qty: number, name = 'sea salt') => {
