@@ -68,8 +68,6 @@ jobs:
         run: |
           go() { maestro --device "$UDID" test --test-output-dir "$PWD/run" --debug-output "$PWD/run/debug" ".maestro/$1.yaml" > "out/$1.txt" 2>&1 || echo "$1 failed" | tee -a out/failed.txt; }
           go first
-          xcrun simctl openurl "$UDID" exp://127.0.0.1:8081/--/cook/r-gnocchi
-          sleep 6
           xcrun simctl io "$UDID" recordVideo --codec=h264 --force out/unroll.mov & REC=$!
           sleep 2
           go unroll
