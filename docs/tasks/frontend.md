@@ -14,7 +14,21 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- **First of all: the ingredients in the overview still jump open** (owner, 2026-12-25, for the third time: it "stalls a little then instantly expands after I tap it"). Both fixes so far went after when it starts. The cause is something else, measured now in the web export,
+  frame by frame (402 by 874, `/cook/r-gnocchi`, 14 ingredients, before you start):
+  - **The part you can see is over in one frame.** The 300 ms are for the whole list, 630 high, but under the row there are only about 95 to 137 of the screen left before the button bar (400 while cooking). Opening starts fast (ease-out), so the first frame is already 96
+    high: the room is full, and the other 280 ms happen below the screen. Closing ends slowly, so its last 100 are spread over six frames, which is why closing always looked fine. `Unroll`'s earlier check measured the list's whole height, and that does go up in steps.
+  - **The stall** is everything before that frame: the tap renders the list, waits for its layout, then for two more frames. 65 ms on a fast computer, more on a phone. React's own commit also holds Reanimated's frames back (`pauseReanimatedCommits` in its
+    `ReanimatedCommitHook`), so state set at the tap costs the first ones.
+
+  What to do (planner's best guess), in `useUnroll` and `Unroll`, so the finished stretches and the calendar's Anytime get it too:
+  1. **Time what's seen.** At the tap, measure from the row's bottom to the bottom of what's visible (above the button bar): `room`, never more than the list. The height goes 0 to `room` in 300 ms, and only then to its whole height, at once, under the screen's edge. Closing the
+     same backwards: to `room` at once, then to 0 in 220 ms. If the page is scrolled meanwhile, it finishes at once.
+  2. **Start at the tap.** The list is there and measured before anyone taps: put in once the page has landed, 0 high, out of reach for fingers and VoiceOver. The press starts the animation itself, chevron too; React's state (`expanded`) follows and re-renders nothing big.
+  3. The words are fully there after the first third, so you see lines rolling out and not only a fade. Reduce Motion as now.
+
+  **How to know it's fixed:** each animation frame after the tap, log the row's bottom and the list's height, cut off at the visible bottom. The first change comes within 3 frames, and what's seen changes over at least 12. Keep that as a browser test with 14 ingredients, before you
+  start and while cooking. Then record it on the iPhone simulator and count the frames there as well, and put both numbers in the handoff. Don't call it done on the browser alone: that's how it slipped through twice.
 
 ## Next: what's left of the creator tools
 
