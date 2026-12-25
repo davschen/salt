@@ -1,0 +1,86 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[0;93m2026-12-25 13:52:21.897076415 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+berrycake, as the maker says it: 
+  on screen: ["","SPICE IT UP","EASY BERRY CAKE WITH LEMON WHIPPED CREAM","EASY BERRY CAKE WITH LEMON WHIPPED CREAM THE AMERICA'S TEST KITCHEN MENU COOKBOOK","America's Test Kitchen MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","MENU COOKBOOK Menus for Every Occasion that Guarantee","NU BOOK Every Occasion","CAKE","8 tbsp unsalted butter","3/4 cup sugar","KIT","2 whole eggs + 1 egg white","1 tsp vanilla extract","1 1/2 cups flour + 1 1/2 tsp baking powder + 1/2 tsp salt","1/3 cup whole milk","2 cups mixed berries","Tap to remove bubbles","2 tbsp sugar","Bake @ 350 degrees for 35-45 minutes","WHIPPED CREAM","1 cup heavy whipping cream","1 tsp lemon zest + 1 tsp juice","1 1/2 tbsp sugar","Mix on low for 1 minute","Mix on high for 1-3 minutes","KITCHEN-TESTED MENUS FOR FOOLPROOF DINNER PARTIES MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","America's TEST KITCHEN KITCHEN-TESTED MENUS FOR FOOLPROOF DINNER PARTIES MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","America's TEST KITCHEN TESTED MENUS FOR FOOLPROOF DINNER PARTIES MENU COOKBOOK 51 Menus for Every Occasion","America's TEST KITCHEN MENUS FOR FOOLPROOF DINNER PARTIES MENU COOKBOOK","America's TEST KITCHEN US FOR FOOLPROOF DINNER PARTIES ENU OKBOOK","erica's KITCHEN R FOOLPROOF DINNER PARTIES NU KBOOK","SPICE IT UP FLOUR"]
+
+berrycake, as the maker says it: 
+  on screen: ["","SPICE IT UP","EASY BERRY CAKE WITH LEMON WHIPPED CREAM","EASY BERRY CAKE WITH LEMON WHIPPED CREAM THE AMERICA'S TEST KITCHEN MENU COOKBOOK","America's Test Kitchen MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","MENUS FOR FOOLPROOF DINNER PART MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","OR FOOLPROOF MENU COOKBOOK Menus for Every Occasion that Guarantee","NU BOOK Every Occasion","CAKE","8 tbsp unsalted butter","3/4 cup sugar","KIT","2 whole eggs + 1 egg white","1 tsp vanilla extract","1 1/2 cups flour + 1 1/2 tsp baking powder + 1/2 tsp salt","1/3 cup whole milk","2 cups mixed berries","Tap to remove bubbles","2 tbsp sugar","Bake @ 350 degrees for 35-45 minutes","WHIPPED CREAM","1 cup heavy whipping cream","1 tsp lemon zest + 1 tsp juice","1 1/2 tbsp sugar","Mix on low for 1 minute","Mix on high for 1-3 minutes","KITCHEN-TESTED MENUS FOR FOOLPROOF DINNER PARTIES MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","America's TEST KITCHEN KITCHEN-TESTED MENUS FOR FOOLPROOF DINNER PARTIES MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","America's TEST KITCHEN TESTED MENUS FOR FOOLPROOF DINNER PARTIES MENU COOKBOOK 51 Menus for Every Occasion","America's TEST KITCHEN MENUS FOR FOOLPROOF DINNER PARTIES MENU COOKBOOK","America's TEST KITCHEN US FOR FOOLPROOF DINNER PARTIES ENU OKBOOK","erica's KITCHEN R FOOLPROOF DINNER PARTIES NU KBOOK","SPICE IT UP FLOUR"]
+berrycake: 105 pictures without a number, 147 s, 0 words. With numbers on screen: ["America's Test Kitchen MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","8 tbsp unsalted butter","3/4 cup sugar","2 whole eggs + 1 egg white","1 tsp vanilla extract","1 1/2 cups flour + 1 1/2 tsp baking powder + 1/2 tsp salt","1/3 cup whole milk","2 cups mixed berries","2 tbsp sugar","Bake @ 350 degrees for 35-45 minutes","1 cup heavy whipping cream"]
+berrycake: 105 pictures without a number, 147 s, 0 words. With numbers on screen: ["America's Test Kitchen MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","MENUS FOR FOOLPROOF DINNER PART MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","8 tbsp unsalted butter","3/4 cup sugar","2 whole eggs + 1 egg white","1 tsp vanilla extract","1 1/2 cups flour + 1 1/2 tsp baking powder + 1/2 tsp salt","1/3 cup whole milk","2 cups mixed berries","2 tbsp sugar","Bake @ 350 degrees for 35-45 minutes","1 cup heavy whipping cream"]
+
+crepe, as the maker says it: 
+  on screen: ["Crepes 1 C flour 1 C milk 1 egg salt","","Front Center Low High Off","5:47"]
+crepe: 68 pictures without a number, 74 s, 0 words. With numbers on screen: ["Crepes 1 C flour 1 C milk 1 egg salt","5:47"]
+
+crepe, as the maker says it: 
+  on screen: ["Crepes 1 C flour 1 C milk 1 egg salt","","Front Center Rear Low High Off","5:47"]
+crepe: 68 pictures without a number, 74 s, 0 words. With numbers on screen: ["Crepes 1 C flour 1 C milk 1 egg salt","5:47"]
+LISTS
+berrycake live 1, serves 8: 1 tbsp unsalted butter | 8 tbsp unsalted butter | 1 cup sugar | 2  whole eggs | 1  egg white | 1 tsp vanilla extract | 1.5 cup flour | 1.5 tsp baking powder | 0.5 tsp salt | 0.5 cup whole milk | 0.5 cup blueberries | 0.5 cup raspberries | 1 tbsp sugar | 1 cup heavy whipping cream | 1 tsp lemon zest | 1 tbsp lemon juice | 2 tbsp sugar | 1  raspberry | 2  blueberries
+berrycake live 2, serves 8: 1 tbsp unsalted butter | 8 tbsp unsalted butter | 1 cup sugar | 2  eggs | 1  egg white | 1 tsp vanilla extract | 1.5 cup flour | 1 tsp baking powder | 0.5 tsp salt | 0.5 cup whole milk | 0.5 cup blueberries | 0.5 cup raspberries | 1 tbsp sugar | 1 cup heavy whipping cream | 1 tsp lemon zest | 1 tbsp lemon juice | 2 tbsp sugar
+berrycake together 1, serves 8: 1 tbsp unsalted butter | 8 tbsp unsalted butter | 1 cup sugar | 2  whole eggs | 1  egg white | 1 tsp vanilla extract | 1.5 cup flour | 1.5 tsp baking powder | 0.5 tsp salt | 0.5 cup whole milk | 0.5 cup blueberries | 0.5 cup raspberries | 1 tbsp sugar | 1 cup heavy whipping cream | 1 tsp lemon zest | 1 tbsp lemon juice | 2 tbsp sugar | 1  raspberry | 2  blueberries
+berrycake together 2, serves 8: 1 tbsp unsalted butter | 8 tbsp unsalted butter | 1 cup sugar | 2  whole eggs | 1  egg white | 1 tsp vanilla extract | 1.5 cup flour | 1.5 tsp baking powder | 0.5 tsp salt | 0.5 cup whole milk | 0.5 cup blueberries | 0.5 cup raspberries | 1 tbsp sugar | 1 cup heavy whipping cream | 1 tsp lemon zest | 1 tbsp lemon juice | 2 tbsp sugar | 1  raspberry
+crepe live 1, serves 1: 1  egg | 1 cup milk | 1 cup flour | 2 tbsp chocolate spread | 1  banana
+crepe live 2, serves 1: 1  egg | 1 cup milk | 1 cup flour | null  oil | 2 tbsp chocolate-hazelnut spread | 1  banana
+crepe together 1, serves 2: 1  egg | 0.5 cup milk | 0.5 cup flour | 1 pinch salt | 2 tbsp chocolate spread | 1  banana
+crepe together 2, serves 1: 1  egg | 1 cup milk | 1 cup flour | null  oil | 2 tbsp chocolate-hazelnut spread | 1  banana
+RESULTS
+
+Berry cake (oven)
+  live       amounts 14 close, 18 near of 18 | salt 2 close, 2 near of 2 | not listed 0 | serves within 2: 2 of 2 (real 8, said 8,8) | first step 2.0 s, all 3.7 s
+  together   amounts 14 close, 18 near of 18 | salt 2 close, 2 near of 2 | not listed 0 | serves within 2: 2 of 2 (real 8, said 8,8) | first step 2.1 s, all 3.9 s
+
+Crepes (pan)
+  live       amounts 2 close, 6 near of 7 | salt 0 close, 0 near of 0 | not listed 1 | serves within 2: 0 of 2 (real 4, said 1,1) | first step 3.0 s, all 3.8 s
+  together   amounts 1 close, 4 near of 7 | salt 0 close, 0 near of 0 | not listed 1 | serves within 2: 1 of 2 (real 4, said 2,1) | first step 2.7 s, all 3.5 s
+
+All four
+  live       amounts 16 close, 24 near of 25 | salt 2 close, 2 near of 2 | not listed 1 | serves within 2: 2 of 4 | first step 2.1 s, all 3.7 s
+  together   amounts 15 close, 22 near of 25 | salt 2 close, 2 near of 2 | not listed 1 | serves within 2: 3 of 4 | first step 2.1 s, all 3.8 s
+
+live berrycake, real serves 8,8, guessed 8,8, steps 8,8
+   {"type":"size","dish":"round dark cake pan, about 9 inches across, filled three-quarters","finished":140,"portion":"one wedge of cake with a spoonful of cream and three berries","all":"one 9-inch round cake with a bowl of lemon whipped cream","serves":8}
+   {"type":"size","dish":"round dark cake pan, about 9 inches across, filled three-quarters full","finished":140,"portion":"one wedge of cake with a dollop of lemon cream and three berries","all":"one round cake, about 8 wedges","serves":8}
+  flour (1.5 cup): 1.5 cup flour [1.00]; 1.5 cup flour [1.00]
+  baking powder (1.5 tsp): 1 tsp baking powder [0.67]; 1.5 tsp baking powder [1.00]
+  (?<!un)salt (0.5 tsp): 0.5 tsp salt [1.00]; 0.5 tsp salt [1.00]
+  butter (8 tbsp): 1 tbsp unsalted butter + 8 tbsp unsalted butter [1.13]; 1 tbsp unsalted butter + 8 tbsp unsalted butter [1.13]
+  sugar (0.97 cup): 1 cup sugar + 1 tbsp sugar + 2 tbsp sugar [1.22]; 1 cup sugar + 1 tbsp sugar + 2 tbsp sugar [1.22]
+  egg (2.6 ): 2  eggs + 1  egg white [1.15]; 2  whole eggs + 1  egg white [1.15]
+  vanilla (1 tsp): 1 tsp vanilla extract [1.00]; 1 tsp vanilla extract [1.00]
+  milk (0.333 cup): 0.5 cup whole milk [1.50]; 0.5 cup whole milk [1.50]
+  berr (2 cup): 0.5 cup blueberries + 0.5 cup raspberries [0.50]; 0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry + 2  blueberries [0.55]
+  cream (1 cup): 1 cup heavy whipping cream [1.00]; 1 cup heavy whipping cream [1.00]
+
+live crepe, real serves 4,4, guessed 1,1, steps 3,3
+   {"type":"size","dish":"small grey plate, about hand-sized, holding one folded crepe","finished":71,"portion":"one folded crepe","all":"one large crepe","serves":1}
+   {"type":"size","dish":"small frying pan and gray plate, about hand-sized","finished":71,"portion":"one folded crepe","all":"one crepe","serves":1}
+  flour (220 g): 1 cup flour [0.57]; 1 cup flour [0.57]
+  milk (345 ml): 1 cup milk [0.70]; 1 cup milk [0.70]
+  egg (2 ): 1  egg [0.50]; 1  egg [0.50]
+  butter|oil (2 tbsp): null  oil [?]
+
+together berrycake, real serves 8,8, guessed 8,8, steps 9,8
+   {"type":"size","dish":"round 9-inch cake pan, about two hands wide, filled three-quarters","finished":140,"portion":"one wedge of cake with a spoonful of cream and three berries","all":"one 9-inch round cake and a bowl of whipped cream","serves":8,"ratio":null}
+   {"type":"size","dish":"round dark cake pan, about 9 inches across, filled about two-thirds","finished":140,"portion":"one wedge of cake with a dollop of cream and three berries","all":"one 9-inch round cake, cut into 8 wedges","serves":8,"ratio":null}
+  flour (1.5 cup): 1.5 cup flour [1.00]; 1.5 cup flour [1.00]
+  baking powder (1.5 tsp): 1.5 tsp baking powder [1.00]; 1.5 tsp baking powder [1.00]
+  (?<!un)salt (0.5 tsp): 0.5 tsp salt [1.00]; 0.5 tsp salt [1.00]
+  butter (8 tbsp): 1 tbsp unsalted butter + 8 tbsp unsalted butter [1.13]; 1 tbsp unsalted butter + 8 tbsp unsalted butter [1.13]
+  sugar (0.97 cup): 1 cup sugar + 1 tbsp sugar + 2 tbsp sugar [1.22]; 1 cup sugar + 1 tbsp sugar + 2 tbsp sugar [1.22]
+  egg (2.6 ): 2  whole eggs + 1  egg white [1.15]; 2  whole eggs + 1  egg white [1.15]
+  vanilla (1 tsp): 1 tsp vanilla extract [1.00]; 1 tsp vanilla extract [1.00]
+  milk (0.333 cup): 0.5 cup whole milk [1.50]; 0.5 cup whole milk [1.50]
+  berr (2 cup): 0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry [0.52]; 0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry + 2  blueberries [0.55]
+  cream (1 cup): 1 cup heavy whipping cream [1.00]; 1 cup heavy whipping cream [1.00]
+
+together crepe, real serves 4,4, guessed 2,1, steps 3,3
+   {"type":"size","dish":"small frying pan and grey plate","finished":71,"portion":"one folded crepe","all":"2 crepes","serves":2,"ratio":null}
+   {"type":"size","dish":"glass mixing bowl, about 1 litre, half full","finished":71,"portion":"one folded crepe on a plate","all":"one large crepe","serves":1,"ratio":null}
+  flour (220 g): 0.5 cup flour [0.28]; 1 cup flour [0.57]
+  milk (345 ml): 0.5 cup milk [0.35]; 1 cup milk [0.70]
+  egg (2 ): 1  egg [0.50]; 1  egg [0.50]
+  butter|oil (2 tbsp): null  oil [?]
+berrycake 147 s, 0 words
+crepe 74 s, 0 words
