@@ -23,7 +23,7 @@ const UNIT =
 const hidden = (t: string) =>
   t
     .replace(/[半一二三四五六七八九十百]+(?=\s*(個|缶|片|かけ|グラム|人|杯|本|枚|分|玉|つ))|(大さじ|小さじ)[半一二三四五六七八九十]?/g, 'some')
-    .replace(NUMBER, 'some').replace(UNIT, 'some').replace(/(some[\s-]*)+/g, 'some ').trim();
+    .replace(NUMBER, 'some').replace(UNIT, 'some').replace(/some C\b\.?/g, 'some').replace(/(some[\s-]*)+/g, 'some ').trim();
 
 const base64 = (path: string) => {
   let s = '';

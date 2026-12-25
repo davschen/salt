@@ -136,7 +136,7 @@ export function splitter(video: Video, way: Way = 'live') {
     '{"type":"size","dish": what it is cooked or served in, how big that is next to a hand, and how full, in a few words, "finished": the second that best shows the finished dish, or null if none does, "portion": what one portion is there, in a few words, "all": all the food that gets made, every batch of it, in a few words, "serves": how many of those portions that is, so how many people it feeds, a whole number}'.replace(
       /}$/,
       way === 'together'
-        ? ', "ratio": the ratio by weight of the main ingredients that makes this dish, if its amounts only work together, or null}'
+        ? ', "ratio": the ratio by weight, in numbers, of the main ingredients whose amounts only work together, each by name; null only when nothing in it rises, sets, thickens, holds together or soaks up liquid}'
         : '}',
     ),
     `One line for each of those stages, in order, and no others: {"type":"step","step": its number, "start": seconds${cues.length ? ', "line": number of the voiceover line that gives its instruction, or null if none does' : ''}, "sure": false if you had to guess where it starts, else true, "text": string, "ingredients": [{"qty": number or null, "unit": string, "name": string, "guess": true or false, "before": number of the earlier step that lists this food, under any name, else null, "more": true only if more of it is added, else false}]}`,

@@ -84,38 +84,38 @@
   "dish": "Crepes (pan)",
   "file": "c/ca/Crepes.webmhd.webm",
   "serves": [
-   4,
-   4
+   2,
+   2
   ],
-  "from": "to be read from the video",
+  "from": "the card at the start of the video, by its maker: 1 C flour, 1 C milk, 1 egg, salt (how many it serves isn't given)",
   "amounts": [
    [
     "flour",
-    220,
-    "g",
+    1,
+    "cup",
     125,
     0
    ],
    [
     "milk",
-    345,
-    "ml",
+    1,
+    "cup",
     240,
     0
    ],
    [
     "egg",
-    2,
+    1,
     "",
     240,
     50
    ],
    [
-    "butter|oil",
-    2,
-    "tbsp",
-    227,
-    113
+    "(?<!un)salt",
+    1,
+    "pinch",
+    280,
+    0
    ]
   ]
  }
