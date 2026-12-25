@@ -40,6 +40,13 @@ commit, then take the line out.
     its still should be there from the start. And two frames are lost right as it starts (75 ms): what's heavy waits until it has landed.
   - Keep `SystemUI`'s line only if something still shows the window (a tall sheet?). See it in Expo Go on the simulator, light and dark, and film it. Goes out after the crash fix, by itself.
 
+- **Search needs a loading state** (owner, 2026-12-25 08:54). Now it's blank while it loads: before you type, and again after every letter, as each one is a new question. After the freeze.
+  - Before you type: the word "Creators" and three rows of `Skeleton` in the list's own shape (the round picture, two lines, the button's pill). While you type, nothing found yet: "Recipes" and four rows
+    (the picture at its size, two lines). As the notifications page does it.
+  - The next letter keeps what's there until the new results are in (`keepPreviousData`), and it asks 0.2 s after the last letter, not at every one. So the gray rows come once, not between letters.
+  - "Nothing for ..." only once the answer to exactly those words is in. When it fails: "Couldn't search. Check your connection." and a Try again; now that also says "Nothing for ...".
+  - `useSearch` is in `src/data/hooks.ts`: yours to change for this one.
+
 ## Next: what's left of the creator tools
 
 From the owner's list of what would keep a creator from coming (their doc "Creator gaps", 2026-12-20). Everything it called "now" is built. In this order, each with a quick mock first if there's something new to look at, and each after
