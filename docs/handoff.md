@@ -101,6 +101,10 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-25 (Claude, frontend): **A list unrolls at the tap, over what you see of it** (`unroll.tsx`; ingredients, finished stretches, Anytime). It's put in 700 ms after its page, 0 high; the press moves it itself (`turn`/`toggle`), and React's state follows
+  when it's over. In the browser at 402 by 874 (first change after the tap, then how many frames what you see changes over): before you start 3rd frame, 19 (it was 1); while cooking 3rd, 18. Closing 13 and 14. Kept as a browser test. On an iPhone: not yet;
+  the overview logs each one in `client_logs` (area `unroll`: `first` in ms, `frames`, `room`). Take that out once the owner has ticked it.
+- 2026-12-25 (Claude, frontend): **A new step's words start at the top** in cook mode, however far down you'd scrolled.
 - 2026-12-24 (Claude, frontend): **The time's panel opened empty on the owner's phone** (11:26 pm, iOS 27.2). Not reproduced and the cause isn't proven: nothing in the logs, and the panel had the wheels' own size, so they were there but not drawn.
   They no longer sit in anything see-through (`panel.tsx`): put in once the panel is solid, under a cover that fades and goes. If it happens again, the next step is Expo Go on a simulator.
 - 2026-12-24 (Claude, frontend): **The Overview's timeline is one thin line** (the owner picked A in `prototypes/cook-schedule/rail.html`): 2 wide, lit as far as where you are, no bars, no dots for rests and no second line for

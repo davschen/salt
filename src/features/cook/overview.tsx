@@ -12,7 +12,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { dayOf, useStills, type Recipe } from '@/data';
+import { dayOf, logEvent, useStills, type Recipe } from '@/data';
 import type { Chapter as Part } from '@/lib/chapters';
 import { NOT_BEGUN, type Cooking } from '@/lib/cooks';
 import { dayAndTime, dayHeading, startBy } from '@/lib/cook-plan';
@@ -88,11 +88,15 @@ export function Overview({
   onStop: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const [listing, setListing] = useState(false);
-  const unrolls = useUnroll(listing);
   /** The video's height at the top, before you've started. */
   const [hero, setHero] = useState(400);
   const scroll = useSharedValue(0);
+  const list = useAnimatedRef<Animated.ScrollView>();
+  const unrolls = useUnroll(false, {
+    ...{ floor: list, scroll },
+    // It jumped open on the owner's phone three times: what that phone draws says whether it's over.
+    onDone: (saw) => logEvent('info', 'unroll', saw.open ? 'opened' : 'closed', saw),
+  });
   const { begin, move, end } = drag.pull;
   const onScroll = useAnimatedScrollHandler({
     onBeginDrag: (e) => {
@@ -146,7 +150,6 @@ export function Overview({
   const rests = timeline.some((s) => !s.steps || s.times);
   // It opens where you are, when that's further down than you'd see.
   const { height } = useWindowDimensions();
-  const list = useAnimatedRef<Animated.ScrollView>();
   const body = useRef<HostInstance>(null);
   const hereRef = useRef<HostInstance>(null);
   const listTop = useRef(0);
@@ -218,13 +221,13 @@ export function Overview({
                 <Divider />
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityState={{ expanded: listing }}
+                  accessibilityState={{ expanded: unrolls.open }}
                   accessibilityLabel={
                     ingredients.length === 1 ? '1 ingredient' : `${ingredients.length} ingredients`
                   }
                   onPress={() => {
                     haptic('select');
-                    setListing(!listing);
+                    unrolls.toggle();
                   }}
                   className="min-h-14 flex-row items-center px-5">
                   <Text className="flex-1">
@@ -315,7 +318,7 @@ export function Overview({
                   }
                   now={now}
                   cook={{
-                    ...{ now, picture, hereRef },
+                    ...{ now, picture, hereRef, floor: list },
                     words: (at) => recipe.chapters[at].text,
                     onStep: (at) => onStep(steps.findIndex((s) => s.index === at)),
                   }}

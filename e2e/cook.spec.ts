@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { check, open } from './visual';
 
@@ -274,4 +274,73 @@ test('comments on a step, and an answer for subscribers', async ({ page }, info)
   await expect(page.getByText('Subscribers can ask and answer about a step')).toBeVisible();
   await page.waitForTimeout(600);
   await check(page, info, 'comments-step-locked', errors, { background: false });
+});
+
+/** What you see of the list under a row, each frame from the tap on: its height, cut off where the page ends. */
+const unrolls = (page: Page, name: RegExp) =>
+  page.getByRole('button', { name }).evaluate(async (row) => {
+    const list = row.nextElementSibling!;
+    let scroller = row.parentElement!;
+    while (!/auto|scroll/.test(getComputedStyle(scroller).overflowY))
+      scroller = scroller.parentElement!;
+    const seen = () => {
+      const { top, bottom } = list.getBoundingClientRect();
+      return Math.min(bottom, scroller.getBoundingClientRect().bottom) - top;
+    };
+    const heights = [seen()];
+    (row as HTMLElement).click();
+    const from = performance.now();
+    while (performance.now() - from < 600) {
+      await new Promise(requestAnimationFrame);
+      heights.push(seen());
+    }
+    const changed = heights.flatMap((h, i) => (i > 0 && h !== heights[i - 1] ? [i] : []));
+    return { first: changed[0], frames: changed.length, most: Math.max(...heights), heights };
+  });
+
+test('cook: the ingredients roll out where you see it', async ({ page }) => {
+  await page.setViewportSize({ width: 402, height: 874 });
+  await open(page, '/cook/r-gnocchi');
+  for (const cooking of [false, true]) {
+    if (cooking) {
+      await page.evaluate((at) => {
+        const cook = {
+          step: 2,
+          rounds: {},
+          serves: 4,
+          finished: [1],
+          timers: [],
+          readyAt: null,
+          at,
+        };
+        const state = { cooks: { 'r-gnocchi': cook } };
+        localStorage.setItem('salt.cooks', JSON.stringify({ state, version: 0 }));
+      }, Date.now());
+      await page.goto('/cook/r-gnocchi');
+    }
+    await page.waitForTimeout(2500);
+    for (const way of ['open', 'close']) {
+      const saw = await unrolls(page, /ingredients$/);
+      expect(saw.first, 'moves within 3 frames').toBeLessThanOrEqual(3);
+      expect(saw.frames, 'over at least 12').toBeGreaterThanOrEqual(way === 'open' ? 12 : 9);
+      await page.waitForTimeout(500);
+    }
+  }
+});
+
+test('cook: a new step’s words start at the top', async ({ page }) => {
+  await open(page, '/cook/r-gnocchi');
+  await page.getByRole('button', { name: 'Go to step 1' }).click();
+  await page.waitForTimeout(900);
+  const words = (step: number) =>
+    page.getByText(`Step ${step} of 5`).evaluate((label, down) => {
+      let page = label.parentElement!;
+      while (!/auto|scroll/.test(getComputedStyle(page).overflowY)) page = page.parentElement!;
+      if (down) page.scrollTop = 80;
+      return page.scrollTop;
+    }, step === 1);
+  expect(await words(1)).toBeGreaterThan(20);
+  await page.getByRole('button', { name: 'Finish step 1' }).click();
+  await page.waitForTimeout(900);
+  expect(await words(2)).toBe(0);
 });

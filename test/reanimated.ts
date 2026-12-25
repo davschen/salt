@@ -39,6 +39,8 @@ export const useAnimatedRef = () => {
   const React = require('react') as typeof import('react');
   return React.useRef(null);
 };
+/** Nothing is laid out in Jest. */
+export const measure = () => null;
 export const useAnimatedReaction = () => {};
 type Scrolled = { nativeEvent: object };
 export const useAnimatedScrollHandler =

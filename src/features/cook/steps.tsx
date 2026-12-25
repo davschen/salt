@@ -515,6 +515,8 @@ export function Steps({
               const chapter = recipe.chapters[steps[i].index];
               return (
                 <ScrollView
+                  // Another step's words start at the top.
+                  key={i}
                   // What comes in under what you're reading doesn't move it.
                   maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
                   className="flex-1 px-5"

@@ -89,8 +89,7 @@ export function CalendarScreen() {
   const [start, setStart] = useState(now);
   const [window, setWindow] = useState<Window>('three');
   const [dragging, setDragging] = useState(false);
-  const [anytimeOpen, setAnytimeOpen] = useState(false);
-  const unrolls = useUnroll(anytimeOpen);
+  const unrolls = useUnroll(false);
   // Where the grocery list's header sits in the page, and whether it's pinned to the top.
   const [groceryAt, setGroceryAt] = useState<number | null>(null);
   const [pinned, setPinned] = useState(false);
@@ -245,11 +244,11 @@ export function CalendarScreen() {
               {/* Collapsed to start: a tap shows the recipes waiting for a day. */}
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ expanded: anytimeOpen }}
+                accessibilityState={{ expanded: unrolls.open }}
                 accessibilityLabel={`Anytime, ${waiting}`}
                 onPress={() => {
                   haptic('select');
-                  setAnytimeOpen((o) => !o);
+                  unrolls.toggle();
                 }}
                 className="min-h-12 flex-row items-center gap-2 px-5">
                 <Text variant="subheading">Anytime</Text>

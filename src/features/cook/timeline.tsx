@@ -1,6 +1,8 @@
 import { Check } from 'lucide-react-native';
-import { Fragment, useState, type ReactNode, type Ref } from 'react';
+import { Fragment, useEffect, useEffectEvent, type ReactNode, type Ref } from 'react';
 import { Pressable, View, type HostInstance } from 'react-native';
+import type Animated from 'react-native-reanimated';
+import type { AnimatedRef } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 
 import { dayHeading, sameDay } from '@/lib/cook-plan';
@@ -24,6 +26,8 @@ export type AsYouCook = {
   picture: (step: number) => ReactNode;
   words: (step: number) => string;
   onStep: (step: number) => void;
+  /** The list it's in: its bottom is the last you see. */
+  floor: AnimatedRef<Animated.ScrollView>;
   /** Where you are, for the page to open there. */
   hereRef: Ref<HostInstance>;
 };
@@ -172,9 +176,11 @@ function Work({
   const { words, state, times, here } = stretch;
   const steps = stretch.steps ?? [];
   // What's behind you is folded up: a tap shows it again.
-  const [opened, setOpened] = useState(false);
   const folds = Boolean(cook) && state === 'done';
-  const unrolls = useUnroll(!folds || opened);
+  const unrolls = useUnroll(!folds, { floor: cook?.floor });
+  const { turn } = unrolls;
+  const fold = useEffectEvent(() => turn(!folds));
+  useEffect(() => fold(), [folds]);
   const inStep = steps.some((s) => s.here) || times?.some((t) => t.here || t.rest?.here);
   /** On its own lines: where you are when no step or time says it, and its timer, wherever you are. */
   const mark = { timer: stretch.timer, here: stretch.timer ? here : here && !(cook && inStep) };
@@ -221,11 +227,11 @@ function Work({
       {folds ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ expanded: opened }}
+          accessibilityState={{ expanded: unrolls.open }}
           hitSlop={{ top: 6, bottom: 6 }}
           onPress={() => {
             haptic('select');
-            setOpened(!opened);
+            unrolls.toggle();
           }}>
           {head}
         </Pressable>

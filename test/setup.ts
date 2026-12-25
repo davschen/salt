@@ -23,6 +23,7 @@ Object.assign(Image, { getSize: () => {} });
 // Its second thread doesn't exist here: run at once.
 jest.mock('react-native-worklets', () => ({
   scheduleOnRN: (run: (...args: unknown[]) => void, ...args: unknown[]) => run(...args),
+  scheduleOnUI: (run: (...args: unknown[]) => void, ...args: unknown[]) => run(...args),
 }));
 // With worklets there, gestures reach for a part of the phone that isn't.
 jest.mock(
