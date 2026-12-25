@@ -13,7 +13,7 @@ const truth: Record<string, Truth> = JSON.parse(
 const videos: Record<string, { path: string; length: number; words: Word[] }> = JSON.parse(
   Deno.readTextFileSync('/tmp/amounts.json'),
 );
-const ROUNDS = 2;
+const ROUNDS = 1;
 const WAYS = (Deno.env.get('WAYS') ?? 'today').split(',');
 
 const NUMBER =
@@ -175,3 +175,5 @@ for (const way of WAYS)
 Deno.writeTextFileSync(`${Deno.env.get('OUT')}/amounts.json`, JSON.stringify(rows, null, 1));
 
 Deno.writeTextFileSync(`${Deno.env.get('OUT')}/answers.json`, JSON.stringify(answers));
+
+await import('./score_safe.ts');

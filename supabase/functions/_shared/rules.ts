@@ -73,7 +73,4 @@ export const PASTED_STEPS = `- Only steps the text describes. No method in the t
 - Keep the cook's words and tips; fix spelling and grammar. Drop hashtags, emoji, @names, links and "follow for more".`;
 export const PASTED_INGREDIENTS = `- Each goes on the step that first uses it, once. If the text has a list and a method, amounts come from the list. When a step uses only part of it ("half the butter", "2 tbsp of the oil"), still give the whole amount from the list, and don't list it again later.`;
 
-/** Agreed with the owner, 2026-12-25; goes at the end of HOW_MUCH if it ships. */
-export const TOGETHER = `Some amounts only work together: in anything that rises, sets, thickens, holds together or soaks up liquid. First settle the ratio of the main ingredients that makes this dish. Then give amounts that keep it. If one goes up, the others go up too. Numbers the cook says or writes stay as they are.
-
-Never guess the salt, vinegar or curing salt in canned, fermented or cured food. Leave the amount empty.`;
+export const SAFE = 'Never guess the salt, vinegar or curing salt in canned, fermented or cured food. Leave the amount empty.';

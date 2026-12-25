@@ -7,7 +7,7 @@ import {
   AGAIN,
   HOW_LONG,
   HOW_MUCH,
-  TOGETHER,
+  SAFE,
   INGREDIENTS,
   ON_SCREEN,
   PASTED,
@@ -112,7 +112,7 @@ const line = (t: unknown, most = 240) =>
 const amountOf = (g: Ingredient) => [g.qty, g.unit, g.name].filter(Boolean).join(' ');
 
 /** The question, and what checks each line of its answer. */
-export type Way = 'live' | 'together';
+export type Way = 'live' | 'safe';
 export function splitter(video: Video, way: Way = 'live') {
   const { frames, length, title, seen, recipe } = video;
   const cuts = hardCuts(frames);
@@ -133,12 +133,7 @@ export function splitter(video: Video, way: Way = 'live') {
           '{"type":"recipe","title": the dish in a few words, "description": the dish in one short sentence, as its cook would introduce it}',
         ]),
     // Before the steps, so their amounts are for this much food.
-    '{"type":"size","dish": what it is cooked or served in, how big that is next to a hand, and how full, in a few words, "finished": the second that best shows the finished dish, or null if none does, "portion": what one portion is there, in a few words, "all": all the food that gets made, every batch of it, in a few words, "serves": how many of those portions that is, so how many people it feeds, a whole number}'.replace(
-      /}$/,
-      way === 'together'
-        ? ', "ratio": the ratio by weight, in numbers, of the main ingredients whose amounts only work together, each by name; null only when nothing in it rises, sets, thickens, holds together or soaks up liquid}'
-        : '}',
-    ),
+    '{"type":"size","dish": what it is cooked or served in, how big that is next to a hand, and how full, in a few words, "finished": the second that best shows the finished dish, or null if none does, "portion": what one portion is there, in a few words, "all": all the food that gets made, every batch of it, in a few words, "serves": how many of those portions that is, so how many people it feeds, a whole number}',
     `One line for each of those stages, in order, and no others: {"type":"step","step": its number, "start": seconds${cues.length ? ', "line": number of the voiceover line that gives its instruction, or null if none does' : ''}, "sure": false if you had to guess where it starts, else true, "text": string, "ingredients": [{"qty": number or null, "unit": string, "name": string, "guess": true or false, "before": number of the earlier step that lists this food, under any name, else null, "more": true only if more of it is added, else false}]}`,
     ...(amounts.length
       ? [
@@ -165,7 +160,7 @@ export function splitter(video: Video, way: Way = 'live') {
       : 'There is no written recipe.',
     `"text": ${text}`,
     `"ingredients": ${INGREDIENTS}\n${AGAIN}`,
-    `How much: ${HOW_MUCH}${way === 'together' ? ` ${TOGETHER}` : ''}`,
+    `How much: ${HOW_MUCH}${way === 'safe' ? ` ${SAFE}` : ''}`,
     ...(amounts.length
       ? [
           `The amounts the creator wrote. If they plainly say a different one in the voiceover (not rounding, or another unit for the same), say so in a "differs" line.\n${numbered(amounts.map(amountOf))}`,
