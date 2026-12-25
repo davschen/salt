@@ -68,7 +68,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
-- Try (frontend): reopen the app, flip fast through a bunch of videos and close the last one, by dragging and with ‹: it shouldn't crash.
+- Try (frontend): cook mode, a finished timer: olive, "Done", takes you there from another step, the overview or the full screen; +1 min (not seen on an iPhone). Lines between a step's parts, a filled Pause.
 - Try (frontend): cook mode: the comments under a step's ingredients, and "Ask about this step" (the keyboard, and the field right above it: not seen on an iPhone).
 - Try (frontend): comments on a paid recipe you don't subscribe to: one banner, a bar for each answer; both ends stay while it scrolls.
 - Try (frontend): the bell: a comment or a reply about a step opens the recipe there, with that step's comments.
