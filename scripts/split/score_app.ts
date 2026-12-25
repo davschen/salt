@@ -32,7 +32,7 @@ Deno.writeTextFileSync(
 const goesIn: Record<string, string[]> = here('ingredients.json');
 const ROUNDS = Number(Deno.env.get('ROUNDS') ?? 5);
 /** Names for what's being compared; `run` says what each does. */
-const WAYS = ['app'];
+const WAYS = ['today', 'rule'] as const;
 
 const base64 = (path: string) => {
   let s = '';
@@ -130,7 +130,7 @@ async function run({ name, recipe, way }: (typeof jobs)[number]) {
         yield l;
       }
     };
-    for await (const said of splitLines(video, { lines, ask: askAI })) {
+    for await (const said of splitLines(video, { lines, ask: askAI }, way)) {
       ended = said.type;
       if (said.type !== 'step') continue;
       first ||= since();
@@ -216,7 +216,7 @@ for (const talks of [true, false])
       `${`${talks ? 'talking' : 'silent'}, ${way}`.padEnd(24)} cuts ${hits}/${cuts} ${Math.round((100 * hits) / cuts)}% | step 1 within half a second ${firsts}, starts inside a sentence ${talks ? sum(inside) : '-'} | count exact ${mine.filter((r) => !r.off).length}, within one ${mine.filter((r) => Math.abs(r.off) <= 1).length} of ${mine.length} | ingredients ${sum((r) => r.right)}/${sum((r) => r.all)}, wrong ${sum((r) => r.wrong.length)} | seconds ${middle(mine.map((r) => r.seconds))}, first step ${middle(mine.map((r) => r.first))}, slowest ${Math.max(...mine.map((r) => r.seconds)).toFixed(1)}`,
     );
   }
-for (const r of rows.filter((x) => x.way === 'none: app'))
+for (const r of rows.filter((x) => x.way === 'none: rule'))
   console.log(
     `${r.name}: ${r.hits}/${r.cuts} (${r.off}) real ${truth[r.name].steps.map(([t]) => t)} found ${r.steps.map((s) => s.start)}`,
   );
@@ -275,7 +275,7 @@ for (const { name, url, keep } of here('silent.json') as {
     const video = { frames, length: frames.length, title: '', cues: [], seen, recipe };
     const began = Date.now();
     console.log(recipe ? '-- with a short caption' : '-- steps');
-    for await (const l of splitLines(video, { lines: streamLines, ask: askAI }))
+    for await (const l of splitLines(video, { lines: streamLines, ask: askAI }, 'rule'))
       if (l.type === 'step')
         console.log(
           `  ${l.start} ${l.text} | ${l.ingredients.map((i) => `${i.guess ? '~' : ''}${i.qty ?? ''} ${i.unit} ${i.name}`).join(', ')}`,
