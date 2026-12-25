@@ -1,0 +1,10 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil: { visible: "Continue cooking.*", timeout: 90000 }
+- takeScreenshot: t0
+- repeat:
+    times: 25
+    commands:
+      - tapOn: { point: "50%,85%", waitToSettleTimeoutMs: 0, retryTapIfNoChange: false }
+      - tapOn: { point: "10%,10.5%", waitToSettleTimeoutMs: 0, retryTapIfNoChange: false }
+- takeScreenshot: t1

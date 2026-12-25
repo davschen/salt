@@ -34,7 +34,7 @@ const ALWAYS_DARK = /^\/(recipe|cook)\//;
 const nap = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const TIMES = 20;
 async function hammer() {
-  await nap(15000);
+  await nap(5000);
   const say = (what: string) => console.log(`[salt:try] ${what}`);
   const go = async (name: string, path: string) => {
     for (let i = 0; i < TIMES; i += 1) {
@@ -53,7 +53,6 @@ async function hammer() {
     } as never,
   });
   await nap(2000);
-  await go('cooking', '/cook/r-gnocchi');
   say('ALL DONE');
 }
 let hammering = false;
