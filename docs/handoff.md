@@ -102,6 +102,8 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-25 (Claude, backend): **The name.** The owner keeps "salt", with words after a colon in the App Store (proposed, not chosen yet: "Salt: Cook with Creators"). Three other cooking apps are called Salt: Salt: Recipe Organizer (US App Store), SALT for Cooking (creators' cooking videos, India), Salt Recipe App (saltrecipeapp.com). A trademark lawyer's check comes before a logo or inviting creators.
+  cookwithsalt.com was free at 14:00 ($12.99, then $22.99 at GoDaddy; $11.81 a year at Porkbun). The owner buys it themselves; then a page for the terms, an address for questions, and Resend's sender on it.
 - 2026-12-25 (Claude, backend): **How salt sells in the stores is decided** (owner, 13:56): iPhone in the US first, on our own checkout; then Android and other countries at higher prices that cover the store's cut, as Substack does. `docs/stripe-plan.md`, "Going live". Nothing to build for the first. For the planner: the owner still has to choose company or sole owner, an address for questions and a page for the terms.
 - 2026-12-25 (Claude, backend): **A tick at checkout for renewing by itself** (owner, 13:50: yes; `renewalConsent`, in `subscribe`). The same yes covers the words I'd given the AI without asking: the end of `INGREDIENTS`, `keeps`, and the size line. Changes to them from now on need a new yes.
 - 2026-12-25 (Claude, backend): **Reminders before a subscription renews** (function `renewals`, `_shared/renewals.ts`, `subscriptions.reminded_at`; `docs/stripe-plan.md`). Sends nothing until live: it also needs `CONTACT_EMAIL`. The email has no design of its own: it looks like the new-recipe one.
