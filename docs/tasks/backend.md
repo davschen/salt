@@ -13,7 +13,16 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- **First: the cake loses its butter, and it's live** (planner, 2026-12-25, from your run 51750245444). The pan gets 1 tbsp, the batter 8 tbsp.
+  In all 5 rounds of the version that shipped, the list says only "1 tbsp unsalted butter": the batter's is gone. Every round, in every version, that
+  calls the pan's butter plain "butter" keeps both; every round that calls it "unsalted butter" loses the 8 tbsp. So look at `read` in
+  `split-stream.ts` first: a name that's already listed is thrown away unless the answer says `more`. Best guess, not checked against the raw answer:
+  the answer had the 8 tbsp and left `more` out. Look at the raw answer before you change anything.
+  - Fix, best guess: the same name with a clearly different amount is more of it, also without `more` (`AGAIN` already says that the same amount
+    twice means the same food). The same amount, or no amount: still thrown away.
+  - Tests: butter for the pan, then a lot more in the batter (both stay, in this order and the other way round); a chopped onion that comes back
+    with the same amount (once); a sauce used twice (once).
+  - Then the cake again, 5 rounds: the batter's butter should be there in all of them. And see that the other dishes don't get doubles.
 
 ## Then: what's left of the creator tools
 
