@@ -22,6 +22,9 @@ Nothing right now.
 >
 > **Test on four everyday dishes instead: two baked in a dish or on a tray, two cooked on the stove** (owner: "we need like 2 baked dishes and 2 relatively common cooking dishes"). Each with the recipe its maker published and how many it serves. Think lasagna, mac and cheese, a casserole or
 > baked chicken, and a stir-fry, pasta, chili or curry. Four good ones are enough: don't look for more, and don't split them into halves. The baked tilapia you have can be one of the baked ones. Say on the board which four as soon as you have them, before you run anything.
+>
+> Places to start, found by the planner and not opened as videos: USDA's Taco-Seasoned Stuffed Peppers, baked (video youtube.com/watch?v=07BU43bKWO8, recipe for 6: theicn.org/cnrb/ages-6-18/age-6-18-6-servings/taco-seasoned-stuffed-peppers-for-ages-6-18); VA's Chicken and Vegetable
+> Stir-Fry, 6 minutes (news.va.gov/131636, recipe in VA's 2021 Garden to Table cookbook). If the runner can't get a video from YouTube, look for the same one, or another dish, on Wikimedia Commons or Flickr.
 
 The owner, 2026-12-25: "we could make our ingredient amount guesser a bit smarter: use general cooking knowledge and the dish size in the video to make an educated guess; real-life examples from reputable sources; and the agent needs to guess how many people the dish
 serves as first things first." He agreed the words below and asked for **updates as the tests come in**.
