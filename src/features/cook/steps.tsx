@@ -105,7 +105,8 @@ type Slot = 'a' | 'b';
 
 /** `unseen`: under the Overview, so there's nothing to watch change. */
 export type StepsHandle = {
-  go: (step: number, unseen?: boolean) => void;
+  /** `looks`: only to see it, your place stays. */
+  go: (step: number, unseen?: boolean, looks?: boolean) => void;
   /** To a timer that's done; your place stays. False: not now, the video is in your hand. */
   show: (step: number, unseen?: boolean) => boolean;
 };
@@ -292,7 +293,7 @@ export function Steps({
   /** The timer's done, and its view says so. */
   const done = rang && small;
   useImperativeHandle(ref, () => ({
-    go: (to, unseen) => go(to, unseen),
+    go: (to, unseen, looks) => go(to, unseen, looks),
     show: (to, unseen) => {
       // One that's done already, before you: that first.
       if (done && timer?.seen && !covered && to !== step) return false;
