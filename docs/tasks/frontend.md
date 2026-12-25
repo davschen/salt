@@ -14,7 +14,12 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- **Search is empty before you type** (owner, 2026-12-25). Only Maria's kitchen has recipes besides his own, he follows her, and the list leaves out who you follow. All that's left is a line that
+  tries "onigiri" and "Priya", which find no recipe any more.
+  - The list keeps everyone with something to watch: who you don't follow yet first, then who you do, with "Following" on the button as now. The heading is "Creators". So it's only empty
+    when nobody else has posted. `useCreatorsToFollow` in `src/data/hooks.ts` leaves them out now: yours to change for this one, tell backend in `docs/claims.md`. A follow still doesn't move a row while you look.
+  - The "Try ..." line goes: the field already says "Recipes, ingredients, creators".
+  - Test: someone who follows everybody still sees the list.
 
 ## Next: what's left of the creator tools
 
