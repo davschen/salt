@@ -1,0 +1,8796 @@
+[
+ {
+  "way": "today",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp Herbs de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 3,
+    "said": "0.25 cup mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbs de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "mayonnaise",
+    "guess": true
+   }
+  ],
+  "first": 1.886,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 3.548
+ },
+ {
+  "way": "today",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3,
+    "said": "1 tbsp Herbs de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 3,
+    "said": "0.25 cup mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Herbs de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "mayonnaise",
+    "guess": true
+   }
+  ],
+  "first": 2.157,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 3.945
+ },
+ {
+  "way": "today",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3,
+    "said": "1 tbsp Herbs de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 3,
+    "said": "0.25 cup mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Herbs de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "mayonnaise",
+    "guess": true
+   }
+  ],
+  "first": 1.863,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 3.939
+ },
+ {
+  "way": "today",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp Herbs de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 3,
+    "said": "0.25 cup mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbs de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "mayonnaise",
+    "guess": true
+   }
+  ],
+  "first": 2.342,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 3.958
+ },
+ {
+  "way": "today",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3,
+    "said": "1 tbsp Herbs de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 3,
+    "said": "0.25 cup mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Herbs de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "mayonnaise",
+    "guess": true
+   }
+  ],
+  "first": 1.929,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 4.152
+ },
+ {
+  "way": "today",
+  "name": "berrycake",
+  "guesses": [
+   {
+    "name": "berrycake",
+    "what": "flour",
+    "salt": false,
+    "real": "1.5 cup",
+    "times": 1,
+    "said": "1.5 cup flour"
+   },
+   {
+    "name": "berrycake",
+    "what": "baking powder",
+    "salt": false,
+    "real": "1.5 tsp",
+    "times": 1,
+    "said": "1.5 tsp baking powder"
+   },
+   {
+    "name": "berrycake",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 1,
+    "said": "0.5 tsp salt"
+   },
+   {
+    "name": "berrycake",
+    "what": "butter",
+    "salt": false,
+    "real": "8 tbsp",
+    "times": 1.125,
+    "said": "1 tbsp butter + 8 tbsp unsalted butter"
+   },
+   {
+    "name": "berrycake",
+    "what": "sugar",
+    "salt": false,
+    "real": "0.97 cup",
+    "times": 1.2242268041237114,
+    "said": "1 cup sugar + 1 tbsp sugar + 2 tbsp sugar"
+   },
+   {
+    "name": "berrycake",
+    "what": "egg",
+    "salt": false,
+    "real": "2.6 ",
+    "times": 1.1538461538461537,
+    "said": "2  whole eggs + 1  egg white"
+   },
+   {
+    "name": "berrycake",
+    "what": "vanilla",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp vanilla extract"
+   },
+   {
+    "name": "berrycake",
+    "what": "milk",
+    "salt": false,
+    "real": "0.333 cup",
+    "times": 1.5015015015015014,
+    "said": "0.5 cup whole milk"
+   },
+   {
+    "name": "berrycake",
+    "what": "berr",
+    "salt": false,
+    "real": "2 cup",
+    "times": 0.5,
+    "said": "0.5 cup blueberries + 0.5 cup raspberries"
+   },
+   {
+    "name": "berrycake",
+    "what": "cream",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup heavy whipping cream"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 8,
+    "unit": "tbsp",
+    "name": "unsalted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "whole eggs",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg white",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "vanilla extract",
+    "guess": true
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "flour",
+    "guess": true
+   },
+   {
+    "qty": 1.5,
+    "unit": "tsp",
+    "name": "baking powder",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "tsp",
+    "name": "salt",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "whole milk",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "blueberries",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "raspberries",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "heavy whipping cream",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon zest",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "lemon juice",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   }
+  ],
+  "first": 2.427,
+  "serves": null,
+  "size": "",
+  "steps": 9,
+  "seconds": 6.474
+ },
+ {
+  "way": "today",
+  "name": "berrycake",
+  "guesses": [
+   {
+    "name": "berrycake",
+    "what": "flour",
+    "salt": false,
+    "real": "1.5 cup",
+    "times": 1,
+    "said": "1.5 cup flour"
+   },
+   {
+    "name": "berrycake",
+    "what": "baking powder",
+    "salt": false,
+    "real": "1.5 tsp",
+    "times": 0.6666666666666666,
+    "said": "1 tsp baking powder"
+   },
+   {
+    "name": "berrycake",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 1,
+    "said": "0.5 tsp salt"
+   },
+   {
+    "name": "berrycake",
+    "what": "butter",
+    "salt": false,
+    "real": "8 tbsp",
+    "times": 1.125,
+    "said": "1 tbsp butter + 8 tbsp unsalted butter"
+   },
+   {
+    "name": "berrycake",
+    "what": "sugar",
+    "salt": false,
+    "real": "0.97 cup",
+    "times": 1.2242268041237114,
+    "said": "1 cup sugar + 1 tbsp sugar + 2 tbsp sugar"
+   },
+   {
+    "name": "berrycake",
+    "what": "egg",
+    "salt": false,
+    "real": "2.6 ",
+    "times": 1.1538461538461537,
+    "said": "2  eggs + 1  egg white"
+   },
+   {
+    "name": "berrycake",
+    "what": "vanilla",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp vanilla extract"
+   },
+   {
+    "name": "berrycake",
+    "what": "milk",
+    "salt": false,
+    "real": "0.333 cup",
+    "times": 1.5015015015015014,
+    "said": "0.5 cup whole milk"
+   },
+   {
+    "name": "berrycake",
+    "what": "berr",
+    "salt": false,
+    "real": "2 cup",
+    "times": 1.017605633802817,
+    "said": "1 cup blueberries + 1 cup raspberries + 1  raspberry"
+   },
+   {
+    "name": "berrycake",
+    "what": "cream",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup heavy whipping cream"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 8,
+    "unit": "tbsp",
+    "name": "unsalted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "eggs",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg white",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "vanilla extract",
+    "guess": true
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "flour",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "baking powder",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "tsp",
+    "name": "salt",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "whole milk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "blueberries",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "raspberries",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "heavy whipping cream",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon zest",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "lemon juice",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "raspberry",
+    "guess": true
+   }
+  ],
+  "first": 1.655,
+  "serves": null,
+  "size": "",
+  "steps": 7,
+  "seconds": 3.29
+ },
+ {
+  "way": "today",
+  "name": "chicken",
+  "guesses": [
+   {
+    "name": "chicken",
+    "what": "oil",
+    "salt": false,
+    "real": "6.5 tsp",
+    "times": 1.8461538461538465,
+    "said": "2 tbsp olive oil + 2 tbsp olive oil"
+   },
+   {
+    "name": "chicken",
+    "what": "shallot|onion",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  large shallot"
+   },
+   {
+    "name": "chicken",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.25 tsp",
+    "times": 0.2742857142857143,
+    "said": "1 pinch salt"
+   },
+   {
+    "name": "chicken",
+    "what": "wine",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp dry red wine"
+   },
+   {
+    "name": "chicken",
+    "what": "basil",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 0.25,
+    "said": "2 tbsp basil leaves"
+   },
+   {
+    "name": "chicken",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup panko breadcrumbs"
+   },
+   {
+    "name": "chicken",
+    "what": "parmesan|cheese",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp parmesan cheese"
+   },
+   {
+    "name": "chicken",
+    "what": "chicken",
+    "salt": false,
+    "real": "1.5 lb",
+    "times": 0.49970605526161077,
+    "said": "2  boneless skinless chicken breasts"
+   },
+   {
+    "name": "chicken",
+    "what": "tomato",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup tomato sauce"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "boneless skinless chicken breasts",
+    "guess": true
+   },
+   {
+    "qty": 4,
+    "unit": "tbsp",
+    "name": "melted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "panko breadcrumbs"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "large shallot"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "dry red wine",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil leaves",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "tomato sauce"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "parmesan cheese",
+    "guess": true
+   }
+  ],
+  "first": 2.697,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 5.063
+ },
+ {
+  "way": "today",
+  "name": "berrycake",
+  "guesses": [
+   {
+    "name": "berrycake",
+    "what": "flour",
+    "salt": false,
+    "real": "1.5 cup",
+    "times": 1,
+    "said": "1.5 cup flour"
+   },
+   {
+    "name": "berrycake",
+    "what": "baking powder",
+    "salt": false,
+    "real": "1.5 tsp",
+    "times": 0.6666666666666666,
+    "said": "1 tsp baking powder"
+   },
+   {
+    "name": "berrycake",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 1,
+    "said": "0.5 tsp salt"
+   },
+   {
+    "name": "berrycake",
+    "what": "butter",
+    "salt": false,
+    "real": "8 tbsp",
+    "times": 1.125,
+    "said": "1 tbsp butter + 8 tbsp unsalted butter"
+   },
+   {
+    "name": "berrycake",
+    "what": "sugar",
+    "salt": false,
+    "real": "0.97 cup",
+    "times": 1.2242268041237114,
+    "said": "1 cup sugar + 1 tbsp sugar + 2 tbsp sugar"
+   },
+   {
+    "name": "berrycake",
+    "what": "egg",
+    "salt": false,
+    "real": "2.6 ",
+    "times": 1.1538461538461537,
+    "said": "2  eggs + 1  egg white"
+   },
+   {
+    "name": "berrycake",
+    "what": "vanilla",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp vanilla extract"
+   },
+   {
+    "name": "berrycake",
+    "what": "milk",
+    "salt": false,
+    "real": "0.333 cup",
+    "times": 1.5015015015015014,
+    "said": "0.5 cup whole milk"
+   },
+   {
+    "name": "berrycake",
+    "what": "berr",
+    "salt": false,
+    "real": "2 cup",
+    "times": 1.017605633802817,
+    "said": "1 cup blueberries + 1 cup raspberries + 1  raspberry"
+   },
+   {
+    "name": "berrycake",
+    "what": "cream",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup heavy whipping cream"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 8,
+    "unit": "tbsp",
+    "name": "unsalted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "eggs",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg white",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "vanilla extract",
+    "guess": true
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "flour",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "baking powder",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "tsp",
+    "name": "salt",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "whole milk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "blueberries",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "raspberries",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "heavy whipping cream",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "lemon zest",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "lemon juice",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "raspberry",
+    "guess": true
+   }
+  ],
+  "first": 2.122,
+  "serves": null,
+  "size": "",
+  "steps": 8,
+  "seconds": 5.964
+ },
+ {
+  "way": "today",
+  "name": "berrycake",
+  "guesses": [
+   {
+    "name": "berrycake",
+    "what": "flour",
+    "salt": false,
+    "real": "1.5 cup",
+    "times": 1,
+    "said": "1.5 cup flour"
+   },
+   {
+    "name": "berrycake",
+    "what": "baking powder",
+    "salt": false,
+    "real": "1.5 tsp",
+    "times": 0.6666666666666666,
+    "said": "1 tsp baking powder"
+   },
+   {
+    "name": "berrycake",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 1,
+    "said": "0.5 tsp salt"
+   },
+   {
+    "name": "berrycake",
+    "what": "butter",
+    "salt": false,
+    "real": "8 tbsp",
+    "times": 1.125,
+    "said": "1 tbsp butter + 8 tbsp unsalted butter"
+   },
+   {
+    "name": "berrycake",
+    "what": "sugar",
+    "salt": false,
+    "real": "0.97 cup",
+    "times": 1.2242268041237114,
+    "said": "1 cup sugar + 1 tbsp sugar + 2 tbsp sugar"
+   },
+   {
+    "name": "berrycake",
+    "what": "egg",
+    "salt": false,
+    "real": "2.6 ",
+    "times": 1.1538461538461537,
+    "said": "2  whole eggs + 1  egg white"
+   },
+   {
+    "name": "berrycake",
+    "what": "vanilla",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp vanilla extract"
+   },
+   {
+    "name": "berrycake",
+    "what": "milk",
+    "salt": false,
+    "real": "0.333 cup",
+    "times": 1.5015015015015014,
+    "said": "0.5 cup whole milk"
+   },
+   {
+    "name": "berrycake",
+    "what": "berr",
+    "salt": false,
+    "real": "2 cup",
+    "times": 0.5176056338028169,
+    "said": "0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry"
+   },
+   {
+    "name": "berrycake",
+    "what": "cream",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup heavy whipping cream"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 8,
+    "unit": "tbsp",
+    "name": "unsalted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "whole eggs",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg white",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "vanilla extract",
+    "guess": true
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "flour",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "baking powder",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "tsp",
+    "name": "salt",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "whole milk",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "blueberries",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "raspberries",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "heavy whipping cream",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon zest",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "lemon juice",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "raspberry",
+    "guess": true
+   }
+  ],
+  "first": 2.034,
+  "serves": null,
+  "size": "",
+  "steps": 8,
+  "seconds": 5.847
+ },
+ {
+  "way": "today",
+  "name": "berrycake",
+  "guesses": [
+   {
+    "name": "berrycake",
+    "what": "flour",
+    "salt": false,
+    "real": "1.5 cup",
+    "times": 1,
+    "said": "1.5 cup flour"
+   },
+   {
+    "name": "berrycake",
+    "what": "baking powder",
+    "salt": false,
+    "real": "1.5 tsp",
+    "times": 0.6666666666666666,
+    "said": "1 tsp baking powder"
+   },
+   {
+    "name": "berrycake",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 1,
+    "said": "0.5 tsp salt"
+   },
+   {
+    "name": "berrycake",
+    "what": "butter",
+    "salt": false,
+    "real": "8 tbsp",
+    "times": 1.125,
+    "said": "1 tbsp butter + 8 tbsp unsalted butter"
+   },
+   {
+    "name": "berrycake",
+    "what": "sugar",
+    "salt": false,
+    "real": "0.97 cup",
+    "times": 1.2242268041237114,
+    "said": "1 cup sugar + 1 tbsp sugar + 2 tbsp sugar"
+   },
+   {
+    "name": "berrycake",
+    "what": "egg",
+    "salt": false,
+    "real": "2.6 ",
+    "times": 1.1538461538461537,
+    "said": "2  eggs + 1  egg white"
+   },
+   {
+    "name": "berrycake",
+    "what": "vanilla",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp vanilla extract"
+   },
+   {
+    "name": "berrycake",
+    "what": "milk",
+    "salt": false,
+    "real": "0.333 cup",
+    "times": 1.5015015015015014,
+    "said": "0.5 cup whole milk"
+   },
+   {
+    "name": "berrycake",
+    "what": "berr",
+    "salt": false,
+    "real": "2 cup",
+    "times": 1.017605633802817,
+    "said": "1 cup blueberries + 1 cup raspberries + 1  raspberry"
+   },
+   {
+    "name": "berrycake",
+    "what": "cream",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup heavy whipping cream"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 8,
+    "unit": "tbsp",
+    "name": "unsalted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "eggs",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg white",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "vanilla extract",
+    "guess": true
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "flour",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "baking powder",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "tsp",
+    "name": "salt",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "whole milk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "blueberries",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "raspberries",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "heavy whipping cream",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon zest",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "lemon juice",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "raspberry",
+    "guess": true
+   }
+  ],
+  "first": 1.99,
+  "serves": null,
+  "size": "",
+  "steps": 8,
+  "seconds": 5.992
+ },
+ {
+  "way": "today",
+  "name": "chicken",
+  "guesses": [
+   {
+    "name": "chicken",
+    "what": "oil",
+    "salt": false,
+    "real": "6.5 tsp",
+    "times": 1.8461538461538465,
+    "said": "2 tbsp olive oil + 2 tbsp olive oil"
+   },
+   {
+    "name": "chicken",
+    "what": "shallot|onion",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  large shallot, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.25 tsp",
+    "times": 0.2742857142857143,
+    "said": "1 pinch salt"
+   },
+   {
+    "name": "chicken",
+    "what": "wine",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp dry red wine"
+   },
+   {
+    "name": "chicken",
+    "what": "basil",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 0.25,
+    "said": "2 tbsp basil leaves, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup panko breadcrumbs"
+   },
+   {
+    "name": "chicken",
+    "what": "parmesan|cheese",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp parmesan cheese, grated"
+   },
+   {
+    "name": "chicken",
+    "what": "chicken",
+    "salt": false,
+    "real": "1.5 lb",
+    "times": 0.49970605526161077,
+    "said": "2  boneless skinless chicken breasts"
+   },
+   {
+    "name": "chicken",
+    "what": "tomato",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup tomato sauce"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "boneless skinless chicken breasts",
+    "guess": true
+   },
+   {
+    "qty": 4,
+    "unit": "tbsp",
+    "name": "melted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "panko breadcrumbs"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "large shallot, chopped"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "dry red wine",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil leaves, chopped",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "tomato sauce"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "parmesan cheese, grated",
+    "guess": true
+   }
+  ],
+  "first": 2.227,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 4.663
+ },
+ {
+  "way": "today",
+  "name": "chicken",
+  "guesses": [
+   {
+    "name": "chicken",
+    "what": "oil",
+    "salt": false,
+    "real": "6.5 tsp",
+    "times": 1.8461538461538465,
+    "said": "2 tbsp olive oil + 2 tbsp olive oil"
+   },
+   {
+    "name": "chicken",
+    "what": "shallot|onion",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  large shallot, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.25 tsp",
+    "times": 0.2742857142857143,
+    "said": "1 pinch salt"
+   },
+   {
+    "name": "chicken",
+    "what": "wine",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 1,
+    "said": "0.25 cup dry red wine"
+   },
+   {
+    "name": "chicken",
+    "what": "basil",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 0.25,
+    "said": "2 tbsp basil leaves, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 3,
+    "said": "1.5 cup panko breadcrumbs"
+   },
+   {
+    "name": "chicken",
+    "what": "parmesan|cheese",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp grated parmesan cheese"
+   },
+   {
+    "name": "chicken",
+    "what": "chicken",
+    "salt": false,
+    "real": "1.5 lb",
+    "times": 0.9994121105232215,
+    "said": "4  boneless skinless chicken breasts"
+   },
+   {
+    "name": "chicken",
+    "what": "tomato",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 1,
+    "said": "0.5 cup tomato sauce"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 4,
+    "unit": "",
+    "name": "boneless skinless chicken breasts",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "melted butter",
+    "guess": true
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "panko breadcrumbs",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "large shallot, chopped"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "dry red wine",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil leaves, chopped",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "tomato sauce",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "grated parmesan cheese",
+    "guess": true
+   }
+  ],
+  "first": 2.216,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 4.723
+ },
+ {
+  "way": "today",
+  "name": "chicken",
+  "guesses": [
+   {
+    "name": "chicken",
+    "what": "oil",
+    "salt": false,
+    "real": "6.5 tsp",
+    "times": 1.8461538461538465,
+    "said": "2 tbsp olive oil + 2 tbsp olive oil"
+   },
+   {
+    "name": "chicken",
+    "what": "shallot|onion",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  large shallot, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.25 tsp",
+    "times": 0.2742857142857143,
+    "said": "1 pinch salt"
+   },
+   {
+    "name": "chicken",
+    "what": "wine",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 1,
+    "said": "0.25 cup dry red wine"
+   },
+   {
+    "name": "chicken",
+    "what": "basil",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 0.25,
+    "said": "2 tbsp basil leaves, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup panko breadcrumbs"
+   },
+   {
+    "name": "chicken",
+    "what": "parmesan|cheese",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp parmesan cheese, grated"
+   },
+   {
+    "name": "chicken",
+    "what": "chicken",
+    "salt": false,
+    "real": "1.5 lb",
+    "times": 0.9994121105232215,
+    "said": "4  boneless skinless chicken breasts"
+   },
+   {
+    "name": "chicken",
+    "what": "tomato",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 1,
+    "said": "0.5 cup tomato sauce"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 4,
+    "unit": "",
+    "name": "boneless skinless chicken breasts",
+    "guess": true
+   },
+   {
+    "qty": 4,
+    "unit": "tbsp",
+    "name": "melted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "panko breadcrumbs"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "large shallot, chopped"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "dry red wine",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil leaves, chopped",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "tomato sauce",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "parmesan cheese, grated",
+    "guess": true
+   }
+  ],
+  "first": 1.773,
+  "serves": null,
+  "size": "",
+  "steps": 5,
+  "seconds": 2.805
+ },
+ {
+  "way": "today",
+  "name": "chicken",
+  "guesses": [
+   {
+    "name": "chicken",
+    "what": "oil",
+    "salt": false,
+    "real": "6.5 tsp",
+    "times": 1.8461538461538465,
+    "said": "2 tbsp olive oil + 2 tbsp olive oil"
+   },
+   {
+    "name": "chicken",
+    "what": "shallot|onion",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  large shallot"
+   },
+   {
+    "name": "chicken",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.25 tsp",
+    "times": 0.2742857142857143,
+    "said": "1 pinch salt"
+   },
+   {
+    "name": "chicken",
+    "what": "wine",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp dry red wine"
+   },
+   {
+    "name": "chicken",
+    "what": "basil",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 0.25,
+    "said": "2 tbsp basil leaves"
+   },
+   {
+    "name": "chicken",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup panko breadcrumbs"
+   },
+   {
+    "name": "chicken",
+    "what": "parmesan|cheese",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp parmesan cheese"
+   },
+   {
+    "name": "chicken",
+    "what": "chicken",
+    "salt": false,
+    "real": "1.5 lb",
+    "times": 0.49970605526161077,
+    "said": "2  boneless skinless chicken breasts"
+   },
+   {
+    "name": "chicken",
+    "what": "tomato",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup tomato sauce"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "boneless skinless chicken breasts",
+    "guess": true
+   },
+   {
+    "qty": 4,
+    "unit": "tbsp",
+    "name": "melted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "panko breadcrumbs"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "large shallot"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "dry red wine",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil leaves",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "tomato sauce"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "parmesan cheese",
+    "guess": true
+   }
+  ],
+  "first": 2.294,
+  "serves": null,
+  "size": "",
+  "steps": 4,
+  "seconds": 4.377
+ },
+ {
+  "way": "today",
+  "name": "curry",
+  "guesses": [
+   {
+    "name": "curry",
+    "what": "ground|minced? (meat|pork|beef)|mince$|挽|ひき",
+    "salt": false,
+    "real": "160 g",
+    "times": 1.875,
+    "said": "300 g ground meat"
+   },
+   {
+    "name": "curry",
+    "what": "onion|玉ねぎ|玉葱|タマネギ",
+    "salt": false,
+    "real": "0.5 ",
+    "times": 2,
+    "said": "1  onion"
+   },
+   {
+    "name": "curry",
+    "what": "garlic|にんにく|ニンニク",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1.411764705882353,
+    "said": "1 clove garlic"
+   },
+   {
+    "name": "curry",
+    "what": "tomato|トマト",
+    "salt": false,
+    "real": "200 g",
+    "times": null,
+    "said": "1 can canned tomato"
+   },
+   {
+    "name": "curry",
+    "what": "worcester|ウスター|ソース",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp Worcestershire sauce"
+   },
+   {
+    "name": "curry",
+    "what": "sugar|砂糖",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp sugar"
+   },
+   {
+    "name": "curry",
+    "what": "roux|curry|ルウ|ルー|カレー",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  pieces curry roux"
+   },
+   {
+    "name": "curry",
+    "what": "butter|バター",
+    "salt": false,
+    "real": "10 g",
+    "times": 2,
+    "said": "20 g butter"
+   },
+   {
+    "name": "curry",
+    "what": "egg|yolk|卵",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  egg yolk"
+   }
+  ],
+  "missing": 1,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "onion",
+    "guess": true
+   },
+   {
+    "qty": 300,
+    "unit": "g",
+    "name": "ground meat",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "can",
+    "name": "canned tomato"
+   },
+   {
+    "qty": 1,
+    "unit": "clove",
+    "name": "garlic",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Worcestershire sauce",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "pieces curry roux",
+    "guess": true
+   },
+   {
+    "qty": 20,
+    "unit": "g",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "glass drink",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "slice",
+    "name": "lemon",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "parsley",
+    "guess": true
+   }
+  ],
+  "first": 2.17,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 5.231
+ },
+ {
+  "way": "today",
+  "name": "curry",
+  "guesses": [
+   {
+    "name": "curry",
+    "what": "ground|minced? (meat|pork|beef)|mince$|挽|ひき",
+    "salt": false,
+    "real": "160 g",
+    "times": 1.25,
+    "said": "200 g ground meat"
+   },
+   {
+    "name": "curry",
+    "what": "onion|玉ねぎ|玉葱|タマネギ",
+    "salt": false,
+    "real": "0.5 ",
+    "times": 2,
+    "said": "1  onion"
+   },
+   {
+    "name": "curry",
+    "what": "garlic|にんにく|ニンニク",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1.411764705882353,
+    "said": "1 clove garlic"
+   },
+   {
+    "name": "curry",
+    "what": "tomato|トマト",
+    "salt": false,
+    "real": "200 g",
+    "times": null,
+    "said": "1 can canned tomato"
+   },
+   {
+    "name": "curry",
+    "what": "worcester|ウスター|ソース",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp Worcestershire sauce"
+   },
+   {
+    "name": "curry",
+    "what": "sugar|砂糖",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp sugar"
+   },
+   {
+    "name": "curry",
+    "what": "roux|curry|ルウ|ルー|カレー",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  pieces curry roux"
+   },
+   {
+    "name": "curry",
+    "what": "butter|バター",
+    "salt": false,
+    "real": "10 g",
+    "times": 2,
+    "said": "20 g butter"
+   },
+   {
+    "name": "curry",
+    "what": "egg|yolk|卵",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  egg yolk"
+   },
+   {
+    "name": "curry",
+    "what": "rice|ご飯|ごはん|米",
+    "salt": false,
+    "real": "400 g",
+    "times": null,
+    "said": "1  bowl rice"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "onion",
+    "guess": true
+   },
+   {
+    "qty": 200,
+    "unit": "g",
+    "name": "ground meat",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "can",
+    "name": "canned tomato"
+   },
+   {
+    "qty": 1,
+    "unit": "clove",
+    "name": "garlic",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Worcestershire sauce",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "pieces curry roux",
+    "guess": true
+   },
+   {
+    "qty": 20,
+    "unit": "g",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "glass drink",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "slice",
+    "name": "lemon",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bowl rice",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "dried parsley",
+    "guess": true
+   }
+  ],
+  "first": 2.059,
+  "serves": null,
+  "size": "",
+  "steps": 9,
+  "seconds": 5.557
+ },
+ {
+  "way": "today",
+  "name": "curry",
+  "guesses": [
+   {
+    "name": "curry",
+    "what": "ground|minced? (meat|pork|beef)|mince$|挽|ひき",
+    "salt": false,
+    "real": "160 g",
+    "times": 1.875,
+    "said": "300 g ground meat"
+   },
+   {
+    "name": "curry",
+    "what": "onion|玉ねぎ|玉葱|タマネギ",
+    "salt": false,
+    "real": "0.5 ",
+    "times": 2,
+    "said": "1  onion"
+   },
+   {
+    "name": "curry",
+    "what": "garlic|にんにく|ニンニク",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1.411764705882353,
+    "said": "1 clove garlic"
+   },
+   {
+    "name": "curry",
+    "what": "tomato|トマト",
+    "salt": false,
+    "real": "200 g",
+    "times": null,
+    "said": "1 can canned tomato"
+   },
+   {
+    "name": "curry",
+    "what": "worcester|ウスター|ソース",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp Worcestershire sauce"
+   },
+   {
+    "name": "curry",
+    "what": "sugar|砂糖",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp sugar"
+   },
+   {
+    "name": "curry",
+    "what": "roux|curry|ルウ|ルー|カレー",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  pieces curry roux"
+   },
+   {
+    "name": "curry",
+    "what": "butter|バター",
+    "salt": false,
+    "real": "10 g",
+    "times": 2,
+    "said": "20 g butter"
+   },
+   {
+    "name": "curry",
+    "what": "egg|yolk|卵",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  egg yolk"
+   }
+  ],
+  "missing": 1,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "onion",
+    "guess": true
+   },
+   {
+    "qty": 300,
+    "unit": "g",
+    "name": "ground meat",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "can",
+    "name": "canned tomato",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "clove",
+    "name": "garlic",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Worcestershire sauce",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "pieces curry roux",
+    "guess": true
+   },
+   {
+    "qty": 20,
+    "unit": "g",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "glass drink",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "slice",
+    "name": "lemon",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "parsley",
+    "guess": true
+   }
+  ],
+  "first": 1.958,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 4.93
+ },
+ {
+  "way": "today",
+  "name": "curry",
+  "guesses": [
+   {
+    "name": "curry",
+    "what": "ground|minced? (meat|pork|beef)|mince$|挽|ひき",
+    "salt": false,
+    "real": "160 g",
+    "times": 1.875,
+    "said": "300 g ground meat"
+   },
+   {
+    "name": "curry",
+    "what": "onion|玉ねぎ|玉葱|タマネギ",
+    "salt": false,
+    "real": "0.5 ",
+    "times": 2,
+    "said": "1  onion"
+   },
+   {
+    "name": "curry",
+    "what": "garlic|にんにく|ニンニク",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1.411764705882353,
+    "said": "1 clove garlic"
+   },
+   {
+    "name": "curry",
+    "what": "tomato|トマト",
+    "salt": false,
+    "real": "200 g",
+    "times": null,
+    "said": "1 can canned tomato"
+   },
+   {
+    "name": "curry",
+    "what": "worcester|ウスター|ソース",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp Worcestershire sauce"
+   },
+   {
+    "name": "curry",
+    "what": "sugar|砂糖",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp sugar"
+   },
+   {
+    "name": "curry",
+    "what": "roux|curry|ルウ|ルー|カレー",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  pieces curry roux"
+   },
+   {
+    "name": "curry",
+    "what": "butter|バター",
+    "salt": false,
+    "real": "10 g",
+    "times": 2,
+    "said": "20 g butter"
+   },
+   {
+    "name": "curry",
+    "what": "egg|yolk|卵",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  egg yolk"
+   }
+  ],
+  "missing": 1,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "onion",
+    "guess": true
+   },
+   {
+    "qty": 300,
+    "unit": "g",
+    "name": "ground meat",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "can",
+    "name": "canned tomato",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "clove",
+    "name": "garlic",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Worcestershire sauce",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "pieces curry roux",
+    "guess": true
+   },
+   {
+    "qty": 20,
+    "unit": "g",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "glass drink",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "slice",
+    "name": "lemon",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "parsley",
+    "guess": true
+   }
+  ],
+  "first": 2.077,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 5.096
+ },
+ {
+  "way": "rule",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp Herbs de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 3,
+    "said": "0.25 cup mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbs de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "mayonnaise",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "green beans"
+   },
+   {
+    "qty": 1,
+    "unit": "slice",
+    "name": "bread"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "yellow fruit",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "milk"
+   }
+  ],
+  "first": 1.94,
+  "serves": 6,
+  "size": "{\"type\":\"size\",\"dish\":\"large baking tray with wire rack, six fillets in a single row\",\"serves\":6}",
+  "steps": 6,
+  "seconds": 4.079
+ },
+ {
+  "way": "today",
+  "name": "curry",
+  "guesses": [
+   {
+    "name": "curry",
+    "what": "ground|minced? (meat|pork|beef)|mince$|挽|ひき",
+    "salt": false,
+    "real": "160 g",
+    "times": 1.875,
+    "said": "300 g ground meat"
+   },
+   {
+    "name": "curry",
+    "what": "onion|玉ねぎ|玉葱|タマネギ",
+    "salt": false,
+    "real": "0.5 ",
+    "times": 2,
+    "said": "1  onion"
+   },
+   {
+    "name": "curry",
+    "what": "garlic|にんにく|ニンニク",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1.411764705882353,
+    "said": "1 clove garlic"
+   },
+   {
+    "name": "curry",
+    "what": "tomato|トマト",
+    "salt": false,
+    "real": "200 g",
+    "times": null,
+    "said": "1 can canned tomato"
+   },
+   {
+    "name": "curry",
+    "what": "worcester|ウスター|ソース",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp Worcestershire sauce"
+   },
+   {
+    "name": "curry",
+    "what": "sugar|砂糖",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp sugar"
+   },
+   {
+    "name": "curry",
+    "what": "roux|curry|ルウ|ルー|カレー",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  pieces curry roux"
+   },
+   {
+    "name": "curry",
+    "what": "butter|バター",
+    "salt": false,
+    "real": "10 g",
+    "times": 2,
+    "said": "20 g butter"
+   },
+   {
+    "name": "curry",
+    "what": "egg|yolk|卵",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  egg yolk"
+   }
+  ],
+  "missing": 1,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "onion",
+    "guess": true
+   },
+   {
+    "qty": 300,
+    "unit": "g",
+    "name": "ground meat",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "can",
+    "name": "canned tomato"
+   },
+   {
+    "qty": 1,
+    "unit": "clove",
+    "name": "garlic",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Worcestershire sauce",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "pieces curry roux",
+    "guess": true
+   },
+   {
+    "qty": 20,
+    "unit": "g",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "glass drink",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "slice",
+    "name": "lemon",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "dried parsley",
+    "guess": true
+   }
+  ],
+  "first": 1.991,
+  "serves": null,
+  "size": "",
+  "steps": 9,
+  "seconds": 5.474
+ },
+ {
+  "way": "rule",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp Herbs de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 3,
+    "said": "0.25 cup mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbs de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "mayonnaise",
+    "guess": true
+   }
+  ],
+  "first": 1.937,
+  "serves": 6,
+  "size": "{\"type\":\"size\",\"dish\":\"large baking tray with wire rack, six fillets in a single row\",\"serves\":6}",
+  "steps": 6,
+  "seconds": 3.69
+ },
+ {
+  "way": "rule",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp Herbs de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 3,
+    "said": "0.25 cup mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbs de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "mayonnaise",
+    "guess": true
+   }
+  ],
+  "first": 1.932,
+  "serves": 6,
+  "size": "{\"type\":\"size\",\"dish\":\"large baking tray with wire rack, six fillets in a single row\",\"serves\":6}",
+  "steps": 6,
+  "seconds": 3.784
+ },
+ {
+  "way": "rule",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp Herbs de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 3,
+    "said": "0.25 cup mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbs de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "mayonnaise",
+    "guess": true
+   }
+  ],
+  "first": 1.868,
+  "serves": 6,
+  "size": "{\"type\":\"size\",\"dish\":\"a large baking tray with a wire rack, holding six fillets in a single row\",\"serves\":6}",
+  "steps": 6,
+  "seconds": 3.69
+ },
+ {
+  "way": "rule",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp Herbs de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 3,
+    "said": "0.25 cup mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbs de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "mayonnaise",
+    "guess": true
+   }
+  ],
+  "first": 1.969,
+  "serves": 6,
+  "size": "{\"type\":\"size\",\"dish\":\"large baking tray with wire rack, six fillets in a single row\",\"serves\":6}",
+  "steps": 6,
+  "seconds": 3.737
+ },
+ {
+  "way": "rule",
+  "name": "berrycake",
+  "guesses": [
+   {
+    "name": "berrycake",
+    "what": "flour",
+    "salt": false,
+    "real": "1.5 cup",
+    "times": 1,
+    "said": "1.5 cup flour"
+   },
+   {
+    "name": "berrycake",
+    "what": "baking powder",
+    "salt": false,
+    "real": "1.5 tsp",
+    "times": 0.6666666666666666,
+    "said": "1 tsp baking powder"
+   },
+   {
+    "name": "berrycake",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 1,
+    "said": "0.5 tsp salt"
+   },
+   {
+    "name": "berrycake",
+    "what": "butter",
+    "salt": false,
+    "real": "8 tbsp",
+    "times": 1.125,
+    "said": "1 tbsp butter + 8 tbsp unsalted butter"
+   },
+   {
+    "name": "berrycake",
+    "what": "sugar",
+    "salt": false,
+    "real": "0.97 cup",
+    "times": 1.2242268041237114,
+    "said": "1 cup sugar + 1 tbsp sugar + 2 tbsp sugar"
+   },
+   {
+    "name": "berrycake",
+    "what": "egg",
+    "salt": false,
+    "real": "2.6 ",
+    "times": 1.1538461538461537,
+    "said": "2  whole eggs + 1  egg white"
+   },
+   {
+    "name": "berrycake",
+    "what": "vanilla",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp vanilla extract"
+   },
+   {
+    "name": "berrycake",
+    "what": "milk",
+    "salt": false,
+    "real": "0.333 cup",
+    "times": 1.5015015015015014,
+    "said": "0.5 cup whole milk"
+   },
+   {
+    "name": "berrycake",
+    "what": "berr",
+    "salt": false,
+    "real": "2 cup",
+    "times": 0.5528169014084507,
+    "said": "0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry + 2  blueberries"
+   },
+   {
+    "name": "berrycake",
+    "what": "cream",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup heavy whipping cream"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 8,
+    "unit": "tbsp",
+    "name": "unsalted butter"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "sugar"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "whole eggs"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg white"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "vanilla extract"
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "flour"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "baking powder"
+   },
+   {
+    "qty": 0.5,
+    "unit": "tsp",
+    "name": "salt"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "whole milk"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "blueberries"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "raspberries"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "heavy whipping cream"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon zest"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "lemon juice"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "sugar"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "raspberry"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "blueberries"
+   }
+  ],
+  "first": 2.198,
+  "serves": 8,
+  "size": "{\"type\":\"size\",\"dish\":\"9-inch round cake pan, about two-thirds full\",\"serves\":8}",
+  "steps": 8,
+  "seconds": 6.094
+ },
+ {
+  "way": "rule",
+  "name": "berrycake",
+  "guesses": [
+   {
+    "name": "berrycake",
+    "what": "flour",
+    "salt": false,
+    "real": "1.5 cup",
+    "times": 1,
+    "said": "1.5 cup flour"
+   },
+   {
+    "name": "berrycake",
+    "what": "baking powder",
+    "salt": false,
+    "real": "1.5 tsp",
+    "times": 0.6666666666666666,
+    "said": "1 tsp baking powder"
+   },
+   {
+    "name": "berrycake",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 1,
+    "said": "0.5 tsp salt"
+   },
+   {
+    "name": "berrycake",
+    "what": "butter",
+    "salt": false,
+    "real": "8 tbsp",
+    "times": 1.125,
+    "said": "1 tbsp butter + 8 tbsp unsalted butter"
+   },
+   {
+    "name": "berrycake",
+    "what": "sugar",
+    "salt": false,
+    "real": "0.97 cup",
+    "times": 1.2242268041237114,
+    "said": "1 cup sugar + 1 tbsp sugar + 2 tbsp sugar"
+   },
+   {
+    "name": "berrycake",
+    "what": "egg",
+    "salt": false,
+    "real": "2.6 ",
+    "times": 1.1538461538461537,
+    "said": "2  whole eggs + 1  egg white"
+   },
+   {
+    "name": "berrycake",
+    "what": "vanilla",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp vanilla extract"
+   },
+   {
+    "name": "berrycake",
+    "what": "milk",
+    "salt": false,
+    "real": "0.333 cup",
+    "times": 1.5015015015015014,
+    "said": "0.5 cup whole milk"
+   },
+   {
+    "name": "berrycake",
+    "what": "berr",
+    "salt": false,
+    "real": "2 cup",
+    "times": 1.0528169014084507,
+    "said": "1 cup blueberries + 1 cup raspberries + 1  raspberry + 2  blueberries"
+   },
+   {
+    "name": "berrycake",
+    "what": "cream",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup heavy whipping cream"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 8,
+    "unit": "tbsp",
+    "name": "unsalted butter"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "sugar"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "whole eggs"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg white"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "vanilla extract"
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "flour"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "baking powder"
+   },
+   {
+    "qty": 0.5,
+    "unit": "tsp",
+    "name": "salt"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "whole milk"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "blueberries"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "raspberries"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "heavy whipping cream"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon zest"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "lemon juice"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "sugar"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "raspberry"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "blueberries"
+   }
+  ],
+  "first": 2.342,
+  "serves": 8,
+  "size": "{\"type\":\"size\",\"dish\":\"round dark cake pan, about 9 inches across, filled three-quarters\",\"serves\":8}",
+  "steps": 7,
+  "seconds": 6.068
+ },
+ {
+  "way": "rule",
+  "name": "berrycake",
+  "guesses": [
+   {
+    "name": "berrycake",
+    "what": "flour",
+    "salt": false,
+    "real": "1.5 cup",
+    "times": 1,
+    "said": "1.5 cup flour"
+   },
+   {
+    "name": "berrycake",
+    "what": "baking powder",
+    "salt": false,
+    "real": "1.5 tsp",
+    "times": 0.6666666666666666,
+    "said": "1 tsp baking powder"
+   },
+   {
+    "name": "berrycake",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 1,
+    "said": "0.5 tsp salt"
+   },
+   {
+    "name": "berrycake",
+    "what": "butter",
+    "salt": false,
+    "real": "8 tbsp",
+    "times": 1.125,
+    "said": "1 tbsp butter + 8 tbsp unsalted butter"
+   },
+   {
+    "name": "berrycake",
+    "what": "sugar",
+    "salt": false,
+    "real": "0.97 cup",
+    "times": 1.2242268041237114,
+    "said": "1 cup sugar + 1 tbsp sugar + 2 tbsp sugar"
+   },
+   {
+    "name": "berrycake",
+    "what": "egg",
+    "salt": false,
+    "real": "2.6 ",
+    "times": 1.1538461538461537,
+    "said": "2  whole eggs + 1  egg white"
+   },
+   {
+    "name": "berrycake",
+    "what": "vanilla",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp vanilla extract"
+   },
+   {
+    "name": "berrycake",
+    "what": "milk",
+    "salt": false,
+    "real": "0.333 cup",
+    "times": 1.5015015015015014,
+    "said": "0.5 cup whole milk"
+   },
+   {
+    "name": "berrycake",
+    "what": "berr",
+    "salt": false,
+    "real": "2 cup",
+    "times": 0.5528169014084507,
+    "said": "0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry + 2  blueberries"
+   },
+   {
+    "name": "berrycake",
+    "what": "cream",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup heavy whipping cream"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 8,
+    "unit": "tbsp",
+    "name": "unsalted butter"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "sugar"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "whole eggs"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg white"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "vanilla extract"
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "flour"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "baking powder"
+   },
+   {
+    "qty": 0.5,
+    "unit": "tsp",
+    "name": "salt"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "whole milk"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "blueberries"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "raspberries"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "heavy whipping cream"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon zest"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "lemon juice"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "sugar"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "raspberry"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "blueberries"
+   }
+  ],
+  "first": 2.272,
+  "serves": 8,
+  "size": "{\"type\":\"size\",\"dish\":\"round 9-inch cake pan, about two-thirds full\",\"serves\":8}",
+  "steps": 9,
+  "seconds": 6.442
+ },
+ {
+  "way": "rule",
+  "name": "berrycake",
+  "guesses": [
+   {
+    "name": "berrycake",
+    "what": "flour",
+    "salt": false,
+    "real": "1.5 cup",
+    "times": 1,
+    "said": "1.5 cup flour"
+   },
+   {
+    "name": "berrycake",
+    "what": "baking powder",
+    "salt": false,
+    "real": "1.5 tsp",
+    "times": 0.6666666666666666,
+    "said": "1 tsp baking powder"
+   },
+   {
+    "name": "berrycake",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 1,
+    "said": "0.5 tsp salt"
+   },
+   {
+    "name": "berrycake",
+    "what": "butter",
+    "salt": false,
+    "real": "8 tbsp",
+    "times": 0.125,
+    "said": "1 tbsp unsalted butter"
+   },
+   {
+    "name": "berrycake",
+    "what": "sugar",
+    "salt": false,
+    "real": "0.97 cup",
+    "times": 1.2242268041237114,
+    "said": "1 cup sugar + 1 tbsp sugar + 2 tbsp sugar"
+   },
+   {
+    "name": "berrycake",
+    "what": "egg",
+    "salt": false,
+    "real": "2.6 ",
+    "times": 1.1538461538461537,
+    "said": "2  eggs + 1  egg white"
+   },
+   {
+    "name": "berrycake",
+    "what": "vanilla",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp vanilla extract"
+   },
+   {
+    "name": "berrycake",
+    "what": "milk",
+    "salt": false,
+    "real": "0.333 cup",
+    "times": 1.5015015015015014,
+    "said": "0.5 cup whole milk"
+   },
+   {
+    "name": "berrycake",
+    "what": "berr",
+    "salt": false,
+    "real": "2 cup",
+    "times": 0.5176056338028169,
+    "said": "0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry"
+   },
+   {
+    "name": "berrycake",
+    "what": "cream",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup heavy whipping cream"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "unsalted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "sugar"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "eggs"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg white"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "vanilla extract"
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "flour"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "baking powder"
+   },
+   {
+    "qty": 0.5,
+    "unit": "tsp",
+    "name": "salt"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "whole milk"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "blueberries"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "raspberries"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "heavy whipping cream"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon zest"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "lemon juice"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "raspberry"
+   }
+  ],
+  "first": 2.252,
+  "serves": 8,
+  "size": "{\"type\":\"size\",\"dish\":\"round 9-inch cake pan, about two-thirds full\",\"serves\":8}",
+  "steps": 8,
+  "seconds": 6.232
+ },
+ {
+  "way": "rule",
+  "name": "chicken",
+  "guesses": [
+   {
+    "name": "chicken",
+    "what": "oil",
+    "salt": false,
+    "real": "6.5 tsp",
+    "times": 1.8461538461538465,
+    "said": "2 tbsp olive oil + 2 tbsp olive oil"
+   },
+   {
+    "name": "chicken",
+    "what": "shallot|onion",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  large shallot, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.25 tsp",
+    "times": 0.2742857142857143,
+    "said": "1 pinch salt"
+   },
+   {
+    "name": "chicken",
+    "what": "wine",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp dry red wine"
+   },
+   {
+    "name": "chicken",
+    "what": "basil",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 0.25,
+    "said": "2 tbsp basil leaves, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup panko breadcrumbs"
+   },
+   {
+    "name": "chicken",
+    "what": "parmesan|cheese",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp parmesan cheese, grated"
+   },
+   {
+    "name": "chicken",
+    "what": "chicken",
+    "salt": false,
+    "real": "1.5 lb",
+    "times": 0.49970605526161077,
+    "said": "2  boneless skinless chicken breasts"
+   },
+   {
+    "name": "chicken",
+    "what": "tomato",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup tomato sauce"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "boneless skinless chicken breasts"
+   },
+   {
+    "qty": 4,
+    "unit": "tbsp",
+    "name": "melted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "panko breadcrumbs"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "large shallot, chopped"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "dry red wine",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil leaves, chopped",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "tomato sauce"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "parmesan cheese, grated",
+    "guess": true
+   }
+  ],
+  "first": 2.614,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"large frypan and square white plate\",\"serves\":2}",
+  "steps": 5,
+  "seconds": 5.036
+ },
+ {
+  "way": "rule",
+  "name": "berrycake",
+  "guesses": [
+   {
+    "name": "berrycake",
+    "what": "flour",
+    "salt": false,
+    "real": "1.5 cup",
+    "times": 1,
+    "said": "1.5 cup flour"
+   },
+   {
+    "name": "berrycake",
+    "what": "baking powder",
+    "salt": false,
+    "real": "1.5 tsp",
+    "times": 0.6666666666666666,
+    "said": "1 tsp baking powder"
+   },
+   {
+    "name": "berrycake",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 1,
+    "said": "0.5 tsp salt"
+   },
+   {
+    "name": "berrycake",
+    "what": "butter",
+    "salt": false,
+    "real": "8 tbsp",
+    "times": 1.125,
+    "said": "1 tbsp butter + 8 tbsp unsalted butter"
+   },
+   {
+    "name": "berrycake",
+    "what": "sugar",
+    "salt": false,
+    "real": "0.97 cup",
+    "times": 1.2242268041237114,
+    "said": "1 cup sugar + 1 tbsp sugar + 2 tbsp sugar"
+   },
+   {
+    "name": "berrycake",
+    "what": "egg",
+    "salt": false,
+    "real": "2.6 ",
+    "times": 1.1538461538461537,
+    "said": "2  whole eggs + 1  egg white"
+   },
+   {
+    "name": "berrycake",
+    "what": "vanilla",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp vanilla extract"
+   },
+   {
+    "name": "berrycake",
+    "what": "milk",
+    "salt": false,
+    "real": "0.333 cup",
+    "times": 1.5015015015015014,
+    "said": "0.5 cup whole milk"
+   },
+   {
+    "name": "berrycake",
+    "what": "berr",
+    "salt": false,
+    "real": "2 cup",
+    "times": 0.5528169014084507,
+    "said": "0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry + 2  blueberries"
+   },
+   {
+    "name": "berrycake",
+    "what": "cream",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup heavy whipping cream"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 8,
+    "unit": "tbsp",
+    "name": "unsalted butter"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "sugar"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "whole eggs"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg white"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "vanilla extract"
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "flour"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "baking powder"
+   },
+   {
+    "qty": 0.5,
+    "unit": "tsp",
+    "name": "salt"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "whole milk"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "blueberries"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "raspberries"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "heavy whipping cream"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon zest"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "lemon juice"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "sugar"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "raspberry"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "blueberries"
+   }
+  ],
+  "first": 2.252,
+  "serves": 8,
+  "size": "{\"type\":\"size\",\"dish\":\"round 9-inch cake pan, about two-thirds full\",\"serves\":8}",
+  "steps": 9,
+  "seconds": 6.452
+ },
+ {
+  "way": "rule",
+  "name": "chicken",
+  "guesses": [
+   {
+    "name": "chicken",
+    "what": "oil",
+    "salt": false,
+    "real": "6.5 tsp",
+    "times": 1.8461538461538465,
+    "said": "2 tbsp olive oil + 2 tbsp olive oil"
+   },
+   {
+    "name": "chicken",
+    "what": "shallot|onion",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  large shallot, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.25 tsp",
+    "times": 0.2742857142857143,
+    "said": "1 pinch salt"
+   },
+   {
+    "name": "chicken",
+    "what": "wine",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp dry red wine"
+   },
+   {
+    "name": "chicken",
+    "what": "basil",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 0.25,
+    "said": "2 tbsp basil leaves, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup panko breadcrumbs"
+   },
+   {
+    "name": "chicken",
+    "what": "parmesan|cheese",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp parmesan cheese, grated"
+   },
+   {
+    "name": "chicken",
+    "what": "chicken",
+    "salt": false,
+    "real": "1.5 lb",
+    "times": 0.49970605526161077,
+    "said": "2  boneless skinless chicken breasts"
+   },
+   {
+    "name": "chicken",
+    "what": "tomato",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup tomato sauce"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "boneless skinless chicken breasts"
+   },
+   {
+    "qty": 4,
+    "unit": "tbsp",
+    "name": "melted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "panko breadcrumbs"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "large shallot, chopped"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "dry red wine",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil leaves, chopped",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "tomato sauce"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "parmesan cheese, grated",
+    "guess": true
+   }
+  ],
+  "first": 1.77,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"large frying pan and a square white plate\",\"serves\":2}",
+  "steps": 6,
+  "seconds": 2.885
+ },
+ {
+  "way": "rule",
+  "name": "chicken",
+  "guesses": [
+   {
+    "name": "chicken",
+    "what": "oil",
+    "salt": false,
+    "real": "6.5 tsp",
+    "times": 1.8461538461538465,
+    "said": "2 tbsp olive oil + 2 tbsp olive oil"
+   },
+   {
+    "name": "chicken",
+    "what": "shallot|onion",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  large shallot, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.25 tsp",
+    "times": 0.2742857142857143,
+    "said": "1 pinch salt"
+   },
+   {
+    "name": "chicken",
+    "what": "wine",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp dry red wine"
+   },
+   {
+    "name": "chicken",
+    "what": "basil",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 0.25,
+    "said": "2 tbsp basil leaves, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup panko breadcrumbs"
+   },
+   {
+    "name": "chicken",
+    "what": "parmesan|cheese",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp parmesan cheese, grated"
+   },
+   {
+    "name": "chicken",
+    "what": "chicken",
+    "salt": false,
+    "real": "1.5 lb",
+    "times": 0.49970605526161077,
+    "said": "2  boneless skinless chicken breasts"
+   },
+   {
+    "name": "chicken",
+    "what": "tomato",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup tomato sauce"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "boneless skinless chicken breasts"
+   },
+   {
+    "qty": 4,
+    "unit": "tbsp",
+    "name": "melted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "panko breadcrumbs"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "large shallot, chopped"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "dry red wine",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil leaves, chopped",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "tomato sauce"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "parmesan cheese, grated",
+    "guess": true
+   }
+  ],
+  "first": 2.515,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"large frying pan and a square white plate\",\"serves\":2}",
+  "steps": 5,
+  "seconds": 4.875
+ },
+ {
+  "way": "rule",
+  "name": "curry",
+  "guesses": [
+   {
+    "name": "curry",
+    "what": "ground|minced? (meat|pork|beef)|mince$|挽|ひき",
+    "salt": false,
+    "real": "160 g",
+    "times": 1.875,
+    "said": "300 g ground meat"
+   },
+   {
+    "name": "curry",
+    "what": "onion|玉ねぎ|玉葱|タマネギ",
+    "salt": false,
+    "real": "0.5 ",
+    "times": 2,
+    "said": "1  onion"
+   },
+   {
+    "name": "curry",
+    "what": "garlic|にんにく|ニンニク",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1.411764705882353,
+    "said": "1 clove garlic"
+   },
+   {
+    "name": "curry",
+    "what": "tomato|トマト",
+    "salt": false,
+    "real": "200 g",
+    "times": null,
+    "said": "1 can canned tomato"
+   },
+   {
+    "name": "curry",
+    "what": "worcester|ウスター|ソース",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp Worcestershire sauce"
+   },
+   {
+    "name": "curry",
+    "what": "sugar|砂糖",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp sugar"
+   },
+   {
+    "name": "curry",
+    "what": "roux|curry|ルウ|ルー|カレー",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  curry roux cubes"
+   },
+   {
+    "name": "curry",
+    "what": "butter|バター",
+    "salt": false,
+    "real": "10 g",
+    "times": 2,
+    "said": "20 g butter"
+   },
+   {
+    "name": "curry",
+    "what": "egg|yolk|卵",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  egg yolk"
+   }
+  ],
+  "missing": 1,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "onion",
+    "guess": true
+   },
+   {
+    "qty": 300,
+    "unit": "g",
+    "name": "ground meat",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "can",
+    "name": "canned tomato"
+   },
+   {
+    "qty": 1,
+    "unit": "clove",
+    "name": "garlic",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Worcestershire sauce",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "curry roux cubes",
+    "guess": true
+   },
+   {
+    "qty": 20,
+    "unit": "g",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "lemon slice",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "parsley"
+   }
+  ],
+  "first": 1.75,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"clear rectangular container about hand-sized, filled about two-thirds, served in a wide white bowl\",\"serves\":2}",
+  "steps": 6,
+  "seconds": 3.108
+ },
+ {
+  "way": "rule",
+  "name": "chicken",
+  "guesses": [
+   {
+    "name": "chicken",
+    "what": "oil",
+    "salt": false,
+    "real": "6.5 tsp",
+    "times": 1.8461538461538465,
+    "said": "2 tbsp olive oil + 2 tbsp olive oil"
+   },
+   {
+    "name": "chicken",
+    "what": "shallot|onion",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  large shallot, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.25 tsp",
+    "times": 0.2742857142857143,
+    "said": "1 pinch salt"
+   },
+   {
+    "name": "chicken",
+    "what": "wine",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp dry red wine"
+   },
+   {
+    "name": "chicken",
+    "what": "basil",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 0.25,
+    "said": "2 tbsp basil leaves, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup panko breadcrumbs"
+   },
+   {
+    "name": "chicken",
+    "what": "parmesan|cheese",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp parmesan cheese, grated"
+   },
+   {
+    "name": "chicken",
+    "what": "chicken",
+    "salt": false,
+    "real": "1.5 lb",
+    "times": 0.49970605526161077,
+    "said": "2  boneless skinless chicken breasts"
+   },
+   {
+    "name": "chicken",
+    "what": "tomato",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup tomato sauce"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "boneless skinless chicken breasts"
+   },
+   {
+    "qty": 4,
+    "unit": "tbsp",
+    "name": "melted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "panko breadcrumbs"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "large shallot, chopped"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "dry red wine",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil leaves, chopped",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "tomato sauce"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "parmesan cheese, grated",
+    "guess": true
+   }
+  ],
+  "first": 2.555,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"large frying pan and a square white plate\",\"serves\":2}",
+  "steps": 6,
+  "seconds": 5.031
+ },
+ {
+  "way": "rule",
+  "name": "chicken",
+  "guesses": [
+   {
+    "name": "chicken",
+    "what": "oil",
+    "salt": false,
+    "real": "6.5 tsp",
+    "times": 1.8461538461538465,
+    "said": "2 tbsp olive oil + 2 tbsp olive oil"
+   },
+   {
+    "name": "chicken",
+    "what": "shallot|onion",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  large shallot, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.25 tsp",
+    "times": 0.2742857142857143,
+    "said": "1 pinch salt"
+   },
+   {
+    "name": "chicken",
+    "what": "wine",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp dry red wine"
+   },
+   {
+    "name": "chicken",
+    "what": "basil",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 0.25,
+    "said": "2 tbsp basil leaves, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup panko breadcrumbs"
+   },
+   {
+    "name": "chicken",
+    "what": "parmesan|cheese",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp parmesan cheese, grated"
+   },
+   {
+    "name": "chicken",
+    "what": "chicken",
+    "salt": false,
+    "real": "1.5 lb",
+    "times": 0.49970605526161077,
+    "said": "2  boneless skinless chicken breasts"
+   },
+   {
+    "name": "chicken",
+    "what": "tomato",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup tomato sauce"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "boneless skinless chicken breasts"
+   },
+   {
+    "qty": 4,
+    "unit": "tbsp",
+    "name": "melted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "panko breadcrumbs"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "large shallot, chopped"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "dry red wine",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil leaves, chopped",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "tomato sauce"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "parmesan cheese, grated",
+    "guess": true
+   }
+  ],
+  "first": 2.565,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"large frying pan and a square white plate\",\"serves\":2}",
+  "steps": 6,
+  "seconds": 5.053
+ },
+ {
+  "way": "rule",
+  "name": "curry",
+  "guesses": [
+   {
+    "name": "curry",
+    "what": "ground|minced? (meat|pork|beef)|mince$|挽|ひき",
+    "salt": false,
+    "real": "160 g",
+    "times": 1.875,
+    "said": "300 g ground meat"
+   },
+   {
+    "name": "curry",
+    "what": "onion|玉ねぎ|玉葱|タマネギ",
+    "salt": false,
+    "real": "0.5 ",
+    "times": 2,
+    "said": "1  onion"
+   },
+   {
+    "name": "curry",
+    "what": "garlic|にんにく|ニンニク",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1.411764705882353,
+    "said": "1 clove garlic"
+   },
+   {
+    "name": "curry",
+    "what": "tomato|トマト",
+    "salt": false,
+    "real": "200 g",
+    "times": null,
+    "said": "1 can canned tomato"
+   },
+   {
+    "name": "curry",
+    "what": "worcester|ウスター|ソース",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp Worcestershire sauce"
+   },
+   {
+    "name": "curry",
+    "what": "sugar|砂糖",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp sugar"
+   },
+   {
+    "name": "curry",
+    "what": "roux|curry|ルウ|ルー|カレー",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  pieces curry roux"
+   },
+   {
+    "name": "curry",
+    "what": "butter|バター",
+    "salt": false,
+    "real": "10 g",
+    "times": 2,
+    "said": "20 g butter"
+   },
+   {
+    "name": "curry",
+    "what": "egg|yolk|卵",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  egg yolk"
+   }
+  ],
+  "missing": 1,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "onion",
+    "guess": true
+   },
+   {
+    "qty": 300,
+    "unit": "g",
+    "name": "ground meat",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "can",
+    "name": "canned tomato"
+   },
+   {
+    "qty": 1,
+    "unit": "clove",
+    "name": "garlic",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Worcestershire sauce",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "pieces curry roux",
+    "guess": true
+   },
+   {
+    "qty": 20,
+    "unit": "g",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "glass drink",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "slice",
+    "name": "lemon",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "parsley",
+    "guess": true
+   }
+  ],
+  "first": 2.295,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"clear rectangular container about hand-sized, filled about two-thirds, served in a wide white bowl\",\"serves\":2}",
+  "steps": 6,
+  "seconds": 5.351
+ },
+ {
+  "way": "rule",
+  "name": "curry",
+  "guesses": [
+   {
+    "name": "curry",
+    "what": "ground|minced? (meat|pork|beef)|mince$|挽|ひき",
+    "salt": false,
+    "real": "160 g",
+    "times": 1.875,
+    "said": "300 g ground meat"
+   },
+   {
+    "name": "curry",
+    "what": "onion|玉ねぎ|玉葱|タマネギ",
+    "salt": false,
+    "real": "0.5 ",
+    "times": 2,
+    "said": "1  onion"
+   },
+   {
+    "name": "curry",
+    "what": "garlic|にんにく|ニンニク",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1.411764705882353,
+    "said": "1 clove garlic"
+   },
+   {
+    "name": "curry",
+    "what": "tomato|トマト",
+    "salt": false,
+    "real": "200 g",
+    "times": null,
+    "said": "1 can canned tomato"
+   },
+   {
+    "name": "curry",
+    "what": "worcester|ウスター|ソース",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp Worcestershire sauce"
+   },
+   {
+    "name": "curry",
+    "what": "sugar|砂糖",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp sugar"
+   },
+   {
+    "name": "curry",
+    "what": "roux|curry|ルウ|ルー|カレー",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  curry roux cubes"
+   },
+   {
+    "name": "curry",
+    "what": "butter|バター",
+    "salt": false,
+    "real": "10 g",
+    "times": 2,
+    "said": "20 g butter"
+   },
+   {
+    "name": "curry",
+    "what": "egg|yolk|卵",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  egg yolk"
+   }
+  ],
+  "missing": 1,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "onion",
+    "guess": true
+   },
+   {
+    "qty": 300,
+    "unit": "g",
+    "name": "ground meat",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "can",
+    "name": "canned tomato"
+   },
+   {
+    "qty": 1,
+    "unit": "clove",
+    "name": "garlic",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Worcestershire sauce",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "curry roux cubes",
+    "guess": true
+   },
+   {
+    "qty": 20,
+    "unit": "g",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "parsley"
+   }
+  ],
+  "first": 1.89,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"clear rectangular container and a white bowl of rice\",\"serves\":2}",
+  "steps": 5,
+  "seconds": 3.103
+ },
+ {
+  "way": "rule",
+  "name": "curry",
+  "guesses": [
+   {
+    "name": "curry",
+    "what": "ground|minced? (meat|pork|beef)|mince$|挽|ひき",
+    "salt": false,
+    "real": "160 g",
+    "times": 1.875,
+    "said": "300 g ground meat"
+   },
+   {
+    "name": "curry",
+    "what": "onion|玉ねぎ|玉葱|タマネギ",
+    "salt": false,
+    "real": "0.5 ",
+    "times": 2,
+    "said": "1  onion"
+   },
+   {
+    "name": "curry",
+    "what": "garlic|にんにく|ニンニク",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1.411764705882353,
+    "said": "1 clove garlic"
+   },
+   {
+    "name": "curry",
+    "what": "tomato|トマト",
+    "salt": false,
+    "real": "200 g",
+    "times": null,
+    "said": "1 can canned tomato"
+   },
+   {
+    "name": "curry",
+    "what": "worcester|ウスター|ソース",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp Worcestershire sauce"
+   },
+   {
+    "name": "curry",
+    "what": "sugar|砂糖",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp sugar"
+   },
+   {
+    "name": "curry",
+    "what": "roux|curry|ルウ|ルー|カレー",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  pieces curry roux"
+   },
+   {
+    "name": "curry",
+    "what": "butter|バター",
+    "salt": false,
+    "real": "10 g",
+    "times": 2,
+    "said": "20 g butter"
+   },
+   {
+    "name": "curry",
+    "what": "egg|yolk|卵",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  egg yolk"
+   }
+  ],
+  "missing": 1,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "onion",
+    "guess": true
+   },
+   {
+    "qty": 300,
+    "unit": "g",
+    "name": "ground meat",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "can",
+    "name": "canned tomato"
+   },
+   {
+    "qty": 1,
+    "unit": "clove",
+    "name": "garlic",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Worcestershire sauce",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "pieces curry roux",
+    "guess": true
+   },
+   {
+    "qty": 20,
+    "unit": "g",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "glass drink",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "slice",
+    "name": "lemon",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "parsley"
+   }
+  ],
+  "first": 2.404,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"clear rectangular plastic container about hand-sized, filled about two-thirds, served in a wide white bowl\",\"serves\":2}",
+  "steps": 6,
+  "seconds": 5.461
+ },
+ {
+  "way": "yardsticks",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp Herbs de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 3,
+    "said": "0.25 cup mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbs de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "mayonnaise",
+    "guess": true
+   }
+  ],
+  "first": 1.995,
+  "serves": 6,
+  "size": "{\"type\":\"size\",\"dish\":\"large rimmed baking sheet with wire rack, holds 6 fillets in one layer\",\"serves\":6}",
+  "steps": 6,
+  "seconds": 3.644
+ },
+ {
+  "way": "yardsticks",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp Herbs de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 3,
+    "said": "0.25 cup mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbs de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "mayonnaise",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "green beans"
+   },
+   {
+    "qty": 6,
+    "unit": "slice",
+    "name": "bread",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "yellow fruit"
+   },
+   {
+    "qty": 6,
+    "unit": "cup",
+    "name": "milk",
+    "guess": true
+   }
+  ],
+  "first": 2.132,
+  "serves": 6,
+  "size": "{\"type\":\"size\",\"dish\":\"large rimmed baking sheet with wire rack, holds 6 fillets in one layer\",\"serves\":6}",
+  "steps": 6,
+  "seconds": 4.45
+ },
+ {
+  "way": "rule",
+  "name": "curry",
+  "guesses": [
+   {
+    "name": "curry",
+    "what": "ground|minced? (meat|pork|beef)|mince$|挽|ひき",
+    "salt": false,
+    "real": "160 g",
+    "times": 1.875,
+    "said": "300 g ground meat"
+   },
+   {
+    "name": "curry",
+    "what": "onion|玉ねぎ|玉葱|タマネギ",
+    "salt": false,
+    "real": "0.5 ",
+    "times": 2,
+    "said": "1  onion"
+   },
+   {
+    "name": "curry",
+    "what": "garlic|にんにく|ニンニク",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1.411764705882353,
+    "said": "1 clove garlic"
+   },
+   {
+    "name": "curry",
+    "what": "tomato|トマト",
+    "salt": false,
+    "real": "200 g",
+    "times": null,
+    "said": "1 can canned tomato"
+   },
+   {
+    "name": "curry",
+    "what": "worcester|ウスター|ソース",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp Worcestershire sauce"
+   },
+   {
+    "name": "curry",
+    "what": "sugar|砂糖",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp sugar"
+   },
+   {
+    "name": "curry",
+    "what": "roux|curry|ルウ|ルー|カレー",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  pieces curry roux"
+   },
+   {
+    "name": "curry",
+    "what": "butter|バター",
+    "salt": false,
+    "real": "10 g",
+    "times": 2,
+    "said": "20 g butter"
+   },
+   {
+    "name": "curry",
+    "what": "egg|yolk|卵",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  egg yolk"
+   }
+  ],
+  "missing": 1,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "onion",
+    "guess": true
+   },
+   {
+    "qty": 300,
+    "unit": "g",
+    "name": "ground meat",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "can",
+    "name": "canned tomato"
+   },
+   {
+    "qty": 1,
+    "unit": "clove",
+    "name": "garlic",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Worcestershire sauce",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "pieces curry roux",
+    "guess": true
+   },
+   {
+    "qty": 20,
+    "unit": "g",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "slice",
+    "name": "lemon",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "parsley",
+    "guess": true
+   }
+  ],
+  "first": 2.699,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"clear rectangular container about hand-sized, filled about two-thirds, served in a wide white bowl\",\"serves\":2}",
+  "steps": 8,
+  "seconds": 5.946
+ },
+ {
+  "way": "yardsticks",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp Herbs de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 3,
+    "said": "0.25 cup mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbs de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "mayonnaise",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "green beans",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "slice",
+    "name": "bread"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "yellow fruit",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "milk"
+   }
+  ],
+  "first": 1.972,
+  "serves": 6,
+  "size": "{\"type\":\"size\",\"dish\":\"large baking tray with wire rack, six fillets in a single row\",\"serves\":6}",
+  "steps": 7,
+  "seconds": 4.819
+ },
+ {
+  "way": "yardsticks",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp Herbs de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 3,
+    "said": "0.25 cup mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbs de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "mayonnaise",
+    "guess": true
+   }
+  ],
+  "first": 2.522,
+  "serves": 6,
+  "size": "{\"type\":\"size\",\"dish\":\"large rimmed baking sheet with wire rack, holds 6 fillets in one layer\",\"serves\":6}",
+  "steps": 6,
+  "seconds": 4.418
+ },
+ {
+  "way": "yardsticks",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp Herbs de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 3,
+    "said": "0.25 cup mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbs de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 0.25,
+    "unit": "cup",
+    "name": "mayonnaise",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "green beans"
+   },
+   {
+    "qty": 1,
+    "unit": "slice",
+    "name": "bread"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "fruit",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "milk"
+   }
+  ],
+  "first": 2.131,
+  "serves": 6,
+  "size": "{\"type\":\"size\",\"dish\":\"large baking tray with wire rack, six fillets in a single row\",\"serves\":6}",
+  "steps": 7,
+  "seconds": 4.814
+ },
+ {
+  "way": "yardsticks",
+  "name": "berrycake",
+  "guesses": [
+   {
+    "name": "berrycake",
+    "what": "flour",
+    "salt": false,
+    "real": "1.5 cup",
+    "times": 1,
+    "said": "1.5 cup flour"
+   },
+   {
+    "name": "berrycake",
+    "what": "baking powder",
+    "salt": false,
+    "real": "1.5 tsp",
+    "times": 0.6666666666666666,
+    "said": "1 tsp baking powder"
+   },
+   {
+    "name": "berrycake",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 1,
+    "said": "0.5 tsp salt"
+   },
+   {
+    "name": "berrycake",
+    "what": "butter",
+    "salt": false,
+    "real": "8 tbsp",
+    "times": 0.125,
+    "said": "1 tbsp unsalted butter"
+   },
+   {
+    "name": "berrycake",
+    "what": "sugar",
+    "salt": false,
+    "real": "0.97 cup",
+    "times": 1.2242268041237114,
+    "said": "1 cup sugar + 1 tbsp sugar + 2 tbsp sugar"
+   },
+   {
+    "name": "berrycake",
+    "what": "egg",
+    "salt": false,
+    "real": "2.6 ",
+    "times": 1.1538461538461537,
+    "said": "2  eggs + 1  egg white"
+   },
+   {
+    "name": "berrycake",
+    "what": "vanilla",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp vanilla extract"
+   },
+   {
+    "name": "berrycake",
+    "what": "milk",
+    "salt": false,
+    "real": "0.333 cup",
+    "times": 1.5015015015015014,
+    "said": "0.5 cup whole milk"
+   },
+   {
+    "name": "berrycake",
+    "what": "berr",
+    "salt": false,
+    "real": "2 cup",
+    "times": 0.5528169014084507,
+    "said": "0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry + 2  blueberries"
+   },
+   {
+    "name": "berrycake",
+    "what": "cream",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup heavy whipping cream"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "unsalted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "sugar"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "eggs"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg white"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "vanilla extract"
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "flour"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "baking powder"
+   },
+   {
+    "qty": 0.5,
+    "unit": "tsp",
+    "name": "salt"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "whole milk"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "blueberries"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "raspberries"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "heavy whipping cream"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon zest"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "lemon juice"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "sugar"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "raspberry"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "blueberries"
+   }
+  ],
+  "first": 2.453,
+  "serves": 8,
+  "size": "{\"type\":\"size\",\"dish\":\"9-inch round cake pan, about three-quarters full\",\"serves\":8}",
+  "steps": 6,
+  "seconds": 6.07
+ },
+ {
+  "way": "yardsticks",
+  "name": "berrycake",
+  "guesses": [
+   {
+    "name": "berrycake",
+    "what": "flour",
+    "salt": false,
+    "real": "1.5 cup",
+    "times": 1,
+    "said": "1.5 cup flour"
+   },
+   {
+    "name": "berrycake",
+    "what": "baking powder",
+    "salt": false,
+    "real": "1.5 tsp",
+    "times": 1,
+    "said": "1.5 tsp baking powder"
+   },
+   {
+    "name": "berrycake",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 1,
+    "said": "0.5 tsp salt"
+   },
+   {
+    "name": "berrycake",
+    "what": "butter",
+    "salt": false,
+    "real": "8 tbsp",
+    "times": 0.125,
+    "said": "1 tbsp unsalted butter"
+   },
+   {
+    "name": "berrycake",
+    "what": "sugar",
+    "salt": false,
+    "real": "0.97 cup",
+    "times": 1.2242268041237114,
+    "said": "1 cup sugar + 1 tbsp sugar + 2 tbsp sugar"
+   },
+   {
+    "name": "berrycake",
+    "what": "egg",
+    "salt": false,
+    "real": "2.6 ",
+    "times": 1.1538461538461537,
+    "said": "2  whole eggs + 1  egg white"
+   },
+   {
+    "name": "berrycake",
+    "what": "vanilla",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp vanilla extract"
+   },
+   {
+    "name": "berrycake",
+    "what": "milk",
+    "salt": false,
+    "real": "0.333 cup",
+    "times": 1.5015015015015014,
+    "said": "0.5 cup whole milk"
+   },
+   {
+    "name": "berrycake",
+    "what": "berr",
+    "salt": false,
+    "real": "2 cup",
+    "times": 0.5528169014084507,
+    "said": "0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry + 2  blueberries"
+   },
+   {
+    "name": "berrycake",
+    "what": "cream",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup heavy whipping cream"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "unsalted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "sugar"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "whole eggs"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg white"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "vanilla extract"
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "flour"
+   },
+   {
+    "qty": 1.5,
+    "unit": "tsp",
+    "name": "baking powder"
+   },
+   {
+    "qty": 0.5,
+    "unit": "tsp",
+    "name": "salt"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "whole milk"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "blueberries"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "raspberries"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "heavy whipping cream"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon zest"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "lemon juice"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "sugar"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "raspberry"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "blueberries"
+   }
+  ],
+  "first": 2.243,
+  "serves": 8,
+  "size": "{\"type\":\"size\",\"dish\":\"9-inch round cake pan, about three-quarters full\",\"serves\":8}",
+  "steps": 10,
+  "seconds": 6.769
+ },
+ {
+  "way": "yardsticks",
+  "name": "chicken",
+  "guesses": [
+   {
+    "name": "chicken",
+    "what": "oil",
+    "salt": false,
+    "real": "6.5 tsp",
+    "times": 1.8461538461538465,
+    "said": "2 tbsp olive oil + 2 tbsp olive oil"
+   },
+   {
+    "name": "chicken",
+    "what": "shallot|onion",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  large shallot, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.25 tsp",
+    "times": 0.2742857142857143,
+    "said": "1 pinch salt"
+   },
+   {
+    "name": "chicken",
+    "what": "wine",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp dry red wine"
+   },
+   {
+    "name": "chicken",
+    "what": "basil",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 0.25,
+    "said": "2 tbsp basil leaves, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup panko breadcrumbs"
+   },
+   {
+    "name": "chicken",
+    "what": "parmesan|cheese",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp parmesan cheese, grated"
+   },
+   {
+    "name": "chicken",
+    "what": "chicken",
+    "salt": false,
+    "real": "1.5 lb",
+    "times": 0.49970605526161077,
+    "said": "2  boneless skinless chicken breasts"
+   },
+   {
+    "name": "chicken",
+    "what": "tomato",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup tomato sauce"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "boneless skinless chicken breasts"
+   },
+   {
+    "qty": 4,
+    "unit": "tbsp",
+    "name": "melted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "panko breadcrumbs"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "large shallot, chopped"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "dry red wine",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil leaves, chopped",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "tomato sauce"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "parmesan cheese, grated",
+    "guess": true
+   }
+  ],
+  "first": 2.701,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"large frypan and white square plate, 2 cutlets\",\"serves\":2}",
+  "steps": 5,
+  "seconds": 5.058
+ },
+ {
+  "way": "yardsticks",
+  "name": "berrycake",
+  "guesses": [
+   {
+    "name": "berrycake",
+    "what": "flour",
+    "salt": false,
+    "real": "1.5 cup",
+    "times": 1,
+    "said": "1.5 cup flour"
+   },
+   {
+    "name": "berrycake",
+    "what": "baking powder",
+    "salt": false,
+    "real": "1.5 tsp",
+    "times": 1,
+    "said": "1.5 tsp baking powder"
+   },
+   {
+    "name": "berrycake",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 1,
+    "said": "0.5 tsp salt"
+   },
+   {
+    "name": "berrycake",
+    "what": "butter",
+    "salt": false,
+    "real": "8 tbsp",
+    "times": 0.125,
+    "said": "1 tbsp unsalted butter"
+   },
+   {
+    "name": "berrycake",
+    "what": "sugar",
+    "salt": false,
+    "real": "0.97 cup",
+    "times": 1.2242268041237114,
+    "said": "1 cup sugar + 1 tbsp sugar + 2 tbsp sugar"
+   },
+   {
+    "name": "berrycake",
+    "what": "egg",
+    "salt": false,
+    "real": "2.6 ",
+    "times": 1.1538461538461537,
+    "said": "2  whole eggs + 1  egg white"
+   },
+   {
+    "name": "berrycake",
+    "what": "vanilla",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp vanilla extract"
+   },
+   {
+    "name": "berrycake",
+    "what": "milk",
+    "salt": false,
+    "real": "0.333 cup",
+    "times": 1.5015015015015014,
+    "said": "0.5 cup whole milk"
+   },
+   {
+    "name": "berrycake",
+    "what": "berr",
+    "salt": false,
+    "real": "2 cup",
+    "times": 1.017605633802817,
+    "said": "1 cup blueberries + 1 cup mixed berries + 1  raspberry"
+   },
+   {
+    "name": "berrycake",
+    "what": "cream",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup heavy whipping cream"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "unsalted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "sugar"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "whole eggs"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg white"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "vanilla extract"
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "flour"
+   },
+   {
+    "qty": 1.5,
+    "unit": "tsp",
+    "name": "baking powder"
+   },
+   {
+    "qty": 0.5,
+    "unit": "tsp",
+    "name": "salt"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "whole milk"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "blueberries"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "mixed berries"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "heavy whipping cream"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "lemon"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "raspberry"
+   }
+  ],
+  "first": 2.385,
+  "serves": 8,
+  "size": "{\"type\":\"size\",\"dish\":\"9-inch round cake pan, about two-thirds full\",\"serves\":8}",
+  "steps": 15,
+  "seconds": 8.063
+ },
+ {
+  "way": "yardsticks",
+  "name": "berrycake",
+  "guesses": [
+   {
+    "name": "berrycake",
+    "what": "flour",
+    "salt": false,
+    "real": "1.5 cup",
+    "times": 1,
+    "said": "1.5 cup flour"
+   },
+   {
+    "name": "berrycake",
+    "what": "baking powder",
+    "salt": false,
+    "real": "1.5 tsp",
+    "times": 0.6666666666666666,
+    "said": "1 tsp baking powder"
+   },
+   {
+    "name": "berrycake",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 1,
+    "said": "0.5 tsp salt"
+   },
+   {
+    "name": "berrycake",
+    "what": "butter",
+    "salt": false,
+    "real": "8 tbsp",
+    "times": 0.125,
+    "said": "1 tbsp unsalted butter"
+   },
+   {
+    "name": "berrycake",
+    "what": "sugar",
+    "salt": false,
+    "real": "0.97 cup",
+    "times": 1.2242268041237114,
+    "said": "1 cup sugar + 1 tbsp sugar + 2 tbsp sugar"
+   },
+   {
+    "name": "berrycake",
+    "what": "egg",
+    "salt": false,
+    "real": "2.6 ",
+    "times": 1.1538461538461537,
+    "said": "2  whole eggs + 1  egg white"
+   },
+   {
+    "name": "berrycake",
+    "what": "vanilla",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp vanilla extract"
+   },
+   {
+    "name": "berrycake",
+    "what": "milk",
+    "salt": false,
+    "real": "0.333 cup",
+    "times": 1.5015015015015014,
+    "said": "0.5 cup whole milk"
+   },
+   {
+    "name": "berrycake",
+    "what": "berr",
+    "salt": false,
+    "real": "2 cup",
+    "times": 0.5528169014084507,
+    "said": "0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry + 2  blueberries"
+   },
+   {
+    "name": "berrycake",
+    "what": "cream",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup heavy whipping cream"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "unsalted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "sugar"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "whole eggs"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg white"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "vanilla extract"
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "flour"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "baking powder"
+   },
+   {
+    "qty": 0.5,
+    "unit": "tsp",
+    "name": "salt"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "whole milk"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "blueberries"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "raspberries"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "heavy whipping cream"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon zest"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "lemon juice"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "sugar"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "raspberry"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "blueberries"
+   }
+  ],
+  "first": 2.399,
+  "serves": 8,
+  "size": "{\"type\":\"size\",\"dish\":\"9-inch round cake pan, about three-quarters full\",\"serves\":8}",
+  "steps": 8,
+  "seconds": 6.458
+ },
+ {
+  "way": "yardsticks",
+  "name": "berrycake",
+  "guesses": [
+   {
+    "name": "berrycake",
+    "what": "flour",
+    "salt": false,
+    "real": "1.5 cup",
+    "times": 1,
+    "said": "1.5 cup flour"
+   },
+   {
+    "name": "berrycake",
+    "what": "baking powder",
+    "salt": false,
+    "real": "1.5 tsp",
+    "times": 0.6666666666666666,
+    "said": "1 tsp baking powder"
+   },
+   {
+    "name": "berrycake",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 1,
+    "said": "0.5 tsp salt"
+   },
+   {
+    "name": "berrycake",
+    "what": "butter",
+    "salt": false,
+    "real": "8 tbsp",
+    "times": 0.125,
+    "said": "1 tbsp unsalted butter"
+   },
+   {
+    "name": "berrycake",
+    "what": "sugar",
+    "salt": false,
+    "real": "0.97 cup",
+    "times": 1.2242268041237114,
+    "said": "1 cup sugar + 1 tbsp sugar + 2 tbsp sugar"
+   },
+   {
+    "name": "berrycake",
+    "what": "egg",
+    "salt": false,
+    "real": "2.6 ",
+    "times": 1.1538461538461537,
+    "said": "2  whole eggs + 1  egg white"
+   },
+   {
+    "name": "berrycake",
+    "what": "vanilla",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp vanilla extract"
+   },
+   {
+    "name": "berrycake",
+    "what": "milk",
+    "salt": false,
+    "real": "0.333 cup",
+    "times": 1.5015015015015014,
+    "said": "0.5 cup whole milk"
+   },
+   {
+    "name": "berrycake",
+    "what": "berr",
+    "salt": false,
+    "real": "2 cup",
+    "times": 0.5528169014084507,
+    "said": "0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry + 2  blueberries"
+   },
+   {
+    "name": "berrycake",
+    "what": "cream",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup heavy whipping cream"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "unsalted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "sugar"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "whole eggs"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg white"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "vanilla extract"
+   },
+   {
+    "qty": 1.5,
+    "unit": "cup",
+    "name": "flour"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "baking powder"
+   },
+   {
+    "qty": 0.5,
+    "unit": "tsp",
+    "name": "salt"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "whole milk"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "blueberries"
+   },
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "raspberries"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "heavy whipping cream"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon zest"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "lemon juice"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "sugar"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "raspberry"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "blueberries"
+   }
+  ],
+  "first": 2.422,
+  "serves": 8,
+  "size": "{\"type\":\"size\",\"dish\":\"9-inch round cake pan, about three-quarters full\",\"serves\":8}",
+  "steps": 10,
+  "seconds": 6.907
+ },
+ {
+  "way": "yardsticks",
+  "name": "chicken",
+  "guesses": [
+   {
+    "name": "chicken",
+    "what": "oil",
+    "salt": false,
+    "real": "6.5 tsp",
+    "times": 1.8461538461538465,
+    "said": "2 tbsp olive oil + 2 tbsp olive oil"
+   },
+   {
+    "name": "chicken",
+    "what": "shallot|onion",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  large shallot, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.25 tsp",
+    "times": 0.2742857142857143,
+    "said": "1 pinch salt"
+   },
+   {
+    "name": "chicken",
+    "what": "wine",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.25,
+    "said": "1 tbsp dry red wine"
+   },
+   {
+    "name": "chicken",
+    "what": "basil",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 0.25,
+    "said": "2 tbsp basil leaves, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup panko breadcrumbs"
+   },
+   {
+    "name": "chicken",
+    "what": "parmesan|cheese",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp parmesan cheese, grated"
+   },
+   {
+    "name": "chicken",
+    "what": "chicken",
+    "salt": false,
+    "real": "1.5 lb",
+    "times": 0.49970605526161077,
+    "said": "2  boneless skinless chicken breasts"
+   },
+   {
+    "name": "chicken",
+    "what": "tomato",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup tomato sauce"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "boneless skinless chicken breasts"
+   },
+   {
+    "qty": 4,
+    "unit": "tbsp",
+    "name": "melted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "panko breadcrumbs"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "large shallot, chopped"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "dry red wine"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil leaves, chopped",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "tomato sauce"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "parmesan cheese, grated",
+    "guess": true
+   }
+  ],
+  "first": 2.284,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"large frypan and white square plate, 2 cutlets\",\"serves\":2}",
+  "steps": 5,
+  "seconds": 4.851
+ },
+ {
+  "way": "yardsticks",
+  "name": "curry",
+  "guesses": [
+   {
+    "name": "curry",
+    "what": "ground|minced? (meat|pork|beef)|mince$|挽|ひき",
+    "salt": false,
+    "real": "160 g",
+    "times": 1.875,
+    "said": "300 g ground meat"
+   },
+   {
+    "name": "curry",
+    "what": "onion|玉ねぎ|玉葱|タマネギ",
+    "salt": false,
+    "real": "0.5 ",
+    "times": 2,
+    "said": "1  onion"
+   },
+   {
+    "name": "curry",
+    "what": "garlic|にんにく|ニンニク",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1.411764705882353,
+    "said": "1 clove garlic"
+   },
+   {
+    "name": "curry",
+    "what": "tomato|トマト",
+    "salt": false,
+    "real": "200 g",
+    "times": null,
+    "said": "1 can canned tomato"
+   },
+   {
+    "name": "curry",
+    "what": "worcester|ウスター|ソース",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp Worcestershire sauce"
+   },
+   {
+    "name": "curry",
+    "what": "sugar|砂糖",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp sugar"
+   },
+   {
+    "name": "curry",
+    "what": "roux|curry|ルウ|ルー|カレー",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  pieces curry roux"
+   },
+   {
+    "name": "curry",
+    "what": "butter|バター",
+    "salt": false,
+    "real": "10 g",
+    "times": 2,
+    "said": "20 g butter"
+   },
+   {
+    "name": "curry",
+    "what": "egg|yolk|卵",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  egg yolk"
+   },
+   {
+    "name": "curry",
+    "what": "rice|ご飯|ごはん|米",
+    "salt": false,
+    "real": "400 g",
+    "times": null,
+    "said": "1  bowl rice"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "onion",
+    "guess": true
+   },
+   {
+    "qty": 300,
+    "unit": "g",
+    "name": "ground meat",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "can",
+    "name": "canned tomato",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "clove",
+    "name": "garlic",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Worcestershire sauce",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "pieces curry roux",
+    "guess": true
+   },
+   {
+    "qty": 20,
+    "unit": "g",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "drink",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "slice",
+    "name": "lemon",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bowl rice",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "parsley",
+    "guess": true
+   }
+  ],
+  "first": 1.681,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"clear rectangular container about hand-sized, filled about two-thirds, served in a wide white bowl\",\"serves\":2}",
+  "steps": 7,
+  "seconds": 3.139
+ },
+ {
+  "way": "yardsticks",
+  "name": "chicken",
+  "guesses": [
+   {
+    "name": "chicken",
+    "what": "oil",
+    "salt": false,
+    "real": "6.5 tsp",
+    "times": 1.8461538461538465,
+    "said": "2 tbsp olive oil + 2 tbsp olive oil"
+   },
+   {
+    "name": "chicken",
+    "what": "shallot|onion",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  large shallot, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.25 tsp",
+    "times": 0.2742857142857143,
+    "said": "1 pinch salt"
+   },
+   {
+    "name": "chicken",
+    "what": "wine",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.25,
+    "said": "1 tbsp dry red wine"
+   },
+   {
+    "name": "chicken",
+    "what": "basil",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 0.25,
+    "said": "2 tbsp basil leaves, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup panko breadcrumbs"
+   },
+   {
+    "name": "chicken",
+    "what": "parmesan|cheese",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp parmesan cheese, grated"
+   },
+   {
+    "name": "chicken",
+    "what": "chicken",
+    "salt": false,
+    "real": "1.5 lb",
+    "times": 0.49970605526161077,
+    "said": "2  boneless skinless chicken breasts"
+   },
+   {
+    "name": "chicken",
+    "what": "tomato",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup tomato sauce"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "boneless skinless chicken breasts"
+   },
+   {
+    "qty": 3,
+    "unit": "tbsp",
+    "name": "melted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "panko breadcrumbs"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "large shallot, chopped"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "dry red wine"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil leaves, chopped",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "tomato sauce"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "parmesan cheese, grated",
+    "guess": true
+   }
+  ],
+  "first": 2.578,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"large frypan and a square white plate, one cutlet per plate\",\"serves\":2}",
+  "steps": 5,
+  "seconds": 5.213
+ },
+ {
+  "way": "yardsticks",
+  "name": "chicken",
+  "guesses": [
+   {
+    "name": "chicken",
+    "what": "oil",
+    "salt": false,
+    "real": "6.5 tsp",
+    "times": 1.8461538461538465,
+    "said": "2 tbsp olive oil + 2 tbsp olive oil"
+   },
+   {
+    "name": "chicken",
+    "what": "shallot|onion",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  large shallot, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.25 tsp",
+    "times": 0.2742857142857143,
+    "said": "1 pinch salt"
+   },
+   {
+    "name": "chicken",
+    "what": "wine",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.25,
+    "said": "1 tbsp dry red wine"
+   },
+   {
+    "name": "chicken",
+    "what": "basil",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 0.25,
+    "said": "2 tbsp basil leaves, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup panko breadcrumbs"
+   },
+   {
+    "name": "chicken",
+    "what": "parmesan|cheese",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp parmesan cheese, grated"
+   },
+   {
+    "name": "chicken",
+    "what": "chicken",
+    "salt": false,
+    "real": "1.5 lb",
+    "times": 0.49970605526161077,
+    "said": "2  boneless skinless chicken breasts"
+   },
+   {
+    "name": "chicken",
+    "what": "tomato",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup tomato sauce"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "boneless skinless chicken breasts"
+   },
+   {
+    "qty": 4,
+    "unit": "tbsp",
+    "name": "melted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "panko breadcrumbs"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "large shallot, chopped"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "dry red wine"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil leaves, chopped",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "tomato sauce"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "parmesan cheese, grated",
+    "guess": true
+   }
+  ],
+  "first": 2.44,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"large frypan and white square plate, 2 cutlets\",\"serves\":2}",
+  "steps": 5,
+  "seconds": 4.711
+ },
+ {
+  "way": "yardsticks",
+  "name": "chicken",
+  "guesses": [
+   {
+    "name": "chicken",
+    "what": "oil",
+    "salt": false,
+    "real": "6.5 tsp",
+    "times": 1.8461538461538465,
+    "said": "2 tbsp olive oil + 2 tbsp olive oil"
+   },
+   {
+    "name": "chicken",
+    "what": "shallot|onion",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  large shallot, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "(?<!un)salt",
+    "salt": true,
+    "real": "0.25 tsp",
+    "times": 0.2742857142857143,
+    "said": "1 pinch salt"
+   },
+   {
+    "name": "chicken",
+    "what": "wine",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.25,
+    "said": "1 tbsp dry red wine"
+   },
+   {
+    "name": "chicken",
+    "what": "basil",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 0.25,
+    "said": "2 tbsp basil leaves, chopped"
+   },
+   {
+    "name": "chicken",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup panko breadcrumbs"
+   },
+   {
+    "name": "chicken",
+    "what": "parmesan|cheese",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 0.5,
+    "said": "2 tbsp parmesan cheese, grated"
+   },
+   {
+    "name": "chicken",
+    "what": "chicken",
+    "salt": false,
+    "real": "1.5 lb",
+    "times": 0.49970605526161077,
+    "said": "2  boneless skinless chicken breasts"
+   },
+   {
+    "name": "chicken",
+    "what": "tomato",
+    "salt": false,
+    "real": "0.5 cup",
+    "times": 2,
+    "said": "1 cup tomato sauce"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "boneless skinless chicken breasts"
+   },
+   {
+    "qty": 4,
+    "unit": "tbsp",
+    "name": "melted butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "panko breadcrumbs"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "large shallot, chopped"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "dry red wine"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil leaves, chopped",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "tomato sauce"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "parmesan cheese, grated",
+    "guess": true
+   }
+  ],
+  "first": 2.377,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"large frypan and square white plate, 2 cutlets\",\"serves\":2}",
+  "steps": 5,
+  "seconds": 4.949
+ },
+ {
+  "way": "yardsticks",
+  "name": "curry",
+  "guesses": [
+   {
+    "name": "curry",
+    "what": "ground|minced? (meat|pork|beef)|mince$|挽|ひき",
+    "salt": false,
+    "real": "160 g",
+    "times": 1.875,
+    "said": "300 g ground meat"
+   },
+   {
+    "name": "curry",
+    "what": "onion|玉ねぎ|玉葱|タマネギ",
+    "salt": false,
+    "real": "0.5 ",
+    "times": 2,
+    "said": "1  onion"
+   },
+   {
+    "name": "curry",
+    "what": "garlic|にんにく|ニンニク",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1.411764705882353,
+    "said": "1 clove grated garlic"
+   },
+   {
+    "name": "curry",
+    "what": "tomato|トマト",
+    "salt": false,
+    "real": "200 g",
+    "times": null,
+    "said": "1 can canned tomato"
+   },
+   {
+    "name": "curry",
+    "what": "worcester|ウスター|ソース",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp Worcestershire sauce"
+   },
+   {
+    "name": "curry",
+    "what": "sugar|砂糖",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp sugar"
+   },
+   {
+    "name": "curry",
+    "what": "roux|curry|ルウ|ルー|カレー",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  pieces curry roux"
+   },
+   {
+    "name": "curry",
+    "what": "butter|バター",
+    "salt": false,
+    "real": "10 g",
+    "times": 2,
+    "said": "20 g butter"
+   },
+   {
+    "name": "curry",
+    "what": "egg|yolk|卵",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  egg yolk"
+   },
+   {
+    "name": "curry",
+    "what": "rice|ご飯|ごはん|米",
+    "salt": false,
+    "real": "400 g",
+    "times": null,
+    "said": "2  bowls cooked rice"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "onion",
+    "guess": true
+   },
+   {
+    "qty": 300,
+    "unit": "g",
+    "name": "ground meat",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "can",
+    "name": "canned tomato",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "clove",
+    "name": "grated garlic",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Worcestershire sauce",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "pieces curry roux",
+    "guess": true
+   },
+   {
+    "qty": 20,
+    "unit": "g",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "drink",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "slice",
+    "name": "lemon",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "bowls cooked rice",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "dried parsley",
+    "guess": true
+   }
+  ],
+  "first": 2.381,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"clear rectangular container about hand-sized, filled about two-thirds, served in a wide white bowl\",\"serves\":2}",
+  "steps": 6,
+  "seconds": 5.597
+ },
+ {
+  "way": "yardsticks",
+  "name": "curry",
+  "guesses": [
+   {
+    "name": "curry",
+    "what": "ground|minced? (meat|pork|beef)|mince$|挽|ひき",
+    "salt": false,
+    "real": "160 g",
+    "times": 1.875,
+    "said": "300 g ground meat"
+   },
+   {
+    "name": "curry",
+    "what": "onion|玉ねぎ|玉葱|タマネギ",
+    "salt": false,
+    "real": "0.5 ",
+    "times": 2,
+    "said": "1  onion"
+   },
+   {
+    "name": "curry",
+    "what": "garlic|にんにく|ニンニク",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1.411764705882353,
+    "said": "1 clove garlic"
+   },
+   {
+    "name": "curry",
+    "what": "tomato|トマト",
+    "salt": false,
+    "real": "200 g",
+    "times": null,
+    "said": "1 can canned tomato"
+   },
+   {
+    "name": "curry",
+    "what": "worcester|ウスター|ソース",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp Worcestershire sauce"
+   },
+   {
+    "name": "curry",
+    "what": "sugar|砂糖",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp sugar"
+   },
+   {
+    "name": "curry",
+    "what": "roux|curry|ルウ|ルー|カレー",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  pieces curry roux"
+   },
+   {
+    "name": "curry",
+    "what": "butter|バター",
+    "salt": false,
+    "real": "10 g",
+    "times": 2,
+    "said": "20 g butter"
+   },
+   {
+    "name": "curry",
+    "what": "egg|yolk|卵",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  egg yolk"
+   }
+  ],
+  "missing": 1,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "onion",
+    "guess": true
+   },
+   {
+    "qty": 300,
+    "unit": "g",
+    "name": "ground meat",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "can",
+    "name": "canned tomato",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "clove",
+    "name": "garlic",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Worcestershire sauce",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "pieces curry roux",
+    "guess": true
+   },
+   {
+    "qty": 20,
+    "unit": "g",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "parsley"
+   }
+  ],
+  "first": 2.458,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"clear rectangular container about hand-sized, filled near the top, served in a wide white bowl\",\"serves\":2}",
+  "steps": 6,
+  "seconds": 5.023
+ },
+ {
+  "way": "yardsticks",
+  "name": "curry",
+  "guesses": [
+   {
+    "name": "curry",
+    "what": "ground|minced? (meat|pork|beef)|mince$|挽|ひき",
+    "salt": false,
+    "real": "160 g",
+    "times": 1.875,
+    "said": "300 g ground pork and beef"
+   },
+   {
+    "name": "curry",
+    "what": "onion|玉ねぎ|玉葱|タマネギ",
+    "salt": false,
+    "real": "0.5 ",
+    "times": 2,
+    "said": "1  onion"
+   },
+   {
+    "name": "curry",
+    "what": "garlic|にんにく|ニンニク",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1.411764705882353,
+    "said": "1 clove garlic"
+   },
+   {
+    "name": "curry",
+    "what": "tomato|トマト",
+    "salt": false,
+    "real": "200 g",
+    "times": null,
+    "said": "1 can canned tomato"
+   },
+   {
+    "name": "curry",
+    "what": "worcester|ウスター|ソース",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp Worcestershire sauce"
+   },
+   {
+    "name": "curry",
+    "what": "sugar|砂糖",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp sugar"
+   },
+   {
+    "name": "curry",
+    "what": "roux|curry|ルウ|ルー|カレー",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  pieces curry roux"
+   },
+   {
+    "name": "curry",
+    "what": "butter|バター",
+    "salt": false,
+    "real": "10 g",
+    "times": 2,
+    "said": "20 g butter"
+   },
+   {
+    "name": "curry",
+    "what": "egg|yolk|卵",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  egg yolk"
+   },
+   {
+    "name": "curry",
+    "what": "rice|ご飯|ごはん|米",
+    "salt": false,
+    "real": "400 g",
+    "times": null,
+    "said": "1  bowl rice"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "onion",
+    "guess": true
+   },
+   {
+    "qty": 300,
+    "unit": "g",
+    "name": "ground pork and beef",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "can",
+    "name": "canned tomato",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "clove",
+    "name": "garlic",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Worcestershire sauce",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "pieces curry roux",
+    "guess": true
+   },
+   {
+    "qty": 20,
+    "unit": "g",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "drink",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "slice",
+    "name": "lemon",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bowl rice",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "parsley"
+   }
+  ],
+  "first": 2.248,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"clear rectangular container about the size of two hands, filled about two-thirds, served in a wide white bowl\",\"serves\":2}",
+  "steps": 6,
+  "seconds": 5.357
+ },
+ {
+  "way": "yardsticks",
+  "name": "curry",
+  "guesses": [
+   {
+    "name": "curry",
+    "what": "ground|minced? (meat|pork|beef)|mince$|挽|ひき",
+    "salt": false,
+    "real": "160 g",
+    "times": 1.875,
+    "said": "300 g ground meat"
+   },
+   {
+    "name": "curry",
+    "what": "onion|玉ねぎ|玉葱|タマネギ",
+    "salt": false,
+    "real": "0.5 ",
+    "times": 2,
+    "said": "1  onion"
+   },
+   {
+    "name": "curry",
+    "what": "garlic|にんにく|ニンニク",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1.411764705882353,
+    "said": "1 clove garlic"
+   },
+   {
+    "name": "curry",
+    "what": "tomato|トマト",
+    "salt": false,
+    "real": "200 g",
+    "times": null,
+    "said": "1 can canned tomato"
+   },
+   {
+    "name": "curry",
+    "what": "worcester|ウスター|ソース",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp Worcestershire sauce"
+   },
+   {
+    "name": "curry",
+    "what": "sugar|砂糖",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3.0000000000000004,
+    "said": "1 tbsp sugar"
+   },
+   {
+    "name": "curry",
+    "what": "roux|curry|ルウ|ルー|カレー",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  pieces curry roux"
+   },
+   {
+    "name": "curry",
+    "what": "butter|バター",
+    "salt": false,
+    "real": "10 g",
+    "times": 2,
+    "said": "20 g butter"
+   },
+   {
+    "name": "curry",
+    "what": "egg|yolk|卵",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  egg yolk"
+   },
+   {
+    "name": "curry",
+    "what": "rice|ご飯|ごはん|米",
+    "salt": false,
+    "real": "400 g",
+    "times": null,
+    "said": "1  bowl rice"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "onion",
+    "guess": true
+   },
+   {
+    "qty": 300,
+    "unit": "g",
+    "name": "ground meat",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "can",
+    "name": "canned tomato",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "clove",
+    "name": "garlic",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "sugar",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "Worcestershire sauce",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "pieces curry roux",
+    "guess": true
+   },
+   {
+    "qty": 20,
+    "unit": "g",
+    "name": "butter",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "glass drink",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "slice",
+    "name": "lemon",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bowl rice",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "parsley",
+    "guess": true
+   }
+  ],
+  "first": 2.25,
+  "serves": 2,
+  "size": "{\"type\":\"size\",\"dish\":\"clear rectangular container about the size of two hands, filled about two-thirds, served in a wide white bowl\",\"serves\":2}",
+  "steps": 6,
+  "seconds": 5.456
+ }
+]
