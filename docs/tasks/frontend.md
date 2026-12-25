@@ -46,6 +46,11 @@ commit, then take the line out.
     "Back to timer". Your own step: just there, as now. Also when the steps aren't there yet behind the Overview (`goTo` keeps the step today, `opensOn` doesn't).
   - A row in the Timers sheet, a notification and the Continue bar stay as they are.
   - `cook.test.tsx` has one that says the opposite ("goes to a tapped step and comes back to it").
+- **Finished steps in the Overview are dimmed, with the check on their picture** (owner, 2026-12-25 09:00; `prototypes/cook-schedule/done-steps.html`, on the right). Goes out with the one above.
+  - A cream circle filled (24, `action`) with a dark check in it (14), in the middle of the step's picture. The picture is under our background's color at 55%. No check at the right any more: the words
+    get that room.
+  - Its name and words are `text-subtle`; a part that's done, its name and "Done" too. What's next and where you are stay as bright as now.
+  - In the timeline and in the plain list (its picture is bigger: the same circle). VoiceOver still says ", done".
 - **Search needs a loading state** (owner, 2026-12-25 08:54). Now it's blank while it loads: before you type, and again after every letter, as each one is a new question. After the freeze.
   - Before you type: the word "Creators" and three rows of `Skeleton` in the list's own shape (the round picture, two lines, the button's pill). While you type, nothing found yet: "Recipes" and four rows
     (the picture at its size, two lines). As the notifications page does it.
