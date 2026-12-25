@@ -6,7 +6,7 @@ import { splitLines } from '../../supabase/functions/_shared/split-stream.ts';
 import { cuesFrom, type Word } from '../../supabase/functions/_shared/split-video.ts';
 
 type Real = [pattern: string, qty: number, unit: string, cup: number, each: number];
-type Truth = { half: string; serves: [number, number] | null; amounts: Real[] };
+type Truth = { dish: string; serves: [number, number]; amounts: Real[] };
 const truth: Record<string, Truth> = JSON.parse(
   Deno.readTextFileSync(new URL('amounts.json', import.meta.url)),
 );
@@ -21,7 +21,9 @@ const NUMBER =
 const UNIT =
   /\b(a |an |some )?(teaspoons?|tablespoons?|tsps?|tbsps?|cups?|ounces?|oz|pounds?|lbs?|grams?|pinch(es)?|dash(es)?|handfuls?|sticks?|servings?|serves|yields?)\b( of)?/gi;
 const hidden = (t: string) =>
-  t.replace(NUMBER, 'some').replace(UNIT, 'some').replace(/(some[\s-]*)+/g, 'some ').trim();
+  t
+    .replace(/[半一二三四五六七八九十百]+(?=\s*(個|缶|片|かけ|グラム|人|杯|本|枚|分|玉|つ))|(大さじ|小さじ)[半一二三四五六七八九十]?/g, 'some')
+    .replace(NUMBER, 'some').replace(UNIT, 'some').replace(/(some[\s-]*)+/g, 'some ').trim();
 
 const base64 = (path: string) => {
   let s = '';
@@ -60,12 +62,13 @@ const ready = new Map(
         return Boolean(now && /\d/.test(now.text) && t - now.at < 8);
       };
       const written = seen.map((s) => s.text).filter((t) => /\d/.test(t));
-      console.log(`${name}: ${v.length.toFixed(0)} s, ${v.words.length} words. With numbers on screen: ${JSON.stringify([...new Set(written)].slice(0, 12))}`);
+      const kept = (await pictures(v.path, 'fps=1:round=up,scale=200:-2', '3')).filter((f) => !numbered(f.time));
+      console.log(`${name}: ${kept.length} pictures without a number, ${v.length.toFixed(0)} s, ${v.words.length} words. With numbers on screen: ${JSON.stringify([...new Set(written)].slice(0, 12))}`);
       return [
         name,
         {
           // Not the pictures with a number on them either.
-          ...{ frames: (await pictures(v.path, 'fps=1:round=up,scale=200:-2', '3')).filter((f) => !numbered(f.time)), length: v.length, title: '', recipe: null },
+          ...{ frames: kept, length: v.length, title: '', recipe: null },
           cues: cuesFrom(v.words).map((c) => ({ ...c, text: hidden(c.text) })),
           seen: seen.map((s): Seen => ({
             ...{ ...s, text: hidden(s.text) },
@@ -139,21 +142,19 @@ await Promise.all(
 );
 const within = (g: Guess, n: number) => g.times !== null && g.times <= n && g.times >= 1 / n;
 const middle = (n: number[]) => n.sort((a, b) => a - b)[n.length >> 1];
-for (const way of WAYS)
-  for (const half of ['all', 'tune', 'check']) {
-    const mine = rows.filter((r) => r.way === way && (half === 'all' || truth[r.name].half === half));
+console.log('RESULTS');
+for (const name of [...ready.keys(), null]) {
+  console.log(`\n${name ? truth[name].dish : 'All four'}`);
+  for (const way of WAYS) {
+    const mine = rows.filter((r) => r.way === way && (!name || r.name === name));
     const guesses = mine.flatMap((r) => r.guesses);
     const say = (list: Guess[]) => `${list.filter((g) => within(g, 1.5)).length} close, ${list.filter((g) => within(g, 2)).length} near of ${list.length}`;
-    const fed = mine.filter((r) => truth[r.name].serves);
-    const off = (r: Row) => {
-      const [from, to] = truth[r.name].serves!;
-      const n = r.serves ?? 4;
-      return Math.max(0, from - n, n - to);
-    };
+    const off = (r: Row) => Math.abs((r.serves ?? 4) - truth[r.name].serves[0]);
     console.log(
-      `${way}, ${half}: amounts ${say(guesses.filter((g) => !g.salt))} | salt ${say(guesses.filter((g) => g.salt))} | not listed ${mine.reduce((n, r) => n + r.missing, 0)} | serves within 2: ${fed.filter((r) => off(r) <= 2).length} of ${fed.length}, exact ${fed.filter((r) => !off(r)).length} | first step ${middle(mine.map((r) => r.first))?.toFixed(1)} s, all ${middle(mine.map((r) => r.seconds))?.toFixed(1)} s`,
+      `  ${way.padEnd(10)} amounts ${say(guesses.filter((g) => !g.salt))} | salt ${say(guesses.filter((g) => g.salt))} | not listed ${mine.reduce((n, r) => n + r.missing, 0)} | serves within 2: ${mine.filter((r) => off(r) <= 2).length} of ${mine.length}${name ? ` (real ${truth[name].serves[0]}, said ${mine.map((r) => r.serves ?? '4 always')})` : ''} | first step ${middle(mine.map((r) => r.first))?.toFixed(1)} s, all ${middle(mine.map((r) => r.seconds))?.toFixed(1)} s`,
     );
   }
+}
 for (const way of WAYS)
   for (const name of ready.keys()) {
     const mine = rows.filter((r) => r.way === way && r.name === name);
