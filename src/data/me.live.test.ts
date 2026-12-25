@@ -394,6 +394,7 @@ describe('loadMe', () => {
       subscriptions: [{ data: [{ creator_id: 'c2' }], error: null }],
     };
     await loadMe('u1');
+    expect(useMe.getState().calendarRead).toBe(true);
     const state = useMe.getState();
     expect(state.id).toBe('u1');
     expect(state.signedIn).toBe(true);

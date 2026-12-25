@@ -23,12 +23,12 @@ import {
   type Meal,
 } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
-import { dayAndTime, dayName, isLong, planFor, startBy } from '@/lib/cook-plan';
+import { dayAndTime, isLong, onDate, planFor, startBy } from '@/lib/cook-plan';
 import { MEAL_LABEL, mealAt, nearestMeal, readyOf } from '@/lib/meals';
 import { clock } from '@/lib/timers';
 import { Button, haptic, Segmented, Swap, Text, Thumb, useReducedMotion } from '@/ui';
 
-import { onDay, usePlanned, type Planned } from './entries';
+import { onDay, usePlanned, type Planned } from '@/lib/planned';
 
 /** How many weeks ahead the drawer's strip reaches (half a year). */
 const WEEKS = 26;
@@ -52,7 +52,7 @@ export function AddDrawer({ entryId }: { entryId: string }) {
   const entry = useMe((m) => m.calendar.find((e) => e.id === entryId));
   const planEntry = useMe((m) => m.planEntry);
   const close = useCalendarFlow((f) => f.close);
-  const planned = usePlanned();
+  const { planned } = usePlanned();
   const still = useReducedMotion();
   const { width } = useWindowDimensions();
   const now = today();
@@ -174,7 +174,7 @@ export function AddDrawer({ entryId }: { entryId: string }) {
       {offer ? (
         <View className="gap-3 px-5 pt-5">
           <Text accessibilityLiveRegion="polite">
-            {`It can’t be ready for ${MEAL_LABEL[offer.meal].toLowerCase()} on ${dayName(mealAt(offer.day, offer.meal))}. The earliest is ${dayAndTime(offer.ready, minute)}.`}
+            {`It can’t be ready for ${MEAL_LABEL[offer.meal].toLowerCase()} ${onDate(mealAt(offer.day, offer.meal), minute)}. The earliest is ${dayAndTime(offer.ready, minute)}.`}
           </Text>
           <Button
             size="sm"

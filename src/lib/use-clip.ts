@@ -5,7 +5,8 @@ import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 import { logEvent } from '@/data';
 
-import { useFreshLinks } from './fresh-links';
+import { useFreshLinks, useSteadyLink } from './fresh-links';
+import { usePlayerGone, useLends, withPlayer } from './players';
 
 /** A video to play: a real file or URL, or (no uri) a sample stand-in on a simulated clock. */
 export type Clip = {
@@ -45,8 +46,8 @@ export type ClipPlayback = {
   hurry: (on: boolean) => void;
   /** Move the playhead by a number of seconds. */
   seekBy: (delta: number) => void;
-  /** Times the range has played through and started over since it was set (cook mode). */
-  loops: number;
+  /** The player has got to where it begins (`range`, `start`). Before that it shows the start of the video. */
+  there: boolean;
   /** Played to the end of the video and stopped (until it plays again). A paid recipe's video
    * for someone not subscribed is a preview only, so this is also how its paid mark shows. */
   ended: boolean;
@@ -59,6 +60,8 @@ export type ClipOptions = {
   muted?: boolean;
   /** Loop only this part, [start, end] in seconds (cook mode's current step). Jumps to start when it changes. */
   range?: [number, number];
+  /** With a range: pauses at its first frame after this many plays; playing it again gives as many more. */
+  plays?: number;
   /**
    * What the screen shows that depends on the time (which chapter, say): it's redrawn only when this
    * changes, not ten times a second. Drawing that often makes every animation on it stutter.
@@ -81,28 +84,36 @@ type PlayerSettings = Pick<VideoPlayer, 'muted' | 'loop' | 'timeUpdateEventInter
  * from a time read a moment earlier, and the video plays on meanwhile, so it lands early.
  */
 function seekTo(player: VideoPlayer, t: number) {
-  player.currentTime = t;
+  withPlayer(player, (p) => {
+    p.currentTime = t;
+  });
 }
+const change = (player: VideoPlayer, next: object) =>
+  void withPlayer(player, (p) => Object.assign(p, next));
 
 /** While a finger moves it: near enough, soon. */
 const ROUGH = { toleranceBefore: 0.2, toleranceAfter: 0.2 };
 const EXACT = { toleranceBefore: 0, toleranceAfter: 0 };
 const FOLLOWING = { scrubbingModeEnabled: true };
 
+/** As good as at the start of its range (seconds). */
+const NEAR = 0.1;
 /** A little short of the end of what's loaded, which may not play yet. */
 const EDGE = 0.3;
 /** Whether the player has this moment already: a file on the phone always does. */
 const hasAlready = (player: VideoPlayer, uri: string | undefined, t: number) =>
-  !uri?.startsWith('http') || t <= player.bufferedPosition - EDGE;
+  !uri?.startsWith('http') || t <= (withPlayer(player, (p) => p.bufferedPosition) ?? 0) - EDGE;
 
 /**
  * Loads the whole video, for someone who has stayed on it: jumping inside what's loaded is instant.
  * `on` false goes back to only what plays next.
  */
 export const loadWhole = (player: VideoPlayer, seconds: number, on: boolean) =>
-  void Object.assign(player, {
-    bufferOptions: { preferredForwardBufferDuration: on ? seconds : 0 },
-  });
+  change(player, { bufferOptions: { preferredForwardBufferDuration: on ? seconds : 0 } });
+
+/** Loads only the first seconds of a video that waits its turn. `on` false goes back to what the phone finds enough. */
+export const loadStart = (player: VideoPlayer, on: boolean) =>
+  change(player, { bufferOptions: { preferredForwardBufferDuration: on ? 4 : 0 } });
 
 /** Applies settings to a player and returns the ones it had. */
 function settings(player: VideoPlayer, next: Partial<PlayerSettings>): PlayerSettings {
@@ -126,14 +137,17 @@ export function useClip(
     autoplay = false,
     muted = false,
     range,
+    plays = Infinity,
     redraw,
     start = 0,
     borrow,
   }: ClipOptions = {},
 ): ClipPlayback {
-  // Read once: a player borrowed at open stays borrowed for this screen's life.
-  const [borrowed] = useState(borrow);
-  const own = useVideoPlayer(borrowed ? null : (clip?.uri ?? null), (p) => {
+  // Read once: a player borrowed at open stays borrowed for this screen's life, or as long as its card is there.
+  const [borrowed, setBorrowed] = useState(borrow);
+  const links = useSteadyLink(clip?.uri);
+  const { link } = links;
+  const own = useVideoPlayer(borrowed ? null : (link ?? null), (p) => {
     p.loop = loop;
     p.muted = muted;
     // Often enough to catch a looping step's end before the next step's first frame shows.
@@ -142,23 +156,27 @@ export function useClip(
     if (autoplay) p.play();
   });
   const player = borrowed ?? own;
+  const freed = useRef(false);
   useEffect(() => {
     if (!borrowed) return;
     const was = settings(borrowed, { muted, loop, timeUpdateEventInterval: 0.1 });
     return () => {
-      settings(borrowed, was);
-      // Watched to its end, where play alone does nothing.
-      if (borrowed.duration > 0 && borrowed.currentTime >= borrowed.duration - 0.1)
-        seekTo(borrowed, 0);
-      borrowed.play();
+      if (freed.current) return;
+      withPlayer(borrowed, (p) => {
+        settings(p, was);
+        // Watched to its end, where play alone does nothing.
+        if (p.duration > 0 && p.currentTime >= p.duration - 0.1) p.currentTime = 0;
+        p.play();
+      });
     };
     // Settings are applied once, when the player is borrowed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [borrowed]);
+  // What flies home, and its copy, show this one.
+  useLends(borrowed ? null : own);
   const real = Boolean(clip?.uri);
-  useFreshLinks(player, clip?.uri, autoplay);
   const duration = clip?.duration ?? 0;
-  const [time, drawTime] = useState(borrowed ? borrowed.currentTime : start);
+  const [time, drawTime] = useState(range ? range[0] : borrowed ? borrowed.currentTime : start);
   const clock = useSharedValue(time);
   /** The playhead for our own sums: `time` may lag, and asking `clock` waits for the UI thread. */
   const at = useRef(time);
@@ -173,14 +191,14 @@ export function useClip(
   );
   const [from, to] = range ?? [0, duration];
   const ranged = Boolean(range);
+  // It goes back to its place, and on, below.
+  useFreshLinks(player, links, false, false);
 
   // A new range starts at its beginning (state adjusted during render; the real player seeks below).
   const [rangeFrom, setRangeFrom] = useState(from);
-  const [loops, setLoops] = useState(0);
   if (ranged && from !== rangeFrom) {
     setRangeFrom(from);
     drawTime(from);
-    setLoops(0);
   }
   const [coming, setComing] = useState<ClipPlayback['coming']>(null);
   /** The jump under way: where, since when, and whether that part was loaded. */
@@ -196,24 +214,78 @@ export function useClip(
   const [fast, setFast] = useState(false);
   const [scrubbing, setScrubbing] = useState(false);
   const wasPlaying = useRef(false);
+  /** Where the player has to get to first: it begins at 0, also when its link is replaced. */
+  const goal = useRef(from);
+  const frozen = useRef(false);
+  /** Plays of the range since it last began to play. */
+  const played = useRef(0);
+  const stop = () => {
+    if (real) withPlayer(player, (p) => p.pause());
+    else setPlaying(false);
+  };
+  const pause = () => {
+    setPaused(true);
+    stop();
+  };
   /** Back to the start of the range. A late tick from before the jump isn't another play. */
   const startOver = () => {
-    if (at.current >= to - 0.5) setLoops((n) => n + 1);
+    if (at.current >= to - 0.5) played.current += 1;
     setTime(from);
+    if (played.current >= plays) pause();
   };
   useEffect(() => {
-    if (real) settings(player, { muted });
+    if (real) change(player, { muted });
   }, [real, player, muted]);
   useEffect(() => {
     if (!ranged) return;
     at.current = from;
+    goal.current = from;
     clock.set(from);
     if (real) seekTo(player, from);
   }, [from, real, ranged, player, clock]);
 
+  const [there, setThere] = useState(!real || (ranged ? from : borrowed ? 0 : start) < NEAR);
+  // Another link starts over: back to where it was. Another video picked in its place starts at its beginning.
+  const [playedLink, setPlayedLink] = useState(link);
+  if (link !== playedLink) {
+    setPlayedLink(link);
+    if (real && !borrowed && (ranged || link?.split('?')[0] === playedLink?.split('?')[0]))
+      setThere(false);
+  }
+  // Its card is going, and the player with it: from here on it's our own, at the same place.
+  usePlayerGone((gone) => {
+    if (gone !== borrowed) return;
+    freed.current = true;
+    setBorrowed(undefined);
+    setThere(false);
+  });
+  useEffect(() => {
+    goal.current = at.current;
+  }, [link, borrowed]);
+  const isNear = (t: number) => t >= goal.current - NEAR && t < goal.current + 3;
+  /** Ready to play: is it where it should be? If not, it's sent there (again). */
+  const arrive = () => {
+    if (!isNear(withPlayer(player, (p) => p.currentTime) ?? 0)) seekTo(player, goal.current);
+    else setThere(true);
+    if (!paused && !frozen.current) withPlayer(player, (p) => p.play());
+  };
+  const check = useEffectEvent(arrive);
+  // Standing still it may never say so.
+  useEffect(() => {
+    if (there) return;
+    const id = setInterval(() => {
+      if (withPlayer(player, (p) => p.status) === 'readyToPlay') check();
+    }, 1000);
+    return () => clearInterval(id);
+  }, [there, player]);
+
   useEventListener(player, 'timeUpdate', (e) => {
     // Under a finger the time is the finger's.
     if (!real || scrubbing) return;
+    if (!there) {
+      if (!isNear(e.currentTime)) return;
+      setThere(true);
+    }
     // It moves on from there: it's playing.
     const gone = e.currentTime - (jump.current?.to ?? 0);
     if (jump.current && gone > 0.05 && gone < 3) arrived();
@@ -226,14 +298,14 @@ export function useClip(
   // start it over from here too.
   const [ended, setEnded] = useState(false);
   useEventListener(player, 'playToEnd', () => {
-    if (!real) return;
+    if (!real || !there) return;
     if (!ranged) {
       if (!loop) setEnded(true);
       return;
     }
     seekTo(player, from);
     startOver();
-    player.play();
+    if (played.current < plays) withPlayer(player, (p) => p.play());
   });
   useEventListener(player, 'playingChange', (e) => {
     if (real) setPlaying(e.isPlaying);
@@ -241,6 +313,7 @@ export function useClip(
   });
 
   useEventListener(player, 'statusChange', ({ status }) => {
+    if (!there && status === 'readyToPlay') arrive();
     if (!jump.current) return;
     if (status === 'loading') setComing({ to: jump.current.to, waits: true });
     // Paused, it only has to show the picture.
@@ -265,6 +338,7 @@ export function useClip(
   const clamp = (t: number) => Math.max(0, Math.min(t, duration));
   const place = (t: number) => {
     const target = clamp(t);
+    goal.current = target;
     if (real) seekTo(player, target);
     setTime(target);
     setEnded(false);
@@ -279,32 +353,27 @@ export function useClip(
     place(t);
   };
   const seekBy = (delta: number) => {
-    if (real) player.seekBy(delta);
+    if (real) withPlayer(player, (p) => p.seekBy(delta));
     setTime(clamp(at.current + delta));
   };
-  const stop = () => {
-    if (real) player.pause();
-    else setPlaying(false);
-  };
   const go = () => {
-    if (real) player.play();
+    if (real) withPlayer(player, (p) => p.play());
     else setPlaying(true);
     setEnded(false);
   };
-  const pause = () => {
-    setPaused(true);
-    stop();
-  };
   const play = () => {
+    frozen.current = false;
     setPaused(false);
+    played.current = 0;
     go();
   };
   const freeze = (on: boolean) => {
+    frozen.current = on;
     if (on) stop();
     else if (!paused && !ended) go();
   };
   const hurry = (on: boolean) => {
-    if (real) Object.assign(player, { playbackRate: on ? 2 : 1, preservesPitch: true });
+    if (real) change(player, { playbackRate: on ? 2 : 1, preservesPitch: true });
     else setFast(on);
   };
   // Never quite the end, where the video stops or its step starts over.
@@ -315,11 +384,11 @@ export function useClip(
       setScrubbing(true);
       stop();
       // The player goes to the latest place asked for once it has reached the one before.
-      if (real) Object.assign(player, { seekTolerance: ROUGH, scrubbingModeOptions: FOLLOWING });
+      if (real) change(player, { seekTolerance: ROUGH, scrubbingModeOptions: FOLLOWING });
     },
     to: (t: number) => place(inside(t)),
     end: (t: number) => {
-      if (real) Object.assign(player, { seekTolerance: EXACT, scrubbingModeOptions: {} });
+      if (real) change(player, { seekTolerance: EXACT, scrubbingModeOptions: {} });
       seek(inside(t));
       setScrubbing(false);
       if (wasPlaying.current) go();
@@ -327,10 +396,11 @@ export function useClip(
   };
   const toggle = () => {
     // On its way to another place it isn't `playing`, but nobody paused it.
-    const loading = real && player.status === 'loading';
-    if (real ? player.playing || (loading && !paused) : playing) return pause();
+    const now = real ? withPlayer(player, (p) => ({ on: p.playing, status: p.status })) : null;
+    const loading = now?.status === 'loading';
+    if (real ? now?.on || (loading && !paused) : playing) return pause();
     const over = at.current >= duration - 0.05;
-    if (over && real) player.replay();
+    if (over && real) withPlayer(player, (p) => p.replay());
     else if (over) setTime(0);
     play();
   };
@@ -352,7 +422,7 @@ export function useClip(
     scrub,
     scrubbing,
     hurry,
-    loops,
+    there,
     ended,
   };
 }

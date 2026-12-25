@@ -1,41 +1,40 @@
-import { Timer as TimerIcon } from 'lucide-react-native';
+import { Check, Timer as TimerIcon } from 'lucide-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Pressable, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useCSSVariable } from 'uniwind';
 
-import type { Chapter } from '@/data';
 import type { CookTimer } from '@/lib/cooks';
-import { doneLine, left, timeLeft, timerColors } from '@/lib/timers';
-import { Button, Text, useReducedMotion } from '@/ui';
+import { left, timeLeft, timerColors } from '@/lib/timers';
+import { Text, useReducedMotion } from '@/ui';
 
-/** The time, a few times a second while `on`: for anything counting down. */
-export function useNow(on = true) {
+/** The time, a few times a second while `on`: for anything counting down. Less often with `every` (ms). */
+export function useNow(on = true, every = 250) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!on) return;
     const tick = () => setNow(Date.now());
     // At once too: it may have been off for hours.
     const first = setTimeout(tick, 0);
-    const id = setInterval(tick, 250);
+    const id = setInterval(tick, every);
     return () => {
       clearTimeout(first);
       clearInterval(id);
     };
-  }, [on]);
+  }, [on, every]);
   return now;
 }
 
 /** A timer's fill and text colour right now (see `timerColors`), from its `resting` fill. */
 export function useTimerColors(ms: number, resting = '--color-secondary') {
-  const [rest, due, over, dark, light] = useCSSVariable([
+  const [rest, due, done, dark, light] = useCSSVariable([
     resting,
     '--color-timer-due',
-    '--color-timer-over',
+    '--color-timer-done',
     '--color-on-timer-dark',
     '--color-on-timer-light',
   ]) as string[];
-  return timerColors(ms, { rest, due, over, dark, light });
+  return timerColors(ms, { rest, due, done, dark, light });
 }
 
 const SIZE = 26;
@@ -74,7 +73,7 @@ export function Progress({
   );
 }
 
-/** The ring that empties as the time goes, a clock inside; it wiggles in the last minute. */
+/** The ring that empties as the time goes, a clock inside; it wiggles in the last minute. Done, it's full, with a check. */
 export function Ring({ timer, now, ink }: { timer: CookTimer; now: number; ink: string }) {
   const ms = left(timer, now);
   const still = useReducedMotion();
@@ -102,11 +101,17 @@ export function Ring({ timer, now, ink }: { timer: CookTimer; now: number; ink: 
           { rotate: turn.interpolate({ inputRange: [-1, 1], outputRange: ['-14deg', '14deg'] }) },
         ],
       }}>
-      <Progress size={SIZE} stroke={STROKE} part={partLeft(timer, now)} ink={ink} />
+      <Progress size={SIZE} stroke={STROKE} part={ms <= 0 ? 1 : partLeft(timer, now)} ink={ink} />
       {/* Up a touch: the stopwatch's dial, not its button, belongs in the middle. */}
-      <View className="absolute inset-0 items-center justify-center pb-0.75">
-        <TimerIcon size={14} color={ink} strokeWidth={2.25} />
-      </View>
+      {ms <= 0 ? (
+        <View className="absolute inset-0 items-center justify-center">
+          <Check size={14} color={ink} strokeWidth={2.75} />
+        </View>
+      ) : (
+        <View className="absolute inset-0 items-center justify-center pb-0.75">
+          <TimerIcon size={14} color={ink} strokeWidth={2.25} />
+        </View>
+      )}
     </Animated.View>
   );
 }
@@ -134,11 +139,14 @@ function Pulse({ on, children }: { on: boolean; children: ReactNode }) {
 export function TimerPill({
   timer,
   now,
+  verb,
   hint,
   onPress,
 }: {
   timer: CookTimer;
   now: number;
+  /** What it's the wait of, once it's over: "Simmer Done". */
+  verb?: string;
   /** What tapping does, for screen readers. */
   hint?: string;
   /** None: only shows the time (a step's row in the Overview, which says which it is). */
@@ -146,7 +154,9 @@ export function TimerPill({
 }) {
   const ms = left(timer, now);
   const { fill, ink } = useTimerColors(ms);
-  const time = timeLeft(timer, now);
+  const done = ms <= 0;
+  const time = done ? 'Done' : timeLeft(timer, now);
+  const label = (done && verb) || timer.label;
   const pill = (
     <View
       className="h-9 flex-row items-center gap-1.5 rounded-full pr-3.5 pl-1.5"
@@ -154,7 +164,7 @@ export function TimerPill({
       <Ring timer={timer} now={now} ink={ink} />
       {onPress ? (
         <Text variant="label" numberOfLines={1} className="max-w-24" style={{ color: ink }}>
-          {timer.label}
+          {label}
         </Text>
       ) : null}
       <Text variant="label" className="tabular-nums" style={{ color: ink }}>
@@ -164,68 +174,15 @@ export function TimerPill({
   );
   if (!onPress) return pill;
   return (
-    <Pulse on={ms <= 0 && !timer.heard}>
+    <Pulse on={done && !timer.heard}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${timer.label}, ${ms <= 0 ? 'done' : time}`}
+        accessibilityLabel={`${label}, ${done ? 'done' : time}`}
         accessibilityHint={hint}
         hitSlop={4}
         onPress={onPress}>
         {pill}
       </Pressable>
     </Pulse>
-  );
-}
-
-/** A timer of another step that has just finished, opened out: what's ready and where to go. */
-export function DoneBanner({
-  timer,
-  chapters,
-  first,
-  stepName,
-  onGo,
-  onMinute,
-  onHeard,
-}: {
-  timer: CookTimer;
-  chapters: Chapter[];
-  /** The first real step's position. */
-  first: number;
-  /** "step 2". */
-  stepName: string;
-  onGo: () => void;
-  onMinute: () => void;
-  onHeard: () => void;
-}) {
-  const { fill, ink } = useTimerColors(0);
-  const still = useReducedMotion();
-  const [open] = useState(() => new Animated.Value(still ? 1 : 0));
-  useEffect(() => {
-    Animated.spring(open, { toValue: 1, useNativeDriver: true, friction: 9 }).start();
-  }, [open]);
-  return (
-    <Animated.View
-      accessibilityLiveRegion="assertive"
-      style={{
-        opacity: open,
-        transform: [
-          { translateY: open.interpolate({ inputRange: [0, 1], outputRange: [-16, 0] }) },
-        ],
-      }}>
-      <Pressable
-        accessibilityLabel={`${doneLine(timer, chapters, first)}. Stop the alarm`}
-        accessibilityRole="button"
-        onPress={onHeard}
-        className="gap-3 rounded-lg p-3.5"
-        style={{ backgroundColor: fill }}>
-        <Text variant="subheading" style={{ color: ink }}>
-          {doneLine(timer, chapters, first)}
-        </Text>
-        <View className="flex-row gap-2">
-          <Button size="sm" label={`Go to ${stepName}`} onPress={onGo} />
-          <Button size="sm" variant="secondary" label="+1 min" onPress={onMinute} />
-        </View>
-      </Pressable>
-    </Animated.View>
   );
 }

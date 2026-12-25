@@ -28,6 +28,21 @@ const timer = (step: number, ms: number, round = 0): CookTimer => ({
 });
 
 describe('which cook to continue', () => {
+  it('comes up in the last hour before something planned should start', () => {
+    const start = {
+      ...{ recipeId: 'a', readyAt: NOW + 9 * HOUR, step: 1, at: NOW + 2 * HOUR },
+      ...{ title: 'Time to start', body: '' },
+    };
+    expect(barCook({}, NOW, [start])).toBeNull();
+    expect(barCook({}, NOW + HOUR, [start])).toMatchObject({
+      recipeId: 'a',
+      reminder: { step: 1 },
+    });
+    // You're at it.
+    const begun = cook({ finished: [1], readyAt: start.readyAt, at: 0 });
+    expect(barCook({ a: begun }, NOW + HOUR, [start])).toBeNull();
+  });
+
   it('none before one has started, or three hours after it was last open', () => {
     expect(barCook({ a: cook({ step: null }) }, NOW)).toBeNull();
     expect(barCook({ a: cook() }, NOW + 2.9 * HOUR)?.recipeId).toBe('a');
@@ -55,9 +70,9 @@ it('says the step, the time left, or what it’s time for', () => {
   const line = (of: Partial<Cooking>, t?: CookTimer) =>
     barLine({ recipeId: ID, cook: cook(of), timer: t }, recipe, NOW);
   expect(line({ step: 3 })).toBe('Step 3 of 6');
-  expect(line({}, timer(1, 4 * MIN + 10_000))).toBe('Dough 4:10');
+  expect(line({}, timer(1, 4 * MIN + 10_000))).toBe('Rest 4:10');
   expect(line({}, timer(2, 0, 1))).toBe('Time to fold');
-  expect(line({}, timer(1, 0))).toBe('Dough’s done');
+  expect(line({}, timer(1, 0))).toBe('Time to fold');
   const reminder = { step: 1, at: NOW + 10 * MIN, title: 'Time to start', body: '' };
   const due = (now: number) =>
     barLine({ recipeId: ID, cook: cook({ step: null }), reminder }, recipe, now);

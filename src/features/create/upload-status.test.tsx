@@ -15,8 +15,9 @@ const render = (ui: ReactElement) =>
 
 describe('PreparingSkeleton', () => {
   it('shows a progressbar named "Preparing your video"', async () => {
-    await render(<PreparingSkeleton />);
+    await render(<PreparingSkeleton under={100} />);
     expect(screen.getByRole('progressbar', { name: 'Preparing your video' })).toBeOnTheScreen();
+    expect(screen.queryByText(/./)).toBeNull();
   });
 });
 

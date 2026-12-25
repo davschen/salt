@@ -14,7 +14,7 @@ import type { SplitLine, Video } from '../../supabase/functions/_shared/split-st
 import type { Written } from '../../supabase/functions/_shared/split-video';
 import { subscribersCsv } from '../../supabase/functions/_shared/subscribers';
 import { bridgeEnd, paidEmails } from '../../supabase/functions/_shared/substack';
-import { useMe } from './me';
+import { canWatch, useMe } from './me';
 import type {
   Cue,
   NewReport,
@@ -258,15 +258,33 @@ export async function getMade(recipeId: string, _from: string | null = null): Pr
 
 export async function getComments(recipeId: string): Promise<Comment[]> {
   await delay();
-  return (SAMPLE_COMMENTS[recipeId] ?? []).filter(
+  const recipe = SAMPLE_RECIPES.find((r) => r.id === recipeId);
+  const seen = (SAMPLE_COMMENTS[recipeId] ?? []).filter(
     (c) => c.userId === ME.id || (!down.has(`comment-${c.id}`) && !hidden(c.userId ?? '')),
   );
+  return seen.map((c) => {
+    const locked =
+      c.replyTo && c.userId === recipe?.creator.id && !canWatch(recipe!, useMe.getState());
+    const first = recipe?.intro && recipe.chapters.length > 1 ? 0 : 1;
+    const at = c.moment ?? -1;
+    const step = (recipe?.chapters.findLastIndex((o) => o.start <= at) ?? -1) + first;
+    return {
+      ...{ ...c, ...(c.moment !== undefined && step > 0 && { step }) },
+      ...(locked && { text: '', locked: true as const }),
+    };
+  });
 }
 
 /** Some news, newest first; `next` as in `Page`. */
 export type NewsPage = { news: News[]; next: string | null };
 
-export type NewComment = { recipeId: string; name: string; text: string; replyTo?: string };
+export type NewComment = {
+  recipeId: string;
+  name: string;
+  text: string;
+  replyTo?: string;
+  /** The second of the video it's about (`momentIn`). */ moment?: number;
+};
 
 export async function addComment(input: NewComment) {
   await delay();
@@ -274,6 +292,7 @@ export async function addComment(input: NewComment) {
   const to = list.find((c) => c.id === input.replyTo);
   list.push({
     ...(to && { replyTo: to.replyTo ?? to.id }),
+    moment: to ? to.moment : input.moment,
     id: `m-${Date.now()}`,
     userId: ME.id,
     name: input.name,

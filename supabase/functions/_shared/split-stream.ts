@@ -5,6 +5,9 @@ import { cleanList, MAX_RECIPE, numbersIn, quantity, type Ingredient } from './r
 import { plainName } from './same-food.ts';
 import {
   AGAIN,
+  HOW_MUCH,
+  TODAY,
+  YARDSTICKS,
   HOW_LONG,
   INGREDIENTS,
   ON_SCREEN,
@@ -41,6 +44,8 @@ export type Video = {
 
 export type SplitLine =
   | { type: 'recipe'; title: string; description: string }
+  /** How many people it feeds, as far as can be told. */
+  | { type: 'serves'; serves: number }
   /** `sure` false: where it starts is a best guess, for the creator to check. */
   | {
       type: 'step';
@@ -108,7 +113,8 @@ const line = (t: unknown, most = 240) =>
 const amountOf = (g: Ingredient) => [g.qty, g.unit, g.name].filter(Boolean).join(' ');
 
 /** The question, and what checks each line of its answer. */
-export function splitter(video: Video) {
+export type Way = 'today' | 'rule' | 'yardsticks';
+export function splitter(video: Video, way: Way = 'yardsticks') {
   const { frames, length, title, seen, recipe } = video;
   const cuts = hardCuts(frames);
   const cues = video.cues.filter((c) => c.text.trim());
@@ -126,6 +132,11 @@ export function splitter(video: Video) {
       ? []
       : [
           '{"type":"recipe","title": the dish in a few words, "description": the dish in one short sentence, as its cook would introduce it}',
+        ]),
+    ...(way === 'today'
+      ? []
+      : [
+          '{"type":"size","dish": what it is cooked or served in, how big that is next to a hand, and how full, in a few words, "serves": how many people it feeds, a whole number}',
         ]),
     `One line for each of those stages, in order, and no others: {"type":"step","step": its number, "start": seconds${cues.length ? ', "line": number of the voiceover line that gives its instruction, or null if none does' : ''}, "sure": false if you had to guess where it starts, else true, "text": string, "ingredients": [{"qty": number or null, "unit": string, "name": string, "guess": true or false, "before": number of the earlier step that lists this food, under any name, else null, "more": true only if more of it is added, else false}]}`,
     ...(amounts.length
@@ -152,7 +163,12 @@ export function splitter(video: Video) {
       ? `The creator's recipe:\n<recipe>\n${recipe.text.slice(0, MAX_RECIPE).replace(/<\/?\s*recipe\s*>/gi, ' ')}\n</recipe>`
       : 'There is no written recipe.',
     `"text": ${text}`,
-    `"ingredients": ${INGREDIENTS}\n${AGAIN}`,
+    ...(way === 'today'
+      ? [`"ingredients": ${TODAY}\n${AGAIN}`]
+      : [
+          `"ingredients": ${INGREDIENTS}\n${AGAIN}`,
+          `How much: ${HOW_MUCH}${way === 'yardsticks' ? `\n${YARDSTICKS.map((y) => `- ${y}`).join('\n')}` : ''}`,
+        ]),
     ...(amounts.length
       ? [
           `The amounts the creator wrote. If they plainly say a different one in the voiceover (not rounding, or another unit for the same), say so in a "differs" line.\n${numbered(amounts.map(amountOf))}`,
@@ -213,6 +229,12 @@ export function splitter(video: Video) {
       return [
         { type: 'recipe', title: line(raw.title, 80), description: line(raw.description, 300) },
       ];
+    }
+    if (raw.type === 'size') {
+      const serves = quantity(raw.serves);
+      return Number.isInteger(serves) && serves > 0 && serves <= 99
+        ? [{ type: 'serves', serves }]
+        : [];
     }
     if (raw.type === 'voice') instructs = raw.kind === 'recipe';
     if (raw.type === 'step') {
@@ -277,8 +299,12 @@ type Asks = {
 };
 
 /** Everything the split says, in order, ending with `done` or `failed`. Throws if asking does. */
-export async function* splitLines(video: Video, { lines, ask }: Asks): AsyncGenerator<SplitLine> {
-  const { question, line: check, cuts, says } = splitter(video);
+export async function* splitLines(
+  video: Video,
+  { lines, ask }: Asks,
+  way?: Way,
+): AsyncGenerator<SplitLine> {
+  const { question, line: check, cuts, says } = splitter(video, way);
   const { recipe } = video;
   const listed = Boolean(recipe?.ingredients.length);
   let steps: Found[] = [];

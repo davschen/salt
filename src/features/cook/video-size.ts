@@ -22,3 +22,16 @@ export const videoSpot = (
     r: to(ROUND, THUMB.r),
   };
 };
+
+/** A timer's ring, of its card's side: as large as it can be with the small video and Pause in the corners beneath it. */
+export const RING = 0.76;
+
+/**
+ * The time's line at Instrument Serif's own height (68 at 1.3). Squeezed to `display`'s 62, iOS
+ * draws the digits 13 higher than the web does, onto the label. The digits take 17 to 68 of it;
+ * the margins leave 14 clear above and below them.
+ */
+export const TIME = {
+  ...{ lineHeight: 88, paddingTop: 0, marginTop: -3, marginBottom: -6, marginLeft: 0 },
+  fontVariant: ['tabular-nums' as const],
+};

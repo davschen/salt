@@ -15,27 +15,42 @@ commit, then take the line out.
 
 Nothing right now.
 
-## Now: a schedule that leaves you room (the words and the sums)
+## Now: guess how many it feeds first, then how much goes in
 
-Agreed with the owner, 2026-12-24. The look: `prototypes/schedule` (duck, dough, bread). Frontend builds the screen on what you make here, so this comes first: all of it pure functions in `src/lib`, with tests. Their words: "before [the
-overnight rest], you could start at any time you want. I think giving a time suggestion is too prescriptive"; "the time should be set to a default that makes sense (after work and a quick din for most ppl, let's say start prepping at 7:30
-if there's leeway)"; "knowing the steps doesn't do anything for me"; "3:55 to 4:00pm is too prescriptive too".
+The owner, 2026-12-25: "we could make our ingredient amount guesser a bit smarter: use general cooking knowledge and the dish size in the video to make an educated guess; real-life examples from reputable sources; and the agent needs to guess how many people the dish
+serves as first things first." He agreed the words below and asked for **updates as the tests come in**.
 
-1. **Parts.** A rest that can stretch cuts the plan in two: a night, or a wait of 6 hours or more. What's before it moves as one, its short rests and all; what's after it stays tied to the ready time. Shorter rests never stretch (a dough
-   would rise too long). How far it goes: the recipe's own range, else a fifth either way (20 h: 16 to 24). Two such rests make two parts that move.
-2. **When a part that moves starts:** 7:30 PM the evening before, or as near to it as the rest allows; done by 10:30 PM, never before 7 AM. Already past it today: now. The cook remembers a time you choose, one for each part; a new ready
-   time keeps it while it still fits. The reminder to start goes by it.
-3. **What a stretch is called:** "Mix and knead for 20 min". The two verbs that take the most time (hands and heat, guesses too), in the video's order, each once; one is fine. "about" when it's partly guessed. Something done again and
-   again: "Fold on and off for 2 h 35 min" (nobody folds for two and a half hours). No verb at all: "Steps 1 to 5 for 20 min", the only place step numbers still show.
-4. **The verb has to be something you do.** `verb` says what goes on while a timer runs, so "ball it, 3 hours before baking" is Rest, and its stretch would have no name. Have the reader (`_shared/timing.ts`) also give what you do, one plain
-   verb that makes sense on its own ("Shape", "Rub", "Roast"), for every step, and read the owner's four posted recipes again. This is the timers' question, not the splitter's rules, and it runs after the split, so nobody waits for it.
-5. **Starts are said to the quarter hour**, always the earlier one (cook mode's own timers stay exact). A rest of 6 hours or more: whole hours, "about 19 h". Shorter: as it is.
-6. **Days:** the screen puts each day's stretches under a header ("Today", "Fri, 12/25"), so a start is only a time. Say which rests go into another day: they stand between the days.
-7. **A bug on the way:** a rest of 3 h shows as 2 h 55, because a stretch is made at least 5 minutes long (`stretchesOf`) and takes that from the rest.
+What's wrong today: nothing ever guesses Serves (`serves: 4` in `draft-store.ts`; all seven recipes he posted say 4, a whole roast among them), and `INGREDIENTS` in `rules.ts` tells the model that salt is "1 pinch" and a garnish "1 tbsp", however big the dish is.
 
-Try the words on every long recipe there is, the sample ones too, and show the owner the list in `docs/handoff.md` if any reads oddly.
+**The rule, agreed word for word** (a constant of its own in `rules.ts`, used in the split):
 
-## Next: what's left of the creator tools
+> First decide how much food this is: the dish or pan, how big it is next to a hand, how full, and how many people it feeds. A number the cook says or writes wins. Then give every amount for that many people. What you see go in comes first. For the rest, use what a good
+> cook knows about this dish and what would fit in it.
+
+- It answers with a line of its own before the first step: what it's cooked in, how full, and how many it serves. So the amounts are written after that's decided. Out of `INGREDIENTS` go "salt is "1 pinch", a garnish "1 tbsp"" and the half it replaces; every ingredient still gets an
+  amount. `SEEING` may add once what it's cooked in, about how big and how full: the pictures there are bigger.
+- Serves goes into the draft, unless the creator has changed it or their pasted recipe gives it. The order for what counts stays: pasted, said, on screen, guessed. No change on screen.
+
+**The yardsticks** (our words; keep where each comes from as a comment):
+- A gratin takes about 1 cup of cream or milk per pound of potatoes: 2 lb feeds 4 to 6, 4 lb fills a 3-quart dish and feeds 8 to 10. (America's Test Kitchen, recipes 1236 and 2098)
+- An 8-inch square dish holds 2 quarts, a 9 by 13 holds 3. (Simply Recipes, casserole conversion guide)
+- Per person: 100 g of dry pasta, or 1/3 cup of raw rice. (Love Food Hate Waste portion guide)
+- A roast: 1 tsp of kosher salt per pound. (America's Test Kitchen, article 162)
+
+Suggest more where the test shows it's off again and again, but show them to the planner first: the owner agrees every line.
+
+**The test.** Three versions on the same videos, 5 rounds each: (1) today's; (2) the rule; (3) the rule and the yardsticks. The best ships; if 3 isn't clearly better than 2, ship 2 (fewer words).
+- The right answers come only from **a recipe the video's own maker published**, with how many it serves. Not from us: the pastes in `place_cases.ts` are written by hand, so they don't count here. Where to look: The Food Lab's hollandaise (Serious Eats); the USDA demos in
+  `silent.json`; more USDA and VA Healthy Teaching Kitchen videos, which are in the public domain and have official recipes. Eight or more if you can. None of the owner's videos, and nothing from them in the repo.
+- Hide what gives it away: take the numbers out of the voiceover and out of the words on screen before the question. Score only what it had to guess.
+- Tune the wording of the answer line and the like on half of the videos, and report the other half apart. Say how many videos it was.
+- Report, for each version: how many amounts are within 1.5 times the real one, and within 2 times (same units, by weight where it needs converting); Serves within 2 people of the real one; salt apart from the rest; and the worst three misses in words. Then that steps and starts
+  didn't get worse (`score_app`), and what it adds to the time until the first step.
+
+**Report as you go:** after each version, put its numbers in `docs/split-video-results.md` ("How much goes in, and for how many") and push, and say it in `now.note` on the board in one line ("Today's version: 41 of 90 amounts close"). Don't wait for all three. The planner
+tells the owner.
+
+## Then: what's left of the creator tools
 
 The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order (sharing a clip is dropped: the owner, 2026-12-24; look again once salt has a website to link to):
 
@@ -61,8 +76,7 @@ The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each
 
 ## 5. Faster, where quality holds
 
-- Reading the pictures took 7 of the 12 seconds on the owner's iPhone. You've started on this ("Read the
-  video's stored pictures first"): check it on the owner's phone (`client_logs`, area `split`), because an
-  earlier quick way was taken out while a crash was being found. Also measure whether the video playing
-  meanwhile slows it.
+- Reading the pictures is quick now (1 second for a minute of video, 4 for two, on the owner's phone, with the video playing). A
+  recipe takes 8 to 12 seconds; what's left is looking (3 to 5) and writing the first step (2 to 4). Lost connections, which made two
+  of the last twenty take 31 and 46 seconds, are asked again after 6 to 12 since 2026-12-24: check `client_logs` (area `split`, "trying again").
 - Get the number of steps right without losing real cuts under 4 seconds (`docs/split-video-results.md`).

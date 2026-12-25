@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { logEvent, useRecipe, type Recipe } from '@/data';
+import { allDone, logEvent, underWay, useRecipe, type Recipe } from '@/data';
 import {
   edgesAt,
   fadeAt,
@@ -27,10 +27,12 @@ import {
 import { FlyingVideo } from '@/lib/flying-video';
 import { useNowPlaying } from '@/lib/now-playing';
 import { phoneCorner } from '@/lib/phone-corners';
+import { usePlayerGone, withPlayer } from '@/lib/players';
 import {
   changeLayer,
   dropLayer,
   isWhole,
+  layerNow,
   playerIn,
   shapeOf,
   showing,
@@ -89,6 +91,11 @@ function Flying({ layer }: { layer: Layer }) {
   const seen = useSharedValue(0);
   const covered = useSharedValue(0);
   const arrived = useSharedValue(0);
+  /** You flipped on, and the feed hasn't stood still since: what would fly is still the video before. */
+  const behind = useSharedValue(false);
+  const held = useSharedValue(false);
+  const settle = useRef(() => {});
+  const flips = useRef(0);
   /** The page with the words, once the picture is on its way; and the picture, once it's there. */
   const [ready, setReady] = useState(false);
   const [full, setFull] = useState(false);
@@ -143,6 +150,11 @@ function Flying({ layer }: { layer: Layer }) {
   }, []);
   /** What the page shows, drawn again on the video that flies. */
   const [copy, setCopy] = useState<Showing | null>(null);
+  // Its page is gone (you flipped on), and the player with it: the poster stands in.
+  usePlayerGone((gone) => {
+    setVideo((v) => (v.player === gone ? { ...v, player: null } : v));
+    setCopy((c) => (c?.clip.player === gone ? null : c));
+  });
   const copied = Boolean(copy);
   useEffect(() => {
     if (copied) arrived.set(withTiming(1, { duration: 180 }));
@@ -158,6 +170,8 @@ function Flying({ layer }: { layer: Layer }) {
 
   /** Finds the picture to go home to, and the title by it. */
   const aim = useCallback(async () => {
+    // As it is now: the feed may just have settled on another video.
+    const { picture } = layerNow(n) ?? layer;
     const [found, by] = await Promise.all([
       spotOf(page, picture),
       titleOf(page, picture),
@@ -172,7 +186,9 @@ function Flying({ layer }: { layer: Layer }) {
     if (flown) from.set({ x: flown.x, y: flown.y, size: flown.size });
     setTitle((was) => (was && flown && was.words === flown.words ? was : flown));
     changeLayer(n, { titled: Boolean(flown) });
-  }, [page, picture, height, width, spot, placed, still, n, from, aimTitle]);
+    // `layer` only stands in for itself.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, height, width, spot, placed, still, n, from, aimTitle]);
   // It may have moved in the player since: the step under it opened, say.
   useEffect(() => {
     if (!copy) return;
@@ -185,15 +201,31 @@ function Flying({ layer }: { layer: Layer }) {
     placed.set(false);
     const looks = [150, 500, 1200].map((ms) => setTimeout(() => void aim(), ms));
     return () => looks.forEach(clearTimeout);
-  }, [moved, aim, placed]);
+  }, [moved, picture, aim, placed]);
 
   const leaving = useCallback(() => {
+    // Flicked away before the drag had caught up.
+    if (behind.get()) settle.current();
     covered.set(0);
     changeLayer(n, { state: 'leaving' });
+    void underWay(`closing a video, after ${flips.current} flips`);
     // Another picture's own video goes on from here.
-    const own = playerIn(page, picture);
-    if (own && video.player && own !== video.player) own.currentTime = video.player.currentTime;
-  }, [covered, n, page, picture, video.player]);
+    const own = playerIn(page, layerNow(n)?.picture ?? '');
+    const { player } = showing.get(n)?.clip ?? {};
+    if (!own || !player || own === player) return;
+    const t = withPlayer(player, (p) => p.currentTime);
+    if (t !== undefined)
+      withPlayer(own, (p) => {
+        p.currentTime = t;
+      });
+  }, [covered, n, page, behind]);
+  /** The feed settles at once, and what flies home is drawn as the video that's there. */
+  const catchUp = async () => {
+    settle.current();
+    await new Promise((drawn) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => drawn(null))),
+    );
+  };
   const leaves = state === 'leaving';
   useEffect(() => {
     if (!leaves) return;
@@ -201,7 +233,10 @@ function Flying({ layer }: { layer: Layer }) {
       logEvent('error', 'flight', 'never came home');
       dropLayer(n);
     }, LOST);
-    return () => clearTimeout(id);
+    return () => {
+      clearTimeout(id);
+      void allDone();
+    };
   }, [leaves, n]);
   const landed = useCallback(() => {
     changeLayer(n, { state: 'landed' });
@@ -212,6 +247,7 @@ function Flying({ layer }: { layer: Layer }) {
   const closes = state === 'open' || (state === 'growing' && full);
   const close = async (nowhere = false) => {
     if (!closes) return;
+    if (behind.get()) await catchUp();
     if (nowhere) placed.set(false);
     else await aim();
     leaving();
@@ -232,17 +268,25 @@ function Flying({ layer }: { layer: Layer }) {
     if (away === 'no' && pathname !== base && !pathname.startsWith('/cook/')) dropLayer(n);
   }, [away, pathname, base, n]);
 
+  const late = async () => {
+    await catchUp();
+    if (held.get()) covered.set(0);
+    await aim();
+  };
   const drag = (ways: Ways) =>
     flightDrag(flight, {
       enabled: state === 'open' && focused && !scrubbing,
       ...{ ways, width },
       onStart: () => {
         'worklet';
+        held.set(true);
+        if (behind.get()) return scheduleOnRN(late);
         covered.set(0);
         scheduleOnRN(aim);
       },
       onStay: () => {
         'worklet';
+        held.set(false);
         covered.set(1);
       },
       ...{ onHome: leaving, onLanded: landed },
@@ -266,14 +310,24 @@ function Flying({ layer }: { layer: Layer }) {
     });
     const now = showing.get(n);
     if (now?.recipe.id === recipe.id) draw(now);
+    behind.set(false);
     void shapeOf(recipe, null).then((shape) =>
       setVideo((v) => (v.recipe.id === recipe.id ? { ...v, shape } : v)),
     );
   };
+  const settleBy = (by: () => void) => {
+    settle.current = by;
+  };
   const onShow = (now: Showing) => {
+    const before = showing.get(n);
+    if (before && before.recipe.id !== now.recipe.id) flips.current += 1;
     showing.set(n, now);
+    const late = now.recipe.id !== layerNow(n)?.at;
+    behind.set(late);
+    // Not to the picture of the one before.
+    if (late) placed.set(false);
     // Another video, still on its way in: drawing it here too would make the swipe snag.
-    if (now.recipe.id === at) draw(now);
+    if (now.recipe.id === layerNow(n)?.at) draw(now);
   };
 
   const whole = wholeOf(video.shape, screen);
@@ -376,7 +430,14 @@ function Flying({ layer }: { layer: Layer }) {
                 value={{
                   focused: usable && focused,
                   layer: {
-                    ...{ drag, onPage, onShow, only: state === 'growing', feed: page === 'home' },
+                    ...{
+                      drag,
+                      onPage,
+                      onShow,
+                      settleBy,
+                      only: state === 'growing',
+                      feed: page === 'home',
+                    },
                     onTitle: () => void aimTitle().then(begin),
                     close: (g) => void close(g),
                   },

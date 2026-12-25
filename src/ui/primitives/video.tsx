@@ -1,5 +1,5 @@
 import { VideoView, type VideoPlayer } from 'expo-video';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 
 import { Thumb } from './thumb';
@@ -11,18 +11,32 @@ import { Thumb } from './thumb';
 export function Video({
   player,
   poster,
+  posterKey,
   drawn = false,
+  wait = false,
   onDrawn,
 }: {
   player: VideoPlayer | null;
   poster?: string;
+  /** What the poster is kept by on the phone, when its address changes. */
+  posterKey?: string;
   /** The player already has a frame up (one borrowed from another view): nothing in between. */
   drawn?: boolean;
+  /** Its first frame isn't the one to see yet: the poster stays. */
+  wait?: boolean;
   /** Its first frame is on the screen. */
   onDrawn?: () => void;
 }) {
   const [cover] = useState(() => new Animated.Value(1));
   const [covered, setCovered] = useState(!drawn);
+  const [up, setUp] = useState(drawn);
+  const clear = up && covered && !wait;
+  useEffect(() => {
+    if (!clear) return;
+    Animated.timing(cover, { toValue: 0, duration: 150, useNativeDriver: true }).start(() =>
+      setCovered(false),
+    );
+  }, [clear, cover]);
   if (!player) return <Thumb poster={poster} instant={Boolean(onDrawn)} onShown={onDrawn} />;
   return (
     <>
@@ -35,14 +49,12 @@ export function Video({
         nativeControls={false}
         onFirstFrameRender={() => {
           onDrawn?.();
-          Animated.timing(cover, { toValue: 0, duration: 150, useNativeDriver: true }).start(() =>
-            setCovered(false),
-          );
+          setUp(true);
         }}
       />
       {covered ? (
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: cover }]}>
-          <Thumb poster={poster} />
+          <Thumb poster={poster} cacheKey={posterKey} />
         </Animated.View>
       ) : null}
     </>

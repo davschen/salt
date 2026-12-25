@@ -132,5 +132,5 @@ export function AskButtons({
         />
       </View>
     );
-  return <Button size="lg" variant="secondary" label="Skip" onPress={onSkip} />;
+  return <Button size="lg" variant="tertiary" label="Skip" onPress={onSkip} />;
 }

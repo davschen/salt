@@ -9,13 +9,11 @@ import { openRecipe } from '@/lib/recipe-layer';
 import { RecipePicture, RecipeTitle } from '@/lib/recipe-picture';
 import { Avatar, Badge, haptic, HoldMenu, Text, Thumb, toast, type MenuItem } from '@/ui';
 
-import { type Planned } from './entries';
-
-/** The text under a card's cover: two lines of title (the meal is on the day's container). */
-export const ENTRY_TEXT_HEIGHT = 60;
+import { type Planned } from '@/lib/planned';
+import { EntryWords } from './card-words';
 
 /**
- * A planned recipe: square cover and title (the meal is shown by the day's container). Subscriber recipes carry the subscriber
+ * A planned recipe: square cover and title, which it ends right under (the meal is shown by the day's container). Subscriber recipes carry the subscriber
  * look (gold border, the creator's avatar on the cover); a locked one (subscription ended) is
  * dimmed under a lock and offers to resubscribe. Tap opens the recipe, or the drawer for
  * `onPress`; long press offers Move and Remove.
@@ -75,13 +73,13 @@ export function EntryCard({
             </View>
           ) : null}
         </RecipePicture>
-        <View style={{ height: ENTRY_TEXT_HEIGHT }} className="justify-center px-2">
-          <RecipeTitle page="calendar" id={entry.id} size={16}>
-            <Text tone={locked ? 'subtle' : 'text'} numberOfLines={2}>
+        <EntryWords>
+          <RecipeTitle page="calendar" id={entry.id} size={14}>
+            <Text variant="label" tone={locked ? 'subtle' : 'text'} numberOfLines={3}>
               {recipe.title}
             </Text>
           </RecipeTitle>
-        </View>
+        </EntryWords>
       </Pressable>
     </HoldMenu>
   );
@@ -98,11 +96,11 @@ const actions = (entry: Planned): MenuItem[] => [
     onPress: () => {
       haptic('commit');
       const { removeEntry, addToCalendar, planEntry } = useMe.getState();
-      const { day, meal, readyAt, recipe } = entry;
+      const { day, meal, readyAt, begins, recipe } = entry;
       removeEntry(entry.id);
       toast('Removed from your calendar', {
         label: 'Undo',
-        onPress: () => planEntry(addToCalendar(recipe.id), { day, meal, readyAt }),
+        onPress: () => planEntry(addToCalendar(recipe.id), { day, meal, readyAt, begins }),
       });
     },
   },

@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { ChevronRight, Plus } from 'lucide-react-native';
-import { FlatList, Pressable, ScrollView, View } from 'react-native';
+import { FlatList, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorText, live, logEvent } from '@/data';
@@ -27,6 +27,10 @@ import { useVideoLibrary, videoFile, type LibraryVideo } from './use-video-libra
 /** Said at once, before anything is read or sent. */
 const sayTooLong = () =>
   toast('Videos can be up to 10 minutes. Trim it in Photos, then pick it again.');
+
+/** How long the phone took to hand over a video. From the picker that includes choosing one. */
+const got = (from: 'gallery' | 'picker', began: number, seconds: number) =>
+  logEvent('info', 'gallery', `video from the ${from}`, { ms: Date.now() - began, seconds });
 
 const SAMPLE_FILE = require('../../../assets/sample/clip.mp4') as number;
 
@@ -65,7 +69,9 @@ export function CameraRollScreen({
     draft.prepare();
     router.push('/create/overview');
     try {
+      const began = Date.now();
       const uri = await videoFile(video.id);
+      got('gallery', began, video.duration);
       if (!useDraft.getState().preparing) return dropVideo(uri);
       draft.start({ uri, duration: video.duration || 60, library: video.id });
       useDraft.getState().startUpload();
@@ -77,8 +83,7 @@ export function CameraRollScreen({
     }
   };
 
-  // The phone takes a while to prepare a picked video (download from iCloud, convert to 1080p),
-  // with no progress to show. So the next screen opens first, and the
+  // The phone may need a while for a picked video (it's still in iCloud), with no progress to show. So the next screen opens first, and the
   // picker opens over it: when the picker closes you are already there.
   const browse = async () => {
     const draft = useDraft.getState();
@@ -86,12 +91,14 @@ export function CameraRollScreen({
     router.push('/create/overview');
     await new Promise((done) => setTimeout(done, 400)); // let the screen finish sliding in
     let asset: ImagePicker.ImagePickerAsset | null = null;
+    const began = Date.now();
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['videos'],
-        quality: 1,
-        // 1080p: full quality on a phone screen, and far smaller than the original to upload.
-        videoExportPreset: ImagePicker.VideoExportPreset.H264_1920x1080,
+        // The file as it is, like the gallery's: converting it first took longer than sending it.
+        videoExportPreset: ImagePicker.VideoExportPreset.Passthrough,
+        preferredAssetRepresentationMode:
+          ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Current,
       });
       asset = result.canceled ? null : result.assets[0];
     } catch {
@@ -105,12 +112,15 @@ export function CameraRollScreen({
       if (asset) sayTooLong();
       return;
     }
+    got('picker', began, seconds);
     const uri = await keepVideo(asset.uri).catch((e: unknown) => {
       logEvent('error', 'gallery', errorText(e));
       return asset.uri;
     });
     if (!useDraft.getState().preparing) return dropVideo(uri);
-    draft.start({ uri, duration: seconds || 60 });
+    // Found again in the library if a draft's own copy goes.
+    const library = Platform.OS === 'ios' && asset.assetId ? `ph://${asset.assetId}` : undefined;
+    draft.start({ uri, duration: seconds || 60, library });
     useDraft.getState().startUpload();
   };
 

@@ -52,7 +52,25 @@ export const WORDS_SAID = `what to do, as the cook says it, tidied into an instr
 export const WORDS_PASTED = `what to do, in the words of the creator's recipe where it covers this, tidied into an instruction under 120 characters, with the times, temperatures and signs of doneness it gives. Where it says nothing about it, what's said, written on screen or seen.`;
 
 /** What goes in, and how much. */
-export const INGREDIENTS = `everything to eat that goes in during that step (no string, foil or tools), each on the step where it first goes in, by its plain name ("soy sauce", "minced garlic"), the cook's own name for it if they say one. Take your best guess when it isn't certain. "qty" and "unit" are the amount the cook says or, if they don't, the amount written on screen, with "guess": false. If there is neither, estimate it with "guess": true: by how much you see go in, next to the pan, the bowl or a hand; and if the pictures don't show that, by what's usual for the amount of food you see. A round, everyday amount in tsp, tbsp, cup, g, ml, clove or pinch, or "" for things you count. Every ingredient gets an amount: salt is "1 pinch", a garnish "1 tbsp". Null and "" only for water for boiling and oil for deep-frying.`;
+export const TODAY = `everything to eat that goes in during that step (no string, foil or tools), each on the step where it first goes in, by its plain name ("soy sauce", "minced garlic"), the cook's own name for it if they say one. Take your best guess when it isn't certain. "qty" and "unit" are the amount the cook says or, if they don't, the amount written on screen, with "guess": false. If there is neither, estimate it with "guess": true: by how much you see go in, next to the pan, the bowl or a hand; and if the pictures don't show that, by what's usual for the amount of food you see. A round, everyday amount in tsp, tbsp, cup, g, ml, clove or pinch, or "" for things you count. Every ingredient gets an amount: salt is "1 pinch", a garnish "1 tbsp". Null and "" only for water for boiling and oil for deep-frying.`;
+
+/** What goes in, and how much. */
+export const INGREDIENTS = `everything to eat that goes in during that step (no string, foil or tools), each on the step where it first goes in, by its plain name ("soy sauce", "minced garlic"), the cook's own name for it if they say one. Take your best guess when it isn't certain. "qty" and "unit" are the amount the cook says or, if they don't, the amount written on screen, with "guess": false. If there is neither, estimate it with "guess": true, as below. A round, everyday amount in tsp, tbsp, cup, g, ml, clove or pinch, or "" for things you count. Every ingredient gets an amount, salt and garnishes too. Null and "" only for water for boiling and oil for deep-frying.`;
+
+/** How much there is of everything (agreed word for word with the owner, 2026-12-25). */
+export const HOW_MUCH = `First decide how much food this is: the dish or pan, how big it is next to a hand, how full, and how many people it feeds. A number the cook says or writes wins. Then give every amount for that many people. What you see go in comes first. For the rest, use what a good cook knows about this dish and what would fit in it.`;
+
+/** What a good cook knows. In our own words, from: */
+export const YARDSTICKS = [
+  // America's Test Kitchen, recipes 1236 and 2098
+  'A gratin takes about 1 cup of cream or milk per pound of potatoes: 2 lb feeds 4 to 6, 4 lb fills a 3-quart dish and feeds 8 to 10.',
+  // Simply Recipes, casserole conversion guide
+  'An 8-inch square dish holds 2 quarts, a 9 by 13 holds 3.',
+  // Love Food Hate Waste, portion guide
+  'Per person: 100 g of dry pasta, or 1/3 cup of raw rice.',
+  // America's Test Kitchen, article 162
+  'A roast: 1 tsp of kosher salt per pound.',
+];
 
 /** The same food at a later step (the owner, 2026-12-23): once on the list, unless there's more of it. */
 export const AGAIN = `Something listed at an earlier step comes back in two ways. Does the cook use what's already prepped or cooked, or get more of it out?

@@ -1,87 +1,66 @@
-import type { Chapter } from '@/data';
+import { addDays, type Chapter } from '@/data';
 import { SAMPLE_RECIPES } from '@/data/sample';
 
-import { fromTo, nightOver, planFor, startBy, stepNames, stretchesOf } from './cook-plan';
+import { dayHeading, isLong, planFor, readyOn, startBy, stepNames, when } from './cook-plan';
+import { stretchesOf, waitOf } from './stretches';
 import { howLong } from './timing';
 
 const MIN = 60;
 const HOUR = 60 * MIN;
-const DAY = 24 * HOUR;
 const step = (verb: string, handsOn = 0, waits: number[] = [], text = ''): Chapter => ({
   ...{ start: 0, text, ingredients: [] },
   timing: { verb, label: 'Dough', handsOn, rounds: waits.map((wait) => ({ wait })), needs: [] },
 });
-/** One after the other, ready on Saturday evening the 26th. */
-const told = (...steps: Chapter[]) => {
-  const chapters = steps.map((s, i) => ({
-    ...s,
-    timing: s.timing && { ...s.timing, needs: i ? [i - 1] : [] },
-  }));
-  const recipe = { intro: false, chapters };
-  const [now, ready] = [21, 26].map((day) => new Date(2026, 11, day, 19).getTime());
-  const plan = planFor(recipe, undefined, now, { ready })!;
-  return stretchesOf(recipe, plan).map(({ from, to, steps, again }) => ({
-    seconds: (to - from) / 1000,
-    ...(steps && { steps }),
-    ...(again && { again }),
-  }));
-};
+describe('the times that work', () => {
+  const long = SAMPLE_RECIPES.filter((r) => isLong(r.chapters));
+  it.each(long.flatMap((r) => [9, 15, 21].map((h) => [r.title, h, r] as const)))(
+    '%s from %i:00: one stretch a day, and exactly what a schedule can be made for',
+    (_, h, recipe) => {
+      const now = new Date(2026, 11, 24, h).getTime();
+      const on = readyOn(recipe, undefined, now);
+      let some = 0;
+      for (let d = 0; d < 7; d += 1) {
+        const day = addDays('2026-12-24', d);
+        const times = on(day);
+        if (times) some += 1;
+        for (let q = 0; q < 96; q += 1) {
+          const ready = new Date(2026, 11, 24 + d, 0, q * 15).getTime();
+          const works = planFor(recipe, undefined, now, { ready, exact: true }) !== null;
+          const said = times !== null && ready >= times.first && ready <= times.last;
+          if (works !== said) throw new Error(`${day} ${q / 4}: ${works}, not ${said}`);
+        }
+      }
+      expect(some).toBeGreaterThan(2);
+    },
+  );
 
-it('tells a plan as cooking, rest and cooking', () => {
-  expect(
-    told(
-      step('Mix', 10 * MIN),
-      step('Chill', 0, [12 * HOUR]),
-      step('Roast', 5 * MIN, [15 * MIN, HOUR], 'Roast at 200°C for 15 minutes, then an hour'),
-    ),
-  ).toEqual([
-    { seconds: 10 * MIN, steps: [1] },
-    { seconds: 12 * HOUR },
-    { seconds: 85 * MIN, steps: [3] },
-  ]);
+  it('doesn’t offer the middle of the night', () => {
+    // Shaped at 10 in the evening, and three hours to go.
+    const shape = step('Shape', 5 * MIN, [3 * HOUR]);
+    const on = readyOn(
+      { intro: false, chapters: [shape] },
+      undefined,
+      new Date(2026, 11, 24, 9).getTime(),
+    );
+    const at = (h: number, m: number) => new Date(2026, 11, 26, h, m).getTime();
+    expect(on('2026-12-26')).toEqual({ first: at(10, 15), last: at(23, 45) });
+  });
+
+  it('is quick enough for two months of days', () => {
+    const from = performance.now();
+    const on = readyOn(long[0], undefined, new Date(2026, 11, 24, 9).getTime());
+    for (let d = 0; d < 60; d += 1) expect(on(addDays('2026-12-26', d))).not.toBeNull();
+    expect(performance.now() - from).toBeLessThan(200);
+  });
 });
 
-it('knows what cooks from what rests, as salt read them from real recipes', () => {
-  // Kneading is all work; what's balled three hours before baking rests.
-  expect(
-    told(
-      step('Knead', 0, [6 * MIN], 'Knead the dough for 5-7 minutes'),
-      step('Ball', 5 * MIN, [3 * HOUR], 'Ball it 3 hours before baking it'),
-      step('Bake', 5 * MIN, [10 * MIN]),
-    ),
-  ).toEqual([
-    // Eleven minutes, from the quarter before.
-    { seconds: 15 * MIN, steps: [1, 2] },
-    { seconds: 3 * HOUR },
-    { seconds: 15 * MIN, steps: [3] },
+it('says today, tomorrow or the day', () => {
+  const at = (d: number, h = 19) => new Date(2026, 11, d, h).getTime();
+  const says = [24, 25, 26].map((d) => when(at(d), at(24, 9)).replace(/\u202f/g, ' '));
+  expect(says).toEqual(['at 7:00 PM', 'tomorrow at 7:00 PM', 'Sat, 12/26, 7:00 PM']);
+  expect([24, 25, 26].map((d) => dayHeading(at(d), at(24, 23)))).toEqual([
+    ...['Today', 'Tomorrow', 'Sat, 12/26'],
   ]);
-  const put = (text: string) => told(step('Put', 5 * MIN, [3 * HOUR], text)).map((s) => s.steps);
-  expect(put('Put it in the oven to bake')).toEqual([[1]]);
-  expect(put('Put it in the fridge')).toEqual([[1], undefined]);
-});
-
-it('keeps a short wait and something done again in one stretch', () => {
-  const fold = step('Fold', 5 * MIN, [45 * MIN, 45 * MIN, HOUR]);
-  expect(told(step('Mix', 10 * MIN, [20 * MIN]), fold, step('Bake', 0, [HOUR]))).toEqual([
-    // 10 and 20, then three folds with 45 between them.
-    { seconds: 135 * MIN, steps: [1, 2], again: 'a fold every 45 min' },
-    { seconds: HOUR },
-    { seconds: HOUR, steps: [3] },
-  ]);
-  // Cooling for a moment before serving isn't a rest; for an hour it is.
-  expect(told(step('Bake', 0, [2 * HOUR]), step('Cool', 0, [15 * MIN]))).toHaveLength(1);
-  expect(told(step('Bake', 0, [2 * HOUR]), step('Cool', 0, [HOUR]))).toHaveLength(2);
-});
-
-it('goes from the start of every long recipe to its end without a gap', () => {
-  const now = new Date(2026, 11, 21, 9).getTime();
-  for (const recipe of SAMPLE_RECIPES) {
-    const plan = planFor(recipe, undefined, now, { ready: now + 5 * DAY * 1000 });
-    if (!plan) continue;
-    const all = stretchesOf(recipe, plan);
-    expect([all[0].from, all.at(-1)!.to]).toEqual([startBy(plan), plan.ready]);
-    all.slice(1).forEach((s, i) => expect(s.from).toBe(all[i].to));
-  }
 });
 
 it('names steps the short way', () => {
@@ -93,7 +72,7 @@ it('names steps the short way', () => {
 it('says to start on the quarter before', () => {
   const at = new Date(2026, 11, 23, 12, 5).getTime();
   const moments = [{ step: 1, round: 0, at, hands: 0 }];
-  expect(startBy({ ready: at, moments })).toBe(new Date(2026, 11, 23, 12, 0).getTime());
+  expect(startBy({ ready: at, moments, parts: [] })).toBe(new Date(2026, 11, 23, 12, 0).getTime());
 });
 
 describe('a night in the middle', () => {
@@ -119,16 +98,16 @@ describe('a night in the middle', () => {
     const plan = at(day(26, 19));
     expect(plan.moments.map((m) => m.step)).toEqual([0, 1, 2, 3, 4, 5, 6]);
     expect(stretchesOf(recipe, plan)).toMatchObject([
-      { from: day(25, 21, 45), to: day(25, 22), steps: [1, 2, 3] },
-      { overnight: true },
+      { words: 'Score and simmer', start: day(25, 19, 30) },
+      { words: 'Rest overnight', between: true },
       // The chopping goes by while it roasts.
-      { from: day(26, 17, 30), to: day(26, 19), steps: [4, 5, 6, 7], about: true },
+      { words: 'Roast and crisp', start: day(26, 17) },
     ]);
-    expect(howLong(chapters)).toBe('about 1 h 45 min, plus overnight');
+    expect(howLong(chapters)).toBe('about 2h 5m, plus overnight');
   });
 
   it('is the evening before for a breakfast too', () =>
-    expect(startBy(at(day(26, 9)))).toBe(day(25, 21, 45)));
+    expect(startBy(at(day(26, 9)))).toBe(day(25, 19, 30)));
 
   it('needs an evening: on the day itself it’s for tomorrow', () => {
     const now = day(26, 10);
@@ -141,14 +120,8 @@ describe('a night in the middle', () => {
     const cook = { step: 2, rounds: {}, serves: 4, finished: [0, 1], timers: [], at: 0 };
     const now = day(25, 23, 30);
     const plan = planFor(recipe, { ...cook, readyAt: day(26, 19) }, now)!;
-    expect([plan.ready, nightOver(plan, 2)]).toEqual([day(26, 19), day(26, 17, 15)]);
-  });
-
-  it('says from when to when, and the day once it’s another', () => {
-    const plain = (s: string) => s.replace(/\u202f/g, ' ');
-    const says = (from: number, to: number) => plain(fromTo(from, to, day(26, 8)));
-    expect(says(day(26, 17, 20), day(26, 19))).toBe('5:20 to 7:00 PM');
-    expect(says(day(26, 11, 30), day(26, 12, 10))).toBe('11:30 AM to 12:10 PM');
-    expect(says(day(25, 21), day(25, 22))).toBe('Fri, 12/25, 9:00 to 10:00 PM');
+    expect([plan.ready, waitOf(recipe, plan, { ...cook, readyAt: null }, now, 2)?.until]).toEqual([
+      ...[day(26, 19), day(26, 17)],
+    ]);
   });
 });

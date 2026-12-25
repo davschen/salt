@@ -1,13 +1,15 @@
-import type { Chapter } from '@/data';
+import { addDays, dateOf, dayOf, type Chapter } from '@/data';
 
 import {
   updateCook as update,
+  timed,
   useCookStore,
   withItem,
   type Cooking,
   type CookTimer,
 } from './cooks';
-import { comesBack, duration, needsOf, repeats } from './timing';
+import { heldBy, nthOf, runsOf, timeOf, upper } from './repeats';
+import { comesBack, cooks, doingOf, duration, needsOf, repeats } from './timing';
 
 /** Timers of a cook (`Cooking.timers`): starting, changing and reading them. */
 
@@ -39,7 +41,10 @@ export function startTimer(
     id: `${of.step}-${of.round}`,
     ...{ ...of, total: ms, endsAt: Date.now() + ms },
   };
-  updateCook(recipeId, (c) => ({ timers: [...c.timers.filter((t) => t.step !== of.step), timer] }));
+  updateCook(recipeId, (c) => ({
+    timers: [...c.timers.filter((t) => t.step !== of.step), timer],
+    times: timed(c, of.step, of.round, 'worked'),
+  }));
 }
 
 export const pauseTimer = (recipeId: string, id: string) =>
@@ -55,16 +60,23 @@ export const addMinute = (recipeId: string, id: string) =>
     const now = Date.now();
     return t.endsAt > now
       ? { ...t, endsAt: t.endsAt + MINUTE, total: t.total + MINUTE }
-      : { ...t, endsAt: now + MINUTE, total: MINUTE, heard: undefined };
+      : { ...t, endsAt: now + MINUTE, total: MINUTE, heard: undefined, seen: undefined };
   });
 
+/** Cook mode has shown you it's done: it doesn't take you there a second time. */
+export const seeTimer = (recipeId: string, id: string) =>
+  change(recipeId, id, (t) => ({ ...t, seen: true }));
+
+const rings = (t: CookTimer) => !t.heard && isDone(t, Date.now());
 /** Tapped after it rang: the alarm and the pulsing stop. */
-export const hearTimers = () =>
+export const hearTimers = () => {
+  // On every touch in cook mode: nothing to save while nothing rings.
+  if (!Object.values(useCookStore.getState().cooks).some((c) => c.timers.some(rings))) return;
   useCookStore.setState((s) => ({
     cooks: Object.fromEntries(
       Object.entries(s.cooks).map(([id, c]) => [
         id,
-        c.timers.some((t) => !t.heard && isDone(t, Date.now()))
+        c.timers.some(rings)
           ? {
               ...c,
               timers: c.timers.map((t) => (isDone(t, Date.now()) ? { ...t, heard: true } : t)),
@@ -73,6 +85,7 @@ export const hearTimers = () =>
       ]),
     ),
   }));
+};
 
 /** One repeat of a step is over (its wait too, or skipped): on to the next, or the step's done. */
 export function finishRound(recipeId: string, step: number, of: number) {
@@ -81,6 +94,7 @@ export function finishRound(recipeId: string, step: number, of: number) {
     return {
       rounds: { ...c.rounds, [step]: round },
       timers: c.timers.filter((t) => t.step !== step),
+      times: timed(c, step, round - 1, 'over'),
       ...(round >= of && { finished: withItem(c.finished, step) }),
     };
   });
@@ -135,29 +149,83 @@ export function nextStep(
 export const clock = (at: number) =>
   new Date(at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 
-/** What a timer shows: "4:10" under an hour, "3:45 PM" (when it's ready) before that. */
+/**
+ * When a wait ends, as short as it's clear (owner, 2026-12-24): "8:15 PM" today, "tomorrow", "Sunday" in the
+ * next six days, then "1/3". The timeline has the time that goes with another day.
+ */
+export function untilWhen(at: number, now: number): string {
+  const [day, today] = [dayOf(new Date(at)), dayOf(new Date(now))];
+  if (day <= today) return clock(at);
+  if (day === addDays(today, 1)) return 'tomorrow';
+  const date = dateOf(day);
+  return day <= addDays(today, 6)
+    ? date.toLocaleDateString('en-US', { weekday: 'long' })
+    : `${date.getMonth() + 1}/${date.getDate()}`;
+}
+/** The same after what happens then: "at 8:15 PM", "tomorrow", "on Sunday", "on 1/3". */
+export function nextWhen(at: number, now: number): string {
+  const words = untilWhen(at, now);
+  if (words === 'tomorrow') return words;
+  return `${dayOf(new Date(at)) > dayOf(new Date(now)) ? 'on' : 'at'} ${words}`;
+}
+
+/** What a timer shows: "4:10" under an hour; before that when it's over, "3:45 PM", "Tomorrow", "Sunday". */
 export function timeLeft(t: CookTimer, now: number): string {
   const ms = left(t, now);
-  if (ms >= 60 * MINUTE) return t.paused === undefined ? clock(t.endsAt) : duration(ms / 1000);
+  if (ms >= 60 * MINUTE)
+    return t.paused === undefined ? upper(untilWhen(t.endsAt, now)) : duration(ms / 1000);
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
 /**
- * What to do when a timer's done: "Time for fold 3", or "Pasta's done" after the last. With only another
- * wait to come, nothing is done again: "Time for step 7". `first` is the first real step.
+ * What to do when a timer's done: "Time for the third fold", "Time to shape", or "Done simmering" when it's off
+ * the heat or nothing comes after it. With only another wait to come: "Time for step 7". `first` is the first
+ * real step.
  */
 export function doneLine(
   t: Pick<CookTimer, 'step' | 'round' | 'label'>,
   chapters: Chapter[],
   first: number,
 ): string {
-  const timing = chapters[t.step]?.timing;
+  const chapter = chapters[t.step];
+  const { timing } = chapter;
+  const next = timing && heldBy(chapters, first, t);
+  const time = next && timeOf(runsOf(chapters, first), next);
+  if (time?.n) return `Time for the ${nthOf(time.run, time.n)}`;
   if (timing && t.round + 1 < repeats(timing))
     return comesBack(timing)
       ? `Time for ${timing.verb.toLowerCase()} ${t.round + 2}`
       : `Time for step ${t.step - first + 1}`;
-  return `${t.label}${/s$/i.test(t.label) ? ' are' : '’s'} done`;
+  const does = next && !cooks(chapter) && (time?.run.verb ?? doingOf(chapters[next.step]));
+  if (does) return `Time to ${does.toLowerCase()}`;
+  // What's done is the simmering, not the sauce (owner, 2026-12-24).
+  return timing ? `Done ${ingOf(waitVerb(chapter)).toLowerCase()}` : 'Time’s up';
+}
+
+/** What a step's wait is: heat is what it says ("Simmer"), the rest is a rest. */
+export const waitVerb = (chapter: Chapter | undefined) =>
+  (chapter && cooks(chapter) && chapter.timing?.verb) || 'Rest';
+
+/** "Simmer" to "Simmering", "Bake" to "Baking", "Set" to "Setting"; of more words, the first. */
+export function ingOf(verb: string) {
+  if (/^sous.?vide$/i.test(verb)) return 'Cooking';
+  if (/^air.?fry$/i.test(verb)) return 'Air frying';
+  const [first, ...rest] = verb.split(' ');
+  const stem = /[^eoy]e$/i.test(first)
+    ? first.slice(0, -1)
+    : // One short syllable doubles its last letter.
+      /^[^aeiou]*[aeiou][^aeiouwxy]$/i.test(first)
+      ? first + first.slice(-1)
+      : first;
+  return [`${stem}ing`, ...rest].join(' ');
+}
+
+/** How long ago: "12 sec ago", "3 min ago", "2 h ago". */
+export function agoWords(ms: number) {
+  const s = Math.max(1, Math.floor(ms / 1000));
+  if (s < 60) return `${s} sec ago`;
+  return s < 3600 ? `${Math.floor(s / 60)} min ago` : `${Math.floor(s / 3600)} h ago`;
 }
 
 type Rgb = [number, number, number];
@@ -175,15 +243,15 @@ export const contrast = (a: string, b: string) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-export type TimerColors = { rest: string; due: string; over: string; dark: string; light: string };
+export type TimerColors = { rest: string; due: string; done: string; dark: string; light: string };
 
 /**
- * A timer's fill and text: `rest` until its last minute, then gradually `due`, then `over` at
+ * A timer's fill and text: `rest` until its last minute, then gradually `due`, then `done` at
  * zero. The text is whichever of light and dark reads better on that fill.
  */
 export function timerColors(ms: number, c: TimerColors): { fill: string; ink: string } {
   let fill = c.rest;
-  if (ms <= 0) fill = c.over;
+  if (ms <= 0) fill = c.done;
   else if (ms < MINUTE) {
     const [from, to] = [rgb(c.rest), rgb(c.due)];
     const k = 1 - ms / MINUTE;

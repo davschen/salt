@@ -1,24 +1,43 @@
+import { ChevronLeft, X } from 'lucide-react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { View, type GestureResponderEvent } from 'react-native';
+import Reanimated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Recipe } from '@/data';
 import { postCook } from '@/lib/post-cook';
 import { chapters } from '@/lib/chapters';
-import { isLong, planFor, remindersOf } from '@/lib/cook-plan';
-import { forgetCook, touchCook, updateCook, useCooking, withItem } from '@/lib/cooks';
+import { momentIn } from '@/lib/comments';
+import { CommentsSheet, type Write } from '@/lib/comments-sheet';
+import { isLong, startBy, underWay, when } from '@/lib/cook-plan';
+import { forgetCook, touchCook, updateCook, finishStep, useCooking } from '@/lib/cooks';
 import { useCookJump } from '@/lib/open-cook';
+import { useSafetyFlow } from '@/lib/safety-flow';
 import { SafetyFlow } from '@/lib/safety-sheet';
-import { hearTimers } from '@/lib/timers';
-import { FLOAT_GAP, haptic, OnVideo, toast, ToastHost } from '@/ui';
+import { hearTimers, isDone, seeTimer } from '@/lib/timers';
+import { useSignedIn } from '@/lib/use-signed-in';
+import {
+  asking as questioned,
+  FLOAT_GAP,
+  haptic,
+  NativeIconButton,
+  OnVideo,
+  toast,
+  ToastHost,
+} from '@/ui';
 
 import { Finish } from './finish';
+import { GrownPage, useFromButton } from './from-button';
 import { Overview } from './overview';
-import { ScheduleView } from './schedule-view';
-import { Steps, type StepsHandle } from './steps';
+import { ABOVE, BELOW, BUTTON, Steps, type StepsHandle } from './steps';
 import { useNow } from './timer-pill';
+import { useReady } from './use-ready';
 import { bySoonest, TimersSheet } from './timers-sheet';
+
+/** A finger down longer than this has left without a word (ms). */
+const HELD = 10_000;
 
 /**
  * Cook mode: the Overview (the whole recipe, and where you are in it), the steps one at a time,
@@ -27,12 +46,17 @@ import { bySoonest, TimersSheet } from './timers-sheet';
  */
 export function Cook({ recipe }: { recipe: Recipe }) {
   const router = useRouter();
+  const guard = useSignedIn();
   const insets = useSafeAreaInsets();
   const cooking = useCooking(recipe);
   // Sent here for one step (a notification, the bar): straight to it, not the Overview.
-  const [view, setView] = useState<'overview' | 'schedule' | 'steps' | 'done'>(() =>
+  const [view, setView] = useState<'overview' | 'steps' | 'done'>(() =>
     useCookJump.getState().to?.recipeId === recipe.id ? 'steps' : 'overview',
   );
+  /** The steps stay where they are under the Overview, which grows out of its button and goes back in. */
+  const [behind, setBehind] = useState(view === 'steps');
+  const [leaving, setLeaving] = useState(false);
+  const page = useFromButton(view === 'overview');
   // Opening and closing both count as being here (the Continue bar shows for hours after).
   useEffect(() => {
     touchCook(recipe.id);
@@ -50,32 +74,56 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const steps = recipe.intro && list.length > 1 ? list.slice(1) : list;
   // The saved step, unless the recipe has lost it since.
   const at = steps.findIndex((s) => s.index === cooking?.step);
+  /** What the page showed when it left: it doesn't change on its way. */
+  const [left, setLeft] = useState({ cooking, at, behind });
+  // The arrow comes and goes with the page, over the steps' own ✕.
+  const { grown } = page.flight;
+  const arrow = useAnimatedStyle(() => ({
+    opacity: interpolate(grown.get(), [0.5, 1], [0, 1], 'clamp'),
+  }));
+  const toSteps = () => {
+    setLeft({ cooking, at, behind });
+    setBehind(true);
+    setLeaving(true);
+    setView('steps');
+  };
   const serves = cooking?.serves ?? recipe.serves;
   const keep = (change: Parameters<typeof updateCook>[2]) =>
     updateCook(recipe.id, recipe.serves, change);
   const player = useRef<StepsHandle>(null);
+  /** The steps open here, not on your place: a timer that's done. */
+  const [opensOn, setOpensOn] = useState<number | null>(null);
   const [sheet, setSheet] = useState(false);
+  /** Comments on a step, and whether they're up. */
+  const [asking, setAsking] = useState<{
+    number: number;
+    moment: number;
+    open: boolean;
+    /** Ready to type, a new one or an answer. */
+    write?: Write;
+  } | null>(null);
   const timers = bySoonest(cooking?.timers ?? []);
   // Clock times, to the minute; a long recipe's plan moves on as you do.
   const ticking = useNow(timers.length > 0 || isLong(recipe.chapters));
   const now = Math.floor(ticking / 60_000) * 60_000;
-  const plan = planFor(recipe, cooking, now);
-  // What's next in an agreed schedule, kept up with what's been done.
-  const reminders = cooking?.reminders && plan ? remindersOf(recipe, cooking, plan) : undefined;
-  const upcoming = JSON.stringify(reminders);
-  useEffect(() => {
-    if (upcoming) updateCook(recipe.id, recipe.serves, () => ({ reminders: JSON.parse(upcoming) }));
-  }, [recipe, upcoming]);
-  /** The first work done on a long recipe settles when it'll be ready. */
+  const time = useReady(recipe, cooking, now);
+  const { plan } = time;
+  /** The first work done on a long recipe settles when it'll be ready: from then on that's this cook's own. */
   const onWork = () => {
-    if (plan && !cooking?.readyAt) keep(() => ({ readyAt: plan.ready }));
+    if (plan && !(underWay(cooking) && cooking.readyAt))
+      keep(() => ({ readyAt: plan.ready, begins: time.begins }));
   };
   const nameOf = (position: number) =>
     steps.find((s) => s.index === position)?.name.toLowerCase() ?? '';
   const goTo = (step: number) => {
+    setOpensOn(null);
     keep(() => ({ step: steps[step].index }));
-    setView('steps');
+    if (behind) player.current?.go(step, true);
+    toSteps();
   };
+
+  /** Back to where you are, also when you'd only been looking at another. */
+  const toMine = () => goTo(Math.max(0, at));
 
   /** To a step from outside the player: on the steps it crossfades there, else it opens them. */
   const jump = (position: number) => {
@@ -97,6 +145,37 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     return useCookJump.subscribe(() => asked());
   }, []);
 
+  /**
+   * A timer that's done takes you to it, once (owner, 2026-12-24): from the video, the full screen, the Overview
+   * or another step. Not under your finger, or while a sheet, a picker or a question is open.
+   */
+  const finger = useRef(0);
+  const [picking, setPicking] = useState(false);
+  const reporting = useSafetyFlow((s) => s.open);
+  const over =
+    sheet || asking?.open || reporting || (picking && view === 'overview') || view === 'done';
+  const due = timers.find((t) => isDone(t, ticking) && !t.seen);
+  const touched = ({ nativeEvent }: GestureResponderEvent) => {
+    finger.current = nativeEvent.touches.length ? Date.now() : 0;
+  };
+  const take = useEffectEvent(() => {
+    if (!due || over || questioned() || Date.now() - finger.current < HELD) return;
+    const step = steps.findIndex((s) => s.index === due.step);
+    if (step < 0) return;
+    if (view === 'overview') {
+      if (page.flight.loose.scale.get() !== 1) return;
+      if (behind) {
+        if (!player.current?.show(step, true)) return;
+      } else setOpensOn(step);
+      toSteps();
+    } else if (leaving || !player.current?.show(step)) return;
+    seeTimer(recipe.id, due.id);
+  });
+  useEffect(() => {
+    const id = setTimeout(() => take(), 0);
+    return () => clearTimeout(id);
+  }, [ticking]);
+
   /** Your place and the timers go; Undo brings both back. */
   const letGo = (says: string) => {
     haptic('commit');
@@ -104,54 +183,42 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   };
 
   const finish = (photo?: string) => {
-    // Only now is the cook over: Done can still go back to the steps.
+    // Only now is the cook over: that page can still go back to the steps.
     forgetCook(recipe.id);
     postCook(recipe.id, photo);
     router.back();
   };
   return (
-    <>
+    <View
+      className="flex-1"
+      // The first tap anywhere stops the alarm.
+      onTouchStart={(e) => {
+        touched(e);
+        hearTimers();
+      }}
+      onTouchEnd={touched}
+      onTouchCancel={touched}>
       <OnVideo>
-        {view === 'overview' ? (
-          <Overview
-            recipe={recipe}
-            steps={steps}
-            cooking={cooking}
-            current={at}
-            plan={plan}
-            now={timers.length ? ticking : now}
-            serves={serves}
-            onSchedule={() => setView('schedule')}
-            onServes={(n) => keep(() => ({ serves: n }))}
-            onStep={goTo}
-            onClose={() => router.back()}
-            onStartOver={() => letGo('Started over')}
-            onStop={() => {
-              letGo('Stopped cooking');
-              router.back();
-            }}
-          />
-        ) : view === 'schedule' ? (
-          <ScheduleView
-            recipe={recipe}
-            cooking={cooking}
-            now={now}
-            onClose={() => setView('overview')}
-            onAgree={(readyAt) => {
-              // The effect above fills in the reminder.
-              keep(() => ({ readyAt, reminders: [] }));
-              setView('overview');
-            }}
-          />
-        ) : view === 'steps' ? (
+        {view === 'steps' || (behind && view !== 'done') ? (
           <Steps
             recipe={recipe}
             steps={steps}
             ref={player}
-            initial={Math.max(0, at)}
+            initial={opensOn ?? Math.max(0, at)}
+            covered={view !== 'steps'}
+            buttonless={view !== 'steps' || leaving}
+            buttonWidth={page.width}
             cooking={cooking}
             timers={timers}
             plan={plan}
+            minute={now}
+            onComments={(step, paused, write) =>
+              setAsking({
+                number: step + 1,
+                moment: momentIn(recipe.chapters, recipe.media.duration, steps[step].index, paused),
+                ...{ open: true, write },
+              })
+            }
             onTimers={() => {
               hearTimers();
               setSheet(true);
@@ -159,16 +226,104 @@ export function Cook({ recipe }: { recipe: Recipe }) {
             factor={serves / recipe.serves}
             onStep={(step) => keep(() => ({ step: steps[step].index }))}
             onWork={onWork}
-            onFinished={(step) =>
-              keep((c) => ({ finished: withItem(c.finished, steps[step].index) }))
-            }
-            onOverview={() => setView('overview')}
+            onFinished={(step) => keep((c) => finishStep(c, steps[step].index))}
+            onOverview={() => {
+              page.reset();
+              setLeaving(false);
+              setView('overview');
+            }}
             onDone={() => setView('done')}
             onClose={() => router.back()}
           />
-        ) : (
-          <Finish recipe={recipe} onPost={finish} onBack={() => setView('steps')} />
-        )}
+        ) : null}
+        {view === 'overview' || (leaving && view === 'steps') ? (
+          <>
+            <GrownPage
+              by={page}
+              place={{ left: 20, bottom: insets.bottom + BELOW, height: BUTTON, label: 'Overview' }}
+              leaving={leaving}
+              onLeave={behind ? toMine : undefined}
+              onEscape={() => router.back()}
+              onLanded={() => setLeaving(false)}>
+              {(drag) => (
+                <Overview
+                  recipe={recipe}
+                  steps={steps}
+                  {...(leaving
+                    ? { cooking: left.cooking, current: left.at }
+                    : { cooking, current: at })}
+                  when={time}
+                  now={timers.length ? ticking : now}
+                  serves={serves}
+                  drag={{
+                    ...drag,
+                    onPanel: (open) => {
+                      drag.onPanel(open);
+                      setPicking(open);
+                    },
+                  }}
+                  onStartNow={() => {
+                    time.startNow();
+                    goTo(0);
+                  }}
+                  onAdd={guard(() => {
+                    haptic('success');
+                    time.add();
+                    const start = plan && startBy(plan);
+                    if (start) toast(`On your calendar. We’ll remind you ${when(start, now)}`);
+                  })}
+                  onServes={(n) => keep(() => ({ serves: n }))}
+                  onStep={goTo}
+                  onStartOver={() => {
+                    letGo('Started over');
+                    // From the beginning: the steps you were at aren't behind it any more.
+                    setBehind(false);
+                  }}
+                  onStop={() => {
+                    letGo('Stopped cooking');
+                    router.back();
+                  }}
+                />
+              )}
+            </GrownPage>
+            {/* Back to the step behind it. As cook mode's first page it closes that, like the steps' own ✕. */}
+            <Reanimated.View
+              pointerEvents={leaving ? 'none' : 'auto'}
+              aria-hidden={leaving}
+              className="absolute left-5"
+              style={[
+                { top: insets.top + ABOVE },
+                (leaving ? left.behind : behind) ? arrow : null,
+              ]}>
+              {(leaving ? left.behind : behind) ? (
+                <NativeIconButton
+                  symbol="chevron.left"
+                  icon={ChevronLeft}
+                  label={`Back to ${nameOf(steps[Math.max(0, at)].index)}`}
+                  dark
+                  onPress={toMine}
+                />
+              ) : (
+                <NativeIconButton
+                  symbol="xmark"
+                  icon={X}
+                  label="Close"
+                  dark
+                  onPress={() => router.back()}
+                />
+              )}
+            </Reanimated.View>
+          </>
+        ) : view === 'done' ? (
+          <Finish
+            recipe={recipe}
+            onPost={finish}
+            onBack={() => {
+              setLeaving(false);
+              setView('steps');
+            }}
+          />
+        ) : null}
       </OnVideo>
       {/* Sheets follow the app theme, so this one sits outside OnVideo. */}
       <TimersSheet
@@ -182,9 +337,18 @@ export function Cook({ recipe }: { recipe: Recipe }) {
           jump(position);
         }}
       />
+      {asking ? (
+        <CommentsSheet
+          recipeId={recipe.id}
+          step={asking}
+          write={asking.write}
+          open={asking.open}
+          onClose={() => setAsking({ ...asking, open: false })}
+        />
+      ) : null}
       <SafetyFlow />
       {/* The root's is under cook mode, which covers the whole phone. */}
       <ToastHost above={insets.bottom + 12 + 56 + FLOAT_GAP} />
-    </>
+    </View>
   );
 }

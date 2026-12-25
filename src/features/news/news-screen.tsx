@@ -13,11 +13,12 @@ import { RecipePicture } from '@/lib/recipe-picture';
 import { timeAgo } from '@/lib/time';
 import { Avatar, Button, Divider, Icon, NativeIconButton, Skeleton, Text, Thumb } from '@/ui';
 
-import { openNews } from './open-news';
+import { useOpenNews } from './open-news';
 
 /** /notifications, from the bell on Home: what's happened, newest first. Each opens its own page. */
 export function NewsScreen() {
   const router = useRouter();
+  const openNews = useOpenNews();
   const insets = useSafeAreaInsets();
   const list = useNews();
   const { data: news, isFetching } = list;
@@ -82,7 +83,7 @@ export function NewsScreen() {
                 if (kind === 'recipe' && recipe) {
                   const { id, poster } = recipe;
                   void openRecipe(router, 'news', { id, media: { poster } }, n.id);
-                } else openNews(router, { kind, recipeId: recipe?.id, commentId });
+                } else openNews({ kind, recipeId: recipe?.id, commentId });
               }}
             />
           ))}
@@ -113,7 +114,21 @@ function wordsOf(n: News): { bold?: boolean; text: string }[] {
     case 'recipe':
       return [name, { text: ' posted ' }, { bold: true, text: n.recipe?.title ?? 'a recipe' }];
     case 'reply':
-      return [name, { text: ` replied to you: “${n.text ?? ''}”` }];
+      return n.text === undefined
+        ? [name, { text: ' answered you. Subscribe to read it' }]
+        : [name, { text: ` replied to you: “${n.text}”` }];
+    case 'comment': {
+      const [verb, about] = [
+        n.text?.includes('?') ? 'asked' : 'wrote',
+        n.step ? `step ${n.step} of ` : '',
+      ];
+      return [
+        name,
+        { text: ` ${verb} about ${about}` },
+        { bold: true, text: n.recipe?.title ?? 'your recipe' },
+        { text: `: “${n.text ?? ''}”` },
+      ];
+    }
     case 'subscriber':
       return n.others
         ? [

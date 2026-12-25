@@ -14,6 +14,11 @@ For each task, decide yourself whether it's easy (send to DeepSeek), hard (do it
 browser-only (a Duet task), tell the owner in one line which you picked, and act. Details in
 `AGENTS.md`.
 
+## Say when it's live
+When something is being published, give the clock time it should be live, in the owner's time (Chicago), and what's in
+it (owner, 2026-12-24: "I like when you tell me what time"). A run takes 4 to 6 minutes: `gh run list -w eas-update`
+says when it began. For work a builder hasn't started, say when they next check their list instead.
+
 ## Artifacts (live pages the owner opens on their phone)
 The repo holds the source of each; republish after changing it (edit_version for small edits;
 publish_files after list_files for whole files).
@@ -53,6 +58,8 @@ publish_files after list_files for whole files).
   - New recipe overview (approved 2026-12-23, built; later feedback in `docs/handoff.md` wins): 0b5666c5-786a-494f-9786-08248fac0d5d, https://claude.ai/artifact/2QCcVPq4oEq8HAW1BCcUje
   - Reporting and blocking (`prototypes/safety`): ead237ef-7b06-4f4b-b2fd-57e89991ad1c, https://claude.ai/artifact/Vzoxmu7hR7uwfcx5pFQphR
   - Notifications (`prototypes/notifications`): a09bfd38-612d-49c3-983a-162516740e4b, https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4
+  - The calendar's week: `prototypes/calendar-week` (in the repo only)
+  - Cook mode and the schedule: `prototypes/cook-schedule` (in the repo only; `overview.html` is the schedule inside the overview, agreed 2026-12-24)
   - Schedule (`prototypes/schedule`): 4d69dfd2-9bde-4f61-8b06-76d8829564ee, https://claude.ai/artifact/AZSgRnUiBo13Fqrg7CWdjb
   Record new prototypes here and in `docs/mvp-progress.md`.
 - Prototype pages: the owner's phone viewer doesn't support CSS `light-dark()`; use explicit

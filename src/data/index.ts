@@ -2,6 +2,7 @@ export {
   useAddComment,
   useDeleteComment,
   useComments,
+  useFindComment,
   useCooks,
   useCreator,
   useCreatorRecipes,

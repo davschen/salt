@@ -4,7 +4,10 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import * as Notifications from 'expo-notifications';
 import { Text } from 'react-native';
 
-import { useCookStore } from '@/lib/cooks';
+import { useMe } from '@/data';
+import { addSchedule, setSchedule } from '@/lib/cook-schedule';
+import { updateCook, useCookStore } from '@/lib/cooks';
+import { useStarts } from '@/lib/starts';
 import { addMinute } from '@/lib/timers';
 
 import { renderRoutes, resetMe } from '../../../test/render';
@@ -49,6 +52,8 @@ const Screen = () => (
 beforeEach(() => {
   resetMe();
   useCookStore.setState({ cooks: {} });
+  useStarts.setState({ starts: [] });
+  useMe.setState({ calendar: [] });
   phone.scheduled.clear();
   // Midday: in the evening the focaccia asks for a schedule first.
   jest.useFakeTimers({ now: new Date(2026, 11, 22, 12) });
@@ -66,10 +71,10 @@ it('follows a timer: pause, a minute more, finishing early and stopping', async 
   await open();
   await press('Go to step 1');
   const from = Date.now();
-  await press('Start 45 min');
+  await press(/^Rest until/);
   expect(waiting()).toHaveLength(1);
   expect(waiting()[0].content).toMatchObject({
-    title: 'Dough’s done',
+    title: 'Time to fold',
     body: 'Same-day focaccia, step 1',
     data: { recipeId: ID, step: 1 },
   });
@@ -86,8 +91,8 @@ it('follows a timer: pause, a minute more, finishing early and stopping', async 
   expect(waiting()).toHaveLength(0);
 
   // Step 2's first fold, then the whole cook is stopped.
-  await press('Start 45 min');
-  expect(waiting()[0].content.title).toBe('Time for fold 2');
+  await press(/^Rest until/);
+  expect(waiting()[0].content.title).toBe('Time for the second fold');
   await act(async () => useCookStore.setState({ cooks: {} }));
   await settle();
   expect(waiting()).toHaveLength(0);
@@ -105,7 +110,7 @@ it('asks at the first timer, not before, and timers run without a yes', async ()
   await open();
   await press('Go to step 1');
   expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
-  await press('Start 45 min');
+  await press(/^Rest until/);
   expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
   expect(waiting()).toHaveLength(0);
   expect(screen.getByText('While you wait')).toBeTruthy();
@@ -135,4 +140,77 @@ it('opens cook mode on the step a tapped notification is about', async () => {
   // Already cooking: it moves there.
   await tap(1);
   expect(screen.getByText('Step 1 of 6')).toBeTruthy();
+});
+
+describe('what’s on the calendar', () => {
+  const at = (day: number, h: number) => new Date(2026, 11, day, h).getTime();
+  const recipe = { id: ID, serves: 8 };
+  const starts = () => waiting().map((n) => [n.content.title, new Date(n.trigger.date).getDate()]);
+
+  it('reminds you to start, and follows it when it’s moved or taken off', async () => {
+    await open('/');
+    await act(async () => addSchedule(recipe, { readyAt: at(25, 19) }));
+    await settle();
+    expect(starts()).toEqual([['Time to start', 25]]);
+    expect(waiting()[0].content.body).toMatch(/^Same-day focaccia, ready by 7:00/);
+    const [{ id }] = useMe.getState().calendar;
+
+    await act(async () => useMe.getState().planEntry(id, { day: '2026-12-27' }));
+    await settle();
+    expect(starts()).toEqual([['Time to start', 27]]);
+    // Adding again moves it: there's one plan.
+    await act(async () => addSchedule(recipe, { readyAt: at(26, 18) }));
+    await settle();
+    expect(useMe.getState().calendar).toMatchObject([{ id, day: '2026-12-26' }]);
+    expect(starts()).toEqual([['Time to start', 26]]);
+
+    await act(async () => useMe.getState().removeEntry(id));
+    await settle();
+    expect(waiting()).toHaveLength(0);
+  });
+
+  it('stops once you’re at it, but not for another day', async () => {
+    await open('/');
+    await act(async () => {
+      addSchedule(recipe, { readyAt: at(25, 19) });
+      const later = useMe.getState().addToCalendar(ID);
+      useMe.getState().planEntry(later, { day: '2026-12-30' });
+    });
+    await settle();
+    expect(starts()).toEqual([
+      ['Time to start', 25],
+      ['Time to start', 30],
+    ]);
+    await act(async () => updateCook(ID, 8, () => ({ finished: [1], readyAt: at(25, 19) })));
+    await settle();
+    expect(starts()).toEqual([['Time to start', 30]]);
+    // Changed while you cook: the cook and the day it's for, not the other one.
+    await act(async () => setSchedule(recipe, { readyAt: at(25, 20) }));
+    expect(useCookStore.getState().cooks[ID].readyAt).toBe(at(25, 20));
+    expect(useMe.getState().calendar.map((e) => e.day)).toEqual(['2026-12-25', '2026-12-30']);
+    expect(useMe.getState().calendar[0].readyAt).toBe(new Date(at(25, 20)).toISOString());
+  });
+
+  it('keeps what you pick without it on the phone, with no reminder', async () => {
+    await open('/');
+    await act(async () => setSchedule(recipe, { readyAt: at(25, 19), begins: { 1: 600 } }));
+    await settle();
+    expect(useMe.getState().calendar).toEqual([]);
+    expect(useCookStore.getState().cooks[ID]).toMatchObject({
+      ...{ readyAt: at(25, 19), begins: { 1: 600 } },
+    });
+    expect(waiting()).toHaveLength(0);
+  });
+
+  it('takes over a schedule from before', async () => {
+    const reminders = [{ step: 1, at: at(26, 12), title: 'Time to start', body: '' }];
+    updateCook(ID, 8, () => ({ readyAt: at(26, 18), reminders, agreed: true }));
+    useMe.setState({
+      calendar: [{ id: 'e', recipeId: ID, day: '2026-12-25', meal: 'dinner', createdAt: '' }],
+    });
+    await open('/');
+    expect(useMe.getState().calendar[0].day).toBe('2026-12-26');
+    expect(starts()).toEqual([['Time to start', 26]]);
+    expect(useCookStore.getState().cooks[ID].agreed).toBeUndefined();
+  });
 });

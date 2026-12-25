@@ -469,7 +469,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
         rounds: [[66 * 60, 60 * 60, 72 * 60]],
       }),
       timed(ch(38, 'Take them out to lose their chill.'), {
-        ...{ label: 'Dough', verb: 'Warm', handsOn: 5, needs: [2] },
+        ...{ label: 'Dough', verb: 'Warm', does: 'Uncover', handsOn: 5, needs: [2] },
         rounds: [[120, 120, 180]],
       }),
       timed(ch(50, 'Heat the oven as hot as it goes, with a steel inside.'), {
@@ -539,9 +539,44 @@ export const SAMPLE_COMMENTS: Record<string, Comment[]> = {
     ),
     comment('m2', 'Theo Grant', 'Could I air-fry these instead?', 9),
     comment('m3', 'Priya Shah', 'Pressing into the starch at step 3 is so satisfying to watch.', 3),
+    // On a step of a paid recipe: everyone reads the question, only subscribers its creator's answer.
+    {
+      ...comment('m7', 'Hana Mori', 'Can I leave it in the fridge overnight instead?', 8),
+      moment: 32,
+    },
+    {
+      ...comment(
+        'm8',
+        maria.name,
+        'Yes, up to a day. Use half the soy so it doesn’t get too salty.',
+        7,
+      ),
+      ...{ userId: maria.id, replyTo: 'm7', moment: 32 },
+    },
+    { ...comment('m9', 'Kofi Mensah', 'How hot should the oil be?', 6), moment: 53 },
+    {
+      ...comment('m10', maria.name, '175 °C. A pinch of starch should sizzle right away.', 5),
+      ...{ userId: maria.id, replyTo: 'm9', moment: 53 },
+    },
+    {
+      ...comment(
+        'm11',
+        'Rosa Diaz',
+        'Drain them on a rack, not on paper. The crust stays crisp.',
+        4,
+      ),
+      moment: 53,
+    },
   ],
   'r-salmon': [
     comment('m4', 'Dev Shah', 'Salting the wrap instead of the rice changed my lunches.', 30),
+  ],
+  'r-cake': [
+    { ...comment('m5', 'Theo Grant', 'How thin is paper-thin? Mine tears.', 6), moment: 8 },
+    {
+      ...comment('m6', ana.name, 'Thin enough to see your hand. Rest it ten minutes more.', 5),
+      ...{ userId: ana.id, replyTo: 'm5', moment: 8 },
+    },
   ],
 };
 

@@ -18,8 +18,8 @@ import { Text } from './text';
 const GAP = 3;
 /** The bar's own height, and how much taller it is to a finger (44 in all). */
 const TALL = 20;
-/** `lift`: from the bar to the time over the finger, clear of the buttons right above the bar. */
-const ROOM = { above: { up: 16, down: 8, lift: 50 }, below: { up: 6, down: 18, lift: 28 } };
+/** `lift`: to the time over the finger, from the bar's own height (5 over what you see of it as you drag). */
+const ROOM = { above: { up: 16, down: 8, lift: 15 }, below: { up: 6, down: 18, lift: 28 } };
 
 /** Dragging the bar moves through the video. Times are seconds from the start of the bar. */
 export type Scrub = {

@@ -58,8 +58,9 @@ begin
 
   perform public.save_push_token('ExponentPushToken[abc]');
   perform pg_temp.be(maker);
-  insert into results values ('a new subscriber tells the creator', public.my_news() -> 0 ->> 'kind' = 'subscriber'
-    and public.my_news() -> 0 -> 'person' ->> 'id' = fan::text);
+  insert into results values ('a new subscriber tells the creator', exists (
+    select 1 from jsonb_array_elements(public.my_news()) n
+    where n ->> 'kind' = 'subscriber' and n -> 'person' ->> 'id' = fan::text));
   execute 'reset role';
   insert into public.subscriptions (fan_id, creator_id, plan) values (other, maker, 'month');
   insert into public.blocks values (other, maker);
@@ -70,7 +71,10 @@ begin
     and public.claim_news() = '[]');
   delete from public.blocks;
   perform pg_temp.be(maker);
-  insert into results values ('two on a day come as one', jsonb_array_length(public.my_news()) = 1 and (public.my_news() -> 0 ->> 'others')::int = 1);
+  insert into results values ('two on a day come as one', (select count(*) = 1 and bool_and((n ->> 'others')::int = 1)
+    from jsonb_array_elements(public.my_news()) n where n ->> 'kind' = 'subscriber'));
+  insert into results values ('a comment on their recipe tells the creator, a reply only who''s answered', (select count(*) = 1
+    from jsonb_array_elements(public.my_news()) n where n ->> 'kind' = 'comment' and n ->> 'text' = 'How long?'));
   insert into results values ('and there''s nothing before it', public.my_news((public.my_news() -> 0 ->> 'at')::timestamptz) = '[]');
   perform pg_temp.be(other);
   perform public.save_push_token('ExponentPushToken[abc]');

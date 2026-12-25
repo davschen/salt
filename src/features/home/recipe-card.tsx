@@ -233,7 +233,7 @@ function FullCard(p: RecipeCardProps) {
             className="h-11 min-w-11 flex-row items-center gap-1.5">
             <View>
               <Icon icon={Heart} size={28} filled={liked} tone={liked ? 'like' : 'text'} />
-              <HeartBurst fire={hearts} />
+              <HeartBurst fire={hearts} way="up" />
             </View>
             <Text variant="label" className="font-body-strong">
               {r.likes + (liked ? 1 : 0)}

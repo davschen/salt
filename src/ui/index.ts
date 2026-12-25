@@ -7,8 +7,9 @@ export { Avatar, initials, type AvatarProps, type AvatarSize } from './primitive
 export { Badge, type BadgeProps, type BadgeTone } from './primitives/badge';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './primitives/button';
 export { Checkbox } from './primitives/checkbox';
+export { BarFade } from './primitives/bar-fade';
 export { ChapterBar, type ChapterBarProps, type Scrub } from './primitives/chapter-bar';
-export { ask, offer } from './ask';
+export { ask, asking, offer } from './ask';
 export { HoldMenu, type HoldMenuProps } from './primitives/hold-menu';
 export { Divider, type DividerProps } from './primitives/divider';
 export { Icon, type IconProps, type IconSize } from './primitives/icon';
@@ -16,11 +17,14 @@ export { IconButton, type IconButtonProps, type IconButtonVariant } from './prim
 export { NativeIconButton, type NativeIconButtonProps } from './primitives/native-icon-button';
 export { Swap } from './primitives/swap';
 export { Segmented, type SegmentedProps } from './primitives/segmented';
+export { CameraPlusGlyph } from './primitives/camera-plus-glyph';
 export { CalendarGlyph, CalendarPageGlyph } from './primitives/calendar-glyph';
 export { FLOAT_GAP, Floating, useFloatShadow } from './primitives/floating';
 export { toast, ToastHost } from './primitives/toast';
 export { Toggle } from './primitives/toggle';
+export { LockedWords } from './primitives/locked-words';
 export { Skeleton, SkeletonGrid } from './primitives/skeleton';
+export { Unroll, UnrollChevron, useUnroll } from './primitives/unroll';
 export { useTileWidth } from './primitives/grid';
 export { HeartBurst } from './primitives/heart-burst';
 export { ProgressBar } from './primitives/progress-bar';

@@ -4,8 +4,9 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as Notifications from 'expo-notifications';
 
 import { useMe } from '@/data';
-import { useCommentsFlow } from '@/lib/comments-flow';
+import { useNowPlaying } from '@/lib/now-playing';
 import { usePhoneNews } from '@/lib/phone-news';
+import { ToastHost } from '@/ui';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
@@ -13,6 +14,12 @@ import { NewsFlow, NewsScreen, NewsSettingsScreen } from '.';
 
 const { tap } = Notifications as unknown as { tap: (response: unknown) => void };
 const Blank = () => null;
+const WithToasts = () => (
+  <>
+    <NewsFlow />
+    <ToastHost above={0} />
+  </>
+);
 const routes = {
   index: NewsFlow,
   notifications: NewsScreen,
@@ -27,7 +34,7 @@ const press = async (name: string | RegExp) =>
 beforeEach(() => {
   resetMe();
   usePhoneNews.setState({ says: 'yes', offered: false });
-  useCommentsFlow.setState({ recipeId: null, open: false, commentId: undefined });
+  useNowPlaying.setState({ startAt: null });
 });
 
 describe('Notifications', () => {
@@ -36,11 +43,16 @@ describe('Notifications', () => {
     expect(await screen.findByRole('button', { name: /^New\. .* posted / })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: /Ana Ruiz and 2 others subscribed/ })).toBeTruthy();
     expectAccessiblePressables();
-    await press(/replied to you/);
-    expect(useCommentsFlow.getState()).toMatchObject({ open: true });
-    expect(useCommentsFlow.getState().commentId).toBeTruthy();
     await press(/182\.40 is on its way to your bank/);
     expect(screen).toHavePathname('/earnings');
+  });
+
+  it('opens the recipe with its comments when one isn’t about a step', async () => {
+    await renderRoutes(routes, '/notifications');
+    await press(/replied to you/);
+    await waitFor(() => expect(screen).toHavePathname('/recipe/r-chicken'));
+    expect(useNowPlaying.getState().startAt).toMatchObject({ time: 0, about: { point: 'm1' } });
+    expect(useNowPlaying.getState().startAt?.about?.step).toBeUndefined();
   });
 
   it('says so when the phone doesn’t show them', async () => {
@@ -62,5 +74,27 @@ describe('Notifications', () => {
     expect(screen).toHavePathname('/');
     await act(async () => tap(about({ kind: 'recipe', recipeId: 'r-1' })));
     await waitFor(() => expect(screen).toHavePathname('/recipe/r-1'));
+  });
+
+  const about = (data: object) => ({ notification: { request: { content: { data } } } });
+
+  it('opens a comment on a step where it is about', async () => {
+    await renderRoutes(routes, '/');
+    await act(async () => tap(about({ kind: 'comment', recipeId: 'r-cake', commentId: 'm5' })));
+    await waitFor(() => expect(screen).toHavePathname('/recipe/r-cake'));
+    expect(useNowPlaying.getState().startAt).toEqual({
+      ...{ recipeId: 'r-cake', time: 8 },
+      about: { point: 'm5', step: { number: 1, moment: 8 } },
+    });
+  });
+
+  it('says so when the comment or the recipe is gone', async () => {
+    await renderRoutes({ ...routes, index: WithToasts }, '/');
+    await act(async () => tap(about({ kind: 'reply', recipeId: 'r-cake', commentId: 'gone' })));
+    expect(await screen.findByText('That comment isn’t there any more')).toBeOnTheScreen();
+    expect(screen).toHavePathname('/');
+    await act(async () => tap(about({ kind: 'comment', recipeId: 'r-gone', commentId: 'm5' })));
+    await act(async () => {});
+    expect(screen).toHavePathname('/');
   });
 });

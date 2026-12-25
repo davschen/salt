@@ -26,6 +26,8 @@ export type CookTimer = {
   notice: { title: string; body: string };
   /** It rang, and someone tapped it. */
   heard?: true;
+  /** Cook mode has shown you it's done. */
+  seen?: true;
 };
 
 /** Something to be reminded of: starting, in time. */
@@ -38,21 +40,48 @@ export type Cooking = {
   rounds: Record<number, number>;
   serves: number;
   finished: number[];
+  /**
+   * When each repeat's work was done and when its wait was over (ms since 1970), by `step-round`. Not there for
+   * what was done before 2026-12-24.
+   */
+  times?: Record<string, { worked?: number; over?: number }>;
   timers: CookTimer[];
   /** When you want it ready (ms since 1970). */
   readyAt: number | null;
-  /** You agreed on a schedule: when to start, for the phone to remind you of. */
+  /** You said Start now: under way, before anything's done. */
+  began?: true;
+  /** When it was planned for, if you started now instead and it's ready at another time. */
+  instead?: number;
+  /** When you chose to start what's before a long rest: minutes after midnight, by its first step. */
+  begins?: Record<number, number>;
+  /** Agreed on before the calendar reminded you (2026-12-24), and not on it: when to start. */
   reminders?: Reminder[];
+  /** One from before the calendar had them (2026-12-24), still to be put there (`useKeepStarts`). */
+  agreed?: true;
   /** Where the recipe's chapters started when these steps were counted (`keptPlace`). */
   starts?: number[];
   /** When it was last open. */
   at: number;
 };
 
+/** A recipe you haven't been at. */
+export const NOT_BEGUN: Cooking = {
+  ...{ step: null, rounds: {}, serves: 0, finished: [], timers: [], readyAt: null, at: 0 },
+};
+
 export const useCookStore = create<{ cooks: Record<string, Cooking> }>()(
   persist(() => ({ cooks: {} as Record<string, Cooking> }), {
     name: 'salt.cooks',
     storage: createJSONStorage(() => AsyncStorage),
+    version: 1,
+    migrate: (saved) => {
+      const { cooks } = saved as { cooks: Record<string, Cooking> };
+      return {
+        cooks: Object.fromEntries(
+          Object.entries(cooks).map(([id, c]) => [id, c.reminders ? { ...c, agreed: true } : c]),
+        ),
+      };
+    },
   }),
 );
 
@@ -109,6 +138,19 @@ export function keptPlace(cook: Cooking, recipe: Pick<Recipe, 'chapters' | 'intr
     rounds: Object.fromEntries(
       Object.entries(cook.rounds).map(([step, done]) => [at(Number(step)), done]),
     ),
+    times:
+      cook.times &&
+      Object.fromEntries(
+        Object.entries(cook.times).map(([key, times]) => {
+          const [step, round] = key.split('-').map(Number);
+          return [`${at(step)}-${round}`, times];
+        }),
+      ),
+    begins:
+      cook.begins &&
+      Object.fromEntries(
+        Object.entries(cook.begins).map(([step, time]) => [at(Number(step)), time]),
+      ),
     // A step has one timer: of two joined ones, the one that ends last.
     timers: timers
       .sort((a, b) => b.endsAt - a.endsAt)
@@ -135,15 +177,7 @@ export function updateCook(
   change: (cook: Cooking) => Partial<Cooking>,
 ) {
   useCookStore.setState((s) => {
-    const cook = s.cooks[recipeId] ?? {
-      step: null,
-      rounds: {},
-      serves,
-      finished: [],
-      timers: [],
-      readyAt: null,
-      at: 0,
-    };
+    const cook = s.cooks[recipeId] ?? { ...NOT_BEGUN, serves };
     return { cooks: { ...s.cooks, [recipeId]: { ...cook, ...change(cook), at: Date.now() } } };
   });
 }
@@ -162,6 +196,18 @@ export const forgetCook = (recipeId: string) => {
     if (was) useCookStore.setState((s) => ({ cooks: { ...s.cooks, [recipeId]: was } }));
   };
 };
+
+/** Notes when a repeat's work was done, or its wait was over; the first time counts. */
+export const timed = (cook: Cooking, step: number, round: number, what: 'worked' | 'over') => {
+  const key = `${step}-${round}`;
+  return { ...cook.times, [key]: { [what]: Date.now(), ...cook.times?.[key] } };
+};
+
+/** A step is finished: all of it, or what was left of it. */
+export const finishStep = (cook: Cooking, step: number) => ({
+  finished: withItem(cook.finished, step),
+  times: timed(cook, step, Math.max(0, (cook.rounds[step] ?? 1) - 1), 'over'),
+});
 
 /** The list with `item` in it once. */
 export const withItem = (list: number[], item: number) =>

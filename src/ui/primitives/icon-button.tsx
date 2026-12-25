@@ -13,8 +13,8 @@ import type { TextTone } from './text';
  * - plain: no fill, for solid backgrounds (top bar, tab bar)
  * - primary: action fill, for the one thing to do in a field (✓)
  * - secondary: secondary fill with its subtle border
- * - glass: light translucent fill, for controls on video or photos (design system section 12).
- *   30 across, the same height as the badges that sit beside it; `bar` makes it 44, for a header.
+ * - glass: dark translucent fill, for every control on video or photos (design system sections 10 and 12).
+ *   30 across with an icon of 16, the same height as the badges that sit beside it; `bar` makes it 44, for a header.
  */
 export type IconButtonVariant = 'plain' | 'primary' | 'secondary' | 'glass';
 
@@ -22,7 +22,7 @@ const VARIANT: Record<IconButtonVariant, { box: string; tone: TextTone }> = {
   plain: { box: 'border-transparent', tone: 'text' },
   primary: { box: 'bg-action border-action-subtle', tone: 'on-action' },
   secondary: { box: 'bg-secondary border-secondary-subtle', tone: 'on-secondary' },
-  glass: { box: '', tone: 'on-glass' },
+  glass: { box: '', tone: 'on-glass-dark' },
 };
 
 export type IconButtonProps = Omit<PressableProps, 'children' | 'disabled'> & {
@@ -47,7 +47,7 @@ export function IconButton({
   label,
   variant = 'plain',
   bar = false,
-  iconSize = bar ? 24 : 20,
+  iconSize = bar ? 24 : variant === 'glass' ? 16 : 20,
   filled,
   disabled = false,
   onPress,
@@ -91,7 +91,7 @@ export function IconButton({
       ) : null}
       {variant === 'glass' ? (
         <GlassFill
-          tone="light"
+          tone="dark"
           className={`${glass} rounded-full`}
           contentClassName="items-center justify-center">
           {glyph}

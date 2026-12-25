@@ -219,6 +219,9 @@ Heights are fixed tokens so controls line up across screens.
 | button-lg | 56 | 24 | body size, button weight | pill |
 | input | 48 | 14 | body | radius md |
 
+**Tertiary** (owner, 2026-12-24): a button without a fill or a border, for the way past a question (Skip, Not now). Under a main
+button it's `md`, 4 below. Never the only way on, and never two of them together. Borders are always solid: no dashed or dotted ones.
+
 ### 7. Optical padding with icons
 An icon's drawn shape sits inside an invisible box with built-in empty space, so the side of
 a component with an icon looks more padded than the side with text. Rule: **the visible gap
@@ -243,7 +246,7 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 ### 8. Disabled states (one rule, everywhere, forever)
 - **Look:** a disabled control keeps its shape and size, so nothing shifts when it turns on. It
   takes the `secondary` fill with `secondary-subtle` border, and its label and icon turn
-  `text-subtle`. This is the same for every variant (primary, secondary, icon button); a ghost
+  `text-subtle`. This is the same for every variant (primary, secondary, icon button); a tertiary
   button keeps no fill and only its text turns `text-subtle`. Never lower opacity: it looks
   different on every background and lets video show through.
 - **Behavior:** a disabled control is never silent. Tapping it shows one short line next to it
@@ -262,23 +265,42 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 - Optional fields carry no marker.
 
 ### 10. Controls on top of video
-- Buttons on video use the small (36px) size. No gradient behind the top bar: the buttons carry
+The owner's rules for sound and full screen, 2026-12-24:
+- **One look:** a small dark circle, 30 across with a 44 tap area: `glass-dark` with its border, a 16 icon in `on-glass-dark`
+  (`IconButton variant="glass"`). Never Apple's glass for these two, and never light glass. A time on the video has the same fill.
+- **One place:** bottom right, 12 from the edges. In cook mode top right, on the card and on the full screen: its bottom has the step
+  bar, and often the video's own words. Full screen takes the corner, sound sits 8 to its left.
+- **The icon says how it is now:** a crossed-out speaker is silent. The screen reader's label says what a tap does.
+- **What plays by itself while you browse starts silent** (Home, the overview's intro, a new recipe). What you opened to watch
+  starts with sound (a recipe, a step you're editing, cook mode).
+- **A button only where it's needed:** whatever starts silent, and cook mode. The full-screen recipe feed has none: a tap pauses,
+  and the phone's own buttons do the volume.
+- **A tap on the video itself** turns the sound on only where a tap does nothing else (the overview's intro).
+- **It remembers:** while browsing there's one setting for all of it, silent again when the app is closed. Cook mode has its own,
+  kept for next time.
+
+Everything else:
+- No gradient behind the top bar: the buttons carry
   a faint, wide shadow instead (0 4px 24px, espresso at 40%). This is the one place a shadow
   isn't a layer, because video gives no reliable contrast.
 
 ### 10b. Timers (cook mode, 2026-12-22)
 - One colour rule for every timer, pill and full-size alike: `secondary` until the last minute,
-  then a gradual change over 60 seconds to `timer-due` (#E8743B), then `timer-over` (#C9301F) at
-  zero. Nothing else in the app uses these two.
+  then a gradual change over 60 seconds to `timer-due` (#E8743B), then `timer-done` (#474B22, a deep olive)
+  at zero. Nothing else in the app uses these two.
 - Text and ring are `on-timer-light` (cream) or `on-timer-dark` (ink), whichever reads better on
-  the fill at that moment: cream on dark, ink on orange, cream on red (`timerColors` in
+  the fill at that moment: cream on dark, ink on orange, cream on olive (`timerColors` in
   `src/lib/timers.ts`).
-- The clock icon wiggles in the last minute and the pill pulses at zero until tapped; with
-  reduced motion only the colour changes.
+- The clock icon wiggles in the last minute. At zero a pill's ring is full with a check in it ("Simmer Done"),
+  and it pulses until tapped; with reduced motion only the colour changes.
 - The full-size timer is a square card on `surface`, as wide as the video it stands in for (the
   screen less 20 either side): an 8-thick ring that empties, its label, the time in `display` and
-  when it's ready inside, 14 apart; the small video and an icon-only Pause (44) in the bottom
+  when it's ready inside, 14 apart; the small video and an icon-only Pause (44, filled, no background) in the bottom
   corners. Swapping with the video, the video shrinks into its corner and grows back.
+- Done, the card says so itself (owner, 2026-12-24; `DonePanel`): it turns `timer-done` in 300 ms while the ring fills once in 600, at
+  78% of the ink; inside, what it was ("Simmer", label), "Done" (`display`), how long ago (`caption`) and "+1 min" (36 high, `on-timer-dark` at
+  28% behind it). No video and no Pause with it. It takes you there once from anywhere in cook mode, but not under your finger or while a sheet,
+  a picker or a question is open; the big button then takes no taps for half a second. The first touch stops the alarm.
 - Under an hour a timer counts down ("4:10"); longer, it says when it's ready ("3:45 PM").
 
 ### 11. Icon sizes (four, no others)
@@ -312,8 +334,8 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
   `on-glass-dark` text: cream (#F4ECE0).
 - Only on media. On solid backgrounds use the normal fills.
 - `glass-dark` is ink at 66% (raised from 48% on 2026-12-12: the lowest value that keeps the Free badge at 4.5:1 over white).
-- Every badge is glass: Paid and Pick light, Free dark. Icon buttons on media (volume) are light
-  glass with the same `glass-subtle` border.
+- Every badge is glass: Paid and Pick light, Free dark. Icon buttons on media (sound, full screen) are
+  dark glass (section 10), since 2026-12-24.
 
 ## Components: the rule of two
 - **No component is added up front.** Components join the design system only when needed.
@@ -344,18 +366,22 @@ screen readers hear "busy". Used by sign-in, publish, subscribe, cancel and payo
 | OnVideo | 2026-12-11, in `src/ui` | Chapters screen: forces the dark token set on video |
 | ask | 2026-12-23, in `src/ui`: iPhone's alert, for "are you sure?" | Delete (recipe, draft, comment, account), sign out, cancel subscription, block, take down, leaving a changed recipe |
 | HoldMenu | 2026-12-23, in `src/ui`: press and hold something for the system's menu (iOS: the router's link menu); a `Menu` card elsewhere | A planned recipe (Move, Remove) |
-| TimerPill, DoneBanner | 2026-12-22, in `src/features/cook`: a running timer (36 high, emptying ring, label, time) and what it opens into at zero. Colours in "Timers" | Cook mode (moves to `src/ui` with its second home) |
+| TimerPill, DonePanel | 2026-12-22, in `src/features/cook`: a running timer (36 high, emptying ring, label, time) and the timer's card at zero. Colours in "Timers" | Cook mode (moves to `src/ui` with its second home) |
 | ContinueBar | 2026-12-22, in `src/features/cook`: 56 high, `surface`, radius lg, in the stack (`Floating`); icon or timer ring, what's next (label), recipe title (caption), chevron. Takes the timer colours | Home, Calendar, Profile (from the root) |
 | ChapterBar | 2026-12-12, in `src/ui` | The player, cook mode, the step screen. With `scrub` you drag it: 44 to a finger, thicker while held, the time over the finger; in a looping step that step takes the whole bar meanwhile. No other swipe may take over a drag that starts on it |
 | MediaTile | 2026-12-12, in `src/ui` | Saves, creator page |
 | Checkbox | 2026-12-13, in `src/ui` | New recipe steps (intro), Save to folder drawer |
 | Toast | 2026-12-22, in `src/ui` (`toast()`, `ToastHost` at the root) | Draft saved: a `surface` pill at the top of the stack, 4 seconds (not counting while held), one optional action, one at a time; drags away down or to a side |
 | ProgressBar | 2026-12-19, in `src/ui`; `strip`: 2 high, square, edge to edge over video | Uploads still running after publish: Home's uploading card, Profile tiles |
-| HeartBurst | 2026-12-19, in `src/ui` | Liking in the player rail and on feed cards: filled hearts in `like` red shoot left and fade (still with Reduce Motion) |
+| HeartBurst | 2026-12-19, in `src/ui` | Liking in the player rail and on feed cards: filled hearts in `like` red shoot left (on Home up, `way`) and fade (still with Reduce Motion) |
+| BarFade | 2026-12-24, in `src/ui` | Behind the step bar on a video's card (cook mode, the step editor): `scrim`, 72 high, nothing to 70%, even under the bar |
+| LockedWords | 2026-12-24, in `src/ui` | Where words are that only subscribers read: one still bar, `secondary`, 14 high (the card in cook mode, the comments sheet). Never blurred words |
+| Unroll, UnrollChevron, useUnroll | 2026-12-24, in `src/ui` | A list that opens in place under its row (ingredients in cook mode, Anytime on the calendar, a stretch that's done): it unrolls as it fades in, 300 ms, and back in 220; with Reduce Motion it only fades |
 | Skeleton, SkeletonGrid | 2026-12-19, in `src/ui` | Loading states: Home feed cards, Saves and collection grids, creator page (breathes; still with Reduce Motion) |
 | Thumb | 2026-12-19, in `src/ui` | A recipe's poster frame from Mux (disk-cached), or the sample stand-in: Saves, collections, creator tiles |
 | Menu | 2026-12-19, in `src/ui` (second use) | Profile ⋯ (edit, share), your own recipe ⋯ on video (edit details, delete in danger) |
 | Segmented | 2026-12-20, in `src/ui`: our segmented tabs on every platform, 40 high, body text: the chosen option a step darker than its track: light mode `secondary` on a white (`surface`) track, dark mode `background` on a `secondary` track (the owner prefers these to iOS's own) | Calendar (Week / Month, Shopping for), add drawer (Breakfast / Lunch / Dinner); `look="menu"` (iOS pop-up button in a settings row): Earnings free trial |
+| CameraPlusGlyph | 2026-12-24, in `src/ui`: Lucide's camera with a plus in its open corner, for `Icon` | The page after cooking: the place for your photo, and "Add your photo" |
 | CalendarGlyph, CalendarPageGlyph | 2026-12-20, in `src/ui`: Lucide-style glyphs for `Icon`. CalendarGlyph: a calendar with a plus; filled, a solid calendar with its header line and a check cut out (it's on your calendar). CalendarPageGlyph: the Calendar tab | Calendar-add button (Home card, player rail), tab bar |
 | Toggle | 2026-12-21, in `src/ui`: the platform's switch, on in `action` (knob `on-action`), off track `secondary-strong`; the trailing part of a list row | Publish (Email this to my subscribers), Emails page |
 | Placeholder | 2026-12-23, in `src/ui` | Wherever a picture or video hasn't loaded, or there is none: a plain `secondary` box with an image icon (`text-subtle`). Under light text (tiles with a title or a time on them) and over full-screen video it sits in `OnVideo`, so it's the dark one. `Thumb` and `Video` draw it themselves |
@@ -372,6 +398,8 @@ rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avat
 
 ### 14. Spacing guides (2026-12-19)
 One rhythm per surface, so gaps never drift screen to screen.
+- **Every page scrolls,** also when it all fits (owner, 2026-12-24): it gives under your finger instead of standing still. That's what a `ScrollView` does unless you switch `alwaysBounceVertical` or `bounces` off, so don't.
+  Not what's a stage rather than a page: the feed, the full-screen video, a step's video and buttons (its words do).
 - **Home feed.** Every card and every section ends with 48 (`pb-12`). The first section opens with a centred hero head: the claw (96),
   16, the serif title, 8, a muted line, 24 above and 20 below. While you're in a section a 52-tall
   banner is pinned under the top bar, left-aligned at the page margin: serif caps at heading
@@ -407,6 +435,7 @@ One rhythm per surface, so gaps never drift screen to screen.
   glyph (Icon `shadow`). On (liked, saved) fills the glyph. 44 is the named rail size.
 - **Chapter bar** on video: unplayed 45% of the text color, played 60%, the playing piece fills solid.
 - **Cook mode is dark** in both themes, like every screen built around video (OnVideo).
+- **Cook mode closes only with its ✕** (owner, 2026-12-24: "you should be locked in"): no drag, swipe or pinch takes you out of it.
 - **Grid tiles** (MediaTile) stay edge to edge and square; their captions sit at the 20 page inset.
 - **Hard-to-undo actions** (sign out, cancel subscription) keep the normal secondary look and ask first
   (`ask`, "iPhone's or salt's" below).
@@ -426,10 +455,11 @@ Ask what it does, not where it is: it's the same on a page, in a sheet and on vi
 | Other buttons in a header | iPhone's: round glass, like close |
 | ⋯ and any list of choices from a button or a long press | iPhone's: `Menu` |
 | Tab bar, search field, sheets, keyboard, photo and share pickers, on/off switch, pop-up choice in a settings row | iPhone's, through `@/ui` where there's one |
+| Picking a day or a time in place | salt's flat button and panel (`cook/panel.tsx`: it grows out of its button, 8 under it), with iPhone's own calendar or wheels in it |
 | "Are you sure?" | iPhone's alert, by the rule below |
 | The main thing to do, and the one beside it | salt's: `Button`, a pill, in iPhone's sheets too |
 | Choosing between views (Week / Month) | salt's: `Segmented` |
-| Acting on the content: like, comment, save, sound, play, + and −, ✓, ✕ in a field | salt's: `IconButton`, `RailAction` |
+| Acting on the content: like, comment, save, sound, full screen, play, + and −, ✓, ✕ in a field | salt's: `IconButton`, `RailAction` |
 | Cards, rows, tiles, badges, fields, progress, loading | salt's |
 | Telling you something happened, or didn't work | salt's: `toast` |
 

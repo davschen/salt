@@ -14,26 +14,21 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing else yet.
+- **First of all: the ingredients in the overview still jump open** (owner, 2026-12-25, for the third time: it "stalls a little then instantly expands after I tap it"). Both fixes so far went after when it starts. The cause is something else, measured now in the web export,
+  frame by frame (402 by 874, `/cook/r-gnocchi`, 14 ingredients, before you start):
+  - **The part you can see is over in one frame.** The 300 ms are for the whole list, 630 high, but under the row there are only about 95 to 137 of the screen left before the button bar (400 while cooking). Opening starts fast (ease-out), so the first frame is already 96
+    high: the room is full, and the other 280 ms happen below the screen. Closing ends slowly, so its last 100 are spread over six frames, which is why closing always looked fine. `Unroll`'s earlier check measured the list's whole height, and that does go up in steps.
+  - **The stall** is everything before that frame: the tap renders the list, waits for its layout, then for two more frames. 65 ms on a fast computer, more on a phone. React's own commit also holds Reanimated's frames back (`pauseReanimatedCommits` in its
+    `ReanimatedCommitHook`), so state set at the tap costs the first ones.
 
-## Now: the Continue bar opens into cook mode
+  What to do (planner's best guess), in `useUnroll` and `Unroll`, so the finished stretches and the calendar's Anytime get it too:
+  1. **Time what's seen.** At the tap, measure from the row's bottom to the bottom of what's visible (above the button bar): `room`, never more than the list. The height goes 0 to `room` in 300 ms, and only then to its whole height, at once, under the screen's edge. Closing the
+     same backwards: to `room` at once, then to 0 in 220 ms. If the page is scrolled meanwhile, it finishes at once.
+  2. **Start at the tap.** The list is there and measured before anyone taps: put in once the page has landed, 0 high, out of reach for fingers and VoiceOver. The press starts the animation itself, chevron too; React's state (`expanded`) follows and re-renders nothing big.
+  3. The words are fully there after the first third, so you see lines rolling out and not only a fade. Reduce Motion as now.
 
-The rest of "what floats at the bottom is one stack" is done. Left: iOS's zoom from the bar (`ZOOMS` in `cook/continue-bar.tsx`), being tried on the simulator (`try/float`, results on `ci/float`).
-
-## Then: the schedule leaves you room
-
-Agreed with the owner, 2026-12-24: `prototypes/schedule`, now with three recipes to switch between. After backend's half (the words and times, "A schedule that leaves you room" in their file).
-
-- **Two lines for each stretch, nothing under them:** "Mix and knead for 20 min", then "Start at 7:30 PM". No end time, no step numbers. The separate "Start by" line at the top goes.
-- **Days are headers, never in the lines** (owner: "if there are day differences, I want them in a header section instead of in the days. I want a divider between them as well, and anything overnight should have a divider above and
-  below it too"). "Today", "Fri, 12/25", at the page's left edge (label, muted), each over its own stretches. A rest that goes into another day is a band of its own between the two days, a subtle line over and under it, without the
-  dotted rail: "Rest overnight", "Rest about 19 h", "Rest 3 days". All on one day: no header, it's the day you picked.
-- **Edit start time**, under the two lines of a part that can move (secondary, small). It opens the sliding row you have already (`PillRow`), every half hour the rest allows, and says Done while it's open. The other times and the rest
-  follow as you slide. A recipe without such a rest has no button.
-- **"Ready at 7:00 PM"** at the end, not "Serve at": nobody serves dough.
-- **The title goes under the header when you scroll**, not through the back button (the owner's screenshot): the page's own colour behind the button, fading out below it, as in the prototype. Look at the other pages with a floating
-  back button too.
-- The calendar's "Start by …" says the same start time.
+  **How to know it's fixed:** each animation frame after the tap, log the row's bottom and the list's height, cut off at the visible bottom. The first change comes within 3 frames, and what's seen changes over at least 12. Keep that as a browser test with 14 ingredients, before you
+  start and while cooking. Then record it on the iPhone simulator and count the frames there as well, and put both numbers in the handoff. Don't call it done on the browser alone: that's how it slipped through twice.
 
 ## Next: what's left of the creator tools
 
@@ -44,8 +39,5 @@ backend's half:
 
 ## Later: the feed when you flip fast
 
-The owner calls the feed smooth, so no hurry. But their phone counts (`client_logs`, area `feed`): one swipe at a time misses no frames; in a quick row (about one every 0.7 s) later swipes stall 30 to 100 ms, with a third of the way
-to go. Best guess: what waits for the page to stand still (`settle` in `recipe-feed.tsx`: the next page's player, the copy in the layer, Home scrolling to its picture underneath) lands in the next swipe.
-
-- Mount two pages ahead, not one, so that nothing is urgent, and do everything else only after 300 ms without a finger or movement. Check what a second waiting video costs in loading.
-- Done when a quick row of ten has no stall over 25 ms on the owner's phone. Then `swipe-watch.ts` goes.
+Built 2026-12-24 and better, not done: the owner's 25 quick flips that evening (about 0.4 s apart, 220 ms each) had 11 with a stall over 25 ms, the worst 99, 83, 74 and 57. What's left is most likely pages mounting two at a
+time in every second flip (`middleFor`): one at a time, or only their picture until you stand still. Done when a quick row of ten has none over 25 ms. Then `swipe-watch.ts` goes. The owner calls it fine as it is.

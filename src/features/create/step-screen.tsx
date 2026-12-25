@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MIN_CHAPTER, timecode } from '@/lib/chapters';
 import { chaptersOf } from '@/lib/steps';
 import { useClip } from '@/lib/use-clip';
-import { Button, ChapterBar, haptic, OnVideo, PlayBadge, Text, toast, Video } from '@/ui';
+import { BarFade, Button, ChapterBar, haptic, OnVideo, PlayBadge, Text, toast, Video } from '@/ui';
 
 import { CLOSE, cutNear } from './cut-near';
 import { CutStrip } from './cut-strip';
@@ -136,6 +136,7 @@ export function StepScreen() {
             onPress={clip.toggle}
             className="flex-1 overflow-hidden rounded-lg">
             <Video player={clip.player} />
+            <BarFade />
             <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
               <PlayBadge visible={clip.paused && !held && !clip.scrubbing} />
             </View>

@@ -25,7 +25,7 @@ import {
 } from '@/lib/flight';
 import { FlyingVideo } from '@/lib/flying-video';
 import { phoneCorner } from '@/lib/phone-corners';
-import { haptic, NativeIconButton, PlayBadge, useReducedMotion } from '@/ui';
+import { haptic, IconButton, PlayBadge, useReducedMotion } from '@/ui';
 
 import { videoSpot } from './video-size';
 
@@ -93,12 +93,15 @@ export type FullScreen = ReturnType<typeof useFullScreen>;
 export function StepVideo({
   by: { flight, shown },
   swap,
+  gone,
   place: { left, top, card },
   shape,
   children,
 }: {
   by: FullScreen;
   swap: SharedValue<number>;
+  /** 1: not there, while a finished timer says so. */
+  gone: SharedValue<number>;
   /** The card on the page, square. */
   place: { left: number; top: number; card: number };
   /** The video's width over its height. */
@@ -111,7 +114,7 @@ export function StepVideo({
   const { grown, loose } = flight;
   const stage = useAnimatedStyle(() => ({
     ...looseAt(loose.x.get(), loose.y.get(), loose.scale.get()),
-    opacity: shown.get(),
+    opacity: shown.get() * (1 - gone.get()),
   }));
   // All the way there and not in your hand, its corners are the phone's own: square.
   const frame = useAnimatedStyle(() => {
@@ -131,7 +134,7 @@ export function StepVideo({
 }
 
 /**
- * What's on the full screen: the sound, the way back, and a timer that rings. Tap to pause or play, drag
+ * What's on the full screen: the sound and the way back. Tap to pause or play, drag
  * down (or right) to take it off. It stays where it is: only the video moves.
  */
 export function OnFullScreen({
@@ -140,7 +143,6 @@ export function OnFullScreen({
   paused,
   onToggle,
   sound,
-  ringing,
 }: {
   by: FullScreen;
   playing: boolean;
@@ -148,7 +150,6 @@ export function OnFullScreen({
   paused: boolean;
   onToggle: () => void;
   sound: ReactNode;
-  ringing?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -182,19 +183,12 @@ export function OnFullScreen({
           <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
             <PlayBadge visible={paused} />
           </View>
-          <View
-            pointerEvents="box-none"
-            className="absolute inset-x-5 items-center"
-            style={{ top: insets.top + 8 }}>
-            {ringing}
-          </View>
-          <View className="absolute right-5 flex-row gap-2" style={{ bottom: insets.bottom + 12 }}>
+          <View className="absolute right-5 flex-row gap-2" style={{ top: insets.top + 8 }}>
             {sound}
-            <NativeIconButton
-              symbol="arrow.down.right.and.arrow.up.left"
+            <IconButton
               icon={Minimize2}
               label="Leave full screen"
-              dark
+              variant="glass"
               onPress={by.close}
             />
           </View>

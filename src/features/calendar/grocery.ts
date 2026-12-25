@@ -6,7 +6,7 @@ import { addDays, dayOf, type Recipe } from '@/data';
 
 import { unitLabel } from '@/lib/ingredients';
 
-import type { Planned } from './entries';
+import type { Planned } from '@/lib/planned';
 
 export type Window = 'today' | 'three' | 'week';
 /** Days each "Shopping for" choice covers, from today. "This week" is the next 7 days. */

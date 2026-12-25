@@ -204,6 +204,7 @@ files. They come to your chat only to answer something you asked.
   asks: otherwise a quick look at two or three videos is enough, a few minutes at most.
 - **The iPhone simulator is for bugs, not for everything** (owner, 2026-12-23: "be considerate when you test… you should just test for things you need to"). Use it when something
   only happens on a phone and can't be seen in the code or on the web: a hang, a crash, a native part that misbehaves. One flow that does that one thing, once before and once after the fix.
+  **It runs beside the work, never before it** (owner, 2026-12-24): finished work goes to their iPhone once `npm run check` and a look in the browser are fine, and the board says it hasn't been seen on an iPhone. A run that has waited 10 minutes for a Mac: go on without it (`macos-15-intel` is often free). Something breaks on their phone: put the last good version back first, then fix.
   Everything else goes to the owner to try, as now. (`.github/workflows/feed.yml` on the branch `try/feed`: Expo Go on a GitHub Mac, no Expo build needed. Copy it for another bug; `docs/handoff.md`
   says how far it gets.)
 - It never allows more than this file does: merging to `main`, spending money, going live with Stripe and
@@ -267,7 +268,8 @@ payments, remind the owner they can do it themselves and never ask for the value
 - Tokens only: no raw colours, sizes, fonts, radii or shadows in components.
 - Type: Instrument Serif caps for display and title (wordmark is lowercase); Inter for the rest.
   Variants: display, title, heading, subheading, stat, body, label, caption, badge.
-- Buttons are pills. Variants: primary, secondary, danger (secondary pill with a danger label).
+- Buttons are pills. Variants: primary, secondary, tertiary (no fill or border: the way past a question, like Skip), danger
+  (secondary pill with a danger label). No dashed or dotted borders.
 - Every fill has a `subtle` and a `strong` border token; CTAs carry their fill's subtle border.
 - Dividers run full width, but not between options in one group, nor between the rows of a sheet (`subtle`, 20 in from both sides).
 - Disabled: same shape, `secondary` fill, `text-subtle` label, never lowered opacity; tapping says

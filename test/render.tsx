@@ -1,4 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
+import { useSound } from '@/lib/sound';
 import { renderRouter, type RenderRouterOptions } from 'expo-router/testing-library';
 import type { ComponentType, ReactNode } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -60,6 +61,7 @@ export function renderLoaded(
 
 /** Viewer state back to signed in with nothing liked, followed, subscribed or planned. */
 export function resetMe() {
+  useSound.setState({ browsing: true, cooking: false });
   // setSettings writes the sample price and trial in sample mode.
   Object.assign(ME, {
     price: 5,

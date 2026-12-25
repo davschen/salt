@@ -96,7 +96,7 @@ export function FollowFlow() {
               <Divider on="surface" strength="subtle" />
             </View>
           ) : null}
-          <View className="gap-2 pt-1">
+          <View className="gap-1 pt-1">
             {offer ? (
               <Button
                 size="lg"
@@ -119,8 +119,7 @@ export function FollowFlow() {
               />
             )}
             <Button
-              size="lg"
-              variant="secondary"
+              variant="tertiary"
               label="Not now"
               onPress={() => {
                 if (ask) offeredNews();

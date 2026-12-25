@@ -278,7 +278,7 @@ function Overview({ edit }: { edit?: string }) {
     return draft.preparing ? (
       <>
         <Stack.Screen options={close} />
-        <PreparingSkeleton />
+        <PreparingSkeleton under={under} />
       </>
     ) : null;
 

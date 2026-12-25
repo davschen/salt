@@ -27,22 +27,24 @@ describe('totalTime', () => {
   it('counts each of the focaccia’s folds', () => {
     const focaccia = SAMPLE_RECIPES.find((r) => r.id === 'r-focaccia')!;
     expect(focaccia.chapters[2].timing?.rounds.map((r) => r.wait / 60)).toEqual([45, 45, 45, 60]);
-    expect(duration(totalTime(focaccia.chapters)!)).toBe('6 h 55 min');
+    expect(duration(totalTime(focaccia.chapters)!)).toBe('6h 55m');
   });
 });
 
 it.each([
   [20, '1 min'],
   [2700, '45 min'],
-  [3600, '1 h'],
-  [3900, '1 h 5 min'],
+  [3600, '1h'],
+  [3900, '1h 5m'],
   [86_400, '1 day'],
-  [237_900, '2 days 18 h'],
+  [237_900, '2 days 18h'],
 ])('says %d seconds as %s', (seconds, text) => expect(duration(seconds)).toBe(text));
 
 it.each([
   ['45', 2700],
   ['45 min', 2700],
+  ['5 h', 18_000],
+  ['1h 15m', 4500],
   ['1h 30', 5400],
   ['1:30', 5400],
   ['1.5 hours', 5400],
@@ -61,14 +63,14 @@ describe('a step’s timing in words', () => {
   });
   it.each([
     [fold(45, 45, 45, 45), 'Fold every 45 min, 4 times'],
-    [fold(45, 45, 45, 60), 'Fold every 45 min, 4 times, then 1 h'],
+    [fold(45, 45, 45, 60), 'Fold every 45 min, 4 times, then 1h'],
     [fold(45, 45, 45, 0), 'Fold every 45 min, 4 times'],
     [fold(0, 0), 'Fold 2 times'],
     [{ ...fold(25), verb: 'Bake' }, 'Bake 25 min'],
-    [{ ...fold(15, 60), verb: 'Roast' }, 'Roast 15 min, then 1 h'],
-    [{ ...fold(15, 60, 5), verb: 'Roast' }, 'Roast 15 min, then 1 h, then 5 min'],
+    [{ ...fold(15, 60), verb: 'Roast' }, 'Roast 15 min, then 1h'],
+    [{ ...fold(15, 60, 5), verb: 'Roast' }, 'Roast 15 min, then 1h, then 5 min'],
     [{ ...fold(30, 30), verb: 'Flip' }, 'Flip every 30 min, 2 times'],
-    [fold(0, 60), 'Fold 2 times, then 1 h'],
+    [fold(0, 60), 'Fold 2 times, then 1h'],
     [{ ...fold(0), verb: 'Bake' }, 'Bake'],
     [{ ...fold(), verb: 'Chill', rounds: [parseWait('Overnight')!] }, 'Chill overnight'],
   ])('%#', (timing, words) => {

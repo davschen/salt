@@ -344,9 +344,9 @@ export async function getNews(from: string | null = null): Promise<NewsPage> {
   const found = must(await db().rpc('my_news', { before: from, most: NEWS })) as News[];
   const ids = [...new Set(found.flatMap((n) => n.recipe?.id ?? []))];
   const posters = await postersOf(ids);
-  const news = found.map(({ person, recipe, commentId, text, amount, ...n }) => ({
+  const news = found.map(({ person, recipe, commentId, text, step, amount, ...n }) => ({
     ...{ ...n, person: person ?? undefined, commentId: commentId ?? undefined },
-    ...{ text: text ?? undefined, amount: amount ?? undefined },
+    ...{ text: text ?? undefined, step: step ?? undefined, amount: amount ?? undefined },
     recipe: recipe ? { ...recipe, poster: posters[recipe.id]?.poster } : undefined,
   }));
   return { news, next: found.length === NEWS ? found.at(-1)!.at : null };
@@ -619,28 +619,18 @@ export async function getMade(recipeId: string, from: string | null = null): Pro
   };
 }
 
+type CommentRow = {
+  [K in 'photo' | 'replyTo' | 'moment' | 'step' | 'text']: Comment[K] | null;
+} & Pick<Comment, 'id' | 'userId' | 'name' | 'at'>;
 export async function getComments(recipeId: string): Promise<Comment[]> {
-  const rows = must(
-    await db()
-      .from('comments')
-      .select('id,user_id,text,created_at,reply_to,user:profiles!user_id(name)')
-      .eq('recipe_id', recipeId)
-      .order('created_at'),
-  ) as unknown as {
-    id: string;
-    user_id: string;
-    text: string;
-    created_at: string;
-    reply_to: string | null;
-    user: { name: string };
-  }[];
-  return rows.map((c) => ({
-    ...(c.reply_to && { replyTo: c.reply_to }),
-    id: c.id,
-    userId: c.user_id,
-    name: c.user.name,
-    text: c.text,
-    at: c.created_at,
+  const rows = must(await db().rpc('comments_on', { recipe: recipeId })) as CommentRow[];
+  return rows.map(({ id, userId, name, at, photo, replyTo, moment, step, text }) => ({
+    ...{ id, userId, name, at, text: text ?? '' },
+    ...(photo && { photo }),
+    ...(replyTo && { replyTo }),
+    ...(moment !== null && { moment }),
+    ...(step !== null && { step }),
+    ...(text === null && { locked: true as const }),
   }));
 }
 
@@ -650,7 +640,7 @@ export async function addComment(input: NewComment) {
       .from('comments')
       .insert({
         ...{ recipe_id: input.recipeId, user_id: await myId(), text: input.text.trim() },
-        reply_to: input.replyTo ?? null,
+        ...{ reply_to: input.replyTo ?? null, at: input.moment ?? null },
       }),
   );
 }

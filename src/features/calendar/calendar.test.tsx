@@ -9,7 +9,7 @@ import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { CalendarFlow } from './calendar-flow';
 import { CalendarScreen } from './calendar-screen';
-import { planOf, prepOn, type Planned } from './entries';
+import { planOf, prepOn, type Planned } from '@/lib/planned';
 import { arrange, groceries, move, useTicks } from './grocery';
 
 const recipe = (id: string) => SAMPLE_RECIPES.find((r) => r.id === id)!;
@@ -265,9 +265,9 @@ describe('a 72-hour pizza', () => {
   it('for Saturday starts on Wednesday, flour too', () => {
     jest.useFakeTimers({ now: at(22, 12) });
     const list = [planned(entry('e1', 'r-pizza', SAT))];
-    // Once for the recipe, when to start; 8:10 PM is the quarter before.
+    // Once for the recipe, when to start: after dinner.
     expect(prepOn(list, '2026-12-23').map((p) => new Date(p.at))).toEqual([
-      new Date(2026, 11, 23, 20, 0),
+      new Date(2026, 11, 23, 19, 30),
     ]);
     expect(prepOn(list, SAT)).toEqual([]);
     const names = (from: string, days: number) => groceries(list, from, days).map((i) => i.name);

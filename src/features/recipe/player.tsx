@@ -1,4 +1,5 @@
 import { addToCalendar, useOnCalendar } from '@/lib/calendar-flow';
+import { CommentsSheet } from '@/lib/comments-sheet';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, useRouter, type Href } from 'expo-router';
 import { Heart, Lock, MessageCircle, Pencil, Play, Send, Trash2 } from 'lucide-react-native';
@@ -24,7 +25,7 @@ import { chapterAt, chapters, timecode } from '@/lib/chapters';
 import { useNowPlaying } from '@/lib/now-playing';
 import { go, type Showing } from '@/lib/recipe-layer';
 import { safetyItems } from '@/lib/safety-flow';
-import { loadWhole, useClip } from '@/lib/use-clip';
+import { loadStart, loadWhole, useClip } from '@/lib/use-clip';
 import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
 import {
@@ -45,7 +46,6 @@ import {
   Video,
 } from '@/ui';
 
-import { CommentsSheet } from './comments-sheet';
 import { Credit } from './credit';
 import { HostContext } from './host';
 import { RailAction } from './rail-action';
@@ -110,7 +110,8 @@ export function Player({
   /** The end of what someone not subscribed gets. */
   const past = (t: number) => locked && t >= paidFrom - 0.3;
   const own = useClip(copy ? null : recipe.media, {
-    autoplay: active,
+    // For a comment on a step it stands still there.
+    autoplay: active && !handed?.about?.step,
     start: handed?.time ?? 0,
     borrow: copy ? undefined : handed?.player,
     // The chapter bar follows the clock by itself; only these two change anything else.
@@ -119,6 +120,15 @@ export function Player({
   const clip = copy?.clip ?? own;
   const scrim = useCSSVariable('--color-scrim') as string;
   const [sheet, setSheet] = useState<'comments' | null>(null);
+  /** Opened for a comment: which one, and its step. Later they're all of the recipe's again. */
+  const [about, setAbout] = useState(handed?.about);
+  const [told] = useState(Boolean(about));
+  useEffect(() => {
+    if (!told) return;
+    // Once the page is there: iOS doesn't put a sheet over one that's still coming.
+    const id = setTimeout(() => setSheet('comments'), 500);
+    return () => clearTimeout(id);
+  }, [told]);
   const remove = useDeleteRecipe();
   const mine = Boolean(me.id) && recipe.creator.id === me.id;
   const { width } = useWindowDimensions();
@@ -160,6 +170,12 @@ export function Player({
     loadWhole(player, seconds, true);
     return () => loadWhole(player, seconds, false);
   }, [player, staying, seconds]);
+  // Waiting its turn, it loads only its first seconds: there are two of them ahead.
+  useEffect(() => {
+    if (!player || active || !online || copy) return;
+    loadStart(player, true);
+    return () => loadStart(player, false);
+  }, [player, active, online, copy]);
   const waitsFor = clip.coming?.waits && !gated && !clip.scrubbing ? clip.coming.to : null;
   const shimmer = useSince(waitsFor !== null, 300);
 
@@ -266,6 +282,7 @@ export function Player({
                   player={clip.player}
                   poster={recipe.media.poster}
                   drawn={Boolean(handed?.player || copy)}
+                  wait={!clip.there}
                 />
               )}
             </Pressable>
@@ -416,7 +433,10 @@ export function Player({
                         icon={MessageCircle}
                         label="Comments"
                         count={comments.length}
-                        onPress={() => setSheet('comments')}
+                        onPress={() => {
+                          setAbout(undefined);
+                          setSheet('comments');
+                        }}
                       />
                       <RailAction
                         icon={CalendarGlyph}
@@ -534,6 +554,11 @@ export function Player({
       {preview || copy ? null : (
         <CommentsSheet
           recipeId={recipe.id}
+          {...about}
+          onMoment={(t) => {
+            seek(t);
+            clip.play();
+          }}
           open={sheet === 'comments'}
           onClose={() => setSheet(null)}
         />

@@ -19,6 +19,8 @@ export type Host = {
     only: boolean;
     onPage: (recipe: Recipe) => void;
     onShow: (now: Showing) => void;
+    /** For the feed: how to settle it at once on the page that's there. */
+    settleBy: (settle: () => void) => void;
     /** The title of the video on screen has its place. */
     onTitle: () => void;
   };

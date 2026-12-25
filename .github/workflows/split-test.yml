@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: write
-  id-token: write
 
 jobs:
   run:
@@ -26,10 +25,13 @@ jobs:
         with:
           path: /tmp/prepared
           key: split-prepared-2
+      - run: command -v ffmpeg >/dev/null || (sudo timeout 300 apt-get update -qq && sudo timeout 600 apt-get install -y -qq ffmpeg fonts-dejavu-core python3-pil >/dev/null)
+      - run: /usr/bin/python3 -c "import PIL"
       - name: Run
         env:
           OUT: /tmp/out
           ROUNDS: "2"
+          WAYS: today
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |

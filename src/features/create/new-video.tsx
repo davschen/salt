@@ -35,13 +35,25 @@ import {
   TALL,
   usePreview,
 } from '@/lib/preview';
+import { useMuted } from '@/lib/sound';
 import { useClip, type Clip, type ClipPlayback } from '@/lib/use-clip';
-import { haptic, Icon, OnVideo, Video } from '@/ui';
+import { haptic, IconButton, OnVideo, Video } from '@/ui';
 
 /** Where the video is: in the middle while you're asked for the recipe, a thumbnail beside the
  * keyboard, or across the top. */
 export type Place = 'asking' | 'typing' | 'top';
 const GLIDE = 450;
+/** Its place while you're asked for the recipe, which `PreparingSkeleton` keeps for it. */
+export const askingBox = (screen: { width: number; height: number }, under: number) => {
+  const width = Math.min(screen.width * 0.66, 300);
+  return {
+    width,
+    height: screen.height * 0.4,
+    top: under,
+    left: (screen.width - width) / 2,
+    radius: 20,
+  };
+};
 /** A phone's own shape, until a picture says otherwise. */
 const PHONE = 9 / 16;
 
@@ -70,7 +82,7 @@ export function NewVideo({
   children?: ReactNode;
 }) {
   const { width, height } = useWindowDimensions();
-  const [muted, setMuted] = useState(true);
+  const [muted, toggleMuted] = useMuted('browsing');
   const clip = useClip(video, { autoplay: true, loop: true, muted });
   useHoldsPlace(clip);
   // Coming back from a step, whose sound may have stopped it.
@@ -96,9 +108,8 @@ export function NewVideo({
   const whole = wholeOf(shape, screen);
   const corner = phoneCorner(screen);
   const scrim = useCSSVariable('--color-scrim') as string;
-  const asking = { width: Math.min(width * 0.66, 300), height: height * 0.4 };
   const box = {
-    asking: { ...asking, top: under, left: (width - asking.width) / 2, radius: 20 },
+    asking: askingBox(screen, under),
     typing: { width: 64, height: 80, top: under, left: 20, radius: 8 },
     top: { width, height: height * TALL, top: 0, left: 0, radius: 0 },
   }[place];
@@ -146,7 +157,7 @@ export function NewVideo({
   }));
   const sound = () => {
     haptic('select');
-    setMuted(!muted);
+    toggleMuted();
   };
 
   return (
@@ -193,18 +204,17 @@ export function NewVideo({
         </Pressable>
         {top && !children ? (
           <Animated.View
-            className="absolute right-1 h-11 w-11"
-            style={[{ top: box.height - 49 }, onIt]}>
+            className="absolute right-3 h-7.5 w-7.5"
+            // 12 from the bottom of the video.
+            style={[{ top: box.height - 42 }, onIt]}>
             <Arrive after={GLIDE}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={muted ? 'Play your video with sound' : 'Mute your video'}
-                onPress={sound}
-                className="h-11 w-11 items-center justify-center">
-                <View className="h-7.5 w-7.5 items-center justify-center rounded-full bg-scrim/40">
-                  <Icon icon={muted ? VolumeX : Volume2} size={16} />
-                </View>
-              </Pressable>
+              <IconButton
+                icon={muted ? VolumeX : Volume2}
+                label={muted ? 'Play your video with sound' : 'Mute your video'}
+                variant="glass"
+                haptic="select"
+                onPress={toggleMuted}
+              />
             </Arrive>
           </Animated.View>
         ) : null}

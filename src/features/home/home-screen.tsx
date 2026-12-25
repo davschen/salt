@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, SectionList, useWindowDimensions, View } from 'react-native';
 
 import { jumped, useFeed, useHasNews, usePendingUploads, type Recipe } from '@/data';
+import { useMuted } from '@/lib/sound';
 import { loadMore } from '@/lib/more';
 import { useLayers } from '@/lib/recipe-layer';
 import { goToGallery } from '@/lib/tab-motion';
@@ -31,7 +32,7 @@ export function HomeScreen() {
   const router = useRouter();
   const feed = useFeed();
   const { data } = feed;
-  const [muted, setMuted] = useState(true);
+  const [muted, toggleMuted] = useMuted('browsing');
   const [cooksFor, setCooksFor] = useState<Recipe | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [scrollY] = useState(() => new Animated.Value(0));
@@ -170,7 +171,7 @@ export function HomeScreen() {
                 // Only a card mostly on screen plays its video.
                 active={onScreen.includes(item.id)}
                 muted={muted}
-                onToggleMute={() => setMuted((m) => !m)}
+                onToggleMute={toggleMuted}
                 onOpenCooks={() => setCooksFor(item)}
               />
             </View>

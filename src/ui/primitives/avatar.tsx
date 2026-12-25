@@ -2,10 +2,12 @@ import { Image } from 'expo-image';
 import { Text, View } from 'react-native';
 
 /** Avatar (design system registry). Photo, or initials in Instrument Serif on the secondary fill. */
-export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+/** `card`: beside the two lines of a card. */
+export type AvatarSize = 'xs' | 'card' | 'sm' | 'md' | 'lg' | 'xl';
 
 const SIZE: Record<AvatarSize, { box: string; px: number; font: number }> = {
   xs: { box: 'h-6 w-6', px: 24, font: 13 },
+  card: { box: 'h-7 w-7', px: 28, font: 14 },
   sm: { box: 'h-8 w-8', px: 32, font: 16 },
   md: { box: 'h-10 w-10', px: 40, font: 20 },
   lg: { box: 'h-16 w-16', px: 64, font: 32 },

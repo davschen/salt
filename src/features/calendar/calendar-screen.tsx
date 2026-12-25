@@ -1,15 +1,13 @@
 import { useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react-native';
-import {
-  FlatList,
-  LayoutAnimation,
-  Pressable,
-  ScrollView,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import Animated, {
+  interpolate,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
@@ -31,10 +29,11 @@ import { useCalendarFlow } from '@/lib/calendar-flow';
 import { MEAL_LABEL } from '@/lib/meals';
 import { clock } from '@/lib/timers';
 import { useTabBarClearance } from '@/lib/layout';
-import { Button, Divider, haptic, Icon, Segmented, Text, useReducedMotion } from '@/ui';
+import { Button, Divider, haptic, Segmented, Text, Unroll, UnrollChevron, useUnroll } from '@/ui';
 
-import { onDay, prepOn, usePlanned, type Planned, type Prep } from './entries';
-import { EntryCard, ENTRY_TEXT_HEIGHT } from './entry-card';
+import { onDay, prepOn, usePlanned, type Planned, type Prep } from '@/lib/planned';
+import { PrepWords, useWordHeights, type Words } from './card-words';
+import { EntryCard } from './entry-card';
 import { groceries, WINDOW_DAYS, type Window } from './grocery';
 import { GroceryHeader, GroceryLines } from './grocery-list';
 import { MonthPager, type MonthPagerHandle } from './month-pager';
@@ -79,7 +78,7 @@ export function CalendarScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const { width } = useWindowDimensions();
-  const planned = usePlanned();
+  const { planned } = usePlanned();
   const openDrawer = useCalendarFlow((f) => f.openDrawer);
   const now = today();
   const first = addDays(now, -BEFORE);
@@ -91,7 +90,7 @@ export function CalendarScreen() {
   const [window, setWindow] = useState<Window>('three');
   const [dragging, setDragging] = useState(false);
   const [anytimeOpen, setAnytimeOpen] = useState(false);
-  const still = useReducedMotion();
+  const unrolls = useUnroll(anytimeOpen);
   // Where the grocery list's header sits in the page, and whether it's pinned to the top.
   const [groceryAt, setGroceryAt] = useState<number | null>(null);
   const [pinned, setPinned] = useState(false);
@@ -102,8 +101,8 @@ export function CalendarScreen() {
   const inside = width - PANEL_MARGIN * 2 - PANEL_BORDER * 2;
   // Two and a half days show, so the next one peeks in to say the row swipes.
   const column = (inside - EDGE) / DAYS_SHOWN;
-  // A card inside a day's container: the column less its gutters and the container's padding.
-  const card = column - GUTTER * 2 - 2 - PAD * 2 + ENTRY_TEXT_HEIGHT;
+  // A card's width in a day's container: the column less its gutters and the container's border and padding.
+  const inner = column - GUTTER * 2 - 2 - PAD * 2;
 
   const toToday = () => {
     setStart(now);
@@ -118,7 +117,14 @@ export function CalendarScreen() {
   const ahead = calendar.filter((e) => e.day && e.day >= now).length;
   const waiting = calendar.filter((e) => !e.day).length;
   const items = groceries(planned, now, WINDOW_DAYS[window]);
-  const height = dayHeight(planned, card);
+  const busy = busyDays(planned);
+  const { measurer, heightOf } = useWordHeights(
+    busy.flatMap(({ entries, prep }) => [
+      ...entries.map((e) => wordsOf(e, inner).words),
+      ...prep.map((p) => prepWords(p, inner)),
+    ]),
+  );
+  const height = dayHeight(busy, heightOf, inner);
   const todayShown =
     view === 'week'
       ? daysBetween(start, now) >= 0 && daysBetween(start, now) < Math.floor(DAYS_SHOWN)
@@ -235,7 +241,7 @@ export function CalendarScreen() {
             <View className="px-5">
               <Divider strength="subtle" />
             </View>
-            <View className="gap-3 pt-2">
+            <View className="pt-2">
               {/* Collapsed to start: a tap shows the recipes waiting for a day. */}
               <Pressable
                 accessibilityRole="button"
@@ -243,7 +249,6 @@ export function CalendarScreen() {
                 accessibilityLabel={`Anytime, ${waiting}`}
                 onPress={() => {
                   haptic('select');
-                  if (!still) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
                   setAnytimeOpen((o) => !o);
                 }}
                 className="min-h-12 flex-row items-center gap-2 px-5">
@@ -251,24 +256,31 @@ export function CalendarScreen() {
                 <Text tone="muted" className="flex-1">
                   {waiting}
                 </Text>
-                <View style={{ transform: [{ rotate: anytimeOpen ? '180deg' : '0deg' }] }}>
-                  <Icon icon={ChevronDown} size={20} tone="muted" />
-                </View>
+                <UnrollChevron by={unrolls} />
               </Pressable>
-              {!anytimeOpen ? null : anytime.length ? (
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerClassName="gap-3 px-5">
-                  {anytime.map((e) => (
-                    <EntryCard key={e.id} entry={e} width={120} onPress={() => openDrawer(e.id)} />
-                  ))}
-                </ScrollView>
-              ) : (
-                <Text tone="muted" className="px-5">
-                  Recipes you add without a day wait here. Tap one to give it a day.
-                </Text>
-              )}
+              <Unroll by={unrolls}>
+                <View className="pt-3">
+                  {anytime.length ? (
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerClassName="items-start gap-3 px-5">
+                      {anytime.map((e) => (
+                        <EntryCard
+                          key={e.id}
+                          entry={e}
+                          width={120}
+                          onPress={() => openDrawer(e.id)}
+                        />
+                      ))}
+                    </ScrollView>
+                  ) : (
+                    <Text tone="muted" className="px-5">
+                      Recipes you add without a day wait here. Tap one to give it a day.
+                    </Text>
+                  )}
+                </View>
+              </Unroll>
             </View>
           </View>
 
@@ -297,6 +309,7 @@ export function CalendarScreen() {
           </View>
         ) : null}
       </View>
+      {measurer}
     </View>
   );
 }
@@ -308,10 +321,10 @@ const LABEL_TOP = 6;
 /** The day's weekday and date at the top of its container. */
 const DAY_HEAD = 8 + 17 + 2 + 32 + 4;
 const LABEL = LABEL_TOP + 16 + 4;
+/** What scrolls fades out this far under the date. */
+const HEAD_FADE = 20;
 const CARD_GAP = 6;
 const MEAL_GAP = 10;
-/** A piece of earlier work: its name, time, and two lines saying what it's for. */
-const PREP_HEIGHT = 92;
 /** A container grows to its day's recipes, up to this many cards tall; past that it scrolls. */
 const MOST_CARDS = 1.75;
 
@@ -321,42 +334,81 @@ const byMeal = (entries: Planned[]) =>
     (g) => g.entries.length,
   );
 
-/** How tall a day's container needs to be to show all of it. */
-function naturalHeight(entries: Planned[], prep: number, card: number) {
-  const groups = byMeal(entries);
-  const ahead = prep ? LABEL + prep * PREP_HEIGHT + (prep - 1) * CARD_GAP : 0;
-  if (!groups.length) return prep ? PAD * 2 + ahead : 0;
-  return (
-    PAD * 2 +
-    (prep ? ahead + MEAL_GAP : 0) +
-    groups.reduce(
-      (h, g) => h + LABEL + g.entries.length * card + (g.entries.length - 1) * CARD_GAP,
-      0,
-    ) +
-    (groups.length - 1) * MEAL_GAP
-  );
-}
+/** A stack of parts, each with its label and its cards. */
+const stacked = (parts: number[][]) =>
+  parts.reduce(
+    (h, cards) => h + LABEL + cards.reduce((a, b) => a + b) + (cards.length - 1) * CARD_GAP,
+    0,
+  ) +
+  (parts.length - 1) * MEAL_GAP;
 
 /**
  * The height every day's container shares: the tallest day's, between one card (so an empty day
  * still reads as a slot) and 1.75 cards (past that, a day scrolls inside its container).
  */
-export function dayHeight(planned: Planned[], card: number) {
-  const days = [
+function dayHeight(days: Day[], heightOf: (words: Words) => number, inner: number) {
+  const card = (e: Planned) => {
+    const { border, words } = wordsOf(e, inner);
+    // Its picture is square.
+    return inner + heightOf(words) + border;
+  };
+  const tall = days.map(({ entries, prep }) => [
+    ...(prep.length ? [prep.map((p) => heightOf(prepWords(p, inner)) + 2)] : []),
+    ...byMeal(entries).map((g) => g.entries.map(card)),
+  ]);
+  const cards = days.flatMap(({ entries }) => entries.map(card));
+  const one = cards.length ? Math.max(...cards) : inner + 34;
+  const tallest = Math.max(0, ...tall.map((parts) => PAD * 2 + stacked(parts)));
+  const least = PAD * 2 + LABEL + one;
+  const most = PAD * 2 + LABEL + MOST_CARDS * one;
+  return Math.min(most, Math.max(least, tallest));
+}
+
+type Day = { entries: Planned[]; prep: Prep[] };
+/** Every day with something on it. */
+const busyDays = (planned: Planned[]): Day[] =>
+  [
     ...new Set(
       planned.flatMap((e) =>
         e.day ? [e.day, ...(e.plan?.moments ?? []).map((m) => dayOf(new Date(m.at)))] : [],
       ),
     ),
-  ];
-  const tallest = Math.max(
-    0,
-    ...days.map((d) => naturalHeight(onDay(planned, d), prepOn(planned, d).length, card)),
-  );
-  const least = PAD * 2 + LABEL + card;
-  const most = PAD * 2 + LABEL + MOST_CARDS * card;
-  return Math.min(most, Math.max(least, tallest));
-}
+  ]
+    .map((d) => ({ entries: onDay(planned, d), prep: prepOn(planned, d) }))
+    .filter((d) => d.entries.length || d.prep.length);
+
+/** What stands under a card's picture, inside its border (thicker on a subscriber recipe). */
+const wordsOf = ({ recipe, subscriber, locked }: Planned, inner: number) => {
+  const border = subscriber && !locked ? 4 : 2;
+  return { border, words: { title: recipe.title, width: inner - border } };
+};
+const prepWords = ({ entry, at }: Prep, inner: number): Words => ({
+  ...{ title: entry.recipe.title, width: inner - 2, at },
+});
+
+/** Over a day's cards: what they're for, in the middle of a thin line. */
+const PartLabel = ({ children }: { children: string }) => (
+  <View
+    className="flex-row items-center gap-2"
+    style={{ marginTop: LABEL_TOP, marginBottom: 4 - CARD_GAP }}>
+    <View className="h-px flex-1 bg-secondary-subtle" />
+    <Text variant="badge" tone="muted" numberOfLines={1}>
+      {children}
+    </Text>
+    <View className="h-px flex-1 bg-secondary-subtle" />
+  </View>
+);
+
+/** The colour one makes over another, see-through as it is (`part`): a gradient can't start from that. */
+const mixed = (over: string, under: string, part: number) =>
+  `#${[1, 3, 5]
+    .map((i) => {
+      const [a, b] = [over, under].map((c) => parseInt(c.slice(i, i + 2), 16));
+      return Math.round(a * part + b * (1 - part))
+        .toString(16)
+        .padStart(2, '0');
+    })
+    .join('')}`;
 
 /** One day of the week view: a container with its weekday and date, then its meals. */
 function DayColumn({
@@ -376,6 +428,16 @@ function DayColumn({
   prep: Prep[];
 }) {
   const groups = byMeal(entries);
+  // Under the date what scrolls fades out, once it has scrolled at all.
+  const scrolled = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrolled.set(e.contentOffset.y);
+  });
+  const fade = useAnimatedStyle(() => ({
+    opacity: interpolate(scrolled.get(), [0, PAD + LABEL_TOP], [0, 1], 'clamp'),
+  }));
+  const [over, under] = useCSSVariable(['--color-secondary', '--color-surface']) as string[];
+  const fill = mixed(over, under, 0.4);
   return (
     <View style={{ width }} className="px-1.5">
       <View
@@ -396,39 +458,39 @@ function DayColumn({
           </View>
         </View>
         {groups.length || prep.length ? (
-          <ScrollView
-            nestedScrollEnabled
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ padding: PAD, gap: MEAL_GAP }}>
-            {prep.length ? (
-              <View style={{ gap: CARD_GAP }}>
-                <Text
-                  variant="badge"
-                  tone="subtle"
-                  className="uppercase"
-                  style={{ marginTop: LABEL_TOP, marginBottom: 4 - CARD_GAP }}>
-                  Get ahead
-                </Text>
-                {prep.map((p) => (
-                  <PrepCard key={`${p.entry.id}-${p.at}`} {...p} />
-                ))}
-              </View>
-            ) : null}
-            {groups.map((g) => (
-              <View key={g.meal} style={{ gap: CARD_GAP }}>
-                <Text
-                  variant="badge"
-                  tone="subtle"
-                  className="uppercase"
-                  style={{ marginTop: LABEL_TOP, marginBottom: 4 - CARD_GAP }}>
-                  {MEAL_LABEL[g.meal]}
-                </Text>
-                {g.entries.map((e) => (
-                  <EntryCard key={e.id} entry={e} />
-                ))}
-              </View>
-            ))}
-          </ScrollView>
+          <View className="flex-1">
+            <Animated.ScrollView
+              nestedScrollEnabled
+              showsVerticalScrollIndicator={false}
+              onScroll={onScroll}
+              scrollEventThrottle={16}
+              contentContainerStyle={{ padding: PAD, gap: MEAL_GAP }}>
+              {prep.length ? (
+                <View style={{ gap: CARD_GAP }}>
+                  <PartLabel>Get ahead</PartLabel>
+                  {prep.map((p) => (
+                    <PrepCard key={`${p.entry.id}-${p.at}`} {...p} />
+                  ))}
+                </View>
+              ) : null}
+              {groups.map((g) => (
+                <View key={g.meal} style={{ gap: CARD_GAP }}>
+                  <PartLabel>{MEAL_LABEL[g.meal]}</PartLabel>
+                  {g.entries.map((e) => (
+                    <EntryCard key={e.id} entry={e} />
+                  ))}
+                </View>
+              ))}
+            </Animated.ScrollView>
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                { position: 'absolute', top: 0, left: 0, right: 0, height: HEAD_FADE },
+                fade,
+              ]}>
+              <LinearGradient colors={[fill, `${fill}00`]} style={{ flex: 1 }} />
+            </Animated.View>
+          </View>
         ) : (
           <View className="flex-1 items-center justify-center px-2">
             <Text variant="caption" tone="subtle" className="text-center">
@@ -449,14 +511,8 @@ function PrepCard({ entry, at }: Prep) {
       accessibilityRole="button"
       accessibilityLabel={`Start ${recipe.title} by ${clock(at)}`}
       onPress={() => router.push(`/cook/${recipe.id}`)}
-      style={{ height: PREP_HEIGHT }}
-      className="justify-center gap-0.5 rounded-md border border-surface-subtle bg-surface px-2">
-      <Text variant="label" numberOfLines={3}>
-        {`Start ${recipe.title}`}
-      </Text>
-      <Text variant="caption" className="tabular-nums">
-        {`by ${clock(at)}`}
-      </Text>
+      className="rounded-md border border-surface-subtle bg-surface">
+      <PrepWords title={recipe.title} at={at} />
     </Pressable>
   );
 }

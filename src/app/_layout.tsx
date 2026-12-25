@@ -6,6 +6,7 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useCSSVariable, useUniwind } from 'uniwind';
@@ -42,6 +43,11 @@ export default function RootLayout() {
   const { theme } = useUniwind();
   const background = useCSSVariable('--color-background') as string;
   const isDark = theme === 'dark';
+  // Behind everything is the phone's own window, white unless it's told: you see it round a page that iOS makes
+  // smaller, as cook mode is pulled down.
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(background);
+  }, [background]);
   // A recipe in its layer, all the way open.
   const playing = useLayers((s) => s.layers.some((l) => l.state === 'open' && l.away !== 'away'));
   const header = useNativeHeader();
@@ -106,10 +112,15 @@ export default function RootLayout() {
             />
             {/* A recipe in the making closes only with its ✕, never by a swipe. */}
             <Stack.Screen name="create" options={{ gestureEnabled: false }} />
-            {/* Cook mode slides up from the bottom like a drawer, and covers the whole screen. */}
+            {/* Cook mode covers the whole screen, and closes only with its ✕: no drag, swipe or pinch
+                (owner, 2026-12-24: "you should be locked in"). */}
             <Stack.Screen
               name="cook/[id]"
-              options={{ statusBarStyle: 'light', presentation: 'fullScreenModal' }}
+              options={{
+                statusBarStyle: 'light',
+                presentation: 'fullScreenModal',
+                gestureEnabled: false,
+              }}
             />
             {/* Pushed screens use the native header: system back button, serif title. */}
             <Stack.Screen name="search" options={{ ...header, title: 'SEARCH' }} />
