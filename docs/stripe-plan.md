@@ -30,8 +30,11 @@ Shape: a marketplace. Fans pay salt; salt keeps 10% and Stripe moves the rest to
 - **Going live, what's in the way (2026-12-25):**
   - Owner: a live Stripe account (business details, bank, identity), Connect for the live account, a web page with the terms, an address for questions, the live keys in Supabase.
   - Backend: a live webhook; `billing` emptied of sandbox customers, products, prices and accounts (they don't exist in live), and sandbox subscriptions removed; then one real payment, renewal, refund and payout.
-  - The stores: in the US Apple allows a button to our own checkout and takes nothing for now (a court is to set what it may charge); other countries need in-app purchase or Apple's permission. Google has taken 10% of US subscriptions sold outside its billing since 2026-10-01, which is all of salt's part, and
-    wants the app enrolled. Read in articles, not in Google's own pages: check before Android ships. Simplest start: iPhone, US only.
+  - **The stores, decided (owner, 2026-12-25: "copy what we can from Substack"):**
+    1. First: iPhone, US only, paying on our own checkout, as the app does now. Apple allows the button there and takes nothing for now (a court is to set what it may charge). Substack shows Apple's in-app purchase beside it and salt doesn't, so App Review may push back: say why in the review notes. "US only" is set in App Store Connect.
+    2. Android, later: the price in the app covers Google's 10% ($5 becomes about $5.60), as Substack recommends to its writers (support.substack.com, "Can my subscribers pay on the Substack Android app?"), so creators and salt keep what they get now. Google has charged it since 2026-10-01, also on our own checkout, and wants the app enrolled.
+       Read Google's own pages before building. Until then Android isn't released: it would sell at the web price.
+    3. Other countries, later: Apple's in-app purchase, at a higher price that covers Apple's 15 to 30%. Apple pays monthly, so creators wait longer.
 - **Recovery:** Stripe's automatic retries and failed-payment emails.
 - **Switch-over:** set `PAYMENTS=stripe` on the `subscribe` function to turn the pretend checkout off.
 - **What salt takes on by having no Stripe dashboard** (rehearsed in the sandbox, 2026-12-24):

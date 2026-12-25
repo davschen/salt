@@ -102,6 +102,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-25 (Claude, backend): **How salt sells in the stores is decided** (owner, 13:56): iPhone in the US first, on our own checkout; then Android and other countries at higher prices that cover the store's cut, as Substack does. `docs/stripe-plan.md`, "Going live". Nothing to build for the first. For the planner: the owner still has to choose company or sole owner, an address for questions and a page for the terms.
 - 2026-12-25 (Claude, backend): **A tick at checkout for renewing by itself** (owner, 13:50: yes; `renewalConsent`, in `subscribe`). The same yes covers the words I'd given the AI without asking: the end of `INGREDIENTS`, `keeps`, and the size line. Changes to them from now on need a new yes.
 - 2026-12-25 (Claude, backend): **Reminders before a subscription renews** (function `renewals`, `_shared/renewals.ts`, `subscriptions.reminded_at`; `docs/stripe-plan.md`). Sends nothing until live: it also needs `CONTACT_EMAIL`. The email has no design of its own: it looks like the new-recipe one.
 - 2026-12-25 (Claude, backend): **Card fees come out of the creator's part, as they're told** (`applicationFee`, `docs/stripe-plan.md`): the percent covers Stripe's fees too, for each price. Earnings and Profile show what really reaches the creator: each subscriber at the price they joined at, a year spread over 12 months, nobody in a free trial

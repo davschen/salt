@@ -30,7 +30,8 @@ engines (creator and recipe pages exist on the web for SEO). No algorithmic feed
 - Salt takes **10%** of paid subscriptions. Stripe processing fees (about 3%) come on top,
   so creators keep roughly 87%. Say this upfront to creators.
 - v1 uses **web checkout** (Stripe Checkout in the browser, US only). Stripe Connect pays
-  creators. Apple and Google in-app purchases (via RevenueCat) come after.
+  creators. Launch is iPhone in the US first; Android and
+  other countries come after, at prices that cover the store's cut (`stripe-plan.md`, 2026-12-25).
 
 ## Ownership
 Salt keeps the audience; creators can't export subscribers.
