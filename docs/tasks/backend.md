@@ -40,6 +40,14 @@ What's wrong today: nothing ever guesses Serves (`serves: 4` in `draft-store.ts`
 
 > Never give the bottle, jar or packet something comes out of. Give how much goes in.
 
+**And how it finds how many it feeds, agreed by the owner** (01:44: yes to counting every batch, and "tell it to pull the portion from a shot of the finished recipe"). It comes right after "how many people it feeds", in versions 2 and 3.
+
+> Take one portion from a shot of the finished dish, at the start or the end of the video. Then count how many of those all the food makes. A pan often shows only one batch: count everything that gets made, not just what's in the pan.
+
+- Why: the chicken said 2 instead of 4 in all ten rounds, because the pan and the plate show two cutlets, and most of its amounts went wrong with it.
+- Let the size line say it in that order, so it's thought through before the number: the finished shot (its second, or none), what one portion is there, all the food that's made, then how many it serves. Without a finished shot it goes by the rest.
+- Watch out: a finished plate can hold one portion, two, or the whole dish. In the report, say for each dish what it took for a portion.
+
 - It answers with a line of its own before the first step: what it's cooked in, how full, and how many it serves. So the amounts are written after that's decided. Out of `INGREDIENTS` go "salt is "1 pinch", a garnish "1 tbsp"" and the half it replaces; every ingredient still gets an
   amount. `SEEING` may add once what it's cooked in, about how big and how full: the pictures there are bigger.
 - Serves goes into the draft, unless the creator has changed it or their pasted recipe gives it. The order for what counts stays: pasted, said, on screen, guessed. No change on screen.
