@@ -40,6 +40,12 @@ commit, then take the line out.
     its still should be there from the start. And two frames are lost right as it starts (75 ms): what's heavy waits until it has landed.
   - Keep `SystemUI`'s line only if something still shows the window (a tall sheet?). See it in Expo Go on the simulator, light and dark, and film it. Goes out after the crash fix, by itself.
 
+- **Tapping a step in cook mode's Overview only shows it** (owner, 2026-12-25 08:58). Now it makes it your step, also before you've started.
+  - Before you start: nothing happens. The rows aren't buttons then: no pressed look, no tap you feel, plain text for VoiceOver. Only the button at the bottom starts. What unrolls (ingredients, parts) still does.
+  - Once cooking: it takes you there to look, as the arrows do (`looks` in `steps.tsx`): your place, what's done and the timers stay, the Overview's dot too, and the big button says "Back to step 5" or
+    "Back to timer". Your own step: just there, as now. Also when the steps aren't there yet behind the Overview (`goTo` keeps the step today, `opensOn` doesn't).
+  - A row in the Timers sheet, a notification and the Continue bar stay as they are.
+  - `cook.test.tsx` has one that says the opposite ("goes to a tapped step and comes back to it").
 - **Search needs a loading state** (owner, 2026-12-25 08:54). Now it's blank while it loads: before you type, and again after every letter, as each one is a new question. After the freeze.
   - Before you type: the word "Creators" and three rows of `Skeleton` in the list's own shape (the round picture, two lines, the button's pill). While you type, nothing found yet: "Recipes" and four rows
     (the picture at its size, two lines). As the notifications page does it.
