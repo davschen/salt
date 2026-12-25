@@ -184,7 +184,7 @@ describe('Profile', () => {
     const theirs = { id: 'r-corn', title: 'Elote', joined: 4 };
     jest
       .spyOn(sample, 'getGrowth')
-      .mockResolvedValue({ joined: 6, cancelled: 3, recipes: [theirs] });
+      .mockResolvedValue({ joined: 6, cancelled: 3, paying: [], recipes: [theirs] });
     await renderRoutes(routes, '/earnings');
     expect(await screen.findByLabelText('Elote, 4 new')).toBeOnTheScreen();
     expect(screen.getByText('2 more came from your page.')).toBeOnTheScreen();

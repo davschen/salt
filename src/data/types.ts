@@ -106,6 +106,8 @@ export type ToFollow = { creator: Creator; recipes: number };
 export type Growth = {
   joined: number;
   cancelled: number;
+  /** Who pays what now, in cents a period; people in a free trial aren't in it. */
+  paying: { plan: 'month' | 'year'; cents: number; people: number }[];
   recipes: { id: string; title: string; poster?: string; joined: number }[];
 };
 

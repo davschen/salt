@@ -13,8 +13,9 @@ import {
   pricesFor,
   stripe,
   syncSubscription,
+  YEAR_IN_MONTHS,
 } from '../_shared/stripe.ts';
-import { effectiveFee, trialDaysFor } from '../_shared/pricing.ts';
+import { applicationFee, effectiveFee, trialDaysFor } from '../_shared/pricing.ts';
 
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
@@ -110,6 +111,7 @@ export default {
       creator.fee_until ?? null,
       new Date().toISOString().slice(0, 10),
     );
+    const cents = creator.price_cents * (plan === 'year' ? YEAR_IN_MONTHS : 1);
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       // On by default in new Stripe accounts, and can't pass money on to a creator.
@@ -122,7 +124,10 @@ export default {
         metadata: meta,
         ...(trial ? { trial_period_days: trial } : {}),
         ...(prices.account
-          ? { application_fee_percent: fee, transfer_data: { destination: prices.account } }
+          ? {
+              application_fee_percent: applicationFee(fee, cents),
+              transfer_data: { destination: prices.account },
+            }
           : {}),
       },
       success_url: backUrl(returnUrl),

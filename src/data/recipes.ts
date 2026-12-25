@@ -175,7 +175,10 @@ export async function getGrowth(_since: string): Promise<Growth> {
   const recipes = mine.map(({ id, title, media }, i) => ({
     ...{ id, title, poster: media.poster, joined: 9 - 2 * i },
   }));
-  return { joined: recipes.reduce((sum, r) => sum + r.joined, 3), cancelled: 2, recipes };
+  return {
+    ...{ joined: recipes.reduce((sum, r) => sum + r.joined, 3), cancelled: 2, recipes },
+    paying: [{ plan: 'month', cents: ME.price * 100, people: ME.subscribers }],
+  };
 }
 
 /** Your subscribers as a CSV file's text. */

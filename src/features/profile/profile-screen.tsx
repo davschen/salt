@@ -26,6 +26,7 @@ import {
   today,
   useCreator,
   useCreatorRecipes,
+  useGrowth,
   useMe,
   usePendingUpload,
   useReports,
@@ -89,6 +90,7 @@ export function ProfileScreen() {
   const posted = useCreatorRecipes(myId);
   const { data: recipes = [], total } = posted;
   const { data: mine } = useCreator(myId);
+  const { data: growth } = useGrowth(signedIn);
   // You run salt.
   const owner = useMe((m) => m.owner);
   const { data: reports = [] } = useReports(owner);
@@ -114,7 +116,7 @@ export function ProfileScreen() {
     );
   }
 
-  const earned = `$${Math.round(earningsThisMonth(mine))}`;
+  const earned = growth ? `$${Math.round(earningsThisMonth(mine, growth))}` : '–';
   // A square crop from the photo library, uploaded as your picture.
   const pickPhoto = async () => {
     const picked = await ImagePicker.launchImageLibraryAsync({

@@ -126,6 +126,7 @@ export async function syncSubscription(s: Stripe, db: SupabaseClient, id: string
       fan_id: fan,
       creator_id: creator,
       plan: item?.price.recurring?.interval === 'year' ? 'year' : 'month',
+      price_cents: item?.price.unit_amount ?? null,
       sample: false,
       stripe_subscription_id: sub.id,
       status: sub.status,

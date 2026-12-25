@@ -102,6 +102,8 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-25 (Claude, backend): **Card fees come out of the creator's part, as they're told** (`applicationFee`, `docs/stripe-plan.md`): the percent covers Stripe's fees too, for each price. Earnings and Profile show what really reaches the creator: each subscriber at the price they joined at, a year spread over 12 months, nobody in a free trial
+  (`paying` in `my_growth`, `subscriptions.price_cents`). Not tried with a real test payment: that needs a sandbox creator with payouts set up. For the planner: how refunds and payouts work today is written down there too.
 - 2026-12-25 (Claude, backend): **Salt never guesses the salt, vinegar or curing salt in canned, fermented or cured food.** The line stays, with no amount, unless the cook says it, writes it on screen or pastes it. The agreed sentence alone didn't do it (1 of 15), so the code checks it too (15 of 15, on written-out videos: no free real one turned up). The list shows just "salt" then, as for any
   ingredient without an amount, and nothing fills it in later. The ratio words were dropped. The log (`split`) counts steps that say "add" and list nothing (`bare`).
 - 2026-12-25 (Claude, backend): **Steps start on the cut, also when somebody talks.** A start at a sentence goes to a cut up to 1 s before it or 0.3 s after, else it stays just before the sentence. The exact cuts are found once, from the moment the first step is there (`cutsOf` in `use-cuts.ts`), for the starts and the bar you drag;

@@ -28,6 +28,15 @@ begin
   g := public.my_growth(month);
   insert into results values ('two joined, one from a recipe, none left', g ->> 'joined' = '2' and g ->> 'cancelled' = '0'
     and jsonb_array_length(g -> 'recipes') = 1 and g -> 'recipes' -> 0 ->> 'id' = rec::text and g -> 'recipes' -> 0 ->> 'joined' = '1');
+  insert into results values ('who pays what: the creator''s price, a year for eight months', g -> 'paying' =
+    (select jsonb_build_array(jsonb_build_object('plan', 'month', 'cents', price_cents, 'people', 1),
+      jsonb_build_object('plan', 'year', 'cents', price_cents * 8, 'people', 1)) from public.profiles where id = maker));
+  execute 'reset role';
+  update public.subscriptions set price_cents = 300 where fan_id = fan and creator_id = maker;
+  update public.subscriptions set status = 'trialing' where fan_id = other and creator_id = maker;
+  perform pg_temp.be(maker);
+  insert into results values ('at the price they joined at, and nobody in a trial',
+    public.my_growth(month) -> 'paying' = '[{"plan": "month", "cents": 300, "people": 1}]');
   insert into results values ('not from before', public.my_growth(now() + interval '1 day') ->> 'joined' = '0');
   perform pg_temp.be(fan);
   insert into results values ('only your own', public.my_growth(month) ->> 'joined' = '0'

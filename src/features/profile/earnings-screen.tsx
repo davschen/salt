@@ -54,7 +54,9 @@ export function EarningsScreen() {
             </Text>
           </View>
           <View className="flex-1 gap-1 border-l border-background-subtle pl-4">
-            <Text variant="stat">{`$${earningsThisMonth(mine).toFixed(2)}`}</Text>
+            <Text variant="stat">
+              {growth ? `$${earningsThisMonth(mine, growth).toFixed(2)}` : '–'}
+            </Text>
             <Text variant="caption" tone="subtle">
               This month
             </Text>

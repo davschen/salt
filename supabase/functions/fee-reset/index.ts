@@ -3,7 +3,7 @@
 // this moves that creator's active subscriptions to the standard fee and the creator back to it.
 // Safe to call any time: it only applies fees that are already due, once.
 import { admin as db } from '../_shared/admin.ts';
-import { effectiveFee, STANDARD_FEE } from '../_shared/pricing.ts';
+import { applicationFee, effectiveFee, STANDARD_FEE } from '../_shared/pricing.ts';
 import { json, stripe } from '../_shared/stripe.ts';
 
 export default {
@@ -26,8 +26,12 @@ export default {
         .not('stripe_subscription_id', 'is', null);
       for (const sub of subs ?? []) {
         if (!stripe) break;
+        // By what they pay, which isn't always the creator's price today.
+        const { items } = await stripe.subscriptions.retrieve(sub.stripe_subscription_id);
+        const cents = items.data[0]?.price.unit_amount;
+        if (!cents) throw new Error(`No price on ${sub.stripe_subscription_id}`);
         await stripe.subscriptions.update(sub.stripe_subscription_id, {
-          application_fee_percent: STANDARD_FEE,
+          application_fee_percent: applicationFee(STANDARD_FEE, cents),
         });
         updated += 1;
       }
