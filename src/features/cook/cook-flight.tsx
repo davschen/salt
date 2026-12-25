@@ -111,6 +111,9 @@ export function CookFlight({
     if (still) shown.set(withTiming(1, { duration: FADES }));
     else grown.set(withTiming(1, FLIES));
   };
+  useEffect(() => {
+    (globalThis as { shut?: () => void }).shut = close;
+  });
   // Android's back button.
   const back = useEffectEvent(close);
   useEffect(() => {

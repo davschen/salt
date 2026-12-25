@@ -1,0 +1,13 @@
+appId: host.exp.Exponent
+---
+- runFlow:
+    when: { visible: "Open in.*" }
+    commands:
+      - tapOn: { point: "68%,54%" }
+- extendedWaitUntil: { visible: "Go to step 1|Start now", timeout: 90000 }
+- tapOn: "Go to step 1|Start now"
+- extendedWaitUntil: { visible: "Next step", timeout: 15000, optional: true }
+- takeScreenshot: 1-cook
+- tapOn: "Close"
+- extendedWaitUntil: { visible: "Continue cooking.*", timeout: 15000 }
+- takeScreenshot: 2-bar
