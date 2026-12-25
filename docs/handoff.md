@@ -105,6 +105,9 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-25 (Claude, frontend): **Opening and closing cook mode fast ended the app** (owner, 08:03). Best guess, not proven yet: expo-video goes on telling about a video's tracks from another thread after its player was let go
+  (`safeEmit` in `VideoPlayer.swift`; expo issue 55909). Every video now goes through `usePlayer` in `src/lib/players.ts`: a player that's still starting is paused and muted, and let go of a second after it's ready, or after ten. While any of
+  those are left a new one waits 0.4 s, so they don't pile up; opening one normally is as quick as before. Simulator: `try/float10` is the old version, 20 times fast; `try/float11` the new one, 50 times, also the recipe player and Home's cards.
 - 2026-12-25 (Claude, backend): **Search: what a recipe is called comes first** (title, then description, then ingredients; newest first within each), and what only tastes of a food isn't it: "chicken" no longer finds the mapo tofu with chicken bouillon; "bouillon" and "chicken bouillon" still do (`search_recipes`, `supabase/tests/search.sql`).
 - 2026-12-25 (Claude, frontend): **Search always has its creators before you type**: everyone with something to watch, who you don't follow yet first. The "Try ..." line is gone. `useCreatorsToFollow` in `src/data/hooks.ts` sorts instead of leaving out (the planner's go-ahead).
 - 2026-12-25 (Claude, backend): **The batter's butter is back.** The answer had it (8 tbsp, with neither `more` nor `before` set), and `read` in `split-stream.ts` dropped it for the pan's tablespoon under the same name. Now the same name with an amount at least 1.5 times bigger or smaller than every one before it

@@ -10,11 +10,15 @@ jest.mock('expo-video', () => {
     pause: jest.fn(),
     replay: jest.fn(),
     seekBy: jest.fn(),
+    release: jest.fn(),
+    replaceAsync: jest.fn(async () => {}),
+    addListener: jest.fn(() => ({ remove: jest.fn() })),
+    status: 'readyToPlay',
     currentTime: 0,
     playing: false,
   };
   return {
-    useVideoPlayer: () => player,
+    createVideoPlayer: () => player,
     VideoView: () => null,
   };
 });

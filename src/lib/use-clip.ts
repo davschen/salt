@@ -1,12 +1,12 @@
 import { useEventListener } from 'expo';
-import { useVideoPlayer, type VideoPlayer } from 'expo-video';
+import type { VideoPlayer } from 'expo-video';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 import { logEvent } from '@/data';
 
 import { useFreshLinks, useSteadyLink } from './fresh-links';
-import { usePlayerGone, useLends, withPlayer } from './players';
+import { useLends, usePlayer, usePlayerGone, withPlayer } from './players';
 
 /** A video to play: a real file or URL, or (no uri) a sample stand-in on a simulated clock. */
 export type Clip = {
@@ -147,7 +147,7 @@ export function useClip(
   const [borrowed, setBorrowed] = useState(borrow);
   const links = useSteadyLink(clip?.uri);
   const { link } = links;
-  const own = useVideoPlayer(borrowed ? null : (link ?? null), (p) => {
+  const own = usePlayer(borrowed ? null : (link ?? null), (p) => {
     p.loop = loop;
     p.muted = muted;
     // Often enough to catch a looping step's end before the next step's first frame shows.
