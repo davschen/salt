@@ -96,6 +96,7 @@ await Promise.all(Array.from({ length: 6 }, async () => {
             all.push(`${i.qty} ${i.unit} ${i.name}${i.guess ? '*' : ''}`);
             if (KEEP.test(i.name) && (i.qty === null) !== (c.keeps && name !== 'sauerkraut_said')) bad++;
           }
+      if (!all.some((a) => KEEP.test(a))) bad++;
       said.push(`${name} ${way} ${n} ${bad ? 'WRONG' : 'right'}: ${all.join(' | ')} (keeps ${size})`);
     } catch (e) {
       said.push(`${name} ${way} ${n} FAILED ${(e as Error).message}`);

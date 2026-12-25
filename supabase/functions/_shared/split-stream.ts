@@ -1,7 +1,14 @@
 import type { Part, Question } from './ask.ts';
 import { seenLines, type Seen } from './look.ts';
 import { placeIngredients } from './place.ts';
-import { cleanList, MAX_RECIPE, numbersIn, quantity, type Ingredient } from './read-recipe.ts';
+import {
+  cleanList,
+  gives,
+  MAX_RECIPE,
+  numbersIn,
+  quantity,
+  type Ingredient,
+} from './read-recipe.ts';
 import { apart, plainName } from './same-food.ts';
 import {
   AGAIN,
