@@ -15,24 +15,7 @@ commit, then take the line out.
 
 Nothing right now.
 
-## Now: a step starts on the cut, also when somebody talks
-
-The owner (2026-12-25): every start is a split second off the cut, while his finger finds it. Cause: `tighten` leaves a start alone when it's at a sentence (`said`), so with a voiceover it never looks
-at the pictures. In his last four recipes with one, all 32 starts are at a sentence, nearly all 0.3 s before it (`private.edits`, `first`), and the milk bread's log says "moved 0 of 10", then "13 cuts to stick to".
-
-- **Agreed with the owner: the voice picks the moment, the cut the frame.** With the sentence starting at `w` and the shot changing at `c`, both exact:
-  - `c` up to 1 s before `w`: the step starts at `c`.
-  - `c` up to 0.3 s after `w`: at `c` too. The first word may lose its start; that's his choice.
-  - Further off, or no cut: 0.3 s before the sentence, as now.
-- Decide on the exact cut, not the rough one: that can be half a second off. The finger's cuts (`exactly` in `create/use-cuts.ts`) are exact and cover the whole video already. Best guess: find them once,
-  first, and let the starts use them too, so there's one look instead of two.
-- Step 1 as well: its first instruction still picks the moment. A step he has changed, watched or previewed stays, as now.
-- `tighten.test.ts` has a test that says the opposite ("never moves a start that's at a sentence into it"): it changes with this.
-- Measure with `score_exact.ts`: within 0.2 s and 0.5 s of the marked cut, before and after, only the videos with a voiceover. And count how often the last sentence is still being said at the
-  new start: with more than 0.3 s of it left, list them for the planner and change nothing about it yet.
-- No AI in this, so no split-test needed. Publish when it's better, and say in the log which starts went to a cut and which stayed with the voice.
-
-## Then: never guess the salt or vinegar in canned, fermented or cured food
+## Now: never guess the salt or vinegar in canned, fermented or cured food
 
 The owner saw the first look at the ratios (runs 51795169240 and 51795455137, 2026-12-25 07:59): the cake and the crepe work with today's version too, and the new words aren't clearly better. **So the
 ratio words and the `ratio` field don't ship.** Take them out of the split-test branch's version; write the two lists in `docs/split-video-results.md` with that outcome, in a few lines.

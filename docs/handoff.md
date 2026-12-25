@@ -68,7 +68,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
-- Decide (backend): amounts that work together: the quick look (a cake, a crepe) wasn't better than today's. Drop the ratio part, or test it on more dishes?
+- Try (backend): a new recipe from a video where somebody talks: open a few steps. Do they start right on the cut?
 - Try (backend): search "chicken": the mapo tofu is gone, and recipes called chicken come first.
 - Try (frontend): Search before you type: the creators, also the ones you follow.
 - Try (frontend): cook mode's overview: the ingredients roll out right at the tap; and a new step's words start at the top.
@@ -105,6 +105,8 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-25 (Claude, backend): **Steps start on the cut, also when somebody talks.** A start at a sentence goes to a cut up to 1 s before it or 0.3 s after, else it stays just before the sentence. The exact cuts are found once, from the moment the first step is there (`cutsOf` in `use-cuts.ts`), for the starts and the bar you drag;
+  the log (`exact`) says which steps went to a cut and which stayed with the voice. On the talking test videos 50% of the cuts are within 0.2 s now, 42% before (`docs/split-video-results.md`). Not seen on a phone yet.
 - 2026-12-25 (Claude, frontend): **Opening and closing cook mode fast ended the app** (owner, 08:03). Best guess, not proven yet: expo-video goes on telling about a video's tracks from another thread after its player was let go
   (`safeEmit` in `VideoPlayer.swift`; expo issue 55909). Every video now goes through `usePlayer` in `src/lib/players.ts`: a player that's still starting is paused and muted, and let go of a second after it's ready, or after ten. While any of
   those are left a new one waits 0.4 s, so they don't pile up; opening one normally is as quick as before. Simulator: `try/float10` is the old version, 20 times fast; `try/float11` the new one, 50 times, also the recipe player and Home's cards.

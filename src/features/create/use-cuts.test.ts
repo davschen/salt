@@ -1,5 +1,6 @@
 import * as split from '../../../supabase/functions/_shared/split-video';
-import { exactly, roomy, stuckOn } from './use-cuts';
+import { exactly } from '../../../supabase/functions/_shared/tighten';
+import { roomy, stuckOn } from './use-cuts';
 
 describe('the bar and the cuts', () => {
   it('goes onto a cut when close, stays while the finger moves a little, then comes free', () => {

@@ -1,48 +1,33 @@
 import type { Tiny } from './jpeg.ts';
-import { difference, pauseBefore, tinyOf, type Cue, type Frame } from './split-video.ts';
+import { difference, hardCuts, pauseBefore, tinyOf, type Cue, type Frame } from './split-video.ts';
 
 /**
- * Moves the starts of steps to the exact moment. Salt's first guess goes by pictures a second apart;
- * this looks closer round each one, without asking any model:
- * - where the shot changes nearby, it halves the gap between the pictures either side of the change;
- * - a start that's at a sentence already stays there;
- * - in one long take, it goes to just before the sentence that begins there.
- * Runs on the phone, on pictures it reads from the video.
+ * The exact moments, on the phone and without asking any model. Salt places the steps by pictures a
+ * second apart: `exactly` finds where each shot really changes, and `tighten` moves the starts there.
  */
 
-/** Seconds: a change further from the guess than this is another one. */
-const NEAR = 1.2;
-/** Times the gap is halved: a second becomes 0.06. */
+/** Times the gap round a change is halved: a second becomes 0.06. */
 const ROUNDS = 4;
 
-export async function tighten(
-  /** Where the steps start now, in order. */
-  starts: number[],
+type Small = { time: number; tiny: Tiny };
+const small = (f: Frame): Small => ({ time: f.time, tiny: tinyOf(f) });
+
+/**
+ * Where the shot changes, to about a frame. Roughly from pictures a second apart, then every one of
+ * them closer in each round, so many take hardly longer than a few.
+ */
+export async function exactly(
   frames: Frame[],
-  cues: Cue[],
-  /** Where the shot changes, as the split found them (`hardCuts`). */
-  cuts: number[],
   /** Pictures at exactly these moments; null for one that can't be had. */
   framesAt: (times: number[]) => Promise<(Frame | null)[]>,
 ): Promise<number[]> {
-  // It starts with a sentence already: a shot change nearby would cut into it.
-  const said = starts.map((start) =>
-    cues.some((c) => c.start - start > -0.05 && c.start - start < 0.35),
-  );
-  const gaps = starts.map((start, i) => {
-    if (said[i]) return null;
-    const cut = nearest(cuts, start);
-    if (cut === null || !start || Math.abs(cut - start) > NEAR) return null;
-    const at = frames.findLastIndex((f) => f.time < cut);
-    return frames[at] && frames[at + 1]
-      ? { before: small(frames[at]), after: small(frames[at + 1]) }
-      : null;
+  const gaps = hardCuts(frames).map((cut) => {
+    const k = frames.findLastIndex((f) => f.time < cut);
+    return { before: small(frames[k]), after: small(frames[k + 1]) };
   });
-  for (let round = 0; round < ROUNDS; round++) {
-    const open = gaps.filter((g) => g !== null);
-    if (!open.length) break;
-    const middles = await framesAt(open.map((g) => (g.before.time + g.after.time) / 2));
-    for (const [i, gap] of open.entries()) {
+  for (let round = 0; gaps.length && round < ROUNDS; round++) {
+    const middles = await framesAt(gaps.map((g) => (g.before.time + g.after.time) / 2));
+    for (const [i, gap] of gaps.entries()) {
       const frame = middles[i];
       if (!frame) continue;
       const middle = small(frame);
@@ -54,36 +39,61 @@ export async function tighten(
       await new Promise((next) => setTimeout(next));
     }
   }
-  const moved = starts.map((start, i) => {
-    const gap = gaps[i];
-    if (gap) return gap.after.time;
-    return start ? (sentence(start, cues) ?? start) : 0;
+  return gaps.map((g) => Math.round(g.after.time * 100) / 100);
+}
+
+/** Seconds: a change or a sentence further from the guess than this is another one. */
+const NEAR = 1.2;
+/** The voice picks the moment, the cut the frame: a cut this long before the sentence, or after. */
+const BEFORE = 1;
+const AFTER = 0.3;
+
+/** Where a step starts now, and what it went by; null when it stayed. */
+export type Start = { at: number; by: 'cut' | 'voice' | null };
+
+export function tighten(
+  /** Where the steps start now, in order. */
+  starts: number[],
+  cues: Cue[],
+  /** Where the shot changes, exactly. */
+  cuts: number[],
+): Start[] {
+  const moved = starts.map((start): Start => {
+    if (!start) return { at: 0, by: null };
+    // Salt puts a step at a sentence in the pause before it.
+    const told = cues.find((c) => c.start - start > -0.05 && c.start - start < 0.35);
+    if (told) return voiced(told, cues, cuts);
+    const cut = nearest(cuts, start, NEAR);
+    if (cut !== null) return { at: cut, by: 'cut' };
+    const at = nearest(
+      cues.map((c) => c.start),
+      start,
+      NEAR,
+    );
+    const cue = cues.find((c) => c.start === at);
+    return cue ? voiced(cue, cues, cuts) : { at: start, by: null };
   });
   // Never out of order or on top of each other: then the guess stays.
-  return moved.map((at, i) => {
-    const [least, most] = [(moved[i - 1] ?? -1) + 1, (moved[i + 1] ?? Infinity) - 1];
-    return at >= least && at <= most ? Math.round(at * 100) / 100 : starts[i];
+  return moved.map(({ at, by }, i) => {
+    const [least, most] = [(moved[i - 1]?.at ?? -1) + 1, (moved[i + 1]?.at ?? Infinity) - 1];
+    return at >= least && at <= most
+      ? { at: Math.round(at * 100) / 100, by }
+      : { at: starts[i], by: null };
   });
 }
 
-type Small = { time: number; tiny: Tiny };
-const small = (f: Frame): Small => ({ time: f.time, tiny: tinyOf(f) });
+/** Where a step that begins with this sentence starts: on the cut beside it, or in the pause before. */
+function voiced(cue: Cue, cues: Cue[], cuts: number[]): Start {
+  const beside = cuts.filter((c) => c >= cue.start - BEFORE && c <= cue.start + AFTER);
+  const cut = nearest(beside, cue.start, BEFORE);
+  return cut === null ? { at: pauseBefore(cue, cues), by: 'voice' } : { at: cut, by: 'cut' };
+}
 
-const nearest = (times: number[], to: number) =>
+const nearest = (times: number[], to: number, most: number) =>
   times.reduce<number | null>(
-    (best, t) => (best === null || Math.abs(t - to) < Math.abs(best - to) ? t : best),
+    (best, t) =>
+      Math.abs(t - to) <= most && (best === null || Math.abs(t - to) < Math.abs(best - to))
+        ? t
+        : best,
     null,
   );
-
-/** Just before the sentence that begins nearest to this, in the pause before it. */
-function sentence(start: number, cues: Cue[]): number | null {
-  const at = nearest(
-    cues.map((c) => c.start),
-    start,
-  );
-  if (at === null || Math.abs(at - start) > NEAR) return null;
-  return pauseBefore(
-    cues.find((c) => c.start === at)!,
-    cues,
-  );
-}

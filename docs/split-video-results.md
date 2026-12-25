@@ -131,7 +131,23 @@ The second look gets the count right about twice as often and loses a few real c
 4 seconds. The last one is what's used: as good as before within the noise, and the wait is hidden behind
 "Got the recipe written down?". Still open (Task 7): the count without losing those cuts.
 
-## The exact moment (2026-12-23), what the app does after the split
+## On the cut, also with a voice (2026-12-25), what the app does after the split
+
+The voice picks the moment, the cut the frame (the owner): with a cut up to 1 s before the sentence or 0.3 s after its start, the step starts on the cut; otherwise 0.3 s before the sentence, as before. The cuts are found
+once, exactly (`exactly` in `_shared/tighten.ts`), for the starts and for the bar you drag. No AI. `score_exact.ts`, on 224 answers of 2026-12-25 (`starts.json`; the ones before were too old: hardly any started at a sentence), before > after:
+
+| | Within 2 s | Within 0.5 s | Within 0.2 s |
+|---|---|---|---|
+| Talking, with a recipe (96 cuts) | 68% > 75% | 59%, same | 43% > 51% |
+| Talking, without | 66% > 73% | 57%, same | 41% > 49% |
+| The rest, with a recipe (416 cuts) | 86%, same | 61% > 63% | 47% > 48% |
+| The rest, without | 83%, same | 56% > 60% | 44% > 46% |
+
+- Talking is only three videos (biscuit, pasta, hollandaise), 208 starts, 140 of them at a sentence: 126 went to a cut, 66 stayed with the voice, 16 where they were. None got worse. Of the rest, 12 starts did (0.4 to 0.5 s, onigiri and applesauce).
+- **The last sentence still going at the new start, with more than 0.3 s left: 58 of 208 (56 before), so this isn't what causes it.** Nothing changed about it: for the planner. Pasta 13, 15 and 21.44 s (32 starts, 7 to 15 s left), hollandaise 124.63 and 130.88 (15, 5 to 7 s), biscuit 1.06, 4.75, 6.81, 9.06 and 34.38 (11, 0.5 to 7 s).
+  Those are long sentences that carry on over several cuts, as the test heard them.
+
+## The exact moment (2026-12-23), before the voice counted
 
 Pictures are a second apart, so a start was up to a second off even at the right shot. `_shared/tighten.ts`
 halves the gap round a shot change four times, or goes to the pause before the sentence in a long take. No

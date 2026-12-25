@@ -19,6 +19,7 @@ import { exactCuts } from './exact-cuts';
 import { readFrames, type SmallFrame } from './read-frames';
 import { readSound } from './read-sound';
 import { orAgain, steady } from './steady';
+import { cutsOf } from './use-cuts';
 
 /**
  * Salt fills in a new recipe: it writes down what's said in the video and what it shows, and makes
@@ -204,6 +205,8 @@ export async function splitForMe() {
             // Asked again, it starts over: what's already there stays.
             if (line.index < ids.length) return;
             first ||= since();
+            // Where the shots change, by the time the last step is there.
+            if (!line.index && clip.uri) void cutsOf(clip.uri, frames);
             const { sure, text } = line;
             const least =
               (useDraft.getState().steps.find((s) => s.id === ids.at(-1))?.start ?? -1) + 1;
@@ -286,7 +289,7 @@ export async function splitForMe() {
     useDraft.setState({ auto: 'done' });
     if (!clip.uri) useDraft.setState({ coverPicks: [] });
     else if (!useDraft.getState().coverPicks) void chooseCover(clip.uri, frames, cuts);
-    if (clip.uri) void exactCuts(clip.uri, frames, cues, cuts);
+    if (clip.uri) void exactCuts(clip.uri, frames, cues);
   } catch (e) {
     logEvent('error', 'split', errorText(e), { framesMs, voiceMs, first, ms: since() });
     if (!mine()) return;

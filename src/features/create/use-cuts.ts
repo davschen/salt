@@ -2,47 +2,17 @@ import { useEffect, useState } from 'react';
 
 import { errorText, logEvent } from '@/data';
 
-import { difference, hardCuts, tinyOf } from '../../../supabase/functions/_shared/split-video';
+import { exactly } from '../../../supabase/functions/_shared/tighten';
 import { useDraft } from './draft-store';
 import { withPictures, type SmallFrame } from './read-frames';
 
-const WIDTH = 160;
-/** Times the gap round a change is halved: a second becomes 0.06. */
-const ROUNDS = 4;
-/** After Salt's own look for the steps' starts, which reads the video too. */
-const LATER = 900;
+/** As those the split went by. Smaller ones (120) put a few cuts on the wrong side. */
+const WIDTH = 200;
 
-type Look = (times: number[]) => Promise<(SmallFrame | null)[]>;
-
-/**
- * Where the shot changes, to about a frame. Roughly from pictures a second apart, then every one of
- * them closer in each round, so many take no longer than a few.
- */
-export async function exactly(frames: SmallFrame[], at: Look): Promise<number[]> {
-  const small = (f: SmallFrame) => ({ time: f.time, tiny: tinyOf(f) });
-  const gaps = hardCuts(frames).map((cut) => {
-    const k = frames.findLastIndex((f) => f.time < cut);
-    return { before: small(frames[k]), after: small(frames[k + 1]) };
-  });
-  for (let round = 0; gaps.length && round < ROUNDS; round++) {
-    const middles = await at(gaps.map((g) => (g.before.time + g.after.time) / 2));
-    gaps.forEach((gap, i) => {
-      const frame = middles[i];
-      if (!frame) return;
-      const middle = small(frame);
-      // Like the picture after the change: it came earlier.
-      if (difference(middle.tiny, gap.after.tiny) < difference(gap.before.tiny, middle.tiny))
-        gap.after = middle;
-      else gap.before = middle;
-    });
-  }
-  return gaps.map((g) => Math.round(g.after.time * 100) / 100);
-}
-
-/** Each video's cuts, found once. */
+/** Each video's cuts, found once: the steps' starts and the bar you drag go by the same ones. */
 const known = new Map<string, Promise<number[] | null>>();
 
-function cutsOf(uri: string, seen: SmallFrame[]): Promise<number[] | null> {
+export function cutsOf(uri: string, seen: SmallFrame[]): Promise<number[] | null> {
   // A posted recipe's video streams, and pictures can't be read from a stream.
   if (uri.startsWith('http')) return Promise.resolve(null);
   const key = `${uri} ${seen.length}`;
@@ -70,8 +40,7 @@ export function useCutsSoon() {
   const done = useDraft((d) => d.auto === 'done');
   useEffect(() => {
     if (!uri || !done || seen.length < 2) return;
-    const id = setTimeout(() => void cutsOf(uri, seen), LATER);
-    return () => clearTimeout(id);
+    void cutsOf(uri, seen);
   }, [uri, seen, done]);
 }
 

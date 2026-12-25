@@ -1,7 +1,6 @@
 import { errorText, logEvent } from '@/data';
 
-import { hardCuts } from '../../../supabase/functions/_shared/split-video';
-import { tighten } from '../../../supabase/functions/_shared/tighten';
+import { exactly } from '../../../supabase/functions/_shared/tighten';
 import { withPictures } from './read-frames';
 
 /** Seconds: a shot change this close to where you let go is the one you meant. */
@@ -18,11 +17,9 @@ export async function cutNear(uri: string, at: number, duration: number): Promis
   );
   try {
     const cut = await withPictures(uri, WIDTH, async (picturesAt) => {
-      const frames = await picturesAt(times);
-      const [near] = hardCuts(frames).sort((a, b) => Math.abs(a - at) - Math.abs(b - at));
-      if (near === undefined) return null;
-      const [exact] = await tighten([at], frames, [], [near], picturesAt);
-      return Math.abs(exact - at) <= CLOSE + APART ? exact : null;
+      const cuts = await exactly(await picturesAt(times), picturesAt);
+      const [near] = cuts.sort((a, b) => Math.abs(a - at) - Math.abs(b - at));
+      return near !== undefined && Math.abs(near - at) <= CLOSE + APART ? near : null;
     });
     logEvent('info', 'exact', cut === null ? 'no cut near' : 'settled on a cut', {
       ms: Date.now() - began,
