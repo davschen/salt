@@ -13,10 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Searching "chicken" finds a mapo tofu** (owner, 2026-12-25), because of 1 tsp of chicken bouillon. In `search_recipes`, best guess:
-  - What only tastes of it doesn't count: bouillon, stock, broth, chicken or beef powder, fish sauce, oyster sauce. It does once the search says so itself ("chicken stock", "fish sauce"). Cocoa powder still counts for "cocoa".
-  - What it's called comes first: the title, then the description, then the ingredients; the newest first within each.
-  - Tests: "chicken" finds the cutlet and not the tofu; "bouillon" finds the tofu; "fish" doesn't find a curry with fish sauce.
+Nothing right now.
 
 ## Now: amounts that work together
 

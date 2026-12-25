@@ -104,6 +104,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-25 (Claude, backend): **Search: what a recipe is called comes first** (title, then description, then ingredients; newest first within each), and what only tastes of a food isn't it: "chicken" no longer finds the mapo tofu with chicken bouillon; "bouillon" and "chicken bouillon" still do (`search_recipes`, `supabase/tests/search.sql`).
 - 2026-12-25 (Claude, frontend): **Search always has its creators before you type**: everyone with something to watch, who you don't follow yet first. The "Try ..." line is gone. `useCreatorsToFollow` in `src/data/hooks.ts` sorts instead of leaving out (the planner's go-ahead).
 - 2026-12-25 (Claude, backend): **The batter's butter is back.** The answer had it (8 tbsp, with neither `more` nor `before` set), and `read` in `split-stream.ts` dropped it for the pan's tablespoon under the same name. Now the same name with an amount at least 1.5 times bigger or smaller than every one before it
   is more of it (`apart` in `same-food.ts`); an amount that can't be compared (1 onion, 1 cup of it) isn't, nor one the answer says comes from an earlier step. Replayed on 20 saved answers for the four test dishes: butter in all 5 cakes (1 before), no doubles elsewhere.
