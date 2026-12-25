@@ -1,4 +1,4 @@
-import { reminderDue, renewalEmail, type Renewing } from './renewals';
+import { reminderDue, renewalConsent, renewalEmail, type Renewing } from './renewals';
 
 const now = Date.parse('2027-06-01T08:00:00Z');
 const days = (n: number) => new Date(now + n * 86_400_000).toISOString();
@@ -52,4 +52,11 @@ it('says which creator, the price and how often, when it renews, how to cancel a
     ...['tap Cancel subscription', 'https://x/back?to=salt', 'help@example.com'],
   ])
     expect(mail.text).toContain(said);
+});
+
+it('asks for a yes to renewing, with the price, how often and a free trial', () => {
+  expect(renewalConsent('month', 500, 0)).toBe(
+    'I agree that this renews by itself: $5 every month, until I cancel. I can cancel any time in salt.',
+  );
+  expect(renewalConsent('year', 4050, 7)).toContain('free for 7 days, then $40.50 every year');
 });

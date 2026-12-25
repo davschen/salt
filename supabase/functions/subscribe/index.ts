@@ -16,6 +16,7 @@ import {
   YEAR_IN_MONTHS,
 } from '../_shared/stripe.ts';
 import { applicationFee, effectiveFee, trialDaysFor } from '../_shared/pricing.ts';
+import { renewalConsent } from '../_shared/renewals.ts';
 
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
@@ -118,6 +119,11 @@ export default {
       managed_payments: { enabled: false },
       customer: await customerFor(stripe, db, fan, ctx.userClaims?.email),
       line_items: [{ price: plan === 'year' ? prices.year : prices.month, quantity: 1 }],
+      // California wants a yes to renewing, apart from paying. Stripe keeps the answer on the session.
+      consent_collection: { terms_of_service: 'required' },
+      custom_text: {
+        terms_of_service_acceptance: { message: renewalConsent(plan, cents, trial) },
+      },
       client_reference_id: fan,
       metadata: meta,
       subscription_data: {

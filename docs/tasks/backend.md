@@ -15,10 +15,6 @@ commit, then take the line out.
 
 Nothing right now.
 
-## Before going live: a yes to renewing, at checkout
-
-Waits for the owner (asked 2026-12-25): a tick on Stripe's page, `consent_collection` with our own words. The yearly reminders are built and send nothing until salt is live (`docs/stripe-plan.md`).
-
 ## Then: what's left of the creator tools
 
 The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order (sharing a clip is dropped: the owner, 2026-12-24; look again once salt has a website to link to):

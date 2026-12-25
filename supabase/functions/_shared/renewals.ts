@@ -70,3 +70,9 @@ export function renewalEmail(e: RenewalEmail) {
   const text = `${what} ${next}\n\n${how}\n\nManage or cancel: ${e.cancel}\n\nQuestions: ${e.contact}\n`;
   return { subject, html, text };
 }
+
+/** What they tick on Stripe's page before paying: a yes to renewing, apart from the payment. */
+export function renewalConsent(plan: 'month' | 'year', cents: number, trialDays: number): string {
+  const free = trialDays ? `free for ${trialDays} days, then ` : '';
+  return `I agree that this renews by itself: ${free}${money(cents)} every ${plan}, until I cancel. I can cancel any time in salt.`;
+}
