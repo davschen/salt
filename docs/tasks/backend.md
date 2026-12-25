@@ -17,6 +17,12 @@ Nothing right now.
 
 ## Now: guess how many it feeds first, then how much goes in
 
+> **Stop the salad tests (owner, 2026-12-25, 01:29: "stop those tests on the damn salad and only focus on the good stuff").** The planner cancelled the run "all three versions side by side" for that. Out of `amounts.json`: salsa, tomato, caprese, watermelon, eggplant, sweetpotato. No more runs
+> with them, and no numbers from them in what you report.
+>
+> **Test on four everyday dishes instead: two baked in a dish or on a tray, two cooked on the stove** (owner: "we need like 2 baked dishes and 2 relatively common cooking dishes"). Each with the recipe its maker published and how many it serves. Think lasagna, mac and cheese, a casserole or
+> baked chicken, and a stir-fry, pasta, chili or curry. Four good ones are enough: don't look for more, and don't split them into halves. The baked tilapia you have can be one of the baked ones. Say on the board which four as soon as you have them, before you run anything.
+
 The owner, 2026-12-25: "we could make our ingredient amount guesser a bit smarter: use general cooking knowledge and the dish size in the video to make an educated guess; real-life examples from reputable sources; and the agent needs to guess how many people the dish
 serves as first things first." He agreed the words below and asked for **updates as the tests come in**.
 
@@ -41,11 +47,9 @@ Suggest more where the test shows it's off again and again, but show them to the
 
 **The test.** Three versions on the same videos, 5 rounds each: (1) today's; (2) the rule; (3) the rule and the yardsticks. The best ships; if 3 isn't clearly better than 2, ship 2 (fewer words).
 - The right answers come only from **a recipe the video's own maker published**, with how many it serves. Not from us: the pastes in `place_cases.ts` are written by hand, so they don't count here. Where to look: The Food Lab's hollandaise (Serious Eats); the USDA demos in
-  `silent.json`; more USDA and VA Healthy Teaching Kitchen videos, which are in the public domain and have official recipes. Eight or more if you can. None of the owner's videos, and nothing from them in the repo.
-- **The first eight are mostly salads and dips** (planner, 2026-12-25, from `amounts.json`): next to nothing in them is cooked in a dish, and none of the yardsticks (gratin, baking dish, pasta or rice, a roast) can help there. Keep them, and before you compare versions 2 and 3
-  add three to five where it matters: a casserole or gratin, pasta or rice, a roast or a tray of chicken. VA Healthy Teaching Kitchen is the likeliest place. If you can't find any, say so with the result: then 3 wasn't really tested.
+  `silent.json`; USDA's CACFP cooking videos (fna.usda.gov/tn/cacfp/cooking-video, recipes for 6 at theicn.org) and VA Healthy Teaching Kitchen videos, which are in the public domain and have official recipes. None of the owner's videos, and nothing from them in the repo.
 - Hide what gives it away: take the numbers out of the voiceover and out of the words on screen before the question. Score only what it had to guess.
-- Tune the wording of the answer line and the like on half of the videos, and report the other half apart. Say how many videos it was.
+- Report each dish apart: with four, one number for all of them says little.
 - Report, for each version: how many amounts are within 1.5 times the real one, and within 2 times (same units, by weight where it needs converting); Serves within 2 people of the real one; salt apart from the rest; and the worst three misses in words. Then that steps and starts
   didn't get worse (`score_app`), and what it adds to the time until the first step.
 
