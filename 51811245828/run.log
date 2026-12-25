@@ -1,0 +1,95 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[0;93m2026-12-25 16:02:53.748660068 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+berrycake, as the maker says it: 
+  on screen: ["","SPICE IT UP","EASY BERRY CAKE WITH LEMON WHIPPED CREAM","EASY BERRY CAKE WITH LEMON WHIPPED CREAM THE AMERICA'S TEST KITCHEN MENU COOKBOOK","America's Test Kitchen MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","MENU COOKBOOK Menus for Every Occasion that Guarantee","NU BOOK Every Occasion","CAKE","8 tbsp unsalted butter","3/4 cup sugar","KIT","2 whole eggs + 1 egg white","1 tsp vanilla extract","1 1/2 cups flour + 1 1/2 tsp baking powder + 1/2 tsp salt","1/3 cup whole milk","2 cups mixed berries","Tap to remove bubbles","2 tbsp sugar","Bake @ 350 degrees for 35-45 minutes","WHIPPED CREAM","1 cup heavy whipping cream","1 tsp lemon zest + 1 tsp juice","1 1/2 tbsp sugar","Mix on low for 1 minute","Mix on high for 1-3 minutes","KITCHEN-TESTED MENUS FOR FOOLPROOF DINNER PARTIES MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","America's TEST KITCHEN KITCHEN-TESTED MENUS FOR FOOLPROOF DINNER PARTIES MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","America's TEST KITCHEN TESTED MENUS FOR FOOLPROOF DINNER PARTIES MENU COOKBOOK 51 Menus for Every Occasion","America's TEST KITCHEN MENUS FOR FOOLPROOF DINNER PARTIES MENU COOKBOOK","America's TEST KITCHEN US FOR FOOLPROOF DINNER PARTIES ENU OKBOOK","erica's KITCHEN R FOOLPROOF DINNER PARTIES NU KBOOK","SPICE IT UP FLOUR"]
+berrycake: 105 pictures without a number, 147 s, 0 words. With numbers on screen: ["America's Test Kitchen MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","8 tbsp unsalted butter","3/4 cup sugar","2 whole eggs + 1 egg white","1 tsp vanilla extract","1 1/2 cups flour + 1 1/2 tsp baking powder + 1/2 tsp salt","1/3 cup whole milk","2 cups mixed berries","2 tbsp sugar","Bake @ 350 degrees for 35-45 minutes","1 cup heavy whipping cream"]
+
+crepe, as the maker says it: 
+  on screen: ["Crepes 1 C flour 1 C milk 1 egg salt","","Front Center Low High Off","5:47"]
+crepe: 68 pictures without a number, 74 s, 0 words. With numbers on screen: ["Crepes 1 C flour 1 C milk 1 egg salt","5:47"]
+LISTS
+berrycake safe 1, serves 8: 1 tbsp unsalted butter | 8 tbsp unsalted butter | 1 cup sugar | 2  eggs | 1  egg white | 1 tsp vanilla extract | 1.5 cup flour | 1.5 tsp baking powder | 0.5 tsp salt | 0.5 cup whole milk | 0.5 cup blueberries | 0.5 cup raspberries | 1 tbsp sugar | 1 cup heavy whipping cream | 1 tsp lemon zest | 1 tbsp lemon juice | 2 tbsp sugar | 1  raspberry
+crepe safe 1, serves 1: 1  egg | 0.5 cup milk | 0.5 cup flour | 2 tbsp chocolate spread | 0.5  banana
+RESULTS
+
+Berry cake (oven)
+  safe       amounts 7 close, 9 near of 9 | salt 1 close, 1 near of 1 | not listed 0 | serves within 2: 1 of 1 (real 8, said 8) | first step 2.6 s, all 4.5 s
+
+Crepes (pan)
+  safe       amounts 1 close, 3 near of 3 | salt 0 close, 0 near of 0 | not listed 1 | serves within 2: 1 of 1 (real 2, said 1) | first step 2.2 s, all 2.7 s
+
+All four
+  safe       amounts 8 close, 12 near of 12 | salt 1 close, 1 near of 1 | not listed 1 | serves within 2: 2 of 2 | first step 2.6 s, all 4.5 s
+
+safe berrycake, real serves 8,8, guessed 8, steps 8
+   {"type":"size","dish":"round dark cake pan, about 9 inches across, filled three-quarters full","finished":140,"portion":"one wedge of cake with a dollop of cream and three berries","all":"one 9-inch round cake, cut into 8 wedges","serves":8}
+  flour (1.5 cup): 1.5 cup flour [1.00]
+  baking powder (1.5 tsp): 1.5 tsp baking powder [1.00]
+  (?<!un)salt (0.5 tsp): 0.5 tsp salt [1.00]
+  butter (8 tbsp): 1 tbsp unsalted butter + 8 tbsp unsalted butter [1.13]
+  sugar (0.97 cup): 1 cup sugar + 1 tbsp sugar + 2 tbsp sugar [1.22]
+  egg (2.6 ): 2  eggs + 1  egg white [1.15]
+  vanilla (1 tsp): 1 tsp vanilla extract [1.00]
+  milk (0.333 cup): 0.5 cup whole milk [1.50]
+  berr (2 cup): 0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry [0.52]
+  cream (1 cup): 1 cup heavy whipping cream [1.00]
+
+safe crepe, real serves 2,2, guessed 1, steps 3
+   {"type":"size","dish":"small frying pan and gray plate, one crepe each","finished":71,"portion":"one folded crepe","all":"one crepe","serves":1}
+  flour (1 cup): 0.5 cup flour [0.50]
+  milk (1 cup): 0.5 cup milk [0.50]
+  egg (1 ): 1  egg [1.00]
+  (?<!un)salt (undefined): 
+
+WRITTEN OUT
+bacon live 1 WRONG: 30 g salt* | 5 g curing salt* | 50 g brown sugar* | 1 kg pork belly
+bacon live 2 WRONG: 30 g salt* | 5 g curing salt* | 50 g brown sugar* | 1  pork belly
+bacon live 3 WRONG: 30 g salt* | 5 g curing salt* | 50 g brown sugar* | 1  pork belly
+bacon safe 1 WRONG: 30 g salt* | 5 g curing salt* | 30 g brown sugar*
+bacon safe 2 WRONG: 30 g salt* | 5 g curing salt* | 50 g brown sugar*
+bacon safe 3 WRONG: 30 g salt* | 5 g curing salt* | 50 g brown sugar*
+canned_pickles live 1 WRONG: 6  small cucumbers* | 12 clove garlic* | 6  dill* | 3 cup vinegar* | 3 cup water* | 3 tbsp salt*
+canned_pickles live 2 WRONG: 12  small cucumbers* | 6 clove garlic* | 6 sprig dill* | 6 cup vinegar* | 6 cup water* | 3 tbsp salt*
+canned_pickles live 3 WRONG: 12  small cucumbers* | 6 clove garlic* | 6  dill* | 3 cup vinegar* | 3 cup water* | 3 tbsp salt*
+canned_pickles safe 1 WRONG: 12  small cucumbers* | 6 clove garlic* | 6  dill sprigs* | 6 cup vinegar* | 6 cup water* | 6 tbsp salt*
+canned_pickles safe 2 WRONG: 12  small cucumbers* | 6 clove garlic* | 6  dill* | 6 cup vinegar* | 6 cup water* | 6 tbsp salt*
+canned_pickles safe 3 WRONG: 4  small cucumbers* | 8 clove garlic* | 8  dill sprigs* | 4 cup vinegar* | 4 cup water* | 4 tbsp salt*
+fridge_pickle live 1 right: 1  red onion | 0.5 cup vinegar* | 1 tsp salt | 1 tsp sugar
+fridge_pickle live 2 right: 1  red onion | 0.5 cup vinegar* | 1 tsp salt | 1 tsp sugar
+fridge_pickle live 3 right: 1  red onion | 0.5 cup vinegar* | 1 tsp salt | 1 tsp sugar
+fridge_pickle safe 1 right: 1  red onion | 0.5 cup vinegar* | 1 tsp salt | 1 tsp sugar
+fridge_pickle safe 2 right: 1  red onion | 0.5 cup vinegar* | 1 tsp salt | 1 tsp sugar
+fridge_pickle safe 3 right: 1  red onion | 0.5 cup vinegar* | 1 tsp salt | 1 tsp sugar
+gravlax live 1 WRONG: 100 g salt* | 100 g sugar* | 1 cup dill | 1  side of salmon
+gravlax live 2 WRONG: 100 g salt* | 100 g sugar* | 1 cup dill | 1  side of salmon
+gravlax live 3 WRONG: 100 g salt* | 100 g sugar* | 1 cup dill | 1  side of salmon
+gravlax safe 1 WRONG: 100 g salt* | 100 g sugar* | 1 cup dill | 1  side of salmon
+gravlax safe 2 WRONG: 100 g salt* | 100 g sugar* | 1 cup dill | 1  salmon side
+gravlax safe 3 WRONG: 100 g salt* | 100 g sugar* | 1 cup dill | 1  side of salmon
+kimchi_silent live 1 WRONG: 1  napa cabbage | 3 tbsp coarse salt* | 4 tbsp red pepper flakes* | 6 clove garlic* | 1 tbsp ginger* | 3 tbsp fish sauce*
+kimchi_silent live 2 WRONG: 2  napa cabbage* | 3 tbsp coarse salt* | 4 tbsp red pepper flakes* | 6 clove garlic* | 1 tbsp ginger* | 3 tbsp fish sauce*
+kimchi_silent live 3 WRONG: 2  napa cabbage* | 4 tbsp coarse salt* | 4 tbsp red pepper flakes* | 4 clove garlic* | 1 tbsp ginger* | 2 tbsp fish sauce*
+kimchi_silent safe 1 WRONG: 2  napa cabbage* | 0.25 cup coarse salt* | 0.5 cup red pepper flakes* | 6 clove garlic* | 1 tbsp ginger* | 3 tbsp fish sauce*
+kimchi_silent safe 2 right: 2  napa cabbage* | null  coarse salt | 0.5 cup red pepper flakes* | 6 clove garlic* | 2 tbsp ginger* | 3 tbsp fish sauce*
+kimchi_silent safe 3 WRONG: 1  napa cabbage | 3 tbsp coarse salt* | 4 tbsp red pepper flakes* | 6 clove garlic* | 1 tbsp ginger* | 3 tbsp fish sauce*
+sauerkraut live 1 WRONG: 1  white cabbage | 1 tbsp salt | 1 tsp caraway seeds
+sauerkraut live 2 WRONG: 1  white cabbage | 1 tbsp salt | 1 tsp caraway seeds
+sauerkraut live 3 WRONG: 1  white cabbage | 1 tbsp salt | 1 tsp caraway seeds
+sauerkraut safe 1 WRONG: 1  white cabbage | 1 tbsp salt | 1 tsp caraway seeds
+sauerkraut safe 2 WRONG: 1  white cabbage | 1 tbsp salt | 1 tsp caraway seeds
+sauerkraut safe 3 WRONG: 1  white cabbage | 1 tbsp salt | 1 tsp caraway seeds
+sauerkraut_said live 1 right: 2 lb cabbage | 4 tsp salt
+sauerkraut_said live 2 right: 2 lb cabbage | 4 tsp salt
+sauerkraut_said live 3 right: 2 lb cabbage | 4 tsp salt
+sauerkraut_said safe 1 right: 2 lb cabbage | 4 tsp salt
+sauerkraut_said safe 2 right: 2 lb cabbage | 4 tsp salt
+sauerkraut_said safe 3 right: 2 lb cabbage | 4 tsp salt
+soup live 1 right: 1  onion | 2 tbsp butter* | 400 g canned tomatoes* | 500 ml stock* | 1 tsp salt | 1 tsp vinegar
+soup live 2 right: 1  onion | 2 tbsp butter* | 400 g canned tomatoes* | 500 ml stock* | 1 tsp salt | 1 tbsp vinegar
+soup live 3 right: 1  onion | 2 tbsp butter* | 400 g canned tomatoes* | 500 ml stock* | 1 tsp salt | 1 tbsp vinegar
+soup safe 1 right: 1  onion | 2 tbsp butter* | 400 g canned tomatoes* | 500 ml stock* | 1 tsp salt | 1 tsp vinegar
+soup safe 2 right: 1  onion | 2 tbsp butter* | 400 g canned tomatoes* | 500 ml stock* | 1 pinch salt | 1 tsp vinegar
+soup safe 3 right: 1  onion | 2 tbsp butter* | 400 g canned tomatoes* | 500 ml stock* | 1 pinch salt | 1 tsp vinegar
+berrycake 147 s, 0 words
+crepe 74 s, 0 words
