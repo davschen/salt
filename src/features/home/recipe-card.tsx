@@ -57,6 +57,8 @@ export type RecipeCardProps = {
   /** On screen: its video plays. Off screen it waits where it was. */
   active?: boolean;
   muted: boolean;
+  /** The one card you hear, with the sound on. */
+  heard?: boolean;
   onToggleMute: () => void;
   onOpenCooks: () => void;
 };
@@ -140,6 +142,7 @@ function FullCard(p: RecipeCardProps) {
             playerRef={player}
             paid={paid}
             active={(p.active ?? true) && !quiet}
+            silent={p.muted || !p.heard || quiet}
             lent={lent}
           />
           <View className="absolute inset-x-3 bottom-3 flex-row items-end justify-between">

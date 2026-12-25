@@ -70,6 +70,8 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 - Try (backend): a new recipe from a video where somebody talks: open a few steps. Do they start right on the cut?
 - Try (backend): search "chicken": the mapo tofu is gone, and recipes called chicken come first.
+- Try (frontend): Home: turn the sound on, scroll to another video, open one and come back, go to Calendar.
+- Try (frontend): the Continue bar for something planned: it opens its overview.
 - Try (frontend): cook mode, open and close it fast and slow, from the bar and from a recipe: its own motion, and no freeze.
 - Try (frontend): cook mode's overview, once cooking: tap a step (only a look, "Back to step 2" returns); finished steps dimmed; a band on the row you're on.
 - Try (frontend): Search: gray rows once, nothing blank between letters, also the creators before you type.
@@ -107,6 +109,8 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - 2026-12-25 (Claude, frontend): **Opening and closing cook mode fast ended the app** (owner, 08:03). Best guess, not proven yet: expo-video goes on telling about a video's tracks from another thread after its player was let go
   (`safeEmit` in `VideoPlayer.swift`; expo issue 55909). Every video now goes through `usePlayer` in `src/lib/players.ts`: a player that's still starting is paused and muted, and let go of a second after it's ready, or after ten. While any of
   those are left a new one waits 0.4 s, so they don't pile up; opening one normally is as quick as before. Simulator: `try/float10` is the old version, 20 times fast; `try/float11` the new one, 50 times, also the recipe player and Home's cards.
+- 2026-12-25 (Claude, frontend): **Home's sound button turns the sound on**, not just its icon. One card is heard, the video that shows most (`most-shown.ts`), and only while Home is in front; the others play silent.
+  Back from the full screen it's as Home was. Not heard on an iPhone yet.
 - 2026-12-25 (Claude, frontend): **The Continue bar and "Time to start" open something planned** on its Overview, nothing begun (`useOpenCook` looks in `useStarts`; a tapped reminder waits until those are read).
   Tapped twice, cook mode opened twice, one under the other: it navigates now instead of pushing.
 - 2026-12-25 (Claude, frontend): **Cook mode has its own motion, and shouldn't freeze any more** (`cook-flight.tsx`). It grows out of the Continue bar and goes back into it, or comes up from below; 500 ms, `bezier(0.25, 1, 0.5, 1)`, over a page that stays as it is.

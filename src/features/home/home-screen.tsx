@@ -1,5 +1,5 @@
 import { useSignedIn } from '@/lib/use-signed-in';
-import { useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, SectionList, useWindowDimensions, View } from 'react-native';
 
@@ -13,6 +13,7 @@ import { Skeleton } from '@/ui';
 import { CookedSheet } from './cooked-sheet';
 import { EndCap } from './end-cap';
 import { RecipeCard } from './recipe-card';
+import { mostShown } from './most-shown';
 import { BANNER, SectionBanners, SectionHead, type SectionSpot } from './section-heads';
 import { TopBar } from './top-bar';
 
@@ -124,6 +125,20 @@ export function HomeScreen() {
         setOnScreen(viewableItems.flatMap((v) => (v.item?.id ? [v.item.id] : []))),
   );
 
+  // With the sound on you hear one: the video that shows most, and only while Home is in front.
+  const front = usePathname() === '/';
+  const [most, setMost] = useState<string | null>(null);
+  const [room, setRoom] = useState(0);
+  const heard = most && onScreen.includes(most) ? most : onScreen[0];
+  const videos = sections.flatMap((section, i) => {
+    let top = spots[i].top + spots[i].height;
+    return section.data.map((r) => {
+      const video = { id: r.id, top, height: width * 1.25 };
+      top += heights[r.id] ?? width * 1.25 + 190;
+      return video;
+    });
+  });
+
   return (
     <View className="flex-1 bg-background">
       <TopBar
@@ -137,6 +152,7 @@ export function HomeScreen() {
       <View className="flex-1" style={data ? undefined : { display: 'none' }}>
         <List
           ref={list}
+          onLayout={(e) => setRoom(e.nativeEvent.layout.height)}
           onContentSizeChange={(_w, h) => setContentHeight(h)}
           onScrollBeginDrag={jumped}
           sections={sections}
@@ -144,8 +160,11 @@ export function HomeScreen() {
           stickySectionHeadersEnabled={false}
           onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
             useNativeDriver: true,
-            listener: (e: { nativeEvent: { contentOffset: { y: number } } }) =>
-              setScrolled(e.nativeEvent.contentOffset.y > 0),
+            listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
+              const { y } = e.nativeEvent.contentOffset;
+              setScrolled(y > 0);
+              setMost(mostShown(videos, y, room));
+            },
           })}
           scrollEventThrottle={16}
           // Like Instagram: cards about a screen away are let go, so a video starts over from
@@ -171,6 +190,7 @@ export function HomeScreen() {
                 // Only a card mostly on screen plays its video.
                 active={onScreen.includes(item.id)}
                 muted={muted}
+                heard={front && item.id === heard}
                 onToggleMute={toggleMuted}
                 onOpenCooks={() => setCooksFor(item)}
               />

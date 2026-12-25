@@ -17,7 +17,7 @@ type Paid = {
 };
 
 /**
- * A card's media: the real video looping muted (its poster until it draws), or the placeholder.
+ * A card's media: the real video looping (its poster until it draws), or the placeholder.
  * A paid recipe you don't subscribe to plays its preview once, then shows the paywall.
  */
 export function CardMedia({
@@ -25,11 +25,14 @@ export function CardMedia({
   playerRef,
   paid,
   active = true,
+  silent = true,
   lent = false,
 }: {
   media: Media;
   /** On screen: plays. Off screen: waits where it was (it starts over once let go). */
   active?: boolean;
+  /** Not heard: the sound is off, or another card is the one you hear. */
+  silent?: boolean;
   /** The full player has it for now: it plays and pauses it. */
   lent?: boolean;
   /** Holds the card's player, so opening the recipe can carry on from where it got to. */
@@ -44,11 +47,16 @@ export function CardMedia({
       playerRef={playerRef}
       paid={paid}
       active={active}
+      silent={silent}
       lent={lent}
     />
   ) : (
     <Thumb poster={media.poster} />
   );
+}
+
+function setMuted(player: VideoPlayer, muted: boolean) {
+  player.muted = muted;
 }
 
 function Looping({
@@ -57,10 +65,12 @@ function Looping({
   playerRef,
   paid,
   active,
+  silent,
   lent,
 }: {
   uri: string;
   active: boolean;
+  silent: boolean;
   lent: boolean;
   poster?: string;
   playerRef?: RefObject<VideoPlayer | null>;
@@ -75,6 +85,10 @@ function Looping({
     p.loop = !paid;
     if (paid) p.timeUpdateEventInterval = 0.25;
   });
+  // Also when it comes back from the full player, which had its own sound.
+  useEffect(() => {
+    if (!lent) setMuted(player, silent);
+  }, [silent, lent, player]);
   // Plays only while on screen (and not stopped at the paid mark).
   useEffect(() => {
     if (lent) return;
