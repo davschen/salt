@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
+import { Platform, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import Animated, {
   Easing,
   measure,
@@ -28,6 +28,12 @@ const timing = (open: boolean) => {
 const SETTLED = 700;
 /** The words are all there after this part of the way: you see lines roll out, not only a fade. */
 const SOLID = 1 / 3;
+
+/**
+ * Cuts it off. On a phone what's in a `hidden` box is laid out no higher than that box, so a closed list was 0 high
+ * and jumped open when it was let go (2026-12-25). In a `scroll` one it keeps its own height; it doesn't scroll.
+ */
+const CUT = Platform.OS === 'web' ? 'hidden' : 'scroll';
 
 /** What you saw of it: the first change (ms after the tap), how many frames changed, how much of it shows. */
 export type Unrolled = { open: boolean; first: number; frames: number; room: number };
@@ -158,7 +164,7 @@ export function Unroll({ by, children }: { by: Unrolling; children: ReactNode })
     return {
       opacity: still ? p : Math.min(1, p / SOLID),
       height: free ? 'auto' : still ? 0 : p * room.get(),
-      overflow: free ? 'visible' : 'hidden',
+      overflow: free ? 'visible' : CUT,
     };
   });
   return (
