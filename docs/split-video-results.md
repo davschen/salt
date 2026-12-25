@@ -45,7 +45,8 @@ Serves well; it doesn't make the amounts themselves better, and the yardsticks d
 - Worst misses with the rule: 1/4 cup of mayonnaise for 4 tsp (tilapia), 1 tbsp of Worcestershire sauce for 1 tsp (curry), 2 tbsp of basil for 1/2 cup (chicken).
 - "Never give the bottle" didn't stop "1 can canned tomato" (400 g; really half a can).
 - Two runs before, without the portion words: 69 and 62 of about 150 within 1.5x for the rule, 77 and 70 for today's (62 and 68 now). In every run today's came out 6 to 8 ahead, most of it from the chicken.
-- STEPS
+- Steps and starts (`score_app.py`, 14 videos, 2 rounds, with and without a recipe, today's against the rule): cuts 229 and 225 of 256. **The number of steps is within one a little less often: 46 and 42 of 56** (exact 30 and 23); the run before the portion words said 47 and 43 (exact 29 and 27). Small, maybe chance, but the
+  same way twice: look at it with the number of steps. The first step comes 0 to 0.6 seconds later, by the middle of each group.
 - Limits: four videos are few. The cake's right answer is the America's Test Kitchen recipe the video makes, not the video maker's own page. How many the chicken serves comes from Betty Crocker's recipe, which its own is nearly word for word. The curry is cooked in a microwave: beyond the chicken no
   stovetop dish with its maker's recipe turned up on Wikimedia Commons.
 - To run it again: `amounts.json` and `score_amounts.*` are on the branch `split-test` (`scripts/split/run` says which script runs).
