@@ -25,6 +25,8 @@ commit, then take the line out.
   - The Overview, a bit late: as it is today (Ready with the new time, "Instead of 12:30 PM", "Go to step 1").
   - The Overview, missed: Ready shows the next day that can have it at the same time ("Tomorrow", "12:30 PM"), "Missed 12:30 PM" under it, and the plan for that below, dimmed as finished steps are (no checks). Nothing is saved yet.
     At the bottom "Start now" (secondary) and "Move to tomorrow" ("Move to Sun, 12/27"). Picking a day or a time in Ready does it too. Any of the three opens the steps again: "Start now" works out its times from now, as today.
+  - After "Move to tomorrow" you stay in the Overview: the same time ready, a day later (or the next day that can have it), starts worked out back from it, on the calendar. It's an ordinary planned one again:
+    not dimmed, "On your calendar" under Ready, "Start now" at the bottom. Home's bar goes, until an hour before the new start. The day on the button is the day it's ready: with a night's rest the start can be today.
   - Blocked is blocked from everywhere: the bar, the calendar and the notification all open the Overview, and there's no way on to the steps.
   - The calendar moves along (`setSchedule`), and so does the reminder. No extra notification for a missed one.
   - Another recipe's bar, timers and a cook under way stay as they are.
