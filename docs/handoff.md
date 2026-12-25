@@ -74,7 +74,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
   3. Serves, the agreed rule in my own wording: '"dish": what it is cooked or served in, how big that is next to a hand, and how full, in a few words, "finished": the second that best shows the finished dish, or null if none does, "portion": what one portion is there, in a few words, "all": all the food that gets made, every batch of it, in a few words, "serves": how many of those portions that is, so how many people it feeds, a whole number'.
   Without 1 and 2 the agreed sentence alone left the salt empty in 1 of 15 tries; with them and the check in code, 15 of 15. No more changes there until you say.
 - Decide (backend): a tick at checkout, "I agree that this renews by itself: $5 every month, until I cancel. I can cancel any time in salt." California asks for a separate yes. Not in yet; the owner has a link to a test page.
-- Try (backend): Earnings, "This month": about $47.72 for the 7 sample subscribers, after both fees. And finish setting up payouts (sandbox): then the new fees can be tried with a test payment.
+- Try (backend): Earnings, "This month": about $47.72 for the 7 sample subscribers, after both fees.
 - Try (backend): a new recipe from a video where somebody talks: open a few steps. Do they start right on the cut?
 - Try (backend): search "chicken": the mapo tofu is gone, and recipes called chicken come first.
 - Try (frontend): Earnings, set up payouts: tap "Test (OAuth)", the bank should open now.
