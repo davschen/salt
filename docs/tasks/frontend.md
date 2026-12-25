@@ -31,7 +31,8 @@ commit, then take the line out.
   start and while cooking. Then record it on the iPhone simulator and count the frames there as well, and put both numbers in the handoff. Don't call it done on the browser alone: that's how it slipped through twice.
 - **Cook mode: a new step's words start at the top** (owner, 2026-12-25: "when prev step is finished, next step's cook mode description should scroll to the top"). The `ScrollView` with the step's words in `cook/steps.tsx` stays the same one from step to step, so it keeps how far
   you'd scrolled. Put it at the top, without a scroll you can see, whenever the step on screen changes: finished, with the arrows, from the Overview, back to your timer (planner's guess: all of them, not only finished). It stays where it is while the step stays the same: a timer that
-  starts or ends, the next round, a comment you've written. Quick: with the ingredients. Test: scroll down, finish the step, at the top.
+  starts or ends, the next round, a comment you've written. Most likely one line: `key={i}` on that `ScrollView`. `Swap` draws it
+  again in the same place, so React keeps it, scroll and all; with the key it's a new one, put in while the words are away between two steps, so nothing jumps. Do it with the ingredients. Test: scroll down, finish the step, at the top.
 
 ## Next: what's left of the creator tools
 
