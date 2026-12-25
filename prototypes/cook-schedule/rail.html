@@ -1,0 +1,52 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=864"><title>Salt prototype: the overview's rail</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"><style>
+*{box-sizing:border-box}body{margin:0;background:#0c0a09;color:#F4ECE0;font:400 16px/22px Inter;letter-spacing:-.48px;font-variant-numeric:tabular-nums}
+#o{display:grid;grid-template-columns:402px 402px;gap:20px;padding:20px;width:864px}
+.cap{height:44px;font-weight:500;font-size:20px;display:flex;align-items:center}
+.p{background:#1A1613;border-radius:20px;padding:24px 20px;height:700px;overflow:hidden}
+.x{display:flex;gap:16px}.rail{position:relative;flex:none;width:14px}.m{flex:1;min-width:0}
+.t{font-weight:500}.mu{color:#CFC6BB}.sb{color:#A39A90}
+.s{display:flex;gap:12px;padding:7px 0;align-items:center;position:relative}.s .m{flex:1}
+.s img{width:44px;height:55px;object-fit:cover;border-radius:12px;display:block;flex:none}
+.n{font-weight:500;font-size:14px;line-height:20px;letter-spacing:-.28px}
+.pause{padding:13px 0}
+.b{position:absolute;border-radius:9px;left:50%;transform:translateX(-50%)}
+.here{position:absolute;z-index:2;transform:translate(-50%,-50%);border-radius:99px}
+.lead{padding-left:0}
+</style></head><body><div id="o"></div><script>
+const CR='#E9DFD1',FA='#4A433C',BG='#1A1613';
+const steps=[['Step 2','Season and sear the beef until golden on all sides.',3],['Step 3','Chop and cook the mushrooms until dry.',7],['Step 4','Spread the mushrooms, then wrap the beef in ham.',11]];
+const row=(s,i,o='')=>`<div class="s" ${i==1?'data-here':''}><img src="../recipe-overview/f${s[2]}.jpg" style="${i==1?o:''}${i==0?'opacity:.55':''}"><div class="m"><div class="n ${i==1?'':'mu'}">${s[0]}</div><div class="${i==0?'mu':''}">${s[1]}</div></div>${i==0?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4ECE0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>':''}</div>`;
+const parts=o=>[
+ {k:'done',h:`<div class="t mu">Trim the beef</div><div class="sb">Done at 4:10 PM</div>`},
+ {k:'work',h:`<div class="t">Sear and wrap</div><div style="padding-top:8px">${steps.map((s,i)=>row(s,i,o)).join('')}</div>`},
+ {k:'rest',h:`<div class="pause mu">Rest 30 min</div>`},
+ {k:'todo',h:`<div class="t">Roll 3 times and bake</div><div class="mu">Start at 5:20 PM</div>`}];
+const wait=[{k:'done',h:`<div class="t mu">Sear and wrap</div><div class="sb">Done at 4:50 PM</div>`},{k:'run',h:`<div class="pause t">Rest, 21:14 left</div>`},{k:'todo',h:`<div class="t">Roll 3 times and bake</div><div class="mu">Start at 5:20 PM</div>`}];
+const dots=c=>Array.from({length:6},(_,i)=>`<i style="position:absolute;left:6px;top:${3+i*7}px;width:2px;height:2px;background:${c}"></i>`).join('');
+const ring=(d,bg,dot)=>`<div class="here" style="left:7px;top:50%;width:${d}px;height:${d}px;background:${BG};display:grid;place-items:center"><svg style="position:absolute" width="${d}" height="${d}" viewBox="0 0 24 24" fill="none" stroke="${CR}" stroke-width="2.5"><circle cx="12" cy="12" r="10.7" stroke-opacity=".2"/><circle cx="12" cy="12" r="10.7" stroke-dasharray="47 99" stroke-linecap="round" transform="rotate(-90 12 12)"/></svg>${dot?`<i style="width:${dot}px;height:${dot}px;border-radius:9px;background:${CR}"></i>`:''}</div>`;
+// Step 3's middle, from the top of its stretch
+const MID=30+69+34.5,END=30+69*3;
+const looks={
+ 'Now':{r:k=>k=='rest'?dots(FA):k=='run'?dots(CR)+ring(24,1,10):`<div class="b" style="top:3px;bottom:3px;width:6px;background:${k=='done'?CR:FA}"></div>`+(k=='work'?`<div class="here" style="left:7px;top:${MID}px;width:24px;height:24px;background:rgba(233,223,209,.18)"></div><div class="here" style="left:7px;top:${MID}px;width:12px;height:12px;background:${CR}"></div>`:'')},
+ 'A: one thin line':{r:k=>{const l=(t,b,c)=>`<div class="b" style="top:${t};bottom:${b};width:2px;border-radius:0;background:${c}"></div>`;
+   if(k=='rest')return l('0','0',FA);
+   if(k=='run')return `<div class="b" style="top:0;height:50%;width:2px;border-radius:0;background:${CR}"></div>`+l('50%','0',FA)+ring(18,1,0);
+   if(k=='work')return `<div class="b" style="top:0;height:${MID}px;width:2px;border-radius:0;background:${CR}"></div>`+l(MID+'px','0',FA)+`<div class="here" style="left:7px;top:${MID}px;width:18px;height:18px;background:${BG}"></div><div class="here" style="left:7px;top:${MID}px;width:10px;height:10px;background:${CR}"></div>`;
+   return k=='done'?l('4px','0',CR):l('0','4px',FA)}},
+ 'B: a piece for each step':{r:k=>{const s=(t,h,c,w=3)=>`<div class="b" style="top:${t};height:${h};width:${w}px;background:${c}"></div>`;
+   if(k=='rest')return s('12px','24px',FA,3).replace('height:24px','height:24px;opacity:.6');
+   if(k=='run')return s('4px','40px',FA)+s('4px','14px',CR);
+   if(k=='work')return s('32px','63px','rgba(233,223,209,.5)')+s((30+69+3)+'px','63px',CR,4)+s((30+138+3)+'px','63px',FA);
+   return s('4px','36px',k=='done'?'rgba(233,223,209,.5)':FA)}},
+ 'C: no line at all':{none:1,r:()=>''}
+};
+const gap=22;
+document.getElementById('o').innerHTML=Object.entries(looks).map(([n,l])=>{
+ const o=l.none?`outline:2px solid ${CR};outline-offset:3px;`:'';
+ const cont=n[0]=='A';
+ const draw=ps=>ps.map((p,i)=>{const last=i==ps.length-1,pb=last?0:(p.k=='rest'||p.k=='run'?0:cont?0:0);
+  let h=p.h; if(l.none&&p.k=='run')h=`<div class="pause t" style="display:flex;gap:10px;align-items:center"><span style="position:relative;width:20px;height:20px"><span style="position:absolute;left:3px;top:0">${ring(20,1,0)}</span></span>Rest, 21:14 left</div>`.replace('left:3px;top:0','left:3px;top:10px');
+  const sep=l.none&&(p.k=='todo')?'padding-top:4px':'';
+  return `<div class="x" style="gap:${l.none?0:n[0]=='B'?14:16}px">${l.none?'':`<div class="rail">${l.r(p.k)}</div>`}<div class="m" style="${sep}${!l.none&&(p.k=='done'&&i<ps.length-1)&&ps[i+1].k=='work'?'padding-bottom:0':''}">${h}</div></div>${p.k=='done'&&ps[i+1].k=='work'?(cont?`<div style="height:16px;position:relative;width:14px"><div class="b" style="top:0;bottom:0;width:2px;border-radius:0;background:${CR}"></div></div>`:'<div style="height:16px"></div>'):''}`}).join('');
+ return `<div><div class="cap">${n}</div><div class="p">${draw(parts(o))}<div class="sb n" style="margin:26px 0 18px;padding-top:16px;border-top:1px solid #2E2924">While a timer runs</div>${draw(wait)}</div></div>`}).join('');
+</script></body></html>
