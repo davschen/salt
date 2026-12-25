@@ -57,6 +57,8 @@ Suggest more where the test shows it's off again and again, but show them to the
   `silent.json`; USDA's CACFP cooking videos (fna.usda.gov/tn/cacfp/cooking-video, recipes for 6 at theicn.org) and VA Healthy Teaching Kitchen videos, which are in the public domain and have official recipes. None of the owner's videos, and nothing from them in the repo.
 - Hide what gives it away: take the numbers out of the voiceover and out of the words on screen before the question. Score only what it had to guess.
 - Report each dish apart: with four, one number for all of them says little.
+- **Look again in every round** (planner, 2026-12-25, from the first two runs): today's version got 77 close in one and 70 in the other with nothing changed in it, because all five rounds share one look at the pictures. So a difference of 7 or 8 proves nothing yet. And a can of tomatoes is an amount: count it
+  as 400 g instead of leaving it out.
 - Report, for each version: how many amounts are within 1.5 times the real one, and within 2 times (same units, by weight where it needs converting); Serves within 2 people of the real one; salt apart from the rest; and the worst three misses in words. Then that steps and starts
   didn't get worse (`score_app`), and what it adds to the time until the first step.
 
