@@ -26,6 +26,8 @@ const [UNDER, EDGE] = [8, 12];
 const [PAD, ROUND] = [12, 24];
 const SOFT = { duration: 380, dampingRatio: 0.82 };
 const FADES = 180;
+/** By now the panel is solid: what's in it comes only then. */
+const SOLID = 90;
 
 const Show = createContext<(panel: ReactNode) => void>(() => {});
 
@@ -156,12 +158,20 @@ function Panel({
     ...{ width, top: insets.top, bottom: height - insets.bottom },
   });
   const part = useSharedValue(0);
+  // Apple's wheels came up empty now and then (the owner's phone, 2026-12-24). So they never sit in anything
+  // see-through: they're put in once the panel is solid, under a cover that fades, and is gone once it's open.
+  const [solid, setSolid] = useState(false);
+  const [there, setThere] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setSolid(true), SOLID);
+    return () => clearTimeout(id);
+  }, []);
   const left = useEffectEvent(onLeft);
   useEffect(() => {
-    const gone = () => left();
+    const gone = () => (leaving ? left() : setThere(true));
     const done = (whole?: boolean) => {
       'worklet';
-      if (whole && leaving) scheduleOnRN(gone);
+      if (whole) scheduleOnRN(gone);
     };
     const goal = leaving ? 0 : 1;
     part.set(still ? withTiming(goal, { duration: FADES }, done) : withSpring(goal, SOFT, done));
@@ -178,8 +188,8 @@ function Panel({
       opacity: still ? p : interpolate(p, [0, 0.12], [0, 1], 'clamp'),
     };
   });
-  const content = useAnimatedStyle(() => ({
-    opacity: still ? 1 : interpolate(part.get(), [0.35, 0.9], [0, 1], 'clamp'),
+  const cover = useAnimatedStyle(() => ({
+    opacity: still ? 0 : interpolate(part.get(), [0.35, 0.9], [1, 0], 'clamp'),
   }));
   return (
     <View
@@ -197,16 +207,24 @@ function Panel({
         className="absolute rounded-lg border border-secondary-subtle bg-secondary"
         style={[{ boxShadow, borderCurve: 'continuous' }, frame]}>
         <View className="flex-1 items-center overflow-hidden">
-          <Animated.View style={[{ padding: PAD }, content]}>
+          <View style={{ padding: PAD }}>
             <View
+              style={solid ? undefined : guess}
               onLayout={({ nativeEvent: { layout } }) => {
                 // The phone's own picker says its size a moment later.
                 if (layout.width > 100 && layout.height > 100)
                   setSize({ width: layout.width, height: layout.height });
               }}>
-              {children}
+              {solid ? children : null}
             </View>
-          </Animated.View>
+            {there && !leaving ? null : (
+              <Animated.View
+                pointerEvents="none"
+                className="absolute inset-0 bg-secondary"
+                style={cover}
+              />
+            )}
+          </View>
         </View>
       </Animated.View>
     </View>

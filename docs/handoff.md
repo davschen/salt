@@ -100,6 +100,8 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-24 (Claude, frontend): **The time's panel opened empty on the owner's phone** (11:26 pm, iOS 27.2). Not reproduced and the cause isn't proven: nothing in the logs, and the panel had the wheels' own size, so they were there but not drawn.
+  They no longer sit in anything see-through (`panel.tsx`): put in once the panel is solid, under a cover that fades and goes. If it happens again, the next step is Expo Go on a simulator.
 - 2026-12-24 (Claude, frontend): **The Overview's timeline is one thin line** (the owner picked A in `prototypes/cook-schedule/rail.html`): 2 wide, lit as far as where you are, no bars, no dots for rests and no second line for
   what's done several times. You're a dot (10) with the line cut round it; while you wait it's in the timer's ring (20).
 - 2026-12-24 (Claude, frontend): **A finished timer has its own view** (`done-panel.tsx`): olive, "Done", how long ago, "+1 min". `take` in `cook.tsx` goes there once
