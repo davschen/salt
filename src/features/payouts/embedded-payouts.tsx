@@ -1,17 +1,17 @@
-import { ConnectComponentsProvider, ConnectPayouts } from '@stripe/stripe-react-native';
+import { ConnectPayouts } from '@stripe/stripe-react-native';
 
-import { useConnect } from './connect';
+import { Connected } from './connect';
 import type { StripePayoutsProps } from './stripe-parts';
 
 /** What's been paid out and when, and the bank account: Stripe's page, filling its place. */
 export default function EmbeddedPayouts({ session, onFail }: StripePayoutsProps) {
   return (
-    <ConnectComponentsProvider connectInstance={useConnect(session, true)}>
+    <Connected session={session} manage onFail={onFail}>
       <ConnectPayouts
         style={FILL}
         onLoadError={({ error }) => onFail(error.message ?? error.type)}
       />
-    </ConnectComponentsProvider>
+    </Connected>
   );
 }
 const FILL = { flex: 1 };

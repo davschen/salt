@@ -71,6 +71,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - Try (backend): Earnings, "This month": about $47.72 for the 7 sample subscribers, after both fees. And finish setting up payouts (sandbox): then the new fees can be tried with a test payment.
 - Try (backend): a new recipe from a video where somebody talks: open a few steps. Do they start right on the cut?
 - Try (backend): search "chicken": the mapo tofu is gone, and recipes called chicken come first.
+- Try (frontend): Earnings, set up payouts: tap "Test (OAuth)", the bank should open now.
 - Try (frontend): Home: turn the sound on, scroll to another video, open one and come back, go to Calendar.
 - Try (frontend): the Continue bar for something planned: it opens its overview.
 - Try (frontend): cook mode, open and close it fast and slow, from the bar and from a recipe: its own motion, and no freeze.
@@ -112,6 +113,8 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - 2026-12-25 (Claude, frontend): **Opening and closing cook mode fast ended the app** (owner, 08:03). Best guess, not proven yet: expo-video goes on telling about a video's tracks from another thread after its player was let go
   (`safeEmit` in `VideoPlayer.swift`; expo issue 55909). Every video now goes through `usePlayer` in `src/lib/players.ts`: a player that's still starting is paused and muted, and let go of a second after it's ready, or after ten. While any of
   those are left a new one waits 0.4 s, so they don't pile up; opening one normally is as quick as before. Simulator: `try/float10` is the old version, 20 times fast; `try/float11` the new one, 50 times, also the recipe player and Home's cards.
+- 2026-12-25 (Claude, frontend): **A bank should open while setting up payouts.** Its sheet is native and had no key (`initStripe` was never called, so each bank answered "Stripe has not been initialized"). `Connected` in
+  `features/payouts/connect.tsx` calls it before either of Stripe's pages shows. The library doesn't let us hear what goes wrong inside the sheet. Not tried yet: that's the simulator run, which waits for the owner's yes.
 - 2026-12-25 (Claude, frontend): **Home's sound button turns the sound on**, not just its icon. One card is heard, the video that shows most (`most-shown.ts`), and only while Home is in front; the others play silent.
   Back from the full screen it's as Home was. Not heard on an iPhone yet.
 - 2026-12-25 (Claude, frontend): **The Continue bar and "Time to start" open something planned** on its Overview, nothing begun (`useOpenCook` looks in `useStarts`; a tapped reminder waits until those are read).

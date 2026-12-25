@@ -14,13 +14,6 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Setting up payouts: tapping a test bank gives an error and nothing opens** (owner, 2026-12-25 10:40; he tried "Test (OAuth)" at 1:45 am, and his sandbox account has no bank yet).
-  - Cause, read in the code and not seen: a bank opens in Stripe's native sheet. Its page sends `openFinancialConnections`, the library calls `collectBankAccountToken`, and `ios/StripeSdkImpl.swift` answers
-    "Stripe has not been initialized" while there's no publishable key. `loadConnectAndInitialize` doesn't set one natively, and nothing in salt calls `initStripe`. So every bank fails, not only that one.
-  - Fix: `await initStripe({ publishableKey: session.key, ... })` before Stripe's sign-up shows, and before the payouts page (a bank is changed there). `urlScheme` is for banks that hand over to their own app:
-    `salt` in our own build; Expo Go doesn't have that scheme, so nothing there.
-  - Nothing of it reached `client_logs`: the page swallows it. If the library lets you hear it, log it (area `payouts`), without anything they typed.
-  - It goes out as soon as `npm run check` is fine; the simulator comes beside it, below.
 - **A planned start on Home's bar: almost, late and missed** (owner, 2026-12-25 10:43; `prototypes/cook-schedule/planned-start.html`). His words: almost or time to start is in alert style; running a bit late only
   changes the labels; missed asks for a new time, and cook mode's steps are blocked until there is one, in the Overview. The rest is the planner's best guess. After the bank fix, before the simulator.
   - What "late" is, one rule for all of it: if you started now, when would it be ready (`planFor(recipe, undefined, now, { ready })`), next to when it was planned. Same quarter hour: on time. Up to an hour later on the

@@ -1,17 +1,56 @@
-import { loadConnectAndInitialize } from '@stripe/stripe-react-native';
-import { useState } from 'react';
+import {
+  ConnectComponentsProvider,
+  initStripe,
+  loadConnectAndInitialize,
+} from '@stripe/stripe-react-native';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { useCSSVariable } from 'uniwind';
 
-import { payoutSession, type PayoutSession } from '@/data';
+import { errorText, payoutSession, type PayoutSession } from '@/data';
+
+import type { StripePayoutsProps } from './stripe-parts';
 
 /** The page inside is Stripe's web page, so Inter comes from the web too. */
 const INTER = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap';
+
+/** Where a bank's own app comes back to. Expo Go doesn't have our scheme. */
+const urlScheme =
+  Constants.executionEnvironment === ExecutionEnvironment.StoreClient ? undefined : 'salt';
+
+/**
+ * Round one of Stripe's parts. Choosing a bank opens a native sheet, which knows the key only from
+ * `initStripe`: without it every bank fails, and only their page hears about it (2026-12-25).
+ */
+export function Connected({
+  session,
+  manage,
+  onFail,
+  children,
+}: StripePayoutsProps & { manage?: boolean; children: ReactNode }) {
+  const connect = useConnect(session, manage);
+  const [ready, setReady] = useState(false);
+  const failed = useEffectEvent(onFail);
+  useEffect(() => {
+    let here = true;
+    initStripe({ publishableKey: session.key, urlScheme }).then(
+      () => here && setReady(true),
+      (e: unknown) => here && failed(errorText(e)),
+    );
+    return () => {
+      here = false;
+    };
+  }, [session.key]);
+  return ready ? (
+    <ConnectComponentsProvider connectInstance={connect}>{children}</ConnectComponentsProvider>
+  ) : null;
+}
 
 /**
  * Stripe's own parts in our look: our colours, Inter, our corners and pill buttons. `manage`: payouts
  * and the bank account, instead of the sign-up.
  */
-export function useConnect(session: PayoutSession, manage = false) {
+function useConnect(session: PayoutSession, manage = false) {
   const appearance = useLook();
   const [connect] = useState(() => {
     // The first secret is here already; each works once.
