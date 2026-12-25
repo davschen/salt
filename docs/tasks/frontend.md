@@ -14,11 +14,7 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **NOW, before anything else: tapping the ingredients crashes the app** (owner, 2026-12-25, 01:52, build d39b6a7, live since 1:50). `timing` in `ui/primitives/unroll.tsx` is a plain function, and since e39cb50 it's called inside `scheduleOnUI` in `go`. On the UI thread that throws ("Tried to
-  synchronously call a Remote Function"), and the app ends. Seen in the file as Babel compiles it for iOS: `timing` has no worklet in it. The browser and Jest have one thread, so there it works.
-  - The fix: `'worklet'` as the first line of `timing` (or work it out before `scheduleOnUI` and pass it in). Look through the rest of `go` and both reactions for any other plain function. The finished stretches in the timeline and the calendar's Anytime crash the same way until then.
-  - Publish that by itself, straight away, don't wait for the simulator's numbers.
-  - From now on: a change that adds or moves code to the UI thread is tapped on the simulator (a `try/` branch with `[skip eas]`) before it goes to his phone. This one was published while that run was still waiting in line.
+Nothing right now.
 
 ## Next: what's left of the creator tools
 

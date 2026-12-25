@@ -103,6 +103,8 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-25 (Claude, frontend): **Tapping the ingredients ended the app** on the owner's phone, from 1:50 to 2:18 am: `timing` in `unroll.tsx` was a plain function called on the UI thread. Fixed (f2d900d); published before the simulator had tapped it, which is what
+  went wrong. The rule is in `AGENTS.md`, "App code gotchas".
 - 2026-12-25 (Claude, frontend): **A list unrolls at the tap, over what you see of it** (`unroll.tsx`; ingredients, finished stretches, Anytime). It's put in 700 ms after its page, 0 high; the press moves it itself (`turn`/`toggle`), and React's state follows
   when it's over. In the browser at 402 by 874 (first change after the tap, then how many frames what you see changes over): before you start 3rd frame, 19 (it was 1); while cooking 3rd, 18. Closing 13 and 14. Kept as a browser test. On an iPhone: not yet;
   the overview logs each one in `client_logs` (area `unroll`: `first` in ms, `frames`, `room`). Take that out once the owner has ticked it.

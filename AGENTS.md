@@ -302,6 +302,9 @@ payments, remind the owner they can do it themselves and never ask for the value
   what's typed. Text you can't edit keeps `uppercase`.
 - Every `Host` from `@expo/ui/swift-ui` takes `ignoreSafeArea="all"`, or iOS moves what's in it down when the
   screen comes back; give it a fixed size where you know it.
+- Code that runs on the UI thread (`scheduleOnUI`, `useAnimatedStyle`, reactions, gestures, a `withTiming` callback) may only call functions
+  that say `'worklet'`. A plain one ends the app on a phone, and works in the browser and Jest, which have one thread. So tap new code of that
+  kind on the simulator (a `try/` branch) before it goes to the owner's phone (2026-12-25).
 - Tests: `test/setup.ts` mocks lucide icons and draws a screen's own `<Stack.Screen options>`
   inline (headerRight, search field) because native headers don't render in Jest.
 
