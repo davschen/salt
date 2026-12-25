@@ -1,0 +1,15 @@
+Starting project at /Users/runner/work/salt/salt
+Using src/app as the root directory for Expo Router.
+React Compiler enabled
+Metro is running in CI mode, reloads are disabled. Remove CI=true to enable watch mode.
+Starting Metro Bundler
+
+Waiting on http://localhost:8081
+
+An update for expo is available: 58.1.2 → ~58.1.5
+9 other packages may need updating. Run npx expo install --check for details.
+Logs for your project will appear below.
+iOS Bundled 146078ms node_modules/expo-router/entry.js (4963 modules)
+iOS Bundled 12341ms node_modules/expo-router/entry.js (1 module)
+iOS Bundled 10687ms node_modules/expo-router/entry.js (1 module)
+iOS Bundled 9658ms node_modules/expo-router/entry.js (1 module)

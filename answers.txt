@@ -1,0 +1,15 @@
+Running on iPhone 17 Pro - iOS 26.2 - 364BE462-64FB-4DF8-8207-68405537E436
+ > Flow answers
+Take screenshot a0-after... COMPLETED
+Tap on "Profile"... COMPLETED
+Wait for animation to end within 3000 ms... COMPLETED
+Take screenshot a1-profile... COMPLETED
+Tap on "Home"... COMPLETED
+Wait for animation to end within 3000 ms... COMPLETED
+Tap on "Continue cooking.*"... COMPLETED
+Assert that "Finish step 2" is visible... COMPLETED
+Take screenshot a2-cook... COMPLETED
+Tap on "Close"... COMPLETED
+Wait for animation to end within 3000 ms... COMPLETED
+Assert that "Salt picks" is visible... COMPLETED
+Take screenshot a3-home... COMPLETED
