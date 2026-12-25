@@ -2,13 +2,12 @@ import type { Part, Question } from './ask.ts';
 import { seenLines, type Seen } from './look.ts';
 import { placeIngredients } from './place.ts';
 import { cleanList, MAX_RECIPE, numbersIn, quantity, type Ingredient } from './read-recipe.ts';
-import { plainName } from './same-food.ts';
+import { apart, plainName } from './same-food.ts';
 import {
   AGAIN,
-  HOW_MUCH,
-  TODAY,
-  YARDSTICKS,
   HOW_LONG,
+  HOW_MUCH,
+  TOGETHER,
   INGREDIENTS,
   ON_SCREEN,
   PASTED,
@@ -44,7 +43,7 @@ export type Video = {
 
 export type SplitLine =
   | { type: 'recipe'; title: string; description: string }
-  /** How many people it feeds, as far as can be told. */
+  /** How many people it feeds, as far as the video shows. */
   | { type: 'serves'; serves: number }
   /** `sure` false: where it starts is a best guess, for the creator to check. */
   | {
@@ -113,8 +112,8 @@ const line = (t: unknown, most = 240) =>
 const amountOf = (g: Ingredient) => [g.qty, g.unit, g.name].filter(Boolean).join(' ');
 
 /** The question, and what checks each line of its answer. */
-export type Way = 'today' | 'rule' | 'yardsticks';
-export function splitter(video: Video, way: Way = 'yardsticks') {
+export type Way = 'live' | 'together';
+export function splitter(video: Video, way: Way = 'live') {
   const { frames, length, title, seen, recipe } = video;
   const cuts = hardCuts(frames);
   const cues = video.cues.filter((c) => c.text.trim());
@@ -133,11 +132,13 @@ export function splitter(video: Video, way: Way = 'yardsticks') {
       : [
           '{"type":"recipe","title": the dish in a few words, "description": the dish in one short sentence, as its cook would introduce it}',
         ]),
-    ...(way === 'today'
-      ? []
-      : [
-          '{"type":"size","dish": what it is cooked or served in, how big that is next to a hand, and how full, in a few words, "finished": the second that best shows the finished dish, or null if none does, "portion": what one portion is there, in a few words, "all": all the food that gets made, every batch of it, in a few words, "serves": how many of those portions that is, so how many people it feeds, a whole number}',
-        ]),
+    // Before the steps, so their amounts are for this much food.
+    '{"type":"size","dish": what it is cooked or served in, how big that is next to a hand, and how full, in a few words, "finished": the second that best shows the finished dish, or null if none does, "portion": what one portion is there, in a few words, "all": all the food that gets made, every batch of it, in a few words, "serves": how many of those portions that is, so how many people it feeds, a whole number}'.replace(
+      /}$/,
+      way === 'together'
+        ? ', "ratio": the ratio by weight of the main ingredients that makes this dish, if its amounts only work together, or null}'
+        : '}',
+    ),
     `One line for each of those stages, in order, and no others: {"type":"step","step": its number, "start": seconds${cues.length ? ', "line": number of the voiceover line that gives its instruction, or null if none does' : ''}, "sure": false if you had to guess where it starts, else true, "text": string, "ingredients": [{"qty": number or null, "unit": string, "name": string, "guess": true or false, "before": number of the earlier step that lists this food, under any name, else null, "more": true only if more of it is added, else false}]}`,
     ...(amounts.length
       ? [
@@ -163,12 +164,8 @@ export function splitter(video: Video, way: Way = 'yardsticks') {
       ? `The creator's recipe:\n<recipe>\n${recipe.text.slice(0, MAX_RECIPE).replace(/<\/?\s*recipe\s*>/gi, ' ')}\n</recipe>`
       : 'There is no written recipe.',
     `"text": ${text}`,
-    ...(way === 'today'
-      ? [`"ingredients": ${TODAY}\n${AGAIN}`]
-      : [
-          `"ingredients": ${INGREDIENTS}\n${AGAIN}`,
-          `How much: ${HOW_MUCH}${way === 'yardsticks' ? `\n${YARDSTICKS.map((y) => `- ${y}`).join('\n')}` : ''}`,
-        ]),
+    `"ingredients": ${INGREDIENTS}\n${AGAIN}`,
+    `How much: ${HOW_MUCH}${way === 'together' ? ` ${TOGETHER}` : ''}`,
     ...(amounts.length
       ? [
           `The amounts the creator wrote. If they plainly say a different one in the voiceover (not rounding, or another unit for the same), say so in a "differs" line.\n${numbered(amounts.map(amountOf))}`,
@@ -214,8 +211,8 @@ export function splitter(video: Video, way: Way = 'yardsticks') {
   const known = numbersIn([...cues, ...seen].map((c) => c.text).join('\n'));
   const starts: number[] = [];
   let count = 0;
-  /** Every ingredient listed so far, by its plain name. */
-  const listed = new Set<string>();
+  /** The amounts of every ingredient listed so far, by its plain name. */
+  const listed = new Map<string, Ingredient[]>();
   const spoken = numbersIn(cues.map((c) => c.text).join('\n'));
   /** Amounts they say that differ from what they wrote. */
   const says: { wrote: Ingredient; qty: number; unit: string }[] = [];
@@ -248,17 +245,22 @@ export function splitter(video: Video, way: Way = 'yardsticks') {
       );
       starts.push(placed.start);
       count++;
-      const names: string[] = [];
+      const names: [string, Ingredient[]][] = [];
       const found = (Array.isArray(raw.ingredients) ? raw.ingredients : []).flatMap((i) => {
         const name = plainName(line(i?.name));
-        // Used again isn't listed again: only more of it is, and only when the answer says so.
+        const amount = cleanList([i], null, true);
+        // Used again isn't listed again, only more of it: when the answer says so, or when it
+        // says nothing and gives another amount than any before.
         const before = Number(i?.before) >= 1 && Number(i?.before) <= index;
-        if ((before || listed.has(name)) && i?.more !== true) return [];
-        names.push(name);
+        const had = listed.get(name);
+        const more = had?.length && amount[0] && had.every((h) => apart(h, amount[0]));
+        if ((before || (had && !more)) && i?.more !== true) return [];
+        names.push([name, amount]);
         // An amount is a guess unless it's said, or read on screen.
         return [{ ...i, guess: i?.guess !== false && !known.includes(quantity(i?.qty)) }];
       });
-      for (const name of names) listed.add(name);
+      for (const [name, amount] of names)
+        listed.set(name, [...(listed.get(name) ?? []), ...amount]);
       return [
         {
           ...{ type: 'step', index, start: placed.start, sure: placed.sure && raw.sure !== false },
@@ -299,11 +301,7 @@ type Asks = {
 };
 
 /** Everything the split says, in order, ending with `done` or `failed`. Throws if asking does. */
-export async function* splitLines(
-  video: Video,
-  { lines, ask }: Asks,
-  way?: Way,
-): AsyncGenerator<SplitLine> {
+export async function* splitLines(video: Video, { lines, ask }: Asks, way?: Way): AsyncGenerator<SplitLine> {
   const { question, line: check, cuts, says } = splitter(video, way);
   const { recipe } = video;
   const listed = Boolean(recipe?.ingredients.length);

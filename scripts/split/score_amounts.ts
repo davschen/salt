@@ -13,7 +13,7 @@ const truth: Record<string, Truth> = JSON.parse(
 const videos: Record<string, { path: string; length: number; words: Word[] }> = JSON.parse(
   Deno.readTextFileSync('/tmp/amounts.json'),
 );
-const ROUNDS = 5;
+const ROUNDS = 2;
 const WAYS = (Deno.env.get('WAYS') ?? 'today').split(',');
 
 const NUMBER =
@@ -60,6 +60,7 @@ const prepare = async (name: string, v: (typeof videos)[string]) => {
         const now = seen.findLast((s) => s.at <= t + 0.5);
         return Boolean(now && /\d/.test(now.text) && t - now.at < 8);
       };
+      console.log(`\n${name}, as the maker says it: ${v.words.map((w) => w.text).join(' ')}\n  on screen: ${JSON.stringify([...new Set(seen.map((x) => x.text))])}`);
       const written = seen.map((s) => s.text).filter((t) => /\d/.test(t));
       const kept = (await pictures(v.path, 'fps=1:round=up,scale=200:-2', '3')).filter((f) => !numbered(f.time));
       console.log(`${name}: ${kept.length} pictures without a number, ${v.length.toFixed(0)} s, ${v.words.length} words. With numbers on screen: ${JSON.stringify([...new Set(written)].slice(0, 12))}`);
@@ -87,6 +88,7 @@ type Guess = { name: string; what: string; real: string; times: number | null; s
 type Row = { way: string; name: string; guesses: Guess[]; missing: number; serves: number | null; size: string; first: number; seconds: number; steps: number };
 const rows: Row[] = [];
 /** Everything it answered, to try a change on without asking again. */
+const lists: string[] = [];
 const answers: { way: string; name: string; round: number; raw: string[] }[] = [];
 const jobs = WAYS.flatMap((way) => [...ready.keys()].flatMap((name) => Array.from({ length: ROUNDS }, (_, round) => ({ way, name, round }))));
 async function run({ way, name, round }: (typeof jobs)[number]) {
@@ -133,6 +135,7 @@ async function run({ way, name, round }: (typeof jobs)[number]) {
     });
   }
   answers.push({ way, name, round, raw: row.raw });
+  lists.push(`${name} ${way} ${round + 1}, serves ${row.serves}: ${row.all.map((i) => `${i.qty} ${i.unit} ${i.name}`).join(' | ')}`);
   rows.push({ way, name, guesses, missing, ...row, steps: row.steps });
 }
 const queue = [...jobs];
@@ -144,6 +147,8 @@ await Promise.all(
 );
 const within = (g: Guess, n: number) => g.times !== null && g.times <= n && g.times >= 1 / n;
 const middle = (n: number[]) => n.sort((a, b) => a - b)[n.length >> 1];
+console.log('LISTS');
+for (const l of lists.sort()) console.log(l);
 console.log('RESULTS');
 for (const name of [...ready.keys(), null]) {
   console.log(`\n${name ? truth[name].dish : 'All four'}`);

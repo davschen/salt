@@ -52,25 +52,10 @@ export const WORDS_SAID = `what to do, as the cook says it, tidied into an instr
 export const WORDS_PASTED = `what to do, in the words of the creator's recipe where it covers this, tidied into an instruction under 120 characters, with the times, temperatures and signs of doneness it gives. Where it says nothing about it, what's said, written on screen or seen.`;
 
 /** What goes in, and how much. */
-export const TODAY = `everything to eat that goes in during that step (no string, foil or tools), each on the step where it first goes in, by its plain name ("soy sauce", "minced garlic"), the cook's own name for it if they say one. Take your best guess when it isn't certain. "qty" and "unit" are the amount the cook says or, if they don't, the amount written on screen, with "guess": false. If there is neither, estimate it with "guess": true: by how much you see go in, next to the pan, the bowl or a hand; and if the pictures don't show that, by what's usual for the amount of food you see. A round, everyday amount in tsp, tbsp, cup, g, ml, clove or pinch, or "" for things you count. Every ingredient gets an amount: salt is "1 pinch", a garnish "1 tbsp". Null and "" only for water for boiling and oil for deep-frying.`;
-
-/** What goes in, and how much. */
 export const INGREDIENTS = `everything to eat that goes in during that step (no string, foil or tools), each on the step where it first goes in, by its plain name ("soy sauce", "minced garlic"), the cook's own name for it if they say one. Take your best guess when it isn't certain. "qty" and "unit" are the amount the cook says or, if they don't, the amount written on screen, with "guess": false. If there is neither, estimate it with "guess": true, as below. A round, everyday amount in tsp, tbsp, cup, g, ml, clove or pinch, or "" for things you count. Every ingredient gets an amount, salt and garnishes too. Null and "" only for water for boiling and oil for deep-frying.`;
 
 /** How much there is of everything (agreed word for word with the owner, 2026-12-25). */
 export const HOW_MUCH = `First decide how much food this is: the dish or pan, how big it is next to a hand, how full, and how many people it feeds. Take one portion from a shot of the finished dish, at the start or the end of the video. Then count how many of those all the food makes. A pan often shows only one batch: count everything that gets made, not just what's in the pan. A number the cook says or writes wins. Then give every amount for that many people. What you see go in comes first. For the rest, use what a good cook knows about this dish and what would fit in it. Never give the bottle, jar or packet something comes out of. Give how much goes in.`;
-
-/** What a good cook knows. In our own words, from: */
-export const YARDSTICKS = [
-  // America's Test Kitchen, recipes 1236 and 2098
-  'A gratin takes about 1 cup of cream or milk per pound of potatoes: 2 lb feeds 4 to 6, 4 lb fills a 3-quart dish and feeds 8 to 10.',
-  // Simply Recipes, casserole conversion guide
-  'An 8-inch square dish holds 2 quarts, a 9 by 13 holds 3.',
-  // Love Food Hate Waste, portion guide
-  'Per person: 100 g of dry pasta, or 1/3 cup of raw rice.',
-  // America's Test Kitchen, article 162
-  'A roast: 1 tsp of kosher salt per pound.',
-];
 
 /** The same food at a later step (the owner, 2026-12-23): once on the list, unless there's more of it. */
 export const AGAIN = `Something listed at an earlier step comes back in two ways. Does the cook use what's already prepped or cooked, or get more of it out?
@@ -87,3 +72,8 @@ export const PASTED_STEPS = `- Only steps the text describes. No method in the t
 - Preheating the oven, lining a tray, gathering things: there's nothing to film, so never a step of its own. Put it at the start of the next step ("Preheat the oven to 200C. Bake the tray 20 min."), even if that makes it longer than 120 characters.
 - Keep the cook's words and tips; fix spelling and grammar. Drop hashtags, emoji, @names, links and "follow for more".`;
 export const PASTED_INGREDIENTS = `- Each goes on the step that first uses it, once. If the text has a list and a method, amounts come from the list. When a step uses only part of it ("half the butter", "2 tbsp of the oil"), still give the whole amount from the list, and don't list it again later.`;
+
+/** Agreed with the owner, 2026-12-25; goes at the end of HOW_MUCH if it ships. */
+export const TOGETHER = `Some amounts only work together: in anything that rises, sets, thickens, holds together or soaks up liquid. First settle the ratio of the main ingredients that makes this dish. Then give amounts that keep it. If one goes up, the others go up too. Numbers the cook says or writes stay as they are.
+
+Never guess the salt, vinegar or curing salt in canned, fermented or cured food. Leave the amount empty.`;
