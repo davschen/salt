@@ -15,7 +15,7 @@ Quick things from the owner. Look here every time you fetch, not only between ta
 commit, then take the line out.
 
 - **The Continue bar does nothing when it's about something planned** (owner, 2026-12-25 09:33: "tap on cook mode bar doesn't work anymore"). His Beef Wellington is planned for lunch at 12:30, so its
-  start is 10:00 and from 9:00 the bar says "Time to start" (worked out with `planFor` on his recipe). He hasn't begun it, so `aimCook` finds no cook, says false, and the tap is dropped
+  start is 10:00 and from 9:00 the bar says "Start by 10:00 AM" (worked out with `planFor` on his recipe). He hasn't begun it, so `aimCook` finds no cook, says false, and the tap is dropped
   (`preventDefault` in `continue-bar.tsx`). The new bar has it too: `if (!aimCook(...)) return` in `useOpenCook`. And the phone's "Time to start" notification goes the same way (`notices.tsx`).
   - Something planned and not begun opens cook mode as the calendar does (`router.push('/cook/<id>')`): its Overview, with the button to start. Nothing is begun or marked by the tap.
   - A notification about a cook that's over since still does nothing, as now.
