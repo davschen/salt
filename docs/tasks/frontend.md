@@ -14,21 +14,7 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **When a timer is done, its view says so, and nothing else does** (owner, 2026-12-24: the red banner "looks bad"; of the options "I like A", the timer that stays; "when the timer's done, you should go to the timer view even if I'm watching the video, with no option to
-  see the video again unless I mark finished and go back a step"; and of the colours the deep olive, "but make the ring slightly less white"). Picture: `prototypes/cook-schedule/timer-done.html`. After the two above.
-  - **The view** (`WaitPanel`): the card in a new token `timer-done` (#474B22), words in `on-timer-light`: the wait's verb in `label` ("Simmer"), "Done" in `display`, and since when in `caption` ("12 sec ago", "3 min ago", "2 h ago"). The ring is full, 8 thick, the
-    same cream at 78%. Under the time, inside the ring: "+1 min", 36 high, ink at 28% behind it, 44 to tap; it sets the timer going again, with its small video. No small video here, and no Pause.
-  - **Getting there:** in its last minute it warms to `timer-due` as now. At zero the card turns olive (300 ms) while the ring fills once round (600 ms); with Reduce Motion only the colour. A screen reader hears "Simmer, done".
-  - **It takes you there** from wherever you are in cook mode: the big video, the full screen (which closes), the Overview (which goes back into its button), and from another step (planner's guess). It waits while a finger is on the screen, and while a sheet, a picker or a
-    question is open, until that closes; the alarm rings meanwhile. The big button takes no taps for the first half second, so nobody finishes a step they weren't looking at.
-  - **The big button** is that step's own: "Finish step 3", or its next round ("Fold 3 of 4"), which starts it, with the video back. Also when your place is another step: not "Back to step 5" then. Finishing it takes you to the next timer that's done, else back to your
-    place. After that the step is an ordinary one again: go back to it and there's its video.
-  - **The arrows still look around.** On another step it's a pill over the step bar, olive, its ring full with a check, "Simmer Done"; a tap goes back. It doesn't pull you back by itself a second time.
-  - **The alarm stops** with the first tap anywhere in cook mode, as with the banner now.
-  - **Red goes:** `timer-over` gives way to `timer-done` in `timerColors`, so pills, the Timers sheet, the Overview and the bar on Home are olive at zero as well. `DoneBanner` goes, for this step and for others. Design system: 10b and the registry.
-  - **Its words outside this view** (the notification, the bar on Home): never the ingredient ("Sauce's done") when it's the simmering that is. Where `doneLine` has nothing better to say ("Time to fold", "Time for step 4"), it says "Done simmering", from the verb, and "Time's up" where there is
-    none. It's in `src/lib/timers.ts`; tell backend if their words use it too.
-  Tests: at zero from the video, the full screen, the Overview, another step and while typing a comment; two at once; +1 min; a round and the last round; finished, then back a step; gone with the arrows and back by the pill. `[shots]` if there's a build.
+Nothing right now.
 
 ## Next: what's left of the creator tools
 
