@@ -1,6 +1,6 @@
 import { useReleasingSharedObjectWithLifecycle } from 'expo';
 import { createVideoPlayer, type VideoPlayer } from 'expo-video';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { createContext, use, useEffect, useEffectEvent, useState } from 'react';
 
 import { errorText, logEvent } from '@/data';
 
@@ -66,6 +66,9 @@ export function startPlayer(uri: string | null) {
   return player;
 }
 
+/** True: a page is on its way in, and loading its videos would make it stutter. They wait, and their stills show. */
+export const PlayersWait = createContext(false);
+
 /** As expo's `useVideoPlayer`, for every video in the app: it lets go of its player with `letGo`. */
 export function usePlayer(uri: string | null, setup: (player: VideoPlayer) => void): VideoPlayer {
   const [may, setMay] = useState(() => starting.size === 0);
@@ -74,7 +77,7 @@ export function usePlayer(uri: string | null, setup: (player: VideoPlayer) => vo
     const id = setTimeout(() => setMay(true), WAITS);
     return () => clearTimeout(id);
   }, [may]);
-  const source = may ? uri : null;
+  const source = may && !use(PlayersWait) ? uri : null;
   /** Another address didn't go in: a new player. */
   const [failed, setFailed] = useState(0);
   return useReleasingSharedObjectWithLifecycle<VideoPlayer>(

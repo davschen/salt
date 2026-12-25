@@ -10,9 +10,8 @@ import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useCSSVariable, useUniwind } from 'uniwind';
-import { View } from 'react-native';
-import { CardMedia } from '@/features/home/card-media';
 import { useCookStore } from '@/lib/cooks';
+import { useCookFrom, useCookJump } from '@/lib/open-cook';
 
 import { FollowFlow } from '@/features/creator';
 import { CalendarFlow } from '@/features/calendar';
@@ -34,52 +33,40 @@ SplashScreen.preventAutoHideAsync();
 const ALWAYS_DARK = /^\/(recipe|cook)\//;
 
 const nap = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const TIMES = 50;
-let showCards: (on: boolean) => void = () => {};
-function Cards() {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    showCards = setOn;
-  }, []);
-  const uri =
-    'https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8';
-  return on ? (
-    <View style={{ position: 'absolute', top: 100, left: 40, width: 200, height: 250 }}>
-      <CardMedia media={{ uri, duration: 60 }} active lent={false} />
-    </View>
-  ) : null;
-}
+const ID = 'r-gnocchi';
+const shut = () => (globalThis as { shut?: () => void }).shut?.();
 async function hammer() {
-  await nap(15000);
-  const say = (what: string) => console.log(`[salt:try] ${what}`);
-  const go = async (name: string, path: string) => {
-    for (let i = 0; i < TIMES; i += 1) {
-      say(`${name} ${i}`);
-      router.push(path as never);
-      await nap(200 + (i % 6) * 90);
-      router.back();
-      await nap(120 + (i % 4) * 120);
-    }
-    await nap(4000);
-    say(`${name} survived`);
-  };
-  await go('overview', '/cook/r-gnocchi');
-  useCookStore.setState({
-    cooks: {
-      'r-gnocchi': { step: 2, rounds: {}, serves: 4, finished: [1], timers: [], readyAt: null, at: Date.now() },
-    } as never,
-  });
-  await go('cooking', '/cook/r-gnocchi');
-  await go('recipe', '/recipe/r-gnocchi');
-  for (let i = 0; i < TIMES; i += 1) {
-    say(`cards ${i}`);
-    showCards(true);
-    await nap(150 + (i % 6) * 80);
-    showCards(false);
-    await nap(100);
-  }
   await nap(12000);
-  say('cards survived');
+  const say = (what: string) => console.log(`[salt:try] ${what}`);
+  useCookStore.setState({
+    cooks: { [ID]: { step: 2, rounds: {}, serves: 4, finished: [1], timers: [], readyAt: null, at: Date.now() } } as never,
+  });
+  await nap(2000);
+  const open = (from: 'bar' | 'below') => {
+    if (from === 'bar') useCookJump.setState({ to: { recipeId: ID, step: 2 } });
+    useCookFrom.setState({ from });
+    router.push(`/cook/${ID}` as never);
+  };
+  say('FILM');
+  for (const from of ['bar', 'below', 'bar', 'below'] as const) {
+    say(`slow ${from}`);
+    open(from);
+    await nap(3500);
+    shut();
+    await nap(2500);
+  }
+  say('FILMED');
+  for (const from of ['bar', 'below'] as const) {
+    for (let i = 0; i < 50; i += 1) {
+      say(`${from} ${i}`);
+      open(from);
+      await nap(150 + (i % 6) * 120);
+      shut();
+      await nap(560 + (i % 3) * 60);
+    }
+    await nap(3000);
+    say(`${from} survived`);
+  }
   say('ALL DONE');
 }
 let hammering = false;
@@ -142,6 +129,7 @@ export default function RootLayout() {
               headerShown: false,
               contentStyle: { backgroundColor: background },
               // On iOS each screen of the stack sets the status bar; this follows the app's mode.
+              statusBarStyle: isDark || playing ? 'light' : 'dark',
             }}>
             {/* The tabs draw their own top bars, but keep an invisible native bar: popping back to
                 a screen without one made iOS slide the whole bar (back button too) away with the
@@ -161,6 +149,7 @@ export default function RootLayout() {
               name="recipe/[id]"
               // Swiping right on the video is handled by the player (RecipeFeed); iOS keeps the edge.
               options={({ route }) => ({
+                ...{ ...videoHeader, statusBarStyle: 'light' as const },
                 // Without a picture to open from (a link, a notification) it fades; a layer's copy
                 // (`Parked`) comes and goes unseen.
                 animation: route.params && 'parked' in route.params ? 'none' : 'fade',
@@ -173,7 +162,11 @@ export default function RootLayout() {
             <Stack.Screen
               name="cook/[id]"
               options={{
-                presentation: 'fullScreenModal',
+                statusBarStyle: 'light',
+                presentation: 'transparentModal',
+                // Its own flight (`cook-flight.tsx`), over a page that stays as it is.
+                animation: 'none',
+                contentStyle: { backgroundColor: 'transparent' },
                 gestureEnabled: false,
               }}
             />
@@ -199,7 +192,6 @@ export default function RootLayout() {
             <Stack.Screen name="import" options={{ ...header, title: 'IMPORT PAYING FANS' }} />
           </Stack>
           <RecipeLayers />
-          <Cards />
           <CalendarFlow />
           <CommentsFlow />
           {/* Cook mode covers the whole phone, so it has its own. */}

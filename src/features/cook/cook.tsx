@@ -1,6 +1,5 @@
 import { ChevronLeft, X } from 'lucide-react-native';
 import { useKeepAwake } from 'expo-keep-awake';
-import { useRouter } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { View, type GestureResponderEvent } from 'react-native';
 import Reanimated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
@@ -44,8 +43,7 @@ const HELD = 10_000;
  * then a page to show what you made next to the original (`Finish`). Where you
  * are is saved as you go (`@/lib/cooks`), until you finish or stop cooking.
  */
-export function Cook({ recipe }: { recipe: Recipe }) {
-  const router = useRouter();
+export function Cook({ recipe, onClose }: { recipe: Recipe; onClose: () => void }) {
   const guard = useSignedIn();
   const insets = useSafeAreaInsets();
   const cooking = useCooking(recipe);
@@ -186,7 +184,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     // Only now is the cook over: that page can still go back to the steps.
     forgetCook(recipe.id);
     postCook(recipe.id, photo);
-    router.back();
+    onClose();
   };
   return (
     <View
@@ -233,7 +231,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
               setView('overview');
             }}
             onDone={() => setView('done')}
-            onClose={() => router.back()}
+            onClose={onClose}
           />
         ) : null}
         {view === 'overview' || (leaving && view === 'steps') ? (
@@ -243,7 +241,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
               place={{ left: 20, bottom: insets.bottom + BELOW, height: BUTTON, label: 'Overview' }}
               leaving={leaving}
               onLeave={behind ? toMine : undefined}
-              onEscape={() => router.back()}
+              onEscape={onClose}
               onLanded={() => setLeaving(false)}>
               {(drag) => (
                 <Overview
@@ -281,7 +279,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                   }}
                   onStop={() => {
                     letGo('Stopped cooking');
-                    router.back();
+                    onClose();
                   }}
                 />
               )}
@@ -304,13 +302,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                   onPress={toMine}
                 />
               ) : (
-                <NativeIconButton
-                  symbol="xmark"
-                  icon={X}
-                  label="Close"
-                  dark
-                  onPress={() => router.back()}
-                />
+                <NativeIconButton symbol="xmark" icon={X} label="Close" dark onPress={onClose} />
               )}
             </Reanimated.View>
           </>

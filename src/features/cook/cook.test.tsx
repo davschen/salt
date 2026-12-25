@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { testRouter } from 'expo-router/testing-library';
 
 import { useMe } from '@/data';
@@ -217,7 +217,7 @@ describe('Cook', () => {
     expect(cookCount('r-gnocchi')).toBe(1);
 
     await cookToFinish(5, 'Skip');
-    expect(screen).toHavePathname('/');
+    await waitFor(() => expect(screen).toHavePathname('/'));
     await settle();
     expect(cookCount('r-gnocchi')).toBe(2);
     expect(cooks('r-gnocchi').filter((c) => c.name === 'You')).toHaveLength(1);
@@ -225,7 +225,7 @@ describe('Cook', () => {
     await testRouter.push('/cook/r-gnocchi');
     await startSteps();
     await cookToFinish(5, 'Skip');
-    expect(screen).toHavePathname('/');
+    await waitFor(() => expect(screen).toHavePathname('/'));
     await settle();
     expect(cookCount('r-gnocchi')).toBe(2);
     expect(cooks('r-gnocchi').filter((c) => c.name === 'You')).toHaveLength(2);
@@ -312,7 +312,7 @@ describe('Cook edge cases', () => {
     expect(cookCount('r-dal')).toBe(0);
 
     await cookToFinish(4, 'Skip');
-    expect(screen).toHavePathname('/');
+    await waitFor(() => expect(screen).toHavePathname('/'));
     await settle();
     expect(cookCount('r-dal')).toBe(1);
   });
@@ -320,7 +320,7 @@ describe('Cook edge cases', () => {
   it('stays usable for a recipe with only an intro and no steps', async () => {
     const recipe = addTempRecipe({ intro: true, chapters: [chapter(0, 'The whole recipe.')] });
     await renderRoutes(
-      { index: () => null, 'cook/[id]': () => <CookMode recipe={recipe} /> },
+      { index: () => null, 'cook/[id]': () => <CookMode onClose={() => {}} recipe={recipe} /> },
       `/cook/${recipe.id}`,
     );
     await startSteps();
@@ -472,7 +472,7 @@ describe('Overview', () => {
     await fireEvent.press(button('Overview'));
     await fireEvent.press(button('Stop cooking'));
     expect(saved()).toBeUndefined();
-    expect(screen).toHavePathname('/');
+    await waitFor(() => expect(screen).toHavePathname('/'));
   });
 
   it('ends the cook only on Post or Skip: Done can go back to the steps', async () => {

@@ -16,8 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { mac: macos-15, to: ci/float-after }
-          - { mac: macos-15-intel, to: ci/float-after-intel }
+          - { mac: macos-15, to: ci/float-fly }
+          - { mac: macos-15-intel, to: ci/float-fly-intel }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     steps:
@@ -68,7 +68,10 @@ jobs:
         run: |
           go() { maestro --device "$UDID" test --test-output-dir "$PWD/run" --debug-output "$PWD/run/debug" ".maestro/$1.yaml" > "out/$1.txt" 2>&1 || echo "$1 failed" | tee -a out/failed.txt; }
           go first
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force out/fly.mov & REC=$!
+          (sleep 24; xcrun simctl ui "$UDID" appearance dark) &
           for i in $(seq 90); do
+            [ $i = 14 ] && kill -INT $REC
             sleep 5
             xcrun simctl spawn "$UDID" log show --last 8m --predicate 'eventMessage CONTAINS "[salt:"' --style compact 2>/dev/null > out/js-log.txt || true
             grep -q "ALL DONE" out/js-log.txt && break

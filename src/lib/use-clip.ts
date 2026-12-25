@@ -314,6 +314,9 @@ export function useClip(
 
   useEventListener(player, 'statusChange', ({ status }) => {
     if (!there && status === 'readyToPlay') arrive();
+    // Told to play before it had its video.
+    else if (status === 'readyToPlay' && real && !paused && !ended && !frozen.current && !scrubbing)
+      withPlayer(player, (p) => p.play());
     if (!jump.current) return;
     if (status === 'loading') setComing({ to: jump.current.to, waits: true });
     // Paused, it only has to show the picture.
