@@ -20,6 +20,13 @@ commit, then take the line out.
 
 ## Now: amounts that work together
 
+**First a quick look, before anything else on this page** (the owner, 2026-12-25 07:46: "just want some first impressions"):
+
+- Two dishes: the cake, and one crepe or thin pancake video. Two rounds each, today's live version against the new wording. That's 8 answers. The first good free video will do.
+- Write the ingredient lists side by side in `docs/split-video-results.md`, in full, with the real recipe's next to them and one line of ratios for each: milk and eggs to flour, fat to flour, sugar
+  to flour. No score needed.
+- Ship nothing yet: the planner shows the owner, and he picks. The rest below (more dishes, 5 rounds, the food safety video) waits for that.
+
 The owner's worry: Salt's amounts should really make the dish. Crepe batter with the wrong flour and milk is soup, or a biscuit.
 
 - **The wording, agreed with the owner word for word (2026-12-25, 02:18; it replaces the line about batters from 02:11).** It goes at the end of `HOW_MUCH`:
