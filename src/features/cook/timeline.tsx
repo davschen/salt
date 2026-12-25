@@ -12,8 +12,10 @@ import { haptic, Icon, StepRow, Text, Unroll, useUnroll } from '@/ui';
 
 import { partLeft, Progress } from './timer-pill';
 
-/** The rail's column, and the one inside a stretch for what's done several times. */
-const [RAIL, INNER] = [14, 12];
+/** The line's column, and from there to the words. */
+const [RAIL, GAP] = [14, 16];
+/** How far up a lit row reaches, over the room between it and the one before. */
+const UP = 16;
 
 /** What the Overview adds: the steps, where you are, and what's behind you. */
 export type AsYouCook = {
@@ -28,8 +30,8 @@ export type AsYouCook = {
 
 /**
  * A recipe as you'd tell it: what to do and when to start it, and the rests between. With more than one day
- * each has its name over its own part, and a rest that goes into another stands between the two. What's done
- * several times has a section for each, inside the stretch. The schedule page and the Overview both draw it.
+ * each has its name over its own part, and a rest that goes into another stands between the two. One thin line
+ * runs beside all of it, lit as far as where you are (owner, 2026-12-24).
  */
 export function Timeline({
   stretches,
@@ -55,22 +57,37 @@ export function Timeline({
     const before = stretches.slice(0, i).findLast((s) => !s.between && at(s) !== undefined);
     return !before || !sameDay(when, at(before)!) ? dayHeading(when, now) : null;
   };
+  const place = stretches.findIndex(isHere);
+  /** The line begins here: first of all, or under a day's name. */
+  const starts = (i: number) =>
+    i === 0 || Boolean(stretches[i - 1].between) || heading(i, at(stretches[i])) !== null;
   return (
     <View className="px-5">
       {stretches.map((s, i) =>
         s.between ? (
           <View key={i} className="my-5 border-y border-background-subtle pt-2.5 pb-3 pl-7.5">
             {/* From the band's own edge, not from its words, which stand 30 in. */}
-            <Mark of={s} now={now} side={RAIL} gap={16 - 30} innerRef={cook?.hereRef} />
+            <Mark of={s} now={now} side={RAIL} gap={GAP - 30} innerRef={cook?.hereRef} />
             <Pause rest={s} now={now} />
           </View>
         ) : (
           <Fragment key={i}>
             <DayName>{heading(i, at(s))}</DayName>
             {s.steps ? (
-              <Work stretch={s} now={now} cook={cook} edit={edit?.(s)} />
+              <Work
+                stretch={s}
+                past={i < place}
+                starts={starts(i)}
+                {...{ now, cook }}
+                edit={edit?.(s)}
+              />
             ) : (
-              <Line rail={<Dots rest={s} />} of={s} now={now} hereRef={cook?.hereRef}>
+              <Line
+                past={i < place || s.state === 'done'}
+                lit={s.here ? 'half' : 'none'}
+                of={s}
+                now={now}
+                hereRef={cook?.hereRef}>
                 <View className="py-3.25">
                   <Pause rest={s} now={now} />
                 </View>
@@ -96,6 +113,13 @@ export function Timeline({
     </View>
   );
 }
+
+const isHere = (s: Stretch) =>
+  Boolean(
+    s.here ||
+    s.steps?.some((x) => x.here) ||
+    s.times?.some((t) => t.here || t.step?.here || t.rest?.here),
+  );
 
 /** "Start at 7:30 PM", "Done at 7:44 PM", what its timer has left. Nothing for what you're in the middle of. */
 function When({
@@ -130,11 +154,17 @@ function When({
 /** A stretch of work: what to do, when, its steps, and each time of what's done several times. */
 function Work({
   stretch,
+  past,
+  starts,
   now,
   cook,
   edit,
 }: {
   stretch: Stretch;
+  /** You're further on. */
+  past: boolean;
+  /** The line begins with it. */
+  starts: boolean;
   now: number;
   cook?: AsYouCook;
   edit?: ReactNode;
@@ -145,14 +175,27 @@ function Work({
   const [opened, setOpened] = useState(false);
   const folds = Boolean(cook) && state === 'done';
   const unrolls = useUnroll(!folds || opened);
-  const done = times ? times.filter((t) => t.state === 'done').length / times.length : 0;
-  const part = !cook || state === 'done' ? 1 : done;
   const inStep = steps.some((s) => s.here) || times?.some((t) => t.here || t.rest?.here);
   /** On its own lines: where you are when no step or time says it, and its timer, wherever you are. */
   const mark = { timer: stretch.timer, here: stretch.timer ? here : here && !(cook && inStep) };
+  // Its rows from the top: the line is lit down to the one you're at.
+  const rows = [
+    Boolean(mark.here),
+    ...steps.map((s) => Boolean(s.here && !stretch.timer)),
+    ...(times ?? []).flatMap((t) => [
+      Boolean(t.here && !(cook && t.step?.here)),
+      Boolean(t.step?.here),
+      Boolean(t.rest?.here),
+    ]),
+  ];
+  const lit = (i: number): LitTo => {
+    const at = rows.indexOf(true);
+    return i < at ? 'all' : i === at ? 'half' : 'none';
+  };
   const head = (
     <View className="flex-row gap-2">
-      <Mark of={mark} now={now} side={RAIL} gap={16} innerRef={cook?.hereRef} />
+      <Lit to={lit(0)} up={starts ? -START : 0} />
+      <Mark of={mark} now={now} side={RAIL} gap={GAP} innerRef={cook?.hereRef} />
       <View
         // One line to a screen reader, unless there's a button in it, which it couldn't reach.
         accessible={!folds && !edit}
@@ -174,7 +217,7 @@ function Work({
     </View>
   );
   return (
-    <Line rail={<Bar part={part} />} hereRef={cook?.hereRef}>
+    <Line past={past || state === 'done'} starts={starts}>
       {folds ? (
         <Pressable
           accessibilityRole="button"
@@ -192,14 +235,13 @@ function Work({
       <Unroll by={unrolls}>
         {cook && steps.length ? (
           <View className="pt-2">
-            {steps.map((s) => (
+            {steps.map((s, i) => (
               <Step
                 key={s.step}
                 // With a timer it's said beside that.
                 is={stretch.timer ? { ...s, here: undefined } : s}
+                lit={lit(1 + i)}
                 cook={cook}
-                side={RAIL}
-                gap={16}
               />
             ))}
           </View>
@@ -207,7 +249,13 @@ function Work({
         {times ? (
           <View className="pt-3.5 pb-1">
             {times.map((t, i) => (
-              <Once key={i} time={t} last={i === times.length - 1} now={now} cook={cook} />
+              <Once
+                key={i}
+                time={t}
+                last={i === times.length - 1}
+                lit={[0, 1, 2].map((n) => lit(1 + steps.length + 3 * i + n))}
+                {...{ now, cook }}
+              />
             ))}
           </View>
         ) : null}
@@ -216,29 +264,30 @@ function Work({
   );
 }
 
-/** One time of several, with the rest after it. */
+/** One time of several, with the rest after it: on the line of what it's part of. */
 function Once({
   time,
   last,
+  lit,
   now,
   cook,
 }: {
   time: Time;
   last: boolean;
+  /** Its line: beside its name, its step and its rest. */
+  lit: LitTo[];
   now: number;
   cook?: AsYouCook;
 }) {
   const { name, state, rest, step } = time;
   // What's behind you is only its two lines.
   const over = rest?.state === 'done';
+  const place = { now, side: RAIL, gap: GAP, innerRef: cook?.hereRef };
   return (
     <>
-      <Line
-        inner
-        rail={<Bar inner part={!cook || state === 'done' ? 1 : 0} />}
-        of={{ here: time.here && !(cook && step?.here) }}
-        now={now}
-        hereRef={cook?.hereRef}>
+      <View>
+        <Lit to={lit[0]} />
+        <Mark of={{ here: time.here && !(cook && step?.here) }} {...place} />
         <View accessible accessibilityRole="text">
           <Text variant="body-strong" tone={state === 'done' ? 'muted' : 'text'}>
             {name}
@@ -247,16 +296,16 @@ function Once({
         </View>
         {cook && step && state !== 'done' ? (
           <View className="pt-1.5">
-            <Step is={step} cook={cook} side={INNER} gap={14} />
+            <Step is={step} lit={lit[1]} cook={cook} />
           </View>
         ) : null}
-      </Line>
+      </View>
       {rest && !over ? (
-        <Line inner rail={<Dots rest={rest} />} of={rest} now={now} hereRef={cook?.hereRef}>
-          <View className="py-2.25">
-            <Pause rest={rest} now={now} />
-          </View>
-        </Line>
+        <View className="py-2.25">
+          <Lit to={lit[2]} />
+          <Mark of={rest} {...place} />
+          <Pause rest={rest} now={now} />
+        </View>
       ) : last ? null : (
         <View className="h-3.5" />
       )}
@@ -264,17 +313,22 @@ function Once({
   );
 }
 
-/** The rail at the left and what's beside it. */
+/** The line's top, level with the letters beside it, where it begins. */
+const START = 5;
+
+/** The line at the left, all lit when it's behind you, and what's beside it. */
 function Line({
-  rail,
-  inner = false,
+  past,
+  starts = false,
+  lit = 'none',
   of,
   now = 0,
   hereRef,
   children,
 }: {
-  rail: ReactNode;
-  inner?: boolean;
+  past: boolean;
+  starts?: boolean;
+  lit?: LitTo;
   /** Whether you're here, and the timer that runs here. */
   of?: Marked;
   now?: number;
@@ -282,57 +336,37 @@ function Line({
   children: ReactNode;
 }) {
   return (
-    <View className={`flex-row ${inner ? 'gap-3.5' : 'gap-4'}`}>
-      <View className={`items-center ${inner ? 'w-3' : 'w-3.5'}`}>{rail}</View>
+    <View className="flex-row gap-4">
+      <View className="w-3.5 items-center" style={{ paddingTop: starts ? START : 0 }}>
+        <View className={`w-0.5 flex-1 ${past ? 'bg-action' : 'bg-background-strong'}`} />
+      </View>
       <View className="flex-1">
-        {of ? (
-          <Mark
-            of={of}
-            now={now}
-            side={inner ? INNER : RAIL}
-            gap={inner ? 14 : 16}
-            innerRef={hereRef}
-          />
-        ) : null}
+        <Lit to={lit} />
+        {of ? <Mark of={of} now={now} side={RAIL} gap={GAP} innerRef={hereRef} /> : null}
         {children}
       </View>
     </View>
   );
 }
 
-/** Work: filled as far as it's done (`part`). */
-const Bar = ({ part, inner = false }: { part: number; inner?: boolean }) => (
-  <View className="flex-1 py-0.75">
+type LitTo = 'all' | 'half' | 'none';
+/** The line beside one row, over the plain one: down to its middle where you are. */
+const Lit = ({ to, up = UP }: { to: LitTo; up?: number }) =>
+  to === 'none' ? null : (
     <View
-      className={`flex-1 overflow-hidden rounded-full bg-background-strong ${inner ? 'w-1' : 'w-1.5'}`}>
-      <View className="w-full bg-action" style={{ height: `${part * 100}%` }} />
-    </View>
-  </View>
-);
-
-/** A rest: dots, lit while it runs. As long as what's beside them, never longer. */
-const Dots = ({ rest }: { rest: Rest }) => (
-  <View className="my-0.5 w-0.5 flex-1">
-    <View className="absolute inset-0 gap-1.25 overflow-hidden">
-      {DOTS.map((n) => (
-        <View
-          key={n}
-          className={`h-0.5 w-0.5 ${rest.state === 'now' ? 'bg-action' : 'bg-background-strong'}`}
-        />
-      ))}
-    </View>
-  </View>
-);
-/** As many as fit show: enough for the largest text. */
-const DOTS = Array.from({ length: 12 }, (_, i) => i);
+      pointerEvents="none"
+      className="absolute w-0.5 bg-action"
+      style={{ left: -GAP - RAIL / 2 - 1, top: -up, bottom: to === 'half' ? '50%' : 0 }}
+    />
+  );
 
 /** It starts at once: "now", not a minute no picker has. */
 export const isNow = (start: number | undefined, now: number) =>
   start !== undefined && start < now + 60_000;
 
 type Marked = { here?: boolean; timer?: CookTimer };
-/** The ring's size, which is as wide as the dot's glow. */
-const RING = 24;
+/** A timer's ring, and the room round the dot alone, which the line leaves free. */
+const [RING, CLEAR] = [20, 18];
 
 /**
  * On the rail beside what it's in (`side` wide, `gap` away). The dot is always you, the ring always a timer: it
@@ -353,6 +387,7 @@ function Mark({
 }) {
   const ink = useCSSVariable('--color-action') as string;
   if (!here && !timer) return null;
+  const size = timer ? RING : CLEAR;
   return (
     <View
       ref={here ? innerRef : undefined}
@@ -364,24 +399,20 @@ function Mark({
       aria-hidden={Boolean(timer)}
       accessibilityLabel={timer ? undefined : 'You’re here'}
       className="absolute inset-y-0 z-1 justify-center"
-      style={{ left: -gap - side / 2 - RING / 2 }}>
-      {timer ? (
-        <View
-          // So that the rail doesn't run through it.
-          className="items-center justify-center rounded-full bg-background"
-          style={{ width: RING, height: RING }}>
+      style={{ left: -gap - side / 2 - size / 2 }}>
+      <View
+        // So that the line stops short of it.
+        className="items-center justify-center rounded-full bg-background"
+        style={{ width: size, height: size }}>
+        {timer ? (
           <View className="absolute inset-0">
-            <Progress size={RING} stroke={2.5} part={partLeft(timer, now)} ink={ink} />
+            <Progress size={RING} stroke={2} part={partLeft(timer, now)} ink={ink} />
           </View>
-          {here ? <View className="h-2.5 w-2.5 rounded-full bg-action" /> : null}
-        </View>
-      ) : (
-        <View
-          className="items-center justify-center rounded-full bg-action/18"
-          style={{ width: RING, height: RING }}>
-          <View className="h-3 w-3 rounded-full bg-action" />
-        </View>
-      )}
+        ) : null}
+        {here ? (
+          <View className={`rounded-full bg-action ${timer ? 'h-2 w-2' : 'h-2.5 w-2.5'}`} />
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -430,7 +461,7 @@ function TimeLeft({
 }
 
 /** A step's row, smaller than in the plain list: it's part of something here. */
-function Step({ is, cook, side, gap }: { is: StepIn; cook: AsYouCook; side: number; gap: number }) {
+function Step({ is, lit, cook }: { is: StepIn; lit: LitTo; cook: AsYouCook }) {
   const done = is.state === 'done';
   const name = `Step ${is.number}`;
   return (
@@ -440,7 +471,8 @@ function Step({ is, cook, side, gap }: { is: StepIn; cook: AsYouCook; side: numb
       accessibilityState={{ selected: Boolean(is.here) }}
       onPress={() => cook.onStep(is.step)}
       className="min-h-11 flex-row items-center gap-3 py-1.75">
-      <Mark of={{ here: is.here }} now={cook.now} side={side} gap={gap} innerRef={cook.hereRef} />
+      <Lit to={lit} />
+      <Mark of={{ here: is.here }} now={cook.now} side={RAIL} gap={GAP} innerRef={cook.hereRef} />
       <StepRow
         picture={
           <View className="h-13.75 w-11 overflow-hidden rounded-sm bg-secondary">

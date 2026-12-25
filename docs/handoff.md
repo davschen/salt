@@ -99,6 +99,8 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-24 (Claude, frontend): **The Overview's timeline is one thin line** (the owner picked A in `prototypes/cook-schedule/rail.html`): 2 wide, lit as far as where you are, no bars, no dots for rests and no second line for
+  what's done several times. You're a dot (10) with the line cut round it; while you wait it's in the timer's ring (20).
 - 2026-12-24 (Claude, frontend): **A finished timer has its own view** (`done-panel.tsx`): olive, "Done", how long ago, "+1 min". `take` in `cook.tsx` goes there once
   per timer (`seen` on `CookTimer`), and `show` in `steps.tsx` moves without changing your place; finishing goes to the next one that's done, then back to your place. The red and the banner are gone.
   `doneLine` says "Done simmering", never the ingredient. Not seen on an iPhone.
