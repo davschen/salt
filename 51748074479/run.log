@@ -1,0 +1,169 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[opus @ 0x55949386e180] Error parsing Opus packet header.
+[0;93m2026-12-25 07:33:39.392273836 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[opus @ 0x560452f4eb00] Error parsing Opus packet header.
+curry: 19 pictures without a number, 33 s, 0 words. With numbers on screen: ["玉ねぎ 1/2個 みじん切り","牛豚合い挽き肉 160g","トマト缶 1/2缶","おろしにんにく 1片","砂糖 小さじ1","ウスターソース 小さじ1","カレールー 2片","バター 10g","600w 12分加熱","卵黄 1個"]
+tilapia: 48 pictures without a number, 95 s, 0 words. With numbers on screen: ["Baked Tilapia Fish Fillets Recipe For Children Ages 3–5 Team Nutrition CACFP Easy Recipe Project","6 Makes:","6 Makes: 6 servings 15 MIN Prep time: 15 minutes","6 Makes: 6 servings 15 MIN Prep time: 15 minutes 15 MIN Cook time: 15 minutes","Wash your hands 20 seconds","Bake 4° 9:40","Pre-heat oven to 400 °F","¼ cup seasoned whole-wheat breadcrumbs 1 tsp Herbs de Provence","1 tsp Herbs de Provence","6 pieces of tilapia (2¾ oz each)","1 Tbsp mayonnaise","Bake 15 MIN"]
+chicken: 48 pictures without a number, 98 s, 0 words. With numbers on screen: ["4 BONELESS SKINLESS CHICKEN BREASTS 6 1/2 TSP OLIVE OIL 1 TSP PEPPER 1/4 TSP SALT 1/4 CUP DRY RED WINE MELTED BUTTER 1/4 CUP PARMESAN CHEESE, GRATED 1 LARGE SHALLOT, CHOPPED 1/2 CUP TOMATO SAUCE 1/2 CUP BASIL LEAVES, CHOPPED 1/2 CUP PANKO BREADCRUMBS","Heat 2 tsp of olive oil over medium heat in a large Blue Diamond non-stick frypan.","Add shallots, salt and pepper and cook for 5 minutes or until shallots are tender, stir frequently.","Mix in wine and basil, cook 30 more seconds.","Using the Blue Diamond frypan, heat the rest of the olive oil over medium heat. Place prepared chicken breasts in frypan and cook each side for 7 minutes each."]
+berrycake: 105 pictures without a number, 147 s, 0 words. With numbers on screen: ["America's Test Kitchen MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","MENU COOKBOOK 51 Menus for Every Occasion Plus Strategies that Guarantee Less Stress and Better Food","8 tbsp unsalted butter","3/4 cup sugar","2 whole eggs + 1 egg white","1 tsp vanilla extract","1 1/2 cups flour + 1 1/2 tsp baking powder + 1/2 tsp salt","1/3 cup whole milk","2 cups mixed berries","2 tbsp sugar","Bake @ 350 degrees for 35-45 minutes","1 cup heavy whipping cream"]
+RESULTS
+
+Baked tilapia (oven)
+  today      amounts 10 close, 15 near of 20 | salt 0 close, 0 near of 0 | not listed 0 | serves within 2: 5 of 5 (real 6, said 4 always,4 always,4 always,4 always,4 always) | first step 2.2 s, all 4.2 s
+  rule       amounts 10 close, 15 near of 20 | salt 0 close, 0 near of 0 | not listed 0 | serves within 2: 5 of 5 (real 6, said 6,6,6,6,6) | first step 2.1 s, all 4.1 s
+  yardsticks amounts 10 close, 15 near of 20 | salt 0 close, 0 near of 0 | not listed 0 | serves within 2: 5 of 5 (real 6, said 6,6,6,6,6) | first step 2.1 s, all 4.2 s
+
+Berry cake (oven)
+  today      amounts 37 close, 44 near of 45 | salt 0 close, 0 near of 5 | not listed 0 | serves within 2: 0 of 5 (real 8, said 4 always,4 always,4 always,4 always,4 always) | first step 2.2 s, all 6.4 s
+  rule       amounts 37 close, 45 near of 45 | salt 0 close, 0 near of 5 | not listed 0 | serves within 2: 5 of 5 (real 8, said 8,8,8,8,8) | first step 2.3 s, all 6.3 s
+  yardsticks amounts 36 close, 43 near of 45 | salt 0 close, 0 near of 5 | not listed 0 | serves within 2: 5 of 5 (real 8, said 8,8,8,8,8) | first step 2.3 s, all 6.1 s
+
+Chicken Milanese Parmesan (pan)
+  today      amounts 20 close, 30 near of 40 | salt 0 close, 0 near of 5 | not listed 0 | serves within 2: 5 of 5 (real 4, said 4 always,4 always,4 always,4 always,4 always) | first step 2.3 s, all 4.7 s
+  rule       amounts 7 close, 31 near of 40 | salt 0 close, 0 near of 5 | not listed 0 | serves within 2: 5 of 5 (real 4, said 2,2,2,2,2) | first step 2.3 s, all 4.5 s
+  yardsticks amounts 8 close, 26 near of 40 | salt 0 close, 0 near of 5 | not listed 0 | serves within 2: 5 of 5 (real 4, said 2,2,2,2,2) | first step 2.7 s, all 5.0 s
+
+Keema curry (microwave bowl)
+  today      amounts 10 close, 30 near of 47 | salt 0 close, 0 near of 0 | not listed 3 | serves within 2: 5 of 5 (real 2, said 4 always,4 always,4 always,4 always,4 always) | first step 2.2 s, all 5.4 s
+  rule       amounts 15 close, 35 near of 46 | salt 0 close, 0 near of 0 | not listed 4 | serves within 2: 5 of 5 (real 2, said 2,2,2,2,2) | first step 2.3 s, all 5.6 s
+  yardsticks amounts 14 close, 34 near of 49 | salt 0 close, 0 near of 0 | not listed 1 | serves within 2: 5 of 5 (real 2, said 2,2,2,2,2) | first step 2.3 s, all 5.6 s
+
+All four
+  today      amounts 77 close, 119 near of 152 | salt 0 close, 0 near of 10 | not listed 3 | serves within 2: 15 of 20 | first step 2.2 s, all 4.8 s
+  rule       amounts 69 close, 126 near of 151 | salt 0 close, 0 near of 10 | not listed 4 | serves within 2: 20 of 20 | first step 2.3 s, all 5.0 s
+  yardsticks amounts 68 close, 118 near of 154 | salt 0 close, 0 near of 10 | not listed 1 | serves within 2: 20 of 20 | first step 2.3 s, all 5.1 s
+
+today tilapia, real serves 6,6, guessed ,,,,, steps 6,6,6,6,9
+  tilapia|fish|fillet (13.5 oz): 6  tilapia fillets [1.00]; 6  tilapia fillets [1.00]; 6  tilapia fillets [1.00]; 6  tilapia fillets [1.00]; 6  tilapia fillets [1.00]
+  crumb|panko (0.25 cup): 0.5 cup seasoned whole-wheat breadcrumbs [2.00]; 0.5 cup seasoned whole-wheat breadcrumbs [2.00]; 0.5 cup seasoned whole-wheat breadcrumbs [2.00]; 0.5 cup seasoned whole-wheat breadcrumbs [2.00]; 0.5 cup seasoned whole-wheat breadcrumbs [2.00]
+  herb|proven (1 tsp): 1 tsp Herbs de Provence [1.00]; 1 tsp Herbs de Provence [1.00]; 1 tsp Herbs de Provence [1.00]; 1 tsp Herbes de Provence [1.00]; 1 tsp Herbs de Provence [1.00]
+  mayo (4 tsp): 0.25 cup mayonnaise [3.00]; 0.25 cup mayonnaise [3.00]; 0.25 cup mayonnaise [3.00]; 0.25 cup mayonnaise [3.00]; 0.25 cup mayonnaise [3.00]
+
+today berrycake, real serves 8,8, guessed ,,,,, steps 7,8,8,8,8
+  flour (1.5 cup): 1.5 cup flour [1.00]; 1.5 cup flour [1.00]; 1.5 cup flour [1.00]; 1.5 cup flour [1.00]; 1.5 cup flour [1.00]
+  baking powder (1.5 tsp): 1 tsp baking powder [0.67]; 1 tsp baking powder [0.67]; 1 tsp baking powder [0.67]; 1 tsp baking powder [0.67]; 1 tsp baking powder [0.67]
+  salt (0.5 tsp): 1 tbsp unsalted butter + 0.5 tsp salt [7.00]; 8 tbsp unsalted butter + 0.5 tsp salt [49.00]; 8 tbsp unsalted butter + 0.5 tsp salt [49.00]; 8 tbsp unsalted butter + 0.5 tsp salt [49.00]; 8 tbsp unsalted butter + 0.5 tsp salt [49.00]
+  butter (8 tbsp): 1 tbsp unsalted butter [0.13]; 1 tbsp butter + 8 tbsp unsalted butter [1.13]; 1 tbsp butter + 8 tbsp unsalted butter [1.13]; 1 tbsp butter + 8 tbsp unsalted butter [1.13]; 1 tbsp butter + 8 tbsp unsalted butter [1.13]
+  sugar (0.97 cup): 1 cup sugar [1.03]; 1 cup sugar + 1 tbsp sugar + 2 tbsp sugar [1.22]; 1 cup sugar + 1 tbsp sugar + 2 tbsp sugar [1.22]; 1 cup sugar + 1 tbsp sugar + 2 tbsp sugar [1.22]; 1 cup sugar + 1 tbsp sugar + 2 tbsp sugar [1.22]
+  egg (2.6 ): 2  whole eggs + 1  egg white [1.15]; 2  whole eggs + 1  egg white [1.15]; 2  whole eggs + 1  egg white [1.15]; 2  eggs + 1  egg white [1.15]; 2  whole eggs + 1  egg white [1.15]
+  vanilla (1 tsp): 1 tsp vanilla extract [1.00]; 1 tsp vanilla extract [1.00]; 1 tsp vanilla extract [1.00]; 1 tsp vanilla extract [1.00]; 1 tsp vanilla extract [1.00]
+  milk (0.333 cup): 0.5 cup whole milk [1.50]; 0.5 cup whole milk [1.50]; 0.5 cup whole milk [1.50]; 0.5 cup whole milk [1.50]; 0.5 cup whole milk [1.50]
+  berr (2 cup): 1 cup blueberries + 1 cup raspberries + 1  raspberry [1.02]; 1 cup blueberries + 1 cup mixed berries [1.00]; 1 cup blueberries + 1 cup mixed berries + 1  blueberries + 1  raspberry [1.04]; 0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry + 2  blueberries [0.55]; 0.5 cup blueberries + 0.5 cup raspberries + 2  blueberries + 1  raspberry [0.55]
+  cream (1 cup): 1 cup heavy whipping cream [1.00]; 1 cup heavy whipping cream [1.00]; 1 cup heavy whipping cream [1.00]; 1 cup heavy whipping cream [1.00]; 1 cup heavy whipping cream [1.00]
+
+today chicken, real serves 4,4, guessed ,,,,, steps 5,5,5,5,5
+  oil (6.5 tsp): 2 tbsp olive oil + 2 tbsp olive oil [1.85]; 2 tbsp olive oil + 2 tbsp olive oil [1.85]; 2 tbsp olive oil + 2 tbsp olive oil [1.85]; 2 tbsp olive oil + 2 tbsp olive oil [1.85]; 2 tbsp olive oil + 2 tbsp olive oil [1.85]
+  shallot|onion (1 ): 1  large shallot, chopped [1.00]; 1  large shallot, chopped [1.00]; 1  large shallot, chopped [1.00]; 1  large shallot, chopped [1.00]; 1  large shallot, chopped [1.00]
+  salt (0.25 tsp): 1 pinch salt [0.27]; 1 pinch salt [0.27]; 1 pinch salt [0.27]; 1 pinch salt [0.27]; 1 pinch salt [0.27]
+  wine (0.25 cup): 0.25 cup dry red wine [1.00]; 0.25 cup dry red wine [1.00]; 0.25 cup dry red wine [1.00]; 0.25 cup dry red wine [1.00]; 0.25 cup dry red wine [1.00]
+  basil (0.5 cup): 2 tbsp basil leaves, chopped [0.25]; 2 tbsp basil leaves, chopped [0.25]; 2 tbsp basil leaves, chopped [0.25]; 2 tbsp basil leaves, chopped [0.25]; 2 tbsp basil leaves, chopped [0.25]
+  crumb|panko (0.5 cup): 2 cup panko breadcrumbs [4.00]; 2 cup panko breadcrumbs [4.00]; 2 cup panko breadcrumbs [4.00]; 2 cup panko breadcrumbs [4.00]; 2 cup panko breadcrumbs [4.00]
+  parmesan|cheese (0.25 cup): 2 tbsp parmesan cheese, grated [0.50]; 2 tbsp grated parmesan cheese [0.50]; 2 tbsp parmesan cheese, grated [0.50]; 2 tbsp grated parmesan cheese [0.50]; 2 tbsp grated parmesan cheese [0.50]
+  chicken (1.5 lb): 4  boneless skinless chicken breasts [1.00]; 4  boneless skinless chicken breasts [1.00]; 4  boneless skinless chicken breasts [1.00]; 4  boneless skinless chicken breasts [1.00]; 4  boneless skinless chicken breasts [1.00]
+  tomato (0.5 cup): 0.5 cup tomato sauce [1.00]; 0.5 cup tomato sauce [1.00]; 0.5 cup tomato sauce [1.00]; 0.5 cup tomato sauce [1.00]; 0.5 cup tomato sauce [1.00]
+
+today curry, real serves 2,2, guessed ,,,,, steps 6,6,6,6,5
+  ground|minced? (meat|pork|beef)|mince$|挽|ひき (160 g): 300 g minced meat [1.88]; 300 g minced meat [1.88]; 300 g minced meat [1.88]; 300 g minced meat [1.88]; 300 g minced meat [1.88]
+  onion|玉ねぎ|玉葱|タマネギ (0.5 ): 1  onion [2.00]; 1  onion [2.00]; 1  onion [2.00]; 1  onion [2.00]; 1  onion [2.00]
+  garlic|にんにく|ニンニク (1 tsp): 1 clove grated garlic [1.41]; 1 clove grated garlic [1.41]; 1 clove grated garlic [1.41]; 1 clove grated garlic [1.41]; 1 clove grated garlic [1.41]
+  tomato|トマト (200 g): 1 can canned tomato [?]; 1 can canned tomato [?]; 1 can canned tomato [?]; 1 can canned tomato [?]; 1 can canned tomato [?]
+  worcester|ウスター|ソース (1 tsp): 1 tbsp Worcestershire sauce [3.00]; 1 tbsp Worcestershire sauce [3.00]; 1 tbsp Worcestershire sauce [3.00]; 1 tbsp Worcestershire sauce [3.00]; 1 tbsp Worcestershire sauce [3.00]
+  sugar|砂糖 (1 tsp): 1 tbsp sugar [3.00]; 1 tbsp sugar [3.00]; 1 tbsp sugar [3.00]; 1 tbsp sugar [3.00]; 1 tbsp sugar [3.00]
+  roux|curry|ルウ|ルー|カレー (2 ): 2  curry roux [1.00]; 2  curry roux cubes [1.00]; 2  curry roux cubes [1.00]; 2  curry roux [1.00]; 2  curry roux cubes [1.00]
+  butter|バター (10 g): 20 g butter [2.00]; 20 g butter [2.00]; 20 g butter [2.00]; 20 g butter [2.00]; 20 g butter [2.00]
+  egg|yolk|卵 (2 ): 1  egg yolk [0.50]; 1  egg yolk [0.50]; 1  egg yolk [0.50]; 1  egg yolk [0.50]; 1  egg yolk [0.50]
+  rice|ご飯|ごはん|米 (400 g): 1  bowl rice [?]; 1  bowl rice [?]
+
+rule tilapia, real serves 6,6, guessed 6,6,6,6,6, steps 6,7,6,6,7
+   {"type":"size","dish":"large metal baking tray with wire rack, six fillets in a single row","serves":6}
+  tilapia|fish|fillet (13.5 oz): 6  tilapia fillets [1.00]; 6  tilapia fillets [1.00]; 6  tilapia fillets [1.00]; 6  tilapia fillets [1.00]; 6  tilapia fillets [1.00]
+  crumb|panko (0.25 cup): 0.5 cup seasoned whole-wheat breadcrumbs [2.00]; 0.5 cup seasoned whole-wheat breadcrumbs [2.00]; 0.5 cup seasoned whole-wheat breadcrumbs [2.00]; 0.5 cup seasoned whole-wheat breadcrumbs [2.00]; 0.5 cup seasoned whole-wheat breadcrumbs [2.00]
+  herb|proven (1 tsp): 1 tsp Herbs de Provence [1.00]; 1 tsp Herbs de Provence [1.00]; 1 tsp Herbes de Provence [1.00]; 1 tsp Herbs de Provence [1.00]; 1 tsp Herbes de Provence [1.00]
+  mayo (4 tsp): 0.25 cup mayonnaise [3.00]; 0.25 cup mayonnaise [3.00]; 0.25 cup mayonnaise [3.00]; 0.25 cup mayonnaise [3.00]; 0.25 cup mayonnaise [3.00]
+
+rule berrycake, real serves 8,8, guessed 8,8,8,8,8, steps 8,8,8,7,8
+   {"type":"size","dish":"9-inch round cake pan, about two-thirds full","serves":8}
+  flour (1.5 cup): 1.5 cup flour [1.00]; 1.5 cup flour [1.00]; 1.5 cup flour [1.00]; 2 cup flour [1.33]; 1.5 cup flour [1.00]
+  baking powder (1.5 tsp): 1 tsp baking powder [0.67]; 1 tsp baking powder [0.67]; 1 tsp baking powder [0.67]; 2 tsp baking powder [1.33]; 1 tsp baking powder [0.67]
+  salt (0.5 tsp): 8 tbsp unsalted butter + 0.5 tsp salt [49.00]; 8 tbsp unsalted butter + 0.5 tsp salt [49.00]; 8 tbsp unsalted butter + 0.5 tsp salt [49.00]; 8 tbsp unsalted butter + 0.5 tsp salt [49.00]; 8 tbsp unsalted butter + 0.5 tsp salt [49.00]
+  butter (8 tbsp): 1 tbsp butter + 8 tbsp unsalted butter [1.13]; 1 tbsp butter + 8 tbsp unsalted butter [1.13]; 1 tbsp butter + 8 tbsp unsalted butter [1.13]; 1 tbsp butter + 8 tbsp unsalted butter [1.13]; 1 tbsp butter + 8 tbsp unsalted butter [1.13]
+  sugar (0.97 cup): 1 cup sugar + 1 tbsp sugar + 2 tbsp sugar [1.22]; 1 cup sugar [1.03]; 1 cup sugar + 1 tbsp sugar + 2 tbsp sugar [1.22]; 1 cup sugar [1.03]; 1 cup sugar [1.03]
+  egg (2.6 ): 2  whole eggs + 1  egg white [1.15]; 2  whole eggs + 1  egg white [1.15]; 2  whole eggs + 1  egg white [1.15]; 2  eggs + 1  egg white [1.15]; 2  whole eggs + 1  egg white [1.15]
+  vanilla (1 tsp): 1 tsp vanilla extract [1.00]; 1 tsp vanilla extract [1.00]; 1 tsp vanilla extract [1.00]; 1 tsp vanilla extract [1.00]; 1 tsp vanilla extract [1.00]
+  milk (0.333 cup): 0.5 cup whole milk [1.50]; 0.5 cup whole milk [1.50]; 0.5 cup whole milk [1.50]; 0.5 cup whole milk [1.50]; 0.5 cup whole milk [1.50]
+  berr (2 cup): 0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry [0.52]; 0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry [0.52]; 0.5 cup blueberries + 0.5 cup raspberries + 8  blueberries + 4  raspberries [0.71]; 1 cup blueberries + 1 cup raspberries + 1  raspberry [1.02]; 0.5 cup blueberries + 0.5 cup raspberries + 1  raspberry [0.52]
+  cream (1 cup): 1 cup heavy whipping cream [1.00]; 1 cup heavy whipping cream [1.00]; 1 cup heavy whipping cream [1.00]; 1 cup heavy whipping cream [1.00]; 1 cup heavy whipping cream [1.00]
+
+rule chicken, real serves 4,4, guessed 2,2,2,2,2, steps 5,4,5,7,5
+   {"type":"size","dish":"large frypan and a square serving plate, two cutlets","serves":2}
+  oil (6.5 tsp): 2 tbsp olive oil + 2 tbsp olive oil [1.85]; 2 tbsp olive oil + 2 tbsp olive oil [1.85]; 2 tbsp olive oil + 2 tbsp olive oil [1.85]; 2 tbsp olive oil + 2 tbsp olive oil [1.85]; 2 tbsp olive oil + 2 tbsp olive oil [1.85]
+  shallot|onion (1 ): 1  large shallot, chopped [1.00]; 1  large shallot, chopped [1.00]; 1  large shallot, chopped [1.00]; 1  large shallot, chopped [1.00]; 1  large shallot, chopped [1.00]
+  salt (0.25 tsp): 1 pinch salt [0.27]; 1 pinch salt [0.27]; 1 pinch salt [0.27]; 1 pinch salt [0.27]; 1 pinch salt [0.27]
+  wine (0.25 cup): 2 tbsp dry red wine [0.50]; 2 tbsp dry red wine [0.50]; 2 tbsp dry red wine [0.50]; 3 tbsp dry red wine [0.75]; 2 tbsp dry red wine [0.50]
+  basil (0.5 cup): 2 tbsp basil leaves, chopped [0.25]; 2 tbsp basil leaves, chopped [0.25]; 2 tbsp basil leaves, chopped [0.25]; 2 tbsp basil leaves, chopped [0.25]; 2 tbsp basil leaves, chopped [0.25]
+  crumb|panko (0.5 cup): 1 cup panko breadcrumbs [2.00]; 1 cup panko breadcrumbs [2.00]; 1 cup panko breadcrumbs [2.00]; 1 cup panko breadcrumbs [2.00]; 1 cup panko breadcrumbs [2.00]
+  parmesan|cheese (0.25 cup): 2 tbsp parmesan cheese, grated [0.50]; 2 tbsp parmesan cheese, grated [0.50]; 2 tbsp parmesan cheese, grated [0.50]; 2 tbsp parmesan cheese, grated [0.50]; 2 tbsp parmesan cheese, grated [0.50]
+  chicken (1.5 lb): 2  boneless skinless chicken breasts [0.50]; 4  boneless skinless chicken breasts [1.00]; 2  boneless skinless chicken breasts [0.50]; 2  boneless skinless chicken breasts [0.50]; 2  boneless skinless chicken breasts [0.50]
+  tomato (0.5 cup): 1 cup tomato sauce [2.00]; 1 cup tomato sauce [2.00]; 1 cup tomato sauce [2.00]; 1 cup tomato sauce [2.00]; 1 cup tomato sauce [2.00]
+
+rule curry, real serves 2,2, guessed 2,2,2,2,2, steps 6,6,6,6,6
+   {"type":"size","dish":"clear rectangular container about hand-sized, filled about two-thirds, served in a wide shallow bowl","serves":2}
+  ground|minced? (meat|pork|beef)|mince$|挽|ひき (160 g): 300 g minced meat [1.88]; 300 g minced pork and beef [1.88]; 300 g minced pork and beef [1.88]; 300 g minced pork and beef [1.88]; 300 g minced meat [1.88]
+  onion|玉ねぎ|玉葱|タマネギ (0.5 ): 1  onion [2.00]; 1  onion [2.00]; 1  onion [2.00]; 1  onion [2.00]; 1  onion [2.00]
+  garlic|にんにく|ニンニク (1 tsp): 1 clove grated garlic [1.41]; 1 clove grated garlic [1.41]; 1 clove grated garlic [1.41]; 1 clove grated garlic [1.41]; 1 clove grated garlic [1.41]
+  tomato|トマト (200 g): 1 can canned tomato [?]; 1 can canned tomato [?]; 1 can canned tomato [?]; 1 can canned tomato [?]; 1 can canned tomato [?]
+  worcester|ウスター|ソース (1 tsp): 1 tbsp Worcestershire sauce [3.00]; 1 tbsp Worcestershire sauce [3.00]; 1 tbsp Worcestershire sauce [3.00]; 1 tbsp Worcestershire sauce [3.00]; 1 tbsp Worcestershire sauce [3.00]
+  sugar|砂糖 (1 tsp): 1 tsp sugar [1.00]; 1 tsp sugar [1.00]; 1 tsp sugar [1.00]; 1 tsp sugar [1.00]; 1 tsp sugar [1.00]
+  roux|curry|ルウ|ルー|カレー (2 ): 2  curry roux cubes [1.00]; 2  curry roux cubes [1.00]; 2  curry roux cubes [1.00]; 2  curry roux cubes [1.00]; 2  curry roux cubes [1.00]
+  butter|バター (10 g): 20 g butter [2.00]; 20 g butter [2.00]; 20 g butter [2.00]; 20 g butter [2.00]; 20 g butter [2.00]
+  egg|yolk|卵 (2 ): 1  egg yolk [0.50]; 1  egg yolk [0.50]; 1  egg yolk [0.50]; 1  egg yolk [0.50]; 1  egg yolk [0.50]
+  rice|ご飯|ごはん|米 (400 g): 1  bowl rice [?]
+
+yardsticks tilapia, real serves 6,6, guessed 6,6,6,6,6, steps 6,6,6,6,6
+   {"type":"size","dish":"large metal baking tray with wire rack, holds six fillets in one layer","serves":6}
+  tilapia|fish|fillet (13.5 oz): 6  tilapia fillets [1.00]; 6  tilapia fillets [1.00]; 6  tilapia fillets [1.00]; 6  tilapia fillets [1.00]; 6  tilapia fillets [1.00]
+  crumb|panko (0.25 cup): 0.5 cup seasoned whole-wheat breadcrumbs [2.00]; 0.5 cup seasoned whole-wheat breadcrumbs [2.00]; 0.5 cup seasoned whole-wheat breadcrumbs [2.00]; 0.5 cup seasoned whole-wheat breadcrumbs [2.00]; 0.5 cup seasoned whole-wheat breadcrumbs [2.00]
+  herb|proven (1 tsp): 1 tsp Herbs de Provence [1.00]; 1 tsp Herbs de Provence [1.00]; 1 tsp Herbs de Provence [1.00]; 1 tsp Herbs de Provence [1.00]; 1 tsp Herbs de Provence [1.00]
+  mayo (4 tsp): 0.25 cup mayonnaise [3.00]; 0.25 cup mayonnaise [3.00]; 0.25 cup mayonnaise [3.00]; 0.25 cup mayonnaise [3.00]; 0.25 cup mayonnaise [3.00]
+
+yardsticks berrycake, real serves 8,8, guessed 8,8,8,8,8, steps 7,7,8,9,9
+   {"type":"size","dish":"9-inch round cake pan, about two-thirds full","serves":8}
+  flour (1.5 cup): 1.5 cup flour [1.00]; 1.5 cup flour [1.00]; 1.5 cup flour [1.00]; 1.5 cup flour [1.00]; 1.5 cup flour [1.00]
+  baking powder (1.5 tsp): 1 tsp baking powder [0.67]; 1 tsp baking powder [0.67]; 2 tsp baking powder [1.33]; 1.5 tsp baking powder [1.00]; 1.5 tsp baking powder [1.00]
+  salt (0.5 tsp): 1 tbsp unsalted butter + 0.5 tsp salt [7.00]; 8 tbsp unsalted butter + 0.5 tsp salt [49.00]; 8 tbsp unsalted butter + 0.5 tsp salt [49.00]; 1 tbsp unsalted butter + 0.5 tsp salt [7.00]; 8 tbsp unsalted butter + 0.5 tsp salt [49.00]
+  butter (8 tbsp): 1 tbsp unsalted butter [0.13]; 1 tbsp butter + 8 tbsp unsalted butter [1.13]; 1 tbsp butter + 8 tbsp unsalted butter [1.13]; 1 tbsp unsalted butter [0.13]; 1 tbsp butter + 8 tbsp unsalted butter [1.13]
+  sugar (0.97 cup): 1 cup sugar + 1 tbsp sugar + 2 tbsp sugar [1.22]; 1 cup sugar [1.03]; 1 cup sugar + 1 tbsp sugar + 2 tbsp sugar [1.22]; 1 cup sugar + 1 tbsp sugar + 2 tbsp sugar [1.22]; 1 cup sugar + 1 tbsp sugar + 2 tbsp sugar [1.22]
+  egg (2.6 ): 2  eggs + 1  egg white [1.15]; 2  whole eggs + 1  egg white [1.15]; 2  whole eggs + 1  egg white [1.15]; 2  eggs + 1  egg white [1.15]; 2  whole eggs + 1  egg white [1.15]
+  vanilla (1 tsp): 1 tsp vanilla extract [1.00]; 1 tsp vanilla extract [1.00]; 1 tsp vanilla extract [1.00]; 1 tsp vanilla extract [1.00]; 1 tsp vanilla extract [1.00]
+  milk (0.333 cup): 0.5 cup whole milk [1.50]; 0.5 cup whole milk [1.50]; 0.5 cup whole milk [1.50]; 0.5 cup whole milk [1.50]; 0.5 cup whole milk [1.50]
+  berr (2 cup): 0.5 cup blueberries + 0.5 cup raspberries + 1  blueberries + 1  raspberry [0.54]; 1 cup blueberries + 1 cup raspberries [1.00]; 0.5 cup blueberries + 0.5 cup raspberries + 3  blueberries + 1  raspberry [0.57]; 1 cup blueberries + 1 cup raspberries [1.00]; 1 cup blueberries + 1 cup raspberries + 8  blueberries + 8  raspberries [1.28]
+  cream (1 cup): 1 cup heavy whipping cream [1.00]; 1 cup heavy whipping cream [1.00]; 1 cup heavy whipping cream [1.00]; 1 cup heavy whipping cream [1.00]; 1 cup heavy whipping cream [1.00]
+
+yardsticks chicken, real serves 4,4, guessed 2,2,2,2,2, steps 5,5,5,5,5
+   {"type":"size","dish":"large frypan and white square plate, 2 cutlets","serves":2}
+  oil (6.5 tsp): 2 tbsp olive oil + 2 tbsp olive oil [1.85]; 2 tbsp olive oil + 2 tbsp olive oil [1.85]; 2 tbsp olive oil + 2 tbsp olive oil [1.85]; 2 tbsp olive oil + 2 tbsp olive oil [1.85]; 2 tbsp olive oil + 3 tbsp olive oil [2.31]
+  shallot|onion (1 ): 1  large shallot, chopped [1.00]; 1  large shallot, chopped [1.00]; 1  large shallot, chopped [1.00]; 1  large shallot, chopped [1.00]; 1  large shallot, chopped [1.00]
+  salt (0.25 tsp): 1 pinch salt [0.27]; 1 pinch salt [0.27]; 1 pinch salt [0.27]; 1 pinch salt [0.27]; 1 pinch salt [0.27]
+  wine (0.25 cup): 1 tbsp dry red wine [0.25]; 1 tbsp dry red wine [0.25]; 1 cup dry red wine [4.00]; 1 cup dry red wine [4.00]; 0.25 cup dry red wine [1.00]
+  basil (0.5 cup): 2 tbsp basil leaves, chopped [0.25]; 2 tbsp basil leaves, chopped [0.25]; 2 tbsp basil leaves, chopped [0.25]; 2 tbsp basil leaves, chopped [0.25]; 0.25 cup basil leaves, chopped [0.50]
+  crumb|panko (0.5 cup): 1 cup panko breadcrumbs [2.00]; 1 cup panko breadcrumbs [2.00]; 1 cup panko breadcrumbs [2.00]; 1 cup panko breadcrumbs [2.00]; 1.5 cup panko breadcrumbs [3.00]
+  parmesan|cheese (0.25 cup): 2 tbsp parmesan cheese, grated [0.50]; 2 tbsp parmesan cheese, grated [0.50]; 2 tbsp parmesan cheese, grated [0.50]; 2 tbsp parmesan cheese, grated [0.50]; 2 tbsp parmesan cheese, grated [0.50]
+  chicken (1.5 lb): 2  boneless skinless chicken breasts [0.50]; 2  boneless skinless chicken breasts [0.50]; 2  boneless skinless chicken breasts [0.50]; 2  boneless skinless chicken breasts [0.50]; 4  boneless skinless chicken breasts [1.00]
+  tomato (0.5 cup): 1 cup tomato sauce [2.00]; 1 cup tomato sauce [2.00]; 1 cup tomato sauce [2.00]; 1 cup tomato sauce [2.00]; 0.5 cup tomato sauce [1.00]
+
+yardsticks curry, real serves 2,2, guessed 2,2,2,2,2, steps 6,6,6,6,6
+   {"type":"size","dish":"a clear rectangular container about the size of two hands, filled about two-thirds, served in a wide shallow bowl","serves":2}
+  ground|minced? (meat|pork|beef)|mince$|挽|ひき (160 g): 300 g minced meat [1.88]; 300 g minced meat [1.88]; 300 g minced pork and beef [1.88]; 300 g minced meat [1.88]; 300 g minced meat [1.88]
+  onion|玉ねぎ|玉葱|タマネギ (0.5 ): 1  onion [2.00]; 1  onion [2.00]; 1  onion [2.00]; 1  onion [2.00]; 1  onion [2.00]
+  garlic|にんにく|ニンニク (1 tsp): 1 clove grated garlic [1.41]; 1 clove garlic [1.41]; 1 clove grated garlic [1.41]; 1 clove grated garlic [1.41]; 1 clove grated garlic [1.41]
+  tomato|トマト (200 g): 1 can canned tomato [?]; 1 can canned tomato [?]; 1 can canned tomato [?]; 1 can canned tomato [?]; 1 can canned tomato [?]
+  worcester|ウスター|ソース (1 tsp): 1 tbsp Worcestershire sauce [3.00]; 1 tbsp Worcestershire sauce [3.00]; 1 tbsp Worcestershire sauce [3.00]; 1 tbsp Worcestershire sauce [3.00]; 1 tbsp Worcestershire sauce [3.00]
+  sugar|砂糖 (1 tsp): 1 tsp sugar [1.00]; 1 tsp sugar [1.00]; 1 tbsp sugar [3.00]; 1 tsp sugar [1.00]; 1 tsp sugar [1.00]
+  roux|curry|ルウ|ルー|カレー (2 ): 2  curry roux cubes [1.00]; 2  curry roux cubes [1.00]; 2  curry roux cubes [1.00]; 2  curry roux cubes [1.00]; 2  curry roux cubes [1.00]
+  butter|バター (10 g): 20 g butter [2.00]; 20 g butter [2.00]; 20 g butter [2.00]; 20 g butter [2.00]; 20 g butter [2.00]
+  egg|yolk|卵 (2 ): 1  egg yolk [0.50]; 1  egg yolk [0.50]; 1  egg yolk [0.50]; 1  egg yolk [0.50]; 1  egg yolk [0.50]
+  rice|ご飯|ごはん|米 (400 g): 1  bowl rice [?]; 1  bowl rice [?]; 1 cup cooked rice [0.46]; 1  bowl rice [?]
+tilapia 95 s, 0 words
+berrycake 147 s, 0 words
+chicken 98 s, 0 words
+curry 33 s, 0 words
