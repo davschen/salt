@@ -70,16 +70,11 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 - Try (backend): a new recipe from a video where somebody talks: open a few steps. Do they start right on the cut?
 - Try (backend): search "chicken": the mapo tofu is gone, and recipes called chicken come first.
-- Try (frontend): Search before you type: the creators, also the ones you follow.
-- Try (frontend): cook mode's overview: the ingredients roll out right at the tap; and a new step's words start at the top.
-- Try (frontend): cook mode's overview: open the time and the day a few times each; the picker should never be empty (a likely fix, not proven).
-- Try (frontend): cook mode's overview: one thin line with a dot where you are, also inside a timer's ring.
-- Try (frontend): cook mode, a finished timer: olive, "Done", takes you there from another step, the overview or the full screen; +1 min (not seen on an iPhone). Lines between a step's parts, a filled Pause.
-- Try (frontend): cook mode: the comments under a step's ingredients, and "Ask about this step" (the keyboard, and the field right above it: not seen on an iPhone).
+- Try (frontend): cook mode, open and close it fast and slow, from the bar and from a recipe: its own motion, and no freeze.
+- Try (frontend): cook mode's overview, once cooking: tap a step (only a look, "Back to step 2" returns); finished steps dimmed; a band on the row you're on.
+- Try (frontend): Search: gray rows once, nothing blank between letters, also the creators before you type.
 - Try (frontend): comments on a paid recipe you don't subscribe to: one banner, a bar for each answer; both ends stay while it scrolls.
 - Try (frontend): the bell: a comment or a reply about a step opens the recipe there, with that step's comments.
-- Try (frontend): Home, like something: the hearts go up. Calendar, Week: cards end under their titles.
-- Try (frontend): cook mode: "Finish step 5" in place of "Next step", the ingredients unroll in the overview, and the page after cooking (camera with a plus, plain Skip).
 - Try (frontend): turn the sound on on Home, then look at another video: it stays on. Cook mode remembers its own.
 - Try (frontend): Earnings (Cancelled, and the recipes that brought new subscribers).
 - Try (frontend): Earnings, Payouts and bank account: Stripe's page inside salt (needs payouts set up first).
