@@ -68,7 +68,8 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
-- Try (backend): a recipe from a new video, without pasting: is Serves right, and do the amounts fit that many people?
+- Decide (backend): amounts that work together: the quick look (a cake, a crepe) wasn't better than today's. Drop the ratio part, or test it on more dishes?
+- Try (backend): search "chicken": the mapo tofu is gone, and recipes called chicken come first.
 - Try (frontend): Search before you type: the creators, also the ones you follow.
 - Try (frontend): cook mode's overview: the ingredients roll out right at the tap; and a new step's words start at the top.
 - Try (frontend): cook mode's overview: open the time and the day a few times each; the picker should never be empty (a likely fix, not proven).

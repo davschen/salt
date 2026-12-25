@@ -24,6 +24,41 @@ worse on new ones.
 `scripts/split/run` and push to the `split-test` branch; results land on `ci/split-test`.
 `read_recipe.ts` tries the recipe reader on awkward texts the same way.
 
+## Amounts that work together: first impressions (2026-12-25), nothing shipped
+
+Today's live version ("live", with the butter fix) against the new wording ("new"), two rounds each, numbers hidden. The new one also settles a ratio in the `size` line first. **Not better in this look:** the cake is about
+the same, the crepe batter comes out thinner than its maker's. Two dishes, twice, can't settle it: the owner picks.
+
+**Crepe** (Wikimedia Commons, `Crepes.webmhd.webm`, 75 s, no talking). The real recipe is the maker's own card at the start of the video; Serves isn't on it.
+
+| Real | Live 1 | Live 2 | New 1 | New 2 |
+|---|---|---|---|---|
+| 1 cup flour, 1 cup milk, 1 egg, salt | Serves 1: 1 egg, 0.5 cup milk, 0.5 cup flour, 1 pinch salt, 2 tbsp chocolate-hazelnut spread, 1 banana | Serves 1: 1 egg, 0.5 cup milk, 0.5 cup flour, 2 tbsp chocolate spread, 1 banana | Serves 1: 1 egg, 150 ml milk, 60 g flour, 1 pinch salt, 2 tbsp chocolate-hazelnut spread, 1 banana | Serves 1: 1 egg, 0.75 cup milk, 0.5 cup flour, 2 tbsp chocolate spread, 1 banana |
+
+| By weight, to 1 of flour | Real | Live 1 | Live 2 | New 1 | New 2 |
+|---|---|---|---|---|---|
+| Milk | 1.9 | 1.9 | 1.9 | 2.5 | 2.9 |
+| Egg | 0.4 | 0.8 | 0.8 | 0.8 | 0.8 |
+| Milk and egg | 2.3 | 2.7 | 2.7 | 3.3 | 3.7 |
+
+No fat or sugar in the batter, in the real one or in any answer. All four give half the flour with the whole egg. All four say it feeds 1: the video shows one crepe being cooked, where the bowl holds more.
+
+**Berry cake** (the America's Test Kitchen recipe it makes, as on the video's own cards).
+
+| Real | Live 1 | Live 2 | New 1 | New 2 |
+|---|---|---|---|---|
+| 8 tbsp butter, 3/4 cup sugar, 2 eggs + 1 white, 1 tsp vanilla, 1 1/2 cups flour, 1 1/2 tsp baking powder, 1/2 tsp salt, 1/3 cup milk, 2 cups berries, 2 tbsp sugar on top; 1 cup cream, 1 tsp lemon zest, 1 tsp juice, 1 1/2 tbsp sugar. Serves 8 | Serves 8: 1 tbsp butter, 8 tbsp unsalted butter, 1 cup sugar, 2 whole eggs, 1 egg white, 1 tsp vanilla extract, 1.5 cup flour, 1 tsp baking powder, 0.5 tsp salt, 0.5 cup whole milk, 1 cup blueberries, 1 cup raspberries, 1 tbsp sugar, 1 cup heavy whipping cream, 1 tsp lemon zest, 1 tbsp lemon juice, 2 tbsp sugar, 1 raspberry, 2 blueberries | Serves 8: 1 tbsp unsalted butter, 8 tbsp unsalted butter, 1 cup sugar, 2 eggs, 1 tsp vanilla extract, 1.5 cup flour, 1.5 tsp baking powder, 0.5 tsp salt, 0.5 cup whole milk, 1 cup mixed berries, 1 tbsp sugar, 1 cup heavy whipping cream, 1 tsp lemon zest, 1 tbsp lemon juice, 2 tbsp sugar, 1 raspberry, 2 blueberries | Serves 8: 1 tbsp butter, 8 tbsp unsalted butter, 1 cup sugar, 2 whole eggs, 1 egg white, 1 tsp vanilla extract, 2 cup flour, 2 tsp baking powder, 0.5 tsp salt, 0.5 cup whole milk, 1 cup blueberries, 1 cup mixed berries, 1 tbsp sugar, 1 cup heavy whipping cream, 1 tbsp lemon zest and juice, 2 tbsp sugar, 1 raspberry | Serves 8: 1 tbsp butter, 8 tbsp unsalted butter, 1 cup sugar, 2 eggs, 1 tsp vanilla extract, 1.5 cup flour, 1.5 tsp baking powder, 0.5 tsp salt, 0.5 cup whole milk, 0.5 cup blueberries, 0.5 cup raspberries, 1 tbsp sugar, 1 cup heavy whipping cream, 1 tsp lemon zest, 1 tbsp lemon juice, 2 tbsp sugar, 1 raspberry |
+
+| By weight, to 1 of flour (batter only) | Real | Live 1 | Live 2 | New 1 | New 2 |
+|---|---|---|---|---|---|
+| Milk and eggs | 0.99 | 1.17 | 1.03 | 0.88 | 1.03 |
+| Butter | 0.53 | 0.53 | 0.53 | 0.40 | 0.53 |
+| Sugar | 0.70 | 0.94 | 0.94 | 0.70 | 0.94 |
+
+- What it settled: crepe flour:milk:egg 1:1.5:0.5 and 60:150:50 by weight; cake butter:sugar:flour:egg 1:1:2:1, and flour:butter:sugar:egg:milk 1:0.5:0.75:0.75:0.5. It doesn't always keep to it: the first crepe says 1.5 of milk and gives 2.5.
+- The first step came at 2.2 and 2.0 seconds live, 2.1 and 2.4 with the new wording (cake and crepe).
+- A run before this one doesn't count for the crepe: the ratio could be left empty and was, all four times, and the crepe's card still showed a "C" for cups. In it the live version gave 1 egg, 1 cup of milk and 1 cup of flour both times.
+
 ## How much goes in, and for how many (2026-12-25), what the app does now
 
 Four dishes, 5 rounds each, numbers hidden from what's said and shown on screen, so everything had to be guessed. Every round looks at the
