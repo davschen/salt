@@ -1,0 +1,22 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil: { visible: "Salt picks", timeout: 240000 }
+- openLink: exp://127.0.0.1:8081/--/cook/r-gnocchi
+- extendedWaitUntil: { visible: ".*ingredients|Open in.*", timeout: 20000, optional: true }
+- runFlow:
+    when: { visible: "Open in.*" }
+    commands:
+      - tapOn: { point: "68%,54%" }
+- extendedWaitUntil: { visible: ".*ingredients", timeout: 60000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: u1
+- tapOn: ".*ingredients"
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: u2-open
+- tapOn: ".*ingredients"
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: ".*ingredients"
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: ".*ingredients"
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: u3-closed

@@ -3,13 +3,14 @@ import '@/global.css';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { InstrumentSerif_400Regular } from '@expo-google-fonts/instrument-serif';
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
+import { router, DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useCSSVariable, useUniwind } from 'uniwind';
+import { useCookStore } from '@/lib/cooks';
 
 import { FollowFlow } from '@/features/creator';
 import { CalendarFlow } from '@/features/calendar';
@@ -29,6 +30,34 @@ SplashScreen.preventAutoHideAsync();
 
 /** Screens that are always dark (video), so the status bar stays light on them. */
 const ALWAYS_DARK = /^\/(recipe|cook)\//;
+
+const nap = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const TIMES = 20;
+async function hammer() {
+  await nap(15000);
+  const say = (what: string) => console.log(`[salt:try] ${what}`);
+  const go = async (name: string, path: string) => {
+    for (let i = 0; i < TIMES; i += 1) {
+      say(`${name} ${i}`);
+      router.push(path as never);
+      await nap(200 + (i % 6) * 90);
+      router.back();
+      await nap(120 + (i % 4) * 120);
+    }
+    await nap(4000);
+    say(`${name} survived`);
+  };
+  await go('overview', '/cook/r-gnocchi');
+  useCookStore.setState({
+    cooks: {
+      'r-gnocchi': { step: 2, rounds: {}, serves: 4, finished: [1], timers: [], readyAt: null, at: Date.now() },
+    } as never,
+  });
+  await go('cooking', '/cook/r-gnocchi');
+  await go('recipe', '/recipe/r-gnocchi');
+  say('ALL DONE');
+}
+let hammering = false;
 
 export default function RootLayout() {
   const pathname = usePathname();
@@ -64,6 +93,10 @@ export default function RootLayout() {
   const ready = fontsLoaded && themeRestored;
 
   useEffect(() => {
+    if (ready && !hammering) {
+      hammering = true;
+      void hammer();
+    }
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
 
@@ -84,7 +117,6 @@ export default function RootLayout() {
               headerShown: false,
               contentStyle: { backgroundColor: background },
               // On iOS each screen of the stack sets the status bar; this follows the app's mode.
-              statusBarStyle: isDark || playing ? 'light' : 'dark',
             }}>
             {/* The tabs draw their own top bars, but keep an invisible native bar: popping back to
                 a screen without one made iOS slide the whole bar (back button too) away with the
@@ -104,7 +136,6 @@ export default function RootLayout() {
               name="recipe/[id]"
               // Swiping right on the video is handled by the player (RecipeFeed); iOS keeps the edge.
               options={({ route }) => ({
-                ...{ ...videoHeader, statusBarStyle: 'light' as const },
                 // Without a picture to open from (a link, a notification) it fades; a layer's copy
                 // (`Parked`) comes and goes unseen.
                 animation: route.params && 'parked' in route.params ? 'none' : 'fade',
@@ -117,7 +148,6 @@ export default function RootLayout() {
             <Stack.Screen
               name="cook/[id]"
               options={{
-                statusBarStyle: 'light',
                 presentation: 'fullScreenModal',
                 gestureEnabled: false,
               }}
