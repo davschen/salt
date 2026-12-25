@@ -202,6 +202,8 @@ files. They come to your chat only to answer something you asked.
 - **Guess well, ship, let the owner test** (owner, 2026-12-23). Take your best reading of a bug or an idea, build it, push it
   and say what to try. `npm run check` stays. Scored test runs of the splitter are for choosing a model or when the owner
   asks: otherwise a quick look at two or three videos is enough, a few minutes at most.
+- **The owner approves every word the AI is told** (the splitter's rules and what its answer asks for). Nothing is added or changed there before they've said yes to the exact words, through the planner.
+  If the agreed words don't do it: a check in code is fine, more words wait for the owner.
 - **The iPhone simulator is for bugs, not for everything** (owner, 2026-12-23: "be considerate when you test… you should just test for things you need to"). Use it when something
   only happens on a phone and can't be seen in the code or on the web: a hang, a crash, a native part that misbehaves. One flow that does that one thing, once before and once after the fix.
   **It runs beside the work, never before it** (owner, 2026-12-24): finished work goes to their iPhone once `npm run check` and a look in the browser are fine, and the board says it hasn't been seen on an iPhone. A run that has waited 10 minutes for a Mac: go on without it (`macos-15-intel` is often free). Something breaks on their phone: put the last good version back first, then fix.
