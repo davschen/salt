@@ -1,0 +1,24 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-25 15:07:03.653 E  Expo Go[16145:cc72] 2026-12-25 15:07:03.653 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 0
+2026-12-25 15:07:04.071 E  Expo Go[16145:ce36] 2026-12-25 15:07:04.071 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 1
+2026-12-25 15:07:04.502 E  Expo Go[16145:d2b3] 2026-12-25 15:07:04.502 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 2
+2026-12-25 15:07:05.135 E  Expo Go[16145:cef7] 2026-12-25 15:07:05.136 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 3
+2026-12-25 15:07:05.420 E  Expo Go[16145:d2ae] 2026-12-25 15:07:05.420 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 4
+2026-12-25 15:07:05.752 E  Expo Go[16145:d2b1] 2026-12-25 15:07:05.752 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 5
+2026-12-25 15:07:06.285 E  Expo Go[16145:cc72] 2026-12-25 15:07:06.286 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 6
+2026-12-25 15:07:06.719 E  Expo Go[16145:cef7] 2026-12-25 15:07:06.719 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 7
+2026-12-25 15:07:07.085 E  Expo Go[16145:d2b1] 2026-12-25 15:07:07.086 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 8
+2026-12-25 15:07:07.502 E  Expo Go[16145:cef8] 2026-12-25 15:07:07.502 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 9
+2026-12-25 15:07:07.835 E  Expo Go[16145:d2b0] 2026-12-25 15:07:07.836 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 10
+2026-12-25 15:07:08.352 E  Expo Go[16145:d2ac] 2026-12-25 15:07:08.352 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 11
+2026-12-25 15:07:08.819 E  Expo Go[16145:d3a2] 2026-12-25 15:07:08.819 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 12
+2026-12-25 15:07:09.052 E  Expo Go[16145:d3a2] 2026-12-25 15:07:09.053 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 13
+2026-12-25 15:07:09.485 E  Expo Go[16145:cef8] 2026-12-25 15:07:09.486 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 14
+2026-12-25 15:07:10.120 E  Expo Go[16145:d2ad] 2026-12-25 15:07:10.121 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 15
+2026-12-25 15:07:10.387 E  Expo Go[16145:d2ae] 2026-12-25 15:07:10.387 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 16
+2026-12-25 15:07:10.719 E  Expo Go[16145:d2b1] 2026-12-25 15:07:10.719 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 17
+2026-12-25 15:07:11.252 E  Expo Go[16145:cef8] 2026-12-25 15:07:11.252 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 18
+2026-12-25 15:07:11.669 E  Expo Go[16145:d2b4] 2026-12-25 15:07:11.669 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking 19
+2026-12-25 15:07:16.052 E  Expo Go[16145:d3a2] 2026-12-25 15:07:16.052 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] cooking survived
+2026-12-25 15:07:16.052 E  Expo Go[16145:d3a2] 2026-12-25 15:07:16.053 [info][tid:com.facebook.react.runtime.JavaScript] [salt:try] ALL DONE
+2026-12-25 15:07:25.054 Df log[18784:0] [com.apple.log:] log run noninteractively, parent: 1748 (launchd_sim), args: 'log' 'show' '--last' '8m' '--predicate' 'eventMessage CONTAINS "[salt:"' '--style' 'compact'
