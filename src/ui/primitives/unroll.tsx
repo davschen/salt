@@ -19,10 +19,11 @@ import { Icon } from './icon';
 
 /** Open, and closed a bit quicker (ms). */
 const [OPENS, CLOSES] = [300, 220];
-const timing = (open: boolean) => ({
-  duration: open ? OPENS : CLOSES,
-  easing: Easing.out(Easing.cubic),
-});
+const timing = (open: boolean) => {
+  // Called on the UI thread, where a plain function ends the app (2026-12-25).
+  'worklet';
+  return { duration: open ? OPENS : CLOSES, easing: Easing.out(Easing.cubic) };
+};
 /** A closed list is put in this long after its page, unseen, so that it's ready when you tap (ms). */
 const SETTLED = 700;
 /** The words are all there after this part of the way: you see lines roll out, not only a fade. */
