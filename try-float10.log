@@ -12,7 +12,7 @@
 
 
 /home/runner/work/salt/salt/src/app/_layout.tsx
-  83:9  warning  'videoHeader' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  82:9  warning  'videoHeader' is assigned a value but never used  @typescript-eslint/no-unused-vars
 
 ✖ 1 problem (0 errors, 1 warning)
 
