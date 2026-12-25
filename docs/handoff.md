@@ -80,14 +80,11 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - Try (frontend): plan something long and don't start it: the bar 15 minutes before, late and missed, and "Reschedule" in the overview (not seen on an iPhone).
 - Try (frontend): Calendar, Week: drag on a day with one recipe, the page moves; a full day still scrolls.
 - Try (frontend): Earnings, set up payouts: tap "Test (OAuth)", the bank should open now.
-- Try (frontend): Home: turn the sound on, scroll to another video, open one and come back, go to Calendar.
 - Try (frontend): the Continue bar for something planned: it opens its overview.
-- Try (frontend): cook mode, open and close it fast and slow, from the bar and from a recipe: its own motion, and no freeze.
 - Try (frontend): cook mode's overview, once cooking: tap a step (only a look, "Back to step 2" returns); finished steps dimmed; a band on the row you're on.
 - Try (frontend): Search: gray rows once, nothing blank between letters, also the creators before you type.
 - Try (frontend): comments on a paid recipe you don't subscribe to: one banner, a bar for each answer; both ends stay while it scrolls.
 - Try (frontend): the bell: a comment or a reply about a step opens the recipe there, with that step's comments.
-- Try (frontend): turn the sound on on Home, then look at another video: it stays on. Cook mode remembers its own.
 - Try (frontend): Earnings (Cancelled, and the recipes that brought new subscribers).
 - Try (frontend): Earnings, Payouts and bank account: Stripe's page inside salt (needs payouts set up first).
 - Try (frontend): the new-recipe screen. Type in the title (the cursor), change an ingredient, scroll slowly and watch the title go into the header.
@@ -130,12 +127,12 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - 2026-12-25 (Claude, frontend): **A bank should open while setting up payouts.** Its sheet is native and had no key (`initStripe` was never called, so each bank answered "Stripe has not been initialized"). `Connected` in
   `features/payouts/connect.tsx` calls it before either of Stripe's pages shows. The library doesn't let us hear what goes wrong inside the sheet. Not tried yet: that's the simulator run, which waits for the owner's yes.
 - 2026-12-25 (Claude, frontend): **Home's sound button turns the sound on**, not just its icon. One card is heard, the video that shows most (`most-shown.ts`), and only while Home is in front; the others play silent.
-  Back from the full screen it's as Home was. Not heard on an iPhone yet.
+  Back from the full screen it's as Home was. The owner ticked it off.
 - 2026-12-25 (Claude, frontend): **The Continue bar and "Time to start" open something planned** on its Overview, nothing begun (`useOpenCook` looks in `useStarts`; a tapped reminder waits until those are read).
   Tapped twice, cook mode opened twice, one under the other: it navigates now instead of pushing.
 - 2026-12-25 (Claude, frontend): **Cook mode has its own motion, and shouldn't freeze any more** (`cook-flight.tsx`). It grows out of the Continue bar and goes back into it, or comes up from below; 500 ms, `bezier(0.25, 1, 0.5, 1)`, over a page that stays as it is.
   The route is a `transparentModal` without an animation of iOS's, popped only once the flight has landed: react-native-screens stays stuck for good when a modal is asked for while the last one is still leaving (`setModalViewControllers`, `_updatingModals`).
-  The bar takes a tap while it's still on its way back, and turns it round. `useCookFrom` says where it comes from. Videos wait until it's there (`PlayersWait`). On the simulator (`try/float14`): 100 fast rounds and 25 with real taps, and Home, Profile, the bar and Close answered after. The freeze itself was never seen there, only on the owner's phone. The player change of 6054958 is out: wrong cause.
+  The bar takes a tap while it's still on its way back, and turns it round. `useCookFrom` says where it comes from. Videos wait until it's there (`PlayersWait`). On the simulator (`try/float14`): 100 fast rounds and 25 with real taps, and Home, Profile, the bar and Close answered after. The freeze itself was never seen there; the owner tried it on their phone and ticked it off (10:43). The player change of 6054958 is out: wrong cause.
 - 2026-12-25 (Claude, frontend): **Search while it loads**: gray rows once, then what's there stays until the next answer (`useSearch` keeps it, and says which `words` it's for), asked 0.2 s after the last letter; "Couldn't search" with Try again.
 - 2026-12-25 (Claude, frontend): **The Overview**: a tapped step is only shown (`onLook`; none before you start), finished steps are dimmed with a check on their picture (`step-tick.tsx`), and in the timeline too the row you're on stands on a band from edge to edge.
 - 2026-12-25 (Claude, backend): **Search: what a recipe is called comes first** (title, then description, then ingredients; newest first within each), and what only tastes of a food isn't it: "chicken" no longer finds the mapo tofu with chicken bouillon; "bouillon" and "chicken bouillon" still do (`search_recipes`, `supabase/tests/search.sql`).
