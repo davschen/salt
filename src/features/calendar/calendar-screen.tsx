@@ -1,5 +1,12 @@
 import { useRef, useState } from 'react';
-import { FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import {
+  FlatList,
+  Pressable,
+  ScrollView,
+  useWindowDimensions,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import Animated, {
@@ -80,6 +87,7 @@ export function CalendarScreen() {
   const { width } = useWindowDimensions();
   const { planned } = usePlanned();
   const openDrawer = useCalendarFlow((f) => f.openDrawer);
+  const later = useOverfull(true);
   const now = today();
   const first = addDays(now, -BEFORE);
   const firstMonth = addMonths(monthStart(now), -MONTHS_BEFORE);
@@ -262,6 +270,7 @@ export function CalendarScreen() {
                   {anytime.length ? (
                     <ScrollView
                       horizontal
+                      {...later.scrolls}
                       showsHorizontalScrollIndicator={false}
                       contentContainerClassName="items-start gap-3 px-5">
                       {anytime.map((e) => (
@@ -409,6 +418,20 @@ const mixed = (over: string, under: string, part: number) =>
     })
     .join('')}`;
 
+/** Whether what's in a list is more than fits: only then it takes the finger, else a drag there moves the page. */
+function useOverfull(horizontal = false) {
+  const [box, setBox] = useState(0);
+  const [content, setContent] = useState(0);
+  const over = box > 0 && content > box + 1;
+  const scrolls = {
+    scrollEnabled: over,
+    onLayout: ({ nativeEvent: { layout } }: LayoutChangeEvent) =>
+      setBox(horizontal ? layout.width : layout.height),
+    onContentSizeChange: (w: number, h: number) => setContent(horizontal ? w : h),
+  };
+  return { over, scrolls };
+}
+
 /** One day of the week view: a container with its weekday and date, then its meals. */
 function DayColumn({
   day,
@@ -427,6 +450,7 @@ function DayColumn({
   prep: Prep[];
 }) {
   const groups = byMeal(entries);
+  const { over: overfull, scrolls } = useOverfull();
   // Under the date what scrolls fades out, once it has scrolled at all.
   const scrolled = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -460,6 +484,7 @@ function DayColumn({
           <View className="flex-1">
             <Animated.ScrollView
               nestedScrollEnabled
+              {...scrolls}
               showsVerticalScrollIndicator={false}
               onScroll={onScroll}
               scrollEventThrottle={16}
@@ -481,14 +506,16 @@ function DayColumn({
                 </View>
               ))}
             </Animated.ScrollView>
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                { position: 'absolute', top: 0, left: 0, right: 0, height: HEAD_FADE },
-                fade,
-              ]}>
-              <LinearGradient colors={[fill, `${fill}00`]} style={{ flex: 1 }} />
-            </Animated.View>
+            {overfull ? (
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  { position: 'absolute', top: 0, left: 0, right: 0, height: HEAD_FADE },
+                  fade,
+                ]}>
+                <LinearGradient colors={[fill, `${fill}00`]} style={{ flex: 1 }} />
+              </Animated.View>
+            ) : null}
           </View>
         ) : (
           <View className="flex-1 items-center justify-center px-2">

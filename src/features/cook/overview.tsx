@@ -15,7 +15,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { dayOf, logEvent, useStills, type Recipe } from '@/data';
 import type { Chapter as Part } from '@/lib/chapters';
 import { NOT_BEGUN, type Cooking } from '@/lib/cooks';
-import { dayAndTime, dayHeading, dayName, nextQuarter, startBy } from '@/lib/cook-plan';
+import { dayAndTime, dayHeading, nextQuarter, startBy } from '@/lib/cook-plan';
 import { amount } from '@/lib/ingredients';
 import { momentOn } from '@/lib/meals';
 import { RecipeHero, Stretchy } from '@/lib/recipe-hero';
@@ -65,7 +65,7 @@ export function Overview({
   onLook,
   onStartNow,
   onAdd,
-  onMove,
+  onReschedule,
   onStartOver,
   onStop,
 }: {
@@ -89,8 +89,8 @@ export function Overview({
   onStartNow: () => void;
   /** On your calendar, at the time that's picked. */
   onAdd: () => void;
-  /** You missed its start: to the day and time that's proposed. */
-  onMove: () => void;
+  /** You missed its start: the calendar's drawer, for another day. */
+  onReschedule: () => void;
   onStartOver: () => void;
   onStop: () => void;
 }) {
@@ -137,7 +137,7 @@ export function Overview({
   const later = !started && start !== undefined && start > now;
   const missed = time.missed !== null;
   const caption = missed
-    ? `Missed ${dayAndTime(time.missed!, now)}`
+    ? 'Missed'
     : instead && Math.abs(ready - instead) >= 60_000
       ? `Instead of ${dayAndTime(instead, now)}`
       : time.onCalendar
@@ -257,7 +257,7 @@ export function Overview({
               </>
             ) : null}
 
-            {plan ? (
+            {plan || missed ? (
               <>
                 <Divider />
                 <View className="min-h-15 flex-row items-center gap-2 px-5 py-3">
@@ -275,7 +275,8 @@ export function Overview({
                       label="Day"
                       says={dayHeading(ready, now)}
                       at={ready}
-                      first={momentOn(limits[0].day, 0)}
+                      // One you missed stands on its own day, which may have no time left.
+                      first={Math.min(momentOn(limits[0].day, 0), missed ? ready : Infinity)}
                       last={momentOn(limits[limits.length - 1].day, 24 * 60 - 1)}
                       onPick={time.pickDay}
                     />
@@ -285,8 +286,11 @@ export function Overview({
                     label="Ready at"
                     says={clock(ready)}
                     at={ready}
-                    first={times?.first ?? ready}
-                    last={times?.last ?? ready}
+                    first={times?.first ?? (missed ? momentOn(dayOf(new Date(ready)), 0) : ready)}
+                    last={
+                      times?.last ??
+                      (missed ? momentOn(dayOf(new Date(ready)), 23 * 60 + 45) : ready)
+                    }
                     onPick={time.pick}
                   />
                 </View>
@@ -408,12 +412,7 @@ export function Overview({
               />
               {/* On it already, nothing needs doing until it's time. */}
               {missed ? (
-                <Button
-                  size="lg"
-                  className="flex-1"
-                  label={`Move to ${dayName(ready, now)}`}
-                  onPress={onMove}
-                />
+                <Button size="lg" className="flex-1" label="Reschedule" onPress={onReschedule} />
               ) : time.onCalendar ? null : (
                 <Button size="lg" className="flex-1" label="Add to calendar" onPress={onAdd} />
               )}

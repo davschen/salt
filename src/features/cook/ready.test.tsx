@@ -262,29 +262,39 @@ describe('a start you missed', () => {
   };
   const entry = () => useMe.getState().calendar[0];
 
-  it('closes the steps and proposes the same time on the next day, saving nothing yet', async () => {
+  it('closes the steps until the calendar’s drawer gives it another day', async () => {
     await missed();
-    expect(screen.getByText('Missed 7:00 PM')).toBeTruthy();
-    expect(button('Day, Tomorrow')).toBeTruthy();
+    expect(screen.getByText('Missed')).toBeTruthy();
+    expect(button('Day, Today')).toBeTruthy();
     expect(button('Ready at, 7:00 PM')).toBeTruthy();
+    expect(screen.queryByText(/^Start at/)).toBeNull();
     expect(button(/^(Go|Back) to/)).toBeNull();
     expect(button(/^Step \d/)).toBeNull();
-    expect(entry().day).toBe('2026-12-22');
     expectAccessiblePressables();
 
-    await press('Move to tomorrow');
+    await press('Reschedule');
+    expect(screen.getByText('You missed the start. Tap a new day')).toBeTruthy();
+    // Its own day can't be made any more: it says when it can be, and doesn't go to Anytime.
+    await press(/^Tue, Dec 22, today/);
+    expect(screen.getByText(/^It can’t be ready for dinner/)).toBeTruthy();
+    expect(entry().day).toBe('2026-12-22');
+
+    await press(/^Wed, Dec 23/);
     expect(entry()).toMatchObject({ id: 'e', day: '2026-12-23', meal: 'dinner' });
     expect(useMe.getState().calendar).toHaveLength(1);
-    expect(screen.queryByText(/^Missed/)).toBeNull();
+    expect(screen.getByText(/^Start by tomorrow at/)).toBeTruthy();
+    await press('Done');
+    expect(screen.queryByText('Missed')).toBeNull();
     expect(screen.getByText('On your calendar')).toBeTruthy();
-    expect(screen.getByText(/^Moved\. We’ll remind you tomorrow at /)).toBeTruthy();
+    expect(button('Start now')).toBeTruthy();
+    expect(button('Reschedule')).toBeNull();
   });
 
   it('takes another day too', async () => {
     await missed();
     await pick(DAY, 25, 0);
     expect(entry().day).toBe('2026-12-25');
-    expect(screen.queryByText(/^Missed/)).toBeNull();
+    expect(screen.queryByText('Missed')).toBeNull();
   });
 
   it('or starts now, from now', async () => {

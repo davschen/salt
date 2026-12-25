@@ -7,6 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Recipe } from '@/data';
 import { postCook } from '@/lib/post-cook';
+import { AddSheet } from '@/lib/add-drawer';
+import { useCalendarFlow } from '@/lib/calendar-flow';
 import { chapters } from '@/lib/chapters';
 import { momentIn } from '@/lib/comments';
 import { CommentsSheet, type Write } from '@/lib/comments-sheet';
@@ -157,8 +159,14 @@ export function Cook({ recipe, onClose }: { recipe: Recipe; onClose: () => void 
   const finger = useRef(0);
   const [picking, setPicking] = useState(false);
   const reporting = useSafetyFlow((s) => s.open);
+  const { drawer, openDrawer } = useCalendarFlow();
   const over =
-    sheet || asking?.open || reporting || (picking && view === 'overview') || view === 'done';
+    sheet ||
+    drawer ||
+    asking?.open ||
+    reporting ||
+    (picking && view === 'overview') ||
+    view === 'done';
   const due = timers.find((t) => isDone(t, ticking) && !t.seen);
   const touched = ({ nativeEvent }: GestureResponderEvent) => {
     finger.current = nativeEvent.touches.length ? Date.now() : 0;
@@ -276,12 +284,7 @@ export function Cook({ recipe, onClose }: { recipe: Recipe; onClose: () => void 
                     const start = plan && startBy(plan);
                     if (start) toast(`On your calendar. We’ll remind you ${when(start, now)}`);
                   })}
-                  onMove={() => {
-                    haptic('success');
-                    time.move();
-                    const start = plan && startBy(plan);
-                    if (start) toast(`Moved. We’ll remind you ${when(start, now)}`);
-                  }}
+                  onReschedule={() => time.missed && openDrawer(time.missed)}
                   onServes={(n) => keep(() => ({ serves: n }))}
                   onStep={goTo}
                   onLook={lookAt}
@@ -352,6 +355,7 @@ export function Cook({ recipe, onClose }: { recipe: Recipe; onClose: () => void 
         />
       ) : null}
       <SafetyFlow />
+      <AddSheet />
       {/* The root's is under cook mode, which covers the whole phone. */}
       <ToastHost above={insets.bottom + 12 + 56 + FLOAT_GAP} />
     </View>

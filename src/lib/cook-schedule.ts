@@ -16,8 +16,8 @@ export type Planning = {
   /** The starts you chose, for `planFor`. */
   begins?: Begins;
   onCalendar: boolean;
-  /** Too late to start it for that: it needs another time first. */
-  missed: boolean;
+  /** The entry it's too late to start for that: it needs another time first. */
+  missed: string | null;
 };
 type Wanted = { readyAt: number; begins?: Begins };
 
@@ -60,13 +60,13 @@ export function useSchedule(
   const entry = entryOf(calendar, recipeId, cook, now, missedAt);
   const onCalendar = Boolean(entry);
   if (entry && !underWay(cook)) {
-    const missed = readyOf(entry) === missedAt;
+    const missed = readyOf(entry) === missedAt ? entry.id : null;
     return { readyAt: readyOf(entry), begins: entry.begins ?? undefined, onCalendar, missed };
   }
   const mine = cook?.readyAt ?? null;
   // One you didn't start in time says nothing about the next.
   const over = !underWay(cook) && mine !== null && mine <= now;
-  return { readyAt: over ? null : mine, begins: cook?.begins, onCalendar, missed: false };
+  return { readyAt: over ? null : mine, begins: cook?.begins, onCalendar, missed: null };
 }
 
 /** Moves an entry to a time: its day, the meal nearest to it, and the starts. */

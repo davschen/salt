@@ -14,18 +14,6 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **A missed start: "Reschedule", with the calendar's own drawer** (owner, 2026-12-25 11:21: "the button should say reschedule and pull up the calendar drawer from homepage. after rescheduled, only button should be start now").
-  It takes the place of "Move to tomorrow", and of the day it proposed.
-  - Missed, at the bottom: "Start now" (secondary) and "Reschedule" (primary). It opens the drawer Home's calendar button opens (`AddDrawer`, `openDrawer(entry.id)`) on the entry you missed.
-  - The drawer saves at the tap, as it does. Once the entry has a time that can still be made it's an ordinary planned one: nothing dimmed, "On your calendar", and only "Start now" at the bottom. That's there under the drawer already;
-    Done closes it. Closed without a new day: still missed.
-  - Best guess for the drawer's words while it's missed: "You missed the start. Tap a new day" in the place of "Tap the day again to move it to Anytime". Tapping the missed day itself offers the earliest time it can still be ready, as for any day
-    that can't be made, and never sends it to Anytime. Another meal of the same day is fine if it can be made.
-  - Ready proposes nothing any more: it shows what you missed ("Today", "12:30 PM", "Missed" under Ready), and its two buttons still pick a new day or time by themselves. The steps below are dimmed, without start times.
-  - No toast "Moved. We'll remind you ...": the drawer says "Start by ...". Not on the calendar (a time kept on this phone only): it's added with the first day you tap.
-  - The root's drawer is under cook mode, as `SafetyFlow` was: it needs its own there, and a feature can't import another one, so what they share goes to `lib`.
-- **A day in the calendar's week scrolls only when it's overfull** (owner, 2026-12-25 11:21). `DayColumn`'s `ScrollView` always takes the finger and bounces: `scrollEnabled` only when its cards are taller than its box (more than 1 point),
-  so that a drag there moves the page. The fade under the date only then too. Look at the other `ScrollView` inside that page as well (`calendar-screen.tsx`, about line 263).
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
   - Only these two, named so that anyone sees what they are ("Test creator", "Test subscriber"), with one paid recipe from a sample video. Never the owner's account or anyone else's.

@@ -1,27 +1,25 @@
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AddSheet } from '@/lib/add-drawer';
 import { aboveTabBar, setBar } from '@/lib/layout';
 import { useCalendarFlow } from '@/lib/calendar-flow';
 import { go } from '@/lib/recipe-layer';
-import { Avatar, Button, Floating, Sheet, Text, useFloatShadow } from '@/ui';
-
-import { AddDrawer } from './add-drawer';
+import { Avatar, Button, Floating, Text, useFloatShadow } from '@/ui';
 
 /**
  * Mounted once at the root: the add drawer (which day and meal), and the bar that explains a
  * paid recipe needs a subscription first. State: `@/lib/calendar-flow`.
  */
 export function CalendarFlow() {
-  const { entryId, drawer, close } = useCalendarFlow();
+  const cooking = usePathname().startsWith('/cook/');
   return (
     <>
       <LockedBar />
-      <Sheet open={drawer} onClose={close} label="Add to calendar">
-        {entryId ? <AddDrawer entryId={entryId} /> : null}
-      </Sheet>
+      {/* Cook mode covers this one, and has its own. */}
+      {cooking ? null : <AddSheet />}
     </>
   );
 }

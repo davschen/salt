@@ -214,15 +214,22 @@ test('cook: a planned start: almost, late and missed', async ({ page }, info) =>
   await at('13:00:00', 'start-late', 'Running late');
   await at('13:30:00', 'start-missed', 'You missed the start');
   await page.getByRole('button', { name: /^You missed the start/ }).click();
-  await expect(page.getByText('Missed 7:00 PM')).toBeVisible();
+  await expect(page.getByText('Missed', { exact: true })).toBeVisible();
   await page.waitForTimeout(700);
   await check(page, info, 'missed-overview', errors, { background: false });
   await page.getByText('Serves', { exact: true }).hover();
   await page.mouse.wheel(0, 420);
   await page.waitForTimeout(500);
   await check(page, info, 'missed-steps', errors, { background: false });
-  await page.getByRole('button', { name: 'Move to tomorrow' }).click();
-  await expect(page.getByText(/^Moved. We’ll remind you tomorrow/).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Reschedule' }).click();
+  await expect(page.getByText('You missed the start. Tap a new day')).toBeVisible();
+  await page.waitForTimeout(700);
+  await check(page, info, 'missed-drawer', errors, { background: false });
+  await page.getByRole('button', { name: /^Thu, Dec 24/ }).click();
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await page.waitForTimeout(700);
+  await expect(page.getByText('On your calendar', { exact: true })).toBeVisible();
+  await check(page, info, 'missed-moved', errors, { background: false });
 });
 
 test('cook: ready days ahead', async ({ page }, info) => {

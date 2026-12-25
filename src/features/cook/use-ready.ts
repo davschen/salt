@@ -18,8 +18,7 @@ export const inside = (at: number, first: number, last: number) =>
 /**
  * When a long recipe should be ready, and the starts you chose, wherever that's kept (`cook-schedule.ts`): on
  * your calendar, else on this phone, else it's the first dinner it can make. Changing it saves it there at once.
- * One whose start you missed proposes the next day that can have it at the same time, and saves nothing until
- * you say so. `at it`: in the steps already, where nothing is taken away from you.
+ * One whose start you missed has no plan until it has another time. `at it`: in the steps already, where nothing is taken away from you.
  */
 export function useReady(recipe: Recipe, cooking: Cooking | undefined, now: number, atIt = false) {
   const today = dayOf(new Date(now));
@@ -50,18 +49,10 @@ export function useReady(recipe: Recipe, cooking: Cooking | undefined, now: numb
       .find((l) => l.at >= l.first && l.at <= l.last);
     return on?.at ?? limits[0]?.first ?? now;
   };
-  /** The next day it can be ready at the same time, else as near to that as it gets. */
-  const again = (at: number) => {
-    const day = limits.find((l) => {
-      const same = momentOn(l.day, minutesOf(at));
-      return same > at && same >= l.first && same <= l.last;
-    });
-    return momentOn(day?.day ?? addDays(dayOf(new Date(at)), 1), minutesOf(at));
-  };
-  const wanted = readyAt === null ? dinner() : missed ? again(readyAt) : readyAt;
-  const ready = cooks ? wanted : fit(wanted);
+  const wanted = readyAt ?? dinner();
+  const ready = cooks || missed ? wanted : fit(wanted);
   const save = (to: Parameters<typeof setSchedule>[1]) => setSchedule(recipe, to, missedAt);
-  const plan = long ? planFor(recipe, cooking, now, { ready, begins }) : null;
+  const plan = long && !missed ? planFor(recipe, cooking, now, { ready, begins }) : null;
 
   return {
     plan,
@@ -75,10 +66,8 @@ export function useReady(recipe: Recipe, cooking: Cooking | undefined, now: numb
     /** The time it was planned for, when you started at another. */
     instead: cooking?.instead ?? (cooks ? wanted : undefined),
     onCalendar,
-    /** The time you missed the start for: it waits for a new one, and the steps are closed until then. */
-    missed: missed ? readyAt : null,
-    /** To the time that's proposed. */
-    move: () => save({ readyAt: ready, begins }),
+    /** The entry whose start you missed: it waits for a new time, and the steps are closed until then. */
+    missed,
     begins,
     pick: (at: number) => save({ readyAt: fit(at), begins }),
     /** A day: at the same time, or the nearest that works. */
@@ -94,15 +83,14 @@ export function useReady(recipe: Recipe, cooking: Cooking | undefined, now: numb
     /** From now: the same time ready if its rests can stretch to it, else as soon as it can be. */
     startNow: () => {
       const begun: Cooking = { ...(cooking ?? NOT_BEGUN), began: true };
-      const planned = missed ? readyAt! : ready;
       const next =
-        planFor(recipe, begun, now, { ready: planned, exact: true }) ??
+        planFor(recipe, begun, now, { ready, exact: true }) ??
         planFor(recipe, begun, now, { ready: now });
       if (!next) return;
-      const other = Math.abs(next.ready - planned) >= 60_000;
+      const other = Math.abs(next.ready - ready) >= 60_000;
       updateCook(recipe.id, recipe.serves, () => ({
         ...{ began: true, readyAt: next.ready, begins: undefined },
-        instead: other ? planned : undefined,
+        instead: other ? ready : undefined,
       }));
     },
   };

@@ -22,13 +22,14 @@ import {
   weekStart,
   type Meal,
 } from '@/data';
-import { useCalendarFlow } from '@/lib/calendar-flow';
-import { dayAndTime, isLong, onDate, planFor, startBy } from '@/lib/cook-plan';
-import { MEAL_LABEL, mealAt, nearestMeal, readyOf } from '@/lib/meals';
-import { clock } from '@/lib/timers';
-import { Button, haptic, Segmented, Swap, Text, Thumb, useReducedMotion } from '@/ui';
+import { useCalendarFlow } from './calendar-flow';
+import { dayAndTime, isLong, onDate, planFor, startBy } from './cook-plan';
+import { MEAL_LABEL, mealAt, nearestMeal, readyOf } from './meals';
+import { clock } from './timers';
+import { Button, haptic, Segmented, Sheet, Swap, Text, Thumb, useReducedMotion } from '@/ui';
 
-import { onDay, usePlanned, type Planned } from '@/lib/planned';
+import { onDay, usePlanned, type Planned } from './planned';
+import { useMissed } from './starts';
 
 /** How many weeks ahead the drawer's strip reaches (half a year). */
 const WEEKS = 26;
@@ -44,11 +45,23 @@ const MEAL_OPTIONS = (['breakfast', 'lunch', 'dinner'] as const).map((value) => 
 }));
 
 /**
+ * Where the drawer opens: the root's, and cook mode's own, which lies over that one. State: `calendar-flow.ts`.
+ */
+export function AddSheet() {
+  const { entryId, drawer, close } = useCalendarFlow();
+  return (
+    <Sheet open={drawer} onClose={close} label="Add to calendar">
+      {entryId ? <AddDrawer entryId={entryId} /> : null}
+    </Sheet>
+  );
+}
+
+/**
  * The add drawer's content: where the entry is (Anytime, or its meal and day), a meal choice,
  * and a week of days with what's already planned. Tap a day to plan it there, another day to
  * move it, the same day again to send it back to Anytime. Swipe for other weeks.
  */
-export function AddDrawer({ entryId }: { entryId: string }) {
+function AddDrawer({ entryId }: { entryId: string }) {
   const entry = useMe((m) => m.calendar.find((e) => e.id === entryId));
   const planEntry = useMe((m) => m.planEntry);
   const close = useCalendarFlow((f) => f.close);
@@ -69,7 +82,10 @@ export function AddDrawer({ entryId }: { entryId: string }) {
   // A day it can't be ready by was tapped: the earliest that works, offered.
   const [offer, setOffer] = useState<{ day: string; meal: Meal; ready: number } | null>(null);
 
+  const missedAt = useMissed(entry?.recipeId ?? '', minute);
   if (!entry) return null;
+  /** Its start has gone by: it wants a day, not to go to Anytime. */
+  const missed = missedAt !== null && missedAt === readyOf(entry);
 
   // Slow recipes can't be ready any day; until the recipe has loaded, every day can be tapped.
   const item = planned.find((e) => e.id === entryId);
@@ -114,11 +130,13 @@ export function AddDrawer({ entryId }: { entryId: string }) {
           )}
         />
         <Text tone="muted">
-          {start
-            ? `Start by ${dayAndTime(start, minute)}, ready at ${clock(readyOf(entry)!)}`
-            : entry.day
-              ? 'Tap the day again to move it to Anytime'
-              : 'Tap a day to plan it'}
+          {missed
+            ? 'You missed the start. Tap a new day'
+            : start
+              ? `Start by ${dayAndTime(start, minute)}, ready at ${clock(readyOf(entry)!)}`
+              : entry.day
+                ? 'Tap the day again to move it to Anytime'
+                : 'Tap a day to plan it'}
         </Text>
       </View>
 
@@ -156,13 +174,13 @@ export function AddDrawer({ entryId }: { entryId: string }) {
                 width={cell}
                 today={day === now}
                 past={day < now}
-                cant={day >= now && entry.day !== day && cant(day, entry.meal)}
+                cant={day >= now && (missed || entry.day !== day) && cant(day, entry.meal)}
                 here={entry.day === day}
                 entries={onDay(planned, day)}
                 placing={entry.id}
                 onPress={() => {
                   haptic('select');
-                  if (entry.day === day) move({ day: null });
+                  if (entry.day === day && !missed) move({ day: null });
                   else place(day, entry.meal);
                 }}
               />
