@@ -120,6 +120,13 @@ export function Cook({ recipe, onClose }: { recipe: Recipe; onClose: () => void 
     toSteps();
   };
 
+  /** A step tapped in the Overview is only shown (owner, 2026-12-25), as with the arrows. */
+  const lookAt = (step: number) => {
+    if (behind) player.current?.go(step, true, true);
+    else setOpensOn(step);
+    toSteps();
+  };
+
   /** Back to where you are, also when you'd only been looking at another. */
   const toMine = () => goTo(Math.max(0, at));
 
@@ -272,6 +279,7 @@ export function Cook({ recipe, onClose }: { recipe: Recipe; onClose: () => void 
                   })}
                   onServes={(n) => keep(() => ({ serves: n }))}
                   onStep={goTo}
+                  onLook={lookAt}
                   onStartOver={() => {
                     letGo('Started over');
                     // From the beginning: the steps you were at aren't behind it any more.

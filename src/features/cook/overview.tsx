@@ -1,4 +1,4 @@
-import { Check, Minus, Plus } from 'lucide-react-native';
+import { Minus, Plus } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Pressable, useWindowDimensions, View, type HostInstance } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -26,7 +26,6 @@ import {
   Button,
   Divider,
   haptic,
-  Icon,
   IconButton,
   IngredientLine,
   StepPicture,
@@ -41,6 +40,7 @@ import {
 import type { DragWith } from './from-button';
 import { HeadFade } from './head-fade';
 import { PanelHost } from './panel';
+import { StepTick } from './step-tick';
 import { TimeButton } from './time-button';
 import { isNow, Timeline } from './timeline';
 import { TimerPill } from './timer-pill';
@@ -62,6 +62,7 @@ export function Overview({
   drag,
   onServes,
   onStep,
+  onLook,
   onStartNow,
   onAdd,
   onStartOver,
@@ -79,7 +80,10 @@ export function Overview({
   /** Dragging the page down, back into its button. */
   drag: DragWith;
   onServes: (serves: number) => void;
+  /** To a step, which is then yours. */
   onStep: (step: number) => void;
+  /** Only shows one: your place stays. */
+  onLook: (step: number) => void;
   /** Before its time: from now on instead. */
   onStartNow: () => void;
   /** On your calendar, at the time that's picked. */
@@ -320,7 +324,9 @@ export function Overview({
                   cook={{
                     ...{ now, picture, hereRef, floor: list },
                     words: (at) => recipe.chapters[at].text,
-                    onStep: (at) => onStep(steps.findIndex((s) => s.index === at)),
+                    onStep: started
+                      ? (at) => onLook(steps.findIndex((s) => s.index === at))
+                      : undefined,
                   }}
                 />
               </View>
@@ -329,29 +335,44 @@ export function Overview({
                 const done = cooking?.finished.includes(step.index) ?? false;
                 const text = recipe.chapters[step.index]?.text;
                 const timer = timers.find((t) => t.step === step.index);
-                return (
+                const here = started && i === current;
+                const look = `flex-row items-center gap-3 px-5 py-2.5 ${here ? 'bg-secondary' : ''}`;
+                const label = `${step.name}${done ? ', done' : ''}. ${text}`;
+                const row = (
+                  <StepRow
+                    picture={
+                      <StepPicture>
+                        {picture(step.index)}
+                        {done ? <StepTick /> : null}
+                      </StepPicture>
+                    }
+                    name={step.name}
+                    nameTone={here ? 'text' : done ? 'subtle' : 'muted'}
+                    end={timer ? <TimerPill timer={timer} now={now} /> : null}>
+                    <Text numberOfLines={2} tone={done && !here ? 'subtle' : 'text'}>
+                      {text}
+                    </Text>
+                  </StepRow>
+                );
+                return started ? (
                   <Pressable
                     key={step.key}
                     accessibilityRole="button"
-                    accessibilityLabel={`${step.name}${done ? ', done' : ''}. ${text}`}
-                    accessibilityState={{ selected: i === current }}
-                    onPress={() => onStep(i)}
-                    className={`flex-row items-center gap-3 px-5 py-2.5 ${i === current ? 'bg-secondary' : ''}`}>
-                    <StepRow
-                      picture={<StepPicture>{picture(step.index)}</StepPicture>}
-                      name={step.name}
-                      nameTone={i === current ? 'text' : 'muted'}
-                      end={
-                        <>
-                          {timer ? <TimerPill timer={timer} now={now} /> : null}
-                          {done ? <Icon icon={Check} size={20} /> : null}
-                        </>
-                      }>
-                      <Text numberOfLines={2} tone={done && i !== current ? 'muted' : 'text'}>
-                        {text}
-                      </Text>
-                    </StepRow>
+                    accessibilityLabel={label}
+                    accessibilityState={{ selected: here }}
+                    onPress={() => onLook(i)}
+                    className={look}>
+                    {row}
                   </Pressable>
+                ) : (
+                  <View
+                    key={step.key}
+                    accessible
+                    accessibilityRole="text"
+                    accessibilityLabel={label}
+                    className={look}>
+                    {row}
+                  </View>
                 );
               })
             )}
