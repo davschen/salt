@@ -120,7 +120,9 @@ Settled in prototypes, to add to the design system at the next sync:
 |---|---|
 | **Blocker: remove demo content** (one paid demo recipe is left, Crispy fried chicken cutlet, a licensed test clip; its credit shows in the player). Before any public release: `delete from public.profiles where demo;` and delete its Mux asset (id in `scripts/demo-media.json`) | not started |
 | **Blocker: remove test recipes** (videos posted from real accounts while testing, including any not made by us). The demo cleanup misses these because they aren't marked `demo`. Some are the owner's screen recordings of other people's Instagram Reels (2026-12-23), so all of those go before anyone else gets the app, test builds included; the owner has said they'll delete them. Before any public release: the owner lists the recipes to keep, then delete the rest with the `video` function's `delete` action, which also removes the Mux video | not started |
-| **Blocker: privacy policy names the AI services.** Creators' video frames, sound and recipe text go to DeepSeek and AssemblyAI (and Anthropic, if the owner picks Haiku). `docs/legal/privacy.md` lists none of them. The owner's lawyer reviews the wording | not started |
+| **Blocker: privacy policy names the AI services.** AssemblyAI (sound) and DeepSeek (pictures and text, in China) are in the draft since 2026-12-25. Open: whether DeepSeek's model moves to a company in the US, and a lawyer's look | in progress |
+| **Blocker: California's renewal rules** (yearly reminder to every subscriber, 15 to 45 days before a yearly one renews, and a clear yes to renewing at checkout). The terms promise the reminders; nothing sends them yet | not started |
+| Company (a California LLC; the owner is setting it up) | next |
 | Apple and Google developer accounts | not started |
 | Terms of service and privacy policy | in progress (drafts: https://claude.ai/artifact/PRCXap91KSLnp8krPPDkh2 and https://claude.ai/artifact/4C5wztSYYU7LbQdj3hnR8M; need placeholders, refund policy, lawyer review) |
 | Test builds (TestFlight, internal testing) | not started |

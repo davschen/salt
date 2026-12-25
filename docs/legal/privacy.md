@@ -22,7 +22,7 @@ salt doesn't use advertising trackers, doesn't track you across other apps or we
 
 We use your information to run your account, show you recipes, unlock what you've paid for, pay creators, send sign-in codes and service emails, keep salt safe, and fix problems. We don't sell or rent personal information, and we don't share it for targeted advertising.
 
-**Public on salt:** your name and photo, recipes you post, your comments, your "I made this" photos, and that you cooked a recipe. Your email, likes, saves, follows and subscriptions are private. Creators see how many subscribers they have, not who they are. \[CONFIRM: SHOULD CREATORS SEE SUBSCRIBER NAMES?\]
+**Public on salt:** your name and photo, recipes you post, your comments, your "I made this" photos, and that you cooked a recipe. Your email, likes, saves, follows and subscriptions are private, except from creators you subscribe to (below).
 
 **Services that process data for salt,** only to provide their part of the service:
 
@@ -34,6 +34,8 @@ We use your information to run your account, show you recipes, unlock what you'v
 | Resend | Sending sign-in codes and service emails |
 | Apple and Google | Sign-in, if you choose them, and app distribution |
 | Expo | App updates and error reports |
+| AssemblyAI | Writes out what's said in a video, when you make a recipe from it |
+| DeepSeek | Reads still pictures from your video, what's said in it and your recipe's text, to suggest steps, ingredients, amounts and timers |
 
 **Creators you subscribe to** see your name and email address, your plan and when you subscribed, and can export them, so they can keep in touch with their subscribers.
 
@@ -48,10 +50,10 @@ We may also share information when the law requires it, to protect people's safe
 - **US state privacy rights.** Depending on where you live (for example California), you may have the right to know, correct, delete or get a copy of your information, and to not be discriminated against for using these rights. We don't sell or share personal information for advertising, so there is nothing to opt out of. Contact \[CONTACT EMAIL\] to use any of these rights.
 - **Children.** salt is not for children under 13, and we don't knowingly collect their information. If you believe a child under 13 has an account, email us and we'll delete it.
 - **Security.** Data is encrypted in transit, access is limited by role, and payment details are handled by Stripe. No system is perfectly secure; we'll tell you and the authorities if a breach affects you, as the law requires.
-- **Where it's stored.** salt's data is stored in the United States.
+- **Where it's stored.** salt's data is stored in the United States. DeepSeek is a company in China and may process and store what we send it there.
 
 ## Changes and contact
 
 We'll post changes here with a new date, and tell you in the app or by email before a significant change applies.
 
-Questions or requests: \[CONTACT EMAIL\], \[LEGAL NAME OR COMPANY\], \[MAILING ADDRESS\].
+Questions or requests: \[CONTACT EMAIL\], \[COMPANY NAME\] LLC, \[MAILING ADDRESS\].

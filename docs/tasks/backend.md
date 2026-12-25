@@ -61,6 +61,14 @@ of salt's 50 cents about 48 go to Stripe (2.9% + 30 cents, and 0.7% for Billing)
 - Refunds: who gives back the fee, and what the creator's balance does then. Write down what happens today, change nothing.
 - Not part of this: $2 a month for each creator who's paid out, and 0.25% + 25 cents a payout. Those stay salt's. Write in `docs/stripe-plan.md` how often payouts go out today; the planner asks the owner about once a month.
 
+## Before going live: reminders before a subscription renews
+
+California's rules for subscriptions (Business and Professions Code 17602; the terms promise the emails since 2026-12-25). Sandbox only, after the card fees.
+
+- Once a year, every subscriber gets an email: which creator, what it costs and how often, and how to cancel. Yearly ones get it 15 to 45 days before they renew.
+- Look first at what Stripe sends by itself (its renewal reminders and their timing); build only what it can't do.
+- At checkout they say yes to renewing by itself, not only to paying: see what Stripe's page can ask (`consent_collection`, or words above the button). Bring the owner a screenshot before it goes in.
+
 ## Then: what's left of the creator tools
 
 The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order (sharing a clip is dropped: the owner, 2026-12-24; look again once salt has a website to link to):

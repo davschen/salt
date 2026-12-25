@@ -6,7 +6,7 @@ This is a working draft for salt's launch, not legal advice. Text in \[BRACKETS\
 
 ## About salt and these terms
 
-salt is an app for watching and cooking along with recipe videos, and for paying the creators who make them. It is run by \[LEGAL NAME OR COMPANY\] ("salt", "we", "us"). By creating an account or using salt, you agree to these terms and to our Privacy Policy. If you don't agree, don't use salt.
+salt is an app for watching and cooking along with recipe videos, and for paying the creators who make them. It is run by \[COMPANY NAME\] LLC, a California limited liability company ("salt", "we", "us"). By creating an account or using salt, you agree to these terms and to our Privacy Policy. If you don't agree, don't use salt.
 
 - **Age.** You must be at least 13 to use salt. To pay for a subscription you must be 18 or have a parent or guardian's permission. To sell subscriptions and receive payouts as a creator you must be 18 or older.
 - **Your account.** You sign in with an emailed code, or with Apple or Google where offered. Keep access to your email and devices secure; you are responsible for what happens under your account.
@@ -19,9 +19,9 @@ A subscription to a creator unlocks every recipe they mark as paid: full videos,
 
 - **Price.** Each creator sets their own price. The monthly and yearly price is shown before you pay; a year costs the same as eight months.
 - **Paying.** Payments are processed by Stripe on a secure Stripe page. salt never sees or stores your full card number. Prices are in US dollars and may include tax where it applies.
-- **Renewal.** A subscription renews automatically at the end of each month or year, at the price you agreed to, until you cancel. We will tell you before a price change applies to you, and you can cancel before it does.
+- **Renewal.** A subscription renews automatically at the end of each month or year, at the price you agreed to, until you cancel. We will tell you before a price change applies to you, and you can cancel before it does. We'll email you once a year with what you subscribe to, what it costs and how to cancel, and 15 to 45 days before a yearly subscription renews.
 - **Cancelling.** You can cancel anytime in the app. You keep access until the end of the period you already paid for; it then stops and you are not charged again.
-- **Refunds.** Payments are not refundable once a period has started, except where the law requires a refund or where we choose to give one, for example after a billing error. \[CONFIRM REFUND POLICY\]
+- **Refunds.** Payments are not refundable once a period has started, except where the law requires a refund or where we charged you by mistake.
 - **Failed payments.** If a renewal payment fails, Stripe retries it and emails you to update your card. If it still fails, the subscription ends.
 - **Creators can change.** A creator may raise or lower their price, stop posting, or leave salt. Your subscription pays for access to what they offer on salt while it lasts, not for a set number of recipes.
 
@@ -32,9 +32,9 @@ Anyone can post recipes on salt. To sell subscriptions you need to set up payout
 - **You own your recipes.** You keep all rights to the videos, text and photos you post. You give salt a worldwide, non-exclusive, royalty-free license to host, store, show, format and stream them in salt, and to use short excerpts with your name to promote your recipes and salt. This license ends when you delete the recipe or your account, except for copies that people have already been sent or that we must keep by law.
 - **What you promise.** You have the rights to everything you post, including music, footage and photos of other people, and your recipes follow the content rules below.
 - **Your price.** You choose your monthly price; the yearly price is eight times the monthly price. You can change it; existing subscribers keep their price until their next renewal after we notify them.
-- **Fees.** salt keeps 10% of each subscription payment. Stripe's card processing fees are also taken out of each payment. The rest is yours. \[CONFIRM WHO BEARS STRIPE FEES AND HOW THEY ARE SHOWN\]
+- **Fees.** salt keeps 10% of each subscription payment. Stripe's card and billing fees also come out of your part of each payment. The rest is yours. On a $5 monthly subscription, salt keeps $0.50, the fees are about $0.48, and you get about $4.02. Earnings in the app shows what you get.
 - **Payouts.** Payouts are made by Stripe to the bank account you connect, on Stripe's schedule. You must accept Stripe's Connected Account Agreement and give Stripe the identity and tax information it asks for. We may hold or reverse a payout for a refund, a chargeback or a breach of these terms.
-- **Taxes.** You are responsible for your own income taxes. Stripe may send you tax forms, such as a 1099, based on what you earn.
+- **Taxes.** You are responsible for your own income taxes. We may send you tax forms, such as a 1099, based on what you earn.
 - **Not employees.** Creators are independent; posting on salt does not make you salt's employee, partner or agent.
 - **Sample content.** Before launch, salt shows sample recipes and creators so the app isn't empty. They are marked as samples and removed at launch.
 
@@ -60,7 +60,7 @@ salt is for cooking. Don't post or comment anything that:
 - **As is.** salt is provided as is and as available. We work to keep it running, but we don't promise it will always be available, error-free, or that any creator will keep posting.
 - **Limit of liability.** To the extent the law allows, salt is not liable for indirect, incidental or consequential losses, and our total liability to you for any claim is limited to the greater of what you paid salt in the 12 months before the claim or $100. Some places don't allow these limits, so they may not all apply to you.
 - **Indemnity.** If you're a creator and a claim is brought against salt because of content you posted, you'll cover salt's reasonable costs of that claim.
-- **Disputes.** Before filing a claim, contact us at \[CONTACT EMAIL\] and give us 30 days to try to resolve it. These terms are governed by the laws of \[STATE\], USA, and disputes go to the courts of \[COUNTY, STATE\], except where your local consumer law gives you other rights. \[DECIDE WITH A LAWYER WHETHER TO USE ARBITRATION\]
+- **Disputes.** Before filing a claim, contact us at \[CONTACT EMAIL\] and give us 30 days to try to resolve it. These terms are governed by the laws of California, USA, and disputes go to the courts of San Francisco County, California, except where your local consumer law gives you other rights. \[DECIDE WITH A LAWYER WHETHER TO USE ARBITRATION\]
 - **Apple and Google.** These terms are between you and salt, not Apple or Google. Apple and Google are not responsible for salt or its content, and Apple and its subsidiaries may enforce these terms as third-party beneficiaries where Apple's rules require it.
 
 ## Changes and contact
