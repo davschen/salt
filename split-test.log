@@ -1,3 +1,4 @@
+      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
       at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14551:11)
       at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
       at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14551:11)
@@ -24,7 +25,6 @@
       at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
       at node_modules/react/cjs/react.development.js:923:21
 
-PASS src/lib/cook-plan.test.ts (10.125 s)
 PASS src/features/create/read-frames.test.ts
   ● Console
 
@@ -34,12 +34,12 @@ PASS src/features/create/read-frames.test.ts
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"encodeMs":2,"ms":2,"big":0,"kilobytes":0}
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"encodeMs":1,"ms":2,"big":0,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":3,"ms":3,"big":0,"kilobytes":0}
+      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":8,"ms":9,"big":0,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
@@ -97,12 +97,11 @@ PASS src/data/push.test.ts
 PASS src/data/tighten.test.ts
 PASS src/lib/cooks.test.ts
 PASS src/features/recipe/recipe-layer.test.tsx
-PASS src/data/rework.test.ts
 PASS src/features/create/upload-status.test.tsx
-PASS src/ui/primitives/paywall.test.tsx
+PASS src/data/rework.test.ts
 PASS src/ui/primitives/button.test.tsx
 PASS src/lib/edits.test.ts
-PASS supabase/functions/_shared/substack.test.ts
+PASS src/ui/primitives/paywall.test.tsx
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
@@ -127,8 +126,9 @@ PASS src/features/create/exact-cuts.test.ts
       at log (src/data/log.ts:19:11)
           at Generator.throw (<anonymous>)
 
-PASS src/features/recipe/skip-still.test.tsx
+PASS supabase/functions/_shared/substack.test.ts
 PASS src/ui/primitives/sheet.test.tsx
+PASS src/features/recipe/skip-still.test.tsx
 PASS src/data/calendar.test.ts
   ● Console
 
@@ -145,7 +145,7 @@ PASS src/features/create/cover.test.ts
   ● Console
 
     console.log
-      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":0}
+      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":1}
 
       at log (src/data/log.ts:19:11)
 
@@ -166,23 +166,18 @@ PASS src/data/ready.test.ts
 PASS src/features/create/steady.test.ts
 PASS src/lib/more.test.ts
 PASS src/features/create/use-video-library.test.ts
-PASS src/data/to-follow.test.tsx
 PASS src/data/cover.test.ts
+PASS src/data/to-follow.test.tsx
 PASS src/data/payout-needs.test.ts
 PASS src/data/preview.test.ts
-PASS src/features/cook/panel.test.ts
 PASS src/data/trail.test.ts
+PASS src/features/cook/panel.test.ts
 PASS src/data/recipes.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/features/create/film-strip.test.ts
-PASS src/data/longest.test.ts
 PASS src/ui/optical.test.ts
+PASS src/data/longest.test.ts
 PASS src/lib/time.test.ts
-PASS src/ui/primitives/avatar.test.ts
-PASS src/lib/sound.test.ts
-PASS src/lib/comments.test.ts
-PASS src/lib/preview.test.ts
-PASS src/features/cook/video-size.test.ts
 PASS src/data/made.test.ts
   ● Console
 
@@ -192,9 +187,14 @@ PASS src/data/made.test.ts
       at log (src/data/log.ts:19:11)
           at Generator.throw (<anonymous>)
 
+PASS src/ui/primitives/avatar.test.ts
+PASS src/lib/sound.test.ts
+PASS src/lib/comments.test.ts
+PASS src/features/cook/video-size.test.ts
+PASS src/lib/preview.test.ts
 
 Test Suites: 97 passed, 97 total
 Tests:       893 passed, 893 total
 Snapshots:   0 total
-Time:        52.325 s
+Time:        60.588 s
 Ran all test suites.
