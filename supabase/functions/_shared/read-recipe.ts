@@ -99,6 +99,35 @@ const SPELLED: Record<string, string> = {
 };
 const KNOWN = new Set(UNITS.split(' '));
 
+/** Characters between a number and its unit or its food: "one and a half tablespoons". */
+const NEXT_TO = 16;
+/**
+ * Whether a text really gives this amount: its number right before its unit ("four teaspoons"), or in
+ * figures beside the food's name, for other languages ("塩 小さじ2").
+ */
+export function gives(text: string, { qty, unit, name }: Ingredient): boolean {
+  if (qty === null) return false;
+  const all = text.toLowerCase();
+  const near = (word: string, figures: boolean) => {
+    for (let at = all.indexOf(word); at >= 0; at = all.indexOf(word, at + 1)) {
+      const before = all
+        .slice(Math.max(0, at - NEXT_TO), at)
+        .split(/[!?;,]\s|\.\s|\n/)
+        .at(-1)!;
+      const end = at + word.length;
+      const after = all.slice(end, end + NEXT_TO).split(/[!?;,]\s|\.\s|\n/)[0];
+      const beside = figures ? `${before} ${after}`.replace(/[a-z]+/g, ' ') : before;
+      if (numbersIn(beside).some((n) => Math.abs(n - qty) < 0.011)) return true;
+    }
+    return false;
+  };
+  const spelled = Object.keys(SPELLED).filter((s) => SPELLED[s] === unit);
+  return (
+    (unit !== '' && [unit, ...spelled].some((u) => near(u, false))) ||
+    (name !== '' && near(name.toLowerCase(), true))
+  );
+}
+
 /** A quantity, also when it comes as words: "1/2", "1 1/2", "½", "0.5". 0 when it's none. */
 export function quantity(raw: unknown): number {
   if (typeof raw !== 'string') return typeof raw === 'number' ? raw : 0;

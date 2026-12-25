@@ -66,7 +66,7 @@ await new Deno.Command('ffmpeg', { args: ['-v', 'error', '-f', 'lavfi', '-i', 'c
 const gray = btoa(String.fromCharCode(...Deno.readFileSync(`${dir}/g.jpg`)));
 const KEEP = /(?<!un)salt(?!ed)|vinegar|cure\b/i;
 console.log('\nWRITTEN OUT');
-const jobs = Object.keys(CASES).flatMap((name) => ['live', 'safe'].flatMap((way) => [1, 2, 3].map((n) => ({ name, way, n }))));
+const jobs = Object.keys(CASES).flatMap((name) => ['safe'].flatMap((way) => [1, 2, 3].map((n) => ({ name, way, n }))));
 const said: string[] = [];
 await Promise.all(Array.from({ length: 6 }, async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
@@ -82,14 +82,21 @@ await Promise.all(Array.from({ length: 6 }, async () => {
     try {
       const all: string[] = [];
       let bad = 0;
+      let size = '';
+      const lines = async function* (q: Parameters<typeof streamLines>[0]) {
+        for await (const l of streamLines(q)) {
+          if (l.includes('"size"')) size = JSON.stringify(JSON.parse(l).keeps);
+          yield l;
+        }
+      };
       // deno-lint-ignore no-explicit-any
-      for await (const l of splitLines(video as any, { lines: streamLines, ask: askAI }, way as any))
+      for await (const l of splitLines(video as any, { lines, ask: askAI }))
         if (l.type === 'step')
           for (const i of l.ingredients) {
             all.push(`${i.qty} ${i.unit} ${i.name}${i.guess ? '*' : ''}`);
             if (KEEP.test(i.name) && (i.qty === null) !== (c.keeps && name !== 'sauerkraut_said')) bad++;
           }
-      said.push(`${name} ${way} ${n} ${bad ? 'WRONG' : 'right'}: ${all.join(' | ')}`);
+      said.push(`${name} ${way} ${n} ${bad ? 'WRONG' : 'right'}: ${all.join(' | ')} (keeps ${size})`);
     } catch (e) {
       said.push(`${name} ${way} ${n} FAILED ${(e as Error).message}`);
     }

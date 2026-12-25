@@ -107,7 +107,7 @@ async function run({ way, name, round }: (typeof jobs)[number]) {
       }
     };
     // deno-lint-ignore no-explicit-any
-    for await (const said of splitLines(ready.get(name)![round] as any, { lines, ask: askAI }, way as any)) {
+    for await (const said of splitLines(ready.get(name)![round] as any, { lines, ask: askAI })) {
       // deno-lint-ignore no-explicit-any
       if ((said as any).type === 'serves') serves = (said as any).serves;
       if (said.type !== 'step') continue;
