@@ -15,25 +15,20 @@ commit, then take the line out.
 
 Nothing right now.
 
-## Now: amounts that work together
+## Now: never guess the salt or vinegar in canned, fermented or cured food
 
-**Waits for the owner.** The quick look is done (`docs/split-video-results.md`, "first impressions"): not better on the cake or a crepe. Whether to test the rest below is his call.
+The owner saw the first look at the ratios (runs 51795169240 and 51795455137, 2026-12-25 07:59): the cake and the crepe work with today's version too, and the new words aren't clearly better. **So the
+ratio words and the `ratio` field don't ship.** Take them out of the split-test branch's version; write the two lists in `docs/split-video-results.md` with that outcome, in a few lines.
 
-The owner's worry: Salt's amounts should really make the dish. Crepe batter with the wrong flour and milk is soup, or a biscuit.
-
-- **The wording, agreed with the owner word for word (2026-12-25, 02:18; it replaces the line about batters from 02:11).** It goes at the end of `HOW_MUCH`:
-  > Some amounts only work together: in anything that rises, sets, thickens, holds together or soaks up liquid. First settle the ratio of the main ingredients that makes this dish. Then give amounts that keep it. If one goes up, the others go up too. Numbers the cook says or writes stay as they are.
-  >
+- What stays, agreed word for word, at the end of `HOW_MUCH`:
   > Never guess the salt, vinegar or curing salt in canned, fermented or cured food. Leave the amount empty.
-- Best guess for where it's settled: the answer comes a step at a time and can't go back, so the `size` line gets one more short field with the ratio, before the first step.
-- **Score the ratios, not only each amount.** Three amounts that are each within 1.5x can still turn a crepe into a pancake. By weight, for each dish: milk
-  and eggs to flour, fat to flour, sugar to flour, next to the real recipe's. Count a main ingredient that's missing, like the cake's butter, as a miss.
-- **The dishes:** the chicken goes out, a crepe or thin pancake video comes in (free to use, with its maker's own recipe; numbers hidden as before). Keep the cake, the tilapia and the curry. No salads.
-  Add one that thickens or soaks up liquid, if there's a good one: a cheese sauce, a risotto or a rice dish.
-- **And the food safety line, by itself:** one sauerkraut, kimchi or canned pickle video, 5 rounds. The salt and the vinegar come out empty every time, unless the cook says
-  or writes the number. Check that an empty amount looks right in the draft, and that nothing fills it in later. Quick pickles for the fridge aren't canned food: they get amounts.
-- Today's live version against the new wording, 5 rounds, in one run. It ships if the ratios are better, and Serves, the number of steps and the first step's time aren't worse.
-  If it's a wash, don't ship it: write the table in `docs/split-video-results.md` and the planner asks the owner.
+- Try it on one video first: a sauerkraut, kimchi or canned pickle one, free to use. Three rounds, with the line and without. The salt or vinegar comes out empty every time with it, unless the cook
+  says or writes the number.
+- And one round of the cake and the crepe with the line: their salt still gets an amount. A quick pickle for the fridge isn't canned food either, if you have one at hand.
+- Look at how an empty amount reads in the draft and in the posted recipe, and that nothing fills it in later (the second look, `cleanList`, the grocery list).
+- It ships if that all holds. If not, write down what happened: the planner asks the owner.
+- **Check the milk bread kind too, without a new test:** flour in a starter, then a lot more in the dough, under the same name. Your fix of 02:47 should keep both; add it to its tests if it isn't there.
+  When a step says to add a food and the list has none for it, that's worth a line in the log.
 
 ## Next, after the quick look: a step starts on the cut, also when somebody talks
 
