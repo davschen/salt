@@ -15,13 +15,9 @@ commit, then take the line out.
 
 Nothing right now.
 
-## Before going live: reminders before a subscription renews
+## Before going live: a yes to renewing, at checkout
 
-California's rules for subscriptions (Business and Professions Code 17602; the terms promise the emails since 2026-12-25). Sandbox only, after the card fees.
-
-- Once a year, every subscriber gets an email: which creator, what it costs and how often, and how to cancel. Yearly ones get it 15 to 45 days before they renew.
-- Look first at what Stripe sends by itself (its renewal reminders and their timing); build only what it can't do.
-- At checkout they say yes to renewing by itself, not only to paying: see what Stripe's page can ask (`consent_collection`, or words above the button). Bring the owner a screenshot before it goes in.
+Waits for the owner (asked 2026-12-25): a tick on Stripe's page, `consent_collection` with our own words. The yearly reminders are built and send nothing until salt is live (`docs/stripe-plan.md`).
 
 ## Then: what's left of the creator tools
 

@@ -17,7 +17,7 @@ export function batches<T>(list: T[], size = BATCH): T[][] {
   return out;
 }
 
-const escape = (s: string) =>
+export const escape = (s: string) =>
   s.replace(
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,

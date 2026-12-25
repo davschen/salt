@@ -23,6 +23,10 @@ Shape: a marketplace. Fans pay salt; salt keeps 10% and Stripe moves the rest to
   Events: checkout.session.completed, invoice.paid, invoice.payment_failed,
   customer.subscription.updated / deleted. Verify signatures, re-fetch the subscription from Stripe,
   store Stripe ids, dedupe events, never trust event order.
+- **Reminders (California, 17602; built 2026-12-25, sends nothing yet):** function `renewals`, every morning. Yearly subscribers hear 40 to 16 days before it renews (the law: 45 to 15), monthly ones once a year. Which creator, the price and
+  how often, how to cancel, a link to that page, who to ask. Not by Stripe: its renewal emails are one setting for all subscriptions, so monthly subscribers would get one every month. It only emails with a live Stripe key, `RESEND_API_KEY` and
+  `CONTACT_EMAIL` (salt's address for questions, still open in the terms too); before that it logs how many are due.
+  - **The yes to renewing at checkout waits for the owner:** Stripe's page can ask for a tick before paying (`consent_collection.terms_of_service` with our own words), and keeps the answer on the session. The law wants proof kept for 3 years, or 1 year after it ends if that's longer.
 - **Recovery:** Stripe's automatic retries and failed-payment emails.
 - **Switch-over:** set `PAYMENTS=stripe` on the `subscribe` function to turn the pretend checkout off.
 - **What salt takes on by having no Stripe dashboard** (rehearsed in the sandbox, 2026-12-24):

@@ -79,3 +79,7 @@ verify_jwt = false
 [functions.sweep]
 # Called by the database with no session; it only deletes files nothing shows.
 verify_jwt = false
+
+[functions.renewals]
+# Called by pg_cron with no session; it only sends reminders that are due, each once.
+verify_jwt = false
