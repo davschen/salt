@@ -1,0 +1,87 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[opus @ 0x55af44fdfe80] Error parsing Opus packet header.
+[0;93m2026-12-25 07:22:38.065744081 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[opus @ 0x55edf82d8e80] Error parsing Opus packet header.
+[opus @ 0x564a31854180] Error parsing Opus packet header.
+[opus @ 0x55776c466780] Error parsing Opus packet header.
+[opus @ 0x562f88aeae80] Error parsing Opus packet header.
+[opus @ 0x564b464f6e80] Error parsing Opus packet header.
+[opus @ 0x5580bd577e80] Error parsing Opus packet header.
+[opus @ 0x555d23605e80] Error parsing Opus packet header.
+salsa: 71 s, 1 words. With numbers on screen: ["20160708-AMS-LSC-9000 USDA Media by Lance Cheung Music from Apple iMovie","USDA United States Department of Agriculture USDA IS AN EQUAL OPPORTUNITY PROVIDER AND EMPLOYER. TO FILE A COMPLAINT OF DISCRIMINATION, WRITE TO USDA, ASSISTANT SECRETARY FOR CIVIL RIGHTS, OFFICE OF THE ASSISTANT SECRETARY FOR CIVIL RIGHTS, 1400 INDEPENDENCE AVENUE, S.W., STOP 9410, WASHINGTON, DC 20250-9410, OR CALL TOLL-FREE AT (866) 632-9992 (ENGLISH) OR (800) 877-8339 (TDD)OR (866) 377-8642 (ENGLISH FEDERAL-RELAY) OR (800) 845-6136 (SPANISH FEDERAL-RELAY)."]
+tilapia: 95 s, 0 words. With numbers on screen: ["Baked Tilapia Fish Fillets Recipe for Children Ages 3–5 Team Nutrition CACFP Easy Recipe Project","6 Makes:","6 Makes: 6 servings 15 MIN Prep time: 15 minutes","6 Makes: 6 servings 15 MIN Prep time: 15 minutes 15 MIN Cook time: 15 minutes","Wash your hands 20 seconds","Bake 4° 9:40","Pre-heat oven to 400 °F","¼ cup seasoned whole-wheat breadcrumbs 1 tsp Herbs de Provence","1 tsp Herbs de Provence","6 pieces of tilapia (2¾ oz each)","1 Tbsp mayonnaise","Bake 15 MIN"]
+tomato: 94 s, 1 words. With numbers on screen: ["20160722-AMS-LSC-9000 Music from Apple iMovie and Audioblocks \"Great Night Out\" by Neil Cross \"Bon-appetit\" by Jean-Lascal Vielfaure USDA Media by Lance Cheung","United States Department of Agriculture USDA IS AN EQUAL OPPORTUNITY PROVIDER AND EMPLOYER. TO FILE A COMPLAINT OF DISCRIMINATION, WRITE TO USDA, ASSISTANT SECRETARY FOR CIVIL RIGHTS, OFFICE OF THE ASSISTANT SECRETARY FOR CIVIL RIGHTS, 1400 INDEPENDENCE AVENUE, S.W., STOP 9410, WASHINGTON, DC 20250-9410, OR CALL TOLL-FREE AT (866) 632-9992 (ENGLISH) OR (800) 877-8339 (TDD)OR (866) 377-8642 (ENGLISH FEDERAL-RELAY) OR (800) 845-6136 (SPANISH FEDERAL-RELAY)."]
+eggplant: 110 s, 1 words. With numbers on screen: ["20160805-AMS-LSC-9000 Music from Audioblocks \"An Arabian World\" by Bobby Cole \"Gibaduk\" by Mikael Manvelyan \"Bon-appetit\" by Jean-Lascal Vilefaure USDA Multimedia by Lance Cheung","20160805-AMS-LSC-9000 Music from Audioblocks \"An Arabian World\" by Bobby Cole \"Gibaduk\" by Mikael Manvelyan \"Bon-appetit\" by Jean-Lascal Vielfaure USDA Multimedia by Lance Cheung","USDA United States Department of Agriculture USDA IS AN EQUAL OPPORTUNITY PROVIDER AND EMPLOYER. TO FILE A COMPLAINT OF DISCRIMINATION, WRITE TO USDA, ASSISTANT SECRETARY FOR CIVIL RIGHTS, OFFICE OF THE ASSISTANT SECRETARY FOR CIVIL RIGHTS, 1400 INDEPENDENCE AVENUE, S.W., STOP 9410, WASHINGTON, DC 20250-9410, OR CALL TOLL-FREE AT (866) 632-9992 (ENGLISH) OR (800) 877-8339 (TDD)OR (866) 377-8642 (ENGLISH FEDERAL-RELAY) OR (800) 845-6136 (SPANISH FEDERAL-RELAY)."]
+caprese: 89 s, 1 words. With numbers on screen: ["20160701-AMS-LSC-9000 USDA Media by Lance Cheung Music from Apple iMovie","USDA United States Department of Agriculture USDA IS AN EQUAL OPPORTUNITY PROVIDER AND EMPLOYER. TO FILE A COMPLAINT OF DISCRIMINATION, WRITE TO USDA, ASSISTANT SECRETARY FOR CIVIL RIGHTS, OFFICE OF THE ASSISTANT SECRETARY FOR CIVIL RIGHTS, 1400 INDEPENDENCE AVENUE, S.W., STOP 9410, WASHINGTON, DC 20250-9410, OR CALL TOLL-FREE AT (866) 632-9992 (ENGLISH) OR (800) 877-8339 (TDD) OR (866) 377-8642 (ENGLISH FEDERAL-RELAY) OR (800) 845-6136 (SPANISH FEDERAL-RELAY)."]
+watermelon: 131 s, 1 words. With numbers on screen: ["Today's class all about Watermelon & Melons Cool off with these fruits on a hot day. They contain a large amount of water. 11:30AM and 1:00PM -Feed your mind. Nourish your body-","FARM FAN OF little, wild things city farm Text \"LETS\" to (202) 798-1771 for our market schedule & promos!","20160715-AMS-LSC-9001 Music from Apple iMovie and Audioblocks \"Great Night Out\" by Neil Cross \"Bon-appetit\" by Jean-Lascal Vielfaure Thanks to Liah Montgomery (3) USDA Media by Lance Cheung","USDA United States Department of Agriculture USDA IS AN EQUAL OPPORTUNITY PROVIDER AND EMPLOYER. TO FILE A COMPLAINT OF DISCRIMINATION, WRITE TO USDA, ASSISTANT SECRETARY FOR CIVIL RIGHTS, OFFICE OF THE ASSISTANT SECRETARY FOR CIVIL RIGHTS, 1400 INDEPENDENCE AVENUE, S.W., STOP 9410, WASHINGTON, DC 20250-9410, OR CALL TOLL-FREE AT (866) 632-9992 (ENGLISH) OR (800) 877-8339 (TDD)OR (866) 377-8642 (ENGLISH FEDERAL-RELAY) OR (800) 845-6136 (SPANISH FEDERAL-RELAY)."]
+hollandaise: 153 s, 511 words. With numbers on screen: ["THE FOOD LAB: HOW TO MAKE 1-MINUTE HOLLANDAISE","220.8","22.12","PYREX 1 1/2 1 cup 8 oz 3/4 1/2 4 oz 1/4","\"THE FOOD LAB: HOW TO MAKE 1-MINUTE HOLLANDAISE\" WRITTEN BY J. KENJI LOPEZ-ALT DIRECTED BY JESSICA LEIBOWITZ PRODUCTION ASSISTANTS: LINNEA ZIELINSKI & RENATA YAGOLNITZER DOODLES: ROBYN LEE MUSIC: DANNY ROSS"]
+sweetpotato: 126 s, 1 words. With numbers on screen: ["Sweet potato (Red) $1.50 lb","Get a VegUcation all about Honey Roasted Sweet Potatoes between 11:00am and 1:00pm","20160923-AMS-LSC-9001 Music licensed from AudioBlocks (Short) Spanish Flamingo Acoustic Guitar by Bobby Cole. \"Backroads\" by Patrick Smith. \"Pay It Forward\" (underscore) by William L. Newman. Multimedia by Lance Cheung.","USDA United States Department of Agriculture USDA IS AN EQUAL OPPORTUNITY PROVIDER AND EMPLOYER. TO FILE A COMPLAINT OF DISCRIMINATION, WRITE TO USDA, ASSISTANT SECRETARY FOR CIVIL RIGHTS, OFFICE OF THE ASSISTANT SECRETARY FOR CIVIL RIGHTS, 1400 INDEPENDENCE AVENUE, S.W., STOP 9410, WASHINGTON, DC 20250-9410, OR CALL TOLL-FREE AT (866) 632-9992 (ENGLISH) OR (800) 877-8339 (TDD) OR (866) 377-8642 (ENGLISH FEDERAL-RELAY) OR (800) 845-6136 (SPANISH FEDERAL-RELAY)."]
+today, all: amounts 59 close, 80 near of 188 | salt 0 close, 0 near of 5 | not listed 17 | serves within 2: 30 of 35, exact 25 | first step 2.5 s, all 4.3 s
+today, tune: amounts 37 close, 50 near of 78 | salt 0 close, 0 near of 0 | not listed 7 | serves within 2: 20 of 20, exact 15 | first step 2.5 s, all 4.3 s
+today, check: amounts 22 close, 30 near of 110 | salt 0 close, 0 near of 5 | not listed 10 | serves within 2: 10 of 15, exact 10 | first step 2.4 s, all 4.4 s
+
+today salsa, real serves 4,6, guessed ,,,,, steps 4,3,4,4,4
+  raspberr (1 cup): 1 cup raspberries [1.00]; 1 cup raspberries [1.00]; 1 cup raspberries [1.00]; 1 cup raspberries [1.00]; 1 cup raspberries [1.00]
+  mint (2 tbsp): 1 tbsp mint + 1  mint leaf [0.66]; 1 tbsp mint [0.50]; 2 tbsp mint + 1  mint leaf [1.16]; 2 tbsp mint [1.00]; 1 tbsp mint + 1  mint leaf [0.66]
+  jalape|chil[ei]|pepper(?!corn) (2 tbsp): 1 pinch black pepper [0.04]; 1 pinch black pepper [0.04]; 1 pinch black pepper [0.04]
+  lemon|lime (2 tsp): 0.5  lemon [2.25]; 0.5  lemon [2.25]; 0.5  lemon [2.25]; 0.5  lemon [2.25]; 0.5  lemon [2.25]
+  salt (undefined): 
+
+today tomato, real serves 4,4, guessed ,,,,, steps 6,5,5,5,5
+  tomato (2 ): 2  tomato [1.00]; 2  tomatoes [1.00]; 2  tomatoes [1.00]; 2  tomatoes [1.00]; 2  tomatoes [1.00]
+  garlic (2 clove): 1  garlic [0.50]; 1  bulb garlic [0.50]; 1  bulb garlic [0.50]; 1  bulb garlic [0.50]; 1  bulb garlic [0.50]
+  parsley (1 tbsp): 1  parsley [0.16]; 1  parsley plant [0.16]; 1  parsley [0.16]; 1  parsley [0.16]; 1  parsley plant [0.16]
+  oil (3 tbsp): 1  bottle olive oil + 2 tbsp olive oil [?]; 1  bottle olive oil [?]; 1  bottle olive oil [?]; 1  bottle olive oil [?]; 1  bottle olive oil [?]
+
+today tilapia, real serves 6,6, guessed ,,,,, steps 7,7,7,7,7
+  tilapia|fish|fillet (13.5 oz): 6  tilapia fillets [1.00]; 6  pieces tilapia fillets [1.00]; 6  tilapia fillets [1.00]; 6  tilapia fillets [1.00]; 6  tilapia fillets [1.00]
+  crumb|panko (0.25 cup): 0.5 cup seasoned whole-wheat breadcrumbs [2.00]; 0.5 cup seasoned whole-wheat breadcrumbs [2.00]; 0.5 cup seasoned whole-wheat breadcrumbs [2.00]; 0.5 cup seasoned whole-wheat breadcrumbs [2.00]; 0.5 cup seasoned whole-wheat breadcrumbs [2.00]
+  herb|proven|season (1 tsp): 0.5 cup seasoned whole-wheat breadcrumbs + 1 tsp Herbes de Provence [25.00]; 0.5 cup seasoned whole-wheat breadcrumbs + 1 tsp Herbes de Provence [25.00]; 0.5 cup seasoned whole-wheat breadcrumbs + 1 tsp Herbes de Provence [25.00]; 0.5 cup seasoned whole-wheat breadcrumbs + 1 tsp Herbes de Provence [25.00]; 0.5 cup seasoned whole-wheat breadcrumbs + 1 tsp Herbes de Provence [25.00]
+  mayo (4 tsp): 1 tbsp mayonnaise [0.75]; 1 tbsp mayonnaise [0.75]; 1 tbsp mayonnaise [0.75]; 1 tbsp mayonnaise [0.75]; 1 tbsp mayonnaise [0.75]
+
+today hollandaise, real serves 4,4, guessed ,,,,, steps 4,6,6,6,6
+  egg|yolk (1 ): 1  egg yolk [1.00]; 1  egg yolk [1.00]; 1  egg yolk [1.00]; 1  egg yolk [1.00]; 1  egg yolk [1.00]
+  water (1 tsp): 1 tbsp water [3.00]; 1 tbsp water [3.00]; 1 tbsp water [3.00]; 1 tbsp water [3.00]; 1 tbsp water [3.00]
+  lemon (1 tsp): 1 tsp lemon juice [1.00]; 1 tsp lemon juice [1.00]; 1 tsp lemon juice [1.00]; 1 tsp lemon juice [1.00]; 1 tsp lemon juice [1.00]
+  butter (1 stick): 8 tbsp butter [1.00]; 8 tbsp butter [1.00]; 8 tbsp butter [1.00]; 8 tbsp butter [1.00]; 8 tbsp butter [1.00]
+
+today caprese, real serves 4,6, guessed ,,,,, steps 6,5,4,5,5
+  tomato (1 cup): 1 cup cherry tomatoes [1.00]; 1 cup cherry tomatoes [1.00]; 1 cup cherry tomatoes [1.00]; 1 cup cherry tomatoes [1.00]; 1 cup cherry tomatoes [1.00]
+  blueberr (1 cup): 1 cup blueberries [1.00]; 1 cup blueberries [1.00]; 1 cup blueberries [1.00]; 1 cup blueberries [1.00]; 1 cup blueberries [1.00]
+  mozz|cheese (2 cup): 8 oz mozzarella [0.86]; 8 oz mozzarella [0.86]; 8 oz mozzarella [0.86]; 8 oz mozzarella [0.86]; 8 oz mozzarella [0.86]
+  basil (0.25 cup): 1 cup basil leaves [4.00]; 1 cup basil [4.00]; 1 cup basil [4.00]; 1 handful basil [4.17]; 1 cup basil [4.00]
+  oil (2 tbsp): 2 tbsp olive oil [1.00]; 2 tbsp olive oil [1.00]; 2 tbsp olive oil [1.00]; 2 tbsp olive oil [1.00]; 2 tbsp olive oil + 1 tbsp olive oil [1.50]
+  vinegar|balsamic (1 tbsp): 1 tbsp balsamic vinegar [1.00]; 2 tbsp balsamic vinegar [2.00]; 2 tbsp balsamic vinegar [2.00]; 1 tbsp balsamic vinegar [1.00]; 2 tbsp balsamic vinegar + 1 tbsp balsamic vinegar [3.00]
+
+today watermelon, real serves 4,6, guessed ,,,,, steps 8,8,8,8,8
+  melon (6 cup): 1  watermelon [3.07]; 1  watermelon [3.07]; 1  watermelon [3.07]; 1  watermelon [3.07]; 1  watermelon [3.07]
+  cucumber (1 cup): 1  cucumber [2.08]; 1  cucumber [2.08]; 1  cucumber [2.08]; 1  cucumber [2.08]; 1  cucumber [2.08]
+  onion (2 tbsp): 1  red onion [10.43]; 1  red onion [10.43]; 1  red onion [10.43]; 1  red onion [10.43]; 1  red onion [10.43]
+  vinegar (1 tbsp): 1  bottle red wine vinegar [?]; 1  bottle red wine vinegar [?]; 1  bottle red wine vinegar [?]; 1  bottle red wine vinegar [?]; 1  bottle red wine vinegar [?]
+  oil (2 tsp): 1  bottle olive oil [?]; 1  bottle olive oil [?]; 1  bottle olive oil [?]; 1  bottle olive oil [?]; 1  bottle olive oil [?]
+  basil (2 tbsp): 1 sprig basil [0.17]; 1 sprig basil [0.17]; 1 sprig basil [0.17]; 1 sprig basil [0.17]; 1 sprig basil [0.17]
+
+today eggplant, real serves null, guessed ,,,,, steps 4,4,4,4,4
+  eggplant|aubergine (2 ): 1  eggplant [0.50]; 1  eggplant [0.50]; 1  eggplant [0.50]; 1  eggplant [0.50]; 1  eggplant [0.50]
+  tahini (0.25 cup): 1  jar tahini [?]; 1  jar tahini [?]; 1  jar tahini [?]; 1  jar tahini [?]; 1  jar tahini [?]
+  lemon (undefined): 
+  garlic (undefined): 
+  cumin (0.25 tsp): 1  jar ground cumin [?]; 1 tsp ground cumin [4.00]; 1  jar ground cumin [?]; 1  jar ground cumin [?]; 1  jar ground cumin [?]
+  parsley (2 tbsp): 1  pot parsley [0.08]; 1 bunch parsley [9.60]; 1  pot parsley [0.08]; 1  pot parsley [0.08]; 1  pot parsley [0.08]
+  oil (1 tbsp): 1  bottle olive oil [?]; 1 tbsp olive oil + 1 tbsp olive oil [2.00]; 1  bottle olive oil [?]; 1  bottle olive oil [?]; 1  bottle olive oil [?]
+  salt (0.5 tsp): 1  container salt [?]; 1 pinch salt [0.14]; 1  container salt [?]; 1  container salt [?]; 1  container salt [?]
+
+today sweetpotato, real serves 9,9, guessed ,,,,, steps 5,13,11,11,5
+  sweet potato (2 lb): 2  sweet potatoes [0.40]; 2  sweet potatoes [0.40]; 2  sweet potatoes [0.40]; 2  sweet potatoes [0.40]; 2  sweet potatoes [0.40]
+  oil (2 tbsp): 1  bottle olive oil [?]; 1  bottle olive oil [?]; 1  bottle olive oil [?]; 1  bottle olive oil [?]; 1  bottle olive oil [?]
+  honey (2 tbsp): 1  jar honey [?]; 1  jar honey [?]; 1  jar honey [?]; 1  jar honey [?]; 1  jar honey [?]
+  cinnamon (1 tsp): 1  jar cinnamon sticks + 1  jar ground cinnamon [?]; 1  jar cinnamon sticks + 1  jar ground cinnamon [?]; 1  jar cinnamon sticks + 1  jar ground cinnamon [?]; 1  jar cinnamon sticks + 1  jar ground cinnamon [?]; 1  jar cinnamon sticks + 1  jar ground cinnamon [?]
+  allspice|nutmeg|spice (1 tsp): 1  jar allspice [?]; 1  jar allspice [?]; 1  jar allspice [?]; 1  jar allspice [?]; 1  jar allspice [?]
+salsa 71 s, 1 words
+tomato 94 s, 1 words
+tilapia 95 s, 0 words
+hollandaise 153 s, 511 words
+caprese 89 s, 1 words
+watermelon 131 s, 1 words
+eggplant 110 s, 1 words
+sweetpotato 126 s, 1 words

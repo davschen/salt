@@ -1,0 +1,3501 @@
+[
+ {
+  "way": "today",
+  "name": "salsa",
+  "guesses": [
+   {
+    "name": "salsa",
+    "what": "raspberr",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup raspberries"
+   },
+   {
+    "name": "salsa",
+    "what": "mint",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 0.66,
+    "said": "1 tbsp mint + 1  mint leaf"
+   },
+   {
+    "name": "salsa",
+    "what": "jalape|chil[ei]|pepper(?!corn)",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 0.035555555555555556,
+    "said": "1 pinch black pepper"
+   },
+   {
+    "name": "salsa",
+    "what": "lemon|lime",
+    "salt": false,
+    "real": "2 tsp",
+    "times": 2.25,
+    "said": "0.5  lemon"
+   }
+  ],
+  "missing": 1,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "raspberries"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "mint"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "green onion"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "basil"
+   },
+   {
+    "qty": 0.5,
+    "unit": "",
+    "name": "lemon"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "liquid"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "mint leaf"
+   }
+  ],
+  "first": 2.179,
+  "serves": null,
+  "size": "",
+  "steps": 4,
+  "seconds": 3.063
+ },
+ {
+  "way": "today",
+  "name": "salsa",
+  "guesses": [
+   {
+    "name": "salsa",
+    "what": "raspberr",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup raspberries"
+   },
+   {
+    "name": "salsa",
+    "what": "mint",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 0.5,
+    "said": "1 tbsp mint"
+   },
+   {
+    "name": "salsa",
+    "what": "lemon|lime",
+    "salt": false,
+    "real": "2 tsp",
+    "times": 2.25,
+    "said": "0.5  lemon"
+   }
+  ],
+  "missing": 2,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "raspberries"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "mint"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "green onion"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "basil"
+   },
+   {
+    "qty": 0.5,
+    "unit": "",
+    "name": "lemon",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "liquid seasoning"
+   }
+  ],
+  "first": 2.272,
+  "serves": null,
+  "size": "",
+  "steps": 3,
+  "seconds": 3.61
+ },
+ {
+  "way": "today",
+  "name": "salsa",
+  "guesses": [
+   {
+    "name": "salsa",
+    "what": "raspberr",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup raspberries"
+   },
+   {
+    "name": "salsa",
+    "what": "mint",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 1.16,
+    "said": "2 tbsp mint + 1  mint leaf"
+   },
+   {
+    "name": "salsa",
+    "what": "lemon|lime",
+    "salt": false,
+    "real": "2 tsp",
+    "times": 2.25,
+    "said": "0.5  lemon"
+   }
+  ],
+  "missing": 2,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "raspberries"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "mint",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "green onion"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "",
+    "name": "lemon",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "mint leaf"
+   }
+  ],
+  "first": 2.411,
+  "serves": null,
+  "size": "",
+  "steps": 4,
+  "seconds": 3.965
+ },
+ {
+  "way": "today",
+  "name": "salsa",
+  "guesses": [
+   {
+    "name": "salsa",
+    "what": "raspberr",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup raspberries"
+   },
+   {
+    "name": "salsa",
+    "what": "mint",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 1,
+    "said": "2 tbsp mint"
+   },
+   {
+    "name": "salsa",
+    "what": "jalape|chil[ei]|pepper(?!corn)",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 0.035555555555555556,
+    "said": "1 pinch black pepper"
+   },
+   {
+    "name": "salsa",
+    "what": "lemon|lime",
+    "salt": false,
+    "real": "2 tsp",
+    "times": 2.25,
+    "said": "0.5  lemon"
+   }
+  ],
+  "missing": 1,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "raspberries"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "mint",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "green onion"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "basil",
+    "guess": true
+   },
+   {
+    "qty": 0.5,
+    "unit": "",
+    "name": "lemon"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "oil"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper"
+   }
+  ],
+  "first": 2.381,
+  "serves": null,
+  "size": "",
+  "steps": 4,
+  "seconds": 4.154
+ },
+ {
+  "way": "today",
+  "name": "salsa",
+  "guesses": [
+   {
+    "name": "salsa",
+    "what": "raspberr",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup raspberries"
+   },
+   {
+    "name": "salsa",
+    "what": "mint",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 0.66,
+    "said": "1 tbsp mint + 1  mint leaf"
+   },
+   {
+    "name": "salsa",
+    "what": "jalape|chil[ei]|pepper(?!corn)",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 0.035555555555555556,
+    "said": "1 pinch black pepper"
+   },
+   {
+    "name": "salsa",
+    "what": "lemon|lime",
+    "salt": false,
+    "real": "2 tsp",
+    "times": 2.25,
+    "said": "0.5  lemon"
+   }
+  ],
+  "missing": 1,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "raspberries"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "mint"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "green onion"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "basil"
+   },
+   {
+    "qty": 0.5,
+    "unit": "",
+    "name": "lemon"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "oil"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "mint leaf"
+   }
+  ],
+  "first": 2.679,
+  "serves": null,
+  "size": "",
+  "steps": 4,
+  "seconds": 4.33
+ },
+ {
+  "way": "today",
+  "name": "tomato",
+  "guesses": [
+   {
+    "name": "tomato",
+    "what": "tomato",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  tomato"
+   },
+   {
+    "name": "tomato",
+    "what": "garlic",
+    "salt": false,
+    "real": "2 clove",
+    "times": 0.5,
+    "said": "1  garlic"
+   },
+   {
+    "name": "tomato",
+    "what": "parsley",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": 0.16,
+    "said": "1  parsley"
+   },
+   {
+    "name": "tomato",
+    "what": "oil",
+    "salt": false,
+    "real": "3 tbsp",
+    "times": null,
+    "said": "1  bottle olive oil + 2 tbsp olive oil"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "parsley"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "tomato",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "garlic"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   }
+  ],
+  "first": 3.327,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 5.024
+ },
+ {
+  "way": "today",
+  "name": "tomato",
+  "guesses": [
+   {
+    "name": "tomato",
+    "what": "tomato",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  tomatoes"
+   },
+   {
+    "name": "tomato",
+    "what": "garlic",
+    "salt": false,
+    "real": "2 clove",
+    "times": 0.5,
+    "said": "1  bulb garlic"
+   },
+   {
+    "name": "tomato",
+    "what": "parsley",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": 0.16,
+    "said": "1  parsley plant"
+   },
+   {
+    "name": "tomato",
+    "what": "oil",
+    "salt": false,
+    "real": "3 tbsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "parsley plant"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "tomatoes",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bulb garlic"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper"
+   }
+  ],
+  "first": 1.792,
+  "serves": null,
+  "size": "",
+  "steps": 5,
+  "seconds": 2.552
+ },
+ {
+  "way": "today",
+  "name": "tomato",
+  "guesses": [
+   {
+    "name": "tomato",
+    "what": "tomato",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  tomatoes"
+   },
+   {
+    "name": "tomato",
+    "what": "garlic",
+    "salt": false,
+    "real": "2 clove",
+    "times": 0.5,
+    "said": "1  bulb garlic"
+   },
+   {
+    "name": "tomato",
+    "what": "parsley",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": 0.16,
+    "said": "1  parsley"
+   },
+   {
+    "name": "tomato",
+    "what": "oil",
+    "salt": false,
+    "real": "3 tbsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "parsley"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "tomatoes"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bulb garlic"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper"
+   }
+  ],
+  "first": 2.894,
+  "serves": null,
+  "size": "",
+  "steps": 5,
+  "seconds": 4.574
+ },
+ {
+  "way": "today",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven|season",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 25,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs + 1 tsp Herbes de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 0.75,
+    "said": "1 tbsp mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbes de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "mayonnaise"
+   }
+  ],
+  "first": 1.774,
+  "serves": null,
+  "size": "",
+  "steps": 7,
+  "seconds": 2.712
+ },
+ {
+  "way": "today",
+  "name": "tomato",
+  "guesses": [
+   {
+    "name": "tomato",
+    "what": "tomato",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  tomatoes"
+   },
+   {
+    "name": "tomato",
+    "what": "garlic",
+    "salt": false,
+    "real": "2 clove",
+    "times": 0.5,
+    "said": "1  bulb garlic"
+   },
+   {
+    "name": "tomato",
+    "what": "parsley",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": 0.16,
+    "said": "1  parsley"
+   },
+   {
+    "name": "tomato",
+    "what": "oil",
+    "salt": false,
+    "real": "3 tbsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "tomatoes",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "parsley"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bulb garlic"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper"
+   }
+  ],
+  "first": 2.515,
+  "serves": null,
+  "size": "",
+  "steps": 5,
+  "seconds": 4.214
+ },
+ {
+  "way": "today",
+  "name": "tomato",
+  "guesses": [
+   {
+    "name": "tomato",
+    "what": "tomato",
+    "salt": false,
+    "real": "2 ",
+    "times": 1,
+    "said": "2  tomatoes"
+   },
+   {
+    "name": "tomato",
+    "what": "garlic",
+    "salt": false,
+    "real": "2 clove",
+    "times": 0.5,
+    "said": "1  bulb garlic"
+   },
+   {
+    "name": "tomato",
+    "what": "parsley",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": 0.16,
+    "said": "1  parsley plant"
+   },
+   {
+    "name": "tomato",
+    "what": "oil",
+    "salt": false,
+    "real": "3 tbsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "parsley plant"
+   },
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "tomatoes",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bulb garlic"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper"
+   }
+  ],
+  "first": 2.471,
+  "serves": null,
+  "size": "",
+  "steps": 5,
+  "seconds": 4.385
+ },
+ {
+  "way": "today",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  pieces tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven|season",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 25,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs + 1 tsp Herbes de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 0.75,
+    "said": "1 tbsp mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbes de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "pieces tilapia fillets"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "mayonnaise"
+   }
+  ],
+  "first": 2.706,
+  "serves": null,
+  "size": "",
+  "steps": 7,
+  "seconds": 4.72
+ },
+ {
+  "way": "today",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven|season",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 25,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs + 1 tsp Herbes de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 0.75,
+    "said": "1 tbsp mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbes de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "mayonnaise"
+   }
+  ],
+  "first": 1.941,
+  "serves": null,
+  "size": "",
+  "steps": 7,
+  "seconds": 4.259
+ },
+ {
+  "way": "today",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven|season",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 25,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs + 1 tsp Herbes de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 0.75,
+    "said": "1 tbsp mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbes de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "mayonnaise"
+   }
+  ],
+  "first": 1.851,
+  "serves": null,
+  "size": "",
+  "steps": 7,
+  "seconds": 4.186
+ },
+ {
+  "way": "today",
+  "name": "tilapia",
+  "guesses": [
+   {
+    "name": "tilapia",
+    "what": "tilapia|fish|fillet",
+    "salt": false,
+    "real": "13.5 oz",
+    "times": 1.003331373701744,
+    "said": "6  tilapia fillets"
+   },
+   {
+    "name": "tilapia",
+    "what": "crumb|panko",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 2,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "name": "tilapia",
+    "what": "herb|proven|season",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 25,
+    "said": "0.5 cup seasoned whole-wheat breadcrumbs + 1 tsp Herbes de Provence"
+   },
+   {
+    "name": "tilapia",
+    "what": "mayo",
+    "salt": false,
+    "real": "4 tsp",
+    "times": 0.75,
+    "said": "1 tbsp mayonnaise"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 0.5,
+    "unit": "cup",
+    "name": "seasoned whole-wheat breadcrumbs"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "Herbes de Provence"
+   },
+   {
+    "qty": 6,
+    "unit": "",
+    "name": "tilapia fillets"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "mayonnaise"
+   }
+  ],
+  "first": 1.947,
+  "serves": null,
+  "size": "",
+  "steps": 7,
+  "seconds": 4.26
+ },
+ {
+  "way": "today",
+  "name": "hollandaise",
+  "guesses": [
+   {
+    "name": "hollandaise",
+    "what": "egg|yolk",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  egg yolk"
+   },
+   {
+    "name": "hollandaise",
+    "what": "water",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3,
+    "said": "1 tbsp water"
+   },
+   {
+    "name": "hollandaise",
+    "what": "lemon",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp lemon juice"
+   },
+   {
+    "name": "hollandaise",
+    "what": "butter",
+    "salt": false,
+    "real": "1 stick",
+    "times": 1.0044247787610618,
+    "said": "8 tbsp butter"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "water"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon juice"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 8,
+    "unit": "tbsp",
+    "name": "butter",
+    "guess": true
+   }
+  ],
+  "first": 2.525,
+  "serves": null,
+  "size": "",
+  "steps": 4,
+  "seconds": 3.215
+ },
+ {
+  "way": "today",
+  "name": "hollandaise",
+  "guesses": [
+   {
+    "name": "hollandaise",
+    "what": "egg|yolk",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  egg yolk"
+   },
+   {
+    "name": "hollandaise",
+    "what": "water",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3,
+    "said": "1 tbsp water"
+   },
+   {
+    "name": "hollandaise",
+    "what": "lemon",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp lemon juice"
+   },
+   {
+    "name": "hollandaise",
+    "what": "butter",
+    "salt": false,
+    "real": "1 stick",
+    "times": 1.0044247787610618,
+    "said": "8 tbsp butter"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "water"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon juice"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 8,
+    "unit": "tbsp",
+    "name": "butter",
+    "guess": true
+   }
+  ],
+  "first": 4.046,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 5.526
+ },
+ {
+  "way": "today",
+  "name": "hollandaise",
+  "guesses": [
+   {
+    "name": "hollandaise",
+    "what": "egg|yolk",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  egg yolk"
+   },
+   {
+    "name": "hollandaise",
+    "what": "water",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3,
+    "said": "1 tbsp water"
+   },
+   {
+    "name": "hollandaise",
+    "what": "lemon",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp lemon juice"
+   },
+   {
+    "name": "hollandaise",
+    "what": "butter",
+    "salt": false,
+    "real": "1 stick",
+    "times": 1.0044247787610618,
+    "said": "8 tbsp butter"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "water"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon juice"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 8,
+    "unit": "tbsp",
+    "name": "butter",
+    "guess": true
+   }
+  ],
+  "first": 3.654,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 5.17
+ },
+ {
+  "way": "today",
+  "name": "hollandaise",
+  "guesses": [
+   {
+    "name": "hollandaise",
+    "what": "egg|yolk",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  egg yolk"
+   },
+   {
+    "name": "hollandaise",
+    "what": "water",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3,
+    "said": "1 tbsp water"
+   },
+   {
+    "name": "hollandaise",
+    "what": "lemon",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp lemon juice"
+   },
+   {
+    "name": "hollandaise",
+    "what": "butter",
+    "salt": false,
+    "real": "1 stick",
+    "times": 1.0044247787610618,
+    "said": "8 tbsp butter"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "water"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon juice"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 8,
+    "unit": "tbsp",
+    "name": "butter",
+    "guess": true
+   }
+  ],
+  "first": 2.981,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 4.479
+ },
+ {
+  "way": "today",
+  "name": "caprese",
+  "guesses": [
+   {
+    "name": "caprese",
+    "what": "tomato",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup cherry tomatoes"
+   },
+   {
+    "name": "caprese",
+    "what": "blueberr",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup blueberries"
+   },
+   {
+    "name": "caprese",
+    "what": "mozz|cheese",
+    "salt": false,
+    "real": "2 cup",
+    "times": 0.8590909090909091,
+    "said": "8 oz mozzarella"
+   },
+   {
+    "name": "caprese",
+    "what": "basil",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 4,
+    "said": "1 cup basil leaves"
+   },
+   {
+    "name": "caprese",
+    "what": "oil",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 1,
+    "said": "2 tbsp olive oil"
+   },
+   {
+    "name": "caprese",
+    "what": "vinegar|balsamic",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": 1,
+    "said": "1 tbsp balsamic vinegar"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "cherry tomatoes"
+   },
+   {
+    "qty": 8,
+    "unit": "oz",
+    "name": "mozzarella",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "blueberries"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "basil leaves"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "balsamic vinegar"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper"
+   }
+  ],
+  "first": 1.986,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 3.074
+ },
+ {
+  "way": "today",
+  "name": "caprese",
+  "guesses": [
+   {
+    "name": "caprese",
+    "what": "tomato",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup cherry tomatoes"
+   },
+   {
+    "name": "caprese",
+    "what": "blueberr",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup blueberries"
+   },
+   {
+    "name": "caprese",
+    "what": "mozz|cheese",
+    "salt": false,
+    "real": "2 cup",
+    "times": 0.8590909090909091,
+    "said": "8 oz mozzarella"
+   },
+   {
+    "name": "caprese",
+    "what": "basil",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 4,
+    "said": "1 cup basil"
+   },
+   {
+    "name": "caprese",
+    "what": "oil",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 1,
+    "said": "2 tbsp olive oil"
+   },
+   {
+    "name": "caprese",
+    "what": "vinegar|balsamic",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": 2,
+    "said": "2 tbsp balsamic vinegar"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "blueberries"
+   },
+   {
+    "qty": 8,
+    "unit": "oz",
+    "name": "mozzarella",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "balsamic vinegar",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "basil"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "cherry tomatoes"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   }
+  ],
+  "first": 2.105,
+  "serves": null,
+  "size": "",
+  "steps": 5,
+  "seconds": 2.911
+ },
+ {
+  "way": "today",
+  "name": "hollandaise",
+  "guesses": [
+   {
+    "name": "hollandaise",
+    "what": "egg|yolk",
+    "salt": false,
+    "real": "1 ",
+    "times": 1,
+    "said": "1  egg yolk"
+   },
+   {
+    "name": "hollandaise",
+    "what": "water",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 3,
+    "said": "1 tbsp water"
+   },
+   {
+    "name": "hollandaise",
+    "what": "lemon",
+    "salt": false,
+    "real": "1 tsp",
+    "times": 1,
+    "said": "1 tsp lemon juice"
+   },
+   {
+    "name": "hollandaise",
+    "what": "butter",
+    "salt": false,
+    "real": "1 stick",
+    "times": 1.0044247787610618,
+    "said": "8 tbsp butter"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "egg yolk"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "water"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "lemon juice"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 8,
+    "unit": "tbsp",
+    "name": "butter",
+    "guess": true
+   }
+  ],
+  "first": 3.22,
+  "serves": null,
+  "size": "",
+  "steps": 6,
+  "seconds": 4.671
+ },
+ {
+  "way": "today",
+  "name": "caprese",
+  "guesses": [
+   {
+    "name": "caprese",
+    "what": "tomato",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup cherry tomatoes"
+   },
+   {
+    "name": "caprese",
+    "what": "blueberr",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup blueberries"
+   },
+   {
+    "name": "caprese",
+    "what": "mozz|cheese",
+    "salt": false,
+    "real": "2 cup",
+    "times": 0.8590909090909091,
+    "said": "8 oz mozzarella"
+   },
+   {
+    "name": "caprese",
+    "what": "basil",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 4,
+    "said": "1 cup basil"
+   },
+   {
+    "name": "caprese",
+    "what": "oil",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 1,
+    "said": "2 tbsp olive oil"
+   },
+   {
+    "name": "caprese",
+    "what": "vinegar|balsamic",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": 2,
+    "said": "2 tbsp balsamic vinegar"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "blueberries"
+   },
+   {
+    "qty": 8,
+    "unit": "oz",
+    "name": "mozzarella",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "balsamic vinegar",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "basil"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "cherry tomatoes"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   }
+  ],
+  "first": 2.116,
+  "serves": null,
+  "size": "",
+  "steps": 4,
+  "seconds": 3.076
+ },
+ {
+  "way": "today",
+  "name": "caprese",
+  "guesses": [
+   {
+    "name": "caprese",
+    "what": "tomato",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup cherry tomatoes"
+   },
+   {
+    "name": "caprese",
+    "what": "blueberr",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup blueberries"
+   },
+   {
+    "name": "caprese",
+    "what": "mozz|cheese",
+    "salt": false,
+    "real": "2 cup",
+    "times": 0.8590909090909091,
+    "said": "8 oz mozzarella"
+   },
+   {
+    "name": "caprese",
+    "what": "basil",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 4.166666666666667,
+    "said": "1 handful basil"
+   },
+   {
+    "name": "caprese",
+    "what": "oil",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 1,
+    "said": "2 tbsp olive oil"
+   },
+   {
+    "name": "caprese",
+    "what": "vinegar|balsamic",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": 1,
+    "said": "1 tbsp balsamic vinegar"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "cherry tomatoes"
+   },
+   {
+    "qty": 8,
+    "unit": "oz",
+    "name": "mozzarella",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "blueberries"
+   },
+   {
+    "qty": 1,
+    "unit": "handful",
+    "name": "basil"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "balsamic vinegar"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   }
+  ],
+  "first": 2.74,
+  "serves": null,
+  "size": "",
+  "steps": 5,
+  "seconds": 4.91
+ },
+ {
+  "way": "today",
+  "name": "caprese",
+  "guesses": [
+   {
+    "name": "caprese",
+    "what": "tomato",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup cherry tomatoes"
+   },
+   {
+    "name": "caprese",
+    "what": "blueberr",
+    "salt": false,
+    "real": "1 cup",
+    "times": 1,
+    "said": "1 cup blueberries"
+   },
+   {
+    "name": "caprese",
+    "what": "mozz|cheese",
+    "salt": false,
+    "real": "2 cup",
+    "times": 0.8590909090909091,
+    "said": "8 oz mozzarella"
+   },
+   {
+    "name": "caprese",
+    "what": "basil",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": 4,
+    "said": "1 cup basil"
+   },
+   {
+    "name": "caprese",
+    "what": "oil",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 1.5,
+    "said": "2 tbsp olive oil + 1 tbsp olive oil"
+   },
+   {
+    "name": "caprese",
+    "what": "vinegar|balsamic",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": 3,
+    "said": "2 tbsp balsamic vinegar + 1 tbsp balsamic vinegar"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "blueberries"
+   },
+   {
+    "qty": 8,
+    "unit": "oz",
+    "name": "mozzarella",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "balsamic vinegar",
+    "guess": true
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "olive oil",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "basil"
+   },
+   {
+    "qty": 1,
+    "unit": "cup",
+    "name": "cherry tomatoes"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "balsamic vinegar"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "pepper"
+   }
+  ],
+  "first": 2.912,
+  "serves": null,
+  "size": "",
+  "steps": 5,
+  "seconds": 4.441
+ },
+ {
+  "way": "today",
+  "name": "watermelon",
+  "guesses": [
+   {
+    "name": "watermelon",
+    "what": "melon",
+    "salt": false,
+    "real": "6 cup",
+    "times": 3.0701754385964914,
+    "said": "1  watermelon"
+   },
+   {
+    "name": "watermelon",
+    "what": "cucumber",
+    "salt": false,
+    "real": "1 cup",
+    "times": 2.0833333333333335,
+    "said": "1  cucumber"
+   },
+   {
+    "name": "watermelon",
+    "what": "onion",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 10.434782608695652,
+    "said": "1  red onion"
+   },
+   {
+    "name": "watermelon",
+    "what": "vinegar",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": null,
+    "said": "1  bottle red wine vinegar"
+   },
+   {
+    "name": "watermelon",
+    "what": "oil",
+    "salt": false,
+    "real": "2 tsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   },
+   {
+    "name": "watermelon",
+    "what": "basil",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 0.16666666666666666,
+    "said": "1 sprig basil"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "watermelon"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "cucumber"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle red wine vinegar"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "red onion"
+   },
+   {
+    "qty": 1,
+    "unit": "sprig",
+    "name": "basil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "mango"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   }
+  ],
+  "first": 3.44,
+  "serves": null,
+  "size": "",
+  "steps": 8,
+  "seconds": 6.345
+ },
+ {
+  "way": "today",
+  "name": "watermelon",
+  "guesses": [
+   {
+    "name": "watermelon",
+    "what": "melon",
+    "salt": false,
+    "real": "6 cup",
+    "times": 3.0701754385964914,
+    "said": "1  watermelon"
+   },
+   {
+    "name": "watermelon",
+    "what": "cucumber",
+    "salt": false,
+    "real": "1 cup",
+    "times": 2.0833333333333335,
+    "said": "1  cucumber"
+   },
+   {
+    "name": "watermelon",
+    "what": "onion",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 10.434782608695652,
+    "said": "1  red onion"
+   },
+   {
+    "name": "watermelon",
+    "what": "vinegar",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": null,
+    "said": "1  bottle red wine vinegar"
+   },
+   {
+    "name": "watermelon",
+    "what": "oil",
+    "salt": false,
+    "real": "2 tsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   },
+   {
+    "name": "watermelon",
+    "what": "basil",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 0.16666666666666666,
+    "said": "1 sprig basil"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "watermelon"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "cucumber"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle red wine vinegar"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "red onion"
+   },
+   {
+    "qty": 1,
+    "unit": "sprig",
+    "name": "basil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "mango"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "spice"
+   }
+  ],
+  "first": 4.262,
+  "serves": null,
+  "size": "",
+  "steps": 8,
+  "seconds": 7.379
+ },
+ {
+  "way": "today",
+  "name": "watermelon",
+  "guesses": [
+   {
+    "name": "watermelon",
+    "what": "melon",
+    "salt": false,
+    "real": "6 cup",
+    "times": 3.0701754385964914,
+    "said": "1  watermelon"
+   },
+   {
+    "name": "watermelon",
+    "what": "cucumber",
+    "salt": false,
+    "real": "1 cup",
+    "times": 2.0833333333333335,
+    "said": "1  cucumber"
+   },
+   {
+    "name": "watermelon",
+    "what": "onion",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 10.434782608695652,
+    "said": "1  red onion"
+   },
+   {
+    "name": "watermelon",
+    "what": "vinegar",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": null,
+    "said": "1  bottle red wine vinegar"
+   },
+   {
+    "name": "watermelon",
+    "what": "oil",
+    "salt": false,
+    "real": "2 tsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   },
+   {
+    "name": "watermelon",
+    "what": "basil",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 0.16666666666666666,
+    "said": "1 sprig basil"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "watermelon"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "cucumber"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle red wine vinegar"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "red onion"
+   },
+   {
+    "qty": 1,
+    "unit": "sprig",
+    "name": "basil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "mango"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   }
+  ],
+  "first": 3.568,
+  "serves": null,
+  "size": "",
+  "steps": 8,
+  "seconds": 6.524
+ },
+ {
+  "way": "today",
+  "name": "watermelon",
+  "guesses": [
+   {
+    "name": "watermelon",
+    "what": "melon",
+    "salt": false,
+    "real": "6 cup",
+    "times": 3.0701754385964914,
+    "said": "1  watermelon"
+   },
+   {
+    "name": "watermelon",
+    "what": "cucumber",
+    "salt": false,
+    "real": "1 cup",
+    "times": 2.0833333333333335,
+    "said": "1  cucumber"
+   },
+   {
+    "name": "watermelon",
+    "what": "onion",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 10.434782608695652,
+    "said": "1  red onion"
+   },
+   {
+    "name": "watermelon",
+    "what": "vinegar",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": null,
+    "said": "1  bottle red wine vinegar"
+   },
+   {
+    "name": "watermelon",
+    "what": "oil",
+    "salt": false,
+    "real": "2 tsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   },
+   {
+    "name": "watermelon",
+    "what": "basil",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 0.16666666666666666,
+    "said": "1 sprig basil"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "watermelon"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "cucumber"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle red wine vinegar"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "red onion"
+   },
+   {
+    "qty": 1,
+    "unit": "sprig",
+    "name": "basil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "mango"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   }
+  ],
+  "first": 3.548,
+  "serves": null,
+  "size": "",
+  "steps": 8,
+  "seconds": 6.652
+ },
+ {
+  "way": "today",
+  "name": "watermelon",
+  "guesses": [
+   {
+    "name": "watermelon",
+    "what": "melon",
+    "salt": false,
+    "real": "6 cup",
+    "times": 3.0701754385964914,
+    "said": "1  watermelon"
+   },
+   {
+    "name": "watermelon",
+    "what": "cucumber",
+    "salt": false,
+    "real": "1 cup",
+    "times": 2.0833333333333335,
+    "said": "1  cucumber"
+   },
+   {
+    "name": "watermelon",
+    "what": "onion",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 10.434782608695652,
+    "said": "1  red onion"
+   },
+   {
+    "name": "watermelon",
+    "what": "vinegar",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": null,
+    "said": "1  bottle red wine vinegar"
+   },
+   {
+    "name": "watermelon",
+    "what": "oil",
+    "salt": false,
+    "real": "2 tsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   },
+   {
+    "name": "watermelon",
+    "what": "basil",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 0.16666666666666666,
+    "said": "1 sprig basil"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "watermelon"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "cucumber"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle red wine vinegar"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "red onion"
+   },
+   {
+    "qty": 1,
+    "unit": "sprig",
+    "name": "basil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "mango"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "spice"
+   }
+  ],
+  "first": 3.28,
+  "serves": null,
+  "size": "",
+  "steps": 8,
+  "seconds": 6.474
+ },
+ {
+  "way": "today",
+  "name": "eggplant",
+  "guesses": [
+   {
+    "name": "eggplant",
+    "what": "eggplant|aubergine",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  eggplant"
+   },
+   {
+    "name": "eggplant",
+    "what": "tahini",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": null,
+    "said": "1  jar tahini"
+   },
+   {
+    "name": "eggplant",
+    "what": "cumin",
+    "salt": false,
+    "real": "0.25 tsp",
+    "times": null,
+    "said": "1  jar ground cumin"
+   },
+   {
+    "name": "eggplant",
+    "what": "parsley",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 0.08,
+    "said": "1  pot parsley"
+   },
+   {
+    "name": "eggplant",
+    "what": "oil",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   },
+   {
+    "name": "eggplant",
+    "what": "salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": null,
+    "said": "1  container salt"
+   }
+  ],
+  "missing": 2,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar tahini"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "container salt"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "box black pepper"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar ground cumin"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar red wine vinaigrette"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "eggplant"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "pot parsley"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "pale paste",
+    "guess": true
+   }
+  ],
+  "first": 3.906,
+  "serves": null,
+  "size": "",
+  "steps": 4,
+  "seconds": 5.775
+ },
+ {
+  "way": "today",
+  "name": "eggplant",
+  "guesses": [
+   {
+    "name": "eggplant",
+    "what": "eggplant|aubergine",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  eggplant"
+   },
+   {
+    "name": "eggplant",
+    "what": "tahini",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": null,
+    "said": "1  jar tahini"
+   },
+   {
+    "name": "eggplant",
+    "what": "cumin",
+    "salt": false,
+    "real": "0.25 tsp",
+    "times": 4,
+    "said": "1 tsp ground cumin"
+   },
+   {
+    "name": "eggplant",
+    "what": "parsley",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 9.6,
+    "said": "1 bunch parsley"
+   },
+   {
+    "name": "eggplant",
+    "what": "oil",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": 2,
+    "said": "1 tbsp olive oil + 1 tbsp olive oil"
+   },
+   {
+    "name": "eggplant",
+    "what": "salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": 0.13714285714285715,
+    "said": "1 pinch salt"
+   }
+  ],
+  "missing": 2,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar tahini"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "salt"
+   },
+   {
+    "qty": 1,
+    "unit": "pinch",
+    "name": "black pepper"
+   },
+   {
+    "qty": 1,
+    "unit": "tsp",
+    "name": "ground cumin"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "red wine vinaigrette"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "eggplant"
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "bunch",
+    "name": "parsley"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "pale paste",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "tbsp",
+    "name": "olive oil"
+   }
+  ],
+  "first": 2.087,
+  "serves": null,
+  "size": "",
+  "steps": 4,
+  "seconds": 3.037
+ },
+ {
+  "way": "today",
+  "name": "eggplant",
+  "guesses": [
+   {
+    "name": "eggplant",
+    "what": "eggplant|aubergine",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  eggplant"
+   },
+   {
+    "name": "eggplant",
+    "what": "tahini",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": null,
+    "said": "1  jar tahini"
+   },
+   {
+    "name": "eggplant",
+    "what": "cumin",
+    "salt": false,
+    "real": "0.25 tsp",
+    "times": null,
+    "said": "1  jar ground cumin"
+   },
+   {
+    "name": "eggplant",
+    "what": "parsley",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 0.08,
+    "said": "1  pot parsley"
+   },
+   {
+    "name": "eggplant",
+    "what": "oil",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   },
+   {
+    "name": "eggplant",
+    "what": "salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": null,
+    "said": "1  container salt"
+   }
+  ],
+  "missing": 2,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar tahini"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "container salt"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "box black pepper"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar ground cumin"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar red wine vinaigrette"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "eggplant"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "pot parsley"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "pale paste",
+    "guess": true
+   }
+  ],
+  "first": 2.138,
+  "serves": null,
+  "size": "",
+  "steps": 4,
+  "seconds": 3.057
+ },
+ {
+  "way": "today",
+  "name": "eggplant",
+  "guesses": [
+   {
+    "name": "eggplant",
+    "what": "eggplant|aubergine",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  eggplant"
+   },
+   {
+    "name": "eggplant",
+    "what": "tahini",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": null,
+    "said": "1  jar tahini"
+   },
+   {
+    "name": "eggplant",
+    "what": "cumin",
+    "salt": false,
+    "real": "0.25 tsp",
+    "times": null,
+    "said": "1  jar ground cumin"
+   },
+   {
+    "name": "eggplant",
+    "what": "parsley",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 0.08,
+    "said": "1  pot parsley"
+   },
+   {
+    "name": "eggplant",
+    "what": "oil",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   },
+   {
+    "name": "eggplant",
+    "what": "salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": null,
+    "said": "1  container salt"
+   }
+  ],
+  "missing": 2,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar tahini"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "container salt"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "box black pepper"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar ground cumin"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar red wine vinaigrette"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "eggplant"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "pot parsley"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "pale paste",
+    "guess": true
+   }
+  ],
+  "first": 2.4,
+  "serves": null,
+  "size": "",
+  "steps": 4,
+  "seconds": 3.253
+ },
+ {
+  "way": "today",
+  "name": "sweetpotato",
+  "guesses": [
+   {
+    "name": "sweetpotato",
+    "what": "sweet potato",
+    "salt": false,
+    "real": "2 lb",
+    "times": 0.3968253968253968,
+    "said": "2  sweet potatoes"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "oil",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "honey",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": null,
+    "said": "1  jar honey"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "cinnamon",
+    "salt": false,
+    "real": "1 tsp",
+    "times": null,
+    "said": "1  jar cinnamon sticks + 1  jar ground cinnamon"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "allspice|nutmeg|spice",
+    "salt": false,
+    "real": "1 tsp",
+    "times": null,
+    "said": "1  jar allspice"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "sweet potatoes"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar cinnamon sticks"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar ground cinnamon"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar allspice"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar honey"
+   }
+  ],
+  "first": 2.366,
+  "serves": null,
+  "size": "",
+  "steps": 5,
+  "seconds": 3.496
+ },
+ {
+  "way": "today",
+  "name": "eggplant",
+  "guesses": [
+   {
+    "name": "eggplant",
+    "what": "eggplant|aubergine",
+    "salt": false,
+    "real": "2 ",
+    "times": 0.5,
+    "said": "1  eggplant"
+   },
+   {
+    "name": "eggplant",
+    "what": "tahini",
+    "salt": false,
+    "real": "0.25 cup",
+    "times": null,
+    "said": "1  jar tahini"
+   },
+   {
+    "name": "eggplant",
+    "what": "cumin",
+    "salt": false,
+    "real": "0.25 tsp",
+    "times": null,
+    "said": "1  jar ground cumin"
+   },
+   {
+    "name": "eggplant",
+    "what": "parsley",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": 0.08,
+    "said": "1  pot parsley"
+   },
+   {
+    "name": "eggplant",
+    "what": "oil",
+    "salt": false,
+    "real": "1 tbsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   },
+   {
+    "name": "eggplant",
+    "what": "salt",
+    "salt": true,
+    "real": "0.5 tsp",
+    "times": null,
+    "said": "1  container salt"
+   }
+  ],
+  "missing": 2,
+  "all": [
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar tahini"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "container salt"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "box black pepper"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar ground cumin"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar red wine vinaigrette"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "eggplant"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "pot parsley"
+   },
+   {
+    "qty": 2,
+    "unit": "tbsp",
+    "name": "pale paste",
+    "guess": true
+   }
+  ],
+  "first": 3.321,
+  "serves": null,
+  "size": "",
+  "steps": 4,
+  "seconds": 5.025
+ },
+ {
+  "way": "today",
+  "name": "sweetpotato",
+  "guesses": [
+   {
+    "name": "sweetpotato",
+    "what": "sweet potato",
+    "salt": false,
+    "real": "2 lb",
+    "times": 0.3968253968253968,
+    "said": "2  sweet potatoes"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "oil",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "honey",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": null,
+    "said": "1  jar honey"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "cinnamon",
+    "salt": false,
+    "real": "1 tsp",
+    "times": null,
+    "said": "1  jar cinnamon sticks + 1  jar ground cinnamon"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "allspice|nutmeg|spice",
+    "salt": false,
+    "real": "1 tsp",
+    "times": null,
+    "said": "1  jar allspice"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "sweet potatoes"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar cinnamon sticks"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar ground cinnamon"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar allspice"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar honey"
+   }
+  ],
+  "first": 1.767,
+  "serves": null,
+  "size": "",
+  "steps": 13,
+  "seconds": 3.48
+ },
+ {
+  "way": "today",
+  "name": "sweetpotato",
+  "guesses": [
+   {
+    "name": "sweetpotato",
+    "what": "sweet potato",
+    "salt": false,
+    "real": "2 lb",
+    "times": 0.3968253968253968,
+    "said": "2  sweet potatoes"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "oil",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "honey",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": null,
+    "said": "1  jar honey"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "cinnamon",
+    "salt": false,
+    "real": "1 tsp",
+    "times": null,
+    "said": "1  jar cinnamon sticks + 1  jar ground cinnamon"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "allspice|nutmeg|spice",
+    "salt": false,
+    "real": "1 tsp",
+    "times": null,
+    "said": "1  jar allspice"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "sweet potatoes"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar cinnamon sticks"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar ground cinnamon"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar allspice"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar honey"
+   }
+  ],
+  "first": 1.704,
+  "serves": null,
+  "size": "",
+  "steps": 11,
+  "seconds": 3.274
+ },
+ {
+  "way": "today",
+  "name": "sweetpotato",
+  "guesses": [
+   {
+    "name": "sweetpotato",
+    "what": "sweet potato",
+    "salt": false,
+    "real": "2 lb",
+    "times": 0.3968253968253968,
+    "said": "2  sweet potatoes"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "oil",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "honey",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": null,
+    "said": "1  jar honey"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "cinnamon",
+    "salt": false,
+    "real": "1 tsp",
+    "times": null,
+    "said": "1  jar cinnamon sticks + 1  jar ground cinnamon"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "allspice|nutmeg|spice",
+    "salt": false,
+    "real": "1 tsp",
+    "times": null,
+    "said": "1  jar allspice"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "sweet potatoes"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar cinnamon sticks"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar ground cinnamon"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar allspice"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar honey"
+   }
+  ],
+  "first": 1.78,
+  "serves": null,
+  "size": "",
+  "steps": 11,
+  "seconds": 3.291
+ },
+ {
+  "way": "today",
+  "name": "sweetpotato",
+  "guesses": [
+   {
+    "name": "sweetpotato",
+    "what": "sweet potato",
+    "salt": false,
+    "real": "2 lb",
+    "times": 0.3968253968253968,
+    "said": "2  sweet potatoes"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "oil",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": null,
+    "said": "1  bottle olive oil"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "honey",
+    "salt": false,
+    "real": "2 tbsp",
+    "times": null,
+    "said": "1  jar honey"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "cinnamon",
+    "salt": false,
+    "real": "1 tsp",
+    "times": null,
+    "said": "1  jar cinnamon sticks + 1  jar ground cinnamon"
+   },
+   {
+    "name": "sweetpotato",
+    "what": "allspice|nutmeg|spice",
+    "salt": false,
+    "real": "1 tsp",
+    "times": null,
+    "said": "1  jar allspice"
+   }
+  ],
+  "missing": 0,
+  "all": [
+   {
+    "qty": 2,
+    "unit": "",
+    "name": "sweet potatoes",
+    "guess": true
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "bottle olive oil"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar cinnamon sticks"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar ground cinnamon"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar allspice"
+   },
+   {
+    "qty": 1,
+    "unit": "",
+    "name": "jar honey"
+   }
+  ],
+  "first": 2.277,
+  "serves": null,
+  "size": "",
+  "steps": 5,
+  "seconds": 4.655
+ }
+]
