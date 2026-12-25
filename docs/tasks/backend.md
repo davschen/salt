@@ -47,6 +47,20 @@ After the butter fix in Small fixes. The owner's worry: Salt's amounts should re
 - Today's live version against the new wording, 5 rounds, in one run. It ships if the ratios are better, and Serves, the number of steps and the first step's time aren't worse.
   If it's a wash, don't ship it: write the table in `docs/split-video-results.md` and the planner asks the owner.
 
+## Next: card fees come out of salt's 10%, and creators are told otherwise
+
+Found 2026-12-25 (planner), before going live, sandbox only. The app, the terms and the product brief say creators keep 90% **minus card fees**. The code doesn't take them: `subscribe` sets
+`application_fee_percent: 10` on a destination charge, and Stripe takes its fees for those from the platform (docs.stripe.com/connect/destination-charges). On $5 a month the creator gets $4.50, and
+of salt's 50 cents about 48 go to Stripe (2.9% + 30 cents, and 0.7% for Billing). A founding creator at 0% costs salt those 48 cents every month.
+
+- First check it on a paid sandbox subscription: the fee and the net in its balance transaction.
+- Fix, best guess: the percent covers the card fees too, worked out for each price, because 30 cents weighs more on a small one: salt's part + 2.9 + 0.7 + 30 cents as a percent of the price, rounded
+  up to two decimals. $5 a month at 10% is 19.6; a founding creator's is 9.6. A year's price gets its own. In one function in `_shared/pricing.ts`, with tests, and used everywhere a fee is
+  set: checkout, `fee-reset`, a changed price.
+- Earnings shows what the creator really gets, after both. If something there needs a new look, say so in frontend's file.
+- Refunds: who gives back the fee, and what the creator's balance does then. Write down what happens today, change nothing.
+- Not part of this: $2 a month for each creator who's paid out, and 0.25% + 25 cents a payout. Those stay salt's. Write in `docs/stripe-plan.md` how often payouts go out today; the planner asks the owner about once a month.
+
 ## Then: what's left of the creator tools
 
 The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order (sharing a clip is dropped: the owner, 2026-12-24; look again once salt has a website to link to):
