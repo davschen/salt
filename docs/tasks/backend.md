@@ -58,6 +58,8 @@ of salt's 50 cents about 48 go to Stripe (2.9% + 30 cents, and 0.7% for Billing)
   up to two decimals. $5 a month at 10% is 19.6; a founding creator's is 9.6. A year's price gets its own. In one function in `_shared/pricing.ts`, with tests, and used everywhere a fee is
   set: checkout, `fee-reset`, a changed price.
 - Earnings shows what the creator really gets, after both. If something there needs a new look, say so in frontend's file.
+  Today it's subscribers x the monthly price x 90%, so a yearly one counts as a full month's price while they pay eight a year. The owner's account has 7 sample subscribers since 2026-12-25 to see it
+  on (`sample`, 2 of them yearly, 1 cancelled).
 - Refunds: who gives back the fee, and what the creator's balance does then. Write down what happens today, change nothing.
 - Not part of this: $2 a month for each creator who's paid out, and 0.25% + 25 cents a payout. Those stay salt's. Write in `docs/stripe-plan.md` how often payouts go out today; the planner asks the owner about once a month.
 
