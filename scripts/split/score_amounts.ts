@@ -49,9 +49,8 @@ async function patiently<T>(go: () => Promise<T>): Promise<T> {
       await new Promise((r) => setTimeout(r, 6000 * (tries + 1)));
     }
 }
-const ready = new Map(
-  await Promise.all(
-    Object.entries(videos).map(async ([name, v]) => {
+/** What's asked about a video, looked at again for every round; the versions share a round's look. */
+const prepare = async (name: string, v: (typeof videos)[string]) => {
       const big = await pictures(v.path, "fps=1:round=up,scale='if(gt(iw,ih),850,-2)':'if(gt(iw,ih),-2,850)'", '6');
       const parts = Array.from({ length: Math.ceil(big.length / 15) }, (_, i) => big.slice(i * 15, i * 15 + 15));
       const seen = (
@@ -64,9 +63,7 @@ const ready = new Map(
       const written = seen.map((s) => s.text).filter((t) => /\d/.test(t));
       const kept = (await pictures(v.path, 'fps=1:round=up,scale=200:-2', '3')).filter((f) => !numbered(f.time));
       console.log(`${name}: ${kept.length} pictures without a number, ${v.length.toFixed(0)} s, ${v.words.length} words. With numbers on screen: ${JSON.stringify([...new Set(written)].slice(0, 12))}`);
-      return [
-        name,
-        {
+      return {
           // Not the pictures with a number on them either.
           ...{ frames: kept, length: v.length, title: '', recipe: null },
           cues: cuesFrom(v.words).map((c) => ({ ...c, text: hidden(c.text) })),
@@ -74,14 +71,14 @@ const ready = new Map(
             ...{ ...s, text: hidden(s.text) },
             shows: /\d/.test(s.text) ? hidden(s.shows) : s.shows,
           })),
-        },
-      ] as const;
-    }),
-  ),
-);
+        };
+};
+const ready = new Map<string, Awaited<ReturnType<typeof prepare>>[]>();
+for (const [name, v] of Object.entries(videos))
+  ready.set(name, await Promise.all(Array.from({ length: ROUNDS }, () => prepare(name, v))));
 
 const CUPS: Record<string, number> = { cup: 1, tbsp: 1 / 16, tsp: 1 / 48, ml: 1 / 240, l: 4.2 };
-const GRAMS: Record<string, number> = { g: 1, kg: 1000, oz: 28.35, lb: 453.6, pinch: 0.4, dash: 0.6, clove: 4, stick: 113, handful: 25, bunch: 60 };
+const GRAMS: Record<string, number> = { g: 1, kg: 1000, oz: 28.35, lb: 453.6, pinch: 0.4, dash: 0.6, clove: 4, stick: 113, can: 400, handful: 25, bunch: 60 };
 /** In grams; null when it can't be told. */
 const grams = (qty: number, unit: string, cup: number, each: number) =>
   unit in CUPS ? qty * CUPS[unit] * cup : unit in GRAMS ? qty * GRAMS[unit] : each ? qty * each : null;
@@ -89,8 +86,8 @@ const grams = (qty: number, unit: string, cup: number, each: number) =>
 type Guess = { name: string; what: string; real: string; times: number | null; said: string; salt: boolean };
 type Row = { way: string; name: string; guesses: Guess[]; missing: number; serves: number | null; size: string; first: number; seconds: number; steps: number };
 const rows: Row[] = [];
-const jobs = WAYS.flatMap((way) => [...ready.keys()].flatMap((name) => Array.from({ length: ROUNDS }, () => ({ way, name }))));
-async function run({ way, name }: (typeof jobs)[number]) {
+const jobs = WAYS.flatMap((way) => [...ready.keys()].flatMap((name) => Array.from({ length: ROUNDS }, (_, round) => ({ way, name, round }))));
+async function run({ way, name, round }: (typeof jobs)[number]) {
   const row = await patiently(async () => {
     const began = Date.now();
     let first = 0;
@@ -104,7 +101,7 @@ async function run({ way, name }: (typeof jobs)[number]) {
       }
     };
     // deno-lint-ignore no-explicit-any
-    for await (const said of splitLines(ready.get(name)! as any, { lines, ask: askAI }, way as any)) {
+    for await (const said of splitLines(ready.get(name)![round] as any, { lines, ask: askAI }, way as any)) {
       // deno-lint-ignore no-explicit-any
       if ((said as any).type === 'serves') serves = (said as any).serves;
       if (said.type !== 'step') continue;
@@ -159,7 +156,7 @@ for (const way of WAYS)
   for (const name of ready.keys()) {
     const mine = rows.filter((r) => r.way === way && r.name === name);
     console.log(`\n${way} ${name}, real serves ${truth[name].serves}, guessed ${mine.map((r) => r.serves)}, steps ${mine.map((r) => r.steps)}`);
-    if (mine[0]?.size) console.log('  ', mine[0].size);
+    for (const s of new Set(mine.map((r) => r.size).filter(Boolean))) console.log('  ', s);
     for (const [pattern] of truth[name].amounts) {
       const g = mine.flatMap((r) => r.guesses.filter((x) => x.what === pattern));
       console.log(`  ${pattern} (${g[0]?.real}): ${g.map((x) => `${x.said} [${x.times?.toFixed(2) ?? '?'}]`).join('; ')}`);
