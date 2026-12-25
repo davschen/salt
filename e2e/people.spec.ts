@@ -26,7 +26,7 @@ test('creator: name, counts, follow, and your own page', async ({ page }, info) 
 
 test('search: empty hint and results', async ({ page }, info) => {
   const errors = await open(page, '/search');
-  await expect(page.getByText('Try “chicken”, “onigiri” or “Priya”.')).toBeVisible();
+  await expect(page.getByText('Creators', { exact: true })).toBeVisible();
   await check(page, info, 'search-empty', errors, { allowUnnamed: 1 });
 
   // Typing a search is covered by the Jest tests: on the web the native header search field is

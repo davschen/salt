@@ -92,15 +92,18 @@ export const useSubscribers = (enabled = true) =>
   useQuery({ queryKey: ['subscribers'], queryFn: () => source.getSubscribers(), enabled });
 
 /**
- * Who to follow, for Search before you type. Without those you followed already; someone you follow
- * from this list stays in it until you come back, so a tap doesn't make them vanish.
+ * Everyone with something to watch, for Search before you type: who you don't follow yet first. Someone you
+ * follow from this list stays where they are until you come back.
  */
 export function useCreatorsToFollow() {
   const [already] = useState(() => useMe.getState().following);
   return useQuery({
     queryKey: ['toFollow'],
     queryFn: () => source.getCreatorsToFollow(),
-    select: (list) => list.filter((c) => !already.includes(c.creator.id)),
+    select: (list) => {
+      const known = (c: (typeof list)[number]) => already.includes(c.creator.id);
+      return [...list.filter((c) => !known(c)), ...list.filter(known)];
+    },
   });
 }
 

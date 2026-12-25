@@ -52,12 +52,7 @@ export function SearchScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
         {trimmed === '' ? (
-          <>
-            <Text tone="muted" className="px-5 pt-5">
-              Try “chicken”, “onigiri” or “Priya”.
-            </Text>
-            <ToFollowList />
-          </>
+          <CreatorList />
         ) : empty ? (
           <Text tone="muted" className="px-5 pt-5">
             Nothing for “{query}”.
@@ -132,8 +127,8 @@ export function SearchScreen() {
   );
 }
 
-/** Before you type: who there is to follow, and how much they've posted. */
-function ToFollowList() {
+/** Before you type: who there is, who you don't follow yet first, and how much they've posted. */
+function CreatorList() {
   const router = useRouter();
   const guard = useSignedIn();
   const follow = useFollow();
@@ -142,8 +137,8 @@ function ToFollowList() {
   if (!list.length) return null;
   return (
     <>
-      <Text variant="label" tone="muted" className="px-5 pt-7 pb-2">
-        Creators to follow
+      <Text variant="label" tone="muted" className="px-5 pt-5 pb-2">
+        Creators
       </Text>
       {list.map(({ creator: { id, name, photo }, recipes }, i) => {
         const on = following.includes(id);

@@ -2,7 +2,8 @@
 
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
-import { useMe } from '@/data';
+import { ME, useMe } from '@/data';
+import { SAMPLE_RECIPES } from '@/data/sample';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { useLayers } from '@/lib/recipe-layer';
@@ -16,8 +17,6 @@ const routes = {
   'recipe/[id]': () => null,
 };
 
-const hint = 'Try “chicken”, “onigiri” or “Priya”.';
-
 async function typeSearch(query: string) {
   const input = screen.getByPlaceholderText('Recipes, ingredients, creators');
   await fireEvent.changeText(input, query);
@@ -25,22 +24,37 @@ async function typeSearch(query: string) {
 
 beforeEach(resetMe);
 
-describe('Search', () => {
-  it('shows a hint when the field is empty', async () => {
-    await renderRoutes(routes, '/search');
+/** Everyone but you. */
+const all = [...new Set(SAMPLE_RECIPES.map((r) => r.creator.id))].filter((id) => id !== ME.id);
 
-    expect(await screen.findByText(hint)).toBeOnTheScreen();
+describe('Search', () => {
+  it('has who you don’t follow yet first', async () => {
+    useMe.setState({ following: all.slice(0, 2) });
+    await renderRoutes(routes, '/search');
+    await screen.findByText('Creators');
+    const shown = screen.getAllByRole('button', { name: /^Follow/ });
+    expect(shown.map((b) => String(b.props.accessibilityLabel).split(' ')[0])).toEqual([
+      ...all.slice(2).map(() => 'Follow'),
+      ...['Following', 'Following'],
+    ]);
   });
 
-  it('offers creators to follow until you type, and one you follow stays in it', async () => {
+  it('is never empty, also when you follow everybody', async () => {
+    useMe.setState({ following: all });
     await renderRoutes(routes, '/search');
-    expect(await screen.findByText('Creators to follow')).toBeOnTheScreen();
+    await screen.findByText('Creators');
+    expect(screen.getAllByRole('button', { name: /^Following/ })).toHaveLength(all.length);
+  });
+
+  it('offers creators until you type, and one you follow stays in it', async () => {
+    await renderRoutes(routes, '/search');
+    expect(await screen.findByText('Creators')).toBeOnTheScreen();
     expectAccessiblePressables();
     await fireEvent.press(screen.getByRole('button', { name: 'Follow Ana bakes' }));
     expect(await screen.findByRole('button', { name: 'Following Ana bakes' })).toBeOnTheScreen();
 
     await typeSearch('onigiri');
-    await waitFor(() => expect(screen.queryByText('Creators to follow')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Creators')).toBeNull());
   });
 
   it('finds a recipe by title', async () => {
@@ -110,7 +124,7 @@ describe('Search', () => {
 describe('Search accessibility', () => {
   it('labels every pressable in the empty state', async () => {
     await renderRoutes(routes, '/search');
-    await screen.findByText(hint);
+    await screen.findByText('Creators');
 
     expectAccessiblePressables();
   });
@@ -160,14 +174,14 @@ describe('Search edge cases', () => {
     expect(screen.getByText('Crispy fried chicken cutlet')).toBeOnTheScreen();
   });
 
-  it('shows the hint again after clearing the query', async () => {
+  it('shows the creators again after clearing the query', async () => {
     await renderRoutes(routes, '/search');
     await typeSearch('onigiri');
     await screen.findByRole('link', { name: 'Open Salt onigiri' });
 
     await typeSearch('');
 
-    expect(await screen.findByText(hint)).toBeOnTheScreen();
+    expect(await screen.findByText('Creators')).toBeOnTheScreen();
   });
 
   it('quotes the exact text that found nothing', async () => {

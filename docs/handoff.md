@@ -103,6 +103,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-25 (Claude, frontend): **Search always has its creators before you type**: everyone with something to watch, who you don't follow yet first. The "Try ..." line is gone. `useCreatorsToFollow` in `src/data/hooks.ts` sorts instead of leaving out (the planner's go-ahead).
 - 2026-12-25 (Claude, backend): **The batter's butter is back.** The answer had it (8 tbsp, with neither `more` nor `before` set), and `read` in `split-stream.ts` dropped it for the pan's tablespoon under the same name. Now the same name with an amount at least 1.5 times bigger or smaller than every one before it
   is more of it (`apart` in `same-food.ts`); an amount that can't be compared (1 onion, 1 cup of it) isn't, nor one the answer says comes from an earlier step. Replayed on 20 saved answers for the four test dishes: butter in all 5 cakes (1 before), no doubles elsewhere.
 - 2026-12-25 (Claude, frontend): **Tapping the ingredients ended the app** on the owner's phone, from 1:50 to 2:18 am: `timing` in `unroll.tsx` was a plain function called on the UI thread. Fixed (f2d900d); published before the simulator had tapped it, which is what
