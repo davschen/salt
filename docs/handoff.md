@@ -100,6 +100,8 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-25 (Claude, backend): **Salt never guesses the salt, vinegar or curing salt in canned, fermented or cured food.** The line stays, with no amount, unless the cook says it, writes it on screen or pastes it. The agreed sentence alone didn't do it (1 of 15), so the code checks it too (15 of 15, on written-out videos: no free real one turned up). The list shows just "salt" then, as for any
+  ingredient without an amount, and nothing fills it in later. The ratio words were dropped. The log (`split`) counts steps that say "add" and list nothing (`bare`).
 - 2026-12-25 (Claude, backend): **Steps start on the cut, also when somebody talks.** A start at a sentence goes to a cut up to 1 s before it or 0.3 s after, else it stays just before the sentence. The exact cuts are found once, from the moment the first step is there (`cutsOf` in `use-cuts.ts`), for the starts and the bar you drag;
   the log (`exact`) says which steps went to a cut and which stayed with the voice. On the talking test videos 50% of the cuts are within 0.2 s now, 42% before (`docs/split-video-results.md`). Not seen on a phone yet.
 - 2026-12-25 (Claude, frontend): **Opening and closing cook mode fast ended the app** (owner, 08:03). Best guess, not proven yet: expo-video goes on telling about a video's tracks from another thread after its player was let go

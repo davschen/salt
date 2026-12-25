@@ -120,6 +120,10 @@ describe('splitting without a written recipe', () => {
     };
     const butter = 'unsalted butter';
     expect(await used([1, 'tbsp', butter], [8, 'tbsp', butter])).toEqual(['1 tbsp', '8 tbsp']);
+    // A bread's starter, then its dough.
+    expect(await used([0.33, 'cup', 'bread flour'], [2.5, 'cup', 'bread flour'])).toEqual([
+      ...['0.33 cup', '2.5 cup'],
+    ]);
     expect(await used([0.5, 'cup', butter], [1, 'tbsp', butter])).toEqual(['0.5 cup', '1 tbsp']);
     // The same food again: the same amount, in other words or units, or one that can't be compared.
     expect(await used([1, '', 'onion'], [1, '', 'chopped onion'])).toEqual(['1', '']);
@@ -128,6 +132,48 @@ describe('splitting without a written recipe', () => {
       ...['0.25 cup', ''],
     ]);
     expect(await used([2, 'tbsp', 'sauce'], [null, '', 'sauce'])).toEqual(['2 tbsp', '']);
+  });
+
+  describe('food that keeps', () => {
+    const cue = (text: string) => [{ start: 5, end: 9, text }];
+    const amounts = async (of: Partial<Video>, keeps: unknown, qty: number, name = 'sea salt') => {
+      const { steps } = await split(of, [
+        { type: 'size', serves: 8, keeps },
+        {
+          ...step(1, 5, 'Salt it.'),
+          ingredients: [
+            { qty, unit: 'tsp', name, guess: false },
+            { qty: 2, unit: 'lb', name: 'cabbage', guess: true },
+          ],
+        },
+      ]);
+      return steps[0].ingredients.map((i) => [i.qty, i.unit, i.name].join(' ').trim());
+    };
+
+    it('never guesses its salt, whatever the answer says', async () => {
+      const cues = cue('Add the salt, and pack it in four jars.');
+      expect(await amounts({ cues }, ['sea salt'], 4)).toEqual(['sea salt', '2 lb cabbage']);
+      // Also when the answer names another, or in another language.
+      expect(await amounts({}, ['vinegar'], 4)).toEqual(['sea salt', '2 lb cabbage']);
+      expect(await amounts({}, ['塩'], 4, '塩')).toEqual(['塩', '2 lb cabbage']);
+    });
+
+    it('keeps the amount somebody says, writes on screen or pastes', async () => {
+      const seen = (text: string) => [{ at: 5, text, shows: '' }];
+      const cues = cue('Now four teaspoons of sea salt.');
+      expect((await amounts({ cues }, ['sea salt'], 4))[0]).toBe('4 tsp sea salt');
+      expect((await amounts({ cues }, ['sea salt'], 3))[0]).toBe('sea salt');
+      expect((await amounts({ seen: seen('1 1/2 tsp') }, ['sea salt'], 1.5))[0]).toBe(
+        '1.5 tsp sea salt',
+      );
+      expect((await amounts({ seen: seen('塩 小さじ2') }, ['塩'], 2, '塩'))[0]).toBe('2 tsp 塩');
+      const recipe = { text: 'Cabbage, 4 tsp sea salt. Mix.', ingredients: [] };
+      expect((await amounts({ recipe }, ['sea salt'], 4))[0]).toBe('4 tsp sea salt');
+    });
+
+    it('still guesses the salt in everything else', async () => {
+      expect((await amounts({}, null, 1))[0]).toBe('1 tsp sea salt');
+    });
   });
 
   it('puts steps in order, inside the video, and marks the ones it had to move', async () => {

@@ -24,10 +24,24 @@ worse on new ones.
 `scripts/split/run` and push to the `split-test` branch; results land on `ci/split-test`.
 `read_recipe.ts` tries the recipe reader on awkward texts the same way.
 
-## Amounts that work together: first impressions (2026-12-25), nothing shipped
+## The salt in food that keeps (2026-12-25), what the app does now
+
+In canned, fermented or cured food the salt, vinegar and curing salt are never guessed (the owner). **No free video of it turned up, so this is tried on eight written-out ones** (`score_safe.ts` on the branch `split-test`: what's said and shown, over plain gray pictures), three rounds each, and on the real cake and crepe. Not seen on a real video yet.
+
+| | Live before | The agreed sentence only | With the check in code |
+|---|---|---|---|
+| Sauerkraut, kimchi (silent), canned pickles, gravlax, bacon: left empty | 0 of 15 | 1 of 15 | **15 of 15** |
+| Sauerkraut, "four teaspoons of salt" said: stays | 3 of 3 | 3 of 3 | 3 of 3 |
+| Pickled onions for tonight, tomato soup: still guessed | 6 of 6 | 6 of 6 | 6 of 6 |
+
+- The sentence alone lost to "every ingredient gets an amount, salt too", so that has an exception now, the `size` line names what makes the food safe (`keeps`), and `split-stream.ts` empties those amounts unless the number is really said, written on screen or pasted, right beside its unit or the food's name (`gives`). When in doubt it's empty.
+- Everything else in them is still guessed, the water of a brine and the sugar of a cure too.
+- The cake's salt is still 0.5 tsp. The crepe's list had no salt in either round, as in most rounds before.
+
+## Amounts that work together: first impressions (2026-12-25), dropped
 
 Today's live version ("live", with the butter fix) against the new wording ("new"), two rounds each, numbers hidden. The new one also settles a ratio in the `size` line first. **Not better in this look:** the cake is about
-the same, the crepe batter comes out thinner than its maker's. Two dishes, twice, can't settle it: the owner picks.
+the same, the crepe batter comes out thinner than its maker's. The owner saw both lists: today's version makes both dishes too, so the ratio words and the `ratio` field were dropped.
 
 **Crepe** (Wikimedia Commons, `Crepes.webmhd.webm`, 75 s, no talking). The real recipe is the maker's own card at the start of the video; Serves isn't on it.
 

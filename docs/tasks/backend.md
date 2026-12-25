@@ -15,22 +15,7 @@ commit, then take the line out.
 
 Nothing right now.
 
-## Now: never guess the salt or vinegar in canned, fermented or cured food
-
-The owner saw the first look at the ratios (runs 51795169240 and 51795455137, 2026-12-25 07:59): the cake and the crepe work with today's version too, and the new words aren't clearly better. **So the
-ratio words and the `ratio` field don't ship.** Take them out of the split-test branch's version; write the two lists in `docs/split-video-results.md` with that outcome, in a few lines.
-
-- What stays, agreed word for word, at the end of `HOW_MUCH`:
-  > Never guess the salt, vinegar or curing salt in canned, fermented or cured food. Leave the amount empty.
-- Try it on one video first: a sauerkraut, kimchi or canned pickle one, free to use. Three rounds, with the line and without. The salt or vinegar comes out empty every time with it, unless the cook
-  says or writes the number.
-- And one round of the cake and the crepe with the line: their salt still gets an amount. A quick pickle for the fridge isn't canned food either, if you have one at hand.
-- Look at how an empty amount reads in the draft and in the posted recipe, and that nothing fills it in later (the second look, `cleanList`, the grocery list).
-- It ships if that all holds. If not, write down what happened: the planner asks the owner.
-- **Check the milk bread kind too, without a new test:** flour in a starter, then a lot more in the dough, under the same name. Your fix of 02:47 should keep both; add it to its tests if it isn't there.
-  When a step says to add a food and the list has none for it, that's worth a line in the log.
-
-## Next: card fees come out of salt's 10%, and creators are told otherwise
+## Now: card fees come out of salt's 10%, and creators are told otherwise
 
 Found 2026-12-25 (planner), before going live, sandbox only. The app, the terms and the product brief say creators keep 90% **minus card fees**. The code doesn't take them: `subscribe` sets
 `application_fee_percent: 10` on a destination charge, and Stripe takes its fees for those from the platform (docs.stripe.com/connect/destination-charges). On $5 a month the creator gets $4.50, and

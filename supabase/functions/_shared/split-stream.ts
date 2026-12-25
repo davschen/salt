@@ -1,7 +1,14 @@
 import type { Part, Question } from './ask.ts';
 import { seenLines, type Seen } from './look.ts';
 import { placeIngredients } from './place.ts';
-import { cleanList, MAX_RECIPE, numbersIn, quantity, type Ingredient } from './read-recipe.ts';
+import {
+  cleanList,
+  gives,
+  MAX_RECIPE,
+  numbersIn,
+  quantity,
+  type Ingredient,
+} from './read-recipe.ts';
 import { apart, plainName } from './same-food.ts';
 import {
   AGAIN,
@@ -63,6 +70,8 @@ export type SplitLine =
   | { type: 'failed' };
 
 const MAX_STEPS = 30;
+/** Also when the answer forgets to name them. */
+const SAFEKEEPING = /(?<!un)salt(?!ed)|vinegar|nitrite|nitrate/i;
 
 const system = ({
   speech,
@@ -131,7 +140,7 @@ export function splitter(video: Video) {
           '{"type":"recipe","title": the dish in a few words, "description": the dish in one short sentence, as its cook would introduce it}',
         ]),
     // Before the steps, so their amounts are for this much food.
-    '{"type":"size","dish": what it is cooked or served in, how big that is next to a hand, and how full, in a few words, "finished": the second that best shows the finished dish, or null if none does, "portion": what one portion is there, in a few words, "all": all the food that gets made, every batch of it, in a few words, "serves": how many of those portions that is, so how many people it feeds, a whole number}',
+    '{"type":"size","dish": what it is cooked or served in, how big that is next to a hand, and how full, in a few words, "finished": the second that best shows the finished dish, or null if none does, "portion": what one portion is there, in a few words, "all": all the food that gets made, every batch of it, in a few words, "serves": how many of those portions that is, so how many people it feeds, a whole number, "keeps": only when this is canned, fermented or cured, so that its salt or vinegar is what makes it safe: the names of the salt, vinegar and curing salt in it, as a list. Null for everything else, and for quick pickles eaten within days}',
     `One line for each of those stages, in order, and no others: {"type":"step","step": its number, "start": seconds${cues.length ? ', "line": number of the voiceover line that gives its instruction, or null if none does' : ''}, "sure": false if you had to guess where it starts, else true, "text": string, "ingredients": [{"qty": number or null, "unit": string, "name": string, "guess": true or false, "before": number of the earlier step that lists this food, under any name, else null, "more": true only if more of it is added, else false}]}`,
     ...(amounts.length
       ? [
@@ -210,6 +219,13 @@ export function splitter(video: Video) {
   /** Amounts they say that differ from what they wrote. */
   const says: { wrote: Ingredient; qty: number; unit: string }[] = [];
   let named = false;
+  /** What makes canned, fermented or cured food safe: its amount is never a guess. */
+  let keeps: string[] = [];
+  const given = [...cues, ...seen, ...(recipe ? [recipe] : [])].map((c) => c.text).join('\n');
+  const unsafe = (i: Ingredient) =>
+    keeps.length > 0 &&
+    (keeps.includes(plainName(i.name)) || SAFEKEEPING.test(i.name)) &&
+    !gives(given, i);
   /** The voiceover gives instructions, so where its sentences start counts. */
   let instructs = false;
 
@@ -221,6 +237,7 @@ export function splitter(video: Video) {
       ];
     }
     if (raw.type === 'size') {
+      keeps = (Array.isArray(raw.keeps) ? raw.keeps : []).map((n) => plainName(line(n)));
       const serves = quantity(raw.serves);
       return Number.isInteger(serves) && serves > 0 && serves <= 99
         ? [{ type: 'serves', serves }]
@@ -257,7 +274,12 @@ export function splitter(video: Video) {
       return [
         {
           ...{ type: 'step', index, start: placed.start, sure: placed.sure && raw.sure !== false },
-          ...{ text, ingredients: cleanList(found, null, true) },
+          ...{
+            text,
+            ingredients: cleanList(found, null, true).map((i) =>
+              unsafe(i) ? { qty: null, unit: '', name: i.name } : i,
+            ),
+          },
         },
       ];
     }

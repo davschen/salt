@@ -284,6 +284,10 @@ export async function splitForMe() {
         ...{ duration: clip.duration, framesMs, voiceMs, looksMs, first, ms: since() },
         ...{ sentences: cues.length, seen: seen.length, steps: ids.length },
         ...{ ingredients: all.length, unmeasured: all.filter((i) => i.qty === null).length },
+        // Steps that say to add something, and list nothing: an ingredient may be missing.
+        bare: useDraft
+          .getState()
+          .steps.flatMap((s, i) => (/\badd\b/i.test(s.text) && !s.ingredients.length ? [i] : [])),
       });
     void underWay('steps ready');
     useDraft.setState({ auto: 'done' });
