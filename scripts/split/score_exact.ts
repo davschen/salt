@@ -16,7 +16,7 @@ const here = (n: string) => JSON.parse(Deno.readTextFileSync(new URL(n, import.m
 const videos: Record<string, Prepared> = JSON.parse(
   Deno.readTextFileSync('/tmp/prepared/all.json'),
 );
-const truth: Record<string, { steps: [number, string][] }> = here('truth.json');
+const truth: Record<string, { talks?: boolean; steps: [number, string][] }> = here('truth.json');
 const runs: { name: string; way: string; starts: number[] }[] = here('starts.json');
 const base64 = (bytes: Uint8Array) => {
   let s = '';
@@ -95,8 +95,9 @@ const by: Record<string, number> = {};
 const worse: string[] = [];
 const talkedOver: string[] = [];
 let voiced = 0;
+let atSentence = 0;
 let overBefore = 0;
-const kindOf = (c: unknown[]) => c.length > 2;
+
 for (const run of runs) {
   const v = videos[run.name];
   if (!v || !run.starts.length) continue;
@@ -110,10 +111,10 @@ for (const run of runs) {
   const placed = tighten(run.starts, cues, cuts);
   const after = placed.map((p) => p.at);
   const before = await old(run.starts, frames, cues, hardCuts(frames), (times) => Promise.all(times.map((t) => frameAt(run.name, t))));
-  const oldOver = kindOf(cues) ? before.filter((at) => at && cues.some((c) => c.start < at - 0.35 && c.end > at + 0.3)).length : 0;
+  const oldOver = truth[run.name].talks ? before.filter((at) => at && cues.some((c) => c.start < at - 0.35 && c.end > at + 0.3)).length : 0;
   overBefore += oldOver;
   const real = exact[run.name];
-  const kind = cues.length > 2 ? 'talking' : 'silent';
+  const kind = truth[run.name].talks ? 'talking' : 'silent';
   const row = (sums[`${kind}, ${run.way}`] ??= [0, 0, 0, 0, 0, 0, 0]);
   row[0] += real.filter((t) => t > 0).length;
   [2, 0.5, 0.2].forEach((most, i) => {
@@ -125,6 +126,8 @@ for (const run of runs) {
     if (off(at) > off(before[i]) + 0.2 && off(before[i]) < 2)
       worse.push(`${run.name} ${before[i]}>${at} real ${real.join(',')}`);
     if (kind === 'silent' || !at) return;
+    const w = cues.find((c) => c.start - run.starts[i] > -0.05 && c.start - run.starts[i] < 0.35);
+    if (w) atSentence++;
     voiced++;
     by[placed[i].by ?? 'stayed'] = (by[placed[i].by ?? 'stayed'] ?? 0) + 1;
     // The sentence that began before this step, still being said when it starts.
@@ -139,7 +142,7 @@ for (const [way, [all, ...n]] of Object.entries(sums).sort()) {
     `${way}: of ${all} | within 2 s ${p(n[0])} > ${p(n[1])} | 0.5 s ${p(n[2])} > ${p(n[3])} | 0.2 s ${p(n[4])} > ${p(n[5])}`,
   );
 }
-console.log(`Talking, ${voiced} starts: ${JSON.stringify(by)}`);
+console.log(`Talking, ${voiced} starts, ${atSentence} of them at a sentence: ${JSON.stringify(by)}`);
 const times = (list: string[]) =>
   [...new Set(list)].map((l) => `${list.filter((x) => x === l).length}x ${l}`).join('\n');
 console.log(`THE LAST SENTENCE STILL GOING, ${talkedOver.length}\n${times(talkedOver)}`);
