@@ -2,15 +2,10 @@ import { act, renderHook } from '@testing-library/react-native';
 import { useEventListener } from 'expo';
 import type { VideoPlayer } from 'expo-video';
 
-import { usePlayer } from './players';
 import { useClip } from './use-clip';
 
 jest.mock('@/data', () => ({ logEvent: jest.fn() }));
 jest.mock('expo', () => ({ useEventListener: jest.fn() }));
-jest.mock('./players', () => ({
-  ...jest.requireActual('./players'),
-  usePlayer: jest.fn(() => jest.requireMock('expo-video').createVideoPlayer()),
-}));
 
 const cardPlayer = () =>
   ({
@@ -153,6 +148,7 @@ describe('useClip opening on a later step', () => {
 });
 
 describe('useClip whose recipe is asked for again', () => {
+  const mocked = jest.requireMock<{ useVideoPlayer: (uri: string) => VideoPlayer }>('expo-video');
   const say = (name: string, e: object) =>
     act(async () => {
       const heard = jest.mocked(useEventListener).mock.calls as unknown as [
@@ -167,8 +163,8 @@ describe('useClip whose recipe is asked for again', () => {
   const open = async () => {
     const player = Object.assign(cardPlayer(), { currentTime: 0, status: 'readyToPlay' });
     const uris: string[] = [];
-    jest.mocked(usePlayer).mockImplementation((uri) => {
-      if (uris.at(-1) !== uri) uris.push(uri!);
+    jest.spyOn(mocked, 'useVideoPlayer').mockImplementation((uri) => {
+      if (uris.at(-1) !== uri) uris.push(uri);
       return player;
     });
     const hook = await renderHook(

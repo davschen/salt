@@ -1,12 +1,11 @@
 import { Image } from 'expo-image';
-import type { VideoThumbnail } from 'expo-video';
+import { createVideoPlayer, type VideoThumbnail } from 'expo-video';
 import { Pencil, Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { errorText, logEvent } from '@/data';
 import { deleteDraft, draftVideo, type SavedDraft } from '@/lib/drafts';
-import { letGo, startPlayer } from '@/lib/players';
 import { ask, Badge, Menu, OnVideo, Placeholder, Text, useTileWidth } from '@/ui';
 
 /** Stills already taken this run, by draft. */
@@ -20,7 +19,7 @@ function useStill(draft: SavedDraft) {
   useEffect(() => {
     if (!uri || stills.has(id)) return;
     let live = true;
-    const player = startPlayer(uri);
+    const player = createVideoPlayer(uri);
     const take = async () => {
       // Not every platform can read frames (the web preview can't).
       if (typeof player.generateThumbnailsAsync !== 'function') return;
@@ -39,7 +38,7 @@ function useStill(draft: SavedDraft) {
     return () => {
       live = false;
       sub.remove();
-      letGo(player);
+      player.release();
     };
   }, [uri, id, duration]);
   return still;

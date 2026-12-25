@@ -118,7 +118,10 @@ export default function RootLayout() {
               name="cook/[id]"
               options={{
                 statusBarStyle: 'light',
-                presentation: 'fullScreenModal',
+                presentation: 'transparentModal',
+                // Its own flight (`cook-flight.tsx`), over a page that stays as it is.
+                animation: 'none',
+                contentStyle: { backgroundColor: 'transparent' },
                 gestureEnabled: false,
               }}
             />
