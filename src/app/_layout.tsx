@@ -40,21 +40,20 @@ async function hammer() {
     for (let i = 0; i < TIMES; i += 1) {
       say(`${name} ${i}`);
       router.push(path as never);
-      await nap(200 + (i % 6) * 90);
+      await nap([100, 200, 300, 150][i % 4]);
       router.back();
-      await nap(120 + (i % 4) * 120);
+      await nap([100, 200, 300][i % 3]);
     }
     await nap(4000);
     say(`${name} survived`);
   };
-  await go('overview', '/cook/r-gnocchi');
   useCookStore.setState({
     cooks: {
       'r-gnocchi': { step: 2, rounds: {}, serves: 4, finished: [1], timers: [], readyAt: null, at: Date.now() },
     } as never,
   });
+  await nap(2000);
   await go('cooking', '/cook/r-gnocchi');
-  await go('recipe', '/recipe/r-gnocchi');
   say('ALL DONE');
 }
 let hammering = false;

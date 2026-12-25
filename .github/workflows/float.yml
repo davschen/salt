@@ -16,8 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { mac: macos-15, to: ci/float }
-          - { mac: macos-15-intel, to: ci/float-intel }
+          - { mac: macos-15, to: ci/float-old }
+          - { mac: macos-15-intel, to: ci/float-old-intel }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     steps:
@@ -74,6 +74,7 @@ jobs:
             grep -q "ALL DONE" out/js-log.txt && break
             [ -n "$(ls ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null)" ] && [ $i -gt 30 ] && break
           done
+          go answers
           cp ~/Library/Logs/DiagnosticReports/*.ips out/ 2>/dev/null || true
           ls out/*.ips 2>/dev/null | wc -l | tee out/crashes.txt
           xcrun simctl io "$UDID" screenshot out/9-end.png || true
