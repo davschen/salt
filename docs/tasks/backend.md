@@ -24,6 +24,19 @@ commit, then take the line out.
     with the same amount (once); a sauce used twice (once).
   - Then the cake again, 5 rounds: the batter's butter should be there in all of them. And see that the other dishes don't get doubles.
 
+## Now: amounts that work together
+
+After the butter fix in Small fixes. The owner's worry: Salt's amounts should really make the dish. Crepe batter with the wrong flour and milk is soup, or a biscuit.
+
+- **The wording, agreed with the owner word for word (2026-12-25).** It goes at the end of `HOW_MUCH`:
+  > For a batter, dough, custard or cake, the amounts have to work together. First settle the ratio of flour, liquid, eggs, fat and sugar that makes this dish. Then give amounts that keep it. If one goes up, the others go up too. Numbers the cook says or writes stay as they are.
+- Best guess for where it's settled: the answer comes a step at a time and can't go back, so the `size` line gets one more short field with the ratio, before the first step.
+- **Score the ratios, not only each amount.** Three amounts that are each within 1.5x can still turn a crepe into a pancake. By weight, for each dish: milk
+  and eggs to flour, fat to flour, sugar to flour, next to the real recipe's. Count a main ingredient that's missing, like the cake's butter, as a miss.
+- **The dishes:** the chicken goes out, a crepe or thin pancake video comes in (free to use, with its maker's own recipe; numbers hidden as before). Keep the cake, the tilapia and the curry. No salads.
+- Today's live version against the new wording, 5 rounds, in one run. It ships if the ratios are better, and Serves, the number of steps and the first step's time aren't worse.
+  If it's a wash, don't ship it: write the table in `docs/split-video-results.md` and the planner asks the owner.
+
 ## Then: what's left of the creator tools
 
 The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order (sharing a clip is dropped: the owner, 2026-12-24; look again once salt has a website to link to):
