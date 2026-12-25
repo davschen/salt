@@ -69,6 +69,7 @@ Native iPhone screenshots via `[shots]` commits.
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
 - Try (backend): a recipe from a new video, without pasting: is Serves right, and do the amounts fit that many people?
+- Try (frontend): cook mode's overview: the ingredients roll out right at the tap; and a new step's words start at the top.
 - Try (frontend): cook mode's overview: open the time and the day a few times each; the picker should never be empty (a likely fix, not proven).
 - Try (frontend): cook mode's overview: one thin line with a dot where you are, also inside a timer's ring.
 - Try (frontend): cook mode, a finished timer: olive, "Done", takes you there from another step, the overview or the full screen; +1 min (not seen on an iPhone). Lines between a step's parts, a filled Pause.
