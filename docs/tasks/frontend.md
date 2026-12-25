@@ -14,6 +14,19 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **The Continue bar does nothing when it's about something planned** (owner, 2026-12-25 09:33: "tap on cook mode bar doesn't work anymore"). His Beef Wellington is planned for lunch at 12:30, so its
+  start is 10:00 and from 9:00 the bar says "Time to start" (worked out with `planFor` on his recipe). He hasn't begun it, so `aimCook` finds no cook, says false, and the tap is dropped
+  (`preventDefault` in `continue-bar.tsx`). The new bar has it too: `if (!aimCook(...)) return` in `useOpenCook`. And the phone's "Time to start" notification goes the same way (`notices.tsx`).
+  - Something planned and not begun opens cook mode as the calendar does (`router.push('/cook/<id>')`): its Overview, with the button to start. Nothing is begun or marked by the tap.
+  - A notification about a cook that's over since still does nothing, as now.
+  - Tests: the bar and the notification, each with a start and no cook.
+- **Home's sound button only changes its icon** (owner, 2026-12-25 09:34: after watching one in full screen, turning the sound on at Home gives none). `CardMedia` sets `p.muted = true` when it makes its
+  player and never hears about the setting (`useMuted('browsing')` stops at the icon), so by the code it has never worked, full screen or not. `use-clip` also gives a lent player back silent.
+  - The card's player follows the setting, also when it comes back from the full screen. Turned on: you hear it at once, from where the video is. Coming back from the full screen changes nothing: Home is as you had it.
+  - Only one card is ever heard: the one that shows most. The others play silent.
+  - Home isn't told when it's not in front (`active` only asks what's scrolled into view), which nobody heard so far. With sound: silent under another tab, a page on top, an open recipe and cook mode.
+  - A test that the player itself isn't muted after the tap; the one there only looks at the icon. Hear it on the simulator if that can be done, else the owner does.
+- These two don't wait for the simulator: if the freeze isn't through yet, they go out first, by themselves.
 - **It doesn't crash, it freezes, and it still does** (owner, 2026-12-25 08:49, with 6054958). So it's not the player: our guess was wrong. Opening and closing cook mode fast leaves the app stuck.
   Closing late enough is fine, which looked like "once the video plays" and may only be time.
   - Likely, read in the code and not seen: react-native-screens' `setModalViewControllers` (`ios/RNSScreenStack.mm`). It sets `_updatingModals = YES` and only lets go of it at the end of a transition. With the
