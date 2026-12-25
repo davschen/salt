@@ -1,0 +1,25 @@
+
+> salt@1.0.0 check
+> npm run typecheck && npm run lint && npm run format:check && npm run test:db && npm test
+
+
+> salt@1.0.0 typecheck
+> tsc --noEmit
+
+
+> salt@1.0.0 lint
+> eslint src
+
+
+/home/runner/work/salt/salt/src/app/_layout.tsx
+  83:9  warning  'videoHeader' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (0 errors, 1 warning)
+
+
+> salt@1.0.0 format:check
+> prettier --check src
+
+Checking formatting...
+[[33mwarn[39m] src/app/_layout.tsx
+[[33mwarn[39m] Code style issues found in the above file. Run Prettier with --write to fix.
