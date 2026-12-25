@@ -6,12 +6,13 @@ import { Text } from 'react-native';
 
 import { useCalendarFlow } from '@/lib/calendar-flow';
 import { barCook } from '@/lib/cook-bar';
+import { missedFrom } from '@/lib/cook-plan';
 import { useStarts } from '@/lib/starts';
 import { useCookStore, type Cooking, type CookTimer } from '@/lib/cooks';
 import { SAMPLE_RECIPES } from '@/data/sample';
 
 import { renderRoutes, resetMe } from '../../../test/render';
-import { barLine, ContinueBar } from './continue-bar';
+import { barLine, ContinueBar, startLines } from './continue-bar';
 import { CookScreen } from './cook-screen';
 
 const MIN = 60_000;
@@ -75,11 +76,37 @@ it('says the step, the time left, or what it’s time for', () => {
   expect(line({}, timer(1, 4 * MIN + 10_000))).toBe('Rest 4:10');
   expect(line({}, timer(2, 0, 1))).toBe('Time to fold');
   expect(line({}, timer(1, 0))).toBe('Time to fold');
-  const reminder = { step: 1, at: NOW + 10 * MIN, title: 'Time to start', body: '' };
-  const due = (now: number) =>
-    barLine({ recipeId: ID, cook: cook({ step: null }), reminder }, recipe, now);
-  expect(due(NOW)).toBe('Start by 3:10 PM');
-  expect(due(NOW + 11 * MIN)).toBe('Time to start');
+});
+
+it('says when to start what’s planned, that you’re late, or that you missed it', () => {
+  const [at, readyAt] = [NOW - 3 * HOUR, NOW + 4 * HOUR];
+  const says = (now: number, missed = false) => startLines({ at, readyAt, missed }, recipe, now);
+  const { title } = recipe;
+  expect(says(at - 40 * MIN)).toEqual(['Start by 12:00 PM', title]);
+  expect(says(at - 12 * MIN)).toEqual(['Start in 12 min', title]);
+  expect(says(at)).toEqual(['Time to start', title]);
+  const [late, when] = says(missedFrom(recipe, { readyAt }, at) - MIN);
+  expect(late).toBe('Running late');
+  expect(when).toBe('Start now, ready by 8:00 PM');
+  expect(says(NOW, true)).toEqual(['You missed the start', `Pick a new time for ${title}`]);
+});
+
+it('keeps one you missed until its day is over, behind timers and a cook you’re at', () => {
+  const start = {
+    ...{ recipeId: 'a', readyAt: NOW + 4 * HOUR, step: 1, at: NOW - 5 * HOUR },
+    ...{ title: 'Time to start', body: '', missedFrom: NOW - 2 * HOUR },
+  };
+  const bar = (cooks: Record<string, Cooking>, now = NOW, ended = {}) =>
+    barCook(cooks, now, [start], ended);
+  expect(bar({}, NOW - 2 * HOUR - MIN)).toMatchObject({ recipeId: 'a', missed: false });
+  expect(bar({})).toMatchObject({ recipeId: 'a', missed: true });
+  expect(bar({}, NOW + 8 * HOUR)?.missed).toBe(true);
+  expect(bar({}, NOW + 9 * HOUR)).toBeNull();
+  expect(bar({ b: cook() })?.recipeId).toBe('b');
+  expect(bar({ b: cook({ at: 0, timers: [timer(1, 5 * MIN)] }) })?.recipeId).toBe('b');
+  // Only looked at, it still asks for a time; finished or stopped since, it's done.
+  expect(bar({ a: cook() })?.missed).toBe(true);
+  expect(bar({}, NOW, { a: NOW - HOUR })).toBeNull();
 });
 
 it('goes back to the step in one tap, and gives way to the subscribe bar', async () => {
@@ -138,7 +165,7 @@ it('opens what is planned and not begun on its Overview, and begins nothing', as
   useCookStore.setState({ cooks: {} });
   useStarts.setState({ starts: [start] });
   await renderRoutes({ index: Home, 'cook/[id]': CookScreen }, '/');
-  await fireEvent.press(await screen.findByRole('button', { name: /Start by/ }));
+  await fireEvent.press(await screen.findByRole('button', { name: /^Start in 1\d min/ }));
   expect(await screen.findByRole('button', { name: 'Start now' })).toBeOnTheScreen();
   expect(useCookStore.getState().cooks[ID]?.step ?? null).toBeNull();
   useStarts.setState({ starts: [] });

@@ -1,7 +1,17 @@
 import { addDays, type Chapter } from '@/data';
 import { SAMPLE_RECIPES } from '@/data/sample';
 
-import { dayHeading, isLong, planFor, readyOn, startBy, stepNames, when } from './cook-plan';
+import {
+  dayHeading,
+  isLong,
+  missedFrom,
+  planFor,
+  readyOn,
+  startBy,
+  startedNow,
+  stepNames,
+  when,
+} from './cook-plan';
 import { stretchesOf, waitOf } from './stretches';
 import { howLong } from './timing';
 
@@ -123,5 +133,47 @@ describe('a night in the middle', () => {
     expect([plan.ready, waitOf(recipe, plan, { ...cook, readyAt: null }, now, 2)?.until]).toEqual([
       ...[day(26, 19), day(26, 17)],
     ]);
+  });
+});
+
+describe('a planned start that’s late', () => {
+  const at = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m).getTime();
+  const wellington = { intro: false, chapters: [step('Cook', 2.5 * HOUR)] };
+  const is = (recipe: typeof wellington, readyAt: number, now: number) =>
+    startedNow(recipe, { readyAt }, now)!.is;
+
+  it('is on time for a quarter of an hour, late for an hour, then missed', () => {
+    const lunch = at(25, 12, 30);
+    const says = [
+      [10, 0],
+      [10, 14],
+      [10, 15],
+      [11, 0],
+      [11, 1],
+    ].map(([h, m]) => is(wellington, lunch, at(25, h, m)));
+    expect(says).toEqual(['on time', 'on time', 'late', 'late', 'missed']);
+    expect(startedNow(wellington, { readyAt: lunch }, at(25, 10, 15))!.ready).toBe(at(25, 12, 45));
+    expect(missedFrom(wellington, { readyAt: lunch }, at(25, 10))).toBe(at(25, 11, 1));
+  });
+
+  it('with a night’s rest it’s missed once it would be another day', () => {
+    const bread = {
+      intro: false,
+      chapters: [step('Mix', 30 * MIN, [12 * HOUR]), step('Bake', HOUR)],
+    };
+    const ready = at(26, 23);
+    const plan = planFor(bread, undefined, at(25, 9), { ready })!;
+    const from = missedFrom(bread, { readyAt: ready }, startBy(plan)!);
+    expect(is(bread, ready, from - 60_000)).not.toBe('missed');
+    const late = startedNow(bread, { readyAt: ready }, from)!;
+    expect(late.is).toBe('missed');
+    expect(new Date(late.ready).getDate()).toBe(27);
+  });
+
+  it('is quick for a full calendar', () => {
+    const long = SAMPLE_RECIPES.filter((r) => isLong(r.chapters));
+    const from = performance.now();
+    for (const r of long) missedFrom(r, { readyAt: at(26, 19) }, at(25, 19));
+    expect((performance.now() - from) / long.length).toBeLessThan(100);
   });
 });

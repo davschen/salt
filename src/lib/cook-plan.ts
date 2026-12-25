@@ -100,6 +100,46 @@ export const toQuarter = (at: number) => Math.floor(at / QUARTER) * QUARTER;
 /** When to start: a plan's first moment. */
 export const startBy = ({ moments }: Schedule) => moments[0] && toQuarter(moments[0].at);
 
+/** On the quarter hour, the next one: late by ten minutes is said as 3:30, as its picker can. */
+export const nextQuarter = (at: number) =>
+  Math.ceil((Math.round(at / 60_000) * 60_000) / QUARTER) * QUARTER;
+
+type Planned = { readyAt: number; begins?: Begins };
+type Steps = Pick<Recipe, 'intro' | 'chapters'>;
+
+/**
+ * Something planned and not begun: started now, when would it be ready, and how is that next to when it was
+ * planned? In the same quarter hour it's on time, up to an hour later on the same day it's late, and past that
+ * the start is missed (owner, 2026-12-25). Null for a recipe without a schedule.
+ */
+export function startedNow(recipe: Steps, { readyAt, begins }: Planned, now: number) {
+  // A start you chose may have gone by.
+  const plans = [{}, ...(begins ? [begins] : [])].flatMap(
+    (b) => planFor(recipe, undefined, now, { ready: readyAt, begins: b }) ?? [],
+  );
+  if (!plans.length) return null;
+  const ready = Math.min(...plans.map((p) => p.ready));
+  const is =
+    toQuarter(ready) <= toQuarter(readyAt)
+      ? 'on time'
+      : ready - readyAt <= HOUR && sameDay(ready, readyAt)
+        ? 'late'
+        : 'missed';
+  return { ready, is } as const;
+}
+
+/** From when on it's missed, to the minute. It only gets later, so halving finds it. */
+export function missedFrom(recipe: Steps, planned: Planned, start: number) {
+  let [from, to] = [start, Math.max(start, planned.readyAt) + 2 * HOUR];
+  while (to - from > 60_000) {
+    const half = Math.floor((from + to) / 2 / 60_000) * 60_000;
+    if (half <= from) break;
+    if (startedNow(recipe, planned, half)?.is === 'missed') to = half;
+    else from = half;
+  }
+  return to;
+}
+
 /** "Step 8", "Steps 5 and 6", "Steps 1 to 5", "Steps 1 to 3 and 5". */
 export function stepNames(steps: number[]) {
   const runs: number[][] = [];

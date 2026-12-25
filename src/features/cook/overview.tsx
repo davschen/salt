@@ -15,7 +15,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { dayOf, logEvent, useStills, type Recipe } from '@/data';
 import type { Chapter as Part } from '@/lib/chapters';
 import { NOT_BEGUN, type Cooking } from '@/lib/cooks';
-import { dayAndTime, dayHeading, startBy } from '@/lib/cook-plan';
+import { dayAndTime, dayHeading, dayName, nextQuarter, startBy } from '@/lib/cook-plan';
 import { amount } from '@/lib/ingredients';
 import { momentOn } from '@/lib/meals';
 import { RecipeHero, Stretchy } from '@/lib/recipe-hero';
@@ -44,7 +44,7 @@ import { StepTick } from './step-tick';
 import { TimeButton } from './time-button';
 import { isNow, Timeline } from './timeline';
 import { TimerPill } from './timer-pill';
-import { inside, nextQuarter, type Ready } from './use-ready';
+import { inside, type Ready } from './use-ready';
 
 /**
  * The whole recipe on one screen, and where you are in it: what cook mode opens on. Before you
@@ -65,6 +65,7 @@ export function Overview({
   onLook,
   onStartNow,
   onAdd,
+  onMove,
   onStartOver,
   onStop,
 }: {
@@ -88,6 +89,8 @@ export function Overview({
   onStartNow: () => void;
   /** On your calendar, at the time that's picked. */
   onAdd: () => void;
+  /** You missed its start: to the day and time that's proposed. */
+  onMove: () => void;
   onStartOver: () => void;
   onStop: () => void;
 }) {
@@ -132,8 +135,10 @@ export function Overview({
   const start = plan ? startBy(plan) : undefined;
   /** It doesn't start yet. */
   const later = !started && start !== undefined && start > now;
-  const caption =
-    instead && Math.abs(ready - instead) >= 60_000
+  const missed = time.missed !== null;
+  const caption = missed
+    ? `Missed ${dayAndTime(time.missed!, now)}`
+    : instead && Math.abs(ready - instead) >= 60_000
       ? `Instead of ${dayAndTime(instead, now)}`
       : time.onCalendar
         ? 'On your calendar'
@@ -321,6 +326,7 @@ export function Overview({
                     ) : null
                   }
                   now={now}
+                  dim={missed}
                   cook={{
                     ...{ now, picture, hereRef, floor: list },
                     words: (at) => recipe.chapters[at].text,
@@ -343,13 +349,13 @@ export function Overview({
                     picture={
                       <StepPicture>
                         {picture(step.index)}
-                        {done ? <StepTick /> : null}
+                        {done || missed ? <StepTick check={done} /> : null}
                       </StepPicture>
                     }
                     name={step.name}
-                    nameTone={here ? 'text' : done ? 'subtle' : 'muted'}
+                    nameTone={here ? 'text' : done || missed ? 'subtle' : 'muted'}
                     end={timer ? <TimerPill timer={timer} now={now} /> : null}>
-                    <Text numberOfLines={2} tone={done && !here ? 'subtle' : 'text'}>
+                    <Text numberOfLines={2} tone={(done && !here) || missed ? 'subtle' : 'text'}>
                       {text}
                     </Text>
                   </StepRow>
@@ -390,7 +396,7 @@ export function Overview({
         <View
           className="border-t border-background-subtle px-5 pt-3"
           style={{ paddingBottom: insets.bottom + 12 }}>
-          {later ? (
+          {later || missed ? (
             <View className="flex-row gap-2">
               <Button
                 size="lg"
@@ -401,7 +407,14 @@ export function Overview({
                 onPress={onStartNow}
               />
               {/* On it already, nothing needs doing until it's time. */}
-              {time.onCalendar ? null : (
+              {missed ? (
+                <Button
+                  size="lg"
+                  className="flex-1"
+                  label={`Move to ${dayName(ready, now)}`}
+                  onPress={onMove}
+                />
+              ) : time.onCalendar ? null : (
                 <Button size="lg" className="flex-1" label="Add to calendar" onPress={onAdd} />
               )}
             </View>

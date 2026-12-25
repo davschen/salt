@@ -207,6 +207,9 @@ In dark mode, layers are shown with a lighter surface and a border instead of sh
 **Cook mode's own motion (owner, 2026-12-25):** it grows out of the Continue bar and goes back into it, 500 ms both ways, `bezier(0.25, 1, 0.5, 1)`, over a Home that stays at its full size. In the last 40% the
 dark page takes the bar's colors, and the bar's border comes in on the edge of what shrinks. From anywhere else it slides up and down with the same time and curve. Reduce Motion: a fade.
 
+**A planned start on the bar (owner, 2026-12-25):** from 15 minutes before until it's missed it stands on `timer-due`, with the ink that reads best on it, turning in 300 ms. Missed, it's plain again, with the calendar page for
+the pot. A plan that waits for a new time is dimmed as finished steps are, without checks.
+
 **Where you are and what's done, in cook mode's Overview (owner, 2026-12-25):** your row stands on `secondary` from edge to edge. A finished step: its words `text-subtle`, its picture under the background at 55%, with a
 cream circle of 24 (`action`) and a dark check of 14 in the middle (`StepTick`).
 

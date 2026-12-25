@@ -16,6 +16,8 @@ export type Planning = {
   /** The starts you chose, for `planFor`. */
   begins?: Begins;
   onCalendar: boolean;
+  /** Too late to start it for that: it needs another time first. */
+  missed: boolean;
 };
 type Wanted = { readyAt: number; begins?: Begins };
 
@@ -25,30 +27,46 @@ export const nextEntry = (calendar: CalendarEntry[], recipeId: string, now: numb
     .filter((e) => e.recipeId === recipeId && (readyOf(e) ?? 0) > now)
     .sort((a, b) => readyOf(a)! - readyOf(b)!)[0] as CalendarEntry | undefined;
 
-/** The entry a recipe's schedule is, if any: the one its cook is for, else the next. */
+const missedEntry = (calendar: CalendarEntry[], recipeId: string, missedAt: number | null) =>
+  missedAt === null
+    ? undefined
+    : calendar.find((e) => e.recipeId === recipeId && readyOf(e) === missedAt);
+
+/** The entry a recipe's schedule is, if any: the one its cook is for, else one you missed, else the next. */
 const entryOf = (
   calendar: CalendarEntry[],
   recipeId: string,
   cook: Cooking | undefined,
   now: number,
+  missedAt: number | null = null,
 ) =>
   underWay(cook)
     ? calendar.find(
         (e) => e.recipeId === recipeId && [cook.readyAt, cook.instead].includes(readyOf(e)!),
       )
-    : nextEntry(calendar, recipeId, now);
+    : (missedEntry(calendar, recipeId, missedAt) ?? nextEntry(calendar, recipeId, now));
 
-/** When this recipe should be ready, its starts, and whether that's on your calendar. */
-export function useSchedule(recipeId: string, cook: Cooking | undefined, now: number): Planning {
+/**
+ * When this recipe should be ready, its starts, and whether that's on your calendar. `missedAt`: the ready time
+ * of one you missed (`missedStart`).
+ */
+export function useSchedule(
+  recipeId: string,
+  cook: Cooking | undefined,
+  now: number,
+  missedAt: number | null,
+): Planning {
   const calendar = useMe((m) => m.calendar);
-  const entry = entryOf(calendar, recipeId, cook, now);
+  const entry = entryOf(calendar, recipeId, cook, now, missedAt);
   const onCalendar = Boolean(entry);
-  if (entry && !underWay(cook))
-    return { readyAt: readyOf(entry), begins: entry.begins ?? undefined, onCalendar };
+  if (entry && !underWay(cook)) {
+    const missed = readyOf(entry) === missedAt;
+    return { readyAt: readyOf(entry), begins: entry.begins ?? undefined, onCalendar, missed };
+  }
   const mine = cook?.readyAt ?? null;
   // One you didn't start in time says nothing about the next.
   const over = !underWay(cook) && mine !== null && mine <= now;
-  return { readyAt: over ? null : mine, begins: cook?.begins, onCalendar };
+  return { readyAt: over ? null : mine, begins: cook?.begins, onCalendar, missed: false };
 }
 
 /** Moves an entry to a time: its day, the meal nearest to it, and the starts. */
@@ -63,9 +81,13 @@ function place(id: string, { readyAt, begins = {} }: Wanted) {
 }
 
 /** Someone picked a time or a start: on the calendar if it's there, and else on this phone. */
-export function setSchedule(recipe: Pick<Recipe, 'id' | 'serves'>, wanted: Wanted) {
+export function setSchedule(
+  recipe: Pick<Recipe, 'id' | 'serves'>,
+  wanted: Wanted,
+  missedAt: number | null = null,
+) {
   const cook = useCookStore.getState().cooks[recipe.id];
-  const entry = entryOf(useMe.getState().calendar, recipe.id, cook, Date.now());
+  const entry = entryOf(useMe.getState().calendar, recipe.id, cook, Date.now(), missedAt);
   if (entry) place(entry.id, wanted);
   if (!entry || underWay(cook))
     updateCook(recipe.id, recipe.serves, () => ({

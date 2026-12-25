@@ -26,15 +26,15 @@ export function aimCook(recipeId: string, step: number) {
 }
 
 /**
- * Opens cook mode right on a step (a chapter position), from anywhere: a notification, the bar. What's planned
- * and not begun opens on its Overview, and stays not begun. A cook that's over since does nothing.
+ * Opens cook mode right on a step (a chapter position), from anywhere: a notification, the bar. Null: something
+ * planned and not begun, which opens on its Overview and stays not begun. A cook that's over since does nothing.
  */
 export function useOpenCook() {
   const router = useRouter();
   const pathname = usePathname();
-  return (recipeId: string, step: number, from: 'bar' | 'below' = 'below') => {
+  return (recipeId: string, step: number | null, from: 'bar' | 'below' = 'below') => {
     const cook = useCookStore.getState().cooks[recipeId];
-    if (cook && cook.step !== null) aimCook(recipeId, step);
+    if (step !== null && cook && cook.step !== null) aimCook(recipeId, step);
     else if (!cook && !useStarts.getState().starts.some((s) => s.recipeId === recipeId)) return;
     const path = `/cook/${recipeId}` as const;
     if (pathname === path) return;

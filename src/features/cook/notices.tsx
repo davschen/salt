@@ -38,11 +38,11 @@ export function CookNotices() {
   const response = Notifications.useLastNotificationResponse();
   const openCook = useOpenCook();
   const tapped = useEffectEvent(() => {
-    const { recipeId, step } = response?.notification.request.content.data ?? {};
+    const { recipeId, step, timer } = response?.notification.request.content.data ?? {};
     if (typeof recipeId !== 'string' || typeof step !== 'number') return;
     Notifications.clearLastNotificationResponse();
     hearTimers();
-    openCook(recipeId, step);
+    openCook(recipeId, timer === false ? null : step);
   });
   useEffect(() => {
     if (ready && response) tapped();

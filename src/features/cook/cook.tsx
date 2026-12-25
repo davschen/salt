@@ -70,17 +70,23 @@ export function Cook({ recipe, onClose }: { recipe: Recipe; onClose: () => void 
   );
   // Steps only; a recipe that is all intro cooks as one step.
   const steps = recipe.intro && list.length > 1 ? list.slice(1) : list;
-  // The saved step, unless the recipe has lost it since.
-  const at = steps.findIndex((s) => s.index === cooking?.step);
-  /** What the page showed when it left: it doesn't change on its way. */
-  const [left, setLeft] = useState({ cooking, at, behind });
   // The arrow comes and goes with the page, over the steps' own ✕.
   const { grown } = page.flight;
   const arrow = useAnimatedStyle(() => ({
     opacity: interpolate(grown.get(), [0.5, 1], [0, 1], 'clamp'),
   }));
+  const timers = bySoonest(cooking?.timers ?? []);
+  // Clock times, to the minute; a long recipe's plan moves on as you do.
+  const ticking = useNow(timers.length > 0 || isLong(recipe.chapters));
+  const now = Math.floor(ticking / 60_000) * 60_000;
+  const time = useReady(recipe, cooking, now, behind);
+  const { plan } = time;
+  // The saved step, unless the recipe has lost it since. A start you missed closes the steps, also one you'd looked at.
+  const at = time.missed === null ? steps.findIndex((s) => s.index === cooking?.step) : -1;
+  /** What the page showed when it left: it doesn't change on its way. */
+  const [left, setLeft] = useState({ cooking, at, behind, time });
   const toSteps = () => {
-    setLeft({ cooking, at, behind });
+    setLeft({ cooking, at, behind, time });
     setBehind(true);
     setLeaving(true);
     setView('steps');
@@ -100,12 +106,6 @@ export function Cook({ recipe, onClose }: { recipe: Recipe; onClose: () => void 
     /** Ready to type, a new one or an answer. */
     write?: Write;
   } | null>(null);
-  const timers = bySoonest(cooking?.timers ?? []);
-  // Clock times, to the minute; a long recipe's plan moves on as you do.
-  const ticking = useNow(timers.length > 0 || isLong(recipe.chapters));
-  const now = Math.floor(ticking / 60_000) * 60_000;
-  const time = useReady(recipe, cooking, now);
-  const { plan } = time;
   /** The first work done on a long recipe settles when it'll be ready: from then on that's this cook's own. */
   const onWork = () => {
     if (plan && !(underWay(cooking) && cooking.readyAt))
@@ -255,9 +255,8 @@ export function Cook({ recipe, onClose }: { recipe: Recipe; onClose: () => void 
                   recipe={recipe}
                   steps={steps}
                   {...(leaving
-                    ? { cooking: left.cooking, current: left.at }
-                    : { cooking, current: at })}
-                  when={time}
+                    ? { cooking: left.cooking, current: left.at, when: left.time }
+                    : { cooking, current: at, when: time })}
                   now={timers.length ? ticking : now}
                   serves={serves}
                   drag={{
@@ -277,6 +276,12 @@ export function Cook({ recipe, onClose }: { recipe: Recipe; onClose: () => void 
                     const start = plan && startBy(plan);
                     if (start) toast(`On your calendar. We’ll remind you ${when(start, now)}`);
                   })}
+                  onMove={() => {
+                    haptic('success');
+                    time.move();
+                    const start = plan && startBy(plan);
+                    if (start) toast(`Moved. We’ll remind you ${when(start, now)}`);
+                  }}
                   onServes={(n) => keep(() => ({ serves: n }))}
                   onStep={goTo}
                   onLook={lookAt}

@@ -196,6 +196,35 @@ test('cook: when it should be ready', async ({ page }, info) => {
   await shot('ready-instead');
 });
 
+test('cook: a planned start: almost, late and missed', async ({ page }, info) => {
+  await page.clock.install({ time: new Date('2026-12-22T20:00:00') });
+  const errors = await open(page, '/cook/r-focaccia');
+  await page.getByRole('button', { name: 'Add to calendar' }).click();
+  await page.evaluate(() => history.pushState({}, '', '/'));
+  await page.evaluate(() => dispatchEvent(new PopStateEvent('popstate')));
+  const at = async (time: string, name: string, says: string) => {
+    await page.clock.setSystemTime(new Date(`2026-12-23T${time}`));
+    await page.clock.runFor(31_000);
+    await page.waitForTimeout(900);
+    await expect(page.getByText(says, { exact: true })).toBeVisible();
+    await check(page, info, name, errors);
+  };
+  await at('11:30:00', 'start-soon', 'Start by 12:00 PM');
+  await at('11:48:05', 'start-almost', 'Start in 12 min');
+  await at('13:00:00', 'start-late', 'Running late');
+  await at('13:30:00', 'start-missed', 'You missed the start');
+  await page.getByRole('button', { name: /^You missed the start/ }).click();
+  await expect(page.getByText('Missed 7:00 PM')).toBeVisible();
+  await page.waitForTimeout(700);
+  await check(page, info, 'missed-overview', errors, { background: false });
+  await page.getByText('Serves', { exact: true }).hover();
+  await page.mouse.wheel(0, 420);
+  await page.waitForTimeout(500);
+  await check(page, info, 'missed-steps', errors, { background: false });
+  await page.getByRole('button', { name: 'Move to tomorrow' }).click();
+  await expect(page.getByText(/^Moved. We’ll remind you tomorrow/).first()).toBeVisible();
+});
+
 test('cook: ready days ahead', async ({ page }, info) => {
   await page.clock.install({ time: new Date('2026-12-22T14:00:00') });
   const errors = await open(page, '/cook/r-pizza');
