@@ -10,15 +10,11 @@ jest.mock('expo-video', () => {
     pause: jest.fn(),
     replay: jest.fn(),
     seekBy: jest.fn(),
-    release: jest.fn(),
-    replaceAsync: jest.fn(async () => {}),
-    addListener: jest.fn(() => ({ remove: jest.fn() })),
-    status: 'readyToPlay',
     currentTime: 0,
     playing: false,
   };
   return {
-    createVideoPlayer: () => player,
+    useVideoPlayer: () => player,
     VideoView: () => null,
   };
 });
@@ -152,13 +148,7 @@ jest.mock('expo-router', () => {
     ...actual.Stack,
     Screen,
   });
-  // Apple's zoom transition is native-only: in Jest it just draws its child.
-  const Link = Object.assign(
-    (props: object) => React.createElement(actual.Link, props),
-    actual.Link,
-    { AppleZoom: ({ children }: { children: unknown }) => children },
-  );
-  return { ...actual, Stack, Link };
+  return { ...actual, Stack };
 });
 
 // Gestures (swipes) aren't simulated in Jest: GestureDetector just draws its child. Swipe logic

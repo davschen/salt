@@ -9,7 +9,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import type { VideoPlayer } from 'expo-video';
 import { useRef, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
@@ -89,7 +89,8 @@ function FullCard(p: RecipeCardProps) {
   const player = useRef<VideoPlayer | null>(null);
   // While a recipe is open only its video plays; this card's may be that very one.
   const lent = useLayers((s) => s.layers.some((l) => l.page === 'home' && l.recipe.id === r.id));
-  const quiet = useLayers((s) => s.layers.some((l) => l.state !== 'landed'));
+  const cooking = usePathname().startsWith('/cook/');
+  const quiet = useLayers((s) => s.layers.some((l) => l.state !== 'landed')) || cooking;
   const setStartAt = useNowPlaying((s) => s.setStartAt);
   // The full player takes over this card's video, already playing, so it carries on seamlessly.
   const remember = () =>

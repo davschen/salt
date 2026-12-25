@@ -1,12 +1,12 @@
 import { useEventListener } from 'expo';
-import type { VideoPlayer } from 'expo-video';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useVideoPlayer, type VideoPlayer } from 'expo-video';
+import { use, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 import { logEvent } from '@/data';
 
 import { useFreshLinks, useSteadyLink } from './fresh-links';
-import { useLends, usePlayer, usePlayerGone, withPlayer } from './players';
+import { PlayersWait, usePlayerGone, useLends, withPlayer } from './players';
 
 /** A video to play: a real file or URL, or (no uri) a sample stand-in on a simulated clock. */
 export type Clip = {
@@ -147,7 +147,8 @@ export function useClip(
   const [borrowed, setBorrowed] = useState(borrow);
   const links = useSteadyLink(clip?.uri);
   const { link } = links;
-  const own = usePlayer(borrowed ? null : (link ?? null), (p) => {
+  const waits = use(PlayersWait);
+  const own = useVideoPlayer(borrowed || waits ? null : (link ?? null), (p) => {
     p.loop = loop;
     p.muted = muted;
     // Often enough to catch a looping step's end before the next step's first frame shows.
@@ -314,6 +315,9 @@ export function useClip(
 
   useEventListener(player, 'statusChange', ({ status }) => {
     if (!there && status === 'readyToPlay') arrive();
+    // Told to play before it had its video.
+    else if (status === 'readyToPlay' && real && !paused && !ended && !frozen.current && !scrubbing)
+      withPlayer(player, (p) => p.play());
     if (!jump.current) return;
     if (status === 'loading') setComing({ to: jump.current.to, waits: true });
     // Paused, it only has to show the picture.

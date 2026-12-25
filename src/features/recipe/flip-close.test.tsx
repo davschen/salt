@@ -13,6 +13,7 @@ import { RecipeLayers } from './recipe-layer';
 
 /** As on the phone: freed when the view that made it goes, and after that anything you ask of it throws. */
 jest.mock('expo-video', () => {
+  const React = jest.requireActual<typeof import('react')>('react');
   const make = (uri: string | null) => {
     const own = { uri, freed: false, currentTime: 0, playing: false, status: 'readyToPlay' };
     const player = { ...own, duration: 60, bufferedPosition: 60, muted: false, loop: false };
@@ -20,26 +21,28 @@ jest.mock('expo-video', () => {
     const check = () => {
       if (own.freed) throw new Error('Unable to find the native shared object');
     };
-    const release = () => {
-      own.freed = true;
-    };
-    const said = {
-      ...{ release, replaceAsync: async () => {} },
-      addListener: () => ({ remove: () => {} }),
-    };
-    return new Proxy(Object.assign(player, does, said), {
-      get: (target, name) => {
-        check();
-        return Reflect.get(target, name);
+    return {
+      free: () => {
+        own.freed = true;
       },
-      set: (target, name, to) => {
-        check();
-        return Reflect.set(target, name, to);
-      },
-    });
+      player: new Proxy(Object.assign(player, does), {
+        get: (target, name) => {
+          check();
+          return Reflect.get(target, name);
+        },
+        set: (target, name, to) => {
+          check();
+          return Reflect.set(target, name, to);
+        },
+      }),
+    };
   };
   return {
-    createVideoPlayer: make,
+    useVideoPlayer: (uri: string | null) => {
+      const [made] = React.useState(() => make(uri));
+      React.useEffect(() => () => void Promise.resolve().then(made.free), [made]);
+      return made.player;
+    },
     VideoView: ({ player }: { player: VideoPlayer }) => {
       // Handing a freed one to the phone throws too.
       void player.status;

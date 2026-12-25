@@ -1,5 +1,5 @@
 import { ChevronRight, CookingPot } from 'lucide-react-native';
-import { Link, usePathname } from 'expo-router';
+import { usePathname } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,7 +10,7 @@ import { firstStep, planFor } from '@/lib/cook-plan';
 import { barCook, type BarCook } from '@/lib/cook-bar';
 import { keptPlace, useCookStore } from '@/lib/cooks';
 import { aboveTabBar, COOK_BAR_HEIGHT, setBar, useOnTabs } from '@/lib/layout';
-import { aimCook, useOpenCook } from '@/lib/open-cook';
+import { useCookFrom, useOpenCook } from '@/lib/open-cook';
 import { clock, doneLine, hearTimers, left, timeLeft, untilWhen } from '@/lib/timers';
 import { useStarts } from '@/lib/starts';
 import { waitOf } from '@/lib/stretches';
@@ -19,26 +19,18 @@ import { Floating, Text, useFloatShadow } from '@/ui';
 
 import { Ring, useNow, useTimerColors } from './timer-pill';
 
-/**
- * "Step 3 of 7", "Pasta 4:10" or "Time to fold", floating above the tab bar on the main pages: one
- * tap back into the cook, which grows out of it (iOS). Mounted once, at the root. The calendar's
- * subscribe bar takes its place while that shows.
- */
-export function ContinueBar() {
-  const insets = useSafeAreaInsets();
+const IOS = Platform.OS === 'ios';
+
+type BarItem = BarCook & { recipe: Recipe; now: number };
+
+/** What the bar has to say now, while it's `here`. */
+export function useBarItem(here: boolean): BarItem | null {
   const cooks = useCookStore((s) => s.cooks);
   const starts = useStarts((s) => s.starts);
-  const tabs = useOnTabs();
-  // Under cook mode it's as it was, so that closing goes back into it.
-  const cooking = usePathname().startsWith('/cook/');
-  const [under, setUnder] = useState(tabs);
-  if (!cooking && under !== tabs) setUnder(tabs);
-  const here = cooking ? under : tabs;
-  const locked = useCalendarFlow((s) => s.locked !== null);
   // Something planned only has to come up in its last hour.
   const begun = Object.keys(cooks).length > 0;
   const now = useNow(here && (begun || starts.length > 0), begun ? 250 : 30_000);
-  const found = here && !locked ? barCook(cooks, now, starts) : null;
+  const found = here ? barCook(cooks, now, starts) : null;
   const { data: recipe } = useRecipe(found?.recipeId ?? '');
   // Its steps as they are now, if it was changed since.
   const current =
@@ -49,22 +41,45 @@ export function ContinueBar() {
           starts.filter((s) => s.recipeId === found.recipeId),
         )
       : null;
-  const shown = Boolean(current);
+  return current && recipe ? { ...current, recipe, now } : null;
+}
+
+/**
+ * "Step 3 of 7", "Pasta 4:10" or "Time to fold", floating above the tab bar on the main pages: one
+ * tap back into the cook, which grows out of it (`cook-flight.tsx`). Mounted once, at the root. The calendar's
+ * subscribe bar takes its place while that shows.
+ */
+export function ContinueBar() {
+  const insets = useSafeAreaInsets();
+  const tabs = useOnTabs();
+  // Under cook mode it's as it was, so that closing goes back into it.
+  const cooking = usePathname().startsWith('/cook/');
+  const [under, setUnder] = useState(tabs);
+  if (!cooking && under !== tabs) setUnder(tabs);
+  const here = cooking ? under : tabs;
+  const locked = useCalendarFlow((s) => s.locked !== null);
+  const item = useBarItem(here && !locked);
+  const drawn = useCookFrom((s) => s.up);
+  const shown = item !== null;
   useEffect(() => {
     setBar('cook', shown ? COOK_BAR_HEIGHT : 0);
   }, [shown]);
-  return (
-    <Floating
-      item={current && recipe ? { ...current, recipe, now } : null}
-      id={current && current.recipeId}
-      bottom={aboveTabBar(insets.bottom)}>
+  const bar = (
+    <Floating item={item} id={item && item.recipeId} bottom={aboveTabBar(insets.bottom)}>
       {(item) => <Bar {...item} />}
     </Floating>
   );
+  if (IOS) return bar;
+  // Elsewhere than on an iPhone this lies over cook mode, which draws the bar itself as it comes and goes.
+  return (
+    <View
+      pointerEvents={drawn ? 'none' : 'box-none'}
+      aria-hidden={drawn}
+      className={`absolute inset-0 ${drawn ? 'opacity-0' : ''}`}>
+      {bar}
+    </View>
+  );
 }
-
-/** iOS's own zoom: cook mode grows out of the bar, and its ✕ puts it back in. */
-const ZOOMS = Platform.OS === 'ios';
 
 /** What to say: the timer or the scheduled step if there is one, else the step you're on. */
 export function barLine({ cook, timer, reminder }: BarCook, recipe: Recipe, now: number) {
@@ -87,11 +102,14 @@ export function barLine({ cook, timer, reminder }: BarCook, recipe: Recipe, now:
   return `Step ${(cook.step ?? first) - first + 1} of ${chapters.length - first}`;
 }
 
-function Bar({ recipe, now, ...current }: BarCook & { recipe: Recipe; now: number }) {
-  const { recipeId, cook, timer, reminder } = current;
-  const { fill, ink } = useTimerColors(timer ? left(timer, now) : Infinity, '--color-surface');
-  const shadow = useFloatShadow();
-  const openCook = useOpenCook();
+/** Its colours: a timer's as that runs out, else a surface's. */
+export const useBarColors = (item: BarItem | null) =>
+  useTimerColors(item?.timer ? left(item.timer, item.now) : Infinity, '--color-surface');
+
+/** The icon and the words of the bar, as high as it is. */
+export function BarFace({ recipe, now, ...current }: BarItem) {
+  const { cook, timer } = current;
+  const { ink } = useBarColors({ recipe, now, ...current });
   const line = barLine(current, recipe, now);
   // What it's for, in the schedule's words. Its end stands still, so once a minute is enough.
   const minute = Math.floor(now / 60_000) * 60_000;
@@ -102,28 +120,10 @@ function Bar({ recipe, now, ...current }: BarCook & { recipe: Recipe; now: numbe
         : undefined,
     [recipe, cook, timer, minute],
   );
-  const step = timer?.step ?? reminder?.step ?? cook.step ?? 0;
-  const bar = (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Continue cooking ${recipe.title}. ${line}`}
-      onPress={
-        ZOOMS
-          ? undefined
-          : () => {
-              hearTimers();
-              openCook(recipeId, step);
-            }
-      }
-      className="flex-row items-center gap-3 rounded-lg pr-3.25 pl-3.75"
-      // One plain style: `Link` passes it down, and can't pass a list.
-      style={{ height: COOK_BAR_HEIGHT, backgroundColor: fill, ...shadow }}>
-      {/* Its border isn't its own: iOS zooms into this view with the corners of its layer, and React Native
-          leaves those square on a view that has a border. */}
-      <View
-        pointerEvents="none"
-        className="absolute inset-0 rounded-lg border border-surface-subtle"
-      />
+  return (
+    <View
+      className="flex-row items-center gap-3 pr-3.25 pl-3.75"
+      style={{ height: COOK_BAR_HEIGHT }}>
       {timer ? (
         <Ring timer={timer} now={now} ink={ink} />
       ) : (
@@ -138,19 +138,31 @@ function Bar({ recipe, now, ...current }: BarCook & { recipe: Recipe; now: numbe
         </Text>
       </View>
       <ChevronRight size={20} color={ink} strokeWidth={1.75} />
-    </Pressable>
+    </View>
   );
-  if (!ZOOMS) return bar;
+}
+
+function Bar(item: BarItem) {
+  const { recipe, now, ...current } = item;
+  const { recipeId, cook, timer, reminder } = current;
+  const { fill } = useBarColors(item);
+  const shadow = useFloatShadow();
+  const openCook = useOpenCook();
   return (
-    <Link
-      href={`/cook/${recipeId}`}
-      asChild
-      onPress={(e) => {
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Continue cooking ${recipe.title}. ${barLine(current, recipe, now)}`}
+      onPress={() => {
         hearTimers();
-        if (!aimCook(recipeId, step)) e.preventDefault();
-      }}>
-      {/* What it holds can't have a border: see `Bar`. */}
-      <Link.AppleZoom>{bar}</Link.AppleZoom>
-    </Link>
+        openCook(recipeId, timer?.step ?? reminder?.step ?? cook.step ?? 0, 'bar');
+      }}
+      className="rounded-lg"
+      style={[{ backgroundColor: fill }, shadow]}>
+      <View
+        pointerEvents="none"
+        className="absolute inset-0 rounded-lg border border-surface-subtle"
+      />
+      <BarFace {...item} />
+    </Pressable>
   );
 }
