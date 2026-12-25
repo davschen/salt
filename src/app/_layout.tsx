@@ -10,6 +10,8 @@ import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useCSSVariable, useUniwind } from 'uniwind';
+import { View } from 'react-native';
+import { CardMedia } from '@/features/home/card-media';
 import { useCookStore } from '@/lib/cooks';
 
 import { FollowFlow } from '@/features/creator';
@@ -32,7 +34,21 @@ SplashScreen.preventAutoHideAsync();
 const ALWAYS_DARK = /^\/(recipe|cook)\//;
 
 const nap = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const TIMES = 20;
+const TIMES = 50;
+let showCards: (on: boolean) => void = () => {};
+function Cards() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    showCards = setOn;
+  }, []);
+  const uri =
+    'https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8';
+  return on ? (
+    <View style={{ position: 'absolute', top: 100, left: 40, width: 200, height: 250 }}>
+      <CardMedia media={{ uri, duration: 60 }} active lent={false} />
+    </View>
+  ) : null;
+}
 async function hammer() {
   await nap(15000);
   const say = (what: string) => console.log(`[salt:try] ${what}`);
@@ -55,6 +71,15 @@ async function hammer() {
   });
   await go('cooking', '/cook/r-gnocchi');
   await go('recipe', '/recipe/r-gnocchi');
+  for (let i = 0; i < TIMES; i += 1) {
+    say(`cards ${i}`);
+    showCards(true);
+    await nap(150 + (i % 6) * 80);
+    showCards(false);
+    await nap(100);
+  }
+  await nap(12000);
+  say('cards survived');
   say('ALL DONE');
 }
 let hammering = false;
@@ -174,6 +199,7 @@ export default function RootLayout() {
             <Stack.Screen name="import" options={{ ...header, title: 'IMPORT PAYING FANS' }} />
           </Stack>
           <RecipeLayers />
+          <Cards />
           <CalendarFlow />
           <CommentsFlow />
           {/* Cook mode covers the whole phone, so it has its own. */}

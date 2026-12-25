@@ -16,8 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { mac: macos-15, to: ci/float }
-          - { mac: macos-15-intel, to: ci/float-intel }
+          - { mac: macos-15, to: ci/float-after }
+          - { mac: macos-15-intel, to: ci/float-after-intel }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     steps:
@@ -68,11 +68,11 @@ jobs:
         run: |
           go() { maestro --device "$UDID" test --test-output-dir "$PWD/run" --debug-output "$PWD/run/debug" ".maestro/$1.yaml" > "out/$1.txt" 2>&1 || echo "$1 failed" | tee -a out/failed.txt; }
           go first
-          for i in $(seq 60); do
+          for i in $(seq 90); do
             sleep 5
             xcrun simctl spawn "$UDID" log show --last 8m --predicate 'eventMessage CONTAINS "[salt:"' --style compact 2>/dev/null > out/js-log.txt || true
             grep -q "ALL DONE" out/js-log.txt && break
-            [ -n "$(ls ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null)" ] && [ $i -gt 30 ] && break
+            [ -n "$(ls ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null)" ] && [ $i -gt 60 ] && break
           done
           cp ~/Library/Logs/DiagnosticReports/*.ips out/ 2>/dev/null || true
           ls out/*.ips 2>/dev/null | wc -l | tee out/crashes.txt

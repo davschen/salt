@@ -5,6 +5,8 @@ import { useContext, useRef, useState } from 'react';
 
 import { logEvent } from '@/data';
 
+import { withPlayer } from './players';
+
 /** How often each video has been asked for again, by its address without the token, which changes. */
 const asked = new Map<string, number>();
 const MOST = 2;
@@ -43,13 +45,15 @@ export function useFreshLinks(
   const at = useRef<number | null>(null);
   useEventListener(player, 'statusChange', ({ status, error }) => {
     if (status === 'readyToPlay' && at.current !== null) {
-      if (goBack && player.currentTime < at.current - 0.5)
-        Object.assign(player, { currentTime: at.current });
+      const was = at.current;
       at.current = null;
-      if (plays) player.play();
+      withPlayer(player, (p) => {
+        if (goBack && p.currentTime < was - 0.5) p.currentTime = was;
+        if (plays) p.play();
+      });
     }
     if (status !== 'error' || !link?.startsWith('http')) return;
-    at.current ??= player.currentTime || 0;
+    at.current ??= withPlayer(player, (p) => p.currentTime) || 0;
     const video = videoOf(link)!;
     const times = asked.get(video) ?? 0;
     logEvent('error', 'video', `didn’t load: ${error?.message ?? 'no reason'}`, { times });
