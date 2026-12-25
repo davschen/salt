@@ -24,6 +24,11 @@ commit, then take the line out.
     with the same amount (once); a sauce used twice (once).
   - Then the cake again, 5 rounds: the batter's butter should be there in all of them. And see that the other dishes don't get doubles.
 
+- **Searching "chicken" finds a mapo tofu** (owner, 2026-12-25), because of 1 tsp of chicken bouillon. In `search_recipes`, best guess:
+  - What only tastes of it doesn't count: bouillon, stock, broth, chicken or beef powder, fish sauce, oyster sauce. It does once the search says so itself ("chicken stock", "fish sauce"). Cocoa powder still counts for "cocoa".
+  - What it's called comes first: the title, then the description, then the ingredients; the newest first within each.
+  - Tests: "chicken" finds the cutlet and not the tofu; "bouillon" finds the tofu; "fish" doesn't find a curry with fish sauce.
+
 ## Now: amounts that work together
 
 After the butter fix in Small fixes. The owner's worry: Salt's amounts should really make the dish. Crepe batter with the wrong flour and milk is soup, or a biscuit.
