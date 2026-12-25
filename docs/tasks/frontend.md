@@ -31,6 +31,9 @@ commit, then take the line out.
   - So, best guess: cook mode grows out of the bar and goes back into it with our own flight, as the Overview does with its button (`GrownPage`, `lib/flight.ts`), over a Home that stays where it is
     at its full size. **500 ms both ways, `Easing.bezier(0.25, 1, 0.5, 1)`**; only for cook mode, the other flights keep theirs. The dark page fades into the bar's own colors over the last part.
     The rule in `flight.ts` stands: nothing in it changes size.
+  - **The bar's border comes in round the whole shape** (owner, 08:12). Now it's there from the start at the bar's own small size: a line across the shrinking card, under "Step 1 of 4". So the border
+    is on what shrinks, its outer edge, and fades in over the last part (best guess: the last 40%) until it is the bar's own. Opening, the other way round: it fades out as the card grows.
+    The bar's words and icon come and go with it.
   - Opened from a recipe, the calendar or a notification there's no bar to come out of: it slides up and down with the same time and curve.
   - Still closes only with its X: no drag, swipe or pinch. Reduce Motion: a fade.
   - The step's picture stays till the page is gone: in the recording the video goes blank at the tap, before anything moves. Home's card is a gray box until 0.1 s after the page has landed:
