@@ -24,3 +24,4 @@ src/features/create/exact-cuts.ts(22,7): error TS2739: Type 'Start[]' is missing
 src/features/create/exact-cuts.ts(26,9): error TS2554: Expected 3 arguments, but got 5.
 src/features/create/exact-cuts.ts(30,50): error TS18046: 'starts' is of type 'unknown'.
 src/features/create/exact-cuts.ts(43,18): error TS18046: 'starts' is of type 'unknown'.
+supabase/functions/_shared/split-stream.ts(221,6): error TS2552: Cannot find name 'gives'. Did you mean 'given'?
