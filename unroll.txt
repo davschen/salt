@@ -1,0 +1,20 @@
+Running on iPhone 17 Pro - iOS 26.2 - 364BE462-64FB-4DF8-8207-68405537E436
+ > Flow unroll
+Assert that "Salt picks" is visible... COMPLETED
+Open exp://127.0.0.1:8081/--/cook/r-gnocchi... COMPLETED
+Assert that (Optional) ".*ingredients|Open in.*" is visible... COMPLETED
+Run flow when "Open in.*" is visible...
+Run flow when "Open in.*" is visible... SKIPPED
+Assert that ".*ingredients" is visible... COMPLETED
+Wait for animation to end within 3000 ms... COMPLETED
+Take screenshot u1... COMPLETED
+Tap on ".*ingredients"... COMPLETED
+Wait for animation to end within 2000 ms... COMPLETED
+Take screenshot u2-open... COMPLETED
+Tap on ".*ingredients"... COMPLETED
+Wait for animation to end within 2000 ms... COMPLETED
+Tap on ".*ingredients"... COMPLETED
+Wait for animation to end within 2000 ms... COMPLETED
+Tap on ".*ingredients"... COMPLETED
+Wait for animation to end within 2000 ms... COMPLETED
+Take screenshot u3-closed... COMPLETED

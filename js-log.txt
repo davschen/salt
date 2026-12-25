@@ -1,0 +1,16 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-25 09:32:34.858 Df Expo Go[14157:ab92] [RCTMultipartDataTask] GET http://127.0.0.1:8081/node_modules/expo-router/entry.bundle?platform=ios&dev=false&hot=false&lazy=true&minify=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=src%2Fapp&transform.reactCompiler=true&unstable_transformProfile=hermes-stable
+2026-12-25 09:32:34.869 Df Expo Go[14157:a6ef] [com.apple.network:connection] [C9 F5E50E23-8BC7-4568-B9AD-BE04743D6ACE IPv4#a8ab4b6a:8081 tcp, url: http://127.0.0.1:8081/node_modules/expo-router/entry.bundle, definite, attribution: developer, context: com.apple.CFNetwork.NSURLSession.{47FDC331-8980-40ED-8FCC-1806E6AC504E}{(null)}{Y}{2}{0x0} (private), proc: 1897BC06-7A65-3A90-83A9-C15EB592DFA2, delegated upid: 0] start
+2026-12-25 09:32:46.350 Df Expo Go[14157:a702] [com.apple.network:connection] [C9 F5E50E23-8BC7-4568-B9AD-BE04743D6ACE IPv4#a8ab4b6a:8081 tcp, url: http://127.0.0.1:8081/node_modules/expo-router/entry.bundle, definite, attribution: developer] cancel
+2026-12-25 09:32:46.350 Df Expo Go[14157:a702] [com.apple.network:connection] [C9 F5E50E23-8BC7-4568-B9AD-BE04743D6ACE IPv4#a8ab4b6a:8081 tcp, url: http://127.0.0.1:8081/node_modules/expo-router/entry.bundle, definite, attribution: developer] cancelled
+	[C9 C50196D9-8AC5-41B9-A622-0AE976602BC5 127.0.0.1:52306<->IPv4#a8ab4b6a:8081]
+	Connected Path: satisfied (Path is satisfied), interface: lo0
+	Privacy Stance: Not Eligible
+	Duration: 11.480s, TCP @0.000s took 0.000s
+	bytes in/out: 15678197/452, packets in/out: 1032/1, rtt: 0.001s, retransmitted bytes: 0, out-of-order bytes: 0
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-25 09:35:06.057 E  Expo Go[14157:dfc2] 2026-12-25 09:35:06.056 [info][tid:com.facebook.react.runtime.JavaScript] '[salt:info] [unroll] opened', '{"open":true,"first":43.328541000024416,"frames":13,"room":93.33331298828125}'
+2026-12-25 09:35:18.597 E  Expo Go[14157:e565] 2026-12-25 09:35:18.598 [info][tid:com.facebook.react.runtime.JavaScript] '[salt:info] [unroll] closed', '{"open":false,"first":12.368124999920838,"frames":12,"room":93.33331298828125}'
+2026-12-25 09:35:34.866 E  Expo Go[14157:ea12] 2026-12-25 09:35:34.866 [info][tid:com.facebook.react.runtime.JavaScript] '[salt:info] [unroll] opened', '{"open":true,"first":11.254333999939263,"frames":16,"room":93.33331298828125}'
+2026-12-25 09:35:49.041 E  Expo Go[14157:e563] 2026-12-25 09:35:49.032 [info][tid:com.facebook.react.runtime.JavaScript] '[salt:info] [unroll] closed', '{"open":false,"first":14.323041999945417,"frames":9,"room":93.33331298828125}'
+2026-12-25 09:36:28.575 Df log[22082:0] [com.apple.log:] log run noninteractively, parent: 1855 (launchd_sim), args: 'log' 'show' '--last' '6m' '--predicate' 'eventMessage CONTAINS "[salt:" OR eventMessage CONTAINS "expo-router"' '--style' 'compact'
