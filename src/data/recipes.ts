@@ -676,6 +676,7 @@ export async function splitVideo(
       ...{ type: 'recipe', title: 'No-water keema curry' },
       description: 'A rich microwave curry with no water added.',
     });
+  await say({ type: 'serves', serves: 2 });
   for (const [index, step] of steps.entries())
     await say({
       ...{ type: 'step', index, text: step.text },

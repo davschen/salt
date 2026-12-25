@@ -16,7 +16,7 @@ export function PasteLater() {
 
   const keep = async (put: () => unknown, said: string) => {
     const d = useDraft.getState();
-    const { steps, intro, leftover, title, titled, description, described, serves } = d;
+    const { steps, intro, leftover, title, titled, description, described, serves, served } = d;
     const { written, recipe, clip } = d;
     setFound(null);
     setBusy(true);
@@ -38,6 +38,7 @@ export function PasteLater() {
             description,
             described,
             serves,
+            served,
             written,
             recipe,
           },

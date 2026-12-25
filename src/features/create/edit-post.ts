@@ -29,7 +29,7 @@ export function editPost(recipe: Recipe) {
     ...{ postId: id, title, description, serves, access, intro, coverAt },
     coverPicks: covers?.length ? covers : undefined,
     coverMine: Boolean(covers && coverAt !== undefined && !covers.includes(coverAt)),
-    ...{ titled: true, described: true, asked: true, auto: 'done', preparing: false },
+    ...{ titled: true, described: true, served: true, asked: true, auto: 'done', preparing: false },
     // Its timers are what you posted: reading them again waits for new words.
     timingOf: JSON.stringify(chapters.map((c, i) => (intro && i === 0 ? '' : c.text))),
     steps: chapters.map((c) =>

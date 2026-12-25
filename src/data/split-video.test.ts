@@ -66,6 +66,21 @@ describe('splitting without a written recipe', () => {
     expect(got.at(-1)).toEqual({ type: 'done', leftover: [], cuts: [] });
   });
 
+  it('says how many it feeds before the steps, when that makes sense', async () => {
+    const size = (serves: unknown) => ({
+      ...{ type: 'size', dish: 'a deep tray, full', finished: 38, portion: 'a square' },
+      ...{ all: 'one tray', serves },
+    });
+    const { got, asked } = await split({}, [answer[0], size(8), ...answer.slice(1)]);
+    expect(got[1]).toEqual({ type: 'serves', serves: 8 });
+    expect(got[2]).toMatchObject({ type: 'step', index: 0 });
+    expect(said(asked[0])).toContain('Never give the bottle, jar or packet');
+    for (const odd of [0, 2.5, 500, null, 'a few']) {
+      const { got: lines } = await split({}, [size(odd), ...answer.slice(1)]);
+      expect(lines.some((l) => l.type === 'serves')).toBe(false);
+    }
+  });
+
   it('lists a food used again once, and more of it again', async () => {
     const more = (name: string, before: unknown, m?: unknown) => ({ name, before, more: m });
     const { steps } = await split({}, [

@@ -276,6 +276,18 @@ describe('A new recipe', () => {
     expect(screen.getByText('Salt has watched your video')).toBeOnTheScreen();
   });
 
+  it('guesses how many it feeds, unless you said', async () => {
+    const salt = answering();
+    await pickVideo();
+    expect(useDraft.getState().serves).toBe(4);
+    await salt.say({ type: 'serves', serves: 8 });
+    expect(useDraft.getState().serves).toBe(8);
+    await act(async () => useDraft.getState().set({ serves: 3 }));
+    await salt.say({ type: 'serves', serves: 6 }, ...lines);
+    await salt.finish();
+    expect(useDraft.getState().serves).toBe(3);
+  });
+
   it('splits the video by the steps you paste, whatever Salt had found', async () => {
     const salt = answering();
     reads(
@@ -302,6 +314,7 @@ describe('A new recipe', () => {
       ingredients: [flour],
     });
     expect(screen.queryByDisplayValue('Beat the eggs.')).toBeNull();
+    await salt.say({ type: 'serves', serves: 2 });
     await salt.say({
       ...{ type: 'step', index: 0, start: 9, sure: true, text: 'Mix.', ingredients: [flour] },
     });

@@ -57,6 +57,8 @@ const about = ({ title, description, serves }: Pasted) => {
     title: d.titled ? d.title : title || d.title,
     description: d.described ? d.description : description || d.description,
     serves: serves ?? d.serves,
+    // Salt's guess gives way to it.
+    served: d.served || serves !== null,
     pasted: true,
   };
 };

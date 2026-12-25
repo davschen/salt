@@ -24,6 +24,32 @@ worse on new ones.
 `scripts/split/run` and push to the `split-test` branch; results land on `ci/split-test`.
 `read_recipe.ts` tries the recipe reader on awkward texts the same way.
 
+## How much goes in, and for how many (2026-12-25), what the app does now
+
+Four dishes, 5 rounds each, numbers hidden from what's said and shown on screen, so everything had to be guessed. Every round looks at the
+pictures again; the versions share a round's look. (1) today's rules, (2) the owner's rule (`HOW_MUCH` in `_shared/rules.ts`: first how much
+food, one portion from the finished dish, every batch, never the bottle), (3) the rule and four yardsticks. **The rule ships.** It guesses
+Serves well; it doesn't make the amounts themselves better, and the yardsticks don't either.
+
+| | Real | Serves: today | rule | yardsticks | Amounts within 1.5x / 2x: today | rule | yardsticks |
+|---|---|---|---|---|---|---|---|
+| Baked tilapia (oven) | 6 | 4 | 6 | 6 | 9 / 14 of 20 | 10 / 15 of 20 | 10 / 15 of 20 |
+| Berry cake (oven) | 8 | 4 | 8 | 8 | 34 / 43 of 45 | 30 / 40 of 45 | 30 / 40 of 45 |
+| Chicken Milanese (pan) | 4 | 4 | 2 | 2 | 13 / 32 of 40 | 5 / 30 of 40 | 5 / 28 of 40 |
+| Keema curry (microwave) | 2 | 4 | 1, 2, 2, 1, 2 | 1, 2, 2, 2, 2 | 12 / 37 of 47 | 17 / 39 of 46 | 15 / 39 of 48 |
+
+- "Today" never guesses Serves: it always says 4. Where one number stands, all 5 rounds said it.
+- What it took for a portion: one breaded fillet of six; one wedge of the cake, "about 8"; one breaded cutlet, "two cutlets" in all; one bowl of curry, sometimes "one bowl" in all and sometimes "about two bowls".
+- **The portion words didn't fix the chicken** (2, not 4, in all 30 rounds with a rule, before and after): it only ever sees two cutlets. Its amounts go down with it. Before those words the curry was 2 every time. They stay because the owner asked for them and nothing here got clearly worse.
+- Salt, apart: right in the cake (0.5 tsp), "1 pinch" for 1/4 tsp in the chicken, the same in all three versions.
+- Worst misses with the rule: 1/4 cup of mayonnaise for 4 tsp (tilapia), 1 tbsp of Worcestershire sauce for 1 tsp (curry), 2 tbsp of basil for 1/2 cup (chicken).
+- "Never give the bottle" didn't stop "1 can canned tomato" (400 g; really half a can).
+- Two runs before, without the portion words: 69 and 62 of about 150 within 1.5x for the rule, 77 and 70 for today's (62 and 68 now). In every run today's came out 6 to 8 ahead, most of it from the chicken.
+- STEPS
+- Limits: four videos are few. The cake's right answer is the America's Test Kitchen recipe the video makes, not the video maker's own page. How many the chicken serves comes from Betty Crocker's recipe, which its own is nearly word for word. The curry is cooked in a microwave: beyond the chicken no
+  stovetop dish with its maker's recipe turned up on Wikimedia Commons.
+- To run it again: `amounts.json` and `score_amounts.*` are on the branch `split-test` (`scripts/split/run` says which script runs).
+
 ## Claude Haiku 5.5 (2026-12-23)
 
 One question with everything in it, answered a line at a time (`_shared/split-stream.ts`). 15 videos, 2

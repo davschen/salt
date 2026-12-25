@@ -49,6 +49,8 @@ export type SavedDraft = {
   title: string;
   description: string;
   serves: number;
+  /** You, or the recipe you pasted, said how many. */
+  served?: boolean;
   access: Access;
 };
 

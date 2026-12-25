@@ -198,6 +198,8 @@ export async function splitForMe() {
               title: d.titled ? d.title : line.title,
               description: d.described ? d.description : line.description,
             }));
+          } else if (line.type === 'serves') {
+            useDraft.setState((d) => (d.served ? {} : { serves: line.serves }));
           } else if (line.type === 'step') {
             // Asked again, it starts over: what's already there stays.
             if (line.index < ids.length) return;

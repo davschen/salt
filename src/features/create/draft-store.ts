@@ -100,6 +100,8 @@ type Draft = {
   /** You wrote these yourself: Salt leaves them alone. */
   titled: boolean;
   described: boolean;
+  /** So is this, by you or the recipe you pasted. */
+  served: boolean;
   serves: number;
   access: Access;
   /** Sample only: payouts are set up in the backend later. */
@@ -167,6 +169,7 @@ const blank: Draft = {
   description: '',
   titled: false,
   described: false,
+  served: false,
   serves: 4,
   access: 'free',
 };
@@ -251,12 +254,12 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
     const { id, duration, intro, steps } = saved;
     const { title, description, serves, access, leftover = [], raw = '' } = saved;
     const { toSplit, asking, library, heard = [], looked = [], first, did = [] } = saved;
-    const { coverAt, coverPicks, coverChosen, coverMine } = saved;
+    const { coverAt, coverPicks, coverChosen, coverMine, served = false } = saved;
     set({
       ...blank,
       savedId: id,
       clip: { uri: draftVideo(saved), duration, library },
-      ...{ intro, steps, title, serves, access, leftover, heard, looked, first, did },
+      ...{ intro, steps, title, serves, served, access, leftover, heard, looked, first, did },
       ...{ coverAt, coverChosen, coverMine },
       // It found none: it tries again (`openCover`).
       coverPicks: coverPicks?.length ? coverPicks : undefined,
@@ -380,6 +383,7 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
       ...patch,
       ...(patch.title !== undefined && { titled: true }),
       ...(patch.description !== undefined && { described: true }),
+      ...(patch.serves !== undefined && { served: true }),
     }),
   reset: () => {
     stopUpload();
@@ -410,6 +414,7 @@ export async function closeDraft(owner: string): Promise<{ kept: boolean; again:
     title,
     description,
     serves,
+    served,
     access,
     leftover,
     raw,
@@ -440,7 +445,7 @@ export async function closeDraft(owner: string): Promise<{ kept: boolean; again:
   await saveDraft({
     ...{ id: d.savedId, owner, uri: clip.uri, duration: clip.duration },
     ...{ library: clip.library, raw, heard, looked },
-    ...{ title, description, serves, access, leftover },
+    ...{ title, description, serves, served, access, leftover },
     ...{ coverAt, coverPicks, coverChosen, coverMine },
     ...(half || d.auto === 'waiting'
       ? { steps: [newStep(0)], intro: true, toSplit: true }

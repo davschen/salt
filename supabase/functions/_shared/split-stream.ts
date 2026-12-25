@@ -6,6 +6,7 @@ import { plainName } from './same-food.ts';
 import {
   AGAIN,
   HOW_LONG,
+  HOW_MUCH,
   INGREDIENTS,
   ON_SCREEN,
   PASTED,
@@ -41,6 +42,8 @@ export type Video = {
 
 export type SplitLine =
   | { type: 'recipe'; title: string; description: string }
+  /** How many people it feeds, as far as the video shows. */
+  | { type: 'serves'; serves: number }
   /** `sure` false: where it starts is a best guess, for the creator to check. */
   | {
       type: 'step';
@@ -127,6 +130,8 @@ export function splitter(video: Video) {
       : [
           '{"type":"recipe","title": the dish in a few words, "description": the dish in one short sentence, as its cook would introduce it}',
         ]),
+    // Before the steps, so their amounts are for this much food.
+    '{"type":"size","dish": what it is cooked or served in, how big that is next to a hand, and how full, in a few words, "finished": the second that best shows the finished dish, or null if none does, "portion": what one portion is there, in a few words, "all": all the food that gets made, every batch of it, in a few words, "serves": how many of those portions that is, so how many people it feeds, a whole number}',
     `One line for each of those stages, in order, and no others: {"type":"step","step": its number, "start": seconds${cues.length ? ', "line": number of the voiceover line that gives its instruction, or null if none does' : ''}, "sure": false if you had to guess where it starts, else true, "text": string, "ingredients": [{"qty": number or null, "unit": string, "name": string, "guess": true or false, "before": number of the earlier step that lists this food, under any name, else null, "more": true only if more of it is added, else false}]}`,
     ...(amounts.length
       ? [
@@ -153,6 +158,7 @@ export function splitter(video: Video) {
       : 'There is no written recipe.',
     `"text": ${text}`,
     `"ingredients": ${INGREDIENTS}\n${AGAIN}`,
+    `How much: ${HOW_MUCH}`,
     ...(amounts.length
       ? [
           `The amounts the creator wrote. If they plainly say a different one in the voiceover (not rounding, or another unit for the same), say so in a "differs" line.\n${numbered(amounts.map(amountOf))}`,
@@ -213,6 +219,12 @@ export function splitter(video: Video) {
       return [
         { type: 'recipe', title: line(raw.title, 80), description: line(raw.description, 300) },
       ];
+    }
+    if (raw.type === 'size') {
+      const serves = quantity(raw.serves);
+      return Number.isInteger(serves) && serves > 0 && serves <= 99
+        ? [{ type: 'serves', serves }]
+        : [];
     }
     if (raw.type === 'voice') instructs = raw.kind === 'recipe';
     if (raw.type === 'step') {
