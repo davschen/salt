@@ -51,6 +51,8 @@ commit, then take the line out.
     get that room.
   - Its name and words are `text-subtle`; a part that's done, its name and "Done" too. What's next and where you are stay as bright as now.
   - In the timeline and in the plain list (its picture is bigger: the same circle). VoiceOver still says ", done".
+  - **The timeline has the plain list's highlight too** (owner, 09:04): the row you're on is on `secondary`, from edge to edge of the screen, behind the line, its dot and the step. The dot stays, and
+    what it stands on (`bg-background` in `Mark`) takes the band's color. The row where the dot is, so also a rest you're in, with its ring. Not before you start.
 - **Search needs a loading state** (owner, 2026-12-25 08:54). Now it's blank while it loads: before you type, and again after every letter, as each one is a new question. After the freeze.
   - Before you type: the word "Creators" and three rows of `Skeleton` in the list's own shape (the round picture, two lines, the button's pill). While you type, nothing found yet: "Recipes" and four rows
     (the picture at its size, two lines). As the notifications page does it.

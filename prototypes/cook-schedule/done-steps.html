@@ -356,6 +356,7 @@
       }
       .x {
         flex: 1;
+        position: relative;
       }
     </style>
   </head>
@@ -385,20 +386,22 @@
       const row = (i, m) => {
         const d = i < 3,
           h = i === 3;
-        const nw = m === 'new';
-        return `<div class="s2"><div class="ln ${i <= 3 ? 'on' : ''}" style="top:0;bottom:${h ? '50%' : 0}"></div>${h ? `<div class="ln" style="top:50%;bottom:0"></div><i style="position:absolute;left:-29px;top:calc(50% - 10px);width:20px;height:20px;border-radius:99px;background:var(--bg);display:grid;place-items:center"><i style="width:10px;height:10px;border-radius:99px;background:var(--ac)"></i></i>` : ''}
+        const nw = m !== 'old',
+          lit = h && m === 'lit';
+        return `<div class="s2">${lit ? '<div style="position:absolute;left:-50px;right:-20px;top:0;bottom:0;background:#332c26"></div>' : ''}<div class="ln ${i <= 3 ? 'on' : ''}" style="top:0;bottom:${h ? '50%' : 0}"></div>${h ? `<div class="ln" style="top:50%;bottom:0"></div><i style="position:absolute;left:-29px;top:calc(50% - 10px);width:20px;height:20px;border-radius:99px;background:${lit ? '#332c26' : 'var(--bg)'};display:grid;place-items:center"><i style="width:10px;height:10px;border-radius:99px;background:var(--ac)"></i></i>` : ''}
  <div class="t2" style="background:linear-gradient(150deg,${G[i]})">${d && nw ? `<i></i><b>${ic(OK, 14, 3)}</b>` : ''}</div>
  <div class="x"><span class="l" style="color:${h ? 'var(--tx)' : d && nw ? '#A39A90' : 'var(--mu)'}">Step ${i + 1}</span><div style="color:${d ? (nw ? '#A39A90' : 'var(--mu)') : 'var(--tx)'}">${T[i]}</div></div>${d && !nw ? ic(OK, 20, 2) : ''}</div>`;
       };
       const part = (n, w, done, m) =>
-        `<div class="pt"><b style="color:${done ? (m === 'new' ? '#A39A90' : 'var(--mu)') : 'var(--tx)'}">${n}</b><div style="color:${done ? '#A39A90' : 'var(--mu)'}">${w}</div></div>`;
+        `<div class="pt"><b style="color:${done ? (m !== 'old' ? '#A39A90' : 'var(--mu)') : 'var(--tx)'}">${n}</b><div style="color:${done ? '#A39A90' : 'var(--mu)'}">${w}</div></div>`;
       const phone = (
         cap,
         m,
       ) => `<div class="w"><div class="cap">${cap}</div><div class="p"><div class="in" style="top:62px"><h1 style="padding:14px 0 0">Overnight dough</h1><div class="mu" style="margin-top:4px">6 steps</div>
 <div class="g2" style="margin-top:4px">${part('Mix and knead', 'Done', 1, m)}${row(0, m)}${row(1, m)}${row(2, m)}${part('Fold and bake', 'Now', 0, m)}${row(3, m)}${row(4, m)}${row(5, m)}</div></div>
 <div class="foot"><div class="b">Back to step 4</div></div></div></div>`;
-      document.getElementById('o').innerHTML = phone('Now', 'old') + phone('New', 'new');
+      document.getElementById('o').innerHTML =
+        phone('Dot only', 'new') + phone('Dot and highlight', 'lit');
     </script>
   </body>
 </html>
