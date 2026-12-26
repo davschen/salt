@@ -25,7 +25,7 @@ The owner, 2026-12-26: "homepage needs more of salt's product experience. users 
    - The sample's chicken cutlet, with its credit. **The only recipe whose steps and ingredients leave the server without an account**: that one by its id, never "all sample recipes", and never a paid one of a real creator. It's swapped for the owner's own when he has filmed one.
    - Without sound until the sound button is tapped. The video loads when that part is nearly in view and stops when it's gone. With Reduce Motion: a still picture and a play button. The buttons work with a keyboard.
 3. **"You film it. Salt writes it down."**: the same recipe's strip of pictures with its cuts, and its steps with the time each starts. If there are more than five, the first five.
-4. **"Makes $1,437.50"** (250 paying fans at $7, in Small fixes above), then the short lines: "See who cooked it" first, then the three that are there, and "Write to us" once more. The row of food pictures goes: the page has enough of them now.
+4. **"Makes $1,437.50"** (250 paying fans at $7) as it is now, then the short lines: "See who cooked it" first, then the three that are there, and "Write to us" once more. The row of food pictures goes: the page has enough of them now.
 5. **On a computer** (planner's guess): 2 and 3 have the words on the left and the thing itself on the right, cook mode as wide as a phone; the money stays beside the headline.
 
 No orphans, small iPhones and larger text too. The page stays quick: words and the first screen don't wait for a video.
