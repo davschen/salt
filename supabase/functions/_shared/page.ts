@@ -52,7 +52,7 @@ h2{font-size:44px;line-height:42px;letter-spacing:-1.3px;margin-left:-2px}
 .top:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,var(--bg))}
 .who{padding:0 20px;margin-top:-44px;position:relative}
 .who.bare{margin:0;padding-top:64px}
-.bio{color:var(--muted);margin:14px 0 20px;white-space:pre-line;overflow-wrap:break-word}
+.bio{text-wrap:pretty;color:var(--muted);margin:14px 0 20px;white-space:pre-line;overflow-wrap:break-word}
 .app{height:56px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:17px;background:var(--fill);border:1px solid var(--line);color:var(--subtle)}
 .note{font-size:13px;line-height:17px;letter-spacing:-.13px;color:var(--subtle);text-align:center;margin:12px 0 0}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;list-style:none;padding:0;margin-top:24px}
@@ -295,7 +295,7 @@ export function frontPage({ shots, credit }: { shots: string[]; credit: string |
       'salt: get paid for what you cook',
       head,
       `<main class="front"><header class="nav"><span class="mark">salt</span><span class="pill">Coming to iPhone soon</span></header>` +
-        `<section class="lead"><h1>Get paid<br>for what<br>you cook</h1><p>Post a cooking video you already have.<br>Salt turns it into steps people can follow,<br>and your fans subscribe to you.</p><a class="go" href="mailto:${SALT_EMAIL}">Write to us</a></section>` +
+        `<section class="lead"><h1>Get paid<br>for what<br>you cook</h1><p>Post a cooking video you already have. <br>Salt turns it into steps people can follow, <br>and your fans subscribe to you.</p><a class="go" href="mailto:${SALT_EMAIL}">Write to us</a></section>` +
         `<section class="sum"><h2 aria-live="polite">Makes <span id="yours">${sum.yours}</span></h2><p>A month for you, after every fee.</p>${stepper('fans', 'Fans', String(fans), 'Fewer fans', 'More fans')}${stepper('price', 'Your price', `$${price}`, 'Lower price', 'Higher price')}<dl>${lines}</dl></section>` +
         (shots.length
           ? `<div class="shots">${shots.map((s) => `<img src="${escape(s)}" alt="">`).join('')}</div>${credit ? `<p class="credit">${escape(credit)}</p>` : ''}`

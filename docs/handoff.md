@@ -137,6 +137,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - 2026-12-26 (Claude, frontend): **Your link** (`lib/link.ts`, `lib/link-row.tsx`, `features/profile/page-live.tsx`): a pill under your name that copies it, Share profile sends it, and "Your page is live" comes once after the first
   recipe, on one of the main pages. Change is in there and in Edit profile; `checkLink` says while you type whether it's well-formed and free now, `changeLink` the rest. **Only the owner sees any of it** until `OPEN` in `lib/link.ts` goes on;
   he has a link already, so he gets the drawer after his next recipe.
+  Looked over backend's web pages with their real fonts (320, 390 and 1280 wide, light and dark): right. Fixed in `_shared/page.ts`: no spaces between the front page's sentences on a small phone, and a bio's last word alone.
 - 2026-12-26 (Claude, frontend): **Signed out, the food comes first** (`lib/welcome.tsx`): Profile, the gallery page, and `/welcome` when something needs an account (`useSignedIn(recipeId)` shows the recipe they were on, else the
   first free one on Home). Signing in takes `/welcome`'s place, so it ends where they were. Always dark, tab bar and status bar too. The video loads once the page is in front and plays only then; its cover with Reduce Motion.
   Before launch: "By continuing you agree to the Terms and Privacy Policy" under the button, once those pages are on cookwithsalt.com.
