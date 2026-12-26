@@ -53,3 +53,47 @@ Shape: a marketplace. Fans pay salt; salt keeps 10% and Stripe moves the rest to
     earlier. Ask a tax adviser before going live.
 - **Live mode:** only after onboarding, a full subscribe/renew/fail/cancel/refund cycle and payouts
   have run end to end in the sandbox.
+
+## Apple's purchase, or only the web (looked up 2026-12-26, nothing built)
+
+The order the owner chose: our own checkout first (early February); if Apple refuses, fans subscribe at cookwithsalt.com and only sign in in the app. Apple's purchase is the last way out, and the slowest.
+
+**1. If Apple refuses: the web only (a "reader" app).** Guideline 3.1.3(a) lets apps whose main thing is video, books or music open what somebody bought elsewhere, without Apple's purchase. For the US, 3.1.1(a) and 3.1.3(a) still allow a button to our own checkout. What 1.2.1 says about creators' paid content is the open question, and Apple decides it case by case.
+
+What's there: the creator's page, their price, Stripe Checkout, renewal consent, the webhook. What's missing, in order:
+
+- *Subscribe* on cookwithsalt.com/maria, for somebody with no account: Checkout first (it asks for the email), then the webhook makes their account with that address and the subscription goes on it. `subscribe` needs a second door without a session, with a limit on tries; `stripe-webhook` has to find or make the person.
+- "You're in": get the app, sign in with the same email. And an email that says the same.
+- *Your subscriptions* on the web: Stripe's own portal, by a link sent to their address, so that somebody without the app can cancel. California asks for a way to cancel online where they signed up online.
+- In the app: a setting that takes away every price and Subscribe button, or leaves one button to the creator's page. On the server, so it can change while Apple looks.
+- `private.page_open` true, Terms and Privacy open.
+
+It's a few hours of building and one round of trying by the owner: nothing waits for anybody else. **Worth building before February anyway:** a creator's link in their Instagram profile sells without the app.
+
+**2. Apple's purchase.** A price per creator needs the Advanced Commerce API: one stand-in subscription at Apple, and our server signs the creator's name and price for each purchase.
+
+- Who may: apps with very large catalogs, and creators each sold as one subscription is one of Apple's own examples (X does it). By request, per app, with an answer from people at Apple; developers write in its forum about hearing nothing for weeks. Without it: a handful of fixed prices shared by all creators, and a fan could hold only one of each at a time without tricks.
+- Patreon: Apple's purchase for everything, with the web beside it in the US; Apple gave it until November 1, 2026 to move its last creators. Substack: both, side by side, and a higher price with Apple.
+- What changes here: `subscribe` gets a second kind beside Stripe's (signed requests, checking Apple's receipts), Apple's server notices beside `stripe-webhook`, one `subscriptions` row that says who bills it, cancelling and refunds at Apple and not in the app, and block and delete-account that can't stop Apple's billing themselves. Not possible in Expo Go.
+- Payouts turn round: the money reaches salt from Apple, about a month later, and salt then sends the creator's part (transfers, not destination charges). Two rules for when a creator gets paid, in Earnings and in the Terms.
+- The building is a day or so; Apple's yes, and trying it with real test purchases, are weeks. Ask for access as soon as there's a developer account: asking costs nothing.
+
+**What a fan would pay so the creator gets the same** (web $7: the creator $5.75, salt $0.70, Stripe $0.55):
+
+| | Needed | Shown |
+|---|---|---|
+| Our checkout | $7.00 | $7 |
+| Apple at 15% (small business, under $1M a year) | $7.59 | $7.99 |
+| Apple at 30% | $9.21 | $9.99 |
+
+**In the review notes.** Our checkout: "Salt is sold in the US storefront only. Subscriptions are bought from the creator on our web checkout, under 3.1.1(a) and 3.1.3(a); no other storefront offers the app." Web only: "Salt is a reader app (3.1.3(a)): people watch video they subscribed to on our website. Nothing is sold in the app." With Apple's: "Every subscription can be bought with In-App Purchase; US customers may also use our web checkout."
+
+**3. Stripe without the $2 a creator.** Yes: "Stripe handles pricing" has no monthly fee and no payout fee for the platform. But then Stripe charges the creator, so the creator has to be the seller (direct charges):
+
+- A fan's card lives at each creator. With several creators they type it again each time, unless Stripe's Link remembers it, and there's no one list of what they pay.
+- The creator's name is on the card statement, and refunds and disputes are the creator's. Signing up asks them for more, because they sell instead of only receiving.
+- salt's 10% stays the same, as a fee on each payment.
+
+What we'd save, paid monthly: $2 + 25 cents + 0.25% a creator. A creator with 250 fans at $7 costs salt about $5.84 of its $175; salt earns nothing on a creator with fewer than about four paying fans. **Keep what we have:** one card for all creators is worth more than that. Look again if there are many creators with a handful of fans.
+
+Read: developer.apple.com (App Review Guidelines; Advanced Commerce API), revenuecat.com on that API, macworld.com on Patreon's deadline, stripe.com/connect/pricing, support.stripe.com "Monetizing payments with Stripe Connect". Apple v. Epic is before the Supreme Court on January 11, 2027: read the rules again on the day we send it.

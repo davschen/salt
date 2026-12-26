@@ -51,17 +51,9 @@ What he still has to do himself comes to the planner, in words for a phone, neve
 
 **3. Nobody's video goes to an AI company before they said yes.** Built 2026-12-26 and off: frontend turns it on with the question (`ASK_FIRST` in `_shared/limits.ts`).
 
-## Then: what Apple's in-app purchase would take (look only, build nothing)
+## Then: subscribing on the web (waits for the planner's yes)
 
-The owner chose on December 26: **our own checkout first, sent to Apple in early February; if they say no, fans subscribe on cookwithsalt.com and only sign in in the app.** So the third point below matters most: how much is missing for that, so it's a week and not a month if we need it.
-
-Apple may want its own purchase beside our checkout (`docs/stripe-plan.md`, "The stores"). Before the owner chooses, find out and write down in `docs/stripe-plan.md`, one page:
-
-- What it takes for a subscription per creator, each with their own price: Apple's Advanced Commerce API and who may use it, what Substack and Patreon do, what changes in `subscribe`, renewals, refunds, payouts (Apple pays monthly), and days of work.
-- What a fan would pay so that the creator gets the same: at $7 on the web, with Apple's small business rate of 15%, and with 30%.
-- What salt looks like as a "reader" app: nothing for sale in the app, or only a button to cookwithsalt.com/maria, where a fan subscribes and then signs in. What's missing on the web page for that (checkout there is worth having anyway: a fan could pay before they have the app).
-- What we'd write in the review notes for each.
-- Also on Stripe's side: salt pays $2 a month for each creator who gets paid, and 0.25% + 25 cents a payout, because `fees_collector` is `application`. Is there a setup where Stripe charges neither ("Stripe handles pricing"), and what would it change for a fan who subscribes to several creators?
+What Apple's purchase would take is written down: `docs/stripe-plan.md`, "Apple's purchase, or only the web". It ends in one suggestion: build *Subscribe* on a creator's web page before February, needed or not. The planner says when.
 
 ## Then: what's left of the creator tools
 
