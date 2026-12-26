@@ -106,6 +106,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-26 (Claude, backend): **The front page's craft.** The next step's video waits, ready, behind the one that plays; words, bars and video change together with the app's own motion; the sums' digits have equal widths; pressed, hover and arrow keys; a picture for messages (`_shared/card.ts`). Looked at in Safari's engine and Chrome, 320 to 1728 wide, light and dark, slow 4G, and live. **Chrome says it plays HLS by itself and breaks on two quick jumps, and Safari takes a second to start a step over: both get hls.js** (`own` in `page.ts`, `plain` in `front.ts`). Handed to frontend.
 - 2026-12-26 (Claude, backend): **The front page shows why it's salt** (`_shared/front.ts`, as `prototypes/website/cook.html`): cook mode that works, what salt writes down, the money, "Write to us" twice. **For frontend: look cook mode over** against `features/cook/steps.tsx`.
   - One recipe's steps, ingredients and whole video go out without an account: `SHOWN` in `page/index.ts`, by its id and only while it's the sample creator's. The owner's own goes there once he has filmed one (then the `demo` check there changes too).
   - My guesses: it opens on step 3 (few ingredients, hands at work), the step's words scroll in their own box so the buttons stay where they are, no full-screen button, and the picture is closer in, to keep the video's Chinese captions and logo out.

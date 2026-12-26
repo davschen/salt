@@ -105,7 +105,7 @@ const STYLE = `
 .strip{position:relative;display:flex;height:88px;margin:0 -20px 10px}
 .strip span{flex:1;min-width:0;overflow:hidden}
 .strip img,.wrote img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.5);transform-origin:50% 100%}
-.strip i{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;border-radius:9px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--action)}
+.strip i{position:absolute;top:-6px;bottom:-6px;width:6px;margin-left:-3px;border-radius:9px;background:#1a1613;border:1.5px solid #f4ece0}
 .wrote li{display:flex;gap:14px;align-items:center;padding:10px 0}
 .wrote span{width:52px;height:65px;border-radius:8px;overflow:hidden;flex:none;background:var(--fill)}
 .wrote div{flex:1;min-width:0}

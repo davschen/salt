@@ -31,9 +31,17 @@ commit, then take the line out.
 
 Set `OPEN` in `src/lib/link.ts` to true together with `private.page_open`: then everybody sees their link, not only the owner. A creator's page in the app has no Share yet; when it gets one, their link goes there.
 
-## When backend hands it over: the front page's craft
+## Handed over 2026-12-26: the front page's craft
 
-`docs/tasks/backend.md`, "the front page shows why it's salt", has the list under **High craft**. You own how it looks and moves: hold it beside the app's cook mode and fix what differs, in their files (`supabase/functions/_shared/page.ts`), saying so in the commit. It goes on the owner's board only after you'd put your name on it.
+It's live at cookwithsalt.com. You own how it looks and moves: hold it beside the app's cook mode and fix what differs, in backend's file (`supabase/functions/_shared/front.ts`), saying so in the commit. It goes on the owner's board only after you'd put your name on it. What it has to be: next step feels instant; video, bars, words and ingredients change as one, with `Swap`'s motion; nothing jumps; it feels like the app under a thumb; sizes and colors are the design system's; looked at in Safari and Chrome, 320 to 1728 wide, light and dark.
+
+How it stands, and what to look at (backend):
+- Two videos take turns (`COOK` in `front.ts`): one plays, the other waits at the next step's first picture. Back isn't prepared: it shows the step's still at once and the video a moment later.
+- Side by side with the app's step (393 wide): same corners, sizes, bars, badges, words and buttons.
+- **The words have one height and scroll inside**, as in the app (260 to 340, by the screen), and don't take the longest step's height: the first step has twelve ingredients, which would leave most of a phone empty under the others. A short step still leaves some room over the buttons.
+- The picture is 1.5 times closer in than the video, from the bottom, to keep its Chinese captions and logo out. It costs some sharpness, until there's a video of the owner's.
+- Guessed: the step it opens on (the third), and "They cook along with you" next to the words on a tablet (under them, 440 wide).
+- To look at it on a Mac or an iPhone: the branch `try/front-safari` (Safari's engine at every width, and the simulator), `try/front-live` (Chrome on the live page). Results on `ci/front-*`.
 
 ## Next: what's left of the creator tools
 
