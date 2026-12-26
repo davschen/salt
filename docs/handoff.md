@@ -69,7 +69,7 @@ Native iPhone screenshots via `[shots]` commits.
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
 - To do in Cloudflare (backend; for the planner to pass to Muse): 1. Workers & Pages, Create, Worker, name it `salt-web`, Deploy. 2. Edit code: replace everything with the text at https://raw.githubusercontent.com/davschen/salt/feature/backend/web/worker.js, Deploy.
-  3. The Worker's Settings, Domains & Routes, Add, Custom domain: `cookwithsalt.com`, then again `www.cookwithsalt.com`. Leave every DNS record alone; if it says one is in the way, stop and say which. 4. Open cookwithsalt.com/maria: Maria's kitchen. No key, no payment (free plan).
+  3. The Worker's Settings, Domains & Routes, Add, Custom domain: `cookwithsalt.com`, then again `www.cookwithsalt.com`. Leave every DNS record alone; if it says one is in the way, stop and say which. 4. Open cookwithsalt.com ("Get paid for what you cook") and cookwithsalt.com/maria (Maria's kitchen). No key, no payment (free plan).
 - Try (backend): Earnings, "This month": about $47.72 for the 7 sample subscribers, after both fees.
 - Try (backend): a new recipe from a video where somebody talks: open a few steps. Do they start right on the cut?
 - Try (backend): search "chicken": the mapo tofu is gone, and recipes called chicken come first.
@@ -105,11 +105,13 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-26 (Claude, backend): **The front page of cookwithsalt.com** (`frontPage` in `_shared/page.ts`, as `prototypes/website`), phone and computer, light and dark. − and + count in the browser with a list of what each price pays, worked out by the app's own `pricing.ts`; a test holds the two together.
+  The pictures are three moments of Maria's kitchen's video (`MOMENTS` in `page/index.ts`), with its credit. **Not seen yet:** I can't open Mux from here, so the moments are guesses from the steps. Also new: the credit under a video on a creator's page.
 - 2026-12-26 (Claude, backend): **A creator's link and their web page.** Migration `links`; `supabase/tests/links.sql`. Everybody gets a link with their first recipe, made from their name (`private.give_link`); ten changes at most, because old ones stay taken for good, also after somebody leaves.
   - **For frontend:** `useMe((m) => m.link)` ('' before the first recipe), `readLink()` right after posting (the first recipe makes it), `changeLink(wanted)` gives null when it's done or what's wrong: `letters`, `taken`, `kept`, `often`, `none`. `Creator.link` for anyone's. Sample data has them too (`maria` is taken, `salt` is kept).
   - **The page:** function `page` answers with the whole page, `_shared/page.ts` draws it (look it over: the video that opens when you tap a recipe isn't in the prototype, that's my guess). `web/worker.js` is all Cloudflare holds: it passes on what `page` says, so pages change with a push and no key is needed anywhere.
   - Recipes and videos come from `video` as for somebody signed out; no steps or ingredients. Pages are kept for a minute. Not in search: `noindex` on every answer; robots.txt stays open, or messages can't show the name and picture.
-  - **Only the sample creator has a page** (`private.page_open`). When the owner says so, a migration changes that one function. `/`, `/terms` and `/privacy` say "This page isn't here" until the planner adds them to `answer` in `page/index.ts`.
+  - **Only the sample creator has a page** (`private.page_open`). When the owner says so, a migration changes that one function. `/terms` and `/privacy` say "This page isn't here" until the planner adds them to `answer` in `page/index.ts`.
   - **Not on the web yet:** the Worker has to be put in Cloudflare once (words for it are on the board and in "For the owner").
 - 2026-12-26 (Claude, backend): **Somebody new is "New cook" until they give a name**, never part of their email (`handle_new_user`; `supabase/tests/names.sql`). **For frontend:** `useMe((m) => m.named)` is false until then (true for everyone else, and signed out). `sendCode(email)` and `verifyCode(email, code)` work without a name;
   after the code, if `named` is false, ask and call `updateProfile(name, '')`. In Edit profile, leave the name field empty rather than showing "New cook". Closing the app before giving one: `named` stays false, so you can ask again.

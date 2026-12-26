@@ -56,7 +56,7 @@ begin
   update public.profiles set demo = true where id = ann;
   got := public.link_page('ZOE');
   insert into results values ('a page with their recipes, newest first', got ->> 'name' = 'Zoë Übel''s Kitchen!' and jsonb_array_length(got -> 'recipes') = 2);
-  insert into results values ('nothing else about a recipe', (select bool_and(r - 'id' - 'title' - 'paid' = '{}') from jsonb_array_elements(got -> 'recipes') r));
+  insert into results values ('nothing else about a recipe', (select bool_and(r - 'id' - 'title' - 'paid' - 'credit' = '{}') from jsonb_array_elements(got -> 'recipes') r));
   insert into results values ('an old one leads to the new', public.link_page('zoe-ubels-kitchen') = '{"moved": "zoe"}');
   hidden := pg_temp.post(ann, 'Taken down');
   update public.recipes set taken_down_at = now() where id = hidden;

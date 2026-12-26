@@ -2,9 +2,11 @@
 // { status, headers, body or base64 }. (Supabase doesn't serve HTML from its own address.)
 // Everyone gets the same as somebody signed out in the app: the `video` function decides which
 // recipes there are and how much of each plays; no steps or ingredients leave here.
+import Mux from 'npm:@mux/mux-node@15';
+
 import { admin } from '../_shared/admin.ts';
 import { FONTS } from '../_shared/fonts.ts';
-import { type Answer, creatorPage, linkIn, notHere } from '../_shared/page.ts';
+import { type Answer, creatorPage, frontPage, linkIn, notHere } from '../_shared/page.ts';
 
 const VIDEO = `${Deno.env.get('SUPABASE_URL')}/functions/v1/video`;
 
@@ -14,8 +16,41 @@ type Found =
       name: string;
       bio: string;
       photo: string | null;
-      recipes: { id: string; title: string; paid: boolean }[];
+      recipes: { id: string; title: string; paid: boolean; credit: string | null }[];
     };
+
+/** The front page's pictures: moments of the sample creator's own video. The phone shows the first. */
+const MOMENTS = [57.4, 14, 52];
+async function front() {
+  const { data, error } = await admin
+    .from('recipes')
+    .select('mux_playback_id,credit,profiles!creator_id!inner(demo)')
+    .eq('profiles.demo', true)
+    .not('video_ready_at', 'is', null)
+    .order('posted_at')
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  const pid = data?.mux_playback_id;
+  if (!pid) return frontPage({ shots: [], credit: null });
+  const mux = new Mux({
+    tokenId: Deno.env.get('MUX_TOKEN_ID'),
+    tokenSecret: Deno.env.get('MUX_TOKEN_SECRET'),
+    jwtSigningKey: Deno.env.get('MUX_SIGNING_KEY_ID'),
+    jwtPrivateKey: Deno.env.get('MUX_SIGNING_KEY_PRIVATE'),
+  });
+  const shots = await Promise.all(
+    MOMENTS.map(async (time) => {
+      const token = await mux.jwt.signPlaybackId(pid, {
+        type: 'thumbnail',
+        expiration: '7d',
+        params: { time: String(time), width: '1200' },
+      });
+      return `https://image.mux.com/${pid}/thumbnail.jpg?token=${token}`;
+    }),
+  );
+  return frontPage({ shots, credit: data.credit });
+}
 
 async function answer(path: string): Promise<Answer> {
   const font = /^\/_\/([a-z0-9-]+)\.woff2$/.exec(path)?.[1];
@@ -34,6 +69,8 @@ async function answer(path: string): Promise<Answer> {
       headers: { 'content-type': 'text/plain', 'cache-control': 'public, max-age=3600' },
       body: 'User-agent: *\nAllow: /\n',
     };
+
+  if (path === '/') return front();
 
   const link = linkIn(path);
   if (!link) return notHere();

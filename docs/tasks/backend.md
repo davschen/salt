@@ -15,18 +15,10 @@ commit, then take the line out.
 
 Nothing right now.
 
-## A creator's link and their web page: waits for Cloudflare
+## cookwithsalt.com: waits for Cloudflare
 
-Built 2026-12-26 (`docs/handoff.md`). Left: the Worker put in Cloudflare once ("For the owner" there), then look at cookwithsalt.com/maria for real. **Until the owner says so, only Maria's kitchen has a page** (`private.page_open`), and search engines stay away until launch.
-
-## Next: the front page
-
-**The front page, `cookwithsalt.com` itself** (owner, 2026-12-26: "do B. make that ticket style more ours tho"): `prototypes/website/index.html`, phone 1, and `#d` for a computer. It's for creators we've written to, who check whether salt is real. Words as they are there.
-- "Makes $160.80" is a recipe that counts: "Fans" and "Your price" have the app's − and +, and everything under them follows, as Serves does with ingredients. It starts at 40 fans and $5. Fans go by 10 (from 10 to 1,000), the price by $1 (from $1 to $100).
-  The sums come from the same `pricing.ts` as the app, never a copy.
-- "Write to us" opens an email to hello@cookwithsalt.com. "Coming to iPhone soon" isn't a button.
-- Light and dark, as the phone is set. The pictures are from Maria's kitchen's own video, with its credit as in the app. No orphans.
-- Leave "Terms" and "Privacy" out until those pages exist: the texts still have gaps, and the planner says when.
+Built 2026-12-26 (`docs/handoff.md`): the front page, a creator's link and their page. Left: the Worker put in Cloudflare once ("For the owner" there), then look at both for real, the front page's three pictures most of all. **Until the owner says so, only Maria's kitchen has a page** (`private.page_open`), and search engines stay away until launch.
+Terms and Privacy go in when the planner says the texts are ready.
 
 ## Then: what's left of the creator tools
 
