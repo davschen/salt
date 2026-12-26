@@ -19,7 +19,7 @@ jest.mock(
   () => ({
     withSupabase: (_: unknown, run: (req: unknown, ctx: unknown) => unknown) => (req: unknown) =>
       run(req, {
-        userClaims: { id: 'ann', email: 'fan@example.com' },
+        userClaims: { id: mockWorld.user(), email: 'fan@example.com' },
         ...{ supabaseAdmin: mockWorld.db, supabase: mockWorld.db },
       }),
   }),
@@ -244,7 +244,7 @@ describe('nobody gets in for free', () => {
     expect(shop.sessions).toEqual([]);
   });
 
-  it('deleting an account ends everything they pay at Stripe', async () => {
+  it('a fan deletes theirs: everything they pay at Stripe ends', async () => {
     paid('ann', 'maria');
     paid('ann', 'somebody our table never heard of');
     await ask('account', 'DELETE');
@@ -450,5 +450,79 @@ describe('the check every night', () => {
     expect(alerts).toEqual({ 'fee-sub_broken': 1 });
     // Tried again tomorrow.
     expect(tables.profiles[1].fee_percent).toBe(0);
+  });
+});
+
+describe('leaving', () => {
+  const now = Math.floor(Date.now() / 1000);
+  const day = 86_400;
+  const maria = () => tables.profiles.find((p) => p.id === 'maria');
+  beforeEach(() => {
+    mockWorld.setUser('maria');
+  });
+
+  it('a creator with subscribers: no renewals, nobody new, and all of it goes when the last month ends', async () => {
+    const early = paid('ann', 'maria', { created: now - 20 * day });
+    tables.profiles.push({ id: 'bo' });
+    tables.billing.push({ profile_id: 'bo', stripe_customer_id: 'cus_bo' });
+    const late = paid('bo', 'maria', { created: now - 5 * day });
+    for (const id of [early, late]) await message(id);
+    shop.sessions = [
+      { id: 'cs', status: 'open', customer: 'cus_x', metadata: { creator_id: 'maria' } },
+    ];
+    const on = new Date((now + 25 * day) * 1000).toISOString();
+    expect(await ask('account', 'GET')).toEqual({ status: 200, subscribers: 2, on });
+    expect(await ask('account', 'DELETE')).toEqual({ status: 200, deleted: false, on });
+    expect(maria()!.leaving_at).toBe(on);
+    expect(shop.subs.every((s) => s.cancel_at_period_end)).toBe(true);
+    expect(live()).toHaveLength(2);
+    expect(shop.sessions[0].status).toBe('expired');
+
+    tables.check = [{}];
+    await ask('money');
+    expect(maria()).toBeTruthy();
+    maria()!.leaving_at = new Date((now - 60) * 1000).toISOString();
+    tables.check = [{}];
+    await ask('money');
+    expect(maria()).toBeUndefined();
+    expect(calls).toContain('user deleted');
+  });
+
+  it('takes it back: everybody renews but who cancelled themselves', async () => {
+    const [stays] = [paid('ann', 'maria')];
+    tables.profiles.push({ id: 'bo' });
+    const cancelled = paid('bo', 'maria');
+    shop.subs[1].cancel_at_period_end = true;
+    for (const id of [stays, cancelled]) await message(id);
+    await ask('account', 'DELETE');
+    expect(await ask('account', 'POST', { stay: true })).toMatchObject({ on: null });
+    expect(shop.subs.map((s) => s.cancel_at_period_end)).toEqual([false, true]);
+    expect(maria()!.leaving_at).toBeNull();
+  });
+
+  it('nobody pays them: gone at once; and nothing is deleted when Stripe doesn’t answer', async () => {
+    tables.billing[1].stripe_customer_id = 'cus_maria';
+    paid('maria', 'ann');
+    mockWorld.before['subscriptions.cancel'] = () => {
+      throw new Error('Stripe is down');
+    };
+    expect((await ask('account', 'DELETE')).status).toBe(502);
+    expect(maria()).toBeTruthy();
+    expect(await ask('account', 'DELETE')).toMatchObject({ deleted: true });
+    expect(maria()).toBeUndefined();
+    expect(live()).toEqual([]);
+  });
+
+  it('days nobody could watch go back, by the day, once', async () => {
+    paid('ann', 'maria', { created: now - 20 * day });
+    const at = (n: number) => new Date((now + n * day) * 1000).toISOString();
+    tables.days = [
+      { id: 1, creator: 'maria', from_at: at(-10), until_at: at(-4), why: 'suspended' },
+    ];
+    await ask('money');
+    await ask('money');
+    // 6 of 30 days of $7, of which the creator gives back their part.
+    expect(tables.asked).toHaveLength(1);
+    expect(tables.asked[0].said).toEqual({ fan: 140, creator: -115, salt: -25 });
   });
 });

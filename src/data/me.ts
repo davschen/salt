@@ -49,6 +49,8 @@ type MeState = {
   payoutsMissing: string[];
   /** The day of your next payout ("2027-01-01"; always a 1st), as `checkPayouts` last heard. Null: none coming. */
   nextPayout: string | null;
+  /** You asked to delete your account, and it happens then (ISO): people still have what they paid you for. Null: no. */
+  leavingOn: string | null;
   /** You said yes to an AI company reading your videos. Until then the server refuses (`AskFirst`). */
   aiYes: boolean;
   /** You run salt: you see what's reported. The database decides, not the app. */
@@ -132,9 +134,14 @@ type MeActions = {
   setPhoto: (uri: string, type?: string) => Promise<void>;
   /**
    * Deletes your account for good: ends your subscriptions and your subscribers', removes your
-   * recipes and videos, then signs you out.
+   * recipes and videos, then signs you out. When people pay you it waits for the end of their month: it answers with
+   * that day (ISO, also in `leavingOn`), and you stay signed in.
    */
-  deleteAccount: () => Promise<void>;
+  deleteAccount: () => Promise<string | null>;
+  /** What deleting would mean, to say before they confirm: how many people pay you, and the day (null: at once). */
+  askLeaving: () => Promise<{ subscribers: number; on: string | null }>;
+  /** Takes it back, up to that day. Your subscribers' renewals go on, but for those who cancelled themselves. */
+  stay: () => Promise<void>;
 };
 
 const flip = (list: string[], id: string) =>
@@ -160,6 +167,7 @@ const signedOut = {
   payoutsReady: false,
   payoutsMissing: [],
   nextPayout: null,
+  leavingOn: null,
   aiYes: false,
   owner: false,
   suspended: false,
@@ -244,6 +252,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   payoutsReady: false,
   payoutsMissing: [],
   nextPayout: null,
+  leavingOn: null,
   aiYes: false,
   owner: !live,
   suspended: false,
@@ -552,9 +561,22 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     if (live) void queryClient.invalidateQueries();
   },
   deleteAccount: async () => {
-    if (live) await call('account', 'DELETE');
-    await get().signOut();
+    const { on } = live
+      ? await call<{ on?: string | null }>('account', 'DELETE')
+      : await get().askLeaving();
+    if (on) set({ leavingOn: on });
+    else await get().signOut();
     void queryClient.invalidateQueries();
+    return on ?? null;
+  },
+  askLeaving: async () => {
+    if (live) return call('account', 'GET');
+    const { subscribers } = ME;
+    return { subscribers, on: subscribers ? '2027-01-26T12:00:00Z' : null };
+  },
+  stay: async () => {
+    if (live) await call('account', 'POST', { stay: true });
+    set({ leavingOn: null });
   },
   checkPayouts: async () => {
     if (live) {
@@ -629,7 +651,11 @@ export async function loadMe(userId: string | null) {
     cancel_at_period_end?: boolean;
     current_period_end?: string | null;
   }[];
-  const mine = terms.data as { payouts_ready: boolean; ai_yes: boolean } | null;
+  const mine = terms.data as {
+    payouts_ready: boolean;
+    ai_yes: boolean;
+    leaving_at: string | null;
+  } | null;
   useMe.setState({
     id: userId,
     signedIn: true,
@@ -638,6 +664,7 @@ export async function loadMe(userId: string | null) {
     link: me?.link ?? '',
     payoutsReady: mine?.payouts_ready ?? false,
     aiYes: mine?.ai_yes ?? false,
+    leavingOn: mine?.leaving_at ?? null,
     ...((safety.data as Pick<
       MeState,
       'owner' | 'suspended' | 'blocked' | 'newsOff' | 'quiet'

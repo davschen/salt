@@ -4,6 +4,8 @@
 import { admin as db } from '../_shared/admin.ts';
 import { alert, tell } from '../_shared/alert.ts';
 import { check } from '../_shared/check.ts';
+import { askForDays } from '../_shared/days.ts';
+import { deletePerson } from '../_shared/leave.ts';
 import { refund, squareUp } from '../_shared/refund.ts';
 import { json, noStripe, stripe } from '../_shared/stripe.ts';
 
@@ -14,6 +16,8 @@ export default {
       await tell();
       return no;
     }
+    const { data: days } = await db.rpc('days_to_refund');
+    for (const some of days ?? []) await askForDays(stripe, db, some);
     const { data: asked, error } = await db.rpc('next_refunds');
     if (error) return json({ error: 'Try again' }, 500);
     for (const { id, payment, why, cents } of asked ?? []) {
@@ -60,6 +64,17 @@ export default {
         await alert('check', `The nightly check of payments stopped: ${why}`);
       }
       await db.rpc('check_done', { which: asks, said });
+      // Creators who left, once everybody has had what they paid for.
+      const { data: over } = await db.rpc('gone_by_now');
+      for (const id of (over ?? []) as string[])
+        try {
+          await deletePerson(stripe, db, id);
+        } catch (e) {
+          const why = String((e as Error).message)
+            .split('\n')[0]
+            .slice(0, 200);
+          await alert(`leaving-${id}`, `An account that should be deleted by now isn't: ${why}`);
+        }
     }
     return json({
       refunds: asked?.length ?? 0,

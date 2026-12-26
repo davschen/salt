@@ -29,10 +29,7 @@ Read `docs/going-live.md` (what must be true, what's broken) and `docs/settings.
 
 ~~4. Somebody hears about it~~ Done 2026-12-26 (`docs/handoff.md`). **Planner:** `select private.check_payments();` runs the check now; a minute later `select * from private.checks order by id desc limit 1;`. Alerts are in `private.alerts`; the real copy also emails each to hello@cookwithsalt.com, the test copy doesn't.
 
-**5. Leaving.** Today everything ends the same second and nobody gets anything back; the agreement with the first creators promises "subscribers keep what they paid for until their period ends".
-- A creator who deletes their account: no new subscribers, no renewals, and their page closes to everybody else at once. Those who pay keep the recipes until their month ends; then it's all deleted, 31 days at most. No refunds needed. The creator sees the day before they say yes (frontend has the words). Apple allows a deletion that takes time if people are told how long.
-- A fan who deletes theirs: all subscriptions of that customer **in Stripe**, not only the ones in our table. If Stripe doesn't answer, nothing is deleted.
-- Suspended by us: as it is, and what they were paid for days nobody could watch is refunded, at the planner's word.
+~~5. Leaving~~ Done 2026-12-26 (`docs/handoff.md`). **Planner:** what people paid for days nobody could watch: `select private.refund_days('creator id', 'from', 'until or null', 'why');`, one refund for each payment, by the day. To open everybody's page on the web, take `false and` out of `private.page_open`. The Terms could say it too: a creator who leaves keeps getting paid until their subscribers' months end.
 
 **6. The proof.** Every row of "Proven first" in `docs/going-live.md` as a test with Stripe's test clocks: subscribe, renew, decline, recover, cancel, refund, dispute, two at once, leaving, founding months ending, messages late, twice and in the wrong order. Through our own functions, not only straight at Stripe.
 - No key for the owner to add: `payout-rehearsal` had GitHub's own signed token open a function that uses the server's key. The same way here, only on the test copy, only with a sandbox key.

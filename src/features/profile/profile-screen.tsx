@@ -163,7 +163,7 @@ export function ProfileScreen() {
             setDeleting(true);
             setDeleteError('');
             deleteAccount()
-              .then(() => deleteDraftsOf(myId))
+              .then((later) => (later ? undefined : deleteDraftsOf(myId)))
               .catch(() => setDeleteError("Couldn't delete your account. Try again."))
               .finally(() => setDeleting(false));
           },

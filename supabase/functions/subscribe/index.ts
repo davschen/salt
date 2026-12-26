@@ -62,7 +62,11 @@ export default {
       // What Stripe has, not only what our table knows of.
       const paid = pair && stripe && (await syncPair(stripe, db, pair));
       if (paid) {
-        await stripe!.subscriptions.update(paid.id, { cancel_at_period_end: true });
+        await stripe!.subscriptions.update(paid.id, {
+          cancel_at_period_end: true,
+          // Theirs, also when the creator was leaving and stays after all.
+          metadata: { leaving: '' },
+        });
         await syncPair(stripe!, db, pair!);
         return json({ subscribed: true, endsAtPeriodEnd: true });
       }

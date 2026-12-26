@@ -74,7 +74,11 @@ export async function check(s: Stripe, db: SupabaseClient, now = Math.floor(Date
   const creators = new Map(
     (
       await all((from, to) =>
-        db.from('profiles').select('id,fee_percent,fee_until').order('id').range(from, to),
+        db
+          .from('profiles')
+          .select('id,fee_percent,fee_until,leaving_at')
+          .order('id')
+          .range(from, to),
       )
     ).map((c) => [c.id, c]),
   );
@@ -95,7 +99,14 @@ export async function check(s: Stripe, db: SupabaseClient, now = Math.floor(Date
         await syncPair(s, db, { fan, creator, customer: idOf(sub.customer)! });
       if (wrong) found.push(`${sub.id}: ${wrong}, put right`);
 
-      const { fee_percent, fee_until } = creators.get(creator) ?? {};
+      const { fee_percent, fee_until, leaving_at } = creators.get(creator) ?? {};
+      if (leaving_at && !sub.cancel_at_period_end) {
+        await s.subscriptions.update(sub.id, {
+          cancel_at_period_end: true,
+          metadata: { leaving: 'yes' },
+        });
+        found.push(`${sub.id}: would have renewed, and the creator is leaving; stopped`);
+      }
       const theirs = idOf(sub.transfer_data?.destination);
       const account = accounts.get(creator)?.stripe_account_id ?? null;
       const cents = sub.items.data[0].price.unit_amount ?? 0;

@@ -36,6 +36,7 @@ export function reset() {
   calls.length = 0;
   tickets = {};
   state = 'open';
+  who = 'ann';
   Object.assign(shop, {
     subs: [],
     invoices: [],
@@ -51,6 +52,9 @@ export function reset() {
     balance: 0,
   });
 }
+let who = 'ann';
+export const user = () => who;
+export const setUser = (id: string) => (who = id);
 export const setState = (s: string) => (state = s);
 const rows = (t: string) => (tables[t] ??= []);
 
@@ -117,6 +121,13 @@ const rpcs: Record<string, (a: Row) => any> = {
     return true;
   },
   payments_state: () => state,
+  days_to_refund: () => rows('days').filter((d) => !d.done),
+  days_done: () => void (rows('days')[0].done = true),
+  ask_refund: (r) => void rows('asked').push({ id: rows('asked').length + 1, ...r }),
+  gone_by_now: () =>
+    rows('profiles').flatMap((p) =>
+      p.leaving_at && Date.parse(p.leaving_at) < Date.now() ? p.id : [],
+    ),
   next_check: () => (rows('check').some((c) => !c.said) ? 1 : null),
   check_done: ({ said }) => void Object.assign(rows('check')[0], { said }),
   never_came: ({ ids }) =>
@@ -210,6 +221,8 @@ export function paid(
     shop.fees[`fee_${n}`] = { amount_refunded: 0 };
     shop.invoices.push({
       subscription: id,
+      amount_paid: 700,
+      lines: { data: [{ period: { start: created, end: created + 2_592_000 } }] },
       payments: { data: [{ status: 'paid', payment: { payment_intent: pi } }] },
     });
   }
@@ -222,10 +235,11 @@ export class FakeStripe {
   webhooks = { constructEventAsync: async (body: string) => JSON.parse(body) };
   subscriptions = {
     retrieve: async (id: string) => structuredClone(find(id)),
-    list: ({ customer }: Row) => ({
+    list: ({ customer, status }: Row) => ({
       async *[Symbol.asyncIterator]() {
         const now = shop.subs.filter(
-          (s) => (!customer || s.customer === customer) && s.status !== 'canceled',
+          (s) =>
+            (!customer || s.customer === customer) && (status === 'all' || s.status !== 'canceled'),
         );
         const seen = structuredClone(now);
         await between('subscriptions.list');
@@ -239,7 +253,8 @@ export class FakeStripe {
       sub.status = 'canceled';
       calls.push(`cancel ${id}`);
     },
-    update: async (id: string, patch: Row) => Object.assign(find(id), patch),
+    update: async (id: string, { metadata, ...patch }: Row) =>
+      Object.assign(find(id), patch, { metadata: { ...find(id).metadata, ...metadata } }),
   };
   invoices = {
     list: ({ subscription }: Row) =>
@@ -313,7 +328,11 @@ export class FakeStripe {
   checkout = {
     sessions: {
       list: ({ customer }: Row) =>
-        list(shop.sessions.filter((s) => s.customer === customer && s.status === 'open')),
+        list(
+          shop.sessions.filter(
+            (s) => (!customer || s.customer === customer) && s.status === 'open',
+          ),
+        ),
       expire: async (id: string) => {
         await between('sessions.expire');
         const s = shop.sessions.find((x) => x.id === id)!;
