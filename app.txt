@@ -1,0 +1,11 @@
+CFBundleIdentifier: com.cookwithsalt.app
+CFBundleShortVersionString: 1.0.0
+CFBundleVersion: 18
+ITSAppUsesNonExemptEncryption: false
+MinimumOSVersion: 16.4
+"NSPhotoLibraryUsageDescription":"Salt shows your videos so you can pick one for a new recipe."
+"NSCameraUsageDescription":"Salt opens the camera so you can take a photo of what you made."
+runtime: file:fingerprint 7b26ef9b02e91a2dbe0d8a9b30161a4b70ad4acf
+{"aps-environment":"production","com.apple.developer.associated-domains":["applinks:cookwithsalt.com"]}
+privacy manifests: 22
+size:  77M
