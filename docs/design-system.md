@@ -328,6 +328,8 @@ Everything else:
   wrapped in one Icon component that only accepts 16, 20, 24 or 28 (and 12, with a line of 2, by a step's seconds).
 - Logos and filled glyphs (the claw mark, the play triangle) are not icons and keep their own
   sizes.
+- **The logo is the wordmark, always with its period, the salt cube, and always the drawing** (`supabase/functions/_shared/wordmark.ts`), never typed (owner, 2026-12-26). In sentences it's "Salt" with a capital S; only the logo is lowercase.
+- **In the middle of something, the logo moves 7.2% of its width to the right and 9% of its height up** from its true middle (owner, 2026-12-26: "centered doesn't feel centered"): the letters are what's centered, and the cube hangs out. At a left edge, the s lines up with the text.
 - App icon (from "Logo · claw" on the canvas): the claw mark in cream `#F4ECE0` at 59% of the
   tile, on accent brown `#4A3426`. iOS uses `assets/salt.icon` (Icon Composer, no glass or
   shadow); Android's adaptive icon keeps the mark at 40% so it stays inside the safe circle;

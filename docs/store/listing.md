@@ -32,7 +32,7 @@ Do you make recipe videos? Post one you already have. Salt finds the steps, the 
 
 Terms: https://cookwithsalt.com/terms
 
-## What salt collects (Apple's privacy form)
+## What Salt collects (Apple's privacy form)
 
 All of it linked to the person. **None of it used to track them.** From `docs/legal/privacy.md`; check it against the code before sending.
 
@@ -51,6 +51,6 @@ Not collected: location, contacts, health, browsing history, card details (Strip
 
 - **Encryption:** only the standard kind that phones have (HTTPS). Set in the app's config, so the question never comes up.
 - **Age rating:** people can post and comment, and there is reporting, blocking and removal. Now and then alcohol in a recipe. No gambling, violence, medical advice or open web browsing. Nobody under 13.
-- **Paying:** creators' subscriptions are bought on salt's own checkout, US only. How that's worded for Apple is in `docs/stripe-plan.md`; look the rules up again on the day.
+- **Paying:** creators' subscriptions are bought on Salt's own checkout, US only. How that's worded for Apple is in `docs/stripe-plan.md`; look the rules up again on the day.
 - **Rights:** creators promise in the terms that what they post is theirs.
 - **For the reviewer:** a sign-in that works without our email, one free recipe, one paid recipe that's unlocked, where to report and block, where to delete the account.

@@ -14,7 +14,8 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **"A pinch for Salt, 10%"**, with a capital S (owner, 2026-12-26). The same for Salt in any other sentence on the website; only the wordmark is lowercase.
+- **It's "Salt", with a capital S, everywhere but the logo** (owner, 2026-12-26). On the website: "A pinch for Salt, 10%". In the app: every sentence, title, question and message that names us ("Sign out of Salt?", "On Salt since …"), and what VoiceOver says. The ingredient stays lowercase, and so do addresses and names in the code. A look through both for what's left; tests that name it change along.
+  `docs/design-system.md` and `docs/frontend-conventions.md` say the rule in one line.
 - **Instagram in the front page's footer** (owner, 2026-12-26): the word "Instagram", to https://www.instagram.com/cookwithsaltapp/ (with "app" at the end; @cookwithsalt is somebody else's). First in the left column, over "San Francisco". TikTok comes when the owner has it.
 - **Two "Write to us" on the front page, not three** (owner, 2026-12-26: "too many write to us CTAs"): at the top, and at the end of "It all stays yours". The one under the money goes, and the part closes up under it as if it had never been there. On a computer the same two.
 - **The front page's cook mode is a third shorter** (owner, 2026-12-26: "let's do something about the really long cook mode section"). On a phone 390 wide the whole part goes from 1,230 high to about 880, so that the video, the words and the buttons are on the screen together, in Safari with its bars too.
@@ -27,7 +28,8 @@ commit, then take the line out.
   - **Where it sits** (the owner dragged it there himself in Instagram's crop, then: "a bit too high"): the letters are in the middle from left to right and the cube hangs out to the right; from top to bottom a little above the middle. From the drawing's own middle that's 7.2% of its width to the right and 9% of its height up. Icon and opening screen both.
   - Icon: 70% of the tile wide. iOS (`assets/salt.icon`, with its dark and tinted looks), the plain `icon.png`, Android's three layers (small enough for the safe circle), the favicon, and the website's icon if it has one.
   - Opening screen: 150 wide, the same in light and dark mode, and no flash of another color before Home.
-  - The front page's top left still has "salt" as type, without the cube: the real wordmark there too, as in the footer.
+  - **The logo always has its period, the salt cube** (owner, 11:48: "logo should have the period always though"). So it's always the drawing, never "salt" typed in the serif: the front page's top left, the tops of Terms, Privacy and Help, a creator's page, the picture a link shows, and anywhere in the app that still types it. Backend does its emails.
+  - **Centered doesn't look centered with this logo** (owner, same message). Wherever it stands in the middle of something, use the numbers above (`docs/design-system.md` has them). At a left edge, the s lines up with the text under it.
   - **Take the shaker out inside the app too** (owner, 11:21: "yes, ok"): the "Pick" badge gets the salt cube from the wordmark, in the shaker's place and about as heavy; the end of Home gets the wordmark, as big as the shaker was. Delete `src/features/home/mark.tsx` once nothing uses it.
   - `docs/design-system.md` (section 11, App icon, and wherever the claw mark is named) says all this.
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
