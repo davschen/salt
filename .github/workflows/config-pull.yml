@@ -1,0 +1,40 @@
+name: config-pull
+on:
+  push:
+    branches: ["try/config"]
+permissions:
+  contents: write
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.8.0
+      - name: Pull, with nothing that could be a secret in what is kept
+        run: |
+          mkdir -p /tmp/ci
+          # Its output isn't shown: this log is public.
+          supabase config pull --remote=ljgnbqcrkiwjvvelshoc --yes --force > /tmp/pull.log 2>&1; echo "exit $?"
+          python3 - <<'P'
+          import re
+          s = open('supabase/config.toml').read()
+          out = []
+          for l in s.split('\n'):
+              if re.search(r'(pass|secret|token|key|hash|private)', l, re.I) and '=' in l and re.search(r'"[^"]+"', l) and 'env(' not in l:
+                  l = re.sub(r'"[^"]*"', '"REDACTED"', l)
+              l = re.sub(r'(hash:|sk_|re_|sb_secret_|eyJ)[A-Za-z0-9_\-\.]+', 'REDACTED', l)
+              out.append(l)
+          open('/tmp/ci/config.toml', 'w').write('\n'.join(out))
+          P
+          ls supabase supabase/templates 2>/dev/null > /tmp/ci/files.txt
+          git status --short >> /tmp/ci/files.txt
+          mkdir -p /tmp/ci/templates; find supabase -newer .github/workflows/config-pull.yml -name '*.html' -exec cp {} /tmp/ci/templates/ \;
+          cd /tmp/ci
+          git init -q; git config user.name salt-bot; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git checkout -q -b ci/config-log; git add -A; git commit -q -m config
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci/config-log
