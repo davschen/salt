@@ -142,6 +142,7 @@ over: those get the full run below.
 
 ### Definition of done (every change, every agent)
 
+- [ ] **High craft** (owner, 2026-12-26): anything a person sees or touches feels instant, moves as one, never jumps or flashes, and sits on the design system to the pixel. Look at it running, on the smallest and the largest screen. What isn't perfect, you say so.
 - [ ] `npm run check` passes; UI changes also looked at in light and dark (Playwright screenshots
       of the web export, or `[shots]` for native).
 - [ ] Only what was asked changed (see "When there's no prototype" below).

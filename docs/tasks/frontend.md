@@ -31,6 +31,10 @@ commit, then take the line out.
 
 Set `OPEN` in `src/lib/link.ts` to true together with `private.page_open`: then everybody sees their link, not only the owner. A creator's page in the app has no Share yet; when it gets one, their link goes there.
 
+## When backend hands it over: the front page's craft
+
+`docs/tasks/backend.md`, "the front page shows why it's salt", has the list under **High craft**. You own how it looks and moves: hold it beside the app's cook mode and fix what differs, in their files (`supabase/functions/_shared/page.ts`), saying so in the commit. It goes on the owner's board only after you'd put your name on it.
+
 ## Next: what's left of the creator tools
 
 From the owner's list of what would keep a creator from coming (their doc "Creator gaps", 2026-12-20). Everything it called "now" is built. In this order, each with a quick mock first if there's something new to look at, and each after

@@ -13,7 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- **You're in the middle of the front page: it has a craft list now**, at the end of that task. Read it before you go on.
 
 ## Next: the front page shows why it's salt
 
@@ -29,6 +29,18 @@ The owner, 2026-12-26: "homepage needs more of salt's product experience. users 
 5. **On a computer** (planner's guess): 2 and 3 have the words on the left and the thing itself on the right, cook mode as wide as a phone; the money stays beside the headline.
 
 No orphans, small iPhones and larger text too. The page stays quick: words and the first screen don't wait for a video.
+
+**High craft** (owner, 07:29: "did you tell BE to be high craft"). This part is the argument for salt: a creator decides here in ten seconds whether we're any good. It's done when:
+
+- **Next step feels instant.** The next step's video is ready before the tap. Never a black frame, a spinner or a flash, also where a step starts over.
+- **Everything changes as one**: video, bars, words, ingredients, with the app's own motion (`Swap`: forward from the right, back from the left). The bar runs smoothly with the video, not in jumps.
+- **Nothing jumps.** The part is as high as its longest step from the start, so the page under it never moves. Numbers in the money recipe have equal widths and don't wobble while you tap.
+- **It feels like the app under a thumb**: a pressed state at once, 44 points to hit, no gray tap flash, no double-tap zoom, no text selected by accident. On a computer: hover, a visible focus ring, the arrow keys.
+- **Sizes, spaces and colors are the design system's**, to the pixel, against the app's cook mode side by side.
+- **A link sent in a message looks good**: a food picture, "Get paid for what you cook", salt. That's how creators will first see it.
+- **Looked at, not assumed**: Safari's engine as well as Chrome, 320, 375, 393, 430, 768, 1280 and 1728 wide, light and dark, slow 4G. Then the live page once more.
+
+Then hand it to frontend for the look and the motion (their task file) before it goes on the board as something to try. If something can't be made perfect, say which and why; don't leave it for the owner to find.
 
 ## cookwithsalt.com: online since 2026-12-26
 
