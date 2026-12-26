@@ -1,0 +1,31 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+Running on iPhone 17 Pro Max - iOS 26.5 - 5BE88E82-DDE6-4997-8300-42700B0FD914
+ > Flow store
+Assert that "Salt picks" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 1-home... COMPLETED
+Open salt://recipe/r-gnocchi... COMPLETED
+Assert that (Optional) "Open in.*" is visible... COMPLETED
+Tap on (Optional) "Open"... COMPLETED
+Assert that (Optional) "Start cooking" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 2-recipe... COMPLETED
+Open salt://cook/r-gnocchi... COMPLETED
+Assert that (Optional) "Open in.*" is visible... WARNED
+Tap on (Optional) "Open"... WARNED
+Assert that (Optional) "Ingredients|Go to step 1|.*ingredients.*" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 3-cook... COMPLETED
+Open salt://calendar... COMPLETED
+Assert that (Optional) "Open in.*" is visible... WARNED
+Tap on (Optional) "Open"... WARNED
+Assert that (Optional) "Week" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 4-week... COMPLETED
+Open salt://creator/c-maria... COMPLETED
+Assert that (Optional) "Open in.*" is visible... WARNED
+Tap on (Optional) "Open"... WARNED
+Assert that (Optional) "Follow" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 5-creator... COMPLETED
