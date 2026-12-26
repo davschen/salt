@@ -13,6 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **The cuts on the front page's strip of pictures have a light border** (owner, 2026-12-26: "cut line borders should be light"): a dark line in a cream border, in light and dark mode alike, 6 wide with a border of 1.5 (`.strip i` in `front.ts`; it's a cream line in a dark border now). `prototypes/website/cook.html` has it.
 - **You're in the middle of the front page: it has a craft list now**, at the end of that task. Read it before you go on.
 
 ## Next: the front page shows why it's salt
