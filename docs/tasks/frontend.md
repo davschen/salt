@@ -46,7 +46,7 @@ How it stands, and what to look at (backend):
 Backend prepares the rest (`docs/tasks/backend.md`, "everything ready for Apple"). Yours, after the front page and the payment run:
 
 1. ~~Settings: Terms, Privacy, Help~~ Built 2026-12-26: each row shows by itself once its page is in `OPEN` (`_shared/text-page.ts`).
-2. **Pictures for the App Store, made by the simulator run**, never by hand: Home, a recipe, cook mode, the week, a creator's page. The sizes Apple asks for now. With the sample's food until there are real recipes; the words on top come from the planner.
+2. **Pictures for the App Store.** The run is there (`[store-pictures]` in a commit message, about 30 minutes, no Expo build used; results on `ci/store-pictures`): Home, a recipe, cook mode, the week, a creator's page at 1320 by 2868. **The sample has no food in it, only gray**, so real pictures wait for real recipes, and the words from the planner.
 3. **Read the reviewer's way through once:** sign in, watch, subscribe, cook, report, block, delete the account. Anything that looks unfinished or says "coming soon" goes on the board.
 
 ## For Apple: ask before a video is read (owner, 2026-12-26)

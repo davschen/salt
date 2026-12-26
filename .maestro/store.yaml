@@ -1,0 +1,37 @@
+# The pictures for the App Store, from the real app on the simulator (sample data). Run by .github/workflows/store-pictures.yml.
+# An id that isn't there any more gives a picture of something else: look at them all.
+appId: com.cookwithsalt.app
+---
+- extendedWaitUntil:
+    visible: "Salt picks"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 1-home
+- openLink: salt://recipe/r-gnocchi
+- tapOn:
+    text: "Open"
+    optional: true
+    retryTapIfNoChange: false
+- waitForAnimationToEnd
+- takeScreenshot: 2-recipe
+- openLink: salt://cook/r-gnocchi
+- tapOn:
+    text: "Open"
+    optional: true
+    retryTapIfNoChange: false
+- waitForAnimationToEnd
+- takeScreenshot: 3-cook
+- openLink: salt://calendar
+- tapOn:
+    text: "Open"
+    optional: true
+    retryTapIfNoChange: false
+- waitForAnimationToEnd
+- takeScreenshot: 4-week
+- openLink: salt://creator/c-maria
+- tapOn:
+    text: "Open"
+    optional: true
+    retryTapIfNoChange: false
+- waitForAnimationToEnd
+- takeScreenshot: 5-creator
