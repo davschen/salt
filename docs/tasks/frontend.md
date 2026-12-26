@@ -31,7 +31,7 @@ The owner, 2026-12-26: "i want payments to be bulletproof". Backend builds the r
 
 1. **The card was declined.** Today nothing says so, and the fan is out two weeks later. As long as the subscription's `status` is `past_due`: a banner on top of that creator's page, their paid recipes and their row in your subscriptions. "Your card didn't go through. Change it to keep Maria's recipes." Button "Change card" opens Stripe's page and comes back; the banner goes by itself once it's paid.
 2. ~~Coming back from paying~~ and 3. ~~Closed for a moment~~ Built 2026-12-26 (`docs/handoff.md`).
-4. **A creator who pays out their subscribers and leaves.** (Ready on `useMe`: `askLeaving()` says how many and which day, to ask before the alert; `deleteAccount()` answers with the day, or null when it's gone at once; `leavingOn`; `stay()` takes it back. In the sample, set `ME.subscribers` to see it.) Delete account, if anybody subscribes to them: "12 people subscribe to you. They keep your recipes until January 26, and nobody else sees them. Then everything is deleted." The button says "Delete on January 26". Until then Profile has a row "Your account is deleted on January 26", and a tap can take it back.
+4. ~~A creator with subscribers who leaves~~ Built 2026-12-26.
 5. **A creator changes their bank:** a new sign-in code first, with the screens there are.
 6. ~~Earnings: money that went back~~ Built 2026-12-26.
 

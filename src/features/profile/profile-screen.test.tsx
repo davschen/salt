@@ -153,6 +153,27 @@ describe('Profile', () => {
     expect(useMe.getState().signedIn).toBe(false);
   });
 
+  it('leaves on a day when people subscribe to you, says which, and can be taken back', async () => {
+    ME.subscribers = 12;
+    const { alert, say } = hearAlert();
+    await renderRoutes(routes);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Delete account' }));
+    await waitFor(() =>
+      expect(alert.mock.lastCall?.[1]).toBe(
+        '12 people subscribe to you. They keep your recipes until January 26, and nobody else sees them. Then everything is deleted.',
+      ),
+    );
+    await say('Delete on January 26');
+    const row = await screen.findByRole('button', {
+      name: 'Your account is deleted on January 26',
+    });
+    expect(useMe.getState().signedIn).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Delete account' })).toBeNull();
+    await fireEvent.press(row);
+    await say('Keep account');
+    expect(await screen.findByRole('button', { name: 'Delete account' })).toBeOnTheScreen();
+  });
+
   it('edits your name from the ⋯ menu', async () => {
     await renderRoutes(routes);
     await fireEvent.press(await screen.findByRole('button', { name: 'Profile options' }));

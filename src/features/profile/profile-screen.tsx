@@ -5,6 +5,7 @@ import { openBrowserAsync } from 'expo-web-browser';
 import {
   Ban,
   Bell,
+  CalendarX,
   Check,
   CircleHelp,
   Contrast,
@@ -42,6 +43,7 @@ import { useAppearance } from '@/lib/appearance';
 import { Welcome } from '@/lib/welcome';
 import { useTabBarClearance } from '@/lib/layout';
 import { deleteDraftsOf, draftScreen, useDrafts } from '@/lib/drafts';
+import { paired } from '@/lib/sentences';
 import { copyPage, useMyPage } from '@/lib/link';
 import { loadMore } from '@/lib/more';
 import { foundingUntil } from '@/lib/pricing';
@@ -91,6 +93,10 @@ const APPEARANCE = [
 /** The ⋯ badge's 48 box, placed so its centre is on the 96 photo's edge at 45°: 48 + 48·cos 45° − 24. */
 const BADGE_AT = Math.round(48 + 48 * Math.SQRT1_2 - 24);
 
+/** "January 26". */
+const dayName = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+
 export function ProfileScreen() {
   const router = useRouter();
   const tile = useTileWidth(3);
@@ -102,7 +108,8 @@ export function ProfileScreen() {
   const page = useMyPage();
   const subscriptions = useMe((m) => m.subscriptions);
   const signOut = useMe((m) => m.signOut);
-  const deleteAccount = useMe((m) => m.deleteAccount);
+  const { deleteAccount, askLeaving, stay } = useMe.getState();
+  const leavingOn = useMe((m) => m.leavingOn);
   const setPhoto = useMe((m) => m.setPhoto);
   const posted = useCreatorRecipes(myId);
   const { data: recipes = [], total } = posted;
@@ -152,21 +159,48 @@ export function ProfileScreen() {
     ask('Sign out of Salt?', 'To get back in, you’ll need a new code by email.', [
       { label: 'Sign out', onPress: () => void signOut() },
     ]);
+  const working = async (work: () => Promise<unknown>) => {
+    setDeleting(true);
+    setDeleteError('');
+    await work()
+      .catch(() => setDeleteError('Couldn’t reach Salt. Check your connection and try again.'))
+      .finally(() => setDeleting(false));
+  };
+  /** At once, or when what people paid you for is over: they hear which before they say yes. */
   const deleteAll = () =>
+    working(async () => {
+      const { subscribers, on } = await askLeaving();
+      const day = on && dayName(on);
+      ask(
+        'Delete your account?',
+        day
+          ? `${subscribers === 1 ? '1 person subscribes' : `${subscribers} people subscribe`} to you. They keep your recipes until ${day}, and nobody else sees them. Then everything is deleted.`
+          : 'Your recipes go, and your subscriptions end. This can’t be undone.',
+        [
+          {
+            ...{ label: day ? `Delete on ${day}` : 'Delete account', loses: true },
+            onPress: () =>
+              void working(async () => {
+                const later = await deleteAccount();
+                if (later) toast(paired(`Your account is deleted on ${dayName(later)}`));
+                else await deleteDraftsOf(myId);
+              }),
+          },
+        ],
+      );
+    });
+  const keep = () =>
     ask(
-      'Delete your account?',
-      'Your recipes go, and your subscriptions end. This can’t be undone.',
+      'Keep your account?',
+      'Everybody sees your recipes again, and your subscribers go on as before.',
       [
         {
-          ...{ label: 'Delete account', loses: true },
-          onPress: () => {
-            setDeleting(true);
-            setDeleteError('');
-            deleteAccount()
-              .then((later) => (later ? undefined : deleteDraftsOf(myId)))
-              .catch(() => setDeleteError("Couldn't delete your account. Try again."))
-              .finally(() => setDeleting(false));
-          },
+          label: 'Keep account',
+          onPress: () =>
+            void stay().then(
+              () => toast('Your account stays'),
+              () => toast('Couldn’t reach Salt. Check your connection and try again'),
+            ),
         },
       ],
     );
@@ -243,6 +277,16 @@ export function ProfileScreen() {
           <Text className="px-5 pt-5">
             Your account is suspended. Nobody sees what you posted, and you can’t post for now.
           </Text>
+        ) : null}
+        {leavingOn ? (
+          <>
+            <SettingsRow
+              icon={CalendarX}
+              label={`Your account is deleted on ${dayName(leavingOn)}`}
+              onPress={keep}
+            />
+            <Divider />
+          </>
         ) : null}
 
         <View className="flex-row items-baseline justify-between px-5 pt-5 pb-3">
@@ -386,21 +430,26 @@ export function ProfileScreen() {
 
         <View className="gap-2.5 px-5 pt-9">
           <Button label="Sign out" size="lg" variant="secondary" onPress={leave} />
-          <Button
-            label="Delete account"
-            size="lg"
-            variant="danger"
-            loading={deleting}
-            onPress={deleteAll}
-          />
-          {deleteError ? (
-            <Text variant="label" tone="danger">
-              {deleteError}
-            </Text>
-          ) : (
-            <Text variant="caption" tone="subtle">
-              Deleting ends your subscriptions and removes your recipes. It can&apos;t be undone.
-            </Text>
+          {leavingOn ? null : (
+            <>
+              <Button
+                label="Delete account"
+                size="lg"
+                variant="danger"
+                loading={deleting}
+                onPress={() => void deleteAll()}
+              />
+              {deleteError ? (
+                <Text variant="label" tone="danger">
+                  {deleteError}
+                </Text>
+              ) : (
+                <Text variant="caption" tone="subtle">
+                  Deleting ends your subscriptions and removes your recipes. It can&apos;t be
+                  undone.
+                </Text>
+              )}
+            </>
           )}
         </View>
       </ScrollView>
