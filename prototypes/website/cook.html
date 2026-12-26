@@ -1,0 +1,515 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>
+      Salt prototype: the front page with cook mode in it (2026-12-26; one page, cut in two)
+    </title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" />
+    <style>
+      :root {
+        --bg: #1a1613;
+        --bg-s: #26221e;
+        --bg-x: #4a4641;
+        --sf: #241f1b;
+        --sc: #332c26;
+        --sc-s: #3c352e;
+        --ac: #e9dfd1;
+        --ac-s: #ddd2c4;
+        --tx: #f4ece0;
+        --mu: #cfc6bb;
+        --sb: #a39a90;
+        --on-ac: #2a211b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0c0a09;
+        color: var(--tx);
+        font: 400 16px/22px Inter;
+        letter-spacing: -0.48px;
+      }
+      #o {
+        display: flex;
+        gap: 20px;
+        width: max-content;
+      }
+      .w {
+        width: 402px;
+      }
+      .cap {
+        height: 52px;
+        display: flex;
+        align-items: center;
+        padding-left: 20px;
+        font-weight: 500;
+        font-size: 18px;
+      }
+      .p {
+        position: relative;
+        width: 402px;
+        height: 874px;
+        background: var(--bg);
+        overflow: hidden;
+      }
+      .d,
+      .t {
+        font-family: 'Instrument Serif';
+        text-transform: uppercase;
+        margin: 0;
+        font-weight: 400;
+      }
+      .d {
+        font-size: 68px;
+        line-height: 62px;
+        letter-spacing: -2px;
+        margin-left: -3px;
+      }
+      .t {
+        font-size: 44px;
+        line-height: 42px;
+        letter-spacing: -1.3px;
+        margin-left: -2px;
+      }
+      .mu {
+        color: var(--mu);
+      }
+      .sb {
+        color: var(--sb);
+      }
+      .l {
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 18px;
+        letter-spacing: -0.28px;
+      }
+      .c {
+        font-size: 13px;
+        line-height: 17px;
+        letter-spacing: -0.13px;
+      }
+      .b {
+        height: 56px;
+        border-radius: 99px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 500;
+        font-size: 17px;
+        background: var(--ac);
+        color: var(--on-ac);
+        border: 1px solid var(--ac-s);
+      }
+      .b.off {
+        background: var(--sc);
+        border-color: var(--sc-s);
+        color: var(--sb);
+      }
+      u {
+        text-underline-offset: 2px;
+      }
+      .tabs {
+        position: absolute;
+        left: 76px;
+        top: 786px;
+        width: 250px;
+        height: 62px;
+        border-radius: 99px;
+        background: rgba(48, 43, 39, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        place-items: center;
+        padding: 0 3px;
+      }
+      .tabs i {
+        height: 54px;
+        width: 80px;
+        border-radius: 99px;
+        display: grid;
+        place-items: center;
+        color: #a39a90;
+      }
+      .tabs i.on {
+        background: #45403b;
+        color: var(--tx);
+      }
+      .in {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+      }
+      .hr {
+        height: 1px;
+        background: var(--bg-x);
+        margin: 0 -20px;
+      }
+      .f {
+        padding: 12px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .r {
+        width: 46px;
+        height: 46px;
+        border-radius: 99px;
+        background: #2b2723;
+        border: 1px solid #3f3a35;
+        display: grid;
+        place-items: center;
+        position: absolute;
+        left: 20px;
+        top: 66px;
+      }
+      .kb {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 318px;
+        background: #2b2826;
+        border-radius: 26px 26px 0 0;
+        display: grid;
+        place-items: center;
+        color: #8c837a;
+      }
+      .cur {
+        display: inline-block;
+        width: 2px;
+        height: 20px;
+        background: var(--ac);
+        vertical-align: -4px;
+        margin-left: 1px;
+      }
+      .pic {
+        object-fit: cover;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .pl {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 99px;
+        background: var(--sc);
+        border: 1px solid var(--sc-s);
+        font-weight: 500;
+        font-size: 14px;
+        letter-spacing: -0.28px;
+      }
+      .st {
+        flex: 1;
+        text-align: center;
+      }
+      .st b {
+        display: block;
+        font-weight: 500;
+        font-size: 22px;
+        line-height: 28px;
+        letter-spacing: -0.8px;
+      }
+      .st + .st {
+        border-left: 1px solid var(--bg-x);
+      }
+      .gr {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2px;
+      }
+      .gr > div {
+        position: relative;
+        height: 167px;
+        overflow: hidden;
+      }
+      .lk {
+        position: absolute;
+        right: 8px;
+        top: 8px;
+        width: 26px;
+        height: 26px;
+        border-radius: 99px;
+        background: rgba(31, 26, 23, 0.66);
+        display: grid;
+        place-items: center;
+      }
+      .sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--sf);
+        border-radius: 32px 32px 0 0;
+        padding: 12px 20px 34px;
+      }
+      .p {
+        height: 1476px;
+      }
+      .lt {
+        --bg: #f4ece0;
+        --bg-s: #e6ded3;
+        --bg-x: #c4bcb3;
+        --sf: #fbf6ee;
+        --sc: #ddd6cc;
+        --sc-s: #d0c9c0;
+        --ac: #1a1613;
+        --ac-s: #26221e;
+        --tx: #1f1a17;
+        --mu: #5a524c;
+        --sb: #6b635c;
+        --on-ac: #f4ece0;
+        color: var(--tx);
+      }
+      .wm {
+        font: 400 32px/30px 'Instrument Serif';
+        letter-spacing: -2.56px;
+      }
+      .nav {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        top: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 3;
+      }
+      .wait {
+        background: var(--sc);
+        border-color: var(--sc-s);
+        color: var(--tx);
+      }
+      .ft {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        bottom: 28px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .rc {
+        background: var(--sf);
+        border: 1px solid #ede8e1;
+        margin: 0;
+        padding: 26px 24px 30px;
+        -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
+          50%/14px 100%;
+      }
+      .ln2 {
+        display: flex;
+        justify-content: space-between;
+        padding: 9px 0;
+      }
+      .big {
+        font: 400 44px/42px 'Instrument Serif';
+        letter-spacing: -1.3px;
+      }
+      .fr {
+        padding: 16px 0;
+        border-top: 1px solid var(--bg-x);
+      }
+      .sp {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        padding: 10px 20px;
+        margin: 0 -20px;
+      }
+      .sp .tn {
+        width: 52px;
+        height: 65px;
+        border-radius: 8px;
+        overflow: hidden;
+        flex: none;
+      }
+      .stp {
+        display: flex;
+        align-items: center;
+        gap: 0;
+      }
+      .stp i {
+        width: 36px;
+        height: 36px;
+        border-radius: 99px;
+        background: var(--sc);
+        border: 1px solid var(--sc-s);
+        display: grid;
+        place-items: center;
+        font-style: normal;
+      }
+      .stp b {
+        min-width: 60px;
+        text-align: center;
+        font-weight: 500;
+      }
+      .rw {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 60px;
+      }
+      .il {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 7px 0;
+      }
+      .tl {
+        position: relative;
+        padding-left: 34px;
+      }
+      .tl .bar {
+        position: absolute;
+        left: 2px;
+        top: 6px;
+        bottom: 6px;
+        width: 6px;
+        border-radius: 9px;
+        background: var(--ac);
+      }
+      .tl .bar.th {
+        left: 4px;
+        width: 2px;
+        border-radius: 0;
+        background: var(--bg-x);
+      }
+      .dk {
+        --bg: #1a1613;
+        --bg-s: #26221e;
+        --bg-x: #4a4641;
+        --sf: #241f1b;
+        --sc: #332c26;
+        --sc-s: #3c352e;
+        --ac: #e9dfd1;
+        --ac-s: #ddd2c4;
+        --tx: #f4ece0;
+        --mu: #cfc6bb;
+        --sb: #a39a90;
+        --on-ac: #2a211b;
+        background: var(--bg);
+        color: var(--tx);
+      }
+      .p {
+        height: auto !important;
+        min-height: 0;
+      }
+      .sec {
+        padding: 56px 20px;
+      }
+      .gl {
+        height: 36px;
+        border-radius: 99px;
+        background: rgba(31, 26, 23, 0.66);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        display: grid;
+        place-items: center;
+        color: #f4ece0;
+      }
+      .im2 {
+        display: flex;
+        justify-content: space-between;
+        padding: 11px 0;
+        border-bottom: 1px solid #2e2924;
+      }
+      .im2:last-child {
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="o"></div>
+    <script>
+      const ic = (d, s = 24, f = 'none') =>
+        `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+      const HOME =
+          '<path d="M3.5 10.2 12 3l8.500 7.200V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><path d="M9.500 21v-7h5v7"/>',
+        CAL =
+          '<rect x="3.500" y="5" width="17" height="16" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+        ME =
+          '<circle cx="12" cy="7.500" r="4"/><path d="M5 21v-1.500A4.500 4.500 0 0 1 9.500 15h5a4.500 4.500 0 0 1 4.500 4.500V21z"/>',
+        X = '<path d="M18 6 6 18M6 6l12 12"/>',
+        BACK = '<path d="M15 5l-7 7 7 7"/>';
+      const tabs = `<div class="tabs"><i>${ic(HOME, 26)}</i><i>${ic(CAL, 26)}</i><i class="on">${ic(ME, 26, 'currentColor')}</i></div>`;
+
+      const G = ['#f4a71d,#6e3b1f', '#e3cfa9,#94683c', '#cfa877,#6b4629'];
+      const im = (f) =>
+        `<div class="pic" style="background:linear-gradient(150deg,${G[+f.slice(1) % 3]})"></div>`;
+      const COPY =
+          '<rect x="9" y="9" width="12" height="12" rx="2.500"/><path d="M5 15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2"/>',
+        LOCK =
+          '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+        DOTS =
+          '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+        SH = '<path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+        OK = '<path d="M20 6 9 17l-5-5"/>';
+
+      const w = (cap, x) =>
+        `<div class="w"><div class="cap">${cap}</div><div class="p lt">${x}</div></div>`;
+      const MINUS = '<path d="M5 12h14"/>',
+        PLUS = '<path d="M12 5v14M5 12h14"/>',
+        VOL =
+          '<path d="M11 5 6 9H3v6h3l5 4zM15.500 8.500a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13"/>',
+        EXP = '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>';
+      const stp = (v) =>
+        `<div class="stp"><i>${ic(MINUS, 18)}</i><b>${v}</b><i>${ic(PLUS, 18)}</i></div>`;
+      const hero = `<div style="padding:24px 20px 0;display:flex;justify-content:space-between;align-items:center"><span class="wm">salt</span><span class="pl">Coming to iPhone soon</span></div>
+<div class="sec" style="padding-top:48px"><h1 class="d">Get paid<br>for what<br>you cook</h1><p class="mu" style="margin:18px 0 24px">Fans subscribe to cook along with you,<br>step by step, inside your own videos.</p><div class="b">Write to us</div></div>`;
+      const cook = `<div class="dk sec"><h2 class="t">They cook<br>along with you</h2><p class="mu" style="margin:14px 0 28px">Anywhere else, a recipe is a post.<br>On salt, fans make it with you. Each step<br>plays over and over until they’re ready.</p>
+<div style="position:relative;height:362px;border-radius:28px;overflow:hidden">${im('f14', 'width:400px;height:362px;margin-left:-19px;max-width:none')}<div style="position:absolute;inset:0;background:linear-gradient(rgba(20,14,10,0) 65%,rgba(20,14,10,.6))"></div>
+<div style="position:absolute;left:12px;right:12px;bottom:14px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span class="gl l" style="padding:0 12px;height:28px;font-variant-numeric:tabular-nums">0:04 / 0:09</span><span style="flex:1"></span><span class="gl" style="width:36px">${ic(VOL, 18)}</span><span class="gl" style="width:36px">${ic(EXP, 18)}</span></div><div style="display:flex;gap:4px">${[1, 1, 0.45, 0].map((v) => `<div style="flex:1;height:5px;border-radius:9px;background:rgba(244,236,224,.35);overflow:hidden"><div style="height:5px;width:${v * 100}%;background:#F4ECE0"></div></div>`).join('')}</div></div></div>
+<div class="l mu" style="margin-top:22px">Step 3 of 4</div><div style="font-size:24px;line-height:30px;letter-spacing:-.9px;font-weight:500;margin:4px 0 10px">Fry the eggs until the edges crisp.</div>
+${[
+  ['Eggs', '2'],
+  ['Butter', '1 tbsp'],
+]
+  .map(([a, b]) => `<div class="im2"><span>${a}</span><span class="l">${b}</span></div>`)
+  .join('')}
+<div style="display:flex;gap:8px;margin-top:22px"><div class="b" style="width:86px;background:var(--sc);border-color:var(--sc-s);color:var(--tx)">Back</div><div class="b" style="flex:1">Next step</div></div><p class="c sb" style="text-align:center;margin:14px 0 0">This one works. Go ahead and tap.</p></div>`;
+      const F = ['f2', 'f6', 'f9', 'f10', 'f12', 'f14', 'f16', 'f18', 'f20'];
+      const S = [
+        ['f2', '0:00', 'Crisp the pork belly.'],
+        ['f9', '0:14', 'Brown the peppers and onions.'],
+        ['f14', '0:31', 'Fry the eggs until the edges crisp.'],
+        ['f20', '0:52', 'Stack it and press gently.'],
+      ];
+      const make = `<div class="sec"><h2 class="t">You film it.<br>Salt writes it down.</h2><p class="mu" style="margin:14px 0 24px">Post a cooking video you already have.<br>Salt finds the steps, ingredients and timers.<br>You check them, and it’s a recipe.</p>
+<div style="position:relative;display:flex;height:88px;margin:0 -20px 10px">${F.map((f) => `<div style="flex:1;overflow:hidden">${im(f)}</div>`).join('')}${[22, 48, 74].map((x) => `<div style="position:absolute;left:${x}%;top:-6px;bottom:-6px;width:4px;border-radius:9px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--ac)"></div>`).join('')}</div>
+${S.map(([f, t, x], i) => `<div class="sp"><div class="tn">${im(f)}</div><div style="flex:1"><div class="l" style="color:var(--sb)">Step ${i + 1}</div><div>${x}</div></div><span class="c sb" style="font-variant-numeric:tabular-nums">${t}</span></div>`).join('')}</div>`;
+      const calc = `<div class="sec" style="padding-top:8px"><h2 class="t">Makes $1,437.50</h2><div class="mu" style="margin:6px 0 14px">A month for you, after every fee.<br>Just an example. Try your own numbers.</div>
+<div class="rw"><span>Paying fans</span>${stp('250')}</div><div class="hr"></div><div class="rw"><span>Your price</span>${stp('$7')}</div><div class="hr"></div>
+<div style="padding:13px 0 0">${[
+        ['250 paying fans at $7', '$1,750.00'],
+        ['Card and billing fees', '−$137.50'],
+        ['A pinch for salt, 10%', '−$175.00'],
+      ]
+        .map(
+          ([a, b], i) =>
+            `<div class="il"><span>${a}</span><span class="l" style="font-variant-numeric:tabular-nums;color:${i ? 'var(--mu)' : 'var(--tx)'}">${b}</span></div>`,
+        )
+        .join('')}</div></div>`;
+      const facts = `<div class="sec" style="padding-top:0">${[
+        ['See who cooked it', 'Fans post a photo of what they made.'],
+        ['You set the price', 'From $1 a month. Change it whenever you like.'],
+        ['Your recipes stay yours', 'Post them anywhere else too.'],
+        ['Your subscribers are yours', 'Take the list with you if you ever leave.'],
+      ]
+        .map(
+          ([a, b]) =>
+            `<div class="fr"><b style="font-weight:500">${a}</b><div class="mu">${b}</div></div>`,
+        )
+        .join(
+          '',
+        )}<div class="b" style="margin-top:20px">Write to us</div><div class="c sb" style="margin-top:28px;text-align:center">hello@cookwithsalt.com</div></div>`;
+      document.getElementById('o').innerHTML =
+        w('The page, top half', hero + cook) + w('The rest of it', make + calc + facts);
+    </script>
+  </body>
+</html>

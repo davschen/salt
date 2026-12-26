@@ -15,6 +15,21 @@ commit, then take the line out.
 
 Nothing right now.
 
+## Next: the front page shows why it's salt
+
+The owner, 2026-12-26: "homepage needs more of salt's product experience. users have to be convinced about why salt, not just any other platform", then "send" on `prototypes/website/cook.html` (one page, cut in two; the pictures there are stand-ins). Words as they are there. In this order:
+
+1. **The top**: the headline stays, and under it "Fans subscribe to cook along with you, step by step, inside your own videos."
+2. **"They cook along with you"**, dark in light mode too: cook mode itself, working, not a picture of it. The step plays over and over; Back and Next step change the video, the bars, the words and that step's ingredients. After the last step, Next step goes back to the first.
+   - It looks and reads like the app's cook mode (`src/features/cook/panel.tsx`, `steps.tsx`); frontend looks it over. No timers or overview on this page.
+   - The sample's chicken cutlet, with its credit. **The only recipe whose steps and ingredients leave the server without an account**: that one by its id, never "all sample recipes", and never a paid one of a real creator. It's swapped for the owner's own when he has filmed one.
+   - Without sound until the sound button is tapped. The video loads when that part is nearly in view and stops when it's gone. With Reduce Motion: a still picture and a play button. The buttons work with a keyboard.
+3. **"You film it. Salt writes it down."**: the same recipe's strip of pictures with its cuts, and its steps with the time each starts. If there are more than five, the first five.
+4. **"Makes $1,437.50"** (250 paying fans at $7, in Small fixes above), then the short lines: "See who cooked it" first, then the three that are there, and "Write to us" once more. The row of food pictures goes: the page has enough of them now.
+5. **On a computer** (planner's guess): 2 and 3 have the words on the left and the thing itself on the right, cook mode as wide as a phone; the money stays beside the headline.
+
+No orphans, small iPhones and larger text too. The page stays quick: words and the first screen don't wait for a video.
+
 ## cookwithsalt.com: online since 2026-12-26
 
 Built 2026-12-26 (`docs/handoff.md`): the front page, a creator's link and their page. The Worker is in Cloudflare, so what you push is what people see. Left: look at both for real, the front page's three pictures most of all. **Until the owner says so, nobody has a page** (`private.page_open`), and search engines stay away until launch.
