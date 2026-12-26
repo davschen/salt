@@ -62,23 +62,31 @@ export default {
     if (seen) return json({ received: true, duplicate: true });
 
     const id = subscriptionOf(event);
-    try {
-      if (id) await syncSubscription(stripe, db, id);
+    const apply = async (s: Stripe) => {
+      if (id) await syncSubscription(s, db, id);
       // Refunds from Stripe's dashboard come by here too.
-      if (event.type === 'charge.refunded') await squareUp(stripe, db, event.data.object.id);
+      if (event.type === 'charge.refunded') await squareUp(s, db, event.data.object.id);
       if (event.type.startsWith('charge.dispute.'))
-        await disputed(stripe, db, event.type, event.data.object as Stripe.Dispute);
+        await disputed(s, db, event.type, event.data.object as Stripe.Dispute);
+    };
+    try {
+      await apply(stripe).catch(async (e) => {
+        // Another message about the same thing is at it this moment: after that one.
+        if (e.code !== 'idempotency_key_in_use') throw e;
+        await new Promise((next) => setTimeout(next, 3000));
+        await apply(stripe!);
+      });
     } catch (e) {
-      // Not recorded as processed, so Stripe retries.
-      console.error(event.type, event.id, e);
-      await alert(
-        `message-${event.id}`,
-        `A message from Stripe couldn't be applied (${event.type}, ${event.id}): ${String(
-          (e as Error).message,
-        )
-          .split('\n')[0]
-          .slice(0, 200)} Stripe sends it again.`,
-      );
+      // Not recorded as processed, so Stripe sends it again. After an hour somebody hears of it.
+      const why = String((e as Error).message)
+        .split('\n')[0]
+        .slice(0, 200);
+      console.error(event.type, event.id, why);
+      if (Date.now() / 1000 - event.created > 3600)
+        await alert(
+          `message-${event.id}`,
+          `A message from Stripe can't be applied (${event.type}, ${event.id}): ${why}`,
+        );
       return json({ error: 'Not applied yet' }, 500);
     }
     await db.from('stripe_events').insert({ id: event.id });
