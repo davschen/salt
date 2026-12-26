@@ -1,0 +1,313 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Salt prototype: a creator’s link and its web page (2026-12-26)</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" />
+    <style>
+      :root {
+        --bg: #1a1613;
+        --bg-s: #26221e;
+        --bg-x: #4a4641;
+        --sf: #241f1b;
+        --sc: #332c26;
+        --sc-s: #3c352e;
+        --ac: #e9dfd1;
+        --ac-s: #ddd2c4;
+        --tx: #f4ece0;
+        --mu: #cfc6bb;
+        --sb: #a39a90;
+        --on-ac: #2a211b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0c0a09;
+        color: var(--tx);
+        font: 400 16px/22px Inter;
+        letter-spacing: -0.48px;
+      }
+      #o {
+        display: flex;
+        gap: 20px;
+        width: max-content;
+      }
+      .w {
+        width: 402px;
+      }
+      .cap {
+        height: 52px;
+        display: flex;
+        align-items: center;
+        padding-left: 20px;
+        font-weight: 500;
+        font-size: 18px;
+      }
+      .p {
+        position: relative;
+        width: 402px;
+        height: 874px;
+        background: var(--bg);
+        overflow: hidden;
+      }
+      .d,
+      .t {
+        font-family: 'Instrument Serif';
+        text-transform: uppercase;
+        margin: 0;
+        font-weight: 400;
+      }
+      .d {
+        font-size: 68px;
+        line-height: 62px;
+        letter-spacing: -2px;
+        margin-left: -3px;
+      }
+      .t {
+        font-size: 44px;
+        line-height: 42px;
+        letter-spacing: -1.3px;
+        margin-left: -2px;
+      }
+      .mu {
+        color: var(--mu);
+      }
+      .sb {
+        color: var(--sb);
+      }
+      .l {
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 18px;
+        letter-spacing: -0.28px;
+      }
+      .c {
+        font-size: 13px;
+        line-height: 17px;
+        letter-spacing: -0.13px;
+      }
+      .b {
+        height: 56px;
+        border-radius: 99px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 500;
+        font-size: 17px;
+        background: var(--ac);
+        color: var(--on-ac);
+        border: 1px solid var(--ac-s);
+      }
+      .b.off {
+        background: var(--sc);
+        border-color: var(--sc-s);
+        color: var(--sb);
+      }
+      u {
+        text-underline-offset: 2px;
+      }
+      .tabs {
+        position: absolute;
+        left: 76px;
+        top: 786px;
+        width: 250px;
+        height: 62px;
+        border-radius: 99px;
+        background: rgba(48, 43, 39, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        place-items: center;
+        padding: 0 3px;
+      }
+      .tabs i {
+        height: 54px;
+        width: 80px;
+        border-radius: 99px;
+        display: grid;
+        place-items: center;
+        color: #a39a90;
+      }
+      .tabs i.on {
+        background: #45403b;
+        color: var(--tx);
+      }
+      .in {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+      }
+      .hr {
+        height: 1px;
+        background: var(--bg-x);
+        margin: 0 -20px;
+      }
+      .f {
+        padding: 12px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .r {
+        width: 46px;
+        height: 46px;
+        border-radius: 99px;
+        background: #2b2723;
+        border: 1px solid #3f3a35;
+        display: grid;
+        place-items: center;
+        position: absolute;
+        left: 20px;
+        top: 66px;
+      }
+      .kb {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 318px;
+        background: #2b2826;
+        border-radius: 26px 26px 0 0;
+        display: grid;
+        place-items: center;
+        color: #8c837a;
+      }
+      .cur {
+        display: inline-block;
+        width: 2px;
+        height: 20px;
+        background: var(--ac);
+        vertical-align: -4px;
+        margin-left: 1px;
+      }
+      .pic {
+        object-fit: cover;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .pl {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 99px;
+        background: var(--sc);
+        border: 1px solid var(--sc-s);
+        font-weight: 500;
+        font-size: 14px;
+        letter-spacing: -0.28px;
+      }
+      .st {
+        flex: 1;
+        text-align: center;
+      }
+      .st b {
+        display: block;
+        font-weight: 500;
+        font-size: 22px;
+        line-height: 28px;
+        letter-spacing: -0.8px;
+      }
+      .st + .st {
+        border-left: 1px solid var(--bg-x);
+      }
+      .gr {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2px;
+      }
+      .gr > div {
+        position: relative;
+        height: 167px;
+        overflow: hidden;
+      }
+      .lk {
+        position: absolute;
+        right: 8px;
+        top: 8px;
+        width: 26px;
+        height: 26px;
+        border-radius: 99px;
+        background: rgba(31, 26, 23, 0.66);
+        display: grid;
+        place-items: center;
+      }
+      .sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--sf);
+        border-radius: 32px 32px 0 0;
+        padding: 12px 20px 34px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="o"></div>
+    <script>
+      const ic = (d, s = 24, f = 'none') =>
+        `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+      const HOME =
+          '<path d="M3.5 10.2 12 3l8.500 7.200V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><path d="M9.500 21v-7h5v7"/>',
+        CAL =
+          '<rect x="3.500" y="5" width="17" height="16" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+        ME =
+          '<circle cx="12" cy="7.500" r="4"/><path d="M5 21v-1.500A4.500 4.500 0 0 1 9.500 15h5a4.500 4.500 0 0 1 4.500 4.500V21z"/>',
+        X = '<path d="M18 6 6 18M6 6l12 12"/>',
+        BACK = '<path d="M15 5l-7 7 7 7"/>';
+      const tabs = `<div class="tabs"><i>${ic(HOME, 26)}</i><i>${ic(CAL, 26)}</i><i class="on">${ic(ME, 26, 'currentColor')}</i></div>`;
+
+      const G = [
+        '#f4a71d,#6e3b1f',
+        '#e3cfa9,#94683c',
+        '#cfa877,#6b4629',
+        '#b98a5a,#4d301c',
+        '#d9b48a,#7a5230',
+        '#e8d6b8,#8d6b44',
+        '#a8683c,#3e2415',
+      ];
+      const im = (f) =>
+        `<div class="pic" style="background:linear-gradient(150deg,${G[+f.slice(1) % 7]})"></div>`;
+      const COPY =
+          '<rect x="9" y="9" width="12" height="12" rx="2.500"/><path d="M5 15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2"/>',
+        LOCK =
+          '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+        DOTS =
+          '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+        SH = '<path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+        OK = '<path d="M20 6 9 17l-5-5"/>';
+      const w = (cap, x) =>
+        `<div class="w"><div class="cap">${cap}</div><div class="p">${x}</div></div>`;
+      const URL_ = 'cookwithsalt.com/maria';
+      const av = (d) =>
+        `<div style="width:${d}px;height:${d}px;border-radius:99px;overflow:hidden">${im('f16')}</div>`;
+      const grid = (l) =>
+        `<div class="gr">${['f20', 'f14', 'f2', 'f10', 'f19', 'f4', 'f8', 'f18', 'f12'].map((f, i) => `<div>${im(f)}${l && i % 3 ? `<span class="lk">${ic(LOCK, 14)}</span>` : ''}</div>`).join('')}</div>`;
+      const prof = `<div style="position:absolute;left:0;right:0;top:76px"><div style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 20px"><div style="position:relative">${av(96)}<div style="position:absolute;left:62px;top:62px;width:36px;height:36px;border-radius:99px;background:#38322d;border:1px solid #4a433c;display:grid;place-items:center">${ic(DOTS, 18, 'currentColor')}</div></div>
+<h1 class="t" style="text-align:center;margin:0">Maria’s kitchen</h1><div class="pl" style="margin-top:-4px">${URL_}${ic(COPY, 16)}</div>
+<div style="display:flex;align-self:stretch;margin-top:4px"><div class="st"><b>9</b><span class="c sb">Recipes</span></div><div class="st"><b>31</b><span class="c sb">Subscribers</span></div><div class="st"><b>$124</b><span class="c sb">This month</span></div></div></div>
+<div style="height:1px;background:var(--bg-x);margin:20px 0 0"></div><div style="display:flex;justify-content:space-between;padding:20px 20px 12px"><span class="l">Your recipes</span><span class="c sb">9 recipes</span></div>${grid(0)}</div>`;
+      const A = w('1. On your profile, one tap to copy', prof + tabs);
+      const B = w(
+        '2. After your first recipe',
+        `<div style="opacity:.35">${prof.replace('<b>9</b>', '<b>1</b>').replace('<b>31</b>', '<b>0</b>').replace('<b>$124</b>', '<b>$0</b>').replace('9 recipes', '1 recipe').replace('>Recipes<', '>Recipe<')}</div><div class="sheet"><div style="width:36px;height:5px;border-radius:9px;background:var(--bg-x);margin:0 auto 24px"></div><h1 class="t" style="margin:0">Your page<br>is live</h1><p class="mu" style="margin:12px 0 24px">Put this link in your bio.<br>It opens your recipes, no app needed.</p>
+<div style="display:flex;align-items:center;gap:12px;border:solid var(--bg-x);border-width:1px 0;margin:0 -20px 24px;padding:16px 20px"><span style="flex:1">${URL_}</span><span class="l mu">Change</span></div><div class="b" style="gap:8px">${ic(COPY, 20)}Copy link</div><div class="b" style="background:var(--sc);border-color:var(--sc-s);color:var(--tx);margin-top:8px;gap:8px">${ic(SH, 20)}Share</div></div>`,
+      );
+      const C = w(
+        '3. What a fan gets from your bio',
+        `<div style="position:absolute;left:0;right:0;top:0;height:108px;background:#26221E;z-index:2;border-bottom:1px solid #3C352E"><div style="position:absolute;left:20px;right:20px;bottom:12px;display:flex;align-items:center;justify-content:space-between">${ic(X, 22)}<span class="l">cookwithsalt.com</span>${ic(DOTS, 22, 'currentColor')}</div></div>
+<div style="position:absolute;left:0;right:0;top:108px"><div style="height:250px;position:relative">${im('f20', 'object-position:50% 60%')}<div style="position:absolute;inset:0;background:linear-gradient(rgba(26,22,19,0) 40%,#1A1613)"></div></div>
+<div style="padding:0 20px;margin-top:-44px;position:relative"><h1 class="d" style="margin:0 0 0 -3px">Maria’s<br>kitchen</h1><p class="mu" style="margin:14px 0 20px">Sunday bakes and slow brunches.<br>A new recipe every week.</p><div class="b">Cook along in salt</div><p class="c sb" style="margin:12px 0 24px;text-align:center">Free to download. Some recipes are for subscribers.</p></div>${grid(1)}</div>`,
+      );
+      document.getElementById('o').innerHTML = A + B + C;
+    </script>
+  </body>
+</html>
