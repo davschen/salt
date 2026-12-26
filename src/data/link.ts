@@ -14,3 +14,11 @@ export async function checkLink(wanted: string): Promise<LinkProblem | null> {
   const { data } = await db().from('profiles').select('id').eq('link', wanted).maybeSingle();
   return data ? 'taken' : null;
 }
+
+/** Whose link it is: their id, null for nobody's. Throws when it can't be asked. */
+export async function creatorAt(link: string): Promise<string | null> {
+  if (!live) return link === 'maria' ? 'c-maria' : null;
+  const { data, error } = await db().from('profiles').select('id').eq('link', link).maybeSingle();
+  if (error) throw error;
+  return data?.id ?? null;
+}

@@ -152,6 +152,7 @@ it('opens once, however often it is tapped', async () => {
 });
 
 it('opens what is planned and not begun on its Overview, and begins nothing', async () => {
+  jest.useFakeTimers({ now: new Date(2026, 11, 22, 9, 50) });
   resetMe();
   const at = Date.now() + 10 * MIN;
   const start = {
@@ -169,4 +170,5 @@ it('opens what is planned and not begun on its Overview, and begins nothing', as
   expect(await screen.findByRole('button', { name: 'Start now' })).toBeOnTheScreen();
   expect(useCookStore.getState().cooks[ID]?.step ?? null).toBeNull();
   useStarts.setState({ starts: [] });
+  jest.useRealTimers();
 });

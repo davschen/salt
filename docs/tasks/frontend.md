@@ -80,10 +80,6 @@ backend's half:
 
 1. Only when creators ask: "Recommended by" on a creator's page (up to three creators they choose), and giving a subscription as a gift.
 
-## For the App Store: a creator's link opens the app (from backend, 2026-12-26)
-
-`https://cookwithsalt.com/maria` will open the app once there is one (`associatedDomains` in `app.json`; the site's half is there). The app has no page for that address yet: `src/app/+native-intent.tsx` can turn it into that creator's page, by `profiles.link`. Nobody there: Home, with a short word. It can't be tried in Expo Go. The app's id is `com.cookwithsalt.app` now, in `.maestro/screens.yaml` too.
-
 ## Later: the feed when you flip fast
 
 Built 2026-12-24 and better, not done: the owner's 25 quick flips that evening (about 0.4 s apart, 220 ms each) had 11 with a stall over 25 ms, the worst 99, 83, 74 and 57. What's left is most likely pages mounting two at a
