@@ -31,16 +31,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Getting the tool fails now and then: once more before giving up.
+      # A fixed version: asking for the latest one fails when GitHub's limit is reached.
       - uses: supabase/setup-cli@v1
-        id: cli
-        continue-on-error: true
         with:
-          version: latest
-      - uses: supabase/setup-cli@v1
-        if: steps.cli.outcome == 'failure'
-        with:
-          version: latest
+          version: 3.8.0
 
       - name: Deploy migrations and functions
         run: |

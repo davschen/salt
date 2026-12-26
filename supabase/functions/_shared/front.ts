@@ -198,8 +198,8 @@ let at=steps.findIndex(s=>!s.el.hidden),wants=!calm.matches,seen=false,silent=tr
 const EASE='cubic-bezier(.455,.03,.515,.955)',stream=card.dataset.stream;
 const mark=(s)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 ${PLAYER}
-// Safari can play it by itself, but takes a second to start a step over; with the player it's at once.
-const plain=own(card.querySelector('video'))&&!(window.ManagedMediaSource||window.MediaSource);
+// An iPhone plays it by itself. Safari on a Mac could too, but takes a second to jump: there the player is quicker.
+const plain=own(card.querySelector('video'))&&!window.MediaSource;
 const slots=[...card.querySelectorAll('.slot')].map(el=>({el,v:el.querySelector('video'),n:-1}));let [front,rest,again]=slots;
 const pics=steps.map((s,i)=>{const p=i===at?front.el.querySelector('img'):new Image();p.alt='';return p});
 const inside=(s)=>{const t=s.v.currentTime,k=steps[s.n];return t>k.from-.3&&t<k.to-.05};
