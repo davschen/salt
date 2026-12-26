@@ -1,6 +1,10 @@
 // New-recipe emails: who gets one, what it says, and unsubscribe tokens. Plain TypeScript
 // (Web Crypto only), so Jest tests it too.
 
+/** Salt's own address: what its emails come from, and where people can write. */
+export const SALT_EMAIL = 'hello@cookwithsalt.com';
+export const FROM = `salt <${SALT_EMAIL}>`;
+
 /** Resend takes at most 100 emails per batch call. */
 export const BATCH = 100;
 

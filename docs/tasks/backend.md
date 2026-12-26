@@ -13,12 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Salt's own address on every email** (owner, 2026-12-25: cookwithsalt.com is theirs, verified in Resend, and hello@cookwithsalt.com reaches them). Sign-in codes already use it (Supabase's sender). The functions still send
-  from Resend's test address, which only reaches the owner: make `salt <hello@cookwithsalt.com>` what `FROM` falls back to in `_shared/email-recipe.ts` and `renewals`, in one place, and hello@cookwithsalt.com what `CONTACT` falls back to.
-  Reminders still wait for a live Stripe key. No new secret needed. Say so in `docs/stripe-plan.md` and the stack table in `AGENTS.md`.
-
-- **A new person's name comes after the code** (frontend's sign-in fix, 2026-12-25): the account exists before salt knows a name, and `handle_new_user` then shows the front half of their email address to everyone. Never show any part of an email:
-  until they've given a name, call them "New cook" (planner's guess), and let the app tell "hasn't given a name yet" from a real one. Nobody's existing name changes. Tell frontend in `docs/handoff.md` how to read it.
+Nothing right now.
 
 ## Next: a creator's link and their web page
 

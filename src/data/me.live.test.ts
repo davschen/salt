@@ -32,6 +32,7 @@ jest.mock('./backend', () => {
     'limit',
     'match',
     'insert',
+    'update',
     'delete',
     'upsert',
     'maybeSingle',
@@ -405,6 +406,19 @@ describe('loadMe', () => {
     ]);
     expect(state.following).toEqual(['c1']);
     expect(state.subscriptions).toEqual(['c2']);
+  });
+
+  it('knows who hasn’t given a name yet, until they give one', async () => {
+    fake.state.byTable = {
+      profiles: [{ data: { name: 'New cook', named: false }, error: null }],
+    };
+    await loadMe('u1');
+    expect(useMe.getState().named).toBe(false);
+    // Only the bio: still no name.
+    await useMe.getState().updateProfile('New cook', 'I bake.');
+    expect(useMe.getState().named).toBe(false);
+    await useMe.getState().updateProfile('Ann', '');
+    expect(useMe.getState()).toMatchObject({ named: true, name: 'Ann' });
   });
 
   // loadMe maps cancelled rows to `ending` and payouts_ready to payoutsReady.

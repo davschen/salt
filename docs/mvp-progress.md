@@ -103,7 +103,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Webhooks | done (sandbox: a paid subscription gives access, cancelling removes it; verified 2026-12-16) |
 | Notifications | in progress: built as in the approved mock (https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4), owner to review. A real push on a phone not seen yet |
 | Search | done |
-| Email sender | in progress (sign-in codes come from hello@cookwithsalt.com since 2026-12-25, and one reached another address; it forwards to the owner. Next: the functions' own emails) |
+| Email sender | in progress (sign-in codes come from hello@cookwithsalt.com since 2026-12-25, and one reached another address; it forwards to the owner. New-recipe emails and reminders use it too) |
 | Phone logs for debugging (`client_logs`) | done (frames, upload, gallery, publish errors; agents read them with SQL) |
 | Account deletion (required by Apple) | first pass: `account` server function deployed; untested on a real account |
 | Sign in with Apple and Google | not started |
@@ -122,7 +122,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | **Blocker: remove demo content** (one paid demo recipe is left, Crispy fried chicken cutlet, a licensed test clip; its credit shows in the player). Before any public release: `delete from public.profiles where demo;` (its sample subscribers of the owner's go with it; then also `delete from private.joins where fan_id is null;`) and delete its Mux asset (id in `scripts/demo-media.json`) | not started |
 | **Blocker: remove test recipes** (videos posted from real accounts while testing, including any not made by us). The demo cleanup misses these because they aren't marked `demo`. Some are the owner's screen recordings of other people's Instagram Reels (2026-12-23), so all of those go before anyone else gets the app, test builds included; the owner has said they'll delete them. Before any public release: the owner lists the recipes to keep, then delete the rest with the `video` function's `delete` action, which also removes the Mux video | not started |
 | **Blocker: privacy policy names the AI services.** AssemblyAI (sound) and DeepSeek (pictures and text, in China) are in the draft since 2026-12-25. Open: whether DeepSeek's model moves to a company in the US, and a lawyer's look | in progress |
-| **Blocker: California's renewal rules** (yearly reminder to every subscriber, 15 to 45 days before a yearly one renews, and a clear yes to renewing at checkout). The reminders are built and send nothing until live (needs an address for questions); the yes at checkout is in | in progress |
+| **Blocker: California's renewal rules** (yearly reminder to every subscriber, 15 to 45 days before a yearly one renews, and a clear yes to renewing at checkout). The reminders are built and send nothing until live ; the yes at checkout is in | in progress |
 | Company (a California LLC; the owner is setting it up) | next |
 | Apple and Google developer accounts | not started |
 | Terms of service and privacy policy | in progress (drafts: https://claude.ai/artifact/PRCXap91KSLnp8krPPDkh2 and https://claude.ai/artifact/4C5wztSYYU7LbQdj3hnR8M; need placeholders, refund policy, lawyer review) |

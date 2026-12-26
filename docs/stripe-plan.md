@@ -24,11 +24,11 @@ Shape: a marketplace. Fans pay salt; salt keeps 10% and Stripe moves the rest to
   customer.subscription.updated / deleted. Verify signatures, re-fetch the subscription from Stripe,
   store Stripe ids, dedupe events, never trust event order.
 - **Reminders (California, 17602; built 2026-12-25, sends nothing yet):** function `renewals`, every morning. Yearly subscribers hear 40 to 16 days before it renews (the law: 45 to 15), monthly ones once a year. Which creator, the price and
-  how often, how to cancel, a link to that page, who to ask. Not by Stripe: its renewal emails are one setting for all subscriptions, so monthly subscribers would get one every month. It only emails with a live Stripe key, `RESEND_API_KEY` and
-  `CONTACT_EMAIL` (salt's address for questions, still open in the terms too); before that it logs how many are due.
+  how often, how to cancel, a link to that page, who to ask. Not by Stripe: its renewal emails are one setting for all subscriptions, so monthly subscribers would get one every month. It only emails with a live Stripe key and `RESEND_API_KEY`,
+  from hello@cookwithsalt.com, which is also the address for questions; before that it logs how many are due.
   - **The yes to renewing at checkout** is a tick on Stripe's page (`consent_collection.terms_of_service` with our own words, `renewalConsent`); the answer stays on the session. The law wants proof kept for 3 years, or 1 year after it ends if that's longer.
 - **Going live, what's in the way (2026-12-25):**
-  - Owner: a live Stripe account (business details, bank, identity), Connect for the live account, a web page with the terms, an address for questions, the live keys in Supabase.
+  - Owner: a live Stripe account (business details, bank, identity), Connect for the live account, a web page with the terms, the live keys in Supabase.
   - Backend: a live webhook; `billing` emptied of sandbox customers, products, prices and accounts (they don't exist in live), and sandbox subscriptions removed; then one real payment, renewal, refund and payout.
   - **The stores, decided (owner, 2026-12-25: "copy what we can from Substack"):**
     1. First: iPhone, US only, paying on our own checkout, as the app does now. Apple allows the button there and takes nothing for now (a court is to set what it may charge). Substack shows Apple's in-app purchase beside it and salt doesn't, so App Review may push back: say why in the review notes. "US only" is set in App Store Connect.

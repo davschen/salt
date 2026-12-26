@@ -55,7 +55,7 @@ Everyone else is a **lead agent**: read on.
 | Backend        | Supabase (Postgres with row-level security, auth by email code, Edge Functions in Deno)        | `supabase/`, project ref `ljgnbqcrkiwjvvelshoc`              |
 | Video          | Mux: direct uploads, signed playback, intro-only previews                                      | `supabase/functions/video`                                   |
 | Payments       | Stripe Connect (sandbox): hosted Checkout, destination charges with a 10% fee, Express payouts | `supabase/functions/{subscribe,stripe-webhook,payouts,back}` |
-| Email          | Resend through Supabase SMTP (test sender until salt has a domain)                             | Supabase settings                                            |
+| Email          | Resend, from hello@cookwithsalt.com: codes through Supabase SMTP, the rest from our functions  | Supabase settings, `FROM` in `_shared/notify.ts`             |
 | Builds         | EAS (Expo project `@davchen/salt`, id `9f296385-78cf-439c-a86a-9789d71b8449`)                  | `eas.json`, `app.json`                                       |
 
 ## Commands

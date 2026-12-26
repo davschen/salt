@@ -3,12 +3,10 @@
 import Mux from 'npm:@mux/mux-node@15';
 
 import { admin } from './admin.ts';
-import { batches, recipeEmail, recipients, unsubscribeToken } from './notify.ts';
+import { batches, FROM, recipeEmail, recipients, unsubscribeToken } from './notify.ts';
 import { signingSecret } from './secret.ts';
 
 const RESEND = Deno.env.get('RESEND_API_KEY');
-// Resend's test sender until salt has its own domain.
-const FROM = Deno.env.get('RESEND_FROM') ?? 'salt <onboarding@resend.dev>';
 const BASE = Deno.env.get('SUPABASE_URL')!;
 
 async function cover(playbackId: string | null, at: number | null) {

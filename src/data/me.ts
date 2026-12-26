@@ -19,6 +19,8 @@ type MeState = {
   id: string;
   signedIn: boolean;
   name: string;
+  /** They've given a name. False only for somebody new, who's "New cook" to everyone until then. */
+  named: boolean;
   liked: string[];
   following: string[];
   /** Creator ids. */
@@ -71,9 +73,9 @@ type MeActions = {
   /** News of a kind, or about one person, on or off. */
   setNews: (kind: NewsKind, on: boolean) => Promise<void>;
   setQuiet: (creatorId: string, on: boolean) => Promise<void>;
-  /** Emails a sign-in code. The name is used only when the account is new. */
-  sendCode: (email: string, name: string) => Promise<void>;
-  verifyCode: (email: string, code: string, name: string) => Promise<void>;
+  /** Emails a sign-in code. The name, if you have one, is used only when the account is new. */
+  sendCode: (email: string, name?: string) => Promise<void>;
+  verifyCode: (email: string, code: string, name?: string) => Promise<void>;
   signOut: () => Promise<void>;
   /** Opens Stripe's onboarding (sample: done at once); resolves with whether payouts are ready. */
   setUpPayouts: () => Promise<boolean>;
@@ -121,6 +123,7 @@ const TABLES = {
 
 const signedOut = {
   signedIn: false,
+  named: true,
   liked: [],
   following: [],
   subscriptions: [],
@@ -190,6 +193,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   id: live ? '' : ME.id,
   signedIn: !live,
   name: live ? '' : 'You',
+  named: true,
   liked: [],
   following: [],
   subscriptions: [],
@@ -369,12 +373,12 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     if (!live) return;
     const { error } = await db().auth.signInWithOtp({
       email: email.trim(),
-      options: { shouldCreateUser: true, data: { name: name.trim() } },
+      options: { shouldCreateUser: true, data: { name: name?.trim() ?? '' } },
     });
     if (error) throw error;
   },
   verifyCode: async (email, code, name) => {
-    if (!live) return set({ signedIn: true, name: name.trim() || 'You' });
+    if (!live) return set({ signedIn: true, name: name?.trim() || 'You' });
     const { error } = await db().auth.verifyOtp({
       email: email.trim(),
       token: code.trim(),
@@ -432,7 +436,8 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       const { error } = await db().from('profiles').update(clean).eq('id', get().id);
       if (error) throw error;
     }
-    set({ name: clean.name });
+    // The database says the same: another name than the one it gave them.
+    set({ named: get().named || clean.name !== get().name, name: clean.name });
     queryClient.setQueryData(['creator', get().id], (c: object | undefined) =>
       c ? { ...c, ...clean } : c,
     );
@@ -495,7 +500,7 @@ export async function loadMe(userId: string | null) {
     ).data ?? []) as unknown as Record<string, string>[];
   const [profile, liked, following, subscriptions, calendar, before, prefs, links, safety] =
     await Promise.all([
-      db().from('profiles').select('name,payouts_ready').eq('id', userId).maybeSingle(),
+      db().from('profiles').select('name,named,payouts_ready').eq('id', userId).maybeSingle(),
       ids('likes', 'recipe_id', 'user_id'),
       ids('follows', 'creator_id', 'follower_id'),
       db()
@@ -525,7 +530,11 @@ export async function loadMe(userId: string | null) {
     begins: CalendarEntry['begins'];
     created_at: string;
   }[];
-  const me = profile.data as { name: string; payouts_ready: boolean } | null;
+  const me = profile.data as {
+    name: string;
+    named: boolean;
+    payouts_ready: boolean;
+  } | null;
   const subs = (subscriptions.data ?? []) as {
     creator_id: string;
     cancel_at_period_end?: boolean;
@@ -535,6 +544,7 @@ export async function loadMe(userId: string | null) {
     id: userId,
     signedIn: true,
     name: me?.name ?? '',
+    named: me?.named ?? true,
     payoutsReady: me?.payouts_ready ?? false,
     ...((safety.data as Pick<
       MeState,
