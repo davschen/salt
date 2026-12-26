@@ -23,7 +23,7 @@ const SUPABASE = `
   create table cron.job_run_details (end_time timestamptz);
   insert into cron.job_run_details values (now() - interval '8 days');
   create function cron.schedule(a text, b text, c text) returns int language sql as 'select 1';
-  create function net.http_post(url text, body jsonb) returns bigint language sql as 'select 1::bigint';
+  create function net.http_post(url text, body jsonb, timeout_milliseconds int default 5000) returns bigint language sql as 'select 1::bigint';
   create table auth.users (id uuid primary key default gen_random_uuid(), email text,
     raw_user_meta_data jsonb default '{}', email_confirmed_at timestamptz default now(),
     last_sign_in_at timestamptz);

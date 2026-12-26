@@ -17,6 +17,9 @@ export const shop = {
   transfers: {} as Row,
   fees: {} as Row,
   disputes: [] as Row[],
+  events: [] as Row[],
+  payouts: [] as Row[],
+  balance: 0,
 };
 /** Runs before the next answer to `what`, to put something in between. */
 export const before: Record<string, (() => unknown) | undefined> = {};
@@ -43,6 +46,9 @@ export function reset() {
     transfers: {},
     fees: {},
     disputes: [],
+    events: [],
+    payouts: [],
+    balance: 0,
   });
 }
 export const setState = (s: string) => (state = s);
@@ -80,6 +86,8 @@ function query(table: string) {
       tests.push((r) => any.some(([k, v]) => r[k] === v));
       return q;
     },
+    order: () => q,
+    range: () => q,
     maybeSingle: () => ((one = true), q),
     then: (ok: any, no: any) => Promise.resolve(run()).then(ok, no),
   };
@@ -104,10 +112,18 @@ const rpcs: Record<string, (a: Row) => any> = {
       tables.subscriptions.push({
         ...{ fan_id: fan, creator_id: creator, sample: false, stripe_subscription_id: sub.id },
         ...{ status: sub.status, cancel_at_period_end: sub.ending, price_cents: sub.cents },
+        current_period_end: new Date(sub.ends * 1000).toISOString(),
       });
     return true;
   },
   payments_state: () => state,
+  next_check: () => (rows('check').some((c) => !c.said) ? 1 : null),
+  check_done: ({ said }) => void Object.assign(rows('check')[0], { said }),
+  never_came: ({ ids }) =>
+    ids.filter((id: string) => !rows('stripe_events').some((e) => e.id === id)),
+  untold: () => rows('untold').splice(0),
+  not_told: ({ whats }) =>
+    void rows('untold').push(...whats.map((what: string) => ({ what, words: '' }))),
   is_barred: ({ fan, creator }) =>
     rows('barred').some((b) => b.fan === fan && b.creator === creator),
   bar: (b) => void rows('barred').push(b),
@@ -163,6 +179,9 @@ export function paid(
       cancel_at_period_end: false,
     },
     metadata: { fan_id: fan, creator_id: creator },
+    transfer_data: { destination: 'acct_maria' },
+    application_fee_percent: 17.89,
+    latest_invoice: { created },
     items: { data: [{ price: { unit_amount: 700 }, current_period_end: created + 2_592_000 }] },
   });
   for (let i = 0; i < months; i++) {
@@ -205,7 +224,9 @@ export class FakeStripe {
     retrieve: async (id: string) => structuredClone(find(id)),
     list: ({ customer }: Row) => ({
       async *[Symbol.asyncIterator]() {
-        const now = shop.subs.filter((s) => s.customer === customer && s.status !== 'canceled');
+        const now = shop.subs.filter(
+          (s) => (!customer || s.customer === customer) && s.status !== 'canceled',
+        );
         const seen = structuredClone(now);
         await between('subscriptions.list');
         yield* seen;
@@ -270,6 +291,11 @@ export class FakeStripe {
       this.#reverse(id, p.amount, p.refund_application_fee),
     create: async (p: Row) => (shop.transfers[`tr_again${++n}`] = { ...p, id: `tr_again${n}` }),
   };
+  events = { list: () => list(shop.events) };
+  balance = {
+    retrieve: async () => ({ available: [{ amount: shop.balance, currency: 'usd' }], pending: [] }),
+  };
+  payouts = { list: async () => ({ data: shop.payouts }) };
   applicationFees = { retrieve: async (id: string) => shop.fees[id] };
   disputes = { list: ({ charge }: Row) => list(shop.disputes.filter((d) => d.charge === charge)) };
   invoicePayments = {

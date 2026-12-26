@@ -343,3 +343,112 @@ describe('money that goes back', () => {
     expect(tables.back[0]).toMatchObject({ cents: 0, settled: true });
   });
 });
+
+describe('the check every night', () => {
+  const run = async () => {
+    tables.check = [{}];
+    await ask('money');
+    return tables.check[0].said as { subscriptions: number; found: string[]; error?: string };
+  };
+  const now = Math.floor(Date.now() / 1000);
+
+  it('finds nothing when all is well', async () => {
+    await message(paid('ann', 'maria'));
+    expect(await run()).toEqual({ subscriptions: 1, found: [] });
+    expect(alerts).toEqual({});
+  });
+
+  it('lets in who pays and isn’t in, and takes out who doesn’t pay', async () => {
+    const sub = paid('ann', 'maria');
+    expect((await run()).found).toEqual([`${sub}: pays but isn’t in, put right`]);
+    expect(inTable()).toEqual([sub]);
+    shop.subs[0].status = 'canceled';
+    expect((await run()).found).toEqual([`${sub}: in, but nobody pays; taken out`]);
+    expect(inTable()).toEqual([]);
+  });
+
+  it('two for one pair: one stays', async () => {
+    const [older] = [paid('ann', 'maria'), paid('ann', 'maria')];
+    expect((await run()).found).toEqual([`${older}: is one of 2 for the same pair, put right`]);
+    expect(live()).toEqual([older]);
+    expect(shop.refunds).toHaveLength(1);
+  });
+
+  it('a wrong price, end date or cancelling in our table is put right', async () => {
+    await message(paid('ann', 'maria'));
+    for (const wrong of [
+      { price_cents: 500 },
+      { cancel_at_period_end: true },
+      { current_period_end: '2020-01-01' },
+    ]) {
+      Object.assign(tables.subscriptions[0], wrong);
+      expect((await run()).found).toHaveLength(1);
+      expect((await run()).found).toEqual([]);
+    }
+  });
+
+  it('puts Salt’s fee right, and only reports an account that isn’t the creator’s', async () => {
+    const sub = paid('ann', 'maria');
+    await message(sub);
+    shop.subs[0].application_fee_percent = 7.89;
+    expect((await run()).found).toEqual([`${sub}: Salt's fee was 7.89%, now 17.89%`]);
+    shop.subs[0].transfer_data.destination = 'acct_other';
+    expect((await run()).found).toHaveLength(1);
+    expect(shop.subs[0].transfer_data.destination).toBe('acct_other');
+    expect(alerts).toEqual({ [`account-${sub}`]: 1 });
+  });
+
+  it('declined for more than 21 days: ended by us', async () => {
+    const fresh = paid('ann', 'maria', { status: 'past_due', created: now - 20 * 86_400 });
+    await message(fresh);
+    expect((await run()).found).toEqual([]);
+    expect(live()).toEqual([fresh]);
+    shop.subs[0].latest_invoice.created = now - 22 * 86_400;
+    await run();
+    expect(live()).toEqual([]);
+    expect(inTable()).toEqual([]);
+  });
+
+  it('says so when messages never came, a payout failed, Stripe stopped a creator, or there’s no money', async () => {
+    Object.assign(shop, { events: [{ id: 'evt_lost' }], balance: -500 });
+    shop.payouts = [{ id: 'po_1', failure_code: 'account_closed' }];
+    shop.accounts.acct_maria = 'restricted';
+    tables.profiles[1].payouts_ready = true;
+    expect((await run()).found).toHaveLength(4);
+    expect(Object.keys(alerts).sort()).toEqual([
+      ...['balance', 'messages', 'payout-po_1', 'stopped-acct_maria'],
+    ]);
+    expect(tables.profiles[1].payouts_ready).toBe(false);
+  });
+
+  it('emails each alert once on the real copy, and again when the email didn’t go', async () => {
+    Object.assign(env, { SALT_COPY: 'real', STRIPE_SECRET_KEY: 'rk_live_x', RESEND_API_KEY: 're' });
+    const send = jest.fn().mockResolvedValue({ ok: false });
+    Object.assign(globalThis, { fetch: send });
+    tables.untold = [{ what: 'balance', words: 'No money. Refunds fail.' }];
+    await ask('money');
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(send.mock.calls[0][1].body)).toMatchObject({
+      ...{ to: ['hello@cookwithsalt.com'], subject: 'Payments: No money' },
+    });
+    send.mockResolvedValue({ ok: true });
+    await ask('money');
+    await ask('money');
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it('founding months end for everybody else when one of them fails', async () => {
+    Object.assign(tables.profiles[1], { fee_percent: 0, fee_until: '2026-01-01' });
+    const good = paid('ann', 'maria');
+    tables.subscriptions = [
+      { creator_id: 'maria', stripe_subscription_id: 'sub_broken' },
+      { creator_id: 'maria', stripe_subscription_id: good },
+    ];
+    shop.subs[0].application_fee_percent = 7.89;
+    await ask('fee-reset');
+    expect(shop.subs[0].application_fee_percent).toBe(17.89);
+    expect(alerts).toEqual({ 'fee-sub_broken': 1 });
+    // Tried again tomorrow.
+    expect(tables.profiles[1].fee_percent).toBe(0);
+  });
+});

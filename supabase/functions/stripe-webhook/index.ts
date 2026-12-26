@@ -71,6 +71,14 @@ export default {
     } catch (e) {
       // Not recorded as processed, so Stripe retries.
       console.error(event.type, event.id, e);
+      await alert(
+        `message-${event.id}`,
+        `A message from Stripe couldn't be applied (${event.type}, ${event.id}): ${String(
+          (e as Error).message,
+        )
+          .split('\n')[0]
+          .slice(0, 200)} Stripe sends it again.`,
+      );
       return json({ error: 'Not applied yet' }, 500);
     }
     await db.from('stripe_events').insert({ id: event.id });

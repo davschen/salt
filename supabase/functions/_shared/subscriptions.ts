@@ -7,7 +7,7 @@ import { alert } from './alert.ts';
 import { refund } from './refund.ts';
 
 /** Declined counts too: Stripe tries the card again for two weeks. */
-const LIVE = new Set(['active', 'trialing', 'past_due']);
+export const LIVE = new Set(['active', 'trialing', 'past_due']);
 
 export type Pair = { fan: string; creator: string; customer: string };
 

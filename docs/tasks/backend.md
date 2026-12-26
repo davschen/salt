@@ -27,10 +27,7 @@ Read `docs/going-live.md` (what must be true, what's broken) and `docs/settings.
 ~~3. Refunds and disputes~~ Done 2026-12-26 (`docs/handoff.md`). **Planner:** a refund is `select private.refund('pi_…', 'why');` or a part of it, in cents, `select private.refund('pi_…', 'why', 300);`. A few seconds later `select * from private.refunds order by id desc;` says who got what. After a dispute the two are in `private.barred`; take the row out to let them again.
 **Planner, the Terms:** what a creator owes can be taken from their bank only once the Terms say so ("If a refund or chargeback is more than what you have with Stripe, Stripe can take the rest from your bank account."). Tell me when it's in; it's one line (`debit_negative_balances`).
 
-**4. Somebody hears about it.** Nothing tells anybody when payments break.
-- A table of alerts and an email to hello@cookwithsalt.com, one for each thing, not one for each try: a message that couldn't be applied, a dispute, a failed payout, a creator Stripe has stopped, a refund whose reversal failed, a key that doesn't fit, a balance under $0, no message from Stripe for two days though there are subscribers.
-- **A check every night** that compares Stripe with our table, both ways: paying but not in, in but not paying, two for one pair, a wrong price, fee, end date or creator's account. It puts right what is certain, and reports all of it. The planner can run it any time. Stripe's list is the truth.
-- Declined for more than 21 days: ended by us, whatever Stripe's dashboard says.
+~~4. Somebody hears about it~~ Done 2026-12-26 (`docs/handoff.md`). **Planner:** `select private.check_payments();` runs the check now; a minute later `select * from private.checks order by id desc limit 1;`. Alerts are in `private.alerts`; the real copy also emails each to hello@cookwithsalt.com, the test copy doesn't.
 
 **5. Leaving.** Today everything ends the same second and nobody gets anything back; the agreement with the first creators promises "subscribers keep what they paid for until their period ends".
 - A creator who deletes their account: no new subscribers, no renewals, and their page closes to everybody else at once. Those who pay keep the recipes until their month ends; then it's all deleted, 31 days at most. No refunds needed. The creator sees the day before they say yes (frontend has the words). Apple allows a deletion that takes time if people are told how long.
@@ -54,7 +51,6 @@ Read `docs/going-live.md` (what must be true, what's broken) and `docs/settings.
 **8. Small, but before January 15.**
 - Checkout: `payment_method_types` card and link (a session made as ours offers Klarna, Cash App and Amazon Pay today), `adaptive_pricing` off (it's on by itself, and shows other currencies), open for 30 minutes, our colors and logo (`branding_settings`), 10 a day for each person. The product's `statement_descriptor`: `SALT MARIA`, by the rules in `docs/settings.md`, so nobody disputes a payment they don't recognize.
 - A door to change the card: Stripe's portal, only for that and invoices (cancelling stays ours). Frontend needs the subscription's `status`, and the address.
-- `fee-reset` stops at the first subscription that fails and leaves every other one unchanged. Do the rest, report the one.
 - A new bank account: an email to the creator at once ("Your payouts now go to another bank account. Not you? Write to us."), and a new sign-in code before the bank can be changed.
 - `npm:stripe@23` and the others take whatever is newest at each deploy: one exact version each, and a lock file.
 - `payout-rehearsal` is still on the server and not in the repo: delete it, and let the deploy remove what the repo doesn't have.

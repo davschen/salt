@@ -3,6 +3,7 @@
 // this moves that creator's active subscriptions to the standard fee and the creator back to it.
 // Safe to call any time: it only applies fees that are already due, once.
 import { admin as db } from '../_shared/admin.ts';
+import { alert } from '../_shared/alert.ts';
 import { applicationFee, effectiveFee, STANDARD_FEE } from '../_shared/pricing.ts';
 import { json, stripe } from '../_shared/stripe.ts';
 
@@ -19,24 +20,34 @@ export default {
     let updated = 0;
     for (const creator of due ?? []) {
       if (effectiveFee(creator.fee_percent, creator.fee_until, today) !== STANDARD_FEE) continue;
-      const { data: subs } = await db
+      const { data: subs, error: unread } = await db
         .from('subscriptions')
         .select('stripe_subscription_id')
         .eq('creator_id', creator.id)
         .not('stripe_subscription_id', 'is', null);
-      for (const sub of subs ?? []) {
-        if (!stripe) break;
-        // By what they pay, which isn't always the creator's price today.
-        const { items } = await stripe.subscriptions.retrieve(sub.stripe_subscription_id);
-        const cents = items.data[0]?.price.unit_amount;
-        if (!cents) throw new Error(`No price on ${sub.stripe_subscription_id}`);
-        await stripe.subscriptions.update(sub.stripe_subscription_id, {
-          application_fee_percent: applicationFee(STANDARD_FEE, cents),
-        });
-        updated += 1;
+      let left = unread || (subs?.length && !stripe) ? 1 : 0;
+      for (const { stripe_subscription_id: id } of (stripe && subs) || []) {
+        try {
+          // By what they pay, which isn't always the creator's price today.
+          const { items } = await stripe!.subscriptions.retrieve(id);
+          const cents = items.data[0]?.price.unit_amount;
+          if (!cents) throw new Error('No price');
+          await stripe!.subscriptions.update(id, {
+            application_fee_percent: applicationFee(STANDARD_FEE, cents),
+          });
+          updated += 1;
+        } catch (e) {
+          // The others don't wait for this one.
+          left += 1;
+          await alert(
+            `fee-${id}`,
+            `The founding months are over, but ${id} still pays the old fee: ${String((e as Error).message).slice(0, 200)}`,
+          );
+        }
       }
-      // Only once every subscription has moved, so a failure is retried tomorrow.
-      await db.from('profiles').update({ fee_percent: STANDARD_FEE }).eq('id', creator.id);
+      // Only once every subscription has moved, so what failed is tried again tomorrow.
+      if (!left)
+        await db.from('profiles').update({ fee_percent: STANDARD_FEE }).eq('id', creator.id);
     }
     return json({ creators: due?.length ?? 0, subscriptions: updated });
   },

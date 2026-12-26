@@ -1,13 +1,19 @@
-// Money that has to go back. Called by the database when a refund is asked for (private.refund), and every night. Whoever
-// calls it can't say what to do: it only does what's written in the database, each thing once.
+// Money that has to go back, the nightly check, and the emails about both. Called by the database: for a refund
+// (private.refund), for a check (private.check_payments), and when there's a new alert. Whoever calls it can't say
+// what to do: it only does what's written in the database, each thing once.
 import { admin as db } from '../_shared/admin.ts';
-import { alert } from '../_shared/alert.ts';
+import { alert, tell } from '../_shared/alert.ts';
+import { check } from '../_shared/check.ts';
 import { refund, squareUp } from '../_shared/refund.ts';
 import { json, noStripe, stripe } from '../_shared/stripe.ts';
 
 export default {
   async fetch() {
-    if (!stripe) return noStripe();
+    if (!stripe) {
+      const no = await noStripe();
+      await tell();
+      return no;
+    }
     const { data: asked, error } = await db.rpc('next_refunds');
     if (error) return json({ error: 'Try again' }, 500);
     for (const { id, payment, why, cents } of asked ?? []) {
@@ -41,6 +47,25 @@ export default {
       } catch (e) {
         console.error('money', charge, (e as Error).message);
       }
-    return json({ refunds: asked?.length ?? 0, settled });
+    const { data: asks } = await db.rpc('next_check');
+    if (asks) {
+      let said: object;
+      try {
+        said = await check(stripe, db);
+      } catch (e) {
+        const why = String((e as Error).message)
+          .split('\n')[0]
+          .slice(0, 300);
+        said = { error: why };
+        await alert('check', `The nightly check of payments stopped: ${why}`);
+      }
+      await db.rpc('check_done', { which: asks, said });
+    }
+    return json({
+      refunds: asked?.length ?? 0,
+      settled,
+      checked: Boolean(asks),
+      told: await tell(),
+    });
   },
 };
