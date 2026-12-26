@@ -1,55 +1,55 @@
-      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14277:11)
-      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
-      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14551:11)
-      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
-      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14551:11)
-      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
-      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14551:11)
-      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
-      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14551:11)
-      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
-      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14305:11)
-      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
-      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14277:11)
-      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
-      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14551:11)
-      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
-      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14305:11)
-      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
-      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14551:11)
-      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
-      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14277:11)
-      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
-      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14277:11)
-      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
-      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14320:11)
-      at flushPassiveEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:17533:9)
-      at node_modules/react-reconciler/cjs/react-reconciler.development.js:17057:13
-      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
-      at node_modules/react/cjs/react.development.js:923:21
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
 
-PASS src/data/read-recipe.test.ts
+    [0m [90m 49 |[39m   [36mawait[39m press([32m'Continue with email'[39m)[33m;[39m
+     [90m 50 |[39m   expect(screen)[33m.[39mtoHavePathname([32m'/sign-in'[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 51 |[39m   useMe[33m.[39msetState({ verifyCode[33m:[39m [36masync[39m () [33m=>[39m useMe[33m.[39msetState({ signedIn[33m:[39m [36mtrue[39m }) })[33m;[39m
+     [90m    |[39m         [31m[1m^[22m[39m
+     [90m 52 |[39m   [36mawait[39m fireEvent[33m.[39mchangeText(screen[33m.[39mgetByPlaceholderText([32m'you@example.com'[39m)[33m,[39m [32m'a@b.co'[39m)[33m;[39m
+     [90m 53 |[39m   [36mawait[39m press([32m'Continue'[39m)[33m;[39m
+     [90m 54 |[39m   [36mawait[39m fireEvent[33m.[39mchangeText([36mawait[39m screen[33m.[39mfindByPlaceholderText([32m'From your email'[39m)[33m,[39m [32m'12345678'[39m)[33m;[39m[0m
+
+      at node_modules/react-reconciler/cjs/react-reconciler.development.js:17864:19
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:17863:9)
+      at scheduleUpdateOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:15445:11)
+      at forceStoreRerender (node_modules/react-reconciler/cjs/react-reconciler.development.js:6163:24)
+      at node_modules/react-reconciler/cjs/react-reconciler.development.js:6148:11
+      at node_modules/zustand/vanilla.js:11:39
+          at Set.forEach (<anonymous>)
+      at Function.setState (node_modules/zustand/vanilla.js:11:17)
+      at Object.setState (src/features/auth/welcome-screen.test.tsx:51:9)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+PASS src/lib/cook-plan.test.ts (19.906 s)
 PASS src/features/create/read-frames.test.ts
   ● Console
 
     console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":30,"encodeMs":2,"ms":3,"big":0,"kilobytes":0}
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":30,"encodeMs":3,"ms":3,"big":0,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"encodeMs":1,"ms":2,"big":0,"kilobytes":0}
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"encodeMs":2,"ms":3,"big":0,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":3,"ms":3,"big":0,"kilobytes":0}
+      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":5,"ms":5,"big":0,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
 PASS supabase/functions/_shared/pricing.test.ts
 PASS src/features/recipe/step-words.test.tsx
-PASS src/lib/cook-plan.test.ts (14.635 s)
 PASS src/features/cook/finish.test.tsx
   ● Console
 
@@ -105,13 +105,14 @@ PASS src/features/create/upload-status.test.tsx
 PASS src/data/rework.test.ts
 PASS src/ui/primitives/paywall.test.tsx
 PASS src/ui/primitives/button.test.tsx
-PASS src/lib/edits.test.ts
 PASS src/features/recipe/recipe-layer.test.tsx
+PASS src/lib/edits.test.ts
+PASS supabase/functions/_shared/substack.test.ts
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
     console.log
-      [salt:info] [exact] moved 2 of 5 {"ms":0,"cut":"1 2 3 4 5","voice":""}
+      [salt:info] [exact] moved 2 of 5 {"ms":1,"cut":"1 2 3 4 5","voice":""}
 
       at log (src/data/log.ts:19:11)
 
@@ -121,15 +122,21 @@ PASS src/features/create/exact-cuts.test.ts
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [exact] moved 0 of 5 {"ms":0,"cut":"1 2 3 4 5","voice":""}
+      [salt:info] [exact] moved 0 of 5 {"ms":1,"cut":"1 2 3 4 5","voice":""}
 
       at log (src/data/log.ts:19:11)
 
-PASS supabase/functions/_shared/substack.test.ts
-PASS src/features/recipe/skip-still.test.tsx
 PASS src/features/create/use-cuts.test.ts
-PASS src/ui/primitives/sheet.test.tsx
-PASS src/features/payouts/embedded.test.tsx
+PASS src/data/made.test.ts
+  ● Console
+
+    console.log
+      [salt:error] [photo] offline {"cooked":true,"photo":true}
+
+      at log (src/data/log.ts:19:11)
+          at Generator.throw (<anonymous>)
+
+PASS src/features/recipe/skip-still.test.tsx
 PASS src/data/calendar.test.ts
   ● Console
 
@@ -138,6 +145,8 @@ PASS src/data/calendar.test.ts
 
       at node_modules/react/cjs/react.development.js:911:21
 
+PASS src/ui/primitives/sheet.test.tsx
+PASS src/features/payouts/embedded.test.tsx
 PASS src/lib/pricing.test.ts
 PASS src/features/create/read-sound.test.ts
 PASS src/ui/scrub.test.ts
@@ -155,7 +164,7 @@ PASS src/features/create/cover.test.ts
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":0}
+      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":1}
 
       at log (src/data/log.ts:19:11)
 
@@ -164,37 +173,28 @@ PASS src/ui/haptics.test.ts
 PASS src/data/ready.test.ts
 PASS src/features/create/steady.test.ts
 PASS src/lib/more.test.ts
+PASS src/data/cover.test.ts
 PASS src/features/create/use-video-library.test.ts
 PASS src/data/to-follow.test.tsx
-PASS src/data/cover.test.ts
-PASS src/features/profile/earnings.test.ts
 PASS src/data/payout-needs.test.ts
+PASS src/features/profile/earnings.test.ts
 PASS src/data/preview.test.ts
 PASS src/features/cook/panel.test.ts
 PASS src/data/trail.test.ts
 PASS src/data/recipes.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
-PASS src/features/create/film-strip.test.ts
 PASS src/data/longest.test.ts
 PASS src/ui/optical.test.ts
+PASS src/features/create/film-strip.test.ts
 PASS src/lib/time.test.ts
-PASS src/data/made.test.ts
-  ● Console
-
-    console.log
-      [salt:error] [photo] offline {"cooked":true,"photo":true}
-
-      at log (src/data/log.ts:19:11)
-          at Generator.throw (<anonymous>)
-
 PASS src/lib/sound.test.ts
-PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/comments.test.ts
+PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/preview.test.ts
 PASS src/features/cook/video-size.test.ts
 
-Test Suites: 102 passed, 102 total
-Tests:       935 passed, 935 total
+Test Suites: 103 passed, 103 total
+Tests:       938 passed, 938 total
 Snapshots:   0 total
-Time:        66.212 s
+Time:        89.367 s
 Ran all test suites.
