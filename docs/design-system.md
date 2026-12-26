@@ -377,6 +377,7 @@ Everything else:
 | OnVideo | 2026-12-11, in `src/ui` | Chapters screen: forces the dark token set on video |
 | ask | 2026-12-23, in `src/ui`: iPhone's alert, for "are you sure?" | Delete (recipe, draft, comment, account), sign out, cancel subscription, block, take down, leaving a changed recipe |
 | HoldMenu | 2026-12-23, in `src/ui`: press and hold something for the system's menu (iOS: the router's link menu); a `Menu` card elsewhere | A planned recipe (Move, Remove) |
+| NotHere | 2026-12-26, in `src/lib` | In place of a recipe or page that's gone ("Go to Home") or can't be reached ("No connection", "Try again"): `subheading`, 16, a secondary button, in the middle. Always with a way out, also while it loads |
 | TimerPill, DonePanel | 2026-12-22, in `src/features/cook`: a running timer (36 high, emptying ring, label, time) and the timer's card at zero. Colours in "Timers" | Cook mode (moves to `src/ui` with its second home) |
 | ContinueBar | 2026-12-22, in `src/features/cook`: 56 high, `surface`, radius lg, in the stack (`Floating`); icon or timer ring, what's next (label), recipe title (caption), chevron. Takes the timer colours | Home, Calendar, Profile (from the root) |
 | ChapterBar | 2026-12-12, in `src/ui` | The player, cook mode, the step screen. With `scrub` you drag it: 44 to a finger, thicker while held, the time over the finger; in a looping step that step takes the whole bar meanwhile. No other swipe may take over a drag that starts on it |

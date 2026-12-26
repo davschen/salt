@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { check, open } from './visual';
+import { check, open, pageWasLive } from './visual';
 
 const VIDEO = { name: 'Sample video, 3:24' };
 /** Picks the sample video, waits for Salt to finish and skips the question. */
@@ -153,6 +153,7 @@ test('create: preview', async ({ page }, info) => {
 });
 
 test('create: Publish goes to Home at the uploading post', async ({ page }, info) => {
+  await pageWasLive(page);
   // The sample upload's 200 ms ticks, a hundred times slower: it runs while Salt works.
   await page.addInitScript(() => {
     const every = window.setInterval;

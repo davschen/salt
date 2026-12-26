@@ -105,7 +105,7 @@ const recipe = {
 describe('the front page', () => {
   it('shows a recipe as cook mode and as what salt wrote down', async () => {
     const { body, headers } = await frontPage(recipe);
-    for (const said of ['Step 3 of 4', 'Mix &lt;it&gt;.', '1½ tsp white pepper', '0:00 / 0:14'])
+    for (const said of ['Step 4 of 4', 'Mix &lt;it&gt;.', '1½ tsp white pepper', '0:00 / 0:12'])
       expect(body).toContain(said);
     expect(body).toContain('Turn sound on');
     expect((await frontPage({ ...recipe, sound: false })).body).not.toContain(

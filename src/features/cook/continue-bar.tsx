@@ -4,11 +4,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { Animated, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useRecipe, type Recipe } from '@/data';
+import { Gone, useRecipe, type Recipe } from '@/data';
 import { useCalendarFlow } from '@/lib/calendar-flow';
 import { firstStep, nextQuarter, planFor, startedNow } from '@/lib/cook-plan';
 import { barCook, type BarCook } from '@/lib/cook-bar';
-import { keptPlace, useCookStore } from '@/lib/cooks';
+import { forgetCook, keptPlace, useCookStore } from '@/lib/cooks';
 import { aboveTabBar, COOK_BAR_HEIGHT, setBar, useOnTabs } from '@/lib/layout';
 import { useCookFrom, useOpenCook } from '@/lib/open-cook';
 import { clock, doneLine, hearTimers, left, timeLeft, untilWhen } from '@/lib/timers';
@@ -32,7 +32,15 @@ export function useBarItem(here: boolean): BarItem | null {
   const begun = Object.keys(cooks).length > 0;
   const now = useNow(here && (begun || starts.length > 0), begun ? 250 : 30_000);
   const found = here ? barCook(cooks, now, starts, ended) : null;
-  const { data: recipe } = useRecipe(found?.recipeId ?? '');
+  const { data, error } = useRecipe(found?.recipeId ?? '');
+  // Deleted or taken down since: nothing to go on with.
+  const gone = error instanceof Gone ? found?.recipeId : undefined;
+  useEffect(() => {
+    if (!gone) return;
+    forgetCook(gone);
+    useStarts.setState((s) => ({ starts: s.starts.filter((x) => x.recipeId !== gone) }));
+  }, [gone]);
+  const recipe = gone ? undefined : data;
   // Its steps as they are now, if it was changed since.
   const current =
     found && recipe

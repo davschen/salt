@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
+import { useOnline } from '@/data';
 import { Text } from '@/ui';
 
 import { useDraft } from './draft-store';
@@ -21,7 +22,9 @@ export function Working({ steps }: { steps: number }) {
   const [long, setLong] = useState(false);
   const [line, setLine] = useState(0);
   // Counted from when you started waiting.
-  const waitingFor = asked && working;
+  // It waits, and goes on by itself.
+  const offline = useOnline((s) => s.offline) && auto === 'working';
+  const waitingFor = asked && working && !offline;
   useEffect(() => {
     if (!waitingFor) return;
     const id = setTimeout(() => setLong(true), LONG);
@@ -31,24 +34,26 @@ export function Working({ steps }: { steps: number }) {
     };
   }, [waitingFor]);
   // One thing it heard after another, once each.
-  const quoting = working && phase !== 'writing' && line < said.length;
+  const quoting = working && !offline && phase !== 'writing' && line < said.length;
   useEffect(() => {
     if (!quoting) return;
     const id = setTimeout(() => setLine(line + 1), 1300);
     return () => clearTimeout(id);
   }, [quoting, line]);
 
-  const [now, more] = !working
-    ? asked
-      ? [ready(steps), pasted ? 'Amounts are from your recipe' : 'Check the amounts']
-      : auto === 'failed'
-        ? ['', '']
-        : ['Salt has watched your video', 'Paste your recipe, or skip']
-    : matching || (asked && written.length && phase !== 'writing')
-      ? ['Matching your recipe to the video', '']
-      : phase === 'writing'
-        ? [`Writing step ${steps + 1}`, '']
-        : [phase === 'listening' ? 'Listening to your video' : 'Watching for steps', null];
+  const [now, more] = offline
+    ? ['You’re offline', 'Salt starts when you’re back']
+    : !working
+      ? asked
+        ? [ready(steps), pasted ? 'Amounts are from your recipe' : 'Check the amounts']
+        : auto === 'failed'
+          ? ['', '']
+          : ['Salt has watched your video', 'Paste your recipe, or skip']
+      : matching || (asked && written.length && phase !== 'writing')
+        ? ['Matching your recipe to the video', '']
+        : phase === 'writing'
+          ? [`Writing step ${steps + 1}`, '']
+          : [phase === 'listening' ? 'Listening to your video' : 'Watching for steps', null];
   return (
     <View className="gap-0.5 px-4 pt-11 pb-3.5">
       <Text variant="label">{now}</Text>

@@ -5,6 +5,7 @@ import { Animated, Easing, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { timecode } from '@/lib/chapters';
+import { NotHere } from '@/lib/not-here';
 import { trialLead, YEAR_IN_MONTHS } from '@/lib/pricing';
 import { useCreator, useCreatorRecipes, useMe, type Recipe } from '@/data';
 import {
@@ -29,13 +30,14 @@ export function SubscribeScreen() {
   const { id, recipe } = useLocalSearchParams<{ id: string; recipe?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { data: creator } = useCreator(id);
+  const asked = useCreator(id);
+  const { data: creator } = asked;
   const { data: recipes = [] } = useCreatorRecipes(id);
   const me = useMe();
   const [plan, setPlan] = useState<'month' | 'year'>('month');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  if (!creator) return <View className="flex-1 bg-background" />;
+  if (!creator) return <NotHere what="page" asked={asked} close={() => router.back()} />;
 
   const subscribed = me.subscriptions.includes(id);
   const ends = me.ending[id];
@@ -78,7 +80,8 @@ export function SubscribeScreen() {
       </View>
       {/* Centred, with a few of their recipes floating around it. */}
       <View className="flex-1 justify-center">
-        {recipes.slice(0, SPOTS.length).map((r, i) => (
+        {/* One or two would hang there by themselves. */}
+        {(recipes.length < 3 ? [] : recipes.slice(0, SPOTS.length)).map((r, i) => (
           <Floating key={r.id} recipe={r} spot={SPOTS[i]} index={i} />
         ))}
         {/* On an iPhone 20 from the photo to the capitals and 20 from them to the line below (measured on the

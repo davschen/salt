@@ -252,6 +252,7 @@ describe('A new recipe', () => {
     await act(async () => {});
     expect(ask).not.toHaveBeenCalled();
     expect(useDraft.getState().auto).toBe('working');
+    expect(screen.getByText('You’re offline')).toBeOnTheScreen();
     const salt = answering();
     await act(async () => useOnline.setState({ offline: false }));
     await waitFor(() => expect(salt.ask).toHaveBeenCalledTimes(1));

@@ -1,3 +1,4 @@
+import { Gone } from './limit';
 import {
   ME,
   SAMPLE_COMMENTS,
@@ -14,7 +15,6 @@ import type { SplitLine, Video } from '../../supabase/functions/_shared/split-st
 import type { Written } from '../../supabase/functions/_shared/split-video';
 import { subscribersCsv } from '../../supabase/functions/_shared/subscribers';
 import { bridgeEnd, paidEmails } from '../../supabase/functions/_shared/substack';
-import { Gone } from './limit';
 import { canWatch, useMe } from './me';
 import type {
   Cue,

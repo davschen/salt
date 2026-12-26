@@ -142,7 +142,7 @@ const STYLE = `
 .foot a{color:inherit;text-decoration:none;padding:11px 0;margin:-11px 0;justify-self:start}
 .foot .mail{grid-column:1/-1;color:var(--text)}
 .foot .city{color:var(--subtle)}
-.big{display:block;width:calc(100% - 24px);margin:44px 12px 0;padding-bottom:max(20px,env(safe-area-inset-bottom));box-sizing:content-box;fill:var(--text)}
+.big{display:block;width:calc(100% - 40px);margin:44px 20px 0;padding-bottom:max(20px,env(safe-area-inset-bottom));box-sizing:content-box;fill:var(--text)}
 @media(max-width:339px){.sum dt{font-size:14px}}
 @media(max-width:379px){.front h2{font-size:37px;line-height:36px;letter-spacing:-1px}}
 @media(max-width:359px){.say p br{display:none}.say p{text-wrap:balance}}
@@ -305,7 +305,7 @@ const needs = ({ ingredients }: Step) => {
 const VOLUME =
   '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>';
 /** The step it opens on: with something to do and to see. */
-const FIRST = 2;
+const FIRST = 3;
 
 const soundButton = `<button class="glass sound" aria-pressed="true" aria-label="Turn sound on"><span class="loud">${icon(`${VOLUME}<path d="M16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728"/>`, 16)}</span><span class="off">${icon(`${VOLUME}<path d="m22 9-6 6M16 9l6 6"/>`, 16)}</span></button>`;
 

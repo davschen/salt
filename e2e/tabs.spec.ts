@@ -47,7 +47,7 @@ test('earnings: price and free trial', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Free trial, None' }).click();
   await check(page, info, 'earnings-price', errors);
 
-  await page.getByRole('button', { name: 'Monthly price, $5' }).click();
+  await page.getByRole('button', { name: 'Monthly price, $7' }).click();
   await expect(page.getByRole('radio', { name: 'Custom' })).toBeVisible();
   await check(page, info, 'earnings-price-sheet', errors, { background: false });
 });

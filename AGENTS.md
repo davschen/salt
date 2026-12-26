@@ -215,7 +215,8 @@ files. They come to your chat only to answer something you asked.
   sending email to real people still need the owner's yes in your own chat.
 
 Every push also runs the `check` workflow (`npm run check` on a clean machine). Its result is
-on branch `ci/check-log` as `<branch with / as ->.json` and `.log`. A red check on your commit
+on branch `ci/check-log` as `<branch with / as ->.json` and `.log`. A push that changes `src/` also runs the
+visual tests in light (`e2e`): `<branch>-e2e.json` and `.log`, 5 to 10 minutes. Red counts the same. A red check on your commit
 means you're not done. Pushes that change only docs or Markdown don't publish to Expo, so for
 those there is no Expo run to wait for.
 

@@ -7,6 +7,7 @@ import { dateOf, linkedUntil, useCreator, useCreatorRecipes, useMe } from '@/dat
 import { useFollow } from '@/lib/follow-flow';
 import { loadMore, nearEnd } from '@/lib/more';
 import { barItem } from '@/lib/native-header';
+import { NotHere } from '@/lib/not-here';
 import { hearFrom } from '@/lib/quiet';
 import { BlockedNote, safetyItems } from '@/lib/safety-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
@@ -46,7 +47,8 @@ export function CreatorScreen({
   const guard = useSignedIn();
   const follow = useFollow();
   const me = useMe();
-  const { data: creator } = useCreator(id);
+  const asked = useCreator(id);
+  const { data: creator } = asked;
   const posted = useCreatorRecipes(id);
   const { data: loaded, total } = posted;
   const recipes = loaded ?? [];
@@ -54,26 +56,31 @@ export function CreatorScreen({
   const blocked = me.blocked.find((b) => b.id === id);
   if (blocked) return <BlockedNote name={blocked.name} />;
 
-  if (!creator) {
+  if (!creator)
     return (
-      <View
-        accessible
-        accessibilityRole="progressbar"
-        accessibilityLabel="Loading"
-        className="flex-1 bg-background">
-        <View className="items-center gap-5 px-5 pb-5" style={{ paddingTop: top }}>
-          <Skeleton className="h-24 w-24 rounded-full" />
-          <View className="items-center gap-2">
-            <Skeleton className="h-9 w-48 rounded-sm" />
-            <Skeleton className="h-4 w-64 rounded-full" />
-            <Skeleton className="h-3.5 w-36 rounded-full" />
+      <NotHere
+        what="page"
+        asked={asked}
+        loading={
+          <View
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel="Loading"
+            className="flex-1 bg-background">
+            <View className="items-center gap-5 px-5 pb-5" style={{ paddingTop: top }}>
+              <Skeleton className="h-24 w-24 rounded-full" />
+              <View className="items-center gap-2">
+                <Skeleton className="h-9 w-48 rounded-sm" />
+                <Skeleton className="h-4 w-64 rounded-full" />
+                <Skeleton className="h-3.5 w-36 rounded-full" />
+              </View>
+            </View>
+            <Divider />
+            <SkeletonGrid />
           </View>
-        </View>
-        <Divider />
-        <SkeletonGrid />
-      </View>
+        }
+      />
     );
-  }
 
   const following = me.following.includes(id);
   const subscribed = me.subscriptions.includes(id);

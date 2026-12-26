@@ -8,6 +8,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useCSSVariable, useUniwind } from 'uniwind';
 
@@ -28,6 +29,9 @@ import { SafetyFlow } from '@/lib/safety-sheet';
 import { ToastHost } from '@/ui';
 
 SplashScreen.preventAutoHideAsync();
+
+/** Opened by a link or a notification, a screen has Home under it: there's always a way back. A browser has its own. */
+export const unstable_settings = Platform.OS === 'web' ? {} : { anchor: '(tabs)' };
 
 /** Screens that are always dark (video), so the status bar stays light on them. */
 const ALWAYS_DARK = /^\/(recipe\/|cook\/|welcome)/;

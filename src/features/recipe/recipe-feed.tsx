@@ -4,6 +4,7 @@ import { Animated, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import { useFeed, useMe, usePrefetchCreator, useRecipe, type Recipe } from '@/data';
+import { NotHere } from '@/lib/not-here';
 import { loadMore } from '@/lib/more';
 import { useNowPlaying } from '@/lib/now-playing';
 import { go } from '@/lib/recipe-layer';
@@ -68,13 +69,14 @@ export function RecipeFeed() {
 }
 
 function Feed({ id }: { id: string }) {
-  const { data: recipe } = useRecipe(id);
+  const asked = useRecipe(id);
+  const { data: recipe } = asked;
   const blocked = useMe((m) => m.blocked);
   const focused = useIsFocused();
   if (!recipe)
     return (
       <OnVideo>
-        <View className="flex-1 bg-background" />
+        <NotHere what="recipe" asked={asked} />
       </OnVideo>
     );
   if (blocked.some((b) => b.id === recipe.creator.id))
