@@ -1,0 +1,198 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>The end of the front page</title>
+    <meta name="viewport" content="width=device-width" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" />
+    <style>
+      :root {
+        --bg: #1a1613;
+        --fill: #332c26;
+        --line: #3c352e;
+        --text: #f4ece0;
+        --muted: #cfc6bb;
+        --subtle: #a39a90;
+        --rule: #4a4641;
+        --action: #e9dfd1;
+        --action-line: #ddd2c4;
+        --on: #2a211b;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: #0c0a09;
+        color: var(--text);
+        font: 400 16px/22px Inter;
+        letter-spacing: -0.48px;
+      }
+      #o {
+        display: flex;
+        gap: 20px;
+        width: max-content;
+      }
+      .w {
+        width: 402px;
+      }
+      .cap {
+        height: 52px;
+        display: flex;
+        align-items: center;
+        padding-left: 20px;
+        font-weight: 500;
+        font-size: 18px;
+      }
+      .p {
+        position: relative;
+        width: 402px;
+        height: 874px;
+        background: var(--bg);
+        overflow: hidden;
+      }
+      h2 {
+        font: 400 44px/42px 'Instrument Serif';
+        letter-spacing: -1.3px;
+        text-transform: uppercase;
+        margin-left: -2px;
+      }
+      .light {
+        background: #f4ece0;
+        color: #1f1a17;
+      }
+      .yours {
+        padding: 56px 20px 0;
+      }
+      .yours ul {
+        list-style: none;
+        margin-top: 32px;
+        display: grid;
+        gap: 28px;
+      }
+      .yours li {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        column-gap: 16px;
+        align-items: start;
+      }
+      .yours svg {
+        margin-top: -1px;
+        color: var(--text);
+      }
+      .yours b {
+        display: block;
+        font-weight: 500;
+      }
+      .yours span {
+        color: var(--muted);
+        display: block;
+        margin-top: 2px;
+        text-wrap: pretty;
+      }
+      .go {
+        height: 56px;
+        border-radius: 99px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 500;
+        font-size: 17px;
+        background: var(--action);
+        border: 1px solid var(--action-line);
+        color: var(--on);
+        margin: 44px 20px 0;
+      }
+      .foot {
+        margin-top: 56px;
+        border-top: 1px solid var(--rule);
+        padding: 28px 20px 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        row-gap: 14px;
+        color: var(--muted);
+      }
+      .foot .mail {
+        grid-column: 1/-1;
+        color: var(--text);
+      }
+      .big {
+        font: 400 321px/1 'Instrument Serif';
+        letter-spacing: -0.062em;
+        position: absolute;
+        left: 8px;
+        bottom: -32px;
+        color: var(--text);
+        white-space: nowrap;
+      }
+      .city {
+        color: var(--subtle);
+      }
+      .made {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        padding: 10px 20px;
+        border-bottom: 0;
+      }
+      .made img {
+        width: 52px;
+        height: 65px;
+        border-radius: 8px;
+        object-fit: cover;
+      }
+      .made p {
+        flex: 1;
+      }
+      .made small {
+        display: block;
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 18px;
+        letter-spacing: -0.28px;
+        color: var(--subtle);
+      }
+      .made time {
+        font-size: 13px;
+        color: var(--subtle);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="o"></div>
+    <script>
+      const ic = (d) =>
+        `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+      const TAG =
+        '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.580-6.580a2.426 2.426 0 0 0 0-3.420z"/><circle cx="7.500" cy="7.500" r=".6" fill="currentColor"/>';
+      const HAT =
+        '<path d="M17 21a1 1 0 0 0 1-1v-5.350c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/>';
+      const USERS =
+        '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.870M16 3.130a4 4 0 0 1 0 7.750"/>';
+      const CAM =
+        '<path d="M14.500 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.500-3z"/><circle cx="12" cy="13" r="3"/>';
+      const L = [
+        [TAG, 'Your price', 'From $1 a month. Change it anytime.'],
+        [HAT, 'Your recipes', 'Post them anywhere else too.'],
+        [USERS, 'Your subscribers', 'Take the list with you if you ever leave.'],
+        [CAM, 'Your fans’ photos', 'See who cooked it, and how it came out.'],
+      ];
+      const yours = `<section class="yours"><h2>It all<br>stays yours</h2><ul>${L.map(([i, a, b]) => `<li>${ic(i)}<div><b>${a}</b><span>${b}</span></div></li>`).join('')}</ul></section><div class="go">Write to us</div>`;
+      const foot = `<footer class="foot"><span class="mail">hello@cookwithsalt.com</span><span>Instagram</span><span>Help</span><span>TikTok</span><span>Terms</span><span class="city">San Francisco</span><span>Privacy</span></footer>`;
+      const w = (c, x) =>
+        `<div class="w"><div class="cap">${c}</div><div class="p">${x}</div></div>`;
+      document.getElementById('o').innerHTML =
+        w(
+          '1. Right after “You film it”',
+          `<div style="border-bottom:1px solid var(--rule);padding:16px 0 46px"><p style="padding:0 20px;color:var(--subtle)">(“You film it. Salt writes it down.” ends here)</p></div>${yours}`,
+        ) +
+        w(
+          '2. The end of the page',
+          `<div style="margin-top:-300px">${yours}</div>${foot}<div class="big">salt</div>`,
+        );
+    </script>
+  </body>
+</html>
