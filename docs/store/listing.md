@@ -43,9 +43,14 @@ All of it linked to the person. **None of it used to track them.** From `docs/le
 | Purchases: purchase history | Who you subscribe to | App functionality |
 | Identifiers: user ID, device ID | Your account; the phone's address for notifications | App functionality |
 | Usage data: product interaction | Likes, saves, cooked recipes, plans | App functionality |
+| Contact info: phone number, physical address (creators who set up payouts) | Typed into Stripe's form inside Salt, straight to Stripe. We never get them | App functionality |
+| Financial info: payment info (creators who set up payouts) | The same form: their bank account | App functionality |
+| Other data: date of birth and ID (creators who set up payouts) | The same form: Stripe checks who they are | App functionality |
 | Diagnostics: crash data, other diagnostic data | Error logs | App functionality |
 
-Not collected: location, contacts, health, browsing history, card details (Stripe has those).
+Not collected: location, contacts, health, browsing or search history. A fan's card is typed on Stripe's page in the browser, not in the app.
+
+Checked against the code 2026-12-26 (backend). The three payout rows are new: Apple counts what a part of somebody else's in the app collects, and Stripe's payout form is one. `app.json` says the same as this table.
 
 ## Questions Apple asks
 
