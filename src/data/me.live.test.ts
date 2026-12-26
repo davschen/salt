@@ -52,7 +52,10 @@ jest.mock('./backend', () => {
   };
   const client: any = {
     from: (...args: any[]) => (record('from', args), makeBuilder(args[0])),
-    rpc: (...args: any[]) => (record('rpc', args), Promise.resolve(state.rpcs[args[0]] ?? state.rpc)),
+    rpc: (...args: any[]) => (
+      record('rpc', args),
+      Promise.resolve(state.rpcs[args[0]] ?? state.rpc)
+    ),
     storage: {
       from: (bucket: string) => ({
         getPublicUrl: (path: string) => (
