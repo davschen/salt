@@ -1,0 +1,39 @@
+Target: project ljgnbqcrkiwjvvelshoc
+Comparing against project ljgnbqcrkiwjvvelshoc using base config
+│
+◇  Fetching remote config...
+Comparison scope: api, auth, database, pooler, realtime, storage
+auth.email.smtp.admin_email [remote-only]
+  local:  (unset)
+  remote: "hello@cookwithsalt.com"
+
+auth.email.smtp.enabled [remote-only]
+  local:  (unset)
+  remote: true
+
+auth.email.smtp.host [remote-only]
+  local:  (unset)
+  remote: "smtp.resend.com"
+
+auth.email.smtp.port [remote-only]
+  local:  (unset)
+  remote: 465
+
+auth.email.smtp.sender_name [remote-only]
+  local:  (unset)
+  remote: "salt"
+
+auth.email.smtp.user [remote-only]
+  local:  (unset)
+  remote: "resend"
+
+auth.email.template.confirmation.subject [update]
+  local:  "{{ .Token }} is your Salt code"
+  remote: "{{ .Token }} is your salt code"
+
+auth.email.template.magic_link.subject [update]
+  local:  "{{ .Token }} is your Salt code"
+  remote: "{{ .Token }} is your salt code"
+
+8 differences found (2 update, 6 remote-only, 0 local-only).
+Note: 1 declared property is not part of the current comparison and was not compared: auth.rate_limit.email_sent
