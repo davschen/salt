@@ -5,7 +5,7 @@ import { escape, SALT_EMAIL } from './notify.ts';
 import { html, icon, SITE, wrap } from './page.ts';
 import { creatorGets, STANDARD_FEE } from './pricing.ts';
 import { OPEN } from './text-page.ts';
-import { DRAWN, VIEWBOX } from './wordmark.ts';
+import { DRAWN, logo, VIEWBOX } from './wordmark.ts';
 
 /** The one recipe shown whole: everything in here is sent to anybody who opens the page. */
 export type Shown = {
@@ -29,7 +29,6 @@ export type Shown = {
 const STYLE = `
 .front{max-width:none;padding-bottom:0}
 .nav{display:flex;justify-content:space-between;align-items:center;padding:24px 20px 0}
-.mark{font:400 32px/30px "Salt Serif",serif;letter-spacing:-2.56px}
 .pill{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:99px;background:var(--fill);border:1px solid var(--line);font-weight:500;font-size:14px;letter-spacing:-.28px}
 .lead{padding:52px 20px 0}
 .lead p{color:var(--muted);margin:18px 0 24px;text-wrap:pretty}
@@ -64,7 +63,7 @@ const STYLE = `
 .line.wide{display:none}
 .say p{color:var(--muted);margin:14px 0 28px;text-wrap:pretty}
 .thing{-webkit-user-select:none;user-select:none}
-.card{position:relative;aspect-ratio:1;border-radius:20px;overflow:hidden;background:var(--fill);isolation:isolate}
+.card{position:relative;height:272px;border-radius:20px;overflow:hidden;background:var(--fill);isolation:isolate}
 .slot,.slot img,.slot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slot.was{z-index:1}
 .slot.up{z-index:2}
@@ -95,14 +94,10 @@ const STYLE = `
 .words article{grid-area:1/1;min-width:0;padding:20px 0}
 .words article[hidden]{display:block;visibility:hidden}
 .small{font-weight:600;font-size:14px;line-height:18px;letter-spacing:-.28px;color:var(--muted)}
+.words .with{margin-top:6px}
 .words h3{font-weight:500;font-size:24px;line-height:30px;letter-spacing:-1px;margin:4px 0 0;text-wrap:pretty}
-.uses{margin-top:20px;padding-top:16px;border-top:1px solid var(--rule)}
-.words li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 0}
-.words li+li{min-height:45px;border-top:1px solid #26221e}
-.words ul,.wrote,.yours ul{list-style:none;padding:0}
-.words .more{color:var(--subtle)}
-.words li b{font-weight:600;font-size:14px;line-height:18px;letter-spacing:-.28px;white-space:nowrap}
-.turn{display:flex;gap:8px;margin-top:8px}
+.wrote,.yours ul{list-style:none;padding:0}
+.turn{display:flex;gap:8px}
 .turn button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;height:56px;border-radius:99px;text-align:center;font-weight:500;font-size:17px;background:var(--action);border:1px solid var(--action-line);color:var(--on-action);transition:transform .12s}
 .turn button:first-child{flex:none;width:86px;background:var(--fill);border-color:var(--line);color:var(--text)}
 .turn button[aria-disabled=true]{color:var(--subtle);cursor:default}
@@ -137,11 +132,9 @@ const STYLE = `
 .said s:empty+*,.said u.no{display:none}
 .wait{position:absolute;inset:0 0 auto;opacity:0;pointer-events:none}
 .wait i{display:block;height:10px;border-radius:9px;background:var(--fill);margin:6px 0 10px}
-.under-sum{margin-top:28px}
 .yours{padding:56px 20px}
 .yours ul{margin-top:32px;display:grid;gap:28px}
-.yours li{display:grid;grid-template-columns:28px 1fr;column-gap:16px;align-items:start}
-.yours svg{margin-top:-1px}
+.yours li{display:grid;grid-template-columns:28px 1fr;column-gap:16px;align-items:center}
 .yours b{display:block;font-weight:500}
 .yours li span{display:block;color:var(--muted);margin-top:2px;text-wrap:balance}
 .yours .go{margin-top:44px}
@@ -164,8 +157,6 @@ const STYLE = `
 .lead h1{font-size:112px;line-height:102px;letter-spacing:-3.4px;margin-left:-5px}
 .lead p{font-size:20px;line-height:28px;letter-spacing:-.6px;margin:28px 0 32px}
 .go{width:220px}
-/* It's right beside them, under the first words. */
-.under-sum{display:none}
 .row{margin:0;padding:0}
 .cook,.make{display:grid;grid-template-columns:1fr 402px;column-gap:64px;padding:96px 64px;align-items:center}
 .cook{grid-row:3!important;margin-top:88px}
@@ -181,6 +172,7 @@ const STYLE = `
 .yours .go{margin-top:56px}
 .foot{padding:32px 64px 0;display:flex;gap:32px}
 .foot .mail{margin-right:auto}
+.foot span:empty{display:none}
 .big{width:calc(100% - 128px);margin:64px 64px 0;padding-bottom:40px}
 }
 `.trim();
@@ -303,12 +295,7 @@ const amount = (qty: number | null, unit: string) => {
 };
 /** The last two words stay on one line. Not `text-wrap`: half typed, it would break the lines elsewhere. */
 const together = (s: string) => s.replace(/ (?=\S+$)/, '\u00a0');
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 type Step = Shown['steps'][number];
-/** A long list is its first four: the page is for tasting, and has no list of its own to scroll. */
-const MOST = 4;
-const listed = ({ ingredients }: Step) =>
-  ingredients.length > MOST + 1 ? ingredients.slice(0, MOST) : ingredients;
 /** "2 eggs, 1 tbsp butter"; more than two are "1 cup starch and 2 more". */
 const needs = ({ ingredients }: Step) => {
   const said = ingredients.map((g) => `${amount(g.qty, g.unit)} ${g.name}`.trim());
@@ -327,18 +314,7 @@ function cookMode({ steps, credit, sound }: Shown) {
   const words = steps
     .map(
       (s, i) =>
-        `<article data-long="${(s.end - s.start).toFixed(2)}"${i === first ? '' : ' hidden'}><p class="small">Step ${i + 1} of ${steps.length}</p><h3>${escape(s.text)}</h3>${
-          s.ingredients.length
-            ? `<div class="uses"><p class="small">Ingredients</p><ul>${listed(s)
-                .map(
-                  (g) =>
-                    `<li><span>${escape(capital(g.name))}</span><b>${escape(amount(g.qty, g.unit))}</b></li>`,
-                )
-                .join(
-                  '',
-                )}${s.ingredients.length > listed(s).length ? `<li class="more">and ${s.ingredients.length - MOST} more</li>` : ''}</ul></div>`
-            : ''
-        }</article>`,
+        `<article data-long="${(s.end - s.start).toFixed(2)}"${i === first ? '' : ' hidden'}><p class="small">Step ${i + 1} of ${steps.length}</p><h3>${escape(s.text)}</h3>${needs(s) && `<p class="with">${escape(needs(s))}</p>`}</article>`,
     )
     .join('');
   const { start, end } = steps[first];
@@ -349,7 +325,7 @@ function cookMode({ steps, credit, sound }: Shown) {
     )
     .join('');
   return (
-    `<section class="cook"><div class="say"><h2>They cook<br>along with you</h2><p>Anywhere else, a recipe is a post. <br>On salt, fans make it with you. Each step <br>plays over and over until they’re ready.</p></div><div class="thing">` +
+    `<section class="cook"><div class="say"><h2>They cook<br>along with you</h2><p>Each step plays over and over <br>until they’re ready for the next one.</p></div><div class="thing">` +
     `<div class="card">${slots}<button class="tap" aria-label="Pause"><span class="badge">${icon('<path d="M7 4.500v15l12-7.500z" fill="currentColor"/>', 28)}</span></button>` +
     `<div class="under"><div><span class="glass time">0:00 / ${time(end - start)}</span>${sound ? soundButton : ''}</div>` +
     `<p class="bars" aria-hidden="true">${steps.map((s) => `<i style="flex:${s.end - s.start}"><b></b></i>`).join('')}</p></div></div>` +
@@ -408,8 +384,8 @@ const YOURS = [
   ],
 ];
 
-/** Instagram and TikTok, once there are any: [name, address]. */
-const SOCIAL: [string, string][] = [];
+/** [name, address]; TikTok once there is one. */
+const SOCIAL: [string, string][] = [['Instagram', 'https://www.instagram.com/cookwithsaltapp/']];
 
 /** Only what leads somewhere: Help, Terms and Privacy come with their pages. */
 export function footer(open = OPEN) {
@@ -418,13 +394,12 @@ export function footer(open = OPEN) {
   const right = ['Help', 'Terms', 'Privacy']
     .filter((n) => open.includes(n.toLowerCase()))
     .map((n) => link(n, `/${n.toLowerCase()}`));
-  const rows = Array.from({ length: Math.max(left.length, right.length) }, (_, i) => {
-    const pair = [left[i] ?? '', right[i] ?? ''];
-    return pair[1] ? pair.map((x) => x || '<span></span>').join('') : pair[0];
-  });
+  const rows = Array.from({ length: Math.max(left.length, right.length) }, (_, i) =>
+    [left[i], right[i]].map((x) => x ?? '<span></span>').join(''),
+  );
   return (
     `<footer><div class="foot"><a class="mail" href="mailto:${SALT_EMAIL}">${SALT_EMAIL}</a>${rows.join('')}</div>` +
-    `<svg class="big" viewBox="${VIEWBOX}" role="img" aria-label="salt"><path d="${DRAWN}"/></svg></footer>`
+    `<svg class="big" viewBox="${VIEWBOX}" role="img" aria-label="Salt"><path d="${DRAWN}"/></svg></footer>`
   );
 }
 
@@ -435,7 +410,7 @@ export function frontPage(recipe: Shown | null) {
   const said = 'Fans subscribe to cook along with you, step by step, inside your own videos.';
   const head = [
     ['name', 'description', said],
-    ['property', 'og:site_name', 'salt'],
+    ['property', 'og:site_name', 'Salt'],
     ['property', 'og:title', 'Get paid for what you cook'],
     ['property', 'og:description', said],
     ['property', 'og:url', SITE],
@@ -450,7 +425,7 @@ export function frontPage(recipe: Shown | null) {
   const lines = [
     ['at', `${fans} paying fans at $${price}`, 'all', sum.all],
     ['', 'Card and billing fees', 'fees', sum.fees],
-    ['', 'A pinch for salt, 10%', 'salt', sum.salt],
+    ['', 'A pinch for Salt, 10%', 'salt', sum.salt],
   ]
     .map(
       ([name, label, id, value]) =>
@@ -464,12 +439,12 @@ export function frontPage(recipe: Shown | null) {
   return html(
     200,
     wrap(
-      'salt: get paid for what you cook',
+      'Salt: get paid for what you cook',
       head,
-      `<main class="front"><header class="nav"><span class="mark">salt</span><span class="pill">Coming to iPhone soon</span></header>` +
+      `<main class="front"><header class="nav">${logo(24)}<span class="pill">Coming to iPhone soon</span></header>` +
         `<section class="lead"><h1>Get paid<br>for what<br>you cook</h1><p>Fans subscribe to cook along with you, <br>step by step, inside your own videos.</p>${write}</section>` +
         (recipe ? cookMode(recipe) : '') +
-        `<section class="sum"><h2 aria-live="polite">Makes <span class="sr" id="yours">${sum.yours}</span><span class="digits" id="digits" aria-hidden="true">${sum.yours.replace(/\d/g, '<i>$&</i>')}</span></h2><p>A month for you, after every fee.<br>Just an example. Try your&nbsp;own&nbsp;numbers.</p>${stepper('fans', 'Paying fans', String(fans), 'Fewer paying fans', 'More paying fans')}${stepper('price', 'Your price', `$${price}`, 'Lower price', 'Higher price')}<dl>${lines}</dl><div class="under-sum">${write}</div></section>` +
+        `<section class="sum"><h2 aria-live="polite">Makes <span class="sr" id="yours">${sum.yours}</span><span class="digits" id="digits" aria-hidden="true">${sum.yours.replace(/\d/g, '<i>$&</i>')}</span></h2><p>A month for you, after every fee.<br>Just an example. Try your&nbsp;own&nbsp;numbers.</p>${stepper('fans', 'Paying fans', String(fans), 'Fewer paying fans', 'More paying fans')}${stepper('price', 'Your price', `$${price}`, 'Lower price', 'Higher price')}<dl>${lines}</dl></section>` +
         `<div class="dark">${recipe ? `<hr class="line wide">${written(recipe)}${line}` : ''}${yours}${line}${footer()}</div></main><script>${script}</script>`,
       STYLE,
     ),

@@ -1,6 +1,7 @@
 // cookwithsalt.com/privacy, /terms and /help, from their Markdown. Pure; tests in src/data/page.test.ts.
 import { escape } from './notify.ts';
 import { html, notHere, wrap } from './page.ts';
+import { logo } from './wordmark.ts';
 
 /** The planner opens a page by adding it here, once the owner has read it: 'privacy', 'terms', 'help'. */
 export const OPEN: string[] = [];
@@ -11,7 +12,8 @@ export const unfinished = (text: string) =>
 
 const STYLE = `
 .text{padding:24px 20px max(48px,env(safe-area-inset-bottom))}
-.text .mark{display:inline-block;font:400 32px/30px "Salt Serif",serif;letter-spacing:-2.56px;color:var(--text);text-decoration:none;padding:7px 0}
+.text .mark{display:inline-block;color:var(--text);padding:10px 0}
+.logo{display:block}
 .text h1{font-size:56px;line-height:52px;margin:40px 0 24px -2px}
 .text h2{font-size:32px;line-height:32px;letter-spacing:-1px;margin:48px 0 12px -1px}
 .text p,.text li{color:var(--muted);text-wrap:pretty;overflow-wrap:break-word}
@@ -76,13 +78,13 @@ export function toHtml(markdown: string) {
 
 export function textPage(name: string, text: string | undefined, open = OPEN) {
   if (!text || !open.includes(name) || unfinished(text)) return notHere();
-  const title = /^# (.*)/.exec(text)?.[1] ?? 'salt';
+  const title = /^# (.*)/.exec(text)?.[1] ?? 'Salt';
   return html(
     200,
     wrap(
-      `${title} · salt`,
+      `${title} · Salt`,
       '',
-      `<main class="text"><a class="mark" href="/">salt</a>${toHtml(text)}</main>`,
+      `<main class="text"><a class="mark" href="/">${logo(24)}</a>${toHtml(text)}</main>`,
       STYLE,
     ),
   );

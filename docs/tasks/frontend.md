@@ -14,21 +14,13 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **It's "Salt", with a capital S, everywhere but the logo** (owner, 2026-12-26). On the website: "A pinch for Salt, 10%". In the app: every sentence, title, question and message that names us ("Sign out of Salt?", "On Salt since …"), and what VoiceOver says. The ingredient stays lowercase, and so do addresses and names in the code. A look through both for what's left; tests that name it change along.
+- **It's "Salt", with a capital S, everywhere but the logo** (owner, 2026-12-26). The website is done. In the app: every sentence, title, question and message that names us ("Sign out of Salt?", "On Salt since …"), and what VoiceOver says. The ingredient stays lowercase, and so do addresses and names in the code. A look through both for what's left; tests that name it change along.
   `docs/design-system.md` and `docs/frontend-conventions.md` say the rule in one line.
-- **Instagram in the front page's footer** (owner, 2026-12-26): the word "Instagram", to https://www.instagram.com/cookwithsaltapp/ (with "app" at the end; @cookwithsalt is somebody else's). First in the left column, over "San Francisco". TikTok comes when the owner has it.
-- **Two "Write to us" on the front page, not three** (owner, 2026-12-26: "too many write to us CTAs"): at the top, and at the end of "It all stays yours". The one under the money goes, and the part closes up under it as if it had never been there. On a computer the same two.
-- **The front page's cook mode is a third shorter** (owner, 2026-12-26: "let's do something about the really long cook mode section"). On a phone 390 wide the whole part goes from 1,230 high to about 880, so that the video, the words and the buttons are on the screen together, in Safari with its bars too.
-  - **The ingredients are one quiet line under the step**, as in "Salt writes it down": "1 cup coarse sweet potato starch and 2 more". No list, no "Ingredients", no line above it. A step without any has nothing there.
-  - The video is 272 high (was as high as it's wide), with the food still in the middle. Words 20 under it, buttons 20 under the longest step. The step's words are never more than three lines at 390, without orphans; the planner shortened the sample's marinade step in the database for that.
-  - "Each step plays over and over / until they're ready for the next one." replaces the three lines under the header. The video's credit stays: its license asks for it.
-  - On a computer: the same card and words, and the part as high as it needs, no more.
-- **"It all stays yours": each icon in the middle of its two lines** (owner, 2026-12-26, with the tag circled: "should be centered"), not beside the first line. On a computer too, if the icon stands beside the words there.
 - **The app's icon and opening screen: the wordmark on the dark mode background** (owner, 2026-12-26: "yes they should and remove the shaker. let's just do the wordmark"). `prototypes/icon/index.html`. The real drawing (`supabase/functions/_shared/wordmark.ts`), cream `#F4ECE0` on `#1A1613`, no shaker, no brown.
   - **Where it sits** (the owner dragged it there himself in Instagram's crop, then: "a bit too high"): the letters are in the middle from left to right and the cube hangs out to the right; from top to bottom a little above the middle. From the drawing's own middle that's 7.2% of its width to the right and 9% of its height up. Icon and opening screen both.
   - Icon: 70% of the tile wide. iOS (`assets/salt.icon`, with its dark and tinted looks), the plain `icon.png`, Android's three layers (small enough for the safe circle), the favicon, and the website's icon if it has one.
   - Opening screen: 150 wide, the same in light and dark mode, and no flash of another color before Home.
-  - **The logo always has its period, the salt cube** (owner, 11:48: "logo should have the period always though"). So it's always the drawing, never "salt" typed in the serif: the front page's top left, the tops of Terms, Privacy and Help, a creator's page, the picture a link shows, and anywhere in the app that still types it. Backend does its emails.
+  - **The logo always has its period, the salt cube** (owner, 11:48: "logo should have the period always though"). So it's always the drawing, never "salt" typed in the serif: (the web pages and the picture a link shows are done) anywhere in the app that still types it. Backend does its emails.
   - **Centered doesn't look centered with this logo** (owner, same message). Wherever it stands in the middle of something, Home's top bar first of all, use the numbers above (`docs/design-system.md` has them). At a left edge, the s lines up with the text under it.
   - **Take the shaker out inside the app too** (owner, 11:21: "yes, ok"): the "Pick" badge gets the salt cube from the wordmark, in the shaker's place and about as heavy; the end of Home gets the wordmark, as big as the shaker was. Delete `src/features/home/mark.tsx` once nothing uses it.
   - `docs/design-system.md` (section 11, App icon, and wherever the claw mark is named) says all this.
@@ -54,7 +46,7 @@ It's live at cookwithsalt.com. You own how it looks and moves: hold it beside th
 How it stands, and what to look at (backend):
 - Every step is a clip of its own that loops (`web/steps`, `COOK` in `front.ts`); the next one is made ready while this one plays. The sample is silent, so it has no sound button.
 - Side by side with the app's step (393 wide): same corners, sizes, bars, badges, words and buttons.
-- The words are as high as the longest step, with four ingredients at most and "and 8 more"; nothing scrolls inside.
+- The words are as high as the longest step, with the ingredients in one line; nothing scrolls inside.
 - The picture is 1.5 times closer in than the video, from the bottom, to keep its Chinese captions and logo out. It costs some sharpness, until there's a video of the owner's.
 - Guessed: the step it opens on (the third), and "They cook along with you" next to the words on a tablet (under them, 440 wide).
 - To look at it on a Mac or an iPhone: the branch `try/front-safari` (Safari's engine at every width, and the simulator), `try/front-live` (Chrome on the live page). Results on `ci/front-*`.

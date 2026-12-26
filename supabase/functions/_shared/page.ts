@@ -102,7 +102,7 @@ const LOCK = icon(
   14,
 );
 const CLOSE = icon('<path d="M18 6 6 18M6 6l12 12"/>', 22);
-/** Until there's an App Store page. Then it's a link that says "Cook along in salt". */
+/** Until there's an App Store page. Then it's a link that says "Cook along in Salt". */
 const APP = '<p class="app">Coming to iPhone soon</p>';
 
 export const wrap = (title: string, head: string, body: string, style = '') =>
@@ -143,11 +143,11 @@ export const html = async (status: number, body: string, script = ''): Promise<A
 export function creatorPage(p: Page) {
   const about = p.bio.trim();
   const picture = p.photo ?? p.recipes[0]?.poster;
-  const said = about || `Recipes by ${p.name} on salt.`;
+  const said = about || `Recipes by ${p.name} on Salt.`;
   const meta = [
     ['description', said],
     ['og:type', 'profile'],
-    ['og:site_name', 'salt'],
+    ['og:site_name', 'Salt'],
     ['og:title', p.name],
     ['og:description', said],
     ['og:url', `${SITE}/${p.link}`],
@@ -173,7 +173,7 @@ export function creatorPage(p: Page) {
   return html(
     200,
     wrap(
-      `${p.name} on salt`,
+      `${p.name} on Salt`,
       head,
       `<main>${top}<div class="who${top ? '' : ' bare'}"><h1>${escape(p.name)}</h1><p class="bio">${escape(about)}</p>${APP}${paid ? '<p class="note">Some recipes are for subscribers.</p>' : ''}</div><ul class="grid">${cards}</ul></main><dialog aria-label="Recipe video"><button class="x" aria-label="Close">${CLOSE}</button><video controls playsinline></video><div class="about"><h2></h2><p></p>${APP}<small></small></div></dialog><script>${SCRIPT}</script>`,
     ),
