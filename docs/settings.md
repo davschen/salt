@@ -45,6 +45,7 @@ What it should be, on both copies. Today's sandbox differs where it says so.
 | Checkout page | background #F4ECE0, button #1A1613, round corners, the logo, name "Salt" | Stripe's blue |
 | Checkout page stays open | 30 minutes | 24 hours |
 | On the fan's card statement | `SALT ` and the creator's name, 22 letters at most; `COOKWITHSALT` if the name has no Latin letters | nothing set |
+| Prices in other currencies (Adaptive Pricing) | off, the price is in dollars | on |
 | Managed payments | off | off |
 | Tax added by Stripe | off, until a tax adviser says where it's due | off |
 | Page to change a card (Stripe's portal) | change the card and see invoices; cancelling stays in Salt | none |

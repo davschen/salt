@@ -66,7 +66,7 @@ Read `docs/going-live.md` (what must be true, what's broken) and `docs/settings.
 - Don't make the second project yet: the planner does it with the owner in January.
 
 **8. Small, but before January 15.**
-- Checkout: `payment_method_types` card and link, open for 30 minutes, our colors and logo (`branding_settings`), 10 a day for each person. The product's `statement_descriptor`: `SALT MARIA`, by the rules in `docs/settings.md`, so nobody disputes a payment they don't recognize.
+- Checkout: `payment_method_types` card and link (a session made as ours offers Klarna, Cash App and Amazon Pay today), `adaptive_pricing` off (it's on by itself, and shows other currencies), open for 30 minutes, our colors and logo (`branding_settings`), 10 a day for each person. The product's `statement_descriptor`: `SALT MARIA`, by the rules in `docs/settings.md`, so nobody disputes a payment they don't recognize.
 - A door to change the card: Stripe's portal, only for that and invoices (cancelling stays ours). Frontend needs the subscription's `status`, and the address.
 - `fee-reset` stops at the first subscription that fails and leaves every other one unchanged. Do the rest, report the one.
 - A new bank account: an email to the creator at once ("Your payouts now go to another bank account. Not you? Write to us."), and a new sign-in code before the bank can be changed.
