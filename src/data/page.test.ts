@@ -1,6 +1,6 @@
 import { webcrypto } from 'node:crypto';
 
-import { COOK, COUNT, frontPage, month } from '../../supabase/functions/_shared/front';
+import { COOK, WRITE, COUNT, frontPage, month } from '../../supabase/functions/_shared/front';
 import {
   appLinks,
   creatorPage,
@@ -88,8 +88,6 @@ const recipe = {
   ...{
     credit: 'Video: X',
     sound: true,
-    strip: ['https://i/1'],
-    duration: 60,
   },
   steps: [
     ['Mix <it>.', 4],
@@ -98,7 +96,7 @@ const recipe = {
     ['Fry it.', 48],
   ].map(([text, start], i, all) => ({
     ...{ text: String(text), start: Number(start), end: Number(all[i + 1]?.[1] ?? 60) },
-    picture: `https://i/s${i}`,
+    ...{ picture: `https://i/s${i}`, strip: [`https://i/p${i}`] },
     ...{ clip: `https://i/${i}.mp4`, still: `https://i/${i}.jpg` },
     ingredients: i ? [] : [{ name: 'white pepper', qty: 1.5, unit: 'tsp' }],
   })),
@@ -111,8 +109,7 @@ describe('the front page', () => {
       'Step 3 of 4',
       'Mix &lt;it&gt;.',
       '<span>White pepper</span><b>1½ tsp</b>',
-      '<time>0:34</time>',
-      'left:80.0%',
+      '1½ tsp white pepper',
       '0:00 / 0:14',
     ])
       expect(body).toContain(said);
@@ -123,7 +120,7 @@ describe('the front page', () => {
     // Its scripts are one, so the header lets it run.
     expect(body!.match(/<script>/g)).toHaveLength(1);
     expect(headers['content-security-policy']).toContain("'sha256-");
-    expect(() => new Function(COOK)).not.toThrow();
+    for (const script of [COOK, WRITE]) expect(() => new Function(script)).not.toThrow();
   });
 
   it('goes without what needs a recipe when there’s none', async () => {

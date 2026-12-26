@@ -34,6 +34,7 @@ const CLIPS = 'https://cdn.jsdelivr.net/gh/davschen/salt@737dd3ddaf31/web/steps'
 const CLIPPED = 4;
 /** Lee Kum Kee's video is silent. */
 const SOUND = false;
+/** Pictures in the strip that salt cuts, shared out by how long each step lasts. */
 const STRIP = 9;
 /** Its links are good for a day; made again after an hour. */
 let made: { at: number; page: Promise<Answer> } | null = null;
@@ -77,19 +78,27 @@ async function makeFront() {
   const parts = data.chapters.slice(data.intro ? 1 : 0);
   // Other steps than the clips show: better none than the wrong ones.
   if (parts.length !== CLIPPED) return frontPage(null);
+  const whole = data.duration - parts[0].start;
   const steps = await Promise.all(
-    parts.map(async (c, i) => ({
-      ...{ text: c.text, start: c.start, end: parts[i + 1]?.start ?? data.duration },
-      picture: await still(c.start + 0.1, 900),
-      ingredients: c.ingredients,
-      ...{ clip: `${CLIPS}/${i + 1}.mp4`, still: `${CLIPS}/${i + 1}.jpg` },
-    })),
-  );
-  const strip = await Promise.all(
-    Array.from({ length: STRIP }, (_, i) => still(((i + 0.5) / STRIP) * data.duration, 240)),
+    parts.map(async (c, i) => {
+      const end = parts[i + 1]?.start ?? data.duration;
+      const long = end - c.start;
+      const pictures = Math.max(1, Math.round((STRIP * long) / whole));
+      return {
+        ...{ text: c.text, start: c.start, end },
+        strip: await Promise.all(
+          Array.from({ length: pictures }, (_, k) =>
+            still(c.start + ((k + 0.5) / pictures) * long, 240),
+          ),
+        ),
+        picture: await still(c.start + 0.1, 900),
+        ingredients: c.ingredients,
+        ...{ clip: `${CLIPS}/${i + 1}.mp4`, still: `${CLIPS}/${i + 1}.jpg` },
+      };
+    }),
   );
   return frontPage({
-    ...{ sound: SOUND, credit: data.credit, duration: data.duration, steps, strip },
+    ...{ sound: SOUND, credit: data.credit, steps },
   });
 }
 

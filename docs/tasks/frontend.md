@@ -14,22 +14,6 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Nothing scrolls inside the front page's cook mode** (owner, 2026-12-26: "no scrolling inside of website homepage cook mode"). `.words` in `supabase/functions/_shared/front.ts` has its own scrolling and a fade now; both go. It's as high as its longest step, so nothing under it moves. One of the sample's steps has 12 ingredients:
-  show the first four and under them "and 8 more", quiet, nothing to tap (planner's guess). Words are never cut. It's fine if the buttons are below the fold on a small phone.
-- **"You film it. Salt writes it down." moves** (owner, 2026-12-26: "think of a way to make it distinct from cook mode", then "oh fantastic" on the film of it). `prototypes/website/writes.html` is the thing itself: `render(t)` draws any moment, so times and curves are all in there. In `supabase/functions/_shared/front.ts`.
-  - Cook mode is what you tap; here you watch salt work. It starts as one uncut strip, dimmed, over empty rows. A playhead with the time runs across in 5.2 seconds. At each cut the cream line drops in and the pieces come apart, rounded; that step's row types itself out, then its ingredients and timer under it, small. At the
-    end the playhead fades and everything stands still.
-  - Plays once, when the strip is well in view, and again with a tap on it. Reduce Motion, or no script: the finished version. A screen reader gets the finished steps, not the typing. Nothing in the page moves while it types.
-  - The sample's real steps, cuts, times, ingredients and timers; a step without ingredients or a timer has no small line. With more than five steps: the strip has all its cuts, the rows are the first five.
-  - At rest: each step its own piece, as wide as it lasts (never under 16), radius 8, pictures from that step; one cream line in every gap, 2 wide, 5 from the pieces, 6 taller at both ends. No borders.
-  - Words: "Post a cooking video you already have. / You check what Salt wrote, and it's a recipe."
-- **The front page's end: "It all stays yours", and a footer** (owner, 2026-12-26, about the four short lines: "this section should get its own header and icons per bullet. should get a dark bg. and we should get a footer too"). `prototypes/website/end.html` has it with sizes, words and icons (lucide: tag, chef-hat, users, camera).
-  - Header "It all / stays yours". Four lines, icon left at 24, no lines between them: "Your price" From $1 a month. Change it anytime. "Your recipes" Post them anywhere else too. "Your subscribers" Take the list with you if you ever leave. "Your fans' photos" See who cooked it, and how it came out. Then "Write to us". No orphans.
-  - The footer, in the same dark: the email, then links in two columns, then our wordmark as wide as the page (use the real wordmark's drawing, not type). **Only links that work:** today that's the email and "San Francisco". Help, Terms and Privacy come by themselves when backend opens those pages; Instagram and TikTok when the planner gives you the addresses.
-  - On a computer: the four lines beside each other, the footer in one row over the wordmark.
-- **The front page's order** (replaces the one where dark parts never touch): the top, cook mode (dark), "Makes $1,437.50" (light) with "Write to us" under it, then everything after it is dark, in light mode too: "You film it", a full-width line, "It all stays yours", the footer. On a computer the money stays at the top, so everything under the top is dark, with a full-width line between parts (planner's guess).
-- **Monthly price: $5, $7, $10, Custom** (`price-sheet.tsx`; was $5, $8, $12), and $7 where nothing is known yet (`earnings-screen.tsx`). The owner, 2026-12-26: "let's make the starting suggestion 7"; the $10 is the planner's guess. Backend changes what a new person starts with. A price somebody already has stays, and shows
-  under Custom if it isn't one of the three.
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
   - Only these two, named so that anyone sees what they are ("Test creator", "Test subscriber"), with one paid recipe from a sample video. Never the owner's account or anyone else's.
@@ -52,7 +36,7 @@ It's live at cookwithsalt.com. You own how it looks and moves: hold it beside th
 How it stands, and what to look at (backend):
 - Every step is a clip of its own that loops (`web/steps`, `COOK` in `front.ts`); the next one is made ready while this one plays. The sample is silent, so it has no sound button.
 - Side by side with the app's step (393 wide): same corners, sizes, bars, badges, words and buttons.
-- **The words have one height and scroll inside**, as in the app (260 to 340, by the screen), and don't take the longest step's height: the first step has twelve ingredients, which would leave most of a phone empty under the others. A short step still leaves some room over the buttons.
+- The words are as high as the longest step, with four ingredients at most and "and 8 more"; nothing scrolls inside.
 - The picture is 1.5 times closer in than the video, from the bottom, to keep its Chinese captions and logo out. It costs some sharpness, until there's a video of the owner's.
 - Guessed: the step it opens on (the third), and "They cook along with you" next to the words on a tablet (under them, 440 wide).
 - To look at it on a Mac or an iPhone: the branch `try/front-safari` (Safari's engine at every width, and the simulator), `try/front-live` (Chrome on the live page). Results on `ci/front-*`.

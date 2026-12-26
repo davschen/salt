@@ -230,12 +230,12 @@ describe('Profile', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     expect(screen.getByText('Enter a price from $1 to $100.')).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole('radio', { name: '$12' }));
+    await fireEvent.press(screen.getByRole('radio', { name: '$10' }));
     await act(async () => {
       fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     });
-    expect(await screen.findByRole('button', { name: 'Monthly price, $12' })).toBeOnTheScreen();
-    expect(screen.getByLabelText('Yearly price, $96')).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Monthly price, $10' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Yearly price, $80')).toBeOnTheScreen();
   });
 
   it('offers a free trial of none, 7 or 14 days', async () => {

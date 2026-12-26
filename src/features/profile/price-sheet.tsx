@@ -5,7 +5,7 @@ import { useMe } from '@/data';
 import { MAX_PRICE, MIN_PRICE, parsePrice } from '@/lib/pricing';
 import { Button, Divider, Segmented, Sheet, Text } from '@/ui';
 
-const PRICES = [5, 8, 12];
+const PRICES = [5, 7, 10];
 const CUSTOM = 'custom';
 const OPTIONS = [
   ...PRICES.map((p) => ({ value: String(p), label: `$${p}` })),
