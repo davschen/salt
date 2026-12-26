@@ -480,8 +480,8 @@ ${[
         ['f14', '0:31', 'Fry the eggs until the edges crisp.'],
         ['f20', '0:52', 'Stack it and press gently.'],
       ];
-      const make = `<div class="sec"><h2 class="t">You film it.<br>Salt writes it down.</h2><p class="mu" style="margin:14px 0 24px">Post a cooking video you already have.<br>Salt finds the steps, ingredients and timers.<br>You check them, and it’s a recipe.</p>
-<div style="display:flex;gap:4px;height:88px;margin-bottom:10px">${[
+      const make = `<div class="dk sec"><h2 class="t">You film it.<br>Salt writes it down.</h2><p class="mu" style="margin:14px 0 24px">Post a cooking video you already have.<br>Salt finds the steps, ingredients and timers.<br>You check them, and it’s a recipe.</p>
+<div class="cuts" style="display:flex;height:88px;margin-bottom:16px">${[
         [22, ['f2', 'f6']],
         [26, ['f9', 'f10']],
         [26, ['f12', 'f14']],
@@ -491,9 +491,11 @@ ${[
           ([n, f]) =>
             `<div style="flex:${n};display:flex;border-radius:8px;overflow:hidden">${f.map((x) => `<div style="flex:1;overflow:hidden">${im(x)}</div>`).join('')}</div>`,
         )
-        .join('')}</div>
+        .join(
+          '<i style="flex:none;width:2px;margin:-6px 5px;border-radius:9px;background:var(--ac)"></i>',
+        )}</div>
 ${S.map(([f, t, x], i) => `<div class="sp"><div class="tn">${im(f)}</div><div style="flex:1"><div class="l" style="color:var(--sb)">Step ${i + 1}</div><div>${x}</div></div><span class="c sb" style="font-variant-numeric:tabular-nums">${t}</span></div>`).join('')}</div>`;
-      const calc = `<div class="sec" style="padding-top:8px"><h2 class="t">Makes $1,437.50</h2><div class="mu" style="margin:6px 0 14px">A month for you, after every fee.<br>Just an example. Try your own numbers.</div>
+      const calc = `<div class="sec"><h2 class="t">Makes $1,437.50</h2><div class="mu" style="margin:6px 0 14px">A month for you, after every fee.<br>Just an example. Try your own numbers.</div>
 <div class="rw"><span>Paying fans</span>${stp('250')}</div><div class="hr"></div><div class="rw"><span>Your price</span>${stp('$7')}</div><div class="hr"></div>
 <div style="padding:13px 0 0">${[
         ['250 paying fans at $7', '$1,750.00'],
