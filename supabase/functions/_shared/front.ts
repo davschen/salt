@@ -57,7 +57,7 @@ const STYLE = `
 .thing{-webkit-user-select:none;user-select:none}
 .card{position:relative;aspect-ratio:1;border-radius:20px;overflow:hidden;background:var(--fill);isolation:isolate}
 /* The video's own captions and logo are at its top: closer in, they're out of the picture. */
-.slot{position:absolute;inset:0;transform:scale(1.36);transform-origin:50% 100%}
+.slot{position:absolute;inset:0;transform:scale(1.5);transform-origin:50% 100%}
 .slot.up{z-index:1}
 .slot img,.slot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slot video{opacity:0}
@@ -104,7 +104,7 @@ const STYLE = `
 .make .say p{margin-bottom:24px}
 .strip{position:relative;display:flex;height:88px;margin:0 -20px 10px}
 .strip span{flex:1;min-width:0;overflow:hidden}
-.strip img,.wrote img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.36);transform-origin:50% 100%}
+.strip img,.wrote img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.5);transform-origin:50% 100%}
 .strip i{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;border-radius:9px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--action)}
 .wrote li{display:flex;gap:14px;align-items:center;padding:10px 0}
 .wrote span{width:52px;height:65px;border-radius:8px;overflow:hidden;flex:none;background:var(--fill)}
@@ -120,7 +120,8 @@ const STYLE = `
 .foot{padding:28px 20px max(28px,env(safe-area-inset-bottom))}
 .foot a{display:inline-block;padding:14px 0;margin:-14px 0;color:var(--subtle);text-decoration:none}
 @media(max-width:339px){.sum dt{font-size:14px}}
-@media(max-width:379px){.front h2{font-size:37px;line-height:36px;letter-spacing:-1px}.lead p br,.say p br{display:none}}
+@media(max-width:379px){.front h2{font-size:37px;line-height:36px;letter-spacing:-1px}}
+@media(max-width:359px){.say p br{display:none}}
 @media(prefers-reduced-motion:reduce){.front *{transition:none!important}}
 @media(min-width:640px) and (max-width:1039px){.words{height:340px}.lead,.sum,.make,.facts,.last{max-width:640px;margin-left:auto;margin-right:auto}.strip{margin:0 0 10px}.say,.thing{max-width:440px;margin-left:auto;margin-right:auto}.make .say,.make .thing{max-width:none}.last .go{margin:0 auto}}
 @media(min-width:1040px){
