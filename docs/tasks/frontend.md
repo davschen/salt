@@ -15,10 +15,12 @@ Quick things from the owner. Look here every time you fetch, not only between ta
 commit, then take the line out.
 
 - **The app's icon and opening screen: the wordmark on the dark mode background** (owner, 2026-12-26: "yes they should and remove the shaker. let's just do the wordmark"). `prototypes/icon/index.html`. The real drawing (`supabase/functions/_shared/wordmark.ts`), cream `#F4ECE0` on `#1A1613`, no shaker, no brown.
-  - Icon: 74% of the tile wide, 0.8% right and 2.5% up from the middle, so the salt cube doesn't pull it to one side. iOS (`assets/salt.icon`, with its dark and tinted looks), the plain `icon.png`, Android's three layers (small enough for the safe circle), the favicon, and the website's icon if it has one.
+  - **Where it sits** (the owner dragged it there himself in Instagram's crop): the letters are in the middle, not the whole drawing. The cube hangs out to the right, and the small letters (s, a) are in the middle from top to bottom, so the l sticks up. From the drawing's own middle that's 7.2% of its width to the right and 13.3% of its height up. Icon and opening screen both.
+  - Icon: 70% of the tile wide. iOS (`assets/salt.icon`, with its dark and tinted looks), the plain `icon.png`, Android's three layers (small enough for the safe circle), the favicon, and the website's icon if it has one.
   - Opening screen: 150 wide, the same in light and dark mode, and no flash of another color before Home.
   - The front page's top left still has "salt" as type, without the cube: the real wordmark there too, as in the footer.
-  - `docs/design-system.md` (section 11, App icon) says the new one. The shaker stays inside the app (the Pick badge, the end of Home) until the owner decides.
+  - **The shaker goes inside the app too** (owner, 11:21: "yes, ok"): the "Pick" badge gets the salt cube from the wordmark, in the shaker's place and about as heavy; the end of Home gets the wordmark, as big as the shaker was. `src/features/home/mark.tsx` goes when nothing uses it.
+  - `docs/design-system.md` (section 11, App icon, and wherever the claw mark is named) says all this.
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
   - Only these two, named so that anyone sees what they are ("Test creator", "Test subscriber"), with one paid recipe from a sample video. Never the owner's account or anyone else's.
