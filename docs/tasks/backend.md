@@ -13,7 +13,8 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- **Maria's page says it's a sample** (planner, 2026-12-26, before the site gets a link anywhere). She isn't real and the video is Lee Kum Kee's, and on the open web nothing tells a visitor so. On the web page of any `demo` creator: "Sample page" small over the name, and
+  "Maria isn't a real person. This page shows what a creator's page looks like." under the button; the video's credit stays. Nothing changes in the app.
 
 ## cookwithsalt.com: waits for Cloudflare
 
