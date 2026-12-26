@@ -3,7 +3,7 @@
 
 /** Salt's own address: what its emails come from, and where people can write. */
 export const SALT_EMAIL = 'hello@cookwithsalt.com';
-export const FROM = `salt <${SALT_EMAIL}>`;
+export const FROM = `Salt <${SALT_EMAIL}>`;
 
 /** Resend takes at most 100 emails per batch call. */
 export const BATCH = 100;
@@ -45,10 +45,10 @@ export function recipeEmail(e: RecipeEmail) {
 <p style="margin:0 0 8px;font-size:15px;color:#6b625a">New from ${creator}</p>
 <h1 style="margin:0 0 20px;font-size:26px;line-height:1.2;font-weight:600">${title}</h1>
 ${e.cover ? `<a href="${escape(e.open)}"><img src="${escape(e.cover)}" alt="" width="440" style="width:100%;border-radius:16px;display:block;margin:0 0 20px"></a>` : ''}
-<a href="${escape(e.open)}" style="display:inline-block;background:#231f1c;color:#fbf6ee;text-decoration:none;font-weight:600;padding:14px 24px;border-radius:999px">Open in salt</a>
-<p style="margin:32px 0 0;font-size:13px;color:#8c8279">You get this because you subscribe to ${creator} on salt. <a href="${escape(e.unsubscribe)}" style="color:#8c8279">Stop new-recipe emails from ${creator}</a></p>
+<a href="${escape(e.open)}" style="display:inline-block;background:#231f1c;color:#fbf6ee;text-decoration:none;font-weight:600;padding:14px 24px;border-radius:999px">Open in Salt</a>
+<p style="margin:32px 0 0;font-size:13px;color:#8c8279">You get this because you subscribe to ${creator} on Salt. <a href="${escape(e.unsubscribe)}" style="color:#8c8279">Stop new-recipe emails from ${creator}</a></p>
 </div></body></html>`;
-  const text = `New from ${e.creator}: ${e.title}\n\nOpen in salt: ${e.open}\n\nStop new-recipe emails from ${e.creator}: ${e.unsubscribe}\n`;
+  const text = `New from ${e.creator}: ${e.title}\n\nOpen in Salt: ${e.open}\n\nStop new-recipe emails from ${e.creator}: ${e.unsubscribe}\n`;
   return { subject: `${e.creator} posted: ${e.title}`, html, text };
 }
 

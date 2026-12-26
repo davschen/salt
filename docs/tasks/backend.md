@@ -13,8 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **It's "Salt", with a capital S, everywhere but the logo** (owner, 2026-12-26): every email (subject, text, sender's name), notifications, what the functions answer to people ("turn emails off in Salt: Profile, Emails"), and what people read in Stripe's checkout, receipts and card statements. The food stays lowercase, and so do addresses and names in the code. Terms, Privacy and Help are done by the planner in `docs/`. Frontend does the app and the website.
-- **The logo always has its period, the salt cube** (owner, 2026-12-26). If an email shows the logo as typed "salt", it becomes the drawing (`_shared/wordmark.ts`, as a picture with "Salt" as its text, because mail apps don't draw SVG), or no logo at all.
+Nothing right now.
 
 ## cookwithsalt.com: online since 2026-12-26
 

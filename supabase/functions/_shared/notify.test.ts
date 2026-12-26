@@ -24,15 +24,15 @@ describe('recipeEmail', () => {
     unsubscribe: 'https://x/unsubscribe?t=abc',
   });
 
-  it('has the title, cover, creator, an Open in salt link and an unsubscribe link', () => {
+  it('has the title, cover, creator, an Open in Salt link and an unsubscribe link', () => {
     expect(email.subject).toBe('Maria & co posted: Pork <b>belly</b>');
     expect(email.html).toContain('Pork &lt;b&gt;belly&lt;/b&gt;');
     expect(email.html).toContain('Maria &amp; co');
     expect(email.html).toContain('src="https://image.example/c.jpg"');
     expect(email.html).toContain('href="salt://recipe/r1"');
-    expect(email.html).toContain('Open in salt');
+    expect(email.html).toContain('Open in Salt');
     expect(email.html).toContain('href="https://x/unsubscribe?t=abc"');
-    expect(email.text).toContain('Open in salt: salt://recipe/r1');
+    expect(email.text).toContain('Open in Salt: salt://recipe/r1');
   });
 });
 

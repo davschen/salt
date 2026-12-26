@@ -38,7 +38,7 @@ const dollars = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 function words(n: Waiting, names: string[]): [title: string, body: string] {
   switch (n.kind) {
     case 'recipe':
-      return [n.name ?? 'salt', `New recipe: ${n.title}`];
+      return [n.name ?? 'Salt', `New recipe: ${n.title}`];
     case 'reply':
       return n.text === null
         ? [`${n.name} answered you`, `Subscribe to read it: ${n.title}`]

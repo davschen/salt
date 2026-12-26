@@ -47,7 +47,7 @@ export default {
             },
             defaults: {
               // Stripe asks for a website or this: few creators have one.
-              profile: { product_description: 'Recipe videos on salt' },
+              profile: { product_description: 'Recipe videos on Salt' },
               responsibilities: { fees_collector: 'application', losses_collector: 'application' },
             },
             configuration: {

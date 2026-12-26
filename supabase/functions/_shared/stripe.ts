@@ -68,7 +68,7 @@ export async function pricesFor(
     b.stripe_product_id ??
     (
       await s.products.create(
-        { name: `${creator.name} on salt`, metadata: { creator_id: creator.id } },
+        { name: `${creator.name} on Salt`, metadata: { creator_id: creator.id } },
         { idempotencyKey: `product-${creator.id}` },
       )
     ).id;

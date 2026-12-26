@@ -18,16 +18,16 @@ on:
   push:
     branches: [main, "feature/**"]
 
-concurrency:
-  group: testflight
-  cancel-in-progress: false
-
 permissions:
   contents: write
 
 jobs:
   build:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[testflight')
+    # On the job: on the whole workflow, every push after it would take its place in the queue.
+    concurrency:
+      group: testflight
+      cancel-in-progress: false
     runs-on: macos-15
     timeout-minutes: 90
     env:

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "salt",
+    "name": "Salt",
     "slug": "salt",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -148,7 +148,7 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "salt shows your videos so you can pick one for a new recipe.",
+          "photosPermission": "Salt shows your videos so you can pick one for a new recipe.",
           "savePhotosPermission": false,
           "isAccessMediaLocationEnabled": false,
           "granularPermissions": ["video"]
@@ -157,7 +157,7 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "salt opens the camera so you can take a photo of what you made.",
+          "cameraPermission": "Salt opens the camera so you can take a photo of what you made.",
           "microphonePermission": false
         }
       ],

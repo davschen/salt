@@ -55,9 +55,9 @@ export function renewalEmail(e: RenewalEmail) {
     e.plan === 'year' && day
       ? `Your subscription to ${e.creator} renews on ${day}`
       : `Your subscription to ${e.creator}: ${price}`;
-  const what = `You subscribe to ${e.creator} on salt. It costs ${price}.`;
+  const what = `You subscribe to ${e.creator} on Salt. It costs ${price}.`;
   const next = `It renews by itself${day ? `, next on ${day},` : ''} until you cancel.`;
-  const how = `To cancel, open ${e.creator}'s subscription in salt and tap Cancel subscription. You keep everything until the time you've paid for ends.`;
+  const how = `To cancel, open ${e.creator}'s subscription in Salt and tap Cancel subscription. You keep everything until the time you've paid for ends.`;
   const p = 'margin:0 0 16px;font-size:16px;line-height:1.5';
   const html = `<!doctype html><html><body style="margin:0;background:#f4ece0;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#231f1c">
 <div style="max-width:480px;margin:0 auto;padding:32px 20px">
@@ -74,5 +74,5 @@ export function renewalEmail(e: RenewalEmail) {
 /** What they tick on Stripe's page before paying: a yes to renewing, apart from the payment. */
 export function renewalConsent(plan: 'month' | 'year', cents: number, trialDays: number): string {
   const free = trialDays ? `free for ${trialDays} days, then ` : '';
-  return `I agree that this renews by itself: ${free}${money(cents)} every ${plan}, until I cancel. I can cancel any time in salt.`;
+  return `I agree that this renews by itself: ${free}${money(cents)} every ${plan}, until I cancel. I can cancel any time in Salt.`;
 }

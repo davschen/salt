@@ -77,7 +77,7 @@ export default {
       // Asked as the caller: the database says who runs salt.
       const { data: safety, error: asking } = await ctx.supabase.rpc('my_safety');
       if (asking) throw asking;
-      if (!safety?.owner) return json({ error: 'Only salt can do that' }, 403);
+      if (!safety?.owner) return json({ error: 'Only Salt can do that' }, 403);
       if (kind === 'person' && action === 'takeDown') await payments(id, false);
       const { error } = await ctx.supabase.rpc('settle_report', { kind, target: id, action });
       if (error) {

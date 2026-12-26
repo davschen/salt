@@ -56,7 +56,7 @@ it('says which creator, the price and how often, when it renews, how to cancel a
 
 it('asks for a yes to renewing, with the price, how often and a free trial', () => {
   expect(renewalConsent('month', 500, 0)).toBe(
-    'I agree that this renews by itself: $5 every month, until I cancel. I can cancel any time in salt.',
+    'I agree that this renews by itself: $5 every month, until I cancel. I can cancel any time in Salt.',
   );
   expect(renewalConsent('year', 4050, 7)).toContain('free for 7 days, then $40.50 every year');
 });
