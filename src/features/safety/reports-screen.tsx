@@ -71,7 +71,7 @@ export function ReportsScreen() {
       person
         ? 'Everything they posted is hidden, they can’t post, and their subscribers aren’t charged meanwhile.'
         : kind === 'recipe'
-          ? `Nobody else sees it any more. ${by.name} sees that salt took it down, and why.`
+          ? `Nobody else sees it any more. ${by.name} sees that Salt took it down, and why.`
           : 'Nobody else sees it any more.',
       [
         {

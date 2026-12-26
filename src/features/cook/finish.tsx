@@ -85,7 +85,7 @@ export function Finish({
     try {
       if (from === 'camera') {
         const { granted } = await ImagePicker.requestCameraPermissionsAsync();
-        if (!granted) return toast('Turn on the camera for salt in your phone’s settings');
+        if (!granted) return toast('Turn on the camera for Salt in your phone’s settings');
       }
       const open =
         from === 'camera' ? ImagePicker.launchCameraAsync : ImagePicker.launchImageLibraryAsync;

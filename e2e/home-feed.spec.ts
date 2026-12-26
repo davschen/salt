@@ -14,7 +14,7 @@ test('home feed: top, middle, cooked-it sheet, and end of feed', async ({ page }
   await expect(page.getByText('Photos first.', { exact: false })).toBeHidden();
 
   await page.getByRole('link', { name: 'Open Salt onigiri' }).scrollIntoViewIfNeeded();
-  await expect(page.getByText('New on salt').first()).toBeVisible();
+  await expect(page.getByText('New on Salt').first()).toBeVisible();
   await check(page, info, 'home-feed-middle', errors);
 
   await page.getByText('Make the next one').scrollIntoViewIfNeeded();

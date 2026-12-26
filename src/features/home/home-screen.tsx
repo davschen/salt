@@ -22,8 +22,8 @@ const List = Animated.createAnimatedComponent(
 );
 
 /**
- * Home: the launchpad. Sections ("Salt picks", "New on salt") open with a head in the feed (the
- * claw over the serif title and a line), which hands over to a banner pinned under the top bar
+ * Home: the launchpad. Sections ("Salt picks", "New on Salt") open with a head in the feed (the
+ * salt cube over the serif title and a line), which hands over to a banner pinned under the top bar
  * while you're in that section. Full-bleed recipe cards, ending in "Make the next one".
  */
 /** A card counts as on screen when at least half of it shows. */
@@ -57,7 +57,7 @@ export function HomeScreen() {
     ? [
         { title: 'Salt picks', subtitle: 'Chosen by us this week', data: data.picks },
         {
-          title: 'New on salt',
+          title: 'New on Salt',
           subtitle: 'Fresh from creators',
           data: [...posting, ...data.latest],
         },

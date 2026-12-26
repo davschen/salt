@@ -460,7 +460,7 @@ export function Player({
                         label="Share"
                         onPress={() =>
                           Share.share({
-                            message: `${recipe.title} by ${recipe.creator.name} on salt`,
+                            message: `${recipe.title} by ${recipe.creator.name} on Salt`,
                           })
                         }
                       />

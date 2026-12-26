@@ -363,7 +363,7 @@ describe('Profile', () => {
     });
     expect(await screen.findByText('Paying subscribers found')).toBeOnTheScreen();
     expect(screen.getAllByText('2')).toHaveLength(2); // found, added
-    expect(screen.getByText(/^Free on salt until /)).toBeOnTheScreen();
+    expect(screen.getByText(/^Free on Salt until /)).toBeOnTheScreen();
   });
 
   it('says why when the file has no paying subscribers', async () => {

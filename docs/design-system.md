@@ -326,14 +326,14 @@ Everything else:
 - Selected or on states fill the shape rather than thickening the stroke.
 - In the app: Lucide with `strokeWidth={1.5}` and `absoluteStrokeWidth` off (its default),
   wrapped in one Icon component that only accepts 16, 20, 24 or 28 (and 12, with a line of 2, by a step's seconds).
-- Logos and filled glyphs (the claw mark, the play triangle) are not icons and keep their own
+- Logos and filled glyphs (the salt cube, the play triangle) are not icons and keep their own
   sizes.
 - **The logo is the wordmark, always with its period, the salt cube, and always the drawing** (`supabase/functions/_shared/wordmark.ts`), never typed (owner, 2026-12-26). In sentences it's "Salt" with a capital S; only the logo is lowercase.
 - **In the middle of something, the logo moves 7.2% of its width to the right and 9% of its height up** from its true middle (owner, 2026-12-26: "centered doesn't feel centered"): the letters are what's centered, and the cube hangs out. At a left edge, the s lines up with the text.
-- App icon (from "Logo · claw" on the canvas): the claw mark in cream `#F4ECE0` at 59% of the
-  tile, on accent brown `#4A3426`. iOS uses `assets/salt.icon` (Icon Composer, no glass or
-  shadow); Android's adaptive icon keeps the mark at 40% so it stays inside the safe circle;
-  the splash screen is the same mark on brown.
+- App icon and opening screen (owner, 2026-12-26): the wordmark, cream `#F4ECE0` on the dark mode background `#1A1613`, moved as above. 70% of
+  the tile wide (`assets/salt.icon` on iOS, no glass or shadow; Android 70% of what its circle leaves); 150 wide on the opening screen, the same
+  in light and dark. `node scripts/icons.mjs` draws them all. There is no other mark: the shaker is gone.
+- **The salt cube alone** stands for what we chose: 11 in the Pick badge, 56 over "Salt picks" on Home, 16 in its banner (`features/home/cube.tsx`).
 
 ### 12. Glass (light and translucent)
 - A third kind of fill for small things that sit on video or photos: badges and icon buttons
@@ -405,18 +405,18 @@ rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avat
 
 **Badge.** A 30px pill, 13px semibold label, optional 16px leading icon with optical padding
 (10 on the icon side, 12 otherwise). Variants: Paid (`glass`), Free (`glass-dark`), Pick
-(`glass`, with the claw mark).
+(`glass`, with the salt cube).
 
 ### 14. Spacing guides (2026-12-19)
 One rhythm per surface, so gaps never drift screen to screen.
 - **Every page scrolls,** also when it all fits (owner, 2026-12-24): it gives under your finger instead of standing still. That's what a `ScrollView` does unless you switch `alwaysBounceVertical` or `bounces` off, so don't.
   Not what's a stage rather than a page: the feed, the full-screen video, a step's video and buttons (its words do).
-- **Home feed.** Every card and every section ends with 48 (`pb-12`). The first section opens with a centred hero head: the claw (96),
+- **Home feed.** Every card and every section ends with 48 (`pb-12`). The first section opens with a centred hero head: the salt cube (56),
   16, the serif title, 8, a muted line, 24 above and 20 below. While you're in a section a 52-tall
   banner is pinned under the top bar, left-aligned at the page margin: serif caps at heading
-  size, with a 24 claw (10 gap) before the first section's title only. Handoff: over the last 40
+  size, with a 16 cube (10 gap) before the first section's title only. Handoff: over the last 40
   of scroll before the hero title reaches the banner, the title itself shrinks to heading size and
-  drifts into place; once it lands the banner turns solid and the claw fades in. Later sections
+  drifts into place; once it lands the banner turns solid and the cube fades in. Later sections
   have no in-feed head: their banner scrolls up in the feed and pins at the top.
   The next section's head pushes the
   banner up and away. Inside a card: 8 from the media to the creator

@@ -57,7 +57,7 @@ export function NewsScreen() {
         <View className="mx-5 mt-4 gap-2.5 rounded-lg border border-surface-subtle bg-surface p-4">
           <Text variant="body-strong">Your phone doesn’t show these</Text>
           <Text tone="muted">
-            You’ll still find them here. To see them on your lock screen, allow salt in Settings.
+            You’ll still find them here. To see them on your lock screen, allow Salt in Settings.
           </Text>
           <Button
             size="sm"

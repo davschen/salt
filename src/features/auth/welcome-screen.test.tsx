@@ -44,7 +44,7 @@ it('shows the recipe they were on, and after signing in they are back where they
   await open(recipe.id);
   expect(screen).toHavePathname('/welcome');
   expect(await screen.findByText(`${recipe.title} · ${recipe.creator.name}`)).toBeOnTheScreen();
-  expect(screen.getByText('Cook\nwith salt')).toBeOnTheScreen();
+  expect(screen.getByText('Cook\nwith Salt')).toBeOnTheScreen();
   expectAccessiblePressables();
   await press('Continue with email');
   expect(screen).toHavePathname('/sign-in');

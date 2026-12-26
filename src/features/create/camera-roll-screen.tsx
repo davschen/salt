@@ -248,7 +248,7 @@ export function LibraryGallery({
           Allow access to your videos
         </Text>
         <Text tone="muted" className="text-center">
-          salt shows your videos here so you can pick one for a recipe. You can also choose a single
+          Salt shows your videos here so you can pick one for a recipe. You can also choose a single
           video without giving access.
         </Text>
         <View className="gap-2.5 self-stretch pt-2">
@@ -264,7 +264,7 @@ export function LibraryGallery({
       {access === 'limited' ? (
         <View className="flex-row items-center gap-3 px-5 pt-2 pb-3">
           <Text variant="caption" tone="muted" className="flex-1">
-            salt can see only the videos you picked.
+            Salt can see only the videos you picked.
           </Text>
           <Button
             label="Manage"

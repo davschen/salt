@@ -105,7 +105,7 @@ export function PayoutsFlow() {
             <Divider on="surface" strength="subtle" />
           </View>
           <Text variant="caption" tone="subtle" className="px-5">
-            Stripe keeps these details, not salt.
+            Stripe keeps these details, not Salt.
           </Text>
           <View className="px-5">
             <Button label="Continue" size="lg" loading={busy} onPress={() => void begin()} />

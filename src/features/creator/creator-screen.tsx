@@ -141,7 +141,7 @@ export function CreatorScreen({
                   onPress={() => router.push(`/subscribe/${id}`)}
                 />
                 <Text variant="caption" tone="subtle">
-                  {`Free on salt until ${dateOf(bridge.slice(0, 10)).toLocaleDateString('en-US', {
+                  {`Free on Salt until ${dateOf(bridge.slice(0, 10)).toLocaleDateString('en-US', {
                     month: 'short',
                     day: 'numeric',
                     year: 'numeric',

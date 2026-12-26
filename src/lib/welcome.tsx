@@ -80,7 +80,7 @@ function Page({ recipeId, onClose, onContinue, bottom }: Parameters<typeof Welco
             </Text>
           </Pressable>
           <Text variant="display" numberOfLines={2} adjustsFontSizeToFit accessibilityRole="header">
-            {'Cook\nwith salt'}
+            {'Cook\nwith Salt'}
           </Text>
           <Text tone="muted" className="pt-3.5 pb-6">
             {paired('Save recipes, plan your week, and post your own.')}

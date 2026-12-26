@@ -64,20 +64,20 @@ afterEach(() => {
 });
 
 describe('Home functionality', () => {
-  it('shows Salt picks before New on salt, each with its own recipes', async () => {
+  it('shows Salt picks before New on Salt, each with its own recipes', async () => {
     await renderHome();
 
     expect(screen.getByText('Salt picks')).toBeOnTheScreen();
-    expect(screen.getByText('New on salt')).toBeOnTheScreen();
+    expect(screen.getByText('New on Salt')).toBeOnTheScreen();
 
     expect(textIndex('Salt picks')).toBeGreaterThanOrEqual(0);
     expect(textIndex('Pork belly egg biscuit')).toBeGreaterThan(textIndex('Salt picks'));
     expect(textIndex('Crispy fried chicken cutlet')).toBeGreaterThan(textIndex('Salt picks'));
-    expect(textIndex('New on salt')).toBeGreaterThan(textIndex('Crispy fried chicken cutlet'));
-    expect(textIndex('Bitterleaf soup')).toBeGreaterThan(textIndex('New on salt'));
-    expect(textIndex('Salt onigiri')).toBeGreaterThan(textIndex('New on salt'));
-    expect(textIndex('No-water keema curry')).toBeGreaterThan(textIndex('New on salt'));
-    expect(textIndex('Tandoor lavash')).toBeGreaterThan(textIndex('New on salt'));
+    expect(textIndex('New on Salt')).toBeGreaterThan(textIndex('Crispy fried chicken cutlet'));
+    expect(textIndex('Bitterleaf soup')).toBeGreaterThan(textIndex('New on Salt'));
+    expect(textIndex('Salt onigiri')).toBeGreaterThan(textIndex('New on Salt'));
+    expect(textIndex('No-water keema curry')).toBeGreaterThan(textIndex('New on Salt'));
+    expect(textIndex('Tandoor lavash')).toBeGreaterThan(textIndex('New on Salt'));
   });
 
   it('marks paid and free recipes, and only picks as Pick', async () => {
@@ -355,7 +355,7 @@ describe('A recipe still uploading', () => {
     expectAccessiblePressables();
   });
 
-  it('leads New on salt before the server has it', async () => {
+  it('leads New on Salt before the server has it', async () => {
     const mine = { ...recipe, id: 'posting-1', title: 'Lemon soup' };
     await show({ 'posting-1': { recipe: mine, progress: 0, failed: false, retry: () => {} } });
     await renderRoutes(routes, '/');

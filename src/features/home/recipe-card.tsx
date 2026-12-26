@@ -49,8 +49,15 @@ import {
 
 import { previewEnd } from '../../../supabase/functions/_shared/preview';
 import { CardMedia } from './card-media';
-import { Mark } from './mark';
+import { Cube } from './cube';
 import { UploadingCard } from './uploading-card';
+
+/** In the 16 every badge's glyph has. */
+const PickCube = () => (
+  <View className="h-4 w-4 items-center justify-center">
+    <Cube size={11} colorToken="--color-on-glass" />
+  </View>
+);
 
 export type RecipeCardProps = {
   recipe: Recipe;
@@ -152,7 +159,7 @@ function FullCard(p: RecipeCardProps) {
               ) : (
                 <Badge label="Free" tone="dark" icon={LockOpen} />
               )}
-              {r.pick ? <Badge label="Pick" glyph={<Mark />} /> : null}
+              {r.pick ? <Badge label="Pick" glyph={<PickCube />} /> : null}
             </View>
             <IconButton
               icon={p.muted ? VolumeX : Volume2}

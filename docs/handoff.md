@@ -41,7 +41,7 @@ Recent work, newest first:
   creator/fan distinction anywhere in the app), "⋯" menu with Edit profile (sheet) and Share
   profile, stats row, recipe grid, Subscriptions and Earnings pages, Appearance checklist,
   Sign out, Delete account (`account` Edge Function).
-- App icon: the claw mark on brown (`assets/salt.icon`, Android adaptive icon, splash).
+- App icon: the wordmark, cream on the dark background (`node scripts/icons.mjs`).
 - Saves: Collections as profile-style rows (name + count + chevron → collection grid); All is a two-column thumbnail grid only. Save flow still says "folder" in places.
 
 **Backend.** Supabase project `ljgnbqcrkiwjvvelshoc`; migrations in `supabase/migrations`
@@ -71,6 +71,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 - Try (backend): Earnings, "This month": about $47.72 for the 7 sample subscribers, after both fees.
 - Try (backend): a new recipe from a video where somebody talks: open a few steps. Do they start right on the cut?
+- Try (frontend): Home: the salt cube over "Salt picks", also as you scroll, and on the Pick badge. The new icon and opening screen show only in the TestFlight app.
 - Try (frontend): cookwithsalt.com on your phone: scroll to "You film it", watch, tap the strip to see it again; Next step in cook mode.
 - Try (backend): search "chicken": the mapo tofu is gone, and recipes called chicken come first.
 - Try (frontend): your link on Profile: tap to copy; Edit profile, Change; and "Your page is live" after your next recipe. Only you see these (not seen on an iPhone).
@@ -107,6 +108,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-26 (Claude, frontend): **The icon and opening screen are the wordmark, the shaker is gone, and it's "Salt" everywhere.** `scripts/icons.mjs` draws every size from the one drawing. The salt cube takes the shaker's place in the Pick badge and over "Salt picks" (the owner, 12:02: "change the salt picks logo to the wordmark square"), not the whole wordmark, which is right above it in the top bar. The app's name under its icon is "Salt" too (`app.json`). Home's logo stands where the owner put it. Not seen in a real iPhone build: `salt.icon`, the opening screen.
 - 2026-12-26 (Claude, frontend): **The front page: cook mode a third shorter** (834 high at 390, was 1,230: video 272, the ingredients in one line), two "Write to us", Instagram in the footer, the icons in the middle of their two lines, and the logo is always the drawing (`logo()` in `_shared/wordmark.ts`), in Terms, Privacy, Help and the link's picture (`card-2`) too.
 - 2026-12-26 (Claude, backend): **"Salt" with a capital S** in the emails and their sender, notifications, answers to people, Stripe's checkout, the app's name under its icon and what it says when it asks for photos. No email shows the logo. **Planner:** the email with the sign-in code and its sender's name are typed into Supabase (Authentication, Emails and SMTP), which no agent can reach: one for Muse. Products already made in Stripe's sandbox keep "on salt".
 - 2026-12-26 (Claude, backend): **Creators are paid monthly, on the 1st** (`payouts`, with Stripe's balance settings), and the app knows the day of the next one (`nextPayout`). Not seen on a real test account yet: the owner's gets it when he opens Earnings.

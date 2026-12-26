@@ -136,7 +136,7 @@ export function ProfileScreen() {
     }
   };
   const leave = () =>
-    ask('Sign out of salt?', 'To get back in, you’ll need a new code by email.', [
+    ask('Sign out of Salt?', 'To get back in, you’ll need a new code by email.', [
       { label: 'Sign out', onPress: () => void signOut() },
     ]);
   const deleteAll = () =>
@@ -184,7 +184,7 @@ export function ProfileScreen() {
                 onEdit={() => setEditing(true)}
                 onShare={() =>
                   void Share.share({
-                    message: `${name} on salt: ${page ? `https://${page}` : Linking.createURL(`creator/${myId}`)}`,
+                    message: `${name} on Salt: ${page ? `https://${page}` : Linking.createURL(`creator/${myId}`)}`,
                   })
                 }
               />
@@ -209,7 +209,7 @@ export function ProfileScreen() {
             ) : null}
             {joined || founding ? (
               <View className="flex-row flex-wrap items-center justify-center gap-2">
-                {joined ? <Text tone="subtle">On salt since {joined}</Text> : null}
+                {joined ? <Text tone="subtle">On Salt since {joined}</Text> : null}
                 {founding ? <Badge label="Founding · 0% fee" /> : null}
               </View>
             ) : null}

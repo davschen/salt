@@ -25,7 +25,7 @@ const longDate = (iso: string) =>
 
 /**
  * /import: Import paying fans. A creator uploads their Substack paid subscriber list; those fans
- * get this creator's recipes on salt free for 90 days, so nobody pays twice while they move over.
+ * get this creator's recipes on Salt free for 90 days, so nobody pays twice while they move over.
  */
 export function ImportScreen() {
   const [busy, setBusy] = useState(false);
@@ -52,7 +52,7 @@ export function ImportScreen() {
       <View className="gap-5 px-5 pt-5">
         <Text tone="muted">
           {
-            "Your paying Substack fans get your recipes on salt free for 90 days. Upload your paid subscriber list from Substack's settings, and upload it again each month."
+            "Your paying Substack fans get your recipes on Salt free for 90 days. Upload your paid subscriber list from Substack's settings, and upload it again each month."
           }
         </Text>
         <View className="gap-2">
@@ -73,14 +73,14 @@ export function ImportScreen() {
           <View className="overflow-hidden rounded-lg border border-surface-subtle bg-surface">
             <Count label="Paying subscribers found" n={result.paid} />
             <Divider strength="subtle" />
-            <Count label="Already on salt" n={result.matched} />
+            <Count label="Already on Salt" n={result.matched} />
             <Divider strength="subtle" />
             <Count label="Added" n={result.added} />
             <Divider strength="subtle" />
             <Count label="Removed" n={result.removed} />
             <Divider strength="subtle" />
             <Text tone="muted" className="px-4 py-3">
-              {`Free on salt until ${longDate(result.expiresAt)}.`}
+              {`Free on Salt until ${longDate(result.expiresAt)}.`}
             </Text>
           </View>
         ) : null}

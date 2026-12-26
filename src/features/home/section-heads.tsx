@@ -3,25 +3,28 @@ import { Animated, useWindowDimensions, View } from 'react-native';
 
 import { Text } from '@/ui';
 
-import { Mark } from './mark';
+import { Cube } from './cube';
 
-/** The banner's height: the title, 11 above and below, with the claw beside it. */
+/** The banner's height: the title, 11 above and below, with the cube beside it. */
 export const BANNER = 52;
 /** How far the first head scrolls while its title shrinks into the banner. */
-/** How far the head scrolls after the claw starts before the title starts, so they're staggered. */
+/** How far the head scrolls after the cube starts before the title starts, so they're staggered. */
 const TITLE_LAG = 24;
-/** The hero head's claw centre from the head's top: 24 above, then half of 96. */
-const CLAW_MID = 72;
-/** The hero head's title (title type, 42 tall) centre from the head's top: 24 + claw 96 + 18 + 21. */
-const TITLE_MID = 159;
+/** The salt cube: in the hero head, and in the banner. */
+const CUBE = 56;
+const CUBE_SMALL = 16;
+/** The hero head's cube centre from the head's top: 24 above, then half of it. */
+const CUBE_MID = 24 + CUBE / 2;
+/** The hero head's title (title type, 42 tall) centre from the head's top: 24 + cube + 18 + 21. */
+const TITLE_MID = 24 + CUBE + 18 + 21;
 /**
  * Caps fill only the top of their line, so the head's spacing and the banner's centring are
- * corrected by eye: the title's line sits 18 under the claw and 3 into the line below it, so
+ * corrected by eye: the title's line sits 18 under the cube and 3 into the line below it, so
  * the gaps you see either side of the caps match (about 16); and the landed title drops 4.
  */
 const CAPS_DROP = 4;
-/** How far the head scrolls while its claw shrinks into the banner's (before the title lands). */
-const CLAW_RIDE = 90;
+/** How far the head scrolls while its cube shrinks into the banner's (before the title lands). */
+const CUBE_RIDE = 60;
 
 /** How sharp the settle is: higher eases out harder, with a longer, flatter tail. */
 const TAIL = 4;
@@ -51,9 +54,9 @@ function eased(
 }
 /** The banner title is the title type at heading size (24 of 44). */
 const SHRUNK = 24 / 44;
-/** Where the banner title starts: the page margin, or after the claw and its gap. */
+/** Where the banner title starts: the page margin, or after the cube and its gap. */
 const MARGIN = 20;
-const AFTER_CLAW = MARGIN + 24 + 10;
+const AFTER_CUBE = MARGIN + CUBE_SMALL + 10;
 
 export type SectionSpot = {
   title: string;
@@ -73,8 +76,8 @@ function BannerTitle({ title }: { title: string }) {
 }
 
 /**
- * A section's head in the feed (design system 14). The first is the hero, centred: the claw
- * (96), 16, the serif title, 8, one muted line, with 24 above and 20 below; as its title nears
+ * A section's head in the feed (design system 14). The first is the hero, centred: the salt cube
+ * (56), 16, the serif title, 8, one muted line, with 24 above and 20 below; as its title nears
  * the top it hands over to the banner's copy, which shrinks into place (see `SectionBanners`).
  * Later sections open with just their banner, which scrolls up and pins.
  */
@@ -111,8 +114,8 @@ export function SectionHead({
       accessibilityRole="header"
       className="items-center px-5 pt-6 pb-2"
       onLayout={(e) => onHeight(e.nativeEvent.layout.height)}>
-      {/* The claw's place: the banner draws it, so it can shrink into the banner's (see HeroBanner). */}
-      <View className="h-24 w-24" style={{ marginBottom: 18 }} />
+      {/* The cube's place: the banner draws it, so it can shrink into the banner's (see HeroBanner). */}
+      <View className="h-14 w-14" style={{ marginBottom: 18 }} />
       <Animated.View
         style={{
           marginBottom: -3,
@@ -136,7 +139,7 @@ export function SectionHead({
 /**
  * The banners pinned under the top bar, one per section, left-aligned. The first section's
  * title, as it nears the top, is taken over by the banner's copy, which shrinks to heading size
- * and drifts left into place; once it lands the banner turns solid and the claw fades in left
+ * and drifts left into place; once it lands the banner turns solid and the cube fades in left
  * of it. Later sections' banners are their in-feed heads, pinned once they reach the top. The
  * next section pushes a banner up and away. Drawn only; taps go to the feed below.
  */
@@ -192,16 +195,16 @@ export function SectionBanners({
 
 function HeroBanner({ spot, scrollY }: { spot: SectionSpot; scrollY: Animated.Value }) {
   const { width } = useWindowDimensions();
-  // The title's own width, to land its left edge just after the claw.
+  // The title's own width, to land its left edge just after the cube.
   const [titleWidth, setTitleWidth] = useState(0);
   const pinned = pinnedAt(spot.top);
-  // The title starts a moment after the claw and lands last.
+  // The title starts a moment after the cube and lands last.
   const start = spot.top + TITLE_LAG;
   const shrink: [number, number] = [start, pinned];
-  const claw: [number, number] = [spot.top, spot.top + CLAW_RIDE];
+  const cube: [number, number] = [spot.top, spot.top + CUBE_RIDE];
   // Where the title's centre is when it takes over (it has been riding with the scroll).
   const titleY = TITLE_MID - TITLE_LAG;
-  const landX = AFTER_CLAW + (titleWidth * SHRUNK) / 2 - width / 2;
+  const landX = AFTER_CUBE + (titleWidth * SHRUNK) / 2 - width / 2;
   return (
     <>
       <Animated.View
@@ -214,14 +217,17 @@ function HeroBanner({ spot, scrollY }: { spot: SectionSpot; scrollY: Animated.Va
           }),
         }}
       />
-      {/* The claw: the head's, riding up with it while it shrinks and drifts left, until it is the
-          banner's, 24 at the margin, before the title arrives beside it. */}
+      {/* The cube: the head's, riding up with it while it shrinks and drifts left, until it is the
+          banner's, 16 at the margin, before the title arrives beside it. */}
       <Animated.View
         className="absolute top-0 left-0"
         style={{
           transform: [
             {
-              translateX: eased(scrollY, claw, [width / 2 - 48, MARGIN + 12 - 48]),
+              translateX: eased(scrollY, cube, [
+                (width - CUBE) / 2,
+                MARGIN + (CUBE_SMALL - CUBE) / 2,
+              ]),
             },
             {
               // Pulled down with the list (overscroll), then up into the banner, easing in.
@@ -233,18 +239,18 @@ function HeroBanner({ spot, scrollY }: { spot: SectionSpot; scrollY: Animated.Va
                 }),
                 eased(
                   scrollY,
-                  claw,
-                  [CLAW_MID - 48, BANNER / 2 - 48],
-                  CLAW_RIDE / (CLAW_MID - BANNER / 2),
+                  cube,
+                  [CUBE_MID - CUBE / 2, (BANNER - CUBE) / 2],
+                  CUBE_RIDE / (CUBE_MID - BANNER / 2),
                 ),
               ),
             },
             {
-              scale: eased(scrollY, claw, [1, 24 / 96]),
+              scale: eased(scrollY, cube, [1, CUBE_SMALL / CUBE]),
             },
           ],
         }}>
-        <Mark size={96} colorToken="--color-text" />
+        <Cube size={CUBE} colorToken="--color-text" />
       </Animated.View>
       <Animated.View
         className="absolute inset-x-0 top-0 items-center"

@@ -18,7 +18,7 @@ export type BadgeProps = {
   label: string;
   tone?: BadgeTone;
   icon?: LucideIcon;
-  /** A custom 16px glyph that isn't a Lucide icon (the claw mark). */
+  /** A custom 16px glyph that isn't a Lucide icon (the salt cube). */
   glyph?: ReactNode;
 };
 
