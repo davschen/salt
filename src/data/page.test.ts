@@ -2,6 +2,8 @@ import { webcrypto } from 'node:crypto';
 
 import { COOK, COUNT, frontPage, month } from '../../supabase/functions/_shared/front';
 import { creatorPage, linkIn, notHere, type Page } from '../../supabase/functions/_shared/page';
+import { OPEN, textPage, toHtml } from '../../supabase/functions/_shared/text-page';
+import { WORDS } from '../../supabase/functions/_shared/words';
 
 if (!globalThis.crypto?.subtle) Object.defineProperty(globalThis, 'crypto', { value: webcrypto });
 
@@ -173,5 +175,33 @@ describe('the front page', () => {
     expect(walk('fans', 23).filter((_, i) => [1, 2, 3, 20, 21, 22].includes(i))).toEqual([
       ...['1,500', '1,000', '950', '100', '90', '80'],
     ]);
+  });
+});
+
+describe('privacy, terms and help', () => {
+  const text = '# Terms\n\nJan 1\n\n## Who\n\nBy **salt** & you <b>.\n\n- **Age.** 13\n- Two';
+
+  it('stay closed until they’re opened, and with a bracket or as a draft whatever happens', async () => {
+    const status = async (t: string, open: string[]) => (await textPage('terms', t, open)).status;
+    expect(await status(text, [])).toBe(404);
+    expect(await status(text, ['terms'])).toBe(200);
+    for (const left of ['\\n\\[NAME\\]', ' [MAILING ADDRESS]'])
+      expect(await status(text + left, ['terms'])).toBe(404);
+    expect(await status(text.replace('Terms', 'Terms (draft)'), ['terms'])).toBe(404);
+    for (const name of OPEN) expect((await textPage(name, WORDS[name])).status).toBe(200);
+  });
+
+  it('read as they were written, and nothing in them runs', async () => {
+    expect(toHtml(text)).toBe(
+      '<h1>Terms</h1><p>Jan 1</p><h2>Who</h2><p>By <strong>salt</strong> &amp; you &lt;b&gt;.</p><ul><li><strong>Age.</strong> 13</li><li>Two</li></ul>',
+    );
+    expect(toHtml('| A | B |\n| --- | --- |\n| Mux | Video |')).toBe(
+      '<dl><div><dt>Mux</dt><dd>Video</dd></div></dl>',
+    );
+    expect(toHtml('**Why?**\nWrite to hello@cookwithsalt.com.')).toBe(
+      '<p><strong>Why?</strong>Write to <a href="mailto:hello@cookwithsalt.com">hello@cookwithsalt.com</a>.</p>',
+    );
+    // Nothing of the real ones is left as Markdown.
+    for (const real of Object.values(WORDS)) expect(toHtml(real)).not.toMatch(/\*\*|\| |^#/m);
   });
 });

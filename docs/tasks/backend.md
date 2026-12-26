@@ -37,7 +37,7 @@ The owner, 2026-12-26: "anything you can do rn to make the manual steps ahead of
    - A dry run now that goes as far as it can without Apple, so that January has no surprises.
 4. **A way in for Apple's reviewer.** They can't read our email, so a code by email means a rejection. One account, one fixed code that works only for that account, off unless we're in review, nothing about it in the repo. Ask the planner if it can't be made safe.
 5. **The store page as a file:** `store.config.json` from `docs/store/listing.md` **after the owner has approved the words** (not yet), sent by the same workflow. Check the table of what salt collects against the code now, and correct it.
-6. **The pages Apple asks for,** built and closed until the planner opens them: `/privacy` and `/terms` from `docs/legal/*.md` (they say "This page isn't here" while a [BRACKET] is left), and `/help` with hello@cookwithsalt.com.
+6. ~~The pages Apple asks for~~ Built 2026-12-26: `/privacy`, `/terms` and `/help` are the documents in `docs/legal/` and `docs/store/help.md`, put online by the deploy. Planner: to open one, add its name to `OPEN` in `supabase/functions/_shared/text-page.ts`. It stays closed while a [BRACKET] or "draft" in its title is left; take out the "working draft" lines and "@David Chen" too.
 7. **One command that says what's missing** before we send it in: demo and test recipes gone, brackets gone, Stripe live, pages open, reviewer in. The planner runs it, not the owner.
 
 What he still has to do himself comes to the planner, in words for a phone, never as a surprise on the day.

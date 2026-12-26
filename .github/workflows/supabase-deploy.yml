@@ -10,7 +10,7 @@ name: supabase-deploy
 on:
   push:
     branches: [main, "feature/**"]
-    paths: ["supabase/**"]
+    paths: ["supabase/**", "docs/legal/**", "docs/store/help.md"]
   workflow_dispatch:
 
 concurrency:
@@ -46,6 +46,8 @@ jobs:
           fi
           {
             # The CLI reads SUPABASE_DB_PASSWORD from the environment; --yes because CI can't confirm.
+            # The website's Privacy, Terms and Help are the documents in docs/.
+            node scripts/words.mjs
             supabase link --project-ref "$PROJECT_REF"
             echo "== migrations"
             supabase db push --remote --include-all --yes

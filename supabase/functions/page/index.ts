@@ -9,6 +9,8 @@ import { CARD, CARD_PATH } from '../_shared/card.ts';
 import { FONTS } from '../_shared/fonts.ts';
 import { frontPage } from '../_shared/front.ts';
 import { type Answer, creatorPage, linkIn, notHere } from '../_shared/page.ts';
+import { textPage } from '../_shared/text-page.ts';
+import { WORDS } from '../_shared/words.ts';
 
 const VIDEO = `${Deno.env.get('SUPABASE_URL')}/functions/v1/video`;
 
@@ -116,6 +118,7 @@ async function answer(path: string): Promise<Answer> {
 
   const link = linkIn(path);
   if (!link) return notHere();
+  if (Object.hasOwn(WORDS, link)) return textPage(link, WORDS[link]);
   const { data, error } = await admin.rpc('link_page', { wanted: link });
   if (error) throw error;
   const found = data as Found | null;
