@@ -29,3 +29,13 @@ export function missingFrom(
     .map((e) => WORDS.find(([about]) => about.test(e.description))?.[1] ?? 'a few more details');
   return [...new Set(needs)];
 }
+
+/** Creators are paid once a month, on the 1st (owner, 2026-12-26): every payout costs salt 25 cents and 0.25%. */
+export const MONTHLY = { interval: 'monthly', monthly_payout_days: [1] };
+type Schedule = { interval?: string | null; monthly_payout_days?: number[] } | null | undefined;
+export const isMonthly = (s: Schedule) =>
+  s?.interval === 'monthly' && s.monthly_payout_days?.join() === '1';
+
+/** The next 1st after this day, "2027-01-01". On a weekend or a holiday the bank gets it a little later. */
+export const nextPayout = (now: Date) =>
+  new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString().slice(0, 10);

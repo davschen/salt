@@ -6,11 +6,12 @@
 // POST { embed: true } → { ready, secret, key } for Stripe's onboarding inside the app: a session for
 //   this once, never kept or logged, and salt's publishable key (null until it's set).
 // POST { embed: true, manage: true } → the same, for their payouts and their bank account.
-// GET → { ready, missing } after checking Stripe again (the app calls this when the creator comes
-//   back). `missing`: what Stripe still needs, in plain words; none while Stripe is checking.
+// GET → { ready, missing, next } after checking Stripe again (the app calls this when the creator comes
+//   back). `missing`: what Stripe still needs, in plain words; none while Stripe is checking. `next`: the day
+//   of their next payout, null until payouts work.
 import { withSupabase } from 'npm:@supabase/server';
 
-import { BANK, missingFrom } from '../_shared/payout-needs.ts';
+import { BANK, isMonthly, missingFrom, MONTHLY, nextPayout } from '../_shared/payout-needs.ts';
 import { backUrl, billing, json, stripe } from '../_shared/stripe.ts';
 
 /** salt's publishable key, if it goes with the secret one: both for the sandbox, or both live. */
@@ -68,6 +69,29 @@ export default {
       }
       if (!account) return json({ ready: false, missing: [] });
 
+      // Once a month, for accounts from before too. It isn't in the way of anything: if it fails, next time.
+      let monthly = false;
+      try {
+        const theirs = { stripeAccount: account };
+        const { payments } = await stripe.balanceSettings.retrieve({}, theirs);
+        monthly = isMonthly(payments.payouts?.schedule);
+        if (!monthly) {
+          await stripe.balanceSettings.update(
+            { payments: { payouts: { schedule: MONTHLY } } },
+            theirs,
+          );
+          monthly = true;
+        }
+      } catch (e) {
+        const why = String((e as Error).message)
+          .split('\n')[0]
+          .slice(0, 300);
+        console.error('payouts: schedule', why);
+        await db
+          .from('client_logs')
+          .insert({ user_id: me, kind: 'error', area: 'payout-schedule', message: why });
+      }
+
       const now = await stripe.v2.core.accounts.retrieve(account, {
         include: ['configuration.recipient', 'requirements', 'defaults'],
       });
@@ -76,7 +100,8 @@ export default {
       // Stripe takes money for them without a bank account, but it would stay there.
       const ready = can?.stripe_transfers?.status === 'active' && !missing.includes(BANK);
       await db.from('profiles').update({ payouts_ready: ready }).eq('id', me);
-      if (req.method !== 'POST') return json({ ready, missing });
+      const next = ready && monthly ? nextPayout(new Date()) : null;
+      if (req.method !== 'POST') return json({ ready, missing, next });
 
       const { returnUrl, embed, manage } = await req.json().catch(() => ({}));
       if (!manage && ready && !missing.length) return json({ ready, missing });

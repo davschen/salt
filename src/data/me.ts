@@ -44,6 +44,8 @@ type MeState = {
   payoutsReady: boolean;
   /** What Stripe still needs ("a bank account"), as `checkPayouts` last heard; none while Stripe checks. */
   payoutsMissing: string[];
+  /** The day of your next payout ("2027-01-01"; always a 1st), as `checkPayouts` last heard. Null: none coming. */
+  nextPayout: string | null;
   /** You run salt: you see what's reported. The database decides, not the app. */
   owner: boolean;
   /** Salt suspended your account: nobody sees what you posted, and you can't post. */
@@ -145,6 +147,7 @@ const signedOut = {
   ending: {},
   payoutsReady: false,
   payoutsMissing: [],
+  nextPayout: null,
   owner: false,
   suspended: false,
   blocked: [],
@@ -216,6 +219,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   ending: {},
   payoutsReady: false,
   payoutsMissing: [],
+  nextPayout: null,
   owner: !live,
   suspended: false,
   blocked: [],
@@ -516,12 +520,10 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   },
   checkPayouts: async () => {
     if (live) {
-      const { ready, missing } = await call<{ ready: boolean; missing?: string[] }>(
-        'payouts',
-        'GET',
-      );
-      set({ payoutsReady: ready, payoutsMissing: missing ?? [] });
-    }
+      type Said = { ready: boolean; missing?: string[]; next?: string | null };
+      const { ready, missing, next } = await call<Said>('payouts', 'GET');
+      set({ payoutsReady: ready, payoutsMissing: missing ?? [], nextPayout: next ?? null });
+    } else if (get().payoutsReady) set({ nextPayout: '2027-01-01' });
     return get().payoutsReady;
   },
   setUpPayouts: async () => {

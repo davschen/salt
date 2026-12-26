@@ -77,7 +77,7 @@ The owner has a picture of it and approves every word; if he changes one, the pl
 
 Build it after backend's part is in. The words name Together AI, so it goes live together with that move.
 
-**Payouts are monthly now** (backend changes it): Earnings says when the next one is, as a date, and nothing says "every business day".
+**Payouts are monthly now** (built; the date is `nextPayout` on `useMe`, "2027-01-01", after `checkPayouts`; null: say nothing): Earnings says when the next one is, as a date, and nothing says "every business day".
 
 ## Next: what's left of the creator tools
 

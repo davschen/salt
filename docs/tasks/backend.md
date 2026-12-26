@@ -40,7 +40,7 @@ What he still has to do himself comes to the planner, in words for a phone, neve
 
 ## Then: three things the owner decided (2026-12-26)
 
-**1. Creators are paid once a month, on the 1st.** Now it's every business day, and each payout costs salt 25 cents and 0.25%. For every account, the ones that exist too. If the 1st is a weekend or a holiday, whatever Stripe does is fine. Earnings, and any news about payouts, must say the true date ("Next payout January 1"): tell frontend what it can read. Test with a test clock or a test account.
+**1. Creators are paid once a month, on the 1st.** Built 2026-12-26: `payouts` sets it for every account it sees, the ones from before when they next open Earnings. Left: see it once on a test account (`client_logs`, area `payout-schedule`, has what went wrong).
 
 **2. The AI moves to a company in the US: Together AI.** The same model, so the prompts stay. In `_shared/ai.ts` a third provider:
 
