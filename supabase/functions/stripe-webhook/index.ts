@@ -3,7 +3,9 @@
 import Stripe from 'npm:stripe@23';
 
 import { admin as db } from '../_shared/admin.ts';
-import { json, stripe, syncSubscription } from '../_shared/stripe.ts';
+import { alert } from '../_shared/alert.ts';
+import { COPY, json, noStripe, stripe } from '../_shared/stripe.ts';
+import { syncSubscription } from '../_shared/subscriptions.ts';
 
 const secret = Deno.env.get('STRIPE_WEBHOOK_SECRET') ?? '';
 
@@ -27,7 +29,8 @@ function subscriptionOf(event: Stripe.Event): string | null {
 
 export default {
   async fetch(req: Request) {
-    if (!stripe || !secret) return json({ error: 'Stripe is not configured' }, 503);
+    if (!stripe) return noStripe();
+    if (!secret) return json({ error: 'Stripe is not configured' }, 503);
     let event: Stripe.Event;
     try {
       event = await stripe.webhooks.constructEventAsync(
@@ -39,6 +42,14 @@ export default {
       );
     } catch {
       return json({ error: 'Bad signature' }, 400);
+    }
+    // Play money never opens anything on the real copy, nor the other way round.
+    if (event.livemode !== (COPY === 'real')) {
+      await alert(
+        'wrong-kind',
+        `A ${event.livemode ? 'live' : 'sandbox'} message on the ${COPY} copy.`,
+      );
+      return json({ error: 'Not for this copy' }, 400);
     }
 
     const { data: seen } = await db

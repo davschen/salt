@@ -1,0 +1,134 @@
+// Who subscribes to whom, as Stripe has it. One fan and one creator have one subscription: this looks at all of
+// them at Stripe, keeps one, gives the others back, and writes what's left into our table.
+import type Stripe from 'npm:stripe@23';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+
+import { alert } from './alert.ts';
+import { refund } from './refund.ts';
+
+/** Declined counts too: Stripe tries the card again for two weeks. */
+const LIVE = new Set(['active', 'trialing', 'past_due']);
+
+export type Pair = { fan: string; creator: string; customer: string };
+
+/** What this customer pays this creator now: what works before what's declined, then the oldest. */
+async function live(s: Stripe, { fan, creator, customer }: Pair) {
+  const found: Stripe.Subscription[] = [];
+  for await (const sub of s.subscriptions.list({ customer, limit: 100 }))
+    if (LIVE.has(sub.status) && sub.metadata.fan_id === fan && sub.metadata.creator_id === creator)
+      found.push(sub);
+  const late = (sub: Stripe.Subscription) => Number(sub.status === 'past_due');
+  return found.sort(
+    (a, b) => late(a) - late(b) || a.created - b.created || a.id.localeCompare(b.id),
+  );
+}
+
+/** Already ended is fine; anything else has to stop us, so nobody keeps being charged. */
+export async function end(s: Stripe, id: string) {
+  try {
+    await s.subscriptions.cancel(id);
+  } catch (e) {
+    if ((e as { code?: string }).code !== 'resource_missing') throw e;
+  }
+}
+
+/** Every payment of a subscription, back whole. */
+async function giveBack(s: Stripe, subscription: string, why: string) {
+  for await (const invoice of s.invoices.list({
+    ...{ subscription, status: 'paid', limit: 100 },
+    expand: ['data.payments'],
+  }))
+    for (const { status, payment } of invoice.payments?.data ?? []) {
+      const id = payment.payment_intent;
+      if (status === 'paid' && id) await refund(s, typeof id === 'string' ? id : id.id, { why });
+    }
+}
+
+/**
+ * Makes our table say what Stripe says about these two, now. Safe at any time, twice, and at the same time as
+ * another. Answers with the subscription they have, or null.
+ */
+export async function syncPair(s: Stripe, db: SupabaseClient, pair: Pair) {
+  const { fan, creator } = pair;
+  const { data: ticket, error } = await db.rpc('sync_ticket', { fan, creator });
+  if (error) throw error;
+  const { count: blocked, error: unknown } = await db
+    .from('blocks')
+    .select('blocker_id', { count: 'exact', head: true })
+    .in('blocker_id', [fan, creator])
+    .in('blocked_id', [fan, creator]);
+  if (unknown) throw unknown;
+
+  const [keep, ...others] = await live(s, pair);
+  // One of them is gone, or they blocked each other while the checkout was still open: nobody pays for that.
+  if (ticket === null || blocked) {
+    for (const sub of [keep, ...others]) {
+      if (!sub) continue;
+      // They got nothing for it.
+      if (Date.now() / 1000 - sub.created < 2 * 86_400)
+        await giveBack(s, sub.id, 'paid after it was over');
+      await end(s, sub.id);
+    }
+    if (keep && ticket === null)
+      await alert(
+        `orphan-${keep.id}`,
+        `${keep.id} was paid by or for somebody who left. It's ended.`,
+      );
+    if (ticket !== null) await write(db, pair, ticket, null);
+    return null;
+  }
+
+  let ending = keep?.cancel_at_period_end ?? false;
+  for (const extra of others) {
+    // Paid twice: the money first, so that a failure in between is tried again.
+    if (extra.created >= keep.created) {
+      await giveBack(s, extra.id, 'paid twice');
+      await alert(
+        `twice-${extra.id}`,
+        `Somebody subscribed twice to the same creator. ${extra.id} is ended and paid back, ${keep.id} goes on.`,
+      );
+      // They cancelled one and then paid again: they want to stay.
+      if (ending && !extra.cancel_at_period_end) {
+        await s.subscriptions.update(keep.id, { cancel_at_period_end: false });
+        ending = false;
+      }
+    }
+    await end(s, extra.id);
+  }
+  await write(db, pair, ticket, keep ? { ...keep, cancel_at_period_end: ending } : null);
+  return keep ?? null;
+}
+
+async function write(
+  db: SupabaseClient,
+  { fan, creator }: Pair,
+  ticket: number,
+  sub: Stripe.Subscription | null,
+) {
+  const item = sub?.items.data[0];
+  const { error } = await db.rpc('sync_write', {
+    ...{ fan, creator, ticket },
+    sub: sub && {
+      ...{
+        id: sub.id,
+        status: sub.status,
+        started: sub.start_date,
+        cents: item?.price.unit_amount,
+      },
+      ...{ ends: item?.current_period_end, ending: sub.cancel_at_period_end },
+      recipe: sub.metadata.recipe_id ?? null,
+    },
+  });
+  if (error) throw error;
+}
+
+/** The same, starting from one subscription's id. */
+export async function syncSubscription(s: Stripe, db: SupabaseClient, id: string) {
+  const { metadata, customer } = await s.subscriptions.retrieve(id);
+  // Not made by us.
+  if (!metadata.fan_id || !metadata.creator_id) return null;
+  return syncPair(s, db, {
+    ...{ fan: metadata.fan_id, creator: metadata.creator_id },
+    customer: typeof customer === 'string' ? customer : customer.id,
+  });
+}

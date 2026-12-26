@@ -111,6 +111,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-26 (Claude, backend): **Payments, 1 and 2: never two payments from one fan for one creator, and nobody in for free.** `_shared/subscriptions.ts` asks Stripe for everything a pair has, keeps one, pays the others back with the creator's part (`_shared/refund.ts`) and writes the answer in one go; an older answer is never written over a newer one (`sync_ticket`, `sync_write`). `subscribe` closes checkouts left open first. `SALT_COPY` (`test` or `real`) must fit Stripe's key, or subscribing is closed and an alert is kept (`private.alerts`; emails come with task 4). The switch is `private.payments`. Tests run the deployed functions whole with a small Stripe (`_shared/payments.test.ts`); not tried with the real sandbox yet.
 - 2026-12-26 (Claude, backend): **Subscriptions are by the month only, on the server.** Asking for a year gets a no; one price for each creator; the yearly column is gone; one reminder a year. The two yearly sample subscribers pay by the month: Earnings says $52.36.
 - 2026-12-26 (Claude, frontend): **The real app built and opened on a simulator** (`store-pictures.yml`, one of GitHub's Macs, no Expo build): the icon is right in light and dark, the opening screen goes into Home without another color.
 - 2026-12-26 (Claude, backend): **The real iPhone app builds** (`[testflight-dry]`, build 18, on `macos-26`; signing and sending wait for Apple's key). It has not been opened on a phone.

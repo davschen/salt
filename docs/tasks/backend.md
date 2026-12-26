@@ -22,17 +22,7 @@ Read `docs/going-live.md` (what must be true, what's broken) and `docs/settings.
 
 ~~0. Only by the month~~ Done 2026-12-26.
 
-**1. One subscription for one fan and one creator.** Two checkouts open at once both get paid. `subscriptions` holds one row for the pair, so the second takes the first one's place; when either ends, its row goes, and the other keeps charging a fan who has no access and can't see or cancel it.
-- `subscribe` asks Stripe, not only our table: does this customer already have a live subscription for this creator? Then "subscribed", and the row is put right. Their other open checkouts for this creator are expired before a new one is made.
-- `syncSubscription`, when a second one turns up anyway: keep the older, end the newer at once and refund it whole (with the creator's part, task 3). When one ends, look for another live one before the row goes.
-- Two messages about the same subscription at the same moment: the older answer must never be written last.
-- A row with `sample` that stands in the way of a real payment gives way.
-
-**2. Nobody gets in for free, and no money goes to the wrong place.** Without `STRIPE_SECRET_KEY`, `subscribe` makes a free subscription for everybody. `PAYMENTS=stripe` in `docs/stripe-plan.md` is read by no code.
-- The copy says what it is (`SALT_COPY`: `test` or `real`). Real accepts only live keys and test only sandbox keys; missing or mixed up: 503 and an alert (task 4). A message whose `livemode` doesn't fit is refused.
-- One row with `open`, `paused`, `closed` (`docs/going-live.md`, "The switch that stops it"), read by `subscribe`; the app can ask for it. Every copy starts `closed`, except today's.
-- On the real copy: no pretend subscription, no demo creator (`!creator.demo` lets them take money into Salt today), and only a creator whose `payouts_ready` Stripe confirms at that moment.
-- `account` with no key skips Stripe quietly and deletes the person, and their card keeps being charged. It has to refuse.
+~~1. One subscription for one fan and one creator~~ and ~~2. Nobody gets in for free~~ Done 2026-12-26 (`docs/handoff.md`). The switch: `update private.payments set state = 'paused', why = '…';` (`open`, `paused`, `closed`).
 
 **3. Refunds and disputes.** Seen: a plain refund takes $7 from Salt and the creator keeps $5.75. A dispute takes $7 and a $15 fee from Salt, the creator keeps theirs, the fan stays in and is charged again next month. With `reverse_transfer` and `refund_application_fee` it comes out right (tried).
 - One function for every refund, whole or in part, always with both. The planner can call it from the database for one payment, with a reason; it answers with who got what. A second call changes nothing.

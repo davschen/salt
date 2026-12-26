@@ -77,6 +77,7 @@ In Supabase, one set for each copy:
 
 | Name | What for | The real copy's |
 |---|---|---|
+| `SALT_COPY` | which copy this is: `test` or `real`. Not secret; the deploy sets it. Without it, or with a Stripe key of the other kind, nobody can subscribe | `real` |
 | `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY` | payments | live; the secret one limited to what Salt uses (`rk_live_`) |
 | `STRIPE_WEBHOOK_SECRET` | proves a message is from Stripe | nobody types it: the server makes the webhook and keeps this itself |
 | `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_SIGNING_KEY_ID`, `MUX_SIGNING_KEY_PRIVATE` | video | from the real Mux environment |

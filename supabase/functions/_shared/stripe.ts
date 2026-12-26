@@ -1,9 +1,26 @@
-// Stripe helpers shared by the payment functions. Sandbox or live is decided by STRIPE_SECRET_KEY.
+// Stripe helpers shared by the payment functions.
 import Stripe from 'npm:stripe@23';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
-const key = Deno.env.get('STRIPE_SECRET_KEY');
-export const stripe = key ? new Stripe(key, { httpClient: Stripe.createFetchHttpClient() }) : null;
+import { alert } from './alert.ts';
+import { copyOf, keyProblem } from './copy.ts';
+
+/** Which copy of Salt this is: `test`, `real`, or null when nobody said (SALT_COPY, docs/settings.md). */
+export const COPY = copyOf(Deno.env.get('SALT_COPY'));
+const key = (Deno.env.get('STRIPE_SECRET_KEY') ?? '').trim();
+/** Why no money can move here: the key is missing, or it's for the other kind of copy. */
+const problem = keyProblem(COPY, key);
+/** Null when `problem`: then nothing is given away, and nothing that has to end at Stripe is let go. */
+export const stripe = problem
+  ? null
+  : new Stripe(key, { httpClient: Stripe.createFetchHttpClient() });
+if (problem) console.error('stripe:', problem);
+
+/** Tells the owner, for a function that needed Stripe and couldn't. */
+export const noStripe = async () => {
+  await alert('stripe-key', `No payments: ${problem}.`);
+  return json({ error: 'Payments are off' }, 503);
+};
 
 export const json = (body: unknown, status = 200) => Response.json(body, { status });
 
@@ -23,7 +40,13 @@ type Billing = {
 };
 
 export async function billing(db: SupabaseClient, profileId: string): Promise<Billing> {
-  const { data } = await db.from('billing').select('*').eq('profile_id', profileId).maybeSingle();
+  const { data, error } = await db
+    .from('billing')
+    .select('*')
+    .eq('profile_id', profileId)
+    .maybeSingle();
+  // Not "nobody": a second customer for the same person would hide what the first one pays.
+  if (error) throw error;
   if (data) return data as Billing;
   const row = { profile_id: profileId };
   await db.from('billing').upsert(row, { onConflict: 'profile_id', ignoreDuplicates: true });
@@ -45,7 +68,11 @@ export async function customerFor(s: Stripe, db: SupabaseClient, fanId: string, 
     { email, metadata: { profile_id: fanId } },
     { idempotencyKey: `customer-${fanId}` },
   );
-  await db.from('billing').update({ stripe_customer_id: customer.id }).eq('profile_id', fanId);
+  const { error } = await db
+    .from('billing')
+    .update({ stripe_customer_id: customer.id })
+    .eq('profile_id', fanId);
+  if (error) throw error;
   return customer.id;
 }
 
@@ -86,57 +113,4 @@ export async function pricesFor(
     })
     .eq('profile_id', creator.id);
   return { month: month.id, account: b.stripe_account_id };
-}
-
-const KEEPS_ACCESS = new Set(['active', 'trialing', 'past_due']);
-
-/** Copies a subscription's current state from Stripe into our table (fresh, never from the event). */
-export async function syncSubscription(s: Stripe, db: SupabaseClient, id: string) {
-  const sub = await s.subscriptions.retrieve(id);
-  const fan = sub.metadata.fan_id;
-  const creator = sub.metadata.creator_id;
-  if (!fan || !creator) return;
-  // Blocked while they were paying (the checkout was still open): it ends here.
-  const { count: blocked } = await db
-    .from('blocks')
-    .select('blocker_id', { count: 'exact', head: true })
-    .in('blocker_id', [fan, creator])
-    .in('blocked_id', [fan, creator]);
-  if (blocked && KEEPS_ACCESS.has(sub.status)) await s.subscriptions.cancel(id);
-  if (blocked || !KEEPS_ACCESS.has(sub.status)) {
-    await db.from('subscriptions').delete().eq('stripe_subscription_id', sub.id);
-    return;
-  }
-  const item = sub.items.data[0];
-  // deno-lint-ignore no-explicit-any
-  const end = (item as any)?.current_period_end ?? (sub as any).current_period_end;
-  const { error } = await db.from('subscriptions').upsert(
-    {
-      fan_id: fan,
-      creator_id: creator,
-      plan: 'month',
-      price_cents: item?.price.unit_amount ?? null,
-      sample: false,
-      stripe_subscription_id: sub.id,
-      status: sub.status,
-      current_period_end: end ? new Date(end * 1000).toISOString() : null,
-      cancel_at_period_end: sub.cancel_at_period_end,
-      from_recipe: sub.metadata.recipe_id ?? null,
-    },
-    { onConflict: 'fan_id,creator_id' },
-  );
-  if (error) throw error;
-  // Remembered after the subscription ends, so the creator's free trial is given once.
-  await db
-    .from('past_subscriptions')
-    .upsert(
-      { fan_id: fan, creator_id: creator },
-      { onConflict: 'fan_id,creator_id', ignoreDuplicates: true },
-    );
-  await db
-    .from('follows')
-    .upsert(
-      { follower_id: fan, creator_id: creator },
-      { onConflict: 'follower_id,creator_id', ignoreDuplicates: true },
-    );
 }

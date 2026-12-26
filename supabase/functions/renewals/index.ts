@@ -2,14 +2,14 @@
 // subscription renews by itself, what it costs and how to cancel (_shared/renewals.ts says who and
 // when). Stripe can remind too, but with one setting for all: monthly subscribers would hear it
 // every month. Safe to call any time: each reminder is claimed before it's sent.
-// Only emails with a live Stripe key and a Resend key. Until then it only logs how many are due.
+// Only emails on the real copy, with a Resend key. Until then it only logs how many are due.
 import { admin as db } from '../_shared/admin.ts';
 import { FROM, SALT_EMAIL } from '../_shared/notify.ts';
 import { reminderDue, renewalEmail } from '../_shared/renewals.ts';
-import { backUrl, json, stripe, syncSubscription } from '../_shared/stripe.ts';
+import { backUrl, COPY, json, stripe } from '../_shared/stripe.ts';
+import { syncSubscription } from '../_shared/subscriptions.ts';
 
 const RESEND = Deno.env.get('RESEND_API_KEY');
-const LIVE = /^[a-z]+_live_/.test(Deno.env.get('STRIPE_SECRET_KEY') ?? '');
 
 const FIELDS =
   'fan_id,creator_id,sample,price_cents,started_at,current_period_end,cancel_at_period_end,reminded_at,stripe_subscription_id,creator:profiles!creator_id(name,price_cents)';
@@ -32,7 +32,7 @@ export default {
       due.push(...data.filter((s) => reminderDue(s, now)));
       if (data.length < PAGE) break;
     }
-    if (!LIVE || !RESEND || !stripe) {
+    if (COPY !== 'real' || !RESEND || !stripe) {
       if (due.length) console.log(`renewals: ${due.length} due, not sent (not live yet)`);
       return json({ due: due.length, sent: 0 });
     }

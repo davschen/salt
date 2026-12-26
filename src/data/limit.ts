@@ -8,6 +8,13 @@ export class Limited extends Error {
 /** It isn't there any more, or never was. Asking again won't bring it back (see `queryClient`). */
 export class Gone extends Error {}
 
+/** Nobody new can subscribe right now (`docs/going-live.md`, "The switch that stops it"). Who pays keeps what they have. */
+export class Closed extends Error {
+  constructor() {
+    super('Subscribing is closed for a moment. Try again later.');
+  }
+}
+
 /** They haven't said yes to an AI company getting their video: ask (`sayAIYes` on `useMe`), then again. */
 export class AskFirst extends Error {
   constructor() {

@@ -4,6 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { create } from 'zustand';
 
 import { db, live } from './backend';
+import { Closed } from './limit';
 import { forgetCache, queryClient } from './cache';
 import { errorText, logEvent } from './log';
 import { ME, sampleCalendar } from './sample';
@@ -168,6 +169,7 @@ const realId = async (id: string) => (serverIds.has(id) ? await serverIds.get(id
 
 async function call<T>(fn: string, method: 'GET' | 'POST' | 'DELETE', body?: object) {
   const { data, error } = await db().functions.invoke<T>(fn, { method, body });
+  if (error?.context?.status === 423) throw new Closed();
   if (error) throw error;
   return data as T;
 }

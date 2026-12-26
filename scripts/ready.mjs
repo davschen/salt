@@ -32,6 +32,6 @@ need(
 console.log(missing.length ? missing.map((m) => `- ${m}`).join('\n') : 'Nothing in the repo.');
 console.log(`
 In the database:   select * from private.not_ready();
-In Supabase:       REVIEW_EMAIL, REVIEW_CODE (6 digits) and REVIEW_UNTIL are set, and STRIPE_SECRET_KEY starts with sk_live
+In Supabase:       REVIEW_EMAIL, REVIEW_CODE (6 digits) and REVIEW_UNTIL are set, SALT_COPY is real, and STRIPE_SECRET_KEY starts with rk_live or sk_live
 In GitHub:         ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 are set (the testflight workflow says so)`);
 process.exitCode = missing.length ? 1 : 0;

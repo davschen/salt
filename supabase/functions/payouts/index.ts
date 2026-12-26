@@ -12,7 +12,7 @@
 import { withSupabase } from 'npm:@supabase/server';
 
 import { BANK, isMonthly, missingFrom, MONTHLY, nextPayout } from '../_shared/payout-needs.ts';
-import { backUrl, billing, json, stripe } from '../_shared/stripe.ts';
+import { backUrl, billing, json, noStripe, stripe } from '../_shared/stripe.ts';
 
 /** salt's publishable key, if it goes with the secret one: both for the sandbox, or both live. */
 function publishable(): string | null {
@@ -25,7 +25,7 @@ function publishable(): string | null {
 
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
-    if (!stripe) return json({ error: 'Payments are not set up yet' }, 503);
+    if (!stripe) return noStripe();
     const me = ctx.userClaims?.id;
     if (!me) return json({ error: 'Sign in first' }, 401);
     const db = ctx.supabaseAdmin;

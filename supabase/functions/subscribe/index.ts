@@ -1,21 +1,39 @@
 // Subscribing, done on the server so the app can't grant itself access.
 // POST { creatorId, plan: 'month', returnUrl, recipeId? (the one they came from) } → { url } of Stripe Checkout to open
-//   (with the creator's free trial for fans who haven't subscribed to them before),
-//   or, while STRIPE_SECRET_KEY isn't set, grants a free sample subscription → { subscribed }.
+//   (with the creator's free trial for fans who haven't subscribed to them before), or { subscribed } if they are already.
+//   423 while subscribing is closed: the switch (private.payments), or this copy's Stripe key isn't right.
 // DELETE { creatorId } → cancels: at the end of the paid period with Stripe, at once for samples.
-// Access itself is written by stripe-webhook from Stripe's events.
+// Access itself is written from what Stripe says (_shared/subscriptions.ts), never here.
 import { withSupabase } from 'npm:@supabase/server';
 
+import { alert } from '../_shared/alert.ts';
+import { BANK, missingFrom } from '../_shared/payout-needs.ts';
 import {
   backUrl,
+  billing,
+  COPY,
   customerFor,
   json,
+  noStripe,
   pricesFor,
   stripe,
-  syncSubscription,
 } from '../_shared/stripe.ts';
+import { syncPair } from '../_shared/subscriptions.ts';
 import { applicationFee, effectiveFee, trialDaysFor } from '../_shared/pricing.ts';
 import { renewalConsent } from '../_shared/renewals.ts';
+
+const closed = () =>
+  json({ error: 'Subscribing is closed for a moment. Try again later.', closed: true }, 423);
+
+/** Whether Stripe can pay this creator right now, asked at this moment. */
+async function canBePaid(account: string) {
+  const now = await stripe!.v2.core.accounts.retrieve(account, {
+    include: ['configuration.recipient', 'requirements'],
+  });
+  const status =
+    now.configuration?.recipient?.capabilities?.stripe_balance?.stripe_transfers?.status;
+  return status === 'active' && !missingFrom(now.requirements?.entries).includes(BANK);
+}
 
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
@@ -30,18 +48,22 @@ export default {
     const from =
       typeof recipeId === 'string' && /^[0-9a-f-]{36}$/i.test(recipeId) ? recipeId : null;
 
-    const { data: current } = await db
+    const { data: current, error: unread } = await db
       .from('subscriptions')
-      .select('stripe_subscription_id')
+      .select('sample')
       .match({ fan_id: fan, creator_id: creatorId })
       .maybeSingle();
+    if (unread) return json({ error: unread.message }, 500);
+    const { stripe_customer_id: customer } = await billing(db, fan);
+    const pair = customer ? { fan, creator: creatorId, customer } : null;
 
     if (req.method === 'DELETE') {
-      if (current?.stripe_subscription_id && stripe) {
-        await stripe.subscriptions.update(current.stripe_subscription_id, {
-          cancel_at_period_end: true,
-        });
-        await syncSubscription(stripe, db, current.stripe_subscription_id);
+      if (current && !current.sample && !stripe) return noStripe();
+      // What Stripe has, not only what our table knows of.
+      const paid = pair && stripe && (await syncPair(stripe, db, pair));
+      if (paid) {
+        await stripe!.subscriptions.update(paid.id, { cancel_at_period_end: true });
+        await syncPair(stripe!, db, pair!);
         return json({ subscribed: true, endsAtPeriodEnd: true });
       }
       const { error } = await db
@@ -57,11 +79,19 @@ export default {
         { error: 'Subscriptions are by the month now. Close Salt and open it again.' },
         400,
       );
-    if (current) return json({ subscribed: true });
+    if (!stripe) {
+      await noStripe();
+      return closed();
+    }
+    // Already paying, whatever our table says; this also puts the table right.
+    if (pair && (await syncPair(stripe, db, pair))) return json({ subscribed: true });
+
+    const { data: state, error: off } = await db.rpc('payments_state');
+    if (off || state !== 'open') return closed();
 
     const { data: creator } = await db
       .from('profiles')
-      .select('id,name,price_cents,trial_days,fee_percent,fee_until,payouts_ready,demo')
+      .select('id,name,price_cents,trial_days,fee_percent,fee_until,demo')
       .eq('id', creatorId)
       .maybeSingle();
     // As the fan sees it: a creator who's blocked or suspended isn't there.
@@ -77,31 +107,15 @@ export default {
     if (!creator || !seen || !count)
       return json({ error: 'This creator has nothing to subscribe to yet' }, 400);
 
-    if (!stripe) {
-      const { error } = await db
-        .from('subscriptions')
-        .insert({ fan_id: fan, creator_id: creatorId, plan, sample: true, from_recipe: from });
-      if (error) return json({ error: error.message }, 500);
-      await db
-        .from('past_subscriptions')
-        .upsert(
-          { fan_id: fan, creator_id: creatorId },
-          { onConflict: 'fan_id,creator_id', ignoreDuplicates: true },
-        );
-      await db
-        .from('follows')
-        .upsert(
-          { follower_id: fan, creator_id: creatorId },
-          { onConflict: 'follower_id,creator_id', ignoreDuplicates: true },
-        );
-      return json({ subscribed: true });
-    }
-
-    const prices = await pricesFor(stripe, db, creator);
-    // Real creators are paid through their connected account. Demo creators have none: in the
-    // sandbox, salt keeps the test payment.
-    if (!prices.account && !creator.demo)
+    const { stripe_account_id: account } = await billing(db, creatorId);
+    // Real creators are paid through their connected account. Demo creators have none: on the test copy
+    // salt keeps the test payment, on the real one nobody pays them.
+    const demo = creator.demo && COPY === 'test';
+    if (!demo && !(account && (await canBePaid(account)))) {
+      await db.from('profiles').update({ payouts_ready: false }).eq('id', creatorId);
       return json({ error: "This creator can't take payments yet" }, 400);
+    }
+    const prices = await pricesFor(stripe, db, creator);
     const meta = { fan_id: fan, creator_id: creatorId, ...(from && { recipe_id: from }) };
     // One free trial per fan and creator: anyone who has subscribed before pays from day one.
     const { count: before } = await db
@@ -116,26 +130,41 @@ export default {
       new Date().toISOString().slice(0, 10),
     );
     const cents = creator.price_cents;
+    const payer = await customerFor(stripe, db, fan, ctx.userClaims?.email);
+
+    // A checkout left open somewhere else could still be paid, beside the new one.
+    for await (const open of stripe.checkout.sessions.list({ customer: payer, status: 'open' })) {
+      if (open.metadata?.creator_id !== creatorId) continue;
+      try {
+        await stripe.checkout.sessions.expire(open.id);
+      } catch (e) {
+        // Paid in this very moment? Then they're in.
+        if (await syncPair(stripe, db, { fan, creator: creatorId, customer: payer }))
+          return json({ subscribed: true });
+        // Being paid right now: a second one would charge them twice.
+        await alert(`open-${open.id}`, `A checkout couldn't be closed: ${(e as Error).message}`);
+        return json({ error: 'Your payment is on its way. Look again in a minute.' }, 409);
+      }
+    }
+
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       // On by default in new Stripe accounts, and can't pass money on to a creator.
       managed_payments: { enabled: false },
-      customer: await customerFor(stripe, db, fan, ctx.userClaims?.email),
+      customer: payer,
       line_items: [{ price: prices.month, quantity: 1 }],
       // California wants a yes to renewing, apart from paying. Stripe keeps the answer on the session.
       consent_collection: { terms_of_service: 'required' },
-      custom_text: {
-        terms_of_service_acceptance: { message: renewalConsent(cents, trial) },
-      },
+      custom_text: { terms_of_service_acceptance: { message: renewalConsent(cents, trial) } },
       client_reference_id: fan,
       metadata: meta,
       subscription_data: {
         metadata: meta,
         ...(trial ? { trial_period_days: trial } : {}),
-        ...(prices.account
+        ...(account && !demo
           ? {
               application_fee_percent: applicationFee(fee, cents),
-              transfer_data: { destination: prices.account },
+              transfer_data: { destination: account },
             }
           : {}),
       },

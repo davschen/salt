@@ -240,6 +240,13 @@ describe('subscribe', () => {
     expect(useMe.getState().subscriptions).toContain('c1');
   });
 
+  it('says when subscribing is closed, in words for the screen', async () => {
+    fake.state.invoke = { data: null, error: { context: { status: 423 } } };
+    await expect(useMe.getState().subscribe('c1')).rejects.toThrow(
+      'Subscribing is closed for a moment. Try again later.',
+    );
+  });
+
   it('rejects with Not subscribed when the creator never appears (eight tries)', async () => {
     jest.useFakeTimers();
     fake.state.invoke = { data: {}, error: null };
