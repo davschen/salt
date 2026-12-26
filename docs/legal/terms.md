@@ -19,11 +19,12 @@ A subscription to a creator unlocks every recipe they mark as paid: full videos,
 
 - **Price.** Each creator sets their own price. The monthly and yearly price is shown before you pay; a year costs the same as eight months.
 - **Paying.** Payments are processed by Stripe on a secure Stripe page. salt never sees or stores your full card number. Prices are in US dollars and may include tax where it applies.
-- **Renewal.** A subscription renews automatically at the end of each month or year, at the price you agreed to, until you cancel. We will tell you before a price change applies to you, and you can cancel before it does. We'll email you once a year with what you subscribe to, what it costs and how to cancel, and 15 to 45 days before a yearly subscription renews.
+- **Free trials.** Some creators offer a free trial of 7 or 14 days, once per person. Before you start, you see the price and the day it begins. If you cancel before that day, you pay nothing.
+- **Renewal.** A subscription renews automatically at the end of each month or year, at the price you agreed to, until you cancel. If a creator changes their price, you keep yours. If that ever has to change, we'll tell you first, and you can cancel before it applies. We'll email you once a year with what you subscribe to, what it costs and how to cancel, and 15 to 45 days before a yearly subscription renews.
 - **Cancelling.** You can cancel anytime in the app. You keep access until the end of the period you already paid for; it then stops and you are not charged again.
 - **Refunds.** Payments are not refundable once a period has started, except where the law requires a refund or where we charged you by mistake.
 - **Failed payments.** If a renewal payment fails, Stripe retries it and emails you to update your card. If it still fails, the subscription ends.
-- **Creators can change.** A creator may raise or lower their price, stop posting, or leave salt. Your subscription pays for access to what they offer on salt while it lasts, not for a set number of recipes.
+- **Creators can change.** A creator may change their price for new subscribers, stop posting, or leave salt. Your subscription pays for access to what they offer on salt while it lasts, not for a set number of recipes.
 
 ## Creators
 
@@ -31,8 +32,11 @@ Anyone can post recipes on salt. To sell subscriptions you need to set up payout
 
 - **You own your recipes.** You keep all rights to the videos, text and photos you post. You give salt a worldwide, non-exclusive, royalty-free license to host, store, show, format and stream them in salt, and to use short excerpts with your name to promote your recipes and salt. This license ends when you delete the recipe or your account, except for copies that people have already been sent or that we must keep by law.
 - **What you promise.** You have the rights to everything you post, including music, footage and photos of other people, and your recipes follow the content rules below.
-- **Your price.** You choose your monthly price; the yearly price is eight times the monthly price. You can change it; existing subscribers keep their price until their next renewal after we notify them.
-- **Fees.** salt keeps 10% of each subscription payment. Stripe's card and billing fees also come out of your part of each payment. The rest is yours. On a $5 monthly subscription, salt keeps $0.50, the fees are about $0.48, and you get about $4.02. Earnings in the app shows what you get.
+- **Your price.** You choose your monthly price; the yearly price is eight times the monthly price. You can change it at any time. The new price is for new subscribers; people who already subscribe keep theirs.
+- **Fees.** salt keeps 10% of each subscription payment, unless we've agreed a lower fee with you for a time. Stripe's card and billing fees also come out of your part of each payment. The rest is yours. On a $7 monthly subscription, salt keeps $0.70, the fees are about $0.55, and you get about $5.75. Earnings in the app shows what you get.
+- **What salt suggests.** When you make a recipe from a video, software suggests its steps, ingredients, amounts and timers. It can be wrong. You check everything before you post it, and what you post is yours to answer for.
+- **Your subscribers' details.** You see your subscribers' names and email addresses. Use them only to keep in touch about your cooking, stop when somebody asks you to, and don't sell or share them.
+- **Fans you bring from Substack.** You can upload the list of people who already pay you there, and they get your paid recipes free for 90 days. Upload only your own list, and only if you're allowed to use it for this.
 - **Payouts.** Payouts are made by Stripe to the bank account you connect, on Stripe's schedule. You must accept Stripe's Connected Account Agreement and give Stripe the identity and tax information it asks for. We may hold or reverse a payout for a refund, a chargeback or a breach of these terms.
 - **Taxes.** You are responsible for your own income taxes. We may send you tax forms, such as a 1099, based on what you earn.
 - **Not employees.** Creators are independent; posting on salt does not make you salt's employee, partner or agent.
@@ -49,7 +53,7 @@ salt is for cooking. Don't post or comment anything that:
 - is spam, a scam, or advertising you were paid for and haven't disclosed;
 - breaks the law or helps someone else break it.
 
-**Cook at your own risk.** Recipes on salt come from creators, not from salt. Check ingredients for allergies, cook food to safe temperatures, and use your own judgement with knives, heat and equipment. salt doesn't test recipes and isn't responsible for results or injuries.
+**Cook at your own risk.** Recipes on salt come from creators, not from salt. Steps, amounts and times may have been suggested by software, and an amount marked "About" is an estimate. Check ingredients for allergies, cook food to safe temperatures, and use your own judgement with knives, heat and equipment. salt doesn't test recipes and isn't responsible for results or injuries.
 
 **Reporting and removal.** You can report a recipe, comment or account in the app or by email to hello@cookwithsalt.com. We may remove content or limit, suspend or close an account that breaks these terms, and we'll tell you why unless the law or safety stops us. Copyright owners can send takedown notices to \[DMCA AGENT CONTACT\].
 

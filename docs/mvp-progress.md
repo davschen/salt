@@ -44,7 +44,7 @@ Settled in prototypes, to add to the design system at the next sync:
 ## Foundations
 | Item | Status | Notes |
 |---|---|---|
-| Agent workflow (Claude, DeepSeek, Claude Duet) | done | Tested end to end: DeepSeek added .gitignore |
+| Agent workflow (Claude, DeepSeek, Muse) | done | Tested end to end: DeepSeek added .gitignore |
 | Product brief | done | `product-brief.md` |
 | Information architecture and sitemap | done | `information-architecture.md` |
 | Architecture diagrams (backend, frontend) | done | `diagrams/` |

@@ -47,6 +47,15 @@ The owner, 2026-12-26: "anything you can do rn to make the manual steps ahead of
 
 What he still has to do himself comes to the planner, in words for a phone, never as a surprise on the day.
 
+## Then: what Apple's in-app purchase would take (look only, build nothing)
+
+Apple may want its own purchase beside our checkout (`docs/stripe-plan.md`, "The stores"). Before the owner chooses, find out and write down in `docs/stripe-plan.md`, one page:
+
+- What it takes for a subscription per creator, each with their own price: Apple's Advanced Commerce API and who may use it, what Substack and Patreon do, what changes in `subscribe`, renewals, refunds, payouts (Apple pays monthly), and days of work.
+- What a fan would pay so that the creator gets the same: at $7 on the web, with Apple's small business rate of 15%, and with 30%.
+- What salt looks like as a "reader" app: nothing for sale in the app, or only a button to cookwithsalt.com/maria, where a fan subscribes and then signs in. What's missing on the web page for that (checkout there is worth having anyway: a fan could pay before they have the app).
+- What we'd write in the review notes for each.
+
 ## Then: what's left of the creator tools
 
 The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order (sharing a clip is dropped: the owner, 2026-12-24; look again once salt has a website to link to):

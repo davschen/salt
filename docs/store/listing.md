@@ -1,6 +1,6 @@
 # The App Store page (draft)
 
-Written by the planner, 2026-12-26. **The owner approves every word before it goes to Apple.** Once approved it becomes `store.config.json`, so nobody types it into Apple's forms.
+Written by the planner, 2026-12-26. **The owner approves every word before it goes to Apple.** Name and subtitle approved for now (2026-12-26); the description not yet. Once approved it becomes `store.config.json`, so nobody types it into Apple's forms.
 
 | Field | Text |
 |---|---|

@@ -3,25 +3,29 @@
 @AGENTS.md
 
 **Read `AGENTS.md` first.** It holds every shared rule: the owner, the stack, commands, how a
-change ships, DeepSeek and Duet routing, design process, design system, backend and progress
+change ships, DeepSeek and Muse routing, design process, design system, backend and progress
 tracking. Then `docs/handoff.md` for where things stand. This file adds only what is specific to
 Claude's app (artifacts and connectors), which other agents don't have.
 
 The owner works from their phone in the Claude app and wants to stay there.
 
 ## Routing in one line
+
 For each task, decide yourself whether it's easy (send to DeepSeek), hard (do it yourself) or
-browser-only (a Duet task), tell the owner in one line which you picked, and act. Details in
+browser-only (a Muse task), tell the owner in one line which you picked, and act. Details in
 `AGENTS.md`.
 
 ## Say when it's live
+
 When something is being published, give the clock time it should be live, in the owner's time (Chicago), and what's in
 it (owner, 2026-12-24: "I like when you tell me what time"). A run takes 4 to 6 minutes: `gh run list -w eas-update`
 says when it began. For work a builder hasn't started, say when they next check their list instead.
 
 ## Artifacts (live pages the owner opens on their phone)
+
 The repo holds the source of each; republish after changing it (edit_version for small edits;
 publish_files after list_files for whole files).
+
 - Progress dashboard "Salt MVP progress": slug a1cc5c8e-70a9-4746-bb25-c0fdd5caea4a,
   https://claude.ai/artifact/LypBTWLbV35qAZayq7v5xV. After updating `docs/mvp-progress.md`:
   `python3 scripts/progress-json.py > /home/claude/progress.json`, upload_asset it, then db_write
@@ -39,7 +43,7 @@ publish_files after list_files for whole files).
     `waiting` item. Whenever you update the board, `db_list` `approved` and take those items out of `waiting`, and out of "For the owner"
     in `docs/handoff.md`. Leave the `approved` documents alone. Ticked means it's fine as it is: no need to ask. If you change something
     they ticked and want it looked at again, add it with a new `at`.
-  Write for the owner: a few plain words about what they'll notice, no file names or jargon.
+    Write for the owner: a few plain words about what they'll notice, no file names or jargon.
 - Web preview "Salt preview": slug 8663c10f-dadd-4259-bb83-5819bdfec0e9,
   https://claude.ai/artifact/HbWcLqtWPGUFY6UT37ZsdS. Build with `scripts/build-preview.sh preview`,
   screenshot light and dark with Playwright (Chrome at /usr/bin/google-chrome), then publish_files
@@ -61,7 +65,7 @@ publish_files after list_files for whole files).
   - The calendar's week: `prototypes/calendar-week` (in the repo only)
   - Cook mode and the schedule: `prototypes/cook-schedule` (in the repo only; `overview.html` is the schedule inside the overview, agreed 2026-12-24)
   - Schedule (`prototypes/schedule`): 4d69dfd2-9bde-4f61-8b06-76d8829564ee, https://claude.ai/artifact/AZSgRnUiBo13Fqrg7CWdjb
-  Record new prototypes here and in `docs/mvp-progress.md`.
+    Record new prototypes here and in `docs/mvp-progress.md`.
 - Prototype pages: the owner's phone viewer doesn't support CSS `light-dark()`; use explicit
   `:root[data-theme=dark]` rules plus a `prefers-color-scheme` media query.
 - Legal drafts are Claude Docs (the owner edits and comments there): Terms
@@ -70,6 +74,7 @@ publish_files after list_files for whole files).
   into `docs/legal/` so other agents see the current text.
 
 ## Connectors and session limits
+
 - Supabase, Stripe (sandbox) and Figma are connected as MCP tools. This session's shell can't
   reach *.supabase.co, api.expo.dev or Stripe: use the connectors for SQL, logs and deploys
   (or push and let `supabase-deploy` do it), and `EXPO_OFFLINE=1` for installs.
@@ -79,5 +84,6 @@ publish_files after list_files for whole files).
 - Mermaid diagrams you draw for the owner elsewhere (Figma) also go in `docs/diagrams/`.
 
 ## Setup notes
+
 - DeepSeek's API key lives only in the GitHub secret `DEEPSEEK_API_KEY`. Never ask for it in chat.
 - The DeepSeek model is set by `MODEL` in `.github/workflows/deepseek.yml`.
