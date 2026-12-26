@@ -15,33 +15,12 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.8.0
-      - name: Pull, with nothing that could be a secret in what is kept
+      - name: Diff
         run: |
           mkdir -p /tmp/ci
-          # Its output isn't shown: this log is public.
-          supabase config pull --remote=ljgnbqcrkiwjvvelshoc --yes --force > /tmp/pull.log 2>&1; echo "exit $?"
-          python3 - <<'P'
-          import re
-          s = open('supabase/config.toml').read()
-          out = []
-          for l in s.split('\n'):
-              if re.search(r'(pass|secret|token|key|hash|private)', l, re.I) and '=' in l and re.search(r'"[^"]+"', l) and 'env(' not in l:
-                  l = re.sub(r'"[^"]*"', '"REDACTED"', l)
-              l = re.sub(r'(hash:|sk_|re_|sb_secret_|eyJ)[A-Za-z0-9_\-\.]+', 'REDACTED', l)
-              out.append(l)
-          open('/tmp/ci/config.toml', 'w').write('\n'.join(out))
-          P
-          ls -R supabase | grep -v "\.ts$" > /tmp/ci/files.txt || true
-          git status --short >> /tmp/ci/files.txt
-          mkdir -p /tmp/ci/templates; find supabase -newer .github/workflows/config-pull.yml -name '*.html' -exec cp {} /tmp/ci/templates/ \;
-          curl -s -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" https://api.supabase.com/v1/projects/ljgnbqcrkiwjvvelshoc/config/auth > /tmp/auth.json
-          python3 - <<'P'
-          import json, re
-          a = json.load(open('/tmp/auth.json'))
-          keep = {k: v for k, v in a.items() if re.match(r'(smtp_|mailer_|otp|site_url|uri_|external_email|rate_limit|jwt_exp|refresh|sessions_|disable_signup|password_min|security_)', k) and not re.search(r'pass$|secret|token$|key', k) and v not in (None, '', False)}
-          open('/tmp/ci/auth.json', 'w').write(json.dumps(keep, indent=1, sort_keys=True))
-          P
-          grep -iE "warn|skip|smtp|template" /tmp/pull.log | sed -E 's/(hash:|re_)[A-Za-z0-9_-]+/REDACTED/g' > /tmp/ci/said.txt || true
+          supabase config diff --remote=ljgnbqcrkiwjvvelshoc > /tmp/a.txt 2>&1 || true
+          supabase config diff --remote=ljgnbqcrkiwjvvelshoc --output-format json > /tmp/b.txt 2>&1 || true
+          for f in a b; do sed -E 's/(hash:|re_|sb_secret_)[A-Za-z0-9_-]+/REDACTED/g' /tmp/$f.txt | grep -viE '(secret|pass|token)["a-z_]*["]?[:=]' > /tmp/ci/$f.txt || true; done
           cd /tmp/ci
           git init -q; git config user.name salt-bot; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git checkout -q -b ci/config-log; git add -A; git commit -q -m config
