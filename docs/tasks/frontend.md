@@ -14,11 +14,17 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Signing in when you already have an account** (owner, 23:51: "i can't sign in; it's always sign up"). Today everyone gets "Join salt" and can't go on without a name. One way in for everyone, in `prototypes/welcome`'s order:
-  1. "What's your email?", "We'll email you a code. No password.", Continue.
-  2. "Check your email", "We sent a code to …", the code, "Send a new code". It goes on by itself once the whole code is there (it has 8 digits now). Back changes the email.
-  3. "What should we call you?", "Shown on your comments and recipes. You can change it anytime.", Start cooking. Only for somebody who hasn't given a name yet, also if they closed the app here last time. Everybody else is in after the code.
-  Nothing says "Join" or "Sign up" before salt knows. A wrong or old code says so under the field. The Profile page for somebody signed out is being drawn; don't change it yet.
+- **Signing in, and Profile when you're signed out** (owner, 23:51: "i can't sign in; it's always sign up", and Profile "needs to be designed better"; 23:57: "A; btw sign in pages should have no orphans"). `prototypes/welcome/signed-out.html`; the picture there is a stand-in.
+  Two commits: signing in first, he's stuck on it now.
+  - **One way in for everyone.** Today everyone gets "Join salt" and can't go on without a name. Nothing says "Join" or "Sign up" anymore.
+    1. "What's your email?", "We'll email you a code. No password.", Continue.
+    2. "Check your email", "We sent a code to …", the code, "Send a new code". It goes on by itself once the whole code is there (it has 8 digits now). Back changes the email. A wrong or old code says so under the field.
+    3. "What should we call you?", "Shown on your comments and recipes. You can change it anytime.", Start cooking. Only for somebody who hasn't given a name yet, also if they closed the app here last time. Everybody else is in after the code.
+  - **Profile, signed out: the food first.** A creator's video on top, fading into the page; "Pork belly biscuit · Maria's kitchen" small; "Cook with salt" in display; "Save recipes, plan your week, and post your own."; Continue with email, which opens step 1. Always dark, like the player.
+    - The video (planner's guess): the first free recipe on Home, without sound, over and over; only while Profile is in front. Its cover while it loads, and instead of it with Reduce Motion on. A tap on it or on its name opens the recipe.
+    - The same page, with ✕ and without the tabs, when somebody signed out taps Save, Follow and so on (`useSignedIn`, new recipe): there with the recipe they were on, if there was one. After signing in they're back where they were.
+    - Leave out "By continuing you agree to…" until the Terms and Privacy pages are on cookwithsalt.com. It comes in then, before launch.
+  - **No orphans on any of these**: never one word alone on a last line, titles and small text, on a small iPhone and with larger text too. Titles break by meaning: "Cook / with salt", "What should / we call you?". A second sentence starts its own line if both don't fit on one.
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
   - Only these two, named so that anyone sees what they are ("Test creator", "Test subscriber"), with one paid recipe from a sample video. Never the owner's account or anyone else's.
