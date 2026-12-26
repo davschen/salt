@@ -23,6 +23,7 @@ export function EarningsScreen() {
   const myId = useMe((m) => m.id);
   const payoutsReady = useMe((m) => m.payoutsReady);
   const missing = useMe((m) => m.payoutsMissing);
+  const nextPayout = useMe((m) => m.nextPayout);
   const checkPayouts = useMe((m) => m.checkPayouts);
   const router = useRouter();
   // Stripe may have asked for something since, or be done checking.
@@ -42,6 +43,10 @@ export function EarningsScreen() {
   const price = mine?.price ?? 7;
   const trial = String(mine?.trialDays ?? 0);
   const founding = foundingUntil(mine, today());
+  const paid =
+    payoutsReady && nextPayout
+      ? `Your next payout is on ${dateOf(nextPayout).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}.`
+      : 'Stripe pays you out to your bank once a month.';
 
   return (
     <SubPage>
@@ -144,8 +149,8 @@ export function EarningsScreen() {
       <View className={`gap-5 px-5 ${payoutsReady ? 'pt-1' : 'pt-7'}`}>
         <Text variant={payoutsReady ? 'caption' : 'body'} tone={payoutsReady ? 'subtle' : 'muted'}>
           {founding
-            ? `Founding creator: you keep 100% until ${longDate(founding)}, then ${100 - STANDARD_FEE}%, minus card fees. Stripe pays you out to your bank.`
-            : `You keep ${Math.round(creatorShare(mine) * 100)}% of what subscribers pay, minus card fees. Stripe pays you out to your bank.`}
+            ? `Founding creator: you keep 100% until ${longDate(founding)}, then ${100 - STANDARD_FEE}%, minus card fees. ${paid}`
+            : `You keep ${Math.round(creatorShare(mine) * 100)}% of what subscribers pay, minus card fees. ${paid}`}
         </Text>
         {payoutsReady && !missing.length ? null : (
           <View className="gap-2.5">

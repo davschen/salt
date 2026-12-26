@@ -1,18 +1,22 @@
 import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
+import { openBrowserAsync } from 'expo-web-browser';
 import {
   Ban,
   Bell,
   Check,
+  CircleHelp,
   Contrast,
   Copy,
+  FileText,
   Flag,
   Heart,
   Import,
   Mail,
   Moon,
   Plus,
+  ShieldCheck,
   Sun,
   Users,
   Wallet,
@@ -63,7 +67,16 @@ import { DraftTile } from './draft-tile';
 import { EditProfileSheet } from './edit-profile-sheet';
 import { earningsThisMonth } from './earnings';
 import { ProfileMenu } from './profile-menu';
+import { OPEN } from '../../../supabase/functions/_shared/text-page';
 import { RowDivider, Section, SettingsRow } from './settings-row';
+
+/** The website's pages, each once it's open (`OPEN` in `_shared/text-page.ts`). Apple looks for them here. */
+const PAGES = [
+  ['help', 'Help', CircleHelp],
+  ['terms', 'Terms', FileText],
+  ['privacy', 'Privacy', ShieldCheck],
+] as const;
+const pages = PAGES.filter(([page]) => OPEN.includes(page));
 
 const APPEARANCE = [
   ['system', 'System', Contrast],
@@ -355,6 +368,21 @@ export function ProfileScreen() {
             ))}
           </View>
         </Section>
+
+        {pages.length ? (
+          <Section title="About Salt">
+            {pages.map(([page, label, icon], i) => (
+              <View key={page}>
+                {i > 0 ? <RowDivider /> : null}
+                <SettingsRow
+                  icon={icon}
+                  label={label}
+                  onPress={() => void openBrowserAsync(`https://cookwithsalt.com/${page}`)}
+                />
+              </View>
+            ))}
+          </Section>
+        ) : null}
 
         <View className="gap-2.5 px-5 pt-9">
           <Button label="Sign out" size="lg" variant="secondary" onPress={leave} />

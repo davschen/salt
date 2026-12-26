@@ -108,6 +108,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-26 (Claude, frontend): **Help, Terms and Privacy in Profile's settings**, each hidden until its page is open, and Earnings says when the next payout is.
 - 2026-12-26 (Claude, frontend): **The icon and opening screen are the wordmark, the shaker is gone, and it's "Salt" everywhere.** `scripts/icons.mjs` draws every size from the one drawing. The salt cube takes the shaker's place in the Pick badge and over "Salt picks" (the owner, 12:02: "change the salt picks logo to the wordmark square"), not the whole wordmark, which is right above it in the top bar. The app's name under its icon is "Salt" too (`app.json`). Home's logo stands where the owner put it. Not seen in a real iPhone build: `salt.icon`, the opening screen.
 - 2026-12-26 (Claude, frontend): **The front page: cook mode a third shorter** (834 high at 390, was 1,230: video 272, the ingredients in one line), two "Write to us", Instagram in the footer, the icons in the middle of their two lines, and the logo is always the drawing (`logo()` in `_shared/wordmark.ts`), in Terms, Privacy, Help and the link's picture (`card-2`) too.
 - 2026-12-26 (Claude, backend): **A yes before an AI company gets anything**, the server's half: kept once per person, only they can see it, and every function that sends pictures, speech or text refuses without it. Off until the app asks (`ASK_FIRST`).

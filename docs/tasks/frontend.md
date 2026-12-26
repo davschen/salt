@@ -45,7 +45,7 @@ How it stands, and what to look at (backend):
 
 Backend prepares the rest (`docs/tasks/backend.md`, "everything ready for Apple"). Yours, after the front page and the payment run:
 
-1. **Settings: Terms, Privacy, Help.** Three rows at the end of Profile's settings that open the pages at cookwithsalt.com. They stay hidden until those pages are open. Apple looks for them.
+1. ~~Settings: Terms, Privacy, Help~~ Built 2026-12-26: each row shows by itself once its page is in `OPEN` (`_shared/text-page.ts`).
 2. **Pictures for the App Store, made by the simulator run**, never by hand: Home, a recipe, cook mode, the week, a creator's page. The sizes Apple asks for now. With the sample's food until there are real recipes; the words on top come from the planner.
 3. **Read the reviewer's way through once:** sign in, watch, subscribe, cook, report, block, delete the account. Anything that looks unfinished or says "coming soon" goes on the board.
 
@@ -60,8 +60,6 @@ Salt finds the steps by sending pictures, speech and pasted text to an AI compan
 The owner has a picture of it and approves every word; if he changes one, the planner changes it here. "Write it myself" goes to the overview with the video and one empty step, and asks again on the next recipe. So does pulling the sheet away. If any reading starts earlier than that today, it waits for the yes. Backend saves the yes and refuses without it (`docs/tasks/backend.md`); people who already have the app see it once too.
 
 Backend's part is in (2026-12-26): `aiYes` on `useMe` says whether they did, `sayAIYes()` keeps it (it throws if it couldn't be saved: then nothing may be sent), and an `AskFirst` error means the server refused. **In the commit that puts the question in the app, set `ASK_FIRST` to true in `supabase/functions/_shared/limits.ts`.** An older app then says "We couldn't finish this one. Write it below…".  The words name Together AI, so it goes live together with that move.
-
-**Payouts are monthly now** (built; the date is `nextPayout` on `useMe`, "2027-01-01", after `checkPayouts`; null: say nothing): Earnings says when the next one is, as a date, and nothing says "every business day".
 
 ## Next: what's left of the creator tools
 

@@ -202,6 +202,8 @@ describe('Profile', () => {
     ).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Set up payouts' })).toBeNull();
     // Stripe wants something more.
+    await act(() => useMe.setState({ nextPayout: '2027-02-01' }));
+    expect(screen.getByText(/Your next payout is on February 1\.$/)).toBeOnTheScreen();
     await act(() => useMe.setState({ payoutsMissing: ['a bank account', 'your SSN'] }));
     expect(
       screen.getByText('Stripe needs a bank account and your SSN to keep paying you.'),
@@ -253,7 +255,7 @@ describe('Profile', () => {
     await renderRoutes(routes, '/earnings');
     expect(
       await screen.findByText(
-        'Founding creator: you keep 100% until Dec 31, 2999, then 90%, minus card fees. Stripe pays you out to your bank.',
+        'Founding creator: you keep 100% until Dec 31, 2999, then 90%, minus card fees. Stripe pays you out to your bank once a month.',
       ),
     ).toBeOnTheScreen();
   });
