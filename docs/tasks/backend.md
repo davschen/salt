@@ -13,6 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+Nothing right now.
 
 ## cookwithsalt.com: online since 2026-12-26
 
