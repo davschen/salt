@@ -13,12 +13,12 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Maria's page says it's a sample** (planner, 2026-12-26, before the site gets a link anywhere). She isn't real and the video is Lee Kum Kee's, and on the open web nothing tells a visitor so. On the web page of any `demo` creator: "Sample page" small over the name, and
-  "Maria isn't a real person. This page shows what a creator's page looks like." under the button; the video's credit stays. Nothing changes in the app.
+- **No page on the web for Maria** (owner, 2026-12-26: "this is all fine except that maria is fake"). She isn't a real person, so `cookwithsalt.com/maria` says "This page isn't here", like everybody else's for now (`private.page_open`). The front page keeps its pictures, with the video's
+  credit, until there's a real recipe to take them from. In the app she stays, for testing, and goes before launch as planned.
 
 ## cookwithsalt.com: waits for Cloudflare
 
-Built 2026-12-26 (`docs/handoff.md`): the front page, a creator's link and their page. Left: the Worker put in Cloudflare once ("For the owner" there), then look at both for real, the front page's three pictures most of all. **Until the owner says so, only Maria's kitchen has a page** (`private.page_open`), and search engines stay away until launch.
+Built 2026-12-26 (`docs/handoff.md`): the front page, a creator's link and their page. Left: the Worker put in Cloudflare once ("For the owner" there), then look at both for real, the front page's three pictures most of all. **Until the owner says so, nobody has a page** (`private.page_open`), and search engines stay away until launch.
 Terms and Privacy go in when the planner says the texts are ready.
 
 ## Then: what's left of the creator tools
