@@ -1,0 +1,18 @@
+name: try-live
+on: { push: { branches: [try/front-live] } }
+permissions: { contents: write }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd try && npm init -y >/dev/null && npm i playwright-core@1.66.0 >/dev/null; mkdir -p out
+          timeout 300 node s4.cjs chromium https://cookwithsalt.com/ out > out/live.txt 2>&1 || true
+          curl -sI https://cookwithsalt.com/_/card-1.jpg > out/card.txt; curl -s https://cookwithsalt.com/ -o out/page.html -w "%{time_starttransfer} %{size_download}\n" >> out/card.txt
+          grep -o '<meta property="og[^>]*>' out/page.html >> out/card.txt; rm out/page.html
+      - if: always()
+        run: |
+          cd try/out; git init -q; git add -A; git -c user.name=ci -c user.email=ci@x commit -qm out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ci/front-live
