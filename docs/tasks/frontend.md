@@ -14,7 +14,9 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Hold: the front page's strip of pictures.** The owner is choosing how the cuts look (rounded pieces with a line between them, on something dark). Leave it as it is until this line says which. Everything else on the page can go on.
+- **The front page's strip of pictures** (owner, 2026-12-26: "it should still have the line, and the bg should be dark", then picked 3 of three pictures): `prototypes/website/cook.html`, `.strip` in `supabase/functions/_shared/front.ts`.
+  - The whole part "You film it. Salt writes it down." is dark, in light mode too, edge to edge, straight on from cook mode: one dark stretch with nothing between them. The money after it is back on the page's own color.
+  - Each step is its own piece, as wide as it lasts (never under 16), with the step pictures' radius (8) and pictures from that step. In every gap one cream line (`action` of the dark set), 2 wide, 5 from the pieces, 6 taller than them at both ends, round ends. No borders. The strip keeps to the page's margins.
 - **Monthly price: $5, $7, $10, Custom** (`price-sheet.tsx`; was $5, $8, $12), and $7 where nothing is known yet (`earnings-screen.tsx`). The owner, 2026-12-26: "let's make the starting suggestion 7"; the $10 is the planner's guess. Backend changes what a new person starts with. A price somebody already has stays, and shows
   under Custom if it isn't one of the three.
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
