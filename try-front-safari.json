@@ -1,6 +1,6 @@
 {
-  "status": "failure",
+  "status": "success",
   "branch": "try/front-safari",
-  "commit": "ccfe9a76cc94009b677ac6d518a018fa4d9c8283",
-  "at": "2026-12-26T15:41:27Z"
+  "commit": "7978773bb3fb9689dc05c33ca14f9798e3926ece",
+  "at": "2026-12-26T15:56:35Z"
 }
