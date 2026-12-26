@@ -179,7 +179,8 @@
           "merchantIdentifier": "",
           "enableGooglePay": false
         }
-      ]
+      ],
+      "./plugins/stripe-pods"
     ],
     "experiments": {
       "typedRoutes": true,

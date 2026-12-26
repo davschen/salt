@@ -64,7 +64,7 @@ jobs:
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           xcodebuild -version
           npx expo prebuild --platform ios --clean --no-install 2>&1 | tail -20
-          cd ios && pod install > "$RUNNER_TEMP/pods.log" 2>&1 || { tail -30 "$RUNNER_TEMP/pods.log" | tee /tmp/ci/errors.txt; exit 1; }
+          cd ios && pod install > "$RUNNER_TEMP/pods.log" 2>&1 || { grep -A9 "^\[!\]" "$RUNNER_TEMP/pods.log" | tee /tmp/ci/errors.txt; exit 1; }
 
       - name: Build
         run: |
