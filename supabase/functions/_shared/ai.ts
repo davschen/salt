@@ -16,26 +16,51 @@ type Provider = {
   part: (event: any) => string;
 };
 
+/** The newest their pages say runs at the US address (2026-12-26). 1214 is there too, but not said to be in the US. */
+const TOGETHER_MODEL = Deno.env.get('TOGETHER_MODEL') ?? 'deepseek-ai/DeepSeek-V4.1-Flash-1017';
+
+/** What DeepSeek's model is asked, whoever runs it. */
+const forDeepSeek = (
+  { system, parts, maxTokens, json }: Question,
+  model: string,
+  stream: boolean,
+) => ({
+  ...{ model, temperature: 0, max_tokens: maxTokens, stream },
+  ...(json && { response_format: { type: 'json_object' } }),
+  messages: [
+    { role: 'system', content: system },
+    {
+      role: 'user',
+      content: parts.map((p) =>
+        typeof p === 'string'
+          ? { type: 'text', text: p }
+          : { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${p.jpeg}` } },
+      ),
+    },
+  ],
+});
+
 const PROVIDERS: Record<string, Provider> = {
   deepseek: {
     url: 'https://api.deepseek.com/chat/completions',
     key: 'DEEPSEEK_API_KEY',
     headers: (key) => ({ authorization: `Bearer ${key}` }),
-    body: ({ system, parts, maxTokens, json, think }, stream) => ({
-      ...{ model: 'deepseek-flash', temperature: 0, max_tokens: maxTokens, stream },
-      thinking: { type: think ? 'enabled' : 'disabled' },
-      ...(json && { response_format: { type: 'json_object' } }),
-      messages: [
-        { role: 'system', content: system },
-        {
-          role: 'user',
-          content: parts.map((p) =>
-            typeof p === 'string'
-              ? { type: 'text', text: p }
-              : { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${p.jpeg}` } },
-          ),
-        },
-      ],
+    body: (question, stream) => ({
+      ...forDeepSeek(question, 'deepseek-flash', stream),
+      thinking: { type: question.think ? 'enabled' : 'disabled' },
+    }),
+    whole: (answer) => answer.choices?.[0]?.message?.content ?? '',
+    part: (event) => event.choices?.[0]?.delta?.content ?? '',
+  },
+  // The same model at a company in the US, only ever at its US address: what's sent stays there, and none of it is kept
+  // (their "zero data retention", on by default; look at the account's setting when the key is made).
+  together: {
+    url: 'https://us-api.together.ai/v1/chat/completions',
+    key: 'TOGETHER_API_KEY',
+    headers: (key) => ({ authorization: `Bearer ${key}` }),
+    body: (question, stream) => ({
+      ...forDeepSeek(question, TOGETHER_MODEL, stream),
+      reasoning: { enabled: Boolean(question.think) },
     }),
     whole: (answer) => answer.choices?.[0]?.message?.content ?? '',
     part: (event) => event.choices?.[0]?.delta?.content ?? '',

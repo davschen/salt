@@ -42,13 +42,12 @@ What he still has to do himself comes to the planner, in words for a phone, neve
 
 **1. Creators are paid once a month, on the 1st.** Built 2026-12-26: `payouts` sets it for every account it sees, the ones from before when they next open Earnings. Left: see it once on a test account (`client_logs`, area `payout-schedule`, has what went wrong).
 
-**2. The AI moves to a company in the US: Together AI.** The same model, so the prompts stay. In `_shared/ai.ts` a third provider:
+**2. The AI moves to a company in the US: Together AI.** Built 2026-12-26 and not used yet (`together` in `_shared/ai.ts`): only their US address, thinking off with `reasoning.enabled`, no falling back to DeepSeek. **It waits for `TOGETHER_API_KEY` in Supabase** (the owner, on the board).
 
-- Only the US address, `us-api.together.ai` (their "US-only processing", about 25% on top). The normal one may run elsewhere. If it fails, don't fall back to DeepSeek: retry, then say so, as now.
-- The newest DeepSeek V4.1 Flash that takes pictures and is really on there (1214 said "launching soon" on December 25; else 1017). Thinking is switched differently: look it up. Nothing stored on their side: check that the account's setting says so.
-- The key is `TOGETHER_API_KEY`, which the owner adds in Supabase. Build it before the key is there; put "add the key" on the board only when it's ready to try.
-- Then the scorecard (`docs/split-video-results.md`) once, against today's: as good, and as fast to the first step. Only then switch `AI_PROVIDER`, and take DeepSeek out. If it's worse, stop and tell the planner.
-- When it's switched: `docs/legal/privacy.md` lines on DeepSeek change ("Together AI, in the United States"); tell the planner, who changes the Claude Doc too.
+- Their page for 1017 says it runs at the US address; the one for 1214 says nothing about that, so it's 1017. `TOGETHER_MODEL` in Supabase tries another: ask the US address for 1214 once the key is there.
+- Their pages say nothing is kept, by default. Whoever makes the key looks at "zero data retention" in the account's settings.
+- Then the scorecard (`docs/split-video-results.md`) once, against today's: as good, and as fast to the first step. Only then `AI_PROVIDER` = `together`, and DeepSeek comes out. If it's worse, stop and tell the planner.
+- When it's switched: the lines on DeepSeek in `docs/legal/privacy.md` ("Together AI, in the United States"); tell the planner, who changes the Claude Doc too.
 
 **3. Nobody's video goes to an AI company before they said yes.** Built 2026-12-26 and off: frontend turns it on with the question (`ASK_FIRST` in `_shared/limits.ts`).
 
