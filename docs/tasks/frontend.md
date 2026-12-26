@@ -51,6 +51,14 @@ How it stands, and what to look at (backend):
 - Guessed: the step it opens on (the third), and "They cook along with you" next to the words on a tablet (under them, 440 wide).
 - To look at it on a Mac or an iPhone: the branch `try/front-safari` (Safari's engine at every width, and the simulator), `try/front-live` (Chrome on the live page). Results on `ci/front-*`.
 
+## For Apple: what has to be in the app
+
+Backend prepares the rest (`docs/tasks/backend.md`, "everything ready for Apple"). Yours, after the front page and the payment run:
+
+1. **Settings: Terms, Privacy, Help.** Three rows at the end of Profile's settings that open the pages at cookwithsalt.com. They stay hidden until those pages are open. Apple looks for them.
+2. **Pictures for the App Store, made by the simulator run**, never by hand: Home, a recipe, cook mode, the week, a creator's page. The sizes Apple asks for now. With the sample's food until there are real recipes; the words on top come from the planner.
+3. **Read the reviewer's way through once:** sign in, watch, subscribe, cook, report, block, delete the account. Anything that looks unfinished or says "coming soon" goes on the board.
+
 ## Next: what's left of the creator tools
 
 From the owner's list of what would keep a creator from coming (their doc "Creator gaps", 2026-12-20). Everything it called "now" is built. In this order, each with a quick mock first if there's something new to look at, and each after

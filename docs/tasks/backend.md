@@ -20,6 +20,24 @@ Nothing right now.
 Built 2026-12-26 (`docs/handoff.md`): the front page, a creator's link and their page. The Worker is in Cloudflare, so what you push is what people see. Frontend has the front page now, for the look and the motion. **Until the owner says so, nobody has a page** (`private.page_open`), and search engines stay away until launch.
 Terms and Privacy go in when the planner says the texts are ready.
 
+## Next: everything ready for Apple, so the owner does next to nothing
+
+The owner, 2026-12-26: "anything you can do rn to make the manual steps ahead of me before launch as few as possible? esp for apple developer stuff?" He joins Apple as himself in January and makes one key. **From then on no step may need him, a Mac or an Apple sign-in.** Build it all now, asleep until the key is there.
+
+1. **The app's id for good: `com.cookwithsalt.app`** (planner's guess; it's `com.davchen.salt` now, and can't be changed after the first release). Everywhere it's used, the simulator run too (`.maestro`, tell frontend).
+2. **`app.json` for a real app:** only standard encryption (`ITSAppUsesNonExemptEncryption` false), build numbers that count up by themselves, every permission text read again, Apple's privacy manifest, links to cookwithsalt.com opening the app (the site's half too), a real notification setup instead of Expo Go's. An update sent over the air must never reach an app
+   that lacks its native part (`runtimeVersion`).
+3. **A `testflight` workflow, started by hand or by a word in a commit:** builds, signs and sends to TestFlight with one App Store Connect key. Certificates and profiles are made and kept by EAS. Where it builds is yours: Expo's free iPhone builds are used up until January 1, GitHub's Macs are free for this repo.
+   - Three GitHub secrets, entered by the owner on his phone: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the file's text; survive lost line breaks). Without them it says so and stops.
+   - **The repo is public, so its logs and artifacts are too:** no key, certificate, profile or `.ipa` in either.
+   - A dry run now that goes as far as it can without Apple, so that January has no surprises.
+4. **A way in for Apple's reviewer.** They can't read our email, so a code by email means a rejection. One account, one fixed code that works only for that account, off unless we're in review, nothing about it in the repo. Ask the planner if it can't be made safe.
+5. **The store page as a file:** `store.config.json` from `docs/store/listing.md` **after the owner has approved the words** (not yet), sent by the same workflow. Check the table of what salt collects against the code now, and correct it.
+6. **The pages Apple asks for,** built and closed until the planner opens them: `/privacy` and `/terms` from `docs/legal/*.md` (they say "This page isn't here" while a [BRACKET] is left), and `/help` with hello@cookwithsalt.com.
+7. **One command that says what's missing** before we send it in: demo and test recipes gone, brackets gone, Stripe live, pages open, reviewer in. The planner runs it, not the owner.
+
+What he still has to do himself comes to the planner, in words for a phone, never as a surprise on the day.
+
 ## Then: what's left of the creator tools
 
 The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order (sharing a clip is dropped: the owner, 2026-12-24; look again once salt has a website to link to):

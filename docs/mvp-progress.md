@@ -126,6 +126,6 @@ Settled in prototypes, to add to the design system at the next sync:
 | Company (a California LLC; the owner is setting it up) | next |
 | Apple and Google developer accounts | not started |
 | Terms of service and privacy policy | in progress (drafts: https://claude.ai/artifact/PRCXap91KSLnp8krPPDkh2 and https://claude.ai/artifact/4C5wztSYYU7LbQdj3hnR8M; need placeholders, refund policy, lawyer review) |
-| Test builds (TestFlight, internal testing) | not started |
+| Test builds (TestFlight, internal testing) | next (being prepared so that only Apple's sign-up and one key are left for the owner; `docs/tasks/backend.md`) |
 | First creators recruited | not started |
-| App Store and Play Store review | not started |
+| App Store and Play Store review | in progress (the store page is drafted in `docs/store/listing.md`, owner to approve; iPhone and US first) |
