@@ -51,7 +51,7 @@ salt is for cooking. Don't post or comment anything that:
 
 **Cook at your own risk.** Recipes on salt come from creators, not from salt. Check ingredients for allergies, cook food to safe temperatures, and use your own judgement with knives, heat and equipment. salt doesn't test recipes and isn't responsible for results or injuries.
 
-**Reporting and removal.** You can report a recipe, comment or account in the app or by email to \[CONTACT EMAIL\]. We may remove content or limit, suspend or close an account that breaks these terms, and we'll tell you why unless the law or safety stops us. Copyright owners can send takedown notices to \[DMCA AGENT CONTACT\].
+**Reporting and removal.** You can report a recipe, comment or account in the app or by email to hello@cookwithsalt.com. We may remove content or limit, suspend or close an account that breaks these terms, and we'll tell you why unless the law or safety stops us. Copyright owners can send takedown notices to \[DMCA AGENT CONTACT\].
 
 **Leaving or being removed.** You can stop using salt anytime. If we close your account for breaking these terms, unpaid creator earnings may be held to cover refunds and chargebacks.
 
@@ -60,11 +60,11 @@ salt is for cooking. Don't post or comment anything that:
 - **As is.** salt is provided as is and as available. We work to keep it running, but we don't promise it will always be available, error-free, or that any creator will keep posting.
 - **Limit of liability.** To the extent the law allows, salt is not liable for indirect, incidental or consequential losses, and our total liability to you for any claim is limited to the greater of what you paid salt in the 12 months before the claim or $100. Some places don't allow these limits, so they may not all apply to you.
 - **Indemnity.** If you're a creator and a claim is brought against salt because of content you posted, you'll cover salt's reasonable costs of that claim.
-- **Disputes.** Before filing a claim, contact us at \[CONTACT EMAIL\] and give us 30 days to try to resolve it. These terms are governed by the laws of California, USA, and disputes go to the courts of San Francisco County, California, except where your local consumer law gives you other rights. \[DECIDE WITH A LAWYER WHETHER TO USE ARBITRATION\]
+- **Disputes.** Before filing a claim, contact us at hello@cookwithsalt.com and give us 30 days to try to resolve it. These terms are governed by the laws of California, USA, and disputes go to the courts of San Francisco County, California, except where your local consumer law gives you other rights. \[DECIDE WITH A LAWYER WHETHER TO USE ARBITRATION\]
 - **Apple and Google.** These terms are between you and salt, not Apple or Google. Apple and Google are not responsible for salt or its content, and Apple and its subsidiaries may enforce these terms as third-party beneficiaries where Apple's rules require it.
 
 ## Changes and contact
 
 We may update these terms as salt changes. For a change that matters, we'll tell you in the app or by email at least 14 days before it applies; continuing to use salt after that means you accept it.
 
-Questions: \[CONTACT EMAIL\], \[MAILING ADDRESS\].
+Questions: hello@cookwithsalt.com, \[MAILING ADDRESS\].
