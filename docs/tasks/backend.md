@@ -52,6 +52,7 @@ Read `docs/going-live.md` (what must be true, what's broken) and `docs/settings.
 **6. The proof.** Every row of "Proven first" in `docs/going-live.md` as a test with Stripe's test clocks: subscribe, renew, decline, recover, cancel, refund, dispute, two at once, leaving, founding months ending, messages late, twice and in the wrong order. Through our own functions, not only straight at Stripe.
 - No key for the owner to add: `payout-rehearsal` had GitHub's own signed token open a function that uses the server's key. The same way here, only on the test copy, only with a sandbox key.
 - By hand from Actions, and by itself when a push touches the payment files. Whatever it makes, it deletes. The table with pass or fail goes to a `ci/` branch, and the planner copies it into `docs/going-live.md`.
+- The planner's leftovers of 2026-12-26 go with the first run: test clock `clock_1Ur3L2Rpdo8KFZms6NiMX1ts` (its three customers go with it) and customer `cus_VsMIx0KW0gvZ4k`. Their subscriptions are cancelled, and our tables are clean.
 
 **7. Every setting in the repo, and a second copy.** `docs/settings.md` is the list; make it true.
 - `supabase config pull` in the workflow, once: sign-in, its emails and their sender are typed in by hand and nobody but the owner can see them. Into `config.toml`, no secrets (check before it's pushed: the repo is public). After that `config push` in the deploy, and `config diff` in its log: a difference fails the run.

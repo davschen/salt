@@ -99,7 +99,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Auth | done (email code, confirmed on the owner's phone; Apple and Google later) |
 | Data model and access rules | done |
 | Video upload and signed playback (Mux) | done (direct upload, signed links, intro-only preview enforced by Mux; first real recipe published with its video) |
-| Web checkout and creator payouts (Stripe) | in progress (sandbox subscription, payment and cancel verified 2026-12-16 through the API; still to try: the hosted checkout page from the app, and a creator's payout onboarding) |
+| Web checkout and creator payouts (Stripe) | in progress (subscription, payment, trial, decline and cancel work in the sandbox; paying twice, refunds, disputes, a creator leaving and a missing key go wrong: seen 2026-12-26, tasks in `docs/tasks/backend.md`, the switch to real money in `docs/going-live.md`. Still to try: the hosted checkout page from the app, and a creator's payout onboarding) |
 | Webhooks | done (sandbox: a paid subscription gives access, cancelling removes it; verified 2026-12-16) |
 | Notifications | in progress: built as in the approved mock (https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4), owner to review. A real push on a phone not seen yet |
 | Search | done |
