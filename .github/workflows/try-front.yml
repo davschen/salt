@@ -13,12 +13,12 @@ jobs:
           cd try && npm init -y >/dev/null && npm i playwright-core@1.66.0 >/dev/null && npx playwright-core install webkit > /dev/null 2>&1; ls ~/Library/Caches/ms-playwright
           (python3 sim.py > sim.txt 2>&1 &) ; sleep 2; mkdir -p out
           URL=$(cat url.txt 2>/dev/null || echo http://localhost:8123/front.html)
-          perl -e 'alarm 420; exec @ARGV' node s4.cjs webkit "$URL" out > out/webkit.txt 2>&1 || true
+          perl -e 'alarm 420; exec @ARGV' env W=393,1280 node s4.cjs webkit "$URL" out > out/webkit.txt 2>&1 || true
           cp sim.txt out/ || true
       - run: |
           cd try; ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone 1') and 'Pro' in x['name']][-1])")
           xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b >/dev/null; sleep 20
-          xcrun simctl openurl $ID http://localhost:8123/sim; sleep 9
+          xcrun simctl openurl $ID http://localhost:8123/sim; sleep 12
           for i in 1 2 3 4 5 6 7; do xcrun simctl io $ID screenshot out/sim$i.png; sleep 4; done; sleep 15; cp sim.txt out/
       - if: always()
         run: |
