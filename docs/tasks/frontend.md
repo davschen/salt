@@ -16,7 +16,7 @@ commit, then take the line out.
 
 - **"It all stays yours": each icon in the middle of its two lines** (owner, 2026-12-26, with the tag circled: "should be centered"), not beside the first line. On a computer too, if the icon stands beside the words there.
 - **The app's icon and opening screen: the wordmark on the dark mode background** (owner, 2026-12-26: "yes they should and remove the shaker. let's just do the wordmark"). `prototypes/icon/index.html`. The real drawing (`supabase/functions/_shared/wordmark.ts`), cream `#F4ECE0` on `#1A1613`, no shaker, no brown.
-  - **Where it sits** (the owner dragged it there himself in Instagram's crop): the letters are in the middle, not the whole drawing. The cube hangs out to the right, and the small letters (s, a) are in the middle from top to bottom, so the l sticks up. From the drawing's own middle that's 7.2% of its width to the right and 13.3% of its height up. Icon and opening screen both.
+  - **Where it sits** (the owner dragged it there himself in Instagram's crop, then: "a bit too high"): the letters are in the middle from left to right and the cube hangs out to the right; from top to bottom a little above the middle. From the drawing's own middle that's 7.2% of its width to the right and 9% of its height up. Icon and opening screen both.
   - Icon: 70% of the tile wide. iOS (`assets/salt.icon`, with its dark and tinted looks), the plain `icon.png`, Android's three layers (small enough for the safe circle), the favicon, and the website's icon if it has one.
   - Opening screen: 150 wide, the same in light and dark mode, and no flash of another color before Home.
   - The front page's top left still has "salt" as type, without the cube: the real wordmark there too, as in the footer.
