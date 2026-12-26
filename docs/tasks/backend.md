@@ -29,7 +29,12 @@ The owner, 2026-12-26 00:00: "yeah build it". It's how fans get to salt, so it c
    - The button says "Coming to iPhone soon" and does nothing until there's an App Store page. Opening the app straight from the link needs the Apple account (January): leave it out now.
    - Planner's guess: a Cloudflare Worker, since the domain is there, on the free plan. How it gets published without a key in this repo or in a chat is yours to suggest; what the owner or Muse has to click goes on the board, in words for a phone.
 3. **Until the owner says so, only Maria's kitchen has a page.** His own recipes are tests with other people's Reels: they must not be on the open web, not for an hour. Every other address says "This page isn't here", and search engines are told to stay away from all of it until launch.
-4. `cookwithsalt.com` itself, `/terms` and `/privacy` aren't yours yet: the planner draws the front page, and the two texts still have gaps.
+4. **The front page, `cookwithsalt.com` itself** (owner, 2026-12-26: "do B. make that ticket style more ours tho"): `prototypes/website/index.html`, phone 1, and `#d` for a computer. It's for creators we've written to, who check whether salt is real. Words as they are there.
+   - "Makes $160.80" is a recipe that counts: "Fans" and "Your price" have the app's − and +, and everything under them follows, as Serves does with ingredients. It starts at 40 fans and $5. Fans go by 10 (from 10 to 1,000), the price by $1 (from $1 to $100).
+     The sums come from the same `pricing.ts` as the app, never a copy.
+   - "Write to us" opens an email to hello@cookwithsalt.com. "Coming to iPhone soon" isn't a button.
+   - Light and dark, as the phone is set. The pictures are from Maria's kitchen's own video, with its credit as in the app. No orphans.
+   - Leave "Terms" and "Privacy" out until those pages exist: the texts still have gaps, and the planner says when.
 
 ## Then: what's left of the creator tools
 
