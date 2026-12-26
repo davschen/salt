@@ -1,0 +1,24 @@
+320 {"on":true,"t":35,"paused":false,"still":false,"rest":[true,48,true],"time":"0:01 / 0:14","step":"Step 3 of 4","w":0}
+375 {"on":true,"t":35.2,"paused":false,"still":false,"rest":[true,48,true],"time":"0:01 / 0:14","step":"Step 3 of 4","w":0}
+393 {"on":true,"t":35.7,"paused":false,"still":false,"rest":[true,48,true],"time":"0:01 / 0:14","step":"Step 3 of 4","w":0}
+next frames 18 without video 0 jump 0 {"on":true,"t":48.2,"paused":false,"still":false,"rest":[true,35.8,true],"time":"0:00 / 0:11","step":"Step 4 of 4","w":0}
+next+ frames 99 without video 0 jump 0 {"on":true,"t":5.5,"paused":false,"still":false,"rest":[true,30,true],"time":"0:01 / 0:26","step":"Step 1 of 4","w":0}
+wrap frames 94 without video 0 jump 0 {"on":true,"t":31.5,"paused":false,"still":false,"rest":[true,34,true],"time":"0:01 / 0:04","step":"Step 2 of 4","w":0}
+back frames 176 without video 20 jump 0 {"on":true,"t":30.3,"paused":false,"still":false,"rest":[true,34,true],"time":"0:00 / 0:04","step":"Step 2 of 4","w":0}
+a frames 8 without video 0 jump 0 {"on":true,"t":34,"paused":false,"still":false,"rest":[true,30.6,true],"time":"0:00 / 0:14","step":"Step 2 of 4","w":0}
+b frames 8 without video 2 jump 0 {"on":false,"t":48,"paused":false,"still":false,"rest":[true,34.1,true],"time":"0:00 / 0:11","step":"Step 2 of 4","w":0}
+c frames 95 without video 27 jump 0 {"on":true,"t":4.3,"paused":false,"still":false,"rest":[true,30,true],"time":"0:00 / 0:26","step":"Step 1 of 4","w":0}
+16 s: frames 954 off 0 time range 4.51 20.5 biggest forward bar step % 0.17 starts over 0
+key {"on":true,"t":30.7,"paused":false,"still":false,"rest":[false,34,true],"time":"0:00 / 0:04","step":"Step 2 of 4","w":0}
+looping 11 s: off 0 range 30 33.95 longest standstill ms 1283 starts over 2
+sound [ true, false ]
+sound, next [ false, true ] {"on":true,"t":34.4,"paused":false,"still":false,"rest":[true,48,true],"time":"0:00 / 0:14","step":"Step 3 of 4","w":0}
+paused {"on":true,"t":34.4,"paused":true,"still":true,"rest":[true,48,true],"time":"0:00 / 0:14","step":"Step 3 of 4","w":0}
+next while paused {"on":true,"t":48,"paused":true,"still":true,"rest":[true,34.4,true],"time":"0:00 / 0:11","step":"Step 4 of 4","w":0}
+[["$1,437.50",144,42],["$1,725.00",144,42],["$2,012.50",144,42],["$2,300.00",144,42],["$2,587.50",144,42],["$2,875.00",144,42],["$3,162.50",144,42],["$3,450.00",144,42],["$3,737.50",144,42],["$4,025.00",144,42],["$4,312.50",144,42],["$4,600.00",144,42],["$4,887.50",144,42],["$5,175.00",144,42]]
+gone {"on":true,"t":49.8,"paused":true,"still":false,"rest":[true,4,true],"time":"0:01 / 0:11","step":"Step 4 of 4","w":0}
+gone {"on":true,"t":37.8,"paused":true,"still":false,"rest":[true,48,true],"time":"0:03 / 0:14","step":"Step 3 of 4","w":0}
+430 {"on":true,"t":35.7,"paused":false,"still":false,"rest":[true,48,true],"time":"0:01 / 0:14","step":"Step 3 of 4","w":0}
+768 {"on":true,"t":35.9,"paused":false,"still":false,"rest":[true,48,true],"time":"0:01 / 0:14","step":"Step 3 of 4","w":0}
+1280 {"on":true,"t":35.3,"paused":false,"still":false,"rest":[true,48,true],"time":"0:01 / 0:14","step":"Step 3 of 4","w":0}
+1728 {"on":true,"t":35.8,"paused":false,"still":false,"rest":[true,48,true],"time":"0:01 / 0:14","step":"Step 3 of 4","w":0}
