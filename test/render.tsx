@@ -77,6 +77,7 @@ export function resetMe() {
     liked: [],
     following: [],
     subscriptions: [],
+    paying: {},
     subscribedBefore: [],
     emailsOff: [],
     newsOff: [],

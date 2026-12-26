@@ -109,7 +109,7 @@ export type Growth = {
   joined: number;
   cancelled: number;
   /** Who pays what now, in cents a period; people in a free trial aren't in it. */
-  paying: { plan: 'month' | 'year'; cents: number; people: number }[];
+  paying: { cents: number; people: number }[];
   /** Payments that went back to a subscriber, newest first: what you're without, in cents. `disputed`: through their bank. */
   back: { at: string; cents: number; disputed: boolean }[];
   recipes: { id: string; title: string; poster?: string; joined: number }[];
@@ -240,7 +240,6 @@ export type ImportResult = {
 export type Subscriber = {
   name: string;
   email: string;
-  plan: 'month' | 'year';
   /** ISO date-time. */
   startedAt: string;
   source: 'salt' | 'substack';

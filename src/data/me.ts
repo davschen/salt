@@ -28,6 +28,8 @@ type MeState = {
   following: string[];
   /** Creator ids. */
   subscriptions: string[];
+  /** Creators you've just paid for, and since when: Stripe's word hasn't reached the server yet. */
+  paying: Record<string, number>;
   /** Creators you've ever subscribed to (their free trial is used up). */
   subscribedBefore: string[];
   /**
@@ -70,7 +72,11 @@ export type LinkProblem = 'letters' | 'taken' | 'kept' | 'often' | 'none';
 type MeActions = {
   toggle: (list: Lists, id: string) => void;
   /** `recipeId`: the recipe they came from, for its creator to know. */
-  subscribe: (creatorId: string, plan?: 'month' | 'year', recipeId?: string) => Promise<void>;
+  /**
+   * Stripe's page, then waits until you're in; false if you closed it without paying. Once you've paid, `paying` has
+   * it meanwhile.
+   */
+  subscribe: (creatorId: string, recipeId?: string) => Promise<boolean>;
   unsubscribe: (creatorId: string) => Promise<void>;
   /**
    * Hides you from each other everywhere, and cancels what either of you pays the other, at once
@@ -146,6 +152,7 @@ const signedOut = {
   liked: [],
   following: [],
   subscriptions: [],
+  paying: {},
   subscribedBefore: [],
   emailsOff: [],
   linked: {},
@@ -176,17 +183,26 @@ async function call<T>(fn: string, method: 'GET' | 'POST' | 'DELETE', body?: obj
 
 /** Opens a Stripe page; resolves when the person comes back to the app (or closes it). */
 async function openStripe(url: string) {
-  await WebBrowser.openAuthSessionAsync(url, Linking.createURL('back'));
+  const back = await WebBrowser.openAuthSessionAsync(url, Linking.createURL('back'));
+  /** The server's word for "it went through", on the address that brings them back. */
+  return back.type === 'success' && /[?&]paid=1\b/.test(back.url);
 }
 
-/** Stripe confirms payment to our server a moment after checkout; wait for it, briefly. */
-async function waitForAccess(creatorId: string) {
-  for (let i = 0; i < 8; i++) {
-    await loadMe(useMe.getState().id);
-    if (useMe.getState().subscriptions.includes(creatorId)) return;
-    await new Promise((r) => setTimeout(r, 1500));
+/** Stripe confirms a payment to our server a moment after checkout: looks until you're in, or gives up. */
+async function waitForAccess(creatorId: string, looks: number) {
+  const { id } = useMe.getState();
+  for (let i = 0; i < looks && useMe.getState().id === id; i++) {
+    if (i) await new Promise((r) => setTimeout(r, i < 20 ? 1500 : 5000));
+    // A lost connection: it's asked again.
+    await loadMe(id).catch(() => undefined);
+    if (useMe.getState().subscriptions.includes(creatorId)) return true;
   }
+  return false;
 }
+/** Closed without paying, as far as the phone knows. */
+const A_LOOK = 3;
+/** Five minutes. */
+const PAID = 75;
 
 /** Where this phone's push token is kept, to forget it at sign-out. */
 export const PUSH_TOKEN = 'salt.push-token';
@@ -220,6 +236,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   liked: [],
   following: [],
   subscriptions: [],
+  paying: {},
   subscribedBefore: [],
   emailsOff: [],
   linked: {},
@@ -310,21 +327,26 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       }
     })();
   },
-  subscribe: async (id, plan = 'month', recipeId) => {
+  subscribe: async (id, recipeId) => {
     if (live) {
-      // Stripe Checkout in the browser, or (no Stripe key on the server) a free sample at once.
-      const { url } = await call<{ url?: string }>('subscribe', 'POST', {
-        creatorId: id,
-        plan,
-        returnUrl: Linking.createURL('back'),
-        ...(recipeId && { recipeId }),
-      });
-      if (url) await openStripe(url);
-      await waitForAccess(id);
+      let paid = true;
+      try {
+        // Stripe Checkout in the browser. No address: you're in already.
+        const { url } = await call<{ url?: string }>('subscribe', 'POST', {
+          ...{ creatorId: id, plan: 'month', returnUrl: Linking.createURL('back') },
+          ...(recipeId && { recipeId }),
+        });
+        if (url) paid = await openStripe(url);
+      } catch (e) {
+        // 409: a payment of yours is on its way.
+        if ((e as { context?: { status?: number } })?.context?.status !== 409) throw e;
+      }
+      if (paid) set((me) => ({ paying: { ...me.paying, [id]: Date.now() } }));
+      const within = await waitForAccess(id, paid ? PAID : A_LOOK);
+      set(({ paying: { [id]: _, ...paying } }) => ({ paying }));
       // Paid steps now come back from the database.
-      void queryClient.invalidateQueries();
-      if (!get().subscriptions.includes(id)) throw new Error('Not subscribed');
-      return;
+      if (within) void queryClient.invalidateQueries();
+      return within;
     }
     const { subscriptions, following, subscribedBefore } = get();
     set({
@@ -334,6 +356,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
         : [...subscribedBefore, id],
       following: following.includes(id) ? following : [id, ...following],
     });
+    return true;
   },
   unsubscribe: async (id) => {
     if (live) {

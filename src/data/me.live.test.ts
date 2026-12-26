@@ -203,11 +203,14 @@ describe('subscribe', () => {
       ],
     };
 
-    const pending = expect(
-      useMe.getState().subscribe('c1', 'month', 'r1'),
-    ).resolves.toBeUndefined();
+    openBrowser.mockResolvedValueOnce({ type: 'success', url: 'exp://test/--/back?paid=1' });
+
+    const pending = useMe.getState().subscribe('c1', 'r1');
+    await jest.advanceTimersByTimeAsync(100);
+    expect(useMe.getState().paying).toHaveProperty('c1');
     await jest.advanceTimersByTimeAsync(1500);
-    await pending;
+    expect(await pending).toBe(true);
+    expect(useMe.getState().paying).toEqual({});
 
     expect(openBrowser).toHaveBeenCalledWith('https://stripe.test/checkout', 'exp://test/--/back');
     expect(createBackUrl).toHaveBeenCalledWith('back');
@@ -247,22 +250,25 @@ describe('subscribe', () => {
     );
   });
 
-  it('rejects with Not subscribed when the creator never appears (eight tries)', async () => {
+  it('is a quiet no when Stripe’s page was closed, after a short look', async () => {
     jest.useFakeTimers();
-    fake.state.invoke = { data: {}, error: null };
-    fake.state.byTable = {
-      subscriptions: Array.from({ length: 8 }, () => ({ data: [], error: null })),
-    };
+    fake.state.invoke = { data: { url: 'https://stripe.test/checkout' }, error: null };
+    openBrowser.mockResolvedValueOnce({ type: 'cancel' });
+    const pending = useMe.getState().subscribe('c1');
+    await jest.advanceTimersByTimeAsync(3000);
+    expect(await pending).toBe(false);
+    expect(useMe.getState().paying).toEqual({});
+  });
 
-    const pending = expect(useMe.getState().subscribe('c1')).rejects.toThrow('Not subscribed');
-    await jest.advanceTimersByTimeAsync(8 * 1500);
-    await pending;
-
-    const subscriptionLoads = fake.calls.filter(
-      (c) => c.method === 'from' && c.args[0] === 'subscriptions',
-    );
-    expect(subscriptionLoads).toHaveLength(8);
+  it('waits when a payment is on its way already, and gives up after five minutes', async () => {
+    jest.useFakeTimers();
+    fake.state.invoke = { data: null, error: { context: { status: 409 } } };
+    const pending = useMe.getState().subscribe('c1');
+    await jest.advanceTimersByTimeAsync(60_000);
     expect(openBrowser).not.toHaveBeenCalled();
+    expect(useMe.getState().paying).toHaveProperty('c1');
+    await jest.advanceTimersByTimeAsync(5 * 60_000);
+    expect(await pending).toBe(false);
   });
 
   it('rejects when the checkout call fails and does not open the browser', async () => {

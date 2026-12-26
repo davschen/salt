@@ -48,21 +48,18 @@ export const SAMPLE_SUBSCRIBERS: Subscriber[] = [
   {
     name: 'Ana Ruiz',
     email: 'ana.ruiz@example.com',
-    plan: 'year',
     startedAt: '2026-12-14T09:00:00Z',
     source: 'salt',
   },
   {
     name: 'Ben Okafor',
     email: 'ben@example.com',
-    plan: 'month',
     startedAt: '2026-12-02T18:30:00Z',
     source: 'salt',
   },
   {
     name: 'Chloé Martin',
     email: 'chloe.m@example.com',
-    plan: 'month',
     startedAt: '2026-11-21T12:00:00Z',
     source: 'salt',
   },

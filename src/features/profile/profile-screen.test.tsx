@@ -211,10 +211,9 @@ describe('Profile', () => {
     expect(screen.getByRole('button', { name: 'Finish payouts' })).toBeOnTheScreen();
   });
 
-  it('sets the monthly price within $1 to $100 and shows the yearly one', async () => {
+  it('sets the price within $1 to $100', async () => {
     await renderRoutes(routes, '/earnings');
-    const monthly = await screen.findByRole('button', { name: 'Monthly price, $5' });
-    expect(screen.getByLabelText('Yearly price, $40')).toBeOnTheScreen();
+    const monthly = await screen.findByRole('button', { name: 'Price, $5 a month' });
     expect(
       screen.getByText(
         'New prices apply to new subscribers. Current subscribers keep their price.',
@@ -236,8 +235,7 @@ describe('Profile', () => {
     await act(async () => {
       fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     });
-    expect(await screen.findByRole('button', { name: 'Monthly price, $10' })).toBeOnTheScreen();
-    expect(screen.getByLabelText('Yearly price, $80')).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Price, $10 a month' })).toBeOnTheScreen();
   });
 
   it('offers a free trial of none, 7 or 14 days', async () => {
@@ -278,7 +276,7 @@ describe('Profile', () => {
       .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
     await renderRoutes(routes, '/subscribers');
     expect(
-      await screen.findByLabelText('Ana Ruiz, ana.ruiz@example.com, Yearly, since Dec 2026'),
+      await screen.findByLabelText('Ana Ruiz, ana.ruiz@example.com, since Dec 2026'),
     ).toBeOnTheScreen();
     expect(screen.getByText('3')).toBeOnTheScreen();
     expectAccessiblePressables();

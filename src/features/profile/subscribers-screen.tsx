@@ -94,14 +94,13 @@ export function SubscribersScreen() {
   );
 }
 
-/** One subscriber: name over email on the left, plan over start date on the right. */
+/** One subscriber: name over email on the left, since when on the right. */
 function Row({ person }: { person: Subscriber }) {
-  const plan = person.plan === 'year' ? 'Yearly' : 'Monthly';
   return (
     <View
       accessible
       accessibilityRole="text"
-      accessibilityLabel={`${person.name}, ${person.email}, ${plan}, ${since(person.startedAt)}`}
+      accessibilityLabel={`${person.name}, ${person.email}, ${since(person.startedAt)}`}
       className="min-h-16 flex-row items-center gap-3 px-5 py-3">
       <View className="flex-1 gap-0.5">
         <Text numberOfLines={1}>{person.name || person.email}</Text>
@@ -109,14 +108,9 @@ function Row({ person }: { person: Subscriber }) {
           {person.email}
         </Text>
       </View>
-      <View className="items-end gap-0.5">
-        <Text variant="label" tone="muted">
-          {plan}
-        </Text>
-        <Text variant="caption" tone="subtle">
-          {since(person.startedAt)}
-        </Text>
-      </View>
+      <Text variant="caption" tone="subtle">
+        {since(person.startedAt)}
+      </Text>
     </View>
   );
 }

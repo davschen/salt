@@ -43,11 +43,11 @@ test('profile: signed out', async ({ page }, info) => {
 
 test('earnings: price and free trial', async ({ page }, info) => {
   const errors = await open(page, '/earnings');
-  await expect(page.getByText('Monthly price')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Price/ })).toBeVisible();
   await page.getByRole('button', { name: 'Free trial, None' }).click();
   await check(page, info, 'earnings-price', errors);
 
-  await page.getByRole('button', { name: 'Monthly price, $7' }).click();
+  await page.getByRole('button', { name: 'Price, $7 a month' }).click();
   await expect(page.getByRole('radio', { name: 'Custom' })).toBeVisible();
   await check(page, info, 'earnings-price-sheet', errors, { background: false });
 });

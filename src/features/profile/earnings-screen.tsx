@@ -1,11 +1,11 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { CalendarRange, CircleDollarSign, Gift, Landmark } from 'lucide-react-native';
+import { CircleDollarSign, Gift, Landmark } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
 import { dateOf, today, useCreator, useGrowth, useMe } from '@/data';
 import { usePayoutsFlow } from '@/lib/payouts-flow';
-import { foundingUntil, STANDARD_FEE, TRIALS, YEAR_IN_MONTHS } from '@/lib/pricing';
+import { foundingUntil, STANDARD_FEE, TRIALS } from '@/lib/pricing';
 import { Button, Segmented, Text, Thumb } from '@/ui';
 
 import { creatorShare, earningsThisMonth } from './earnings';
@@ -108,15 +108,9 @@ export function EarningsScreen() {
       <Section title="Price">
         <SettingsRow
           icon={CircleDollarSign}
-          label="Monthly price"
-          value={`$${price}`}
+          label="Price"
+          value={`$${price} a month`}
           onPress={() => setSettingsOpen(true)}
-        />
-        <RowDivider />
-        <SettingsRow
-          icon={CalendarRange}
-          label="Yearly price"
-          value={`$${price * YEAR_IN_MONTHS}`}
         />
         <RowDivider />
         <SettingsRow

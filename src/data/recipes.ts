@@ -178,7 +178,7 @@ export async function getGrowth(_since: string): Promise<Growth> {
   }));
   return {
     ...{ joined: recipes.reduce((sum, r) => sum + r.joined, 3), cancelled: 2, recipes },
-    paying: [{ plan: 'month', cents: ME.price * 100, people: ME.subscribers }],
+    paying: [{ cents: ME.price * 100, people: ME.subscribers }],
     back: [{ at: new Date().toISOString(), cents: 402, disputed: false }],
   };
 }
@@ -186,7 +186,7 @@ export async function getGrowth(_since: string): Promise<Growth> {
 /** Your subscribers as a CSV file's text. */
 export async function getSubscribersCsv(): Promise<string> {
   await delay();
-  return subscribersCsv(SAMPLE_SUBSCRIBERS);
+  return subscribersCsv(SAMPLE_SUBSCRIBERS.map((s) => ({ ...s, plan: 'month' as const })));
 }
 
 /** Everyone who cooked a recipe: people who posted a photo first, newest first within each. */

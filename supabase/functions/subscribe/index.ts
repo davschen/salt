@@ -171,7 +171,12 @@ export default {
             }
           : {}),
       },
-      success_url: backUrl(returnUrl),
+      // The app knows by it that they paid, and didn't just close the page.
+      success_url: backUrl(
+        typeof returnUrl === 'string'
+          ? `${returnUrl}${returnUrl.includes('?') ? '&' : '?'}paid=1`
+          : returnUrl,
+      ),
       cancel_url: backUrl(returnUrl),
     });
     return json({ url: session.url });
