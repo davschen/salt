@@ -18,7 +18,7 @@ Shape: a marketplace. Fans pay salt; salt keeps 10% and Stripe moves the rest to
 - **Payouts, as they are today:** every business day, by Stripe's default, once the money is 2 days old (the owner's sandbox account: `interval: daily`, `delay_days: 2`). Creators can't change it. Each payout costs salt 0.25% + 25 cents, so a creator paid most days costs far more than one paid monthly. Stripe can do weekly or monthly. **Decided 2026-12-26: monthly, on the 1st** (task in `docs/tasks/backend.md`).
 - **Fans:** Stripe-hosted Checkout in subscription mode, opened in the browser (no in-app purchase,
   no Stripe SDK in the app). One product per creator, monthly and yearly prices (year = 8 months).
-- **Managing:** Stripe customer portal (cancel, update card, invoices).
+- **Managing:** cancelling is in the app. Changing the card will be Stripe's portal; nothing opens it yet (seen 2026-12-26, task 8 in `docs/tasks/backend.md`).
 - **Access:** granted only by our webhook function writing `subscriptions` (sample = false).
   Events: checkout.session.completed, invoice.paid, invoice.payment_failed,
   customer.subscription.updated / deleted. Verify signatures, re-fetch the subscription from Stripe,
@@ -29,7 +29,7 @@ Shape: a marketplace. Fans pay salt; salt keeps 10% and Stripe moves the rest to
   - **The yes to renewing at checkout** is a tick on Stripe's page (`consent_collection.terms_of_service` with our own words, `renewalConsent`); the answer stays on the session. The law wants proof kept for 3 years, or 1 year after it ends if that's longer.
 - **Going live, what's in the way (2026-12-25):**
   - Owner: a live Stripe account (business details, bank, identity), Connect for the live account, a web page with the terms, the live keys in Supabase.
-  - Backend: a live webhook; `billing` emptied of sandbox customers, products, prices and accounts (they don't exist in live), and sandbox subscriptions removed; then one real payment, renewal, refund and payout.
+  - Backend: a live webhook; `billing` emptied of sandbox customers, products, prices and accounts (they don't exist in live), and sandbox subscriptions removed. **Changed 2026-12-26: a second, empty copy instead** (`docs/settings.md`).
   - **The stores, decided (owner, 2026-12-25: "copy what we can from Substack"):**
     1. First: iPhone, US only, paying on our own checkout, as the app does now. Apple allows the button there and takes nothing for now (a court is to set what it may charge). Substack shows Apple's in-app purchase beside it and salt doesn't, so App Review may push back: say why in the review notes. "US only" is set in App Store Connect.
        **Read again 2026-12-26 (planner): the risk is bigger than we thought.** Apple's guideline 1.2.1 sends creators' paid content to 3.1.1 (in-app purchase). Patreon writes that Apple wants everything paid in its iPhone app to be buyable with in-app purchase too, also in the US, where the web checkout may stand beside it (support.patreon.com, "iOS in-app purchases FAQ").
@@ -38,7 +38,7 @@ Shape: a marketplace. Fans pay salt; salt keeps 10% and Stripe moves the rest to
        Read Google's own pages before building. Until then Android isn't released: it would sell at the web price.
     3. Other countries, later: Apple's in-app purchase, at a higher price that covers Apple's 15 to 30%. Apple pays monthly, so creators wait longer.
 - **Recovery:** Stripe's automatic retries and failed-payment emails.
-- **Switch-over:** set `PAYMENTS=stripe` on the `subscribe` function to turn the pretend checkout off.
+- **Switch-over:** `docs/going-live.md`, step by step, and `docs/settings.md` for every setting. (`PAYMENTS=stripe`, written here before, was never read by any code.)
 - **What salt takes on by having no Stripe dashboard** (rehearsed in the sandbox, 2026-12-24):
   - Creators can't log in to Stripe, so salt shows them their payouts and lets them change their bank: Stripe's `ConnectPayouts`
     in the app, with `payoutSession(true)`.
@@ -51,8 +51,7 @@ Shape: a marketplace. Fans pay salt; salt keeps 10% and Stripe moves the rest to
     product does the work at $2.99 a form filed with the IRS and $1.49 with a state; e-delivery is free, by post $2.99
     (stripe.com/connect/1099, read 2026-12-24). A 1099-K is due above $20,000 and 200 payments a year; some states ask
     earlier. Ask a tax adviser before going live.
-- **Live mode:** only after onboarding, a full subscribe/renew/fail/cancel/refund cycle and payouts
-  have run end to end in the sandbox.
+- **Live mode:** only after every row of "Proven first" in `docs/going-live.md` is green. No trial payments with a real card in live: Stripe's terms don't allow it, so the first one is a real fan's.
 
 ## Apple's purchase, or only the web (looked up 2026-12-26, nothing built)
 

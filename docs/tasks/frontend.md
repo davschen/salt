@@ -25,6 +25,17 @@ commit, then take the line out.
   3. In Stripe: what the creator got is what `creatorGets` says.
   Then tell the planner on the board, with a picture of each step.
 
+## Next: what people see when a payment goes wrong
+
+The owner, 2026-12-26: "i want payments to be bulletproof". Backend builds the rest (`docs/tasks/backend.md`, "payments that can't go wrong"; `docs/going-live.md` has every case). Yours, with sample data first, each looked at in light and dark. Existing components only. The words are the planner's guess.
+
+1. **The card was declined.** Today nothing says so, and the fan is out two weeks later. As long as the subscription's `status` is `past_due`: a banner on top of that creator's page, their paid recipes and their row in your subscriptions. "Your card didn't go through. Change it to keep Maria's recipes." Button "Change card" opens Stripe's page and comes back; the banner goes by itself once it's paid.
+2. **Coming back from paying.** The first message can take some seconds. "Getting your subscription ready", then the recipe opens. After 20 seconds: "You've paid. This can take a minute, and you'll get in by yourself." Never a second Subscribe button in between: that's how somebody pays twice.
+3. **Closed for a moment** (`paused` or `closed`). Subscribe stays where it is; a tap says "Subscribing is closed for a moment. Try again later."
+4. **A creator who pays out their subscribers and leaves.** Delete account, if anybody subscribes to them: "12 people subscribe to you. They keep your recipes until January 26, and nobody else sees them. Then everything is deleted." With yearly ones: "2 of them paid for a year. The unused part goes back to them: $61 out of your next payout." The button says "Delete on January 26". Until then Profile has a row "Your account is deleted on January 26", and a tap can take it back.
+5. **A creator changes their bank:** a new sign-in code first, with the screens there are.
+6. **Earnings:** a refund or a disputed payment is a line of its own: "Refunded to a subscriber, −$5.75".
+
 ## When creators' pages are on the web
 
 Set `OPEN` in `src/lib/link.ts` to true together with `private.page_open`: then everybody sees their link, not only the owner. A creator's page in the app has no Share yet; when it gets one, their link goes there.

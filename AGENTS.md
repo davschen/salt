@@ -323,6 +323,8 @@ the owner does those himself. Check what Muse reports: it has read an old copy o
 
 ## Backend
 
+- **A setting that isn't in the repo doesn't exist** (owner, 2026-12-26). Changed one in a dashboard (Supabase, Stripe,
+  Mux, Resend, Cloudflare)? Write it into `docs/settings.md` or the config file it names, the same day. Secrets by name only.
 - Migrations: `supabase/migrations/<timestamp>_<name>.sql`, timestamps matching the remote history.
   Add a new file with a later timestamp; never edit an applied one. Row-level security on every
   table; private helpers in the `private` schema. This project doesn't grant table rights by

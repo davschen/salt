@@ -21,6 +21,8 @@ which GitHub renders and agents can read as text.
 | [diagrams/contribution-workflow.md](diagrams/contribution-workflow.md) | How tasks are routed between the owner, Claude, DeepSeek and Muse |
 | [diagrams/backend-infrastructure.md](diagrams/backend-infrastructure.md) | Planned backend: Expo app, Supabase, Mux, Stripe |
 | [stripe-plan.md](stripe-plan.md) | How payments and payouts work with Stripe Connect |
+| [going-live.md](going-live.md) | Switching to real money: what's proven first, the steps, how to stop it |
+| [settings.md](settings.md) | Every setting outside the code, and how it gets onto the real copy |
 | [legal/terms.md](legal/terms.md), [legal/privacy.md](legal/privacy.md) | Draft Terms of Service and Privacy Policy (placeholders in [BRACKETS]) |
 | [store/listing.md](store/listing.md), [store/help.md](store/help.md) | The App Store page and the Help page, drafts for the owner to approve |
 
