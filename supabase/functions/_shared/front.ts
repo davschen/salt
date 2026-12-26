@@ -186,9 +186,9 @@ const stepper = (of: 'fans' | 'price', label: string, value: string, fewer: stri
   `<div class="row"><span>${label}</span><div class="step"><button data-of="${of}" aria-label="${fewer}">${icon('<path d="M5 12h14"/>', 18)}</button><output id="${of}">${value}</output><button data-of="${of}" data-up="1" aria-label="${more}">${icon('<path d="M12 5v14M5 12h14"/>', 18)}</button></div></div>`;
 
 /**
- * Cook mode, as in the app: the step plays over and over, and Back and Next step go through them. Two videos take
- * turns, as there: while one plays its step, the other waits at the next one's first picture, so going on is a
- * crossfade and never a wait. A step's still is under its video for as long as that has nothing to show.
+ * Cook mode, as in the app: the step plays over and over, and Back and Next step go through them. Three videos take
+ * turns: one plays its step, one waits at the next one's first picture, so going on is a crossfade and never a wait,
+ * and one waits at this step's, so it starts over without a stop (Safari takes half a second to jump back). A step's still is under its video for as long as that has nothing to show.
  */
 export const COOK = `{
 const c=document.querySelector('.cook');if(c){
@@ -200,7 +200,7 @@ const mark=(s)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 ${PLAYER}
 // Safari can play it by itself, but takes a second to start a step over; with the player it's at once.
 const plain=own(card.querySelector('video'))&&!(window.ManagedMediaSource||window.MediaSource);
-const slots=[...card.querySelectorAll('.slot')].map(el=>({el,v:el.querySelector('video'),n:-1}));let [front,rest]=slots;
+const slots=[...card.querySelectorAll('.slot')].map(el=>({el,v:el.querySelector('video'),n:-1}));let [front,rest,again]=slots;
 const pics=steps.map((s,i)=>{const p=i===at?front.el.querySelector('img'):new Image();p.alt='';return p});
 const inside=(s)=>{const t=s.v.currentTime,k=steps[s.n];return t>k.from-.3&&t<k.to-.05};
 // Its video shows from its first right picture on, and stays while the step starts over.
@@ -213,18 +213,21 @@ const drop=(s)=>{s.h&&s.h.destroy();s.h=s.ready=undefined;s.on=false;s.el.classL
 const failed=(s)=>{drop(s);if(!s.again){s.again=true;s===front?run():load(s)}else if(s===front){s.again=wants=false;run()}};
 const load=(s)=>s.ready??=plain?Promise.resolve(s.v.src=stream):player().then(()=>{const h=s.h=new Hls({startPosition:steps[s.n].from,maxBufferLength:15,capLevelToPlayerSize:true});h.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)failed(s)});h.loadSource(stream);h.attachMedia(s.v)}).catch(()=>failed(s));
 const fresh=(s,n)=>s.n===n&&Math.abs(s.v.currentTime-steps[n].from)<.25;
-const put=(s,n)=>{if(fresh(s,n))return;if(s.n===n)return seek(s);s.n=n;s.on=false;s.el.classList.remove('on');s.el.querySelector('img')?.remove();s.el.prepend(pics[n]);seek(s)};
+const put=(s,n)=>{if(fresh(s,n))return;if(s.n===n)return seek(s);s.n=n;s.on=false;s.el.classList.remove('on');s.el.querySelector('img')?.remove();if(s!==again)s.el.prepend(pics[n]);seek(s)};
 // Out of sight, at the next step. An iPhone gets nothing of a video before it has been told to play.
-const prepare=()=>{const n=(at+1)%steps.length,s=rest;if(moving||fresh(s,n))return;put(s,n);s.v.muted=true;
-Promise.resolve(load(s)).then(()=>{if(plain&&!s.primed){s.primed=true;s.v.play().then(()=>{if(s===rest)s.v.pause()}).catch(()=>{s.primed=false})}})};
+const prepare=(s,n)=>{if(moving||fresh(s,n))return;put(s,n);s.v.muted=true;
+Promise.resolve(load(s)).then(()=>{if(plain&&!s.primed){s.primed=true;s.v.play().then(()=>{if(s!==front)s.v.pause()}).catch(()=>{s.primed=false})}})};
 const run=()=>{card.classList.toggle('still',!wants);tap.setAttribute('aria-label',wants?'Pause':'Play');const s=front;
 if(seen&&wants)Promise.resolve(load(s)).then(()=>{if(s===front&&seen&&wants)s.v.play().catch(e=>{if(e.name==='NotAllowedError'&&s===front){wants=false;run()}})});else s.v.pause()};
 const draw=()=>{const k=steps[at],long=k.to-k.from,t=Math.min(Math.max(clock,0),long);time.textContent=mark(t)+' / '+mark(long);bars[at].firstChild.style.transform='translateX('+(100*t/long-100)+'%)'};
 // The video tells its time in jumps on some phones: the bar runs by itself and is put right little by little.
 const tick=(now)=>{if(!seen)return;const {v}=front,k=steps[at],gone=Math.min((now-then)/1000,.1);then=now;
-if(v.readyState&&!v.seeking&&front.n===at&&!inside(front)){seek(front);clock=0}
+if(v.readyState&&!v.seeking&&front.n===at&&!inside(front))over();
 else if(front.on&&!v.seeking){const t=v.currentTime-k.from;if(!v.paused&&v.readyState>2)clock+=gone;const off=t-clock;clock=Math.abs(off)>.25?t:clock+off*.1}
-draw();check(front);if(wants&&front.on&&v.readyState>3)prepare();requestAnimationFrame(tick)};
+draw();check(front);if(wants&&front.on&&v.readyState>3){prepare(rest,(at+1)%steps.length);if(rest.on)prepare(again,at)}requestAnimationFrame(tick)};
+// With the sound on it's the same video that jumps back: a phone lets no other one make a sound without a tap.
+const over=()=>{clock=0;if(!silent||moving||!again.on||!fresh(again,at))return seek(front);
+const old=front;front=again;again=old;front.el.prepend(pics[at]);front.el.classList.add('up');old.el.classList.remove('up');old.v.pause();run()};
 const light=()=>{bars.forEach((b,i)=>{b.className=i<at?'past':i===at?'now':'';if(i!==at)b.firstChild.style.transform=''});back.setAttribute('aria-disabled',at===0)};
 // The app's Swap: the old words blur out to one side, the new ones come in from the other.
 let leaving;const away=(x)=>{said.style.transform='translateX('+x+'px)';said.style.opacity=x?0:1;said.style.filter=x?'blur(8px)':'blur(0)'};
@@ -244,7 +247,7 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 tap.addEventListener('click',()=>{wants=!wants;run()});
 loud.addEventListener('click',()=>{silent=!silent;front.v.muted=silent;loud.setAttribute('aria-pressed',silent);loud.setAttribute('aria-label',silent?'Turn sound on':'Turn sound off')});
 slots.forEach(s=>{const {v}=s;v.addEventListener('loadedmetadata',()=>{if(s.n>=0&&!inside(s))seek(s)});['loadeddata','seeked','canplay'].forEach(e=>v.addEventListener(e,()=>check(s)));
-v.addEventListener('ended',()=>{if(s===front){seek(s);clock=0;run()}});v.addEventListener('error',()=>{if(plain&&v.getAttribute('src'))failed(s)})});
+v.addEventListener('ended',()=>{if(s===front){over();run()}});v.addEventListener('error',()=>{if(plain&&v.getAttribute('src'))failed(s)})});
 front.n=at;light();draw();
 new IntersectionObserver(([e],o)=>{if(!e.isIntersecting)return;o.disconnect();steps.forEach((s,i)=>{if(!pics[i].src)pics[i].src=s.el.dataset.picture;pics[i].loading='eager';pics[i].decode().catch(()=>{})});if(wants)load(front)},{rootMargin:'500px'}).observe(card);
 new IntersectionObserver(([e])=>{const was=seen;seen=e.isIntersecting;if(seen&&!was)requestAnimationFrame(n=>{then=n;tick(n)});run()},{threshold:.2}).observe(card);
@@ -286,7 +289,7 @@ function cookMode({ steps, stream, credit }: Shown) {
   const video = '<video muted playsinline preload="auto" tabindex="-1"></video>';
   return (
     `<section class="cook"><div class="say"><h2>They cook<br>along with you</h2><p>Anywhere else, a recipe is a post. <br>On salt, fans make it with you. Each step <br>plays over and over until they’re ready.</p></div><div class="thing">` +
-    `<div class="card" data-stream="${escape(stream)}"><div class="slot up"><img src="${escape(picture)}" alt="" loading="lazy">${video}</div><div class="slot">${video}</div><button class="tap" aria-label="Pause"><span class="badge">${icon('<path d="M7 4.500v15l12-7.500z" fill="currentColor"/>', 28)}</span></button>` +
+    `<div class="card" data-stream="${escape(stream)}"><div class="slot up"><img src="${escape(picture)}" alt="" loading="lazy">${video}</div><div class="slot">${video}</div><div class="slot">${video}</div><button class="tap" aria-label="Pause"><span class="badge">${icon('<path d="M7 4.500v15l12-7.500z" fill="currentColor"/>', 28)}</span></button>` +
     `<div class="under"><div><span class="glass time">0:00 / ${time(end - start)}</span><button class="glass sound" aria-pressed="true" aria-label="Turn sound on"><span class="loud">${icon(`${VOLUME}<path d="M16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728"/>`, 16)}</span><span class="off">${icon(`${VOLUME}<path d="m22 9-6 6M16 9l6 6"/>`, 16)}</span></button></div>` +
     `<p class="bars" aria-hidden="true">${steps.map((s) => `<i style="flex:${s.end - s.start}"><b></b></i>`).join('')}</p></div></div>` +
     `<div class="words" tabindex="0" role="group" aria-label="The step" aria-live="polite"><div>${words}</div></div><div class="turn"><button>Back</button><button>Next step</button></div>` +
