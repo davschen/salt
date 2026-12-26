@@ -105,6 +105,30 @@ export function EarningsScreen() {
         </Section>
       ) : null}
 
+      {growth?.back?.length ? (
+        <Section title="Money back this month">
+          {growth.back.map(({ at, cents, disputed }, i) => {
+            const why = disputed ? 'Taken back by a subscriber’s bank' : 'Refunded to a subscriber';
+            const much = `−$${(cents / 100).toFixed(2)}`;
+            return (
+              <View key={`${at}-${i}`}>
+                {i ? <RowDivider /> : null}
+                <View
+                  accessible
+                  accessibilityRole="text"
+                  accessibilityLabel={`${why}, ${much}`}
+                  className="min-h-14 flex-row items-center gap-3 px-5 py-2.5">
+                  <Text className="flex-1">{why}</Text>
+                  <Text variant="body-strong" className="tabular-nums">
+                    {much}
+                  </Text>
+                </View>
+              </View>
+            );
+          })}
+        </Section>
+      ) : null}
+
       <Section title="Price">
         <SettingsRow
           icon={CircleDollarSign}

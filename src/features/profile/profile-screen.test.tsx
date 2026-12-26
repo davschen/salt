@@ -182,13 +182,20 @@ describe('Profile', () => {
 
   it('says which recipes brought new subscribers, and how many cancelled', async () => {
     const theirs = { id: 'r-corn', title: 'Elote', joined: 4 };
+    const at = '2026-12-20T10:00:00Z';
+    const back = [
+      { at, cents: 402, disputed: false },
+      { at, cents: 575, disputed: true },
+    ];
     jest
       .spyOn(sample, 'getGrowth')
-      .mockResolvedValue({ joined: 6, cancelled: 3, paying: [], back: [], recipes: [theirs] });
+      .mockResolvedValue({ joined: 6, cancelled: 3, paying: [], back, recipes: [theirs] });
     await renderRoutes(routes, '/earnings');
     expect(await screen.findByLabelText('Elote, 4 new')).toBeOnTheScreen();
     expect(screen.getByText('2 more came from your page.')).toBeOnTheScreen();
     expect(screen.getByText('Cancelled')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Refunded to a subscriber, −$4.02')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Taken back by a subscriber’s bank, −$5.75')).toBeOnTheScreen();
     expect(screen.getByText('3')).toBeOnTheScreen();
   });
 

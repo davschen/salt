@@ -33,7 +33,7 @@ The owner, 2026-12-26: "i want payments to be bulletproof". Backend builds the r
 2. ~~Coming back from paying~~ and 3. ~~Closed for a moment~~ Built 2026-12-26 (`docs/handoff.md`).
 4. **A creator who pays out their subscribers and leaves.** Delete account, if anybody subscribes to them: "12 people subscribe to you. They keep your recipes until January 26, and nobody else sees them. Then everything is deleted." The button says "Delete on January 26". Until then Profile has a row "Your account is deleted on January 26", and a tap can take it back.
 5. **A creator changes their bank:** a new sign-in code first, with the screens there are.
-6. (Ready: `useGrowth().back`, `disputed` or not, in cents; one in the sample.) **Earnings:** a refund or a disputed payment is a line of its own: "Refunded to a subscriber, −$5.75".
+6. ~~Earnings: money that went back~~ Built 2026-12-26.
 
 ## When creators' pages are on the web
 
