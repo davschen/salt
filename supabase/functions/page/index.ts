@@ -5,6 +5,7 @@
 import Mux from 'npm:@mux/mux-node@15';
 
 import { admin } from '../_shared/admin.ts';
+import { CARD, CARD_PATH } from '../_shared/card.ts';
 import { FONTS } from '../_shared/fonts.ts';
 import { frontPage } from '../_shared/front.ts';
 import { type Answer, creatorPage, linkIn, notHere } from '../_shared/page.ts';
@@ -40,7 +41,7 @@ async function makeFront() {
   const { data, error } = await admin
     .from('recipes')
     .select(
-      'mux_playback_id,credit,duration,intro,cover_at,profiles!creator_id!inner(demo),chapters(position,start,text,ingredients)',
+      'mux_playback_id,credit,duration,intro,profiles!creator_id!inner(demo),chapters(position,start,text,ingredients)',
     )
     .eq('id', SHOWN)
     .eq('profiles.demo', true)
@@ -50,7 +51,7 @@ async function makeFront() {
     .maybeSingle();
   if (error) throw error;
   const pid = data?.mux_playback_id;
-  if (!pid) return frontPage({ recipe: null, picture: null });
+  if (!pid) return frontPage(null);
   const mux = new Mux({
     tokenId: Deno.env.get('MUX_TOKEN_ID'),
     tokenSecret: Deno.env.get('MUX_TOKEN_SECRET'),
@@ -79,11 +80,8 @@ async function makeFront() {
     Array.from({ length: STRIP }, (_, i) => still(((i + 0.5) / STRIP) * data.duration, 240)),
   );
   return frontPage({
-    recipe: {
-      ...{ credit: data.credit, duration: data.duration, steps, strip },
-      stream: `https://stream.mux.com/${pid}.m3u8?token=${video}`,
-    },
-    picture: await still(data.cover_at ?? 0, 1200),
+    ...{ credit: data.credit, duration: data.duration, steps, strip },
+    stream: `https://stream.mux.com/${pid}.m3u8?token=${video}`,
   });
 }
 
@@ -97,6 +95,15 @@ async function answer(path: string): Promise<Answer> {
         'cache-control': 'public, max-age=31536000, immutable',
       },
       base64: FONTS[font],
+    };
+  if (path === CARD_PATH)
+    return {
+      status: 200,
+      headers: {
+        'content-type': 'image/jpeg',
+        'cache-control': 'public, max-age=31536000, immutable',
+      },
+      base64: CARD,
     };
   if (path === '/robots.txt')
     return {

@@ -88,7 +88,7 @@ const recipe = {
 
 describe('the front page', () => {
   it('shows a recipe as cook mode and as what salt wrote down', async () => {
-    const { body, headers } = await frontPage({ recipe, picture: null });
+    const { body, headers } = await frontPage(recipe);
     for (const said of [
       'Step 3 of 4',
       'Mix &lt;it&gt;.',
@@ -105,13 +105,13 @@ describe('the front page', () => {
   });
 
   it('goes without what needs a recipe when there’s none', async () => {
-    const { body } = await frontPage({ recipe: null, picture: null });
+    const { body } = await frontPage(null);
     expect(body).not.toContain('class="cook"');
     expect(body).toContain('$1,437.50');
   });
 
   it('starts with 250 paying fans at $7, after every fee', async () => {
-    const { body } = await frontPage({ recipe, picture: 'https://image.mux.com/a' });
+    const { body } = await frontPage(recipe);
     expect(month(250, 7)).toEqual({
       yours: '$1,437.50',
       all: '$1,750.00',
@@ -125,6 +125,7 @@ describe('the front page', () => {
       'Just an example.',
       'Video: X',
       'mailto:hello@cookwithsalt.com',
+      'property="og:image" content="https://cookwithsalt.com/_/card-1.jpg"',
     ])
       expect(body).toContain(said);
   });

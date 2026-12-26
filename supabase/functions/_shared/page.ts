@@ -73,20 +73,23 @@ dialog video{flex:1;min-height:0;width:100%;background:#000}
 .gone{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:0 20px}
 `.trim();
 
-/** `player()`: the player is there, for browsers that need it. */
-export const PLAYER = `const player=()=>window.Hls?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=${JSON.stringify(HLS)};s.integrity=${JSON.stringify(HLS_HASH)};s.crossOrigin='anonymous';s.onload=ok;s.onerror=no;document.head.append(s)});`;
+/**
+ * `own(video)`: Apple's browsers play these by themselves. Chrome says it can too, but gives up when it's asked to
+ * jump twice in a row, so it gets the player with everybody else. `player()`: the player is there.
+ */
+export const PLAYER = `const own=(v)=>/^Apple/.test(navigator.vendor)&&v.canPlayType('application/vnd.apple.mpegurl');
+const player=()=>window.Hls?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=${JSON.stringify(HLS)};s.integrity=${JSON.stringify(HLS_HASH)};s.crossOrigin='anonymous';s.onload=ok;s.onerror=no;document.head.append(s)});`;
 
 /** Opens a recipe's video; a paid one says why it stops. */
 export const SCRIPT = `
 const d=document.querySelector('dialog'),v=d.querySelector('video'),t=d.querySelector('h2'),p=d.querySelector('.about p'),c=d.querySelector('small');let h;
-const own=()=>v.canPlayType('application/vnd.apple.mpegurl');
 ${PLAYER}
 const wrong=()=>{if(d.open){p.hidden=false;p.textContent='This video didn’t load. Open the page again.'}};
 v.addEventListener('error',()=>{if(v.getAttribute('src'))wrong()});
 document.querySelectorAll('.grid button').forEach(b=>b.addEventListener('click',async()=>{
 const {stream,title,paid,credit}=b.dataset;t.textContent=title;c.textContent=credit||'';p.textContent=paid?'This is the start. The whole recipe is for subscribers.':'';p.hidden=!paid;
 v.poster=b.querySelector('img').src;d.showModal();
-if(own()){v.src=stream;v.play().catch(()=>{});return}
+if(own(v)){v.src=stream;v.play().catch(()=>{});return}
 try{await player();if(!d.open||t.textContent!==title)return;h=new Hls();h.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)wrong()});h.loadSource(stream);h.attachMedia(v);v.play().catch(()=>{})}catch{wrong()}}));
 d.querySelector('.x').addEventListener('click',()=>d.close());
 d.addEventListener('close',()=>{v.pause();h&&h.destroy();h=null;v.removeAttribute('src');v.load()});
