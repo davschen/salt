@@ -1,0 +1,230 @@
+<!doctype html><meta charset="utf-8" /><meta name="viewport" content="width=402" /><title>
+  Salt prototype: You film it, Salt writes it down (2026-12-26). Plays once; tap the strip to play
+  it again; #3.6 in the address stops it there</title
+><link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" /><style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: #1a1613;
+    color: #f4ece0;
+    width: 402px;
+    font: 400 16px/22px Inter;
+    letter-spacing: -0.48px;
+  }
+  #f {
+    padding: 48px 20px 40px;
+    height: 740px;
+    overflow: hidden;
+  }
+  h2 {
+    font: 400 44px/42px 'Instrument Serif';
+    letter-spacing: -1.3px;
+    text-transform: uppercase;
+    margin: 0 0 0 -2px;
+  }
+  p {
+    color: #cfc6bb;
+    margin: 14px 0 0;
+  }
+  .tl {
+    position: relative;
+    height: 88px;
+    margin: 56px 0 26px;
+  }
+  .g {
+    position: absolute;
+    top: 0;
+    height: 88px;
+    overflow: hidden;
+  }
+  .g div {
+    position: absolute;
+    top: 0;
+    height: 88px;
+    background-size: cover;
+    background-position: center;
+  }
+  .c {
+    position: absolute;
+    width: 2px;
+    background: #e9dfd1;
+    border-radius: 9px;
+  }
+  .v {
+    position: absolute;
+    top: 0;
+    height: 88px;
+    background: rgba(26, 22, 19, 0.62);
+  }
+  .h {
+    position: absolute;
+    top: -14px;
+    bottom: -8px;
+    width: 3px;
+    margin-left: -1.5px;
+    border-radius: 9px;
+    background: #f4ece0;
+  }
+  .h b {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    transform: translateX(-50%);
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 99px;
+    background: #f4ece0;
+    color: #1f1a17;
+    font: 600 14px/28px Inter;
+    letter-spacing: -0.28px;
+    font-variant-numeric: tabular-nums;
+  }
+  .r {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    height: 65px;
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .r .t {
+    width: 52px;
+    height: 65px;
+    border-radius: 8px;
+    background: #332c26;
+    overflow: hidden;
+    flex: none;
+  }
+  .r .t div {
+    width: 52px;
+    height: 65px;
+    background-size: cover;
+    background-position: center;
+  }
+  .r .x {
+    flex: 1;
+    position: relative;
+    height: 60px;
+  }
+  .l {
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 18px;
+    letter-spacing: -0.28px;
+    color: #a39a90;
+  }
+  .s {
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.13px;
+    color: #a39a90;
+  }
+  .sk {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+  }
+  .sk i {
+    display: block;
+    height: 10px;
+    border-radius: 9px;
+    background: #332c26;
+    margin: 6px 0 10px;
+  }
+  .q {
+    display: inline-block;
+    width: 2px;
+    height: 18px;
+    background: #e9dfd1;
+    vertical-align: -3px;
+    margin-left: 1px;
+  }
+</style>
+<div id="f">
+  <h2>You film it.<br />Salt writes it down.</h2>
+  <p>Post a cooking video you already have.<br />You check what Salt wrote, and it’s a recipe.</p>
+  <div class="tl"></div>
+  <div class="rs"></div>
+</div>
+<script>
+  const u = (f) =>
+      `linear-gradient(150deg,${['#f4a71d,#6e3b1f', '#e3cfa9,#94683c', '#cfa877,#6b4629'][+f.slice(1) % 3]})`,
+    W = 362,
+    G = [
+      [0.22, ['f2', 'f6']],
+      [0.26, ['f9', 'f10']],
+      [0.26, ['f12', 'f14']],
+      [0.26, ['f16', 'f18', 'f20']],
+    ],
+    LEN = 66;
+  const R = [
+    ['f2', 'Crisp the pork belly.', '1 lb pork belly · 20 min'],
+    ['f9', 'Brown the peppers and onions.', '2 peppers, 1 onion · 5 min'],
+    ['f14', 'Fry the eggs until the edges crisp.', '2 eggs, 1 tbsp butter · 3 min'],
+    ['f20', 'Stack it and press gently.', '4 biscuits'],
+  ];
+  const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
+    ez = (x) => 1 - Math.pow(1 - cl(x), 4),
+    A = 0.7,
+    B = 5.9;
+  const cuts = [0.22, 0.48, 0.74],
+    at = (f) => A + (B - A) * f,
+    mm = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  function render(t) {
+    const f = cl((t - A) / (B - A)),
+      o = cuts.map((c) => ez((t - at(c)) / 0.45)),
+      gap = o.map((x) => 12 * x),
+      av = W - gap.reduce((a, b) => a + b, 0);
+    let x = 0,
+      s = 0,
+      h = '',
+      hx = 0;
+    G.forEach(([w, fr], i) => {
+      const ww = w * av,
+        l = i ? 8 * o[i - 1] : 8,
+        r = i < 3 ? 8 * o[i] : 8;
+      h += `<div class="g" style="left:${x}px;width:${ww + 0.5}px;border-radius:${l}px ${r}px ${r}px ${l}px">${fr.map((n, k) => `<div style="left:${(k * ww) / fr.length}px;width:${ww / fr.length + 1}px;background-image:${u(n)}"></div>`).join('')}</div>`;
+      if (f >= s - 1e-9) hx = x + cl((f - s) / w) * ww;
+      s += w;
+      x += ww;
+      if (i < 3) {
+        if (o[i] > 0)
+          h += `<div class="c" style="left:${x + gap[i] / 2 - 1}px;top:${44 - 50 * o[i]}px;height:${100 * o[i]}px"></div>`;
+        x += gap[i];
+      }
+    });
+    const out = 1 - ez((t - B - 0.1) / 0.5);
+    h += `<div class="v" style="left:${hx}px;right:0;opacity:${out}"></div><div class="h" style="left:${hx}px;opacity:${out * cl(t / 0.3)}"><b>${mm(f * LEN)}</b></div>`;
+    document.querySelector('.tl').innerHTML = h;
+    s = 0;
+    document.querySelector('.rs').innerHTML = G.map(([w], i) => {
+      const a = at(s) + 0.12;
+      s += w;
+      const e = t - a,
+        on = ez(e / 0.4),
+        full = R[i][1],
+        n = Math.round(cl((e - 0.1) / 0.75) * full.length),
+        typing = e > 0.1 && n < full.length;
+      return `<div class="r"><div class="t"><div style="background-image:${u(R[i][0])};opacity:${on}"></div></div><div class="x"><div class="sk" style="opacity:${1 - on}"><i style="width:44px"></i><i style="width:${[170, 220, 240, 190][i]}px"></i><i style="width:120px"></i></div><div style="opacity:${on}"><div class="l">Step ${i + 1}</div><div>${full.slice(0, n)}${typing ? '<span class="q"></span>' : ''}</div><div class="s" style="opacity:${ez((e - 0.85) / 0.4)}">${R[i][2]}</div></div></div></div>`;
+    }).join('');
+  }
+  const play = () => {
+    const t0 = performance.now(),
+      go = (n) => {
+        const t = (n - t0) / 1000;
+        render(Math.min(t, 7));
+        if (t < 7) requestAnimationFrame(go);
+      };
+    requestAnimationFrame(go);
+  };
+  if (location.hash) render(+location.hash.slice(1));
+  else {
+    play();
+    document.querySelector('.tl').addEventListener('click', play);
+  }
+</script>

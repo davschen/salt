@@ -14,10 +14,14 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Wait with this one: the planner is showing him a moving version** (08:35). Go on with the rest of the page.
-- **The front page's strip of pictures** (owner, 2026-12-26: "it should still have the line, and the bg should be dark", then picked 3 of three pictures): `prototypes/website/cook.html`, `.strip` in `supabase/functions/_shared/front.ts`.
-  - The whole part "You film it. Salt writes it down." is dark, in light mode too, edge to edge, straight on from cook mode: one dark stretch with nothing between them. The money after it is back on the page's own color.
-  - Each step is its own piece, as wide as it lasts (never under 16), with the step pictures' radius (8) and pictures from that step. In every gap one cream line (`action` of the dark set), 2 wide, 5 from the pieces, 6 taller than them at both ends, round ends. No borders. The strip keeps to the page's margins.
+- **"You film it. Salt writes it down." moves** (owner, 2026-12-26: "think of a way to make it distinct from cook mode", then "oh fantastic" on the film of it). `prototypes/website/writes.html` is the thing itself: `render(t)` draws any moment, so times and curves are all in there. In `supabase/functions/_shared/front.ts`.
+  - Cook mode is what you tap; here you watch salt work. It starts as one uncut strip, dimmed, over empty rows. A playhead with the time runs across in 5.2 seconds. At each cut the cream line drops in and the pieces come apart, rounded; that step's row types itself out, then its ingredients and timer under it, small. At the
+    end the playhead fades and everything stands still.
+  - Plays once, when the strip is well in view, and again with a tap on it. Reduce Motion, or no script: the finished version. A screen reader gets the finished steps, not the typing. Nothing in the page moves while it types.
+  - The sample's real steps, cuts, times, ingredients and timers; a step without ingredients or a timer has no small line. With more than five steps: the strip has all its cuts, the rows are the first five.
+  - At rest: each step its own piece, as wide as it lasts (never under 16), radius 8, pictures from that step; one cream line in every gap, 2 wide, 5 from the pieces, 6 taller at both ends. No borders.
+  - Words: "Post a cooking video you already have. / You check what Salt wrote, and it's a recipe."
+- **The front page's new order, so that the two dark parts never touch** (same yes): the top, cook mode (dark), "Makes $1,437.50", "You film it" (dark, in light mode too, edge to edge), the short lines, "Write to us". On a computer the money stays beside the headline, so there the short lines go between the two dark parts (planner's guess).
 - **Monthly price: $5, $7, $10, Custom** (`price-sheet.tsx`; was $5, $8, $12), and $7 where nothing is known yet (`earnings-screen.tsx`). The owner, 2026-12-26: "let's make the starting suggestion 7"; the $10 is the planner's guess. Backend changes what a new person starts with. A price somebody already has stays, and shows
   under Custom if it isn't one of the three.
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
