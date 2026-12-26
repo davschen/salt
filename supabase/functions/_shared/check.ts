@@ -150,8 +150,9 @@ export async function check(s: Stripe, db: SupabaseClient, now = Math.floor(Date
       );
       continue;
     }
-    await syncPair(s, db, { fan: row.fan_id, creator: row.creator_id, customer });
-    found.push(`${row.stripe_subscription_id}: in, but nobody pays; taken out`);
+    // Stripe's list leaves out people on a test clock: asked for by name, they're there.
+    if (!(await syncPair(s, db, { fan: row.fan_id, creator: row.creator_id, customer })))
+      found.push(`${row.stripe_subscription_id}: in, but nobody pays; taken out`);
   }
 
   await messages(s, db, now, found);

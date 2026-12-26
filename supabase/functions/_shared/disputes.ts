@@ -28,7 +28,7 @@ export async function disputed(
   const charge = idOf(dispute.charge);
   await alert(
     `dispute-${dispute.id}`,
-    `A fan disputes a payment of $${dispute.amount / 100} (${dispute.reason}, ${charge}). Now: ${dispute.status}. Answer it in Stripe's dashboard within a week.`,
+    `A fan disputes a payment of $${dispute.amount / 100} (${dispute.reason}, ${charge}). Now: ${dispute.status}.${dispute.status === 'needs_response' ? " Answer it in Stripe's dashboard within a week." : ''}`,
   );
   // Only asked about, nothing taken yet; or closed, which changes nothing any more.
   if (type !== 'charge.dispute.funds_withdrawn' && type !== 'charge.dispute.funds_reinstated')
