@@ -51,7 +51,7 @@ Yes, if you filmed it. If there's a song on it, use a version without: the song 
 Posting is free. When fans pay you, Salt keeps 10%, and card fees come off too. On a $7 subscription you get about $5.75.
 
 **When do I get paid?**
-Set up payouts in Earnings, with your bank. Stripe sends the money there. You need to be 18 or older.
+Once a month, on the 1st. Set up payouts in Earnings, with your bank, and Stripe sends the money there. It can take a few days to arrive. You need to be 18 or older.
 
 **Can I leave?**
 Any time. Your recipes are yours, and you can download your list of subscribers first.

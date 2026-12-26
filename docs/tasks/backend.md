@@ -42,7 +42,23 @@ The owner, 2026-12-26: "anything you can do rn to make the manual steps ahead of
 
 What he still has to do himself comes to the planner, in words for a phone, never as a surprise on the day.
 
+## Then: three things the owner decided (2026-12-26)
+
+**1. Creators are paid once a month, on the 1st.** Now it's every business day, and each payout costs salt 25 cents and 0.25%. For every account, the ones that exist too. If the 1st is a weekend or a holiday, whatever Stripe does is fine. Earnings, and any news about payouts, must say the true date ("Next payout January 1"): tell frontend what it can read. Test with a test clock or a test account.
+
+**2. The AI moves to a company in the US: Together AI.** The same model, so the prompts stay. In `_shared/ai.ts` a third provider:
+
+- Only the US address, `us-api.together.ai` (their "US-only processing", about 25% on top). The normal one may run elsewhere. If it fails, don't fall back to DeepSeek: retry, then say so, as now.
+- The newest DeepSeek V4.1 Flash that takes pictures and is really on there (1214 said "launching soon" on December 25; else 1017). Thinking is switched differently: look it up. Nothing stored on their side: check that the account's setting says so.
+- The key is `TOGETHER_API_KEY`, which the owner adds in Supabase. Build it before the key is there; put "add the key" on the board only when it's ready to try.
+- Then the scorecard (`docs/split-video-results.md`) once, against today's: as good, and as fast to the first step. Only then switch `AI_PROVIDER`, and take DeepSeek out. If it's worse, stop and tell the planner.
+- When it's switched: `docs/legal/privacy.md` lines on DeepSeek change ("Together AI, in the United States"); tell the planner, who changes the Claude Doc too.
+
+**3. Nobody's video goes to an AI company before they said yes.** Apple requires it (guideline 5.1.2(i)) and rejects apps without it. Frontend builds the question ("Ask before a video is read" in `frontend.md`). Yours: when they said yes, saved on their account (only they can read it), and the functions that send pictures, speech or pasted text to the AI refuse without it, with an answer the app can act on. Older app versions must get words, not a dead end.
+
 ## Then: what Apple's in-app purchase would take (look only, build nothing)
+
+The owner chose on December 26: **our own checkout first, sent to Apple in early February; if they say no, fans subscribe on cookwithsalt.com and only sign in in the app.** So the third point below matters most: how much is missing for that, so it's a week and not a month if we need it.
 
 Apple may want its own purchase beside our checkout (`docs/stripe-plan.md`, "The stores"). Before the owner chooses, find out and write down in `docs/stripe-plan.md`, one page:
 

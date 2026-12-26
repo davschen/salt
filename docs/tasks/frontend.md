@@ -61,6 +61,20 @@ Backend prepares the rest (`docs/tasks/backend.md`, "everything ready for Apple"
 2. **Pictures for the App Store, made by the simulator run**, never by hand: Home, a recipe, cook mode, the week, a creator's page. The sizes Apple asks for now. With the sample's food until there are real recipes; the words on top come from the planner.
 3. **Read the reviewer's way through once:** sign in, watch, subscribe, cook, report, block, delete the account. Anything that looks unfinished or says "coming soon" goes on the board.
 
+## For Apple: ask before a video is read (owner, 2026-12-26)
+
+Salt finds the steps by sending pictures, speech and pasted text to an AI company. Apple wants a yes from the person first and rejects apps that don't ask. **Once per person**, on the first new recipe, over "Got the recipe written down?" and before anything is sent: our normal sheet.
+
+- Title: "Salt reads your video"
+- Text: "To find the steps, Salt sends still pictures, what's said and any recipe you paste to Together AI, a company in the US. It's used for your recipe and nothing else."
+- Buttons: "OK, find the steps" (primary) and "Write it myself" (secondary).
+
+The owner has a picture of it and approves every word; if he changes one, the planner changes it here. "Write it myself" goes to the overview with the video and one empty step, and asks again on the next recipe. So does pulling the sheet away. If any reading starts earlier than that today, it waits for the yes. Backend saves the yes and refuses without it (`docs/tasks/backend.md`); people who already have the app see it once too.
+
+Build it after backend's part is in. The words name Together AI, so it goes live together with that move.
+
+**Payouts are monthly now** (backend changes it): Earnings says when the next one is, as a date, and nothing says "every business day".
+
 ## Next: what's left of the creator tools
 
 From the owner's list of what would keep a creator from coming (their doc "Creator gaps", 2026-12-20). Everything it called "now" is built. In this order, each with a quick mock first if there's something new to look at, and each after

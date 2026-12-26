@@ -37,7 +37,7 @@ Anyone can post recipes on salt. To sell subscriptions you need to set up payout
 - **What salt suggests.** When you make a recipe from a video, software suggests its steps, ingredients, amounts and timers. It can be wrong. You check everything before you post it, and what you post is yours to answer for.
 - **Your subscribers' details.** You see your subscribers' names and email addresses. Use them only to keep in touch about your cooking, stop when somebody asks you to, and don't sell or share them.
 - **Fans you bring from Substack.** You can upload the list of people who already pay you there, and they get your paid recipes free for 90 days. Upload only your own list, and only if you're allowed to use it for this.
-- **Payouts.** Payouts are made by Stripe to the bank account you connect, on Stripe's schedule. You must accept Stripe's Connected Account Agreement and give Stripe the identity and tax information it asks for. We may hold or reverse a payout for a refund, a chargeback or a breach of these terms.
+- **Payouts.** Stripe pays you once a month, on the 1st, to the bank account you connect. Banks can take a few days. You must accept Stripe's Connected Account Agreement and give Stripe the identity and tax information it asks for. We may hold or reverse a payout for a refund, a chargeback or a breach of these terms.
 - **Taxes.** You are responsible for your own income taxes. We may send you tax forms, such as a 1099, based on what you earn.
 - **Not employees.** Creators are independent; posting on salt does not make you salt's employee, partner or agent.
 - **Sample content.** Before launch, salt shows sample recipes and creators so the app isn't empty. They are marked as samples and removed at launch.
