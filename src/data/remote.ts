@@ -55,14 +55,12 @@ type ProfileRow = {
   bio: string;
   price_cents: number;
   trial_days?: number;
-  fee_percent?: number;
-  fee_until?: string | null;
-  email_on_publish?: boolean;
   photo_url: string | null;
   link?: string | null;
   subscribers_count: number;
   created_at?: string;
 };
+type MyTerms = { fee_percent: number; fee_until: string | null; email_on_publish: boolean };
 type RecipeRow = {
   id: string;
   title: string;
@@ -85,8 +83,7 @@ type RecipeRow = {
   chapters: (Chapter & { position: number })[];
 };
 
-const PROFILE =
-  'id,name,bio,price_cents,trial_days,fee_percent,fee_until,email_on_publish,photo_url,link,subscribers_count,created_at';
+const PROFILE = 'id,name,bio,price_cents,trial_days,photo_url,link,subscribers_count,created_at';
 const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,credit,taken_down_reason,duration,likes_count,calendar_count,cooks_count,posted_at,cover_at,covers,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients,timing)`;
 
 const toCreator = (p: ProfileRow): Creator => ({
@@ -97,9 +94,6 @@ const toCreator = (p: ProfileRow): Creator => ({
   link: p.link ?? undefined,
   price: p.price_cents / 100,
   trialDays: p.trial_days ?? 0,
-  feePercent: p.fee_percent ?? 10,
-  feeUntil: p.fee_until ?? null,
-  emailOnPublish: p.email_on_publish ?? true,
   subscribers: p.subscribers_count,
   joined: p.created_at,
 });
@@ -226,14 +220,25 @@ export async function getRecipes(ids: string[]): Promise<Recipe[]> {
   return ids.flatMap((id) => found.filter((r) => r.id === id));
 }
 
+/** Your own comes with your terms with salt, which nobody else gets. */
 export async function getCreator(id: string): Promise<Creator> {
-  const [profile, paid] = await Promise.all([
+  const [profile, paid, terms] = await Promise.all([
     db().from('profiles').select(PROFILE).eq('id', id).maybeSingle(),
     db().from('recipes').select('id').eq('creator_id', id).eq('access', 'paid').limit(1),
+    id === useMe.getState().id ? db().rpc('my_terms') : null,
   ]);
   const row = must(profile);
   if (!row) throw new Error(`No creator with id ${id}`);
-  return { ...toCreator(row as ProfileRow), hasPaid: Boolean(must(paid).length) };
+  const mine = terms && (must(terms) as MyTerms | null);
+  return {
+    ...toCreator(row as ProfileRow),
+    hasPaid: Boolean(must(paid).length),
+    ...(mine && {
+      feePercent: mine.fee_percent,
+      feeUntil: mine.fee_until,
+      emailOnPublish: mine.email_on_publish,
+    }),
+  };
 }
 
 export async function getCreatorRecipes(

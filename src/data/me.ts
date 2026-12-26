@@ -542,9 +542,9 @@ export async function loadMe(userId: string | null) {
     ((
       await db().from(table).select(key).eq(owner, userId).order('created_at', { ascending: false })
     ).data ?? []) as unknown as Record<string, string>[];
-  const [profile, liked, following, subscriptions, calendar, before, prefs, links, safety] =
+  const [profile, liked, following, subscriptions, calendar, before, prefs, links, safety, terms] =
     await Promise.all([
-      db().from('profiles').select('name,named,link,payouts_ready').eq('id', userId).maybeSingle(),
+      db().from('profiles').select('name,named,link').eq('id', userId).maybeSingle(),
       ids('likes', 'recipe_id', 'user_id'),
       ids('follows', 'creator_id', 'follower_id'),
       db()
@@ -564,6 +564,7 @@ export async function loadMe(userId: string | null) {
         .eq('new_recipes', false),
       db().rpc('my_linked_memberships'),
       db().rpc('my_safety'),
+      db().rpc('my_terms'),
     ]);
   const entries = (calendar.data ?? []) as {
     id: string;
@@ -578,7 +579,6 @@ export async function loadMe(userId: string | null) {
     name: string;
     named: boolean;
     link: string | null;
-    payouts_ready: boolean;
   } | null;
   const subs = (subscriptions.data ?? []) as {
     creator_id: string;
@@ -591,7 +591,7 @@ export async function loadMe(userId: string | null) {
     name: me?.name ?? '',
     named: me?.named ?? true,
     link: me?.link ?? '',
-    payoutsReady: me?.payouts_ready ?? false,
+    payoutsReady: (terms.data as { payouts_ready: boolean } | null)?.payouts_ready ?? false,
     ...((safety.data as Pick<
       MeState,
       'owner' | 'suspended' | 'blocked' | 'newsOff' | 'quiet'

@@ -15,6 +15,7 @@ jest.mock('./backend', () => {
     query: { data: null, error: null } as any,
     byTable: {} as Record<string, any[]>,
     rpc: { data: null, error: null } as any,
+    rpcs: {} as Record<string, any>,
     session: { data: { session: null }, error: null } as any,
     signInOtp: { data: null, error: null } as any,
     verifyOtp: { data: null, error: null } as any,
@@ -51,7 +52,7 @@ jest.mock('./backend', () => {
   };
   const client: any = {
     from: (...args: any[]) => (record('from', args), makeBuilder(args[0])),
-    rpc: (...args: any[]) => (record('rpc', args), Promise.resolve(state.rpc)),
+    rpc: (...args: any[]) => (record('rpc', args), Promise.resolve(state.rpcs[args[0]] ?? state.rpc)),
     storage: {
       from: (bucket: string) => ({
         getPublicUrl: (path: string) => (
@@ -100,6 +101,7 @@ jest.mock('./backend', () => {
         state.query = { data: null, error: null };
         state.byTable = {};
         state.rpc = { data: null, error: null };
+        state.rpcs = {};
         state.session = { data: { session: null }, error: null };
         state.signInOtp = { data: null, error: null };
         state.verifyOtp = { data: null, error: null };
@@ -118,6 +120,7 @@ type Fake = {
     query: Res;
     byTable: Record<string, Res[]>;
     rpc: Res;
+    rpcs: Record<string, Res>;
     session: Res;
     signInOtp: Res;
     verifyOtp: Res;
@@ -435,9 +438,10 @@ describe('loadMe', () => {
   });
 
   // loadMe maps cancelled rows to `ending` and payouts_ready to payoutsReady.
-  it('fills ending only for cancelled rows and payoutsReady from the profile', async () => {
+  it('fills ending only for cancelled rows and payoutsReady from your terms', async () => {
+    fake.state.rpcs = { my_terms: { data: { payouts_ready: true }, error: null } };
     fake.state.byTable = {
-      profiles: [{ data: { name: 'Ann', payouts_ready: true }, error: null }],
+      profiles: [{ data: { name: 'Ann' }, error: null }],
       subscriptions: [
         {
           data: [

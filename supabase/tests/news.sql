@@ -51,7 +51,7 @@ begin
   insert into results values ('a reply tells who was replied to', exists (
     select 1 from jsonb_array_elements(public.my_news()) n
     where n ->> 'kind' = 'reply' and n ->> 'text' = 'Ten minutes' and n ->> 'commentId' = deep::text));
-  insert into public.comments (recipe_id, user_id, text, reply_to, answers) values (rec, fan, 'Thanks', deep, maker) returning id into deep;
+  insert into public.comments (recipe_id, user_id, text, reply_to) values (rec, fan, 'Thanks', deep) returning id into deep;
   insert into results values ('a reply to a reply answers the same comment', (select reply_to = com and answers = other from public.comments where id = deep));
   insert into public.comments (recipe_id, user_id, text, reply_to) values (rec, fan, 'Also', com);
   insert into results values ('not told about your own', jsonb_array_length(public.my_news()) = 2);

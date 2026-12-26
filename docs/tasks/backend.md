@@ -20,14 +20,9 @@ Nothing right now.
 Built 2026-12-26 (`docs/handoff.md`): the front page, a creator's link and their page. The Worker is in Cloudflare, so what you push is what people see. Frontend has the front page now, for the look and the motion. **Until the owner says so, nobody has a page** (`private.page_open`), and search engines stay away until launch.
 Terms and Privacy go in when the planner says the texts are ready.
 
-## Next: four small locks (planner's check of the server, 2026-12-26)
+## Then, once every phone has the app of 2026-12-26: the last of the four locks
 
-Nothing leaked and nothing is wrong today; these are doors nobody uses. The rest of the check was fine: every table has rules, owner-only functions check for the owner, paid steps need access.
-
-1. **The old `videos` bucket** is public, empty, and any signed-in person may put 500 MB files in it. Videos go to Mux now, so the bucket, its rules and `recipes.video_path` go.
-2. **`truncate`, `trigger` and `references`** are granted to `anon` and `authenticated` on every public table. Row rules don't cover `truncate`. Nothing exposes it now; take all three away, and from tables made later too (default privileges).
-3. **What everybody can read in `profiles`:** `fee_percent`, `fee_until`, `suspended_at`, `payouts_ready` and `email_on_publish` are between that creator and salt. Only they should get them. The app reads the first two for your own Earnings.
-4. **`comments`:** a person can send `created_at` and `taken_down_at` with a new comment. The server sets those.
+`fee_percent`, `fee_until`, `suspended_at`, `payouts_ready` and `email_on_publish` close in `profiles` (`revoke select`, then a grant of the other columns). The app asks `my_terms()` for them since 2026-12-26; one from before would show no recipes at all, so not on the same day.
 
 ## Next: everything ready for Apple, so the owner does next to nothing
 
