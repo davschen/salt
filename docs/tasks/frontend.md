@@ -25,17 +25,9 @@ commit, then take the line out.
   3. In Stripe: what the creator got is what `creatorGets` says.
   Then tell the planner on the board, with a picture of each step.
 
-## Next: a creator's link
+## When creators' pages are on the web
 
-The owner, 2026-12-26 00:00: "yeah build it". `prototypes/link/index.html` (stand-in pictures), after backend's address for each creator (`docs/tasks/backend.md`).
-
-1. **On your profile**, under your name: `cookwithsalt.com/maria` in a small pill. A tap copies it and says "Copied". Only once you've posted a recipe. The same link goes into Share profile, instead of the one that only opens the app.
-2. **After your first recipe**, once: the drawer "Your page is live" (on one line), "Put this link in your bio. It opens your recipes, no app needed.", the link with Change beside it, Copy link, Share.
-   - Change also sits in Edit profile. A taken or impossible address says so under the field while you type. After a change: "Your old link still works."
-3. Others see the link on a creator's page in Share only, not as a pill.
-4. **Hold 1 and 2 back until the page answers for that creator**: a link that leads nowhere is worse than none. To try it, the owner sees them on his own profile, and his page says "This page isn't here" until his test recipes are gone. Say so on the board.
-5. Look over the web page backend serves (3 in the prototype): tokens, light and dark, a small iPhone, a computer, no orphans.
-6. Sharing a recipe stays as it is. Its own page comes later.
+Set `OPEN` in `src/lib/link.ts` to true together with `private.page_open`: then everybody sees their link, not only the owner. A creator's page in the app has no Share yet; when it gets one, their link goes there.
 
 ## Next: what's left of the creator tools
 

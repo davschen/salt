@@ -17,6 +17,7 @@ import { CalendarFlow } from '@/features/calendar';
 import { ContinueBar, CookAlarm, CookNotices } from '@/features/cook';
 import { NewsFlow } from '@/features/news';
 import { PayoutsFlow } from '@/features/payouts';
+import { PageLive } from '@/features/profile';
 import { CommentsFlow, RecipeLayers } from '@/features/recipe';
 import { useMe, DataProvider, reportCrash } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
@@ -155,6 +156,7 @@ export default function RootLayout() {
           <CalendarFlow />
           <CommentsFlow />
           <AskName />
+          <PageLive />
           {/* Cook mode covers the whole phone, so it has its own. */}
           {pathname.startsWith('/cook/') ? null : <SafetyFlow />}
           <FollowFlow />

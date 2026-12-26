@@ -42,6 +42,7 @@ import type { Chapter } from '@/lib/chapters';
 import { dropVideo, publishDraft, useDrafts, withVideo } from '@/lib/drafts';
 import { published, savedAgain } from '@/lib/edits';
 import { useFoot } from '@/lib/layout';
+import { posted } from '@/lib/link';
 import { usePayoutsFlow } from '@/lib/payouts-flow';
 import { useNowPlaying } from '@/lib/now-playing';
 import { GROW, growTo, pushed, scrollY, usePreview } from '@/lib/preview';
@@ -368,6 +369,7 @@ function Overview({ edit }: { edit?: string }) {
       // Subscribers hear once there's a video to watch. Sent by the server, once per recipe.
       onSent: (id) => {
         learn(id);
+        void posted();
         if (email)
           void notifySubscribers(id).catch((e: unknown) =>
             logEvent('error', 'notify', errorText(e)),

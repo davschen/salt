@@ -166,6 +166,26 @@ test('create: Publish goes to Home at the uploading post', async ({ page }, info
   await check(page, info, 'home-uploading', errors);
 });
 
+test('create: the first recipe makes your page live', async ({ page }, info) => {
+  const errors = await pick(page);
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await page.getByRole('button', { name: 'Use them' }).click();
+  await expect(page.getByText('Your page is live')).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(900);
+  await check(page, info, 'page-live', errors, { background: false });
+  await page.getByRole('button', { name: 'Change link' }).click();
+  await page.getByLabel('Your link').fill('maria');
+  await expect(page.getByText(/^Somebody has that/)).toBeVisible();
+  await check(page, info, 'page-live-taken', errors, { background: false });
+  await page.keyboard.press('Escape');
+  await page.mouse.click(195, 40);
+  await page.waitForTimeout(600);
+  await page.getByRole('tab', { name: 'Profile' }).click();
+  await expect(page.getByText('cookwithsalt.com/you')).toBeVisible();
+  await page.waitForTimeout(500);
+  await check(page, info, 'profile-link', errors);
+});
+
 test('create: closing saves a draft, shown in Profile', async ({ page }, info) => {
   const errors = await pick(page);
   await page.getByRole('button', { name: 'Close', exact: true }).click();

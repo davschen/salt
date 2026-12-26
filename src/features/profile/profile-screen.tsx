@@ -6,6 +6,7 @@ import {
   Bell,
   Check,
   Contrast,
+  Copy,
   Flag,
   Heart,
   Import,
@@ -37,6 +38,7 @@ import { useAppearance } from '@/lib/appearance';
 import { Welcome } from '@/lib/welcome';
 import { useTabBarClearance } from '@/lib/layout';
 import { deleteDraftsOf, draftScreen, useDrafts } from '@/lib/drafts';
+import { copyPage, useMyPage } from '@/lib/link';
 import { loadMore } from '@/lib/more';
 import { foundingUntil } from '@/lib/pricing';
 import { openRecipe } from '@/lib/recipe-layer';
@@ -84,6 +86,7 @@ export function ProfileScreen() {
   const signedIn = useMe((m) => m.signedIn);
   const name = useMe((m) => m.name);
   const myId = useMe((m) => m.id);
+  const page = useMyPage();
   const subscriptions = useMe((m) => m.subscriptions);
   const signOut = useMe((m) => m.signOut);
   const deleteAccount = useMe((m) => m.deleteAccount);
@@ -181,7 +184,7 @@ export function ProfileScreen() {
                 onEdit={() => setEditing(true)}
                 onShare={() =>
                   void Share.share({
-                    message: `${name} on salt: ${Linking.createURL(`creator/${myId}`)}`,
+                    message: `${name} on salt: ${page ? `https://${page}` : Linking.createURL(`creator/${myId}`)}`,
                   })
                 }
               />
@@ -191,6 +194,19 @@ export function ProfileScreen() {
             <Text variant="title" numberOfLines={2} className="text-center">
               {name}
             </Text>
+            {page ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Copy your link, ${page}`}
+                hitSlop={4}
+                onPress={() => void copyPage(page)}
+                className="h-9 max-w-full flex-row items-center gap-2 rounded-full border border-secondary-subtle bg-secondary px-3.5">
+                <Text variant="label" tone="on-secondary" numberOfLines={1} className="shrink">
+                  {page}
+                </Text>
+                <Icon icon={Copy} size={16} tone="on-secondary" />
+              </Pressable>
+            ) : null}
             {joined || founding ? (
               <View className="flex-row flex-wrap items-center justify-center gap-2">
                 {joined ? <Text tone="subtle">On salt since {joined}</Text> : null}
