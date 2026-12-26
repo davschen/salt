@@ -91,7 +91,8 @@ async function makeFront() {
             still(c.start + ((k + 0.5) / pictures) * long, 240),
           ),
         ),
-        picture: await still(c.start + 0.1, 900),
+        // From its middle: a step's first moment is often an empty pan.
+        picture: await still(c.start + long / 2, 240),
         ingredients: c.ingredients,
         ...{ clip: `${CLIPS}/${i + 1}.mp4`, still: `${CLIPS}/${i + 1}.jpg` },
       };

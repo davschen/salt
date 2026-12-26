@@ -71,6 +71,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 - Try (backend): Earnings, "This month": about $47.72 for the 7 sample subscribers, after both fees.
 - Try (backend): a new recipe from a video where somebody talks: open a few steps. Do they start right on the cut?
+- Try (frontend): cookwithsalt.com on your phone: scroll to "You film it", watch, tap the strip to see it again; Next step in cook mode.
 - Try (backend): search "chicken": the mapo tofu is gone, and recipes called chicken come first.
 - Try (frontend): your link on Profile: tap to copy; Edit profile, Change; and "Your page is live" after your next recipe. Only you see these (not seen on an iPhone).
 - Try (frontend): signed out: Profile, and tap Save or Follow. The video, the name, the ✕, and back where you were after signing in (not seen on an iPhone).
