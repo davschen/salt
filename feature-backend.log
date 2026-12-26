@@ -15,10 +15,10 @@ PASS supabase/functions/_shared/notify.test.ts
 PASS src/features/create/draft-upload.test.ts
 PASS src/data/push.test.ts
 PASS src/lib/cooks.test.ts
-PASS src/features/create/upload-status.test.tsx
-PASS supabase/functions/_shared/renewals.test.ts
-PASS src/data/rework.test.ts
 PASS src/features/recipe/recipe-layer.test.tsx
+PASS supabase/functions/_shared/renewals.test.ts
+PASS src/features/create/upload-status.test.tsx
+PASS src/data/rework.test.ts
 PASS src/ui/primitives/paywall.test.tsx
   ● Console
 
@@ -117,7 +117,7 @@ PASS src/features/create/exact-cuts.test.ts
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [exact] moved 0 of 5 {"ms":0,"cut":"1 2 3 4 5","voice":""}
+      [salt:info] [exact] moved 0 of 5 {"ms":1,"cut":"1 2 3 4 5","voice":""}
 
       at log (src/data/log.ts:19:11)
 
@@ -126,6 +126,7 @@ PASS src/data/hooks.test.tsx
 PASS src/features/create/use-cuts.test.ts
 PASS src/features/recipe/skip-still.test.tsx
 PASS src/data/trail.test.ts
+PASS src/lib/creator-link.test.ts
 PASS src/features/payouts/embedded.test.tsx
 PASS src/ui/primitives/sheet.test.tsx
 PASS src/data/calendar.test.ts
@@ -136,7 +137,6 @@ PASS src/data/calendar.test.ts
 
       at node_modules/react/cjs/react.development.js:911:21
 
-PASS src/lib/creator-link.test.ts
 PASS src/features/create/read-sound.test.ts
 PASS src/data/payout-needs.test.ts
 PASS src/ui/scrub.test.ts
@@ -154,7 +154,7 @@ PASS src/features/create/cover.test.ts
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":0}
+      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":1}
 
       at log (src/data/log.ts:19:11)
 
@@ -169,16 +169,16 @@ PASS src/features/create/use-video-library.test.ts
 PASS src/data/to-follow.test.tsx
 PASS src/data/cover.test.ts
 PASS src/data/preview.test.ts
-PASS src/features/profile/earnings.test.ts
 PASS src/features/cook/panel.test.ts
+PASS src/features/profile/earnings.test.ts
 PASS src/data/recipes.test.ts
 PASS src/features/create/film-strip.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/data/longest.test.ts
 PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
-PASS src/lib/sound.test.ts
 PASS src/ui/primitives/avatar.test.ts
+PASS src/lib/sound.test.ts
 PASS src/features/create/pace.test.ts
 PASS src/lib/comments.test.ts
 PASS src/lib/preview.test.ts
@@ -196,5 +196,5 @@ PASS src/data/made.test.ts
 Test Suites: 110 passed, 110 total
 Tests:       1009 passed, 1009 total
 Snapshots:   0 total
-Time:        54.303 s
+Time:        52.657 s
 Ran all test suites.
