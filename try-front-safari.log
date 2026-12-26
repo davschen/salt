@@ -1,0 +1,113 @@
+
+> salt@1.0.0 check
+> npm run typecheck && npm run lint && npm run format:check && npm run test:db && npm test
+
+
+> salt@1.0.0 typecheck
+> tsc --noEmit
+
+try/h/a0.ts(1,1): error TS1490: File appears to be binary.
+try/h/a0.ts(1,1): error TS1434: Unexpected keyword or identifier.
+try/h/a0.ts(1,3): error TS1127: Invalid character.
+try/h/a0.ts(1,4): error TS1127: Invalid character.
+try/h/a0.ts(1,5): error TS1127: Invalid character.
+try/h/a0.ts(1,6): error TS1434: Unexpected keyword or identifier.
+try/h/a0.ts(1,7): error TS1128: Declaration or statement expected.
+try/h/a1.ts(1,1): error TS1490: File appears to be binary.
+try/h/a1.ts(1,1): error TS1434: Unexpected keyword or identifier.
+try/h/a1.ts(1,3): error TS1127: Invalid character.
+try/h/a1.ts(1,4): error TS1127: Invalid character.
+try/h/a1.ts(1,5): error TS1127: Invalid character.
+try/h/a1.ts(1,6): error TS1434: Unexpected keyword or identifier.
+try/h/a1.ts(1,7): error TS1128: Declaration or statement expected.
+try/h/a10.ts(1,1): error TS1490: File appears to be binary.
+try/h/a10.ts(1,1): error TS1434: Unexpected keyword or identifier.
+try/h/a10.ts(1,3): error TS1127: Invalid character.
+try/h/a10.ts(1,4): error TS1127: Invalid character.
+try/h/a10.ts(1,5): error TS1127: Invalid character.
+try/h/a10.ts(1,6): error TS1434: Unexpected keyword or identifier.
+try/h/a10.ts(1,7): error TS1128: Declaration or statement expected.
+try/h/a11.ts(1,1): error TS1490: File appears to be binary.
+try/h/a11.ts(1,1): error TS1434: Unexpected keyword or identifier.
+try/h/a11.ts(1,3): error TS1127: Invalid character.
+try/h/a11.ts(1,4): error TS1127: Invalid character.
+try/h/a11.ts(1,5): error TS1127: Invalid character.
+try/h/a11.ts(1,6): error TS1434: Unexpected keyword or identifier.
+try/h/a11.ts(1,7): error TS1128: Declaration or statement expected.
+try/h/a12.ts(1,1): error TS1490: File appears to be binary.
+try/h/a12.ts(1,1): error TS1434: Unexpected keyword or identifier.
+try/h/a12.ts(1,3): error TS1127: Invalid character.
+try/h/a12.ts(1,4): error TS1127: Invalid character.
+try/h/a12.ts(1,5): error TS1127: Invalid character.
+try/h/a12.ts(1,6): error TS1434: Unexpected keyword or identifier.
+try/h/a12.ts(1,7): error TS1128: Declaration or statement expected.
+try/h/a13.ts(1,1): error TS1490: File appears to be binary.
+try/h/a13.ts(1,1): error TS1434: Unexpected keyword or identifier.
+try/h/a13.ts(1,3): error TS1127: Invalid character.
+try/h/a13.ts(1,4): error TS1127: Invalid character.
+try/h/a13.ts(1,5): error TS1127: Invalid character.
+try/h/a13.ts(1,6): error TS1434: Unexpected keyword or identifier.
+try/h/a13.ts(1,7): error TS1128: Declaration or statement expected.
+try/h/a14.ts(1,1): error TS1490: File appears to be binary.
+try/h/a14.ts(1,1): error TS1434: Unexpected keyword or identifier.
+try/h/a14.ts(1,3): error TS1127: Invalid character.
+try/h/a14.ts(1,4): error TS1127: Invalid character.
+try/h/a14.ts(1,5): error TS1127: Invalid character.
+try/h/a14.ts(1,6): error TS1434: Unexpected keyword or identifier.
+try/h/a14.ts(1,7): error TS1128: Declaration or statement expected.
+try/h/a2.ts(1,1): error TS1490: File appears to be binary.
+try/h/a2.ts(1,1): error TS1434: Unexpected keyword or identifier.
+try/h/a2.ts(1,3): error TS1127: Invalid character.
+try/h/a2.ts(1,4): error TS1127: Invalid character.
+try/h/a2.ts(1,5): error TS1127: Invalid character.
+try/h/a2.ts(1,6): error TS1434: Unexpected keyword or identifier.
+try/h/a2.ts(1,7): error TS1128: Declaration or statement expected.
+try/h/a3.ts(1,1): error TS1490: File appears to be binary.
+try/h/a3.ts(1,1): error TS1434: Unexpected keyword or identifier.
+try/h/a3.ts(1,3): error TS1127: Invalid character.
+try/h/a3.ts(1,4): error TS1127: Invalid character.
+try/h/a3.ts(1,5): error TS1127: Invalid character.
+try/h/a3.ts(1,6): error TS1434: Unexpected keyword or identifier.
+try/h/a3.ts(1,7): error TS1128: Declaration or statement expected.
+try/h/a4.ts(1,1): error TS1490: File appears to be binary.
+try/h/a4.ts(1,1): error TS1434: Unexpected keyword or identifier.
+try/h/a4.ts(1,3): error TS1127: Invalid character.
+try/h/a4.ts(1,4): error TS1127: Invalid character.
+try/h/a4.ts(1,5): error TS1127: Invalid character.
+try/h/a4.ts(1,6): error TS1434: Unexpected keyword or identifier.
+try/h/a4.ts(1,7): error TS1128: Declaration or statement expected.
+try/h/a5.ts(1,1): error TS1490: File appears to be binary.
+try/h/a5.ts(1,1): error TS1434: Unexpected keyword or identifier.
+try/h/a5.ts(1,3): error TS1127: Invalid character.
+try/h/a5.ts(1,4): error TS1127: Invalid character.
+try/h/a5.ts(1,5): error TS1127: Invalid character.
+try/h/a5.ts(1,6): error TS1434: Unexpected keyword or identifier.
+try/h/a5.ts(1,7): error TS1128: Declaration or statement expected.
+try/h/a6.ts(1,1): error TS1490: File appears to be binary.
+try/h/a6.ts(1,1): error TS1434: Unexpected keyword or identifier.
+try/h/a6.ts(1,3): error TS1127: Invalid character.
+try/h/a6.ts(1,4): error TS1127: Invalid character.
+try/h/a6.ts(1,5): error TS1127: Invalid character.
+try/h/a6.ts(1,6): error TS1434: Unexpected keyword or identifier.
+try/h/a6.ts(1,7): error TS1128: Declaration or statement expected.
+try/h/a7.ts(1,1): error TS1490: File appears to be binary.
+try/h/a7.ts(1,1): error TS1434: Unexpected keyword or identifier.
+try/h/a7.ts(1,3): error TS1127: Invalid character.
+try/h/a7.ts(1,4): error TS1127: Invalid character.
+try/h/a7.ts(1,5): error TS1127: Invalid character.
+try/h/a7.ts(1,6): error TS1434: Unexpected keyword or identifier.
+try/h/a7.ts(1,7): error TS1128: Declaration or statement expected.
+try/h/a8.ts(1,1): error TS1490: File appears to be binary.
+try/h/a8.ts(1,1): error TS1434: Unexpected keyword or identifier.
+try/h/a8.ts(1,3): error TS1127: Invalid character.
+try/h/a8.ts(1,4): error TS1127: Invalid character.
+try/h/a8.ts(1,5): error TS1127: Invalid character.
+try/h/a8.ts(1,6): error TS1434: Unexpected keyword or identifier.
+try/h/a8.ts(1,7): error TS1128: Declaration or statement expected.
+try/h/a9.ts(1,1): error TS1490: File appears to be binary.
+try/h/a9.ts(1,1): error TS1434: Unexpected keyword or identifier.
+try/h/a9.ts(1,3): error TS1127: Invalid character.
+try/h/a9.ts(1,4): error TS1127: Invalid character.
+try/h/a9.ts(1,5): error TS1127: Invalid character.
+try/h/a9.ts(1,6): error TS1434: Unexpected keyword or identifier.
+try/h/a9.ts(1,7): error TS1128: Declaration or statement expected.
