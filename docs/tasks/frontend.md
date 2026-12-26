@@ -14,6 +14,7 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Wait with this one: the planner is showing him a moving version** (08:35). Go on with the rest of the page.
 - **The front page's strip of pictures** (owner, 2026-12-26: "it should still have the line, and the bg should be dark", then picked 3 of three pictures): `prototypes/website/cook.html`, `.strip` in `supabase/functions/_shared/front.ts`.
   - The whole part "You film it. Salt writes it down." is dark, in light mode too, edge to edge, straight on from cook mode: one dark stretch with nothing between them. The money after it is back on the page's own color.
   - Each step is its own piece, as wide as it lasts (never under 16), with the step pictures' radius (8) and pictures from that step. In every gap one cream line (`action` of the dark set), 2 wide, 5 from the pieces, 6 taller than them at both ends, round ends. No borders. The strip keeps to the page's margins.
