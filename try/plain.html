@@ -1,0 +1,3 @@
+<!doctype html><video id=a muted playsinline autoplay src="h/a.m3u8" width=200></video><video id=b muted playsinline src="h/a.m3u8" width=200></video><button id=k onclick="window.hit=(window.hit||0)+1" style="width:200px;height:80px">k</button>
+<script>window.E=[];const t0=performance.now();for(const v of document.querySelectorAll('video'))for(const e of ['loadedmetadata','loadeddata','canplay','playing','seeking','seeked','waiting','stalled','suspend','pause','error','ended'])v.addEventListener(e,()=>E.push([v.id,e,Math.round(performance.now()-t0),+v.currentTime.toFixed(2)].join(' ')));
+b.addEventListener('loadedmetadata',()=>{b.currentTime=34;b.play().catch(e=>E.push('b '+e.name))})</script>
