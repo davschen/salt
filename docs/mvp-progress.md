@@ -103,7 +103,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Webhooks | done (sandbox: a paid subscription gives access, cancelling removes it; verified 2026-12-16) |
 | Notifications | in progress: built as in the approved mock (https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4), owner to review. A real push on a phone not seen yet |
 | Search | done |
-| Email sender | in progress (Resend test sender: codes reach only the owner's email until salt has a domain) |
+| Email sender | next (cookwithsalt.com bought 2026-12-25; Resend has to verify it, then the sender changes in Supabase. Until then codes reach only the owner's email) |
 | Phone logs for debugging (`client_logs`) | done (frames, upload, gallery, publish errors; agents read them with SQL) |
 | Account deletion (required by Apple) | first pass: `account` server function deployed; untested on a real account |
 | Sign in with Apple and Google | not started |
