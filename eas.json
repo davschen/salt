@@ -1,7 +1,7 @@
 {
   "cli": {
     "version": ">= 16.0.0",
-    "appVersionSource": "remote"
+    "appVersionSource": "local"
   },
   "build": {
     "screens": {
@@ -13,17 +13,6 @@
       },
       "ios": {
         "simulator": true,
-        "image": "latest"
-      }
-    },
-    "store": {
-      "distribution": "store",
-      "channel": "store",
-      "autoIncrement": true,
-      "env": {
-        "SALT_STORE": "1"
-      },
-      "ios": {
         "image": "latest"
       }
     }
