@@ -1,0 +1,181 @@
+Target: project ljgnbqcrkiwjvvelshoc
+Finished supabase link.
+== migrations
+Target: project Database (ljgnbqcrkiwjvvelshoc) · production
+Remote database is up to date.
+== functions
+Target: project Database (ljgnbqcrkiwjvvelshoc) · production
+Confirmed by --yes: Deploy 24 Functions on project Database (ljgnbqcrkiwjvvelshoc) · production
+Deploying Function: account
+Uploading asset (account): supabase/functions/account/index.ts
+Uploading asset (account): supabase/functions/_shared/admin.ts
+Deploying Function: back
+Uploading asset (back): supabase/functions/back/index.ts
+Deploying Function: cover
+Uploading asset (cover): supabase/functions/cover/index.ts
+Uploading asset (cover): supabase/functions/_shared/limits.ts
+Uploading asset (cover): supabase/functions/_shared/admin.ts
+Uploading asset (cover): supabase/functions/_shared/cover.ts
+Uploading asset (cover): supabase/functions/_shared/ask.ts
+Uploading asset (cover): supabase/functions/_shared/ai.ts
+Deploying Function: fee-reset
+Uploading asset (fee-reset): supabase/functions/fee-reset/index.ts
+Uploading asset (fee-reset): supabase/functions/_shared/stripe.ts
+Uploading asset (fee-reset): supabase/functions/_shared/pricing.ts
+Uploading asset (fee-reset): supabase/functions/_shared/admin.ts
+Deploying Function: hear
+Uploading asset (hear): supabase/functions/hear/index.ts
+Uploading asset (hear): supabase/functions/_shared/longest.ts
+Uploading asset (hear): supabase/functions/_shared/limits.ts
+Uploading asset (hear): supabase/functions/_shared/admin.ts
+Uploading asset (hear): supabase/functions/_shared/voice.ts
+Uploading asset (hear): supabase/functions/_shared/split-video.ts
+Uploading asset (hear): supabase/functions/_shared/read-recipe.ts
+Uploading asset (hear): supabase/functions/_shared/rules.ts
+Uploading asset (hear): supabase/functions/_shared/jpeg.ts
+Deploying Function: import-substack
+Uploading asset (import-substack): supabase/functions/import-substack/index.ts
+Uploading asset (import-substack): supabase/functions/_shared/substack.ts
+Uploading asset (import-substack): supabase/functions/_shared/admin.ts
+Deploying Function: look
+Uploading asset (look): supabase/functions/look/index.ts
+Uploading asset (look): supabase/functions/_shared/longest.ts
+Uploading asset (look): supabase/functions/_shared/limits.ts
+Uploading asset (look): supabase/functions/_shared/admin.ts
+Uploading asset (look): supabase/functions/_shared/split-video.ts
+Uploading asset (look): supabase/functions/_shared/read-recipe.ts
+Uploading asset (look): supabase/functions/_shared/rules.ts
+Uploading asset (look): supabase/functions/_shared/jpeg.ts
+Uploading asset (look): supabase/functions/_shared/look.ts
+Uploading asset (look): supabase/functions/_shared/ask.ts
+Uploading asset (look): supabase/functions/_shared/ai.ts
+Deploying Function: notify
+Uploading asset (notify): supabase/functions/notify/index.ts
+Uploading asset (notify): supabase/functions/_shared/email-recipe.ts
+Uploading asset (notify): supabase/functions/_shared/secret.ts
+Uploading asset (notify): supabase/functions/_shared/notify.ts
+Uploading asset (notify): supabase/functions/_shared/admin.ts
+Deploying Function: page
+Uploading asset (page): supabase/functions/page/index.ts
+Uploading asset (page): supabase/functions/_shared/words.ts
+Uploading asset (page): supabase/functions/_shared/text-page.ts
+Uploading asset (page): supabase/functions/_shared/wordmark.ts
+Uploading asset (page): supabase/functions/_shared/page.ts
+Uploading asset (page): supabase/functions/_shared/notify.ts
+Uploading asset (page): supabase/functions/_shared/front.ts
+Uploading asset (page): supabase/functions/_shared/pricing.ts
+Uploading asset (page): supabase/functions/_shared/card.ts
+WARN: Skipping import path outside source root: /_/card-2.jpg
+Uploading asset (page): supabase/functions/_shared/fonts.ts
+Uploading asset (page): supabase/functions/_shared/admin.ts
+Deploying Function: payouts
+Uploading asset (payouts): supabase/functions/payouts/index.ts
+Uploading asset (payouts): supabase/functions/_shared/stripe.ts
+Uploading asset (payouts): supabase/functions/_shared/payout-needs.ts
+Deploying Function: push
+Uploading asset (push): supabase/functions/push/index.ts
+Uploading asset (push): supabase/functions/_shared/stripe.ts
+Uploading asset (push): supabase/functions/_shared/push.ts
+Uploading asset (push): supabase/functions/_shared/payout-needs.ts
+Uploading asset (push): supabase/functions/_shared/admin.ts
+Deploying Function: read-recipe
+Uploading asset (read-recipe): supabase/functions/read-recipe/index.ts
+Uploading asset (read-recipe): supabase/functions/_shared/limits.ts
+Uploading asset (read-recipe): supabase/functions/_shared/admin.ts
+Uploading asset (read-recipe): supabase/functions/_shared/read-recipe.ts
+Uploading asset (read-recipe): supabase/functions/_shared/rules.ts
+Uploading asset (read-recipe): supabase/functions/_shared/ai.ts
+Uploading asset (read-recipe): supabase/functions/_shared/ask.ts
+Deploying Function: renewals
+Uploading asset (renewals): supabase/functions/renewals/index.ts
+Uploading asset (renewals): supabase/functions/_shared/stripe.ts
+Uploading asset (renewals): supabase/functions/_shared/renewals.ts
+Uploading asset (renewals): supabase/functions/_shared/notify.ts
+Uploading asset (renewals): supabase/functions/_shared/admin.ts
+Deploying Function: review
+Uploading asset (review): supabase/functions/review/index.ts
+Uploading asset (review): supabase/functions/_shared/reviewer.ts
+Uploading asset (review): supabase/functions/_shared/admin.ts
+Deploying Function: rework
+Uploading asset (rework): supabase/functions/rework/index.ts
+Uploading asset (rework): supabase/functions/_shared/limits.ts
+Uploading asset (rework): supabase/functions/_shared/admin.ts
+Uploading asset (rework): supabase/functions/_shared/split-video.ts
+Uploading asset (rework): supabase/functions/_shared/read-recipe.ts
+Uploading asset (rework): supabase/functions/_shared/rules.ts
+Uploading asset (rework): supabase/functions/_shared/jpeg.ts
+Uploading asset (rework): supabase/functions/_shared/rework.ts
+Uploading asset (rework): supabase/functions/_shared/same-food.ts
+Uploading asset (rework): supabase/functions/_shared/look.ts
+Uploading asset (rework): supabase/functions/_shared/ask.ts
+Uploading asset (rework): supabase/functions/_shared/place.ts
+Uploading asset (rework): supabase/functions/_shared/ai.ts
+Deploying Function: safety
+Uploading asset (safety): supabase/functions/safety/index.ts
+Uploading asset (safety): supabase/functions/_shared/stripe.ts
+Uploading asset (safety): supabase/functions/_shared/admin.ts
+Deploying Function: split-video
+Uploading asset (split-video): supabase/functions/split-video/index.ts
+Uploading asset (split-video): supabase/functions/_shared/longest.ts
+Uploading asset (split-video): supabase/functions/_shared/limits.ts
+Uploading asset (split-video): supabase/functions/_shared/admin.ts
+Uploading asset (split-video): supabase/functions/_shared/split-video.ts
+Uploading asset (split-video): supabase/functions/_shared/read-recipe.ts
+Uploading asset (split-video): supabase/functions/_shared/rules.ts
+Uploading asset (split-video): supabase/functions/_shared/jpeg.ts
+Uploading asset (split-video): supabase/functions/_shared/split-stream.ts
+Uploading asset (split-video): supabase/functions/_shared/same-food.ts
+Uploading asset (split-video): supabase/functions/_shared/place.ts
+Uploading asset (split-video): supabase/functions/_shared/look.ts
+Uploading asset (split-video): supabase/functions/_shared/ask.ts
+Uploading asset (split-video): supabase/functions/_shared/ai.ts
+Deploying Function: stripe-webhook
+Uploading asset (stripe-webhook): supabase/functions/stripe-webhook/index.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/stripe.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/admin.ts
+Deploying Function: subscribe
+Uploading asset (subscribe): supabase/functions/subscribe/index.ts
+Uploading asset (subscribe): supabase/functions/_shared/renewals.ts
+Uploading asset (subscribe): supabase/functions/_shared/notify.ts
+Uploading asset (subscribe): supabase/functions/_shared/pricing.ts
+Uploading asset (subscribe): supabase/functions/_shared/stripe.ts
+Deploying Function: subscribers
+Uploading asset (subscribers): supabase/functions/subscribers/index.ts
+Uploading asset (subscribers): supabase/functions/_shared/subscribers.ts
+Uploading asset (subscribers): supabase/functions/_shared/admin.ts
+Deploying Function: sweep
+Uploading asset (sweep): supabase/functions/sweep/index.ts
+Uploading asset (sweep): supabase/functions/_shared/admin.ts
+Deploying Function: timing
+Uploading asset (timing): supabase/functions/timing/index.ts
+Uploading asset (timing): supabase/functions/_shared/limits.ts
+Uploading asset (timing): supabase/functions/_shared/admin.ts
+Uploading asset (timing): supabase/functions/_shared/timing.ts
+Uploading asset (timing): supabase/functions/_shared/ask.ts
+Uploading asset (timing): supabase/functions/_shared/look.ts
+Uploading asset (timing): supabase/functions/_shared/split-video.ts
+Uploading asset (timing): supabase/functions/_shared/read-recipe.ts
+Uploading asset (timing): supabase/functions/_shared/rules.ts
+Uploading asset (timing): supabase/functions/_shared/jpeg.ts
+Uploading asset (timing): supabase/functions/_shared/ai.ts
+Deploying Function: unsubscribe
+Uploading asset (unsubscribe): supabase/functions/unsubscribe/index.ts
+Uploading asset (unsubscribe): supabase/functions/_shared/secret.ts
+Uploading asset (unsubscribe): supabase/functions/_shared/notify.ts
+Uploading asset (unsubscribe): supabase/functions/_shared/admin.ts
+Deploying Function: video
+Uploading asset (video): supabase/functions/video/index.ts
+Uploading asset (video): supabase/functions/_shared/preview.ts
+Uploading asset (video): supabase/functions/_shared/timing.ts
+Uploading asset (video): supabase/functions/_shared/ask.ts
+Uploading asset (video): supabase/functions/_shared/tiles.ts
+Uploading asset (video): supabase/functions/_shared/longest.ts
+Uploading asset (video): supabase/functions/_shared/limits.ts
+Uploading asset (video): supabase/functions/_shared/admin.ts
+Uploading asset (video): supabase/functions/_shared/email-recipe.ts
+Uploading asset (video): supabase/functions/_shared/secret.ts
+Uploading asset (video): supabase/functions/_shared/notify.ts
+Uploading asset (video): supabase/functions/_shared/cover.ts
+Uploading asset (video): supabase/functions/_shared/ai.ts
+Deployed Functions on project ljgnbqcrkiwjvvelshoc: account, back, cover, fee-reset, hear, import-substack, look, notify, page, payouts, push, read-recipe, renewals, review, rework, safety, split-video, stripe-webhook, subscribe, subscribers, sweep, timing, unsubscribe, video
+You can inspect your deployment in the Dashboard: https://supabase.com/dashboard/project/ljgnbqcrkiwjvvelshoc/functions
