@@ -14,6 +14,7 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Two "Write to us" on the front page, not three** (owner, 2026-12-26: "too many write to us CTAs"): at the top, and at the end of "It all stays yours". The one under the money goes, and the part closes up under it as if it had never been there. On a computer the same two.
 - **The front page's cook mode is a third shorter** (owner, 2026-12-26: "let's do something about the really long cook mode section"). On a phone 390 wide the whole part goes from 1,230 high to about 880, so that the video, the words and the buttons are on the screen together, in Safari with its bars too.
   - **The ingredients are one quiet line under the step**, as in "Salt writes it down": "1 cup coarse sweet potato starch and 2 more". No list, no "Ingredients", no line above it. A step without any has nothing there.
   - The video is 272 high (was as high as it's wide), with the food still in the middle. Words 20 under it, buttons 20 under the longest step. The step's words are never more than three lines at 390, without orphans; the planner shortened the sample's marinade step in the database for that.
