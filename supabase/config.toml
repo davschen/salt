@@ -8,6 +8,10 @@ verify_jwt = false
 # Called by the database with no session; it only does what's written there, once.
 verify_jwt = false
 
+[functions.rehearsal]
+# Checks the token GitHub signs for our own workflow; only on the test copy.
+verify_jwt = false
+
 [functions.payouts]
 verify_jwt = false
 

@@ -18,8 +18,8 @@ import {
   pricesFor,
   stripe,
 } from '../_shared/stripe.ts';
-import { syncPair } from '../_shared/subscriptions.ts';
-import { applicationFee, effectiveFee, trialDaysFor } from '../_shared/pricing.ts';
+import { syncPair, termsOf } from '../_shared/subscriptions.ts';
+import { effectiveFee, trialDaysFor } from '../_shared/pricing.ts';
 import { renewalConsent } from '../_shared/renewals.ts';
 
 const closed = () =>
@@ -165,16 +165,7 @@ export default {
       custom_text: { terms_of_service_acceptance: { message: renewalConsent(cents, trial) } },
       client_reference_id: fan,
       metadata: meta,
-      subscription_data: {
-        metadata: meta,
-        ...(trial ? { trial_period_days: trial } : {}),
-        ...(account && !demo
-          ? {
-              application_fee_percent: applicationFee(fee, cents),
-              transfer_data: { destination: account },
-            }
-          : {}),
-      },
+      subscription_data: termsOf({ meta, trial, fee, cents, account: demo ? null : account }),
       // The app knows by it that they paid, and didn't just close the page.
       success_url: backUrl(
         typeof returnUrl === 'string'

@@ -4,10 +4,28 @@ import type Stripe from 'npm:stripe@23';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
 import { alert } from './alert.ts';
+import { applicationFee } from './pricing.ts';
 import { refund } from './refund.ts';
 
 /** Declined counts too: Stripe tries the card again for two weeks. */
 export const LIVE = new Set(['active', 'trialing', 'past_due']);
+
+/** What a subscription is made with: whose it is, the free days, and what goes to the creator. */
+export const termsOf = (t: {
+  meta: Record<string, string>;
+  trial: number;
+  /** Salt's own part, in percent. */
+  fee: number;
+  cents: number;
+  account: string | null;
+}) => ({
+  metadata: t.meta,
+  ...(t.trial && { trial_period_days: t.trial }),
+  ...(t.account && {
+    application_fee_percent: applicationFee(t.fee, t.cents),
+    transfer_data: { destination: t.account },
+  }),
+});
 
 export type Pair = { fan: string; creator: string; customer: string };
 
