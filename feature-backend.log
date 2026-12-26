@@ -1,55 +1,55 @@
+      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14277:11)
+      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
+      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14551:11)
+      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
+      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14551:11)
+      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
+      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14551:11)
+      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
+      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14551:11)
+      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
+      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14305:11)
+      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
+      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14277:11)
+      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
+      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14551:11)
+      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
+      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14305:11)
+      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
+      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14551:11)
+      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
+      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14277:11)
+      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
+      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14277:11)
+      at recursivelyTraversePassiveMountEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:14230:13)
+      at commitPassiveMountOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:14320:11)
+      at flushPassiveEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:17533:9)
+      at node_modules/react-reconciler/cjs/react-reconciler.development.js:17057:13
       at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
       at node_modules/react/cjs/react.development.js:923:21
 
-PASS src/features/home/sound.test.tsx
-  ● Console
-
-    console.warn
-      DrawerLayoutAndroid is deprecated and will be removed in a future release. Use 'react-native-drawer-layout' instead. See https://reactnavigation.org/docs/drawer-layout/
-
-    [0m [90m 154 |[39m [90m// Gestures (swipes) aren't simulated in Jest: GestureDetector just draws its child. Swipe logic[39m
-     [90m 155 |[39m [90m// lives in plain functions that tests call directly.[39m
-    [31m[1m>[22m[39m[90m 156 |[39m jest[33m.[39mmock([32m'react-native-gesture-handler'[39m[33m,[39m () [33m=>[39m ({
-     [90m     |[39m                                           [31m[1m^[22m[39m
-     [90m 157 |[39m   [33m...[39mjest[33m.[39mrequireActual([32m'react-native-gesture-handler'[39m)[33m,[39m
-     [90m 158 |[39m   [33mGestureDetector[39m[33m:[39m ({ children }[33m:[39m { children[33m:[39m unknown }) [33m=>[39m children[33m,[39m
-     [90m 159 |[39m }))[33m;[39m[0m
-
-      at warn (node_modules/react-native/Libraries/Utilities/warnOnce.js:27:11)
-      at Object.warnOnce [as DrawerLayoutAndroid] (node_modules/react-native/index.js:47:5)
-      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/mocks/gestureComponents.js:9:25)
-      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/index.js:92:31)
-          at Function.assign (<anonymous>)
-      at assign (test/setup.ts:156:43)
-      at Object.require (test/render.tsx:5:1)
-      at Object.require (src/features/home/sound.test.tsx:10:1)
-
-PASS supabase/functions/_shared/renewals.test.ts
-PASS supabase/functions/_shared/subscribers.test.ts
-PASS src/data/tighten.test.ts
 PASS src/data/read-recipe.test.ts
-PASS src/data/page.test.ts
 PASS src/features/create/read-frames.test.ts
   ● Console
 
     console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":30,"encodeMs":2,"ms":2,"big":0,"kilobytes":0}
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":30,"encodeMs":2,"ms":3,"big":0,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"encodeMs":2,"ms":3,"big":0,"kilobytes":0}
+      [salt:info] [split] read 30 of 30 frames {"duration":30,"quick":6,"encodeMs":1,"ms":2,"big":0,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
     console.log
-      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":9,"ms":10,"big":0,"kilobytes":0}
+      [salt:info] [split] read 40 of 40 frames {"duration":40,"quick":8,"encodeMs":3,"ms":3,"big":0,"kilobytes":0}
 
       at log (src/data/log.ts:19:11)
 
 PASS supabase/functions/_shared/pricing.test.ts
 PASS src/features/recipe/step-words.test.tsx
-PASS src/lib/cook-plan.test.ts (15.075 s)
+PASS src/lib/cook-plan.test.ts (14.635 s)
 PASS src/features/cook/finish.test.tsx
   ● Console
 
@@ -104,10 +104,9 @@ PASS src/lib/cooks.test.ts
 PASS src/features/create/upload-status.test.tsx
 PASS src/data/rework.test.ts
 PASS src/ui/primitives/paywall.test.tsx
-PASS src/features/recipe/recipe-layer.test.tsx
 PASS src/ui/primitives/button.test.tsx
 PASS src/lib/edits.test.ts
-PASS supabase/functions/_shared/substack.test.ts
+PASS src/features/recipe/recipe-layer.test.tsx
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
@@ -126,11 +125,11 @@ PASS src/features/create/exact-cuts.test.ts
 
       at log (src/data/log.ts:19:11)
 
-PASS src/features/create/use-cuts.test.ts
+PASS supabase/functions/_shared/substack.test.ts
 PASS src/features/recipe/skip-still.test.tsx
+PASS src/features/create/use-cuts.test.ts
 PASS src/ui/primitives/sheet.test.tsx
 PASS src/features/payouts/embedded.test.tsx
-PASS src/features/create/read-sound.test.ts
 PASS src/data/calendar.test.ts
   ● Console
 
@@ -140,12 +139,13 @@ PASS src/data/calendar.test.ts
       at node_modules/react/cjs/react.development.js:911:21
 
 PASS src/lib/pricing.test.ts
+PASS src/features/create/read-sound.test.ts
 PASS src/ui/scrub.test.ts
 PASS src/features/create/cover.test.ts
   ● Console
 
     console.log
-      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":0}
+      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":1}
 
       at log (src/data/log.ts:19:11)
 
@@ -164,8 +164,8 @@ PASS src/ui/haptics.test.ts
 PASS src/data/ready.test.ts
 PASS src/features/create/steady.test.ts
 PASS src/lib/more.test.ts
-PASS src/data/to-follow.test.tsx
 PASS src/features/create/use-video-library.test.ts
+PASS src/data/to-follow.test.tsx
 PASS src/data/cover.test.ts
 PASS src/features/profile/earnings.test.ts
 PASS src/data/payout-needs.test.ts
@@ -175,8 +175,8 @@ PASS src/data/trail.test.ts
 PASS src/data/recipes.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/features/create/film-strip.test.ts
-PASS src/ui/optical.test.ts
 PASS src/data/longest.test.ts
+PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
 PASS src/data/made.test.ts
   ● Console
@@ -187,14 +187,14 @@ PASS src/data/made.test.ts
       at log (src/data/log.ts:19:11)
           at Generator.throw (<anonymous>)
 
-PASS src/lib/comments.test.ts
 PASS src/lib/sound.test.ts
-PASS src/features/cook/video-size.test.ts
-PASS src/lib/preview.test.ts
 PASS src/ui/primitives/avatar.test.ts
+PASS src/lib/comments.test.ts
+PASS src/lib/preview.test.ts
+PASS src/features/cook/video-size.test.ts
 
 Test Suites: 102 passed, 102 total
-Tests:       933 passed, 933 total
+Tests:       935 passed, 935 total
 Snapshots:   0 total
-Time:        66.831 s
+Time:        66.212 s
 Ran all test suites.
