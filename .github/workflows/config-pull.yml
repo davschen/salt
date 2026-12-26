@@ -31,7 +31,7 @@ jobs:
               out.append(l)
           open('/tmp/ci/config.toml', 'w').write('\n'.join(out))
           P
-          ls supabase supabase/templates 2>/dev/null > /tmp/ci/files.txt
+          ls -R supabase | grep -v "\.ts$" > /tmp/ci/files.txt || true
           git status --short >> /tmp/ci/files.txt
           mkdir -p /tmp/ci/templates; find supabase -newer .github/workflows/config-pull.yml -name '*.html' -exec cp {} /tmp/ci/templates/ \;
           cd /tmp/ci
