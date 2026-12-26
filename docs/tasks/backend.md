@@ -55,6 +55,7 @@ Apple may want its own purchase beside our checkout (`docs/stripe-plan.md`, "The
 - What a fan would pay so that the creator gets the same: at $7 on the web, with Apple's small business rate of 15%, and with 30%.
 - What salt looks like as a "reader" app: nothing for sale in the app, or only a button to cookwithsalt.com/maria, where a fan subscribes and then signs in. What's missing on the web page for that (checkout there is worth having anyway: a fan could pay before they have the app).
 - What we'd write in the review notes for each.
+- Also on Stripe's side: salt pays $2 a month for each creator who gets paid, and 0.25% + 25 cents a payout, because `fees_collector` is `application`. Is there a setup where Stripe charges neither ("Stripe handles pricing"), and what would it change for a fan who subscribes to several creators?
 
 ## Then: what's left of the creator tools
 

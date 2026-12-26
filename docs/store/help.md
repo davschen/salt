@@ -59,7 +59,7 @@ Any time. Your recipes are yours, and you can download your list of subscribers 
 ## Your account
 
 **I didn't get my sign-in code.**
-Look in your spam folder for an email from hello@cookwithsalt.com. Codes work for an hour. If it isn't there, ask for a new one.
+Look in your spam folder for an email from hello@cookwithsalt.com. If it isn't there, ask for a new one. Codes only work for a short time, so use the newest.
 
 **How do I delete my account?**
 Profile, then Delete account, at the bottom. It removes your recipes, comments and everything else, and cancels your subscriptions. It can't be undone.
