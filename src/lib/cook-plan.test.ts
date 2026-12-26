@@ -170,10 +170,11 @@ describe('a planned start that’s late', () => {
     expect(new Date(late.ready).getDate()).toBe(27);
   });
 
+  // About 30 ms each here; GitHub's machines take three times that when they're busy.
   it('is quick for a full calendar', () => {
     const long = SAMPLE_RECIPES.filter((r) => isLong(r.chapters));
     const from = performance.now();
     for (const r of long) missedFrom(r, { readyAt: at(26, 19) }, at(25, 19));
-    expect((performance.now() - from) / long.length).toBeLessThan(100);
+    expect((performance.now() - from) / long.length).toBeLessThan(250);
   });
 });

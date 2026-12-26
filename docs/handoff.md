@@ -68,6 +68,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
+- Try (backend, 2026-12-26): Airplane Mode on, pick a video for a new recipe, off again after a few seconds: the steps start by themselves.
 - Do (backend): a key from Together AI in Supabase, named `TOGETHER_API_KEY`, for the AI in the US.
 
 - Try (backend): Earnings, "This month": about $47.72 for the 7 sample subscribers, after both fees.
