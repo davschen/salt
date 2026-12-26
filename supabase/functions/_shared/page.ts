@@ -228,7 +228,7 @@ export function creatorPage(p: Page) {
 
 /** What reaches a creator of one payment, in cents, for each price from $1 to $100: the app's own sums. */
 const GETS = Array.from({ length: 100 }, (_, i) => creatorGets(STANDARD_FEE, (i + 1) * 100));
-export const START = { fans: 40, price: 5 };
+export const START = { fans: 250, price: 7 };
 
 const money = (cents: number) =>
   `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -245,13 +245,14 @@ export function month(fans: number, price: number) {
 
 /** The recipe that counts: − and + change the fans or the price, and the rest follows. */
 export const COUNT = `
-const gets=${JSON.stringify(GETS)},at=${JSON.stringify(START)},by={fans:[10,10,1000],price:[1,1,100]};
+const gets=${JSON.stringify(GETS)},at=${JSON.stringify(START)},by={fans:[10,10000],price:[1,100]};
+const step=(k,up)=>{const n=at[k];return k==='price'?1:n<100||(!up&&n===100)?10:n<1000||(!up&&n===1000)?50:500};
 const $=(n)=>document.getElementById(n),money=(c)=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const show=()=>{const {fans,price}=at,all=fans*price*100,salt=all*${STANDARD_FEE / 100},yours=fans*gets[price-1],n=fans.toLocaleString('en-US');
-$('yours').textContent=money(yours);$('fans').textContent=n;$('price').textContent='$'+price;$('at').textContent=n+' fans at $'+price;
+$('yours').textContent=money(yours);$('fans').textContent=n;$('price').textContent='$'+price;$('at').textContent=n+' paying fans at $'+price;
 $('all').textContent=money(all);$('fees').textContent='−'+money(all-salt-yours);$('salt').textContent='−'+money(salt);
-document.querySelectorAll('[data-of]').forEach(b=>{const [,least,most]=by[b.dataset.of];b.disabled=at[b.dataset.of]===(b.dataset.up?most:least)})};
-document.querySelectorAll('[data-of]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.of,[step,least,most]=by[k];at[k]=Math.min(most,Math.max(least,at[k]+(b.dataset.up?step:-step)));show()}));
+document.querySelectorAll('[data-of]').forEach(b=>{const [least,most]=by[b.dataset.of];b.disabled=at[b.dataset.of]===(b.dataset.up?most:least)})};
+document.querySelectorAll('[data-of]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.of,[least,most]=by[k],n=step(k,b.dataset.up);at[k]=Math.min(most,Math.max(least,at[k]+(b.dataset.up?n:-n)));show()}));
 `.trim();
 
 const stepper = (of: 'fans' | 'price', label: string, value: string, fewer: string, more: string) =>
@@ -280,7 +281,7 @@ export function frontPage({ shots, credit }: { shots: string[]; credit: string |
     .map(([kind, k, v]) => `<meta ${kind}="${k}" content="${escape(v)}">`)
     .join('');
   const lines = [
-    ['at', `${fans} fans at $${price}`, 'all', sum.all],
+    ['at', `${fans} paying fans at $${price}`, 'all', sum.all],
     ['', 'Card and billing fees', 'fees', sum.fees],
     ['', 'A pinch for salt, 10%', 'salt', sum.salt],
   ]
@@ -296,7 +297,7 @@ export function frontPage({ shots, credit }: { shots: string[]; credit: string |
       head,
       `<main class="front"><header class="nav"><span class="mark">salt</span><span class="pill">Coming to iPhone soon</span></header>` +
         `<section class="lead"><h1>Get paid<br>for what<br>you cook</h1><p>Post a cooking video you already have. <br>Salt turns it into steps people can follow, <br>and your fans subscribe to you.</p><a class="go" href="mailto:${SALT_EMAIL}">Write to us</a></section>` +
-        `<section class="sum"><h2 aria-live="polite">Makes <span id="yours">${sum.yours}</span></h2><p>A month for you, after every fee.</p>${stepper('fans', 'Fans', String(fans), 'Fewer fans', 'More fans')}${stepper('price', 'Your price', `$${price}`, 'Lower price', 'Higher price')}<dl>${lines}</dl></section>` +
+        `<section class="sum"><h2 aria-live="polite">Makes <span id="yours">${sum.yours}</span></h2><p>A month for you, after every fee.<br>Just an example. Try your own numbers.</p>${stepper('fans', 'Paying fans', String(fans), 'Fewer paying fans', 'More paying fans')}${stepper('price', 'Your price', `$${price}`, 'Lower price', 'Higher price')}<dl>${lines}</dl></section>` +
         (shots.length
           ? `<div class="shots">${shots.map((s) => `<img src="${escape(s)}" alt="">`).join('')}</div>${credit ? `<p class="credit">${escape(credit)}</p>` : ''}`
           : '') +

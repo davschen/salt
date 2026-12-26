@@ -75,18 +75,19 @@ it('finds the link in an address', () => {
 });
 
 describe('the front page', () => {
-  it('starts with 40 fans at $5, after every fee', async () => {
+  it('starts with 250 paying fans at $7, after every fee', async () => {
     const { body } = await frontPage({ shots: ['https://image.mux.com/a'], credit: 'Video: X' });
-    expect(month(40, 5)).toEqual({
-      yours: '$160.80',
-      all: '$200.00',
-      fees: '−$19.20',
-      salt: '−$20.00',
+    expect(month(250, 7)).toEqual({
+      yours: '$1,437.50',
+      all: '$1,750.00',
+      fees: '−$137.50',
+      salt: '−$175.00',
     });
     for (const said of [
-      '$160.80',
-      '40 fans at $5',
-      '−$19.20',
+      '$1,437.50',
+      '250 paying fans at $7',
+      '−$137.50',
+      'Just an example.',
       'Video: X',
       'mailto:hello@cookwithsalt.com',
     ])
@@ -119,13 +120,22 @@ describe('the front page', () => {
     };
     press('fans1');
     press('price1');
-    expect(texts.at.textContent).toBe('1,000 fans at $100');
-    expect(shown()).toEqual(month(1000, 100));
+    expect(texts.at.textContent).toBe('10,000 paying fans at $100');
+    expect(shown()).toEqual(month(10000, 100));
     expect([buttons.fans1.disabled, buttons.fans.disabled]).toEqual([true, false]);
     press('fans');
     press('price');
-    expect(texts.at.textContent).toBe('10 fans at $1');
+    expect(texts.at.textContent).toBe('10 paying fans at $1');
     expect(shown()).toEqual(month(10, 1));
     expect(buttons.price.disabled).toBe(true);
+    // 10 at a time up to 100, 50 up to 1,000, then 500, and the same way back.
+    const walk = (name: string, times: number) =>
+      Array.from({ length: times }, () => (buttons[name].click(), texts.fans.textContent));
+    expect(walk('fans1', 30).filter((_, i) => [7, 8, 9, 26, 27, 28].includes(i))).toEqual([
+      ...['90', '100', '150', '1,000', '1,500', '2,000'],
+    ]);
+    expect(walk('fans', 23).filter((_, i) => [1, 2, 3, 20, 21, 22].includes(i))).toEqual([
+      ...['1,500', '1,000', '950', '100', '90', '80'],
+    ]);
   });
 });

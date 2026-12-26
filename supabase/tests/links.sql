@@ -21,6 +21,7 @@ declare
   far uuid := pg_temp.person('王'); app uuid := pg_temp.person('Support'); long uuid := pg_temp.person(repeat('very long ', 5));
   got jsonb; hidden uuid; i int;
 begin
+  insert into results values ('a new price starts at $7', (select price_cents = 700 from public.profiles where id = ann));
   insert into results values ('none before the first recipe', (select link is null from public.profiles where id = ann));
   perform pg_temp.be(ann);
   insert into results values ('and none to change', public.change_link('zoe') ->> 'error' = 'none');
@@ -54,6 +55,9 @@ begin
 
   insert into results values ('no page until the owner says so', public.link_page('zoe') is null);
   update public.profiles set demo = true where id = ann;
+  insert into results values ('not the sample creator''s either', public.link_page('zoe') is null);
+  -- As it'll be once pages are open.
+  execute 'create or replace function private.page_open(person public.profiles) returns boolean language sql immutable as ''select person.demo''';
   got := public.link_page('ZOE');
   insert into results values ('a page with their recipes, newest first', got ->> 'name' = 'Zoë Übel''s Kitchen!' and jsonb_array_length(got -> 'recipes') = 2);
   insert into results values ('nothing else about a recipe', (select bool_and(r - 'id' - 'title' - 'paid' - 'credit' = '{}') from jsonb_array_elements(got -> 'recipes') r));

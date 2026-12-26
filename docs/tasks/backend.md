@@ -13,11 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **A new creator's price starts at $7, not $5** (owner, 2026-12-26: "let's make the starting suggestion 7"): `profiles.price_cents` for new people, and wherever else 500 is what salt falls back to. Nobody's price that's there already changes.
-- **The front page starts at 250 fans and $7** (owner, 2026-12-26: "we should use that number", from what mid-size food creators charge and reach), so "Makes $1,437.50". "Fans" becomes "Paying fans" and "250 fans at $7" becomes "250 paying fans at $7": a creator reads "fans" as followers. Under the amount:
-  "A month for you, after every fee." and on its own line "Just an example. Try your own numbers." It's what they'd get at those numbers, never what they should expect. Steps for fans: 10 up to 100, 50 up to 1,000, 500 up to 10,000.
-- **No page on the web for Maria** (owner, 2026-12-26: "this is all fine except that maria is fake"). She isn't a real person, so `cookwithsalt.com/maria` says "This page isn't here", like everybody else's for now (`private.page_open`). The front page keeps its pictures, with the video's
-  credit, until there's a real recipe to take them from. In the app she stays, for testing, and goes before launch as planned.
+Nothing right now.
 
 ## cookwithsalt.com: online since 2026-12-26
 

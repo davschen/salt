@@ -41,7 +41,7 @@ const timed = (
   },
 });
 
-export const ME: Creator = { id: 'c-you', name: 'You', bio: '', price: 5, subscribers: 0 };
+export const ME: Creator = { id: 'c-you', name: 'You', bio: '', price: 7, subscribers: 0 };
 
 /** Your sample subscribers (Your subscribers, CSV export). */
 export const SAMPLE_SUBSCRIBERS: Subscriber[] = [

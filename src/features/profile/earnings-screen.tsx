@@ -39,7 +39,7 @@ export function EarningsScreen() {
   const setSettings = useMe((m) => m.setSettings);
   const [trouble, setTrouble] = useState('');
   const [pricing, setSettingsOpen] = useState(false);
-  const price = mine?.price ?? 5;
+  const price = mine?.price ?? 7;
   const trial = String(mine?.trialDays ?? 0);
   const founding = foundingUntil(mine, today());
 
