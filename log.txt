@@ -1,0 +1,4 @@
+Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: "script-src 'sha256-uyQwW94J41XBwuMD9QDGDB1o0sv0bpbrOrvdV8YulXg=' https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.light.min.js". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.
+390 [ 390, 4126, 0 ]
+Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: "script-src 'sha256-uyQwW94J41XBwuMD9QDGDB1o0sv0bpbrOrvdV8YulXg=' https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.light.min.js". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.
+1280 [ 1280, 4209, 0 ]
