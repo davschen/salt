@@ -1,0 +1,19 @@
+<!doctype html><meta name=viewport content="width=device-width"><body style="margin:0;font:12px monospace"><div id=o></div>
+<script src="hls.light.min.js"></script><script>
+const q=new URLSearchParams(location.search),k=q.get('k');const E=[];const t0=performance.now();
+const send=(m)=>fetch('/log?'+encodeURIComponent(k+' '+m));
+const mk=(css,src)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.style.cssText='width:300px;height:200px;display:block;'+css;
+for(const e of ['loadedmetadata','loadeddata','canplay','playing','seeking','seeked','waiting','stalled','pause','error','ended'])v.addEventListener(e,()=>E.length<40&&E.push([e,Math.round(performance.now()-t0),+v.currentTime.toFixed(2)].join(' ')));document.body.append(v);if(src)v.src=src;return v};
+const play=(v)=>v.play().catch(e=>E.push('NO '+e.name));let v;const S='h/a.m3u8';
+({
+A(){v=mk('',S);v.onloadedmetadata=()=>v.currentTime=34;play(v)},
+B(){v=mk('opacity:0',S);v.onloadedmetadata=()=>v.currentTime=34;play(v)},
+C(){v=mk('',S+'#t=34');play(v)},
+D(){v=mk('',S);v.addEventListener('playing',()=>{v.currentTime=34},{once:true});play(v)},
+F(){v=mk('');v.disableRemotePlayback=true;const h=new Hls({startPosition:34});h.on(Hls.Events.ERROR,(_,e)=>E.push('hls '+e.details+e.fatal));h.loadSource(S);h.attachMedia(v);play(v)},
+G(){v=mk('opacity:.01',S);v.onloadedmetadata=()=>v.currentTime=34;play(v)},
+H(){v=mk('',S);play(v)},
+I(){v=mk('',S);v.addEventListener('canplay',()=>{v.currentTime=34;play(v)},{once:true});v.load()},
+})[k]();
+setTimeout(()=>{send(JSON.stringify([v.paused,v.seeking,v.readyState,v.currentTime])+' '+E.join(', '));},9000);
+setInterval(()=>o.textContent=k+' '+v.currentTime.toFixed(2)+' '+v.seeking,100)</script>

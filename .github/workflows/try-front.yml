@@ -10,11 +10,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          cd try; mkdir -p out; (python3 -m http.server 8123 >/dev/null 2>&1 &)
-          sudo safaridriver --enable; (safaridriver -p 4444 > out/driver.txt 2>&1 &)
+          cd try; mkdir -p out; (python3 sim.py > out/sim.txt 2>&1 &)
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone 1') and 'Pro' in x['name']][-1])")
-          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b >/dev/null; sleep 15; xcrun simctl launch $ID com.apple.mobilesafari; sleep 25
-          perl -e 'alarm 900; exec @ARGV' python3 drive.py $ID http://localhost:8123/front.html https://cookwithsalt.com/ > out/sim.txt 2>&1 || true
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b >/dev/null; sleep 10
+          U=http://localhost:8123
+          xcrun simctl openurl $ID $U/v.html?k=H; sleep 25; xcrun simctl terminate $ID com.apple.mobilesafari; sleep 3
+          for k in H A B C D F G I; do xcrun simctl openurl $ID "$U/v.html?k=$k"; sleep 14; xcrun simctl io $ID screenshot out/v-$k.png >/dev/null 2>&1; done
+          xcrun simctl openurl $ID $U/sim; sleep 12; xcrun simctl io $ID screenshot out/page.png >/dev/null 2>&1; sleep 18
       - if: always()
         run: |
           cd try/out; for f in *.png; do sips -Z 1400 $f >/dev/null; done; git init -q; git add -A; git -c user.name=ci -c user.email=ci@x commit -qm out
