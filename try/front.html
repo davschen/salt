@@ -179,8 +179,8 @@ const EASE='cubic-bezier(.455,.03,.515,.955)',stream=card.dataset.stream;
 const mark=(s)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const own=(v)=>/^Apple/.test(navigator.vendor)&&v.canPlayType('application/vnd.apple.mpegurl');
 const player=()=>window.Hls?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.light.min.js";s.integrity="sha384-/BeMujhYypqhHfF/9NoUd/mu4azOqthJxhAorPzxz/v+J/NBslwnsuXAKDjKNGMv";s.crossOrigin='anonymous';s.onload=ok;s.onerror=no;document.head.append(s)});
-// Safari can play it by itself, but takes a second to start a step over; with the player it's at once.
-const plain=own(card.querySelector('video'))&&!(window.ManagedMediaSource||window.MediaSource);
+// An iPhone plays it by itself. Safari on a Mac could too, but takes a second to jump: there the player is quicker.
+const plain=own(card.querySelector('video'))&&!window.MediaSource;
 const slots=[...card.querySelectorAll('.slot')].map(el=>({el,v:el.querySelector('video'),n:-1}));let [front,rest,again]=slots;
 const pics=steps.map((s,i)=>{const p=i===at?front.el.querySelector('img'):new Image();p.alt='';return p});
 const inside=(s)=>{const t=s.v.currentTime,k=steps[s.n];return t>k.from-.3&&t<k.to-.05};
