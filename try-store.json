@@ -1,6 +1,6 @@
 {
-  "status": "success",
+  "status": "failure",
   "branch": "try/store",
-  "commit": "ed2fc905ac9b047e7e16622dbd28d1f93c689636",
-  "at": "2026-12-26T18:13:42Z"
+  "commit": "6d0b8d6ca3a8187f8358e86e37887caa15973372",
+  "at": "2026-12-26T19:12:31Z"
 }
