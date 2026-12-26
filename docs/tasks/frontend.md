@@ -14,6 +14,12 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Subscriptions are by the month only** (owner, 2026-12-26: "yes we can do monthly only"; he has a picture of the page). Take the year out, don't hide it.
+  - Subscribe page: the list with the two plans and its lines go. Only the button is left: "Subscribe for $5 a month", and under it "Renews every month. Cancel anytime." and on a second line "You pay on Stripe's secure page."
+    With a free trial: "Start free trial", and "Free for 7 days, then $5 a month. Cancel anytime." No orphans at any text size.
+  - Earnings: "Yearly price" goes; "Monthly price" is "Price", with "$7 a month". Subscribers: no "Monthly" beside each one, only since when.
+  - `YEAR_IN_MONTHS`, the yearly sample subscriber and the tests that expect a year go too.
+
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
   - Only these two, named so that anyone sees what they are ("Test creator", "Test subscriber"), with one paid recipe from a sample video. Never the owner's account or anyone else's.
@@ -32,7 +38,7 @@ The owner, 2026-12-26: "i want payments to be bulletproof". Backend builds the r
 1. **The card was declined.** Today nothing says so, and the fan is out two weeks later. As long as the subscription's `status` is `past_due`: a banner on top of that creator's page, their paid recipes and their row in your subscriptions. "Your card didn't go through. Change it to keep Maria's recipes." Button "Change card" opens Stripe's page and comes back; the banner goes by itself once it's paid.
 2. **Coming back from paying.** The first message can take some seconds. "Getting your subscription ready", then the recipe opens. After 20 seconds: "You've paid. This can take a minute, and you'll get in by yourself." Never a second Subscribe button in between: that's how somebody pays twice.
 3. **Closed for a moment** (`paused` or `closed`). Subscribe stays where it is; a tap says "Subscribing is closed for a moment. Try again later."
-4. **A creator who pays out their subscribers and leaves.** Delete account, if anybody subscribes to them: "12 people subscribe to you. They keep your recipes until January 26, and nobody else sees them. Then everything is deleted." With yearly ones: "2 of them paid for a year. The unused part goes back to them: $61 out of your next payout." The button says "Delete on January 26". Until then Profile has a row "Your account is deleted on January 26", and a tap can take it back.
+4. **A creator who pays out their subscribers and leaves.** Delete account, if anybody subscribes to them: "12 people subscribe to you. They keep your recipes until January 26, and nobody else sees them. Then everything is deleted." The button says "Delete on January 26". Until then Profile has a row "Your account is deleted on January 26", and a tap can take it back.
 5. **A creator changes their bank:** a new sign-in code first, with the screens there are.
 6. **Earnings:** a refund or a disputed payment is a line of its own: "Refunded to a subscriber, −$5.75".
 

@@ -20,6 +20,8 @@ Nothing right now.
 The owner, 2026-12-26: "i want payments to be bulletproof", "don't stop until you've done everything to make it very seamless to transition", "save all our configurations in a manner that makes it very easy to re-apply them to prod".
 Read `docs/going-live.md` (what must be true, what's broken) and `docs/settings.md` (every setting, two copies) first. All of it by January 15, in this order: the top costs the most money. **Each one starts with a test that fails today.** The planner tried the broken ones in the sandbox with the deployed code; those are facts, not guesses.
 
+**0. Before all of these: only by the month (owner, 2026-12-26: "yes we can do monthly only").** A year pays the creator at once, and if they leave, salt owes the rest. Take the year out, don't hide it: `subscribe` takes no plan, `pricesFor` makes one price, `renewals` keeps only the reminder once a year that California wants from monthly ones, and sample subscriptions by the year become monthly (the owner's Earnings number on the board changes: correct it there). The `plan` column stays. Substack's lists may still say "yearly": that's about their subscribers there.
+
 **1. One subscription for one fan and one creator.** Two checkouts open at once both get paid. `subscriptions` holds one row for the pair, so the second takes the first one's place; when either ends, its row goes, and the other keeps charging a fan who has no access and can't see or cancel it.
 - `subscribe` asks Stripe, not only our table: does this customer already have a live subscription for this creator? Then "subscribed", and the row is put right. Their other open checkouts for this creator are expired before a new one is made.
 - `syncSubscription`, when a second one turns up anyway: keep the older, end the newer at once and refund it whole (with the creator's part, task 3). When one ends, look for another live one before the row goes.
@@ -45,7 +47,7 @@ Read `docs/going-live.md` (what must be true, what's broken) and `docs/settings.
 - Declined for more than 21 days: ended by us, whatever Stripe's dashboard says.
 
 **5. Leaving.** Today everything ends the same second and nobody gets anything back; the agreement with the first creators promises "subscribers keep what they paid for until their period ends".
-- A creator who deletes their account: no new subscribers, no renewals, and their page closes to everybody else at once. Those who pay by the month keep the recipes until their month ends; then it's all deleted, 31 days at most. By the year: the same 31 days, and the unused rest is refunded, out of the creator's part. The creator sees the day and the amount before they say yes (frontend has the words). Apple allows a deletion that takes time if people are told how long.
+- A creator who deletes their account: no new subscribers, no renewals, and their page closes to everybody else at once. Those who pay keep the recipes until their month ends; then it's all deleted, 31 days at most. No refunds needed. The creator sees the day before they say yes (frontend has the words). Apple allows a deletion that takes time if people are told how long.
 - A fan who deletes theirs: all subscriptions of that customer **in Stripe**, not only the ones in our table. If Stripe doesn't answer, nothing is deleted.
 - Suspended by us: as it is, and what they were paid for days nobody could watch is refunded, at the planner's word.
 
@@ -72,7 +74,6 @@ Read `docs/going-live.md` (what must be true, what's broken) and `docs/settings.
 - `payout-rehearsal` is still on the server and not in the repo: delete it, and let the deploy remove what the repo doesn't have.
 - `stripe_events` grows forever: keep 90 days.
 
-Waiting for the owner, build it so that either answer fits: whether creators can sell a year at launch (one row in the database).
 
 ## cookwithsalt.com: online since 2026-12-26
 

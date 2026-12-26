@@ -28,10 +28,10 @@ Every recipe from that creator: the whole video, all the steps, and cook mode.
 Free recipes are free, and paid ones show the first seconds. Some creators also have a free trial of 7 or 14 days.
 
 **How do I cancel?**
-Profile, then Subscriptions. You keep what you paid for until the end of the month or year, and you're not charged again.
+Profile, then Subscriptions. You keep what you paid for until the end of the month, and you're not charged again.
 
 **Can I get my money back?**
-Not for a month or year that has started, unless the law says so or we charged you by mistake. If something went wrong, write to us.
+Not for a month that has started, unless the law says so or we charged you by mistake. If something went wrong, write to us.
 
 **Does the price change?**
 Not for you. A new price is for new subscribers.

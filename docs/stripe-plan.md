@@ -8,7 +8,7 @@ Shape: a marketplace. Fans pay salt; salt keeps 10% and Stripe moves the rest to
 - **Charges:** destination charges to the creator's account; salt owns pricing and loss liability,
   so Radar for Platforms on from day one and accept liability in the dashboard before creating accounts.
 - **Fee:** salt's 10% (0% for founding creators) and what Stripe takes, so creators pay the card fees, as the app and the terms say (2026-12-25). `applicationFee` in `_shared/pricing.ts` works it out for each price: salt's part + 2.9% + 0.7% + 30 cents,
-  rounded up to two decimals. $5 a month: 19.6%, so the creator gets $4.02 (founding: 9.6%, $4.52). $1: 43.6%, 56 cents. $40 a year: 14.35%, $34.26. Used at checkout, and by `fee-reset` when founding ends (by the price each subscriber pays).
+  rounded up to two decimals. $5 a month: 19.6%, so the creator gets $4.02 (founding: 9.6%, $4.52). $1: 43.6%, 56 cents. Used at checkout, and by `fee-reset` when founding ends (by the price each subscriber pays).
   - Seen in the sandbox before the change: of a $10 payment the creator got $9 and Stripe's 59 cents came out of salt's $1. Billing's 0.7% isn't in that payment's fee, so it's taken from Stripe's price list, not seen.
   - **Tried with one sandbox payment (planner, 2026-12-25 10:43),** straight through Stripe and not through salt: $5 a month at 19.6% to Stripe's own test creator. They got $4.02, salt kept 98 cents and paid 45 of it to Stripe (0.7% for Billing isn't in
     that payment). From the app, with a creator who set up payouts there: still to do, before going live. Subscriptions from before keep their old percent; there are none, only samples.
@@ -17,13 +17,13 @@ Shape: a marketplace. Fans pay salt; salt keeps 10% and Stripe moves the rest to
   $4.50 lost. Getting the creator's part back takes `reverse_transfer`, and giving salt's fee back `refund_application_fee` (docs.stripe.com/connect/destination-charges). Disputes come out of salt's balance too. Creators' accounts don't let Stripe collect a negative balance from their bank (`debit_negative_balances` is off).
 - **Payouts, as they are today:** every business day, by Stripe's default, once the money is 2 days old (the owner's sandbox account: `interval: daily`, `delay_days: 2`). Creators can't change it. Each payout costs salt 0.25% + 25 cents, so a creator paid most days costs far more than one paid monthly. Stripe can do weekly or monthly. **Decided 2026-12-26: monthly, on the 1st** (task in `docs/tasks/backend.md`).
 - **Fans:** Stripe-hosted Checkout in subscription mode, opened in the browser (no in-app purchase,
-  no Stripe SDK in the app). One product per creator, monthly and yearly prices (year = 8 months).
+  no Stripe SDK in the app). One product per creator, one monthly price. **No yearly plan (owner, 2026-12-26):** a year pays the creator at once, and salt would owe fans the rest if they leave. Look again when creators have stayed a while.
 - **Managing:** cancelling is in the app. Changing the card will be Stripe's portal; nothing opens it yet (seen 2026-12-26, task 8 in `docs/tasks/backend.md`).
 - **Access:** granted only by our webhook function writing `subscriptions` (sample = false).
   Events: checkout.session.completed, invoice.paid, invoice.payment_failed,
   customer.subscription.updated / deleted. Verify signatures, re-fetch the subscription from Stripe,
   store Stripe ids, dedupe events, never trust event order.
-- **Reminders (California, 17602; built 2026-12-25, sends nothing yet):** function `renewals`, every morning. Yearly subscribers hear 40 to 16 days before it renews (the law: 45 to 15), monthly ones once a year. Which creator, the price and
+- **Reminders (California, 17602; built 2026-12-25, sends nothing yet):** function `renewals`, every morning. Everybody hears once a year. Which creator, the price and
   how often, how to cancel, a link to that page, who to ask. Not by Stripe: its renewal emails are one setting for all subscriptions, so monthly subscribers would get one every month. It only emails with a live Stripe key and `RESEND_API_KEY`,
   from hello@cookwithsalt.com, which is also the address for questions; before that it logs how many are due.
   - **The yes to renewing at checkout** is a tick on Stripe's page (`consent_collection.terms_of_service` with our own words, `renewalConsent`); the answer stays on the session. The law wants proof kept for 3 years, or 1 year after it ends if that's longer.
