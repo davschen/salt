@@ -89,6 +89,9 @@ export default {
     const { data: state, error: off } = await db.rpc('payments_state');
     if (off || state !== 'open') return closed();
 
+    const { data: barred, error: unsure } = await db.rpc('is_barred', { fan, creator: creatorId });
+    if (unsure || barred) return json({ error: "You can't subscribe to this creator" }, 400);
+
     const { data: creator } = await db
       .from('profiles')
       .select('id,name,price_cents,trial_days,fee_percent,fee_until,demo')

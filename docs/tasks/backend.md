@@ -24,12 +24,8 @@ Read `docs/going-live.md` (what must be true, what's broken) and `docs/settings.
 
 ~~1. One subscription for one fan and one creator~~ and ~~2. Nobody gets in for free~~ Done 2026-12-26 (`docs/handoff.md`). The switch: `update private.payments set state = 'paused', why = '…';` (`open`, `paused`, `closed`).
 
-**3. Refunds and disputes.** Seen: a plain refund takes $7 from Salt and the creator keeps $5.75. A dispute takes $7 and a $15 fee from Salt, the creator keeps theirs, the fan stays in and is charged again next month. With `reverse_transfer` and `refund_application_fee` it comes out right (tried).
-- One function for every refund, whole or in part, always with both. The planner can call it from the database for one payment, with a reason; it answers with who got what. A second call changes nothing.
-- `charge.dispute.funds_withdrawn`: the creator's part comes back (a transfer reversal), the subscription ends at once, no new one for this fan and this creator. `funds_reinstated`: the creator gets it again. **Salt pays the $15.** (Planner's guess: a creator can't prevent a stolen card.)
-- `charge.refunded`, also one made in Stripe's dashboard: if the creator's part didn't come back, get it.
-- The creator's balance may be too small: `debit_negative_balances` on, for new accounts and old ones. The Terms get a line first (planner). If a reversal fails, try again every night and tell the owner.
-- Earnings shows money that went back as its own line.
+~~3. Refunds and disputes~~ Done 2026-12-26 (`docs/handoff.md`). **Planner:** a refund is `select private.refund('pi_…', 'why');` or a part of it, in cents, `select private.refund('pi_…', 'why', 300);`. A few seconds later `select * from private.refunds order by id desc;` says who got what. After a dispute the two are in `private.barred`; take the row out to let them again.
+**Planner, the Terms:** what a creator owes can be taken from their bank only once the Terms say so ("If a refund or chargeback is more than what you have with Stripe, Stripe can take the rest from your bank account."). Tell me when it's in; it's one line (`debit_negative_balances`).
 
 **4. Somebody hears about it.** Nothing tells anybody when payments break.
 - A table of alerts and an email to hello@cookwithsalt.com, one for each thing, not one for each try: a message that couldn't be applied, a dispute, a failed payout, a creator Stripe has stopped, a refund whose reversal failed, a key that doesn't fit, a balance under $0, no message from Stripe for two days though there are subscribers.

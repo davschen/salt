@@ -14,6 +14,9 @@ export const shop = {
   intents: {} as Row,
   accounts: {} as Row,
   refunds: [] as Row[],
+  transfers: {} as Row,
+  fees: {} as Row,
+  disputes: [] as Row[],
 };
 /** Runs before the next answer to `what`, to put something in between. */
 export const before: Record<string, (() => unknown) | undefined> = {};
@@ -37,6 +40,9 @@ export function reset() {
     intents: {},
     accounts: {},
     refunds: [],
+    transfers: {},
+    fees: {},
+    disputes: [],
   });
 }
 export const setState = (s: string) => (state = s);
@@ -102,6 +108,23 @@ const rpcs: Record<string, (a: Row) => any> = {
     return true;
   },
   payments_state: () => state,
+  is_barred: ({ fan, creator }) =>
+    rows('barred').some((b) => b.fan === fan && b.creator === creator),
+  bar: (b) => void rows('barred').push(b),
+  // As in the migration `money_back`.
+  keep_money_back: ({ row_ }) => {
+    const was = rows('back').find((b) => b.charge === row_.charge);
+    if (was) Object.assign(was, row_, { again: was.again ?? row_.again });
+    else rows('back').push(row_);
+  },
+  sent_again: ({ of_charge }) => rows('back').find((b) => b.charge === of_charge)?.again ?? null,
+  unsettled: () => rows('back').flatMap((b) => (b.settled ? [] : b.charge)),
+  next_refunds: () => rows('asked').filter((a) => !a.done),
+  refund_done: ({ which, ...said }) =>
+    Object.assign(
+      rows('asked').find((a) => a.id === which)!,
+      said,
+    ),
   raise_alert: ({ what }) => void (alerts[what] = (alerts[what] ?? 0) + 1),
 };
 export const db = {
@@ -144,15 +167,28 @@ export function paid(
   });
   for (let i = 0; i < months; i++) {
     const pi = `pi_${++n}`;
+    const transfer = `tr_${n}`;
+    // $7: the creator gets $5.75, Salt $1.25 with Stripe's part in it.
+    shop.transfers[transfer] = {
+      id: transfer,
+      amount: 700,
+      amount_reversed: 0,
+      destination: 'acct_maria',
+    };
     shop.intents[pi] = {
       latest_charge: {
-        amount: 700,
-        amount_refunded: 0,
-        refunded: false,
-        transfer: 'tr',
-        application_fee: 'fee',
+        ...{
+          id: `ch_${n}`,
+          amount: 700,
+          amount_refunded: 0,
+          paid: true,
+          refunded: false,
+          currency: 'usd',
+        },
+        ...{ transfer, application_fee: `fee_${n}`, application_fee_amount: 125, disputed: false },
       },
     };
+    shop.fees[`fee_${n}`] = { amount_refunded: 0 };
     shop.invoices.push({
       subscription: id,
       payments: { data: [{ status: 'paid', payment: { payment_intent: pi } }] },
@@ -190,14 +226,60 @@ export class FakeStripe {
   };
   paymentIntents = { retrieve: async (id: string) => structuredClone(shop.intents[id]) };
   refunds = {
+    list: ({ payment_intent }: Row) =>
+      list(shop.refunds.filter((r) => r.payment_intent === payment_intent)),
     create: async (p: Row, { idempotencyKey }: Row) => {
-      if (shop.refunds.some((r) => r.key === idempotencyKey)) return;
+      const before = shop.refunds.find((r) => r.idempotencyKey === idempotencyKey);
+      if (before) return before;
       const c = shop.intents[p.payment_intent].latest_charge;
-      c.amount_refunded += p.amount ?? c.amount - c.amount_refunded;
+      const amount = p.amount ?? c.amount - c.amount_refunded;
+      const r = { ...p, amount, idempotencyKey, transfer_reversal: p.reverse_transfer && 'trr' };
+      if (p.reverse_transfer) await this.#reverse(c.transfer, amount, p.refund_application_fee);
+      c.amount_refunded += amount;
       c.refunded = c.amount_refunded === c.amount;
-      shop.refunds.push({ ...p, key: idempotencyKey });
-      return p;
+      shop.refunds.push(r);
+      return r;
     },
+  };
+  /** Takes it back from the creator; `before.reverse` can say their balance is too small. */
+  #reverse = async (id: string, amount: number, fee: boolean) => {
+    await between('reverse');
+    const t = shop.transfers[id];
+    t.amount_reversed += amount;
+    if (fee) shop.fees[id.replace('tr', 'fee')].amount_refunded += Math.round((125 * amount) / 700);
+  };
+  charges = {
+    retrieve: async (id: string) => {
+      const c = Object.values(shop.intents).find((i: any) => i.latest_charge.id === id) as Row;
+      const charge = structuredClone(c.latest_charge);
+      return {
+        ...charge,
+        transfer: charge.transfer && structuredClone(shop.transfers[charge.transfer]),
+      };
+    },
+  };
+  transfers = {
+    retrieve: async (id: string) => structuredClone(shop.transfers[id]),
+    list: ({ transfer_group }: Row) =>
+      list(
+        Object.values(shop.transfers).filter(
+          (t: any) => t.transfer_group === transfer_group,
+        ) as Row[],
+      ),
+    createReversal: async (id: string, p: Row) =>
+      this.#reverse(id, p.amount, p.refund_application_fee),
+    create: async (p: Row) => (shop.transfers[`tr_again${++n}`] = { ...p, id: `tr_again${n}` }),
+  };
+  applicationFees = { retrieve: async (id: string) => shop.fees[id] };
+  disputes = { list: ({ charge }: Row) => list(shop.disputes.filter((d) => d.charge === charge)) };
+  invoicePayments = {
+    list: async ({ payment }: Row) => ({
+      data: shop.invoices
+        .filter((i) => i.payments.data[0].payment.payment_intent === payment.payment_intent)
+        .map((i) => ({
+          invoice: { parent: { subscription_details: { subscription: i.subscription } } },
+        })),
+    }),
   };
   customers = { create: async ({ metadata }: Row) => ({ id: `cus_${metadata.profile_id}` }) };
   products = { create: async () => ({ id: 'prod' }) };
@@ -234,3 +316,16 @@ export class FakeStripe {
     },
   };
 }
+
+/** A payment of this subscription, and what the creator has of it. */
+export const paymentOf = (sub: string) => {
+  const pi = shop.invoices.find((i) => i.subscription === sub)!.payments.data[0].payment
+    .payment_intent;
+  return { pi, charge: shop.intents[pi].latest_charge as Row };
+};
+export const creatorHas = () =>
+  Object.values(shop.transfers).reduce((sum: number, t: any) => {
+    if (!('amount_reversed' in t)) return sum + t.amount;
+    const fee = 125 - shop.fees[t.id.replace('tr', 'fee')].amount_refunded;
+    return sum + t.amount - t.amount_reversed - fee;
+  }, 0);

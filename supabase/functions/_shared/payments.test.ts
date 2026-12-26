@@ -115,7 +115,7 @@ describe('one subscription for one fan and one creator', () => {
     expect(shop.refunds).toEqual([
       expect.objectContaining({ reverse_transfer: true, refund_application_fee: true }),
     ]);
-    expect(shop.refunds[0]).not.toHaveProperty('amount');
+    expect(shop.refunds[0].amount).toBe(700);
     // Told once, and a second message changes nothing.
     await message(newer);
     expect(shop.refunds).toHaveLength(1);
@@ -250,5 +250,96 @@ describe('nobody gets in for free', () => {
     await ask('account', 'DELETE');
     expect(live()).toEqual([]);
     expect(calls.at(-1)).toBe('user deleted');
+  });
+});
+
+describe('money that goes back', () => {
+  const { creatorHas, paymentOf } = mockWorld;
+  const refunded = (charge: string) => message(charge, { type: 'charge.refunded' });
+  const dispute = async (charge: string, type: string, moved: number[]) => {
+    shop.disputes = [
+      {
+        ...{ id: 'dp_1', charge, amount: 700, reason: 'fraudulent', status: 'needs_response' },
+        ...{ payment_intent: paymentOf(shop.subs[0].id).pi },
+        balance_transactions: moved.map((amount) => ({ amount })),
+      },
+    ];
+    paymentOf(shop.subs[0].id).charge.disputed = true;
+    return message('', { type, data: { object: shop.disputes[0] } });
+  };
+  const askFor = (row: object) =>
+    (tables.asked = [{ id: 1, why: 'asked us', cents: null, ...row }]);
+
+  it('a refund: the fan has all of it, the creator gives their $5.75, Salt its fee', async () => {
+    const { pi } = paymentOf(paid('ann', 'maria'));
+    expect(creatorHas()).toBe(575);
+    askFor({ payment: pi });
+    await ask('money');
+    expect(tables.asked[0]).toMatchObject({
+      done: true,
+      said: { fan: 700, creator: -575, salt: -125 },
+    });
+    expect(creatorHas()).toBe(0);
+  });
+
+  it('a part of it, asked twice, is given once', async () => {
+    const { pi, charge } = paymentOf(paid('ann', 'maria'));
+    askFor({ payment: pi, cents: 350 });
+    await ask('money');
+    // The answer got lost: it's asked again an hour later.
+    tables.asked[0].done = false;
+    shop.refunds.forEach((r) => (r.idempotencyKey = 'older'));
+    await ask('money');
+    expect(charge.amount_refunded).toBe(350);
+    expect(tables.asked[0].said).toEqual({ fan: 350, creator: -287, salt: -63 });
+  });
+
+  it('one made in Stripe’s dashboard takes the creator’s part back too, once', async () => {
+    const { charge } = paymentOf(paid('ann', 'maria'));
+    Object.assign(charge, { amount_refunded: 700, refunded: true });
+    await refunded(charge.id);
+    await refunded(charge.id);
+    expect(creatorHas()).toBe(0);
+    expect(tables.back).toEqual([expect.objectContaining({ cents: 575, settled: true })]);
+  });
+
+  it('the creator’s balance is too small: the fan has it at once, the rest is tried again', async () => {
+    const { pi, charge } = paymentOf(paid('ann', 'maria'));
+    const poor = () => {
+      throw Object.assign(new Error('Insufficient funds'), { code: 'balance_insufficient' });
+    };
+    askFor({ payment: pi });
+    mockWorld.before.reverse = poor;
+    await ask('money');
+    expect(charge.refunded).toBe(true);
+    mockWorld.before.reverse = poor;
+    await refunded(charge.id);
+    expect(tables.back[0]).toMatchObject({ settled: false });
+    expect(alerts[`reversal-${charge.id}`]).toBe(1);
+    await ask('money');
+    expect(creatorHas()).toBe(0);
+    expect(tables.back[0]).toMatchObject({ settled: true, cents: 575 });
+  });
+
+  it('a dispute: the creator’s part comes back, it ends at once, and there’s no new one', async () => {
+    const { charge } = paymentOf(paid('ann', 'maria', { created: Math.floor(Date.now() / 1000) }));
+    await dispute(charge.id, 'charge.dispute.created', []);
+    expect(live()).toHaveLength(1);
+    await dispute(charge.id, 'charge.dispute.funds_withdrawn', [-700]);
+    expect(live()).toEqual([]);
+    expect(creatorHas()).toBe(0);
+    expect(shop.refunds).toEqual([]);
+    expect((await subscribe()).status).toBe(400);
+    expect(alerts['dispute-dp_1']).toBe(2);
+    expect(tables.back[0]).toMatchObject({ cents: 575, disputed: true });
+  });
+
+  it('a dispute that’s won: the creator gets it again, once', async () => {
+    const { charge } = paymentOf(paid('ann', 'maria'));
+    await dispute(charge.id, 'charge.dispute.funds_withdrawn', [-700]);
+    await dispute(charge.id, 'charge.dispute.funds_reinstated', [-700, 700]);
+    await dispute(charge.id, 'charge.dispute.funds_reinstated', [-700, 700]);
+    expect(creatorHas()).toBe(575);
+    expect(tables.back[0]).toMatchObject({ cents: 0, settled: true });
   });
 });

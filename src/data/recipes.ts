@@ -179,6 +179,7 @@ export async function getGrowth(_since: string): Promise<Growth> {
   return {
     ...{ joined: recipes.reduce((sum, r) => sum + r.joined, 3), cancelled: 2, recipes },
     paying: [{ plan: 'month', cents: ME.price * 100, people: ME.subscribers }],
+    back: [{ at: new Date().toISOString(), cents: 402, disputed: false }],
   };
 }
 

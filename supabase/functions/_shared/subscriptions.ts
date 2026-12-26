@@ -59,13 +59,17 @@ export async function syncPair(s: Stripe, db: SupabaseClient, pair: Pair) {
     .in('blocked_id', [fan, creator]);
   if (unknown) throw unknown;
 
+  const { data: barred, error: unsure } = await db.rpc('is_barred', { fan, creator });
+  if (unsure) throw unsure;
+
   const [keep, ...others] = await live(s, pair);
   // One of them is gone, or they blocked each other while the checkout was still open: nobody pays for that.
-  if (ticket === null || blocked) {
+  // Nor after a dispute.
+  if (ticket === null || blocked || barred) {
     for (const sub of [keep, ...others]) {
       if (!sub) continue;
       // They got nothing for it.
-      if (Date.now() / 1000 - sub.created < 2 * 86_400)
+      if (!barred && Date.now() / 1000 - sub.created < 2 * 86_400)
         await giveBack(s, sub.id, 'paid after it was over');
       await end(s, sub.id);
     }

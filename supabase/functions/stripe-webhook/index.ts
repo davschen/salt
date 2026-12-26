@@ -4,6 +4,8 @@ import Stripe from 'npm:stripe@23';
 
 import { admin as db } from '../_shared/admin.ts';
 import { alert } from '../_shared/alert.ts';
+import { disputed } from '../_shared/disputes.ts';
+import { squareUp } from '../_shared/refund.ts';
 import { COPY, json, noStripe, stripe } from '../_shared/stripe.ts';
 import { syncSubscription } from '../_shared/subscriptions.ts';
 
@@ -62,6 +64,10 @@ export default {
     const id = subscriptionOf(event);
     try {
       if (id) await syncSubscription(stripe, db, id);
+      // Refunds from Stripe's dashboard come by here too.
+      if (event.type === 'charge.refunded') await squareUp(stripe, db, event.data.object.id);
+      if (event.type.startsWith('charge.dispute.'))
+        await disputed(stripe, db, event.type, event.data.object as Stripe.Dispute);
     } catch (e) {
       // Not recorded as processed, so Stripe retries.
       console.error(event.type, event.id, e);

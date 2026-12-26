@@ -110,6 +110,8 @@ export type Growth = {
   cancelled: number;
   /** Who pays what now, in cents a period; people in a free trial aren't in it. */
   paying: { plan: 'month' | 'year'; cents: number; people: number }[];
+  /** Payments that went back to a subscriber, newest first: what you're without, in cents. `disputed`: through their bank. */
+  back: { at: string; cents: number; disputed: boolean }[];
   recipes: { id: string; title: string; poster?: string; joined: number }[];
 };
 

@@ -4,6 +4,10 @@ project_id = "ljgnbqcrkiwjvvelshoc"
 # @supabase/server checks the user's session itself (works with the new API keys).
 verify_jwt = false
 
+[functions.money]
+# Called by the database with no session; it only does what's written there, once.
+verify_jwt = false
+
 [functions.payouts]
 verify_jwt = false
 
