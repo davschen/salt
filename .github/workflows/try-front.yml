@@ -19,7 +19,7 @@ jobs:
           cd try; ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone 1') and 'Pro' in x['name']][-1])")
           xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b >/dev/null; sleep 20
           xcrun simctl openurl $ID http://localhost:8123/sim; sleep 9
-          for i in 1 2 3 4 5 6; do xcrun simctl io $ID screenshot out/sim$i.png; sleep 4; done; sleep 15; cp sim.txt out/
+          for i in 1 2 3 4 5 6 7; do xcrun simctl io $ID screenshot out/sim$i.png; sleep 4; done; sleep 15; cp sim.txt out/
       - if: always()
         run: |
           cd try/out; for f in *.png; do sips -Z 1400 $f >/dev/null; done; git init -q; git add -A; git -c user.name=ci -c user.email=ci@x commit -qm out

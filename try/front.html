@@ -69,7 +69,7 @@ dialog video{flex:1;min-height:0;width:100%;background:#000}
 .thing{-webkit-user-select:none;user-select:none}
 .card{position:relative;aspect-ratio:1;border-radius:20px;overflow:hidden;background:var(--fill);isolation:isolate}
 /* The video's own captions and logo are at its top: closer in, they're out of the picture. */
-.slot{position:absolute;inset:0;transform:scale(1.36);transform-origin:50% 100%}
+.slot{position:absolute;inset:0;transform:scale(1.5);transform-origin:50% 100%}
 .slot.up{z-index:1}
 .slot img,.slot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slot video{opacity:0}
@@ -116,7 +116,7 @@ dialog video{flex:1;min-height:0;width:100%;background:#000}
 .make .say p{margin-bottom:24px}
 .strip{position:relative;display:flex;height:88px;margin:0 -20px 10px}
 .strip span{flex:1;min-width:0;overflow:hidden}
-.strip img,.wrote img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.36);transform-origin:50% 100%}
+.strip img,.wrote img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.5);transform-origin:50% 100%}
 .strip i{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;border-radius:9px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--action)}
 .wrote li{display:flex;gap:14px;align-items:center;padding:10px 0}
 .wrote span{width:52px;height:65px;border-radius:8px;overflow:hidden;flex:none;background:var(--fill)}
@@ -132,7 +132,8 @@ dialog video{flex:1;min-height:0;width:100%;background:#000}
 .foot{padding:28px 20px max(28px,env(safe-area-inset-bottom))}
 .foot a{display:inline-block;padding:14px 0;margin:-14px 0;color:var(--subtle);text-decoration:none}
 @media(max-width:339px){.sum dt{font-size:14px}}
-@media(max-width:379px){.front h2{font-size:37px;line-height:36px;letter-spacing:-1px}.lead p br,.say p br{display:none}}
+@media(max-width:379px){.front h2{font-size:37px;line-height:36px;letter-spacing:-1px}}
+@media(max-width:359px){.say p br{display:none}}
 @media(prefers-reduced-motion:reduce){.front *{transition:none!important}}
 @media(min-width:640px) and (max-width:1039px){.words{height:340px}.lead,.sum,.make,.facts,.last{max-width:640px;margin-left:auto;margin-right:auto}.strip{margin:0 0 10px}.say,.thing{max-width:440px;margin-left:auto;margin-right:auto}.make .say,.make .thing{max-width:none}.last .go{margin:0 auto}}
 @media(min-width:1040px){
@@ -178,6 +179,8 @@ const EASE='cubic-bezier(.455,.03,.515,.955)',stream=card.dataset.stream;
 const mark=(s)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const own=(v)=>/^Apple/.test(navigator.vendor)&&v.canPlayType('application/vnd.apple.mpegurl');
 const player=()=>window.Hls?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.light.min.js";s.integrity="sha384-/BeMujhYypqhHfF/9NoUd/mu4azOqthJxhAorPzxz/v+J/NBslwnsuXAKDjKNGMv";s.crossOrigin='anonymous';s.onload=ok;s.onerror=no;document.head.append(s)});
+// Safari can play it by itself, but takes a second to start a step over; with the player it's at once.
+const plain=own(card.querySelector('video'))&&!(window.ManagedMediaSource||window.MediaSource);
 const slots=[...card.querySelectorAll('.slot')].map(el=>({el,v:el.querySelector('video'),n:-1}));let [front,rest]=slots;
 const pics=steps.map((s,i)=>{const p=i===at?front.el.querySelector('img'):new Image();p.alt='';return p});
 const inside=(s)=>{const t=s.v.currentTime,k=steps[s.n];return t>k.from-.3&&t<k.to-.05};
@@ -189,12 +192,12 @@ const seek=(s)=>{if(s.v.readyState)s.v.currentTime=steps[s.n].from};
 const drop=(s)=>{s.h&&s.h.destroy();s.h=s.ready=undefined;s.on=false;s.el.classList.remove('on')};
 // Once more by itself; then it's the still and a play button.
 const failed=(s)=>{drop(s);if(!s.again){s.again=true;s===front?run():load(s)}else if(s===front){s.again=wants=false;run()}};
-const load=(s)=>s.ready??=own(s.v)?Promise.resolve(s.v.src=stream):player().then(()=>{const h=s.h=new Hls({startPosition:steps[s.n].from,maxBufferLength:15,capLevelToPlayerSize:true});h.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)failed(s)});h.loadSource(stream);h.attachMedia(s.v)}).catch(()=>failed(s));
+const load=(s)=>s.ready??=plain?Promise.resolve(s.v.src=stream):player().then(()=>{const h=s.h=new Hls({startPosition:steps[s.n].from,maxBufferLength:15,capLevelToPlayerSize:true});h.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)failed(s)});h.loadSource(stream);h.attachMedia(s.v)}).catch(()=>failed(s));
 const fresh=(s,n)=>s.n===n&&Math.abs(s.v.currentTime-steps[n].from)<.25;
 const put=(s,n)=>{if(fresh(s,n))return;if(s.n===n)return seek(s);s.n=n;s.on=false;s.el.classList.remove('on');s.el.querySelector('img')?.remove();s.el.prepend(pics[n]);seek(s)};
 // Out of sight, at the next step. An iPhone gets nothing of a video before it has been told to play.
 const prepare=()=>{const n=(at+1)%steps.length,s=rest;if(moving||fresh(s,n))return;put(s,n);s.v.muted=true;
-Promise.resolve(load(s)).then(()=>{if(own(s.v)&&!s.primed){s.primed=true;s.v.play().then(()=>{if(s===rest)s.v.pause()}).catch(()=>{s.primed=false})}})};
+Promise.resolve(load(s)).then(()=>{if(plain&&!s.primed){s.primed=true;s.v.play().then(()=>{if(s===rest)s.v.pause()}).catch(()=>{s.primed=false})}})};
 const run=()=>{card.classList.toggle('still',!wants);tap.setAttribute('aria-label',wants?'Pause':'Play');const s=front;
 if(seen&&wants)Promise.resolve(load(s)).then(()=>{if(s===front&&seen&&wants)s.v.play().catch(e=>{if(e.name==='NotAllowedError'&&s===front){wants=false;run()}})});else s.v.pause()};
 const draw=()=>{const k=steps[at],long=k.to-k.from,t=Math.min(Math.max(clock,0),long);time.textContent=mark(t)+' / '+mark(long);bars[at].firstChild.style.transform='translateX('+(100*t/long-100)+'%)'};
@@ -222,7 +225,7 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 tap.addEventListener('click',()=>{wants=!wants;run()});
 loud.addEventListener('click',()=>{silent=!silent;front.v.muted=silent;loud.setAttribute('aria-pressed',silent);loud.setAttribute('aria-label',silent?'Turn sound on':'Turn sound off')});
 slots.forEach(s=>{const {v}=s;v.addEventListener('loadedmetadata',()=>{if(s.n>=0&&!inside(s))seek(s)});['loadeddata','seeked','canplay'].forEach(e=>v.addEventListener(e,()=>check(s)));
-v.addEventListener('ended',()=>{if(s===front){seek(s);clock=0;run()}});v.addEventListener('error',()=>{if(own(v)&&v.getAttribute('src'))failed(s)})});
+v.addEventListener('ended',()=>{if(s===front){seek(s);clock=0;run()}});v.addEventListener('error',()=>{if(plain&&v.getAttribute('src'))failed(s)})});
 front.n=at;light();draw();
 new IntersectionObserver(([e],o)=>{if(!e.isIntersecting)return;o.disconnect();steps.forEach((s,i)=>{if(!pics[i].src)pics[i].src=s.el.dataset.picture;pics[i].loading='eager';pics[i].decode().catch(()=>{})});if(wants)load(front)},{rootMargin:'500px'}).observe(card);
 new IntersectionObserver(([e])=>{const was=seen;seen=e.isIntersecting;if(seen&&!was)requestAnimationFrame(n=>{then=n;tick(n)});run()},{threshold:.2}).observe(card);
