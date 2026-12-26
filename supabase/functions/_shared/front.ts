@@ -7,6 +7,8 @@ import { creatorGets, STANDARD_FEE } from './pricing.ts';
 
 /** The one recipe shown whole: everything in here is sent to anybody who opens the page. */
 export type Shown = {
+  /** Its video has any: without, there's no button for it. */
+  sound: boolean;
   credit: string | null;
   /** Pictures from start to end, side by side. */
   strip: string[];
@@ -248,7 +250,9 @@ const VOLUME =
 /** The step it opens on: with something to do and to see. */
 const FIRST = 2;
 
-function cookMode({ steps, credit }: Shown) {
+const soundButton = `<button class="glass sound" aria-pressed="true" aria-label="Turn sound on"><span class="loud">${icon(`${VOLUME}<path d="M16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728"/>`, 16)}</span><span class="off">${icon(`${VOLUME}<path d="m22 9-6 6M16 9l6 6"/>`, 16)}</span></button>`;
+
+function cookMode({ steps, credit, sound }: Shown) {
   const first = Math.min(FIRST, steps.length - 1);
   const words = steps
     .map(
@@ -275,7 +279,7 @@ function cookMode({ steps, credit }: Shown) {
   return (
     `<section class="cook"><div class="say"><h2>They cook<br>along with you</h2><p>Anywhere else, a recipe is a post. <br>On salt, fans make it with you. Each step <br>plays over and over until they’re ready.</p></div><div class="thing">` +
     `<div class="card">${slots}<button class="tap" aria-label="Pause"><span class="badge">${icon('<path d="M7 4.500v15l12-7.500z" fill="currentColor"/>', 28)}</span></button>` +
-    `<div class="under"><div><span class="glass time">0:00 / ${time(end - start)}</span><button class="glass sound" aria-pressed="true" aria-label="Turn sound on"><span class="loud">${icon(`${VOLUME}<path d="M16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728"/>`, 16)}</span><span class="off">${icon(`${VOLUME}<path d="m22 9-6 6M16 9l6 6"/>`, 16)}</span></button></div>` +
+    `<div class="under"><div><span class="glass time">0:00 / ${time(end - start)}</span>${sound ? soundButton : ''}</div>` +
     `<p class="bars" aria-hidden="true">${steps.map((s) => `<i style="flex:${s.end - s.start}"><b></b></i>`).join('')}</p></div></div>` +
     `<div class="words" tabindex="0" role="group" aria-label="The step" aria-live="polite"><div>${words}</div></div><div class="turn"><button>Back</button><button>Next step</button></div>` +
     `<p class="credit">This one works. Go ahead and tap.${credit ? `<br>${escape(credit)}` : ''}</p></div></section>`

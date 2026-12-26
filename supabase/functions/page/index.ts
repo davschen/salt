@@ -32,6 +32,8 @@ const SHOWN = 'e1d72026-7307-a5d4-1484-9387f5c7a8b1';
 /** Its steps by themselves (web/steps), from jsDelivr by commit. As many as it has steps. */
 const CLIPS = 'https://cdn.jsdelivr.net/gh/davschen/salt@737dd3ddaf31/web/steps';
 const CLIPPED = 4;
+/** Lee Kum Kee's video is silent. */
+const SOUND = false;
 const STRIP = 9;
 /** Its links are good for a day; made again after an hour. */
 let made: { at: number; page: Promise<Answer> } | null = null;
@@ -87,7 +89,7 @@ async function makeFront() {
     Array.from({ length: STRIP }, (_, i) => still(((i + 0.5) / STRIP) * data.duration, 240)),
   );
   return frontPage({
-    ...{ credit: data.credit, duration: data.duration, steps, strip },
+    ...{ sound: SOUND, credit: data.credit, duration: data.duration, steps, strip },
   });
 }
 

@@ -87,6 +87,7 @@ it('opens the app from a creator’s link, not from a page only the web has', ()
 const recipe = {
   ...{
     credit: 'Video: X',
+    sound: true,
     strip: ['https://i/1'],
     duration: 60,
   },
@@ -115,6 +116,10 @@ describe('the front page', () => {
       '0:00 / 0:14',
     ])
       expect(body).toContain(said);
+    expect(body).toContain('Turn sound on');
+    expect((await frontPage({ ...recipe, sound: false })).body).not.toContain(
+      'class="glass sound"',
+    );
     // Its scripts are one, so the header lets it run.
     expect(body!.match(/<script>/g)).toHaveLength(1);
     expect(headers['content-security-policy']).toContain("'sha256-");
