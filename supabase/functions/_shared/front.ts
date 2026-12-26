@@ -91,7 +91,7 @@ const STYLE = `
 .words h3{font-weight:500;font-size:24px;line-height:30px;letter-spacing:-1px;margin:4px 0 0;text-wrap:pretty}
 .uses{margin-top:20px;padding-top:16px;border-top:1px solid var(--rule)}
 .words li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 0}
-.words li+li{border-top:1px solid #26221e}
+.words li+li{min-height:45px;border-top:1px solid #26221e}
 .words ul,.wrote{list-style:none;padding:0}
 .words li b{font-weight:600;font-size:14px;line-height:18px;letter-spacing:-.28px;white-space:nowrap}
 .turn{display:flex;gap:8px;margin-top:8px}
@@ -119,6 +119,7 @@ const STYLE = `
 .last{padding:20px 20px 0}
 .foot{padding:28px 20px max(28px,env(safe-area-inset-bottom))}
 .foot a{display:inline-block;padding:14px 0;margin:-14px 0;color:var(--subtle);text-decoration:none}
+@media(max-width:339px){.sum dt{font-size:14px}}
 @media(max-width:379px){.front h2{font-size:37px;line-height:36px;letter-spacing:-1px}.lead p br,.say p br{display:none}}
 @media(prefers-reduced-motion:reduce){.front *{transition:none!important}}
 @media(min-width:640px) and (max-width:1039px){.words{height:340px}.lead,.sum,.make,.facts,.last{max-width:640px;margin-left:auto;margin-right:auto}.strip{margin:0 0 10px}.say,.thing{max-width:440px;margin-left:auto;margin-right:auto}.make .say,.make .thing{max-width:none}.last .go{margin:0 auto}}
@@ -256,7 +257,8 @@ const amount = (qty: number | null, unit: string) => {
 };
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-const VOLUME = '<path d="M11 5 6 9H3v6h3l5 4z"/>';
+const VOLUME =
+  '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>';
 /** The step it opens on: with something to do and to see. */
 const FIRST = 2;
 
@@ -282,7 +284,7 @@ function cookMode({ steps, stream, credit }: Shown) {
   return (
     `<section class="cook"><div class="say"><h2>They cook<br>along with you</h2><p>Anywhere else, a recipe is a post. <br>On salt, fans make it with you. Each step <br>plays over and over until they’re ready.</p></div><div class="thing">` +
     `<div class="card" data-stream="${escape(stream)}"><div class="slot up"><img src="${escape(picture)}" alt="" loading="lazy">${video}</div><div class="slot">${video}</div><button class="tap" aria-label="Pause"><span class="badge">${icon('<path d="M7 4.500v15l12-7.500z" fill="currentColor"/>', 28)}</span></button>` +
-    `<div class="under"><div><span class="glass time">0:00 / ${time(end - start)}</span><button class="glass sound" aria-pressed="true" aria-label="Turn sound on"><span class="loud">${icon(`${VOLUME}<path d="M15.500 8.500a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13"/>`, 16)}</span><span class="off">${icon(`${VOLUME}<path d="m16 9.500 5 5M21 9.500l-5 5"/>`, 16)}</span></button></div>` +
+    `<div class="under"><div><span class="glass time">0:00 / ${time(end - start)}</span><button class="glass sound" aria-pressed="true" aria-label="Turn sound on"><span class="loud">${icon(`${VOLUME}<path d="M16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728"/>`, 16)}</span><span class="off">${icon(`${VOLUME}<path d="m22 9-6 6M16 9l6 6"/>`, 16)}</span></button></div>` +
     `<p class="bars" aria-hidden="true">${steps.map((s) => `<i style="flex:${s.end - s.start}"><b></b></i>`).join('')}</p></div></div>` +
     `<div class="words" tabindex="0" role="group" aria-label="The step" aria-live="polite"><div>${words}</div></div><div class="turn"><button>Back</button><button>Next step</button></div>` +
     `<p class="credit">This one works. Go ahead and tap.${credit ? `<br>${escape(credit)}` : ''}</p></div></section>`
