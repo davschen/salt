@@ -1,4 +1,6 @@
-create temp table results (step text, ok boolean); grant all on results to public;
+-- Inside a transaction that rolls back. Every row should read ok = true.
+begin;
+create temp table results (step text, ok boolean) on commit drop; grant all on results to public;
 do $$
 declare me uuid; other uuid;
 begin
@@ -16,3 +18,4 @@ begin
     and not has_function_privilege('anon', 'public.say_ai_yes()', 'EXECUTE'));
 end $$;
 select * from results;
+rollback;
