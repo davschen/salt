@@ -62,7 +62,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Screen | Design | Build |
 |---|---|---|
 | Sign up and sign in | done | done |
-| Welcome and sign-in (skippable; actions that need an account reopen it; email, code, name for new accounts) | in progress (prototype: https://claude.ai/artifact/1V5fZB8drnjuTo7nB2xTWM) | not started |
+| Welcome and sign-in (skippable; actions that need an account reopen it; email, code, name for new accounts) | in progress (prototype: https://claude.ai/artifact/1V5fZB8drnjuTo7nB2xTWM) | in progress (email, code, then a name only when you're new: with frontend; the signed-out Profile page: owner to choose) |
 | Recipe: full-screen video and overview | done | done (rail now bottom-aligned beside the title; share is a paper airplane) |
 | Swipe between tabs | in progress | first pass, owner to review: Instagram-style pager (pages follow your finger): gallery ← Home ↔ Saves ↔ Profile; floating Liquid Glass bar whose highlight slides along. Search has none |
 | Caching and loading states | in progress | first pass, owner to review: last session's feed, recipes and creators shown at launch (saved on the phone up to 5 h), lists seed recipe pages, creator pages prefetched from the player; skeletons on Home, Saves, collections, creator; poster frames until a video draws |
@@ -103,7 +103,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Webhooks | done (sandbox: a paid subscription gives access, cancelling removes it; verified 2026-12-16) |
 | Notifications | in progress: built as in the approved mock (https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4), owner to review. A real push on a phone not seen yet |
 | Search | done |
-| Email sender | in progress (sign-in codes come from hello@cookwithsalt.com since 2026-12-25, not tried with another address yet; it forwards to the owner. Next: the functions' own emails) |
+| Email sender | in progress (sign-in codes come from hello@cookwithsalt.com since 2026-12-25, and one reached another address; it forwards to the owner. Next: the functions' own emails) |
 | Phone logs for debugging (`client_logs`) | done (frames, upload, gallery, publish errors; agents read them with SQL) |
 | Account deletion (required by Apple) | first pass: `account` server function deployed; untested on a real account |
 | Sign in with Apple and Google | not started |

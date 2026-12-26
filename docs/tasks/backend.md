@@ -17,6 +17,9 @@ commit, then take the line out.
   from Resend's test address, which only reaches the owner: make `salt <hello@cookwithsalt.com>` what `FROM` falls back to in `_shared/email-recipe.ts` and `renewals`, in one place, and hello@cookwithsalt.com what `CONTACT` falls back to.
   Reminders still wait for a live Stripe key. No new secret needed. Say so in `docs/stripe-plan.md` and the stack table in `AGENTS.md`.
 
+- **A new person's name comes after the code** (frontend's sign-in fix, 2026-12-25): the account exists before salt knows a name, and `handle_new_user` then shows the front half of their email address to everyone. Never show any part of an email:
+  until they've given a name, call them "New cook" (planner's guess), and let the app tell "hasn't given a name yet" from a real one. Nobody's existing name changes. Tell frontend in `docs/handoff.md` how to read it.
+
 ## Then: what's left of the creator tools
 
 The owner's list (doc "Creator gaps", 2026-12-20); frontend's file has what each one looks like. All of its "now" is built. Your half, in this order (sharing a clip is dropped: the owner, 2026-12-24; look again once salt has a website to link to):

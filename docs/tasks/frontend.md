@@ -14,6 +14,11 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Signing in when you already have an account** (owner, 23:51: "i can't sign in; it's always sign up"). Today everyone gets "Join salt" and can't go on without a name. One way in for everyone, in `prototypes/welcome`'s order:
+  1. "What's your email?", "We'll email you a code. No password.", Continue.
+  2. "Check your email", "We sent a code to …", the code, "Send a new code". It goes on by itself once the whole code is there (it has 8 digits now). Back changes the email.
+  3. "What should we call you?", "Shown on your comments and recipes. You can change it anytime.", Start cooking. Only for somebody who hasn't given a name yet, also if they closed the app here last time. Everybody else is in after the code.
+  Nothing says "Join" or "Sign up" before salt knows. A wrong or old code says so under the field. The Profile page for somebody signed out is being drawn; don't change it yet.
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
   - Only these two, named so that anyone sees what they are ("Test creator", "Test subscriber"), with one paid recipe from a sample video. Never the owner's account or anyone else's.
