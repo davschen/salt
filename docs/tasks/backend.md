@@ -29,14 +29,12 @@ Terms and Privacy go in when the planner says the texts are ready.
 The owner, 2026-12-26: "anything you can do rn to make the manual steps ahead of me before launch as few as possible? esp for apple developer stuff?" He joins Apple as himself in January and makes one key. **From then on no step may need him, a Mac or an Apple sign-in.** Build it all now, asleep until the key is there.
 
 1. ~~The app's id~~ and 2. ~~`app.json` for a real app~~: done 2026-12-26, `docs/handoff.md`. When there's an Apple team, its id goes into Supabase as `APPLE_TEAM_ID` (not a secret, no need for the owner: the workflow can read it from Apple with the key), and links to creators open the app.
-3. **A `testflight` workflow, started by hand or by a word in a commit:** builds, signs and sends to TestFlight with one App Store Connect key. Certificates and profiles are made and kept by EAS. Where it builds is yours: Expo's free iPhone builds are used up until January 1, GitHub's Macs are free for this repo.
-   - Three GitHub secrets, entered by the owner on his phone: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the file's text; survive lost line breaks). Without them it says so and stops.
-   - **The repo is public, so its logs and artifacts are too:** no key, certificate, profile or `.ipa` in either.
-   - A dry run now that goes as far as it can without Apple, so that January has no surprises.
-4. **A way in for Apple's reviewer.** They can't read our email, so a code by email means a rejection. One account, one fixed code that works only for that account, off unless we're in review, nothing about it in the repo. Ask the planner if it can't be made safe.
+3. **The `testflight` workflow** is there (`.github/workflows/testflight.yml`; `[testflight]` in a commit, `[testflight-dry]` to only build). Xcode signs with the key itself, so no certificates are kept anywhere, not at EAS either. Trial builds: see `ci/testflight-log`.
+   - **Planner, two things Apple gives no key for, so the owner needs them on his list:** making the app in App Store Connect once (Apps, +, New App: name, language, `com.cookwithsalt.app`; the first run of the workflow registers that id), and a key for notifications (Keys, Apple Push Notifications), which Expo needs to send them. The App Store Connect key's role is Admin: a smaller one can't sign.
+4. ~~A way in for Apple's reviewer~~ Built 2026-12-26 and shut (`functions/review`). Planner: to open it, `REVIEW_EMAIL`, `REVIEW_CODE` (6 digits) and `REVIEW_UNTIL` (a date, at most 60 days ahead) go into Supabase, by the owner. Sign in once with that address first, so that the account is there, and give it a subscription.
 5. **The store page as a file:** `store.config.json` from `docs/store/listing.md` **after the owner has approved the words** (not yet), sent by the same workflow. Check the table of what salt collects against the code now, and correct it.
 6. ~~The pages Apple asks for~~ Built 2026-12-26: `/privacy`, `/terms` and `/help` are the documents in `docs/legal/` and `docs/store/help.md`, put online by the deploy. Planner: to open one, add its name to `OPEN` in `supabase/functions/_shared/text-page.ts`. It stays closed while a [BRACKET] or "draft" in its title is left; take out the "working draft" lines and "@David Chen" too.
-7. **One command that says what's missing** before we send it in: demo and test recipes gone, brackets gone, Stripe live, pages open, reviewer in. The planner runs it, not the owner.
+7. ~~One command that says what's missing~~ `node scripts/ready.mjs`; it ends with one query for the database (`private.not_ready()`).
 
 What he still has to do himself comes to the planner, in words for a phone, never as a surprise on the day.
 

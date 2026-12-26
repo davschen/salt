@@ -87,3 +87,7 @@ verify_jwt = false
 [functions.page]
 # The web pages: anyone may read them. It answers only what's open to somebody signed out.
 verify_jwt = false
+
+[functions.review]
+# Asked before anybody is signed in. It opens one account, and only while Apple reviews.
+verify_jwt = false

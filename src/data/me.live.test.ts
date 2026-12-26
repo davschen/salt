@@ -360,6 +360,20 @@ describe('verifyCode', () => {
       message: 'nope',
     });
   });
+
+  it('lets Apple’s reviewer in with the code the server knows', async () => {
+    fake.state.verifyOtp = { data: null, error: { message: 'nope' } };
+    fake.state.invoke = { data: { token: 'hash' }, error: null };
+    // The fake refuses the second one too: what matters is that it's asked with the server's token.
+    await expect(useMe.getState().verifyCode('r@b.com', '123456')).rejects.toBeDefined();
+    expect(called('invoke')!.args).toEqual([
+      'review',
+      { body: { email: 'r@b.com', code: '123456' } },
+    ]);
+    expect(fake.calls.filter((c) => c.method === 'verifyOtp').at(-1)!.args).toEqual([
+      { token_hash: 'hash', type: 'email' },
+    ]);
+  });
 });
 
 describe('your link', () => {

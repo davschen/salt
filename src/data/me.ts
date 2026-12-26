@@ -392,12 +392,16 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   },
   verifyCode: async (email, code) => {
     if (!live) return set({ signedIn: true, named: false });
-    const { error } = await db().auth.verifyOtp({
-      email: email.trim(),
-      token: code.trim(),
-      type: 'email',
+    const given = { email: email.trim(), token: code.trim() };
+    const { error } = await db().auth.verifyOtp({ ...given, type: 'email' });
+    if (!error) return;
+    // Not the code from the email. Apple's reviewer can't read that one, and has another (functions/review).
+    const { data } = await db().functions.invoke<{ token?: string }>('review', {
+      body: { email: given.email, code: given.token },
     });
-    if (error) throw error;
+    if (!data?.token) throw error;
+    const second = await db().auth.verifyOtp({ token_hash: data.token, type: 'email' });
+    if (second.error) throw second.error;
     // The session listener (session.ts) loads the rest.
   },
   signOut: async () => {
