@@ -13,6 +13,19 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+**From the planner's bug scan, 2026-12-26 (owner: "scan for bugs and fix them"). First of all, in this order. Each one with a test that fails without the fix.**
+
+- **Every save waits 6 to 8 seconds for its message** (`src/data/hooks.ts`). Two causes, both to fix:
+  1. `useRecipe('')` asks the server for a recipe without an id. The Continue bar and the signed-out page do that whenever they have nothing to show: 112 answers of 400 in the last day, each tried four times. `enabled: Boolean(id)`.
+  2. `useWrite` returns `invalidateQueries()`, so `onSuccess` of every write (a comment, saving a posted recipe, closing a report) waits until everything on the phone is loaded again, on a slow connection for long. Start the refresh, don't wait for it.
+  Seen in the web export: `/reports`, "Keep it", and "Kept. Report closed" with Undo comes after 6.4 seconds. With only the first fix: 0.8.
+- **What isn't there any more is asked for four times.** A recipe or creator that's gone (not found, or an id that isn't one) shouldn't be tried again; a lost connection should. Then frontend's page below comes at once, not after 7 seconds.
+- **A new recipe on a weak connection** (`split-for-me.ts`). The owner tried four times at noon today (`client_logs`, 17:10 to 17:25 UTC); three failed.
+  - `SILENT` (12 seconds) also counts the time the pictures take to get there, over 1 MB. On a slow connection it gives up while they're still on their way and starts over from zero, which makes it worse. Wait 12 seconds between lines, but for the first one as long as this phone needs to send that much (it has just sent the big pictures: you know how fast that went), 45 seconds at most.
+  - No connection at all: don't fail. It says so, keeps the video and starts by itself when the phone is online again. Tell frontend what it can read; the words are the planner's: "You're offline. Salt starts when you're back."
+  - At 17:13:06 the app went away right after "pictures read", and came back at 17:15:34. A crash, or the owner closing it: the trail can't say. Make it tell: note when the app goes to the background or is closed, how much memory it uses if the phone says so, and whether it was online. If the same trail comes twice, look at reading the pictures (big pictures, small ones and the sound at once, beside an upload).
+- **Small ones on the server:** the rule on `client_logs` uses `(select auth.uid())`; `cron.job_run_details` keeps 7 days and `client_logs` 60; "jumped" is logged only when it took over 700 ms (505 lines in three days, from one person).
+
 Nothing right now.
 
 ## cookwithsalt.com: online since 2026-12-26

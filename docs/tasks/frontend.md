@@ -14,6 +14,18 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+**From the planner's bug scan, 2026-12-26 (owner: "scan for bugs and fix them"). First of all, in this order.** Backend has the slow messages after saving, and new recipes on a weak connection.
+
+- **Dead ends: an empty screen with no way out.** `/recipe/nope`, `/cook/nope`, `/creator/nobody` (gray rows forever) and `/subscribe/nobody`, also after 20 seconds. It happens when you tap a notification, a link or a planned recipe that was deleted or taken down, and with **no connection** for anything that isn't on the phone yet.
+  - Always the way back that screen has (the X or the back button), from the first moment, also while it loads.
+  - Gone: "This recipe isn't here anymore" (or "This page isn't here anymore"), with "Go to Home". No connection: "No connection" with "Try again". The app's own way of saying that things didn't load, not a new design; dark over video as the player is.
+  - A planned recipe that's gone leaves the calendar and the Continue bar by itself.
+- **A wrong link shows Expo's own page** ("Unmatched Route", with a sitemap). Ours instead: `+not-found.tsx`, the same page as above.
+- **The subscribe page with one or two recipes:** one picture hangs alone at the top left. With fewer than three, leave the pictures out (planner's guess).
+- **The visual tests don't run by themselves and fell behind.** `npm run test:e2e`: these fail in light and dark only because the app moved on: `create.spec.ts:155` and `layer.spec.ts:59` ("Your page is live" is in the way), `tabs.spec.ts:44` ($5 is $7 now). `safety.spec.ts:29` is the real bug that backend fixes. `budget.spec.ts`: the web version isn't what people get, so drop the size test, and set the one for dependencies to what there is (50).
+  Then let GitHub run them on every push that changes `src/`, light only, next to `check`, with the result on `ci/check-log` like the others. A red one counts like a red check.
+- **The front page, two small ones:** cook mode opens on step 3, an empty glass bowl. Open on step 4, where there's food (planner's guess). And the big logo in the footer starts at 12 while the text over it starts at 20: the s lines up with the text.
+
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
   - Only these two, named so that anyone sees what they are ("Test creator", "Test subscriber"), with one paid recipe from a sample video. Never the owner's account or anyone else's.
