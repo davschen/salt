@@ -1,9 +1,11 @@
 name: try-front
 on: { push: { branches: [try/front-safari] } }
+concurrency: { group: try-front, cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
   look:
-    runs-on: macos-15
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-15-intel] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -21,4 +23,4 @@ jobs:
       - if: always()
         run: |
           cd try/out; for f in *.png; do sips -Z 1400 $f >/dev/null; done; git init -q; git add -A; git -c user.name=ci -c user.email=ci@x commit -qm out
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ci/front-safari
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ci/front-${{ matrix.os }}
