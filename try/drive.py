@@ -5,7 +5,9 @@ def call(m,p,b=None):
     r=urllib.request.Request(B+p,method=m,data=json.dumps(b or {}).encode() if m=='POST' else None,headers={'content-type':'application/json'})
     try: return json.load(urllib.request.urlopen(r,timeout=240))['value']
     except urllib.error.HTTPError as e: print('HTTP',e.read()[:400],flush=True); raise
-s=call('POST','/session',{'capabilities':{'alwaysMatch':{'browserName':'safari','platformName':'iOS','safari:useSimulator':True,'safari:deviceUDID':sys.argv[1]}}})
+for n in range(5):
+    try: s=call('POST','/session',{'capabilities':{'alwaysMatch':{'browserName':'safari','platformName':'iOS','safari:useSimulator':True,'safari:deviceUDID':sys.argv[1]}}}); break
+    except Exception as e: print('again',n,flush=True); time.sleep(10)
 S='/session/'+s['sessionId']; print({k:s['capabilities'].get(k) for k in('browserVersion','safari:deviceName','safari:platformVersion')},flush=True)
 js=lambda c:call('POST',S+'/execute/sync',{'script':c,'args':[]})
 def shot(n): open(f'out/sim-{n}.png','wb').write(base64.b64decode(call('GET',S+'/screenshot')))
