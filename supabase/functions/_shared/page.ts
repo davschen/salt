@@ -93,8 +93,9 @@ dialog video{flex:1;min-height:0;width:100%;background:#000}
 .sum dd{font-weight:600;font-size:14px;letter-spacing:-.28px;font-variant-numeric:tabular-nums;color:var(--muted)}
 .sum div:first-child dd{color:var(--text)}
 .shots{display:flex;gap:2px;height:210px;margin-top:20px}
-.shots img{flex:1;min-width:0;height:100%;object-fit:cover;object-position:50% 70%}
-.shots img+img{display:none}
+.shots span{flex:1;min-width:0;overflow:hidden}
+.shots img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+.shots span+span{display:none}
 .credit{font-size:13px;line-height:17px;letter-spacing:-.13px;color:var(--subtle);padding:8px 20px 0}
 .facts{list-style:none;padding:0 20px;margin-top:28px}
 .facts li{padding:16px 0;border-top:1px solid var(--rule)}
@@ -115,7 +116,9 @@ dialog video{flex:1;min-height:0;width:100%;background:#000}
 .go{width:220px}
 .row{margin:0;padding:0}
 .shots{height:400px;margin-top:64px}
-.shots img+img{display:block}
+.shots span+span{display:block}
+/* The video's captions and logo are at the top: closer in, they're out of the picture. */
+.shots img{transform:scale(1.36);transform-origin:50% 100%}
 .credit{padding:8px 64px 0}
 .facts{display:flex;gap:32px;padding:0 64px;margin-top:32px}
 .facts li{flex:1}
@@ -299,7 +302,7 @@ export function frontPage({ shots, credit }: { shots: string[]; credit: string |
         `<section class="lead"><h1>Get paid<br>for what<br>you cook</h1><p>Post a cooking video you already have. <br>Salt turns it into steps people can follow, <br>and your fans subscribe to you.</p><a class="go" href="mailto:${SALT_EMAIL}">Write to us</a></section>` +
         `<section class="sum"><h2 aria-live="polite">Makes <span id="yours">${sum.yours}</span></h2><p>A month for you, after every fee.<br>Just an example. Try your own numbers.</p>${stepper('fans', 'Paying fans', String(fans), 'Fewer paying fans', 'More paying fans')}${stepper('price', 'Your price', `$${price}`, 'Lower price', 'Higher price')}<dl>${lines}</dl></section>` +
         (shots.length
-          ? `<div class="shots">${shots.map((s) => `<img src="${escape(s)}" alt="">`).join('')}</div>${credit ? `<p class="credit">${escape(credit)}</p>` : ''}`
+          ? `<div class="shots">${shots.map((s) => `<span><img src="${escape(s)}" alt=""></span>`).join('')}</div>${credit ? `<p class="credit">${escape(credit)}</p>` : ''}`
           : '') +
         `<ul class="facts">${facts.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul>` +
         `<footer class="foot"><a href="mailto:${SALT_EMAIL}">${SALT_EMAIL}</a></footer></main><script>${COUNT}</script>`,

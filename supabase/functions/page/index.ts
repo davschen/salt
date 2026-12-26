@@ -20,7 +20,7 @@ type Found =
     };
 
 /** The front page's pictures: moments of the sample creator's own video. The phone shows the first. */
-const MOMENTS = [57.4, 14, 52];
+const MOMENTS = [57.4, 40, 52];
 async function front() {
   const { data, error } = await admin
     .from('recipes')
