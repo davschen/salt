@@ -8,8 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          which ffmpeg || (sudo apt-get update -q >/dev/null; sudo apt-get install -yq ffmpeg >/dev/null)
-          cd try; mkdir -p out; python3 clips.py > out/log.txt 2>&1 || true; ls -la out >> out/log.txt
+          cd try; rm -rf out; mkdir out; npm i --no-save playwright >/dev/null 2>&1; node live.cjs > out/log.txt 2>&1
       - if: always()
         run: |
           cd try/out; git init -q; git add -A; git -c user.name=ci -c user.email=ci@x commit -qm out
