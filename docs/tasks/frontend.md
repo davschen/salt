@@ -14,6 +14,11 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **The front page's cook mode is a third shorter** (owner, 2026-12-26: "let's do something about the really long cook mode section"). On a phone 390 wide the whole part goes from 1,230 high to about 880, so that the video, the words and the buttons are on the screen together, in Safari with its bars too.
+  - **The ingredients are one quiet line under the step**, as in "Salt writes it down": "1 cup coarse sweet potato starch and 2 more". No list, no "Ingredients", no line above it. A step without any has nothing there.
+  - The video is 272 high (was as high as it's wide), with the food still in the middle. Words 20 under it, buttons 20 under the longest step. The step's words are never more than three lines at 390, without orphans; the planner shortened the sample's marinade step in the database for that.
+  - "Each step plays over and over / until they're ready for the next one." replaces the three lines under the header. The video's credit stays: its license asks for it.
+  - On a computer: the same card and words, and the part as high as it needs, no more.
 - **"It all stays yours": each icon in the middle of its two lines** (owner, 2026-12-26, with the tag circled: "should be centered"), not beside the first line. On a computer too, if the icon stands beside the words there.
 - **The app's icon and opening screen: the wordmark on the dark mode background** (owner, 2026-12-26: "yes they should and remove the shaker. let's just do the wordmark"). `prototypes/icon/index.html`. The real drawing (`supabase/functions/_shared/wordmark.ts`), cream `#F4ECE0` on `#1A1613`, no shaker, no brown.
   - **Where it sits** (the owner dragged it there himself in Instagram's crop, then: "a bit too high"): the letters are in the middle from left to right and the cube hangs out to the right; from top to bottom a little above the middle. From the drawing's own middle that's 7.2% of its width to the right and 9% of its height up. Icon and opening screen both.
