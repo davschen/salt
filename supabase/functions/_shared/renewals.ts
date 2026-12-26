@@ -5,34 +5,25 @@ import { escape } from './notify.ts';
 const DAY = 86_400_000;
 
 export type Renewing = {
-  plan: 'month' | 'year';
   sample: boolean;
   started_at: string;
-  current_period_end: string | null;
   cancel_at_period_end: boolean;
   reminded_at: string | null;
 };
 
-/** Yearly: 15 to 45 days before it renews, started early so a failed day has others after it. */
-const FIRST = 40;
-const LAST = 16;
-/** Monthly: once a year, a little early so it's never more than a year. */
-const YEARLY = 350;
+/** Once a year, a little early so it's never more than a year. */
+const EVERY = 350;
 
 /** Whether this subscriber gets a reminder today. */
 export function reminderDue(s: Renewing, now: number): boolean {
   // Nothing to warn about: no money, or it's already ending.
   if (s.sample || s.cancel_at_period_end) return false;
   const last = s.reminded_at ? Date.parse(s.reminded_at) : null;
-  if (s.plan === 'month') return now - (last ?? Date.parse(s.started_at)) >= YEARLY * DAY;
-  if (!s.current_period_end) return false;
-  const left = (Date.parse(s.current_period_end) - now) / DAY;
-  return left >= LAST && left <= FIRST && (last === null || now - last > 60 * DAY);
+  return now - (last ?? Date.parse(s.started_at)) >= EVERY * DAY;
 }
 
 export type RenewalEmail = {
   creator: string;
-  plan: 'month' | 'year';
   cents: number;
   /** When it's charged next. */
   renews: string | null;
@@ -50,11 +41,8 @@ export function renewalEmail(e: RenewalEmail) {
     new Date(e.renews).toLocaleDateString('en-US', {
       ...{ month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' },
     });
-  const price = `${money(e.cents)} every ${e.plan}`;
-  const subject =
-    e.plan === 'year' && day
-      ? `Your subscription to ${e.creator} renews on ${day}`
-      : `Your subscription to ${e.creator}: ${price}`;
+  const price = `${money(e.cents)} every month`;
+  const subject = `Your subscription to ${e.creator}: ${price}`;
   const what = `You subscribe to ${e.creator} on Salt. It costs ${price}.`;
   const next = `It renews by itself${day ? `, next on ${day},` : ''} until you cancel.`;
   const how = `To cancel, open ${e.creator}'s subscription in Salt and tap Cancel subscription. You keep everything until the time you've paid for ends.`;
@@ -72,7 +60,7 @@ export function renewalEmail(e: RenewalEmail) {
 }
 
 /** What they tick on Stripe's page before paying: a yes to renewing, apart from the payment. */
-export function renewalConsent(plan: 'month' | 'year', cents: number, trialDays: number): string {
+export function renewalConsent(cents: number, trialDays: number): string {
   const free = trialDays ? `free for ${trialDays} days, then ` : '';
-  return `I agree that this renews by itself: ${free}${money(cents)} every ${plan}, until I cancel. I can cancel any time in Salt.`;
+  return `I agree that this renews by itself: ${free}${money(cents)} every month, until I cancel. I can cancel any time in Salt.`;
 }

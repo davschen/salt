@@ -1,5 +1,5 @@
 // Subscribing, done on the server so the app can't grant itself access.
-// POST { creatorId, plan: 'month' | 'year', returnUrl, recipeId? (the one they came from) } → { url } of Stripe Checkout to open
+// POST { creatorId, plan: 'month', returnUrl, recipeId? (the one they came from) } → { url } of Stripe Checkout to open
 //   (with the creator's free trial for fans who haven't subscribed to them before),
 //   or, while STRIPE_SECRET_KEY isn't set, grants a free sample subscription → { subscribed }.
 // DELETE { creatorId } → cancels: at the end of the paid period with Stripe, at once for samples.
@@ -13,7 +13,6 @@ import {
   pricesFor,
   stripe,
   syncSubscription,
-  YEAR_IN_MONTHS,
 } from '../_shared/stripe.ts';
 import { applicationFee, effectiveFee, trialDaysFor } from '../_shared/pricing.ts';
 import { renewalConsent } from '../_shared/renewals.ts';
@@ -52,8 +51,12 @@ export default {
       return error ? json({ error: error.message }, 500) : json({ subscribed: false });
     }
 
-    if (plan !== 'month' && plan !== 'year')
-      return json({ error: 'plan must be month or year' }, 400);
+    // Only by the month. An older app may ask for a year: a no, never something else than it showed.
+    if (plan !== 'month')
+      return json(
+        { error: 'Subscriptions are by the month now. Close Salt and open it again.' },
+        400,
+      );
     if (current) return json({ subscribed: true });
 
     const { data: creator } = await db
@@ -112,17 +115,17 @@ export default {
       creator.fee_until ?? null,
       new Date().toISOString().slice(0, 10),
     );
-    const cents = creator.price_cents * (plan === 'year' ? YEAR_IN_MONTHS : 1);
+    const cents = creator.price_cents;
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       // On by default in new Stripe accounts, and can't pass money on to a creator.
       managed_payments: { enabled: false },
       customer: await customerFor(stripe, db, fan, ctx.userClaims?.email),
-      line_items: [{ price: plan === 'year' ? prices.year : prices.month, quantity: 1 }],
+      line_items: [{ price: prices.month, quantity: 1 }],
       // California wants a yes to renewing, apart from paying. Stripe keeps the answer on the session.
       consent_collection: { terms_of_service: 'required' },
       custom_text: {
-        terms_of_service_acceptance: { message: renewalConsent(plan, cents, trial) },
+        terms_of_service_acceptance: { message: renewalConsent(cents, trial) },
       },
       client_reference_id: fan,
       metadata: meta,

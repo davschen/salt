@@ -6,13 +6,13 @@
 import { admin as db } from '../_shared/admin.ts';
 import { FROM, SALT_EMAIL } from '../_shared/notify.ts';
 import { reminderDue, renewalEmail } from '../_shared/renewals.ts';
-import { backUrl, json, stripe, syncSubscription, YEAR_IN_MONTHS } from '../_shared/stripe.ts';
+import { backUrl, json, stripe, syncSubscription } from '../_shared/stripe.ts';
 
 const RESEND = Deno.env.get('RESEND_API_KEY');
 const LIVE = /^[a-z]+_live_/.test(Deno.env.get('STRIPE_SECRET_KEY') ?? '');
 
 const FIELDS =
-  'fan_id,creator_id,plan,sample,price_cents,started_at,current_period_end,cancel_at_period_end,reminded_at,stripe_subscription_id,creator:profiles!creator_id(name,price_cents)';
+  'fan_id,creator_id,sample,price_cents,started_at,current_period_end,cancel_at_period_end,reminded_at,stripe_subscription_id,creator:profiles!creator_id(name,price_cents)';
 const PAGE = 1000;
 
 export default {
@@ -63,8 +63,7 @@ export default {
         const creator = [s.creator as any].flat()[0];
         const mail = renewalEmail({
           creator: creator.name || 'a creator',
-          plan: s.plan,
-          cents: s.price_cents ?? creator.price_cents * (s.plan === 'year' ? YEAR_IN_MONTHS : 1),
+          cents: s.price_cents ?? creator.price_cents,
           renews: s.current_period_end,
           cancel: backUrl(`salt://subscribe/${creator_id}`),
           contact: SALT_EMAIL,

@@ -71,7 +71,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - Try (backend, 2026-12-26): Airplane Mode on, pick a video for a new recipe, off again after a few seconds: the steps start by themselves.
 - Do (backend): a key from Together AI in Supabase, named `TOGETHER_API_KEY`, for the AI in the US.
 
-- Try (backend): Earnings, "This month": about $47.72 for the 7 sample subscribers, after both fees.
+- Try (backend): Earnings, "This month": $52.36 for the 7 (all by the month now) sample subscribers, after both fees.
 - Try (backend): a new recipe from a video where somebody talks: open a few steps. Do they start right on the cut?
 - Try (frontend): open a recipe or a creator with airplane mode on: "No connection", "Try again", and always a way back (not seen on an iPhone).
 - Try (frontend): Home: the salt cube over "Salt picks", also as you scroll, and on the Pick badge. The new icon and opening screen show only in the TestFlight app.
@@ -111,6 +111,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-26 (Claude, backend): **Subscriptions are by the month only, on the server.** Asking for a year gets a no; one price for each creator; the yearly column is gone; one reminder a year. The two yearly sample subscribers pay by the month: Earnings says $52.36.
 - 2026-12-26 (Claude, frontend): **The real app built and opened on a simulator** (`store-pictures.yml`, one of GitHub's Macs, no Expo build): the icon is right in light and dark, the opening screen goes into Home without another color.
 - 2026-12-26 (Claude, backend): **The real iPhone app builds** (`[testflight-dry]`, build 18, on `macos-26`; signing and sending wait for Apple's key). It has not been opened on a phone.
 - 2026-12-26 (Claude, backend): **The planner's bug scan, the server's and data's half.** A save is done when it's saved (`useWrite` no longer waits for everything to load again); no question for a recipe without an id; what's gone (`Gone`) is asked for once. **A new recipe on a weak connection:** the first line gets 12 seconds plus the time this phone needs to send the pictures (`create/pace.ts`, 45 at most); without a connection it waits and starts by itself (`data/online.ts`, new package `expo-network`). The crash note now ends with "left" (somebody closed it, or iOS did in the background), "low memory" and "offline"; iPhones don't say how much memory an app uses. Notes stay 60 days, job results 7, cleared once a night (`private.tidy_logs`). Not tried on a real weak connection.

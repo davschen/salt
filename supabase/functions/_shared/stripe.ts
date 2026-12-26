@@ -5,9 +5,6 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 const key = Deno.env.get('STRIPE_SECRET_KEY');
 export const stripe = key ? new Stripe(key, { httpClient: Stripe.createFetchHttpClient() }) : null;
 
-/** A year costs eight months, as shown in the app. */
-export const YEAR_IN_MONTHS = 8;
-
 export const json = (body: unknown, status = 200) => Response.json(body, { status });
 
 /** Where Stripe's pages send people back: our `back` function, which reopens the app. */
@@ -23,7 +20,6 @@ type Billing = {
   stripe_product_id: string | null;
   price_cents: number | null;
   stripe_price_month: string | null;
-  stripe_price_year: string | null;
 };
 
 export async function billing(db: SupabaseClient, profileId: string): Promise<Billing> {
@@ -38,7 +34,6 @@ export async function billing(db: SupabaseClient, profileId: string): Promise<Bi
     stripe_product_id: null,
     price_cents: null,
     stripe_price_month: null,
-    stripe_price_year: null,
   };
 }
 
@@ -54,15 +49,15 @@ export async function customerFor(s: Stripe, db: SupabaseClient, fanId: string, 
   return customer.id;
 }
 
-/** The creator's product and monthly/yearly prices at their current price; remade if it changed. */
+/** The creator's product and its price by the month; remade when the creator changes it. */
 export async function pricesFor(
   s: Stripe,
   db: SupabaseClient,
   creator: { id: string; name: string; price_cents: number },
 ) {
   const b = await billing(db, creator.id);
-  if (b.stripe_price_month && b.stripe_price_year && b.price_cents === creator.price_cents) {
-    return { month: b.stripe_price_month, year: b.stripe_price_year, account: b.stripe_account_id };
+  if (b.stripe_price_month && b.price_cents === creator.price_cents) {
+    return { month: b.stripe_price_month, account: b.stripe_account_id };
   }
   const product =
     b.stripe_product_id ??
@@ -72,31 +67,25 @@ export async function pricesFor(
         { idempotencyKey: `product-${creator.id}` },
       )
     ).id;
-  const price = (interval: 'month' | 'year', amount: number) =>
-    s.prices.create(
-      {
-        product,
-        currency: 'usd',
-        unit_amount: amount,
-        recurring: { interval },
-        metadata: { creator_id: creator.id },
-      },
-      { idempotencyKey: `price-${creator.id}-${interval}-${creator.price_cents}` },
-    );
-  const [month, year] = await Promise.all([
-    price('month', creator.price_cents),
-    price('year', creator.price_cents * YEAR_IN_MONTHS),
-  ]);
+  const month = await s.prices.create(
+    {
+      product,
+      currency: 'usd',
+      unit_amount: creator.price_cents,
+      recurring: { interval: 'month' },
+      metadata: { creator_id: creator.id },
+    },
+    { idempotencyKey: `price-${creator.id}-month-${creator.price_cents}` },
+  );
   await db
     .from('billing')
     .update({
       stripe_product_id: product,
       price_cents: creator.price_cents,
       stripe_price_month: month.id,
-      stripe_price_year: year.id,
     })
     .eq('profile_id', creator.id);
-  return { month: month.id, year: year.id, account: b.stripe_account_id };
+  return { month: month.id, account: b.stripe_account_id };
 }
 
 const KEEPS_ACCESS = new Set(['active', 'trialing', 'past_due']);
@@ -125,7 +114,7 @@ export async function syncSubscription(s: Stripe, db: SupabaseClient, id: string
     {
       fan_id: fan,
       creator_id: creator,
-      plan: item?.price.recurring?.interval === 'year' ? 'year' : 'month',
+      plan: 'month',
       price_cents: item?.price.unit_amount ?? null,
       sample: false,
       stripe_subscription_id: sub.id,
