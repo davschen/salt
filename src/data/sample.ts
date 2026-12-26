@@ -72,6 +72,7 @@ export const SAMPLE_CREATORS: Creator[] = [
   {
     id: 'c-maria',
     name: "Maria's kitchen",
+    link: 'maria',
     bio: 'Weeknight dinners with restaurant tricks. Ex line cook, now home in Oakland.',
     price: 5,
     subscribers: 41,

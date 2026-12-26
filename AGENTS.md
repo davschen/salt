@@ -84,6 +84,7 @@ src/ui/             the design library, imported only as `@/ui`; never imports a
 src/data/           data layer: types, Supabase calls (remote.ts), sample data, Query hooks, `me` store
 src/lib/            small app-wide helpers (chapters, appearance, native headers, save flow)
 supabase/           migrations (timestamped SQL) and Edge Functions; config.toml
+web/                cookwithsalt.com: the Cloudflare Worker that passes on the `page` function's answers
 test/               Jest setup and helpers (render, a11y); tests sit next to the code they test
 e2e/                Playwright visual checks against the web export
 .maestro/           native iOS screenshot flow (run by the ios-screens workflow)

@@ -21,6 +21,8 @@ type MeState = {
   name: string;
   /** They've given a name. False only for somebody new, who's "New cook" to everyone until then. */
   named: boolean;
+  /** Your address on the web, after cookwithsalt.com/. '' before your first recipe. */
+  link: string;
   liked: string[];
   following: string[];
   /** Creator ids. */
@@ -57,6 +59,8 @@ type MeState = {
   /** It has been read: until then, empty might be wrong. */
   calendarRead: boolean;
 };
+
+export type LinkProblem = 'letters' | 'taken' | 'kept' | 'often' | 'none';
 
 type MeActions = {
   toggle: (list: Lists, id: string) => void;
@@ -104,6 +108,13 @@ type MeActions = {
   }) => Promise<void>;
   /** Changes your name and bio. */
   updateProfile: (name: string, bio: string) => Promise<void>;
+  /** Your link as it is now: you get one with your first recipe. */
+  readLink: () => Promise<string>;
+  /**
+   * Changes it; the old one keeps leading to you. Says what's wrong, if anything: `letters` (2 to 30 of a to z,
+   * digits and single hyphens), `taken`, `kept` (salt needs that word), `often` (ten at most), `none` (no recipe yet).
+   */
+  changeLink: (wanted: string) => Promise<LinkProblem | null>;
   /** Uploads a picked image as your profile picture (square, from the photo picker). */
   setPhoto: (uri: string, type?: string) => Promise<void>;
   /**
@@ -124,6 +135,7 @@ const TABLES = {
 const signedOut = {
   signedIn: false,
   named: true,
+  link: '',
   liked: [],
   following: [],
   subscriptions: [],
@@ -194,6 +206,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   signedIn: !live,
   name: live ? '' : 'You',
   named: true,
+  link: '',
   liked: [],
   following: [],
   subscriptions: [],
@@ -443,6 +456,37 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     );
     if (live) void queryClient.invalidateQueries();
   },
+  readLink: async () => {
+    if (live) {
+      const { data, error } = await db()
+        .from('profiles')
+        .select('link')
+        .eq('id', get().id)
+        .maybeSingle();
+      if (error) throw error;
+      set({ link: (data as { link: string | null } | null)?.link ?? '' });
+    } else if (!get().link) set({ link: 'you' });
+    return get().link;
+  },
+  changeLink: async (wanted) => {
+    if (live) {
+      const { data, error } = await db().rpc('change_link', { wanted });
+      if (error) throw error;
+      const { link, error: wrong } = data as { link?: string; error?: LinkProblem };
+      if (!link) return wrong ?? 'letters';
+      set({ link });
+    } else {
+      // Enough of the server's rules to see each answer on sample data.
+      const link = wanted.trim().toLowerCase();
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(link) || link.length < 2 || link.length > 30)
+        return 'letters';
+      if (['salt', 'support', 'terms'].includes(link)) return 'kept';
+      if (link === 'maria') return 'taken';
+      set({ link });
+    }
+    void queryClient.invalidateQueries({ queryKey: ['creator', get().id] });
+    return null;
+  },
   setPhoto: async (uri, type = 'image/jpeg') => {
     let photo = uri;
     if (live) {
@@ -500,7 +544,7 @@ export async function loadMe(userId: string | null) {
     ).data ?? []) as unknown as Record<string, string>[];
   const [profile, liked, following, subscriptions, calendar, before, prefs, links, safety] =
     await Promise.all([
-      db().from('profiles').select('name,named,payouts_ready').eq('id', userId).maybeSingle(),
+      db().from('profiles').select('name,named,link,payouts_ready').eq('id', userId).maybeSingle(),
       ids('likes', 'recipe_id', 'user_id'),
       ids('follows', 'creator_id', 'follower_id'),
       db()
@@ -533,6 +577,7 @@ export async function loadMe(userId: string | null) {
   const me = profile.data as {
     name: string;
     named: boolean;
+    link: string | null;
     payouts_ready: boolean;
   } | null;
   const subs = (subscriptions.data ?? []) as {
@@ -545,6 +590,7 @@ export async function loadMe(userId: string | null) {
     signedIn: true,
     name: me?.name ?? '',
     named: me?.named ?? true,
+    link: me?.link ?? '',
     payoutsReady: me?.payouts_ready ?? false,
     ...((safety.data as Pick<
       MeState,

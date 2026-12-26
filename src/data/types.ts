@@ -10,6 +10,8 @@ export type Creator = {
   name: string;
   photo?: string;
   bio: string;
+  /** Their address on the web, after cookwithsalt.com/. None before their first recipe. */
+  link?: string;
   /** Monthly subscription price in US dollars, set by the creator. */
   price: number;
   subscribers: number;

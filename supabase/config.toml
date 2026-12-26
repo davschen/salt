@@ -83,3 +83,7 @@ verify_jwt = false
 [functions.renewals]
 # Called by pg_cron with no session; it only sends reminders that are due, each once.
 verify_jwt = false
+
+[functions.page]
+# The web pages: anyone may read them. It answers only what's open to somebody signed out.
+verify_jwt = false

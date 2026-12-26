@@ -59,6 +59,7 @@ type ProfileRow = {
   fee_until?: string | null;
   email_on_publish?: boolean;
   photo_url: string | null;
+  link?: string | null;
   subscribers_count: number;
   created_at?: string;
 };
@@ -85,7 +86,7 @@ type RecipeRow = {
 };
 
 const PROFILE =
-  'id,name,bio,price_cents,trial_days,fee_percent,fee_until,email_on_publish,photo_url,subscribers_count,created_at';
+  'id,name,bio,price_cents,trial_days,fee_percent,fee_until,email_on_publish,photo_url,link,subscribers_count,created_at';
 const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,credit,taken_down_reason,duration,likes_count,calendar_count,cooks_count,posted_at,cover_at,covers,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients,timing)`;
 
 const toCreator = (p: ProfileRow): Creator => ({
@@ -93,6 +94,7 @@ const toCreator = (p: ProfileRow): Creator => ({
   name: p.name,
   bio: p.bio,
   photo: p.photo_url ?? undefined,
+  link: p.link ?? undefined,
   price: p.price_cents / 100,
   trialDays: p.trial_days ?? 0,
   feePercent: p.fee_percent ?? 10,

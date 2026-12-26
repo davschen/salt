@@ -356,6 +356,19 @@ describe('verifyCode', () => {
   });
 });
 
+describe('your link', () => {
+  it('is read after a recipe, and changed', async () => {
+    fake.state.byTable = { profiles: [{ data: { link: 'ann' }, error: null }] };
+    expect(await useMe.getState().readLink()).toBe('ann');
+    fake.state.rpc = { data: { error: 'taken' }, error: null };
+    expect(await useMe.getState().changeLink('maria')).toBe('taken');
+    expect(useMe.getState().link).toBe('ann');
+    fake.state.rpc = { data: { link: 'annie' }, error: null };
+    expect(await useMe.getState().changeLink(' Annie ')).toBeNull();
+    expect(useMe.getState().link).toBe('annie');
+  });
+});
+
 describe('loadMe', () => {
   it('clears the viewer lists when there is no user', async () => {
     useMe.setState({
