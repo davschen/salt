@@ -325,16 +325,16 @@ describe('setUpPayouts', () => {
 });
 
 describe('sendCode', () => {
-  it('sends the trimmed email and name', async () => {
-    await useMe.getState().sendCode('  a@b.com ', ' Ann ');
+  it('sends the trimmed email', async () => {
+    await useMe.getState().sendCode('  a@b.com ');
     expect(called('signInWithOtp')!.args).toEqual([
-      { email: 'a@b.com', options: { shouldCreateUser: true, data: { name: 'Ann' } } },
+      { email: 'a@b.com', options: { shouldCreateUser: true } },
     ]);
   });
 
   it('rejects on error', async () => {
     fake.state.signInOtp = { data: null, error: { message: 'nope' } };
-    await expect(useMe.getState().sendCode('a@b.com', 'Ann')).rejects.toEqual({
+    await expect(useMe.getState().sendCode('a@b.com')).rejects.toEqual({
       message: 'nope',
     });
   });
@@ -342,7 +342,7 @@ describe('sendCode', () => {
 
 describe('verifyCode', () => {
   it('verifies the email otp', async () => {
-    await useMe.getState().verifyCode(' a@b.com ', ' 123456 ', 'Ann');
+    await useMe.getState().verifyCode(' a@b.com ', ' 123456 ');
     expect(called('verifyOtp')!.args).toEqual([
       { email: 'a@b.com', token: '123456', type: 'email' },
     ]);
@@ -350,7 +350,7 @@ describe('verifyCode', () => {
 
   it('rejects on error', async () => {
     fake.state.verifyOtp = { data: null, error: { message: 'nope' } };
-    await expect(useMe.getState().verifyCode('a@b.com', '1', 'Ann')).rejects.toEqual({
+    await expect(useMe.getState().verifyCode('a@b.com', '1')).rejects.toEqual({
       message: 'nope',
     });
   });

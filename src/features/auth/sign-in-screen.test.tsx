@@ -1,156 +1,123 @@
 /// <reference types="jest" />
 
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { testRouter } from 'expo-router/testing-library';
 
 import { useMe } from '@/data';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
+import { AskName } from './ask-name';
 import { SignInScreen } from './sign-in-screen';
 
-const routes = {
-  index: () => null,
-  'sign-in': SignInScreen,
-};
+const real = useMe.getState();
+const routes = { index: AskName, 'sign-in': SignInScreen };
 
 async function openSignIn() {
   await renderRoutes(routes, '/');
   await testRouter.push('/sign-in');
 }
-
-function nameField() {
-  return screen.getByPlaceholderText('What should we call you?');
+const button = (name: string) => screen.getByRole('button', { name });
+const press = (name: string) => fireEvent.press(button(name));
+const type = (placeholder: string, value: string) =>
+  fireEvent.changeText(screen.getByPlaceholderText(placeholder), value);
+async function toCode() {
+  await openSignIn();
+  await type('you@example.com', ' ada@example.com ');
+  await press('Continue');
+  await screen.findByLabelText('We sent a code to ada@example.com.');
 }
+/** Somebody who has a name already. */
+const returning = async () => useMe.setState({ signedIn: true, named: true, name: 'Ada' });
 
-function emailField() {
-  return screen.getByPlaceholderText('you@example.com');
-}
+beforeEach(() => {
+  resetMe();
+  useMe.setState({ signedIn: false, named: true });
+});
+afterEach(() =>
+  useMe.setState({
+    ...{ sendCode: real.sendCode, verifyCode: real.verifyCode, updateProfile: real.updateProfile },
+  }),
+);
 
-beforeEach(resetMe);
+it('lets somebody who has been here in with their email and the code, nothing else', async () => {
+  const verifyCode = jest.fn(returning);
+  useMe.setState({ verifyCode });
+  await openSignIn();
+  expect(screen.queryByText(/join|sign up/i)).toBeNull();
+  expect(button('Continue')).toBeDisabled();
+  await press('Continue');
+  expect(screen.getByLabelText('Add your email first')).toBeOnTheScreen();
+  expectAccessiblePressables();
 
-describe('Sign in', () => {
-  it('asks for a name first while Continue is disabled', async () => {
-    await openSignIn();
-
-    const button = screen.getByRole('button', { name: 'Continue' });
-    expect(button).toBeDisabled();
-
-    await fireEvent.press(button);
-    expect(await screen.findByText('Add your name first')).toBeOnTheScreen();
-  });
-
-  it('then asks for an email', async () => {
-    await openSignIn();
-    await fireEvent.changeText(nameField(), 'Ada Lovelace');
-
-    const button = screen.getByRole('button', { name: 'Continue' });
-    expect(button).toBeDisabled();
-
-    await fireEvent.press(button);
-    expect(await screen.findByText('Add your email first')).toBeOnTheScreen();
-  });
-
-  it('signs in with the name and goes back', async () => {
-    await openSignIn();
-    await fireEvent.changeText(nameField(), 'Ada Lovelace');
-    await fireEvent.changeText(emailField(), 'ada@example.com');
-
-    const button = screen.getByRole('button', { name: 'Continue' });
-    expect(button).toBeEnabled();
-
-    await fireEvent.press(button);
-
-    // Second step: the emailed code.
-    expect(await screen.findByText('We sent a code to ada@example.com.')).toBeOnTheScreen();
-    const signIn = screen.getByRole('button', { name: 'Sign in' });
-    expect(signIn).toBeDisabled();
-    await fireEvent.press(signIn);
-    expect(await screen.findByText('Add the code from your email')).toBeOnTheScreen();
-
-    await fireEvent.changeText(screen.getByPlaceholderText('From your email'), '123456');
-    await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
-
-    expect(screen).toHavePathname('/');
-    expect(useMe.getState().signedIn).toBe(true);
-    expect(useMe.getState().name).toBe('Ada Lovelace');
-  });
-
-  it('closes without signing in', async () => {
-    await openSignIn();
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
-
-    expect(screen).toHavePathname('/');
-    expect(useMe.getState().name).toBe('You');
-  });
+  await type('you@example.com', 'ada@example.com');
+  await press('Continue');
+  await screen.findByLabelText('We sent a code to ada@example.com.');
+  expectAccessiblePressables();
+  await type('From your email', '2735184');
+  expect(verifyCode).not.toHaveBeenCalled();
+  // All of it: no button needed.
+  await type('From your email', '27351846');
+  expect(verifyCode).toHaveBeenCalledWith('ada@example.com', '27351846');
+  expect(screen).toHavePathname('/');
+  expect(useMe.getState().name).toBe('Ada');
 });
 
-describe('Sign in accessibility', () => {
-  it('labels every pressable and reports Continue disabled', async () => {
-    await openSignIn();
-
-    expectAccessiblePressables();
-    expect(screen.getByRole('button', { name: 'Close' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
-    expect(screen.getByText('Name *')).toBeOnTheScreen();
-    expect(screen.getByText('Email *')).toBeOnTheScreen();
-  });
-
-  it('labels every pressable after the missing-name message', async () => {
-    await openSignIn();
-    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
-    await screen.findByText('Add your name first');
-
-    expectAccessiblePressables();
-    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
-  });
-
-  it('reports Continue enabled once the form is complete', async () => {
-    await openSignIn();
-    await fireEvent.changeText(nameField(), 'Ada Lovelace');
-    await fireEvent.changeText(emailField(), 'ada@example.com');
-
-    expectAccessiblePressables();
-    expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled();
-  });
+it('asks somebody new what to call them', async () => {
+  await toCode();
+  await type('From your email', '27351846');
+  expect(await screen.findByText('What should\nwe call you?')).toBeOnTheScreen();
+  // No way past it.
+  expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+  await type('Your name', '   ');
+  await press('Start cooking');
+  expect(screen.getByLabelText('Add your name first')).toBeOnTheScreen();
+  await type('Your name', ' Ada Lovelace ');
+  await press('Start cooking');
+  expect(useMe.getState()).toMatchObject({ signedIn: true, named: true, name: 'Ada Lovelace' });
+  expect(screen).toHavePathname('/');
 });
 
-describe('Sign in edge cases', () => {
-  it('does not accept a name that is only spaces', async () => {
-    await openSignIn();
-    await fireEvent.changeText(nameField(), '   ');
-    await fireEvent.changeText(emailField(), 'ada@example.com');
+it('asks again when they closed the app before giving it', async () => {
+  useMe.setState({ signedIn: true, named: false });
+  await renderRoutes(routes, '/');
+  expect(await screen.findByText('What should\nwe call you?')).toBeOnTheScreen();
+  expect(screen).toHavePathname('/sign-in');
+});
 
-    const button = screen.getByRole('button', { name: 'Continue' });
-    expect(button).toBeDisabled();
+it('says a code is wrong, sends a new one, and changes the email', async () => {
+  const sendCode = jest.fn(async () => {});
+  useMe.setState({ sendCode, verifyCode: () => Promise.reject(new Error('expired')) });
+  await toCode();
+  await type('From your email', '11111111');
+  expect(
+    await screen.findByLabelText('That code is wrong or too old. Check it, or send a new one'),
+  ).toBeOnTheScreen();
+  await press('Send a new code');
+  expect(sendCode).toHaveBeenCalledTimes(2);
+  expect(await screen.findByLabelText('We sent a new one')).toBeOnTheScreen();
+  expect(screen.getByPlaceholderText('From your email').props.value).toBe('');
 
-    await fireEvent.press(button);
-    expect(await screen.findByText('Add your name first')).toBeOnTheScreen();
-  });
+  sendCode.mockRejectedValueOnce({ code: 'over_email_send_rate_limit' } as never);
+  await press('Send a new code');
+  expect(await screen.findByLabelText('You can get a new code in a minute')).toBeOnTheScreen();
 
-  it('does not accept an email without an @', async () => {
-    await openSignIn();
-    await fireEvent.changeText(nameField(), 'Ada Lovelace');
-    await fireEvent.changeText(emailField(), 'ada.example.com');
+  await press('Change email');
+  expect(screen.getByPlaceholderText('you@example.com').props.value).toBe(' ada@example.com ');
+  // The same one again so soon: the code that's there still works.
+  sendCode.mockRejectedValueOnce({ code: 'over_email_send_rate_limit' } as never);
+  await press('Continue');
+  expect(await screen.findByPlaceholderText('From your email')).toBeOnTheScreen();
+});
 
-    const button = screen.getByRole('button', { name: 'Continue' });
-    expect(button).toBeDisabled();
-
-    await fireEvent.press(button);
-    expect(await screen.findByText('Add your email first')).toBeOnTheScreen();
-  });
-
-  it('trims a long name before signing in', async () => {
-    await openSignIn();
-    const longName = `  ${'Ada Lovelace '.repeat(8).trim()}  `;
-    await fireEvent.changeText(nameField(), longName);
-    await fireEvent.changeText(emailField(), 'ada@example.com');
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
-    await fireEvent.changeText(await screen.findByPlaceholderText('From your email'), '123456');
-    await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
-
-    expect(useMe.getState().name).toBe(longName.trim());
-  });
+it('says it when there’s no connection, and closes', async () => {
+  useMe.setState({ sendCode: () => Promise.reject(new Error('Network request failed')) });
+  await openSignIn();
+  await type('you@example.com', 'ada@example.com');
+  await press('Continue');
+  expect(await screen.findByLabelText(/^Couldn’t reach Salt/)).toBeOnTheScreen();
+  await act(async () => {});
+  await press('Close');
+  expect(screen).toHavePathname('/');
+  expect(useMe.getState().signedIn).toBe(false);
 });

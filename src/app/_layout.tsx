@@ -12,6 +12,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useCSSVariable, useUniwind } from 'uniwind';
 
 import { FollowFlow } from '@/features/creator';
+import { AskName } from '@/features/auth';
 import { CalendarFlow } from '@/features/calendar';
 import { ContinueBar, CookAlarm, CookNotices } from '@/features/cook';
 import { NewsFlow } from '@/features/news';
@@ -149,6 +150,7 @@ export default function RootLayout() {
           <RecipeLayers />
           <CalendarFlow />
           <CommentsFlow />
+          <AskName />
           {/* Cook mode covers the whole phone, so it has its own. */}
           {pathname.startsWith('/cook/') ? null : <SafetyFlow />}
           <FollowFlow />

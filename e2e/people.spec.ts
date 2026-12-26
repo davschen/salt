@@ -33,12 +33,21 @@ test('search: empty hint and results', async ({ page }, info) => {
   // a collapsed stand-in from the navigation library.
 });
 
-test('sign-in: empty form and missing-name guidance', async ({ page }, info) => {
+test('sign-in: the email, the code, and a name for somebody new', async ({ page }, info) => {
   const errors = await open(page, '/sign-in');
-  await expect(page.getByText(/join salt/i)).toBeVisible();
+  await expect(page.getByText(/your email\?/)).toBeVisible();
   await check(page, info, 'sign-in', errors);
-
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByText('Add your name first')).toBeVisible();
-  await check(page, info, 'sign-in-missing-name', errors);
+  await expect(page.getByText('Add your email')).toBeVisible();
+
+  await page.getByPlaceholder('you@example.com').fill('you@example.com');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText(/We sent a code to/)).toBeVisible();
+  await page.getByPlaceholder('From your email').fill('27351');
+  await check(page, info, 'sign-in-code', errors);
+  await page.getByPlaceholder('From your email').fill('27351846');
+  await expect(page.getByText(/we call you\?/)).toBeVisible();
+  await check(page, info, 'sign-in-name', errors);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await check(page, info, 'sign-in-name-small', errors);
 });

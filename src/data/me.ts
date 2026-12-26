@@ -73,9 +73,9 @@ type MeActions = {
   /** News of a kind, or about one person, on or off. */
   setNews: (kind: NewsKind, on: boolean) => Promise<void>;
   setQuiet: (creatorId: string, on: boolean) => Promise<void>;
-  /** Emails a sign-in code. The name, if you have one, is used only when the account is new. */
-  sendCode: (email: string, name?: string) => Promise<void>;
-  verifyCode: (email: string, code: string, name?: string) => Promise<void>;
+  /** Emails a sign-in code: to a new account if there's none. The name comes after it. */
+  sendCode: (email: string) => Promise<void>;
+  verifyCode: (email: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;
   /** Opens Stripe's onboarding (sample: done at once); resolves with whether payouts are ready. */
   setUpPayouts: () => Promise<boolean>;
@@ -369,16 +369,16 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     }
     void queryClient.invalidateQueries({ queryKey: ['news'] });
   },
-  sendCode: async (email, name) => {
+  sendCode: async (email) => {
     if (!live) return;
     const { error } = await db().auth.signInWithOtp({
       email: email.trim(),
-      options: { shouldCreateUser: true, data: { name: name?.trim() ?? '' } },
+      options: { shouldCreateUser: true },
     });
     if (error) throw error;
   },
-  verifyCode: async (email, code, name) => {
-    if (!live) return set({ signedIn: true, name: name?.trim() || 'You' });
+  verifyCode: async (email, code) => {
+    if (!live) return set({ signedIn: true, named: false });
     const { error } = await db().auth.verifyOtp({
       email: email.trim(),
       token: code.trim(),

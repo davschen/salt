@@ -15,11 +15,7 @@ Quick things from the owner. Look here every time you fetch, not only between ta
 commit, then take the line out.
 
 - **Signing in, and Profile when you're signed out** (owner, 23:51: "i can't sign in; it's always sign up", and Profile "needs to be designed better"; 23:57: "A; btw sign in pages should have no orphans"). `prototypes/welcome/signed-out.html`; the picture there is a stand-in.
-  Two commits: signing in first, he's stuck on it now.
-  - **One way in for everyone.** Today everyone gets "Join salt" and can't go on without a name. Nothing says "Join" or "Sign up" anymore.
-    1. "What's your email?", "We'll email you a code. No password.", Continue.
-    2. "Check your email", "We sent a code to …", the code, "Send a new code". It goes on by itself once the whole code is there (it has 8 digits now). Back changes the email. A wrong or old code says so under the field.
-    3. "What should we call you?", "Shown on your comments and recipes. You can change it anytime.", Start cooking. Only for somebody who hasn't given a name yet, also if they closed the app here last time. Everybody else is in after the code.
+  Signing in is done; this is what's left.
   - **Profile, signed out: the food first.** A creator's video on top, fading into the page; "Pork belly biscuit · Maria's kitchen" small; "Cook with salt" in display; "Save recipes, plan your week, and post your own."; Continue with email, which opens step 1. Always dark, like the player.
     - The video (planner's guess): the first free recipe on Home, without sound, over and over; only while Profile is in front. Its cover while it loads, and instead of it with Reduce Motion on. A tap on it or on its name opens the recipe.
     - The same page, with ✕ and without the tabs, when somebody signed out taps Save, Follow and so on (`useSignedIn`, new recipe): there with the recipe they were on, if there was one. After signing in they're back where they were.

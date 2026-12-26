@@ -71,6 +71,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - Try (backend): Earnings, "This month": about $47.72 for the 7 sample subscribers, after both fees.
 - Try (backend): a new recipe from a video where somebody talks: open a few steps. Do they start right on the cut?
 - Try (backend): search "chicken": the mapo tofu is gone, and recipes called chicken come first.
+- Try (frontend): signing in: your email, the code, and you're in, no name asked. "Send a new code", and a wrong code.
 - Try (frontend): plan something long and don't start it: the bar 15 minutes before, late and missed, and "Reschedule" in the overview (not seen on an iPhone).
 - Try (frontend): Calendar, Week: drag on a day with one recipe, the page moves; a full day still scrolls.
 - Try (frontend): Earnings, set up payouts: tap "Test (OAuth)", the bank should open now.
@@ -121,6 +122,9 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - 2026-12-25 (Claude, frontend): **Opening and closing cook mode fast ended the app** (owner, 08:03). Best guess, not proven yet: expo-video goes on telling about a video's tracks from another thread after its player was let go
   (`safeEmit` in `VideoPlayer.swift`; expo issue 55909). Every video now goes through `usePlayer` in `src/lib/players.ts`: a player that's still starting is paused and muted, and let go of a second after it's ready, or after ten. While any of
   those are left a new one waits 0.4 s, so they don't pile up; opening one normally is as quick as before. Simulator: `try/float10` is the old version, 20 times fast; `try/float11` the new one, 50 times, also the recipe player and Home's cards.
+- 2026-12-26 (Claude, frontend): **One way in for everyone** (`features/auth`): email, code, and a name only for somebody who never gave one. The code goes on by itself at 8 digits (`CODE`; at 6 or more Continue works too).
+  Who needs a name is backend's `named`. `AskName` at the root asks again after the app was closed.
+  Titles have fixed lines and `Sentences` (`lib/sentences.tsx`) keeps small text free of a last word alone.
 - 2026-12-25 (Claude, frontend): **A missed start says "Reschedule"** and opens the calendar's drawer, which is in `lib/add-drawer.tsx` now: the root shows it, and cook mode its own, which lies over that one. The missed day
   itself says when it can still be ready; any other day makes it an ordinary planned one, with "Start now" as the only button. **A day in the calendar's week, and Anytime, scroll only when there's more than fits** (`useOverfull`).
 - 2026-12-25 (Claude, frontend): **A planned start: almost, late and missed** (`planned-start.html`). One rule, `startedNow` in `cook-plan.ts`: started now, when would it be ready? Same quarter hour: on time; up to an hour later
