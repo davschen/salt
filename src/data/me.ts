@@ -46,6 +46,8 @@ type MeState = {
   payoutsMissing: string[];
   /** The day of your next payout ("2027-01-01"; always a 1st), as `checkPayouts` last heard. Null: none coming. */
   nextPayout: string | null;
+  /** You said yes to an AI company reading your videos. Until then the server refuses (`AskFirst`). */
+  aiYes: boolean;
   /** You run salt: you see what's reported. The database decides, not the app. */
   owner: boolean;
   /** Salt suspended your account: nobody sees what you posted, and you can't post. */
@@ -83,6 +85,8 @@ type MeActions = {
   sendCode: (email: string) => Promise<void>;
   verifyCode: (email: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Keeps that they said yes to it. Throws, with nothing kept, if it can't be saved: then nothing may be sent. */
+  sayAIYes: () => Promise<void>;
   /** Opens Stripe's onboarding (sample: done at once); resolves with whether payouts are ready. */
   setUpPayouts: () => Promise<boolean>;
   /** Asks Stripe again whether payouts work, opening nothing. */
@@ -148,6 +152,7 @@ const signedOut = {
   payoutsReady: false,
   payoutsMissing: [],
   nextPayout: null,
+  aiYes: false,
   owner: false,
   suspended: false,
   blocked: [],
@@ -220,6 +225,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   payoutsReady: false,
   payoutsMissing: [],
   nextPayout: null,
+  aiYes: false,
   owner: !live,
   suspended: false,
   blocked: [],
@@ -416,6 +422,13 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       await db().auth.signOut();
     }
   },
+  sayAIYes: async () => {
+    if (live) {
+      const { error } = await db().rpc('say_ai_yes');
+      if (error) throw error;
+    }
+    set({ aiYes: true });
+  },
   setRecipeEmails: async (creatorId, on) => {
     const before = get().emailsOff;
     set({
@@ -591,13 +604,15 @@ export async function loadMe(userId: string | null) {
     cancel_at_period_end?: boolean;
     current_period_end?: string | null;
   }[];
+  const mine = terms.data as { payouts_ready: boolean; ai_yes: boolean } | null;
   useMe.setState({
     id: userId,
     signedIn: true,
     name: me?.name ?? '',
     named: me?.named ?? true,
     link: me?.link ?? '',
-    payoutsReady: (terms.data as { payouts_ready: boolean } | null)?.payouts_ready ?? false,
+    payoutsReady: mine?.payouts_ready ?? false,
+    aiYes: mine?.ai_yes ?? false,
     ...((safety.data as Pick<
       MeState,
       'owner' | 'suspended' | 'blocked' | 'newsOff' | 'quiet'

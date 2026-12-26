@@ -50,7 +50,7 @@ What he still has to do himself comes to the planner, in words for a phone, neve
 - Then the scorecard (`docs/split-video-results.md`) once, against today's: as good, and as fast to the first step. Only then switch `AI_PROVIDER`, and take DeepSeek out. If it's worse, stop and tell the planner.
 - When it's switched: `docs/legal/privacy.md` lines on DeepSeek change ("Together AI, in the United States"); tell the planner, who changes the Claude Doc too.
 
-**3. Nobody's video goes to an AI company before they said yes.** Apple requires it (guideline 5.1.2(i)) and rejects apps without it. Frontend builds the question ("Ask before a video is read" in `frontend.md`). Yours: when they said yes, saved on their account (only they can read it), and the functions that send pictures, speech or pasted text to the AI refuse without it, with an answer the app can act on. Older app versions must get words, not a dead end.
+**3. Nobody's video goes to an AI company before they said yes.** Built 2026-12-26 and off: frontend turns it on with the question (`ASK_FIRST` in `_shared/limits.ts`).
 
 ## Then: what Apple's in-app purchase would take (look only, build nothing)
 

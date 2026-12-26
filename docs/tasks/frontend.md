@@ -59,7 +59,7 @@ Salt finds the steps by sending pictures, speech and pasted text to an AI compan
 
 The owner has a picture of it and approves every word; if he changes one, the planner changes it here. "Write it myself" goes to the overview with the video and one empty step, and asks again on the next recipe. So does pulling the sheet away. If any reading starts earlier than that today, it waits for the yes. Backend saves the yes and refuses without it (`docs/tasks/backend.md`); people who already have the app see it once too.
 
-Build it after backend's part is in. The words name Together AI, so it goes live together with that move.
+Backend's part is in (2026-12-26): `aiYes` on `useMe` says whether they did, `sayAIYes()` keeps it (it throws if it couldn't be saved: then nothing may be sent), and an `AskFirst` error means the server refused. **In the commit that puts the question in the app, set `ASK_FIRST` to true in `supabase/functions/_shared/limits.ts`.** An older app then says "We couldn't finish this one. Write it below…".  The words name Together AI, so it goes live together with that move.
 
 **Payouts are monthly now** (built; the date is `nextPayout` on `useMe`, "2027-01-01", after `checkPayouts`; null: say nothing): Earnings says when the next one is, as a date, and nothing says "every business day".
 

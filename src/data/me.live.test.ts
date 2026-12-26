@@ -456,7 +456,7 @@ describe('loadMe', () => {
 
   // loadMe maps cancelled rows to `ending` and payouts_ready to payoutsReady.
   it('fills ending only for cancelled rows and payoutsReady from your terms', async () => {
-    fake.state.rpcs = { my_terms: { data: { payouts_ready: true }, error: null } };
+    fake.state.rpcs = { my_terms: { data: { payouts_ready: true, ai_yes: true }, error: null } };
     fake.state.byTable = {
       profiles: [{ data: { name: 'Ann' }, error: null }],
       subscriptions: [
@@ -482,6 +482,17 @@ describe('loadMe', () => {
 
     expect(useMe.getState().ending).toEqual({ c2: '2027-02-01T00:00:00Z' });
     expect(useMe.getState().payoutsReady).toBe(true);
+    expect(useMe.getState().aiYes).toBe(true);
+  });
+
+  it('keeps a yes to the AI only once it is saved', async () => {
+    useMe.setState({ aiYes: false });
+    fake.state.rpcs = { say_ai_yes: { data: null, error: { message: 'offline' } } };
+    await expect(useMe.getState().sayAIYes()).rejects.toBeDefined();
+    expect(useMe.getState().aiYes).toBe(false);
+    fake.state.rpcs = {};
+    await useMe.getState().sayAIYes();
+    expect(useMe.getState().aiYes).toBe(true);
   });
 });
 

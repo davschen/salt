@@ -5,6 +5,13 @@ export class Limited extends Error {
   }
 }
 
+/** They haven't said yes to an AI company getting their video: ask (`sayAIYes` on `useMe`), then again. */
+export class AskFirst extends Error {
+  constructor() {
+    super('Salt asks before it reads your video.');
+  }
+}
+
 /** The error for an answer from one of our functions that isn't good. */
 export const failure = (name: string, status?: number) =>
-  status === 429 ? new Limited() : new Error(`${name} ${status}`);
+  status === 429 ? new Limited() : status === 428 ? new AskFirst() : new Error(`${name} ${status}`);
