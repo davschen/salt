@@ -31,7 +31,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Getting the tool fails now and then: once more before giving up.
       - uses: supabase/setup-cli@v1
+        id: cli
+        continue-on-error: true
+        with:
+          version: latest
+      - uses: supabase/setup-cli@v1
+        if: steps.cli.outcome == 'failure'
         with:
           version: latest
 
