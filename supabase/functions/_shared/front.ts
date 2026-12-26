@@ -198,6 +198,8 @@ let at=steps.findIndex(s=>!s.el.hidden),wants=!calm.matches,seen=false,silent=tr
 const EASE='cubic-bezier(.455,.03,.515,.955)',stream=card.dataset.stream;
 const mark=(s)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 ${PLAYER}
+// Safari can play it by itself, but takes a second to start a step over; with the player it's at once.
+const plain=own(card.querySelector('video'))&&!(window.ManagedMediaSource||window.MediaSource);
 const slots=[...card.querySelectorAll('.slot')].map(el=>({el,v:el.querySelector('video'),n:-1}));let [front,rest]=slots;
 const pics=steps.map((s,i)=>{const p=i===at?front.el.querySelector('img'):new Image();p.alt='';return p});
 const inside=(s)=>{const t=s.v.currentTime,k=steps[s.n];return t>k.from-.3&&t<k.to-.05};
@@ -209,12 +211,12 @@ const seek=(s)=>{if(s.v.readyState)s.v.currentTime=steps[s.n].from};
 const drop=(s)=>{s.h&&s.h.destroy();s.h=s.ready=undefined;s.on=false;s.el.classList.remove('on')};
 // Once more by itself; then it's the still and a play button.
 const failed=(s)=>{drop(s);if(!s.again){s.again=true;s===front?run():load(s)}else if(s===front){s.again=wants=false;run()}};
-const load=(s)=>s.ready??=own(s.v)?Promise.resolve(s.v.src=stream):player().then(()=>{const h=s.h=new Hls({startPosition:steps[s.n].from,maxBufferLength:15,capLevelToPlayerSize:true});h.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)failed(s)});h.loadSource(stream);h.attachMedia(s.v)}).catch(()=>failed(s));
+const load=(s)=>s.ready??=plain?Promise.resolve(s.v.src=stream):player().then(()=>{const h=s.h=new Hls({startPosition:steps[s.n].from,maxBufferLength:15,capLevelToPlayerSize:true});h.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)failed(s)});h.loadSource(stream);h.attachMedia(s.v)}).catch(()=>failed(s));
 const fresh=(s,n)=>s.n===n&&Math.abs(s.v.currentTime-steps[n].from)<.25;
 const put=(s,n)=>{if(fresh(s,n))return;if(s.n===n)return seek(s);s.n=n;s.on=false;s.el.classList.remove('on');s.el.querySelector('img')?.remove();s.el.prepend(pics[n]);seek(s)};
 // Out of sight, at the next step. An iPhone gets nothing of a video before it has been told to play.
 const prepare=()=>{const n=(at+1)%steps.length,s=rest;if(moving||fresh(s,n))return;put(s,n);s.v.muted=true;
-Promise.resolve(load(s)).then(()=>{if(own(s.v)&&!s.primed){s.primed=true;s.v.play().then(()=>{if(s===rest)s.v.pause()}).catch(()=>{s.primed=false})}})};
+Promise.resolve(load(s)).then(()=>{if(plain&&!s.primed){s.primed=true;s.v.play().then(()=>{if(s===rest)s.v.pause()}).catch(()=>{s.primed=false})}})};
 const run=()=>{card.classList.toggle('still',!wants);tap.setAttribute('aria-label',wants?'Pause':'Play');const s=front;
 if(seen&&wants)Promise.resolve(load(s)).then(()=>{if(s===front&&seen&&wants)s.v.play().catch(e=>{if(e.name==='NotAllowedError'&&s===front){wants=false;run()}})});else s.v.pause()};
 const draw=()=>{const k=steps[at],long=k.to-k.from,t=Math.min(Math.max(clock,0),long);time.textContent=mark(t)+' / '+mark(long);bars[at].firstChild.style.transform='translateX('+(100*t/long-100)+'%)'};
@@ -242,7 +244,7 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 tap.addEventListener('click',()=>{wants=!wants;run()});
 loud.addEventListener('click',()=>{silent=!silent;front.v.muted=silent;loud.setAttribute('aria-pressed',silent);loud.setAttribute('aria-label',silent?'Turn sound on':'Turn sound off')});
 slots.forEach(s=>{const {v}=s;v.addEventListener('loadedmetadata',()=>{if(s.n>=0&&!inside(s))seek(s)});['loadeddata','seeked','canplay'].forEach(e=>v.addEventListener(e,()=>check(s)));
-v.addEventListener('ended',()=>{if(s===front){seek(s);clock=0;run()}});v.addEventListener('error',()=>{if(own(v)&&v.getAttribute('src'))failed(s)})});
+v.addEventListener('ended',()=>{if(s===front){seek(s);clock=0;run()}});v.addEventListener('error',()=>{if(plain&&v.getAttribute('src'))failed(s)})});
 front.n=at;light();draw();
 new IntersectionObserver(([e],o)=>{if(!e.isIntersecting)return;o.disconnect();steps.forEach((s,i)=>{if(!pics[i].src)pics[i].src=s.el.dataset.picture;pics[i].loading='eager';pics[i].decode().catch(()=>{})});if(wants)load(front)},{rootMargin:'500px'}).observe(card);
 new IntersectionObserver(([e])=>{const was=seen;seen=e.isIntersecting;if(seen&&!was)requestAnimationFrame(n=>{then=n;tick(n)});run()},{threshold:.2}).observe(card);
