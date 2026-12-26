@@ -1,0 +1,23 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+Running on iPhone 17 Pro Max - iOS 26.5 - 5BE88E82-DDE6-4997-8300-42700B0FD914
+ > Flow store
+Assert that "Salt picks" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 1-home... COMPLETED
+Open salt://recipe/r-gnocchi... COMPLETED
+Tap on (Optional) "Open"... WARNED
+Wait for animation to end... COMPLETED
+Take screenshot 2-recipe... COMPLETED
+Open salt://cook/r-gnocchi... COMPLETED
+Tap on (Optional) "Open"... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 3-cook... COMPLETED
+Open salt://calendar... COMPLETED
+Tap on (Optional) "Open"... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 4-week... COMPLETED
+Open salt://creator/c-maria... COMPLETED
+Tap on (Optional) "Open"... WARNED
+Wait for animation to end... COMPLETED
+Take screenshot 5-creator... COMPLETED
