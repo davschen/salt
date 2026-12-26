@@ -29,6 +29,9 @@ type Found =
  * the sample creator's, so no real creator's recipe can ever be this one by mistake.
  */
 const SHOWN = 'e1d72026-7307-a5d4-1484-9387f5c7a8b1';
+/** Its steps by themselves (web/steps), from jsDelivr by commit. As many as it has steps. */
+const CLIPS = 'https://cdn.jsdelivr.net/gh/davschen/salt@737dd3ddaf31/web/steps';
+const CLIPPED = 4;
 const STRIP = 9;
 /** Its links are good for a day; made again after an hour. */
 let made: { at: number; page: Promise<Answer> } | null = null;
@@ -68,14 +71,16 @@ async function makeFront() {
     });
     return `https://image.mux.com/${pid}/thumbnail.jpg?token=${token}`;
   };
-  const video = await mux.jwt.signPlaybackId(pid, { type: 'video', expiration: '1d' });
   // The intro is what it'll look like, not a step.
   const parts = data.chapters.slice(data.intro ? 1 : 0);
+  // Other steps than the clips show: better none than the wrong ones.
+  if (parts.length !== CLIPPED) return frontPage(null);
   const steps = await Promise.all(
     parts.map(async (c, i) => ({
       ...{ text: c.text, start: c.start, end: parts[i + 1]?.start ?? data.duration },
       picture: await still(c.start + 0.1, 900),
       ingredients: c.ingredients,
+      ...{ clip: `${CLIPS}/${i + 1}.mp4`, still: `${CLIPS}/${i + 1}.jpg` },
     })),
   );
   const strip = await Promise.all(
@@ -83,7 +88,6 @@ async function makeFront() {
   );
   return frontPage({
     ...{ credit: data.credit, duration: data.duration, steps, strip },
-    stream: `https://stream.mux.com/${pid}.m3u8?token=${video}`,
   });
 }
 

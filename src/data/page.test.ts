@@ -87,7 +87,6 @@ it('opens the app from a creator’s link, not from a page only the web has', ()
 const recipe = {
   ...{
     credit: 'Video: X',
-    stream: 'https://stream.mux.com/a.m3u8?token=t',
     strip: ['https://i/1'],
     duration: 60,
   },
@@ -99,6 +98,7 @@ const recipe = {
   ].map(([text, start], i, all) => ({
     ...{ text: String(text), start: Number(start), end: Number(all[i + 1]?.[1] ?? 60) },
     picture: `https://i/s${i}`,
+    ...{ clip: `https://i/${i}.mp4`, still: `https://i/${i}.jpg` },
     ingredients: i ? [] : [{ name: 'white pepper', qty: 1.5, unit: 'tsp' }],
   })),
 };
