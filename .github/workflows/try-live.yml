@@ -8,10 +8,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          cd try && npm init -y >/dev/null && npm i playwright-core@1.66.0 >/dev/null; mkdir -p out
-          env W=393,1280 node s4.cjs chromium https://cookwithsalt.com/ out >> out/live.txt 2>&1 || true
-          curl -sI https://cookwithsalt.com/_/card-1.jpg > out/card.txt; curl -s https://cookwithsalt.com/ -o out/page.html -w "%{time_starttransfer} %{size_download}\n" >> out/card.txt
-          grep -o '<meta property="og[^>]*>' out/page.html >> out/card.txt; rm out/page.html
+          which ffmpeg || (sudo apt-get update -q >/dev/null; sudo apt-get install -yq ffmpeg >/dev/null)
+          cd try; mkdir -p out; python3 clips.py > out/log.txt 2>&1 || true; ls -la out >> out/log.txt
       - if: always()
         run: |
           cd try/out; git init -q; git add -A; git -c user.name=ci -c user.email=ci@x commit -qm out
