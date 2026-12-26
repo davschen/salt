@@ -44,7 +44,7 @@ Then hand it to frontend for the look and the motion (their task file) before it
 
 ## cookwithsalt.com: online since 2026-12-26
 
-Built 2026-12-26 (`docs/handoff.md`): the front page, a creator's link and their page. The Worker is in Cloudflare, so what you push is what people see. Left: look at both for real, the front page's three pictures most of all. **Until the owner says so, nobody has a page** (`private.page_open`), and search engines stay away until launch.
+Built 2026-12-26 (`docs/handoff.md`): the front page, a creator's link and their page. The Worker is in Cloudflare, so what you push is what people see. Left: look at both for real, cook mode on the front page most of all (built 2026-12-26; frontend looks it over). **Until the owner says so, nobody has a page** (`private.page_open`), and search engines stay away until launch.
 Terms and Privacy go in when the planner says the texts are ready.
 
 ## Then: what's left of the creator tools

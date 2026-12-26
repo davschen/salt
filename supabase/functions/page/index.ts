@@ -1,12 +1,13 @@
 // The web pages at cookwithsalt.com. GET ?path=/maria → what the Worker in web/worker.js sends on:
 // { status, headers, body or base64 }. (Supabase doesn't serve HTML from its own address.)
 // Everyone gets the same as somebody signed out in the app: the `video` function decides which
-// recipes there are and how much of each plays; no steps or ingredients leave here.
+// recipes there are and how much of each plays; no steps or ingredients leave here, but the front page's (SHOWN).
 import Mux from 'npm:@mux/mux-node@15';
 
 import { admin } from '../_shared/admin.ts';
 import { FONTS } from '../_shared/fonts.ts';
-import { type Answer, creatorPage, frontPage, linkIn, notHere } from '../_shared/page.ts';
+import { frontPage } from '../_shared/front.ts';
+import { type Answer, creatorPage, linkIn, notHere } from '../_shared/page.ts';
 
 const VIDEO = `${Deno.env.get('SUPABASE_URL')}/functions/v1/video`;
 
@@ -19,37 +20,71 @@ type Found =
       recipes: { id: string; title: string; paid: boolean; credit: string | null }[];
     };
 
-/** The front page's pictures: moments of the sample creator's own video. The phone shows the first. */
-const MOMENTS = [57.4, 46, 52];
-async function front() {
+/**
+ * The recipe on the front page: Maria's kitchen's chicken cutlet, until the owner has filmed one. **The only one
+ * whose steps, ingredients and whole video leave the server without an account.** By its id, and only while it's
+ * the sample creator's, so no real creator's recipe can ever be this one by mistake.
+ */
+const SHOWN = 'e1d72026-7307-a5d4-1484-9387f5c7a8b1';
+const STRIP = 9;
+/** Its links are good for a day; made again after an hour. */
+let made: { at: number; page: Promise<Answer> } | null = null;
+const front = () => {
+  if (!made || Date.now() - made.at > 3_600_000) made = { at: Date.now(), page: makeFront() };
+  return made.page.catch((e) => {
+    made = null;
+    throw e;
+  });
+};
+async function makeFront() {
   const { data, error } = await admin
     .from('recipes')
-    .select('mux_playback_id,credit,profiles!creator_id!inner(demo)')
+    .select(
+      'mux_playback_id,credit,duration,intro,cover_at,profiles!creator_id!inner(demo),chapters(position,start,text,ingredients)',
+    )
+    .eq('id', SHOWN)
     .eq('profiles.demo', true)
     .not('video_ready_at', 'is', null)
-    .order('posted_at')
-    .limit(1)
+    .is('taken_down_at', null)
+    .order('position', { referencedTable: 'chapters' })
     .maybeSingle();
   if (error) throw error;
   const pid = data?.mux_playback_id;
-  if (!pid) return frontPage({ shots: [], credit: null });
+  if (!pid) return frontPage({ recipe: null, picture: null });
   const mux = new Mux({
     tokenId: Deno.env.get('MUX_TOKEN_ID'),
     tokenSecret: Deno.env.get('MUX_TOKEN_SECRET'),
     jwtSigningKey: Deno.env.get('MUX_SIGNING_KEY_ID'),
     jwtPrivateKey: Deno.env.get('MUX_SIGNING_KEY_PRIVATE'),
   });
-  const shots = await Promise.all(
-    MOMENTS.map(async (time) => {
-      const token = await mux.jwt.signPlaybackId(pid, {
-        type: 'thumbnail',
-        expiration: '7d',
-        params: { time: String(time), width: '1200' },
-      });
-      return `https://image.mux.com/${pid}/thumbnail.jpg?token=${token}`;
-    }),
+  const still = async (time: number, width: number) => {
+    const token = await mux.jwt.signPlaybackId(pid, {
+      type: 'thumbnail',
+      expiration: '7d',
+      params: { time: time.toFixed(2), width: String(width) },
+    });
+    return `https://image.mux.com/${pid}/thumbnail.jpg?token=${token}`;
+  };
+  const video = await mux.jwt.signPlaybackId(pid, { type: 'video', expiration: '1d' });
+  // The intro is what it'll look like, not a step.
+  const parts = data.chapters.slice(data.intro ? 1 : 0);
+  const steps = await Promise.all(
+    parts.map(async (c, i) => ({
+      ...{ text: c.text, start: c.start, end: parts[i + 1]?.start ?? data.duration },
+      picture: await still(c.start + 0.1, 900),
+      ingredients: c.ingredients,
+    })),
   );
-  return frontPage({ shots, credit: data.credit });
+  const strip = await Promise.all(
+    Array.from({ length: STRIP }, (_, i) => still(((i + 0.5) / STRIP) * data.duration, 240)),
+  );
+  return frontPage({
+    recipe: {
+      ...{ credit: data.credit, duration: data.duration, steps, strip },
+      stream: `https://stream.mux.com/${pid}.m3u8?token=${video}`,
+    },
+    picture: await still(data.cover_at ?? 0, 1200),
+  });
 }
 
 async function answer(path: string): Promise<Answer> {

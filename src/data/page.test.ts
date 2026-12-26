@@ -1,14 +1,7 @@
 import { webcrypto } from 'node:crypto';
 
-import {
-  COUNT,
-  creatorPage,
-  frontPage,
-  linkIn,
-  month,
-  notHere,
-  type Page,
-} from '../../supabase/functions/_shared/page';
+import { COOK, COUNT, frontPage, month } from '../../supabase/functions/_shared/front';
+import { creatorPage, linkIn, notHere, type Page } from '../../supabase/functions/_shared/page';
 
 if (!globalThis.crypto?.subtle) Object.defineProperty(globalThis, 'crypto', { value: webcrypto });
 
@@ -74,9 +67,51 @@ it('finds the link in an address', () => {
   );
 });
 
+const recipe = {
+  ...{
+    credit: 'Video: X',
+    stream: 'https://stream.mux.com/a.m3u8?token=t',
+    strip: ['https://i/1'],
+    duration: 60,
+  },
+  steps: [
+    ['Mix <it>.', 4],
+    ['Rest it.', 30],
+    ['Press it.', 34],
+    ['Fry it.', 48],
+  ].map(([text, start], i, all) => ({
+    ...{ text: String(text), start: Number(start), end: Number(all[i + 1]?.[1] ?? 60) },
+    picture: `https://i/s${i}`,
+    ingredients: i ? [] : [{ name: 'white pepper', qty: 1.5, unit: 'tsp' }],
+  })),
+};
+
 describe('the front page', () => {
+  it('shows a recipe as cook mode and as what salt wrote down', async () => {
+    const { body, headers } = await frontPage({ recipe, picture: null });
+    for (const said of [
+      'Step 3 of 4',
+      'Mix &lt;it&gt;.',
+      '<span>White pepper</span><b>1½ tsp</b>',
+      '<time>0:34</time>',
+      'left:80.0%',
+      '0:00 / 0:14',
+    ])
+      expect(body).toContain(said);
+    // Its scripts are one, so the header lets it run.
+    expect(body!.match(/<script>/g)).toHaveLength(1);
+    expect(headers['content-security-policy']).toContain("'sha256-");
+    expect(() => new Function(COOK)).not.toThrow();
+  });
+
+  it('goes without what needs a recipe when there’s none', async () => {
+    const { body } = await frontPage({ recipe: null, picture: null });
+    expect(body).not.toContain('class="cook"');
+    expect(body).toContain('$1,437.50');
+  });
+
   it('starts with 250 paying fans at $7, after every fee', async () => {
-    const { body } = await frontPage({ shots: ['https://image.mux.com/a'], credit: 'Video: X' });
+    const { body } = await frontPage({ recipe, picture: 'https://image.mux.com/a' });
     expect(month(250, 7)).toEqual({
       yours: '$1,437.50',
       all: '$1,750.00',
