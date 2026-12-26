@@ -20,6 +20,15 @@ Nothing right now.
 Built 2026-12-26 (`docs/handoff.md`): the front page, a creator's link and their page. The Worker is in Cloudflare, so what you push is what people see. Frontend has the front page now, for the look and the motion. **Until the owner says so, nobody has a page** (`private.page_open`), and search engines stay away until launch.
 Terms and Privacy go in when the planner says the texts are ready.
 
+## Next: four small locks (planner's check of the server, 2026-12-26)
+
+Nothing leaked and nothing is wrong today; these are doors nobody uses. The rest of the check was fine: every table has rules, owner-only functions check for the owner, paid steps need access.
+
+1. **The old `videos` bucket** is public, empty, and any signed-in person may put 500 MB files in it. Videos go to Mux now, so the bucket, its rules and `recipes.video_path` go.
+2. **`truncate`, `trigger` and `references`** are granted to `anon` and `authenticated` on every public table. Row rules don't cover `truncate`. Nothing exposes it now; take all three away, and from tables made later too (default privileges).
+3. **What everybody can read in `profiles`:** `fee_percent`, `fee_until`, `suspended_at`, `payouts_ready` and `email_on_publish` are between that creator and salt. Only they should get them. The app reads the first two for your own Earnings.
+4. **`comments`:** a person can send `created_at` and `taken_down_at` with a new comment. The server sets those.
+
 ## Next: everything ready for Apple, so the owner does next to nothing
 
 The owner, 2026-12-26: "anything you can do rn to make the manual steps ahead of me before launch as few as possible? esp for apple developer stuff?" He joins Apple as himself in January and makes one key. **From then on no step may need him, a Mac or an Apple sign-in.** Build it all now, asleep until the key is there.
