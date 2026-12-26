@@ -8,7 +8,7 @@ import { admin } from '../_shared/admin.ts';
 import { CARD, CARD_PATH } from '../_shared/card.ts';
 import { FONTS } from '../_shared/fonts.ts';
 import { frontPage } from '../_shared/front.ts';
-import { type Answer, creatorPage, linkIn, notHere } from '../_shared/page.ts';
+import { type Answer, appLinks, creatorPage, linkIn, notHere } from '../_shared/page.ts';
 import { textPage } from '../_shared/text-page.ts';
 import { WORDS } from '../_shared/words.ts';
 
@@ -106,6 +106,14 @@ async function answer(path: string): Promise<Answer> {
         'cache-control': 'public, max-age=31536000, immutable',
       },
       base64: CARD,
+    };
+  // Links to a creator open the app, once there is one: Apple reads this. Not before the owner has an Apple team.
+  const team = Deno.env.get('APPLE_TEAM_ID');
+  if (path === '/.well-known/apple-app-site-association' && team)
+    return {
+      status: 200,
+      headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=3600' },
+      body: JSON.stringify(appLinks(team)),
     };
   if (path === '/robots.txt')
     return {

@@ -1,6 +1,6 @@
 # Visits each screen of the native app (sample data) and takes a screenshot.
 # Run by .github/workflows/ios-screens.yml once in light and once in dark.
-appId: com.davchen.salt
+appId: com.cookwithsalt.app
 ---
 - launchApp:
     clearState: true

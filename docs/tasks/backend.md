@@ -28,9 +28,7 @@ Terms and Privacy go in when the planner says the texts are ready.
 
 The owner, 2026-12-26: "anything you can do rn to make the manual steps ahead of me before launch as few as possible? esp for apple developer stuff?" He joins Apple as himself in January and makes one key. **From then on no step may need him, a Mac or an Apple sign-in.** Build it all now, asleep until the key is there.
 
-1. **The app's id for good: `com.cookwithsalt.app`** (planner's guess; it's `com.davchen.salt` now, and can't be changed after the first release). Everywhere it's used, the simulator run too (`.maestro`, tell frontend).
-2. **`app.json` for a real app:** only standard encryption (`ITSAppUsesNonExemptEncryption` false), build numbers that count up by themselves, every permission text read again, Apple's privacy manifest, links to cookwithsalt.com opening the app (the site's half too), a real notification setup instead of Expo Go's. An update sent over the air must never reach an app
-   that lacks its native part (`runtimeVersion`).
+1. ~~The app's id~~ and 2. ~~`app.json` for a real app~~: done 2026-12-26, `docs/handoff.md`. When there's an Apple team, its id goes into Supabase as `APPLE_TEAM_ID` (not a secret, no need for the owner: the workflow can read it from Apple with the key), and links to creators open the app.
 3. **A `testflight` workflow, started by hand or by a word in a commit:** builds, signs and sends to TestFlight with one App Store Connect key. Certificates and profiles are made and kept by EAS. Where it builds is yours: Expo's free iPhone builds are used up until January 1, GitHub's Macs are free for this repo.
    - Three GitHub secrets, entered by the owner on his phone: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the file's text; survive lost line breaks). Without them it says so and stops.
    - **The repo is public, so its logs and artifacts are too:** no key, certificate, profile or `.ipa` in either.

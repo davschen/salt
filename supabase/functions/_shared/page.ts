@@ -195,3 +195,20 @@ export const notHere = () =>
 export const linkIn = (path: string) =>
   /^\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/i.exec(path.length > 40 ? '' : path)?.[1].toLowerCase() ??
   null;
+
+/** Which of our links open the app: a creator's, and not the pages only the web has. */
+export const appLinks = (team: string) => ({
+  applinks: {
+    details: [
+      {
+        appIDs: [`${team}.com.cookwithsalt.app`],
+        components: [
+          ...['/', '/privacy', '/terms', '/help', '/_/*', '/*/*'].map((path) => ({
+            ...{ '/': path, exclude: true },
+          })),
+          { '/': '/?*' },
+        ],
+      },
+    ],
+  },
+});

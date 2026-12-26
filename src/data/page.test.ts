@@ -1,7 +1,13 @@
 import { webcrypto } from 'node:crypto';
 
 import { COOK, COUNT, frontPage, month } from '../../supabase/functions/_shared/front';
-import { creatorPage, linkIn, notHere, type Page } from '../../supabase/functions/_shared/page';
+import {
+  appLinks,
+  creatorPage,
+  linkIn,
+  notHere,
+  type Page,
+} from '../../supabase/functions/_shared/page';
 import { OPEN, textPage, toHtml } from '../../supabase/functions/_shared/text-page';
 import { WORDS } from '../../supabase/functions/_shared/words';
 
@@ -67,6 +73,15 @@ it('finds the link in an address', () => {
   expect(['/', '/a/b', '/a--b', '/%00', '/.env', `/${'a'.repeat(99)}`].map(linkIn)).toEqual(
     Array(6).fill(null),
   );
+});
+
+it('opens the app from a creator’s link, not from a page only the web has', () => {
+  const { appIDs, components } = appLinks('TEAM').applinks.details[0];
+  expect(appIDs).toEqual(['TEAM.com.cookwithsalt.app']);
+  expect(components.filter((c) => 'exclude' in c).map((c) => c['/'])).toEqual(
+    expect.arrayContaining(['/', '/privacy', '/terms', '/help']),
+  );
+  expect(components.at(-1)).toEqual({ '/': '/?*' });
 });
 
 const recipe = {
