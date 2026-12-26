@@ -402,7 +402,7 @@ function Overview({ edit }: { edit?: string }) {
       if (reason === 'Set up payouts first') usePayoutsFlow.getState().start(setWhy);
     } else if (!me.signedIn) {
       setWhy('Sign in to publish');
-      router.push('/sign-in');
+      router.push('/welcome');
     } else if (guesses) setSheet('guesses');
     else finish(false);
   }

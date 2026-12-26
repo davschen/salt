@@ -18,7 +18,7 @@ import { ContinueBar, CookAlarm, CookNotices } from '@/features/cook';
 import { NewsFlow } from '@/features/news';
 import { PayoutsFlow } from '@/features/payouts';
 import { CommentsFlow, RecipeLayers } from '@/features/recipe';
-import { DataProvider, reportCrash } from '@/data';
+import { useMe, DataProvider, reportCrash } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
 import { useToastPlace } from '@/lib/layout';
 import { useNativeHeader, useVideoHeader } from '@/lib/native-header';
@@ -29,7 +29,9 @@ import { ToastHost } from '@/ui';
 SplashScreen.preventAutoHideAsync();
 
 /** Screens that are always dark (video), so the status bar stays light on them. */
-const ALWAYS_DARK = /^\/(recipe|cook)\//;
+const ALWAYS_DARK = /^\/(recipe\/|cook\/|welcome)/;
+/** The same page in the tabs, for somebody who isn't signed in. */
+const DARK_SIGNED_OUT = /^\/(profile|gallery)$/;
 
 export default function RootLayout() {
   const pathname = usePathname();
@@ -51,6 +53,8 @@ export default function RootLayout() {
   }, [background]);
   // A recipe in its layer, all the way open.
   const playing = useLayers((s) => s.layers.some((l) => l.state === 'open' && l.away !== 'away'));
+  const signedIn = useMe((m) => m.signedIn);
+  const dark = ALWAYS_DARK.test(pathname) || (!signedIn && DARK_SIGNED_OUT.test(pathname));
   const header = useNativeHeader();
   const videoHeader = useVideoHeader();
 
@@ -79,13 +83,13 @@ export default function RootLayout() {
             colors: { ...(isDark ? DarkTheme : DefaultTheme).colors, background },
           }}>
           {/* The recipe player and cook mode are always dark, whatever the app's mode. */}
-          <StatusBar style={isDark || playing || ALWAYS_DARK.test(pathname) ? 'light' : 'dark'} />
+          <StatusBar style={isDark || playing || dark ? 'light' : 'dark'} />
           <Stack
             screenOptions={{
               headerShown: false,
               contentStyle: { backgroundColor: background },
               // On iOS each screen of the stack sets the status bar; this follows the app's mode.
-              statusBarStyle: isDark || playing ? 'light' : 'dark',
+              statusBarStyle: isDark || playing || dark ? 'light' : 'dark',
             }}>
             {/* The tabs draw their own top bars, but keep an invisible native bar: popping back to
                 a screen without one made iOS slide the whole bar (back button too) away with the

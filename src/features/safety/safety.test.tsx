@@ -37,7 +37,7 @@ const routes = {
   profile: at(ProfileScreen),
   blocked: at(BlockedScreen),
   reports: at(ReportsScreen),
-  'sign-in': () => null,
+  welcome: () => null,
   'subscribe/[id]': () => null,
 };
 const press = async (name: string | RegExp) =>
@@ -103,7 +103,7 @@ describe('Reporting', () => {
     await act(() => useMe.setState({ signedIn: false }));
     await press('Recipe options');
     await pick('Report this recipe');
-    expect(screen).toHavePathname('/sign-in');
+    expect(screen).toHavePathname('/welcome');
   });
 });
 

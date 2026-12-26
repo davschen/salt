@@ -95,10 +95,10 @@ describe('Profile', () => {
     await act(() => useDrafts.setState({ drafts: [] }));
   });
 
-  it('shows Sign in when signed out and opens the sign-in screen', async () => {
+  it('shows the food and the way in when signed out', async () => {
     useMe.setState({ signedIn: false });
     await renderRoutes(routes);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Sign in' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Continue with email' }));
     expect(screen).toHavePathname('/sign-in');
   });
 

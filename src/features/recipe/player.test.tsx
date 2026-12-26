@@ -34,7 +34,7 @@ const routes = {
   'recipe/[id]': RecipeFeed,
   'subscribe/[id]': () => null,
   'cook/[id]': () => null,
-  'sign-in': () => null,
+  welcome: () => null,
 };
 
 const subscribeTo = (...ids: string[]) => act(() => useMe.setState({ subscriptions: ids }));
@@ -157,7 +157,7 @@ describe('Recipe functionality', () => {
     await renderRoutes(routes, '/recipe/r-gnocchi');
     await screen.findByText('Pork belly egg biscuit');
     await fireEvent.press(screen.getByRole('button', { name: 'Like' }));
-    expect(screen).toHavePathname('/sign-in');
+    expect(screen).toHavePathname('/welcome');
   });
 
   it('asks a non-subscriber to subscribe from Start cooking on a paid recipe', async () => {

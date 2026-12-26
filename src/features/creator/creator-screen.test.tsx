@@ -14,7 +14,7 @@ const routes = {
   'creator/[id]': CreatorScreen,
   'recipe/[id]': () => null,
   'subscribe/[id]': () => null,
-  'sign-in': () => null,
+  welcome: () => null,
 };
 
 beforeEach(resetMe);
@@ -76,7 +76,7 @@ describe('Creator page', () => {
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Follow' }));
 
-    expect(screen).toHavePathname('/sign-in');
+    expect(screen).toHavePathname('/welcome');
     expect(useMe.getState().following).toEqual([]);
   });
 

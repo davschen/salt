@@ -20,7 +20,7 @@ const routes = {
   index: HomeScreen,
   'recipe/[id]': () => null,
   'creator/[id]': () => null,
-  'sign-in': () => null,
+  welcome: () => null,
   search: () => null,
   gallery: () => null,
 };
@@ -243,7 +243,7 @@ describe('Home functionality', () => {
     await renderHome();
 
     await fireEvent.press(screen.getAllByRole('button', { name: 'Like' })[0]);
-    expect(screen).toHavePathname('/sign-in');
+    expect(screen).toHavePathname('/welcome');
   });
 });
 

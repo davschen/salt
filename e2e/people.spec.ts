@@ -51,3 +51,13 @@ test('sign-in: the email, the code, and a name for somebody new', async ({ page 
   await page.setViewportSize({ width: 320, height: 568 });
   await check(page, info, 'sign-in-name-small', errors);
 });
+
+test('welcome: what somebody signed out sees, also on a small phone', async ({ page }, info) => {
+  const errors = await open(page, '/welcome');
+  await expect(page.getByRole('button', { name: 'Continue with email' })).toBeVisible();
+  await page.waitForTimeout(600);
+  await check(page, info, 'welcome', errors, { background: false });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.waitForTimeout(400);
+  await check(page, info, 'welcome-small', errors, { background: false });
+});

@@ -34,6 +34,7 @@ import {
 } from '@/data';
 import { goToGallery } from '@/lib/tab-motion';
 import { useAppearance } from '@/lib/appearance';
+import { Welcome } from '@/lib/welcome';
 import { useTabBarClearance } from '@/lib/layout';
 import { deleteDraftsOf, draftScreen, useDrafts } from '@/lib/drafts';
 import { loadMore } from '@/lib/more';
@@ -108,11 +109,7 @@ export function ProfileScreen() {
 
   if (!signedIn) {
     return (
-      <View className="flex-1 gap-3 bg-background px-5" style={{ paddingTop: insets.top + 24 }}>
-        <Text variant="title">Profile</Text>
-        <Text tone="muted">Sign in to post recipes, follow creators and plan your meals.</Text>
-        <Button label="Sign in" className="self-start" onPress={() => router.push('/sign-in')} />
-      </View>
+      <Welcome bottom={insets.bottom + clearance} onContinue={() => router.push('/sign-in')} />
     );
   }
 

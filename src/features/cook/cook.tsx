@@ -46,7 +46,7 @@ const HELD = 10_000;
  * are is saved as you go (`@/lib/cooks`), until you finish or stop cooking.
  */
 export function Cook({ recipe, onClose }: { recipe: Recipe; onClose: () => void }) {
-  const guard = useSignedIn();
+  const guard = useSignedIn(recipe.id);
   const insets = useSafeAreaInsets();
   const cooking = useCooking(recipe);
   // Sent here for one step (a notification, the bar): straight to it, not the Overview.

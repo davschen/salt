@@ -73,6 +73,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - Try (backend): Earnings, "This month": about $47.72 for the 7 sample subscribers, after both fees.
 - Try (backend): a new recipe from a video where somebody talks: open a few steps. Do they start right on the cut?
 - Try (backend): search "chicken": the mapo tofu is gone, and recipes called chicken come first.
+- Try (frontend): signed out: Profile, and tap Save or Follow. The video, the name, the ✕, and back where you were after signing in (not seen on an iPhone).
 - Try (frontend): signing in: your email, the code, and you're in, no name asked. "Send a new code", and a wrong code.
 - Try (frontend): plan something long and don't start it: the bar 15 minutes before, late and missed, and "Reschedule" in the overview (not seen on an iPhone).
 - Try (frontend): Calendar, Week: drag on a day with one recipe, the page moves; a full day still scrolls.
@@ -132,6 +133,9 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - 2026-12-25 (Claude, frontend): **Opening and closing cook mode fast ended the app** (owner, 08:03). Best guess, not proven yet: expo-video goes on telling about a video's tracks from another thread after its player was let go
   (`safeEmit` in `VideoPlayer.swift`; expo issue 55909). Every video now goes through `usePlayer` in `src/lib/players.ts`: a player that's still starting is paused and muted, and let go of a second after it's ready, or after ten. While any of
   those are left a new one waits 0.4 s, so they don't pile up; opening one normally is as quick as before. Simulator: `try/float10` is the old version, 20 times fast; `try/float11` the new one, 50 times, also the recipe player and Home's cards.
+- 2026-12-26 (Claude, frontend): **Signed out, the food comes first** (`lib/welcome.tsx`): Profile, the gallery page, and `/welcome` when something needs an account (`useSignedIn(recipeId)` shows the recipe they were on, else the
+  first free one on Home). Signing in takes `/welcome`'s place, so it ends where they were. Always dark, tab bar and status bar too. The video loads once the page is in front and plays only then; its cover with Reduce Motion.
+  Before launch: "By continuing you agree to the Terms and Privacy Policy" under the button, once those pages are on cookwithsalt.com.
 - 2026-12-26 (Claude, frontend): **One way in for everyone** (`features/auth`): email, code, and a name only for somebody who never gave one. The code goes on by itself at 8 digits (`CODE`; at 6 or more Continue works too).
   Who needs a name is backend's `named`. `AskName` at the root asks again after the app was closed.
   Titles have fixed lines and `Sentences` (`lib/sentences.tsx`) keeps small text free of a last word alone.

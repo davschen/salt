@@ -69,7 +69,7 @@ export function CommentsSheet({
   const add = useAddComment();
   const remove = useDeleteComment();
   const me = useMe();
-  const guard = useSignedIn();
+  const guard = useSignedIn(recipeId);
   const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
   const [text, setText] = useState('');
   /** Here, since a toast would be under the sheet. */

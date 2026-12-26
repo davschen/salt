@@ -85,7 +85,7 @@ export function Player({
   const { focused, layer } = useContext(HostContext);
   const push = (href: Href) => go(router, href);
   const insets = useSafeAreaInsets();
-  const guard = useSignedIn();
+  const guard = useSignedIn(recipe.id);
   const follow = useFollow();
   const me = useMe();
   const { data: comments = [] } = useComments(preview ? '' : recipe.id);

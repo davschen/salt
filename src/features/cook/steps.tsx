@@ -274,7 +274,7 @@ export function Steps({
   const { data: comments = [] } = useComments(recipe.id);
   const me = useMe();
   const router = useRouter();
-  const guard = useSignedIn();
+  const guard = useSignedIn(recipe.id);
   const yours = Boolean(me.id) && recipe.creator.id === me.id;
   const mayWrite = canWatch(recipe, me);
   const first = steps[0].index;

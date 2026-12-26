@@ -78,7 +78,7 @@ export function RecipeCard(p: RecipeCardProps) {
 function FullCard(p: RecipeCardProps) {
   const r = p.recipe;
   const router = useRouter();
-  const guard = useSignedIn();
+  const guard = useSignedIn(p.recipe.id);
   const follow = useFollow();
   const me = useMe();
   const liked = me.liked.includes(r.id);
