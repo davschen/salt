@@ -19,7 +19,7 @@ commit, then take the line out.
   - Icon: 70% of the tile wide. iOS (`assets/salt.icon`, with its dark and tinted looks), the plain `icon.png`, Android's three layers (small enough for the safe circle), the favicon, and the website's icon if it has one.
   - Opening screen: 150 wide, the same in light and dark mode, and no flash of another color before Home.
   - The front page's top left still has "salt" as type, without the cube: the real wordmark there too, as in the footer.
-  - **The shaker goes inside the app too** (owner, 11:21: "yes, ok"): the "Pick" badge gets the salt cube from the wordmark, in the shaker's place and about as heavy; the end of Home gets the wordmark, as big as the shaker was. `src/features/home/mark.tsx` goes when nothing uses it.
+  - **Take the shaker out inside the app too** (owner, 11:21: "yes, ok"): the "Pick" badge gets the salt cube from the wordmark, in the shaker's place and about as heavy; the end of Home gets the wordmark, as big as the shaker was. Delete `src/features/home/mark.tsx` once nothing uses it.
   - `docs/design-system.md` (section 11, App icon, and wherever the claw mark is named) says all this.
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
