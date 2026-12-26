@@ -14,6 +14,8 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Nothing scrolls inside the front page's cook mode** (owner, 2026-12-26: "no scrolling inside of website homepage cook mode"). `.words` in `supabase/functions/_shared/front.ts` has its own scrolling and a fade now; both go. It's as high as its longest step, so nothing under it moves. One of the sample's steps has 12 ingredients:
+  show the first four and under them "and 8 more", quiet, nothing to tap (planner's guess). Words are never cut. It's fine if the buttons are below the fold on a small phone.
 - **"You film it. Salt writes it down." moves** (owner, 2026-12-26: "think of a way to make it distinct from cook mode", then "oh fantastic" on the film of it). `prototypes/website/writes.html` is the thing itself: `render(t)` draws any moment, so times and curves are all in there. In `supabase/functions/_shared/front.ts`.
   - Cook mode is what you tap; here you watch salt work. It starts as one uncut strip, dimmed, over empty rows. A playhead with the time runs across in 5.2 seconds. At each cut the cream line drops in and the pieces come apart, rounded; that step's row types itself out, then its ingredients and timer under it, small. At the
     end the playhead fades and everything stands still.
