@@ -7,7 +7,7 @@ import { router } from 'expo-router';
 import { Alert, AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { useMe, usePendingUploads, type Recipe } from '@/data';
+import { useMe, useOnline, usePendingUploads, type Recipe } from '@/data';
 import * as data from '@/data/recipes';
 import { ME, SAMPLE_RECIPES } from '@/data/sample';
 import { source } from '@/data/source';
@@ -101,6 +101,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  useOnline.setState({ offline: false });
   jest.useRealTimers();
   jest.restoreAllMocks();
 });
@@ -230,6 +231,51 @@ describe('A new recipe', () => {
     expect(ask).toHaveBeenCalledTimes(2);
     expect(ask.mock.calls[0][2].aborted).toBe(true);
     expect(ask.mock.calls[1][2].aborted).toBe(false);
+  });
+
+  it('gives the pictures the time this connection needs before it gives up', async () => {
+    jest.useFakeTimers();
+    // 1 MB, and nothing sent yet to go by: about 25 seconds more.
+    jest.spyOn(reading, 'readFrames').mockResolvedValue([{ time: 0, jpeg: 'x'.repeat(1e6) }]);
+    const ask = jest.spyOn(source, 'splitVideo').mockReturnValue(new Promise(() => {}));
+    await pickVideo();
+    for (let i = 0; i < 35; i++) await act(async () => jest.advanceTimersByTime(1000));
+    expect(ask).toHaveBeenCalledTimes(1);
+    for (let i = 0; i < 5; i++) await act(async () => jest.advanceTimersByTime(1000));
+    expect(ask).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits for a connection when there’s none, and starts by itself', async () => {
+    const ask = jest.spyOn(source, 'splitVideo').mockRejectedValue(new Error('offline'));
+    useOnline.setState({ offline: true });
+    await pickVideo();
+    await act(async () => {});
+    expect(ask).not.toHaveBeenCalled();
+    expect(useDraft.getState().auto).toBe('working');
+    const salt = answering();
+    await act(async () => useOnline.setState({ offline: false }));
+    await waitFor(() => expect(salt.ask).toHaveBeenCalledTimes(1));
+    await salt.say(...lines);
+    await salt.finish();
+    expect(useDraft.getState().auto).toBe('done');
+  });
+
+  it('starts over when the connection goes while it’s asking', async () => {
+    const ask = jest.spyOn(source, 'splitVideo').mockImplementation(async () => {
+      useOnline.setState({ offline: true });
+      throw new Error('The network connection was lost.');
+    });
+    await pickVideo();
+    await waitFor(() => expect(ask).toHaveBeenCalled());
+    await act(async () => {});
+    expect(useDraft.getState().auto).toBe('working');
+    ask.mockClear();
+    const salt = answering();
+    await act(async () => useOnline.setState({ offline: false }));
+    await waitFor(() => expect(salt.ask).toHaveBeenCalled());
+    await salt.say(...lines);
+    await salt.finish();
+    expect(useDraft.getState().auto).toBe('done');
   });
 
   it('keeps the video as one step without a connection, and tries again', async () => {

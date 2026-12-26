@@ -365,6 +365,10 @@ jest.mock('@expo/ui', () => {
 }
 
 // Haptics: recorded, not felt.
+jest.mock('expo-network', () => ({
+  getNetworkStateAsync: jest.fn(async () => ({ isConnected: true })),
+  addNetworkStateListener: jest.fn(() => ({ remove() {} })),
+}));
 jest.mock('expo-haptics', () => ({
   selectionAsync: jest.fn(() => Promise.resolve()),
   impactAsync: jest.fn(() => Promise.resolve()),

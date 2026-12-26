@@ -13,7 +13,8 @@ const MAX_BUNDLE_BYTES = 1.1 * 1024 * 1024;
 // 45 since 2026-12-22: expo-audio and expo-notifications, for cook timers.
 // 46: expo-image-manipulator, to get a video's frames off the phone for the splitter.
 // 47: expo-clipboard, for "Paste recipe" (owner's approved prototype, 2026-12-23).
-const MAX_DEPENDENCIES = 47;
+// 51: expo-network, so a new recipe waits for the connection instead of failing (2026-12-26).
+const MAX_DEPENDENCIES = 51;
 
 test('web bundle stays within the gzipped size budget', () => {
   const web = join(ROOT, 'dist', '_expo', 'static', 'js', 'web');

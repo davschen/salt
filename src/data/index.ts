@@ -43,7 +43,8 @@ export {
   payoutSession,
   useSettleReport,
 } from './hooks';
-export { AskFirst, Limited } from './limit';
+export { AskFirst, Gone, Limited } from './limit';
+export { online, useOnline, watchOnline, whenOnline } from './online';
 export { forgetEdits, keepEdits } from './edits';
 export { canWatch, linkedUntil, useMe } from './me';
 export type { NewRecipe, SavedRecipe } from './recipes';

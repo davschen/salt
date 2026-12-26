@@ -5,6 +5,9 @@ export class Limited extends Error {
   }
 }
 
+/** It isn't there any more, or never was. Asking again won't bring it back (see `queryClient`). */
+export class Gone extends Error {}
+
 /** They haven't said yes to an AI company getting their video: ask (`sayAIYes` on `useMe`), then again. */
 export class AskFirst extends Error {
   constructor() {

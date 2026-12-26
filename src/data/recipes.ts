@@ -14,6 +14,7 @@ import type { SplitLine, Video } from '../../supabase/functions/_shared/split-st
 import type { Written } from '../../supabase/functions/_shared/split-video';
 import { subscribersCsv } from '../../supabase/functions/_shared/subscribers';
 import { bridgeEnd, paidEmails } from '../../supabase/functions/_shared/substack';
+import { Gone } from './limit';
 import { canWatch, useMe } from './me';
 import type {
   Cue,
@@ -45,7 +46,7 @@ import type {
 const delay = (ms = 200) => new Promise((resolve) => setTimeout(resolve, ms));
 const newestFirst = (list: Recipe[]) =>
   [...list].sort((a, b) => b.postedAt.localeCompare(a.postedAt));
-const missing = (what: string, id: string) => new Error(`No ${what} with id ${id}`);
+const missing = (what: string, id: string) => new Gone(`No ${what} with id ${id}`);
 
 /** What salt took down or closed in the sample, by kind and id. */
 const down = new Map<string, string>();

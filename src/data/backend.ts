@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
+import { Gone } from './limit';
+
 /**
  * The Supabase connection. The publishable key is meant to ship in apps: what anyone can read or
  * write is decided by the database's access rules (supabase/migrations), not by this key.
@@ -32,7 +34,15 @@ export async function myId(): Promise<string> {
 }
 
 /** Supabase answers { data, error }; screens want data or a thrown error. */
-export function must<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
+export function must<T>({
+  data,
+  error,
+}: {
+  data: T | null;
+  error: { message: string; code?: string } | null;
+}): T {
+  // Asked for by an id that isn't one: there's no such thing.
+  if (error?.code === '22P02') throw new Gone(error.message);
   if (error) throw new Error(error.message);
   return data as T;
 }

@@ -20,6 +20,8 @@ const SUPABASE = `
   create role anon; create role authenticated; create role service_role bypassrls;
   create schema extensions; create schema auth; grant usage on schema auth to public;
   create schema cron; create schema net; create schema storage;
+  create table cron.job_run_details (end_time timestamptz);
+  insert into cron.job_run_details values (now() - interval '8 days');
   create function cron.schedule(a text, b text, c text) returns int language sql as 'select 1';
   create function net.http_post(url text, body jsonb) returns bigint language sql as 'select 1::bigint';
   create table auth.users (id uuid primary key default gen_random_uuid(), email text,

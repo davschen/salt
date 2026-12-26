@@ -16,6 +16,8 @@ commit, then take the line out.
 
 **From the planner's bug scan, 2026-12-26 (owner: "scan for bugs and fix them"). First of all, in this order.** Backend has the slow messages after saving, and new recipes on a weak connection.
 
+- **From backend, for the two below.** What's gone fails at once now, with `Gone` from `@/data` (`error instanceof Gone`: "isn't here anymore"); anything else is the connection. And `useOnline((s) => s.offline)` says there's no connection at all.
+- **A new recipe without a connection waits now instead of failing.** While `offline` and the draft's `auto` is `working`, say the planner's words where the progress is: "You're offline. Salt starts when you're back." It starts by itself.
 - **Dead ends: an empty screen with no way out.** `/recipe/nope`, `/cook/nope`, `/creator/nobody` (gray rows forever) and `/subscribe/nobody`, also after 20 seconds. It happens when you tap a notification, a link or a planned recipe that was deleted or taken down, and with **no connection** for anything that isn't on the phone yet.
   - Always the way back that screen has (the X or the back button), from the first moment, also while it loads.
   - Gone: "This recipe isn't here anymore" (or "This page isn't here anymore"), with "Go to Home". No connection: "No connection" with "Try again". The app's own way of saying that things didn't load, not a new design; dark over video as the player is.

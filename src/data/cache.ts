@@ -7,12 +7,21 @@ import {
   type Query,
 } from '@tanstack/react-query';
 
+import { Gone } from './limit';
+
+/** A lost connection is worth three more tries; what's gone is gone. */
+export const retry = (tries: number, error: Error) => tries < 3 && !(error instanceof Gone);
+
 /**
  * The app's one query cache, so viewer changes (sign-in, subscribing) can refresh what's shown.
  * Reads stay fresh for a minute (no refetch on every screen), and are kept a day.
  */
 export const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 60_000, gcTime: 24 * 60 * 60_000 } },
+  defaultOptions: {
+    queries: {
+      ...{ staleTime: 60_000, gcTime: 24 * 60 * 60_000, retry },
+    },
+  },
 });
 
 /** What's saved on the phone between launches: what screens show first, never your library. */

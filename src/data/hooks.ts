@@ -14,6 +14,7 @@ import {
 import { useState } from 'react';
 
 import { queryClient } from './cache';
+import { Gone } from './limit';
 import { useMe } from './me';
 import type { TimingNotes } from './recipes';
 import { usePendingPhotos } from './made';
@@ -48,7 +49,11 @@ export function useFeed() {
 }
 
 export const useRecipe = (id: string) =>
-  useQuery({ queryKey: ['recipe', id], queryFn: () => source.getRecipe(id) });
+  useQuery({
+    queryKey: ['recipe', id],
+    queryFn: () => source.getRecipe(id),
+    enabled: Boolean(id),
+  });
 
 /** A still for each step (by chapter position), for cook mode's Overview. */
 export const useStills = (id: string) =>
@@ -204,7 +209,7 @@ export function useFindComment() {
         .fetchQuery({ queryKey: ['recipe', recipeId], queryFn: () => source.getRecipe(recipeId) })
         .then(() => true)
         .catch((e: unknown) => {
-          if (e instanceof Error && e.message.startsWith('No recipe')) return false;
+          if (e instanceof Gone) return false;
           throw e;
         }),
     ]);
@@ -212,10 +217,13 @@ export function useFindComment() {
   };
 }
 
-/** Writes refresh every cached read: sample data is small, and it keeps counts honest. */
+/**
+ * Writes refresh every cached read, which keeps counts honest. It's done once it's saved: the refresh goes on by itself,
+ * or its message would wait for everything on the phone to load again.
+ */
 function useWrite<T, R>(fn: (input: T) => Promise<R>) {
   const client = useQueryClient();
-  return useMutation({ mutationFn: fn, onSuccess: () => client.invalidateQueries() });
+  return useMutation({ mutationFn: fn, onSuccess: () => void client.invalidateQueries() });
 }
 
 export const useAddComment = () => useWrite(source.addComment);
@@ -285,7 +293,7 @@ export function useDeleteRecipe() {
     onError: (_e, _id, context) => {
       for (const [key, data] of context?.before ?? []) client.setQueryData(key, data);
     },
-    onSettled: () => client.invalidateQueries(),
+    onSettled: () => void client.invalidateQueries(),
   });
 }
 

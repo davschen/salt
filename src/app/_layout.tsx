@@ -19,7 +19,7 @@ import { NewsFlow } from '@/features/news';
 import { PayoutsFlow } from '@/features/payouts';
 import { PageLive } from '@/features/profile';
 import { CommentsFlow, RecipeLayers } from '@/features/recipe';
-import { useMe, DataProvider, reportCrash } from '@/data';
+import { useMe, DataProvider, reportCrash, watchOnline } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
 import { useToastPlace } from '@/lib/layout';
 import { useNativeHeader, useVideoHeader } from '@/lib/native-header';
@@ -61,6 +61,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     void reportCrash();
+    watchOnline();
   }, []);
 
   useEffect(() => {

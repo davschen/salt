@@ -6,7 +6,7 @@ import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import { FUNCTIONS, db, must, myId, KEY } from './backend';
 import { errorText, logEvent } from './log';
 import { PUSH_TOKEN, useMe } from './me';
-import { failure, Limited } from './limit';
+import { failure, Gone, Limited } from './limit';
 import { heldMedia, whenReady } from './ready';
 import {
   eachOnce,
@@ -210,7 +210,7 @@ export const videoReady = (id: string) =>
 
 export async function getRecipe(id: string): Promise<Recipe> {
   const [recipe] = await list(recipes().eq('id', id));
-  if (!recipe) throw new Error(`No recipe with id ${id}`);
+  if (!recipe) throw new Gone(`No recipe with id ${id}`);
   return recipe;
 }
 
@@ -228,7 +228,7 @@ export async function getCreator(id: string): Promise<Creator> {
     id === useMe.getState().id ? db().rpc('my_terms') : null,
   ]);
   const row = must(profile);
-  if (!row) throw new Error(`No creator with id ${id}`);
+  if (!row) throw new Gone(`No creator with id ${id}`);
   const mine = terms && (must(terms) as MyTerms | null);
   return {
     ...toCreator(row as ProfileRow),

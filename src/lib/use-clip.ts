@@ -209,7 +209,9 @@ export function useClip(
     const { since, loaded } = jump.current;
     jump.current = null;
     setComing(null);
-    logEvent('info', 'video', 'jumped', { ms: Date.now() - since, loaded });
+    const ms = Date.now() - since;
+    // Only the slow ones: a few hundred every day are fine.
+    if (ms > 700) logEvent('info', 'video', 'jumped', { ms, loaded });
   };
   /** A sample clip at twice the speed. */
   const [fast, setFast] = useState(false);

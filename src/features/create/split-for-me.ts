@@ -7,6 +7,9 @@ import {
   splitVideo,
   underWay,
   useMe,
+  useOnline,
+  online,
+  whenOnline,
   type Cue,
   type Seen,
 } from '@/data';
@@ -17,6 +20,7 @@ import { chooseCover } from './cover';
 import { meant, useDraft, type Clip } from './draft-store';
 import { exactCuts } from './exact-cuts';
 import { readFrames, type SmallFrame } from './read-frames';
+import { pace } from './pace';
 import { readSound } from './read-sound';
 import { orAgain, steady } from './steady';
 import { cutsOf } from './use-cuts';
@@ -32,6 +36,7 @@ type Read = {
   frames: Promise<SmallFrame[]>;
   voice: Promise<Cue[]>;
   looks: Promise<Seen[]>;
+  pace: ReturnType<typeof pace>;
 };
 /** What's being read, or has been, of the video picked last. A few megabytes, so not for longer. */
 let reading: Read | null = null;
@@ -45,10 +50,11 @@ function read({ uri, duration }: Clip): Read | null {
   if (reading?.uri === uri) return reading;
   const onFrames = (seen: SmallFrame[]) =>
     useDraft.setState((d) => (d.clip?.uri === uri ? { seen } : {}));
+  const speed = pace();
   const parts: Promise<Seen[]>[] = [];
-  const frames = readFrames(uri, duration, onFrames, (big) => parts.push(looked(big)));
+  const frames = readFrames(uri, duration, onFrames, (big) => parts.push(looked(big, speed)));
   const mine: Read = {
-    ...{ uri, frames, voice: voiceIn(uri, duration) },
+    ...{ uri, frames, pace: speed, voice: voiceIn(uri, duration, speed) },
     looks: frames.then(
       // A part that's late is left out by itself.
       async () => (await Promise.all(parts.map((part) => inTime(part, [])))).flat(),
@@ -63,14 +69,17 @@ function read({ uri, duration }: Clip): Read | null {
   return mine;
 }
 
+const sizeOf = (frames: SmallFrame[]) => frames.reduce((n, f) => n + f.jpeg.length, 0);
+
 /** Longer than nearly every look (3 seconds) and listen (1 second) takes, so it's probably lost. */
 const SLOW = 6000;
 
 /** What a part of the video shows. Never throws: without it, the small pictures do. */
-async function looked(big: SmallFrame[]): Promise<Seen[]> {
+async function looked(big: SmallFrame[], speed: Read['pace']): Promise<Seen[]> {
   const began = Date.now();
   try {
-    const seen = await orAgain(() => steady(() => lookAt(big)), SLOW);
+    const seen = await whenOnline(() => orAgain(() => steady(() => lookAt(big)), SLOW));
+    speed.sent(sizeOf(big), began, Date.now());
     logEvent('info', 'look', `${big.length} pictures, ${seen.length} lines`, {
       ms: Date.now() - began,
     });
@@ -82,14 +91,15 @@ async function looked(big: SmallFrame[]): Promise<Seen[]> {
 }
 
 /** What's said in the video, with times in the video. Never throws: without it, pictures do. */
-async function voiceIn(uri: string, duration: number): Promise<Cue[]> {
+async function voiceIn(uri: string, duration: number, speed?: Read['pace']): Promise<Cue[]> {
   const began = Date.now();
   try {
     const sound = await readSound(uri);
     const copied = Date.now() - began;
     void underWay('sound copied');
     if (!sound) return [];
-    const cues = await orAgain(() => steady(() => hearSound(sound.bytes)), SLOW);
+    const cues = await whenOnline(() => orAgain(() => steady(() => hearSound(sound.bytes)), SLOW));
+    speed?.sent(sound.bytes.length, began + copied, Date.now());
     logEvent('info', 'sound', `heard ${cues.length} sentences`, {
       ...{ duration, copyMs: copied, ms: Date.now() - began },
       kilobytes: Math.round(sound.bytes.length / 1000),
@@ -115,12 +125,22 @@ export const plain = ({ qty, unit, name, guess }: StepLine): StepLine => ({
 });
 /** How long the voiceover may keep you waiting after the pictures. */
 const LATE = 10_000;
-/** `late` once it has taken too long. */
+/** `late` once it has taken too long. The time without a connection doesn't count. */
 export const inTime = <T>(answer: Promise<T>, late: T) =>
-  Promise.race([answer, new Promise<T>((next) => setTimeout(() => next(late), LATE))]);
+  Promise.race([answer, new Promise<T>((next) => wait(() => next(late)))]);
+const wait = (late: () => void) => {
+  setTimeout(() => {
+    if (useOnline.getState().offline) void online().then(() => wait(late));
+    else late();
+  }, LATE);
+};
 
-/** Steps begin 2 to 4 seconds after they're asked for. Silent this long, the connection is probably lost. */
+/**
+ * Steps begin 2 to 4 seconds after they're asked for, and then keep coming. Silent this long, the connection is probably
+ * lost. The first one also waits for the pictures to get there: on a weak connection that alone takes longer.
+ */
 const SILENT = 12_000;
+const MOST_SILENT = 45_000;
 
 /** The split that's running. Another one, for the steps you pasted, takes over from it. */
 let latest: AbortController | null = null;
@@ -253,15 +273,16 @@ export async function splitForMe() {
       let quiet: ReturnType<typeof setTimeout> | undefined;
       try {
         await new Promise<void>((resolve, reject) => {
-          const wait = () => {
+          const wait = (ms = SILENT) => {
             clearTimeout(quiet);
             quiet = setTimeout(() => {
               one.abort();
               reject(new Error('Nothing came'));
-            }, SILENT);
+            }, ms);
           };
-          wait();
-          ask(one.signal, wait).then(resolve, reject);
+          const sending = (video?.pace ?? pace()).takes(sizeOf(frames));
+          wait(Math.min(SILENT + sending, MOST_SILENT));
+          ask(one.signal, () => wait()).then(resolve, reject);
         });
       } finally {
         clearTimeout(quiet);
@@ -271,11 +292,12 @@ export async function splitForMe() {
     // A dropped request: once more, this time for as long as it takes.
     const again = () =>
       listen().catch((e: unknown) => {
-        if (!mine() || e instanceof Limited) throw e;
+        if (!mine() || e instanceof Limited || useOnline.getState().offline) throw e;
         logEvent('info', 'split', `trying again: ${errorText(e)}`);
         return ask(stop.signal);
       });
-    await steady(again);
+    // No connection at all: it waits, and starts by itself when there is one.
+    await whenOnline(() => steady(again), mine);
     if (!mine()) return;
     if (!ended) throw new Error('The answer was cut short');
     const all = useDraft.getState().steps.flatMap((s) => s.ingredients);

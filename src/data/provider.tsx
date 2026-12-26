@@ -2,12 +2,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { db, live } from './backend';
-import { queryClient, restoreCache } from './cache';
+import { queryClient, restoreCache, retry } from './cache';
 import { loadMe } from './me';
 import { source } from './source';
 
 export function DataProvider({ children }: { children: ReactNode }) {
-  const [client] = useState(() => (live ? queryClient : new QueryClient()));
+  const [client] = useState(() =>
+    live ? queryClient : new QueryClient({ defaultOptions: { queries: { retry } } }),
+  );
   useEffect(() => {
     if (!live) return;
     let stop: (() => void) | undefined;
