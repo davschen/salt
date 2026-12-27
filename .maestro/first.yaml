@@ -4,6 +4,8 @@ appId: host.exp.Exponent
 - tapOn: { point: "68%,54%" }
 - tapOn: { text: "Continue", optional: true }
 - tapOn: { text: "Close", optional: true }
+- takeScreenshot: red
+- tapOn: { text: "Dismiss.*", optional: true }
 - extendedWaitUntil:
     visible: "Salt picks"
     timeout: 120000

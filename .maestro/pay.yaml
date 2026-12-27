@@ -1,10 +1,13 @@
 appId: host.exp.Exponent
 ---
 - tapOn: { text: "Open", optional: true }
+- tapOn: { text: "Dismiss.*", optional: true }
+- tapOn: { text: "Dismiss.*", optional: true }
 - scrollUntilVisible:
     element: "Set up payouts"
     timeout: 40000
     optional: true
+- takeScreenshot: before
 - tapOn: "Set up payouts"
 - extendedWaitUntil:
     visible: "Continue"
