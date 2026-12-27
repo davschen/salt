@@ -33,7 +33,10 @@ const PUBLIC =
   JSON.parse(Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') ?? '{}').default ??
   Deno.env.get('SUPABASE_ANON_KEY') ??
   '';
-const DOMAIN = '@rehearsal.invalid';
+/** Resend takes these and sends them nowhere, so nothing bounces. */
+const address = (name: string) =>
+  `delivered+rehearsal-${name}-${crypto.randomUUID().slice(0, 8)}@resend.dev`;
+const isOurs = (email?: string) => /^delivered\+rehearsal-.*@resend\.dev$/.test(email ?? '');
 const s = stripe!;
 const include = ['configuration.recipient' as const, 'requirements' as const];
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -46,7 +49,7 @@ const must = <T>({ data, error }: { data: T; error: { message: string } | null }
 
 /** Somebody who's only here for the rehearsal. */
 async function person(name: string) {
-  const email = `${name}-${crypto.randomUUID().slice(0, 8)}${DOMAIN}`;
+  const email = address(name);
   const { data, error } = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (error) throw error;
   const id = data.user!.id;
@@ -61,8 +64,9 @@ async function person(name: string) {
 /** Nobody else's account can be touched from here. */
 async function ours(id: string) {
   const { data } = await admin.auth.admin.getUserById(id);
-  if (!data.user?.email?.endsWith(DOMAIN)) throw new Error('Not from the rehearsal');
-  return data.user.email;
+  const email = data.user?.email;
+  if (!email || !isOurs(email)) throw new Error('Not from the rehearsal');
+  return email;
 }
 
 /** A creator Stripe can pay, with a paid recipe nobody sees (it has no video). */
@@ -341,7 +345,7 @@ const acts: Record<string, (asked: Asked) => Promise<unknown>> = {
       const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
       if (error) throw error;
       for (const u of data.users) {
-        if (!u.email?.endsWith(DOMAIN)) continue;
+        if (!isOurs(u.email)) continue;
         people++;
         const { data: b } = await admin
           .from('billing')

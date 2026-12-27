@@ -23,9 +23,9 @@ Why two: today every push goes straight to the only server there is. With people
 | Kind | Where it's kept | How it gets there |
 |---|---|---|
 | Tables, access rules, daily jobs | `supabase/migrations/` | `supabase db push` in the deploy |
-| Sign-in, its emails, sender, storage | `supabase/config.toml` | `supabase config push` in the deploy |
+| Sign-in, its emails, sender, storage | `supabase/config.toml`, `supabase/templates/`; who sends them in `supabase/smtp.json` | the deploy. It fails when the server says something else than the repo |
 | Server functions | `supabase/functions/` | the deploy; one that isn't in the repo is removed |
-| Stripe: what its API can set | one file beside the payment code (task 7 in `docs/tasks/backend.md`) | applied by the server itself, with its own key |
+| Stripe: what its API can set | `supabase/functions/_shared/settings.ts` | applied by the server itself, with its own key |
 | Stripe: what only its dashboard can set | the list below | by hand once, on live; a new sandbox copies it from there |
 | Keys | names below | the owner types them into Supabase or GitHub |
 | App | `app.json`, `app.config.js`, `eas.json` | the build |
@@ -33,26 +33,28 @@ Why two: today every push goes straight to the only server there is. With people
 
 ## Stripe, set by us through its API
 
-What it should be, on both copies. Today's sandbox differs where it says so.
+All of it is in `supabase/functions/_shared/settings.ts` and `checkout.ts`, and the server puts it on itself after every deploy (function `setup`; by hand `select private.set_up();`, then `select * from private.setups order by id desc limit 1;`). It answers with what it changed, and with what's missing that only the dashboard has.
 
-| Setting | Value | Today |
-|---|---|---|
-| Events for payments | `checkout.session.completed`, `customer.subscription.created` / `.updated` / `.deleted`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`, `charge.dispute.created` / `.funds_withdrawn` / `.funds_reinstated` / `.closed` | the first six only |
-| Events for creators' accounts (their own address, `connect`) | payout failed, account changed, bank account added or changed | none |
-| Webhook address | the copy's own `/functions/v1/stripe-webhook` | typed by hand |
-| API version | fixed: the one the pinned `stripe` package uses, on the webhook too | follows the account |
-| Ways to pay | card, Apple Pay, Google Pay, Link. Nothing that pays later or takes days | whatever the account has on, Klarna and Affirm too |
-| Checkout page | background #F4ECE0, button #1A1613, round corners, the logo, name "Salt" | Stripe's blue |
-| Checkout page stays open | 30 minutes | 24 hours |
-| On the fan's card statement | `SALT ` and the creator's name, 22 letters at most; `COOKWITHSALT` if the name has no Latin letters | nothing set |
-| Prices in other currencies (Adaptive Pricing) | off, the price is in dollars | on |
-| Managed payments | off | off |
-| Tax added by Stripe | off, until a tax adviser says where it's due | off |
-| Page to change a card (Stripe's portal) | change the card and see invoices; cancelling stays in Salt | none |
-| Creators: login, fees, losses | no Stripe login; Salt pays fees and carries losses | the same |
-| Creators: payouts | monthly, on the 1st | the same since 2026-12-26 |
-| Creators: take back what's owed from their bank | on (`debit_negative_balances`), once the Terms say so | off |
-| Salt's own payouts | weekly, and $100 always stays in Stripe for refunds | daily, everything |
+| Setting | Value |
+|---|---|
+| Events for payments | `checkout.session.completed`, `customer.updated`, `customer.subscription.created` / `.updated` / `.deleted`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`, `charge.dispute.created` / `.funds_withdrawn` / `.funds_reinstated` / `.closed` |
+| Events for creators' accounts (their own address, `connect`) | `payout.failed`, `account.external_account.created` / `.updated` / `.deleted` |
+| Webhook address | the copy's own `/functions/v1/stripe-webhook`; `?creators` for the second |
+| What proves a message is from Stripe | kept by the server itself in Supabase's Vault. The test copy's first webhook still uses `STRIPE_WEBHOOK_SECRET`, typed by hand |
+| API version | the one the pinned `stripe` package uses, on the webhook too (the test copy's first webhook follows the account) |
+| Ways to pay | card, Apple Pay, Google Pay, Link. Nothing that pays later or takes days |
+| Checkout page | background #F4ECE0, button #1A1613, round corners, the icon, name "Salt" |
+| Checkout page stays open | 31 minutes (30 is Stripe's shortest) |
+| Checkouts for each person | 10 a day |
+| On the fan's card statement | `SALT ` and the creator's name, 22 letters at most; `COOKWITHSALT` if the name has no Latin letters |
+| Prices in other currencies (Adaptive Pricing) | off, the price is in dollars |
+| Managed payments | off |
+| Tax added by Stripe | off, until a tax adviser says where it's due |
+| Page to change a card (Stripe's portal) | change the card and see invoices; cancelling stays in Salt |
+| Creators: login, fees, losses | no Stripe login; Salt pays fees and carries losses |
+| Creators: payouts | monthly, on the 1st |
+| Creators: take back what's owed from their bank | **off** until the Terms say so (`debit_negative_balances`) |
+| Salt's own payouts | weekly, on Mondays, and $100 always stays in Stripe for refunds |
 
 ## Stripe, only in its dashboard
 
@@ -87,7 +89,11 @@ In Supabase, one set for each copy:
 | `AI_PROVIDER`, `TOGETHER_MODEL`, `APPLE_TEAM_ID` | settings, not secret | the same |
 | `REVIEW_EMAIL`, `REVIEW_CODE`, `REVIEW_UNTIL` | Apple's reviewer | only on the copy the reviewed app uses |
 
-In GitHub: `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` (one for each copy), `EXPO_TOKEN`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`. GitHub's "environments" keep the real copy's apart: only a run from `main` gets them.
+In GitHub: `RESEND_SMTP_KEY` (only the real copy needs it: Resend's key for the sign-in emails; the test copy has it already, typed into Supabase), `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` (one for each copy), `EXPO_TOKEN`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`. GitHub's "environments" keep the real copy's apart: only a run from `main` gets them.
+
+**To wake the real copy up:** in GitHub's environment `real` (allow only the branch `main`) the variable `PROJECT_REF` and the two Supabase secrets of the new project; as repository variables, for the app from the store, `REAL_SUPABASE_URL` and `REAL_SUPABASE_KEY` (the publishable one); in Cloudflare, on the Worker, `PAGES` = `https://….supabase.co/functions/v1/page`. Until then a push to `main` deploys no server.
+
+**Does it work from nothing?** On every push that changes the server, `from-nothing` builds an empty copy in Docker from the repo alone, starts every function and lists what a new copy still needs (`ci/from-nothing-log`).
 
 ## Already the real one, nothing to move
 

@@ -31,28 +31,10 @@ Read `docs/going-live.md` (what must be true, what's broken) and `docs/settings.
 
 ~~5. Leaving~~ Done 2026-12-26 (`docs/handoff.md`). **Planner:** what people paid for days nobody could watch: `select private.refund_days('creator id', 'from', 'until or null', 'why');`, one refund for each payment, by the day. To open everybody's page on the web, take `false and` out of `private.page_open`. The Terms could say it too: a creator who leaves keeps getting paid until their subscribers' months end.
 
-**6. The proof.** Every row of "Proven first" in `docs/going-live.md` as a test with Stripe's test clocks: subscribe, renew, decline, recover, cancel, refund, dispute, two at once, leaving, founding months ending, messages late, twice and in the wrong order. Through our own functions, not only straight at Stripe.
-- No key for the owner to add: `payout-rehearsal` had GitHub's own signed token open a function that uses the server's key. The same way here, only on the test copy, only with a sandbox key.
-- By hand from Actions, and by itself when a push touches the payment files. Whatever it makes, it deletes. The table with pass or fail goes to a `ci/` branch, and the planner copies it into `docs/going-live.md`.
-- The planner's leftovers of 2026-12-26 go with the first run: test clock `clock_1Ur3L2Rpdo8KFZms6NiMX1ts` (its three customers go with it) and customer `cus_VsMIx0KW0gvZ4k`. Their subscriptions are cancelled, and our tables are clean.
-
-**7. Every setting in the repo, and a second copy.** `docs/settings.md` is the list; make it true.
-- `supabase config pull` in the workflow, once: sign-in, its emails and their sender are typed in by hand and nobody but the owner can see them. Into `config.toml`, no secrets (check before it's pushed: the repo is public). After that `config push` in the deploy, and `config diff` in its log: a difference fails the run.
-- **The address `ljgnbqcrkiwjvvelshoc` is written into 8 places in the migrations** (the daily jobs and the push), the app, `web/worker.js`, the deploy and `.mcp.json`. On a second copy the nightly jobs would call the first one. One place in the database says which copy this is; the rest from the build's settings. Fix it with a new migration, never in an old one.
-- What Stripe's API can set: one file, and one function that puts it on whatever account its key belongs to, makes the webhook, keeps that webhook's secret itself (Vault) and changes nothing the second time. It ends with a list of what's still missing, also of what only the dashboard has (`docs/settings.md`): Terms address, statement name, charges and payouts allowed.
-- The deploy: `feature/**` to the test copy, `main` to the real one. Asleep until the real one exists; its keys in a GitHub environment that only `main` can use. The store build talks to the real copy, Expo Go to the test copy.
-- **Try it from nothing in CI:** an empty Supabase in Docker, all migrations, config and functions, then `private.not_ready()`. That shows today whether something is only on the server.
-- `scripts/ready.mjs` gets the payment rows; every copy can be asked the same questions.
-- Don't make the second project yet: the planner does it with the owner in January.
-
-**8. Small, but before January 15.**
-- Checkout: `payment_method_types` card and link (a session made as ours offers Klarna, Cash App and Amazon Pay today), `adaptive_pricing` off (it's on by itself, and shows other currencies), open for 30 minutes, our colors and logo (`branding_settings`), 10 a day for each person. The product's `statement_descriptor`: `SALT MARIA`, by the rules in `docs/settings.md`, so nobody disputes a payment they don't recognize.
-- A door to change the card: Stripe's portal, only for that and invoices (cancelling stays ours). Frontend needs the subscription's `status`, and the address.
-- A new bank account: an email to the creator at once ("Your payouts now go to another bank account. Not you? Write to us."), and a new sign-in code before the bank can be changed.
-- `npm:stripe@23` and the others take whatever is newest at each deploy: one exact version each, and a lock file.
-- `payout-rehearsal` is still on the server and not in the repo: delete it, and let the deploy remove what the repo doesn't have.
-- `stripe_events` grows forever: keep 90 days.
-
+~~6. The proof~~, ~~7. Every setting in the repo~~ and ~~8. Small~~ Done 2026-12-26 (`docs/handoff.md`). **Planner:**
+- The table with every case: `ci/payments-log`, `payments.md`, after every push that touches payments; by hand in Actions, `payments`. It pays with test cards through Stripe's API with the same terms `subscribe` gives the checkout: **nobody has typed a card into the checkout page itself**. That's the run on the simulator, and the dress rehearsal.
+- Left for you or the owner: what `private.not_ready()` lists for Stripe's dashboard (the test copy says the same as the real one will); `RESEND_SMTP_KEY` in GitHub for the real copy; the Terms line for `debit_negative_balances`.
+- At launch, 30 sign-in emails an hour (`email_sent` in `supabase/config.toml`) is few. Say a number.
 
 ## cookwithsalt.com: online since 2026-12-26
 

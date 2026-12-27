@@ -93,6 +93,41 @@ const isOut = (f) =>
     'Still in',
   );
 
+/** Pays on Stripe's own page with its test card, as a fan would. The pictures go beside the table. */
+async function typeCard(url) {
+  const { chromium } = await import('playwright-core');
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+    });
+    await page.goto(url, { waitUntil: 'networkidle' });
+    await page.screenshot({ path: 'checkout.png', fullPage: true });
+    // Folded up when there's Link or a wallet beside it.
+    const card = page.locator('[data-testid="card-accordion-item-button"]');
+    if (await card.count()) await card.first().click({ force: true });
+    await page.fill('#cardNumber', '4242424242424242');
+    await page.fill('#cardExpiry', '12 / 34');
+    await page.fill('#cardCvc', '123');
+    await page.fill('#billingName', 'Test Fan');
+    if (await page.locator('#billingPostalCode').count())
+      await page.fill('#billingPostalCode', '94111');
+    const save = page.locator('#enableStripePass');
+    if ((await save.count()) && (await save.isChecked())) await save.uncheck({ force: true });
+    await page.locator('#termsOfServiceConsentCheckbox').check({ force: true });
+    await page.screenshot({ path: 'checkout-filled.png', fullPage: true });
+    await page.locator('[data-testid="hosted-payment-submit-button"]').click();
+    await page.waitForURL((to) => !to.host.endsWith('stripe.com'), { timeout: 45_000 });
+  } catch (e) {
+    const [page] = browser.contexts()[0]?.pages() ?? [];
+    await page?.screenshot({ path: 'checkout-stuck.png', fullPage: true });
+    throw e;
+  } finally {
+    await browser.close();
+  }
+}
+
 async function main() {
   await call('tidy', {
     // The planner's, from trying by hand on 2026-12-26.
@@ -247,6 +282,16 @@ async function main() {
       await advance(bo, 32);
       await isOut(bo);
       same((await state(bo)).charges.length, paid, 'Payments');
+    });
+  })();
+
+  const page = (async () => {
+    const max = await call('fan', { name: 'max', clock: false });
+    await proof('A card typed into the checkout page', 'In within a few seconds', async () => {
+      const { body } = await subscribe(max, maria);
+      await typeCard(body.url);
+      const s = await isIn(max, 60);
+      same([s.charges[0].amount, s.charges[0].creator], [PRICE, CREATORS], 'The money');
     });
   })();
 
@@ -497,6 +542,7 @@ async function main() {
     longest,
     two,
     trial,
+    page,
     bank,
     back,
     dispute,

@@ -29,6 +29,9 @@ for f in supabase/functions/*/index.ts; do
     code=$(curl -s -m 60 -o /tmp/answer -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{}' "$API/functions/v1/$name" || true)
     case "$code" in 000|502|503) grep -q "Payments are off" /tmp/answer && break; sleep 3;; *) break;; esac
   done
+  # `review` is shut without its settings, and says so this way.
+  grep -q '"Not here"' /tmp/answer && code=shut
+  if [ "$code" = shut ]; then echo "✓ $name is shut"; continue; fi
   if [ "$code" = 000 ] || [ "$code" = 404 ] || { [ "$code" -ge 500 ] && ! grep -q '"error"' /tmp/answer; }; then
     echo "✗ $name: $code $(head -c 200 /tmp/answer)"; failed=1
   else

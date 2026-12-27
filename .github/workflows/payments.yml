@@ -67,6 +67,8 @@ jobs:
       - name: Rehearse
         run: |
           set -o pipefail
+          npm i --no-save --no-package-lock --prefix /tmp/pw playwright-core@1 > /dev/null 2>&1
+          mkdir -p node_modules && cp -r /tmp/pw/node_modules/playwright-core node_modules/
           node scripts/rehearse.mjs 2>&1 | tee payments.log
 
       - name: Record the result for agents
@@ -75,7 +77,7 @@ jobs:
           JOB_STATUS: ${{ job.status }}
         run: |
           mkdir -p /tmp/ci
-          cp payments.md payments.json payments.log /tmp/ci/ 2>/dev/null || true
+          cp payments.md payments.json payments.log checkout*.png /tmp/ci/ 2>/dev/null || true
           printf '{\n  "status": "%s",\n  "commit": "%s",\n  "at": "%s"\n}\n' \
             "$JOB_STATUS" "$GITHUB_SHA" "$(date -u +%FT%TZ)" > /tmp/ci/meta.json
           cd /tmp/ci

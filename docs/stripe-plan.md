@@ -18,7 +18,7 @@ Shape: a marketplace. Fans pay salt; salt keeps 10% and Stripe moves the rest to
 - **Payouts, as they are today:** every business day, by Stripe's default, once the money is 2 days old (the owner's sandbox account: `interval: daily`, `delay_days: 2`). Creators can't change it. Each payout costs salt 0.25% + 25 cents, so a creator paid most days costs far more than one paid monthly. Stripe can do weekly or monthly. **Decided 2026-12-26: monthly, on the 1st** (task in `docs/tasks/backend.md`).
 - **Fans:** Stripe-hosted Checkout in subscription mode, opened in the browser (no in-app purchase,
   no Stripe SDK in the app). One product per creator, one monthly price. **No yearly plan (owner, 2026-12-26):** a year pays the creator at once, and salt would owe fans the rest if they leave. Look again when creators have stayed a while.
-- **Managing:** cancelling is in the app. Changing the card will be Stripe's portal; nothing opens it yet (seen 2026-12-26, task 8 in `docs/tasks/backend.md`).
+- **Managing:** cancelling is in the app. Changing the card is Stripe's portal, opened by `subscribe` (`card: true`); the server is ready, the app's button is frontend's.
 - **Access:** granted only by our webhook function writing `subscriptions` (sample = false).
   Events: checkout.session.completed, invoice.paid, invoice.payment_failed,
   customer.subscription.updated / deleted. Verify signatures, re-fetch the subscription from Stripe,
