@@ -14,14 +14,7 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Payouts: a page in between, from Stripe back to Salt** (owner, 2026-12-27, 17:14, after the first sign-up that went through: "it does not actually show me that I finished for a few seconds and then all of a sudden the UI changes. I want a loading state in between"; he has a picture). His took two looks, 1.4 and 1.0 seconds with 2 seconds between them: about 5 seconds of the old screen.
-  - Our window (`embedded-sign-up.tsx`) stays open when Stripe's page ends. Its page fades into ours, in the same place: the spinner, "Checking with Stripe" (`heading`), "This takes a few seconds" (`body`, `text-muted`), centered; the bar and its ✕ stay. The old screen is never seen in between.
-  - Payouts work: the window closes, and what's under it has already changed before it moves, with the toast "Payouts are set up" as now.
-  - Stripe still names something missing (they closed it halfway): no second look. The window closes at once with "Not finished yet. You can carry on where you left off."
-  - Nothing missing, and still not ready after about 10 seconds: it closes, and says "Stripe is still checking your details. Look again in a few minutes." Not "Not finished yet": they did finish.
-  - Look every second, not every two.
-  - The same when it was Stripe's own page in the browser: the sheet shows it until the answer is there. And with "Stripe needs more".
-  - A screen reader hears "Checking with Stripe". Reduced motion: no fade.
+- Payouts, a page in between: built 2026-12-27.
 
 - **Stripe's payout form, closer to ours** (owner, 2026-12-27: "you have a much better design sense than what the Stripe UI currently looks like"). `useLook` in `connect.tsx` sets colors, corners, Inter and button padding. It never touches what still looks like Stripe: bold headings, small labels, low fields, tight spacing. All of it can be set (`docs.stripe.com/connect/embedded-appearance-options`; the types are in `connectTypes.ts`):
   - Headings in our sizes and 500, not 700: `headingXl` 24, `headingLg` 20, `headingMd` 16, `headingSm` 16, `headingXs` 14. Labels: `labelMd` 14 and 500, `labelSm` 13. Text: `bodyMd` 16, `bodySm` 14.
@@ -32,14 +25,7 @@ commit, then take the line out.
   - Not possible, so don't try: their layout, the order of the questions, their words, letter spacing, and the window where a bank is chosen.
   - The same values for Payouts and bank account in Earnings.
 
-- **New recipe and Edit: "Subscribers only" without payouts** (owner, 2026-12-27: "don't love the set up payouts layout", then "C and B at the same time"; he has pictures).
-  - The caption and the gray button under the row go. Instead, under "Subscribers only" in the same row, in `caption` and `text-muted`: "You keep 90%, minus card fees." and on a line of its own "Set up payouts to post it", where "Set up payouts" is a link (`text`, 500, underlined). The switch sits in the middle of the row's height. The link's touch area is at least 44 high, and doesn't reach the switch.
-  - The main button at the bottom is "Set up payouts" as long as the switch is on and payouts don't work yet: black, never disabled, also while the video is still being split or the title is missing. Off again, or payouts done: "Publish" or "Save", as now. The two change without a jump in size.
-  - Once payouts work, the caption stays without its second line.
-  - Planner's guess: a recipe that was **already** for subscribers when it was opened keeps "Save", so that a typo can be fixed while Stripe has stopped somebody's payouts. The server allows it since 2026-12-27.
-  - Both doors open the same sheet. Light, dark, and the largest text size.
 
-- "Set up payouts", Continue goes nowhere: fixed and shipped 2026-12-27, being tried on the simulator (`try/payouts-window`), before and after.
 
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.

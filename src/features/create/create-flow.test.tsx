@@ -1276,6 +1276,25 @@ describe('Editing a posted recipe', () => {
     );
   });
 
+  it('saves one that was for subscribers already while payouts don’t work', async () => {
+    const { access } = posted();
+    posted().access = 'paid';
+    await edit();
+    await act(() => useMe.setState({ payoutsReady: false }));
+    expect(screen.getByRole('button', { name: 'Save' })).toBeOnTheScreen();
+    posted().access = access;
+  });
+
+  it('asks for payouts when one becomes for subscribers', async () => {
+    const { access } = posted();
+    posted().access = 'free';
+    await edit();
+    await act(() => useMe.setState({ payoutsReady: false }));
+    await fireEvent(screen.getByLabelText('Subscribers only'), 'valueChange', true);
+    expect(screen.getByRole('button', { name: 'Set up payouts' })).toBeOnTheScreen();
+    posted().access = access;
+  });
+
   it('never opens someone else’s', async () => {
     await renderRoutes(routes, '/');
     await act(() => router.push('/create/overview?edit=r-salmon'));

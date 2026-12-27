@@ -301,45 +301,26 @@ describe('unsubscribe', () => {
 });
 
 describe('setUpPayouts', () => {
-  it('resolves true at once when Stripe says ready, without opening the browser', async () => {
+  it('opens nothing when Stripe says there’s nothing to set up', async () => {
     fake.state.invoke = { data: { ready: true }, error: null };
-
-    await expect(useMe.getState().setUpPayouts()).resolves.toBe(true);
-
+    await useMe.getState().setUpPayouts();
     expect(openBrowser).not.toHaveBeenCalled();
-    expect(fake.calls.filter((c) => c.method === 'invoke')).toHaveLength(1);
     expect(called('invoke')!.args).toEqual([
       'payouts',
       { method: 'POST', body: { returnUrl: 'exp://test/--/back' } },
     ]);
-    expect(useMe.getState().payoutsReady).toBe(true);
   });
 
-  it('opens Stripe then checks again until payouts are ready', async () => {
+  it('opens Stripe’s page, and leaves how it went to checkPayouts', async () => {
     fake.state.invokeQueue = [
       { data: { ready: false, url: 'https://stripe.test/onboard' }, error: null },
       { data: { ready: true }, error: null },
     ];
-
-    await expect(useMe.getState().setUpPayouts()).resolves.toBe(true);
-
+    await useMe.getState().setUpPayouts();
     expect(openBrowser).toHaveBeenCalledWith('https://stripe.test/onboard', 'exp://test/--/back');
-    const invokes = fake.calls.filter((c) => c.method === 'invoke');
-    expect(invokes).toHaveLength(2);
-    expect(invokes[1].args).toEqual(['payouts', { method: 'GET', body: undefined }]);
+    expect(fake.calls.filter((c) => c.method === 'invoke')).toHaveLength(1);
+    await expect(useMe.getState().checkPayouts()).resolves.toBe(true);
     expect(useMe.getState().payoutsReady).toBe(true);
-  });
-
-  it('resolves false when the follow-up check says payouts are still not ready', async () => {
-    fake.state.invokeQueue = [
-      { data: { ready: false }, error: null },
-      { data: { ready: false }, error: null },
-    ];
-
-    await expect(useMe.getState().setUpPayouts()).resolves.toBe(false);
-
-    expect(openBrowser).not.toHaveBeenCalled();
-    expect(useMe.getState().payoutsReady).toBe(false);
   });
 });
 

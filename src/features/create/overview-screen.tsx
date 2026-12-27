@@ -65,7 +65,7 @@ import { AskButtons, AskRecipe } from './ask-recipe';
 import { noteCover, openCover } from './cover';
 import { useCloseDraft } from './close-draft';
 import { handOffUpload, homeless, useDraft } from './draft-store';
-import { editPost, postChanged, savedPost } from './edit-post';
+import { editPost, postChanged, savedPost, wasPaid } from './edit-post';
 import { GuessesSheet } from './guesses-sheet';
 import { unsettled, type Reveal } from './ingredient-row';
 import { NewVideo } from './new-video';
@@ -300,7 +300,7 @@ function Overview({ edit }: { edit?: string }) {
               ? 'Your account is suspended'
               : '';
   /** Nobody can pay for it yet: that comes before anything else that's missing. */
-  const needsPayouts = paid && !me.payoutsReady;
+  const needsPayouts = paid && !me.payoutsReady && !(edit && wasPaid());
   const setUpPayouts = () => {
     setWhy('');
     usePayoutsFlow.getState().start(setWhy);

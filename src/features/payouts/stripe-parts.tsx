@@ -11,8 +11,12 @@ export type StripeSignUpProps = {
   /** Stripe's page in it has begun to load. */
   onBegun: () => void;
   onGone: () => void;
-  /** Closed, finished or not. */
+  /** Stripe's page is over: ours, `Checking`, is up in its place until it closes. */
+  checking: boolean;
+  /** Stripe's page ended, finished or not. */
   onExit: () => void;
+  /** The ✕. */
+  onClose: () => void;
   /** It can't be shown here: Stripe's own page instead. */
   onFail: (why: string) => void;
 };

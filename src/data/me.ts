@@ -102,8 +102,8 @@ type MeActions = {
   signOut: () => Promise<void>;
   /** Keeps that they said yes to it. Throws, with nothing kept, if it can't be saved: then nothing may be sent. */
   sayAIYes: () => Promise<void>;
-  /** Opens Stripe's onboarding (sample: done at once); resolves with whether payouts are ready. */
-  setUpPayouts: () => Promise<boolean>;
+  /** Opens Stripe's own page to set them up (sample: done at once); resolves when they're back. `checkPayouts` says how it went. */
+  setUpPayouts: () => Promise<void>;
   /** Asks Stripe again whether payouts work, opening nothing. */
   checkPayouts: () => Promise<boolean>;
   /**
@@ -619,17 +619,11 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     return get().payoutsReady;
   },
   setUpPayouts: async () => {
-    if (!live) {
-      set({ payoutsReady: true });
-      return true;
-    }
-    const { ready, url } = await call<{ ready: boolean; url?: string }>('payouts', 'POST', {
+    if (!live) return set({ payoutsReady: true });
+    const { url } = await call<{ url?: string }>('payouts', 'POST', {
       returnUrl: Linking.createURL('back'),
     });
     if (url) await openStripe(url);
-    const done = ready || (await call<{ ready: boolean }>('payouts', 'GET')).ready;
-    set({ payoutsReady: done });
-    return done;
   },
 }));
 

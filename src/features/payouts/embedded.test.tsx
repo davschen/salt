@@ -29,7 +29,7 @@ const at = {
 const nothing = () => {};
 const props = {
   ...{ session, open: true, onUp: nothing, onBegun: nothing },
-  ...{ onGone: nothing, onExit: nothing, onFail: nothing },
+  ...{ onGone: nothing, onExit: nothing, onClose: nothing, onFail: nothing, checking: false },
 };
 
 it.each([

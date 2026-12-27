@@ -89,6 +89,7 @@ export function resetMe() {
     linked: {},
     ending: {},
     payoutsReady: false,
+    payoutsMissing: [],
     calendar: [],
   });
 }

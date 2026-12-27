@@ -6,6 +6,7 @@ import { useCSSVariable } from 'uniwind';
 
 import { NativeIconButton, Text } from '@/ui';
 
+import { Checking } from './checking';
 import { Connected } from './connect';
 import { EmbeddedComponent } from './embedded-component';
 import type { StripeSignUpProps } from './stripe-parts';
@@ -20,7 +21,9 @@ export default function EmbeddedSignUp({
   onUp,
   onBegun,
   onGone,
+  checking,
   onExit,
+  onClose,
   onFail,
 }: StripeSignUpProps) {
   const insets = useSafeAreaInsets();
@@ -35,10 +38,10 @@ export default function EmbeddedSignUp({
         presentationStyle="fullScreen"
         onShow={onUp}
         onDismiss={onGone}
-        onRequestClose={onExit}>
+        onRequestClose={onClose}>
         <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
           <View className="h-14 flex-row items-center px-5">
-            <NativeIconButton symbol="xmark" icon={X} label="Close" onPress={onExit} />
+            <NativeIconButton symbol="xmark" icon={X} label="Close" onPress={onClose} />
             <Text variant="subheading" className="flex-1 pr-11 text-center">
               Set up payouts
             </Text>
@@ -59,6 +62,7 @@ export default function EmbeddedSignUp({
               onLoadError={({ error }) => onFail(error.message ?? error.type)}
               style={FILL}
             />
+            {checking ? <Checking on="background" /> : null}
           </View>
         </View>
       </Modal>

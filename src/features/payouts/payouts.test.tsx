@@ -18,7 +18,7 @@ import type { StripeSignUpProps } from './stripe-parts';
 let mockUp = () => {};
 jest.mock('./stripe-parts', () => {
   const { useEffect } = jest.requireActual('react');
-  const { Pressable: Way } = jest.requireActual('react-native');
+  const { Pressable: Way, Text: Words } = jest.requireActual('react-native');
   return {
     StripeSignUp: function SignUp(p: StripeSignUpProps) {
       const { onUp, onBegun, onGone, open } = p;
@@ -29,6 +29,8 @@ jest.mock('./stripe-parts', () => {
       return (
         <>
           <Way accessibilityRole="button" accessibilityLabel="Finish" onPress={p.onExit} />
+          <Way accessibilityRole="button" accessibilityLabel="Close" onPress={p.onClose} />
+          {p.checking ? <Words>In the window: checking</Words> : null}
           <Way
             accessibilityRole="button"
             accessibilityLabel="Break"
@@ -68,6 +70,12 @@ afterEach(() => {
   useMe.setState({ setUpPayouts: real.setUpPayouts, checkPayouts: real.checkPayouts });
 });
 
+/** Stripe still wants something. */
+const wants = async () => {
+  useMe.setState({ payoutsReady: false, payoutsMissing: ['your address'] });
+  return false;
+};
+
 describe('Setting up payouts', () => {
   it('says what you need, then goes through Stripe inside the app', async () => {
     const page = jest.fn();
@@ -81,8 +89,8 @@ describe('Setting up payouts', () => {
   });
 
   it('opens Stripe’s own page when there’s no session, or it doesn’t load', async () => {
-    const page = jest.fn(async () => false);
-    useMe.setState({ setUpPayouts: page });
+    const page = jest.fn(async () => {});
+    useMe.setState({ setUpPayouts: page, checkPayouts: wants });
     await begin(null);
     await waitFor(() =>
       expect(done).toHaveBeenCalledWith('Not finished yet. You can carry on where you left off.'),
@@ -91,7 +99,7 @@ describe('Setting up payouts', () => {
   });
 
   it('falls back when Stripe’s part breaks', async () => {
-    const page = jest.fn(async () => true);
+    const page = jest.fn(async () => {});
     useMe.setState({ setUpPayouts: page });
     await begin({ secret: 's', key: 'k' });
     await fireEvent.press(await screen.findByLabelText('Break'));
@@ -100,8 +108,8 @@ describe('Setting up payouts', () => {
 
   it('opens Stripe’s own page when the window hasn’t come up after 8 seconds, and a new try starts clean', async () => {
     jest.useFakeTimers();
-    const page = jest.fn(async () => false);
-    useMe.setState({ setUpPayouts: page });
+    const page = jest.fn(async () => {});
+    useMe.setState({ setUpPayouts: page, checkPayouts: wants });
     await begin({ secret: 's', key: 'k' });
     await screen.findByRole('button', { name: 'Finish' });
     await act(() => jest.advanceTimersByTimeAsync(7900));
@@ -109,6 +117,8 @@ describe('Setting up payouts', () => {
     await act(() => jest.advanceTimersByTimeAsync(200));
     expect(page).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: 'Finish' })).toBeNull();
+    await act(() => jest.advanceTimersByTimeAsync(1100));
+    expect(done).toHaveBeenCalledTimes(1);
 
     await act(() => usePayoutsFlow.getState().start(done));
     await fireEvent.press(await screen.findByRole('button', { name: 'Continue' }));
@@ -130,6 +140,78 @@ describe('Setting up payouts', () => {
     await act(() => usePayoutsFlow.getState().close());
     await act(async () => ready({ secret: 's', key: 'k' }));
     expect(screen.queryByRole('button', { name: 'Finish' })).toBeNull();
+  });
+
+  describe('until it’s known how it went', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+    const pass = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
+    const start = async (looks: (() => Promise<boolean>)[]) => {
+      const check = jest.fn(() => (looks.length > 1 ? looks.shift()! : looks[0])());
+      useMe.setState({ checkPayouts: check });
+      await begin({ secret: 's', key: 'k' });
+      await screen.findByRole('button', { name: 'Finish' });
+      await act(() => mockUp());
+      return check;
+    };
+    const no = async () => false;
+    const yes = async () => {
+      useMe.setState({ payoutsReady: true, payoutsMissing: [] });
+      return true;
+    };
+
+    it('keeps the window up, looking every second, and closes it once payouts work', async () => {
+      const check = await start([no, no, yes]);
+      await fireEvent.press(screen.getByRole('button', { name: 'Finish' }));
+      expect(screen.getByText('In the window: checking')).toBeOnTheScreen();
+      await pass(1500);
+      expect(check).toHaveBeenCalledTimes(2);
+      expect(done).not.toHaveBeenCalled();
+      await pass(600);
+      expect(screen.queryByText('In the window: checking')).toBeNull();
+      expect(done).toHaveBeenCalledWith('');
+    });
+
+    it('closes at once when they closed it halfway', async () => {
+      const check = await start([wants]);
+      await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+      await pass(10);
+      expect(check).toHaveBeenCalledTimes(1);
+      expect(done).toHaveBeenCalledWith(expect.stringMatching(/^Not finished yet/));
+    });
+
+    it('looks twice before it says that something is missing after Stripe’s last step', async () => {
+      await start([wants, yes]);
+      await fireEvent.press(screen.getByRole('button', { name: 'Finish' }));
+      await pass(1100);
+      expect(done).toHaveBeenCalledTimes(1);
+      expect(done).toHaveBeenCalledWith('');
+    });
+
+    it('says that Stripe is still checking after ten seconds', async () => {
+      await start([no]);
+      await fireEvent.press(screen.getByRole('button', { name: 'Finish' }));
+      await pass(9500);
+      expect(done).not.toHaveBeenCalled();
+      await pass(1500);
+      expect(done).toHaveBeenCalledWith(expect.stringMatching(/^Stripe is still checking/));
+    });
+
+    it('lets them close it while it looks, and still says how it went', async () => {
+      await start([no, no, yes]);
+      await fireEvent.press(screen.getByRole('button', { name: 'Finish' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+      await pass(10);
+      expect(screen.queryByText('In the window: checking')).toBeNull();
+      await pass(2100);
+      expect(done).toHaveBeenCalledWith('');
+    });
+
+    it('shows it on the sheet after Stripe’s own page', async () => {
+      useMe.setState({ setUpPayouts: async () => {}, checkPayouts: no });
+      await begin(null);
+      expect(await screen.findByText('Checking with Stripe')).toBeOnTheScreen();
+    });
   });
 
   it('says so when Stripe can’t be reached', async () => {
