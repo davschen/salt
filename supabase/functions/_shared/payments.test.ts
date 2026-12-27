@@ -618,7 +618,7 @@ describe('what people change themselves', () => {
     for (let i = 0; i < 10; i++) expect((await subscribe()).status).toBe(200);
     expect((await subscribe()).status).toBe(429);
     expect(shop.sessions[0]).toMatchObject({
-      ...{ payment_method_types: ['card', 'link'], adaptive_pricing: { enabled: false } },
+      ...{ allowed_payment_method_types: ['card', 'link'], adaptive_pricing: { enabled: false } },
     });
   });
 });

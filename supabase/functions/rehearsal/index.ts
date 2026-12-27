@@ -262,8 +262,11 @@ const acts: Record<string, (asked: Asked) => Promise<unknown>> = {
     const { status, frozen_time: now } = await s.testHelpers.testClocks.retrieve(clock);
     return { status, now };
   },
-  events: async ({ about, types }) => {
-    const { data } = await s.events.list({ types, limit: 100 });
+  events: async ({ about, types, account }) => {
+    const { data } = await s.events.list(
+      { types, limit: 100 },
+      account && { stripeAccount: account },
+    );
     return data
       .filter((e) => JSON.stringify(e.data.object).includes(about))
       .map((e) => ({ id: e.id, type: e.type, created: e.created }));

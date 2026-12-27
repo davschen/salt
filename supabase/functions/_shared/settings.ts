@@ -127,7 +127,13 @@ export async function setUp(s: Stripe, db: SupabaseClient) {
   // Checkout only opens with the yes to renewing when the Terms address is there.
   try {
     const trial = await s.checkout.sessions.create({
-      ...{ mode: 'setup', currency: 'usd', success_url: HOOK },
+      ...{ mode: 'payment', success_url: HOOK, managed_payments: { enabled: false } },
+      line_items: [
+        {
+          quantity: 1,
+          price_data: { currency: 'usd', unit_amount: 700, product_data: { name: 'A try' } },
+        },
+      ],
       consent_collection: { terms_of_service: 'required' },
     });
     await s.checkout.sessions.expire(trial.id);

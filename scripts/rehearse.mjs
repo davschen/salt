@@ -276,6 +276,28 @@ async function main() {
     );
   })();
 
+  const bank = (async () => {
+    await proof(
+      'A creator’s other bank account',
+      'Our server hears of it, and writes to them',
+      async () => {
+        await call('bank', { account: founder.account });
+        const types = ['account.external_account.created'];
+        const events = await until(
+          () => call('events', { about: founder.account, types, account: founder.account }),
+          (e) => e.length,
+          'Stripe said nothing',
+        );
+        await until(
+          () => call('heard', { ids: [events[0].id] }),
+          (lost) => !lost.length,
+          'Our server never took it',
+          60,
+        );
+      },
+    );
+  })();
+
   const back = (async () => {
     const [di, ed] = await Promise.all([call('fan', { name: 'di' }), call('fan', { name: 'ed' })]);
     await proof(
@@ -383,6 +405,8 @@ async function main() {
   })();
 
   const missed = (async () => {
+    // The check would put right what that one leaves wrong on purpose.
+    await founding;
     const ivy = await call('fan', { name: 'ivy', clock: false });
     await proof('Stripe can’t reach us', 'Everything catches up by itself', async () => {
       await pay(ivy, maria);
@@ -422,6 +446,7 @@ async function main() {
   })();
 
   const leaving = (async () => {
+    await founding;
     const [jo, kim, lou] = await Promise.all(
       ['jo', 'kim', 'lou'].map((name) => call('fan', { name })),
     );
@@ -472,6 +497,7 @@ async function main() {
     longest,
     two,
     trial,
+    bank,
     back,
     dispute,
     founding,
