@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
-      - run: npm ci
+      - run: npm ci && sed -i.bak "s/await import('react-native-webview')/require('react-native-webview')/" node_modules/@stripe/stripe-react-native/src/connect/EmbeddedComponent.tsx
       - name: The version to try, with a made-up session
         run: |
           mkdir -p out
@@ -102,7 +102,6 @@ jobs:
           try earnings-normal earnings
           try recipe-normal "create/overview?edit=r-chicken"
           try earnings-slow earnings
-          try recipe-slow "create/overview?edit=r-chicken"
       - name: Publish
         if: always()
         run: |

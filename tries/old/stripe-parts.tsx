@@ -1,4 +1,6 @@
-import { Component, lazy, Suspense, type ReactNode } from 'react';
+import { Component, Suspense, type ReactNode } from 'react';
+import EmbeddedSignUp from './embedded-sign-up';
+import EmbeddedPayouts from './embedded-payouts';
 
 import type { PayoutSession } from '@/data';
 
@@ -13,8 +15,6 @@ export type StripeSignUpProps = {
 export type StripePayoutsProps = Pick<StripeSignUpProps, 'session' | 'onFail'>;
 
 /** Loaded only now: their native part throws at once in an app that doesn't have it. */
-const EmbeddedSignUp = lazy(() => import('./embedded-sign-up'));
-const EmbeddedPayouts = lazy(() => import('./embedded-payouts'));
 
 /** Stripe's sign-up, over everything. */
 export function StripeSignUp(props: StripeSignUpProps) {
