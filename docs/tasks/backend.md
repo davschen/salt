@@ -31,6 +31,11 @@ Read `docs/going-live.md` (what must be true, what's broken) and `docs/settings.
 
 ~~5. Leaving~~ Done 2026-12-26 (`docs/handoff.md`). **Planner:** what people paid for days nobody could watch: `select private.refund_days('creator id', 'from', 'until or null', 'why');`, one refund for each payment, by the day. To open everybody's page on the web, take `false and` out of `private.page_open`. The Terms could say it too: a creator who leaves keeps getting paid until their subscribers' months end.
 
+**Holes found when the owner asked how sure we are (backend, 2026-12-27). Next, each also in the rehearsal:**
+- A fan cancels, changes their mind before the month ends and subscribes again: `subscribe` answers `subscribed`, and it still ends. It has to go on (`cancel_at_period_end: false`), without a new payment.
+- A bank that wants the fan to confirm a payment (3-D Secure), at the first payment and at a renewal: never tried.
+- A card declined at the end of a free trial, and a creator who changes the price while fans pay the old one: never tried in the sandbox.
+
 ~~6. The proof~~, ~~7. Every setting in the repo~~ and ~~8. Small~~ Done 2026-12-26 (`docs/handoff.md`). **Planner:**
 - The table with every case: `ci/payments-log`, `payments.md`, after every push that touches payments. It pays with test cards through Stripe's API with the same terms `subscribe` gives the checkout: it opens the checkout page and reads it, and stops before the card, because Stripe guards that page against robots. **So nobody has typed a card in there yet**: that's for a person, once in the sandbox (test card 4242 4242 4242 4242) and at the dress rehearsal.
 - Left for you or the owner: what `private.not_ready()` lists for Stripe's dashboard (the test copy says the same as the real one will); `RESEND_SMTP_KEY` in GitHub for the real copy; the Terms line for `debit_negative_balances`.
