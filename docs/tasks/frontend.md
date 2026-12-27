@@ -14,6 +14,15 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Payouts: a page in between, from Stripe back to Salt** (owner, 2026-12-27, 17:14, after the first sign-up that went through: "it does not actually show me that I finished for a few seconds and then all of a sudden the UI changes. I want a loading state in between"; he has a picture). His took two looks, 1.4 and 1.0 seconds with 2 seconds between them: about 5 seconds of the old screen.
+  - Our window (`embedded-sign-up.tsx`) stays open when Stripe's page ends. Its page fades into ours, in the same place: the spinner, "Checking with Stripe" (`heading`), "This takes a few seconds" (`body`, `text-muted`), centered; the bar and its ✕ stay. The old screen is never seen in between.
+  - Payouts work: the window closes, and what's under it has already changed before it moves, with the toast "Payouts are set up" as now.
+  - Stripe still names something missing (they closed it halfway): no second look. The window closes at once with "Not finished yet. You can carry on where you left off."
+  - Nothing missing, and still not ready after about 10 seconds: it closes, and says "Stripe is still checking your details. Look again in a few minutes." Not "Not finished yet": they did finish.
+  - Look every second, not every two.
+  - The same when it was Stripe's own page in the browser: the sheet shows it until the answer is there. And with "Stripe needs more".
+  - A screen reader hears "Checking with Stripe". Reduced motion: no fade.
+
 - **New recipe and Edit: "Subscribers only" without payouts** (owner, 2026-12-27: "don't love the set up payouts layout", then "C and B at the same time"; he has pictures).
   - The caption and the gray button under the row go. Instead, under "Subscribers only" in the same row, in `caption` and `text-muted`: "You keep 90%, minus card fees." and on a line of its own "Set up payouts to post it", where "Set up payouts" is a link (`text`, 500, underlined). The switch sits in the middle of the row's height. The link's touch area is at least 44 high, and doesn't reach the switch.
   - The main button at the bottom is "Set up payouts" as long as the switch is on and payouts don't work yet: black, never disabled, also while the video is still being split or the title is missing. Off again, or payouts done: "Publish" or "Save", as now. The two change without a jump in size.
