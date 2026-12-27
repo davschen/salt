@@ -1,0 +1,20 @@
+== earnings-normal
+2026-12-27T22:22:23.425Z Continue tapped
+2026-12-27T22:22:24.076Z gone, next: true
+2026-12-27T22:22:25.361Z window up
+2026-12-27T22:22:35.224Z sign-up didn’t load: Invalid API Key provided: pk_test_none
+2026-12-27T22:22:33.383Z page begun
+2026-12-27T22:22:36.063Z gone, next: true
+2026-12-27T22:22:36.065Z own page opens
+== recipe-normal
+2026-12-27T22:24:22.262Z posted recipe opened to edit
+2026-12-27T22:25:24.246Z Continue tapped
+2026-12-27T22:25:24.891Z gone, next: true
+2026-12-27T22:25:26.181Z window up
+2026-12-27T22:25:29.269Z page begun
+2026-12-27T22:25:33.887Z page begun
+2026-12-27T22:25:34.252Z sign-up didn’t load: Invalid API Key provided: pk_test_none
+2026-12-27T22:25:35.126Z gone, next: true
+2026-12-27T22:25:35.127Z own page opens
+== earnings-slow
+2026-12-27T22:27:20.383Z 2026-12-27T22:24:22.260Z posted recipe opened to edit
