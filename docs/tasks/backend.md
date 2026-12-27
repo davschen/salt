@@ -43,10 +43,6 @@ Read `docs/going-live.md` (what must be true, what's broken) and `docs/settings.
 Built 2026-12-26 (`docs/handoff.md`): the front page, a creator's link and their page. The Worker is in Cloudflare, so what you push is what people see. Frontend has the front page now, for the look and the motion. **Until the owner says so, nobody has a page** (`private.page_open`), and search engines stay away until launch.
 Terms and Privacy go in when the planner says the texts are ready.
 
-## Then, once every phone has the app of 2026-12-26: the last of the four locks
-
-`fee_percent`, `fee_until`, `suspended_at`, `payouts_ready` and `email_on_publish` close in `profiles` (`revoke select`, then a grant of the other columns). The app asks `my_terms()` for them since 2026-12-26; one from before would show no recipes at all, so not on the same day.
-
 ## Next: everything ready for Apple, so the owner does next to nothing
 
 The owner, 2026-12-26: "anything you can do rn to make the manual steps ahead of me before launch as few as possible? esp for apple developer stuff?" He joins Apple as himself in January and makes one key. **From then on no step may need him, a Mac or an Apple sign-in.** Build it all now, asleep until the key is there.
