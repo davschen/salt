@@ -68,6 +68,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
+- Try (frontend, 2026-12-26): Earnings, then your payouts: "Check your email", and with that code you're in. For ten minutes it doesn't ask again.
 - Try (backend, 2026-12-26): Airplane Mode on, pick a video for a new recipe, off again after a few seconds: the steps start by themselves.
 - Do (backend): a key from Together AI in Supabase, named `TOGETHER_API_KEY`, for the AI in the US.
 
