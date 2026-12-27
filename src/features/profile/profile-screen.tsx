@@ -14,6 +14,7 @@ import {
   Flag,
   Heart,
   Import,
+  Link,
   Mail,
   Moon,
   Plus,
@@ -241,19 +242,6 @@ export function ProfileScreen() {
             <Text variant="title" numberOfLines={2} className="text-center">
               {name}
             </Text>
-            {page ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Copy your link, ${page}`}
-                hitSlop={4}
-                onPress={() => void copyPage(page)}
-                className="h-9 max-w-full flex-row items-center gap-2 rounded-full border border-secondary-subtle bg-secondary px-3.5">
-                <Text variant="label" tone="on-secondary" numberOfLines={1} className="shrink">
-                  {page}
-                </Text>
-                <Icon icon={Copy} size={16} tone="on-secondary" />
-              </Pressable>
-            ) : null}
             {joined || founding ? (
               <View className="flex-row flex-wrap items-center justify-center gap-2">
                 {joined ? <Text tone="subtle">On Salt since {joined}</Text> : null}
@@ -274,9 +262,12 @@ export function ProfileScreen() {
         </View>
         <Divider />
         {suspended ? (
-          <Text className="px-5 pt-5">
-            Your account is suspended. Nobody sees what you posted, and you can’t post for now.
-          </Text>
+          <>
+            <Text className="px-5 py-5">
+              Your account is suspended. Nobody sees what you posted, and you can’t post for now.
+            </Text>
+            <Divider />
+          </>
         ) : null}
         {leavingOn ? (
           <>
@@ -285,6 +276,12 @@ export function ProfileScreen() {
               label={`Your account is deleted on ${dayName(leavingOn)}`}
               onPress={keep}
             />
+            <Divider />
+          </>
+        ) : null}
+        {page ? (
+          <>
+            <PageRow page={page} />
             <Divider />
           </>
         ) : null}
@@ -455,6 +452,26 @@ export function ProfileScreen() {
       </ScrollView>
       <EditProfileSheet open={editing} onClose={() => setEditing(false)} bio={mine?.bio ?? ''} />
     </>
+  );
+}
+
+/** Your page on the web: the whole row copies its address. Too long, it's cut in the middle: the name is what counts. */
+function PageRow({ page }: { page: string }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Copy your link, ${page}`}
+      onPress={() => void copyPage(page)}
+      className="min-h-14 flex-row items-center gap-3.5 px-5 py-3">
+      <Icon icon={Link} size={20} />
+      <View className="flex-1">
+        <Text>Your page</Text>
+        <Text variant="caption" tone="subtle" numberOfLines={1} ellipsizeMode="middle">
+          {page}
+        </Text>
+      </View>
+      <Icon icon={Copy} size={20} />
+    </Pressable>
   );
 }
 

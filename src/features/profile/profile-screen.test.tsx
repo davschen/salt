@@ -1,6 +1,7 @@
 /// <reference types="jest" />
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import * as Clipboard from 'expo-clipboard';
 import { Alert, Share } from 'react-native';
 
 import { useMe } from '@/data';
@@ -66,6 +67,17 @@ afterEach(() => {
 });
 
 describe('Profile', () => {
+  it('has a row that copies your page’s address, once you have one', async () => {
+    await renderRoutes(routes);
+    expect(screen.queryByText('Your page')).toBeNull();
+    await act(() => useMe.setState({ link: 'david-chen', owner: true }));
+    const copy = jest.spyOn(Clipboard, 'setStringAsync').mockResolvedValue(true);
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Copy your link, cookwithsalt.com/david-chen' }),
+    );
+    expect(copy).toHaveBeenCalledWith('https://cookwithsalt.com/david-chen');
+  });
+
   it('lists your drafts first: tap to carry on, or delete from the menu', async () => {
     const draft = {
       ...{ id: 'd1', savedAt: 0, duration: 10, intro: true },
