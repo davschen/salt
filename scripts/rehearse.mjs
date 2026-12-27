@@ -93,8 +93,11 @@ const isOut = (f) =>
     'Still in',
   );
 
-/** Pays on Stripe's own page with its test card, as a fan would. The pictures go beside the table. */
-async function typeCard(url) {
+/**
+ * What Stripe's own page says, and a picture of it. It stops before the card: the page is guarded against robots, and
+ * that's not ours to get around. A person pays there, in the app.
+ */
+async function lookAt(url) {
   const { chromium } = await import('playwright-core');
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
@@ -102,55 +105,25 @@ async function typeCard(url) {
       viewport: { width: 390, height: 844 },
       deviceScaleFactor: 2,
     });
-    // It never goes quiet: Stripe keeps talking to its own servers.
     await page.goto(url, { waitUntil: 'load' });
-    const card = page.getByText('Card', { exact: true });
-    const number = page.locator('#cardNumber');
-    await card
-      .first()
-      .waitFor({ timeout: 30_000 })
-      .catch(async (e) => {
-        // What the page is made of, to see where the card went.
-        for (const f of page.frames())
-          console.log(
-            'frame',
-            f.url().slice(0, 90),
-            await f
-              .evaluate(() => [
-                ...[document.body?.innerText.replace(/\s+/g, ' ').slice(0, 300)],
-                ...[...document.querySelectorAll('button,input,[role=radio]')]
-                  .slice(0, 40)
-                  .map(
-                    (b) =>
-                      `${b.tagName}#${b.id}[${b.dataset.testid ?? b.type}] ${b.getAttribute('aria-label') ?? ''}`,
-                  ),
-              ])
-              .catch(() => 'closed'),
-          );
-        throw e;
-      });
-    await wait(3000);
-    await page.screenshot({ path: 'checkout.png' });
-    // Folded up when there's Link or a wallet beside it.
-    if (!(await number.isVisible())) await card.first().click();
-    await number.waitFor();
-    await page.fill('#cardNumber', '4242424242424242');
-    await page.fill('#cardExpiry', '12 / 34');
-    await page.fill('#cardCvc', '123');
-    await page.fill('#billingName', 'Test Fan');
-    if (await page.locator('#billingPostalCode').count())
-      await page.fill('#billingPostalCode', '94111');
-    const save = page.locator('#enableStripePass');
-    if ((await save.count()) && (await save.isChecked())) await save.uncheck({ force: true });
-    await page.locator('#termsOfServiceConsentCheckbox').check({ force: true });
-    await page.screenshot({ path: 'checkout-filled.png', fullPage: true });
-    await page.locator('[data-testid="hosted-payment-submit-button"]').click();
-    await page.waitForURL((to) => !to.host.endsWith('stripe.com'), { timeout: 45_000 });
-  } catch (e) {
-    const [page] = browser.contexts()[0]?.pages() ?? [];
-    await page?.screenshot({ path: 'checkout-stuck.png' });
-    throw e;
+    // The form is a frame of its own.
+    return await until(
+      async () => {
+        const texts = await Promise.all(
+          page
+            .frames()
+            .map((f) => f.evaluate(() => document.body?.innerText ?? '').catch(() => '')),
+        );
+        return texts.join(' ').replace(/\s+/g, ' ');
+      },
+      (text) => text.includes('Payment method') && text.includes('Subscribe to'),
+      'The page didn’t come',
+      60,
+    );
   } finally {
+    const [page] = browser.contexts()[0]?.pages() ?? [];
+    await wait(3000);
+    await page?.screenshot({ path: 'checkout.png', fullPage: true });
     await browser.close();
   }
 }
@@ -318,12 +291,24 @@ async function main() {
 
   const page = (async () => {
     const max = await call('fan', { name: 'max', clock: false });
-    await proof('A card typed into the checkout page', 'In within a few seconds', async () => {
-      const { body } = await subscribe(max, maria);
-      await typeCard(body.url);
-      const s = await isIn(max, 60);
-      same([s.charges[0].amount, s.charges[0].creator], [PRICE, CREATORS], 'The money');
-    });
+    await proof(
+      'The checkout page',
+      'The creator, the price, a card, and the yes to renewing',
+      async () => {
+        const text = await lookAt((await subscribe(max, maria)).body.url);
+        for (const said of [
+          ...['Subscribe to Rehearsal creator on Salt', '$7.00 per month', 'Card'],
+          'I agree that this renews by itself: $7 every month, until I cancel.',
+        ])
+          if (!text.includes(said))
+            throw new Error(`It doesn’t say “${said}”: ${text.slice(0, 500)}`);
+        const others = ['Klarna', 'Affirm', 'Cash App', 'Amazon Pay'].filter((o) =>
+          text.includes(o),
+        );
+        same(others, [], 'Ways to pay we don’t want');
+        return 'as it must be; paying there is for a person to try';
+      },
+    );
   })();
 
   const trial = (async () => {
