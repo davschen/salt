@@ -76,6 +76,24 @@ function useConnect(session: PayoutSession, onFail: (why: string) => void, manag
   return connect;
 }
 
+/** Stripe takes corners up to 24. */
+const ROUNDEST = 24;
+/** Around the words, so that a button and a field are 48 high: our medium button, a pill at their roundest. */
+const HIGH = '11px';
+const px = (size: string | number | undefined, most = Infinity) => {
+  const n = parseFloat(String(size));
+  return Number.isNaN(n) ? undefined : `${Math.min(n, most)}px`;
+};
+/** Stripe takes no `#rrggbbaa`. */
+const see = (hex: string, much: number) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return `rgba(${r}, ${g}, ${b}, ${much})`;
+};
+
+/**
+ * Tried on Stripe's own preview, light and dark, at phone size (docs.stripe.com/connect/customize-connect-embedded-components).
+ * One padding goes for all buttons: as high as our large one, every small "Edit" becomes a blob.
+ */
 function useLook() {
   const [background, subtle, line, surface, text, muted, faint, action, onAction, actionLine] =
     useCSSVariable([
@@ -90,26 +108,52 @@ function useLook() {
       '--color-on-action',
       '--color-action-subtle',
     ]) as string[];
-  const [second, onSecond, secondLine, danger] = useCSSVariable([
+  const [second, onSecond, secondLine, danger, scrim] = useCSSVariable([
     '--color-secondary',
     '--color-on-secondary',
     '--color-secondary-subtle',
     '--color-danger',
+    '--color-scrim',
   ]) as string[];
+  const [heading, subheading, body, label, caption, corner, sheet] = useCSSVariable([
+    '--text-heading',
+    '--text-subheading',
+    '--text-body',
+    '--text-label',
+    '--text-caption',
+    '--radius-md',
+    '--radius-xl',
+  ]);
+  const medium = '500';
   return {
     overlays: 'dialog' as const,
     variables: {
       // For Stripe's page, which has none of our classes.
       // eslint-disable-next-line no-restricted-syntax
       fontFamily: 'Inter, sans-serif',
-      fontSizeBase: '16px',
-      borderRadius: '12px',
-      formBorderRadius: '12px',
-      // As round as it lets them be: pills, at their height.
-      buttonBorderRadius: '24px',
-      buttonPaddingX: '20px',
-      buttonPaddingY: '12px',
-      buttonLabelFontWeight: '500',
+      fontSizeBase: px(body),
+      spacingUnit: '10px',
+      borderRadius: px(corner),
+      formBorderRadius: px(corner),
+      overlayBorderRadius: px(sheet, ROUNDEST),
+      overlayBackdropColor: see(scrim, 0.42),
+
+      headingXlFontSize: px(heading),
+      headingXlFontWeight: medium,
+      headingLgFontSize: px(subheading),
+      headingLgFontWeight: medium,
+      headingMdFontSize: px(body),
+      headingMdFontWeight: medium,
+      headingSmFontSize: px(body),
+      headingSmFontWeight: medium,
+      headingXsFontSize: px(label),
+      headingXsFontWeight: medium,
+      bodyMdFontSize: px(body),
+      bodySmFontSize: px(label),
+      labelMdFontSize: px(label),
+      labelMdFontWeight: medium,
+      labelSmFontSize: px(caption),
+
       colorPrimary: action,
       colorBackground: background,
       colorText: text,
@@ -117,18 +161,48 @@ function useLook() {
       colorDanger: danger,
       colorBorder: line,
       offsetBackgroundColor: subtle,
+
+      inputFieldPaddingX: '14px',
+      inputFieldPaddingY: HIGH,
       formBackgroundColor: surface,
       formHighlightColorBorder: action,
       formAccentColor: action,
       formPlaceholderTextColor: faint,
+
       actionPrimaryColorText: text,
+      actionPrimaryTextDecorationLine: 'underline',
       actionSecondaryColorText: muted,
+
+      buttonBorderRadius: `${ROUNDEST}px`,
+      buttonPaddingX: '20px',
+      buttonPaddingY: HIGH,
+      buttonLabelFontSize: px(body),
+      buttonLabelFontWeight: medium,
       buttonPrimaryColorBackground: action,
       buttonPrimaryColorBorder: actionLine,
       buttonPrimaryColorText: onAction,
       buttonSecondaryColorBackground: second,
       buttonSecondaryColorBorder: secondLine,
       buttonSecondaryColorText: onSecond,
+      buttonDangerColorBackground: second,
+      buttonDangerColorBorder: secondLine,
+      buttonDangerColorText: danger,
+
+      badgeBorderRadius: `${ROUNDEST}px`,
+      badgeLabelFontSize: px(caption),
+      badgeLabelFontWeight: medium,
+      badgeNeutralColorBackground: second,
+      badgeNeutralColorBorder: secondLine,
+      badgeNeutralColorText: onSecond,
+      badgeSuccessColorBackground: second,
+      badgeSuccessColorBorder: secondLine,
+      badgeSuccessColorText: onSecond,
+      badgeWarningColorBackground: second,
+      badgeWarningColorBorder: secondLine,
+      badgeWarningColorText: onSecond,
+      badgeDangerColorBackground: second,
+      badgeDangerColorBorder: secondLine,
+      badgeDangerColorText: danger,
     },
   };
 }

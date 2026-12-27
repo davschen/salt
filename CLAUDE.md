@@ -17,7 +17,7 @@ browser-only (a Muse task), tell the owner in one line which you picked, and act
 
 ## Say when it's live
 
-When something is being published, give the clock time it should be live, in the owner's time (Chicago), and what's in
+When something is being published, give the clock time it should be live, in the owner's time (New York since 2026-12-27), and what's in
 it (owner, 2026-12-24: "I like when you tell me what time"). A run takes 4 to 6 minutes: `gh run list -w eas-update`
 says when it began. For work a builder hasn't started, say when they next check their list instead.
 

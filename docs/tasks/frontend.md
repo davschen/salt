@@ -14,19 +14,6 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- Payouts, a page in between: built 2026-12-27.
-
-- **Stripe's payout form, closer to ours** (owner, 2026-12-27: "you have a much better design sense than what the Stripe UI currently looks like"). `useLook` in `connect.tsx` sets colors, corners, Inter and button padding. It never touches what still looks like Stripe: bold headings, small labels, low fields, tight spacing. All of it can be set (`docs.stripe.com/connect/embedded-appearance-options`; the types are in `connectTypes.ts`):
-  - Headings in our sizes and 500, not 700: `headingXl` 24, `headingLg` 20, `headingMd` 16, `headingSm` 16, `headingXs` 14. Labels: `labelMd` 14 and 500, `labelSm` 13. Text: `bodyMd` 16, `bodySm` 14.
-  - Fields as high as ours (`inputFieldPaddingX`, `inputFieldPaddingY`), the main button as high as our large one, its label 16 and 500.
-  - `spacingUnit` up until it breathes like our pages: start at 10px.
-  - Overlays with the corners and the dimmed background of our sheets. Badges in our colors, no green or yellow of theirs.
-  - The numbers are a start: look at the real page in light and dark, every step of it, next to one of our own sheets, and turn them until the two belong together. Values from tokens, not typed in.
-  - Not possible, so don't try: their layout, the order of the questions, their words, letter spacing, and the window where a bank is chosen.
-  - The same values for Payouts and bank account in Earnings.
-
-
-
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
   - Only these two, named so that anyone sees what they are ("Test creator", "Test subscriber"), with one paid recipe from a sample video. Never the owner's account or anyone else's.
