@@ -13,6 +13,8 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **A recipe that's already for subscribers can be edited without working payouts** (planner, 2026-12-27). The rule on `recipes` asks for `payouts_ready` at every change of a paid one, so somebody whose payouts Stripe has stopped can't even fix a typo. Making a recipe paid still needs payouts; changing one that already was doesn't. A test for each. Frontend shows "Save" there once it's in.
+
 Nothing right now.
 
 ## First, before everything below: payments that can't go wrong
