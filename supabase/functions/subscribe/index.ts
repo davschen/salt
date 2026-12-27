@@ -4,8 +4,8 @@
 //   423 while subscribing is closed: the switch (private.payments), or this copy's Stripe key isn't right.
 // POST { card: true, returnUrl } → { url } of Stripe's page to change the card they pay everything with. What was declined
 //   is paid with the new one at once (stripe-webhook). When their bank only wants a yes, it's the page to give it.
-//   POST for a creator they cancelled and still have: it goes on.
-// DELETE { creatorId } → cancels: at the end of the paid period with Stripe, at once for samples.
+//   POST for a creator they cancelled and still have: it goes on. For one whose free trial ended with a declined card: that page too.
+// DELETE { creatorId } → cancels: at the end of the paid period with Stripe, at once for samples and for who never paid.
 // Access itself is written from what Stripe says (_shared/subscriptions.ts), never here.
 import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
@@ -24,7 +24,7 @@ import {
 } from '../_shared/stripe.ts';
 import { toConfirm } from '../_shared/accounts.ts';
 import { portal } from '../_shared/settings.ts';
-import { syncPair, termsOf } from '../_shared/subscriptions.ts';
+import { end, syncPair, termsOf } from '../_shared/subscriptions.ts';
 import { effectiveFee, trialDaysFor } from '../_shared/pricing.ts';
 import { renewalConsent } from '../_shared/renewals.ts';
 
@@ -56,6 +56,17 @@ export default {
   fetch: withSupabase({ auth: 'user' }, (req, ctx) => answer(req, ctx).catch(failed)),
 };
 
+/** Stripe's page for another card, or the one where the bank gets its yes. */
+async function cardPage(s: Stripe, customer: string, returnUrl: unknown) {
+  const confirm = await toConfirm(s, customer);
+  if (confirm) return confirm;
+  const page = await s.billingPortal.sessions.create({
+    ...{ customer, return_url: backUrl(returnUrl) },
+    configuration: await portal(s),
+  });
+  return page.url;
+}
+
 // deno-lint-ignore no-explicit-any
 async function answer(req: Request, ctx: any): Promise<Response> {
   if (req.method !== 'POST' && req.method !== 'DELETE')
@@ -66,13 +77,7 @@ async function answer(req: Request, ctx: any): Promise<Response> {
     if (!stripe) return noStripe();
     const { stripe_customer_id: payer } = await billing(ctx.supabaseAdmin, fan);
     if (!payer) return json({ error: 'You don’t pay for anything yet' }, 400);
-    const confirm = await toConfirm(stripe, payer);
-    if (confirm) return json({ url: confirm });
-    const page = await stripe.billingPortal.sessions.create({
-      ...{ customer: payer, return_url: backUrl(returnUrl) },
-      configuration: await portal(stripe),
-    });
-    return json({ url: page.url });
+    return json({ url: await cardPage(stripe, payer, returnUrl) });
   }
   if (!fan || typeof creatorId !== 'string') return json({ error: 'creatorId is required' }, 400);
   if (creatorId === fan) return json({ error: "You can't subscribe to yourself" }, 400);
@@ -93,6 +98,12 @@ async function answer(req: Request, ctx: any): Promise<Response> {
     if (current && !current.sample && !stripe) return noStripe();
     // What Stripe has, not only what our table knows of.
     const paid = pair && stripe && (await syncPair(stripe, db, pair));
+    if (paid?.status === 'unpaid') {
+      // Nothing was paid, so there's no month to end.
+      await end(stripe!, paid.id);
+      await syncPair(stripe!, db, pair!);
+      return json({ subscribed: false });
+    }
     if (paid) {
       await stripe!.subscriptions.update(paid.id, {
         cancel_at_period_end: true,
@@ -122,6 +133,9 @@ async function answer(req: Request, ctx: any): Promise<Response> {
   // Already paying, whatever our table says; this also puts the table right.
   const paying = pair && (await syncPair(stripe, db, pair));
   if (paying) {
+    // Their card was declined when the free trial ended: another card, not another subscription.
+    if (paying.status === 'unpaid')
+      return json({ url: await cardPage(stripe, customer!, returnUrl) });
     if (!paying.cancel_at_period_end) return json({ subscribed: true });
     // They cancelled and changed their mind while it still runs: it goes on, at the price they had, with nothing to pay now.
     const { data: theirs, error } = await db

@@ -36,7 +36,9 @@ function differs(sub: Stripe.Subscription, row: Row | undefined): string | null 
   if (row.stripe_subscription_id !== sub.id)
     return `has ${row.stripe_subscription_id} in our table`;
   const item = sub.items.data[0];
-  if (row.status !== sub.status) return `is ${sub.status}, our table says ${row.status}`;
+  // Ours for a declined one who never paid (`neverPaid`).
+  const status = row.status === 'unpaid' ? 'past_due' : row.status;
+  if (status !== sub.status) return `is ${sub.status}, our table says ${row.status}`;
   if (row.price_cents !== item.price.unit_amount) return 'has another price in our table';
   if (row.cancel_at_period_end !== sub.cancel_at_period_end)
     return sub.cancel_at_period_end ? 'was cancelled' : 'wasn’t cancelled';

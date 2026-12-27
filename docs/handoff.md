@@ -68,7 +68,6 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
-- Decide (backend, 2026-12-27): a card declined at the end of a free trial: end it at once (backend would), or keep them in for the two weeks Stripe tries, as now.
 - Try (frontend, 2026-12-26): Earnings, then your payouts: "Check your email", and with that code you're in. For ten minutes it doesn't ask again.
 - Try (backend, 2026-12-26): Airplane Mode on, pick a video for a new recipe, off again after a few seconds: the steps start by themselves.
 - Do (backend): a key from Together AI in Supabase, named `TOGETHER_API_KEY`, for the AI in the US.
@@ -114,6 +113,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-27 (Claude, backend): **Declined at the end of a free trial closes at once** (planner's decision): the server writes the status `unpaid` for who never paid that creator (`neverPaid`), `can_watch` and the creator's answers lock, Stripe goes on trying, a new card opens it, and cancelling ends it at once. The app has `me.unpaid`. Creators' accounts let Stripe take back what they owe from their bank (`setPayouts`), on the next look at Earnings for accounts from before. 300 sign-in emails an hour on the real copy.
 - 2026-12-27 (Claude, frontend): **"Keep subscription"** on the subscribe page while a cancelled one still runs: "Nothing to pay now. It renews on January 15, at the price you had." Then back, with a toast. A creator who is leaving: it says so. Tried with sample data only, not with a real subscription.
 - 2026-12-27 (Claude, backend): **The last of the four locks** (`last_lock`): `fee_percent`, `fee_until`, `suspended_at`, `payouts_ready`, `email_on_publish` and `leaving_at` can't be read in `profiles` any more; the app asks `my_terms()`. A new column there is closed until it's granted, and `select *` fails. An app from before 2026-12-26 shows no recipes: open it again. The payments rehearsal is 25 of 25.
 - 2026-12-27 (Claude, backend): **Four payment cases nobody had tried.** Subscribing to a creator you cancelled and still have goes on, without a payment (`subscribe`); before, it said "subscribed" and still ended. When the bank wants a yes to a renewal, `changeCard()` opens Stripe's page for that. A new price leaves those who pay alone. All in the rehearsal (`ci/payments-log`).

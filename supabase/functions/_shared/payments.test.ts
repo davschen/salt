@@ -217,6 +217,22 @@ describe('changing your mind', () => {
     expect(shop.subs[0].cancel_at_period_end).toBe(true);
   });
 
+  it('declined when the free trial ends: locked, another card instead of another payment, and out at once', async () => {
+    paid('ann', 'maria', { status: 'past_due', months: 0 });
+    shop.subs[0].trial_end = 1;
+    shop.invoices.push({ subscription: shop.subs[0].id, amount_paid: 0 });
+    expect((await subscribe()).url).toMatch('https://billing/');
+    expect(tables.subscriptions[0].status).toBe('unpaid');
+    // Who has paid once keeps everything while Stripe tries again.
+    shop.invoices[0].amount_paid = 700;
+    expect((await subscribe()).subscribed).toBe(true);
+    expect(tables.subscriptions[0].status).toBe('past_due');
+    shop.invoices[0].amount_paid = 0;
+    expect((await ask('subscribe', 'DELETE', { creatorId: 'maria' })).subscribed).toBe(false);
+    expect(live()).toEqual([]);
+    expect(inTable()).toEqual([]);
+  });
+
   it('a bank that wants a yes: its page, not the one for another card', async () => {
     paid('ann', 'maria', { status: 'past_due' });
     shop.intents.pi_1 = { status: 'requires_action' };

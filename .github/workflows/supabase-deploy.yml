@@ -62,6 +62,8 @@ jobs:
             echo "== migrations"
             supabase db push --remote --include-all --yes
             echo "== settings"
+            # The one setting that isn't the same: 300 sign-in emails an hour for real people, 30 for trying.
+            if [ "$COPY" = real ]; then sed -i 's/^email_sent = 30$/email_sent = 300/' supabase/config.toml; fi
             supabase config push --remote="$PROJECT_REF" --yes
             # Which copy of Salt this is. Payments stay closed without it.
             supabase secrets set SALT_COPY="$COPY" --remote="$PROJECT_REF" --yes

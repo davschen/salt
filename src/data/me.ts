@@ -45,6 +45,8 @@ type MeState = {
   ending: Record<string, string>;
   /** Creators (ids) whose last payment your card didn't go through for. You keep their recipes while Stripe tries again. */
   declined: string[];
+  /** Of those, the creators you never paid: the card was declined when the free trial ended. Their paid recipes are locked until one goes through. */
+  unpaid: string[];
   /** Stripe can pay you out, so you can publish paid recipes. */
   payoutsReady: boolean;
   /** What Stripe still needs ("a bank account"), as `checkPayouts` last heard; none while Stripe checks. */
@@ -169,6 +171,7 @@ const signedOut = {
   linked: {},
   ending: {},
   declined: [],
+  unpaid: [],
   payoutsReady: false,
   payoutsMissing: [],
   nextPayout: null,
@@ -255,6 +258,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   linked: {},
   ending: {},
   declined: [],
+  unpaid: [],
   payoutsReady: false,
   payoutsMissing: [],
   nextPayout: null,
@@ -389,14 +393,19 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     set({ subscriptions: get().subscriptions.filter((x) => x !== id) });
   },
   changeCard: async () => {
-    if (!live) return set({ declined: [] });
+    if (!live) return set({ declined: [], unpaid: [] });
+    const locked = get().unpaid.length > 0;
     const body = { card: true, returnUrl: Linking.createURL('back') };
     const { url } = await call<{ url: string }>('subscribe', 'POST', body);
     await openStripe(url);
     // Stripe takes a moment to pay with it and to tell us.
     for (let i = 0; i < 6; i++) {
       await loadMe(get().id);
-      if (!get().declined.length) return;
+      if (!get().declined.length) {
+        // Paid steps that were locked come back from the database.
+        if (locked) void queryClient.invalidateQueries();
+        return;
+      }
       await new Promise((r) => setTimeout(r, 1500));
     }
   },
@@ -706,7 +715,10 @@ export async function loadMe(userId: string | null) {
         r.expires_at,
       ]),
     ),
-    declined: subs.filter((r) => r.status === 'past_due').map((r) => r.creator_id),
+    declined: subs
+      .filter((r) => r.status === 'past_due' || r.status === 'unpaid')
+      .map((r) => r.creator_id),
+    unpaid: subs.filter((r) => r.status === 'unpaid').map((r) => r.creator_id),
     ending: Object.fromEntries(
       subs
         .filter((r) => r.cancel_at_period_end && r.current_period_end)
@@ -728,15 +740,15 @@ export async function loadMe(userId: string | null) {
   });
 }
 
-/** Free recipes, your own, and recipes by creators you subscribe to play in full. */
+/** Free recipes, your own, and recipes by creators you subscribe to (and pay, once the free trial is over) play in full. */
 export const canWatch = (
   recipe: Recipe,
-  me: { id: string; subscriptions: string[]; linked?: Record<string, string> },
+  me: { id: string; subscriptions: string[]; unpaid?: string[]; linked?: Record<string, string> },
   now = Date.now(),
 ) =>
   recipe.access === 'free' ||
   recipe.creator.id === me.id ||
-  me.subscriptions.includes(recipe.creator.id) ||
+  (me.subscriptions.includes(recipe.creator.id) && !me.unpaid?.includes(recipe.creator.id)) ||
   linkedUntil(me, recipe.creator.id, now) !== null;
 
 /** When your Substack bridge to a creator ends (ISO), or null if you have none running. */

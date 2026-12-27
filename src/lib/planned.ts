@@ -37,6 +37,7 @@ export function usePlanned(): { planned: Planned[]; loaded: boolean } {
   const calendar = useMe((m) => m.calendar);
   const myId = useMe((m) => m.id);
   const subscriptions = useMe((m) => m.subscriptions);
+  const unpaid = useMe((m) => m.unpaid);
   const linked = useMe((m) => m.linked);
   const ids = useMemo(() => [...new Set(calendar.map((e) => e.recipeId))].sort(), [calendar]);
   const { data } = useRecipes(ids);
@@ -50,11 +51,11 @@ export function usePlanned(): { planned: Planned[]; loaded: boolean } {
         recipe.access === 'paid' &&
         recipe.creator.id !== myId &&
         subscriptions.includes(recipe.creator.id);
-      const locked = !canWatch(recipe, { id: myId, subscriptions, linked });
+      const locked = !canWatch(recipe, { id: myId, subscriptions, unpaid, linked });
       const entry = { ...e, recipe, subscriber, locked };
       return [{ ...entry, plan: planOf(entry) }];
     });
-  }, [calendar, data, myId, subscriptions, linked]);
+  }, [calendar, data, myId, subscriptions, unpaid, linked]);
   return { planned, loaded: !ids.length || Boolean(data) };
 }
 

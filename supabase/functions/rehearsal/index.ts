@@ -4,7 +4,9 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5.10.0';
 
+import { setPayouts } from '../_shared/accounts.ts';
 import { admin } from '../_shared/admin.ts';
+import { isMonthly } from '../_shared/payout-needs.ts';
 import { effectiveFee } from '../_shared/pricing.ts';
 import { COPY, json, pricesFor, stripe } from '../_shared/stripe.ts';
 import { termsOf } from '../_shared/subscriptions.ts';
@@ -107,6 +109,8 @@ async function creator() {
       .from('billing')
       .upsert({ profile_id: id, stripe_account_id: made.id }, { onConflict: 'profile_id' }),
   );
+  // As our own server does it, before there's a bank account.
+  const { payouts, debit_negative_balances: owes } = await setPayouts(s, made.id);
   await s.accounts.createExternalAccount(made.id, { external_account: 'btok_us_verified' });
   let status;
   for (let i = 0; i < 40 && status !== 'active'; i++) {
@@ -132,7 +136,7 @@ async function creator() {
       },
       automatic_payment_methods: { enabled: true, allow_redirects: 'never' },
     });
-  return { id, account: made.id, status };
+  return { id, account: made.id, status, monthly: isMonthly(payouts?.schedule), owes };
 }
 
 /** A fan with a card, on a clock of their own unless `clock` is false. */

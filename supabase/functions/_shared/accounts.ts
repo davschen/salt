@@ -4,6 +4,7 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.121.0';
 
 import { alert } from './alert.ts';
 import { FROM, SALT_EMAIL } from './notify.ts';
+import { isMonthly, MONTHLY } from './payout-needs.ts';
 import { LIVE } from './subscriptions.ts';
 
 /** A new card counts for everything they pay, and what was declined is paid with it now. */
@@ -53,6 +54,20 @@ export async function toConfirm(s: Stripe, customer: string): Promise<string | n
     }
   }
   return null;
+}
+
+/**
+ * How Stripe pays a creator: monthly, and what they owe after a refund or a dispute can come from their bank (the Terms say so since
+ * 2026-12-27, "Payouts").
+ */
+export async function setPayouts(s: Stripe, stripeAccount: string) {
+  const theirs = { stripeAccount };
+  const { payments } = await s.balanceSettings.retrieve({}, theirs);
+  if (isMonthly(payments.payouts?.schedule) && payments.debit_negative_balances) return payments;
+  const params = {
+    payments: { payouts: { schedule: MONTHLY }, debit_negative_balances: true },
+  } as Stripe.BalanceSettingsUpdateParams;
+  return (await s.balanceSettings.update(params, theirs)).payments;
 }
 
 /** The bank account a creator is paid to, or a payout that didn't get there. */

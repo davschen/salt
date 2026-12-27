@@ -139,7 +139,8 @@ async function main() {
     call('creator'),
     call('creator'),
   ]);
-  for (const c of [maria, founder, leaver]) same(c.status, 'active', 'A test creator can be paid');
+  for (const c of [maria, founder, leaver])
+    same([c.status, c.monthly, c.owes], ['active', true, true], 'Paid, monthly, can owe');
 
   /** Only the checkout page, to look at it quickly: [page] in the commit's message. */
   const never = process.env.ONLY === 'page' ? new Promise(() => {}) : null;
@@ -368,7 +369,7 @@ async function main() {
     );
     await proof(
       'The card is declined when the free trial ends',
-      'The app can say so; a new card pays, and the creator has their part',
+      'Paid recipes close at once; subscribing again asks for a card; a new card opens them and the creator is paid',
       async () => {
         await pay(pam, maria, { trial: 7 });
         await isIn(pam);
@@ -376,10 +377,12 @@ async function main() {
         await advance(pam, 7.2);
         const s = await until(
           () => state(pam),
-          (x) => x.rows[0]?.status === 'past_due',
+          (x) => x.rows[0]?.status === 'unpaid',
           'Not marked as declined',
         );
         same(s.charges.filter((c) => c.paid).length, 0, 'Payments');
+        const again = (await subscribe(pam, maria)).body.url;
+        if (!again?.startsWith('https://billing.stripe.com/')) throw new Error(`Opens ${again}`);
         await call('card', { customer: pam.customer, card: 'pm_card_visa' });
         const after = await until(
           () => state(pam),

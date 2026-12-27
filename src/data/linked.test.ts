@@ -25,3 +25,9 @@ describe('Substack bridge access', () => {
     ).toBe(false);
   });
 });
+
+it('locks for who never paid once the free trial is over, not for who did', () => {
+  const me = { ...fan, subscriptions: [paid.creator.id] };
+  expect(canWatch(paid, me, now)).toBe(true);
+  expect(canWatch(paid, { ...me, unpaid: [paid.creator.id] }, now)).toBe(false);
+});

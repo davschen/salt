@@ -12,7 +12,8 @@
 //   of their next payout, null until payouts work.
 import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
-import { BANK, isMonthly, missingFrom, MONTHLY, nextPayout } from '../_shared/payout-needs.ts';
+import { setPayouts } from '../_shared/accounts.ts';
+import { BANK, isMonthly, missingFrom, nextPayout } from '../_shared/payout-needs.ts';
 import { backUrl, billing, json, noStripe, stripe } from '../_shared/stripe.ts';
 
 /** salt's publishable key, if it goes with the secret one: both for the sandbox, or both live. */
@@ -90,16 +91,7 @@ export default {
       // Once a month, for accounts from before too. It isn't in the way of anything: if it fails, next time.
       let monthly = false;
       try {
-        const theirs = { stripeAccount: account };
-        const { payments } = await stripe.balanceSettings.retrieve({}, theirs);
-        monthly = isMonthly(payments.payouts?.schedule);
-        if (!monthly) {
-          await stripe.balanceSettings.update(
-            { payments: { payouts: { schedule: MONTHLY } } },
-            theirs,
-          );
-          monthly = true;
-        }
+        monthly = isMonthly((await setPayouts(stripe, account)).payouts?.schedule);
       } catch (e) {
         const why = String((e as Error).message)
           .split('\n')[0]

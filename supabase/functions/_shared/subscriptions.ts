@@ -50,6 +50,15 @@ export async function end(s: Stripe, id: string) {
   }
 }
 
+/** Declined at the end of a free trial: nothing was ever paid, so there's nothing to keep them in for. */
+async function neverPaid(s: Stripe, sub: Stripe.Subscription) {
+  if (sub.status !== 'past_due' || !sub.trial_end) return false;
+  // The free days have a paid invoice too, of nothing.
+  for await (const i of s.invoices.list({ subscription: sub.id, status: 'paid', limit: 100 }))
+    if (i.amount_paid > 0) return false;
+  return true;
+}
+
 /** Every payment of a subscription, back whole. */
 async function giveBack(s: Stripe, subscription: string, why: string) {
   for await (const invoice of s.invoices.list({
@@ -64,7 +73,8 @@ async function giveBack(s: Stripe, subscription: string, why: string) {
 
 /**
  * Makes our table say what Stripe says about these two, now. Safe at any time, twice, and at the same time as
- * another. Answers with the subscription they have, or null.
+ * another. Answers with the subscription they have, or null. Its status is `unpaid` for who never paid: that locks
+ * the paid recipes, and Stripe goes on trying.
  */
 export async function syncPair(s: Stripe, db: SupabaseClient, pair: Pair) {
   const { fan, creator } = pair;
@@ -117,8 +127,12 @@ export async function syncPair(s: Stripe, db: SupabaseClient, pair: Pair) {
     }
     await end(s, extra.id);
   }
-  await write(db, pair, ticket, keep ? { ...keep, cancel_at_period_end: ending } : null);
-  return keep ?? null;
+  const now = keep && {
+    ...{ ...keep, cancel_at_period_end: ending },
+    status: (await neverPaid(s, keep)) ? ('unpaid' as const) : keep.status,
+  };
+  await write(db, pair, ticket, now ?? null);
+  return now ?? null;
 }
 
 async function write(

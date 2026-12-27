@@ -24,6 +24,7 @@ Why two: today every push goes straight to the only server there is. With people
 |---|---|---|
 | Tables, access rules, daily jobs | `supabase/migrations/` | `supabase db push` in the deploy |
 | Sign-in, its emails, sender, storage | `supabase/config.toml`, `supabase/templates/`; who sends them in `supabase/smtp.json` | the deploy. It fails when the server says something else than the repo |
+| Sign-in emails an hour | 30 on the test copy (`supabase/config.toml`), 300 on the real one (`supabase-deploy.yml`) | the deploy |
 | Server functions | `supabase/functions/` | the deploy; one that isn't in the repo is removed |
 | Stripe: what its API can set | `supabase/functions/_shared/settings.ts` | applied by the server itself, with its own key |
 | Stripe: what only its dashboard can set | the list below | by hand once, on live; a new sandbox copies it from there |
@@ -53,7 +54,7 @@ All of it is in `supabase/functions/_shared/settings.ts` and `checkout.ts`, and 
 | Page to change a card (Stripe's portal) | change the card and see invoices; cancelling stays in Salt |
 | Creators: login, fees, losses | no Stripe login; Salt pays fees and carries losses |
 | Creators: payouts | monthly, on the 1st |
-| Creators: take back what's owed from their bank | **off** until the Terms say so (`debit_negative_balances`) |
+| Creators: take back what's owed from their bank | on (`debit_negative_balances`, `setPayouts`), as the Terms say since 2026-12-27 |
 | Salt's own payouts | weekly, on Mondays, and $100 always stays in Stripe for refunds |
 
 ## Stripe, only in its dashboard
