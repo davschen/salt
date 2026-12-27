@@ -80,6 +80,7 @@ export function resetMe() {
     subscriptions: [],
     paying: {},
     leavingOn: null,
+    declined: [],
     subscribedBefore: [],
     emailsOff: [],
     newsOff: [],

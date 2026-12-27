@@ -26,6 +26,7 @@ import { useNowPlaying } from '@/lib/now-playing';
 import { go, type Showing } from '@/lib/recipe-layer';
 import { safetyItems } from '@/lib/safety-flow';
 import { loadStart, loadWhole, useClip } from '@/lib/use-clip';
+import { CardDeclined } from '@/lib/card-declined';
 import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
 import {
@@ -300,6 +301,20 @@ export function Player({
               locations={[0, 0.34, 1]}
               style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '62%' }}
             />
+
+            {/* Under the way back. */}
+            {preview || recipe.access !== 'paid' ? null : (
+              <View
+                pointerEvents="box-none"
+                className="absolute inset-x-5"
+                style={{ top: insets.top + 56 }}>
+                <CardDeclined
+                  watching
+                  creator={recipe.creator}
+                  className="rounded-lg bg-glass-dark py-2.5 pr-2.5 pl-4"
+                />
+              </View>
+            )}
 
             {/* While the paywall is up, only the video and the way back stay. */}
             {gated ? null : (

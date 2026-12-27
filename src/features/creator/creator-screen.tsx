@@ -4,6 +4,7 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dateOf, linkedUntil, useCreator, useCreatorRecipes, useMe } from '@/data';
+import { CardDeclined } from '@/lib/card-declined';
 import { useFollow } from '@/lib/follow-flow';
 import { loadMore, nearEnd } from '@/lib/more';
 import { barItem } from '@/lib/native-header';
@@ -84,6 +85,7 @@ export function CreatorScreen({
 
   const following = me.following.includes(id);
   const subscribed = me.subscriptions.includes(id);
+  const declined = me.declined.includes(id);
   // A paying Substack fan the creator imported: free here until the bridge ends.
   const bridge = subscribed ? null : linkedUntil(me, id);
 
@@ -117,9 +119,15 @@ export function CreatorScreen({
       scrollEventThrottle={100}
       contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
       {id === me.id ? null : <Stack.Screen options={barItem('Right', options)} />}
+      {declined ? (
+        <View style={{ paddingTop: top }}>
+          <CardDeclined creator={{ id, name: creator.name }} className="px-5 pt-2 pb-4" />
+          <Divider />
+        </View>
+      ) : null}
       {/* Centred, on two spacing values: 20 between groups (avatar, who they are, actions,
           and below), 8 inside a group (name, bio, counts). */}
-      <View className="items-center gap-5 px-5 pb-5" style={{ paddingTop: top }}>
+      <View className="items-center gap-5 px-5 pb-5" style={{ paddingTop: declined ? 20 : top }}>
         <Avatar name={creator.name} size="xl" />
         <View className="items-center gap-2">
           <Text variant="title" className="text-center">
