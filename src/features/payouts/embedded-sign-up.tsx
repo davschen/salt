@@ -50,6 +50,8 @@ export default function EmbeddedSignUp({
             <EmbeddedComponent
               component="account-onboarding"
               callbacks={callbacks}
+              // Their page is there; `onLoaderStart` only once it has let them in.
+              onPageDidLoad={onBegun}
               onLoaderStart={() => {
                 setBegun(true);
                 onBegun();
