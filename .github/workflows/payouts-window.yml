@@ -1,0 +1,115 @@
+# Does Stripe's window come up after our sheet? Expo Go on a simulator, sample data and a made-up session: no account, key or person.
+name: payouts-window
+on:
+  push:
+    branches: ['try/payouts-window']
+permissions:
+  contents: write
+jobs:
+  tap:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+        which: [old, new, new-fails]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: The version to try, with a made-up session
+        run: |
+          mkdir -p out
+          W=${{ matrix.which }}; V=${W%-fails}
+          cp tries/$V/payouts-flow.tsx tries/$V/embedded-sign-up.tsx tries/$V/stripe-parts.tsx src/features/payouts/
+          cp tries/$V/sheet.tsx src/ui/primitives/sheet.tsx
+          W=$W python3 - <<'P'
+          import os,re
+          def ed(p,a,b):
+              s=open(p).read(); assert a in s,(p,a); open(p,'w').write(s.replace(a,b,1))
+          ed('src/data/recipes.ts','Promise<PayoutSession | null> => null;',"Promise<PayoutSession | null> => ({ secret: 'accs_secret_none', key: 'pk_test_none' });")
+          ed('src/data/me.ts',"id: live ? '' : ME.id","id: live ? '' : 'c-maria'")
+          note="void fetch('http://127.0.0.1:9099', { method: 'POST', body: new Date().toISOString() + ' ' + %s }).catch(() => undefined);"
+          ed('src/data/log.ts',"  if (!live) return;","  "+note%"message"+"\n  if (!live) return;")
+          p='src/features/payouts/embedded-sign-up.tsx'
+          if not os.environ['W'].endswith('fails'):
+              ed(p,'onFail(error.message ?? error.type)',"{ "+note%"'load error (kept open): ' + (error.message ?? error.type)"+" }")
+          if os.environ['W']!='old':
+              p='src/features/payouts/payouts-flow.tsx'
+              ed(p,'seen.current.up = true;','seen.current.up = true; '+note%"'window up'")
+              ed(p,'seen.current.begun = true;','seen.current.begun = true; '+note%"'page begun'")
+              ed(p,'const then = next.current;','const then = next.current; '+note%"'gone, next: ' + Boolean(then)")
+          else:
+              ed(p,'<ConnectAccountOnboarding',"<ConnectAccountOnboarding onLoaderStart={() => { "+note%"'page begun'"+" }}")
+          p='src/features/payouts/payouts-flow.tsx'
+          ed(p,'const begin = async () => {','const begin = async () => { '+note%"'Continue tapped'")
+          ed(p,'const page = () =>','const page = () => { '+note%"'own page opens'"+' return ')
+          ed(p,'setUpPayouts().then(say, failed);','setUpPayouts().then(say, failed); };')
+          P
+          cat > /tmp/notes.py <<'P'
+          import http.server
+          f=open('out/notes.txt','a',buffering=1)
+          class H(http.server.BaseHTTPRequestHandler):
+              def do_POST(self):
+                  f.write(self.rfile.read(int(self.headers.get('content-length',0))).decode()+'\n'); self.send_response(204); self.end_headers()
+              def log_message(self,*a): pass
+          http.server.ThreadingHTTPServer(('127.0.0.1',9099),H).serve_forever()
+          P
+          nohup python3 /tmp/notes.py > /tmp/notes.log 2>&1 &
+      - name: Boot an iPhone simulator with Expo Go
+        run: |
+          xcodebuild -version | tee out/env.txt
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[(r,x['name'],x['udid']) for r in d for x in d[r] if x['name'].endswith('Pro') and x['name'].startswith('iPhone')]; c.sort(); print(c[-1][2]); print(c[-1], file=sys.stderr)" 2>> out/env.txt)
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" | tail -1
+          curl -s https://api.expo.dev/v2/versions/latest > versions.json
+          URL=$(python3 -c "import json; v=json.load(open('versions.json'))['data']['sdkVersions']; print(v['58.0.0'].get('iosClientUrl',''))")
+          curl -sL "$URL" -o go.tar.gz && mkdir -p Go.app && tar -xzf go.tar.gz -C Go.app
+          xcrun simctl install "$UDID" "$PWD/Go.app"
+          xcrun simctl spawn "$UDID" defaults write host.exp.Exponent EXDevMenuIsOnboardingFinished -bool YES || true
+          curl -fsSL https://get.maestro.mobile.dev | bash > /dev/null 2>&1
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Start salt
+        run: |
+          mkdir -p "$HOME/.expo/codesigning/9f296385-78cf-439c-a86a-9789d71b8449"
+          start() { env "$@" EXPO_PUBLIC_DATA=sample CI=1 nohup npx expo start --no-dev --minify --port 8081 > out/metro.txt 2>&1 & for i in $(seq 60); do curl -s localhost:8081/status | grep -q running && break; sleep 2; done; }
+          ask() { curl -s -o manifest.json -w '%{http_code}' -H 'expo-platform: ios' -H 'accept: application/expo+json' -H 'expo-expect-signature: sig, keyid="expo-root", alg="rsa-v1_5-sha256"' localhost:8081; }
+          start A=1; code=$(ask); echo "manifest $code" | tee -a out/env.txt
+          if [ "$code" != 200 ]; then cp out/metro.txt out/metro-online.txt; pkill -f "expo start" || true; sleep 3; start EXPO_OFFLINE=1; echo "offline manifest $(ask)" | tee -a out/env.txt; fi
+          URL=$(python3 -c "import json; print(json.load(open('manifest.json'))['launchAsset']['url'])")
+          curl -s -o /dev/null -w 'bundle %{http_code} %{size_download} %{time_total}s\n' "$URL" | tee -a out/env.txt
+          xcrun simctl openurl "$UDID" exp://127.0.0.1:8081
+          sleep 25
+          xcrun simctl io "$UDID" screenshot out/0-start.png
+      - name: Tap
+        run: |
+          go() { maestro --device "$UDID" test --test-output-dir "$PWD/run" ".maestro/$1.yaml" > "out/$2.txt" 2>&1 || echo "$2 failed" | tee -a out/failed.txt; }
+          slow() { xcrun simctl spawn "$UDID" notifyutil -s com.apple.UIKit.SimulatorSlowMotionAnimationState $1 || true; xcrun simctl spawn "$UDID" notifyutil -p com.apple.UIKit.SimulatorSlowMotionAnimationState || true; }
+          go first first
+          try() { # name, address
+            echo "== $1" >> out/notes.txt
+            slow 0
+            xcrun simctl terminate "$UDID" host.exp.Exponent || true; sleep 2
+            xcrun simctl openurl "$UDID" exp://127.0.0.1:8081; sleep 20
+            xcrun simctl openurl "$UDID" "exp://127.0.0.1:8081/--/$2"; sleep 6
+            case $1 in *slow*) slow 1;; esac
+            go pay "$1"
+            for i in 1 2 3 4 5 6 7 8; do xcrun simctl io "$UDID" screenshot "out/$1-$i.jpg" --type=jpeg > /dev/null 2>&1; sleep 2; done
+            sips -Z 900 out/$1-*.jpg > /dev/null
+          }
+          try earnings-normal earnings
+          try recipe-normal "create/overview?edit=r-chicken"
+          try earnings-slow earnings
+          try recipe-slow "create/overview?edit=r-chicken"
+      - name: Publish
+        if: always()
+        run: |
+          mkdir pub && cd pub && git init -q
+          git config user.name "try"; git config user.email "ci@users.noreply.github.com"
+          B="ci/payouts-window-${{ matrix.which }}-${{ matrix.os }}"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git checkout -q -b "$B"; cp -R ../out/. . 2>/dev/null || true
+          printf '{"commit":"%s","status":"%s","at":"%s"}\n' "$GITHUB_SHA" "${{ job.status }}" "$(date -u +%FT%TZ)" > meta.json
+          git add -A && git commit -qm "Payouts window ${GITHUB_SHA::7}" && git push -q -f origin "$B"

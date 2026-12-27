@@ -1,0 +1,12 @@
+appId: host.exp.Exponent
+---
+- tapOn: { text: "Open", optional: true }
+- scrollUntilVisible:
+    element: "Set up payouts"
+    timeout: 40000
+    optional: true
+- tapOn: "Set up payouts"
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 30000
+- tapOn: "Continue"

@@ -70,11 +70,11 @@ export function askToBlock(person: { id: string; name: string }, done?: () => vo
   );
 }
 
-/** The ⋯ on something that isn't yours. `before` runs first (closing a sheet it's in). */
+/** The ⋯ on something that isn't yours. In a sheet: `leave` closes that, and goes on once it's gone (iOS shows one at a time). */
 export function safetyItems(
   about: About,
   guard: (action: () => void) => () => void,
-  before?: () => void,
+  leave: (then: () => void) => void = (then) => then(),
 ): MenuItem[] {
   const { kind, who } = about;
   const { id, name } = who;
@@ -83,11 +83,7 @@ export function safetyItems(
       icon: Flag,
       symbol: 'flag',
       label: `Report this ${kind}`,
-      onPress: guard(() => {
-        before?.();
-        // iOS shows one sheet at a time: the one it's in has to be gone.
-        setTimeout(() => useSafetyFlow.getState().report(about), before ? 500 : 0);
-      }),
+      onPress: guard(() => leave(() => useSafetyFlow.getState().report(about))),
     },
     ...(id
       ? [

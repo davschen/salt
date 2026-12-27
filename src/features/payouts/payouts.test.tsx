@@ -11,17 +11,32 @@ import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { PayoutsFlow } from './payouts-flow';
 import { PayoutsScreen } from './payouts-screen';
+import type { StripeSignUpProps } from './stripe-parts';
 
 // Stripe's own part is a web page in a native window: here, a button for each way it can end.
+/** The window is there, and Stripe's page in it begins. */
+let mockUp = () => {};
 jest.mock('./stripe-parts', () => {
+  const { useEffect } = jest.requireActual('react');
   const { Pressable: Way } = jest.requireActual('react-native');
   return {
-    StripeSignUp: (p: { onExit: () => void; onFail: (why: string) => void }) => (
-      <>
-        <Way accessibilityRole="button" accessibilityLabel="Finish" onPress={p.onExit} />
-        <Way accessibilityLabel="Break" onPress={() => p.onFail('offline')} />
-      </>
-    ),
+    StripeSignUp: function SignUp(p: StripeSignUpProps) {
+      const { onUp, onBegun, onGone, open } = p;
+      mockUp = () => (onUp(), onBegun());
+      useEffect(() => {
+        if (!open) onGone();
+      }, [open, onGone]);
+      return (
+        <>
+          <Way accessibilityRole="button" accessibilityLabel="Finish" onPress={p.onExit} />
+          <Way
+            accessibilityRole="button"
+            accessibilityLabel="Break"
+            onPress={() => p.onFail('offline')}
+          />
+        </>
+      );
+    },
     StripePayouts: (p: { onFail: (why: string) => void }) => (
       <Way accessibilityLabel="Break payouts" onPress={() => p.onFail('offline')} />
     ),
@@ -81,6 +96,40 @@ describe('Setting up payouts', () => {
     await begin({ secret: 's', key: 'k' });
     await fireEvent.press(await screen.findByLabelText('Break'));
     await waitFor(() => expect(page).toHaveBeenCalled());
+  });
+
+  it('opens Stripe’s own page when the window hasn’t come up after 8 seconds, and a new try starts clean', async () => {
+    jest.useFakeTimers();
+    const page = jest.fn(async () => false);
+    useMe.setState({ setUpPayouts: page });
+    await begin({ secret: 's', key: 'k' });
+    await screen.findByRole('button', { name: 'Finish' });
+    await act(() => jest.advanceTimersByTimeAsync(7900));
+    expect(page).not.toHaveBeenCalled();
+    await act(() => jest.advanceTimersByTimeAsync(200));
+    expect(page).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Finish' })).toBeNull();
+
+    await act(() => usePayoutsFlow.getState().start(done));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Continue' }));
+    await screen.findByRole('button', { name: 'Finish' });
+    await act(() => mockUp());
+    await act(() => jest.advanceTimersByTimeAsync(20_000));
+    expect(page).toHaveBeenCalledTimes(1);
+    jest.useRealTimers();
+  });
+
+  it('opens nothing when the sheet was pulled away while it was getting ready', async () => {
+    let ready = (_: PayoutSession) => {};
+    jest
+      .spyOn(sample, 'payoutSession')
+      .mockReturnValue(new Promise<PayoutSession>((next) => (ready = next)));
+    await renderRoutes({ index: Flow });
+    await act(() => usePayoutsFlow.getState().start(done));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Continue' }));
+    await act(() => usePayoutsFlow.getState().close());
+    await act(async () => ready({ secret: 's', key: 'k' }));
+    expect(screen.queryByRole('button', { name: 'Finish' })).toBeNull();
   });
 
   it('says so when Stripe can’t be reached', async () => {

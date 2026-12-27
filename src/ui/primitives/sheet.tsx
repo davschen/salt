@@ -1,6 +1,6 @@
 import { BottomSheet, RNHostView } from '@expo/ui';
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { Keyboard, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
@@ -19,6 +19,11 @@ export type SheetProps = {
   open: boolean;
   /** Called when the person closes it (swipe, tap outside, back); the parent sets `open` false. */
   onClose: () => void;
+  /**
+   * It has left the screen, however it was closed. Whatever else iOS has to open (another sheet, a browser, somebody
+   * else's window) waits for this: while a sheet slides away it drops them without a word (2026-12-27).
+   */
+  onGone?: () => void;
   /** Spoken name of the sheet. */
   label: string;
   size?: 'fit' | 'tall';
@@ -31,6 +36,7 @@ export type SheetProps = {
 export function Sheet({
   open,
   onClose,
+  onGone,
   label,
   size = 'fit',
   header,
@@ -57,6 +63,7 @@ export function Sheet({
       containerColor={surface}
       showDragIndicator={false}
       snapPoints={tall ? ['half', 'full'] : undefined}>
+      {onGone ? <Gone onGone={onGone} /> : null}
       {tall ? (
         <TallSheetBody
           label={label}
@@ -75,6 +82,13 @@ export function Sheet({
       )}
     </BottomSheet>
   );
+}
+
+/** What's in a sheet stays mounted until the system has taken the sheet away. */
+function Gone({ onGone }: { onGone: () => void }) {
+  const gone = useEffectEvent(onGone);
+  useEffect(() => () => gone(), []);
+  return null;
 }
 
 /** Whether the keyboard is showing (from as it starts to show on iOS, so layout moves with it). */
