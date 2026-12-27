@@ -22,6 +22,7 @@ begin
   update public.recipes set access = 'paid' where id = one;
   insert into results select 'who can be paid can post a paid recipe', access = 'paid' from public.recipes where id = one;
   update public.profiles set email_on_publish = true where id = maker;
+  update public.recipes set access = 'free' where id = one;
   reset role;
   update public.profiles set payouts_ready = false where id = maker;
   set local role authenticated;

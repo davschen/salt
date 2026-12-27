@@ -18,7 +18,7 @@ commit, then take the line out.
   - The caption and the gray button under the row go. Instead, under "Subscribers only" in the same row, in `caption` and `text-muted`: "You keep 90%, minus card fees." and on a line of its own "Set up payouts to post it", where "Set up payouts" is a link (`text`, 500, underlined). The switch sits in the middle of the row's height. The link's touch area is at least 44 high, and doesn't reach the switch.
   - The main button at the bottom is "Set up payouts" as long as the switch is on and payouts don't work yet: black, never disabled, also while the video is still being split or the title is missing. Off again, or payouts done: "Publish" or "Save", as now. The two change without a jump in size.
   - Once payouts work, the caption stays without its second line.
-  - Planner's guess: a recipe that was **already** for subscribers when it was opened keeps "Save", so that a typo can be fixed while Stripe has stopped somebody's payouts. The server refuses that today; backend changes it (its small fixes).
+  - Planner's guess: a recipe that was **already** for subscribers when it was opened keeps "Save", so that a typo can be fixed while Stripe has stopped somebody's payouts. The server allows it since 2026-12-27.
   - Both doors open the same sheet. Light, dark, and the largest text size.
 
 - "Set up payouts", Continue goes nowhere: fixed and shipped 2026-12-27, being tried on the simulator (`try/payouts-window`), before and after.
