@@ -13,7 +13,7 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
   set local role authenticated;
   update public.profiles set name = 'New cook', bio = 'I bake.' where id = a;
-  select * into p from public.profiles where id = a;
+  select name, named into p.name, p.named from public.profiles where id = a;
   insert into results values ('a bio isn''t a name', not p.named);
   begin
     update public.profiles set named = true where id = a;
@@ -22,7 +22,7 @@ begin
     insert into results values ('the app can''t say it itself', true);
   end;
   update public.profiles set name = 'Jane' where id = a;
-  select * into p from public.profiles where id = a;
+  select name, named into p.name, p.named from public.profiles where id = a;
   insert into results values ('named once they give one', p.named and p.name = 'Jane');
   reset role;
 

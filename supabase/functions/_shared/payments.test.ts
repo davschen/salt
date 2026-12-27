@@ -219,15 +219,14 @@ describe('changing your mind', () => {
 
   it('a bank that wants a yes: its page, not the one for another card', async () => {
     paid('ann', 'maria', { status: 'past_due' });
-    const payment_intent = { status: 'requires_action' };
+    shop.intents.pi_1 = { status: 'requires_action' };
     shop.subs[0].latest_invoice = {
       hosted_invoice_url: 'https://invoice',
-      payments: { data: [{ payment: { payment_intent } }] },
+      payments: { data: [{ payment: { payment_intent: 'pi_1' } }] },
     };
     const card = () => ask('subscribe', 'POST', { card: true });
     expect((await card()).url).toBe('https://invoice');
-    payment_intent.status = 'requires_payment_method';
-    shop.subs[0].latest_invoice.payments.data[0].payment.payment_intent = payment_intent;
+    shop.intents.pi_1.status = 'requires_payment_method';
     expect((await card()).url).toMatch('https://billing/');
   });
 });

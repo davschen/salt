@@ -292,8 +292,10 @@ export class FakeStripe {
   accounts = { retrieve: async () => ({ charges_enabled: true, payouts_enabled: false }) };
   subscriptions = {
     retrieve: async (id: string) => structuredClone(find(id)),
-    list: ({ customer, status }: Row) => ({
+    list: ({ customer, status, expand = [] }: Row) => ({
       async *[Symbol.asyncIterator]() {
+        // Stripe refuses more.
+        if (expand.some((e: string) => e.split('.').length > 4)) throw new Error('Too deep');
         const now = shop.subs.filter(
           (s) =>
             (!customer || s.customer === customer) &&

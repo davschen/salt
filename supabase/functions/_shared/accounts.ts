@@ -38,14 +38,17 @@ export async function cardChanged(
 export async function toConfirm(s: Stripe, customer: string): Promise<string | null> {
   for await (const sub of s.subscriptions.list({
     ...{ customer, status: 'past_due' },
-    expand: ['data.latest_invoice.payments.data.payment.payment_intent'],
+    expand: ['data.latest_invoice.payments'],
   })) {
     const invoice = sub.latest_invoice as Stripe.Invoice | null;
     for (const { payment } of invoice?.payments?.data ?? []) {
-      const intent = payment.payment_intent as Stripe.PaymentIntent | null;
+      const id = payment.payment_intent;
+      if (!id) continue;
+      // Asked for by itself: Stripe opens lists only four levels deep.
+      const intent = await s.paymentIntents.retrieve(typeof id === 'string' ? id : id.id);
       const asks =
-        intent?.status === 'requires_action' ||
-        intent?.last_payment_error?.code === 'authentication_required';
+        intent.status === 'requires_action' ||
+        intent.last_payment_error?.code === 'authentication_required';
       if (asks && invoice?.hosted_invoice_url) return invoice.hosted_invoice_url;
     }
   }
