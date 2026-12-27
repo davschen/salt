@@ -1,11 +1,12 @@
 import { BottomSheet, RNHostView } from '@expo/ui';
 import type { ReactNode } from 'react';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Keyboard, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import { TallSheetBody } from './sheet-body';
+import { Gone } from './sheet-gone';
 import { SheetGrabber } from './sheet-grabber';
 
 /**
@@ -82,13 +83,6 @@ export function Sheet({
       )}
     </BottomSheet>
   );
-}
-
-/** What's in a sheet stays mounted until the system has taken the sheet away. */
-function Gone({ onGone }: { onGone: () => void }) {
-  const gone = useEffectEvent(onGone);
-  useEffect(() => () => gone(), []);
-  return null;
 }
 
 /** Whether the keyboard is showing (from as it starts to show on iOS, so layout moves with it). */

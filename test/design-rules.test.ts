@@ -88,6 +88,7 @@ describe('Design rules', () => {
     'menu-types',
     'native-icon-button-types',
     'sheet-body',
+    'sheet-gone',
     'sheet-grabber',
     'segmented-types',
     'segmented-pills',
