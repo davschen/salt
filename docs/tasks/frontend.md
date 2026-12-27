@@ -14,6 +14,12 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Profile: your link is a row under the numbers** (owner, 2026-12-27: "can i get some better options for the link presentation here?", picked C; he has a picture).
+  - The gray pill under the name goes. The top is name, "On Salt since", bio and numbers, as others see it.
+  - Under the numbers, between two full-width dividers, a row like the settings rows: the link icon, "Your page" (`body`), under it "cookwithsalt.com/david-chen" (`caption`, `text-subtle`), and the copy icon on the right. The whole row copies the link, with the toast there is now. A long address is cut in the middle, never at the end: the name is what counts.
+  - Suspended, or an account that's being deleted: those lines come first. Without a page yet: no row.
+  - "Your page is live" and Edit profile stay as they are. Light, dark, the largest text size.
+
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
   - Only these two, named so that anyone sees what they are ("Test creator", "Test subscriber"), with one paid recipe from a sample video. Never the owner's account or anyone else's.
