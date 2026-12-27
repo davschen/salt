@@ -1,5 +1,58 @@
 
 Running 69 tests using 2 workers
-····················°················································
+·····················°··················×·F···························
+
+  1) [light] › e2e/payouts.spec.ts:5:1 › payouts: what you need first ──────────────────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Payouts are set up', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Payouts are set up', { exact: true }) with timeout 5000ms
+      - waiting for getByText('Payouts are set up', { exact: true })
+
+
+       9 |   await check(page, info, 'payouts', errors, { background: false });
+      10 |   await page.getByRole('button', { name: 'Continue' }).click();
+    > 11 |   await expect(page.getByText('Payouts are set up', { exact: true })).toBeVisible();
+         |                                                                       ^
+      12 |   const row = page.getByRole('button', { name: 'Payouts and bank account' });
+      13 |   await row.scrollIntoViewIfNeeded();
+      14 |   await page.waitForTimeout(400);
+        at /home/runner/work/salt/salt/e2e/payouts.spec.ts:11:71
+
+    Error Context: e2e/results/payouts-payouts-what-you-need-first-light/error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Payouts are set up', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Payouts are set up', { exact: true }) with timeout 5000ms
+      - waiting for getByText('Payouts are set up', { exact: true })
+
+
+       9 |   await check(page, info, 'payouts', errors, { background: false });
+      10 |   await page.getByRole('button', { name: 'Continue' }).click();
+    > 11 |   await expect(page.getByText('Payouts are set up', { exact: true })).toBeVisible();
+         |                                                                       ^
+      12 |   const row = page.getByRole('button', { name: 'Payouts and bank account' });
+      13 |   await row.scrollIntoViewIfNeeded();
+      14 |   await page.waitForTimeout(400);
+        at /home/runner/work/salt/salt/e2e/payouts.spec.ts:11:71
+
+    Error Context: e2e/results/payouts-payouts-what-you-need-first-light-retry1/error-context.md
+
+  1 failed
+    [light] › e2e/payouts.spec.ts:5:1 › payouts: what you need first ───────────────────────────────
   1 skipped
-  68 passed (3.8m)
+  67 passed (3.5m)
