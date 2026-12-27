@@ -1,13 +1,23 @@
 import { Stack, useRouter } from 'expo-router';
 import { ChevronLeft, X } from 'lucide-react-native';
 import { useEffect, useEffectEvent, useState } from 'react';
-import { BackHandler, KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
+import {
+  BackHandler,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorText, logEvent, useMe } from '@/data';
 import { CODE, LineField, OFFLINE, offline, tooSoon, WRONG } from '@/lib/email-code';
 import { Sentences } from '@/lib/sentences';
 import { Button, NativeIconButton, Text } from '@/ui';
+
+import { Agree } from './agree';
 
 /** Titles break by meaning, never with one word alone on the last line (owner, 2026-12-25). */
 const TITLE = {
@@ -24,6 +34,7 @@ const GO = { email: 'Continue', code: 'Continue', name: 'Start cooking' };
 export function SignInScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const small = useWindowDimensions().height < 700;
   const { sendCode, verifyCode, updateProfile, signedIn, named } = useMe();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -151,11 +162,16 @@ export function SignInScreen() {
           ) : null}
         </View>
 
-        <View className="flex-1 pt-7">
+        {/* On a small phone the keyboard leaves less room than the form takes: then it scrolls. */}
+        <ScrollView
+          className="-mx-5 flex-1"
+          contentContainerClassName={small ? 'px-5 pt-3' : 'px-5 pt-7'}
+          alwaysBounceVertical={false}
+          keyboardShouldPersistTaps="handled">
           <Text variant="title" numberOfLines={2} adjustsFontSizeToFit accessibilityRole="header">
             {TITLE[step]}
           </Text>
-          <View className="pt-3 pb-7">
+          <View className={small ? 'pt-2 pb-5' : 'pt-3 pb-7'}>
             <Sentences tone="muted">
               {step === 'email'
                 ? ['We’ll email you a code.', 'No password.']
@@ -223,8 +239,9 @@ export function SignInScreen() {
               </Text>
             </Pressable>
           ) : null}
-        </View>
+        </ScrollView>
 
+        <View className="h-2" />
         <Button
           size="lg"
           label={GO[step]}
@@ -234,6 +251,7 @@ export function SignInScreen() {
           onPressDisabled={() => setNote(missing)}
           onPress={() => void submit()}
         />
+        {step === 'email' ? <Agree /> : null}
       </View>
     </KeyboardAvoidingView>
   );
