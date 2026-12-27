@@ -11,7 +11,7 @@ Salt is an app for watching and cooking along with recipe videos, and for paying
 - **Age.** You must be at least 13 to use Salt. To pay for a subscription you must be 18 or have a parent or guardian's permission. To sell subscriptions and receive payouts as a creator you must be 18 or older.
 - **Your account.** You sign in with an emailed code, or with Apple or Google where offered. Keep access to your email and devices secure; you are responsible for what happens under your account.
 - **One person, one account.** Don't share your account or create accounts for someone else without their permission.
-- **Deleting your account.** You can delete your account at any time in the app (Profile, then Delete account). Active subscriptions you pay for are cancelled when you delete your account, and you lose access to them.
+- **Deleting your account.** You can delete your account at any time in the app (Profile, then Delete account). Active subscriptions you pay for are cancelled when you delete your account, and you lose access to them. If people subscribe to you, nobody new can subscribe or is charged again. They keep your recipes until the month they paid for ends, you're paid for it, and then everything is deleted, at most 31 days later.
 
 ## Subscriptions for fans
 
@@ -37,7 +37,7 @@ Anyone can post recipes on Salt. To sell subscriptions you need to set up payout
 - **What Salt suggests.** When you make a recipe from a video, software suggests its steps, ingredients, amounts and timers. It can be wrong. You check everything before you post it, and what you post is yours to answer for.
 - **Your subscribers' details.** You see your subscribers' names and email addresses. Use them only to keep in touch about your cooking, stop when somebody asks you to, and don't sell or share them.
 - **Fans you bring from Substack.** You can upload the list of people who already pay you there, and they get your paid recipes free for 90 days. Upload only your own list, and only if you're allowed to use it for this.
-- **Payouts.** Stripe pays you once a month, on the 1st, to the bank account you connect. Banks can take a few days. You must accept Stripe's Connected Account Agreement and give Stripe the identity and tax information it asks for. We may hold or reverse a payout for a refund, a chargeback or a breach of these terms.
+- **Payouts.** Stripe pays you once a month, on the 1st, to the bank account you connect. Banks can take a few days. You must accept Stripe's Connected Account Agreement and give Stripe the identity and tax information it asks for. We may hold or reverse a payout for a refund, a chargeback or a breach of these terms. If a refund or chargeback is more than what you have with Stripe, Stripe can take the rest from your bank account.
 - **Taxes.** You are responsible for your own income taxes. We may send you tax forms, such as a 1099, based on what you earn.
 - **Not employees.** Creators are independent; posting on Salt does not make you Salt's employee, partner or agent.
 - **Sample content.** Before launch, Salt shows sample recipes and creators so the app isn't empty. They are marked as samples and removed at launch.

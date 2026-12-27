@@ -6,24 +6,26 @@ How the switch goes, how we know it worked, and how we stop it. Settings: `docs/
 
 ## Proven first, in a sandbox
 
-Each row runs by itself with Stripe's test clocks (task 6 in `docs/tasks/backend.md`), and again before every "ship it" that touches payments. Last column: what the planner saw on 2026-12-26 with the code as it was.
+Each row runs by itself in Stripe's sandbox, through our own server, after every push that touches payments: `payments.md` on branch `ci/payments-log` (25 of 25 on 2026-12-27). Last column: what the planner saw on 2026-12-26, and again a day later. "Planner" means tried by hand a second time, not only read in that log.
 
-| What happens | What must be true afterwards | Seen |
-|---|---|---|
-| Subscribe | In within a few seconds; the creator gets what `creatorGets` says | works, under 6 seconds |
-| Two taps, two phones, two open checkouts | One subscription; the second payment comes back whole | **broken:** both kept paying, and after one ended the fan had nothing and couldn't stop the other |
-| Free trial, then the first payment | In from the first day, one payment on the right day | trial works |
-| It renews | New end date, the creator paid | to do |
-| The card is declined | Still in while Stripe retries; the app says so, with a way to change the card | still in; **the app says nothing** |
-| Two weeks declined | Out, and Stripe stops trying | to do |
-| Cancel | In until the end of the period, then out, no more payments | the first half works |
-| Refund | The fan has it all; the creator's part comes back from the creator | **broken:** Salt pays all $7, the creator keeps $5.75 |
-| Dispute | The creator's part comes back; no further payments; the owner hears of it | **broken:** Salt loses $22 of a $7 payment, the fan stays in and is charged again |
-| A creator leaves | Nobody pays for what they can't get | **broken:** everything ends at once, nothing comes back |
-| A fan deletes their account | Every subscription of theirs in Stripe ends, also one we don't know of | **broken:** only the ones in our table |
-| Founding months end | Every subscription moves to 10%, also when one of them fails | **broken:** one failure holds up the rest |
-| Stripe can't reach us for an hour | Everything catches up by itself | to do |
-| The key is missing or the wrong kind | Nobody can subscribe, and it says so | **broken:** everybody gets in for free |
+| What happens | What must be true afterwards | December 26 | December 27 |
+|---|---|---|---|
+| Subscribe | In within a few seconds; the creator gets what `creatorGets` says | right | right |
+| Two taps, two phones, two open checkouts | One subscription; the second payment comes back whole | both kept paying | **right (planner):** the second ended by itself, all $7 back, $5.75 of it from the creator |
+| Free trial, then the first payment | In from the first day, one payment on the right day | trial right | right |
+| It renews | New end date, the creator paid | not tried | right |
+| The card is declined | Still in while Stripe retries; the app says so, with a way to change the card | the app said nothing | right on the server; the banner in the app not seen with a real declined card |
+| Two weeks declined | Out, and Stripe stops trying | not tried | right |
+| Cancel | In until the end of the period, then out, no more payments | first half right | right, also after changing their mind |
+| Refund, also from Stripe's dashboard | The fan has it all; the creator's part comes back from the creator | salt paid all $7 | **right (planner):** the creator's part came back by itself |
+| Dispute | The creator's part comes back; no further payments; the owner hears of it | salt lost $22, charged again next month | **right (planner):** salt pays only Stripe's fees, the subscription ends, an alert is written |
+| A creator leaves | Nobody pays for what they can't get | ended at once, nothing back | right: until their month ends |
+| A fan deletes their account | Every subscription of theirs in Stripe ends, also one we don't know of | only those in our table | right |
+| Founding months end | Every subscription moves to 10%, also when one of them fails | one failure held up the rest | right |
+| Stripe can't reach us for an hour | Everything catches up by itself | not tried | right |
+| The key is missing or the wrong kind | Nobody can subscribe, and it says so | everybody in for free | right in the code and its tests (planner read it); not tried on the server |
+
+**Still for a person:** typing a card into Stripe's checkout page (it's guarded against robots), and a creator setting up payouts from start to end. Once now with test money, once more at the dress rehearsal.
 
 ## The switch
 

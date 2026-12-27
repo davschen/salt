@@ -36,7 +36,9 @@ Read `docs/going-live.md` (what must be true, what's broken) and `docs/settings.
 ~~6. The proof~~, ~~7. Every setting in the repo~~ and ~~8. Small~~ Done 2026-12-26 (`docs/handoff.md`). **Planner:**
 - The table with every case: `ci/payments-log`, `payments.md`, after every push that touches payments. It pays with test cards through Stripe's API with the same terms `subscribe` gives the checkout: it opens the checkout page and reads it, and stops before the card, because Stripe guards that page against robots. **So nobody has typed a card in there yet**: that's for a person, once in the sandbox (test card 4242 4242 4242 4242) and at the dress rehearsal.
 - Left for you or the owner: what `private.not_ready()` lists for Stripe's dashboard (the test copy says the same as the real one will); `RESEND_SMTP_KEY` in GitHub for the real copy; the Terms line for `debit_negative_balances`.
-- At launch, 30 sign-in emails an hour (`email_sent` in `supabase/config.toml`) is few. Say a number.
+- ~~At launch, 30 sign-in emails an hour is few~~ **Planner, 2026-12-27:** 300 an hour on the real copy, 30 stays on the test copy. The checks were tried again by hand (two at once, refund, dispute): all right.
+- **From the planner, small:** the Terms now have both lines you asked for (bank account; a creator who leaves). Turn `debit_negative_balances` on.
+- **From the planner, small:** a card declined at the end of a free trial: the paid recipes close at once, because they never paid. Stripe goes on trying, the banner stays, and a new card opens them again. Who has paid before keeps everything for the two weeks, as now.
 
 ## cookwithsalt.com: online since 2026-12-26
 
