@@ -10,8 +10,8 @@ export class Gone extends Error {}
 
 /** Nobody new can subscribe right now (`docs/going-live.md`, "The switch that stops it"). Who pays keeps what they have. */
 export class Closed extends Error {
-  constructor() {
-    super('Subscribing is closed for a moment. Try again later.');
+  constructor(why = 'Subscribing is closed for a moment. Try again later.') {
+    super(why);
   }
 }
 

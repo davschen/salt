@@ -16,6 +16,7 @@ import {
   OnVideo,
   Text,
   Thumb,
+  toast,
   useReducedMotion,
 } from '@/ui';
 
@@ -23,7 +24,7 @@ import {
  * /subscribe/[id] (modal): subscribe to a creator, by the month, or cancel. Payment happens on Stripe's
  * page in the browser; access arrives from the server once Stripe confirms. Until then the page waits and
  * offers no second Subscribe, also when it was closed and opened again. A
- * cancelled subscription runs to the end of what's paid and says when.
+ * cancelled subscription runs to the end of what's paid, says when, and can go on after all.
  */
 export function SubscribeScreen() {
   const { id, recipe } = useLocalSearchParams<{ id: string; recipe?: string }>();
@@ -40,7 +41,7 @@ export function SubscribeScreen() {
   const slow = useSlow(since);
   // Whoever subscribes here goes back to what they came from once they're in.
   const [waits, setWaits] = useState(false);
-  if (since !== undefined && !waits) setWaits(true);
+  if (since !== undefined && !waits && !subscribed) setWaits(true);
   const isIn = waits && subscribed;
   const leave = useEffectEvent(() => router.back());
   useEffect(() => {
@@ -50,7 +51,9 @@ export function SubscribeScreen() {
 
   const ends = me.ending[id];
   const endDate = ends
-    ? new Date(ends).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
+    ? new Date(ends)
+        .toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
+        .replace(' ', '\u00a0')
     : '';
   // The creator's free trial, once per fan: not for anyone who has subscribed to them before.
   const trial = me.subscribedBefore.includes(id) ? 0 : (creator.trialDays ?? 0);
@@ -71,6 +74,12 @@ export function SubscribeScreen() {
     // Closed without paying: as it was.
     void run(() => me.subscribe(id, recipe)).then((within) => within || setWaits(false));
   };
+  const keep = () =>
+    void run(() => me.subscribe(id)).then((kept) => {
+      if (!kept) return;
+      toast('You keep your subscription');
+      router.back();
+    });
   const cancel = () => void run(() => me.unsubscribe(id).then(() => router.back()));
 
   return (
@@ -107,7 +116,26 @@ export function SubscribeScreen() {
         </View>
       </View>
 
-      {ends ? null : subscribed ? (
+      {ends ? (
+        <View className="gap-2 px-5">
+          <Button size="lg" label="Keep subscription" loading={busy} onPress={keep} />
+          {/* As high as its two lines whatever it says, so nothing moves. */}
+          <View accessibilityLiveRegion="polite" className="min-h-8.5">
+            {(error
+              ? [error]
+              : ['Nothing to pay now.', `It renews on ${endDate}, at the price you had.`]
+            ).map((line) => (
+              <Text
+                key={line}
+                variant="caption"
+                tone={error ? 'muted' : 'subtle'}
+                className="text-center">
+                {paired(line)}
+              </Text>
+            ))}
+          </View>
+        </View>
+      ) : subscribed ? (
         <View className="gap-2 px-5">
           <Button
             size="lg"

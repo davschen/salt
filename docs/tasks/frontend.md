@@ -35,7 +35,7 @@ The owner, 2026-12-26: "i want payments to be bulletproof". Backend builds the r
 5. ~~A creator changes their bank~~ Built 2026-12-26.
 6. ~~Earnings: money that went back~~ Built 2026-12-26.
 
-7. **Changed their mind after cancelling.** The subscribe page has no button while a subscription is ending; it only says when. Give it one, "Keep subscription" or better words: `me.subscribe(id)` puts it back, at the price they had, with nothing to pay now and no page of Stripe's. The server is ready (2026-12-27), and the sample does it too. It fails when the creator is leaving Salt.
+7. ~~Changed their mind after cancelling~~ Built 2026-12-27.
 
 ## When creators' pages are on the web
 

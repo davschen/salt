@@ -106,7 +106,7 @@ describe('Subscribe functionality', () => {
     expect(useMe.getState().subscriptions).not.toContain('c-maria');
   });
 
-  it('shows when a cancelled subscription ends and offers no cancel button', async () => {
+  it('shows when a cancelled subscription ends, without a cancel button', async () => {
     await act(() =>
       useMe.setState({
         subscriptions: ['c-maria'],
@@ -118,6 +118,36 @@ describe('Subscribe functionality', () => {
     expect(screen.getByText(/Your subscription ends/)).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Cancel subscription' })).toBeNull();
     expectAccessiblePressables();
+  });
+
+  it('keeps a cancelled subscription after all, and goes back', async () => {
+    await act(() =>
+      useMe.setState({
+        subscriptions: ['c-maria'],
+        ending: { 'c-maria': '2027-01-15T00:00:00Z' },
+      }),
+    );
+    await openSubscribe();
+    await fireEvent.press(screen.getByRole('button', { name: 'Keep subscription' }));
+    expect(useMe.getState().ending).toEqual({});
+    expect(useMe.getState().subscriptions).toEqual(['c-maria']);
+    expect(screen).toHavePathname('/');
+  });
+
+  it('says why it can’t go on, and stays', async () => {
+    const { subscribe } = useMe.getState();
+    await act(() =>
+      useMe.setState({
+        subscriptions: ['c-maria'],
+        ending: { 'c-maria': '2027-01-15T00:00:00Z' },
+        subscribe: () => Promise.reject(new Closed('This creator is leaving Salt.')),
+      }),
+    );
+    await openSubscribe();
+    await fireEvent.press(screen.getByRole('button', { name: 'Keep subscription' }));
+    expect(says('This creator is leaving Salt.')).toBeOnTheScreen();
+    expect(screen).toHavePathname('/subscribe/c-maria');
+    await act(() => useMe.setState({ subscribe }));
   });
 });
 

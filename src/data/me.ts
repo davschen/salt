@@ -353,8 +353,11 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
         });
         if (url) paid = await openStripe(url);
       } catch (e) {
+        const status = (e as { context?: { status?: number } })?.context?.status;
+        if (status === 400 && get().ending[id])
+          throw new Closed('This creator is leaving Salt, so your subscription can’t go on.');
         // 409: a payment of yours is on its way.
-        if ((e as { context?: { status?: number } })?.context?.status !== 409) throw e;
+        if (status !== 409) throw e;
       }
       if (paid) set((me) => ({ paying: { ...me.paying, [id]: Date.now() } }));
       const within = await waitForAccess(id, paid ? PAID : A_LOOK);
