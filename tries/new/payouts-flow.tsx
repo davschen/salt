@@ -74,9 +74,16 @@ export function PayoutsFlow() {
     if (seen.current.up && Platform.OS === 'ios') setSignUp((s) => s && { ...s, open: false });
     else gone();
   };
-  const instead = (why: string) => {
-    logEvent('error', 'payouts', why);
+  const instead = (why: string, detail?: Record<string, unknown>) => {
+    logEvent('error', 'payouts', why, detail);
     end(() => void page());
+  };
+  const watch = () => {
+    clearTimeout(late.current);
+    late.current = setTimeout(() => {
+      next.current = undefined;
+      instead('sign-up never came up', { ...seen.current });
+    }, PATIENCE);
   };
   const begin = async () => {
     setBusy(true);
@@ -89,11 +96,7 @@ export function PayoutsFlow() {
       if (found) {
         seen.current = { up: false, begun: false };
         next.current = () => setSignUp((s) => ({ n: (s?.n ?? 0) + 1, session: found, open: true }));
-        clearTimeout(late.current);
-        late.current = setTimeout(() => {
-          next.current = undefined;
-          instead('sign-up never came up');
-        }, PATIENCE);
+        watch();
         close();
       } else {
         await page();
@@ -154,6 +157,8 @@ export function PayoutsFlow() {
           onUp={() => {
             seen.current.up = true;
             if (seen.current.begun) clearTimeout(late.current);
+            // There's something to see, and to close: their page gets its own time.
+            else watch();
           }}
           onBegun={() => {
             seen.current.begun = true;
