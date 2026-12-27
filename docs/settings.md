@@ -42,7 +42,7 @@ All of it is in `supabase/functions/_shared/settings.ts` and `checkout.ts`, and 
 | Webhook address | the copy's own `/functions/v1/stripe-webhook`; `?creators` for the second |
 | What proves a message is from Stripe | kept by the server itself in Supabase's Vault. The test copy's first webhook still uses `STRIPE_WEBHOOK_SECRET`, typed by hand |
 | API version | the one the pinned `stripe` package uses, on the webhook too (the test copy's first webhook follows the account) |
-| Ways to pay | card, Apple Pay, Google Pay, Link. Nothing that pays later or takes days |
+| Ways to pay | card, Apple Pay, Google Pay, Link. Nothing that pays later or takes days. With Link comes "Bank" (Stripe's Instant Bank Payments): it's confirmed at once like a card, and Stripe has no switch for it alone. No bank means no Link |
 | Checkout page | background #F4ECE0, button #1A1613, round corners, the icon, name "Salt" |
 | Checkout page stays open | 31 minutes (30 is Stripe's shortest) |
 | Checkouts for each person | 10 a day |

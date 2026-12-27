@@ -104,15 +104,13 @@ async function typeCard(url) {
     });
     // It never goes quiet: Stripe keeps talking to its own servers.
     await page.goto(url, { waitUntil: 'load' });
-    const card = page.locator(
-      '[data-testid="card-accordion-item-button"], #payment-method-accordion-item-title-card',
-    );
+    const card = page.getByText('Card', { exact: true });
     const number = page.locator('#cardNumber');
-    await card.or(number).first().waitFor({ timeout: 60_000 });
+    await card.first().waitFor({ timeout: 60_000 });
     await wait(3000);
     await page.screenshot({ path: 'checkout.png' });
     // Folded up when there's Link or a wallet beside it.
-    if (!(await number.isVisible())) await card.first().click({ force: true });
+    if (!(await number.isVisible())) await card.first().click();
     await number.waitFor();
     await page.fill('#cardNumber', '4242424242424242');
     await page.fill('#cardExpiry', '12 / 34');
