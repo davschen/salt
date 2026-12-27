@@ -23,6 +23,15 @@ commit, then take the line out.
   - The same when it was Stripe's own page in the browser: the sheet shows it until the answer is there. And with "Stripe needs more".
   - A screen reader hears "Checking with Stripe". Reduced motion: no fade.
 
+- **Stripe's payout form, closer to ours** (owner, 2026-12-27: "you have a much better design sense than what the Stripe UI currently looks like"). `useLook` in `connect.tsx` sets colors, corners, Inter and button padding. It never touches what still looks like Stripe: bold headings, small labels, low fields, tight spacing. All of it can be set (`docs.stripe.com/connect/embedded-appearance-options`; the types are in `connectTypes.ts`):
+  - Headings in our sizes and 500, not 700: `headingXl` 24, `headingLg` 20, `headingMd` 16, `headingSm` 16, `headingXs` 14. Labels: `labelMd` 14 and 500, `labelSm` 13. Text: `bodyMd` 16, `bodySm` 14.
+  - Fields as high as ours (`inputFieldPaddingX`, `inputFieldPaddingY`), the main button as high as our large one, its label 16 and 500.
+  - `spacingUnit` up until it breathes like our pages: start at 10px.
+  - Overlays with the corners and the dimmed background of our sheets. Badges in our colors, no green or yellow of theirs.
+  - The numbers are a start: look at the real page in light and dark, every step of it, next to one of our own sheets, and turn them until the two belong together. Values from tokens, not typed in.
+  - Not possible, so don't try: their layout, the order of the questions, their words, letter spacing, and the window where a bank is chosen.
+  - The same values for Payouts and bank account in Earnings.
+
 - **New recipe and Edit: "Subscribers only" without payouts** (owner, 2026-12-27: "don't love the set up payouts layout", then "C and B at the same time"; he has pictures).
   - The caption and the gray button under the row go. Instead, under "Subscribers only" in the same row, in `caption` and `text-muted`: "You keep 90%, minus card fees." and on a line of its own "Set up payouts to post it", where "Set up payouts" is a link (`text`, 500, underlined). The switch sits in the middle of the row's height. The link's touch area is at least 44 high, and doesn't reach the switch.
   - The main button at the bottom is "Set up payouts" as long as the switch is on and payouts don't work yet: black, never disabled, also while the video is still being split or the title is missing. Off again, or payouts done: "Publish" or "Save", as now. The two change without a jump in size.
