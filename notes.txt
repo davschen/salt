@@ -1,0 +1,3 @@
+== earnings-normal
+== recipe-normal
+== earnings-slow
