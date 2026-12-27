@@ -1,0 +1,17 @@
+== earnings-normal
+2026-12-27T21:31:01.358Z Continue tapped
+2026-12-27T21:31:01.998Z gone, next: true
+2026-12-27T21:31:03.999Z window up
+2026-12-27T21:31:09.428Z sign-up never came up
+2026-12-27T21:31:10.103Z gone, next: true
+2026-12-27T21:31:10.104Z own page opens
+== recipe-normal
+2026-12-27T21:33:44.061Z posted recipe opened to edit
+2026-12-27T21:34:50.926Z gone, next: true
+2026-12-27T21:34:50.289Z Continue tapped
+2026-12-27T21:34:52.173Z window up
+2026-12-27T21:34:58.351Z sign-up never came up
+2026-12-27T21:34:59.560Z gone, next: true
+2026-12-27T21:34:59.560Z own page opens
+== earnings-slow
+2026-12-27T21:36:32.958Z 2026-12-27T21:33:44.052Z posted recipe opened to edit
