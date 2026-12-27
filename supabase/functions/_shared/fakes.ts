@@ -20,6 +20,9 @@ export const shop = {
   events: [] as Row[],
   payouts: [] as Row[],
   balance: 0,
+  endpoints: [] as Row[],
+  portals: [] as Row[],
+  settings: {} as Row,
 };
 /** Runs before the next answer to `what`, to put something in between. */
 export const before: Record<string, (() => unknown) | undefined> = {};
@@ -50,6 +53,9 @@ export function reset() {
     events: [],
     payouts: [],
     balance: 0,
+    endpoints: [],
+    portals: [],
+    settings: {},
   });
 }
 let who = 'ann';
@@ -121,6 +127,14 @@ const rpcs: Record<string, (a: Row) => any> = {
     return true;
   },
   payments_state: () => state,
+  use_up: () => rows('sessions_today').push({}) <= 10,
+  stripe_secrets: () => rows('secrets')[0] ?? {},
+  keep_stripe_secret: ({ called, secret }) => {
+    if (!rows('secrets').length) rows('secrets').push({});
+    rows('secrets')[0][called] = secret;
+  },
+  next_setup: () => 1,
+  setup_done: ({ said }) => void (tables.setup = [said]),
   days_to_refund: () => rows('days').filter((d) => !d.done),
   days_done: () => void (rows('days')[0].done = true),
   ask_refund: (r) => void rows('asked').push({ id: rows('asked').length + 1, ...r }),
@@ -157,7 +171,12 @@ const rpcs: Record<string, (a: Row) => any> = {
 export const db = {
   from: query,
   rpc: async (name: string, args: Row) => ({ data: rpcs[name](args ?? {}), error: null }),
-  auth: { admin: { deleteUser: async () => (calls.push('user deleted'), { error: null }) } },
+  auth: {
+    admin: {
+      deleteUser: async () => (calls.push('user deleted'), { error: null }),
+      getUserById: async (id: string) => ({ data: { user: { email: `${id}@example.com` } } }),
+    },
+  },
 };
 
 const list = (all: Row[]) => ({
@@ -232,7 +251,45 @@ export function paid(
 export class FakeStripe {
   static createFetchHttpClient = () => ({});
   static createSubtleCryptoProvider = () => ({});
-  webhooks = { constructEventAsync: async (body: string) => JSON.parse(body) };
+  static API_VERSION = '2026-12-16.endive';
+  webhooks = {
+    constructEventAsync: async (body: string, signature: string, secret: string) => {
+      if (signature !== secret) throw new Error('No');
+      return JSON.parse(body);
+    },
+  };
+  webhookEndpoints = {
+    list: () => list(shop.endpoints),
+    create: async (p: Row) => {
+      const made = { ...p, id: `we_${++n}`, status: 'enabled', secret: `whsec_${n}` };
+      shop.endpoints.push(made);
+      return made;
+    },
+    update: async (id: string, p: Row) =>
+      Object.assign(
+        shop.endpoints.find((e) => e.id === id)!,
+        p,
+      ),
+    del: async (id: string) => (shop.endpoints = shop.endpoints.filter((e) => e.id !== id)),
+  };
+  billingPortal = {
+    configurations: {
+      list: () => list(shop.portals),
+      create: async (p: Row) => {
+        const made = { ...p, id: `bpc_${++n}` };
+        shop.portals.push(made);
+        return made;
+      },
+    },
+    sessions: {
+      create: async (p: Row) => ({ url: `https://billing/${p.customer}/${p.configuration}` }),
+    },
+  };
+  balanceSettings = {
+    retrieve: async () => ({ payments: shop.settings }),
+    update: async ({ payments }: Row) => void Object.assign(shop.settings, payments),
+  };
+  accounts = { retrieve: async () => ({ charges_enabled: true, payouts_enabled: false }) };
   subscriptions = {
     retrieve: async (id: string) => structuredClone(find(id)),
     list: ({ customer, status }: Row) => ({
@@ -257,6 +314,10 @@ export class FakeStripe {
       Object.assign(find(id), patch, { metadata: { ...find(id).metadata, ...metadata } }),
   };
   invoices = {
+    pay: async (id: string) => {
+      calls.push(`pay ${id}`);
+      shop.subs.forEach((s) => s.latest_invoice === id && (s.status = 'active'));
+    },
     list: ({ subscription }: Row) =>
       list(shop.invoices.filter((i) => i.subscription === subscription)),
   };
@@ -323,7 +384,7 @@ export class FakeStripe {
     }),
   };
   customers = { create: async ({ metadata }: Row) => ({ id: `cus_${metadata.profile_id}` }) };
-  products = { create: async () => ({ id: 'prod' }) };
+  products = { create: async () => ({ id: 'prod' }), update: async () => {} };
   prices = { create: async ({ unit_amount }: Row) => ({ id: `price_${unit_amount}` }) };
   checkout = {
     sessions: {

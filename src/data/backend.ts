@@ -7,9 +7,11 @@ import { Gone } from './limit';
  * The Supabase connection. The publishable key is meant to ship in apps: what anyone can read or
  * write is decided by the database's access rules (supabase/migrations), not by this key.
  * Tests and the web preview run on sample data (EXPO_PUBLIC_DATA=sample).
+ * Which copy of Salt it talks to comes from the build (docs/settings.md): the store's from the real one, all others the test copy.
  */
-const URL = 'https://ljgnbqcrkiwjvvelshoc.supabase.co';
-export const KEY = 'sb_publishable_217WNEUogr4uajlHGVqnpg_H0y-wVsG';
+const URL = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://ljgnbqcrkiwjvvelshoc.supabase.co';
+export const KEY =
+  process.env.EXPO_PUBLIC_SUPABASE_KEY || 'sb_publishable_217WNEUogr4uajlHGVqnpg_H0y-wVsG';
 /** Where the server functions are, for the ones that answer bit by bit. */
 export const FUNCTIONS = `${URL}/functions/v1`;
 

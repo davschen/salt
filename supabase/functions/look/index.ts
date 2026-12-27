@@ -1,7 +1,7 @@
 // Writes down what a part of a new recipe's video shows (_shared/look.ts): the words on screen and
 // what the hands do. The phone sends about 15 seconds at a time, big enough to read.
 // POST { frames: [{ time, jpeg }] } → { seen: Seen[] }. Nothing of it is kept or logged.
-import { withSupabase } from 'npm:@supabase/server';
+import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
 import { askAI, hasAI } from '../_shared/ai.ts';
 import { lookQuestion, PART, readLook } from '../_shared/look.ts';

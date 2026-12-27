@@ -1,10 +1,11 @@
 // Every night: does our table say what Stripe says? Stripe's list is the truth. What's certain is put right here, and all of
 // it is reported. Safe at any time.
-import type Stripe from 'npm:stripe@23';
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import type Stripe from 'npm:stripe@23.4.0';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.121.0';
 
 import { alert } from './alert.ts';
 import { applicationFee, effectiveFee } from './pricing.ts';
+import { EVENTS } from './settings.ts';
 import { end, LIVE, syncPair } from './subscriptions.ts';
 
 const DAY = 86_400;
@@ -173,24 +174,11 @@ export async function check(s: Stripe, db: SupabaseClient, now = Math.floor(Date
   return { subscriptions, found };
 }
 
-const HEARD = [
-  ...[
-    'checkout.session.completed',
-    'customer.subscription.created',
-    'customer.subscription.updated',
-  ],
-  ...['customer.subscription.deleted', 'invoice.paid', 'invoice.payment_failed', 'charge.refunded'],
-  ...[
-    'charge.dispute.created',
-    'charge.dispute.funds_withdrawn',
-    'charge.dispute.funds_reinstated',
-  ],
-];
 /** Messages Stripe sent in the last two days that we never wrote down. An hour old at least: it tries again. */
 async function messages(s: Stripe, db: SupabaseClient, now: number, found: string[]) {
   const ids: string[] = [];
   const created = { gte: now - 2 * DAY, lte: now - 3600 };
-  for await (const e of s.events.list({ types: HEARD, created, limit: 100 })) {
+  for await (const e of s.events.list({ types: EVENTS, created, limit: 100 })) {
     ids.push(e.id);
     if (ids.length === 5000) break;
   }

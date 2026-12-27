@@ -3,7 +3,7 @@
 // POST { place: Placing } → { placed }: a pasted recipe's ingredients on the steps; null if it can't
 // POST { split: { frames, cues, from, at, to, text, ingredients } } → { halves }, null likewise
 // Nothing the creator wrote or said is logged.
-import { withSupabase } from 'npm:@supabase/server';
+import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
 import { askAI, hasAI } from '../_shared/ai.ts';
 import { seenFrom } from '../_shared/look.ts';

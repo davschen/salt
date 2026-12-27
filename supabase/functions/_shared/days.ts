@@ -1,6 +1,6 @@
 // Days somebody paid for and couldn't watch, while Salt had suspended the creator: back to each subscriber, by the day.
-import type Stripe from 'npm:stripe@23';
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import type Stripe from 'npm:stripe@23.4.0';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.121.0';
 
 type Days = { id: number; creator: string; from_at: string; until_at: string | null; why: string };
 const seconds = (day: string) => Date.parse(day) / 1000;

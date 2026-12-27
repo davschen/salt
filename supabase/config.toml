@@ -1,4 +1,6 @@
-project_id = "ljgnbqcrkiwjvvelshoc"
+# Every setting of the server that isn't a secret (docs/settings.md). The deploy puts it on the copy it deploys to, and
+# fails when that copy says something else. So change a setting here, not in Supabase's dashboard.
+project_id = "salt"
 
 [functions.subscribe]
 # @supabase/server checks the user's session itself (works with the new API keys).
@@ -10,6 +12,10 @@ verify_jwt = false
 
 [functions.rehearsal]
 # Checks the token GitHub signs for our own workflow; only on the test copy.
+verify_jwt = false
+
+[functions.setup]
+# Called by the database with no session; it only runs when it was asked for there.
 verify_jwt = false
 
 [functions.payouts]
@@ -99,3 +105,42 @@ verify_jwt = false
 [functions.review]
 # Asked before anybody is signed in. It opens one account, and only while Apple reviews.
 verify_jwt = false
+
+# Signing in: a code by email, no passwords.
+[auth]
+additional_redirect_urls = []
+site_url = "salt://"
+
+[auth.email]
+enable_confirmations = true
+max_frequency = "1m0s"
+otp_length = 8
+otp_expiry = 3600
+
+# The first code somebody gets, and every one after.
+[auth.email.template.confirmation]
+subject = "{{ .Token }} is your Salt code"
+content_path = "./supabase/templates/code.html"
+
+[auth.email.template.magic_link]
+subject = "{{ .Token }} is your Salt code"
+content_path = "./supabase/templates/code.html"
+
+# Who sends them (Resend) is in supabase/smtp.json: with its key it can't be here.
+
+[auth.rate_limit]
+email_sent = 30
+
+[auth.sms]
+enable_confirmations = true
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[db.pooler]
+default_pool_size = 15
+max_client_conn = 200
+
+[storage.vector]
+enabled = false

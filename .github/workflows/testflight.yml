@@ -34,6 +34,9 @@ jobs:
     env:
       SALT_STORE: "1"
       SALT_BUILD: ${{ github.run_number }}
+      # The real copy of Salt, once there is one (repository variables; not secret). Until then the test copy.
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.REAL_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_KEY: ${{ vars.REAL_SUPABASE_KEY }}
       DRY: ${{ inputs.dry || contains(github.event.head_commit.message, '[testflight-dry]') }}
     steps:
       - uses: actions/checkout@v4

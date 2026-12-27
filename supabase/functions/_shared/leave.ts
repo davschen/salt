@@ -1,8 +1,8 @@
 // Leaving Salt. Nobody pays for what they can't get, and nobody loses what they paid for: a creator with paying
 // subscribers goes when the last paid month ends.
-import type Stripe from 'npm:stripe@23';
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
-import Mux from 'npm:@mux/mux-node@15';
+import type Stripe from 'npm:stripe@23.4.0';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.121.0';
+import Mux from 'npm:@mux/mux-node@15.5.1';
 
 import { billing } from './stripe.ts';
 import { end } from './subscriptions.ts';

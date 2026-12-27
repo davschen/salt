@@ -2,7 +2,7 @@
 // GET → { subscribers: [{ name, email, plan, startedAt, source }] }, newest first.
 // GET ?format=csv → the same as a CSV file. Only ever the caller's own subscribers: the creator
 // is the signed-in person, never a parameter. Emails come from auth with the admin client.
-import { withSupabase } from 'npm:@supabase/server';
+import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
 import { admin } from '../_shared/admin.ts';
 import { loadSubscribers, subscribersCsv, type SubscriberRow } from '../_shared/subscribers.ts';

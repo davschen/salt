@@ -1,8 +1,8 @@
 // Tries every payment case in Stripe's sandbox, with test clocks, through our own functions (scripts/rehearse.mjs has the
 // cases). Only on the test copy with a sandbox key; only this repository's own workflow can call it, with the token
 // GitHub signs for it; and it only touches the people it made itself.
-import { createClient } from 'npm:@supabase/supabase-js@2';
-import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5';
+import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
+import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5.10.0';
 
 import { admin } from '../_shared/admin.ts';
 import { effectiveFee } from '../_shared/pricing.ts';
@@ -251,6 +251,9 @@ const acts: Record<string, (asked: Asked) => Promise<unknown>> = {
   as,
   state,
   resend,
+  /** The creator's payouts go to another bank. */
+  bank: async ({ account }) =>
+    (await s.accounts.createExternalAccount(account, { external_account: 'btok_us_verified' })).id,
   card: async ({ customer, card }) => (await give(customer, card), {}),
   advance: async ({ clock, to }) => ({
     status: (await s.testHelpers.testClocks.advance(clock, { frozen_time: to })).status,

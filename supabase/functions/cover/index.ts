@@ -1,7 +1,7 @@
 // Picks the cover of a new recipe's video (_shared/cover.ts). The phone asks twice: with small
 // pictures of the whole video, then with the best of those bigger.
 // POST { pictures: jpeg[] } → { best: number[] }: their places, the best first. Nothing is kept.
-import { withSupabase } from 'npm:@supabase/server';
+import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
 import { askAI, hasAI } from '../_shared/ai.ts';
 import { coverQuestion, MOST, readCover } from '../_shared/cover.ts';

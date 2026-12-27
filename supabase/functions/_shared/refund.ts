@@ -1,7 +1,7 @@
 // Money back to a fan, and the creator's part of it back from the creator: a refund from here, one made in Stripe's
 // dashboard, or a dispute. Salt gives its fee back; what Stripe took for the payment, and $15 for a dispute, Salt pays.
-import type Stripe from 'npm:stripe@23';
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import type Stripe from 'npm:stripe@23.4.0';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.121.0';
 
 import { alert } from './alert.ts';
 

@@ -1,0 +1,69 @@
+// What changes at Stripe about the people themselves: a fan's card, a creator's bank account.
+import type Stripe from 'npm:stripe@23.4.0';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.121.0';
+
+import { alert } from './alert.ts';
+import { FROM, SALT_EMAIL } from './notify.ts';
+import { LIVE } from './subscriptions.ts';
+
+/** A new card counts for everything they pay, and what was declined is paid with it now. */
+export async function cardChanged(
+  s: Stripe,
+  customer: Stripe.Customer,
+  before: { invoice_settings?: unknown } | undefined,
+) {
+  const card = customer.invoice_settings?.default_payment_method;
+  if (!card || !before?.invoice_settings) return;
+  for await (const sub of s.subscriptions.list({ customer: customer.id })) {
+    if (!LIVE.has(sub.status)) continue;
+    // Checkout keeps the first card on the subscription itself.
+    if (sub.default_payment_method)
+      await s.subscriptions.update(sub.id, { default_payment_method: '' });
+    const invoice =
+      typeof sub.latest_invoice === 'string' ? sub.latest_invoice : sub.latest_invoice?.id;
+    if (sub.status !== 'past_due' || !invoice) continue;
+    try {
+      await s.invoices.pay(invoice);
+    } catch (e) {
+      // This card is declined too: Stripe goes on trying, and the app goes on saying so.
+      console.warn('new card', (e as { code?: string }).code);
+    }
+  }
+}
+
+/** The bank account a creator is paid to, or a payout that didn't get there. */
+export async function creatorsAccount(s: Stripe, db: SupabaseClient, event: Stripe.Event) {
+  const account = event.account!;
+  if (event.type === 'payout.failed') {
+    const { id, failure_code: why } = event.data.object;
+    await alert(`payout-${id}`, `A creator's payout failed: ${id} to ${account} (${why}).`);
+    return;
+  }
+  if (!event.type.startsWith('account.external_account.')) return;
+  const { data: who } = await db
+    .from('billing')
+    .select('profile_id,profile:profiles!inner(payouts_ready)')
+    .eq('stripe_account_id', account)
+    .maybeSingle();
+  // The first one, while they set payouts up, is no surprise to anybody.
+  // deno-lint-ignore no-explicit-any
+  if (!who || !([who.profile].flat()[0] as any)?.payouts_ready) return;
+  if (event.type === 'account.external_account.deleted') return;
+  const { data } = await db.auth.admin.getUserById(who.profile_id as string);
+  const key = Deno.env.get('RESEND_API_KEY');
+  if (!data.user?.email || !key) return;
+  const words = 'Your payouts now go to another bank account.';
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      ...{ Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      // The same message from Stripe again doesn't write again.
+      'Idempotency-Key': event.id,
+    },
+    body: JSON.stringify({
+      ...{ from: FROM, to: [data.user.email], reply_to: SALT_EMAIL, subject: words },
+      text: `${words}\n\nNot you? Write to us at once: answer this email, or ${SALT_EMAIL}.\n`,
+    }),
+  });
+  if (!res.ok) throw new Error(`Resend answered ${res.status}`);
+}

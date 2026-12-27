@@ -4,7 +4,7 @@
 //   without a refund, then hides you from each other. Unblocking doesn't bring that back.
 // POST { settle: { kind, id, action } } → { ok }, salt's owner only. Suspending a creator pauses
 //   what their subscribers pay (nothing is charged meanwhile); undoing or restoring it carries on.
-import { withSupabase } from 'npm:@supabase/server';
+import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
 import { admin } from '../_shared/admin.ts';
 import { stripe } from '../_shared/stripe.ts';

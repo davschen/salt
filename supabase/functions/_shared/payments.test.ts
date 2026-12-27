@@ -5,17 +5,17 @@ import * as mockWorld from './fakes.ts';
 const { shop, tables, alerts, calls, paid } = mockWorld;
 let env: Record<string, string | undefined>;
 
-jest.mock('npm:stripe@23', () => ({ __esModule: true, default: mockWorld.FakeStripe }), {
+jest.mock('npm:stripe@23.4.0', () => ({ __esModule: true, default: mockWorld.FakeStripe }), {
   virtual: true,
 });
-jest.mock('npm:@supabase/supabase-js@2', () => ({ createClient: () => mockWorld.db }), {
+jest.mock('npm:@supabase/supabase-js@2.121.0', () => ({ createClient: () => mockWorld.db }), {
   virtual: true,
 });
-jest.mock('npm:@mux/mux-node@15', () => ({ __esModule: true, default: class {} }), {
+jest.mock('npm:@mux/mux-node@15.5.1', () => ({ __esModule: true, default: class {} }), {
   virtual: true,
 });
 jest.mock(
-  'npm:@supabase/server',
+  'npm:@supabase/server@1.10.0',
   () => ({
     withSupabase: (_: unknown, run: (req: unknown, ctx: unknown) => unknown) => (req: unknown) =>
       run(req, {
@@ -35,9 +35,16 @@ function start(name: string): Fn {
   });
   return fn;
 }
+/** What the message is signed with. */
+let signature = 'whsec';
 async function ask(name: string, method = 'POST', body: object = {}) {
   const text = JSON.stringify(body);
-  const req = { method, json: async () => body, text: async () => text, headers: new Map() };
+  const req = {
+    method,
+    json: async () => body,
+    text: async () => text,
+    headers: new Map([['stripe-signature', signature]]),
+  };
   const res = await start(name).fetch(req);
   return { status: res.status, ...(await res.json()) };
 }
@@ -57,6 +64,7 @@ const live = () => shop.subs.filter((s) => s.status !== 'canceled').map((s) => s
 const inTable = () => (tables.subscriptions ?? []).map((s) => s.stripe_subscription_id);
 
 beforeEach(() => {
+  signature = 'whsec';
   mockWorld.reset();
   jest.spyOn(console, 'error').mockImplementation(() => {});
   env = {
@@ -524,5 +532,93 @@ describe('leaving', () => {
     // 6 of 30 days of $7, of which the creator gives back their part.
     expect(tables.asked).toHaveLength(1);
     expect(tables.asked[0].said).toEqual({ fan: 140, creator: -115, salt: -25 });
+  });
+});
+
+describe('setting Stripe up', () => {
+  it('does it once, keeps what proves a message is Stripe’s, and says what only the owner can do', async () => {
+    delete env.STRIPE_WEBHOOK_SECRET;
+    await ask('setup');
+    expect(shop.endpoints.map((e) => [e.url, e.connect])).toEqual([
+      ['https://salt/functions/v1/stripe-webhook', false],
+      ['https://salt/functions/v1/stripe-webhook?creators', true],
+    ]);
+    expect(shop.settings.payouts.minimum_balance_by_currency).toEqual({ usd: 10_000 });
+    expect(tables.setup[0].changed).toHaveLength(4);
+    expect(tables.setup[0].missing).toContain('Statement: COOKWITHSALT');
+    expect(tables.setup[0].missing).toContain('Stripe doesn’t let this account pay out yet');
+    const made = structuredClone(shop.endpoints);
+    await ask('setup');
+    expect(tables.setup[0].changed).toEqual([]);
+    expect(shop.endpoints).toEqual(made);
+
+    // Messages signed with either are ours, others aren't.
+    const sub = paid('ann', 'maria');
+    signature = 'somebody else';
+    expect((await message(sub)).status).toBe(400);
+    signature = shop.endpoints[0].secret;
+    expect((await message(sub)).status).toBe(200);
+  });
+
+  it('puts back what somebody changed in the dashboard, and replaces a webhook nobody knows the secret of', async () => {
+    delete env.STRIPE_WEBHOOK_SECRET;
+    shop.endpoints = [
+      {
+        id: 'old',
+        url: 'https://salt/functions/v1/stripe-webhook',
+        enabled_events: [],
+        status: 'enabled',
+      },
+      { id: 'other', url: 'https://elsewhere', enabled_events: [] },
+    ];
+    await ask('setup');
+    expect(shop.endpoints.map((e) => e.id)).not.toContain('old');
+    expect(shop.endpoints.map((e) => e.id)).toContain('other');
+    Object.assign(shop.endpoints[1], { status: 'disabled' });
+    await ask('setup');
+    expect(tables.setup[0].changed).toHaveLength(1);
+  });
+});
+
+describe('what people change themselves', () => {
+  it('a new card: it’s for everything, and what was declined is paid at once', async () => {
+    expect((await ask('subscribe', 'POST', { card: true })).url).toMatch(
+      'https://billing/cus_ann/bpc_',
+    );
+    paid('ann', 'maria', { status: 'past_due' });
+    Object.assign(shop.subs[0], { latest_invoice: 'in_1', default_payment_method: 'pm_old' });
+    const customer = { id: 'cus_ann', invoice_settings: { default_payment_method: 'pm_new' } };
+    const changed = (previous_attributes: object) =>
+      message('', { type: 'customer.updated', data: { object: customer, previous_attributes } });
+    await changed({ name: 'Ann' });
+    expect(calls).toEqual([]);
+    await changed({ invoice_settings: { default_payment_method: 'pm_old' } });
+    expect(calls).toEqual(['pay in_1']);
+    expect(shop.subs[0].default_payment_method).toBe('');
+  });
+
+  it('a creator’s other bank account: they hear of it, but not of the first one', async () => {
+    env.RESEND_API_KEY = 're';
+    const send = jest.fn().mockResolvedValue({ ok: true });
+    Object.assign(globalThis, { fetch: send });
+    const bank = () =>
+      message('', { type: 'account.external_account.created', account: 'acct_maria' });
+    const theirs = tables.billing.find((b) => b.profile_id === 'maria')!;
+    theirs.profile = { payouts_ready: false };
+    await bank();
+    expect(send).not.toHaveBeenCalled();
+    theirs.profile = { payouts_ready: true };
+    await bank();
+    expect(JSON.parse(send.mock.calls[0][1].body)).toMatchObject({
+      ...{ to: ['maria@example.com'], subject: 'Your payouts now go to another bank account.' },
+    });
+  });
+
+  it('ten checkouts a day', async () => {
+    for (let i = 0; i < 10; i++) expect((await subscribe()).status).toBe(200);
+    expect((await subscribe()).status).toBe(429);
+    expect(shop.sessions[0]).toMatchObject({
+      ...{ payment_method_types: ['card', 'link'], adaptive_pricing: { enabled: false } },
+    });
   });
 });

@@ -168,9 +168,13 @@ async function main() {
         'Not marked as declined',
       );
     });
-    await proof('A new card, then', 'Paid, and all is well again', async () => {
+    await proof('A new card, then', 'Paid at once, and all is well again', async () => {
+      const { body } = await call('as', {
+        ...{ who: ann.id, fn: 'subscribe', body: { card: true, returnUrl: 'salt://back' } },
+      });
+      if (!body.url?.startsWith('https://billing.stripe.com/'))
+        throw new Error(JSON.stringify(body));
       await call('card', { customer: ann.customer, card: 'pm_card_visa' });
-      await advance(ann, 72);
       const s = await until(
         () => state(ann),
         (x) => x.rows[0]?.status === 'active',

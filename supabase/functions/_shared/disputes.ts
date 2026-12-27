@@ -1,6 +1,6 @@
 // Somebody told their bank they didn't want this payment.
-import type Stripe from 'npm:stripe@23';
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import type Stripe from 'npm:stripe@23.4.0';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.121.0';
 
 import { alert } from './alert.ts';
 import { squareUp } from './refund.ts';

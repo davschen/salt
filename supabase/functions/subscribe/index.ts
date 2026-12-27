@@ -2,11 +2,14 @@
 // POST { creatorId, plan: 'month', returnUrl, recipeId? (the one they came from) } → { url } of Stripe Checkout to open
 //   (with the creator's free trial for fans who haven't subscribed to them before), or { subscribed } if they are already.
 //   423 while subscribing is closed: the switch (private.payments), or this copy's Stripe key isn't right.
+// POST { card: true, returnUrl } → { url } of Stripe's page to change the card they pay everything with. What was declined
+//   is paid with the new one at once (stripe-webhook).
 // DELETE { creatorId } → cancels: at the end of the paid period with Stripe, at once for samples.
 // Access itself is written from what Stripe says (_shared/subscriptions.ts), never here.
-import { withSupabase } from 'npm:@supabase/server';
+import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
 import { alert } from '../_shared/alert.ts';
+import { LOOK, OPEN_FOR, WAYS } from '../_shared/checkout.ts';
 import { BANK, missingFrom } from '../_shared/payout-needs.ts';
 import {
   backUrl,
@@ -18,6 +21,7 @@ import {
   pricesFor,
   stripe,
 } from '../_shared/stripe.ts';
+import { portal } from '../_shared/settings.ts';
 import { syncPair, termsOf } from '../_shared/subscriptions.ts';
 import { effectiveFee, trialDaysFor } from '../_shared/pricing.ts';
 import { renewalConsent } from '../_shared/renewals.ts';
@@ -40,7 +44,17 @@ export default {
     if (req.method !== 'POST' && req.method !== 'DELETE')
       return json({ error: 'Method not allowed' }, 405);
     const fan = ctx.userClaims?.id;
-    const { creatorId, plan, returnUrl, recipeId } = await req.json().catch(() => ({}));
+    const { creatorId, plan, returnUrl, recipeId, card } = await req.json().catch(() => ({}));
+    if (fan && card && req.method === 'POST') {
+      if (!stripe) return noStripe();
+      const { stripe_customer_id: payer } = await billing(ctx.supabaseAdmin, fan);
+      if (!payer) return json({ error: 'You don’t pay for anything yet' }, 400);
+      const page = await stripe.billingPortal.sessions.create({
+        ...{ customer: payer, return_url: backUrl(returnUrl) },
+        configuration: await portal(stripe),
+      });
+      return json({ url: page.url });
+    }
     if (!fan || typeof creatorId !== 'string') return json({ error: 'creatorId is required' }, 400);
     if (creatorId === fan) return json({ error: "You can't subscribe to yourself" }, 400);
     const db = ctx.supabaseAdmin;
@@ -154,10 +168,19 @@ export default {
       }
     }
 
+    const { data: often } = await db.rpc('use_up', { person: fan, what: 'checkout' });
+    if (often === false)
+      return json({ error: 'That’s a lot of tries for one day. Try again tomorrow.' }, 429);
+
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       // On by default in new Stripe accounts, and can't pass money on to a creator.
       managed_payments: { enabled: false },
+      payment_method_types: WAYS,
+      // The price is in dollars, wherever the card is from.
+      adaptive_pricing: { enabled: false },
+      expires_at: Math.floor(Date.now() / 1000) + OPEN_FOR,
+      branding_settings: LOOK,
       customer: payer,
       line_items: [{ price: prices.month, quantity: 1 }],
       // California wants a yes to renewing, apart from paying. Stripe keeps the answer on the session.

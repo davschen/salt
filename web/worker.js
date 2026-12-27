@@ -1,6 +1,7 @@
 // cookwithsalt.com, a Cloudflare Worker. It only passes on what the `page` server function answers
-// (supabase/functions/page), so this is put in Cloudflare once and the pages change with every push.
-const PAGES = 'https://ljgnbqcrkiwjvvelshoc.supabase.co/functions/v1/page';
+// (supabase/functions/page), so this is put in Cloudflare once and the pages change with every push. Which copy of Salt
+// answers is the Worker's setting `PAGES`; without it the test copy (docs/settings.md).
+const TEST = 'https://ljgnbqcrkiwjvvelshoc.supabase.co/functions/v1/page';
 
 export default {
   async fetch(request, env, ctx) {
@@ -14,9 +15,9 @@ export default {
     const key = new Request(url.origin + url.pathname);
     let answer = await caches.default.match(key);
     if (!answer) {
-      const from = await fetch(`${PAGES}?path=${encodeURIComponent(url.pathname)}`).catch(
-        () => null,
-      );
+      const from = await fetch(
+        `${env?.PAGES || TEST}?path=${encodeURIComponent(url.pathname)}`,
+      ).catch(() => null);
       if (!from?.ok)
         return new Response('Something went wrong. Try again in a minute.', { status: 503 });
       const { status, headers, body, base64 } = await from.json();

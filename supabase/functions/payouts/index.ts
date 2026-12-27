@@ -5,11 +5,12 @@
 // POST { returnUrl } → { ready } when payouts work, else { ready: false, url } to continue onboarding.
 // POST { embed: true } → { ready, secret, key } for Stripe's onboarding inside the app: a session for
 //   this once, never kept or logged, and salt's publishable key (null until it's set).
-// POST { embed: true, manage: true } → the same, for their payouts and their bank account.
+// POST { embed: true, manage: true } → the same, for their payouts and their bank account. 401 { code: true } when they
+//   haven't typed a sign-in code in the last ten minutes (ASK_CODE).
 // GET → { ready, missing, next } after checking Stripe again (the app calls this when the creator comes
 //   back). `missing`: what Stripe still needs, in plain words; none while Stripe is checking. `next`: the day
 //   of their next payout, null until payouts work.
-import { withSupabase } from 'npm:@supabase/server';
+import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
 import { BANK, isMonthly, missingFrom, MONTHLY, nextPayout } from '../_shared/payout-needs.ts';
 import { backUrl, billing, json, noStripe, stripe } from '../_shared/stripe.ts';
@@ -21,6 +22,23 @@ function publishable(): string | null {
   if (key.startsWith(`pk_${mode}_`)) return key;
   console.error('payouts: STRIPE_PUBLISHABLE_KEY', key ? 'isn’t for the same mode' : 'is missing');
   return null;
+}
+
+/**
+ * Whether changing the bank asks for a new sign-in code first: whoever holds an unlocked phone could send the money
+ * somewhere else. On together with the app that asks for it (frontend turns it on in that commit).
+ */
+const ASK_CODE = false;
+const FRESH = 10 * 60;
+/** When they last typed a code, from the token `withSupabase` has already checked. */
+function typedAt(req: Request): number {
+  try {
+    const part = (req.headers.get('Authorization') ?? '').split('.')[1];
+    const { amr } = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/')));
+    return Math.max(0, ...amr.map((a: { timestamp?: number }) => a.timestamp ?? 0));
+  } catch {
+    return 0;
+  }
 }
 
 export default {
@@ -104,6 +122,8 @@ export default {
       if (req.method !== 'POST') return json({ ready, missing, next });
 
       const { returnUrl, embed, manage } = await req.json().catch(() => ({}));
+      if (ASK_CODE && manage && Date.now() / 1000 - typedAt(req) > FRESH)
+        return json({ error: 'A new code first', code: true }, 401);
       if (!manage && ready && !missing.length) return json({ ready, missing });
       if (embed) {
         const key = publishable();

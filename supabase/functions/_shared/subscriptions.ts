@@ -1,7 +1,7 @@
 // Who subscribes to whom, as Stripe has it. One fan and one creator have one subscription: this looks at all of
 // them at Stripe, keeps one, gives the others back, and writes what's left into our table.
-import type Stripe from 'npm:stripe@23';
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import type Stripe from 'npm:stripe@23.4.0';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.121.0';
 
 import { alert } from './alert.ts';
 import { applicationFee } from './pricing.ts';

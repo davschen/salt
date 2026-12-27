@@ -2,7 +2,7 @@
 // and what `hear` heard and `look` saw, so it doesn't wait for the upload.
 // POST { frames, length, title, cues, seen, recipe } → a stream of SplitLine objects, one JSON
 // object a line. The last is `done` or `failed`. Nothing the creator wrote or said is logged.
-import { withSupabase } from 'npm:@supabase/server';
+import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
 import { askAI, hasAI, streamLines } from '../_shared/ai.ts';
 import { seenFrom } from '../_shared/look.ts';

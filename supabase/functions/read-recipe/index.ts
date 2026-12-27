@@ -1,7 +1,7 @@
 // Reads a pasted recipe (rough notes, a caption) into a title, steps and ingredients.
 // POST { text } → a stream of RecipeLine objects, one JSON object a line (_shared/read-recipe.ts).
 // The last line is `done`, `not-recipe` or `failed`. The text is never logged.
-import { withSupabase } from 'npm:@supabase/server';
+import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
 import { hasAI, streamLines } from '../_shared/ai.ts';
 import { MAX_RECIPE, PROMPT, recipeReader, wrap, type RecipeLine } from '../_shared/read-recipe.ts';

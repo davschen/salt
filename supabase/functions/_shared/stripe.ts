@@ -1,8 +1,9 @@
 // Stripe helpers shared by the payment functions.
-import Stripe from 'npm:stripe@23';
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import Stripe from 'npm:stripe@23.4.0';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.121.0';
 
 import { alert } from './alert.ts';
+import { onStatement } from './checkout.ts';
 import { copyOf, keyProblem } from './copy.ts';
 
 /** Which copy of Salt this is: `test`, `real`, or null when nobody said (SALT_COPY, docs/settings.md). */
@@ -86,14 +87,16 @@ export async function pricesFor(
   if (b.stripe_price_month && b.price_cents === creator.price_cents) {
     return { month: b.stripe_price_month, account: b.stripe_account_id };
   }
+  const sold = {
+    name: `${creator.name} on Salt`,
+    statement_descriptor: onStatement(creator.name),
+    metadata: { creator_id: creator.id },
+  };
   const product =
     b.stripe_product_id ??
-    (
-      await s.products.create(
-        { name: `${creator.name} on Salt`, metadata: { creator_id: creator.id } },
-        { idempotencyKey: `product-${creator.id}` },
-      )
-    ).id;
+    (await s.products.create(sold, { idempotencyKey: `product-${creator.id}-${sold.name}` })).id;
+  // With a new price, the name they have now.
+  if (b.stripe_product_id) await s.products.update(product, sold);
   const month = await s.prices.create(
     {
       product,

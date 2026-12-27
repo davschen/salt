@@ -2,7 +2,7 @@
 // { status, headers, body or base64 }. (Supabase doesn't serve HTML from its own address.)
 // Everyone gets the same as somebody signed out in the app: the `video` function decides which
 // recipes there are and how much of each plays; no steps or ingredients leave here, but the front page's (SHOWN).
-import Mux from 'npm:@mux/mux-node@15';
+import Mux from 'npm:@mux/mux-node@15.5.1';
 
 import { admin } from '../_shared/admin.ts';
 import { CARD, CARD_PATH } from '../_shared/card.ts';

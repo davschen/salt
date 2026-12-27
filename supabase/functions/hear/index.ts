@@ -1,7 +1,7 @@
 // Writes out what's said in a new recipe's video, from its sound alone, so it doesn't wait for the
 // upload. POST the .aac file → { cues: [{ start, end, text }] }, a sentence each, times in seconds
 // of the sound. Neither the sound nor the words are kept or logged.
-import { withSupabase } from 'npm:@supabase/server';
+import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
 import { cuesFrom } from '../_shared/split-video.ts';
 import { canHear, writeOut } from '../_shared/voice.ts';

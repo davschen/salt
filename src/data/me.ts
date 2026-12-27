@@ -43,6 +43,8 @@ type MeState = {
   setRecipeEmails: (creatorId: string, on: boolean) => Promise<void>;
   /** Cancelled subscriptions that still run until the date (creator id → ISO date). */
   ending: Record<string, string>;
+  /** Creators (ids) whose last payment your card didn't go through for. You keep their recipes while Stripe tries again. */
+  declined: string[];
   /** Stripe can pay you out, so you can publish paid recipes. */
   payoutsReady: boolean;
   /** What Stripe still needs ("a bank account"), as `checkPayouts` last heard; none while Stripe checks. */
@@ -80,6 +82,8 @@ type MeActions = {
    */
   subscribe: (creatorId: string, recipeId?: string) => Promise<boolean>;
   unsubscribe: (creatorId: string) => Promise<void>;
+  /** Opens Stripe's page to change the card. What was declined is paid with the new one at once. (Sample: done at once.) */
+  changeCard: () => Promise<void>;
   /**
    * Hides you from each other everywhere, and cancels what either of you pays the other, at once
    * and without a refund. Throws, with nothing blocked, if that fails.
@@ -164,6 +168,7 @@ const signedOut = {
   emailsOff: [],
   linked: {},
   ending: {},
+  declined: [],
   payoutsReady: false,
   payoutsMissing: [],
   nextPayout: null,
@@ -249,6 +254,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   emailsOff: [],
   linked: {},
   ending: {},
+  declined: [],
   payoutsReady: false,
   payoutsMissing: [],
   nextPayout: null,
@@ -376,6 +382,18 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       return;
     }
     set({ subscriptions: get().subscriptions.filter((x) => x !== id) });
+  },
+  changeCard: async () => {
+    if (!live) return set({ declined: [] });
+    const body = { card: true, returnUrl: Linking.createURL('back') };
+    const { url } = await call<{ url: string }>('subscribe', 'POST', body);
+    await openStripe(url);
+    // Stripe takes a moment to pay with it and to tell us.
+    for (let i = 0; i < 6; i++) {
+      await loadMe(get().id);
+      if (!get().declined.length) return;
+      await new Promise((r) => setTimeout(r, 1500));
+    }
   },
   block: async ({ id, name }) => {
     if (live) await call('safety', 'POST', { block: id });
@@ -615,7 +633,7 @@ export async function loadMe(userId: string | null) {
       ids('follows', 'creator_id', 'follower_id'),
       db()
         .from('subscriptions')
-        .select('creator_id,cancel_at_period_end,current_period_end')
+        .select('creator_id,cancel_at_period_end,current_period_end,status')
         .eq('fan_id', userId),
       db()
         .from('calendar_entries')
@@ -650,6 +668,7 @@ export async function loadMe(userId: string | null) {
     creator_id: string;
     cancel_at_period_end?: boolean;
     current_period_end?: string | null;
+    status?: string | null;
   }[];
   const mine = terms.data as {
     payouts_ready: boolean;
@@ -682,6 +701,7 @@ export async function loadMe(userId: string | null) {
         r.expires_at,
       ]),
     ),
+    declined: subs.filter((r) => r.status === 'past_due').map((r) => r.creator_id),
     ending: Object.fromEntries(
       subs
         .filter((r) => r.cancel_at_period_end && r.current_period_end)

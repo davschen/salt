@@ -1,7 +1,7 @@
 // New-recipe emails (creator tools, task 4). POST { recipeId }, by the recipe's creator right
 // after publishing with "Email this to my subscribers" on. They go out once there's a video to
 // watch: now, or (→ { later: true }) from the `video` function when it's ready.
-import { withSupabase } from 'npm:@supabase/server';
+import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
 import { admin } from '../_shared/admin.ts';
 import { emailSubscribers } from '../_shared/email-recipe.ts';

@@ -22,6 +22,9 @@ on:
       - "supabase/functions/_shared/days.ts"
       - "supabase/functions/_shared/pricing.ts"
       - "supabase/functions/_shared/copy.ts"
+      - "supabase/functions/_shared/accounts.ts"
+      - "supabase/functions/_shared/checkout.ts"
+      - "supabase/functions/_shared/settings.ts"
       - "scripts/rehearse.mjs"
       - ".github/workflows/payments.yml"
   workflow_dispatch:

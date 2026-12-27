@@ -12,8 +12,8 @@
 //   sweep             → { deleted }: removes your own videos that no recipe uses and are over an
 //                     hour old (picked but never published, or lost when the app closed). Mux's
 //                     plan caps how many videos we keep, so leftovers cost real space.
-import { createClient } from 'npm:@supabase/supabase-js@2';
-import Mux from 'npm:@mux/mux-node@15';
+import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
+import Mux from 'npm:@mux/mux-node@15.5.1';
 
 import { admin } from '../_shared/admin.ts';
 import { askAI } from '../_shared/ai.ts';

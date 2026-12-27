@@ -3,7 +3,7 @@
 // creator's paid recipes free until 90 days after the creator's first import (re-uploads refresh
 // the list but never extend that). Fans missing from a new upload lose access at once.
 // → { paid, matched, added, removed, expiresAt }
-import { withSupabase } from 'npm:@supabase/server';
+import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
 import { admin } from '../_shared/admin.ts';
 import { bridgeEnd, paidEmails, planImport } from '../_shared/substack.ts';

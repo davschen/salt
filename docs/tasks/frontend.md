@@ -29,10 +29,10 @@ commit, then take the line out.
 
 The owner, 2026-12-26: "i want payments to be bulletproof". Backend builds the rest (`docs/tasks/backend.md`, "payments that can't go wrong"; `docs/going-live.md` has every case). Yours, with sample data first, each looked at in light and dark. Existing components only. The words are the planner's guess.
 
-1. **The card was declined.** Today nothing says so, and the fan is out two weeks later. As long as the subscription's `status` is `past_due`: a banner on top of that creator's page, their paid recipes and their row in your subscriptions. "Your card didn't go through. Change it to keep Maria's recipes." Button "Change card" opens Stripe's page and comes back; the banner goes by itself once it's paid.
+1. **The card was declined.** (Ready on `useMe`: `declined`, the creators' ids, and `changeCard()`, which pays what was declined with the new card at once.) Today nothing says so, and the fan is out two weeks later. As long as the subscription's `status` is `past_due`: a banner on top of that creator's page, their paid recipes and their row in your subscriptions. "Your card didn't go through. Change it to keep Maria's recipes." Button "Change card" opens Stripe's page and comes back; the banner goes by itself once it's paid.
 2. ~~Coming back from paying~~ and 3. ~~Closed for a moment~~ Built 2026-12-26 (`docs/handoff.md`).
 4. ~~A creator with subscribers who leaves~~ Built 2026-12-26.
-5. **A creator changes their bank:** a new sign-in code first, with the screens there are.
+5. **A creator changes their bank:** a new sign-in code first, with the screens there are. (The server is ready and off: turn `ASK_CODE` on in `supabase/functions/payouts/index.ts` in the same commit. Then `payoutSession(true)` fails with 401 when their last code is older than ten minutes: `sendCode`, `verifyCode` with their own address, and again.)
 6. ~~Earnings: money that went back~~ Built 2026-12-26.
 
 ## When creators' pages are on the web

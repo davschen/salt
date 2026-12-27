@@ -3,7 +3,7 @@
 // DELETE → { deleted: true }, or, when people pay them, { deleted: false, on }: from now on only those people see their
 //   recipes, and on that day everything is deleted.
 // POST { stay: true } → { deleted: false, on: null }: they take it back.
-import { withSupabase } from 'npm:@supabase/server';
+import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
 import { admin } from '../_shared/admin.ts';
 import { deletePerson, leaving, startLeaving, stay } from '../_shared/leave.ts';
