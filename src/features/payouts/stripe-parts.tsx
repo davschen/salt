@@ -4,6 +4,13 @@ import type { PayoutSession } from '@/data';
 
 export type StripeSignUpProps = {
   session: PayoutSession;
+  /** False closes it; `onGone` once it has left the screen (iOS). */
+  open: boolean;
+  /** It's on the screen. */
+  onUp: () => void;
+  /** Stripe's page in it has begun to load. */
+  onBegun: () => void;
+  onGone: () => void;
   /** Closed, finished or not. */
   onExit: () => void;
   /** It can't be shown here: Stripe's own page instead. */

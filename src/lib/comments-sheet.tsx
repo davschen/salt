@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { ChevronRight, Trash2, X } from 'lucide-react-native';
 import { Pressable, TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
+import { create } from 'zustand';
 
 import {
   canWatch,
@@ -100,9 +101,14 @@ export function CommentsSheet({
   // On a paid recipe's steps only who can watch them writes.
   const mayWrite = !(step ?? answering?.step) || !recipe || canWatch(recipe, me);
   const card = useChangeCard(creator?.id ?? '');
-  const subscribe = guard(() => {
+  /** Closes this one, and goes on once it has left the screen. */
+  const leave = (then: () => void) => {
+    useAfter.setState({ then });
     onClose();
-    if (card.unpaid) return void card.change();
+  };
+  const subscribe = guard(() => {
+    if (card.unpaid) return leave(() => void card.change());
+    onClose();
     if (creator) router.push(`/subscribe/${creator.id}?recipe=${recipeId}`);
   });
 
@@ -202,7 +208,7 @@ export function CommentsSheet({
   );
 
   return (
-    <Sheet {...{ open, onClose, header, footer }} label="Comments" size="tall">
+    <Sheet {...{ open, onClose, header, footer }} onGone={gone} label="Comments" size="tall">
       {count === 0 ? (
         <Text tone="muted" className="px-5 py-4">
           {step
@@ -290,7 +296,7 @@ export function CommentsSheet({
                     items={safetyItems(
                       { kind: 'comment', id: c.id, who: { id: c.userId, name: c.name } },
                       guard,
-                      onClose,
+                      leave,
                     )}
                   />
                 )}
@@ -302,6 +308,14 @@ export function CommentsSheet({
     </Sheet>
   );
 }
+
+/** What comes once the sheet has left the screen. */
+const useAfter = create<{ then?: () => void }>()(() => ({}));
+const gone = () => {
+  const { then } = useAfter.getState();
+  useAfter.setState({ then: undefined });
+  then?.();
+};
 
 function title(count: number, step: number | undefined) {
   const comments = count === 1 ? '1 comment' : `${count || 'No'} comments`;

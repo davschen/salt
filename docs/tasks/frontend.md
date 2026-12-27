@@ -14,12 +14,7 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **First: "Set up payouts", Continue goes nowhere** (owner, 2026-12-27, 14:02, editing a paid recipe on his iPhone, Low Power Mode on). The server answered in 2 seconds with a session (one POST to `payouts`, 200), no second request, nothing in `client_logs`: so Stripe's sign-up was asked for and never came up.
-  - Planner's reading, not proven on a phone: `payouts-flow.tsx` waits a fixed 500 ms for our sheet to be gone (`GONE`). Stripe's view then looks for the topmost screen (`findViewControllerPresenter`) and finds our sheet, still on its way out. iOS drops that without a word. Make it happen first: the simulator, from a recipe in the making **and** from Earnings, with slow animations.
-  - It starts when the sheet says it's gone (SwiftUI's `onDismiss` comes after), never after a number of milliseconds. The same for `onFail`, which waits `GONE` too.
-  - After it fails once, `session` stays set and Stripe's view thinks it's open: every later try is dead until the app restarts. A new try starts clean.
-  - A button never does nothing: if Stripe's page hasn't begun to load after 8 seconds, log it (`payouts`, "sign-up never came up") and open Stripe's own page, as `onFail` does.
-  - Then look for the same pattern elsewhere: anything native opened a fixed time after a sheet closes.
+- "Set up payouts", Continue goes nowhere: fixed and shipped 2026-12-27, being tried on the simulator (`try/payouts-window`), before and after.
 
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.

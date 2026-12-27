@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Platform, View } from 'react-native';
 
 import { errorText, logEvent, payoutSession, useMe, type PayoutSession } from '@/data';
 import { usePayoutsFlow } from '@/lib/payouts-flow';
@@ -12,8 +12,8 @@ const NEEDS = [
   'The last four digits of your SSN',
   'A bank account for the money',
 ];
-/** iOS shows one sheet at a time: ours has to be gone first. */
-const GONE = 500;
+/** How long Stripe's page may take to begin before their own page in the browser opens instead. */
+const PATIENCE = 8000;
 /** Stripe can take a few seconds to say yes after the last step. */
 const LOOKS = 4;
 const EVERY = 2000;
@@ -35,7 +35,19 @@ export function PayoutsFlow() {
   const missing = useMe((m) => m.payoutsMissing);
   const more = again && missing.length > 0;
   const [busy, setBusy] = useState(false);
-  const [session, setSession] = useState<PayoutSession | null>(null);
+  /** Stripe's sign-up, a new one for every try, so nothing of one that failed is left. */
+  const [signUp, setSignUp] = useState<{ n: number; session: PayoutSession; open: boolean }>();
+  /** What comes once the sheet, or Stripe's sign-up, has left the screen. */
+  const next = useRef<() => void>(undefined);
+  /** Its page loads whether or not iOS shows the window: it's there once both are true. */
+  const seen = useRef({ up: false, begun: false });
+  const late = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(late.current), []);
+  const gone = () => {
+    const then = next.current;
+    next.current = undefined;
+    then?.();
+  };
 
   const say = (ready: boolean) => {
     if (ready) {
@@ -51,24 +63,46 @@ export function PayoutsFlow() {
   /** Stripe's own page, in a browser sheet. */
   const page = () => setUpPayouts().then(say, failed);
 
+  /** Closes Stripe's sign-up, then goes on; at once if it never came up. Only the first way it ends counts. */
+  const end = (then: () => void) => {
+    if (next.current) return;
+    clearTimeout(late.current);
+    next.current = () => {
+      setSignUp(undefined);
+      then();
+    };
+    if (seen.current.up && Platform.OS === 'ios') setSignUp((s) => s && { ...s, open: false });
+    else gone();
+  };
+  const instead = (why: string) => {
+    logEvent('error', 'payouts', why);
+    end(() => void page());
+  };
   const begin = async () => {
     setBusy(true);
     const found = await payoutSession().catch((e: unknown) => {
       logEvent('error', 'payouts', `no session: ${errorText(e)}`);
       return null;
     });
-    if (found) {
-      close();
-      await wait(GONE);
-      setSession(found);
-    } else {
-      await page();
-      close();
+    // Pulled away meanwhile: they've changed their mind.
+    if (usePayoutsFlow.getState().open) {
+      if (found) {
+        seen.current = { up: false, begun: false };
+        next.current = () => setSignUp((s) => ({ n: (s?.n ?? 0) + 1, session: found, open: true }));
+        clearTimeout(late.current);
+        late.current = setTimeout(() => {
+          next.current = undefined;
+          instead('sign-up never came up');
+        }, PATIENCE);
+        close();
+      } else {
+        await page();
+        close();
+      }
     }
     setBusy(false);
   };
   const left = async () => {
-    setSession(null);
     try {
       let ready = false;
       // Already set up: until Stripe has the rest.
@@ -85,7 +119,7 @@ export function PayoutsFlow() {
 
   return (
     <>
-      <Sheet open={open} onClose={close} label="Set up payouts">
+      <Sheet open={open} onClose={close} onGone={gone} label="Set up payouts">
         <View className="gap-4 pt-1">
           <View className="gap-1 px-5">
             <Text variant="heading">{more ? 'Stripe needs more' : 'Set up payouts'}</Text>
@@ -112,15 +146,22 @@ export function PayoutsFlow() {
           </View>
         </View>
       </Sheet>
-      {session ? (
+      {signUp ? (
         <StripeSignUp
-          session={session}
-          onExit={() => void left()}
-          onFail={(why) => {
-            logEvent('error', 'payouts', `sign-up didn’t load: ${why}`);
-            setSession(null);
-            void wait(GONE).then(page);
+          key={signUp.n}
+          session={signUp.session}
+          open={signUp.open}
+          onUp={() => {
+            seen.current.up = true;
+            if (seen.current.begun) clearTimeout(late.current);
           }}
+          onBegun={() => {
+            seen.current.begun = true;
+            if (seen.current.up) clearTimeout(late.current);
+          }}
+          onGone={gone}
+          onExit={() => end(() => void left())}
+          onFail={(why) => instead(`sign-up didn’t load: ${why}`)}
         />
       ) : null}
     </>
