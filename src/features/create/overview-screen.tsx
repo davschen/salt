@@ -8,6 +8,7 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   TextInput,
   useWindowDimensions,
   View,
@@ -297,9 +298,13 @@ function Overview({ edit }: { edit?: string }) {
             ? `Pick a unit for ${unit.name}`
             : me.suspended && !edit
               ? 'Your account is suspended'
-              : paid && !me.payoutsReady
-                ? 'Set up payouts first'
-                : '';
+              : '';
+  /** Nobody can pay for it yet: that comes before anything else that's missing. */
+  const needsPayouts = paid && !me.payoutsReady;
+  const setUpPayouts = () => {
+    setWhy('');
+    usePayoutsFlow.getState().start(setWhy);
+  };
   const guesses = parts.flatMap((p) => stepOf(p).ingredients).filter((l) => l.guess).length;
 
   /** Scrolls so that a field that opened rests a little below the bar at the top. */
@@ -401,7 +406,6 @@ function Overview({ edit }: { edit?: string }) {
   function submit() {
     if (reason) {
       setWhy(reason);
-      if (reason === 'Set up payouts first') usePayoutsFlow.getState().start(setWhy);
     } else if (!me.signedIn) {
       setWhy('Sign in to publish');
       router.push('/welcome');
@@ -482,13 +486,13 @@ function Overview({ edit }: { edit?: string }) {
             onPress={() => preview()}
           />
           <Button
-            label={edit ? 'Save' : 'Publish'}
+            label={needsPayouts ? 'Set up payouts' : edit ? 'Save' : 'Publish'}
             size="lg"
             loading={saving.isPending}
             className="flex-1"
-            disabled={Boolean(reason)}
+            disabled={!needsPayouts && Boolean(reason)}
             onPressDisabled={submit}
-            onPress={submit}
+            onPress={needsPayouts ? setUpPayouts : submit}
           />
         </View>
       ) : (
@@ -638,7 +642,31 @@ function Overview({ edit }: { edit?: string }) {
               />
             </Row>
             <Row>
-              <Text className="flex-1">Subscribers only</Text>
+              <View className="flex-1">
+                <Text>Subscribers only</Text>
+                {paid ? (
+                  <Text variant="caption" tone="muted">
+                    You keep 90%, minus card fees.
+                  </Text>
+                ) : null}
+                {needsPayouts ? (
+                  <View className="flex-row flex-wrap items-center">
+                    {/* 44 to tap; only its words take room. */}
+                    <Pressable
+                      accessibilityRole="link"
+                      accessibilityLabel="Set up payouts"
+                      onPress={setUpPayouts}
+                      className="-my-3.5 min-h-11 justify-center">
+                      <Text variant="caption" className="font-label underline">
+                        Set up payouts
+                      </Text>
+                    </Pressable>
+                    <Text variant="caption" tone="muted">
+                      {' to post it'}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
               <Toggle
                 label="Subscribers only"
                 value={paid}
@@ -648,19 +676,6 @@ function Overview({ edit }: { edit?: string }) {
                 }}
               />
             </Row>
-            {paid && !me.payoutsReady ? (
-              <View className="-mt-1 flex-row items-center gap-3 px-5 pb-3">
-                <Text variant="caption" tone="muted" className="flex-1">
-                  You keep 90%, minus card fees. Set up payouts first.
-                </Text>
-                <Button
-                  label="Set up payouts"
-                  size="sm"
-                  variant="secondary"
-                  onPress={() => usePayoutsFlow.getState().start(setWhy)}
-                />
-              </View>
-            ) : null}
             {canEmail && !edit ? (
               <Row>
                 <Text className="flex-1">Email this to my subscribers</Text>

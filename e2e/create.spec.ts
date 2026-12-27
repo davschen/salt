@@ -135,7 +135,7 @@ test('create: guesses at Publish, Subscribers, and pasting later', async ({ page
   await page.getByRole('button', { name: 'Check them' }).click();
   await page.waitForTimeout(900);
   await page.getByLabel('Subscribers only').click();
-  await expect(page.getByText(/Set up payouts first/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Set up payouts' })).toBeVisible();
   await page.waitForTimeout(400);
   await check(page, info, 'create-paid', errors);
   await copy(page, RECIPE);

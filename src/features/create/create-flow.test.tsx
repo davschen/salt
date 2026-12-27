@@ -926,13 +926,24 @@ describe('Publishing', () => {
   it('needs payouts for a paid recipe, and sets them up from here', async () => {
     useMe.setState({ payoutsReady: false });
     await open({ access: 'paid' });
-    await press('Publish');
-    expect(screen.getByText('Set up payouts first')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Set up payouts' })).toBeOnTheScreen();
+    await press('Set up payouts');
     expectAccessiblePressables();
     await press('Continue');
     await waitFor(() => expect(useMe.getState().payoutsReady).toBe(true));
-    expect(screen.queryByText('Set up payouts first')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Set up payouts' })).toBeNull();
+    expect(screen.getByText('You keep 90%, minus card fees.')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Publish' })).not.toBeDisabled();
+  });
+
+  it('can set up payouts while something else is still missing, and publishes once it’s for everyone', async () => {
+    useMe.setState({ payoutsReady: false });
+    await open({ access: 'paid', title: '' });
+    expect(screen.getByRole('button', { name: 'Set up payouts' })).not.toBeDisabled();
+    await fireEvent(screen.getByLabelText('Subscribers only'), 'valueChange', false);
+    expect(screen.queryByText(/You keep 90%/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
   });
 
   describe('emailing subscribers', () => {

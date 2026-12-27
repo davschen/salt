@@ -14,6 +14,8 @@ const NEEDS = [
 ];
 /** How long Stripe's page may take to begin before their own page in the browser opens instead. */
 const PATIENCE = 8000;
+/** From when its window is up: there's something to see, and to close, so a slow connection gets longer. */
+const LONGER = 20_000;
 /** Stripe can take a few seconds to say yes after the last step. */
 const LOOKS = 4;
 const EVERY = 2000;
@@ -78,12 +80,12 @@ export function PayoutsFlow() {
     logEvent('error', 'payouts', why, detail);
     end(() => void page());
   };
-  const watch = () => {
+  const watch = (ms: number) => {
     clearTimeout(late.current);
     late.current = setTimeout(() => {
       next.current = undefined;
       instead('sign-up never came up', { ...seen.current });
-    }, PATIENCE);
+    }, ms);
   };
   const begin = async () => {
     setBusy(true);
@@ -96,7 +98,7 @@ export function PayoutsFlow() {
       if (found) {
         seen.current = { up: false, begun: false };
         next.current = () => setSignUp((s) => ({ n: (s?.n ?? 0) + 1, session: found, open: true }));
-        watch();
+        watch(PATIENCE);
         close();
       } else {
         await page();
@@ -157,8 +159,7 @@ export function PayoutsFlow() {
           onUp={() => {
             seen.current.up = true;
             if (seen.current.begun) clearTimeout(late.current);
-            // There's something to see, and to close: their page gets its own time.
-            else watch();
+            else watch(LONGER);
           }}
           onBegun={() => {
             seen.current.begun = true;
