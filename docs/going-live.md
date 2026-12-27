@@ -25,7 +25,7 @@ Each row runs by itself in Stripe's sandbox, through our own server, after every
 | Stripe can't reach us for an hour | Everything catches up by itself | not tried | right |
 | The key is missing or the wrong kind | Nobody can subscribe, and it says so | everybody in for free | right in the code and its tests (planner read it); not tried on the server |
 
-**Still for a person:** typing a card into Stripe's checkout page (it's guarded against robots), and a creator setting up payouts from start to end. Once now with test money, once more at the dress rehearsal.
+**Still for a person:** typing a card into Stripe's checkout page (it's guarded against robots). A creator setting up payouts from start to end: done by the owner on his iPhone on 2026-12-27, with test money. Both once more at the dress rehearsal.
 
 ## The switch
 
