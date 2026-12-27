@@ -1,0 +1,8 @@
+Running on iPhone 17 Pro - iOS 26.2 - 84580152-07FE-46A4-9F6A-F9B165C1FE69
+ > Flow pay
+Tap on (Optional) "Open"... COMPLETED
+Tap on (Optional) "Dismiss.*"... COMPLETED
+Tap on (Optional) "Dismiss.*"... WARNED
+Scrolling DOWN until "Set up payouts" is visible with speed 40, visibility percentage 100%, timeout 40000 ms, with centering disabled... WARNED
+Take screenshot before... COMPLETED
+Tap on "Set up payouts"... FAILED

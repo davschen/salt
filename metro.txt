@@ -1,0 +1,20 @@
+Starting project at /Users/runner/work/salt/salt
+Using src/app as the root directory for Expo Router.
+React Compiler enabled
+Metro is running in CI mode, reloads are disabled. Remove CI=true to enable watch mode.
+Starting Metro Bundler
+
+Waiting on http://localhost:8081
+
+An update for expo is available: 58.1.2 → ~58.1.5
+9 other packages may need updating. Run npx expo install --check for details.
+Logs for your project will appear below.
+iOS Bundled 353870ms node_modules/expo-router/entry.js (5073 modules)
+iOS Bundled 46584ms node_modules/expo-router/entry.js (1 module)
+iOS Bundled 44640ms node_modules/expo-router/entry.js (1 module)
+iOS Bundled 106924ms node_modules/expo-router/entry.js (1 module)
+iOS  ERROR  Failed to load all assets
+iOS Bundled 20883ms node_modules/expo-router/entry.js (1 module)
+iOS Bundled 14822ms node_modules/expo-router/entry.js (1 module)
+iOS Bundled 28386ms node_modules/expo-router/entry.js (1 module)
+iOS Bundled 18764ms node_modules/expo-router/entry.js (1 module)
