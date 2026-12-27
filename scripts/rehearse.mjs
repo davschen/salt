@@ -102,11 +102,18 @@ async function typeCard(url) {
       viewport: { width: 390, height: 844 },
       deviceScaleFactor: 2,
     });
-    await page.goto(url, { waitUntil: 'networkidle' });
-    await page.screenshot({ path: 'checkout.png', fullPage: true });
+    // It never goes quiet: Stripe keeps talking to its own servers.
+    await page.goto(url, { waitUntil: 'load' });
+    const card = page.locator(
+      '[data-testid="card-accordion-item-button"], #payment-method-accordion-item-title-card',
+    );
+    const number = page.locator('#cardNumber');
+    await card.or(number).first().waitFor({ timeout: 60_000 });
+    await wait(3000);
+    await page.screenshot({ path: 'checkout.png' });
     // Folded up when there's Link or a wallet beside it.
-    const card = page.locator('[data-testid="card-accordion-item-button"]');
-    if (await card.count()) await card.first().click({ force: true });
+    if (!(await number.isVisible())) await card.first().click({ force: true });
+    await number.waitFor();
     await page.fill('#cardNumber', '4242424242424242');
     await page.fill('#cardExpiry', '12 / 34');
     await page.fill('#cardCvc', '123');
@@ -121,7 +128,7 @@ async function typeCard(url) {
     await page.waitForURL((to) => !to.host.endsWith('stripe.com'), { timeout: 45_000 });
   } catch (e) {
     const [page] = browser.contexts()[0]?.pages() ?? [];
-    await page?.screenshot({ path: 'checkout-stuck.png', fullPage: true });
+    await page?.screenshot({ path: 'checkout-stuck.png' });
     throw e;
   } finally {
     await browser.close();
