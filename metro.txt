@@ -1,0 +1,16 @@
+Starting project at /Users/runner/work/salt/salt
+Using src/app as the root directory for Expo Router.
+React Compiler enabled
+Metro is running in CI mode, reloads are disabled. Remove CI=true to enable watch mode.
+Starting Metro Bundler
+
+Waiting on http://localhost:8081
+
+Logs for your project will appear below.
+iOS Bundled 77576ms node_modules/expo-router/entry.js (5073 modules)
+iOS Bundled 12080ms node_modules/expo-router/entry.js (1 module)
+iOS Bundled 19167ms node_modules/expo-router/entry.js (1 module)
+iOS Bundled 15464ms node_modules/expo-router/entry.js (1 module)
+iOS Bundled 4633ms node_modules/expo-router/entry.js (1 module)
+iOS Bundled 3596ms node_modules/expo-router/entry.js (1 module)
+iOS Bundled 3889ms node_modules/expo-router/entry.js (1 module)
