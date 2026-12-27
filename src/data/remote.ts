@@ -6,7 +6,7 @@ import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import { FUNCTIONS, db, must, myId, KEY } from './backend';
 import { errorText, logEvent } from './log';
 import { PUSH_TOKEN, useMe } from './me';
-import { failure, Gone, Limited } from './limit';
+import { CodeFirst, failure, Gone, Limited } from './limit';
 import { heldMedia, whenReady } from './ready';
 import {
   eachOnce,
@@ -285,12 +285,18 @@ export async function search(
 /**
  * For Stripe's sign-up inside the app: a secret that works once, and salt's publishable key. Null
  * when there's nothing to set up, or it can't be had: then `setUpPayouts` opens Stripe's own page.
- * `manage`: for their payouts and bank account instead (`ConnectPayouts`).
+ * `manage`: for their payouts and bank account instead (`ConnectPayouts`); throws `CodeFirst` when they haven't typed
+ * a sign-in code in the last ten minutes.
  */
 export async function payoutSession(manage = false): Promise<PayoutSession | null> {
   const { data, error } = await db().functions.invoke<Partial<PayoutSession>>('payouts', {
     body: { embed: true, manage },
   });
+  if (manage && error?.context?.status === 401) {
+    const why = await error.context.json().catch(() => null);
+    const email = (await db().auth.getSession()).data.session?.user.email;
+    if (why?.code && email) throw new CodeFirst(email);
+  }
   if (error) throw error;
   return data?.secret && data.key ? { secret: data.secret, key: data.key } : null;
 }

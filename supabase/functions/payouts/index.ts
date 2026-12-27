@@ -26,9 +26,9 @@ function publishable(): string | null {
 
 /**
  * Whether changing the bank asks for a new sign-in code first: whoever holds an unlocked phone could send the money
- * somewhere else. On together with the app that asks for it (frontend turns it on in that commit).
+ * somewhere else. The app asks for it in `src/features/payouts/ask-code.tsx`.
  */
-const ASK_CODE = false;
+const ASK_CODE = true;
 const FRESH = 10 * 60;
 /** When they last typed a code, from the token `withSupabase` has already checked. */
 function typedAt(req: Request): number {

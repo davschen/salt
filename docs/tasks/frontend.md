@@ -32,7 +32,7 @@ The owner, 2026-12-26: "i want payments to be bulletproof". Backend builds the r
 1. ~~The card was declined~~ Built 2026-12-26.
 2. ~~Coming back from paying~~ and 3. ~~Closed for a moment~~ Built 2026-12-26 (`docs/handoff.md`).
 4. ~~A creator with subscribers who leaves~~ Built 2026-12-26.
-5. **A creator changes their bank:** a new sign-in code first, with the screens there are. (The server is ready and off: turn `ASK_CODE` on in `supabase/functions/payouts/index.ts` in the same commit. Then `payoutSession(true)` fails with 401 when their last code is older than ten minutes: `sendCode`, `verifyCode` with their own address, and again.)
+5. ~~A creator changes their bank~~ Built 2026-12-26.
 6. ~~Earnings: money that went back~~ Built 2026-12-26.
 
 ## When creators' pages are on the web

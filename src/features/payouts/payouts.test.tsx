@@ -3,7 +3,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import * as sample from '@/data/recipes';
-import { useMe, type PayoutSession } from '@/data';
+import { CodeFirst, useMe, type PayoutSession } from '@/data';
 import { usePayoutsFlow } from '@/lib/payouts-flow';
 import { ToastHost } from '@/ui';
 
@@ -117,4 +117,44 @@ it('shows payouts and the bank account, and tries again when Stripe can’t be r
   await fireEvent.press(await screen.findByLabelText('Break payouts'));
   expect(session).toHaveBeenLastCalledWith(true);
   expect(await screen.findByText('Couldn’t reach Stripe.')).toBeOnTheScreen();
+});
+
+describe('A new code before your bank', () => {
+  const { sendCode, verifyCode } = useMe.getState();
+  afterEach(() => useMe.setState({ sendCode, verifyCode }));
+
+  it('sends one to your own address, and opens Stripe’s page once it’s right', async () => {
+    const send = jest.fn(async () => {});
+    const verify = jest.fn(async (_: string, code: string) => {
+      if (code !== '12345678') throw new Error('wrong');
+    });
+    useMe.setState({ sendCode: send, verifyCode: verify });
+    const session = jest
+      .spyOn(sample, 'payoutSession')
+      .mockRejectedValueOnce(new CodeFirst('me@example.com'))
+      .mockResolvedValue({ secret: 's', key: 'k' });
+    await renderRoutes({ index: PayoutsScreen });
+    const field = await screen.findByLabelText('Code');
+    expectAccessiblePressables();
+    expect(send).toHaveBeenCalledWith('me@example.com');
+    await fireEvent.changeText(field, '00000000');
+    expect(await screen.findByText(/That code is wrong/)).toBeOnTheScreen();
+    expect(session).toHaveBeenCalledTimes(1);
+    await fireEvent.changeText(field, '12345678');
+    expect(await screen.findByLabelText('Break payouts')).toBeOnTheScreen();
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes the last code when one was sent less than a minute ago', async () => {
+    const send = async () => {
+      throw Object.assign(new Error('wait'), { code: 'over_email_send_rate_limit' });
+    };
+    useMe.setState({ sendCode: send });
+    jest.spyOn(sample, 'payoutSession').mockRejectedValue(new CodeFirst('me@example.com'));
+    await renderRoutes({ index: PayoutsScreen });
+    await screen.findByLabelText('Code');
+    expect(screen.queryByText(/couldn’t send/)).toBeNull();
+    await fireEvent.press(screen.getByText('Send a new code'));
+    expect(await screen.findByText('You can get a new code in a minute')).toBeOnTheScreen();
+  });
 });

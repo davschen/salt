@@ -1,24 +1,13 @@
 import { Stack, useRouter } from 'expo-router';
 import { ChevronLeft, X } from 'lucide-react-native';
 import { useEffect, useEffectEvent, useState } from 'react';
-import {
-  BackHandler,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  TextInput,
-  View,
-  type TextInputProps,
-} from 'react-native';
+import { BackHandler, KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useCSSVariable } from 'uniwind';
 
 import { errorText, logEvent, useMe } from '@/data';
+import { CODE, LineField, OFFLINE, offline, tooSoon, WRONG } from '@/lib/email-code';
 import { Sentences } from '@/lib/sentences';
-import { Button, Divider, NativeIconButton, Text } from '@/ui';
-
-/** How long the emailed code is. All of it there, it goes on by itself. */
-const CODE = 8;
+import { Button, NativeIconButton, Text } from '@/ui';
 
 /** Titles break by meaning, never with one word alone on the last line (owner, 2026-12-25). */
 const TITLE = {
@@ -27,11 +16,6 @@ const TITLE = {
   name: 'What should\nwe call you?',
 };
 const GO = { email: 'Continue', code: 'Continue', name: 'Start cooking' };
-
-const offline = (e: unknown) => /network|fetch/i.test(errorText(e));
-const OFFLINE = 'Couldn’t reach Salt. Check your connection and try again';
-/** One was sent less than a minute ago. */
-const tooSoon = (e: unknown) => /rate_limit/.test((e as { code?: string } | null)?.code ?? '');
 
 /**
  * One way in for everyone, new or back again: your email, the code we send, and only for somebody who
@@ -107,7 +91,7 @@ export function SignInScreen() {
         await verifyCode(to, digits);
         setKnown(true);
       },
-      () => 'That code is wrong or too old. Check it, or send a new one',
+      () => WRONG,
     );
   const typed = (value: string) => {
     const digits = value.replace(/\D/g, '');
@@ -181,7 +165,7 @@ export function SignInScreen() {
             </Sentences>
           </View>
           {step === 'email' ? (
-            <Field
+            <LineField
               key="email"
               label="Email"
               value={email}
@@ -197,7 +181,7 @@ export function SignInScreen() {
               onSubmitEditing={() => (missing ? setNote(missing) : void submit())}
             />
           ) : step === 'code' ? (
-            <Field
+            <LineField
               key="code"
               label="Code"
               value={code}
@@ -209,7 +193,7 @@ export function SignInScreen() {
               maxLength={CODE + 2}
             />
           ) : (
-            <Field
+            <LineField
               key="name"
               label="Name"
               value={name}
@@ -252,30 +236,5 @@ export function SignInScreen() {
         />
       </View>
     </KeyboardAvoidingView>
-  );
-}
-
-/** One field between two lines, ready to type. */
-function Field({ label, ...input }: { label: string } & TextInputProps) {
-  const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
-  return (
-    <View className="-mx-5">
-      <Divider />
-      <View className="gap-1 px-5 py-3">
-        <Text variant="label" tone="muted">
-          {label}
-        </Text>
-        <TextInput
-          autoFocus
-          accessibilityLabel={label}
-          placeholderTextColor={placeholder}
-          returnKeyType="go"
-          submitBehavior="submit"
-          className="font-body text-field text-text"
-          {...input}
-        />
-      </View>
-      <Divider />
-    </View>
   );
 }

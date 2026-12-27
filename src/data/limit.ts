@@ -22,6 +22,13 @@ export class AskFirst extends Error {
   }
 }
 
+/** Their bank needs a sign-in code typed just now, sent to `email`: `sendCode`, `verifyCode`, then again. */
+export class CodeFirst extends Error {
+  constructor(readonly email: string) {
+    super('A new code first');
+  }
+}
+
 /** The error for an answer from one of our functions that isn't good. */
 export const failure = (name: string, status?: number) =>
   status === 429 ? new Limited() : status === 428 ? new AskFirst() : new Error(`${name} ${status}`);

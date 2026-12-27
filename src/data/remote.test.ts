@@ -342,6 +342,21 @@ describe('markCooked', () => {
   });
 });
 
+describe('payoutSession', () => {
+  it('asks for a new code only when the server says that’s what is missing', async () => {
+    const { payoutSession } = jest.requireActual('./remote');
+    const answer = (body: object) => ({
+      data: null,
+      error: { message: 'no', context: { status: 401, json: async () => body } },
+    });
+    fake.state.session = { data: { session: { user: { email: 'a@b.c' } } }, error: null };
+    fake.state.invoke = answer({ code: true });
+    await expect(payoutSession(true)).rejects.toMatchObject({ email: 'a@b.c' });
+    fake.state.invoke = answer({});
+    await expect(payoutSession(true)).rejects.toMatchObject({ message: 'no' });
+  });
+});
+
 describe('errors', () => {
   it('throws the message from any { error } response', async () => {
     fake.state.query = { data: null, error: { message: 'boom' } };

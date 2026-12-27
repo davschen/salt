@@ -28,7 +28,7 @@ export function Connected({
   onFail,
   children,
 }: StripePayoutsProps & { manage?: boolean; children: ReactNode }) {
-  const connect = useConnect(session, manage);
+  const connect = useConnect(session, onFail, manage);
   const [ready, setReady] = useState(false);
   const failed = useEffectEvent(onFail);
   useEffect(() => {
@@ -50,7 +50,7 @@ export function Connected({
  * Stripe's own parts in our look: our colours, Inter, our corners and pill buttons. `manage`: payouts
  * and the bank account, instead of the sign-up.
  */
-function useConnect(session: PayoutSession, manage = false) {
+function useConnect(session: PayoutSession, onFail: (why: string) => void, manage = false) {
   const appearance = useLook();
   const [connect] = useState(() => {
     // The first secret is here already; each works once.
@@ -58,7 +58,13 @@ function useConnect(session: PayoutSession, manage = false) {
     return loadConnectAndInitialize({
       publishableKey: session.key,
       fetchClientSecret: async () => {
-        const secret = first ?? (await payoutSession(manage))?.secret;
+        const again = () =>
+          payoutSession(manage).catch((e: unknown) => {
+            // Open so long that it needs a new one, and for the bank a new code: start again.
+            onFail(errorText(e));
+            throw e;
+          });
+        const secret = first ?? (await again())?.secret;
         first = null;
         if (!secret) throw new Error('No session');
         return secret;
