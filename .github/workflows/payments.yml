@@ -1,5 +1,6 @@
 # Tries every payment case in Stripe's sandbox, through our own functions on the test copy (scripts/rehearse.mjs).
-# By itself when a push touches the payment files, and by hand from Actions. No key is needed here: GitHub signs a token
+# By itself when a push touches the payment files; by hand from Actions once this file is on main. [page] in the commit's
+# message only looks at the checkout page. No key is needed here: GitHub signs a token
 # for this workflow, and the server's `rehearsal` function checks it. The table goes to the ci/payments-log branch.
 name: payments
 
