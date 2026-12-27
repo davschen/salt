@@ -311,6 +311,90 @@ async function main() {
     );
   })();
 
+  const mind = (async () => {
+    await never;
+    const [nel, oz, pam] = await Promise.all(
+      ['nel', 'oz', 'pam'].map((name) => call('fan', { name })),
+    );
+    await proof(
+      'Cancels, and changes their mind',
+      'It goes on, with nothing to pay until the month ends',
+      async () => {
+        await pay(nel, maria);
+        await isIn(nel);
+        const { status } = await call('as', {
+          ...{ who: nel.id, fn: 'subscribe', method: 'DELETE', body: { creatorId: maria.id } },
+        });
+        same(status, 200, 'Cancelling');
+        await until(
+          () => state(nel),
+          (s) => s.rows[0]?.cancel_at_period_end,
+          'Not cancelled',
+        );
+        same((await subscribe(nel, maria)).body, { subscribed: true }, 'Subscribing again');
+        const s = await state(nel);
+        same(
+          [s.rows[0].cancel_at_period_end, s.subs.length, s.charges.length],
+          [false, 1, 1],
+          'Now',
+        );
+        await advance(nel, 32);
+        await until(
+          () => state(nel),
+          (x) => x.rows.length === 1 && x.charges.length === 2,
+          'Not renewed',
+        );
+      },
+    );
+    await proof(
+      'The bank wants a yes to a renewal',
+      'Still in, and the app opens the page to give it',
+      async () => {
+        await pay(oz, maria);
+        await isIn(oz);
+        await call('card', { customer: oz.customer, card: 'pm_card_authenticationRequired' });
+        await advance(oz, 32);
+        await until(
+          () => state(oz),
+          (s) => s.rows[0]?.status === 'past_due',
+          'Not waiting',
+        );
+        const { body } = await call('as', {
+          ...{ who: oz.id, fn: 'subscribe', body: { card: true, returnUrl: 'salt://back' } },
+        });
+        if (!body.url?.startsWith('https://invoice.stripe.com/'))
+          throw new Error(JSON.stringify(body));
+      },
+    );
+    await proof(
+      'The card is declined when the free trial ends',
+      'The app can say so; a new card pays, and the creator has their part',
+      async () => {
+        await pay(pam, maria, { trial: 7 });
+        await isIn(pam);
+        await call('card', { customer: pam.customer, card: 'pm_card_chargeCustomerFail' });
+        await advance(pam, 7.2);
+        const s = await until(
+          () => state(pam),
+          (x) => x.rows[0]?.status === 'past_due',
+          'Not marked as declined',
+        );
+        same(s.charges.filter((c) => c.paid).length, 0, 'Payments');
+        await call('card', { customer: pam.customer, card: 'pm_card_visa' });
+        const after = await until(
+          () => state(pam),
+          (x) => x.rows[0]?.status === 'active',
+          'Still declined',
+        );
+        same(
+          after.charges.filter((c) => c.paid).map((c) => c.creator),
+          [CREATORS],
+          'The creator has',
+        );
+      },
+    );
+  })();
+
   const trial = (async () => {
     await never;
     const cy = await call('fan', { name: 'cy' });
@@ -470,6 +554,39 @@ async function main() {
     );
   })();
 
+  const price = (async () => {
+    await never;
+    await founding;
+    const [quin, rob] = await Promise.all(['quin', 'rob'].map((name) => call('fan', { name })));
+    await proof(
+      'A creator changes their price',
+      'Who pays keeps the old one, also when it renews; who’s new pays the new one',
+      async () => {
+        await pay(quin, founder);
+        await isIn(quin);
+        await call('creatorIs', { creator: founder.id, change: { price_cents: 900 } });
+        await pay(rob, founder);
+        await Promise.all([isIn(rob), advance(quin, 32)]);
+        const old = await until(
+          () => state(quin),
+          (s) => s.charges.length === 2,
+          'Not renewed',
+        );
+        same(
+          old.charges.map((c) => [c.amount, c.creator]),
+          [
+            [PRICE, CREATORS],
+            [PRICE, CREATORS],
+          ],
+          'The old price',
+        );
+        const now = await state(rob);
+        same([now.charges[0].amount, now.charges[0].creator], [900, 748], 'The new price');
+        same([old.rows[0].price_cents, now.rows[0].price_cents], [700, 900], 'Our rows');
+      },
+    );
+  })();
+
   const missed = (async () => {
     await never;
     // The check would put right what that one leaves wrong on purpose.
@@ -565,6 +682,8 @@ async function main() {
   const all = await Promise.allSettled([
     longest,
     two,
+    mind,
+    price,
     trial,
     page,
     bank,

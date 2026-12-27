@@ -31,6 +31,27 @@ export async function cardChanged(
   }
 }
 
+/**
+ * Stripe's page for a renewal the bank wants a yes to (3-D Secure): the card is fine, so another card wouldn't help.
+ * Null when there's none.
+ */
+export async function toConfirm(s: Stripe, customer: string): Promise<string | null> {
+  for await (const sub of s.subscriptions.list({
+    ...{ customer, status: 'past_due' },
+    expand: ['data.latest_invoice.payments.data.payment.payment_intent'],
+  })) {
+    const invoice = sub.latest_invoice as Stripe.Invoice | null;
+    for (const { payment } of invoice?.payments?.data ?? []) {
+      const intent = payment.payment_intent as Stripe.PaymentIntent | null;
+      const asks =
+        intent?.status === 'requires_action' ||
+        intent?.last_payment_error?.code === 'authentication_required';
+      if (asks && invoice?.hosted_invoice_url) return invoice.hosted_invoice_url;
+    }
+  }
+  return null;
+}
+
 /** The bank account a creator is paid to, or a payout that didn't get there. */
 export async function creatorsAccount(s: Stripe, db: SupabaseClient, event: Stripe.Event) {
   const account = event.account!;

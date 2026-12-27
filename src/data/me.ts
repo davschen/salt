@@ -364,7 +364,9 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       return within;
     }
     const { subscriptions, following, subscribedBefore } = get();
+    const { [id]: _, ...ending } = get().ending;
     set({
+      ending,
       subscriptions: subscriptions.includes(id) ? subscriptions : [...subscriptions, id],
       subscribedBefore: subscribedBefore.includes(id)
         ? subscribedBefore

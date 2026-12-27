@@ -296,7 +296,8 @@ export class FakeStripe {
       async *[Symbol.asyncIterator]() {
         const now = shop.subs.filter(
           (s) =>
-            (!customer || s.customer === customer) && (status === 'all' || s.status !== 'canceled'),
+            (!customer || s.customer === customer) &&
+            (status === 'all' || (status ? s.status === status : s.status !== 'canceled')),
         );
         const seen = structuredClone(now);
         await between('subscriptions.list');

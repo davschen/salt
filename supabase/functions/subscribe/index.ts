@@ -3,7 +3,8 @@
 //   (with the creator's free trial for fans who haven't subscribed to them before), or { subscribed } if they are already.
 //   423 while subscribing is closed: the switch (private.payments), or this copy's Stripe key isn't right.
 // POST { card: true, returnUrl } → { url } of Stripe's page to change the card they pay everything with. What was declined
-//   is paid with the new one at once (stripe-webhook).
+//   is paid with the new one at once (stripe-webhook). When their bank only wants a yes, it's the page to give it.
+//   POST for a creator they cancelled and still have: it goes on.
 // DELETE { creatorId } → cancels: at the end of the paid period with Stripe, at once for samples.
 // Access itself is written from what Stripe says (_shared/subscriptions.ts), never here.
 import { withSupabase } from 'npm:@supabase/server@1.10.0';
@@ -21,6 +22,7 @@ import {
   pricesFor,
   stripe,
 } from '../_shared/stripe.ts';
+import { toConfirm } from '../_shared/accounts.ts';
 import { portal } from '../_shared/settings.ts';
 import { syncPair, termsOf } from '../_shared/subscriptions.ts';
 import { effectiveFee, trialDaysFor } from '../_shared/pricing.ts';
@@ -64,6 +66,8 @@ async function answer(req: Request, ctx: any): Promise<Response> {
     if (!stripe) return noStripe();
     const { stripe_customer_id: payer } = await billing(ctx.supabaseAdmin, fan);
     if (!payer) return json({ error: 'You don’t pay for anything yet' }, 400);
+    const confirm = await toConfirm(stripe, payer);
+    if (confirm) return json({ url: confirm });
     const page = await stripe.billingPortal.sessions.create({
       ...{ customer: payer, return_url: backUrl(returnUrl) },
       configuration: await portal(stripe),
@@ -116,7 +120,24 @@ async function answer(req: Request, ctx: any): Promise<Response> {
     return closed();
   }
   // Already paying, whatever our table says; this also puts the table right.
-  if (pair && (await syncPair(stripe, db, pair))) return json({ subscribed: true });
+  const paying = pair && (await syncPair(stripe, db, pair));
+  if (paying) {
+    if (!paying.cancel_at_period_end) return json({ subscribed: true });
+    // They cancelled and changed their mind while it still runs: it goes on, at the price they had, with nothing to pay now.
+    const { data: theirs, error } = await db
+      .from('profiles')
+      .select('leaving_at')
+      .eq('id', creatorId)
+      .maybeSingle();
+    if (error) return json({ error: error.message }, 500);
+    if (theirs?.leaving_at) return json({ error: 'This creator is leaving Salt' }, 400);
+    await stripe.subscriptions.update(paying.id, {
+      cancel_at_period_end: false,
+      metadata: { leaving: '' },
+    });
+    await syncPair(stripe, db, pair!);
+    return json({ subscribed: true });
+  }
 
   const { data: state, error: off } = await db.rpc('payments_state');
   if (off || state !== 'open') return closed();

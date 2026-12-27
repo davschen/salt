@@ -197,6 +197,41 @@ describe('one subscription for one fan and one creator', () => {
   });
 });
 
+describe('changing your mind', () => {
+  const cancel = () => ask('subscribe', 'DELETE', { creatorId: 'maria' });
+
+  it('cancelled and still in: subscribing again goes on, and costs nothing now', async () => {
+    paid('ann', 'maria');
+    await cancel();
+    expect(await subscribe()).toEqual({ status: 200, subscribed: true });
+    expect(shop.subs[0].cancel_at_period_end).toBe(false);
+    expect(tables.subscriptions[0].cancel_at_period_end).toBe(false);
+    expect(shop.sessions).toEqual([]);
+  });
+
+  it('not when the creator is leaving', async () => {
+    paid('ann', 'maria');
+    await cancel();
+    tables.profiles[1].leaving_at = '2099-01-01';
+    expect((await subscribe()).status).toBe(400);
+    expect(shop.subs[0].cancel_at_period_end).toBe(true);
+  });
+
+  it('a bank that wants a yes: its page, not the one for another card', async () => {
+    paid('ann', 'maria', { status: 'past_due' });
+    const payment_intent = { status: 'requires_action' };
+    shop.subs[0].latest_invoice = {
+      hosted_invoice_url: 'https://invoice',
+      payments: { data: [{ payment: { payment_intent } }] },
+    };
+    const card = () => ask('subscribe', 'POST', { card: true });
+    expect((await card()).url).toBe('https://invoice');
+    payment_intent.status = 'requires_payment_method';
+    shop.subs[0].latest_invoice.payments.data[0].payment.payment_intent = payment_intent;
+    expect((await card()).url).toMatch('https://billing/');
+  });
+});
+
 describe('nobody gets in for free', () => {
   it.each([
     ['no key', { STRIPE_SECRET_KEY: undefined }],
