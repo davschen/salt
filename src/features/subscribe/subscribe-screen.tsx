@@ -5,6 +5,7 @@ import { Animated, Easing, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { timecode } from '@/lib/chapters';
+import { useChangeCard } from '@/lib/card-declined';
 import { NotHere } from '@/lib/not-here';
 import { paired } from '@/lib/sentences';
 import { Closed, useCreator, useCreatorRecipes, useMe, type Recipe } from '@/data';
@@ -38,6 +39,7 @@ export function SubscribeScreen() {
   const [busy, setBusy] = useState(false);
   const subscribed = me.subscriptions.includes(id);
   const since = me.paying[id];
+  const card = useChangeCard(id);
   const slow = useSlow(since);
   // Whoever subscribes here goes back to what they came from once they're in.
   const [waits, setWaits] = useState(false);
@@ -49,7 +51,7 @@ export function SubscribeScreen() {
   }, [isIn]);
   if (!creator) return <NotHere what="page" asked={asked} close={() => router.back()} />;
 
-  const ends = me.ending[id];
+  const ends = card.unpaid ? undefined : me.ending[id];
   const endDate = ends
     ? new Date(ends)
         .toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
@@ -106,11 +108,13 @@ export function SubscribeScreen() {
           </View>
           <Text tone="muted" className="self-stretch text-center">
             {paired(
-              ends
-                ? `Your subscription ends ${endDate}. Everything stays open until then.`
-                : subscribed
-                  ? 'You’re subscribed. Every recipe, full videos and cook mode.'
-                  : 'Every recipe, full videos and cook mode.',
+              card.unpaid
+                ? 'Your free trial is over, and your card didn’t go through. The recipes open again once it does.'
+                : ends
+                  ? `Your subscription ends ${endDate}. Everything stays open until then.`
+                  : subscribed
+                    ? 'You’re subscribed. Every recipe, full videos and cook mode.'
+                    : 'Every recipe, full videos and cook mode.',
             )}
           </Text>
         </View>
@@ -137,6 +141,14 @@ export function SubscribeScreen() {
         </View>
       ) : subscribed ? (
         <View className="gap-2 px-5">
+          {card.unpaid ? (
+            <Button
+              size="lg"
+              label="Change card"
+              loading={card.busy}
+              onPress={() => void card.change().then((paid) => paid && router.back())}
+            />
+          ) : null}
           <Button
             size="lg"
             variant="secondary"
@@ -145,7 +157,9 @@ export function SubscribeScreen() {
             onPress={() =>
               ask(
                 `Cancel your subscription to ${creator.name}?`,
-                'You keep everything until the time you’ve paid for ends.',
+                card.unpaid
+                  ? 'You haven’t paid anything, so it ends right away.'
+                  : 'You keep everything until the time you’ve paid for ends.',
                 [
                   {
                     ...{ label: 'Cancel subscription', loses: true },

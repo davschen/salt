@@ -15,6 +15,7 @@ import {
   useRecipe,
   type Comment,
 } from '@/data';
+import { useChangeCard } from '@/lib/card-declined';
 import { safetyItems } from '@/lib/safety-flow';
 import { timeAgo } from '@/lib/time';
 import { useSignedIn } from '@/lib/use-signed-in';
@@ -98,8 +99,10 @@ export function CommentsSheet({
   const creator = recipe?.creator;
   // On a paid recipe's steps only who can watch them writes.
   const mayWrite = !(step ?? answering?.step) || !recipe || canWatch(recipe, me);
+  const card = useChangeCard(creator?.id ?? '');
   const subscribe = guard(() => {
     onClose();
+    if (card.unpaid) return void card.change();
     if (creator) router.push(`/subscribe/${creator.id}?recipe=${recipeId}`);
   });
 
@@ -116,7 +119,9 @@ export function CommentsSheet({
           onPress={subscribe}
           className="h-11 flex-row items-center gap-2 bg-surface-subtle pr-4 pl-5">
           <Text variant="label" numberOfLines={1} className="flex-1">
-            Subscribe to read responses from the creator
+            {card.unpaid
+              ? 'Change your card to read the creator’s answers'
+              : 'Subscribe to read responses from the creator'}
           </Text>
           <Icon icon={ChevronRight} size={16} tone="subtle" />
         </Pressable>
@@ -190,7 +195,7 @@ export function CommentsSheet({
           <Text tone="muted" className="flex-1">
             Subscribers can ask and answer about a step
           </Text>
-          <Button size="sm" label="Subscribe" onPress={subscribe} />
+          <Button size="sm" label={card.unpaid ? 'Change card' : 'Subscribe'} onPress={subscribe} />
         </View>
       )}
     </>

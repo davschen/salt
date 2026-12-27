@@ -26,7 +26,7 @@ import { useNowPlaying } from '@/lib/now-playing';
 import { go, type Showing } from '@/lib/recipe-layer';
 import { safetyItems } from '@/lib/safety-flow';
 import { loadStart, loadWhole, useClip } from '@/lib/use-clip';
-import { CardDeclined } from '@/lib/card-declined';
+import { CardDeclined, useChangeCard } from '@/lib/card-declined';
 import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
 import {
@@ -185,7 +185,9 @@ export function Player({
   const liked = me.liked.includes(recipe.id);
   const planned = useOnCalendar(recipe.id);
   const following = me.following.includes(recipe.creator.id);
-  const subscribe = guard(() => push(`/subscribe/${recipe.creator.id}?recipe=${recipe.id}`));
+  const card = useChangeCard(recipe.creator.id);
+  const toSubscribe = guard(() => push(`/subscribe/${recipe.creator.id}?recipe=${recipe.id}`));
+  const subscribe = card.unpaid ? () => void card.change() : toSubscribe;
   const confirmDelete = () =>
     ask(
       'Delete this recipe?',
@@ -559,6 +561,7 @@ export function Player({
               creator={recipe.creator}
               price={recipe.creator.price}
               onSubscribe={subscribe}
+              card={card.unpaid ? card : undefined}
               onPage={() => push(`/creator/${recipe.creator.id}`)}
             />
           ) : null}

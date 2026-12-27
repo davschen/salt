@@ -14,6 +14,8 @@ type Paid = {
   price: number;
   onSubscribe: () => void;
   onPage: () => void;
+  /** The free trial is over and the card was declined. */
+  card?: { busy: boolean; change: () => unknown };
 };
 
 /**
@@ -123,6 +125,7 @@ function Looping({
           price={paid.price}
           onSubscribe={paid.onSubscribe}
           onPage={paid.onPage}
+          card={paid.card}
         />
       ) : null}
     </>

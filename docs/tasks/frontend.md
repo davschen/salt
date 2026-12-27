@@ -37,7 +37,7 @@ The owner, 2026-12-26: "i want payments to be bulletproof". Backend builds the r
 
 7. ~~Changed their mind after cancelling~~ Built 2026-12-27.
 
-8. **Declined when the free trial ended** (planner's decision, on the server 2026-12-27). They're in `me.declined` as before, and in `me.unpaid`: `canWatch` says no, so the paid recipes look locked, and the banner stays. Yours: the words where they aren't true for them. The subscribe page still says "You're subscribed. Every recipe..." and that they keep what they've paid for; cancelling ends it at once. The declined banner and its toast say "You keep everything". Where a locked recipe would offer to subscribe, offer another card (`me.changeCard()`); `me.subscribe(id)` opens that page too.
+8. ~~Declined when the free trial ended~~ Built 2026-12-27.
 
 ## When creators' pages are on the web
 

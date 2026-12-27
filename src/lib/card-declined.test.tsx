@@ -28,3 +28,12 @@ it('stays when Stripe’s page was closed, or can’t be reached', async () => {
   expect(screen.getByText(/Your card didn’t go through/)).toBeOnTheScreen();
   await act(() => useMe.setState({ changeCard }));
 });
+
+it('doesn’t promise recipes to keep when the free trial ended unpaid', async () => {
+  await act(() => useMe.setState({ declined: ['c-maria'], unpaid: ['c-maria'] }));
+  await renderRoutes({ index: Page });
+  expect(screen.getByText(/Change it to open the recipes/)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Change card' }));
+  expect(useMe.getState().unpaid).toEqual([]);
+  expect(screen.queryByText(/Your card/)).toBeNull();
+});

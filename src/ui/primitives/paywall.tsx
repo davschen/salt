@@ -20,6 +20,7 @@ export function Paywall({
   price,
   onSubscribe,
   onPage,
+  card,
   already = false,
 }: {
   /** The creator: their name as on their page, and their picture if they have one. */
@@ -28,6 +29,8 @@ export function Paywall({
   onSubscribe: () => void;
   /** Opens the creator's page. */
   onPage: () => void;
+  /** Their free trial is over and the card was declined: another card, not another subscription. */
+  card?: { busy: boolean; change: () => unknown };
   /** Already up where the video came from (a Home card at its paid mark): no fade in again. */
   already?: boolean;
 }) {
@@ -66,15 +69,21 @@ export function Paywall({
           {/* The words sit close together (8), further from the picture and buttons (24). */}
           <View className="items-center gap-2">
             <Text variant="title" className="text-center">
-              Subscribe for more
+              {card ? 'Change your\u00a0card' : 'Subscribe for more'}
             </Text>
             <Text tone="muted" className="text-center">
-              {`The full video is only available for paid subscribers of ${creator.name}.`}
+              {card
+                ? `Your free trial of ${creator.name} is over, and your card didn’t go\u00a0through.`
+                : `The full video is only available for paid subscribers of ${creator.name}.`}
             </Text>
           </View>
           <View className="flex-row gap-2">
             <Button variant="secondary" label="Go to page" onPress={onPage} />
-            <Button label={`Subscribe · $${price}/month`} onPress={onSubscribe} />
+            {card ? (
+              <Button label="Change card" loading={card.busy} onPress={() => void card.change()} />
+            ) : (
+              <Button label={`Subscribe · $${price}/month`} onPress={onSubscribe} />
+            )}
           </View>
         </Animated.View>
       </View>

@@ -134,6 +134,21 @@ describe('Subscribe functionality', () => {
     expect(screen).toHavePathname('/');
   });
 
+  it('offers another card when the free trial ended with a declined one, and says cancelling ends it now', async () => {
+    await act(() =>
+      useMe.setState({ subscriptions: ['c-maria'], declined: ['c-maria'], unpaid: ['c-maria'] }),
+    );
+    const { alert } = hearAlert();
+    await openSubscribe();
+    expect(screen.getByText(/Your free trial is over/)).toBeOnTheScreen();
+    expect(screen.queryByText(/You’re subscribed/)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancel subscription' }));
+    expect(alert.mock.lastCall?.[1]).toBe('You haven’t paid anything, so it ends right away.');
+    await fireEvent.press(screen.getByRole('button', { name: 'Change card' }));
+    expect(useMe.getState().unpaid).toEqual([]);
+    expect(screen).toHavePathname('/');
+  });
+
   it('says why it can’t go on, and stays', async () => {
     const { subscribe } = useMe.getState();
     await act(() =>

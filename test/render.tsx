@@ -81,6 +81,7 @@ export function resetMe() {
     paying: {},
     leavingOn: null,
     declined: [],
+    unpaid: [],
     subscribedBefore: [],
     emailsOff: [],
     newsOff: [],

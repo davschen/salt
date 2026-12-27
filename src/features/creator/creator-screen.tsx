@@ -167,7 +167,7 @@ export function CreatorScreen({
               <Button
                 size="sm"
                 variant="secondary"
-                label="Subscribed"
+                label={me.unpaid.includes(id) ? 'Manage' : 'Subscribed'}
                 onPress={() => router.push(`/subscribe/${id}`)}
               />
             ) : (

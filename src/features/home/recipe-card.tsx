@@ -26,6 +26,7 @@ import {
 } from '@/data';
 import { useCommentsFlow } from '@/lib/comments-flow';
 import { timeAgo } from '@/lib/time';
+import { useChangeCard } from '@/lib/card-declined';
 import { useFollow } from '@/lib/follow-flow';
 import { useNowPlaying } from '@/lib/now-playing';
 import { openRecipe, useLayers } from '@/lib/recipe-layer';
@@ -105,6 +106,7 @@ function FullCard(p: RecipeCardProps) {
   const remember = () =>
     setStartAt(r.id, player.current?.currentTime ?? 0, player.current ?? undefined);
   // Paid and not subscribed: the intro plays once, then the paywall (as in the full player).
+  const card = useChangeCard(r.creator.id);
   const paid = canWatch(r, me)
     ? undefined
     : {
@@ -113,6 +115,7 @@ function FullCard(p: RecipeCardProps) {
         price: r.creator.price,
         onPage: () => router.push(`/creator/${r.creator.id}`),
         onSubscribe: guard(() => router.push(`/subscribe/${r.creator.id}?recipe=${r.id}`)),
+        card: card.unpaid ? card : undefined,
       };
   const remove = useDeleteRecipe();
   const confirmDelete = () =>
