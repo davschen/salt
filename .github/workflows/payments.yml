@@ -65,6 +65,8 @@ jobs:
           echo "The deploy of this commit never came"; exit 1
 
       - name: Rehearse
+        env:
+          ONLY: ${{ contains(github.event.head_commit.message, '[page]') && 'page' || '' }}
         run: |
           set -o pipefail
           npm i --no-save --no-package-lock --prefix /tmp/pw playwright-core@1 > /dev/null 2>&1

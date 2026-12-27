@@ -106,7 +106,29 @@ async function typeCard(url) {
     await page.goto(url, { waitUntil: 'load' });
     const card = page.getByText('Card', { exact: true });
     const number = page.locator('#cardNumber');
-    await card.first().waitFor({ timeout: 60_000 });
+    await card
+      .first()
+      .waitFor({ timeout: 30_000 })
+      .catch(async (e) => {
+        // What the page is made of, to see where the card went.
+        for (const f of page.frames())
+          console.log(
+            'frame',
+            f.url().slice(0, 90),
+            await f
+              .evaluate(() => [
+                ...[document.body?.innerText.replace(/\s+/g, ' ').slice(0, 300)],
+                ...[...document.querySelectorAll('button,input,[role=radio]')]
+                  .slice(0, 40)
+                  .map(
+                    (b) =>
+                      `${b.tagName}#${b.id}[${b.dataset.testid ?? b.type}] ${b.getAttribute('aria-label') ?? ''}`,
+                  ),
+              ])
+              .catch(() => 'closed'),
+          );
+        throw e;
+      });
     await wait(3000);
     await page.screenshot({ path: 'checkout.png' });
     // Folded up when there's Link or a wallet beside it.
@@ -146,7 +168,10 @@ async function main() {
   ]);
   for (const c of [maria, founder, leaver]) same(c.status, 'active', 'A test creator can be paid');
 
+  /** Only the checkout page, to look at it quickly: [page] in the commit's message. */
+  const never = process.env.ONLY === 'page' ? new Promise(() => {}) : null;
   const longest = (async () => {
+    await never;
     const ann = await call('fan', { name: 'ann' });
     await proof('Subscribe', 'In within a few seconds; the creator gets $5.75 of $7', async () => {
       const { status, body } = await subscribe(ann, maria);
@@ -236,6 +261,7 @@ async function main() {
   })();
 
   const two = (async () => {
+    await never;
     const bo = await call('fan', { name: 'bo' });
     await proof('Two phones, two open checkouts', 'The first one is closed', async () => {
       await subscribe(bo, maria);
@@ -301,6 +327,7 @@ async function main() {
   })();
 
   const trial = (async () => {
+    await never;
     const cy = await call('fan', { name: 'cy' });
     await proof(
       'Free trial, then the first payment',
@@ -327,6 +354,7 @@ async function main() {
   })();
 
   const bank = (async () => {
+    await never;
     await proof(
       'A creator’s other bank account',
       'Our server hears of it, and writes to them',
@@ -349,6 +377,7 @@ async function main() {
   })();
 
   const back = (async () => {
+    await never;
     const [di, ed] = await Promise.all([call('fan', { name: 'di' }), call('fan', { name: 'ed' })]);
     await proof(
       'Refund',
@@ -389,6 +418,7 @@ async function main() {
   })();
 
   const dispute = (async () => {
+    await never;
     const fay = await call('fan', { name: 'fay', card: 'pm_card_createDispute' });
     let charge;
     await proof('Dispute', 'The creator’s part comes back; no further payments', async () => {
@@ -421,6 +451,7 @@ async function main() {
   })();
 
   const founding = (async () => {
+    await never;
     await call('creatorIs', {
       creator: founder.id,
       change: { fee_percent: 0, fee_until: '2099-01-01' },
@@ -455,6 +486,7 @@ async function main() {
   })();
 
   const missed = (async () => {
+    await never;
     // The check would put right what that one leaves wrong on purpose.
     await founding;
     const ivy = await call('fan', { name: 'ivy', clock: false });
@@ -496,6 +528,7 @@ async function main() {
   })();
 
   const leaving = (async () => {
+    await never;
     await founding;
     const [jo, kim, lou] = await Promise.all(
       ['jo', 'kim', 'lou'].map((name) => call('fan', { name })),
@@ -543,6 +576,7 @@ async function main() {
     );
   })();
 
+  if (never) return page;
   const all = await Promise.allSettled([
     longest,
     two,
