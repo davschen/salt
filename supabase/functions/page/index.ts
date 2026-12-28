@@ -8,11 +8,21 @@ import { admin } from '../_shared/admin.ts';
 import { CARD, CARD_PATH } from '../_shared/card.ts';
 import { FONTS } from '../_shared/fonts.ts';
 import { frontPage } from '../_shared/front.ts';
-import { type Answer, appLinks, creatorPage, linkIn, notHere } from '../_shared/page.ts';
+import { type Answer, appLinks, creatorPage, linkIn, notHere, onlyNow } from '../_shared/page.ts';
+import { playLinks } from '../_shared/play.ts';
 import { textPage } from '../_shared/text-page.ts';
 import { WORDS } from '../_shared/words.ts';
 
 const VIDEO = `${Deno.env.get('SUPABASE_URL')}/functions/v1/video`;
+
+/** Signs links to videos and pictures; it can't change anything at Mux by itself. */
+const signer = () =>
+  new Mux({
+    tokenId: Deno.env.get('MUX_TOKEN_ID'),
+    tokenSecret: Deno.env.get('MUX_TOKEN_SECRET'),
+    jwtSigningKey: Deno.env.get('MUX_SIGNING_KEY_ID'),
+    jwtPrivateKey: Deno.env.get('MUX_SIGNING_KEY_PRIVATE'),
+  });
 
 type Found =
   | { moved: string }
@@ -60,12 +70,7 @@ async function makeFront() {
   if (error) throw error;
   const pid = data?.mux_playback_id;
   if (!pid) return frontPage(null);
-  const mux = new Mux({
-    tokenId: Deno.env.get('MUX_TOKEN_ID'),
-    tokenSecret: Deno.env.get('MUX_TOKEN_SECRET'),
-    jwtSigningKey: Deno.env.get('MUX_SIGNING_KEY_ID'),
-    jwtPrivateKey: Deno.env.get('MUX_SIGNING_KEY_PRIVATE'),
-  });
+  const mux = signer();
   const still = async (time: number, width: number) => {
     const token = await mux.jwt.signPlaybackId(pid, {
       type: 'thumbnail',
@@ -101,6 +106,34 @@ async function makeFront() {
   return frontPage({
     ...{ sound: SOUND, credit: data.credit, steps },
   });
+}
+
+/**
+ * Somebody's look at their own page (`my_page`, good for an hour): as a stranger will see it, with the recipes that aren't on the web
+ * too. Never kept by a browser or the Worker, and without a picture for whoever it's sent to.
+ */
+async function preview(token: string): Promise<Answer> {
+  const { data, error } = await admin.rpc('preview_page', { token });
+  if (error) throw error;
+  if (!data) return onlyNow(await notHere());
+  const found = data as Extract<Found, { name: string }> & { link: string };
+  const { data: rows, error: unread } = await admin
+    .from('recipes')
+    .select('id,duration,cover_at,mux_playback_id')
+    .in(
+      'id',
+      found.recipes.map((r) => r.id),
+    );
+  if (unread) throw unread;
+  const mux = signer();
+  const recipes = await Promise.all(
+    found.recipes.map(async (r) => {
+      const row = rows.find((x) => x.id === r.id);
+      return row?.mux_playback_id ? [{ ...r, ...(await playLinks(mux, row, !r.paid)) }] : [];
+    }),
+  );
+  const { link, name, bio, photo } = found;
+  return onlyNow(await creatorPage({ link, name, bio, photo, recipes: recipes.flat() }, false));
 }
 
 async function answer(path: string): Promise<Answer> {
@@ -139,6 +172,9 @@ async function answer(path: string): Promise<Answer> {
     };
 
   if (path === '/') return front();
+
+  const token = /^\/_\/preview\/([0-9a-f]{64})$/.exec(path)?.[1];
+  if (token) return preview(token);
 
   const link = linkIn(path);
   if (!link) return notHere();

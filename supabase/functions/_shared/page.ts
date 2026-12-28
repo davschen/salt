@@ -58,6 +58,7 @@ h2{font-size:44px;line-height:42px;letter-spacing:-1.3px;margin-left:-2px}
 .grid button{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;width:100%;aspect-ratio:4/5;background:var(--fill);overflow:hidden}
 .grid button:focus-visible{outline:3px solid var(--text);outline-offset:-3px}
 .grid img{width:100%;height:100%;object-fit:cover;display:block}
+.soon{color:var(--muted);text-align:center;padding:48px 20px 0}
 .lock{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:99px;background:rgba(31,26,23,.66);color:#f4ece0;display:grid;place-items:center}
 dialog{border:0;padding:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;background:#1a1613;color:#f4ece0}
 dialog[open]{display:flex;flex-direction:column}
@@ -140,7 +141,14 @@ export const html = async (status: number, body: string, script = ''): Promise<A
   body,
 });
 
-export function creatorPage(p: Page) {
+/** For one person, now: no browser, and not our Worker, keeps it. */
+export const onlyNow = (a: Answer): Answer => ({
+  ...a,
+  headers: { ...a.headers, 'cache-control': 'private, no-store' },
+});
+
+/** `told`: messages show who it is when the link is shared. Not for a look at your own. */
+export function creatorPage(p: Page, told = true) {
   const about = p.bio.trim();
   const picture = p.photo ?? p.recipes[0]?.poster;
   const said = about || `Recipes by ${p.name} on Salt.`;
@@ -154,7 +162,7 @@ export function creatorPage(p: Page) {
     ...(picture ? [['og:image', picture.split('#')[0]]] : []),
     ['twitter:card', p.photo ? 'summary' : 'summary_large_image'],
   ];
-  const head = meta
+  const head = (told ? meta : [])
     .map(
       ([k, v]) =>
         `<meta ${k.startsWith('og:') ? 'property' : 'name'}="${k}" content="${escape(v)}">`,
@@ -170,12 +178,15 @@ export function creatorPage(p: Page) {
     )
     .join('');
   const paid = p.recipes.some((r) => r.paid);
+  const list = cards
+    ? `<ul class="grid">${cards}</ul>`
+    : '<p class="soon">The first recipes are on their way.</p>';
   return html(
     200,
     wrap(
       `${p.name} on Salt`,
       head,
-      `<main>${top}<div class="who${top ? '' : ' bare'}"><h1>${escape(p.name)}</h1><p class="bio">${escape(about)}</p>${APP}${paid ? '<p class="note">Some recipes are for subscribers.</p>' : ''}</div><ul class="grid">${cards}</ul></main><dialog aria-label="Recipe video"><button class="x" aria-label="Close">${CLOSE}</button><video controls playsinline></video><div class="about"><h2></h2><p></p>${APP}<small></small></div></dialog><script>${SCRIPT}</script>`,
+      `<main>${top}<div class="who${top ? '' : ' bare'}"><h1>${escape(p.name)}</h1><p class="bio">${escape(about)}</p>${APP}${paid ? '<p class="note">Some recipes are for subscribers.</p>' : ''}</div>${list}</main><dialog aria-label="Recipe video"><button class="x" aria-label="Close">${CLOSE}</button><video controls playsinline></video><div class="about"><h2></h2><p></p>${APP}<small></small></div></dialog><script>${SCRIPT}</script>`,
     ),
     SCRIPT,
   );

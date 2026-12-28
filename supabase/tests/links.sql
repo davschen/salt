@@ -53,11 +53,9 @@ begin
   insert into results values ('not signed out', pg_temp.fails('select public.change_link(''x1'')') like 'permission denied%');
   execute 'reset role';
 
-  insert into results values ('no page until the owner says so', public.link_page('zoe') is null);
   update public.profiles set demo = true where id = ann;
-  insert into results values ('not the sample creator''s either', public.link_page('zoe') is null);
-  -- As it'll be once pages are open.
-  execute 'create or replace function private.page_open(person public.profiles) returns boolean language sql immutable as ''select person.demo''';
+  insert into results values ('not a sample creator''s', public.link_page('zoe') is null);
+  update public.profiles set demo = false where id = ann;
   got := public.link_page('ZOE');
   insert into results values ('a page with their recipes, newest first', got ->> 'name' = 'Zoë Übel''s Kitchen!' and jsonb_array_length(got -> 'recipes') = 2);
   insert into results values ('nothing else about a recipe', (select bool_and(r - 'id' - 'title' - 'paid' - 'credit' = '{}') from jsonb_array_elements(got -> 'recipes') r));

@@ -93,5 +93,5 @@ export { MEALS } from './types';
 export * from './days';
 export { postPhoto } from './made';
 export { getSubscribersCsv, importSubstack, notifySubscribers } from './csv-export';
-export { checkLink, creatorAt } from './link';
+export { checkLink, creatorAt, myPage } from './link';
 export type { LinkProblem } from './me';

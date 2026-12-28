@@ -22,3 +22,15 @@ export async function creatorAt(link: string): Promise<string | null> {
   if (error) throw error;
   return data?.id ?? null;
 }
+
+/**
+ * The address that opens your page, or null without one. For the owner it's a look at it with everything on it, good for an hour:
+ * ask for it when it's tapped, open it, and never share or show it.
+ */
+export async function myPage(): Promise<string | null> {
+  const { link } = useMe.getState();
+  if (!live) return link ? `https://cookwithsalt.com/${link}` : null;
+  const { data, error } = await db().rpc('my_page');
+  if (error) throw error;
+  return data as string | null;
+}

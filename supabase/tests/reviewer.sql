@@ -7,4 +7,4 @@ union all
 select 'twenty tries a day', (select count(*) filter (where ok) = 20 and count(*) = 25
   from (select public.review_try() as ok from generate_series(1, 25)) t)
 union all
-select 'says what is missing', exists (select 1 from private.not_ready() where what like '%page on the web%');
+select 'says what is missing', exists (select 1 from private.not_ready() where what like '%no free recipe to watch%');

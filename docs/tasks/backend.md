@@ -19,14 +19,7 @@ Nothing right now.
 
 The owner, 2026-12-27, 20:47: "Make creator web pages functional." He has a picture; the same in `prototypes/link/`: `subscribe.html`, `subscribe-video.html`, `youre-in.html` (open them beside today's page; frontend looks them over when they're up). This is the "planner's yes" for subscribing on the web. In this order, each shipped by itself.
 
-**1. The pages open, without the owner's test recipes.** Those are made from other people's Reels and must never be on the open web (his rule, and the law's), so `private.page_open` can't just turn true.
-- Everybody's page is open, but for who's suspended, leaving or a sample creator.
-- An account in `private.owners` shows only the recipes that are named in a new table `private.on_web`, empty today. The planner adds one when the owner says it's his own. Not a word of the others: no title, picture, count or video, also not through `video` for somebody signed out. A test for that first.
-- A page without a recipe isn't "This page isn't here": photo, name, bio, and "The first recipes are on their way."
-
-**2. A look at your own page before others see it.** The owner can't try a page that shows nothing.
-- `my_page` for somebody signed in gives the address to open: the plain one, or for an owner `cookwithsalt.com/_/preview/<token>`: random, good for one hour, for that page only, everything on it, the test recipes too.
-- Never kept anywhere: `private, no-store`, noindex, no picture for link previews. The Worker puts every answer under 500 in its cache; try on the live site that this one isn't there. If it is, the Worker needs a line, and that's a Muse task for the owner: tell the planner.
+~~**1. The pages open, without the owner's test recipes**~~ and ~~**2. A look at your own page**~~: on the server since 2026-12-28 (`pages_open`). One of the owner's own videos goes on the web with `insert into private.on_web values ('recipe id');`.
 
 **3. Subscribe.** "Subscribe for $7 a month" (the creator's price), under it "Renews every month. Cancel anytime."; a paid recipe's video has the same button under its text. With a free trial, the app's words. Above the recipes: "Recipes", and on the right "2 of 6 are free".
 - No account first: a tap goes straight to Stripe's checkout, which asks for the email (Apple Pay in two taps). A function of its own for somebody without a session, called from the page (`connect-src`; the Worker only passes GET), with a limit for each address and each creator, and never from a link that a robot or a message preview can follow.

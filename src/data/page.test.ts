@@ -6,6 +6,7 @@ import {
   creatorPage,
   linkIn,
   notHere,
+  onlyNow,
   type Page,
 } from '../../supabase/functions/_shared/page';
 import { OPEN, textPage, toHtml } from '../../supabase/functions/_shared/text-page';
@@ -50,6 +51,21 @@ it('gives a message its name and picture, without the part only phones use', asy
   expect((await creatorPage({ ...maria, photo: 'https://x/me.jpg' })).body).toContain(
     'content="https://x/me.jpg"',
   );
+});
+
+it('is still a page before the first recipe', async () => {
+  const { status, body } = await creatorPage({ ...maria, recipes: [] });
+  expect(status).toBe(200);
+  expect(body).toContain('The first recipes are on their way.');
+  expect(body).not.toContain('class="grid"');
+});
+
+it('a look at your own is kept nowhere and tells a message nothing', async () => {
+  const { body, headers } = onlyNow(await creatorPage(maria, false));
+  expect(headers['cache-control']).toBe('private, no-store');
+  expect(headers['x-robots-tag']).toContain('noindex');
+  expect(body).not.toMatch(/og:|twitter:/);
+  expect(body!.match(/<li>/g)).toHaveLength(2);
 });
 
 it('runs nothing a creator writes, sets no cookies and stays out of search', async () => {
