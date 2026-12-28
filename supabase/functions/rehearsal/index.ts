@@ -353,6 +353,26 @@ const acts: Record<string, (asked: Asked) => Promise<unknown>> = {
   /** What the creator got again after a dispute was won. */
   again: async ({ charge }) =>
     (await s.transfers.list({ transfer_group: `won-${charge}` })).data.map((t) => t.amount),
+  /** As Stripe's own page cancels: with a date. */
+  cancelOnline: async ({ sub }) =>
+    Boolean((await s.subscriptions.update(sub, { cancel_at: 'min_period_end' })).cancel_at),
+  /** The link from the email, used twice. */
+  manage: async ({ person: id }) => {
+    await ours(id);
+    const token = must(await admin.rpc('manage_link', { person: id }));
+    const open = async (body: object) => {
+      const res = await fetch(`${URL_}/functions/v1/manage`, {
+        ...{ method: 'POST', headers: { 'Content-Type': 'application/json' } },
+        body: JSON.stringify(body),
+      });
+      return { status: res.status, body: await res.json() };
+    };
+    return [
+      await open({ token }),
+      await open({ token }),
+      await open({ email: 'nobody@example.com' }),
+    ];
+  },
   stop: async ({ sub }) => (await s.subscriptions.cancel(sub)).status,
   barred: async ({ fan, creator }) => must(await admin.rpc('is_barred', { fan, creator })),
   check: async () => (must(await admin.rpc('ask_check')), {}),

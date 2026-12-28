@@ -15,7 +15,7 @@ import { backUrl, customerFor, json, noStripe, stripe } from '../_shared/stripe.
 import { toConfirm } from '../_shared/accounts.ts';
 import { checkoutOf, offerOf } from '../_shared/sell.ts';
 import { portal } from '../_shared/settings.ts';
-import { customersOf, end, syncPair } from '../_shared/subscriptions.ts';
+import { customersOf, end, goesOn, isEnding, syncPair } from '../_shared/subscriptions.ts';
 import { trialDaysFor } from '../_shared/pricing.ts';
 
 const closed = () =>
@@ -97,7 +97,7 @@ async function answer(req: Request, ctx: any): Promise<Response> {
     }
     if (paid) {
       await stripe!.subscriptions.update(paid.id, {
-        cancel_at_period_end: true,
+        ...(!isEnding(paid) && { cancel_at_period_end: true }),
         // Theirs, also when the creator was leaving and stays after all.
         metadata: { leaving: '' },
       });
@@ -127,7 +127,7 @@ async function answer(req: Request, ctx: any): Promise<Response> {
     // Their card was declined when the free trial ended: another card, not another subscription.
     if (paying.status === 'unpaid')
       return json({ url: await cardPage(stripe, customers, returnUrl, creatorId) });
-    if (!paying.cancel_at_period_end) return json({ subscribed: true });
+    if (!isEnding(paying)) return json({ subscribed: true });
     // They cancelled and changed their mind while it still runs: it goes on, at the price they had, with nothing to pay now.
     const { data: theirs, error } = await db
       .from('profiles')
@@ -137,7 +137,7 @@ async function answer(req: Request, ctx: any): Promise<Response> {
     if (error) return json({ error: error.message }, 500);
     if (theirs?.leaving_at) return json({ error: 'This creator is leaving Salt' }, 400);
     await stripe.subscriptions.update(paying.id, {
-      cancel_at_period_end: false,
+      ...goesOn(paying),
       metadata: { leaving: '' },
     });
     await syncPair(stripe, db, pair!);

@@ -106,6 +106,10 @@ verify_jwt = false
 # Subscribing on a creator's web page, before there's an account. It only opens Stripe's checkout, with limits.
 verify_jwt = false
 
+[functions.manage]
+# cookwithsalt.com/subscriptions, for somebody without the app: an emailed link is the proof.
+verify_jwt = false
+
 [functions.review]
 # Asked before anybody is signed in. It opens one account, and only while Apple reviews.
 verify_jwt = false

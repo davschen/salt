@@ -746,6 +746,28 @@ async function main() {
         same([s.rows.length, s.subs[0].status, s.charges.length], [0, 'canceled', 0], 'Then');
       },
     );
+    await proof(
+      'Cancels at cookwithsalt.com/subscriptions, and changes their mind in the app',
+      'The link works once; the app says it ends; then it goes on without a payment',
+      async () => {
+        const kay = await pays({});
+        await isIn(kay);
+        const [opened, again, nobody] = await call('manage', { person: kay.id });
+        if (!opened.body.pages?.[0]?.url.startsWith('https://billing.stripe.com/'))
+          throw new Error(JSON.stringify(opened));
+        same([again.status, nobody.body], [410, { ok: true }], 'Again, and somebody unknown');
+        same(await call('cancelOnline', { sub: kay.sub }), true, 'Cancelled as Stripe’s page does');
+        const ends = (yes) =>
+          until(
+            () => state(kay),
+            (s) => s.rows[0]?.cancel_at_period_end === yes,
+            yes ? 'The app doesn’t know' : 'It still ends',
+          );
+        await ends(true);
+        same((await subscribe(kay, maria)).body, { subscribed: true }, 'Keeping it');
+        same((await ends(false)).charges.length, 1, 'Payments');
+      },
+    );
     await proof('A creator pays on their own page', 'It ends, and the money is back', async () => {
       const self = await pays({ as: maria.id });
       same(self.said, 'self', 'What became of it');

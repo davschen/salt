@@ -21,30 +21,11 @@ The owner, 2026-12-27, 20:47: "Make creator web pages functional." He has a pict
 
 ~~**1. The pages open, without the owner's test recipes**~~ and ~~**2. A look at your own page**~~: on the server since 2026-12-28 (`pages_open`). One of the owner's own videos goes on the web with `insert into private.on_web values ('recipe id');`.
 
-**3. Subscribe.** "Subscribe for $7 a month" (the creator's price), under it "Renews every month. Cancel anytime."; a paid recipe's video has the same button under its text. With a free trial, the app's words. Above the recipes: "Recipes", and on the right "2 of 6 are free".
-- No account first: a tap goes straight to Stripe's checkout, which asks for the email (Apple Pay in two taps). A function of its own for somebody without a session, called from the page (`connect-src`; the Worker only passes GET), with a limit for each address and each creator, and never from a link that a robot or a message preview can follow.
-- **It shows only when it can be real:** in a preview, or on the real copy with payments `open`. Everybody else sees "Coming to iPhone soon", as now. Strangers must never meet a checkout with test money.
-- After paying, `/_/in/<checkout session>`: "You're in", as in the picture, the address half hidden. It asks Stripe, not our table, so it's right before the message arrives. Never cached. The same in an email, once.
-- The webhook finds the person by the address or makes them (no confirmation email: the code at the first sign-in is the proof).
-
-**The traps. Each is a test that fails first:**
-
-| Who pays on the web | What must happen |
-|---|---|
-| Nobody we know | An account with that address, subscribed; they sign in with a code and are in |
-| Has an account, doesn't subscribe | It goes on their account. **They may already be another customer at Stripe:** `billing` holds one per person. Everything that looks at "the customer" has to look at all of them: two at once (`syncPair`), the nightly check, Change card, deleting an account, blocking |
-| Already subscribes, also from the app | The newer one ends and is paid back whole; the page and the email say "You already subscribe to Maria" |
-| Had the free trial before | Nothing is charged: it ends at once, and the email has the price and the link |
-| The creator themselves, somebody they blocked, somebody barred after a dispute | Ended and paid back |
-| The creator leaves or is suspended while the checkout is open | Ended and paid back |
-| Two taps, two tabs | One subscription |
-| Capitals or spaces in the address | One person |
-
-Never say on the page whether an address has an account or subscribes, before somebody has paid with it.
-
-**4. Cancel online.** `cookwithsalt.com/subscriptions`: "Your email", and always the same answer: "If that address has subscriptions, a link is on its way." The link is good for an hour, once, and opens Stripe's page with their subscriptions: cancel at the end of the month, change the card. Three an hour for each address. California wants a way to cancel online for who signed up online, and somebody with an Android has no app.
-
-**5. A free recipe** plays whole, as now, with "The steps, amounts and timers are in Salt" and the app's button. No steps or amounts on the web yet.
+~~**3. Subscribe**~~, ~~**4. Cancel online**~~ and ~~**5. A free recipe**~~: on the server since 2026-12-28; every trap in the table is a test (`payments.test.ts`, "paid on a creator's web page") and most are in the rehearsal. **For the planner:**
+- The words are mine where there was no picture: "You already subscribe", "You had the free trial", "That's your own page", "That didn't work out", the two emails (`_shared/join-words.ts`), `/subscriptions` and the link's page (`_shared/page.ts`). The yes to renewing at checkout and the yearly email now also name cookwithsalt.com/subscriptions.
+- An owner without payouts can try Subscribe in the look at his own page on the test copy: Salt keeps the test money. With his own address it says it's his own page, so another one.
+- Somebody can take back a cancel on Stripe's page while the creator is leaving Salt; the nightly check stops the renewal again.
+- Left: once an hour after it was made, a look at your own page has to be gone (the Worker keeps nothing `no-store`): being checked.
 
 All of it goes into the rehearsal (`payments.md`) and into "Proven first" in `docs/going-live.md`. Money first: if something here is unclear, nobody is charged.
 

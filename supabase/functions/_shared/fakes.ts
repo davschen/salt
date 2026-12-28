@@ -206,6 +206,15 @@ const rpcs: Record<string, (a: Row) => any> = {
     rows('tries').filter((t) => t.who === who && t.what === what).length <= most,
   link_page: ({ wanted }) => page(rows('profiles').find((p) => p.id === wanted)),
   preview_page: ({ token }) => (token === 'a'.repeat(64) ? page(rows('profiles')[1]) : null),
+  runs_salt: () => false,
+  manage_link: ({ person }) => (
+    rows('links').push({ token: 'c'.repeat(64), person }),
+    'c'.repeat(64)
+  ),
+  use_manage_link: ({ token }) => {
+    const i = rows('links').findIndex((l) => l.token === token);
+    return i < 0 ? null : rows('links').splice(i, 1)[0].person;
+  },
   raise_alert: ({ what }) => void (alerts[what] = (alerts[what] ?? 0) + 1),
 };
 export const db = {
@@ -362,8 +371,10 @@ export class FakeStripe {
       sub.status = 'canceled';
       calls.push(`cancel ${id}`);
     },
-    update: async (id: string, { metadata, ...patch }: Row) =>
-      Object.assign(find(id), patch, { metadata: { ...find(id).metadata, ...metadata } }),
+    update: async (id: string, { metadata, cancel_at, ...patch }: Row) =>
+      Object.assign(find(id), patch, cancel_at === '' && { cancel_at: null }, {
+        metadata: { ...find(id).metadata, ...metadata },
+      }),
   };
   invoices = {
     pay: async (id: string) => {

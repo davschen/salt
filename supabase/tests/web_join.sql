@@ -5,7 +5,7 @@ create function pg_temp.person(address text) returns uuid language sql as $$
   insert into auth.users (email) values (address) returning id $$;
 do $$
 declare
-  ann uuid := pg_temp.person('ann@x.co'); maria uuid := pg_temp.person('maria@x.co'); bo uuid := pg_temp.person('bo@x.co');
+  ann uuid := pg_temp.person('ann@x.co'); maria uuid := pg_temp.person('maria@x.co'); bo uuid := pg_temp.person('bo@x.co'); link text;
 begin
   insert into results values ('capitals and spaces are one person', public.person_by_email('  Ann@X.co ') = ann);
   insert into results values ('nobody we know', public.person_by_email('zz@x.co') is null);
@@ -35,8 +35,15 @@ begin
   insert into results values ('and it stays that', public.web_sub('sub_1') ->> 'verdict' = 'in' and (public.web_sub('sub_1') ->> 'settled')::boolean);
   insert into results values ('three, then no more', public.web_try('a', 'link', 3) and public.web_try('a', 'link', 3) and public.web_try('a', 'link', 3)
     and not public.web_try('a', 'link', 3) and public.web_try('b', 'link', 3) and public.web_try('a', 'join', 3));
+  link := public.manage_link(ann);
+  insert into results values ('a link can''t be guessed', link ~ '^[0-9a-f]{64}$');
+  insert into results values ('it knows whose it is', public.use_manage_link(link) = ann);
+  insert into results values ('once', public.use_manage_link(link) is null);
+  link := public.manage_link(ann);
+  update private.manage_links set until_at = now();
+  insert into results values ('for an hour', public.use_manage_link(link) is null);
   insert into results select 'only the server: ' || f, not has_function_privilege('anon', 'public.' || f, 'execute') and not has_function_privilege('authenticated', 'public.' || f, 'execute')
-    from unnest(array['person_by_email(text)', 'web_claim(text,text,uuid,uuid,boolean)', 'web_sub(text)', 'web_settle(text,text)', 'web_try(text,text,int)']) f;
+    from unnest(array['person_by_email(text)', 'web_claim(text,text,uuid,uuid,boolean)', 'web_sub(text)', 'web_settle(text,text)', 'web_try(text,text,int)', 'manage_link(uuid)', 'use_manage_link(text)']) f;
   insert into results values ('nor whose customer', not has_table_privilege('authenticated', 'public.customers', 'select') and not has_table_privilege('anon', 'public.customers', 'select'));
 end $$;
 select * from results;

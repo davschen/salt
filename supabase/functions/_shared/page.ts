@@ -86,7 +86,13 @@ dialog video{flex:1;min-height:0;width:100%;background:#000}
 .in{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:0 20px}
 .in .bio{margin:16px 0 28px;text-wrap:balance}
 .in b{font-weight:500;color:var(--text);overflow-wrap:anywhere}
+.long{font-size:min(68px,16vw);line-height:.92}
 .in .go{text-decoration:none}
+.two a{color:var(--text);text-underline-offset:3px}
+.ask input{all:unset;box-sizing:border-box;width:100%;height:56px;border-radius:99px;padding:0 24px;background:var(--fill);border:1px solid var(--line);font-size:17px;margin-bottom:12px}
+.ask input::placeholder{color:var(--subtle)}
+.ask input:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.pages .go+.go{margin-top:12px}
 .about small{display:block;font-size:13px;line-height:17px;letter-spacing:-.13px;color:#a39a90;margin-top:12px}
 .about small:empty{display:none}
 .x{all:unset;cursor:pointer;position:absolute;z-index:1;left:20px;top:max(20px,env(safe-area-inset-top));width:44px;height:44px;border-radius:99px;background:rgba(31,26,23,.66);display:grid;place-items:center}
@@ -262,7 +268,7 @@ export function joinedPage(j: Joined) {
   const next = again
     ? `<a class="go" href="/${escape(again)}">Subscribe for ${money(j.cents)} a month</a>`
     : j.verdict === 'in'
-      ? `${APP}<p class="two">Cancel anytime in Salt</p>`
+      ? `${APP}<p class="two">Cancel anytime in Salt or at <a href="/subscriptions">cookwithsalt.com/subscriptions</a></p>`
       : '';
   return html(
     200,
@@ -296,7 +302,7 @@ export const appLinks = (team: string) => ({
       {
         appIDs: [`${team}.com.cookwithsalt.app`],
         components: [
-          ...['/', '/privacy', '/terms', '/help', '/_/*', '/*/*'].map((path) => ({
+          ...['/', '/privacy', '/terms', '/help', '/subscriptions', '/_/*', '/*/*'].map((path) => ({
             ...{ '/': path, exclude: true },
           })),
           { '/': '/?*' },
@@ -305,3 +311,49 @@ export const appLinks = (team: string) => ({
     ],
   },
 });
+
+/** Asks for the email, always with the same answer. */
+const ASK = `
+const m=document.querySelector('main'),f=document.querySelector('form'),b=f.querySelector('button'),t=document.querySelector('.two');let busy=false;
+f.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;b.setAttribute('aria-busy','true');t.textContent='\\u00a0';
+let why='You’re offline. Try again when you’re back.';
+try{const r=await fetch(m.dataset.asks,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:f.email.value})});
+const j=await r.json().catch(()=>({}));if(j.ok){f.hidden=true;t.hidden=true;document.querySelector('.bio').textContent='If that address has subscriptions, a link is on its way. It works for an hour.';document.querySelector('.bio').focus();return}why=j.error||'That didn’t work. Try again.'}catch{}
+busy=false;b.removeAttribute('aria-busy');t.textContent=why});
+`.trim();
+export const subscriptionsPage = (asks: string) =>
+  html(
+    200,
+    wrap(
+      'Your subscriptions on Salt',
+      '',
+      `<main class="in" data-asks="${escape(asks)}"><h1 class="long">Your subscriptions</h1><p class="bio" tabindex="-1" aria-live="polite">Cancel or change your card. We’ll email you a link.</p><form class="ask" novalidate><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="Your email" aria-label="Your email" required><button class="go">Send the link</button></form><p class="two" aria-live="polite">&nbsp;</p></main><script>${ASK}</script>`,
+    ),
+    ASK,
+    asks,
+  );
+
+/** The emailed link. Opening it does nothing yet: mail programs look at links by themselves, and it works once. */
+const OPEN = `
+const m=document.querySelector('main'),b=document.querySelector('.go'),p=document.querySelector('.bio'),t=document.querySelector('.two');let busy=false;
+b.addEventListener('click',async()=>{if(busy)return;busy=true;b.setAttribute('aria-busy','true');b.textContent='One moment';
+let why='You’re offline. Try again when you’re back.';
+try{const r=await fetch(m.dataset.asks,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:location.pathname.split('/').pop()})});
+const j=await r.json().catch(()=>({}));
+if(j.pages&&j.pages.length===1){location.replace(j.pages[0].url);return}
+if(j.pages&&j.pages.length){b.remove();p.textContent='You pay with more than one card. Each has its own page.';const d=document.createElement('div');d.className='pages';j.pages.forEach(x=>{const a=document.createElement('a');a.className='go';a.href=x.url;a.textContent=x.creators.join(', ');d.append(a)});p.after(d);return}
+if(r.status===410||j.pages){b.remove();p.textContent=j.pages?'You have no subscriptions now.':'This link is over. Ask for a new one.';t.innerHTML='<a href="/subscriptions">cookwithsalt.com/subscriptions</a>';return}
+why=j.error||'That didn’t work. Try again.'}catch{}
+busy=false;b.removeAttribute('aria-busy');b.textContent='Open my subscriptions';t.textContent=why});
+`.trim();
+export const managePage = (asks: string) =>
+  html(
+    200,
+    wrap(
+      'Your subscriptions on Salt',
+      '',
+      `<main class="in" data-asks="${escape(asks)}"><h1 class="long">Your subscriptions</h1><p class="bio" aria-live="polite">Cancel or change your card on the next page.</p><button class="go">Open my subscriptions</button><p class="two" aria-live="polite">&nbsp;</p></main><script>${OPEN}</script>`,
+    ),
+    OPEN,
+    asks,
+  );

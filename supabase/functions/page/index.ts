@@ -13,6 +13,8 @@ import {
   appLinks,
   creatorPage,
   joinedPage,
+  managePage,
+  subscriptionsPage,
   linkIn,
   notHere,
   onlyNow,
@@ -125,6 +127,7 @@ async function makeFront() {
   });
 }
 
+const MANAGE = `${Deno.env.get('SUPABASE_URL')}/functions/v1/manage`;
 const JOIN = `${Deno.env.get('SUPABASE_URL')}/functions/v1/join`;
 /** What Subscribe costs here, or undefined when it can't be real: strangers never meet a checkout with test money. */
 async function offerFor(found: Extract<Found, { name: string }>, token?: string) {
@@ -221,6 +224,8 @@ async function answer(path: string): Promise<Answer> {
   if (token) return preview(token);
   const paid = /^\/_\/in\/(cs_(?:test|live)_[A-Za-z0-9]{10,200})$/.exec(path)?.[1];
   if (paid) return joined(paid);
+  if (path === '/subscriptions') return subscriptionsPage(MANAGE);
+  if (/^\/_\/manage\/[0-9a-f]{64}$/.test(path)) return onlyNow(await managePage(MANAGE));
 
   const link = linkIn(path);
   if (!link) return notHere();

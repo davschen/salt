@@ -7,7 +7,7 @@ import { alert } from './alert.ts';
 import { applicationFee, effectiveFee } from './pricing.ts';
 import { EVENTS } from './settings.ts';
 import { arrive } from './web-join.ts';
-import { customersOf, end, LIVE, syncPair } from './subscriptions.ts';
+import { customersOf, end, isEnding, LIVE, syncPair } from './subscriptions.ts';
 
 const DAY = 86_400;
 /** Stripe tries a declined card for two weeks. After three nobody is waiting for it. */
@@ -41,8 +41,8 @@ function differs(sub: Stripe.Subscription, row: Row | undefined): string | null 
   const status = row.status === 'unpaid' ? 'past_due' : row.status;
   if (status !== sub.status) return `is ${sub.status}, our table says ${row.status}`;
   if (row.price_cents !== item.price.unit_amount) return 'has another price in our table';
-  if (row.cancel_at_period_end !== sub.cancel_at_period_end)
-    return sub.cancel_at_period_end ? 'was cancelled' : 'wasn’t cancelled';
+  if (row.cancel_at_period_end !== isEnding(sub))
+    return isEnding(sub) ? 'was cancelled' : 'wasn’t cancelled';
   if (Date.parse(row.current_period_end) !== item.current_period_end * 1000)
     return 'has another end date in our table';
   return null;
@@ -120,7 +120,7 @@ export async function check(s: Stripe, db: SupabaseClient, now = Math.floor(Date
       if (wrong) found.push(`${sub.id}: ${wrong}, put right`);
 
       const { fee_percent, fee_until, leaving_at } = creators.get(creator) ?? {};
-      if (leaving_at && !sub.cancel_at_period_end) {
+      if (leaving_at && !isEnding(sub)) {
         await s.subscriptions.update(sub.id, {
           cancel_at_period_end: true,
           metadata: { leaving: 'yes' },

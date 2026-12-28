@@ -31,21 +31,27 @@ export async function hookSecrets(db: SupabaseClient): Promise<string[]> {
   return [...Object.values((data ?? {}) as Record<string, string>), ...(typed ? [typed] : [])];
 }
 
-/** The page to change a card: only that and the invoices. Cancelling stays in Salt. Made once. */
-export async function portal(s: Stripe): Promise<string> {
+/**
+ * Stripe's page to change a card. From the app only that and the invoices: cancelling is in Salt. From the web (`cancels`) also
+ * cancelling, at the end of the month. Each made once.
+ */
+export async function portal(s: Stripe, cancels = false): Promise<string> {
+  const salt = cancels ? 'web' : 'card';
   const features = {
     payment_method_update: { enabled: true },
     invoice_history: { enabled: true },
     customer_update: { enabled: false },
-    subscription_cancel: { enabled: false },
+    subscription_cancel: cancels
+      ? { enabled: true, mode: 'at_period_end' as const }
+      : { enabled: false },
     subscription_update: { enabled: false },
   };
   for await (const c of s.billingPortal.configurations.list({ active: true, limit: 100 }))
-    if (c.metadata?.salt === 'card') return c.id;
+    if (c.metadata?.salt === salt) return c.id;
   return (
     await s.billingPortal.configurations.create(
-      { features, metadata: { salt: 'card' }, business_profile: { headline: 'Salt' } },
-      { idempotencyKey: `portal-${new Date().toISOString().slice(0, 13)}` },
+      { features, metadata: { salt }, business_profile: { headline: 'Salt' } },
+      { idempotencyKey: `portal-${salt}-${new Date().toISOString().slice(0, 13)}` },
     )
   ).id;
 }
@@ -95,6 +101,7 @@ export async function setUp(s: Stripe, db: SupabaseClient) {
   const before = new Set<string>();
   for await (const c of s.billingPortal.configurations.list({ active: true })) before.add(c.id);
   if (!before.has(await portal(s))) changed.push('The page to change a card: made');
+  if (!before.has(await portal(s, true))) changed.push('The page to cancel on the web: made');
 
   // Salt's own money: once a week, and $100 always stays there for refunds.
   const { payments } = await s.balanceSettings.retrieve();

@@ -10,6 +10,16 @@ import { refund } from './refund.ts';
 /** Declined counts too: Stripe tries the card again for two weeks. */
 export const LIVE = new Set(['active', 'trialing', 'past_due']);
 
+/**
+ * Whether it ends at the end of the month. Cancelled on Stripe's own page it has a date (`cancel_at`), cancelled by us the other:
+ * docs.stripe.com/billing/subscriptions/billing-mode/compare.
+ */
+export const isEnding = (sub: Pick<Stripe.Subscription, 'cancel_at_period_end' | 'cancel_at'>) =>
+  sub.cancel_at_period_end || Boolean(sub.cancel_at);
+/** What makes an ending one go on. */
+export const goesOn = (sub: Stripe.Subscription): Stripe.SubscriptionUpdateParams =>
+  sub.cancel_at && !sub.cancel_at_period_end ? { cancel_at: '' } : { cancel_at_period_end: false };
+
 /** What a subscription is made with: whose it is, the free days, and what goes to the creator. */
 export const termsOf = (t: {
   meta: Record<string, string>;
@@ -104,7 +114,8 @@ export async function syncPair(s: Stripe, db: SupabaseClient, pair: Pair) {
   const { data: barred, error: unsure } = await db.rpc('is_barred', { fan, creator });
   if (unsure) throw unsure;
 
-  const [keep, ...others] = await live(s, db, pair);
+  const [first, ...others] = await live(s, db, pair);
+  let keep: Stripe.Subscription | undefined = first;
   // One of them is gone, or they blocked each other while the checkout was still open: nobody pays for that.
   // Nor after a dispute.
   if (ticket === null || blocked || barred) {
@@ -124,7 +135,6 @@ export async function syncPair(s: Stripe, db: SupabaseClient, pair: Pair) {
     return null;
   }
 
-  let ending = keep?.cancel_at_period_end ?? false;
   for (const extra of others) {
     // Paid twice: the money first, so that a failure in between is tried again.
     if (extra.created >= keep.created) {
@@ -134,15 +144,13 @@ export async function syncPair(s: Stripe, db: SupabaseClient, pair: Pair) {
         `Somebody subscribed twice to the same creator. ${extra.id} is ended and paid back, ${keep.id} goes on.`,
       );
       // They cancelled one and then paid again: they want to stay.
-      if (ending && !extra.cancel_at_period_end) {
-        await s.subscriptions.update(keep.id, { cancel_at_period_end: false });
-        ending = false;
-      }
+      if (isEnding(keep) && !isEnding(extra))
+        keep = await s.subscriptions.update(keep.id, goesOn(keep));
     }
     await end(s, extra.id);
   }
   const now = keep && {
-    ...{ ...keep, cancel_at_period_end: ending },
+    ...keep,
     status: (await neverPaid(s, keep)) ? ('unpaid' as const) : keep.status,
   };
   await write(db, pair, ticket, now ?? null);
@@ -165,7 +173,7 @@ async function write(
         started: sub.start_date,
         cents: item?.price.unit_amount,
       },
-      ...{ ends: item?.current_period_end, ending: sub.cancel_at_period_end },
+      ...{ ends: item?.current_period_end, ending: isEnding(sub) },
       recipe: sub.metadata.recipe_id ?? null,
     },
   });

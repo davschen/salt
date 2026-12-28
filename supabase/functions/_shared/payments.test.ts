@@ -221,6 +221,16 @@ describe('changing your mind', () => {
     expect(shop.sessions).toEqual([]);
   });
 
+  it('also when they cancelled on Stripe’s own page, which says it another way', async () => {
+    const id = paid('ann', 'maria');
+    shop.subs[0].cancel_at = shop.subs[0].items.data[0].current_period_end;
+    await message(id);
+    expect(tables.subscriptions[0].cancel_at_period_end).toBe(true);
+    expect(await subscribe()).toEqual({ status: 200, subscribed: true });
+    expect(shop.subs[0].cancel_at).toBeNull();
+    expect(tables.subscriptions[0].cancel_at_period_end).toBe(false);
+  });
+
   it('not when the creator is leaving', async () => {
     paid('ann', 'maria');
     await cancel();
@@ -458,6 +468,72 @@ describe('paid on a creator’s web page', () => {
         undefined,
       ]);
     });
+  });
+});
+
+describe('cancelling online', () => {
+  const mails: { to: string[]; text: string }[] = [];
+  let work: Promise<unknown>[] = [];
+  const manage = async (body: object) => {
+    const r = await start('manage').fetch({
+      ...{ method: 'POST', json: async () => body },
+      headers: new Map([['content-type', 'application/json']]),
+    });
+    await Promise.all(work);
+    return { status: r.status, ...(await r.json()) };
+  };
+  beforeEach(() => {
+    mails.length = 0;
+    work = [];
+    Object.assign(env, { SALT_COPY: 'real', STRIPE_SECRET_KEY: 'sk_live_x', RESEND_API_KEY: 'x' });
+    Object.assign(globalThis, {
+      EdgeRuntime: { waitUntil: (p: Promise<unknown>) => work.push(p) },
+      fetch: async (_: string, { body }: { body: string }) => (
+        mails.push(JSON.parse(body)),
+        { ok: true }
+      ),
+    });
+    tables.users = [
+      { id: 'ann', email: 'ann@x.co' },
+      { id: 'maria', email: 'maria@x.co' },
+    ];
+  });
+
+  it('says the same to everybody, and writes only to who pays', async () => {
+    paid('ann', 'maria');
+    const known = await manage({ email: ' Ann@x.co' });
+    expect(known).toEqual({ status: 200, ok: true });
+    for (const email of ['nobody@x.co', 'maria@x.co'])
+      expect(await manage({ email })).toEqual(known);
+    expect(mails.map((m) => m.to)).toEqual([['ann@x.co']]);
+    expect(mails[0].text).toContain(`https://cookwithsalt.com/_/manage/${'c'.repeat(64)}`);
+  });
+
+  it('three an hour for one address, and the answer stays the same', async () => {
+    paid('ann', 'maria');
+    for (let i = 0; i < 5; i++) expect((await manage({ email: 'ann@x.co' })).ok).toBe(true);
+    expect(mails).toHaveLength(3);
+  });
+
+  it('opens Stripe’s page for each card they pay with, once', async () => {
+    tables.customers.push({ id: 'cus_web', profile_id: 'ann' });
+    tables.profiles.push({ id: 'zoe', name: 'Zoe' });
+    paid('ann', 'maria');
+    paid('ann', 'zoe');
+    shop.subs[1].customer = 'cus_web';
+    await manage({ email: 'ann@x.co' });
+    const { pages } = await manage({ token: 'c'.repeat(64) });
+    expect(pages.map((p: { creators: string[] }) => p.creators)).toEqual([['maria'], ['Zoe']]);
+    expect(pages[1].url).toMatch('cus_web');
+    expect((await manage({ token: 'c'.repeat(64) })).status).toBe(410);
+    expect((await manage({ token: 'x' })).status).toBe(410);
+  });
+
+  it('writes to nobody from the test copy', async () => {
+    Object.assign(env, { SALT_COPY: 'test', STRIPE_SECRET_KEY: 'sk_test_x' });
+    paid('ann', 'maria');
+    expect((await manage({ email: 'ann@x.co' })).ok).toBe(true);
+    expect(mails).toEqual([]);
   });
 });
 
@@ -810,7 +886,7 @@ describe('setting Stripe up', () => {
       ['https://salt/functions/v1/stripe-webhook?creators', true],
     ]);
     expect(shop.settings.payouts.minimum_balance_by_currency).toEqual({ usd: 10_000 });
-    expect(tables.setup[0].changed).toHaveLength(4);
+    expect(tables.setup[0].changed).toHaveLength(5);
     expect(tables.setup[0].missing).toContain('Statement: COOKWITHSALT');
     expect(tables.setup[0].missing).toContain('Stripe doesn’t let this account pay out yet');
     const made = structuredClone(shop.endpoints);

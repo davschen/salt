@@ -4,7 +4,7 @@ import type Stripe from 'npm:stripe@23.4.0';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.121.0';
 import Mux from 'npm:@mux/mux-node@15.5.1';
 
-import { customersOf, end } from './subscriptions.ts';
+import { customersOf, end, isEnding } from './subscriptions.ts';
 
 const muxReady = Deno.env.get('MUX_TOKEN_ID') && Deno.env.get('MUX_TOKEN_SECRET');
 const mux = muxReady
@@ -67,7 +67,7 @@ const stopRenewals = (s: Stripe, subs: Paid[]) =>
   each(subs, async ({ stripe_subscription_id: id }) => {
     try {
       const sub = await s.subscriptions.retrieve(id);
-      if (!sub.cancel_at_period_end)
+      if (!isEnding(sub))
         await s.subscriptions.update(id, {
           cancel_at_period_end: true,
           metadata: { leaving: 'yes' },
