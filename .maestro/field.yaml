@@ -1,30 +1,30 @@
 appId: host.exp.Exponent
 ---
-- tapOn: { text: "Dismiss.*", optional: true }
-# Signed out from Profile, then in from there.
+- runFlow: clear.yaml
 - scrollUntilVisible: { element: "Sign out", timeout: 40000 }
 - tapOn: "Sign out"
 - waitForAnimationToEnd
-- takeScreenshot: asked
 - tapOn: { text: "Sign out", index: 0 }
+- runFlow: clear.yaml
 - extendedWaitUntil: { visible: "Continue with email", timeout: 30000 }
 - repeat:
     times: 3
     commands:
       - tapOn: "Continue with email"
-      - extendedWaitUntil: { visible: "Email", timeout: 20000 }
+      - runFlow: clear.yaml
       - takeScreenshot: empty-${Date.now()}
       - tapOn: "Close"
+      - runFlow: clear.yaml
       - extendedWaitUntil: { visible: "Continue with email", timeout: 20000 }
 - tapOn: "Continue with email"
-- extendedWaitUntil: { visible: "Email", timeout: 20000 }
+- runFlow: clear.yaml
 - inputText: "maria@example.com"
 - takeScreenshot: typed
 - tapOn: "Continue"
-- extendedWaitUntil: { visible: "Code", timeout: 20000 }
+- runFlow: clear.yaml
 - takeScreenshot: code
 - tapOn: "Change email"
-- waitForAnimationToEnd
+- runFlow: clear.yaml
 - takeScreenshot: back
 - eraseText: 30
 - takeScreenshot: back-empty

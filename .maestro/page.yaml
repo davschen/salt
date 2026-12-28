@@ -1,0 +1,7 @@
+appId: host.exp.Exponent
+---
+- runFlow: clear.yaml
+- takeScreenshot: page-empty
+- tapOn: { text: "you@example.com|Email", optional: true }
+- inputText: "maria@example.com"
+- takeScreenshot: page-typed

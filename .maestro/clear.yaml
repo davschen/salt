@@ -1,0 +1,8 @@
+appId: host.exp.Exponent
+---
+- waitForAnimationToEnd
+- runFlow:
+    when: { visible: "Dismiss.*" }
+    commands:
+      - tapOn: "Dismiss.*"
+      - waitForAnimationToEnd
