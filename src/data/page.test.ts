@@ -4,6 +4,7 @@ import { COOK, WRITE, COUNT, frontPage, month } from '../../supabase/functions/_
 import {
   appLinks,
   creatorPage,
+  joinedPage,
   linkIn,
   notHere,
   onlyNow,
@@ -66,6 +67,38 @@ it('a look at your own is kept nowhere and tells a message nothing', async () =>
   expect(headers['x-robots-tag']).toContain('noindex');
   expect(body).not.toMatch(/og:|twitter:/);
   expect(body!.match(/<li>/g)).toHaveLength(2);
+});
+
+const JOIN = 'https://db.co/functions/v1/join';
+it('sells only when it can, and says what it costs as the app does', async () => {
+  const offer = { cents: 700, trial: 0, who: { link: 'maria' } };
+  const sells = await creatorPage({ ...maria, offer }, true, JOIN);
+  expect(sells.body).toContain('Subscribe for $7 a month');
+  expect(sells.body).toContain('Renews every month. Cancel anytime.');
+  expect(sells.body).toContain('1 of 2 are free');
+  expect(sells.headers['content-security-policy']).toContain(JOIN);
+  const trial = await creatorPage({ ...maria, offer: { ...offer, trial: 7 } }, true, JOIN);
+  expect(trial.body).toContain('Start free trial');
+  expect(trial.body).toContain('Free for 7 days, then $7\u00a0a\u00a0month. Cancel anytime.');
+  const not = await creatorPage(maria, true, JOIN);
+  expect(not.body).not.toMatch(/class="go"|data-join/);
+  expect(not.headers['content-security-policy']).not.toContain(JOIN);
+});
+
+it('after paying, says what became of it and only half the address', async () => {
+  const joined = {
+    ...{ email: 'dav<id96@gmail.com', creator: 'Maria <b>', link: 'maria' },
+    ...{ cents: 700, free: false },
+  };
+  const { body } = await joinedPage({ ...joined, verdict: 'in' });
+  expect(body).toContain('You’re in');
+  expect(body).toContain('<b>d•••6@gmail.com</b>');
+  expect(body).toContain('Maria &lt;b&gt;’s recipes');
+  expect(body).not.toContain('id96');
+  const trial = await joinedPage({ ...joined, free: true, verdict: 'trial' });
+  expect(trial.body).toContain('href="/maria#now"');
+  for (const verdict of ['already', 'self', 'gone'] as const)
+    expect((await joinedPage({ ...joined, verdict })).body).toContain('goes back to your card');
 });
 
 it('runs nothing a creator writes, sets no cookies and stays out of search', async () => {

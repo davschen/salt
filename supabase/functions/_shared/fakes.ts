@@ -23,6 +23,8 @@ export const shop = {
   endpoints: [] as Row[],
   portals: [] as Row[],
   settings: {} as Row,
+  /** What each customer typed at checkout. */
+  emails: {} as Row,
 };
 /** Runs before the next answer to `what`, to put something in between. */
 export const before: Record<string, (() => unknown) | undefined> = {};
@@ -56,6 +58,7 @@ export function reset() {
     endpoints: [],
     portals: [],
     settings: {},
+    emails: {},
   });
 }
 let who = 'ann';
@@ -105,6 +108,7 @@ function query(table: string) {
 }
 
 const here = (id: string) => rows('profiles').some((p) => p.id === id);
+const page = (p?: Row) => (p ? { id: p.id, link: p.id, recipes: rows('recipes') } : null);
 /** As in the migration `payments_hold`, which has its own tests. */
 const rpcs: Record<string, (a: Row) => any> = {
   sync_ticket: ({ fan, creator }) =>
@@ -166,6 +170,42 @@ const rpcs: Record<string, (a: Row) => any> = {
       rows('asked').find((a) => a.id === which)!,
       said,
     ),
+  // As in the migration `web_join`, which has its own tests.
+  person_by_email: ({ address }) =>
+    rows('users').find((u) => u.email === address.trim().toLowerCase())?.id ?? null,
+  web_sub: ({ sub }) => {
+    const w = rows('web').find((x) => x.id === sub);
+    return w ? { ...w, settled: Boolean(w.settled) } : null;
+  },
+  web_claim: ({ sub, customer, person, creator, free_days }) => {
+    if (!rows('web').some((x) => x.id === sub)) {
+      const pair = (r: Row) => r.fan_id === person && r.creator_id === creator;
+      const c = rows('profiles').find((p) => p.id === creator);
+      const verdict =
+        person === creator
+          ? 'self'
+          : !c || c.leaving_at || c.suspended_at || rpcs.is_barred({ fan: person, creator })
+            ? 'gone'
+            : rows('subscriptions').some(pair)
+              ? 'already'
+              : free_days && rows('past_subscriptions').some(pair)
+                ? 'trial'
+                : 'in';
+      rows('web').push({ id: sub, person, creator, verdict });
+      rows('customers').push({ id: customer, profile_id: person });
+    }
+    return rpcs.web_sub({ sub });
+  },
+  web_settle: ({ sub, said }) => {
+    const w = rows('web').find((x) => x.id === sub)!;
+    if (w.settled) return false;
+    return Object.assign(w, { verdict: said, settled: true }).settled;
+  },
+  web_try: ({ who, what, most }) =>
+    rows('tries').push({ who, what }) &&
+    rows('tries').filter((t) => t.who === who && t.what === what).length <= most,
+  link_page: ({ wanted }) => page(rows('profiles').find((p) => p.id === wanted)),
+  preview_page: ({ token }) => (token === 'a'.repeat(64) ? page(rows('profiles')[1]) : null),
   raise_alert: ({ what }) => void (alerts[what] = (alerts[what] ?? 0) + 1),
 };
 export const db = {
@@ -173,6 +213,15 @@ export const db = {
   rpc: async (name: string, args: Row) => ({ data: rpcs[name](args ?? {}), error: null }),
   auth: {
     admin: {
+      createUser: async ({ email }: Row) => {
+        await between('createUser');
+        if (rows('users').some((u) => u.email === email))
+          return { data: { user: null }, error: new Error('email_exists') };
+        const id = email.split('@')[0];
+        rows('users').push({ id, email });
+        rows('profiles').push({ id, name: 'New cook' });
+        return { data: { user: { id } }, error: null };
+      },
       deleteUser: async () => (calls.push('user deleted'), { error: null }),
       getUserById: async (id: string) => ({ data: { user: { email: `${id}@example.com` } } }),
     },
@@ -334,10 +383,16 @@ export class FakeStripe {
       const c = shop.intents[p.payment_intent].latest_charge;
       const amount = p.amount ?? c.amount - c.amount_refunded;
       const r = { ...p, amount, idempotencyKey, transfer_reversal: p.reverse_transfer && 'trr' };
-      if (p.reverse_transfer) await this.#reverse(c.transfer, amount, p.refund_application_fee);
+      // Kept before anything else: a second one with this key at the same moment is this one.
+      shop.refunds.push(r);
+      try {
+        if (p.reverse_transfer) await this.#reverse(c.transfer, amount, p.refund_application_fee);
+      } catch (e) {
+        shop.refunds.splice(shop.refunds.indexOf(r), 1);
+        throw e;
+      }
       c.amount_refunded += amount;
       c.refunded = c.amount_refunded === c.amount;
-      shop.refunds.push(r);
       return r;
     },
   };
@@ -386,7 +441,10 @@ export class FakeStripe {
         })),
     }),
   };
-  customers = { create: async ({ metadata }: Row) => ({ id: `cus_${metadata.profile_id}` }) };
+  customers = {
+    retrieve: async (id: string) => ({ id, email: shop.emails[id] }),
+    create: async ({ metadata }: Row) => ({ id: `cus_${metadata.profile_id}` }),
+  };
   products = { create: async () => ({ id: 'prod' }), update: async () => {} };
   prices = { create: async ({ unit_amount }: Row) => ({ id: `price_${unit_amount}` }) };
   checkout = {

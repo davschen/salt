@@ -259,6 +259,208 @@ describe('changing your mind', () => {
   });
 });
 
+describe('paid on a creator’s web page', () => {
+  /** Somebody typed this address at Stripe's checkout on maria's page, and paid. */
+  const web = (
+    email: string,
+    { trial = false, ...more }: { trial?: boolean; created?: number } = {},
+  ) => {
+    const id = paid('x', 'maria', {
+      months: trial ? 0 : 1,
+      status: trial ? 'trialing' : 'active',
+      ...more,
+    });
+    const sub = shop.subs.find((s) => s.id === id)!;
+    Object.assign(sub, {
+      customer: `cus_${id}`,
+      metadata: { web: 'yes', creator_id: 'maria' },
+      trial_end: trial ? 1 : null,
+    });
+    shop.emails[`cus_${id}`] = email;
+    return id;
+  };
+  const verdict = (id: string) => tables.web.find((w) => w.id === id)?.verdict;
+  const back = () => shop.refunds.reduce((sum, r) => sum + r.amount, 0);
+  beforeEach(() => {
+    tables.users = [
+      { id: 'ann', email: 'ann@x.co' },
+      { id: 'maria', email: 'maria@x.co' },
+    ];
+  });
+
+  it('nobody we know: an account with that address, and in', async () => {
+    const id = web(' New@X.co');
+    expect((await message(id)).status).toBe(200);
+    expect(tables.users.at(-1)).toEqual({ id: 'new', email: 'new@x.co' });
+    expect(tables.subscriptions).toEqual([
+      expect.objectContaining({ fan_id: 'new', stripe_subscription_id: id }),
+    ]);
+    // Again, and what comes later about it: nothing changes.
+    await message(id);
+    expect([live(), back(), tables.users.length]).toEqual([[id], 0, 3]);
+  });
+
+  it('two messages at once make one account and one subscription', async () => {
+    const id = web('new@x.co');
+    let other;
+    mockWorld.before.createUser = () => (other = message(id));
+    expect((await message(id)).status).toBe(200);
+    expect((await other)!.status).toBe(200);
+    expect(tables.users).toHaveLength(3);
+    expect(live()).toEqual([id]);
+    expect(back()).toBe(0);
+  });
+
+  it('has an account already: it goes on theirs, though it’s another customer', async () => {
+    const id = web('Ann@x.co');
+    await message(id);
+    expect(tables.users).toHaveLength(2);
+    expect(tables.subscriptions[0]).toMatchObject({ fan_id: 'ann', stripe_subscription_id: id });
+    // The app knows now too: no second one.
+    expect((await subscribe()).subscribed).toBe(true);
+  });
+
+  it('subscribes already, from the app: the newer one ends and is paid back whole', async () => {
+    const app = paid('ann', 'maria');
+    await message(app);
+    const id = web('ann@x.co');
+    await message(id);
+    expect([live(), inTable(), back()]).toEqual([[app], [app], 700]);
+    expect(verdict(id)).toBe('already');
+  });
+
+  it('also when our table doesn’t know it', async () => {
+    const app = paid('ann', 'maria');
+    const id = web('ann@x.co');
+    await message(id);
+    expect([live(), back(), verdict(id)]).toEqual([[app], 700, 'already']);
+  });
+
+  it('two tabs: one subscription', async () => {
+    const [one, two] = [web('new@x.co'), web('new@x.co')];
+    await Promise.all([message(two), message(one)]);
+    expect(live()).toHaveLength(1);
+    expect(back()).toBe(700);
+    expect(inTable()).toEqual(live());
+  });
+
+  it('had the free days before: ends at once, nothing charged', async () => {
+    tables.past_subscriptions = [{ fan_id: 'ann', creator_id: 'maria' }];
+    const id = web('ann@x.co', { trial: true });
+    await message(id);
+    expect([live(), back(), verdict(id)]).toEqual([[], 0, 'trial']);
+    expect(tables.subscriptions ?? []).toEqual([]);
+  });
+
+  it.each([
+    ['the creator themselves', 'maria@x.co', () => {}, 'self'],
+    [
+      'barred after a dispute',
+      'ann@x.co',
+      () => (tables.barred = [{ fan: 'ann', creator: 'maria' }]),
+      'gone',
+    ],
+    [
+      'the creator left meanwhile',
+      'new@x.co',
+      () => (tables.profiles[1].leaving_at = '2099-01-01'),
+      'gone',
+    ],
+    [
+      'suspended meanwhile',
+      'new@x.co',
+      () => (tables.profiles[1].suspended_at = '2026-01-01'),
+      'gone',
+    ],
+  ])('%s: ended and paid back', async (_, email, change, said) => {
+    change();
+    const id = web(email);
+    await message(id);
+    expect([live(), back(), verdict(id)]).toEqual([[], 700, said]);
+    // Later messages about it don't bring it back, nor pay twice.
+    await message(id, { type: 'customer.subscription.deleted' });
+    expect([live(), back(), inTable()]).toEqual([[], 700, []]);
+  });
+
+  it('a failure in between is tried again, and paid back once', async () => {
+    const id = web('maria@x.co');
+    mockWorld.before['subscriptions.cancel'] = () => {
+      throw new Error('Stripe is down');
+    };
+    expect((await message(id)).status).toBe(500);
+    expect((await message(id)).status).toBe(200);
+    expect([live(), back()]).toEqual([[], 700]);
+  });
+
+  it('no message ever came: the nightly check finds it', async () => {
+    const id = web('new@x.co', { created: 1 });
+    tables.check = [{}];
+    await ask('money');
+    expect(inTable()).toEqual([id]);
+  });
+
+  it('deleting the account ends it, whichever customer it’s on', async () => {
+    await message(web('ann@x.co'));
+    await message(paid('ann', 'zoe'));
+    expect((await ask('account', 'DELETE')).deleted).toBe(true);
+    expect(live()).toEqual([]);
+  });
+
+  describe('the button', () => {
+    const TOKEN = 'a'.repeat(64);
+    const join = (body: object, type = 'application/json') =>
+      start('join')
+        .fetch({
+          method: 'POST',
+          json: async () => body,
+          headers: new Map([
+            ['content-type', type],
+            ['x-forwarded-for', '1.2.3.4'],
+          ]),
+        })
+        .then(async (r) => ({ status: r.status, ...(await r.json()) }));
+
+    it('opens a checkout from a look at your own page, for nobody in particular', async () => {
+      tables.recipes[0].id = 'r1';
+      expect((await join({ preview: TOKEN, recipe: 'r1' })).url).toBeTruthy();
+      const { customer, metadata, success_url } = shop.sessions[0];
+      expect(customer).toBeUndefined();
+      expect(metadata).toEqual({ web: 'yes', creator_id: 'maria', recipe_id: 'r1' });
+      expect(success_url).toBe('https://cookwithsalt.com/_/in/{CHECKOUT_SESSION_ID}');
+    });
+
+    it('never for a stranger on the test copy', async () => {
+      expect((await join({ link: 'maria' })).status).toBe(403);
+      expect((await join({ preview: 'b'.repeat(64) })).status).toBe(404);
+      expect(shop.sessions).toEqual([]);
+    });
+
+    it('for everybody on the real one, while payments are open', async () => {
+      Object.assign(env, { SALT_COPY: 'real', STRIPE_SECRET_KEY: 'sk_live_x' });
+      expect((await join({ link: 'maria' })).url).toBeTruthy();
+      mockWorld.setState('paused');
+      expect((await join({ link: 'maria' })).status).toBe(423);
+      expect(shop.sessions).toHaveLength(1);
+    });
+
+    it('not with a form from another page, and not without end', async () => {
+      expect((await join({ preview: TOKEN }, 'text/plain')).status).toBe(415);
+      for (let i = 0; i < 20; i++) await join({ preview: TOKEN });
+      expect((await join({ preview: TOKEN })).status).toBe(429);
+    });
+
+    it('the free days, but not for who says they had them', async () => {
+      tables.profiles[1].trial_days = 7;
+      await join({ preview: TOKEN });
+      await join({ preview: TOKEN, now: true });
+      expect(shop.sessions.map((s) => s.subscription_data.trial_period_days)).toEqual([
+        7,
+        undefined,
+      ]);
+    });
+  });
+});
+
 describe('nobody gets in for free', () => {
   it.each([
     ['no key', { STRIPE_SECRET_KEY: undefined }],

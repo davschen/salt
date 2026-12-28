@@ -7,7 +7,7 @@ import { admin as db } from '../_shared/admin.ts';
 import { FROM, SALT_EMAIL } from '../_shared/notify.ts';
 import { reminderDue, renewalEmail } from '../_shared/renewals.ts';
 import { backUrl, COPY, json, stripe } from '../_shared/stripe.ts';
-import { syncSubscription } from '../_shared/subscriptions.ts';
+import { syncSubscription } from '../_shared/web-join.ts';
 
 const RESEND = Deno.env.get('RESEND_API_KEY');
 

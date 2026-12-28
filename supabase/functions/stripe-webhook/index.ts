@@ -9,7 +9,7 @@ import { cardChanged, creatorsAccount } from '../_shared/accounts.ts';
 import { hookSecrets } from '../_shared/settings.ts';
 import { squareUp } from '../_shared/refund.ts';
 import { COPY, json, noStripe, stripe } from '../_shared/stripe.ts';
-import { syncSubscription } from '../_shared/subscriptions.ts';
+import { syncSubscription } from '../_shared/web-join.ts';
 
 /** The one of ours it's signed with; null when none fits. */
 async function read(s: Stripe, req: Request): Promise<Stripe.Event | null> {

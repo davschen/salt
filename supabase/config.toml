@@ -102,6 +102,10 @@ verify_jwt = false
 # The web pages: anyone may read them. It answers only what's open to somebody signed out.
 verify_jwt = false
 
+[functions.join]
+# Subscribing on a creator's web page, before there's an account. It only opens Stripe's checkout, with limits.
+verify_jwt = false
+
 [functions.review]
 # Asked before anybody is signed in. It opens one account, and only while Apple reviews.
 verify_jwt = false

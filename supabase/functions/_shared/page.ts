@@ -1,5 +1,6 @@
 // A creator's web page, cookwithsalt.com/maria: the HTML and what goes with it. Pure, so Jest tests
 // it (src/data/page.test.ts). The look is prototypes/link, 3; colours and type are the app's tokens.
+import { halfHidden, type Joined, joinedWords, money } from './join-words.ts';
 import { escape } from './notify.ts';
 
 export type Shown = {
@@ -18,6 +19,8 @@ export type Page = {
   bio: string;
   photo: string | null;
   recipes: Shown[];
+  /** What subscribing costs here, when it can be real. Without it the page says "Coming to iPhone soon". */
+  offer?: { cents: number; trial: number; who: { link: string } | { preview: string } };
 };
 
 /** What the Worker sends on. */
@@ -53,7 +56,15 @@ h2{font-size:44px;line-height:42px;letter-spacing:-1.3px;margin-left:-2px}
 .who.bare{margin:0;padding-top:64px}
 .bio{text-wrap:pretty;color:var(--muted);margin:14px 0 20px;white-space:pre-line;overflow-wrap:break-word}
 .app{height:56px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:17px;background:var(--fill);border:1px solid var(--line);color:var(--subtle)}
+.go{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:56px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:17px;background:var(--action);border:1px solid var(--action-line);color:var(--on-action)}
+.go:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.go[aria-busy]{background:var(--fill);border-color:var(--line);color:var(--subtle);cursor:default}
+.two{font-size:13px;line-height:18px;letter-spacing:-.13px;color:var(--subtle);text-align:center;margin-top:12px;text-wrap:balance}
+.has{display:flex;justify-content:space-between;align-items:baseline;padding:0 20px;margin:28px 0 12px;font-weight:500}
+.has span{font-weight:400;font-size:13px;color:var(--subtle)}
+.has+.grid{margin-top:0}
 .note{font-size:13px;line-height:17px;letter-spacing:-.13px;color:var(--subtle);text-align:center;margin:12px 0 0}
+[hidden]{display:none!important}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;list-style:none;padding:0;margin-top:24px}
 .grid button{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;width:100%;aspect-ratio:4/5;background:var(--fill);overflow:hidden}
 .grid button:focus-visible{outline:3px solid var(--text);outline-offset:-3px}
@@ -67,6 +78,15 @@ dialog video{flex:1;min-height:0;width:100%;background:#000}
 .about h2{font-size:32px;line-height:32px}
 .about p{color:#cfc6bb;margin-top:8px}
 .about .app{background:#332c26;border-color:#3c352e;color:#a39a90;margin-top:16px}
+.about p{text-wrap:balance}
+.about .go{margin-top:16px;background:#e9dfd1;border-color:#ddd2c4;color:#2a211b}
+.about .go:focus-visible{outline-color:#f4ece0}
+.about .go[aria-busy]{background:#332c26;border-color:#3c352e;color:#a39a90}
+.about .two{color:#a39a90}
+.in{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:0 20px}
+.in .bio{margin:16px 0 28px;text-wrap:balance}
+.in b{font-weight:500;color:var(--text);overflow-wrap:anywhere}
+.in .go{text-decoration:none}
 .about small{display:block;font-size:13px;line-height:17px;letter-spacing:-.13px;color:#a39a90;margin-top:12px}
 .about small:empty{display:none}
 .x{all:unset;cursor:pointer;position:absolute;z-index:1;left:20px;top:max(20px,env(safe-area-inset-top));width:44px;height:44px;border-radius:99px;background:rgba(31,26,23,.66);display:grid;place-items:center}
@@ -83,17 +103,30 @@ const player=()=>window.Hls?Promise.resolve():new Promise((ok,no)=>{const s=docu
 
 /** Opens a recipe's video; a paid one says why it stops. */
 export const SCRIPT = `
-const d=document.querySelector('dialog'),v=d.querySelector('video'),t=d.querySelector('h2'),p=d.querySelector('.about p'),c=d.querySelector('small');let h;
+const d=document.querySelector('dialog'),free=d.querySelector('.free'),buy=d.querySelector('.buy'),v=d.querySelector('video'),t=d.querySelector('h2'),p=d.querySelector('.about p'),c=d.querySelector('small');let h,now;
 ${PLAYER}
 const wrong=()=>{if(d.open){p.hidden=false;p.textContent='This video didn’t load. Open the page again.'}};
 v.addEventListener('error',()=>{if(v.getAttribute('src'))wrong()});
 document.querySelectorAll('.grid button').forEach(b=>b.addEventListener('click',async()=>{
-const {stream,title,paid,credit}=b.dataset;t.textContent=title;c.textContent=credit||'';p.textContent=paid?'This is the start. The whole recipe is for subscribers.':'';p.hidden=!paid;
+const {stream,title,paid,credit}=b.dataset;t.textContent=title;c.textContent=credit||'';p.textContent=paid?'This is the start. The whole recipe is for subscribers.':'The steps, amounts and timers are in Salt.';p.hidden=false;if(buy){buy.hidden=!paid;free.hidden=!!paid}now=b.dataset.id;
 v.poster=b.querySelector('img').src;d.showModal();
 if(own(v)){v.src=stream;v.play().catch(()=>{});return}
 try{await player();if(!d.open||t.textContent!==title)return;h=new Hls();h.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)wrong()});h.loadSource(stream);h.attachMedia(v);v.play().catch(()=>{})}catch{wrong()}}));
 d.querySelector('.x').addEventListener('click',()=>d.close());
-d.addEventListener('close',()=>{v.pause();h&&h.destroy();h=null;v.removeAttribute('src');v.load()});
+d.addEventListener('close',()=>{v.pause();h&&h.destroy();h=null;now=undefined;v.removeAttribute('src');v.load()});
+const m=document.querySelector('main'),go=[...document.querySelectorAll('.go')],two=[...document.querySelectorAll('.two')];
+const paid=location.hash==='#now';
+if(paid)go.forEach(b=>b.textContent=m.dataset.now),two.forEach(t=>t.textContent=m.dataset.renews);
+const words=go.map(b=>b.textContent),under=two.map(t=>t.textContent);
+const rest=()=>go.forEach((b,i)=>{b.removeAttribute('aria-busy');b.textContent=words[i]});
+let busy=false;
+go.forEach(b=>b.addEventListener('click',async()=>{
+if(busy)return;busy=true;two.forEach((t,i)=>t.textContent=under[i]);go.forEach(b=>{b.setAttribute('aria-busy','true');b.textContent='One moment'});
+let why='You’re offline. Try again when you’re back.';
+try{const r=await fetch(m.dataset.join,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...JSON.parse(m.dataset.who),recipe:now,now:paid})});
+const j=await r.json().catch(()=>({}));if(j.url){location.assign(j.url);return}why=j.error||'That didn’t go through. Try again.'}catch{}
+busy=false;rest();two.forEach(t=>t.textContent=why)}));
+addEventListener('pageshow',e=>{if(e.persisted){busy=false;rest()}});
 `.trim();
 
 export const icon = (d: string, size: number) =>
@@ -114,7 +147,13 @@ const sha256 = async (text: string) => {
   return btoa(String.fromCharCode(...new Uint8Array(hash)));
 };
 
-export const html = async (status: number, body: string, script = ''): Promise<Answer> => ({
+/** `asks`: the one address of ours the page may ask something of. */
+export const html = async (
+  status: number,
+  body: string,
+  script = '',
+  asks = '',
+): Promise<Answer> => ({
   status,
   headers: {
     'content-type': 'text/html; charset=utf-8',
@@ -130,7 +169,7 @@ export const html = async (status: number, body: string, script = ''): Promise<A
       "font-src 'self'",
       'img-src https://image.mux.com https://*.supabase.co https://cdn.jsdelivr.net/gh/davschen/',
       'media-src blob: https://*.mux.com https://cdn.jsdelivr.net/gh/davschen/',
-      'connect-src https://*.mux.com',
+      `connect-src https://*.mux.com${asks && ` ${asks}`}`,
       'worker-src blob:',
       "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
     ].join('; '),
@@ -148,7 +187,21 @@ export const onlyNow = (a: Answer): Answer => ({
 });
 
 /** `told`: messages show who it is when the link is shared. Not for a look at your own. */
-export function creatorPage(p: Page, told = true) {
+const renews = 'Renews every month. Cancel anytime.';
+/** "Subscribe", and what it means, as the app says it. */
+function buying({ cents, trial }: { cents: number; trial: number }) {
+  const now = `Subscribe for ${money(cents)} a month`;
+  return {
+    now,
+    label: trial ? 'Start free trial' : now,
+    under: trial
+      ? `Free for ${trial} days, then ${money(cents)}\u00a0a\u00a0month. Cancel anytime.`
+      : renews,
+  };
+}
+
+/** `join`: where Subscribe asks for the checkout. */
+export function creatorPage(p: Page, told = true, join = '') {
   const about = p.bio.trim();
   const picture = p.photo ?? p.recipes[0]?.poster;
   const said = about || `Recipes by ${p.name} on Salt.`;
@@ -174,21 +227,50 @@ export function creatorPage(p: Page, told = true) {
   const cards = p.recipes
     .map(
       (r) =>
-        `<li><button data-stream="${escape(r.stream)}" data-title="${escape(r.title)}"${r.paid ? ' data-paid="1"' : ''}${r.credit ? ` data-credit="${escape(r.credit)}"` : ''} aria-label="${escape(r.title)}${r.paid ? ', for subscribers' : ''}"><img src="${escape(r.poster)}" alt="" loading="lazy">${r.paid ? `<span class="lock">${LOCK}</span>` : ''}</button></li>`,
+        `<li><button data-id="${escape(r.id)}" data-stream="${escape(r.stream)}" data-title="${escape(r.title)}"${r.paid ? ' data-paid="1"' : ''}${r.credit ? ` data-credit="${escape(r.credit)}"` : ''} aria-label="${escape(r.title)}${r.paid ? ', for subscribers' : ''}"><img src="${escape(r.poster)}" alt="" loading="lazy">${r.paid ? `<span class="lock">${LOCK}</span>` : ''}</button></li>`,
     )
     .join('');
   const paid = p.recipes.some((r) => r.paid);
+  const open = p.recipes.filter((r) => !r.paid).length;
+  const count = !paid ? '' : open ? `<span>${open} of ${p.recipes.length} are free</span>` : '';
+  const sells = p.offer && paid ? { ...buying(p.offer), who: p.offer.who } : null;
+  const go = sells
+    ? `<button class="go">${sells.label}</button><p class="two" aria-live="polite">${sells.under}</p>`
+    : '';
+  const data = sells
+    ? ` data-join="${escape(join)}" data-who="${escape(JSON.stringify(sells.who))}" data-now="${escape(sells.now)}" data-renews="${renews}"`
+    : '';
   const list = cards
-    ? `<ul class="grid">${cards}</ul>`
+    ? `<div class="has">Recipes${count}</div><ul class="grid">${cards}</ul>`
     : '<p class="soon">The first recipes are on their way.</p>';
   return html(
     200,
     wrap(
       `${p.name} on Salt`,
       head,
-      `<main>${top}<div class="who${top ? '' : ' bare'}"><h1>${escape(p.name)}</h1><p class="bio">${escape(about)}</p>${APP}${paid ? '<p class="note">Some recipes are for subscribers.</p>' : ''}</div>${list}</main><dialog aria-label="Recipe video"><button class="x" aria-label="Close">${CLOSE}</button><video controls playsinline></video><div class="about"><h2></h2><p></p>${APP}<small></small></div></dialog><script>${SCRIPT}</script>`,
+      `<main${data}>${top}<div class="who${top ? '' : ' bare'}"><h1>${escape(p.name)}</h1><p class="bio">${escape(about)}</p>${go || APP}</div>${list}</main><dialog aria-label="Recipe video"><button class="x" aria-label="Close">${CLOSE}</button><video controls playsinline></video><div class="about"><h2></h2><p></p>${go ? `<div class="buy">${go}</div>` : ''}<div class="free">${APP}</div><small></small></div></dialog><script>${SCRIPT}</script>`,
     ),
     SCRIPT,
+    sells ? join : '',
+  );
+}
+
+/** After paying (or trying to): what became of it. Asked at Stripe, so it's right at once. For one person: `onlyNow`. */
+export function joinedPage(j: Joined) {
+  const { title, text, again } = joinedWords(j);
+  const words = escape(text).replace('{email}', `<b>${escape(halfHidden(j.email))}</b>`);
+  const next = again
+    ? `<a class="go" href="/${escape(again)}">Subscribe for ${money(j.cents)} a month</a>`
+    : j.verdict === 'in'
+      ? `${APP}<p class="two">Cancel anytime in Salt</p>`
+      : '';
+  return html(
+    200,
+    wrap(
+      title,
+      '',
+      `<main class="in"><h1>${escape(title)}</h1><p class="bio">${words}</p>${next}</main>`,
+    ),
   );
 }
 

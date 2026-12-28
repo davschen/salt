@@ -165,8 +165,8 @@ async function give(customer: string, card: string) {
 }
 
 /** What Stripe's checkout does once somebody pays, with the terms `subscribe` gives it. */
-async function pay({ fan, creator, customer, trial = 0 }: Asked) {
-  await ours(fan);
+async function pay({ fan, creator, customer, trial = 0, web = false }: Asked) {
+  if (!web) await ours(fan);
   const c = must(
     await admin
       .from('profiles')
@@ -179,11 +179,23 @@ async function pay({ fan, creator, customer, trial = 0 }: Asked) {
   const sub = await s.subscriptions.create({
     ...{ customer, items: [{ price: month }] },
     ...termsOf({
-      meta: { fan_id: fan, creator_id: creator },
+      meta: web ? { web: 'yes', creator_id: creator } : { fan_id: fan, creator_id: creator },
       ...{ trial, fee, cents: c.price_cents, account },
     }),
   });
   return { id: sub.id, status: sub.status };
+}
+
+/**
+ * Paid on a creator's page by somebody who isn't signed in: another customer, with the address they typed (one of ours).
+ * `as`: the address of somebody who has an account, in capitals as people do. Else one nobody has.
+ */
+async function web({ as: known, creator, trial }: Asked) {
+  const email = known ? (await ours(known)).toUpperCase() : address('web');
+  const customer = await s.customers.create({ email, metadata: { rehearsal: 'yes' } });
+  await give(customer.id, 'pm_card_visa');
+  const { id } = await pay({ creator, customer: customer.id, trial, web: true });
+  return { email, customer: customer.id, sub: id };
 }
 
 /** Calls one of our functions the way the app does, signed in as somebody of ours. */
@@ -256,6 +268,20 @@ const acts: Record<string, (asked: Asked) => Promise<unknown>> = {
   creator,
   fan,
   pay,
+  web,
+  /** Whose address this is, and what became of a payment on the web. */
+  whose: async ({ email, sub }) => ({
+    id: must(await admin.rpc('person_by_email', { address: email })),
+    said: must(await admin.rpc('web_sub', { sub })),
+  }),
+  /** Subscribe on a page, as a stranger would tap it. */
+  tap: async (body) => {
+    const res = await fetch(`${URL_}/functions/v1/join`, {
+      ...{ method: 'POST', headers: { 'Content-Type': 'application/json' } },
+      body: JSON.stringify(body),
+    });
+    return { status: res.status, body: await res.json() };
+  },
   as,
   state,
   resend,
@@ -327,6 +353,7 @@ const acts: Record<string, (asked: Asked) => Promise<unknown>> = {
   /** What the creator got again after a dispute was won. */
   again: async ({ charge }) =>
     (await s.transfers.list({ transfer_group: `won-${charge}` })).data.map((t) => t.amount),
+  stop: async ({ sub }) => (await s.subscriptions.cancel(sub)).status,
   barred: async ({ fan, creator }) => must(await admin.rpc('is_barred', { fan, creator })),
   check: async () => (must(await admin.rpc('ask_check')), {}),
   run: async ({ fn }) => {

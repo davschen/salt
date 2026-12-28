@@ -7,39 +7,19 @@
 //   POST for a creator they cancelled and still have: it goes on. For one whose free trial ended with a declined card: that page too.
 // DELETE { creatorId } → cancels: at the end of the paid period with Stripe, at once for samples and for who never paid.
 // Access itself is written from what Stripe says (_shared/subscriptions.ts), never here.
+import type Stripe from 'npm:stripe@23.4.0';
 import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
 import { alert } from '../_shared/alert.ts';
-import { LOOK, OPEN_FOR, WAYS } from '../_shared/checkout.ts';
-import { BANK, missingFrom } from '../_shared/payout-needs.ts';
-import {
-  backUrl,
-  billing,
-  COPY,
-  customerFor,
-  json,
-  noStripe,
-  pricesFor,
-  stripe,
-} from '../_shared/stripe.ts';
+import { backUrl, customerFor, json, noStripe, stripe } from '../_shared/stripe.ts';
 import { toConfirm } from '../_shared/accounts.ts';
+import { checkoutOf, offerOf } from '../_shared/sell.ts';
 import { portal } from '../_shared/settings.ts';
-import { customersOf, end, syncPair, termsOf } from '../_shared/subscriptions.ts';
-import { effectiveFee, trialDaysFor } from '../_shared/pricing.ts';
-import { renewalConsent } from '../_shared/renewals.ts';
+import { customersOf, end, syncPair } from '../_shared/subscriptions.ts';
+import { trialDaysFor } from '../_shared/pricing.ts';
 
 const closed = () =>
   json({ error: 'Subscribing is closed for a moment. Try again later.', closed: true }, 423);
-
-/** Whether Stripe can pay this creator right now, asked at this moment. */
-async function canBePaid(account: string) {
-  const now = await stripe!.v2.core.accounts.retrieve(account, {
-    include: ['configuration.recipient', 'requirements'],
-  });
-  const status =
-    now.configuration?.recipient?.capabilities?.stripe_balance?.stripe_transfers?.status;
-  return status === 'active' && !missingFrom(now.requirements?.entries).includes(BANK);
-}
 
 /** What went wrong stays here; they get words, and nothing was charged. */
 const failed = (e: unknown) => {
@@ -170,47 +150,23 @@ async function answer(req: Request, ctx: any): Promise<Response> {
   const { data: barred, error: unsure } = await db.rpc('is_barred', { fan, creator: creatorId });
   if (unsure || barred) return json({ error: "You can't subscribe to this creator" }, 400);
 
-  const { data: creator } = await db
-    .from('profiles')
-    .select('id,name,price_cents,trial_days,fee_percent,fee_until,demo')
-    .eq('id', creatorId)
-    .maybeSingle();
   // As the fan sees it: a creator who's blocked or suspended isn't there.
   const { data: seen } = await ctx.supabase
     .from('profiles')
     .select('id')
     .eq('id', creatorId)
     .maybeSingle();
-  const { count } = await db
-    .from('recipes')
-    .select('id', { count: 'exact', head: true })
-    .match({ creator_id: creatorId, access: 'paid' });
-  if (!creator || !seen || !count)
+  const offer = seen ? await offerOf(stripe, db, creatorId) : 'nothing';
+  if (offer === 'nothing')
     return json({ error: 'This creator has nothing to subscribe to yet' }, 400);
-
-  const { stripe_account_id: account } = await billing(db, creatorId);
-  // Real creators are paid through their connected account. Demo creators have none: on the test copy
-  // salt keeps the test payment, on the real one nobody pays them.
-  const demo = creator.demo && COPY === 'test';
-  if (!demo && !(account && (await canBePaid(account)))) {
-    await db.from('profiles').update({ payouts_ready: false }).eq('id', creatorId);
-    return json({ error: "This creator can't take payments yet" }, 400);
-  }
-  const prices = await pricesFor(stripe, db, creator);
+  if (offer === 'unpaid') return json({ error: "This creator can't take payments yet" }, 400);
   const meta = { fan_id: fan, creator_id: creatorId, ...(from && { recipe_id: from }) };
   // One free trial per fan and creator: anyone who has subscribed before pays from day one.
   const { count: before } = await db
     .from('past_subscriptions')
     .select('fan_id', { count: 'exact', head: true })
     .match({ fan_id: fan, creator_id: creatorId });
-  const trial = trialDaysFor(creator.trial_days ?? 0, Boolean(before));
-  // Founding creators pay 0% until their date; fee-reset moves their subscriptions to 10% after.
-  const fee = effectiveFee(
-    creator.fee_percent ?? 10,
-    creator.fee_until ?? null,
-    new Date().toISOString().slice(0, 10),
-  );
-  const cents = creator.price_cents;
+  const trial = trialDaysFor(offer.trialDays, Boolean(before));
   const payer = await customerFor(stripe, db, fan, ctx.userClaims?.email);
 
   // A checkout left open somewhere else could still be paid, beside the new one.
@@ -233,22 +189,9 @@ async function answer(req: Request, ctx: any): Promise<Response> {
     return json({ error: 'That’s a lot of tries for one day. Try again tomorrow.' }, 429);
 
   const session = await stripe.checkout.sessions.create({
-    mode: 'subscription',
-    // On by default in new Stripe accounts, and can't pass money on to a creator.
-    managed_payments: { enabled: false },
-    allowed_payment_method_types: WAYS,
-    // The price is in dollars, wherever the card is from.
-    adaptive_pricing: { enabled: false },
-    expires_at: Math.floor(Date.now() / 1000) + OPEN_FOR,
-    branding_settings: LOOK,
+    ...checkoutOf(offer, trial, meta),
     customer: payer,
-    line_items: [{ price: prices.month, quantity: 1 }],
-    // California wants a yes to renewing, apart from paying. Stripe keeps the answer on the session.
-    consent_collection: { terms_of_service: 'required' },
-    custom_text: { terms_of_service_acceptance: { message: renewalConsent(cents, trial) } },
     client_reference_id: fan,
-    metadata: meta,
-    subscription_data: termsOf({ meta, trial, fee, cents, account: demo ? null : account }),
     // The app knows by it that they paid, and didn't just close the page.
     success_url: backUrl(
       typeof returnUrl === 'string'

@@ -682,7 +682,88 @@ async function main() {
   })();
 
   if (never) return page;
+  const onTheWeb = (async () => {
+    await never;
+    /** Paid on the web, and what became of it. */
+    const pays = async (asked) => {
+      const paid = await call('web', { creator: maria.id, ...asked });
+      const { id, said } = await until(
+        () => call('whose', paid),
+        (w) => w.said?.settled,
+        'Never settled',
+      );
+      return { id, customer: paid.customer, sub: paid.sub, said: said.verdict };
+    };
+    await proof(
+      'Subscribes on the web, and nobody knows them',
+      'An account with that address, in, and the creator has their part',
+      async () => {
+        const new_ = await pays({});
+        same(new_.said, 'in', 'What became of it');
+        const s = await isIn(new_);
+        same([s.rows[0].stripe_subscription_id, s.charges[0].creator], [new_.sub, CREATORS], 'In');
+        // In the app they're subscribed already.
+        same((await subscribe(new_, maria)).body, { subscribed: true }, 'In the app');
+      },
+    );
+    await proof(
+      'Subscribes on the web and in the app already',
+      'The newer one ends and is paid back whole; the first goes on',
+      async () => {
+        const app = await call('fan', { name: 'rae', clock: false });
+        const first = await pay(app, maria);
+        await isIn(app);
+        const again = await pays({ as: app.id });
+        same([again.id, again.said], [app.id, 'already'], 'Whose, and what');
+        const [one, two] = [await state(app), await state({ ...app, customer: again.customer })];
+        same(
+          [one.rows.length, one.rows[0].stripe_subscription_id],
+          [1, first.id],
+          'What they have',
+        );
+        same(
+          [two.subs[0].status, two.charges[0].refunded, two.charges[0].creator],
+          ['canceled', PRICE, 0],
+          'The second',
+        );
+      },
+    );
+    await proof(
+      'The free trial again, on the web',
+      'It ends at once, and nothing is charged',
+      async () => {
+        const first = await pays({ trial: 7 });
+        same(first.said, 'in', 'The first time');
+        await call('stop', { sub: first.sub });
+        await until(
+          () => state(first),
+          (s) => !s.rows.length,
+          'The first didn’t end',
+        );
+        const again = await pays({ as: first.id, trial: 7 });
+        same(again.said, 'trial', 'The second time');
+        const s = await state({ ...first, customer: again.customer });
+        same([s.rows.length, s.subs[0].status, s.charges.length], [0, 'canceled', 0], 'Then');
+      },
+    );
+    await proof('A creator pays on their own page', 'It ends, and the money is back', async () => {
+      const self = await pays({ as: maria.id });
+      same(self.said, 'self', 'What became of it');
+      const s = await state(self);
+      same([s.rows.length, s.charges[0].refunded], [0, PRICE], 'Then');
+    });
+    await proof(
+      'A stranger taps Subscribe on the test copy',
+      'No checkout: nobody meets test money',
+      async () => {
+        same((await call('tap', { link: 'maria' })).status, 403, 'By a link');
+        same((await call('tap', { preview: '0'.repeat(64) })).status, 404, 'By a made-up look');
+      },
+    );
+  })();
+
   const all = await Promise.allSettled([
+    onTheWeb,
     longest,
     two,
     mind,

@@ -6,6 +6,7 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.121.0';
 import { alert } from './alert.ts';
 import { applicationFee, effectiveFee } from './pricing.ts';
 import { EVENTS } from './settings.ts';
+import { arrive } from './web-join.ts';
 import { customersOf, end, LIVE, syncPair } from './subscriptions.ts';
 
 const DAY = 86_400;
@@ -52,7 +53,23 @@ export async function check(s: Stripe, db: SupabaseClient, now = Math.floor(Date
   const pairs = new Map<string, Stripe.Subscription[]>();
   let subscriptions = 0;
   for await (const sub of s.subscriptions.list({ limit: 100, expand: ['data.latest_invoice'] })) {
-    const { fan_id: fan, creator_id: creator } = sub.metadata;
+    const { fan_id: fan, creator_id: creator, web } = sub.metadata;
+    if (web && !fan && LIVE.has(sub.status) && now - sub.created > 3600) {
+      // Paid on the web, and no message about it came.
+      try {
+        const said = await arrive(s, db, sub);
+        found.push(`${sub.id}: paid on the web and never arrived, put right (${said?.verdict})`);
+      } catch (e) {
+        found.push(`${sub.id}: paid on the web and never arrived`);
+        await alert(
+          `web-${sub.id}`,
+          `${sub.id} was paid on the web and has nobody: ${String((e as Error).message)
+            .split('\n')[0]
+            .slice(0, 200)}`,
+        );
+      }
+      continue;
+    }
     if (!fan || !creator || !LIVE.has(sub.status)) continue;
     subscriptions++;
     const invoice = sub.latest_invoice as Stripe.Invoice | null;

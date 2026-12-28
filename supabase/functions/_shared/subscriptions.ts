@@ -74,7 +74,7 @@ async function neverPaid(s: Stripe, sub: Stripe.Subscription) {
 }
 
 /** Every payment of a subscription, back whole. */
-async function giveBack(s: Stripe, subscription: string, why: string) {
+export async function giveBack(s: Stripe, subscription: string, why: string) {
   for await (const invoice of s.invoices.list({
     ...{ subscription, status: 'paid', limit: 100 },
     expand: ['data.payments'],
@@ -170,15 +170,4 @@ async function write(
     },
   });
   if (error) throw error;
-}
-
-/** The same, starting from one subscription's id. */
-export async function syncSubscription(s: Stripe, db: SupabaseClient, id: string) {
-  const { metadata, customer } = await s.subscriptions.retrieve(id);
-  // Not made by us.
-  if (!metadata.fan_id || !metadata.creator_id) return null;
-  return syncPair(s, db, {
-    ...{ fan: metadata.fan_id, creator: metadata.creator_id },
-    customer: typeof customer === 'string' ? customer : customer.id,
-  });
 }

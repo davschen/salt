@@ -8,9 +8,20 @@ import { admin } from '../_shared/admin.ts';
 import { CARD, CARD_PATH } from '../_shared/card.ts';
 import { FONTS } from '../_shared/fonts.ts';
 import { frontPage } from '../_shared/front.ts';
-import { type Answer, appLinks, creatorPage, linkIn, notHere, onlyNow } from '../_shared/page.ts';
+import {
+  type Answer,
+  appLinks,
+  creatorPage,
+  joinedPage,
+  linkIn,
+  notHere,
+  onlyNow,
+} from '../_shared/page.ts';
 import { playLinks } from '../_shared/play.ts';
 import { textPage } from '../_shared/text-page.ts';
+import { trialDaysFor } from '../_shared/pricing.ts';
+import { COPY, stripe } from '../_shared/stripe.ts';
+import { arrive } from '../_shared/web-join.ts';
 import { WORDS } from '../_shared/words.ts';
 
 const VIDEO = `${Deno.env.get('SUPABASE_URL')}/functions/v1/video`;
@@ -27,6 +38,12 @@ const signer = () =>
 type Found =
   | { moved: string }
   | {
+      id: string;
+      link: string;
+      cents: number;
+      trial: number;
+      /** Stripe can pay them. */
+      ready: boolean;
       name: string;
       bio: string;
       photo: string | null;
@@ -108,6 +125,30 @@ async function makeFront() {
   });
 }
 
+const JOIN = `${Deno.env.get('SUPABASE_URL')}/functions/v1/join`;
+/** What Subscribe costs here, or undefined when it can't be real: strangers never meet a checkout with test money. */
+async function offerFor(found: Extract<Found, { name: string }>, token?: string) {
+  if (!(token ? found.ready || COPY === 'test' : found.ready && COPY === 'real')) return undefined;
+  const { data: state } = await admin.rpc('payments_state');
+  if (state !== 'open' || !stripe) return undefined;
+  const { cents, trial, link } = found;
+  return { cents, trial: trialDaysFor(trial, false), who: token ? { preview: token } : { link } };
+}
+
+/** Where Stripe sends somebody after paying on the web. What became of it is asked at Stripe, not in our table. */
+async function joined(id: string): Promise<Answer> {
+  if (!stripe) return onlyNow(await notHere());
+  const session = await stripe.checkout.sessions
+    .retrieve(id, { expand: ['subscription'] })
+    .catch((e) => {
+      if (e.code === 'resource_missing') return null;
+      throw e;
+    });
+  const sub = session?.subscription;
+  const what = sub && typeof sub === 'object' ? await arrive(stripe, admin, sub) : null;
+  return onlyNow(await (what ? joinedPage(what) : notHere()));
+}
+
 /**
  * Somebody's look at their own page (`my_page`, good for an hour): as a stranger will see it, with the recipes that aren't on the web
  * too. Never kept by a browser or the Worker, and without a picture for whoever it's sent to.
@@ -116,7 +157,7 @@ async function preview(token: string): Promise<Answer> {
   const { data, error } = await admin.rpc('preview_page', { token });
   if (error) throw error;
   if (!data) return onlyNow(await notHere());
-  const found = data as Extract<Found, { name: string }> & { link: string };
+  const found = data as Extract<Found, { name: string }>;
   const { data: rows, error: unread } = await admin
     .from('recipes')
     .select('id,duration,cover_at,mux_playback_id')
@@ -133,7 +174,10 @@ async function preview(token: string): Promise<Answer> {
     }),
   );
   const { link, name, bio, photo } = found;
-  return onlyNow(await creatorPage({ link, name, bio, photo, recipes: recipes.flat() }, false));
+  const offer = await offerFor(found, token);
+  return onlyNow(
+    await creatorPage({ link, name, bio, photo, recipes: recipes.flat(), offer }, false, JOIN),
+  );
 }
 
 async function answer(path: string): Promise<Answer> {
@@ -175,6 +219,8 @@ async function answer(path: string): Promise<Answer> {
 
   const token = /^\/_\/preview\/([0-9a-f]{64})$/.exec(path)?.[1];
   if (token) return preview(token);
+  const paid = /^\/_\/in\/(cs_(?:test|live)_[A-Za-z0-9]{10,200})$/.exec(path)?.[1];
+  if (paid) return joined(paid);
 
   const link = linkIn(path);
   if (!link) return notHere();
@@ -202,10 +248,12 @@ async function answer(path: string): Promise<Answer> {
   const media: Record<string, { stream: string; poster: string }> = played
     ? await played.json()
     : {};
-  return creatorPage({
+  const page = {
     ...{ link, name: found.name, bio: found.bio, photo: found.photo },
+    offer: await offerFor(found),
     recipes: found.recipes.flatMap((r) => (media[r.id] ? [{ ...r, ...media[r.id] }] : [])),
-  });
+  };
+  return creatorPage(page, true, JOIN);
 }
 
 Deno.serve(async (req) => {
