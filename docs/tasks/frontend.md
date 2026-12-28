@@ -14,6 +14,11 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **First, a bug: the email field on the sign-in page cuts its text off** (owner's screenshot, 2026-12-27, 21:43, iPhone, light). Empty and with the cursor in it: "you@example.com" sits about 15 points too low, so only its upper half shows. The cursor and the lines around it are in the right place.
+  - It's `LineField` (`src/lib/email-code.tsx`), so the code field on sign-in and the one before payouts have it too. The field is only as high as its text (about 20), and it takes the focus while the page is still coming in. Make it happen on the simulator first: opened from Profile, from Save on a recipe, after signing out, and going back from the code to the email.
+  - Planner's suggestion: the field gets a height of its own, 44, with the text in the middle, and the space around it shrinks so that nothing on the page moves. Then nothing can be cut off, and it's easier to tap. Not by a line height: iOS puts the text at the bottom then (`tokens.css` says so).
+  - Look at it empty, typed, filled in by iOS, at the largest text size, light and dark. Then every other `TextInput` without a height of its own.
+
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
   - Only these two, named so that anyone sees what they are ("Test creator", "Test subscriber"), with one paid recipe from a sample video. Never the owner's account or anyone else's.
