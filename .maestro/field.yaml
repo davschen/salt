@@ -1,0 +1,30 @@
+appId: host.exp.Exponent
+---
+- tapOn: { text: "Dismiss.*", optional: true }
+# Signed out from Profile, then in from there.
+- scrollUntilVisible: { element: "Sign out", timeout: 40000 }
+- tapOn: "Sign out"
+- waitForAnimationToEnd
+- takeScreenshot: asked
+- tapOn: { text: "Sign out", index: 0 }
+- extendedWaitUntil: { visible: "Continue with email", timeout: 30000 }
+- repeat:
+    times: 3
+    commands:
+      - tapOn: "Continue with email"
+      - extendedWaitUntil: { visible: "Email", timeout: 20000 }
+      - takeScreenshot: empty-${Date.now()}
+      - tapOn: "Close"
+      - extendedWaitUntil: { visible: "Continue with email", timeout: 20000 }
+- tapOn: "Continue with email"
+- extendedWaitUntil: { visible: "Email", timeout: 20000 }
+- inputText: "maria@example.com"
+- takeScreenshot: typed
+- tapOn: "Continue"
+- extendedWaitUntil: { visible: "Code", timeout: 20000 }
+- takeScreenshot: code
+- tapOn: "Change email"
+- waitForAnimationToEnd
+- takeScreenshot: back
+- eraseText: 30
+- takeScreenshot: back-empty

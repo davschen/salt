@@ -19,7 +19,7 @@ export function LineField({ label, ...input }: { label: string } & TextInputProp
   return (
     <View className="-mx-5">
       <Divider />
-      <View className="gap-1 px-5 py-3">
+      <View className="gap-1 px-5 pt-3">
         <Text variant="label" tone="muted">
           {label}
         </Text>
@@ -29,7 +29,9 @@ export function LineField({ label, ...input }: { label: string } & TextInputProp
           placeholderTextColor={placeholder}
           returnKeyType="go"
           submitBehavior="submit"
-          className="font-body text-field text-text"
+          // 44 of its own with the text in the middle, 12 of it the space above and below: only as high as its
+          // letters, iOS put them too low while the page was still coming in, and cut them (2026-12-27).
+          className="-mt-3 min-h-11 font-body text-field text-text"
           {...input}
         />
       </View>

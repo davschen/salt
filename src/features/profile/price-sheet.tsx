@@ -91,7 +91,7 @@ function Form({ price, onDone }: { price: number; onDone: () => void }) {
               keyboardType="number-pad"
               autoFocus={picked}
               accessibilityLabel="Monthly price in dollars"
-              className="min-w-0 flex-1 py-1 font-body text-stat text-text"
+              className="-my-1 min-h-11 min-w-0 flex-1 font-body text-stat text-text"
             />
             <Text tone="subtle" className="shrink-0">
               a month

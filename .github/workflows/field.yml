@@ -1,0 +1,75 @@
+# The email field cut its text off: before and after, on a simulator with sample data. No account, key or person.
+name: field
+on:
+  push:
+    branches: ['try/field']
+permissions:
+  contents: write
+jobs:
+  tap:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+        which: [new, old]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && sed -i.bak "s/await import('react-native-webview')/require('react-native-webview')/" node_modules/@stripe/stripe-react-native/src/connect/EmbeddedComponent.tsx
+      - name: The version to try
+        run: |
+          mkdir -p out shots run
+          cp tries/${{ matrix.which }}/email-code.tsx tries/${{ matrix.which }}/link-row.tsx src/lib/
+          cp tries/${{ matrix.which }}/edit-profile-sheet.tsx tries/${{ matrix.which }}/price-sheet.tsx src/features/profile/
+      - name: Boot an iPhone simulator with Expo Go
+        run: |
+          xcodebuild -version | tee out/env.txt
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[(r,x['name'],x['udid']) for r in d for x in d[r] if x['name'].endswith('Pro') and x['name'].startswith('iPhone')]; c.sort(); print(c[-1][2]); print(c[-1], file=sys.stderr)" 2>> out/env.txt)
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" | tail -1
+          curl -s https://api.expo.dev/v2/versions/latest > versions.json
+          URL=$(python3 -c "import json; v=json.load(open('versions.json'))['data']['sdkVersions']; print(v['58.0.0'].get('iosClientUrl',''))")
+          curl -sL "$URL" -o go.tar.gz && mkdir -p Go.app && tar -xzf go.tar.gz -C Go.app
+          xcrun simctl install "$UDID" "$PWD/Go.app"
+          xcrun simctl spawn "$UDID" defaults write host.exp.Exponent EXDevMenuIsOnboardingFinished -bool YES || true
+          curl -fsSL https://get.maestro.mobile.dev | bash > /dev/null 2>&1
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Start salt
+        run: |
+          mkdir -p "$HOME/.expo/codesigning/9f296385-78cf-439c-a86a-9789d71b8449"
+          start() { env "$@" EXPO_PUBLIC_DATA=sample CI=1 nohup npx expo start --no-dev --minify --port 8081 > out/metro.txt 2>&1 & for i in $(seq 60); do curl -s localhost:8081/status | grep -q running && break; sleep 2; done; }
+          ask() { curl -s -o manifest.json -w '%{http_code}' -H 'expo-platform: ios' -H 'accept: application/expo+json' -H 'expo-expect-signature: sig, keyid="expo-root", alg="rsa-v1_5-sha256"' localhost:8081; }
+          start A=1; code=$(ask); echo "manifest $code" | tee -a out/env.txt
+          if [ "$code" != 200 ]; then cp out/metro.txt out/metro-online.txt; pkill -f "expo start" || true; sleep 3; start EXPO_OFFLINE=1; echo "offline manifest $(ask)" | tee -a out/env.txt; fi
+          URL=$(python3 -c "import json; print(json.load(open('manifest.json'))['launchAsset']['url'])")
+          curl -s -o /dev/null -w 'bundle %{http_code} %{size_download} %{time_total}s\n' "$URL" | tee -a out/env.txt
+          xcrun simctl openurl "$UDID" exp://127.0.0.1:8081
+          sleep 25
+          xcrun simctl io "$UDID" screenshot out/0-start.png
+      - name: Tap
+        run: |
+          go() { maestro --device "$UDID" test --test-output-dir "$PWD/run" ".maestro/$1.yaml" > "out/$2.txt" 2>&1 || echo "$2 failed" | tee -a out/failed.txt; }
+          slow() { xcrun simctl spawn "$UDID" notifyutil -s com.apple.UIKit.SimulatorSlowMotionAnimationState $1 || true; xcrun simctl spawn "$UDID" notifyutil -p com.apple.UIKit.SimulatorSlowMotionAnimationState || true; }
+          go first first
+          again() { xcrun simctl terminate "$UDID" host.exp.Exponent || true; sleep 2; xcrun simctl openurl "$UDID" exp://127.0.0.1:8081; sleep 20; xcrun simctl openurl "$UDID" exp://127.0.0.1:8081/--/profile; sleep 6; }
+          try() {
+            touch mark; again; go field "$1"; mkdir -p "shots/$1"
+            find run -name '*.png' -newer mark -exec cp {} "shots/$1/" \;
+          }
+          try normal
+          xcrun simctl ui "$UDID" appearance dark; try dark
+          xcrun simctl ui "$UDID" content_size accessibility-extra-extra-extra-large; try huge
+      - name: Publish
+        if: always()
+        run: |
+          find shots run -name '*.png' | while read -r f; do sips -Z 1100 "$f" > /dev/null; cp "$f" "out/$(echo "$f" | tr '/ ' '__')"; done
+          mkdir pub && cd pub && git init -q
+          git config user.name "try"; git config user.email "ci@users.noreply.github.com"
+          B="ci/field-${{ matrix.which }}-${{ matrix.os }}"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git checkout -q -b "$B"; cp -R ../out/. . 2>/dev/null || true
+          printf '{"commit":"%s","status":"%s","at":"%s"}\n' "$GITHUB_SHA" "${{ job.status }}" "$(date -u +%FT%TZ)" > meta.json
+          git add -A && git commit -qm "Field ${GITHUB_SHA::7}" && git push -q -f origin "$B"
