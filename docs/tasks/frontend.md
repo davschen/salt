@@ -47,7 +47,7 @@ The owner, 2026-12-27, 20:47: "Make creator web pages functional." Backend does 
 
 1 to 3 ("Your page" opens it, everybody has it, who paid on the web lands on that creator) are built, 2026-12-27.
 
-4. **Look the pages over:** done in Chrome 2026-12-27 (`docs/handoff.md`). Left: Safari, and Instagram's own browser if you can.
+4. **Look the pages over:** done in Chrome 2026-12-27 (`docs/handoff.md`). Safari's engine too. Left: Instagram's own browser, if you can.
 
 ## Handed over 2026-12-26: the front page's craft
 

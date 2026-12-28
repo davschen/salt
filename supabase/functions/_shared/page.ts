@@ -78,7 +78,7 @@ dialog{border:0;padding:0;margin:0;width:100%;height:100dvh;max-width:none;max-h
 dialog[open]{display:flex;flex-direction:column}
 dialog video{flex:1;min-height:0;width:100%;background:#000}
 .about{padding:16px 20px max(24px,env(safe-area-inset-bottom));max-width:640px;width:100%;margin:0 auto}
-.about h2{font-size:32px;line-height:32px}
+.about h2{font-size:32px;line-height:32px;outline:0}
 .about p{color:#cfc6bb;margin-top:8px}
 .about .app{background:#332c26;border-color:#3c352e;color:#a39a90;margin-top:16px}
 .about p{text-wrap:balance}
@@ -98,7 +98,8 @@ dialog video{flex:1;min-height:0;width:100%;background:#000}
 .pages .go+.go{margin-top:12px}
 .about small{display:block;font-size:13px;line-height:17px;letter-spacing:-.13px;color:#a39a90;margin-top:12px}
 .about small:empty{display:none}
-.x{all:unset;cursor:pointer;position:absolute;z-index:1;left:20px;top:max(20px,env(safe-area-inset-top));width:44px;height:44px;border-radius:99px;background:rgba(31,26,23,.66);display:grid;place-items:center}
+/* Above the video, not on it: Safari's own buttons sit in both of its upper corners. */
+.x{all:unset;cursor:pointer;flex:none;margin:max(12px,env(safe-area-inset-top)) 20px 12px;width:44px;height:44px;border-radius:99px;background:#332c26;border:1px solid #3c352e;box-sizing:border-box;display:grid;place-items:center}
 .x:focus-visible{outline:3px solid #f4ece0}
 .gone{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:0 20px}
 `.trim();
@@ -273,7 +274,7 @@ export function creatorPage(p: Page, told = true, join = '') {
     wrap(
       `${p.name} on Salt`,
       head,
-      `<main${data}>${top}<div class="who${top ? '' : ' bare'}">${top || !p.photo ? '' : `<img class="me" src="${escape(p.photo)}" alt="">`}<h1${nameSize(p.name)}>${escape(p.name)}</h1><p class="bio">${escape(about)}</p>${go || APP}</div>${list}</main><dialog aria-label="Recipe video"><button class="x" aria-label="Close">${CLOSE}</button><video controls playsinline></video><div class="about"><h2></h2><p></p>${go ? `<div class="buy">${go}</div>` : ''}<div class="free">${APP}</div><small></small></div></dialog><script>${SCRIPT}</script>`,
+      `<main${data}>${top}<div class="who${top ? '' : ' bare'}">${top || !p.photo ? '' : `<img class="me" src="${escape(p.photo)}" alt="">`}<h1${nameSize(p.name)}>${escape(p.name)}</h1><p class="bio">${escape(about)}</p>${go || APP}</div>${list}</main><dialog aria-label="Recipe video"><button class="x" aria-label="Close">${CLOSE}</button><video controls playsinline></video><div class="about"><h2 tabindex="-1" autofocus></h2><p></p>${go ? `<div class="buy">${go}</div>` : ''}<div class="free">${APP}</div><small></small></div></dialog><script>${SCRIPT}</script>`,
     ),
     SCRIPT,
     sells ? join : '',
