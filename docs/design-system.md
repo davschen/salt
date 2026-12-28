@@ -62,7 +62,7 @@ background, surface and its fill) and `subscriber-fill` with `-subtle` and `-str
 Salt supports both a light theme (warm cream) and a dark theme (deep warm brown).
 
 **Who controls it**
-- Setting lives in **Profile > Settings > Appearance** with three options:
+- Setting lives in **Profile > Account > Appearance**, a menu, with three options:
   **System** (default), **Light**, **Dark**.
 - **System** follows the phone's setting and switches live when the phone switches.
 - The choice is saved on the device (local storage) and applied before the first screen

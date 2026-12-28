@@ -1,1 +1,1 @@
-export { NewsSettingsScreen as default } from '@/features/news';
+export { WhatYouGetScreen as default } from '@/features/profile';

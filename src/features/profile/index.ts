@@ -3,6 +3,7 @@ export { SubscriptionsScreen } from './subscriptions-screen';
 export { EarningsScreen } from './earnings-screen';
 export { ProfileTab } from './profile-placeholder';
 export { SubscribersScreen } from './subscribers-screen';
-export { EmailsScreen } from './emails-screen';
+export { HelpScreen } from './help-screen';
+export { WhatYouGetScreen } from './what-you-get-screen';
 export { ImportScreen } from './import-screen';
 export { PageLive } from './page-live';

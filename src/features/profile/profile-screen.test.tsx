@@ -19,10 +19,10 @@ import { renderRoutes, resetMe } from '../../../test/render';
 import { PayoutsFlow } from '../payouts';
 import { EarningsScreen } from './earnings-screen';
 import { SubscribersScreen } from './subscribers-screen';
-import { EmailsScreen } from './emails-screen';
 import { ImportScreen } from './import-screen';
 import { ProfileScreen } from './profile-screen';
 import { SubscriptionsScreen } from './subscriptions-screen';
+import { WhatYouGetScreen } from './what-you-get-screen';
 
 // The system file picker (Import paying fans): each test hands it a file.
 jest.mock('expo-file-system', () => ({
@@ -45,7 +45,8 @@ const routes = {
   subscriptions: SubscriptionsScreen,
   earnings: withPayouts(EarningsScreen),
   subscribers: SubscribersScreen,
-  emails: EmailsScreen,
+  emails: WhatYouGetScreen,
+  'notification-settings': WhatYouGetScreen,
   import: ImportScreen,
   gallery: () => null,
   'create/overview': () => null,
@@ -126,7 +127,7 @@ describe('Profile', () => {
     expect(screen.getByText('This month')).toBeOnTheScreen();
     expect(screen.getByText('Your recipes')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: /^Subscriptions/ })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: /^Earnings and payouts/ })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /^Earnings and subscribers/ })).toBeOnTheScreen();
   });
 
   it('opens the gallery from the New recipe tile', async () => {
@@ -142,13 +143,39 @@ describe('Profile', () => {
     expect(screen).toHavePathname('/subscriptions');
   });
 
-  it('checks one Appearance option and switches between them', async () => {
+  it('has at most seven rows under Account, in this order', async () => {
+    await act(() => useMe.setState({ owner: true }));
     await renderRoutes(routes);
-    const dark = await screen.findByRole('radio', { name: 'Dark' });
+    const rows = [
+      /^Subscriptions/,
+      /^Earnings and subscribers/,
+      'Notifications and emails',
+      'Appearance, System',
+      'Blocked people',
+      /^Reports/,
+    ];
+    await screen.findByRole('button', { name: rows[0] });
+    for (const name of rows) expect(screen.getByRole('button', { name })).toBeOnTheScreen();
+    // Help and terms waits for its pages; the rest lives one page further in.
+    for (const name of [/^Your subscribers/, 'Import paying fans', 'Emails', 'Help and terms'])
+      expect(screen.queryByRole('button', { name })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Notifications and emails' }));
+    expect(screen).toHavePathname('/notification-settings');
+  });
+
+  it('changes Appearance from its row', async () => {
+    await renderRoutes(routes);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Appearance, System' }));
     expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
-    await fireEvent.press(dark);
-    expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'System' })).not.toBeChecked();
+    await act(async () => void fireEvent.press(screen.getByRole('radio', { name: 'Light' })));
+    expect(await screen.findByRole('button', { name: 'Appearance, Light' })).toBeOnTheScreen();
+  });
+
+  it('turns a kind of news off', async () => {
+    await renderRoutes(routes, '/notification-settings');
+    expect(await screen.findByText('Emails')).toBeOnTheScreen();
+    await act(async () => void fireEvent(screen.getByLabelText('Payouts'), 'valueChange', false));
+    await waitFor(() => expect(useMe.getState().newsOff).toEqual(['payout']));
   });
 
   it('asks before signing out', async () => {
@@ -210,7 +237,7 @@ describe('Profile', () => {
 
   it('opens Earnings and offers payouts setup when not ready', async () => {
     await renderRoutes(routes);
-    await fireEvent.press(await screen.findByRole('button', { name: /^Earnings and payouts/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Earnings and subscribers/ }));
     expect(screen).toHavePathname('/earnings');
     expect(await screen.findByText('Subscribers')).toBeOnTheScreen();
     expect(screen.getByText('This month')).toBeOnTheScreen();
@@ -335,7 +362,7 @@ describe('Profile', () => {
   });
 
   it('shows Your subscribers only to creators who have posted', async () => {
-    await renderRoutes(routes, '/');
+    await renderRoutes(routes, '/earnings');
     await screen.findByText('Subscribers');
     expect(screen.queryByRole('button', { name: /^Your subscribers/ })).toBeNull();
   });
@@ -344,7 +371,7 @@ describe('Profile', () => {
     const mine = { ...SAMPLE_RECIPES[0], id: 'r-mine', creator: ME };
     SAMPLE_RECIPES.push(mine);
     try {
-      await renderRoutes(routes, '/');
+      await renderRoutes(routes, '/earnings');
       const row = await screen.findByRole('button', { name: 'Your subscribers, 0' });
       await fireEvent.press(row);
       expect(screen).toHavePathname('/subscribers');
@@ -429,9 +456,11 @@ describe('Profile', () => {
 
   it('shows Import paying fans only once payouts are set up', async () => {
     await act(() => useMe.setState({ payoutsReady: false }));
-    await renderRoutes(routes, '/');
+    await renderRoutes(routes, '/earnings');
     await screen.findByText('Subscribers');
     expect(screen.queryByRole('button', { name: 'Import paying fans' })).toBeNull();
+    await act(() => useMe.setState({ payoutsReady: true }));
+    expect(await screen.findByRole('button', { name: 'Import paying fans' })).toBeOnTheScreen();
   });
 
   it('sets up payouts from the Earnings page in sample mode', async () => {
@@ -483,19 +512,6 @@ describe('Profile', () => {
     expect(share).toHaveBeenCalledWith(
       expect.objectContaining({ message: expect.stringContaining('You') }),
     );
-  });
-
-  it('checks only the chosen Appearance option', async () => {
-    await renderRoutes(routes);
-    await fireEvent.press(await screen.findByRole('radio', { name: 'Light' }));
-    expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'System' })).not.toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Dark' })).not.toBeChecked();
-
-    await fireEvent.press(screen.getByRole('radio', { name: 'System' }));
-    expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Light' })).not.toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Dark' })).not.toBeChecked();
   });
 
   it('renders a very long name without throwing', async () => {

@@ -152,7 +152,8 @@ export default function RootLayout() {
             <Stack.Screen name="earnings" options={{ ...header, title: 'EARNINGS' }} />
             <Stack.Screen name="payouts" options={{ ...header, title: 'PAYOUTS' }} />
             <Stack.Screen name="subscribers" options={{ ...header, title: 'YOUR SUBSCRIBERS' }} />
-            <Stack.Screen name="emails" options={{ ...header, title: 'EMAILS' }} />
+            <Stack.Screen name="emails" options={{ ...header, title: 'WHAT YOU GET' }} />
+            <Stack.Screen name="help-and-terms" options={{ ...header, title: 'HELP AND TERMS' }} />
             <Stack.Screen name="blocked" options={{ ...header, title: 'BLOCKED PEOPLE' }} />
             <Stack.Screen name="reports" options={{ ...header, title: 'REPORTS' }} />
             <Stack.Screen name="import" options={{ ...header, title: 'IMPORT PAYING FANS' }} />

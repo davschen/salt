@@ -1,9 +1,9 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { CircleDollarSign, Gift, Landmark } from 'lucide-react-native';
+import { CircleDollarSign, Gift, Import, Landmark, Users } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
-import { dateOf, today, useCreator, useGrowth, useMe } from '@/data';
+import { dateOf, today, useCreator, useCreatorRecipes, useGrowth, useMe } from '@/data';
 import { usePayoutsFlow } from '@/lib/payouts-flow';
 import { foundingUntil, STANDARD_FEE, TRIALS } from '@/lib/pricing';
 import { Button, Segmented, Text, Thumb } from '@/ui';
@@ -33,6 +33,7 @@ export function EarningsScreen() {
     }, [checkPayouts]),
   );
   const { data: mine } = useCreator(myId);
+  const { data: recipes = [] } = useCreatorRecipes(myId);
   const { data: growth } = useGrowth();
   const elsewhere = growth
     ? growth.joined - growth.recipes.reduce((all, r) => all + r.joined, 0)
@@ -74,6 +75,27 @@ export function EarningsScreen() {
           </View>
         </View>
       </View>
+
+      {recipes.length || payoutsReady ? (
+        <Section title="Subscribers">
+          {recipes.length ? (
+            <SettingsRow
+              icon={Users}
+              label="Your subscribers"
+              value={String(mine?.subscribers ?? 0)}
+              onPress={() => router.push('/subscribers')}
+            />
+          ) : null}
+          {recipes.length && payoutsReady ? <RowDivider /> : null}
+          {payoutsReady ? (
+            <SettingsRow
+              icon={Import}
+              label="Import paying fans"
+              onPress={() => router.push('/import')}
+            />
+          ) : null}
+        </Section>
+      ) : null}
 
       {growth?.recipes.length ? (
         <Section title="New subscribers this month">

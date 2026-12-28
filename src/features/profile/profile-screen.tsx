@@ -1,26 +1,17 @@
 import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
-import { openBrowserAsync } from 'expo-web-browser';
 import {
   Ban,
   Bell,
   CalendarX,
-  Check,
   CircleHelp,
   Contrast,
   Copy,
-  FileText,
   Flag,
   Heart,
-  Import,
   Link,
-  Mail,
-  Moon,
   Plus,
-  ShieldCheck,
-  Sun,
-  Users,
   Wallet,
 } from 'lucide-react-native';
 import { useState } from 'react';
@@ -61,6 +52,7 @@ import {
   IconButton,
   OnVideo,
   ProgressBar,
+  Segmented,
   Text,
   Thumb,
   toast,
@@ -71,26 +63,18 @@ import { DraftTile } from './draft-tile';
 import { EditProfileSheet } from './edit-profile-sheet';
 import { earningsThisMonth } from './earnings';
 import { ProfileMenu } from './profile-menu';
-import { OPEN } from '../../../supabase/functions/_shared/text-page';
+import { helpPages } from './help-screen';
 import { RowDivider, Section, SettingsRow } from './settings-row';
 
-/** The website's pages, each once it's open (`OPEN` in `_shared/text-page.ts`). Apple looks for them here. */
-const PAGES = [
-  ['help', 'Help', CircleHelp],
-  ['terms', 'Terms', FileText],
-  ['privacy', 'Privacy', ShieldCheck],
-] as const;
-const pages = PAGES.filter(([page]) => OPEN.includes(page));
-
 const APPEARANCE = [
-  ['system', 'System', Contrast],
-  ['light', 'Light', Sun],
-  ['dark', 'Dark', Moon],
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
 ] as const;
 
 /**
  * The Profile tab, the same for everyone: who you are and your numbers, your recipes, your
- * account (subscriptions, earnings), appearance, then Sign out and Delete account.
+ * account, then Sign out and Delete account.
  */
 /** The ⋯ badge's 48 box, placed so its centre is on the 96 photo's edge at 45°: 48 + 48·cos 45° − 24. */
 const BADGE_AT = Math.round(48 + 48 * Math.SQRT1_2 - 24);
@@ -126,7 +110,6 @@ export function ProfileScreen() {
   const drafts = saved.filter((d) => d.owner === myId);
   const filled = recipes.length + drafts.length > 0;
   const founding = foundingUntil(mine, today());
-  const payoutsReady = useMe((m) => m.payoutsReady);
   const [appearance, setAppearance] = useAppearance();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -331,6 +314,7 @@ export function ProfileScreen() {
           />
         ) : null}
 
+        {/* Seven at most (owner, 2026-12-27): what else there is lives one page further in. */}
         <Section title="Account">
           <SettingsRow
             icon={Heart}
@@ -341,41 +325,42 @@ export function ProfileScreen() {
           <RowDivider />
           <SettingsRow
             icon={Wallet}
-            label="Earnings and payouts"
+            label="Earnings and subscribers"
             value={earned}
             onPress={() => router.push('/earnings')}
           />
-          {recipes.length ? (
-            <>
-              <RowDivider />
-              <SettingsRow
-                icon={Users}
-                label="Your subscribers"
-                value={String(mine?.subscribers ?? 0)}
-                onPress={() => router.push('/subscribers')}
-              />
-            </>
-          ) : null}
-          {payoutsReady ? (
-            <>
-              <RowDivider />
-              <SettingsRow
-                icon={Import}
-                label="Import paying fans"
-                onPress={() => router.push('/import')}
-              />
-            </>
-          ) : null}
           <RowDivider />
           <SettingsRow
             icon={Bell}
-            label="Notifications"
+            label="Notifications and emails"
             onPress={() => router.push('/notification-settings')}
           />
           <RowDivider />
-          <SettingsRow icon={Mail} label="Emails" onPress={() => router.push('/emails')} />
+          <SettingsRow
+            icon={Contrast}
+            label="Appearance"
+            trailing={
+              <Segmented
+                look="menu"
+                label="Appearance"
+                options={[...APPEARANCE]}
+                value={appearance}
+                onChange={setAppearance}
+              />
+            }
+          />
           <RowDivider />
           <SettingsRow icon={Ban} label="Blocked people" onPress={() => router.push('/blocked')} />
+          {helpPages.length ? (
+            <>
+              <RowDivider />
+              <SettingsRow
+                icon={CircleHelp}
+                label="Help and terms"
+                onPress={() => router.push('/help-and-terms')}
+              />
+            </>
+          ) : null}
           {owner ? (
             <>
               <RowDivider />
@@ -388,43 +373,6 @@ export function ProfileScreen() {
             </>
           ) : null}
         </Section>
-
-        <Section title="Appearance">
-          <View accessibilityRole="radiogroup">
-            {APPEARANCE.map(([value, label, icon], i) => (
-              <View key={value}>
-                {i > 0 ? <RowDivider /> : null}
-                <SettingsRow
-                  icon={icon}
-                  label={label}
-                  role="radio"
-                  checked={appearance === value}
-                  trailing={
-                    <View className={appearance === value ? '' : 'opacity-0'}>
-                      <Icon icon={Check} size={20} />
-                    </View>
-                  }
-                  onPress={() => setAppearance(value)}
-                />
-              </View>
-            ))}
-          </View>
-        </Section>
-
-        {pages.length ? (
-          <Section title="About Salt">
-            {pages.map(([page, label, icon], i) => (
-              <View key={page}>
-                {i > 0 ? <RowDivider /> : null}
-                <SettingsRow
-                  icon={icon}
-                  label={label}
-                  onPress={() => void openBrowserAsync(`https://cookwithsalt.com/${page}`)}
-                />
-              </View>
-            ))}
-          </Section>
-        ) : null}
 
         <View className="gap-2.5 px-5 pt-9">
           <Button label="Sign out" size="lg" variant="secondary" onPress={leave} />
