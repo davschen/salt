@@ -1,0 +1,79 @@
+Running on iPhone 17 Pro - iOS 26.2 - 84580152-07FE-46A4-9F6A-F9B165C1FE69
+ > Flow field
+Run clear.yaml...
+  Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible...
+    Tap on "Dismiss.*"... COMPLETED
+    Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible... COMPLETED
+Run clear.yaml... COMPLETED
+Tap on "Profile"... COMPLETED
+Wait for animation to end... COMPLETED
+Run clear.yaml...
+  Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible...
+  Run flow when "Dismiss.*" is visible... SKIPPED
+Run clear.yaml... COMPLETED
+Scrolling DOWN until "Sign out" is visible with speed 40, visibility percentage 100%, timeout 90000 ms, with centering disabled... COMPLETED
+Tap on "Sign out"... COMPLETED
+Wait for animation to end... COMPLETED
+Tap on "Sign out", Index: 0... COMPLETED
+Run clear.yaml...
+  Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible...
+    Tap on "Dismiss.*"... COMPLETED
+    Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible... COMPLETED
+Run clear.yaml... COMPLETED
+Assert that "Continue with email" is visible... COMPLETED
+Repeat 3 times...
+  Tap on "Continue with email"... COMPLETED
+  Run clear.yaml...
+    Wait for animation to end... COMPLETED
+    Run flow when "Dismiss.*" is visible...
+      Tap on "Dismiss.*"... COMPLETED
+      Wait for animation to end... COMPLETED
+    Run flow when "Dismiss.*" is visible... COMPLETED
+  Run clear.yaml... COMPLETED
+  Take screenshot empty-${Date.now()}... COMPLETED
+  Tap on "Close"... COMPLETED
+  Run clear.yaml...
+    Wait for animation to end... COMPLETED
+    Run flow when "Dismiss.*" is visible...
+      Tap on "Dismiss.*"... COMPLETED
+      Wait for animation to end... COMPLETED
+    Run flow when "Dismiss.*" is visible... COMPLETED
+  Run clear.yaml... COMPLETED
+  Assert that "Continue with email" is visible... COMPLETED
+Repeat 3 times... COMPLETED
+Tap on "Continue with email"... COMPLETED
+Run clear.yaml...
+  Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible...
+    Tap on "Dismiss.*"... COMPLETED
+    Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible... COMPLETED
+Run clear.yaml... COMPLETED
+Input text maria@example.com... COMPLETED
+Take screenshot typed... COMPLETED
+Tap on "Continue"... COMPLETED
+Run clear.yaml...
+  Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible...
+  Run flow when "Dismiss.*" is visible... SKIPPED
+Run clear.yaml... COMPLETED
+Take screenshot code... COMPLETED
+Tap on "Change email"... FAILED
+
+Element not found: Text matching regex: Change email
+
+Element with Text matching regex: Change email not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+
+==== Debug output (logs & screenshots) ====
+
+/Users/runner/work/salt/salt/run/2026-12-28_054248
