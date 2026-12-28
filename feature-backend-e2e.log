@@ -1,5 +1,60 @@
 
 Running 69 tests using 2 workers
-······················°··············································
+····················°·············································×F··
+
+  1) [light] › e2e/tabs.spec.ts:62:1 › emails: new-recipe email settings ───────────────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('New recipes from')
+    Expected: visible
+    Error: strict mode violation: getByText('New recipes from') resolved to 2 elements:
+        1) <div dir="auto" class="css-146c3p1 font-body text-body text-text flex-1">New recipes from people you follow</div> aka getByText('New recipes from people you')
+        2) <div dir="auto" class="css-146c3p1 font-label text-label text-text-muted px-5 pb-0.5">New recipes from</div> aka getByText('New recipes from', { exact: true })
+
+    Call log:
+      - Expect "toBeVisible" getByText('New recipes from') with timeout 5000ms
+      - waiting for getByText('New recipes from')
+
+
+      62 | test('emails: new-recipe email settings', async ({ page }, info) => {
+      63 |   const errors = await open(page, '/emails');
+    > 64 |   await expect(page.getByText('New recipes from')).toBeVisible();
+         |                                                    ^
+      65 |   await check(page, info, 'emails', errors);
+      66 | });
+      67 |
+        at /home/runner/work/salt/salt/e2e/tabs.spec.ts:64:52
+
+    Error Context: e2e/results/tabs-emails-new-recipe-email-settings-light/error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('New recipes from')
+    Expected: visible
+    Error: strict mode violation: getByText('New recipes from') resolved to 2 elements:
+        1) <div dir="auto" class="css-146c3p1 font-body text-body text-text flex-1">New recipes from people you follow</div> aka getByText('New recipes from people you')
+        2) <div dir="auto" class="css-146c3p1 font-label text-label text-text-muted px-5 pb-0.5">New recipes from</div> aka getByText('New recipes from', { exact: true })
+
+    Call log:
+      - Expect "toBeVisible" getByText('New recipes from') with timeout 5000ms
+      - waiting for getByText('New recipes from')
+
+
+      62 | test('emails: new-recipe email settings', async ({ page }, info) => {
+      63 |   const errors = await open(page, '/emails');
+    > 64 |   await expect(page.getByText('New recipes from')).toBeVisible();
+         |                                                    ^
+      65 |   await check(page, info, 'emails', errors);
+      66 | });
+      67 |
+        at /home/runner/work/salt/salt/e2e/tabs.spec.ts:64:52
+
+    Error Context: e2e/results/tabs-emails-new-recipe-email-settings-light-retry1/error-context.md
+
+  1 failed
+    [light] › e2e/tabs.spec.ts:62:1 › emails: new-recipe email settings ────────────────────────────
   1 skipped
-  68 passed (3.2m)
+  67 passed (3.8m)
