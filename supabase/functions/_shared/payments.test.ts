@@ -86,6 +86,7 @@ beforeEach(() => {
     { profile_id: 'ann', stripe_customer_id: 'cus_ann' },
     { profile_id: 'maria', stripe_account_id: 'acct_maria' },
   ];
+  tables.customers = [{ id: 'cus_ann', profile_id: 'ann' }];
   shop.accounts.acct_maria = 'active';
 });
 
@@ -148,6 +149,17 @@ describe('one subscription for one fan and one creator', () => {
     await message(declined);
     expect(live()).toEqual([works]);
     expect(shop.refunds).toEqual([]);
+  });
+
+  it('also when they’re two customers at Stripe', async () => {
+    tables.customers.push({ id: 'cus_web', profile_id: 'ann' });
+    const app = paid('ann', 'maria');
+    const web = paid('ann', 'maria');
+    shop.subs[1].customer = 'cus_web';
+    await message(web);
+    expect(live()).toEqual([app]);
+    expect(inTable()).toEqual([app]);
+    expect(shop.refunds).toHaveLength(1);
   });
 
   it('when one ends, the other keeps them in', async () => {
@@ -523,6 +535,7 @@ describe('leaving', () => {
     const early = paid('ann', 'maria', { created: now - 20 * day });
     tables.profiles.push({ id: 'bo' });
     tables.billing.push({ profile_id: 'bo', stripe_customer_id: 'cus_bo' });
+    tables.customers.push({ id: 'cus_bo', profile_id: 'bo' });
     const late = paid('bo', 'maria', { created: now - 5 * day });
     for (const id of [early, late]) await message(id);
     shop.sessions = [
@@ -560,6 +573,7 @@ describe('leaving', () => {
 
   it('nobody pays them: gone at once; and nothing is deleted when Stripe doesn’t answer', async () => {
     tables.billing[1].stripe_customer_id = 'cus_maria';
+    tables.customers.push({ id: 'cus_maria', profile_id: 'maria' });
     paid('maria', 'ann');
     mockWorld.before['subscriptions.cancel'] = () => {
       throw new Error('Stripe is down');

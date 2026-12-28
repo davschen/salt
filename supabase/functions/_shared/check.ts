@@ -6,7 +6,7 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.121.0';
 import { alert } from './alert.ts';
 import { applicationFee, effectiveFee } from './pricing.ts';
 import { EVENTS } from './settings.ts';
-import { end, LIVE, syncPair } from './subscriptions.ts';
+import { customersOf, end, LIVE, syncPair } from './subscriptions.ts';
 
 const DAY = 86_400;
 /** Stripe tries a declined card for two weeks. After three nobody is waiting for it. */
@@ -144,8 +144,7 @@ export async function check(s: Stripe, db: SupabaseClient, now = Math.floor(Date
   // In our table, and nobody pays.
   for (const [key, row] of table) {
     if (pairs.has(key)) continue;
-    const customer = accounts.get(row.fan_id)?.stripe_customer_id;
-    if (!customer) {
+    if (!(await customersOf(db, row.fan_id)).length) {
       found.push(`${row.stripe_subscription_id}: in our table without a customer`);
       await alert(
         `row-${row.stripe_subscription_id}`,
@@ -154,7 +153,7 @@ export async function check(s: Stripe, db: SupabaseClient, now = Math.floor(Date
       continue;
     }
     // Stripe's list leaves out people on a test clock: asked for by name, they're there.
-    if (!(await syncPair(s, db, { fan: row.fan_id, creator: row.creator_id, customer })))
+    if (!(await syncPair(s, db, { fan: row.fan_id, creator: row.creator_id })))
       found.push(`${row.stripe_subscription_id}: in, but nobody pays; taken out`);
   }
 

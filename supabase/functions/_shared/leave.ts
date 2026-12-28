@@ -4,8 +4,7 @@ import type Stripe from 'npm:stripe@23.4.0';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.121.0';
 import Mux from 'npm:@mux/mux-node@15.5.1';
 
-import { billing } from './stripe.ts';
-import { end } from './subscriptions.ts';
+import { customersOf, end } from './subscriptions.ts';
 
 const muxReady = Deno.env.get('MUX_TOKEN_ID') && Deno.env.get('MUX_TOKEN_SECRET');
 const mux = muxReady
@@ -115,12 +114,13 @@ async function closeCheckouts(
  * database takes everything of theirs with it), their sign-in. If Stripe doesn't answer, nothing is deleted.
  */
 export async function deletePerson(s: Stripe, db: SupabaseClient, me: string) {
-  const { stripe_customer_id: customer } = await billing(db, me);
-  if (customer) await closeCheckouts(s, () => true, customer);
+  const customers = await customersOf(db, me);
+  for (const customer of customers) await closeCheckouts(s, () => true, customer);
   const subs = [...(await paid(db, { creator_id: me })), ...(await paid(db, { fan_id: me }))];
   await each(subs, ({ stripe_subscription_id: id }) => end(s, id));
-  // And what our table doesn't know of: everything their customer still pays at Stripe.
-  if (customer) for await (const sub of s.subscriptions.list({ customer })) await end(s, sub.id);
+  // And what our table doesn't know of: everything they still pay at Stripe.
+  for (const customer of customers)
+    for await (const sub of s.subscriptions.list({ customer })) await end(s, sub.id);
 
   const { data: videos } = await db
     .from('recipes')

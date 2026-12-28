@@ -2,7 +2,7 @@
 // POST { creatorId, plan: 'month', returnUrl, recipeId? (the one they came from) } → { url } of Stripe Checkout to open
 //   (with the creator's free trial for fans who haven't subscribed to them before), or { subscribed } if they are already.
 //   423 while subscribing is closed: the switch (private.payments), or this copy's Stripe key isn't right.
-// POST { card: true, returnUrl } → { url } of Stripe's page to change the card they pay everything with. What was declined
+// POST { card: true, returnUrl, creatorId? (whose payment was declined) } → { url } of Stripe's page to change the card they pay everything with. What was declined
 //   is paid with the new one at once (stripe-webhook). When their bank only wants a yes, it's the page to give it.
 //   POST for a creator they cancelled and still have: it goes on. For one whose free trial ended with a declined card: that page too.
 // DELETE { creatorId } → cancels: at the end of the paid period with Stripe, at once for samples and for who never paid.
@@ -24,7 +24,7 @@ import {
 } from '../_shared/stripe.ts';
 import { toConfirm } from '../_shared/accounts.ts';
 import { portal } from '../_shared/settings.ts';
-import { end, syncPair, termsOf } from '../_shared/subscriptions.ts';
+import { customersOf, end, syncPair, termsOf } from '../_shared/subscriptions.ts';
 import { effectiveFee, trialDaysFor } from '../_shared/pricing.ts';
 import { renewalConsent } from '../_shared/renewals.ts';
 
@@ -57,9 +57,20 @@ export default {
 };
 
 /** Stripe's page for another card, or the one where the bank gets its yes. */
-async function cardPage(s: Stripe, customer: string, returnUrl: unknown) {
-  const confirm = await toConfirm(s, customer);
-  if (confirm) return confirm;
+async function cardPage(s: Stripe, customers: string[], returnUrl: unknown, creator?: string) {
+  for (const c of customers) {
+    const confirm = await toConfirm(s, c);
+    if (confirm) return confirm;
+  }
+  // Each has a card of its own: the one that pays this creator, else one that was declined, else the last that pays.
+  let customer = customers[0];
+  let best = 0;
+  for (const c of customers)
+    for await (const sub of s.subscriptions.list({ customer: c })) {
+      const good = sub.metadata.creator_id === creator ? 3 : sub.status === 'past_due' ? 2 : 1;
+      if (good > best) [best, customer] = [good, c];
+    }
+
   const page = await s.billingPortal.sessions.create({
     ...{ customer, return_url: backUrl(returnUrl) },
     configuration: await portal(s),
@@ -75,9 +86,9 @@ async function answer(req: Request, ctx: any): Promise<Response> {
   const { creatorId, plan, returnUrl, recipeId, card } = await req.json().catch(() => ({}));
   if (fan && card && req.method === 'POST') {
     if (!stripe) return noStripe();
-    const { stripe_customer_id: payer } = await billing(ctx.supabaseAdmin, fan);
-    if (!payer) return json({ error: 'You don’t pay for anything yet' }, 400);
-    return json({ url: await cardPage(stripe, payer, returnUrl) });
+    const payers = await customersOf(ctx.supabaseAdmin, fan);
+    if (!payers.length) return json({ error: 'You don’t pay for anything yet' }, 400);
+    return json({ url: await cardPage(stripe, payers, returnUrl, creatorId) });
   }
   if (!fan || typeof creatorId !== 'string') return json({ error: 'creatorId is required' }, 400);
   if (creatorId === fan) return json({ error: "You can't subscribe to yourself" }, 400);
@@ -91,8 +102,8 @@ async function answer(req: Request, ctx: any): Promise<Response> {
     .match({ fan_id: fan, creator_id: creatorId })
     .maybeSingle();
   if (unread) return json({ error: unread.message }, 500);
-  const { stripe_customer_id: customer } = await billing(db, fan);
-  const pair = customer ? { fan, creator: creatorId, customer } : null;
+  const customers = await customersOf(db, fan);
+  const pair = customers.length ? { fan, creator: creatorId } : null;
 
   if (req.method === 'DELETE') {
     if (current && !current.sample && !stripe) return noStripe();
@@ -135,7 +146,7 @@ async function answer(req: Request, ctx: any): Promise<Response> {
   if (paying) {
     // Their card was declined when the free trial ended: another card, not another subscription.
     if (paying.status === 'unpaid')
-      return json({ url: await cardPage(stripe, customer!, returnUrl) });
+      return json({ url: await cardPage(stripe, customers, returnUrl, creatorId) });
     if (!paying.cancel_at_period_end) return json({ subscribed: true });
     // They cancelled and changed their mind while it still runs: it goes on, at the price they had, with nothing to pay now.
     const { data: theirs, error } = await db
@@ -209,7 +220,7 @@ async function answer(req: Request, ctx: any): Promise<Response> {
       await stripe.checkout.sessions.expire(open.id);
     } catch (e) {
       // Paid in this very moment? Then they're in.
-      if (await syncPair(stripe, db, { fan, creator: creatorId, customer: payer }))
+      if (await syncPair(stripe, db, { fan, creator: creatorId }))
         return json({ subscribed: true });
       // Being paid right now: a second one would charge them twice.
       await alert(`open-${open.id}`, `A checkout couldn't be closed: ${(e as Error).message}`);

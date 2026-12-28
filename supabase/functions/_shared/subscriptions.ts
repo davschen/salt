@@ -27,14 +27,28 @@ export const termsOf = (t: {
   }),
 });
 
-export type Pair = { fan: string; creator: string; customer: string };
+/** `customer`: one to look at besides the fan's own, when a message is about it (theirs are gone once they are). */
+export type Pair = { fan: string; creator: string; customer?: string };
 
-/** What this customer pays this creator now: what works before what's declined, then the oldest. */
-async function live(s: Stripe, { fan, creator, customer }: Pair) {
+/** Everybody this person is at Stripe: one from the app, and one for each time they paid on the web. */
+export async function customersOf(db: SupabaseClient, person: string): Promise<string[]> {
+  const { data, error } = await db.from('customers').select('id').eq('profile_id', person);
+  // Not "none": they'd be let go of, or pay twice.
+  if (error) throw error;
+  return data.map((c) => c.id as string);
+}
+
+/** What this person pays this creator now: what works before what's declined, then the oldest. */
+async function live(s: Stripe, db: SupabaseClient, { fan, creator, customer }: Pair) {
   const found: Stripe.Subscription[] = [];
-  for await (const sub of s.subscriptions.list({ customer, limit: 100 }))
-    if (LIVE.has(sub.status) && sub.metadata.fan_id === fan && sub.metadata.creator_id === creator)
-      found.push(sub);
+  for (const one of new Set([...(await customersOf(db, fan)), ...(customer ? [customer] : [])]))
+    for await (const sub of s.subscriptions.list({ customer: one, limit: 100 }))
+      if (
+        LIVE.has(sub.status) &&
+        sub.metadata.fan_id === fan &&
+        sub.metadata.creator_id === creator
+      )
+        found.push(sub);
   const late = (sub: Stripe.Subscription) => Number(sub.status === 'past_due');
   return found.sort(
     (a, b) => late(a) - late(b) || a.created - b.created || a.id.localeCompare(b.id),
@@ -90,7 +104,7 @@ export async function syncPair(s: Stripe, db: SupabaseClient, pair: Pair) {
   const { data: barred, error: unsure } = await db.rpc('is_barred', { fan, creator });
   if (unsure) throw unsure;
 
-  const [keep, ...others] = await live(s, pair);
+  const [keep, ...others] = await live(s, db, pair);
   // One of them is gone, or they blocked each other while the checkout was still open: nobody pays for that.
   // Nor after a dispute.
   if (ticket === null || blocked || barred) {
