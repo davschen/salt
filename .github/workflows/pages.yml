@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npx playwright install --with-deps webkit
+      - run: timeout 150 npx playwright install --with-deps webkit || timeout 200 npx playwright install --with-deps webkit
       - run: |
           nohup node --experimental-strip-types tries/serve.ts > serve.log 2>&1 &
           sleep 4; mkdir -p out; node tries/shot.mjs > out/notes.txt 2>&1 || true; cat serve.log >> out/notes.txt
