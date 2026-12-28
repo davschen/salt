@@ -6,7 +6,7 @@ How the switch goes, how we know it worked, and how we stop it. Settings: `docs/
 
 ## Proven first, in a sandbox
 
-Each row runs by itself in Stripe's sandbox, through our own server, after every push that touches payments: `payments.md` on branch `ci/payments-log` (25 of 25 on 2026-12-27). Last column: what the planner saw on 2026-12-26, and again a day later. "Planner" means tried by hand a second time, not only read in that log.
+Each row runs by itself in Stripe's sandbox, through our own server, after every push that touches payments: `payments.md` on branch `ci/payments-log` (31 of 31 on 2026-12-28). Last column: what the planner saw on 2026-12-26, and again a day later. "Planner" means tried by hand a second time, not only read in that log.
 
 | What happens | What must be true afterwards | December 26 | December 27 |
 |---|---|---|---|
@@ -24,6 +24,11 @@ Each row runs by itself in Stripe's sandbox, through our own server, after every
 | Founding months end | Every subscription moves to 10%, also when one of them fails | one failure held up the rest | right |
 | Stripe can't reach us for an hour | Everything catches up by itself | not tried | right |
 | The key is missing or the wrong kind | Nobody can subscribe, and it says so | everybody in for free | right in the code and its tests (planner read it); not tried on the server |
+| Subscribes on a creator's web page, nobody we know | An account with that address, in, the creator paid | not built | right (rehearsal) |
+| The same, and subscribes already | The newer one ends and is paid back whole | not built | right (rehearsal) |
+| The same, and had the free trial | Ends at once, nothing charged | not built | right (rehearsal) |
+| The same, the creator themselves, blocked, barred, or the creator gone | Ended and paid back | not built | right (the first in the rehearsal, the rest in tests) |
+| Cancels at cookwithsalt.com/subscriptions | The link works once, the app knows, they can change their mind | not built | right (rehearsal) |
 
 **Still for a person:** typing a card into Stripe's checkout page (it's guarded against robots). A creator setting up payouts from start to end: done by the owner on his iPhone on 2026-12-27, with test money. Both once more at the dress rehearsal.
 
