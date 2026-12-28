@@ -61,6 +61,6 @@ test('subscribers: list and export', async ({ page }, info) => {
 
 test('emails: new-recipe email settings', async ({ page }, info) => {
   const errors = await open(page, '/emails');
-  await expect(page.getByText('New recipes from')).toBeVisible();
+  await expect(page.getByText('New recipes from', { exact: true })).toBeVisible();
   await check(page, info, 'emails', errors);
 });
