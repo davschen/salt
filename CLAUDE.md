@@ -64,6 +64,7 @@ publish_files after list_files for whole files).
   - Notifications (`prototypes/notifications`): a09bfd38-612d-49c3-983a-162516740e4b, https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4
   - The calendar's week: `prototypes/calendar-week` (in the repo only)
   - Cook mode and the schedule: `prototypes/cook-schedule` (in the repo only; `overview.html` is the schedule inside the overview, agreed 2026-12-24)
+  - Creators' web pages, falling salt and cards (`prototypes/link/salt-card.html`): a1871f8b-cae9-408b-a614-973640612bfb, https://claude.ai/artifact/Lwsq9A2adnUewKwn4kGhhc
   - Schedule (`prototypes/schedule`): 4d69dfd2-9bde-4f61-8b06-76d8829564ee, https://claude.ai/artifact/AZSgRnUiBo13Fqrg7CWdjb
     Record new prototypes here and in `docs/mvp-progress.md`.
 - Prototype pages: the owner's phone viewer doesn't support CSS `light-dark()`; use explicit
