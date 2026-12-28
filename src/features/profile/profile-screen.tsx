@@ -45,7 +45,7 @@ import { Welcome } from '@/lib/welcome';
 import { useTabBarClearance } from '@/lib/layout';
 import { deleteDraftsOf, draftScreen, useDrafts } from '@/lib/drafts';
 import { paired } from '@/lib/sentences';
-import { copyPage, useMyPage } from '@/lib/link';
+import { copyPage, openPage, useMyPage } from '@/lib/link';
 import { loadMore } from '@/lib/more';
 import { foundingUntil } from '@/lib/pricing';
 import { openRecipe } from '@/lib/recipe-layer';
@@ -58,6 +58,7 @@ import {
   Divider,
   haptic,
   Icon,
+  IconButton,
   OnVideo,
   ProgressBar,
   Text,
@@ -455,23 +456,36 @@ export function ProfileScreen() {
   );
 }
 
-/** Your page on the web: the whole row copies its address. Too long, it's cut in the middle: the name is what counts. */
+/** Your page on the web: the row opens it, and the icon copies its address. Too long, it's cut in the middle: the name is what counts. */
 function PageRow({ page }: { page: string }) {
+  const [opening, setOpening] = useState(false);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Copy your link, ${page}`}
-      onPress={() => void copyPage(page)}
-      className="min-h-14 flex-row items-center gap-3.5 px-5 py-3">
-      <Icon icon={Link} size={20} />
-      <View className="flex-1">
-        <Text>Your page</Text>
-        <Text variant="caption" tone="subtle" numberOfLines={1} ellipsizeMode="middle">
-          {page}
-        </Text>
-      </View>
-      <Icon icon={Copy} size={20} />
-    </Pressable>
+    <View className="flex-row items-center pr-3">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Open your page, ${page}`}
+        disabled={opening}
+        onPress={() => {
+          setOpening(true);
+          void openPage().finally(() => setOpening(false));
+        }}
+        className="min-h-14 flex-1 flex-row items-center gap-3.5 py-3 pr-3 pl-5">
+        <Icon icon={Link} size={20} />
+        <View className="flex-1">
+          <Text>Your page</Text>
+          <Text variant="caption" tone="subtle" numberOfLines={1} ellipsizeMode="middle">
+            {page}
+          </Text>
+        </View>
+      </Pressable>
+      {/* 36 and 4 around it: 44 to tap, the icon on the page's margin. */}
+      <IconButton
+        icon={Copy}
+        label="Copy your link"
+        haptic={null}
+        onPress={() => void copyPage(page)}
+      />
+    </View>
   );
 }
 

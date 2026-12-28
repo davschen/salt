@@ -14,10 +14,7 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **First, a bug: the email field on the sign-in page cuts its text off** (owner's screenshot, 2026-12-27, 21:43, iPhone, light). Empty and with the cursor in it: "you@example.com" sits about 15 points too low, so only its upper half shows. The cursor and the lines around it are in the right place.
-  - It's `LineField` (`src/lib/email-code.tsx`), so the code field on sign-in and the one before payouts have it too. The field is only as high as its text (about 20), and it takes the focus while the page is still coming in. Make it happen on the simulator first: opened from Profile, from Save on a recipe, after signing out, and going back from the code to the email.
-  - Planner's suggestion: the field gets a height of its own, 44, with the text in the middle, and the space around it shrinks so that nothing on the page moves. Then nothing can be cut off, and it's easier to tap. Not by a line height: iOS puts the text at the bottom then (`tokens.css` says so).
-  - Look at it empty, typed, filled in by iOS, at the largest text size, light and dark. Then every other `TextInput` without a height of its own.
+- The email field on the sign-in page: fixed 2026-12-27 (`LineField`); the simulator's before and after is running (`try/field`).
 
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
@@ -48,9 +45,8 @@ The owner, 2026-12-26: "i want payments to be bulletproof". Backend builds the r
 
 The owner, 2026-12-27, 20:47: "Make creator web pages functional." Backend does the pages (`docs/tasks/backend.md`, same title); wait for each part, it says so in the handoff.
 
-1. **Profile, "Your page":** the row opens the page, in the in-app browser, at the address `my_page` gives (for the owner a preview that only he can open). The copy icon copies, as a button of its own, 44 by 44. (Planner's guess: with a page that works, looking at it is what the row is for.)
-2. **`OPEN` in `src/lib/link.ts` goes on** once the pages are open: everybody with a recipe has "Your page", and "Your page is live" comes up after their first one.
-3. **Somebody who paid on the web and signs in for the first time** lands on that creator's page, already subscribed, not on an empty Home.
+1 to 3 ("Your page" opens it, everybody has it, who paid on the web lands on that creator) are built, 2026-12-27.
+
 4. **Look the pages over when they're up,** as you did with the front page: beside the app and `prototypes/link/`, 320 to 1280 wide, light and dark, Safari, and in Instagram's own browser if you can. No orphans.
 
 ## Handed over 2026-12-26: the front page's craft

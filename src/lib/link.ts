@@ -1,29 +1,35 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Clipboard from 'expo-clipboard';
+import { openBrowserAsync } from 'expo-web-browser';
 import { Platform, Share } from 'react-native';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { errorText, logEvent, useMe } from '@/data';
+import { errorText, logEvent, myPage, useMe } from '@/data';
 import { haptic, toast } from '@/ui';
 
 export const SITE = 'cookwithsalt.com';
 
-/**
- * Whether everybody's pages are on the web. Until then nobody but the owner sees their link: one that leads nowhere
- * is worse than none. Goes on together with `private.page_open` in the database.
- */
-const OPEN: boolean = false;
-const shows = (me: { link: string; owner: boolean }) => Boolean(me.link) && (OPEN || me.owner);
-
 /** Your page's address as you'd say it, "cookwithsalt.com/maria", or null. */
-export const useMyPage = () => useMe((m) => (shows(m) ? `${SITE}/${m.link}` : null));
+export const useMyPage = () => useMe((m) => (m.link ? `${SITE}/${m.link}` : null));
 
 /** Copies it, with a toast; a sheet would cover that, and says it itself. */
 export async function copyPage(page: string, says = true) {
   await Clipboard.setStringAsync(`https://${page}`);
   haptic('success');
   if (says) toast('Copied');
+}
+
+/** Opens your page in the app's browser. For the owner that's a look only he gets, for an hour: never kept or shown. */
+export async function openPage() {
+  try {
+    const url = await myPage();
+    if (url) await openBrowserAsync(url);
+    else toast('Nobody can see your page for now');
+  } catch (e) {
+    logEvent('error', 'link', `page not opened: ${errorText(e)}`);
+    toast('Couldn’t open your page. Check your connection and try again');
+  }
 }
 
 export function sharePage(page: string) {
@@ -50,6 +56,6 @@ export async function posted() {
     return logEvent('error', 'link', errorText(e));
   }
   const me = useMe.getState();
-  if ((had && !me.owner) || !shows(me) || usePageLive.getState().seen.includes(me.id)) return;
+  if ((had && !me.owner) || !me.link || usePageLive.getState().seen.includes(me.id)) return;
   usePageLive.setState((s) => ({ open: true, seen: [...s.seen, me.id] }));
 }

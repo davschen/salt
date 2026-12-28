@@ -85,7 +85,7 @@ type MeActions = {
   subscribe: (creatorId: string, recipeId?: string) => Promise<boolean>;
   unsubscribe: (creatorId: string) => Promise<void>;
   /** Opens Stripe's page to change the card. What was declined is paid with the new one at once. (Sample: done at once.) */
-  changeCard: () => Promise<void>;
+  changeCard: (creatorId?: string) => Promise<void>;
   /**
    * Hides you from each other everywhere, and cancels what either of you pays the other, at once
    * and without a refund. Throws, with nothing blocked, if that fails.
@@ -392,10 +392,10 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     }
     set({ subscriptions: get().subscriptions.filter((x) => x !== id) });
   },
-  changeCard: async () => {
+  changeCard: async (creatorId) => {
     if (!live) return set({ declined: [], unpaid: [] });
     const locked = get().unpaid.length > 0;
-    const body = { card: true, returnUrl: Linking.createURL('back') };
+    const body = { card: true, creatorId, returnUrl: Linking.createURL('back') };
     const { url } = await call<{ url: string }>('subscribe', 'POST', body);
     await openStripe(url);
     // Stripe takes a moment to pay with it and to tell us.

@@ -11,7 +11,7 @@ import { AskName } from './ask-name';
 import { SignInScreen } from './sign-in-screen';
 
 const real = useMe.getState();
-const routes = { index: AskName, 'sign-in': SignInScreen };
+const routes = { index: AskName, 'sign-in': SignInScreen, 'creator/[id]': () => null };
 
 async function openSignIn() {
   await renderRoutes(routes, '/');
@@ -76,6 +76,18 @@ it('asks somebody new what to call them', async () => {
   await press('Start cooking');
   expect(useMe.getState()).toMatchObject({ signedIn: true, named: true, name: 'Ada Lovelace' });
   expect(screen).toHavePathname('/');
+});
+
+it('takes somebody new who paid on a creator’s web page to that creator', async () => {
+  useMe.setState({
+    verifyCode: async () =>
+      useMe.setState({ signedIn: true, named: false, subscriptions: ['c-maria'] }),
+  });
+  await toCode();
+  await type('From your email', '27351846');
+  await type('Your name', 'Ada');
+  await press('Start cooking');
+  expect(screen).toHavePathname('/creator/c-maria');
 });
 
 it('asks again when they closed the app before giving it', async () => {

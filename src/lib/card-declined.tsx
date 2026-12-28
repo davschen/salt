@@ -17,7 +17,7 @@ export function useChangeCard(creatorId: string) {
   const change = async () => {
     setBusy(true);
     try {
-      await useMe.getState().changeCard();
+      await useMe.getState().changeCard(creatorId);
       const paid = !useMe.getState().declined.includes(creatorId);
       if (paid) toast(unpaid ? 'Paid. Every recipe is open' : 'Paid. You keep everything');
       return paid;

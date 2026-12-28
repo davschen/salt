@@ -2,6 +2,7 @@
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
+import * as WebBrowser from 'expo-web-browser';
 import { Alert, Share } from 'react-native';
 
 import { useMe } from '@/data';
@@ -67,15 +68,18 @@ afterEach(() => {
 });
 
 describe('Profile', () => {
-  it('has a row that copies your page’s address, once you have one', async () => {
+  it('has a row that opens your page, and copies its address, once you have one', async () => {
     await renderRoutes(routes);
     expect(screen.queryByText('Your page')).toBeNull();
-    await act(() => useMe.setState({ link: 'david-chen', owner: true }));
+    await act(() => useMe.setState({ link: 'maria' }));
     const copy = jest.spyOn(Clipboard, 'setStringAsync').mockResolvedValue(true);
+    await fireEvent.press(screen.getByRole('button', { name: 'Copy your link' }));
+    expect(copy).toHaveBeenCalledWith('https://cookwithsalt.com/maria');
+    const open = jest.spyOn(WebBrowser, 'openBrowserAsync').mockResolvedValue({} as never);
     await fireEvent.press(
-      screen.getByRole('button', { name: 'Copy your link, cookwithsalt.com/david-chen' }),
+      screen.getByRole('button', { name: 'Open your page, cookwithsalt.com/maria' }),
     );
-    expect(copy).toHaveBeenCalledWith('https://cookwithsalt.com/david-chen');
+    expect(open).toHaveBeenCalledWith('https://cookwithsalt.com/maria');
   });
 
   it('lists your drafts first: tap to carry on, or delete from the menu', async () => {

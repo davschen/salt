@@ -10,7 +10,6 @@ import { posted, usePageLive } from '@/lib/link';
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { PageLive } from './page-live';
-import { ProfileScreen } from './profile-screen';
 
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(async () => true) }));
 const copied = jest.mocked(Clipboard.setStringAsync);
@@ -38,7 +37,7 @@ const open = async () => {
 beforeEach(() => {
   resetMe();
   copied.mockClear();
-  useMe.setState({ owner: true, link: '' });
+  useMe.setState({ owner: false, link: '' });
   usePageLive.setState({ open: false, seen: [] });
 });
 afterEach(() => jest.useRealTimers());
@@ -59,11 +58,10 @@ it('comes once, after the first recipe, with the link to copy', async () => {
   expect(title()).toBeNull();
 });
 
-it('stays away while that person’s page isn’t on the web', async () => {
-  useMe.setState({ owner: false });
+it('stays away from somebody who has had a link since an earlier recipe', async () => {
+  useMe.setState({ owner: false, link: 'dana' });
   await open();
   expect(title()).toBeNull();
-  expect(useMe.getState().link).toBe('you');
 });
 
 it('changes the link, and says what’s wrong while you type', async () => {
@@ -87,13 +85,4 @@ it('changes the link, and says what’s wrong while you type', async () => {
   expect(useMe.getState().link).toBe('my-kitchen');
   expect(screen.getByText('cookwithsalt.com/my-kitchen')).toBeOnTheScreen();
   expect(screen.getByText(/^Your old link still/)).toBeOnTheScreen();
-});
-
-it('is under your name, one tap to copy, for those whose page is on the web', async () => {
-  useMe.setState({ link: 'dana' });
-  await renderRoutes({ index: ProfileScreen });
-  await press('Copy your link, cookwithsalt.com/dana');
-  expect(copied).toHaveBeenCalledWith('https://cookwithsalt.com/dana');
-  await act(async () => useMe.setState({ owner: false }));
-  expect(screen.queryByRole('button', { name: /^Copy your link/ })).toBeNull();
 });

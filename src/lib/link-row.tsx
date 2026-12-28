@@ -91,7 +91,7 @@ export function LinkRow() {
               submitBehavior="submit"
               onSubmitEditing={() => void save()}
               accessibilityLabel="Your link"
-              className="min-w-0 flex-1 font-body text-field text-text"
+              className="min-h-10 min-w-0 flex-1 font-body text-field text-text"
             />
           </>
         ) : (

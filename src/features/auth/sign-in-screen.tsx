@@ -44,13 +44,20 @@ export function SignInScreen() {
   const [asksCode, setAsksCode] = useState(false);
   /** The code was right, now or before the app was closed. */
   const [known, setKnown] = useState(signedIn && !named);
+  /** They were asked for a name: it's their first time. */
+  const [fresh, setFresh] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const step = known && signedIn && !named ? 'name' : asksCode ? 'code' : 'email';
 
   const done = known && signedIn && named;
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
-  const leave = useEffectEvent(goBack);
+  /** New here, and subscribed already: they paid on a creator's web page. That's where they land, not on Home. */
+  const leave = useEffectEvent(() => {
+    const [creator] = useMe.getState().subscriptions;
+    if (fresh && creator) router.replace(`/creator/${creator}`);
+    else goBack();
+  });
   useEffect(() => {
     if (done) leave();
   }, [done]);
@@ -119,6 +126,7 @@ export function SignInScreen() {
   const submit = () => {
     if (step === 'email') return send();
     if (step === 'code') return check(code);
+    setFresh(true);
     return run(
       () => updateProfile(name, ''),
       () => 'We couldn’t save your name. Try again',

@@ -53,7 +53,7 @@ function Form({ bio: currentBio, onDone }: { bio: string; onDone: () => void }) 
       </Text>
       <View>
         <Divider />
-        <View className="gap-1 px-5 py-3">
+        <View className="gap-1 px-5 pt-3 pb-1">
           <Text variant="label" tone="muted">
             Name
           </Text>
@@ -66,7 +66,7 @@ function Form({ bio: currentBio, onDone }: { bio: string; onDone: () => void }) 
             maxLength={60}
             autoComplete="name"
             accessibilityLabel="Name"
-            className="py-1 font-body text-field text-text"
+            className="-mt-2 min-h-11 font-body text-field text-text"
           />
         </View>
         <Divider rows />
