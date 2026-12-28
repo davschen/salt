@@ -14,15 +14,6 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Creators' web pages: falling salt, then big cards** (owner, 2026-12-27, 23:03: "marry a's empty state with c's filled state", and of three ways he picked the salt card). Moving, with every measure: `prototypes/link/salt-card.html` (`#some` shows recipes). Its part under "New" is yours to copy into `_shared/page.ts`; you may change that file, tell backend.
-  - **The first screen is one window high** (`100svh`, 900 at most): name, bio, cards, button, and the cards take what's left. The big picture on top goes, and so does the photo.
-  - **No recipes: one card with falling salt** and "The first recipes are on their way" where a recipe's title sits. It's always dark, so white salt shows in light mode too. Grains are the logo's cube; each falls to a depth of its own and dissolves there, so none is behind the words. It stands still with Reduce Motion, off screen and in a hidden tab. Its script goes only on pages without recipes, with its hash in the policy.
-  - **With recipes: big cards, swiped one at a time,** the next one showing at the edge. Title, then "Free", or a lock and "For subscribers". A tap opens the video as now. One recipe: its card is as wide as the page. On a wide window the cards run on to its edges.
-  - **Going from one to the other, nothing else moves:** the button keeps its place, its small line is there even when empty.
-  - Under it, today's grid with "2 of 6 are free", from the fourth recipe on. The preview, Subscribe, "You're in" and the rest stay as they are.
-  - Look at it at 320 to 1280 wide and 550 to 900 high, with a long name, a bio of four lines, and one, two and twenty recipes; light and dark; in Safari's engine, whose bar comes and goes. The first card's picture loads at once, the others when they're near.
-  - Test for the owner: cookwithsalt.com/david-chen for the salt, "Your page" on Profile for the cards.
-
 - The email field on the sign-in page: fixed 2026-12-27 (`LineField`); the simulator's before and after is running (`try/field`).
 
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.

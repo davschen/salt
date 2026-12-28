@@ -39,8 +39,8 @@ it('shows who it is, their recipes, and a lock on the paid ones', async () => {
   const { status, body } = await creatorPage(maria);
   expect(status).toBe(200);
   expect(body).toContain('<h1>Maria &lt;b&gt;&amp; co</h1>');
-  expect(body!.match(/<li>/g)).toHaveLength(2);
-  expect(body!.match(/class="lock"/g)).toHaveLength(1);
+  expect(body!.match(/class="card"/g)).toHaveLength(2);
+  expect(body!.match(/For subscribers/g)).toHaveLength(1);
   expect(body).toContain('Coming to iPhone soon');
 });
 
@@ -58,8 +58,11 @@ it('gives a message its name and picture, without the part only phones use', asy
 it('is still a page before the first recipe', async () => {
   const { status, body } = await creatorPage({ ...maria, recipes: [] });
   expect(status).toBe(200);
-  expect(body).toContain('The first recipes are on their way.');
-  expect(body).not.toContain('class="grid"');
+  expect(body).toContain('The first recipes are on their way');
+  // Salt falls, and there's no video to open. With recipes it's the other way round.
+  expect(body).toContain('function salt(');
+  expect(body).not.toMatch(/<dialog|class="grid"/);
+  expect((await creatorPage(maria)).body).not.toContain('function salt(');
 });
 
 it('a look at your own is kept nowhere and tells a message nothing', async () => {
@@ -67,7 +70,7 @@ it('a look at your own is kept nowhere and tells a message nothing', async () =>
   expect(headers['cache-control']).toBe('private, no-store');
   expect(headers['x-robots-tag']).toContain('noindex');
   expect(body).not.toMatch(/og:|twitter:/);
-  expect(body!.match(/<li>/g)).toHaveLength(2);
+  expect(body!.match(/class="card"/g)).toHaveLength(2);
 });
 
 const JOIN = 'https://db.co/functions/v1/join';
@@ -76,7 +79,12 @@ it('sells only when it can, and says what it costs as the app does', async () =>
   const sells = await creatorPage({ ...maria, offer }, true, JOIN);
   expect(sells.body).toContain('Subscribe for $7 a month');
   expect(sells.body).toContain('Renews every month. Cancel anytime.');
-  expect(sells.body).toContain('1 of 2 are free');
+  // Few enough to swipe through; from the fourth on they're all there at a glance too.
+  expect(sells.body).not.toContain('class="grid"');
+  const four = [...maria.recipes, ...maria.recipes];
+  const many = await creatorPage({ ...maria, offer, recipes: four }, true, JOIN);
+  expect(many.body).toContain('2 of 4 are free');
+  expect(many.body!.match(/<li>/g)).toHaveLength(4);
   expect(sells.headers['content-security-policy']).toContain(JOIN);
   const trial = await creatorPage({ ...maria, offer: { ...offer, trial: 7 } }, true, JOIN);
   expect(trial.body).toContain('Start free trial');
@@ -239,16 +247,11 @@ describe('the front page', () => {
   });
 });
 
-describe('a creator’s name and photo', () => {
+describe('a creator’s name', () => {
   it('makes a long word smaller instead of breaking it', async () => {
     expect(nameSize('Maria Costa')).toBe('');
     expect(nameSize('Bartholomew Featherstonehaugh')).toContain('/8.84)');
     expect(nameSize('Jean-Baptiste')).toBe('');
-  });
-  it('shows the photo while there are no recipes', async () => {
-    const page = { ...maria, photo: 'https://x.supabase.co/me.jpg' };
-    expect((await creatorPage({ ...page, recipes: [] })).body).toContain('<img class="me"');
-    expect((await creatorPage(page)).body).not.toContain('<img class="me"');
   });
 });
 

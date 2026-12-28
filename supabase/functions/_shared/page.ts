@@ -47,14 +47,8 @@ const STYLE = `
 body{background:var(--bg);color:var(--text);font:400 16px/22px Inter,-apple-system,sans-serif;letter-spacing:-.48px;-webkit-text-size-adjust:100%}
 main{max-width:640px;margin:0 auto;padding-bottom:max(48px,env(safe-area-inset-bottom))}
 h1,h2{font-family:"Salt Serif",serif;font-weight:400;text-transform:uppercase;overflow-wrap:break-word;text-wrap:balance}
-h1{font-size:68px;line-height:62px;letter-spacing:-2px;margin-left:-3px}
+h1{font-size:var(--h1,68px);line-height:.912;letter-spacing:-.03em;margin-left:-3px}
 h2{font-size:44px;line-height:42px;letter-spacing:-1.3px;margin-left:-2px}
-.top{height:250px;position:relative;overflow:hidden}
-.top img{width:100%;height:100%;object-fit:cover;object-position:50% 60%;display:block}
-.top:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,var(--bg))}
-.who{padding:0 20px;margin-top:-44px;position:relative}
-.who.bare{margin:0;padding-top:64px}
-.me{display:block;width:96px;height:96px;border-radius:99px;object-fit:cover;border:1px solid var(--line);margin-bottom:20px}
 .bio{text-wrap:pretty;color:var(--muted);margin:14px 0 20px;white-space:pre-line;overflow-wrap:break-word}
 .app{height:56px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:17px;background:var(--fill);border:1px solid var(--line);color:var(--subtle)}
 .go{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:56px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:17px;background:var(--action);border:1px solid var(--action-line);color:var(--on-action)}
@@ -63,17 +57,43 @@ h2{font-size:44px;line-height:42px;letter-spacing:-1.3px;margin-left:-2px}
 .go:focus-visible{outline:3px solid var(--text);outline-offset:3px}
 .go[aria-busy]{background:var(--fill);border-color:var(--line);color:var(--subtle);cursor:default}
 .two{font-size:13px;line-height:18px;letter-spacing:-.13px;color:var(--subtle);text-align:center;margin-top:12px;text-wrap:balance}
-.has{display:flex;justify-content:space-between;align-items:baseline;padding:0 20px;margin:28px 0 12px;font-weight:500}
+.has{display:flex;justify-content:space-between;align-items:baseline;padding:0 20px;margin:8px 0 12px;font-weight:500}
 .has span{font-weight:400;font-size:13px;color:var(--subtle)}
-.has+.grid{margin-top:0}
 .note{font-size:13px;line-height:17px;letter-spacing:-.13px;color:var(--subtle);text-align:center;margin:12px 0 0}
 [hidden]{display:none!important}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;list-style:none;padding:0;margin-top:24px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;list-style:none;padding:0 0 48px}
 .grid button{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;width:100%;aspect-ratio:4/5;background:var(--fill);overflow:hidden}
 .grid button:focus-visible{outline:3px solid var(--text);outline-offset:-3px}
 .grid img{width:100%;height:100%;object-fit:cover;display:block}
-.soon{color:var(--muted);text-align:center;padding:48px 20px 0}
 .lock{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:99px;background:rgba(31,26,23,.66);color:#f4ece0;display:grid;place-items:center}
+/* The first screen: name, cards, button, all of it in the window. The cards take what's left; when that's too little, it gets longer. */
+.creator{padding-bottom:0}
+.first{min-height:min(100svh,900px);display:flex;flex-direction:column;padding-top:max(40px,env(safe-area-inset-top))}
+.name,.buying{padding:0 20px;flex:none}
+.name .bio{margin:8px 0 0}
+.deck{flex:1 0 280px;margin:20px 0;display:flex;gap:12px;padding:0 20px;overflow:auto hidden;scroll-snap-type:x mandatory;scroll-padding:0 20px;overscroll-behavior-x:contain;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.card{all:unset;box-sizing:border-box;position:relative;flex:0 0 min(100% - 40px,360px);scroll-snap-align:start;scroll-snap-stop:always;border-radius:24px;overflow:hidden;background:#241f1b;color:#f4ece0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s;isolation:isolate}
+.card:only-child{flex-basis:100%}
+.card:active{transform:scale(.98)}
+.card:focus-visible:after{content:"";position:absolute;z-index:2;inset:3px;border:3px solid #f4ece0;border-radius:21px}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* The shade begins above the words, however many lines they take. */
+.on{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:96px 20px 20px;background:linear-gradient(rgba(20,14,10,0),rgba(20,14,10,.5) 96px,rgba(20,14,10,.84))}
+.on b{font:400 44px/42px "Salt Serif",serif;text-transform:uppercase;text-wrap:balance;overflow-wrap:break-word;letter-spacing:-1.3px;margin-left:-2px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.on small{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;line-height:18px;letter-spacing:-.28px;color:#cfc6bb;margin-top:8px}
+/* Always dark, as a video is: white salt shows in light mode too. */
+.salt{cursor:default;border:1px solid #2e2924}
+.salt:active{transform:none}
+.salt .on{padding-top:0;background:none}
+.salt canvas{position:absolute;inset:0;width:100%;height:100%}
+.buying{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+/* Its line is always there, so the button never moves. */
+.buying .two{min-height:18px}
+@media(max-height:620px){.creator{--h1:56px}.on b{font-size:36px;line-height:35px}.first{padding-top:20px}.deck{margin:16px 0;flex-basis:230px}.buying{padding-bottom:12px}}
+/* On a wide window the cards run on to its edges. */
+@media(min-width:680px){.deck{margin-inline:calc(50% - 50vw);padding-inline:calc(50vw - 300px);scroll-padding-inline:calc(50vw - 300px)}.card:only-child{flex-basis:600px}body{overflow-x:clip}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
 dialog{border:0;padding:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;background:#1a1613;color:#f4ece0}
 dialog[open]{display:flex;flex-direction:column}
 dialog video{flex:1;min-height:0;width:100%;background:#000}
@@ -117,7 +137,7 @@ const d=document.querySelector('dialog'),free=d.querySelector('.free'),buy=d.que
 ${PLAYER}
 const wrong=()=>{if(d.open){p.hidden=false;p.textContent='This video didn’t load. Open the page again.'}};
 v.addEventListener('error',()=>{if(v.getAttribute('src'))wrong()});
-document.querySelectorAll('.grid button').forEach(b=>b.addEventListener('click',async()=>{
+document.querySelectorAll('[data-stream]').forEach(b=>b.addEventListener('click',async()=>{
 const {stream,title,paid,credit}=b.dataset;t.textContent=title;c.textContent=credit||'';p.textContent=paid?'This is the start. The whole recipe is for subscribers.':'The steps, amounts and timers are in Salt.';p.hidden=false;if(buy){buy.hidden=!paid;free.hidden=!!paid}now=b.dataset.id;
 v.poster=b.querySelector('img').src;d.showModal();
 if(own(v)){v.src=stream;v.play().catch(()=>{});return}
@@ -137,6 +157,47 @@ try{const r=await fetch(m.dataset.join,{method:'POST',headers:{'content-type':'a
 const j=await r.json().catch(()=>({}));if(j.url){location.assign(j.url);return}why=j.error||'That didn’t go through. Try again.'}catch{}
 busy=false;rest();two.forEach(t=>t.textContent=why)}));
 addEventListener('pageshow',e=>{if(e.persisted){busy=false;rest()}});
+`.trim();
+
+/**
+ * Before the first recipe: falling salt. Each grain is the logo's cube, with a thin edge in the card's color so that two
+ * never melt into one. It falls to a depth of its own and dissolves there, so there's much of it on top and none behind
+ * the words. Small grains are further away, and slower. It stands still with Reduce Motion, off screen and in a hidden tab.
+ */
+export const SALT = `
+function salt(canvas, words) {
+  const c = canvas.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  let W = 0, H = 0, deep = 0, grains = [], frame = 0, then = 0, seen = true;
+  const between = (a, b) => a + Math.random() * (b - a);
+  const grain = (first) => {
+    const r = 1.2 + Math.random() ** 3.6 * 11, end = between(deep * 0.3, deep);
+    return { r, end, x: between(0, W), y: first ? between(-r * 2, end) : -r * 2, v: 9 + r * 2.6, turn: between(0, 1.57), spin: between(-0.35, 0.35), sway: between(0, 6.28) };
+  };
+  const size = () => {
+    const w = canvas.clientWidth, h = canvas.clientHeight, k = Math.min(devicePixelRatio || 1, 3);
+    if (!w || (w === W && h === H)) return;
+    W = w; H = h; canvas.width = w * k; canvas.height = h * k; c.setTransform(k, 0, 0, k, 0, 0);
+    deep = Math.max(60, words.offsetTop - 8);
+    grains = Array.from({ length: Math.round(Math.min(260, (W * deep) / 860)) }, () => grain(true)).sort((a, b) => a.r - b.r);
+    draw(0);
+  };
+  const draw = (dt) => {
+    c.clearRect(0, 0, W, H); c.fillStyle = '#f4ece0'; c.strokeStyle = '#241f1b'; c.lineWidth = 3;
+    grains.forEach((g, i) => {
+      g.y += g.v * dt; g.turn += g.spin * dt; g.sway += dt * 0.6;
+      if (g.y >= g.end) g = grains[i] = grain(false);
+      const s = g.r * 1.44 * Math.min(1, (g.end - g.y) / 56);
+      c.save(); c.translate(g.x + Math.sin(g.sway) * 3, g.y); c.rotate(g.turn); if (s > 5) c.strokeRect(-s / 2, -s / 2, s, s); c.fillRect(-s / 2, -s / 2, s, s); c.restore();
+    });
+  };
+  const go = (now) => { draw(Math.min(0.05, (now - then) / 1000)); then = now; frame = requestAnimationFrame(go); };
+  const run = () => { cancelAnimationFrame(frame); if (seen && !document.hidden && !still.matches) { then = performance.now(); frame = requestAnimationFrame(go); } };
+  new ResizeObserver(size).observe(canvas);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(canvas);
+  document.addEventListener('visibilitychange', run); still.addEventListener('change', run);
+  size(); run();
+}
+salt(document.querySelector('.salt canvas'), document.querySelector('.salt .on'));
 `.trim();
 
 export const icon = (d: string, size: number) =>
@@ -223,7 +284,7 @@ export function nameSize(name: string) {
   );
   if (longest <= 8) return '';
   const fits = `calc((min(100vw,640px) - 40px)/${(longest * 0.52).toFixed(2)})`;
-  return ` style="font-size:clamp(32px,${fits},68px);line-height:.92"`;
+  return ` style="font-size:clamp(32px,${fits},var(--h1,68px))"`;
 }
 
 /** `join`: where Subscribe asks for the checkout. */
@@ -247,15 +308,17 @@ export function creatorPage(p: Page, told = true, join = '') {
         `<meta ${k.startsWith('og:') ? 'property' : 'name'}="${k}" content="${escape(v)}">`,
     )
     .join('');
-  const top = p.recipes[0]
-    ? `<div class="top"><img src="${escape(p.recipes[0].poster)}" alt=""></div>`
-    : '';
+  const tile = (r: Shown) =>
+    `data-id="${escape(r.id)}" data-stream="${escape(r.stream)}" data-title="${escape(r.title)}"${r.paid ? ' data-paid="1"' : ''}${r.credit ? ` data-credit="${escape(r.credit)}"` : ''} aria-label="${escape(r.title)}${r.paid ? ', for subscribers' : ''}"`;
   const cards = p.recipes
     .map(
-      (r) =>
-        `<li><button data-id="${escape(r.id)}" data-stream="${escape(r.stream)}" data-title="${escape(r.title)}"${r.paid ? ' data-paid="1"' : ''}${r.credit ? ` data-credit="${escape(r.credit)}"` : ''} aria-label="${escape(r.title)}${r.paid ? ', for subscribers' : ''}"><img src="${escape(r.poster)}" alt="" loading="lazy">${r.paid ? `<span class="lock">${LOCK}</span>` : ''}</button></li>`,
+      (r, i) =>
+        `<button class="card" ${tile(r)}><img src="${escape(r.poster)}" alt=""${i ? ' loading="lazy"' : ' fetchpriority="high"'}><span class="on"><b>${escape(r.title)}</b><small>${r.paid ? `${LOCK}For subscribers` : 'Free'}</small></span></button>`,
     )
     .join('');
+  const deck = cards
+    ? `<div class="deck" role="group" aria-label="Recipes">${cards}</div>`
+    : '<div class="deck"><div class="card salt"><canvas aria-hidden="true"></canvas><p class="on"><b>The first recipes are on their way</b></p></div></div>';
   const paid = p.recipes.some((r) => r.paid);
   const open = p.recipes.filter((r) => !r.paid).length;
   const count = !paid ? '' : open ? `<span>${open} of ${p.recipes.length} are free</span>` : '';
@@ -266,17 +329,26 @@ export function creatorPage(p: Page, told = true, join = '') {
   const data = sells
     ? ` data-join="${escape(join)}" data-who="${escape(JSON.stringify(sells.who))}" data-now="${escape(sells.now)}" data-renews="${renews}"`
     : '';
-  const list = cards
-    ? `<div class="has">Recipes${count}</div><ul class="grid">${cards}</ul>`
-    : '<p class="soon">The first recipes are on their way.</p>';
+  // All of them at a glance, once swiping through them takes a while.
+  const list =
+    p.recipes.length < 4
+      ? ''
+      : `<div class="has">Recipes${count}</div><ul class="grid">${p.recipes
+          .map(
+            (r) =>
+              `<li><button ${tile(r)}><img src="${escape(r.poster)}" alt="" loading="lazy">${r.paid ? `<span class="lock">${LOCK}</span>` : ''}</button></li>`,
+          )
+          .join('')}</ul>`;
+  const video = `<dialog aria-label="Recipe video"><button class="x" aria-label="Close">${CLOSE}</button><video controls playsinline></video><div class="about"><h2 tabindex="-1" autofocus></h2><p></p>${go ? `<div class="buy">${go}</div>` : ''}<div class="free">${APP}</div><small></small></div></dialog>`;
+  const script = cards ? SCRIPT : SALT;
   return html(
     200,
     wrap(
       `${p.name} on Salt`,
       head,
-      `<main${data}>${top}<div class="who${top ? '' : ' bare'}">${top || !p.photo ? '' : `<img class="me" src="${escape(p.photo)}" alt="">`}<h1${nameSize(p.name)}>${escape(p.name)}</h1><p class="bio">${escape(about)}</p>${go || APP}</div>${list}</main><dialog aria-label="Recipe video"><button class="x" aria-label="Close">${CLOSE}</button><video controls playsinline></video><div class="about"><h2 tabindex="-1" autofocus></h2><p></p>${go ? `<div class="buy">${go}</div>` : ''}<div class="free">${APP}</div><small></small></div></dialog><script>${SCRIPT}</script>`,
+      `<main class="creator"${data}><div class="first"><div class="name"><h1${nameSize(p.name)}>${escape(p.name)}</h1>${about ? `<p class="bio">${escape(about)}</p>` : ''}</div>${deck}<div class="buying">${go || `${APP}<p class="two"></p>`}</div></div>${list}</main>${cards ? video : ''}<script>${script}</script>`,
     ),
-    SCRIPT,
+    script,
     sells ? join : '',
   );
 }
