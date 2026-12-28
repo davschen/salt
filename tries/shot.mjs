@@ -22,4 +22,6 @@ await go('wide', ['sub', 'in'], { viewport: { width: 1280, height: 800 } });
 await go('paid', ['sub'], { ...phone }, (g) => g.locator('.grid button').nth(2).tap());
 await go('free', ['sub'], { ...phone }, (g) => g.locator('.grid button').nth(1).tap());
 await go('go', ['sub', 'manage'], { ...phone }, (g) => g.locator('.go').first().tap());
+await go('small-paid', ['sub'], { ...phone, viewport: { width: 320, height: 568 } }, (g) => g.locator('.grid button').nth(2).tap());
+await go('wide-paid', ['sub'], { viewport: { width: 1280, height: 800 } }, (g) => g.locator('.grid button').nth(2).click());
 await b.close();
