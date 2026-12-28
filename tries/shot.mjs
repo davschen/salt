@@ -14,14 +14,15 @@ const go = async (name, pages, o, act) => {
   }
   await c.close();
 };
-const all = ['sub', 'trial', 'soon', 'none-bio', 'long', 'in', 'had', 'subscriptions', 'manage', 'nothere'];
-await go('phone-light', all, { ...phone });
-await go('phone-dark', all, { ...phone, colorScheme: 'dark' });
-await go('small', ['sub', 'long', 'in', 'subscriptions'], { ...phone, viewport: { width: 320, height: 568 } });
-await go('wide', ['sub', 'in'], { viewport: { width: 1280, height: 800 } });
+const small = { width: 320, height: 568 };
+await go('light', ['sub', 'none-bio', 'one', 'worst', 'twenty', 'in', 'subscriptions'], { ...phone });
+await go('dark', ['sub', 'none-bio', 'worst-none'], { ...phone, colorScheme: 'dark' });
+await go('small', ['sub', 'none-bio', 'worst'], { ...phone, viewport: small });
+await go('wide', ['sub', 'none-bio'], { viewport: { width: 1280, height: 800 } });
+await go('swiped', ['sub', 'twenty'], { ...phone }, async (g) => { await g.evaluate(() => document.querySelector('.deck').scrollTo({ left: 330 })); await g.waitForTimeout(600); console.log('left', await g.evaluate(() => { const d = document.querySelector('.deck'); return [d.scrollLeft, d.children[1].getBoundingClientRect().left]; })); });
+await go('last', ['twenty'], { ...phone }, (g) => g.evaluate(() => document.querySelector('.deck').scrollTo({ left: 99999 })));
+await go('opened', ['sub'], { ...phone }, (g) => g.locator('.card').nth(0).tap());
 await go('paid', ['sub'], { ...phone }, (g) => g.locator('.grid button').nth(2).tap());
-await go('free', ['sub'], { ...phone }, (g) => g.locator('.grid button').nth(1).tap());
-await go('go', ['sub', 'manage'], { ...phone }, (g) => g.locator('.go').first().tap());
-await go('small-paid', ['sub'], { ...phone, viewport: { width: 320, height: 568 } }, (g) => g.locator('.grid button').nth(2).tap());
-await go('wide-paid', ['sub'], { viewport: { width: 1280, height: 800 } }, (g) => g.locator('.grid button').nth(2).click());
+await go('still', ['none-bio'], { ...phone, reducedMotion: 'reduce' }, async (g) => { const p = () => g.evaluate(() => document.querySelector('canvas').toDataURL().length + document.querySelector('canvas').toDataURL().slice(-400)); const a = await p(); await g.waitForTimeout(500); console.log('stands still:', a === (await p())); });
+await go('moves', ['none-bio'], { ...phone }, async (g) => { const p = () => g.evaluate(() => document.querySelector('canvas').toDataURL()); const a = await p(); await g.waitForTimeout(500); console.log('moves:', a !== (await p())); });
 await b.close();
