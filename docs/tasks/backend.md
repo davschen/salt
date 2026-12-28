@@ -13,7 +13,12 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- **The emails look like Salt** (owner, 2026-12-27, 22:59: he picked C, "with more standardized spacing"). Built as it should be in `prototypes/email/code.html` with `head.png`: open it at 393 and 900 wide, light and dark. Copy its measures, don't guess new ones.
+  - The big wordmark, cut off by the page, over the words. One margin everywhere: 5% on both sides (20 on a phone), in the picture too, so the words start under the s and the t ends at the right margin at any width. Up and down 32, 8, 20, 40. At most 480 wide.
+  - **The head is one picture, ground and all**, from our own address (`/_/`, as the fonts), kept by browsers for long: Gmail on the iPhone in dark mode turns our colors round by itself, but leaves pictures alone. `alt="Salt"`. The color behind it stays, for when pictures are off.
+  - **The code stays one word:** `<span style="padding-right:12px">` between the halves, no space, so that copying it gives eight digits. Supabase's `{{ .Token }}` can be cut with Go's `slice` (`{{ slice .Token 0 4 }}`); check that Supabase lets it, and if not, leave it whole and say so. It's still in the subject.
+  - The same head and measures for the others that people get: a new recipe, the yearly reminder, joined on the web, the link to your subscriptions, a new bank account (that one is plain text now: keep the text version too). One function for the frame, so there's one place to change it. **Their words stay exactly as they are**; the code's loses its heading "Your Salt code", which the subject says already. The colors are today's tokens (`#231f1c`, `#fbf6ee` and `#8c8279` are old). The alerts to ourselves stay plain.
+  - Try: he asks for a code himself. Say on the board when it's on the server.
 
 ## Now: creators' web pages that work
 

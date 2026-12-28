@@ -14,6 +14,18 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Profile: seven rows where there are fourteen** (owner, 2026-12-27, 22:59: he picked A, "the account section in the profile page has too many options"). One section, "Account", in this order; "Appearance" and "About Salt" as sections of their own go. Sign out and Delete account stay under it.
+  1. **Subscriptions**, as now.
+  2. **Earnings and subscribers**, with this month's money → Earnings. Your subscribers (with the number) and Import paying fans become rows there, in a section "Subscribers" under the numbers, each shown when it is now. The page keeps its title.
+  3. **Notifications and emails** → one page: the switches for notifications first, then Emails' two groups. `/emails` still opens it, and so does the gear in News.
+  4. **Appearance**, with what's chosen and a menu to change it, like Free trial on Earnings (`Segmented`, `look="menu"`).
+  5. **Blocked people.**
+  6. **Help and terms** → Help, Terms and Privacy, on a page of their own. Hidden until those pages are open, as now.
+  7. **Reports**, for the owner only.
+  - Nothing gets lost: what was one tap away is two at most, and news about a subscriber still opens the list. Look at it as somebody who only watches, as a creator without payouts, and as the owner; light, dark, largest text size.
+  - The picture's icons: heart, wallet, bell, contrast, ban, circle-help, flag.
+- **Wait with the look of creators' web pages:** the owner is choosing how a page fills the screen, with and without recipes (he wants falling salt without, and big cards to swipe with). The picture and the measures come here.
+
 - The email field on the sign-in page: fixed 2026-12-27 (`LineField`); the simulator's before and after is running (`try/field`).
 
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
