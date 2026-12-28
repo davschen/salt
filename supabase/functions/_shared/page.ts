@@ -54,9 +54,12 @@ h2{font-size:44px;line-height:42px;letter-spacing:-1.3px;margin-left:-2px}
 .top:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,var(--bg))}
 .who{padding:0 20px;margin-top:-44px;position:relative}
 .who.bare{margin:0;padding-top:64px}
+.me{display:block;width:96px;height:96px;border-radius:99px;object-fit:cover;border:1px solid var(--line);margin-bottom:20px}
 .bio{text-wrap:pretty;color:var(--muted);margin:14px 0 20px;white-space:pre-line;overflow-wrap:break-word}
 .app{height:56px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:17px;background:var(--fill);border:1px solid var(--line);color:var(--subtle)}
 .go{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:56px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:17px;background:var(--action);border:1px solid var(--action-line);color:var(--on-action)}
+.go,.grid button,.x{-webkit-tap-highlight-color:transparent}
+.go:not([aria-busy]):active,.x:active{transform:scale(.97);box-shadow:inset 0 0 0 99px rgba(20,14,10,.1)}
 .go:focus-visible{outline:3px solid var(--text);outline-offset:3px}
 .go[aria-busy]{background:var(--fill);border-color:var(--line);color:var(--subtle);cursor:default}
 .two{font-size:13px;line-height:18px;letter-spacing:-.13px;color:var(--subtle);text-align:center;margin-top:12px;text-wrap:balance}
@@ -206,6 +209,22 @@ function buying({ cents, trial }: { cents: number; trial: number }) {
   };
 }
 
+/**
+ * A name's longest word fits in one line: past eight letters it can be wider than a small phone at 68, and breaks in the
+ * middle. A letter of these capitals takes about half its size.
+ */
+export function nameSize(name: string) {
+  const longest = Math.max(
+    ...name
+      .trim()
+      .split(/[\s-]+/)
+      .map((word) => [...word].length),
+  );
+  if (longest <= 8) return '';
+  const fits = `calc((min(100vw,640px) - 40px)/${(longest * 0.52).toFixed(2)})`;
+  return ` style="font-size:clamp(32px,${fits},68px);line-height:.92"`;
+}
+
 /** `join`: where Subscribe asks for the checkout. */
 export function creatorPage(p: Page, told = true, join = '') {
   const about = p.bio.trim();
@@ -254,7 +273,7 @@ export function creatorPage(p: Page, told = true, join = '') {
     wrap(
       `${p.name} on Salt`,
       head,
-      `<main${data}>${top}<div class="who${top ? '' : ' bare'}"><h1>${escape(p.name)}</h1><p class="bio">${escape(about)}</p>${go || APP}</div>${list}</main><dialog aria-label="Recipe video"><button class="x" aria-label="Close">${CLOSE}</button><video controls playsinline></video><div class="about"><h2></h2><p></p>${go ? `<div class="buy">${go}</div>` : ''}<div class="free">${APP}</div><small></small></div></dialog><script>${SCRIPT}</script>`,
+      `<main${data}>${top}<div class="who${top ? '' : ' bare'}">${top || !p.photo ? '' : `<img class="me" src="${escape(p.photo)}" alt="">`}<h1${nameSize(p.name)}>${escape(p.name)}</h1><p class="bio">${escape(about)}</p>${go || APP}</div>${list}</main><dialog aria-label="Recipe video"><button class="x" aria-label="Close">${CLOSE}</button><video controls playsinline></video><div class="about"><h2></h2><p></p>${go ? `<div class="buy">${go}</div>` : ''}<div class="free">${APP}</div><small></small></div></dialog><script>${SCRIPT}</script>`,
     ),
     SCRIPT,
     sells ? join : '',

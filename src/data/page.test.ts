@@ -6,6 +6,7 @@ import {
   creatorPage,
   joinedPage,
   linkIn,
+  nameSize,
   notHere,
   onlyNow,
   type Page,
@@ -235,6 +236,19 @@ describe('the front page', () => {
     expect(walk('fans', 23).filter((_, i) => [1, 2, 3, 20, 21, 22].includes(i))).toEqual([
       ...['1,500', '1,000', '950', '100', '90', '80'],
     ]);
+  });
+});
+
+describe('a creator’s name and photo', () => {
+  it('makes a long word smaller instead of breaking it', async () => {
+    expect(nameSize('Maria Costa')).toBe('');
+    expect(nameSize('Bartholomew Featherstonehaugh')).toContain('/8.84)');
+    expect(nameSize('Jean-Baptiste')).toBe('');
+  });
+  it('shows the photo while there are no recipes', async () => {
+    const page = { ...maria, photo: 'https://x.supabase.co/me.jpg' };
+    expect((await creatorPage({ ...page, recipes: [] })).body).toContain('<img class="me"');
+    expect((await creatorPage(page)).body).not.toContain('<img class="me"');
   });
 });
 
