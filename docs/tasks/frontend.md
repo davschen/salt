@@ -14,7 +14,7 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Wait with the look of creators' web pages:** the owner is choosing how a page fills the screen, with and without recipes (he wants falling salt without, and big cards to swipe with). The picture and the measures come here.
+- **Creators' web pages get a new first screen:** the owner picked (23:03): falling salt in a card without recipes, big cards to swipe with recipes. A moving prototype with every measure comes here in the next half hour; wait for it.
 
 - The email field on the sign-in page: fixed 2026-12-27 (`LineField`); the simulator's before and after is running (`try/field`).
 
