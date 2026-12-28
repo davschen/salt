@@ -68,7 +68,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
-- Decide (backend, 2026-12-27): Mux's free plan is full (10 videos, 10 recipes), so new uploads fail with "Video storage is full". Delete a recipe (Christmas potatoes is there twice) or Mux's Pay as you go (no limit, $20 of use free a month). Needed before launch anyway.
+- Decide (backend, 2026-12-28): Mux's free plan holds 10 videos and 9 are used. Its Pay as you go (no limit, $20 of use free a month) before launch at the latest.
 - Try (frontend, 2026-12-26): Earnings, then your payouts: "Check your email", and with that code you're in. For ten minutes it doesn't ask again.
 - Try (backend, 2026-12-26): Airplane Mode on, pick a video for a new recipe, off again after a few seconds: the steps start by themselves.
 - Do (backend): a key from Together AI in Supabase, named `TOGETHER_API_KEY`, for the AI in the US.

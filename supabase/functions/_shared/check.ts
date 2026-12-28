@@ -150,6 +150,8 @@ export async function check(s: Stripe, db: SupabaseClient, now = Math.floor(Date
         }
       }
     } catch (e) {
+      // A message about the same payment is at it in this moment, and does the same.
+      if ((e as { code?: string }).code === 'idempotency_key_in_use') continue;
       const why = String((e as Error).message)
         .split('\n')[0]
         .slice(0, 200);

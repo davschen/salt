@@ -25,7 +25,7 @@ The owner, 2026-12-27, 20:47: "Make creator web pages functional." He has a pict
 - The words are mine where there was no picture: "You already subscribe", "You had the free trial", "That's your own page", "That didn't work out", the two emails (`_shared/join-words.ts`), `/subscriptions` and the link's page (`_shared/page.ts`). The yes to renewing at checkout and the yearly email now also name cookwithsalt.com/subscriptions.
 - An owner without payouts can try Subscribe in the look at his own page on the test copy: Salt keeps the test money. With his own address it says it's his own page, so another one.
 - Somebody can take back a cancel on Stripe's page while the creator is leaving Salt; the nightly check stops the renewal again.
-- Left: once an hour after it was made, a look at your own page has to be gone (the Worker keeps nothing `no-store`): being checked.
+- A look at your own page is gone after its hour, tried on the live site: the Worker keeps nothing of it.
 
 All of it goes into the rehearsal (`payments.md`) and into "Proven first" in `docs/going-live.md`. Money first: if something here is unclear, nobody is charged.
 
