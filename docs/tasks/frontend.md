@@ -39,9 +39,14 @@ The owner, 2026-12-26: "i want payments to be bulletproof". Backend builds the r
 
 8. ~~Declined when the free trial ended~~ Built 2026-12-27.
 
-## When creators' pages are on the web
+## Now: creators' web pages that work
 
-Set `OPEN` in `src/lib/link.ts` to true together with `private.page_open`: then everybody sees their link, not only the owner. A creator's page in the app has no Share yet; when it gets one, their link goes there.
+The owner, 2026-12-27, 20:47: "Make creator web pages functional." Backend does the pages (`docs/tasks/backend.md`, same title); wait for each part, it says so in the handoff.
+
+1. **Profile, "Your page":** the row opens the page, in the in-app browser, at the address `my_page` gives (for the owner a preview that only he can open). The copy icon copies, as a button of its own, 44 by 44. (Planner's guess: with a page that works, looking at it is what the row is for.)
+2. **`OPEN` in `src/lib/link.ts` goes on** once the pages are open: everybody with a recipe has "Your page", and "Your page is live" comes up after their first one.
+3. **Somebody who paid on the web and signs in for the first time** lands on that creator's page, already subscribed, not on an empty Home.
+4. **Look the pages over when they're up,** as you did with the front page: beside the app and `prototypes/link/`, 320 to 1280 wide, light and dark, Safari, and in Instagram's own browser if you can. No orphans.
 
 ## Handed over 2026-12-26: the front page's craft
 

@@ -15,6 +15,46 @@ commit, then take the line out.
 
 Nothing right now.
 
+## Now: creators' web pages that work
+
+The owner, 2026-12-27, 20:47: "Make creator web pages functional." He has a picture; the same in `prototypes/link/`: `subscribe.html`, `subscribe-video.html`, `youre-in.html` (open them beside today's page; frontend looks them over when they're up). This is the "planner's yes" for subscribing on the web. In this order, each shipped by itself.
+
+**1. The pages open, without the owner's test recipes.** Those are made from other people's Reels and must never be on the open web (his rule, and the law's), so `private.page_open` can't just turn true.
+- Everybody's page is open, but for who's suspended, leaving or a sample creator.
+- An account in `private.owners` shows only the recipes that are named in a new table `private.on_web`, empty today. The planner adds one when the owner says it's his own. Not a word of the others: no title, picture, count or video, also not through `video` for somebody signed out. A test for that first.
+- A page without a recipe isn't "This page isn't here": photo, name, bio, and "The first recipes are on their way."
+
+**2. A look at your own page before others see it.** The owner can't try a page that shows nothing.
+- `my_page` for somebody signed in gives the address to open: the plain one, or for an owner `cookwithsalt.com/_/preview/<token>`: random, good for one hour, for that page only, everything on it, the test recipes too.
+- Never kept anywhere: `private, no-store`, noindex, no picture for link previews. The Worker puts every answer under 500 in its cache; try on the live site that this one isn't there. If it is, the Worker needs a line, and that's a Muse task for the owner: tell the planner.
+
+**3. Subscribe.** "Subscribe for $7 a month" (the creator's price), under it "Renews every month. Cancel anytime."; a paid recipe's video has the same button under its text. With a free trial, the app's words. Above the recipes: "Recipes", and on the right "2 of 6 are free".
+- No account first: a tap goes straight to Stripe's checkout, which asks for the email (Apple Pay in two taps). A function of its own for somebody without a session, called from the page (`connect-src`; the Worker only passes GET), with a limit for each address and each creator, and never from a link that a robot or a message preview can follow.
+- **It shows only when it can be real:** in a preview, or on the real copy with payments `open`. Everybody else sees "Coming to iPhone soon", as now. Strangers must never meet a checkout with test money.
+- After paying, `/_/in/<checkout session>`: "You're in", as in the picture, the address half hidden. It asks Stripe, not our table, so it's right before the message arrives. Never cached. The same in an email, once.
+- The webhook finds the person by the address or makes them (no confirmation email: the code at the first sign-in is the proof).
+
+**The traps. Each is a test that fails first:**
+
+| Who pays on the web | What must happen |
+|---|---|
+| Nobody we know | An account with that address, subscribed; they sign in with a code and are in |
+| Has an account, doesn't subscribe | It goes on their account. **They may already be another customer at Stripe:** `billing` holds one per person. Everything that looks at "the customer" has to look at all of them: two at once (`syncPair`), the nightly check, Change card, deleting an account, blocking |
+| Already subscribes, also from the app | The newer one ends and is paid back whole; the page and the email say "You already subscribe to Maria" |
+| Had the free trial before | Nothing is charged: it ends at once, and the email has the price and the link |
+| The creator themselves, somebody they blocked, somebody barred after a dispute | Ended and paid back |
+| The creator leaves or is suspended while the checkout is open | Ended and paid back |
+| Two taps, two tabs | One subscription |
+| Capitals or spaces in the address | One person |
+
+Never say on the page whether an address has an account or subscribes, before somebody has paid with it.
+
+**4. Cancel online.** `cookwithsalt.com/subscriptions`: "Your email", and always the same answer: "If that address has subscriptions, a link is on its way." The link is good for an hour, once, and opens Stripe's page with their subscriptions: cancel at the end of the month, change the card. Three an hour for each address. California wants a way to cancel online for who signed up online, and somebody with an Android has no app.
+
+**5. A free recipe** plays whole, as now, with "The steps, amounts and timers are in Salt" and the app's button. No steps or amounts on the web yet.
+
+All of it goes into the rehearsal (`payments.md`) and into "Proven first" in `docs/going-live.md`. Money first: if something here is unclear, nobody is charged.
+
 ## First, before everything below: payments that can't go wrong
 
 The owner, 2026-12-26: "i want payments to be bulletproof", "don't stop until you've done everything to make it very seamless to transition", "save all our configurations in a manner that makes it very easy to re-apply them to prod".
@@ -71,10 +111,6 @@ What he still has to do himself comes to the planner, in words for a phone, neve
 - When it's switched: the lines on DeepSeek in `docs/legal/privacy.md` ("Together AI, in the United States"); tell the planner, who changes the Claude Doc too.
 
 **3. Nobody's video goes to an AI company before they said yes.** Built 2026-12-26 and off: frontend turns it on with the question (`ASK_FIRST` in `_shared/limits.ts`).
-
-## Then: subscribing on the web (waits for the planner's yes)
-
-What Apple's purchase would take is written down: `docs/stripe-plan.md`, "Apple's purchase, or only the web". It ends in one suggestion: build *Subscribe* on a creator's web page before February, needed or not. The planner says when.
 
 ## Then: what's left of the creator tools
 
