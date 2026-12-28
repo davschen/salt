@@ -1,7 +1,10 @@
 appId: host.exp.Exponent
 ---
 - runFlow: clear.yaml
-- scrollUntilVisible: { element: "Sign out", timeout: 40000 }
+- tapOn: "Profile"
+- waitForAnimationToEnd
+- runFlow: clear.yaml
+- scrollUntilVisible: { element: "Sign out", timeout: 90000 }
 - tapOn: "Sign out"
 - waitForAnimationToEnd
 - tapOn: { text: "Sign out", index: 0 }

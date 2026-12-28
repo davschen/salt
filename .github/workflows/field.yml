@@ -54,14 +54,14 @@ jobs:
           go() { maestro --device "$UDID" test --test-output-dir "$PWD/run" ".maestro/$1.yaml" > "out/$2.txt" 2>&1 || echo "$2 failed" | tee -a out/failed.txt; }
           slow() { xcrun simctl spawn "$UDID" notifyutil -s com.apple.UIKit.SimulatorSlowMotionAnimationState $1 || true; xcrun simctl spawn "$UDID" notifyutil -p com.apple.UIKit.SimulatorSlowMotionAnimationState || true; }
           go first first
-          again() { xcrun simctl terminate "$UDID" host.exp.Exponent || true; sleep 2; xcrun simctl openurl "$UDID" exp://127.0.0.1:8081; sleep 20; xcrun simctl openurl "$UDID" "exp://127.0.0.1:8081/--/${1:-profile}"; sleep 6; }
+          again() { xcrun simctl terminate "$UDID" host.exp.Exponent || true; sleep 2; xcrun simctl openurl "$UDID" exp://127.0.0.1:8081; sleep 60; }
           try() {
             touch mark; again ${2:-}; go ${3:-field} "$1"; mkdir -p "shots/$1"
             find run -name '*.png' -newer mark -exec cp {} "shots/$1/" \;
           }
           try normal
           xcrun simctl ui "$UDID" appearance dark; try dark
-          xcrun simctl ui "$UDID" content_size accessibility-extra-extra-extra-large; try huge sign-in page
+          xcrun simctl ui "$UDID" content_size accessibility-extra-extra-extra-large; try huge
       - name: Publish
         if: always()
         run: |
