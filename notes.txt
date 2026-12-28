@@ -1,0 +1,31 @@
+light sub fits 
+light none-bio fits 
+light one fits 
+light worst fits 
+light twenty fits 
+light in fits 
+light subscriptions fits 
+dark sub fits 
+dark none-bio fits 
+dark worst-none fits 
+small sub fits 
+small none-bio fits 
+small worst fits 
+wide sub fits 
+wide none-bio fits 
+left [ 325, 20 ]
+swiped sub fits 
+left [ 325, 20 ]
+swiped twenty fits 
+last twenty fits 
+opened sub fits Failed to load resource: the server responded with a status of 404 (Not Found)
+paid sub fits Failed to load resource: the server responded with a status of 404 (Not Found)
+stands still: true
+still none-bio fits 
+moves: true
+moves none-bio fits 
+(node:4668) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/salt/salt/tries/serve.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/salt/salt/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+up /one /two /twenty /worst /worst-none /sub /trial /soon /none /none-bio /free /long /allpaid /in /already /had /self /gone /nothere /subscriptions /manage
