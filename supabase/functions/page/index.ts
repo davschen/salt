@@ -6,6 +6,8 @@ import Mux from 'npm:@mux/mux-node@15.5.1';
 
 import { admin } from '../_shared/admin.ts';
 import { CARD, CARD_PATH } from '../_shared/card.ts';
+import { HEAD_PATH } from '../_shared/email.ts';
+import { HEAD } from '../_shared/mail-head.ts';
 import { FONTS } from '../_shared/fonts.ts';
 import { frontPage } from '../_shared/front.ts';
 import {
@@ -26,6 +28,11 @@ import { COPY, stripe } from '../_shared/stripe.ts';
 import { arrive } from '../_shared/web-join.ts';
 import { WORDS } from '../_shared/words.ts';
 
+/** A preview's picture, and the head of our emails. */
+const PICTURES: Record<string, { type: string; base64: string }> = {
+  [CARD_PATH]: { type: 'image/jpeg', base64: CARD },
+  [HEAD_PATH]: { type: 'image/png', base64: HEAD },
+};
 const VIDEO = `${Deno.env.get('SUPABASE_URL')}/functions/v1/video`;
 
 /** Signs links to videos and pictures; it can't change anything at Mux by itself. */
@@ -194,14 +201,14 @@ async function answer(path: string): Promise<Answer> {
       },
       base64: FONTS[font],
     };
-  if (path === CARD_PATH)
+  if (Object.hasOwn(PICTURES, path))
     return {
       status: 200,
       headers: {
-        'content-type': 'image/jpeg',
+        'content-type': PICTURES[path].type,
         'cache-control': 'public, max-age=31536000, immutable',
       },
-      base64: CARD,
+      base64: PICTURES[path].base64,
     };
   // Links to a creator open the app, once there is one: Apple reads this. Not before the owner has an Apple team.
   const team = Deno.env.get('APPLE_TEAM_ID');

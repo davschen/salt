@@ -127,11 +127,11 @@ otp_expiry = 3600
 
 # The first code somebody gets, and every one after.
 [auth.email.template.confirmation]
-subject = "{{ .Token }} is your Salt code"
+subject = "Salt verification code: {{ .Token }}"
 content_path = "./supabase/templates/code.html"
 
 [auth.email.template.magic_link]
-subject = "{{ .Token }} is your Salt code"
+subject = "Salt verification code: {{ .Token }}"
 content_path = "./supabase/templates/code.html"
 
 # Who sends them (Resend) is in supabase/smtp.json: with its key it can't be here.

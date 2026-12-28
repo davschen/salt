@@ -68,6 +68,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
+- Try (backend, 2026-12-28): ask for a sign-in code: the email looks like Salt, and Gmail should offer to copy the code.
 - Decide (backend, 2026-12-28): Mux's free plan holds 10 videos and 9 are used. Its Pay as you go (no limit, $20 of use free a month) before launch at the latest.
 - Try (frontend, 2026-12-26): Earnings, then your payouts: "Check your email", and with that code you're in. For ten minutes it doesn't ask again.
 - Try (backend, 2026-12-26): Airplane Mode on, pick a video for a new recipe, off again after a few seconds: the steps start by themselves.
@@ -114,6 +115,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-28 (Claude, backend): **Every email looks like Salt** (`_shared/email.ts`: `frame` and its parts, from `prototypes/email`). The code's email is a file for Supabase (`supabase/templates/code.html`); a test holds it to `codeEmail`. Its subject is "Salt verification code: 12345678", for Gmail's Copy button. The head is a picture from `/_/mail-1.png` (`mail-head.ts`); changed, it needs a new name. Supabase takes no plain-text version. Only the code's words changed.
 - 2026-12-28 (Claude, frontend): **Profile: seven rows where there were fourteen** (owner picked A). Account: Subscriptions, Earnings and subscribers, Notifications and emails, Appearance (a menu), Blocked people, Help and terms (hidden until its pages are open), Reports (owner). Your subscribers and Import paying fans are in Earnings, under the numbers. `/notification-settings` and `/emails` are one page, "What you get" (`what-you-get-screen.tsx`), with "Notifications" and "Emails" as headings, as both have a group "Your recipes". An email switch that couldn't be saved says so now. Not seen on an iPhone, nor in the largest text size.
 - 2026-12-28 (Claude, frontend): **For the planner: the largest text size.** Seen by chance on a simulator (`ci/field-old-macos-15`): at iOS's largest accessibility size the calendar breaks words ("CALEN / DAR", "Decemb / er") and cuts off Week and Month. Nothing in the app limits how far text grows. Not touched: it needs a decision (a limit for headings, or other layouts).
 - 2026-12-27 (Claude, frontend): **The creators' web pages looked over** (all 16 states of `_shared/page.ts` with made-up creators, 320 to 1280 wide, light and dark, in Chrome): beside the app they belong together. Fixed: a long name broke in the middle of a word (`nameSize`), the photo was missing while there are no recipes, and buttons didn't answer a press (now as on the front page). In Safari's engine (`try/pages-safari`): the ✕ sat on Safari's own full-screen button, so it has a row above the video now, and opening one no longer draws a ring around it. Not looked at: a real iPhone, Instagram's browser, and a real video.

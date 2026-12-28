@@ -1,6 +1,6 @@
 // Reminders about subscriptions that renew by themselves (California, Business and Professions Code
 // 17602; the terms promise them): who's due one, and what it says. Plain TypeScript, tested by Jest.
-import { escape } from './notify.ts';
+import { button, escape, frame, line, small, title } from './email.ts';
 
 const DAY = 86_400_000;
 
@@ -46,15 +46,15 @@ export function renewalEmail(e: RenewalEmail) {
   const what = `You subscribe to ${e.creator} on Salt. It costs ${price}.`;
   const next = `It renews by itself${day ? `, next on ${day},` : ''} until you cancel.`;
   const how = `To cancel, open ${e.creator}'s subscription in Salt and tap Cancel subscription, or go to cookwithsalt.com/subscriptions. You keep everything until the time you've paid for ends.`;
-  const p = 'margin:0 0 16px;font-size:16px;line-height:1.5';
-  const html = `<!doctype html><html><body style="margin:0;background:#f4ece0;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#231f1c">
-<div style="max-width:480px;margin:0 auto;padding:32px 20px">
-<h1 style="margin:0 0 20px;font-size:26px;line-height:1.2;font-weight:600">${escape(subject)}</h1>
-<p style="${p}">${escape(what)} ${escape(next)}</p>
-<p style="${p}">${escape(how)}</p>
-<a href="${escape(e.cancel)}" style="display:inline-block;background:#231f1c;color:#fbf6ee;text-decoration:none;font-weight:600;padding:14px 24px;border-radius:999px">Manage or cancel</a>
-<p style="margin:32px 0 0;font-size:13px;color:#6b625a">We send this once a year, so a subscription never renews without you knowing. Questions: ${escape(e.contact)}</p>
-</div></body></html>`;
+  const html = frame(subject, [
+    title(subject),
+    line(`${what} ${next}`),
+    line(how),
+    button('Manage or cancel', e.cancel),
+    small(
+      `We send this once a year, so a subscription never renews without you knowing. Questions: ${escape(e.contact)}`,
+    ),
+  ]);
   const text = `${what} ${next}\n\n${how}\n\nManage or cancel: ${e.cancel}\n\nQuestions: ${e.contact}\n`;
   return { subject, html, text };
 }

@@ -13,15 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **The emails look like Salt** (owner, 2026-12-27, 22:59: he picked C, "with more standardized spacing"). Built as it should be in `prototypes/email/code.html` with `head.png`: open it at 393 and 900 wide, light and dark. Copy its measures, don't guess new ones.
-  - The big wordmark, cut off by the page, over the words. One margin everywhere: 5% on both sides (20 on a phone), in the picture too, so the words start under the s and the t ends at the right margin at any width. Up and down 32, then **the same gap over and under the code** (owner, 23:03; 28 to the eye, so 12 and 14 in the prototype), then 40. At most 480 wide.
-  - **The head is one picture, ground and all**, from our own address (`/_/`, as the fonts), kept by browsers for long: Gmail on the iPhone in dark mode turns our colors round by itself, but leaves pictures alone. `alt="Salt"`. The color behind it stays, for when pictures are off.
-  - **So that Gmail shows its "Copy code" button** (owner, 23:01: "trigger gmail's copy button too"; today's email doesn't, on his iPhone). Google says nowhere how it finds a code; this is what others report. The words "verification code" right before the number, in the subject and as the first line of the text; the number at the end of the subject, after a colon; one unbroken run of digits on a line of its own, no span or gap inside; no other number in the email, in digits. So the subject is `Salt verification code: {{ .Token }}`, and the text is in the prototype. The words in the app stay.
-  - A copy button of our own can't work: no mail program runs scripts. Don't draw one.
-  - Supabase sends only HTML, as far as the planner knows. If a plain-text version can go along without much, add it with the same words.
-  - If Gmail still doesn't show the button, the next guess is six digits instead of eight. Not now: the same codes guard payouts, so that's the planner's to bring to the owner.
-  - The same head and measures for the others that people get: a new recipe, the yearly reminder, joined on the web, the link to your subscriptions, a new bank account (that one is plain text now: keep the text version too). One function for the frame, so there's one place to change it. **Their words stay exactly as they are**; only the code's change, as in the prototype. The colors are today's tokens (`#231f1c`, `#fbf6ee` and `#8c8279` are old). The alerts to ourselves stay plain.
-  - Try: he asks for a code himself. Say on the board when it's on the server.
+Nothing right now.
 
 ## Now: creators' web pages that work
 

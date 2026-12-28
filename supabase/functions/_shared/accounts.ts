@@ -3,6 +3,7 @@ import type Stripe from 'npm:stripe@23.4.0';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.121.0';
 
 import { alert } from './alert.ts';
+import { escape, frame, line, small } from './email.ts';
 import { FROM, SALT_EMAIL } from './notify.ts';
 import { isMonthly, MONTHLY } from './payout-needs.ts';
 import { LIVE } from './subscriptions.ts';
@@ -92,6 +93,7 @@ export async function creatorsAccount(s: Stripe, db: SupabaseClient, event: Stri
   const key = Deno.env.get('RESEND_API_KEY');
   if (!data.user?.email || !key) return;
   const words = 'Your payouts now go to another bank account.';
+  const ours = `Not you? Write to us at once: answer this email, or ${SALT_EMAIL}.`;
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -101,7 +103,8 @@ export async function creatorsAccount(s: Stripe, db: SupabaseClient, event: Stri
     },
     body: JSON.stringify({
       ...{ from: FROM, to: [data.user.email], reply_to: SALT_EMAIL, subject: words },
-      text: `${words}\n\nNot you? Write to us at once: answer this email, or ${SALT_EMAIL}.\n`,
+      html: frame(words, [line(words), small(escape(ours))]),
+      text: `${words}\n\n${ours}\n`,
     }),
   });
   if (!res.ok) throw new Error(`Resend answered ${res.status}`);

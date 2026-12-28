@@ -1,5 +1,6 @@
 // What somebody reads after subscribing on the web: on the page and in the one email. Plain TypeScript, tested by Jest.
-import { escape, SALT_EMAIL } from './notify.ts';
+import { button as goTo, escape, frame, line, small, title } from './email.ts';
+import { SALT_EMAIL } from './notify.ts';
 
 export type Said = 'in' | 'already' | 'trial' | 'self' | 'gone';
 const MANAGE = 'cookwithsalt.com/subscriptions';
@@ -62,13 +63,13 @@ export function joinedWords(j: Omit<Joined, 'email'>): {
   }
 }
 
-const mailOf = (title: string, lines: string[], button?: { label: string; url: string }) => {
-  const p = 'margin:0 0 16px;font-size:16px;line-height:1.5';
-  const html = `<!doctype html><html><body style="margin:0;background:#f4ece0;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#231f1c">
-<div style="max-width:480px;margin:0 auto;padding:32px 20px">
-<h1 style="margin:0 0 20px;font-size:26px;line-height:1.2;font-weight:600">${escape(title)}</h1>
-${button ? `<p style="margin:0 0 24px"><a href="${escape(button.url)}" style="display:inline-block;background:#231f1c;color:#fbf6ee;text-decoration:none;font-weight:600;padding:14px 24px;border-radius:999px">${escape(button.label)}</a></p>\n` : ''}${lines.map((line) => `<p style="${p}">${escape(line)}</p>`).join('\n')}
-</div></body></html>`;
+const mailOf = (heading: string, lines: string[], button?: { label: string; url: string }) => {
+  const html = frame(heading, [
+    title(heading),
+    ...(button ? [goTo(button.label, button.url)] : []),
+    ...lines.slice(0, -1).map(line),
+    small(escape(lines.at(-1)!)),
+  ]);
   const text = `${[...(button ? [`${button.label}: ${button.url}`] : []), ...lines].join('\n\n')}\n`;
   return { html, text };
 };
