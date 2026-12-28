@@ -57,4 +57,4 @@ Running 69 tests using 2 workers
   1 failed
     [light] › e2e/tabs.spec.ts:62:1 › emails: new-recipe email settings ────────────────────────────
   1 skipped
-  67 passed (3.8m)
+  67 passed (4.0m)
