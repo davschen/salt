@@ -1,0 +1,29 @@
+# The creators' web pages in Safari's engine, with made-up creators. Nothing live, no key.
+name: pages-safari
+on:
+  push:
+    branches: ['try/pages-safari']
+permissions:
+  contents: write
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: |
+          nohup node --experimental-strip-types tries/serve.ts > serve.log 2>&1 &
+          sleep 4; mkdir -p out; node tries/shot.mjs > out/notes.txt 2>&1 || true; cat serve.log >> out/notes.txt
+      - name: Publish
+        if: always()
+        run: |
+          mkdir pub && cd pub && git init -q
+          git config user.name "try"; git config user.email "ci@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git checkout -q -b ci/pages-safari; cp -R ../out/. .
+          printf '{"commit":"%s","status":"%s"}\n' "$GITHUB_SHA" "${{ job.status }}" > meta.json
+          git add -A && git commit -qm "Pages ${GITHUB_SHA::7}" && git push -q -f origin ci/pages-safari
