@@ -68,6 +68,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
+- Try (backend, 2026-12-29): close Salt and open it twice, then a new recipe where the signal is weak: the steps come, slower, and nothing gets stuck (not seen on an iPhone).
 - Try (backend, 2026-12-28): ask for a sign-in code: the email looks like Salt, and Gmail should offer to copy the code.
 - Decide (backend, 2026-12-28): Mux's free plan holds 10 videos and 9 are used. Its Pay as you go (no limit, $20 of use free a month) before launch at the latest.
 - Try (frontend, 2026-12-26): Earnings, then your payouts: "Check your email", and with that code you're in. For ten minutes it doesn't ask again.
