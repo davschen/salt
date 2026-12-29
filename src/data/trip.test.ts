@@ -202,6 +202,15 @@ it('gives it longer when the line has become much slower, rather than giving up'
   expect(tries).toEqual([0, 1]);
 });
 
+it('stops when a line that works drops every try', async () => {
+  jest.spyOn(backend, 'reachable').mockResolvedValue(true);
+  const work = jest.fn().mockRejectedValue(new Error('lost'));
+  const answer = end(newTrip().go({ size: 1_000_000, think }, work));
+  await pass(60_000);
+  expect(work).toHaveBeenCalledTimes(8);
+  expect(answer.why).toBeInstanceOf(Stopped);
+});
+
 it('goes by a file’s progress only once it’s more than the phone’s own pocket', async () => {
   jest.spyOn(backend, 'reachable').mockResolvedValue(true);
   const lines: Line[] = [];
