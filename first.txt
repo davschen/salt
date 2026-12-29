@@ -1,0 +1,7 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+Running on iPhone 17 Pro - iOS 26.5 - 8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F
+ > Flow first
+Tap on point (68%,54%)... COMPLETED
+Tap on (Optional) "Continue"... WARNED
+Tap on (Optional) "Close"... WARNED
