@@ -333,11 +333,10 @@ Everything else:
 - App icon and opening screen (owner, 2026-12-26): the wordmark, cream `#F4ECE0` on the dark mode background `#1A1613`, moved as above. 70% of
   the tile wide (`assets/salt.icon` on iOS, no glass or shadow; Android 70% of what its circle leaves); 150 wide on the opening screen, the same
   in light and dark. `node scripts/icons.mjs` draws them all. There is no other mark: the shaker is gone.
-- **The salt cube alone** stands for what we chose: 11 in the Pick badge, 56 over "Salt picks" on Home, 16 in its banner (`features/home/cube.tsx`).
 
 ### 12. Glass (light and translucent)
 - A third kind of fill for small things that sit on video or photos: badges and icon buttons
-  such as the volume button and the Salt pick badge.
+  such as the volume button and the Paid badge.
 - `glass`: surface cream at 72% opacity with a 12px background blur; `glass-subtle` border:
   white at 45%; `on-glass` text and icons: ink (#1F1A17). The same in light and dark, because
   what's behind it is the video, not the theme.
@@ -405,22 +404,16 @@ caps on the `secondary` fill with its `subtle` border and `on-secondary` text. T
 rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avatar's size.
 
 **Badge.** A 30px pill, 13px semibold label, optional 16px leading icon with optical padding
-(10 on the icon side, 12 otherwise). Variants: Paid (`glass`), Free (`glass-dark`), Pick
-(`glass`, with the salt cube).
+(10 on the icon side, 12 otherwise). Variants: Paid (`glass`), Free (`glass-dark`).
 
 ### 14. Spacing guides (2026-12-19)
 One rhythm per surface, so gaps never drift screen to screen.
 - **Every page scrolls,** also when it all fits (owner, 2026-12-24): it gives under your finger instead of standing still. That's what a `ScrollView` does unless you switch `alwaysBounceVertical` or `bounces` off, so don't.
   Not what's a stage rather than a page: the feed, the full-screen video, a step's video and buttons (its words do).
-- **Home feed.** Every card and every section ends with 48 (`pb-12`). The first section opens with a centred hero head: the salt cube (56),
-  16, the serif title, 8, a muted line, 24 above and 20 below. While you're in a section a 52-tall
-  banner is pinned under the top bar, left-aligned at the page margin: serif caps at heading
-  size, with a 16 cube (10 gap) before the first section's title only. Handoff: over the last 40
-  of scroll before the hero title reaches the banner, the title itself shrinks to heading size and
-  drifts into place; once it lands the banner turns solid and the cube fades in. Later sections
-  have no in-feed head: their banner scrolls up in the feed and pins at the top.
-  The next section's head pushes the
-  banner up and away. Inside a card: 8 from the media to the creator
+- **Home feed.** One list, the newest first, with no heads (owner, 2026-12-29). The first video starts right under the bar and every
+  card ends with 48 (`pb-12`). **The bar gets out of the way** (`home/hiding-bar.ts`): it goes with your finger, point for point, as you
+  scroll down and comes back as soon as you scroll up; stopped halfway, it goes to the nearer end in 200 ms, and near the top it's always
+  open. The strip behind the clock stays, in the page's color. The bounce doesn't count, no card moves when the bar does, and with VoiceOver it stays. Inside a card: 8 from the media to the creator
   row, then 4 between rows (`gap-1`). Creator and action rows are 44 tall, the tap target.
 - **Creator page header.** Centred. Two values: 20 between groups (avatar; name, bio and
   counts; actions; and down to the divider), 8 inside the name group.

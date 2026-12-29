@@ -77,7 +77,7 @@ export type Recipe = {
   description: string;
   creator: Creator;
   access: Access;
-  /** Hand-picked by the owner for Salt picks. */
+  /** Hand-picked by the owner. Only Search still puts those first. */
   pick: boolean;
   postedAt: string;
   likes: number;
@@ -166,8 +166,6 @@ export type News = {
   /** A payout, in dollars. */
   amount?: number;
 };
-
-export type Feed = { picks: Recipe[]; latest: Recipe[] };
 
 export type Meal = 'breakfast' | 'lunch' | 'dinner';
 /** The meals in the order a day shows them. */

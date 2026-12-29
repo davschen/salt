@@ -7,7 +7,7 @@ import { askAI, hasAI } from '../_shared/ai.ts';
 import { lookQuestion, PART, readLook } from '../_shared/look.ts';
 import type { Frame } from '../_shared/split-video.ts';
 import { tooMuch } from '../_shared/limits.ts';
-import { asked } from '../_shared/pictures.ts';
+import { asked, took } from '../_shared/pictures.ts';
 import { tooLong } from '../_shared/longest.ts';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
@@ -18,6 +18,7 @@ export default {
     if (!ctx.userClaims?.id) return json({ error: 'Sign in first' }, 401);
     if (!hasAI()) return json({ error: 'Not available' }, 503);
     const { frames } = await asked(req);
+    const here = Date.now();
     const good: Frame[] = (Array.isArray(frames) ? frames : []).filter(
       (f: Partial<Frame> | null) =>
         typeof f?.time === 'number' && typeof f?.jpeg === 'string' && f.jpeg.length < 500_000,
@@ -30,7 +31,7 @@ export default {
     try {
       const seen = readLook(await askAI(lookQuestion(good)));
       console.log('look', good.length, 'pictures', seen.length, 'lines', Date.now() - began);
-      return json({ seen });
+      return Response.json({ seen }, took(here));
     } catch (e) {
       console.error('look', (e as Error).message);
       return json({ error: 'Try again' }, 502);

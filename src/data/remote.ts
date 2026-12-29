@@ -28,7 +28,6 @@ import type {
   Comment,
   Cook,
   Creator,
-  Feed,
   Growth,
   ToFollow,
   Recipe,
@@ -199,13 +198,10 @@ const after = (from: string) => {
   return `posted_at.lt."${at}",and(posted_at.eq."${at}",id.lt.${id})`;
 };
 
-export async function getFeed(from: string | null = null): Promise<Feed & Page> {
-  const latest = recipes().eq('pick', false).limit(PAGE);
-  const [picks, page] = await Promise.all([
-    from ? [] : list(recipes().eq('pick', true).limit(PAGE)),
-    listed(from ? latest.or(after(from)) : latest, PAGE),
-  ]);
-  return { ...page, picks, latest: page.recipes };
+/** Home: everything, newest first. */
+export async function getFeed(from: string | null = null): Promise<Page> {
+  const page = recipes().limit(PAGE);
+  return listed(from ? page.or(after(from)) : page, PAGE);
 }
 
 /** Once a video you posted can play, for you and everyone else. */
@@ -772,7 +768,6 @@ export async function uploadVideo(uri: string, sending: Sending = {}): Promise<s
       [to, from] = [{ id, url, size }, 0];
       onAddress?.(to);
     }
-    t.moved(from, size);
     started = true;
     await putFrom(uri, to, from, t, trip.piece, sending.weak || t.weak).catch((e: unknown) => {
       // Its address may be too old: a new one, once.
@@ -785,7 +780,8 @@ export async function uploadVideo(uri: string, sending: Sending = {}): Promise<s
   const notes = () => ({ ...trip.notes(), size, ms: Date.now() - began });
   for (;;) {
     try {
-      const id = await trip.go({ size, signal, think: [20_000, 25_000] }, work);
+      const id = await trip.go({ size, signal, tries: Infinity, think: [10_000, 15_000] }, work);
+      trip.over();
       logEvent('info', 'upload', 'sent', notes());
       return id;
     } catch (e) {
@@ -801,9 +797,8 @@ export async function uploadVideo(uri: string, sending: Sending = {}): Promise<s
 
 /** How many of a video's bytes are there, or that its address is gone. */
 async function howMuch({ url, size }: Address, t: Try): Promise<number | 'gone'> {
-  const asking = { ...t, moved: () => {}, gone: () => {} };
   const headers = { 'content-range': `bytes */${size}` };
-  const { status, header } = await send(url, { method: 'PUT', headers, body: '' }, asking);
+  const { status, header } = await send(url, { method: 'PUT', headers, body: '' }, t);
   if (status === 200 || status === 201) return size;
   if (status === 308) return Number(/-(\d+)$/.exec(header('range') ?? '')?.[1] ?? -1) + 1;
   if ([400, 403, 404, 410].includes(status)) return 'gone';
@@ -858,16 +853,18 @@ async function putPart(
     file,
     {
       ...{ httpMethod: 'PUT', uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT },
+      // In the background a dropped one starts over by itself, before anybody hears of it. A piece only goes while you're here.
+      ...(end < size && { sessionType: FileSystem.FileSystemSessionType.FOREGROUND }),
       ...(!whole && { headers: { 'Content-Range': `bytes ${from}-${end - 1}/${size}` } }),
     },
     ({ totalBytesSent: sent }) => {
       // Dropped, iOS starts over from the first byte by itself: we ask how much is there first.
       if (sent < had) return cancel();
       had = sent;
-      t.moved(from + sent);
-      if (from + sent >= size) t.gone();
+      t.moved(sent);
     },
   );
+  t.part(end - from, from, true);
   t.signal.addEventListener('abort', cancel);
   left.addEventListener('abort', cancel);
   try {
@@ -877,16 +874,18 @@ async function putPart(
     });
     if (left.aborted && !sent) return null;
     if (!sent) throw new Error('The connection was lost');
-    if (sent.status < 300) return size;
-    if (sent.status !== 308) throw new Refused(`upload ${sent.status}`, sent.status);
-    t.heard();
-    return end;
+    if (sent.status >= 300 && sent.status !== 308)
+      throw new Refused(`upload ${sent.status}`, sent.status);
+    t.heard(ANSWER);
+    return sent.status < 300 ? size : end;
   } finally {
     t.signal.removeEventListener('abort', cancel);
     if (!whole) void FileSystem.deleteAsync(file, { idempotent: true }).catch(() => {});
   }
 }
 
+/** What Google takes to answer, in ms. */
+const ANSWER = 300;
 const PIECE = 4_000_000;
 /** These bytes of a video as a file of their own: iOS sends only whole files while the app is away. */
 async function partOf(uri: string, from: number, end: number, t: Try): Promise<string> {
@@ -898,7 +897,7 @@ async function partOf(uri: string, from: number, end: number, t: Try): Promise<s
     for (let left = end - from; left > 0; left -= PIECE) {
       if (t.signal.aborted) throw new Error('Cancelled');
       await out.writeBytes(await video.readBytes(Math.min(PIECE, left)));
-      t.moved(from);
+      t.part(0, from);
     }
   } finally {
     video.close();

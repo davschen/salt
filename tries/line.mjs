@@ -13,7 +13,7 @@ http.createServer((q, r) => {
     q.on('data', (d) => { n += d.length; up.have = Math.max(up.have, Math.floor((from + n) / 10485760) * 10485760); }); q.on('close', () => say({ put: name, from, got: n })); q.on('error', () => {}); q.on('end', () => { up.have = Math.max(up.have, to); if (to < up.size) { r.statusCode = 308; r.setHeader('Range', `bytes=0-${up.have - 1}`); } r.end(); }); return;
   }
   const parts = []; q.on('error', () => {}); q.on('data', (d) => parts.push(d)); q.on('close', () => { if (name !== 'note') say({ fn: name, got: parts.reduce((x, p) => x + p.length, 0), host: q.headers.host }); });
-  q.on('end', () => { const body = Buffer.concat(parts); const j = (o, ms) => setTimeout(() => r.end(JSON.stringify(o)), ms);
+  q.on('end', () => { const body = Buffer.concat(parts); const j = (o, ms) => setTimeout(() => { r.setHeader('x-took', String(ms)); r.end(JSON.stringify(o)); }, ms);
     if (name === 'note') { say(JSON.parse(body)); return r.end('ok'); }
     if (name === 'hear') return j({ cues: [] }, 1000);
     if (name === 'video') { const id = 'u' + ++seq; uploads[id] = { have: 0 }; return j({ id, url: `http://127.0.0.1:9101/mux/${id}` }, 200); }

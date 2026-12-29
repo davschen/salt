@@ -22,6 +22,7 @@ let there = 0;
 const puts: { from: number; end: number; file: string }[] = [];
 jest.mock('expo-file-system/legacy', () => ({
   FileSystemUploadType: { BINARY_CONTENT: 0 },
+  FileSystemSessionType: { FOREGROUND: 1 },
   getInfoAsync: async () => ({ exists: true, size: 30_000_000 }),
   deleteAsync: jest.fn(async () => {}),
   createUploadTask: jest.fn(),
@@ -73,13 +74,16 @@ beforeEach(() => {
 });
 
 it('sends the rest after a drop, in pieces, never the video over', async () => {
-  takes(22_000_000, size, 500_000);
+  takes(22_000_000, size, 200_000);
   await expect(uploadVideo('file:///v.mp4')).resolves.toBe('u-1');
-  const piece = 1_048_576;
-  expect(puts.slice(0, 5).map((p) => p.from)).toEqual([
-    ...[0, KEPT * 2, KEPT * 2 + piece],
-    ...[KEPT * 2 + piece, KEPT * 2 + 2 * piece],
-  ]);
+  const [whole, first, lost, ...rest] = puts;
+  expect([whole.from, whole.end]).toEqual([0, size]);
+  expect(first.from).toBe(KEPT * 2);
+  // Only the piece that was lost goes again, in a smaller one.
+  expect(lost.from).toBe(first.end);
+  expect(rest[0].from).toBe(lost.from);
+  expect(rest[0].end).toBeLessThan(lost.end);
+  for (const [i, put] of rest.slice(1).entries()) expect(put.from).toBe(rest[i].end);
   expect(puts.at(-1)!.end).toBe(size);
   expect(puts[1].file).toMatch(/^file:\/\/\/cache\/rest-/);
   expect(mockInvoke).toHaveBeenCalledTimes(1);
@@ -106,10 +110,9 @@ it('sends the rest in one go when you leave the app, as iOS wouldn’t begin the
     } as never;
   });
   await expect(uploadVideo('file:///v.mp4', { weak: true })).resolves.toBe('u-1');
-  expect(puts.map(({ from, end }) => [from, end])).toEqual([
-    [0, 1_048_576],
-    [1_048_576, size],
-  ]);
+  expect(puts).toHaveLength(2);
+  expect(puts[0].end).toBeLessThan(size);
+  expect(puts[1]).toMatchObject({ from: puts[0].end, end: size });
 });
 
 it('goes on where a closed draft was, or anew when that address is gone', async () => {

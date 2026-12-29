@@ -1,5 +1,8 @@
 import type { Try } from './trip';
 
+/** How long the server had it, in ms: `took` in supabase/functions/_shared/pictures.ts. */
+const TOOK = 'x-took';
+
 type Request = {
   method?: 'POST' | 'PUT';
   headers: Record<string, string>;
@@ -8,7 +11,7 @@ type Request = {
   onText?: (all: string) => void;
 };
 
-/** One request that says how far it is, which `fetch` doesn't. The connection goes when `t` is over. */
+/** One request, whose answer comes bit by bit and says how long the server had it. The connection goes when `t` is over. */
 export const send = (url: string, { method = 'POST', headers, body, onText }: Request, t: Try) =>
   new Promise<{ status: number; text: string; header: (name: string) => string | null }>(
     (resolve, reject) => {
@@ -17,23 +20,21 @@ export const send = (url: string, { method = 'POST', headers, body, onText }: Re
       t.signal.addEventListener('abort', () => xhr.abort());
       xhr.open(method, url);
       for (const [name, value] of Object.entries(headers)) xhr.setRequestHeader(name, value);
-      xhr.upload.onprogress = ({ loaded, total }) => {
-        t.moved(loaded, total || undefined);
-        if (total && loaded >= total) t.gone();
-      };
       if (onText)
         xhr.onprogress = () => {
-          t.gone();
           t.heard();
           onText(xhr.responseText);
         };
-      xhr.onload = () =>
+      xhr.onload = () => {
+        const took = xhr.getResponseHeader(TOOK);
+        t.heard(took ? Number(took) : undefined);
         resolve({
           ...{ status: xhr.status, text: xhr.responseText },
           header: (name) => xhr.getResponseHeader(name),
         });
+      };
       xhr.onerror = () => reject(new Error('The connection was lost'));
-      t.moved(0, body.length);
+      t.part(body.length);
       xhr.send(body);
     },
   );

@@ -6,8 +6,10 @@ import { Limited, Refused, Stopped } from './limit';
 import { goesOn, nudge, useOnline } from './online';
 import { newTrip, type Line, type Try } from './trip';
 
+let hour = 1_800_000_000_000;
 beforeEach(() => {
-  jest.useFakeTimers();
+  // What one trip learned about the speed is for the next minute only.
+  jest.useFakeTimers({ now: (hour += 3_600_000) });
   useOnline.setState({ offline: false });
 });
 afterEach(() => {
@@ -18,22 +20,19 @@ afterEach(() => {
 
 const pass = (ms: number) => jest.advanceTimersByTimeAsync(ms);
 const think: [number, number] = [12_000, 25_000];
-/** A connection that carries so many bytes a second, and a server that takes 2 seconds. */
+/** A connection that carries so many bytes a second, and a server that takes 2 seconds. The phone says nothing of it. */
 const over =
   (speed: () => number, size: number, tries: number[] = []) =>
   (t: Try) =>
     new Promise<string>((resolve, reject) => {
       tries.push(t.n);
       let sent = 0;
-      t.moved(0, size);
+      t.part(size);
       const tick = setInterval(() => {
-        const more = Math.min(size, sent + speed() / 4);
-        if (more > sent) t.moved(more);
-        sent = more;
+        sent += speed() / 4;
         if (sent < size) return;
         clearInterval(tick);
-        t.gone();
-        setTimeout(() => resolve('done'), 2000);
+        setTimeout(() => (t.heard(2000), resolve('done')), 2000);
       }, 250);
       t.signal.addEventListener('abort', () => (clearInterval(tick), reject(new Error('gone'))));
     });
@@ -48,28 +47,41 @@ const end = <T>(of: Promise<T>) => {
 };
 
 it('leaves what’s slow alone, however long it takes, and says so', async () => {
+  jest.spyOn(backend, 'reachable').mockResolvedValue(true);
   const lines: Line[] = [];
   const trip = newTrip((line) => lines.push(line));
   const tries: number[] = [];
-  const answer = end(
+  const first = end(
     trip.go(
-      { size: 3_000_000, think },
-      over(() => 30_000, 3_000_000, tries),
+      { size: 900_000, think },
+      over(() => 30_000, 900_000, tries),
     ),
   );
-  await pass(60_000);
-  expect(lines.at(-1)).toMatchObject({ is: 'slow', total: 3_000_000 });
+  await pass(33_000);
+  expect(first.is).toBe('done');
   expect(trip.roomy()).toBe(false);
-  await pass(45_000);
-  expect(answer.is).toBe('done');
-  expect(tries).toEqual([0]);
-  expect(lines.at(-1)).toEqual({ is: 'fine', sent: 3_000_000, total: 3_000_000 });
+  // Its speed is known now, so it says how far it is.
+  const second = end(
+    trip.go(
+      { size: 1_500_000, think },
+      over(() => 30_000, 1_500_000, tries),
+    ),
+  );
+  await pass(25_000);
+  expect(lines.at(-1)).toMatchObject({ is: 'slow', total: 2_400_000 });
+  expect(lines.at(-1)!.sent).toBeGreaterThan(1_500_000);
+  await pass(29_000);
+  expect(second.is).toBe('done');
+  trip.over();
+  expect(tries).toEqual([0, 0]);
+  expect(lines.at(-1)).toEqual({ is: 'fine', sent: 2_400_000, total: 2_400_000 });
 });
 
 it('sends two at a time, the first in line first, and one when it’s weak', async () => {
+  jest.spyOn(backend, 'reachable').mockResolvedValue(true);
   const trip = newTrip();
   const began: string[] = [];
-  let speed = 1_000_000;
+  let speed = 2_000_000;
   const put = (name: string, order: number) =>
     void trip.go({ size: 2_000_000, order, think }, (t) => {
       began.push(name);
@@ -80,46 +92,44 @@ it('sends two at a time, the first in line first, and one when it’s weak', asy
   put('sound', 0);
   await pass(100);
   expect(began).toEqual(['sound', 'picture']);
-  // Its place is free once all of it has gone, not when it's answered.
-  await pass(2300);
+  await pass(4000);
   expect(began).toEqual(['sound', 'picture', 'split']);
   await pass(5000);
   speed = 50_000;
   put('a', 1);
-  await pass(15_000);
-  put('b', 1);
-  await pass(1000);
-  expect(began).not.toContain('b');
   await pass(60_000);
+  put('b', 1);
+  put('c', 1);
+  await pass(1000);
   expect(began).toContain('b');
+  expect(began).not.toContain('c');
+  await pass(45_000);
+  expect(began).toContain('c');
 });
 
-it('tries again on another connection when nothing moves for 10 seconds, then stops after 45', async () => {
-  jest.spyOn(backend, 'reachable').mockResolvedValue(false);
+it('stops 45 seconds after the last thing that got through, and goes on when asked again', async () => {
+  const reach = jest.spyOn(backend, 'reachable').mockResolvedValue(true);
   const lines: string[] = [];
   const trip = newTrip((line) => lines.at(-1) !== line.is && lines.push(line.is));
-  const tries: number[] = [];
   let speed = 200_000;
   const answer = end(
     trip.go(
       { size: 5_000_000, think },
-      over(() => speed, 5_000_000, tries),
+      over(() => speed, 5_000_000),
     ),
   );
-  await pass(5000);
+  await pass(12_000);
   speed = 0;
-  await pass(9000);
-  expect(tries).toEqual([0]);
-  await pass(3000);
-  expect(tries).toEqual([0, 1]);
+  reach.mockResolvedValue(false);
+  await pass(12_000);
   expect(lines.at(-1)).toBe('stalled');
-  await pass(30_000);
+  await pass(28_000);
   expect(answer.why).toBeUndefined();
-  await pass(4000);
+  await pass(5000);
   expect(answer.why).toBeInstanceOf(Stopped);
   expect(lines.at(-1)).toBe('stopped');
-  // Asked for again, once the connection's back.
   speed = 1_000_000;
+  reach.mockResolvedValue(true);
   const later = end(
     trip.go(
       { size: 5_000_000, think },
@@ -131,41 +141,86 @@ it('tries again on another connection when nothing moves for 10 seconds, then st
   expect(lines.at(-1)).toBe('fine');
 });
 
-it('isn’t fooled by what a dead connection still takes', async () => {
-  const trip = newTrip();
+it('gives up a connection from before, when the line was away for long and is back', async () => {
+  const reach = jest.spyOn(backend, 'reachable').mockResolvedValue(false);
+  const tries: number[] = [];
+  let speed = 0;
   const answer = end(
-    trip.go({ size: 1_000_000, think }, (t) => {
-      t.moved(0);
-      setTimeout(() => t.moved(130_000), 50);
-      return new Promise(() => {});
-    }),
+    newTrip().go(
+      { size: 9_000_000, think },
+      over(() => speed, 9_000_000, tries),
+    ),
   );
-  await pass(47_000);
-  expect(answer.why).toBeInstanceOf(Stopped);
+  await pass(30_000);
+  expect(tries).toEqual([0]);
+  speed = 3_000_000;
+  reach.mockResolvedValue(true);
+  await pass(5000);
+  expect(tries).toEqual([0, 1]);
+  await pass(6000);
+  expect(answer.is).toBe('done');
 });
 
-it('gives the server its own time, and tells its silence from the connection’s', async () => {
-  const reach = jest.spyOn(backend, 'reachable').mockResolvedValue(true);
-  const silent = (tries: number[]) => (t: Try) => {
-    tries.push(t.n);
-    t.moved(0);
-    t.gone();
-    return new Promise<never>(() => {});
-  };
+it('gives the server its own time, and asks twice at most when only that is silent', async () => {
+  jest.spyOn(backend, 'reachable').mockResolvedValue(true);
   const tries: number[] = [];
-  const answer = end(newTrip().go({ size: 10, think }, silent(tries)));
+  const answer = end(
+    newTrip().go({ size: 10, think }, (t) => {
+      tries.push(t.n);
+      t.part(10);
+      return new Promise<never>(() => {});
+    }),
+  );
   await pass(11_000);
   expect(tries).toEqual([0]);
-  await pass(3000);
+  await pass(4000);
   expect(tries).toEqual([0, 1]);
   await pass(27_000);
   expect(answer.why?.message).toBe('No answer');
   expect(answer.why).not.toBeInstanceOf(Stopped);
+});
 
-  reach.mockResolvedValue(false);
-  const dead = end(newTrip().go({ size: 10, think }, silent([])));
-  await pass(41_000);
-  expect(dead.why).toBeInstanceOf(Stopped);
+it('gives it longer when the line has become much slower, rather than giving up', async () => {
+  jest.spyOn(backend, 'reachable').mockResolvedValue(true);
+  const trip = newTrip();
+  let speed = 2_000_000;
+  void trip.go(
+    { size: 1_000_000, think },
+    over(() => speed, 1_000_000),
+  );
+  await pass(4000);
+  speed = 40_000;
+  const tries: number[] = [];
+  const answer = end(
+    trip.go(
+      { size: 1_000_000, think },
+      over(() => speed, 1_000_000, tries),
+    ),
+  );
+  await pass(45_000);
+  expect(answer.is).toBe('done');
+  expect(tries).toEqual([0, 1]);
+});
+
+it('goes by a file’s progress only once it’s more than the phone’s own pocket', async () => {
+  jest.spyOn(backend, 'reachable').mockResolvedValue(true);
+  const lines: Line[] = [];
+  const trip = newTrip((line) => lines.push(line));
+  void end(
+    trip.go({ size: 20_000_000, think }, (t) => {
+      t.part(20_000_000, 0, true);
+      let n = 1_500_000;
+      setInterval(() => t.moved((n += 100_000)), 1000);
+      return new Promise(() => {});
+    }),
+  );
+  await pass(30_000);
+  expect(lines.at(-1)).toMatchObject({ is: 'slow' });
+  expect(lines.at(-1)!.sent).toBeGreaterThan(2_500_000);
+  expect(lines.at(-1)!.sent).toBeLessThan(3_100_000);
+  expect(trip.notes().pace).toBe(100);
+  // Eight seconds' worth.
+  expect(trip.piece()).toBe(3 * 262_144);
 });
 
 it('asks once more when the server stumbles, and not when it says no', async () => {

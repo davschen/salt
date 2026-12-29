@@ -2,7 +2,7 @@
  * Reanimated for Jest: its own mock doesn't load there (the native module is missing). Values
  * jump straight to where they were going, and animated views are plain ones.
  */
-import { ScrollView, Text, View } from 'react-native';
+import { FlatList, ScrollView, Text, View } from 'react-native';
 
 type Done = ((finished: boolean) => void) | undefined;
 
@@ -54,6 +54,7 @@ export const withSpring = <T>(to: T, _config?: object, done?: Done) => {
   return to;
 };
 export const withTiming = withSpring;
+export const withDelay = <T>(_wait: number, to: T) => to;
 const same = (t: number) => t;
 export const Easing = {
   linear: same,
@@ -72,5 +73,5 @@ export const setGestureState = () => {};
 export const isSharedValue = (value: unknown) => Boolean(value && typeof value === 'object');
 
 const createAnimatedComponent = (component: unknown) => component;
-const Animated = { View, Text, ScrollView, createAnimatedComponent, call: () => {} };
+const Animated = { View, Text, ScrollView, FlatList, createAnimatedComponent, call: () => {} };
 export default Animated;

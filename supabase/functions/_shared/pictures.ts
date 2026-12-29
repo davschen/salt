@@ -48,3 +48,6 @@ export async function asked(req: Request): Promise<Record<string, unknown>> {
     return {};
   }
 }
+
+/** Tells the phone how long the server had it, so that it knows what the connection took. `since`: when all of it was here. */
+export const took = (since: number) => ({ headers: { 'x-took': String(Date.now() - since) } });

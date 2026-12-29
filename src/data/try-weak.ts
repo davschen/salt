@@ -49,10 +49,10 @@ void (async () => {
   await run('grain', 'up=100000', () => {
     const moves: [number, number][] = [];
     const began = Date.now();
-    const t = { n: 0, weak: false, slow: false, signal: new AbortController().signal, heard() {}, gone: () => note('grain: all gone', { ms: Date.now() - began }), moved: (n: number) => void moves.push([Date.now() - began, n]) };
+    const t = { n: 0, weak: false, slow: false, signal: new AbortController().signal, heard: (n?: number) => note('grain: heard', { took: n }), part() {}, moved: (n: number) => void moves.push([Date.now() - began, n]) };
     return send('http://127.0.0.1:9101/functions/v1/hear', { headers: { 'content-type': 'audio/aac' }, body: sound }, t).then(() => {
       const gaps = moves.slice(1).map((m, i) => [m[0] - moves[i][0], m[1] - moves[i][1]]);
-      return { events: moves.length, longest: Math.max(...gaps.map((g) => g[0])), biggest: Math.max(...gaps.map((g) => g[1])), first: moves.slice(0, 6) };
+      return gaps.length;
     });
   });
   await run('hear at 30', 'up=30000', () => hearSound(sound, newTrip(saying('hear at 30'))));

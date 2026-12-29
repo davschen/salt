@@ -113,8 +113,7 @@ export function Pages({ recipe }: { recipe: Recipe }) {
   }, [firstCreator, setCreator, prefetchCreator]);
 
   // Only Home is a feed. From anywhere else it's just the one you opened (owner, 2026-12-24).
-  const feed =
-    layer?.feed && home.data ? inPlace([], [...home.data.picks, ...home.data.latest]) : [];
+  const feed = layer?.feed && home.data ? inPlace([], home.data) : [];
   const [pages, setPages] = useState(() =>
     feed.some((r) => r.id === recipe.id) ? feed : [recipe, ...feed],
   );

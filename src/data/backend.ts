@@ -22,15 +22,17 @@ export const myId = async () => 'u';
 export function must<T>({ data }: { data: T | null; error: any }): T {
   return data as T;
 }
+<<<<<<< HEAD
 export async function reachable() {
   const stop = new AbortController();
-  const late = setTimeout(() => stop.abort(), 8000);
+  const late = setTimeout(() => stop.abort(), 9000);
   try {
-    await fetch(`${Math.random() < 0.5 ? 'http://127.0.0.1:9101' : 'http://localhost:9102'}/health?${Date.now()}`, { signal: stop.signal });
+    await Promise.any(['http://127.0.0.1:9101', 'http://localhost:9102'].map((x) => fetch(`${x}/health?${Date.now()}`, { signal: stop.signal })));
     return true;
   } catch {
     return false;
   } finally {
     clearTimeout(late);
+    stop.abort();
   }
 }

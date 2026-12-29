@@ -6,38 +6,44 @@ import { online, useOnline } from './online';
 
 /**
  * What's being sent, and how that's going:
- * `fine`; `slow`: moving, with more than 15 seconds to go; `stalled`: nothing moved for 10 seconds, it's trying again by itself;
+ * `fine`; `slow`: moving, with more than 15 seconds to go; `stalled`: nothing got through for 10 seconds, it's trying again by itself;
  * `stopped`: nothing for 45 seconds, everything is kept, and it goes on by itself when the connection is back, or with Try again;
  * `offline`: the phone says it has no connection; `full`: salt has no room for videos, so trying again won't help.
  */
 export type Line = {
   is: 'fine' | 'slow' | 'stalled' | 'stopped' | 'offline' | 'full';
-  /** Bytes on the way so far, never going back, of all that's known to go. */
+  /** About how many bytes have gone, never going back, of all that's known to go. */
   sent: number;
   total: number;
 };
 export const FINE: Line = { is: 'fine', sent: 0, total: 0 };
 
 const TICK = 1000;
-/** Nothing moved for this long: this connection is given up for a new one. That one gets longer: it may just be very slow. */
+/** Without a sign of life this long, it asks whether anything gets through at all; and how often. */
+const ASK = 4000;
+/** Nothing has got through for this long: `stalled`. And for this long: it stops. */
 const QUIET = 10_000;
-const LONGER = 5000;
-const LONGEST = 20_000;
-/** Nothing moved for this long, on however many: it stops. */
 const DEAD = 45_000;
+/** Away for this long, the connections from before are given up when it's back: an iPhone may take a minute to try them again. */
+const AWAY = 20_000;
 /** Longer between two ticks than this, and the phone had put the app to sleep: that time doesn't count. */
 const ASLEEP = 4000;
-/** What a dead connection still takes, it takes at once. Moving after this long is really moving. */
-const REALLY = 1500;
-/** Slower than this, in bytes a second, it's worth sending less. */
+/** An iPhone says a file's bytes are sent while about this many still wait on the phone. */
+const AHEAD = 1_500_000;
+/** Bytes a second until an answer has told: a weak phone connection. */
+const GUESS = 30_000;
+/** However slow, what's on its way gets no longer than this. */
+const MOST = 90_000;
+/** Slower than this isn't a connection. */
+const LEAST = 5000;
+/** Slower than this, it's worth sending less. */
 const SLOW = 150_000;
 /** From here on there's room for the video beside it. */
 const FAST = 1_000_000;
-/** `slow` begins with this many seconds to go, and ends under half of it. */
+/** `slow` begins with this many seconds to go. */
 const LONG = 15;
+/** Google takes a file in steps of this. */
 const STEP = 262_144;
-/** Bytes that are "sent" can still be waiting on the phone. */
-const WAITING = 256_000;
 
 /** One try's own side of it. */
 export type Try = {
@@ -48,68 +54,115 @@ export type Try = {
   /** It's so slow that less will do. */
   slow: boolean;
   signal: AbortSignal;
-  /** So many bytes have gone by now, of this many if that has changed. */
-  moved: (bytes: number, size?: number) => void;
-  /** All of it has: now the server thinks. */
-  gone: () => void;
-  /** Something came back. */
-  heard: () => void;
+  /** So many bytes go now, from here on in the whole. `file`: how far they are can be told (`moved`). */
+  part: (size: number, from?: number, file?: boolean) => void;
+  /** So many of the part's bytes have left, says the phone. */
+  moved: (bytes: number) => void;
+  /** Something came back. `took`: how long the server had it, so the rest was the connection's. */
+  heard: (took?: number) => void;
 };
 type Parcel = {
   size: number;
   /** Lowest first, when there's a queue. */
   order?: number;
-  /** How long the server may think, on the first try and the second. */
+  /** How long the server may think, on the first try and after. */
   think: [number, number];
+  /** How often it may stay without an answer while the connection works. */
+  tries?: number;
   signal?: AbortSignal;
 };
 
+/** What the last answer said, for what comes right after. */
+let known = { speed: 0, at: 0 };
+const FRESH = 60_000;
+
 /**
- * Sends things so that a weak connection carries each of them once: two at a time, one when it's weak, and by the bytes that move
- * rather than the clock. Shared by all that goes together, like what the steps are made of.
+ * Sends things so that a weak connection carries each of them once: two at a time, one when it's weak. A phone doesn't say truthfully
+ * what has left it (an iPhone takes a megabyte at once and says it's sent), so only answers count: they tell how fast it is, and with
+ * that how long the next one may take. Meanwhile the smallest question there is tells whether anything gets through.
+ * Shared by all that goes together, like what the steps are made of.
  */
 export function newTrip(show: (line: Line) => void = () => {}) {
   type Box = { size: number; sent: number };
-  type Running = { stop: (why: Error) => void; last: number; limit: number; sending: boolean };
+  type Running = {
+    stop: (why: Error) => void;
+    box: Box;
+    n: number;
+    think: [number, number];
+    began: number;
+    /** The last sign of its own. */
+    last: number;
+    /** The part that's on its way; 0 once it's answered. */
+    size: number;
+    from: number;
+    file: boolean;
+    moved: number;
+    /** Up to where its speed has been counted, and when that was. */
+    counted: { bytes: number; at: number } | null;
+  };
   const boxes = new Set<Box>();
   const running = new Set<Running>();
   const queue: { order: number; go: () => void; stop: (why: Error) => void }[] = [];
-  /** The last few seconds of sending. */
-  let recent: { ms: number; bytes: number }[] = [];
-  let bytes = 0;
+  /** What the last answers say about the speed. */
+  let told: { bytes: number; ms: number }[] = [];
+  let answered = 0;
+  /** It took longer than that would have: no faster than this, until the next answer. */
+  let atMost = Infinity;
   /** Between two tries. */
   let pausing = 0;
   /** Its turn, but not begun. */
   let called = 0;
   /** What's asked for and not there yet. */
   let busy = 0;
-  let [proof, ticked] = [0, 0];
+  /** When something last got through, and when it last asked. */
+  let [proof, asked, ticked] = [0, 0, 0];
   let clock: ReturnType<typeof setInterval> | undefined;
-  let quiet = QUIET;
+  let [most, sentLast] = [32, 0];
   let is: Line['is'] = 'fine';
   let shown = FINE;
   const notes = { stalls: 0, again: 0, stops: 0, sent: 0 };
 
   const speed = () => {
-    const ms = recent.reduce((n, r) => n + r.ms, 0);
-    return ms >= 3000 ? recent.reduce((n, r) => n + r.bytes, 0) / (ms / 1000) : null;
+    if (told.length) return total(told, 'bytes') / (total(told, 'ms') / 1000);
+    return Date.now() - known.at < FRESH ? known.speed : null;
+  };
+  const tell = (bytes: number, ms: number, beside = false) => {
+    atMost = Infinity;
+    const last = told.at(-1);
+    // Two at once: what both sent, over the time of both.
+    if (beside && last)
+      told[told.length - 1] = { bytes: last.bytes + bytes, ms: last.ms + Math.max(ms, 50) };
+    else told.push({ bytes, ms: Math.max(ms, 50) });
+    while (told.length > 1 && total(told.slice(1), 'ms') > 8000) told.shift();
+    known = { speed: speed()!, at: Date.now() };
   };
   const slow = () => (speed() ?? Infinity) < SLOW;
   const weak = () => slow() || notes.again > 0;
-  const sending = () => [...running].filter((r) => r.sending).length;
+  /** What of it must have left by now. */
+  const left = (r: Running) =>
+    r.file ? Math.max(0, r.moved - AHEAD) : ((Date.now() - r.began) / 1000) * (speed() ?? 0);
+  const sending = () => [...running].filter((r) => r.size && left(r) < r.size).length;
+  /** How long it may stay silent: what's on its way at half the speed, and then the server's time. */
+  const limit = (r: Running) => {
+    const waiting = r.file ? Math.min(r.size - r.moved + AHEAD, AHEAD * 1.5, r.size) : r.size;
+    const onTheWay = (waiting / Math.min(speed() ?? GUESS, atMost)) * 2000;
+    return r.think[Math.min(r.n, 1)] + Math.min(onTheWay, MOST);
+  };
 
   const say = (now: Line['is'] = is) => {
     is = now;
+    for (const r of running)
+      if (r.size)
+        r.box.sent = Math.max(
+          r.box.sent,
+          Math.min(r.from + Math.round(left(r)), r.from + Math.floor(r.size * 0.95)),
+        );
     const all = [...boxes];
-    const line = {
-      ...{ is, total: all.reduce((n, b) => n + b.size, 0) },
-      sent: all.reduce((n, b) => n + Math.min(b.sent, b.size), 0),
-    };
+    const line = { is, sent: total(all, 'sent'), total: total(all, 'size') };
     if (line.is === shown.is && line.sent === shown.sent && line.total === shown.total) return;
     shown = line;
     show(line);
   };
-  /** It really moves, so whatever was wrong is over. */
   const proven = () => {
     proof = Date.now();
     if (is === 'stalled' || is === 'stopped') say('fine');
@@ -122,11 +175,23 @@ export function newTrip(show: (line: Line) => void = () => {}) {
       queue.shift()!.go();
     }
   };
-  const stopAll = (why: Error) => {
+  const stopAll = () => {
+    const why = new Stopped();
     notes.stops++;
     say('stopped');
     for (const r of [...running]) r.stop(why);
     for (const q of queue.splice(0)) q.stop(why);
+    return why;
+  };
+  /** Does anything get through? */
+  const look = async () => {
+    asked = Date.now();
+    const since = asked;
+    const yes = await reachable();
+    if (!yes || !busy || proof > since) return;
+    const away = Date.now() - proof > AWAY;
+    proven();
+    if (away) for (const r of [...running]) if (r.began < since) r.stop(new Late());
   };
 
   const tick = () => {
@@ -136,34 +201,38 @@ export function newTrip(show: (line: Line) => void = () => {}) {
     const { offline } = useOnline.getState();
     if (gap > ASLEEP || offline) {
       proof += gap;
-      for (const r of running) r.last += gap;
-    } else if (sending()) {
-      recent = [...recent, { ms: gap, bytes }].slice(-10);
+      for (const r of running) {
+        r.last += gap;
+        r.began += gap;
+        r.counted = null;
+      }
     }
-    bytes = 0;
     if (offline) {
       say('offline');
       for (const r of [...running]) r.stop(new Error('Offline'));
       return;
     }
     if (is === 'offline') is = 'fine';
-    if ((sending() || pausing) && now - proof >= DEAD) return stopAll(new Stopped());
-    for (const r of [...running]) {
-      if (now - r.last < r.limit) continue;
-      if (r.sending) {
+    if (running.size || pausing) {
+      if (now - proof >= DEAD) return void stopAll();
+      if (now - Math.max(proof, asked) >= ASK) void look();
+      if (now - proof >= QUIET && is !== 'stalled') {
         notes.stalls++;
-        quiet = Math.min(quiet + LONGER, LONGEST);
         say('stalled');
       }
-      r.stop(new Late(!r.sending));
+    }
+    for (const r of [...running]) {
+      if (now - r.last <= limit(r)) continue;
+      if (r.size) atMost = Math.max(LEAST, Math.min(atMost, r.size / 2 / ((now - r.began) / 1000)));
+      r.stop(new Late());
     }
     if (is !== 'stalled') {
-      const left = [...boxes].reduce((n, b) => n + Math.max(0, b.size - b.sent), 0);
-      const pace = speed();
-      const toGo = pace === null ? 0 : left / Math.max(pace, 1);
-      const long = is === 'slow' ? toGo > LONG / 2 : toGo > LONG;
-      say(sending() && long ? 'slow' : 'fine');
-    } else say();
+      const toGo = (shown.total - shown.sent) / (speed() ?? Infinity);
+      // Once said, it stays as long as it's true: not on and off between one thing and the next.
+      const silent = speed() === null && [...running].some((r) => now - r.began > QUIET);
+      const long = silent || (sending() && toGo > LONG) || (is === 'slow' && slow());
+      say(long ? 'slow' : 'fine');
+    }
     next();
   };
 
@@ -181,13 +250,15 @@ export function newTrip(show: (line: Line) => void = () => {}) {
       void Promise.resolve().then(next);
     });
 
-  /** One try. Rejects when it's quiet for too long, whatever `work` does. */
+  /** One try. Rejects when it's silent for too long, whatever `work` does. */
   async function once<T>(n: number, box: Box, parcel: Parcel, work: (t: Try) => Promise<T>) {
     const abort = new AbortController();
-    let [had, first, over] = [0, 0, false];
+    let over = false;
+    const now = Date.now();
     const mine: Running = {
-      ...{ last: Date.now(), limit: quiet, sending: true },
-      stop: () => {},
+      ...{ box, n, think: parcel.think, began: now, last: now, stop: () => {} },
+      // Until it says otherwise, all of it.
+      ...{ size: box.size, from: 0, file: false, moved: 0, counted: null },
     };
     const stopped = new Promise<never>((_, reject) => {
       mine.stop = (why) => {
@@ -198,37 +269,45 @@ export function newTrip(show: (line: Line) => void = () => {}) {
     const cancel = () => mine.stop(new Error('Cancelled'));
     parcel.signal?.addEventListener('abort', cancel);
     running.add(mine);
-    const heard = () => {
+    const part = (size: number, from = 0, file = false) => {
       if (over) return;
-      mine.last = Date.now();
-      proven();
+      const at = Date.now();
+      Object.assign(mine, { size, from, file, moved: 0, counted: null, began: at, last: at });
+      notes.sent += size;
+      if (file) sentLast = size;
+      else if (size) box.size = size;
     };
-    const moved = (sent: number, size = box.size) => {
+    const moved = (bytes: number) => {
+      if (over || bytes <= mine.moved) return;
+      const at = Date.now();
+      mine.moved = bytes;
+      mine.last = at;
+      // The first of them only went into the phone's own pocket.
+      if (bytes < AHEAD) return;
+      const { counted } = mine;
+      if (counted && at - counted.at < 2000) return;
+      if (counted) tell(bytes - counted.bytes, at - counted.at);
+      mine.counted = { bytes, at };
+    };
+    const heard = (took?: number) => {
       if (over) return;
-      const now = Date.now();
-      box.size = size;
-      // Where it goes on from isn't sent now.
-      if (first && sent > had) {
-        bytes += sent - had;
-        notes.sent += sent - had;
-        if (now - first > REALLY) proven();
+      const at = Date.now();
+      if (took !== undefined && mine.size) {
+        const { counted } = mine;
+        const from = Math.max(counted?.at ?? mine.began, answered);
+        const beside = !counted && mine.began < answered;
+        tell(mine.size - (counted ? counted.bytes - AHEAD : 0), at - took - from, beside);
+        answered = at - took;
       }
-      if (sent !== had || !first) mine.last = now;
-      first ||= now;
-      had = sent;
-      box.sent = Math.max(box.sent, sent);
-    };
-    const gone = () => {
-      if (over || !mine.sending) return;
-      const waiting = Math.min(box.size, WAITING) / Math.max(speed() ?? WAITING, 1);
-      mine.sending = false;
-      mine.last = Date.now();
-      mine.limit = parcel.think[Math.min(n, 1)] + Math.min(waiting * 1000, LONGEST);
-      box.sent = box.size;
+      if (mine.file && mine.size) most = Math.min(most + 1, 32);
+      box.sent = Math.max(box.sent, mine.from + mine.size);
+      mine.size = 0;
+      mine.last = at;
+      proven();
       next();
     };
     try {
-      const t = { n, weak: weak(), slow: slow(), signal: abort.signal, moved, gone, heard };
+      const t = { n, weak: weak(), slow: slow(), signal: abort.signal, part, moved, heard };
       const answer = await Promise.race([work(t), stopped]);
       heard();
       box.sent = box.size;
@@ -241,7 +320,7 @@ export function newTrip(show: (line: Line) => void = () => {}) {
     }
   }
 
-  /** Does it, again on a new connection when this one goes quiet or drops. Throws `Stopped` once nothing works. */
+  /** Does it, again on a new connection when this one stays silent or drops. Throws `Stopped` once nothing gets through. */
   async function go<T>(parcel: Parcel, work: (t: Try) => Promise<T>): Promise<T> {
     const box: Box = { size: parcel.size, sent: 0 };
     boxes.add(box);
@@ -267,21 +346,17 @@ export function newTrip(show: (line: Line) => void = () => {}) {
         } catch (e) {
           if (parcel.signal?.aborted || final(e)) throw e;
           if (e instanceof Refused && ++refused > 1) throw e;
-          if (e instanceof Late && e.thinking && ++late > 1) {
-            // The server, or the connection?
-            if (await reachable()) throw new Error('No answer');
-            stopAll(new Stopped());
-            throw new Stopped();
-          }
+          // Things get through, and still no answer: that's the server.
+          const works = Date.now() - proof < QUIET;
+          if (e instanceof Late && works && ++late >= (parcel.tries ?? 2)) throw e;
           notes.again++;
-          if (e instanceof Late) continue;
+          if (!(e instanceof Refused)) most = Math.max(1, Math.floor(sentLast / STEP / 2));
           pausing++;
-          await new Promise((then) => setTimeout(then, Math.min(1 + n, 5) * 1000));
+          await new Promise((then) =>
+            setTimeout(then, e instanceof Late ? 0 : Math.min(1 + n, 5) * 1000),
+          );
           pausing--;
-          if (Date.now() - proof >= DEAD && !useOnline.getState().offline) {
-            stopAll(new Stopped());
-            throw new Stopped();
-          }
+          if (Date.now() - proof >= DEAD && !useOnline.getState().offline) throw stopAll();
         }
       }
     } catch (e) {
@@ -292,7 +367,7 @@ export function newTrip(show: (line: Line) => void = () => {}) {
     } finally {
       if (!--busy) {
         clearInterval(clock);
-        if (is === 'slow' || is === 'stalled') is = 'fine';
+        if (is === 'stalled') is = slow() ? 'slow' : 'fine';
       }
       say();
     }
@@ -302,11 +377,14 @@ export function newTrip(show: (line: Line) => void = () => {}) {
     go,
     /** There's room for something else beside it. */
     roomy: () => (speed() ?? FAST) >= FAST && !notes.again,
-    /** How much to send at a time, so that a cut costs little: about 8 seconds' worth, in the steps Google takes. */
+    /** How much to send at a time, so that a cut costs little: about 8 seconds' worth, and half after each cut. */
     piece: () => {
-      const steps = Math.floor(((speed() ?? 0) * 8) / STEP) || (speed() === null ? 4 : 1);
-      return Math.min(steps, 32) * STEP;
+      const pace = speed();
+      const steps = pace === null ? 4 : Math.max(1, Math.floor((pace * 8) / STEP));
+      return Math.min(steps, most) * STEP;
     },
+    /** All there was to send has gone. */
+    over: () => say('fine'),
     /** Forgets what had stopped, before it's asked for again. */
     again: () => boxes.forEach((b) => b.sent < b.size && boxes.delete(b)),
     /** For the log. */
@@ -317,11 +395,13 @@ export function newTrip(show: (line: Line) => void = () => {}) {
     }),
   };
 }
+const total = <K extends string>(all: Record<K, number>[], what: K) =>
+  all.reduce((n, one) => n + one[what], 0);
 export type Trip = ReturnType<typeof newTrip>;
 
 class Late extends Error {
-  constructor(readonly thinking: boolean) {
-    super(thinking ? 'No answer' : 'Nothing moved');
+  constructor() {
+    super('No answer');
   }
 }
 /** Asking again gives the same. */

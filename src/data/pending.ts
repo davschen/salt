@@ -69,7 +69,7 @@ const NEARLY = 0.99;
 const TICK = 200;
 const PACE = 2500;
 
-type Lists = InfiniteData<Page & { latest?: Recipe[]; total?: number }>;
+type Lists = InfiniteData<Page & { total?: number }>;
 /** Puts a recipe that's just been posted at the top of the lists that are open, without fetching them. */
 function show(recipe: Recipe) {
   const { id, creator } = recipe;
@@ -82,7 +82,6 @@ function show(recipe: Recipe) {
       const isNew = !data.pages.some((p) => p.recipes.some((r) => r.id === id));
       const page = {
         ...{ ...top, recipes: first(top.recipes) },
-        ...(top.latest && { latest: first(top.latest) }),
         ...(top.total !== undefined && { total: top.total + Number(isNew) }),
       };
       return { ...data, pages: [page, ...rest] };
