@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { File, FileMode, Paths } from 'expo-file-system';
 import * as FileSystem from 'expo-file-system/legacy';
 import { fetch } from 'expo/fetch';
+import { AppState } from 'react-native';
 
 import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import { FUNCTIONS, FUNCTIONS_TOO, db, must, myId, KEY } from './backend';
@@ -736,12 +737,14 @@ export type Sending = {
   onAddress?: (address: Address) => void;
   /** Where it was going before: it goes on from what's there. */
   address?: Address;
+  /** What went before it had trouble: in pieces from the start. */
+  weak?: boolean;
   signal?: AbortSignal;
 };
 
 /**
  * Streams a video file from the phone straight to Mux (any size, never held in memory). After a drop or a stall it asks how much is
- * there and sends the rest; once nothing works it waits, and goes on when the connection does. Resolves with the upload's id, for
+ * there and sends the rest, now in pieces: of a cut request only every 10 MB is kept, of a whole one all. Once nothing works it waits, and goes on when the connection does. Resolves with the upload's id, for
  * `attachVideo`.
  */
 export async function uploadVideo(uri: string, sending: Sending = {}): Promise<string> {
@@ -771,7 +774,7 @@ export async function uploadVideo(uri: string, sending: Sending = {}): Promise<s
     }
     t.moved(from, size);
     started = true;
-    await putFrom(uri, to, from, t).catch((e: unknown) => {
+    await putFrom(uri, to, from, t, trip.piece, sending.weak || t.weak).catch((e: unknown) => {
       // Its address may be too old: a new one, once.
       if (!(e instanceof Refused) || e.status >= 500 || turnedAway++) throw e;
       to = undefined;
@@ -807,9 +810,47 @@ async function howMuch({ url, size }: Address, t: Try): Promise<number | 'gone'>
   throw new Refused(`upload ${status}`, status);
 }
 
-/** Sends a video from this byte on, also while the app isn't on screen. */
-async function putFrom(uri: string, { url, size }: Address, from: number, t: Try) {
-  const file = from ? await restOf(uri, from, t) : uri;
+/**
+ * Sends a video from this byte on: in one go, which goes on while the app isn't on screen, or in pieces. Leaving the app, the rest
+ * goes in one go: iOS wouldn't let the next piece begin.
+ */
+async function putFrom(
+  uri: string,
+  to: Address,
+  from: number,
+  t: Try,
+  piece: () => number,
+  pieces: boolean,
+) {
+  let away = () => {};
+  const watch = AppState.addEventListener('change', (state) => state === 'background' && away());
+  try {
+    while (from < to.size) {
+      const end = pieces ? Math.min(from + piece(), to.size) : to.size;
+      const left = new AbortController();
+      away = () => {
+        if (!pieces) return;
+        pieces = false;
+        left.abort();
+      };
+      const there = await putPart(uri, to, [from, end], t, left.signal);
+      from = there ?? from;
+    }
+  } finally {
+    watch.remove();
+  }
+}
+
+/** Sends these bytes, and says up to where they're there; null when it was called off by `left`. */
+async function putPart(
+  uri: string,
+  { url, size }: Address,
+  [from, end]: [number, number],
+  t: Try,
+  left: AbortSignal,
+): Promise<number | null> {
+  const whole = !from && end === size;
+  const file = whole ? uri : await partOf(uri, from, end, t);
   const cancel = () => void task.cancelAsync().catch(() => undefined);
   let had = 0;
   const task = FileSystem.createUploadTask(
@@ -817,10 +858,10 @@ async function putFrom(uri: string, { url, size }: Address, from: number, t: Try
     file,
     {
       ...{ httpMethod: 'PUT', uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT },
-      ...(from && { headers: { 'Content-Range': `bytes ${from}-${size - 1}/${size}` } }),
+      ...(!whole && { headers: { 'Content-Range': `bytes ${from}-${end - 1}/${size}` } }),
     },
     ({ totalBytesSent: sent }) => {
-      // Dropped, iOS starts over from the first byte by itself: we send only what's missing.
+      // Dropped, iOS starts over from the first byte by itself: we ask how much is there first.
       if (sent < had) return cancel();
       had = sent;
       t.moved(from + sent);
@@ -828,24 +869,33 @@ async function putFrom(uri: string, { url, size }: Address, from: number, t: Try
     },
   );
   t.signal.addEventListener('abort', cancel);
+  left.addEventListener('abort', cancel);
   try {
-    const sent = await task.uploadAsync();
+    const sent = await task.uploadAsync().catch((e: unknown) => {
+      if (left.aborted) return null;
+      throw e;
+    });
+    if (left.aborted && !sent) return null;
     if (!sent) throw new Error('The connection was lost');
-    if (sent.status >= 300) throw new Refused(`upload ${sent.status}`, sent.status);
+    if (sent.status < 300) return size;
+    if (sent.status !== 308) throw new Refused(`upload ${sent.status}`, sent.status);
+    t.heard();
+    return end;
   } finally {
-    if (file !== uri) void FileSystem.deleteAsync(file, { idempotent: true }).catch(() => {});
+    t.signal.removeEventListener('abort', cancel);
+    if (!whole) void FileSystem.deleteAsync(file, { idempotent: true }).catch(() => {});
   }
 }
 
 const PIECE = 4_000_000;
-/** What's left of a video as a file of its own: iOS sends only whole files while the app is away. */
-async function restOf(uri: string, from: number, t: Try): Promise<string> {
+/** These bytes of a video as a file of their own: iOS sends only whole files while the app is away. */
+async function partOf(uri: string, from: number, end: number, t: Try): Promise<string> {
   const rest = new File(Paths.cache, `rest-${Date.now()}`);
   rest.create();
   const [video, out] = [new File(uri).open(FileMode.ReadOnly), rest.open(FileMode.WriteOnly)];
   try {
     video.offset = from;
-    for (let left = (video.size ?? 0) - from; left > 0; left -= PIECE) {
+    for (let left = end - from; left > 0; left -= PIECE) {
       if (t.signal.aborted) throw new Error('Cancelled');
       await out.writeBytes(await video.readBytes(Math.min(PIECE, left)));
       t.moved(from);

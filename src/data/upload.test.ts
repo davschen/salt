@@ -1,5 +1,6 @@
 /// <reference types="jest" />
 import * as FileSystem from 'expo-file-system/legacy';
+import { AppState } from 'react-native';
 
 import { Full } from './limit';
 import { uploadVideo } from './remote';
@@ -15,13 +16,13 @@ jest.mock('./backend', () => ({
   }),
 }));
 jest.mock('./send');
-const size = 10_000_000;
+const size = 30_000_000;
 let there = 0;
 /** What each try sent, and from where. */
-const puts: { from: number; file: string }[] = [];
+const puts: { from: number; end: number; file: string }[] = [];
 jest.mock('expo-file-system/legacy', () => ({
   FileSystemUploadType: { BINARY_CONTENT: 0 },
-  getInfoAsync: async () => ({ exists: true, size: 10_000_000 }),
+  getInfoAsync: async () => ({ exists: true, size: 30_000_000 }),
   deleteAsync: jest.fn(async () => {}),
   createUploadTask: jest.fn(),
 }));
@@ -35,27 +36,30 @@ jest.mock('expo-file-system', () => ({
     }
     create() {}
     open() {
-      return { size: 10_000_000, close() {}, readBytes: async () => 0, writeBytes: async () => {} };
+      return { size: 30_000_000, close() {}, readBytes: async () => 0, writeBytes: async () => {} };
     }
   },
 }));
 
-/** Takes so many bytes, and then the line drops. */
+/** Takes so many bytes, and then the line drops: Google keeps every 10 MB of that, and all of a piece that got through. */
 const takes = (...most: number[]) =>
   jest.mocked(FileSystem.createUploadTask).mockImplementation((_url, file, options, onSent) => {
-    const from = Number(/bytes (\d+)-/.exec(options?.headers?.['Content-Range'] ?? '')?.[1] ?? 0);
-    puts.push({ from, file });
-    const sent = Math.min(most.shift() ?? size, size - from);
+    const range = /bytes (\d+)-(\d+)/.exec(options?.headers?.['Content-Range'] ?? '');
+    const [from, end] = range ? [Number(range[1]), Number(range[2]) + 1] : [0, size];
+    puts.push({ from, end, file });
+    const sent = Math.min(most.shift() ?? size, end - from);
     return {
       cancelAsync: async () => {},
       uploadAsync: async () => {
-        onSent?.({ totalBytesSent: sent, totalBytesExpectedToSend: size - from });
-        there = from + sent;
-        if (there < size) throw new Error('lost');
-        return { status: 200 };
+        onSent?.({ totalBytesSent: sent, totalBytesExpectedToSend: end - from });
+        const whole = from + sent === end;
+        there = whole ? end : Math.max(there, Math.floor((from + sent) / KEPT) * KEPT);
+        if (!whole) throw new Error('lost');
+        return { status: there < size ? 308 : 200 };
       },
     } as never;
   });
+const KEPT = 10_485_760;
 
 beforeEach(() => {
   mockInvoke.mockClear();
@@ -68,20 +72,52 @@ beforeEach(() => {
   }));
 });
 
-it('sends the rest after a drop, never the video over', async () => {
-  takes(4_000_000, 3_000_000);
+it('sends the rest after a drop, in pieces, never the video over', async () => {
+  takes(22_000_000, size, 500_000);
   await expect(uploadVideo('file:///v.mp4')).resolves.toBe('u-1');
-  expect(puts.map((p) => p.from)).toEqual([0, 4_000_000, 7_000_000]);
+  const piece = 1_048_576;
+  expect(puts.slice(0, 5).map((p) => p.from)).toEqual([
+    ...[0, KEPT * 2, KEPT * 2 + piece],
+    ...[KEPT * 2 + piece, KEPT * 2 + 2 * piece],
+  ]);
+  expect(puts.at(-1)!.end).toBe(size);
   expect(puts[1].file).toMatch(/^file:\/\/\/cache\/rest-/);
   expect(mockInvoke).toHaveBeenCalledTimes(1);
 }, 10_000);
 
+it('sends the rest in one go when you leave the app, as iOS wouldn’t begin the next piece', async () => {
+  takes();
+  const began = jest.mocked(FileSystem.createUploadTask).getMockImplementation()!;
+  let leave = (_: string) => {};
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, on) => {
+    leave = on as typeof leave;
+    return { remove() {} } as never;
+  });
+  let cancelled = false;
+  jest.mocked(FileSystem.createUploadTask).mockImplementation((...asked) => {
+    if (puts.length !== 1 || cancelled) return began(...asked);
+    // The second piece is on its way.
+    setTimeout(() => leave('background'), 5);
+    return {
+      cancelAsync: async () => void (cancelled = true),
+      uploadAsync: async () => {
+        while (!cancelled) await new Promise((next) => setTimeout(next, 5));
+      },
+    } as never;
+  });
+  await expect(uploadVideo('file:///v.mp4', { weak: true })).resolves.toBe('u-1');
+  expect(puts.map(({ from, end }) => [from, end])).toEqual([
+    [0, 1_048_576],
+    [1_048_576, size],
+  ]);
+});
+
 it('goes on where a closed draft was, or anew when that address is gone', async () => {
   takes();
   const address = { id: 'u-0', url: 'https://mux.test/0', size };
-  there = 6_000_000;
+  there = KEPT;
   await expect(uploadVideo('file:///v.mp4', { address })).resolves.toBe('u-0');
-  expect(puts.map((p) => p.from)).toEqual([6_000_000]);
+  expect(puts.map((p) => p.from)).toEqual([KEPT]);
   expect(mockInvoke).not.toHaveBeenCalled();
 
   jest.mocked(send).mockResolvedValue({ status: 410, text: '', header: () => null });

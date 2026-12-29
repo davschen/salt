@@ -234,7 +234,7 @@ const stopUpload = () => {
   running = null;
 };
 
-function sendVideo() {
+function sendVideo(weak = false) {
   const { clip, upload } = useDraft.getState();
   if (!clip?.uri) return;
   stopUpload();
@@ -246,7 +246,7 @@ function sendVideo() {
   const address = upload?.address;
   useDraft.setState({ upload: { ...NEW, address } });
   const done = uploadVideo(clip.uri, {
-    ...{ address, signal: controller.signal },
+    ...{ address, weak, signal: controller.signal },
     onAddress: (to) => mine({ address: to }),
     onLine: (line) => {
       const progress = line.total ? line.sent / line.total : 0;
@@ -267,9 +267,9 @@ function sendVideo() {
 const NEW: Upload = { progress: 0, id: null, failed: false, line: FINE };
 const FULL: Line = { ...FINE, is: 'full' };
 
-/** What the steps are made of has gone, or won't: the video's turn. */
-export const letVideoGo = () => {
-  if (held) sendVideo();
+/** What the steps are made of has gone, or won't: the video's turn. `weak`: that had trouble. */
+export const letVideoGo = (weak = false) => {
+  if (held) sendVideo(weak);
 };
 
 /**

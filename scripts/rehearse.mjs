@@ -787,18 +787,18 @@ async function main() {
   // Not a payment, but this is where the server lets a workflow in: a video goes on where it was (`uploadVideo`).
   const video = proof(
     'A video whose connection drops',
-    'Mux says how much it has, and takes the rest',
+    'Mux says how much it has, and takes the rest; it keeps every 10 MB of what was cut',
     async () => {
       await never;
       const { id, url } = await call('upload');
-      const size = 3_000_000;
+      const size = 14_000_000;
       const bytes = Buffer.alloc(size, 7);
       const put = (body, headers) =>
         fetch(url, { method: 'PUT', body, headers, redirect: 'manual' });
       const drop = new AbortController();
       const some = new ReadableStream({
         async start(to) {
-          to.enqueue(bytes.subarray(0, 1_400_000));
+          to.enqueue(bytes.subarray(0, 12_000_000));
           await wait(4000);
           drop.abort();
         },
@@ -809,7 +809,7 @@ async function main() {
       }).catch(() => {});
       const asked = await put('', { 'content-range': `bytes */${size}` });
       const there = Number(/-(\d+)$/.exec(asked.headers.get('range') ?? '')?.[1] ?? -1) + 1;
-      same(asked.status, 308, 'How much is there');
+      same([asked.status, there], [308, 10_485_760], 'How much is there');
       const rest = await put(bytes.subarray(there), {
         'content-range': `bytes ${there}-${size - 1}/${size}`,
       });

@@ -324,7 +324,7 @@ export async function splitForMe() {
           .steps.flatMap((s, i) => (/\badd\b/i.test(s.text) && !s.ingredients.length ? [i] : [])),
       });
     void underWay('steps ready');
-    letVideoGo();
+    letVideoGo(video?.trip.roomy() === false);
     useDraft.setState({ auto: 'done' });
     if (!clip.uri) useDraft.setState({ coverPicks: [] });
     else if (!useDraft.getState().coverPicks) void chooseCover(clip.uri, frames, cuts);
@@ -340,7 +340,7 @@ export async function splitForMe() {
       void goesOn().then(() => {
         const { clip: now, auto: is, steps } = useDraft.getState();
         if (now !== clip || is !== 'failed') return;
-        if (steps.some((s) => s.touched)) letVideoGo();
+        if (steps.some((s) => s.touched)) letVideoGo(true);
         else tryAgain();
       });
     else letVideoGo();
