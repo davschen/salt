@@ -57,15 +57,15 @@ it('lets somebody who has been here in with their email and the code, nothing el
   await type('From your email', '2735184');
   expect(verifyCode).not.toHaveBeenCalled();
   // All of it: no button needed.
-  await type('From your email', '27351846');
-  expect(verifyCode).toHaveBeenCalledWith('ada@example.com', '27351846');
+  await type('From your email', '273518');
+  expect(verifyCode).toHaveBeenCalledWith('ada@example.com', '273518');
   expect(screen).toHavePathname('/');
   expect(useMe.getState().name).toBe('Ada');
 });
 
 it('asks somebody new what to call them', async () => {
   await toCode();
-  await type('From your email', '27351846');
+  await type('From your email', '273518');
   expect(await screen.findByText('What should\nwe call you?')).toBeOnTheScreen();
   // No way past it.
   expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
@@ -84,7 +84,7 @@ it('takes somebody new who paid on a creator’s web page to that creator', asyn
       useMe.setState({ signedIn: true, named: false, subscriptions: ['c-maria'] }),
   });
   await toCode();
-  await type('From your email', '27351846');
+  await type('From your email', '273518');
   await type('Your name', 'Ada');
   await press('Start cooking');
   expect(screen).toHavePathname('/creator/c-maria');
@@ -101,7 +101,7 @@ it('says a code is wrong, sends a new one, and changes the email', async () => {
   const sendCode = jest.fn(async () => {});
   useMe.setState({ sendCode, verifyCode: () => Promise.reject(new Error('expired')) });
   await toCode();
-  await type('From your email', '11111111');
+  await type('From your email', '111111');
   expect(
     await screen.findByLabelText('That code is wrong or too old. Check it, or send a new one'),
   ).toBeOnTheScreen();

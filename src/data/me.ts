@@ -243,6 +243,19 @@ async function turn(table: 'news_off' | 'news_quiet', row: object, on: boolean) 
   if (error) throw error;
 }
 
+/** Asks our own way in (functions/code) for a code, or what a code is good for. `code` says `rate_limit` when it's too soon. */
+async function signIn(body: { email: string; code?: string }): Promise<string | undefined> {
+  const { data, error } = await db().functions.invoke<{ token?: string }>('code', { body });
+  if (!error) return data?.token;
+  const answer = (error as { context?: Response }).context;
+  if (!answer?.status) throw new Error('Network request failed');
+  const { error: said } = await answer.json().catch(() => ({}));
+  throw Object.assign(new Error(said ?? `code ${answer.status}`), {
+    status: answer.status,
+    ...(answer.status === 429 && { code: 'over_email_send_rate_limit' }),
+  });
+}
+
 export const useMe = create<MeState & MeActions>()((set, get) => ({
   id: live ? '' : ME.id,
   signedIn: !live,
@@ -460,24 +473,20 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   },
   sendCode: async (email) => {
     if (!live) return;
-    const { error } = await db().auth.signInWithOtp({
-      email: email.trim(),
-      options: { shouldCreateUser: true },
-    });
-    if (error) throw error;
+    await signIn({ email: email.trim() });
   },
   verifyCode: async (email, code) => {
     if (!live) return set({ signedIn: true, named: false });
-    const given = { email: email.trim(), token: code.trim() };
-    const { error } = await db().auth.verifyOtp({ ...given, type: 'email' });
-    if (!error) return;
-    // Not the code from the email. Apple's reviewer can't read that one, and has another (functions/review).
-    const { data } = await db().functions.invoke<{ token?: string }>('review', {
-      body: { email: given.email, code: given.token },
+    const given = { email: email.trim(), code: code.trim() };
+    const token = await signIn(given).catch(async (e: { status?: number }) => {
+      if (e.status !== 403) throw e;
+      // Not the code from the email. Apple's reviewer can't read that one, and has another (functions/review).
+      const { data } = await db().functions.invoke<{ token?: string }>('review', { body: given });
+      if (!data?.token) throw e;
+      return data.token;
     });
-    if (!data?.token) throw error;
-    const second = await db().auth.verifyOtp({ token_hash: data.token, type: 'email' });
-    if (second.error) throw second.error;
+    const { error } = await db().auth.verifyOtp({ token_hash: token!, type: 'email' });
+    if (error) throw error;
     // The session listener (session.ts) loads the rest.
   },
   signOut: async () => {

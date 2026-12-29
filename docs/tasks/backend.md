@@ -13,10 +13,7 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Sign-in codes have six digits** (owner, 2026-12-29, 10:39: "i always like six digits"). All of it is yours, the app's few lines too; tell frontend.
-  - `otp_length = 6` in `supabase/config.toml`, `CODE = 6` in `src/lib/email-code.tsx` (sign-in and the code before payouts), the tests, the simulator flows and what the docs say. Server and app go out together; an app from before still gets in with Continue.
-  - **Fewer digits are easier to guess, and this code also opens payouts.** So it lasts 15 minutes instead of an hour (`otp_expiry = 900`, planner's guess), asking for a new one ends the old one, and wrong guesses run out. Check what Supabase really does: is it counted for each address or only for each connection? If only the latter, count them ourselves for each account: 10 wrong ones and that code is over. Prove it in a test, and write what guards it in `docs/settings.md`.
-  - The email's words and subject wait: the planner is trying them in the owner's Gmail (does it offer "Copy code"?) and brings them here. Only "It expires in an hour" has to be right from the first day: "It expires in 15 minutes".
+Nothing right now.
 
 ## Now: creators' web pages that work
 

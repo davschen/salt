@@ -45,7 +45,7 @@ test('sign-in: the email, the code, and a name for somebody new', async ({ page 
   await expect(page.getByText(/We sent a code to/)).toBeVisible();
   await page.getByPlaceholder('From your email').fill('27351');
   await check(page, info, 'sign-in-code', errors);
-  await page.getByPlaceholder('From your email').fill('27351846');
+  await page.getByPlaceholder('From your email').fill('273518');
   await expect(page.getByText(/we call you\?/)).toBeVisible();
   await check(page, info, 'sign-in-name', errors);
   await page.setViewportSize({ width: 320, height: 568 });

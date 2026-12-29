@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import { codeEmail } from './email';
+import { codeEmail, CODE_SUBJECT } from './email';
 import { joinedEmail, manageEmail } from './join-words';
 import { recipeEmail } from './notify';
 import { renewalEmail } from './renewals';
@@ -12,13 +12,14 @@ it('Supabase sends the code in the same frame as everything else', () => {
   expect(code).toBe(codeEmail('{{ .Token }}'));
 });
 
-it('Gmail can find the code: said right before it, alone, and no other number', () => {
+it('Gmail can find the code: said right before it, and alone', () => {
   const words = code
     .replace(/<head>.*<\/head>/s, '')
     .replace(/<[^>]+>/g, '\n')
     .replace('{{ .Token }}', '27481936');
   expect(words).toMatch(/verification code:\s+27481936\n/);
-  expect(words.match(/\d+/g)).toEqual(['27481936']);
+  expect(words.match(/\d+/g)).toEqual(['27481936', '15']);
+  expect(CODE_SUBJECT('274819')).toBe('Salt verification code: 274819');
   const subjects = readFileSync('supabase/config.toml', 'utf8').match(/^subject = .*$/gm);
   expect(subjects).toEqual(Array(2).fill('subject = "Salt verification code: {{ .Token }}"'));
 });

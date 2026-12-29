@@ -4,6 +4,8 @@
 import { writeFileSync } from 'node:fs';
 
 const FUNCTION = 'https://ljgnbqcrkiwjvvelshoc.supabase.co/functions/v1/rehearsal';
+/** The key every copy of the app has (src/data/backend.ts). */
+const PUBLIC = 'sb_publishable_217WNEUogr4uajlHGVqnpg_H0y-wVsG';
 const DAY = 86_400;
 const PRICE = 700;
 /** Of $7 after Salt's 10% and Stripe's part. */
@@ -784,6 +786,41 @@ async function main() {
     );
   })();
 
+  // Not a payment either: the way in, which also opens somebody's payouts.
+  const door = proof(
+    'Six digits by email',
+    'Ten wrong guesses end a code, from anywhere; a new one works once, also for a new address',
+    async () => {
+      await never;
+      const at = FUNCTION.replace('/functions/v1/rehearsal', '');
+      const post = async (path, body) => {
+        const res = await fetch(`${at}${path}`, {
+          ...{ method: 'POST', body: JSON.stringify(body) },
+          headers: { 'content-type': 'application/json', apikey: PUBLIC },
+        });
+        return { status: res.status, body: await res.json().catch(() => null) };
+      };
+      const enter = (email, code) => post('/functions/v1/code', { email, code });
+      const email = await call('code', { name: 'door', digits: '482913' });
+      for (let n = 0; n < 10; n++)
+        same((await enter(email, `10000${n}`)).status, 403, `Wrong guess ${n + 1}`);
+      same((await enter(email, '482913')).status, 403, 'The right one after ten wrong ones');
+
+      const other = await call('code', { name: 'way-in', digits: '730264' });
+      const { status, body } = await enter(other.toUpperCase(), '730264');
+      same(status, 200, 'The right one');
+      const session = await post('/auth/v1/verify', { type: 'email', token_hash: body.token });
+      same(session.body?.user?.email, other, 'Signed in as');
+      same((await enter(other, '730264')).status, 403, 'The same one again');
+
+      const third = await call('code', { name: 'asks', digits: '111111' });
+      same((await post('/functions/v1/code', { email: third })).status, 429, 'Within a minute');
+      const [name, host] = third.split('@');
+      const mailed = await post('/functions/v1/code', { email: `${name}-new@${host}` });
+      same([mailed.status, mailed.body], [200, { sent: true }], 'A real email');
+    },
+  );
+
   // Not a payment, but this is where the server lets a workflow in: a video goes on where it was (`uploadVideo`).
   const video = proof(
     'A video whose connection drops',
@@ -826,6 +863,7 @@ async function main() {
 
   const all = await Promise.allSettled([
     video,
+    door,
     onTheWeb,
     longest,
     two,

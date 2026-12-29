@@ -214,7 +214,8 @@ export function SignInScreen() {
               keyboardType="number-pad"
               autoComplete="one-time-code"
               textContentType="oneTimeCode"
-              maxLength={CODE + 2}
+              // After many wrong guesses at an address, its codes are longer (functions/code).
+              maxLength={10}
             />
           ) : (
             <LineField

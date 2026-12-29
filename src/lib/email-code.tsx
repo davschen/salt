@@ -5,7 +5,7 @@ import { errorText } from '@/data';
 import { Divider, Text } from '@/ui';
 
 /** How long the emailed code is. All of it there, it goes on by itself. */
-export const CODE = 8;
+export const CODE = 6;
 export const WRONG = 'That code is wrong or too old. Check it, or send a new one';
 export const offline = (e: unknown) => /network|fetch/i.test(errorText(e));
 export const OFFLINE = 'Couldn’t reach Salt. Check your connection and try again';

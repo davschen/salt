@@ -1,5 +1,5 @@
 // How every email from Salt looks: one frame, one set of measures (prototypes/email). Plain TypeScript, tested by Jest.
-// The sign-in code is a file for Supabase, supabase/templates/code.html, and a test holds it to `codeEmail`.
+// What Supabase itself sends (long codes, for an app from before) is supabase/templates/code.html, and a test holds it to `codeEmail`.
 
 export const escape = (s: string) =>
   s.replace(
@@ -54,15 +54,16 @@ ${parts.join('\n')}
 </html>
 `;
 
+export const CODE_SUBJECT = (code: string) => `Salt verification code: ${code}`;
 /**
  * The sign-in code. Gmail offers to copy it when it finds one: "verification code" right before it, the code alone on its
- * line, and no other number in digits. 12 over and 14 under the code look the same, because the lines differ in height.
+ * line. The planner is trying whether the 15 is in its way (2026-12-29). 12 over and 14 under the code look the same, because the lines differ in height.
  */
 export const codeEmail = (code: string) =>
   frame('Salt verification code', [
     '<p class="text" style="margin:0 0 12px;font-size:17px;line-height:24px;color:#1f1a17">Your verification code:</p>',
     `<p class="text" style="margin:0 0 14px;font-size:44px;line-height:52px;letter-spacing:1px;font-weight:600;-webkit-user-select:all;user-select:all;color:#1f1a17">${code}</p>`,
     small(
-      'Enter it in the app. It expires in an hour.<br>If you didn’t ask for it, ignore this email.',
+      'Enter it in the app. It expires in 15 minutes.<br>If you didn’t ask for it, ignore this email.',
     ),
   ]);

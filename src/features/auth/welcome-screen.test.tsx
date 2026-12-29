@@ -51,7 +51,7 @@ it('shows the recipe they were on, and after signing in they are back where they
   useMe.setState({ verifyCode: async () => useMe.setState({ signedIn: true }) });
   await fireEvent.changeText(screen.getByPlaceholderText('you@example.com'), 'a@b.co');
   await press('Continue');
-  await fireEvent.changeText(await screen.findByPlaceholderText('From your email'), '12345678');
+  await fireEvent.changeText(await screen.findByPlaceholderText('From your email'), '123456');
   await act(async () => {});
   expect(screen).toHavePathname('/');
 });

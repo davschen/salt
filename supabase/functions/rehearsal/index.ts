@@ -7,6 +7,7 @@ import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5.10.0';
 
 import { setPayouts } from '../_shared/accounts.ts';
 import { admin } from '../_shared/admin.ts';
+import { signCode } from '../_shared/secret.ts';
 import { isMonthly } from '../_shared/payout-needs.ts';
 import { effectiveFee } from '../_shared/pricing.ts';
 import { COPY, json, pricesFor, stripe } from '../_shared/stripe.ts';
@@ -265,6 +266,13 @@ async function resend({ events, twice }: Asked) {
   return said;
 }
 
+/** A sign-in code we know, for somebody of ours: as function `code` keeps it, without the email. */
+async function code({ who, name, digits }: Asked) {
+  const email = who ? await ours(who) : address(name);
+  must(await admin.rpc('code_sent', { address: email, signed: await signCode(email, digits) }));
+  return email;
+}
+
 const mux = () =>
   new Mux({
     tokenId: Deno.env.get('MUX_TOKEN_ID')!,
@@ -274,6 +282,7 @@ const mux = () =>
 const TRIED = 'salt-rehearsal';
 
 const acts: Record<string, (asked: Asked) => Promise<unknown>> = {
+  code,
   /** An address for a video, like the app's, to try going on after a drop. */
   upload: async () => {
     const { id, url } = await mux().video.uploads.create({

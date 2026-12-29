@@ -257,7 +257,7 @@ describe('A new code before your bank', () => {
   it('sends one to your own address, and opens Stripe’s page once it’s right', async () => {
     const send = jest.fn(async () => {});
     const verify = jest.fn(async (_: string, code: string) => {
-      if (code !== '12345678') throw new Error('wrong');
+      if (code !== '123456') throw new Error('wrong');
     });
     useMe.setState({ sendCode: send, verifyCode: verify });
     const session = jest
@@ -268,10 +268,10 @@ describe('A new code before your bank', () => {
     const field = await screen.findByLabelText('Code');
     expectAccessiblePressables();
     expect(send).toHaveBeenCalledWith('me@example.com');
-    await fireEvent.changeText(field, '00000000');
+    await fireEvent.changeText(field, '000000');
     expect(await screen.findByText(/That code is wrong/)).toBeOnTheScreen();
     expect(session).toHaveBeenCalledTimes(1);
-    await fireEvent.changeText(field, '12345678');
+    await fireEvent.changeText(field, '123456');
     expect(await screen.findByLabelText('Break payouts')).toBeOnTheScreen();
     expect(send).toHaveBeenCalledTimes(1);
   });

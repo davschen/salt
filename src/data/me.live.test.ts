@@ -3,6 +3,7 @@
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 
+import { offline, tooSoon } from '@/lib/email-code';
 import { loadMe, useMe } from './me';
 
 jest.mock('expo-web-browser', () => ({
@@ -324,49 +325,53 @@ describe('setUpPayouts', () => {
   });
 });
 
+/** What our own way in answers when it's a no. */
+const no = (status: number, error = 'no') => ({
+  data: null,
+  error: { message: 'non-2xx', context: { status, json: async () => ({ error }) } },
+});
+
 describe('sendCode', () => {
-  it('sends the trimmed email', async () => {
+  it('asks for one with the trimmed email', async () => {
+    fake.state.invoke = { data: { sent: true }, error: null };
     await useMe.getState().sendCode('  a@b.com ');
-    expect(called('signInWithOtp')!.args).toEqual([
-      { email: 'a@b.com', options: { shouldCreateUser: true } },
-    ]);
+    expect(called('invoke')!.args).toEqual(['code', { body: { email: 'a@b.com' } }]);
   });
 
-  it('rejects on error', async () => {
-    fake.state.signInOtp = { data: null, error: { message: 'nope' } };
-    await expect(useMe.getState().sendCode('a@b.com')).rejects.toEqual({
-      message: 'nope',
-    });
+  it('tells too soon from no connection', async () => {
+    fake.state.invoke = no(429);
+    const soon = await useMe
+      .getState()
+      .sendCode('a@b.com')
+      .catch((e: unknown) => e);
+    expect(tooSoon(soon)).toBe(true);
+    fake.state.invoke = { data: null, error: { message: 'Failed to send', context: {} } };
+    const lost = await useMe
+      .getState()
+      .sendCode('a@b.com')
+      .catch((e: unknown) => e);
+    expect([tooSoon(lost), offline(lost)]).toEqual([false, true]);
   });
 });
 
 describe('verifyCode', () => {
-  it('verifies the email otp', async () => {
-    await useMe.getState().verifyCode(' a@b.com ', ' 123456 ');
-    expect(called('verifyOtp')!.args).toEqual([
-      { email: 'a@b.com', token: '123456', type: 'email' },
-    ]);
-  });
-
-  it('rejects on error', async () => {
-    fake.state.verifyOtp = { data: null, error: { message: 'nope' } };
-    await expect(useMe.getState().verifyCode('a@b.com', '1')).rejects.toEqual({
-      message: 'nope',
-    });
-  });
-
-  it('lets Apple’s reviewer in with the code the server knows', async () => {
-    fake.state.verifyOtp = { data: null, error: { message: 'nope' } };
+  it('signs in with what the code is good for', async () => {
     fake.state.invoke = { data: { token: 'hash' }, error: null };
-    // The fake refuses the second one too: what matters is that it's asked with the server's token.
-    await expect(useMe.getState().verifyCode('r@b.com', '123456')).rejects.toBeDefined();
-    expect(called('invoke')!.args).toEqual([
-      'review',
-      { body: { email: 'r@b.com', code: '123456' } },
-    ]);
-    expect(fake.calls.filter((c) => c.method === 'verifyOtp').at(-1)!.args).toEqual([
-      { token_hash: 'hash', type: 'email' },
-    ]);
+    await useMe.getState().verifyCode(' a@b.com ', ' 123456 ');
+    const given = { email: 'a@b.com', code: '123456' };
+    expect(called('invoke')!.args).toEqual(['code', { body: given }]);
+    expect(called('verifyOtp')!.args).toEqual([{ token_hash: 'hash', type: 'email' }]);
+  });
+
+  it('asks whether it’s Apple’s reviewer when the code is wrong, and only then', async () => {
+    const asked = () => fake.calls.filter((c) => c.method === 'invoke').map((c) => c.args[0]);
+    fake.state.invoke = no(403, 'wrong');
+    await expect(useMe.getState().verifyCode('r@b.com', '1')).rejects.toThrow('wrong');
+    expect(asked()).toEqual(['code', 'review']);
+    fake.state.invoke = no(500);
+    await expect(useMe.getState().verifyCode('r@b.com', '1')).rejects.toBeDefined();
+    expect(asked()).toEqual(['code', 'review', 'code']);
+    expect(called('verifyOtp')).toBeUndefined();
   });
 });
 

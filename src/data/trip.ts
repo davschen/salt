@@ -201,7 +201,9 @@ export function newTrip(show: (line: Line) => void = () => {}) {
     const gap = now - ticked;
     ticked = now;
     const { offline } = useOnline.getState();
-    if (gap > ASLEEP || offline) {
+    // Not on screen, iOS lets it run now and then, without telling it what has gone.
+    const away = AppState.currentState === 'background';
+    if (gap > ASLEEP || offline || away) {
       proof += gap;
       for (const r of running) {
         r.last += gap;
@@ -215,6 +217,7 @@ export function newTrip(show: (line: Line) => void = () => {}) {
       return;
     }
     if (is === 'offline') is = 'fine';
+    if (away) return;
     if (running.size || pausing) {
       if (now - proof >= DEAD) return void stopAll();
       if (now - Math.max(proof, asked) >= ASK) void look();

@@ -114,6 +114,10 @@ verify_jwt = false
 # Asked before anybody is signed in. It opens one account, and only while Apple reviews.
 verify_jwt = false
 
+[functions.code]
+# Asked before anybody is signed in: it sends the code, and takes it.
+verify_jwt = false
+
 # Signing in: a code by email, no passwords.
 [auth]
 additional_redirect_urls = []
@@ -122,8 +126,10 @@ site_url = "salt://"
 [auth.email]
 enable_confirmations = true
 max_frequency = "1m0s"
-otp_length = 8
-otp_expiry = 3600
+# Not what people get: function `code` sends six digits and counts the wrong guesses. Supabase counts them for each connection
+# only, so whatever asks it directly gets the longest there is.
+otp_length = 10
+otp_expiry = 900
 
 # The first code somebody gets, and every one after.
 [auth.email.template.confirmation]

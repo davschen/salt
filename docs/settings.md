@@ -24,7 +24,9 @@ Why two: today every push goes straight to the only server there is. With people
 |---|---|---|
 | Tables, access rules, daily jobs | `supabase/migrations/` | `supabase db push` in the deploy |
 | Sign-in, its emails, sender, storage | `supabase/config.toml`, `supabase/templates/`; who sends them in `supabase/smtp.json` | the deploy. It fails when the server says something else than the repo |
-| Sign-in emails an hour | 30 on the test copy (`supabase/config.toml`), 300 on the real one (`supabase-deploy.yml`) | the deploy |
+| Sign-in codes | function `code`: six digits, 15 minutes, once; a new one a minute after the last, and it ends the old one. Sent with `RESEND_API_KEY`, 300 an hour from everybody, 60 from one connection | the deploy |
+| What guards a code | `private.codes`: 10 wrong guesses and it's over, counted for the address, wherever they come from; after 30 in a day that address gets ten digits (nobody can lock you out). 200 guesses an hour from one connection. Tried for real in `payments.md`, "Six digits by email" | migration `codes` |
+| Supabase's own codes | Ten digits, 15 minutes. **It counts guesses for each connection only** (its "Auth rate limits" page), so its own codes can't be short. Only an app from before 2026-12-29 asks for them; 30 emails an hour on the test copy, 300 on the real one | `supabase/config.toml`, `supabase-deploy.yml` |
 | Server functions | `supabase/functions/` | the deploy; one that isn't in the repo is removed |
 | Stripe: what its API can set | `supabase/functions/_shared/settings.ts` | applied by the server itself, with its own key |
 | Stripe: what only its dashboard can set | the list below | by hand once, on live; a new sandbox copies it from there |
