@@ -13,9 +13,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        on: [macos-15-intel]
+        on: [macos-15, macos-15-intel, macos-26]
     runs-on: ${{ matrix.on }}
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -58,7 +58,14 @@ jobs:
       - name: Watch it send
         run: |
           maestro --device "$UDID" test .maestro/first.yaml > out/first.txt 2>&1 || true
-          xcrun simctl io "$UDID" screenshot out/2.png
+          # A slow Mac can time out on the fonts: open it again.
+          for n in 1 2 3 4; do
+            for i in $(seq 12); do [ -f out/notes.txt ] && break 2; sleep 5; done
+            xcrun simctl io "$UDID" screenshot "out/2-$n.png"
+            xcrun simctl terminate "$UDID" host.exp.Exponent; sleep 2
+            xcrun simctl openurl "$UDID" exp://127.0.0.1:8081; sleep 5
+            maestro --device "$UDID" test .maestro/first.yaml >> out/first.txt 2>&1 || true
+          done
           left=; again=
           for i in $(seq 90); do
             grep -q '"what":"all done"' out/notes.txt && break
