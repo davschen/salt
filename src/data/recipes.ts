@@ -31,7 +31,6 @@ import type {
   Comment,
   Cook,
   Creator,
-  Feed,
   Growth,
   ToFollow,
   ImportResult,
@@ -70,15 +69,10 @@ const page = (list: Recipe[], after: string | null): Page => {
   return { recipes: list.slice(from, next), next: next < list.length ? String(next) : null };
 };
 
-/** Home feed: Salt picks first (with the first page), then everything else newest first. */
-export async function getFeed(after: string | null = null): Promise<Feed & Page> {
+/** Home: everything, newest first. */
+export async function getFeed(after: string | null = null): Promise<Page> {
   await delay();
-  const all = newestFirst(visible());
-  const latest = page(
-    all.filter((r) => !r.pick),
-    after,
-  );
-  return { ...latest, picks: after ? [] : all.filter((r) => r.pick), latest: latest.recipes };
+  return page(newestFirst(visible()), after);
 }
 
 export async function getRecipe(id: string): Promise<Recipe> {

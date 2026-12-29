@@ -16,9 +16,7 @@ const everywhere = async () => {
   const feed = await now(sample.getFeed());
   const found = await now(sample.search(theirs.title));
   const posted = await now(sample.getCreatorRecipes(theirs.creator.id));
-  return [...feed.picks, ...feed.latest, ...found.recipes, ...posted.recipes].some(
-    (r) => r.id === theirs.id,
-  );
+  return [...feed.recipes, ...found.recipes, ...posted.recipes].some((r) => r.id === theirs.id);
 };
 
 describe('reporting and blocking, in the sample', () => {

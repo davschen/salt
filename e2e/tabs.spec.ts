@@ -17,7 +17,7 @@ test('calendar: week view, anytime and grocery list', async ({ page }, info) => 
 
 test('calendar: the drawer from Home shows where a recipe is planned', async ({ page }, info) => {
   const errors = await open(page, '/');
-  await expect(page.getByText('Salt picks').first()).toBeVisible();
+  await expect(page.getByText('Pork belly egg biscuit').first()).toBeVisible();
   // The sample calendar already holds the free recipes: the button opens the drawer there.
   await page.getByRole('button', { name: 'On your calendar', exact: true }).first().click();
   await expect(page.getByText(/^(Dinner|Lunch|Breakfast) · /)).toBeVisible();

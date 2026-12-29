@@ -159,15 +159,16 @@ beforeEach(() => {
 });
 
 describe('getFeed', () => {
-  it('splits picks and latest and maps snake_case rows', async () => {
+  it('is one list, picks or not, and maps snake_case rows', async () => {
     fake.state.byTable.recipes = [
-      rows(row({ id: 'a', pick: true, likes_count: 5, cooks_count: 2 })),
-      rows(row({ id: 'b', pick: false })),
+      rows(
+        row({ id: 'a', pick: true, likes_count: 5, cooks_count: 2 }),
+        row({ id: 'b', pick: false }),
+      ),
     ];
     const feed = await getFeed();
-    expect(feed.picks.map((r) => r.id)).toEqual(['a']);
-    expect(feed.latest.map((r) => r.id)).toEqual(['b']);
-    const [recipe] = feed.picks;
+    expect(feed.recipes.map((r) => r.id)).toEqual(['a', 'b']);
+    const [recipe] = feed.recipes;
     expect(recipe.creator.price).toBe(5);
     expect(recipe.creator.subscribers).toBe(41);
     expect(recipe.creator.photo).toBeUndefined();
@@ -182,7 +183,7 @@ describe('pages', () => {
     rows(...Array.from({ length: n }, (_, i) => row({ id: `r${i}`, mux_playback_id: null })));
 
   it('says where the next one starts, counting recipes that aren’t shown', async () => {
-    fake.state.byTable.recipes = [many(0), many(20)];
+    fake.state.byTable.recipes = [many(20)];
     const first = await getFeed();
     expect(first.recipes).toEqual([]);
     expect(first.next).toBe('2026-01-01T00:00:00Z|r19');
@@ -192,8 +193,6 @@ describe('pages', () => {
     expect(fake.calls.find((c) => c.method === 'or')?.args).toEqual([
       'posted_at.lt."2026-01-01T00:00:00Z",and(posted_at.eq."2026-01-01T00:00:00Z",id.lt.r19)',
     ]);
-    // Picks came with the first.
-    expect(fake.calls.filter((c) => c.method === 'from')).toHaveLength(1);
   });
 });
 
@@ -371,6 +370,6 @@ describe('recipes still uploading', () => {
   it('are hidden from everyone but their creator', async () => {
     fake.state.query = rows(row({ id: 'r1' }), row({ id: 'r2', mux_playback_id: null }));
     const feed = await getFeed();
-    expect(feed.latest.map((r) => r.id)).toEqual(['r1']);
+    expect(feed.recipes.map((r) => r.id)).toEqual(['r1']);
   });
 });

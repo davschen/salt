@@ -10,3 +10,9 @@ export function mostShown(videos: Shown[], y: number, room: number): string | nu
   }
   return most;
 }
+
+/** The card with less than half of it below `y`, though some of it is: the bar lies over the rest. */
+export function mostlyCovered(cards: Shown[], y: number): string | null {
+  const card = cards.find((c) => c.top + c.height > y);
+  return card && card.top + card.height - y < card.height / 2 ? card.id : null;
+}

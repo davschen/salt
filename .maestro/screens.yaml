@@ -8,7 +8,7 @@ appId: com.cookwithsalt.app
     timeout: 15000
 - takeScreenshot: 00-launch
 - extendedWaitUntil:
-    visible: "Salt picks"
+    visible: "Pork belly egg biscuit"
     timeout: 60000
     optional: true
 - takeScreenshot: 01-home

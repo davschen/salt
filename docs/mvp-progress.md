@@ -85,7 +85,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | New recipe: drafts | in progress | first pass, owner to review: ✕ is the only way out, unfinished recipes save as drafts in Profile with a toast |
 | New recipe: chapters screen, one layout | in progress | built, owner to review: 2:3 video with a full screen button, big description text, the same fields watching and describing, description and ingredients scroll together, Split only on the main view, full screen springs back when dragged down, film strip stretches for precise drags |
 | Payouts setup | done (Stripe's form and payouts page inside salt, owner to review) | done |
-| Home feed (Salt picks, New on salt) | done | done |
+| Home feed (one list, newest first; the bar hides as you scroll) | done | done |
 | Profile: My content and metrics | done | done |
 | Search | done | done |
 | Comments and I made this photos | done | done |
