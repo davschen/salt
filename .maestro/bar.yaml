@@ -1,0 +1,61 @@
+appId: host.exp.Exponent
+---
+- runFlow: clear.yaml
+- extendedWaitUntil: { visible: "Pork belly egg biscuit", timeout: 60000 }
+- takeScreenshot: 1-top
+# A slow drag down the feed.
+- swipe: { start: "50%,70%", end: "50%,66%", duration: 1500 }
+- waitForAnimationToEnd
+- takeScreenshot: 2-little
+- swipe: { start: "50%,70%", end: "50%,40%", duration: 3000 }
+- waitForAnimationToEnd
+- takeScreenshot: 3-hidden
+- assertNotVisible: "Search"
+# Turning round: up by less than the bar, then more.
+- swipe: { start: "50%,40%", end: "50%,42.5%", duration: 1500 }
+- waitForAnimationToEnd
+- takeScreenshot: 4-few-back
+- swipe: { start: "50%,40%", end: "50%,50%", duration: 1500 }
+- waitForAnimationToEnd
+- takeScreenshot: 5-back
+- assertVisible: "Search"
+# A hard flick, and back.
+- swipe: { start: "50%,80%", end: "50%,20%", duration: 150 }
+- waitForAnimationToEnd
+- takeScreenshot: 6-flick
+- swipe: { start: "50%,30%", end: "50%,80%", duration: 150 }
+- waitForAnimationToEnd
+- takeScreenshot: 7-flick-up
+# Another tab and back: open.
+- swipe: { start: "50%,70%", end: "50%,40%", duration: 1000 }
+- waitForAnimationToEnd
+- tapOn: "Calendar"
+- waitForAnimationToEnd
+- tapOn: "Home"
+- waitForAnimationToEnd
+- takeScreenshot: 8-came-back
+- assertVisible: "Search"
+# The end, and its bounce.
+- repeat:
+    times: 6
+    commands:
+      - swipe: { start: "50%,80%", end: "50%,15%", duration: 150 }
+- waitForAnimationToEnd
+- takeScreenshot: 9-end
+- swipe: { start: "50%,70%", end: "50%,30%", duration: 1000 }
+- waitForAnimationToEnd
+- takeScreenshot: 9-end-bounce
+# The top, and its bounce.
+- repeat:
+    times: 8
+    commands:
+      - swipe: { start: "50%,30%", end: "50%,85%", duration: 150 }
+- waitForAnimationToEnd
+- takeScreenshot: 91-top
+- swipe: { start: "50%,30%", end: "50%,70%", duration: 1000 }
+- waitForAnimationToEnd
+- takeScreenshot: 92-top-bounce
+# It still taps.
+- tapOn: "Search"
+- waitForAnimationToEnd
+- takeScreenshot: 93-search
