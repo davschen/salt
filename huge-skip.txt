@@ -1,0 +1,9 @@
+Running on iPhone 17 Pro - iOS 26.2 - 84580152-07FE-46A4-9F6A-F9B165C1FE69
+ > Flow skip
+Tap on "Skip"... COMPLETED
+Run clear.yaml...
+  Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible...
+  Run flow when "Dismiss.*" is visible... SKIPPED
+Run clear.yaml... COMPLETED
+Swipe from (50%,75%) to (50%,55%) in 800 ms... COMPLETED

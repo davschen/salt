@@ -1,0 +1,25 @@
+Running on iPhone 17 Pro - iOS 26.2 - 84580152-07FE-46A4-9F6A-F9B165C1FE69
+ > Flow new
+Run clear.yaml...
+  Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible...
+  Run flow when "Dismiss.*" is visible... SKIPPED
+Run clear.yaml... COMPLETED
+Tap on "New recipe"... COMPLETED
+Run clear.yaml...
+  Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible...
+  Run flow when "Dismiss.*" is visible... SKIPPED
+Run clear.yaml... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot gallery... COMPLETED
+Tap on (Optional) id: Sample video with frames, 0:12... WARNED
+Tap on (Optional) "Sample video with frames, 0:12"... COMPLETED
+Run clear.yaml...
+  Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible...
+    Tap on "Dismiss.*"... COMPLETED
+    Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible... COMPLETED
+Run clear.yaml... COMPLETED
+Take screenshot ask... COMPLETED
