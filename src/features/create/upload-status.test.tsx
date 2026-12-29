@@ -61,4 +61,18 @@ describe('UploadBar', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Upload failed. Retry' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
+
+  it('says when the connection is too weak, and that Salt is full without a way to retry', async () => {
+    const onRetry = jest.fn();
+    const upload = { progress: 0.42, id: null, failed: true };
+    const stopped = { ...FINE, is: 'stopped' as const };
+    await render(<UploadBar upload={{ ...upload, line: stopped }} onRetry={onRetry} />);
+    await fireEvent.press(screen.getByRole('button', { name: /^Your connection is too weak/ }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    await screen.unmount();
+    const full = { ...FINE, is: 'full' as const };
+    await render(<UploadBar upload={{ ...upload, line: full }} onRetry={onRetry} />);
+    expect(screen.getByText(/^Salt can’t take new videos/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
 });

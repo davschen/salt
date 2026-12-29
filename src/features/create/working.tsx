@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { useOnline } from '@/data';
+import type { Weak } from '@/lib/weak-line';
 import { Text } from '@/ui';
 
 import { useDraft } from './draft-store';
@@ -16,7 +17,7 @@ const MOST = 40;
  * On the video, what Salt is doing right now, all of it real: a few of the words it heard and the
  * pictures the phone has read so far; then which step it's writing; at last, what to do next.
  */
-export function Working({ steps }: { steps: number }) {
+export function Working({ steps, weak }: { steps: number; weak: Weak }) {
   const { auto, asked, phase, said, matching, pasted, written } = useDraft();
   const working = matching || auto === 'waiting' || auto === 'working';
   const [long, setLong] = useState(false);
@@ -57,7 +58,11 @@ export function Working({ steps }: { steps: number }) {
   return (
     <View className="gap-0.5 px-4 pt-11 pb-3.5">
       <Text variant="label">{now}</Text>
-      {long && waitingFor ? (
+      {weak && !offline && (working || auto === 'failed') ? (
+        <Text variant="label" tone="muted" className="tabular-nums">
+          {weak.line}
+        </Text>
+      ) : long && waitingFor ? (
         <Text variant="label" tone="muted">
           Still going. Longer videos take a bit more time.
         </Text>

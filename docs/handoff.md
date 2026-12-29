@@ -116,6 +116,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-29 (Claude, frontend): **A weak connection's words**, in the owner's (`useWeak` in `lib/weak-line.ts`, from backend's `line`): under what Salt is doing on a new recipe, in the place of "We couldn't finish this one", over its video, and on the card of a post on its way. The percent waits while the total still grows.
 - 2026-12-29 (Claude, frontend): **A missed start: the bar opens the calendar's drawer**, right over the page you're on, not cook mode (`openMissed` in `lib/starts.ts`).
   "Time to start" tapped too late does the same (`notices.tsx`): when that opens the app it waits for the calendar, 5 seconds at most without a connection. Found on the way: for a moment after
   the calendar came in, its starts were worked out from the recipes it had before, so none (`usePlanned`, `loaded`).
