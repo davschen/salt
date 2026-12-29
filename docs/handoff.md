@@ -118,6 +118,8 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-29 (Claude, frontend): **At iOS's largest text sizes the app breaks, for the planner:** seen on a simulator while looking at the weak connection's words. Big titles break inside a word ("CRISP / Y", as "CALEN / DAR" before), and what
+  has a fixed height cuts its text (buttons, a card's creator). My proposal, one change in `Text` and `Button`: titles grow to 1.3 times at most and button words to 1.4, all other text as far as people set it, in rows that grow with it. Normal size is right.
 - 2026-12-29 (Claude, frontend): **Home is one feed, the newest first, and its bar gets out of the way** (`home/hiding-bar.ts`, on the UI thread). The heads, banners, big cube and Pick badge are gone
   (`section-heads.tsx`, `cube.tsx`). **Backend:** `getFeed` is one page of recipes now, without `pick`, and `Feed` is gone; the column stays, for Search's order.
 - 2026-12-29 (Claude, frontend): **A weak connection's words**, in the owner's (`useWeak` in `lib/weak-line.ts`, from backend's `line`): under what Salt is doing on a new recipe, in the place of "We couldn't finish this one", over its video, and on the card of a post on its way. The percent waits while the total still grows.
