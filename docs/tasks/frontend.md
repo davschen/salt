@@ -32,6 +32,15 @@ commit, then take the line out.
   - **The same from the notification** (he said yes): somebody taps "Time to start" once it's too late, and the app opens with this drawer, not in cook mode. Also when the tap is what opens the app: wait until the calendar and the starts are read. Still in time, or a timer's notification: cook mode, as now.
   - Cook mode opened from the recipe or the calendar keeps "Start now" and "Reschedule" for a missed start.
   - Tests: the bar and the notification, each missed and in time; the drawer over Home, Calendar and Profile; closing it; today picked, with the earliest time it offers.
+- **Say it when the connection is weak** (owner, 2026-12-29, 2:46 New York: yes to these words, after a demo that kept his friends waiting). After the two above. Backend makes the store that knows (`docs/tasks/backend.md`, "a new recipe works on a weak connection"): agree on its shape with them, and start on sample data.
+  - **Slow, but moving:** "Slow connection. 40% sent". The number is real and never goes back.
+  - **Nothing moved for 10 seconds:** "Weak connection. Trying again".
+  - **Nothing for 45 seconds:** "Your connection is too weak right now. Your recipe is saved." with Try again, which carries on from where it was. Say "saved" only when it is.
+  - Where: while the steps are being made, in `Working`'s two lines, in place of "Still going. Longer videos take a bit more time." (that one stays for a good connection and a long video). After posting, on the card on Home: the same words, the bar standing still, not red and not "Upload failed".
+  - It goes on by itself when the signal is back, and then the words just go: no toast. A line stays at least 2 seconds, so that a connection that comes and goes doesn't flicker. No connection at all keeps "You're offline", as now.
+  - They can always leave: close it, and it's in the drafts; or write the steps themselves, as when Salt can't.
+  - **Mux is full** (`full`): "Salt can't take new videos right now. Your recipe is saved." and no Try again (planner's words, his to change). It can happen: 8 of 10 places are taken and the card comes later.
+  - A screen reader hears each change once. Look at every state on the smallest iPhone, light and dark, at the largest text size, and without orphans.
 
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
