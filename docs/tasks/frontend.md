@@ -25,6 +25,13 @@ commit, then take the line out.
      - Jumping to a post you just made still puts its top right under the bar. Which video plays and which one you hear counts only what isn't under the bar.
   3. The tests, e2e and Maestro flows that wait for "Salt picks" wait for a card instead. Take the cube's lines out of `docs/design-system.md` where they no longer hold, and "Home: the salt cube over Salt picks" off the board.
   - Look at it on the smallest and largest iPhone, light and dark: a slow drag, a hard flick, turning round halfway, the bounce at both ends.
+- **A missed start: the bar opens the calendar's drawer, not cook mode** (owner, 2026-12-29, 2:32 New York: "home bar saying reschedule should pull up the calendar plus drawer right away and not even show cook mode").
+  - Only when it says "You missed the start". A tap opens the drawer (`openDrawer`) over the page you're on, for the entry that was missed (`missedEntry` in `lib/cook-schedule.ts`). No cook mode under it and no flight out of the bar.
+  - **The bar stays as it is,** words and arrow, and so does the drawer: the planner's ideas of the word "Reschedule" on the bar and a "Move to Anytime" in the drawer were turned down ("they wanted to cook it and just forgot to… they should reschedule to a certain day").
+  - Closed without a new day: the bar is still there, until that day is over, as now. With one: the bar goes, or says when to start if that's soon, and a tap on that opens cook mode as before.
+  - **The same from the notification** (he said yes): somebody taps "Time to start" once it's too late, and the app opens with this drawer, not in cook mode. Also when the tap is what opens the app: wait until the calendar and the starts are read. Still in time, or a timer's notification: cook mode, as now.
+  - Cook mode opened from the recipe or the calendar keeps "Start now" and "Reschedule" for a missed start.
+  - Tests: the bar and the notification, each missed and in time; the drawer over Home, Calendar and Profile; closing it; today picked, with the earliest time it offers.
 
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
