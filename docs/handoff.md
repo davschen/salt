@@ -78,7 +78,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - Try (backend): a new recipe from a video where somebody talks: open a few steps. Do they start right on the cut?
 - Try (frontend): subscribe to Maria with Stripe's test card: one button, "Getting your subscription ready", then the recipe. And close Stripe's page without paying: nothing happens (not seen on an iPhone).
 - Try (frontend): open a recipe or a creator with airplane mode on: "No connection", "Try again", and always a way back (not seen on an iPhone).
-- Try (frontend): Home: the salt cube over "Salt picks", also as you scroll, and on the Pick badge. The new icon and opening screen show only in the TestFlight app.
+- Try (frontend): Home: one feed, newest first. Scroll down and the bar goes, scroll up and it's back. The new icon and opening screen show only in the TestFlight app.
 - Try (frontend): cookwithsalt.com on your phone: scroll to "You film it", watch, tap the strip to see it again; Next step in cook mode.
 - Try (backend): search "chicken": the mapo tofu is gone, and recipes called chicken come first.
 - Try (frontend): your link on Profile: tap to copy; Edit profile, Change; and "Your page is live" after your next recipe. Only you see these (not seen on an iPhone).

@@ -3,7 +3,7 @@
 appId: com.cookwithsalt.app
 ---
 - extendedWaitUntil:
-    visible: "Salt picks"
+    visible: "Pork belly egg biscuit"
     timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: 1-home

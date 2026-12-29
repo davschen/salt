@@ -2,14 +2,14 @@
 
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { router, Stack } from 'expo-router';
-import { SectionList, Text } from 'react-native';
+import { FlatList, Text } from 'react-native';
 
 import { SAMPLE_RECIPES } from '@/data/sample';
 import { useSound } from '@/lib/sound';
 
 import { renderRoutes, resetMe } from '../../../test/render';
 import { HomeScreen } from './home-screen';
-import { mostShown } from './most-shown';
+import { mostlyCovered, mostShown } from './most-shown';
 
 type Player = { link: string; muted: boolean };
 const mockPlayers: Player[] = [];
@@ -41,9 +41,20 @@ it('picks the video that shows most', () => {
   expect(mostShown([], 0, 800)).toBeNull();
 });
 
+it('leaves out the card that is mostly under the bar', () => {
+  const cards = [
+    { id: 'a', top: 0, height: 500 },
+    { id: 'b', top: 500, height: 500 },
+  ];
+  expect(mostlyCovered(cards, 240)).toBeNull();
+  expect(mostlyCovered(cards, 260)).toBe('a');
+  expect(mostlyCovered(cards, 500)).toBeNull();
+  expect(mostlyCovered(cards, 760)).toBe('b');
+});
+
 it('turns the player on itself, one card only, and only while Home is in front', async () => {
   resetMe();
-  const lists = jest.spyOn(SectionList.prototype as unknown as { render: () => void }, 'render');
+  const lists = jest.spyOn(FlatList.prototype as unknown as { render: () => void }, 'render');
   const was = SAMPLE_RECIPES.map((r) => r.media.uri);
   SAMPLE_RECIPES.forEach((r) => (r.media.uri = `file:///${r.id}.mp4`));
   await renderRoutes(
@@ -57,7 +68,7 @@ it('turns the player on itself, one card only, and only while Home is in front',
     act(async () => {
       const item = (id: string) => SAMPLE_RECIPES.find((r) => id.includes(r.id));
       // A list in Jest has no height to work out by itself what shows.
-      const list = lists.mock.contexts[0] as unknown as SectionList;
+      const list = lists.mock.contexts[0] as unknown as FlatList;
       list.props.onViewableItemsChanged!({
         viewableItems: ids.map((id) => ({ item: item(id) })),
         changed: [],

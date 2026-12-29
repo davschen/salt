@@ -14,5 +14,5 @@ for (const [name, url, says] of [
     await expect(page.getByText(says)).toBeVisible();
     await check(page, info, `gone-${name}`, errors, { background: false });
     await page.getByRole('button', { name: 'Go to Home' }).last().click();
-    await expect(page.getByText('Salt picks').first()).toBeVisible();
+    await expect(page.getByText('Pork belly egg biscuit').first()).toBeVisible();
   });

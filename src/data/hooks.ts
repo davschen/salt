@@ -34,17 +34,17 @@ const pages = {
 };
 const each = <P extends Page>(data: InfiniteData<P>) => data.pages.flatMap((p) => p.recipes);
 
-/** Home: Salt's picks, and the latest a page at a time. */
+/** Home: everything, the newest first, a page at a time. */
 export function useFeed() {
   const client = useQueryClient();
   return useInfiniteQuery({
     ...{ queryKey: ['home'], ...pages },
     queryFn: async ({ pageParam }) => {
       const feed = await source.getFeed(pageParam);
-      seed(client, [...feed.picks, ...feed.latest]);
+      seed(client, feed.recipes);
       return feed;
     },
-    select: (data) => ({ picks: data.pages[0].picks, latest: each(data) }),
+    select: each,
   });
 }
 
@@ -277,11 +277,8 @@ export function useDeleteRecipe() {
       await client.cancelQueries();
       const before = client.getQueriesData<unknown>({});
       const drop = (list: Recipe[]) => list.filter((r) => r.id !== id);
-      type Pages = InfiniteData<Page & { picks?: Recipe[] }>;
-      const without = (p: Pages['pages'][number]) => ({
-        ...{ ...p, recipes: drop(p.recipes) },
-        ...(p.picks && { picks: drop(p.picks) }),
-      });
+      type Pages = InfiniteData<Page>;
+      const without = (p: Page) => ({ ...p, recipes: drop(p.recipes) });
       for (const key of ['home', 'posted', 'search'])
         client.setQueriesData<Pages>(
           { queryKey: [key] },

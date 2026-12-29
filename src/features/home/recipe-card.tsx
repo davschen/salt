@@ -50,15 +50,7 @@ import {
 
 import { previewEnd } from '../../../supabase/functions/_shared/preview';
 import { CardMedia } from './card-media';
-import { Cube } from './cube';
 import { UploadingCard } from './uploading-card';
-
-/** In the 16 every badge's glyph has. */
-const PickCube = () => (
-  <View className="h-4 w-4 items-center justify-center">
-    <Cube size={11} colorToken="--color-on-glass" />
-  </View>
-);
 
 export type RecipeCardProps = {
   recipe: Recipe;
@@ -72,7 +64,7 @@ export type RecipeCardProps = {
 };
 
 /**
- * Feed card (Home prototype): full-bleed 4:5 media with access and Pick badges and the volume
+ * Feed card (Home prototype): full-bleed 4:5 media with its access badge and the volume
  * button, then creator row with Follow, the serif title, and like, cooked-it and save. Tap the
  * media or title to open the recipe, the creator to open their page.
  */
@@ -162,7 +154,6 @@ function FullCard(p: RecipeCardProps) {
               ) : (
                 <Badge label="Free" tone="dark" icon={LockOpen} />
               )}
-              {r.pick ? <Badge label="Pick" glyph={<PickCube />} /> : null}
             </View>
             <IconButton
               icon={p.muted ? VolumeX : Volume2}

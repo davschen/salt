@@ -23,7 +23,6 @@ import type {
   Comment,
   Cook,
   Creator,
-  Feed,
   Growth,
   ToFollow,
   Recipe,
@@ -191,13 +190,10 @@ const after = (from: string) => {
   return `posted_at.lt."${at}",and(posted_at.eq."${at}",id.lt.${id})`;
 };
 
-export async function getFeed(from: string | null = null): Promise<Feed & Page> {
-  const latest = recipes().eq('pick', false).limit(PAGE);
-  const [picks, page] = await Promise.all([
-    from ? [] : list(recipes().eq('pick', true).limit(PAGE)),
-    listed(from ? latest.or(after(from)) : latest, PAGE),
-  ]);
-  return { ...page, picks, latest: page.recipes };
+/** Home: everything, newest first. */
+export async function getFeed(from: string | null = null): Promise<Page> {
+  const page = recipes().limit(PAGE);
+  return listed(from ? page.or(after(from)) : page, PAGE);
 }
 
 /** Once a video you posted can play, for you and everyone else. */

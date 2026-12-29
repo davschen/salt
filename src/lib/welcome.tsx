@@ -43,7 +43,7 @@ function Page({ recipeId, onClose, onContinue, bottom }: Parameters<typeof Welco
   const { height } = useWindowDimensions();
   const { data: feed } = useFeed();
   const { data: theirs } = useRecipe(recipeId ?? '');
-  const free = feed && [...feed.picks, ...feed.latest].find((r) => r.access === 'free');
+  const free = feed?.find((r) => r.access === 'free');
   const recipe = recipeId ? theirs : free;
   const open = () =>
     // They came from it.
