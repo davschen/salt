@@ -1,4 +1,5 @@
 appId: host.exp.Exponent
 ---
 - tapOn: { text: "Skip" }
-- waitForAnimationToEnd
+- runFlow: clear.yaml
+- swipe: { start: "50%,75%", end: "50%,55%", duration: 800 }
