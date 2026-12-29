@@ -56,7 +56,7 @@ void (async () => {
     });
   });
   await run('hear at 30', 'up=30000', () => hearSound(sound, newTrip(saying('hear at 30'))));
-  await run('hear over cuts', 'up=200000&cut=3', () => hearSound(sound.slice(0, 450_000) as never, newTrip(saying('hear over cuts'))));
+  await run('hear over cuts', 'up=200000&cut=5', () => hearSound(sound.slice(0, 450_000) as never, newTrip(saying('hear over cuts'))));
   await run('video over cuts', 'up=1000000&cut=6', () => uploadVideo(uri, { onLine: saying('video over cuts') }));
   await run('video dead', 'up=1000000&dead=6,70', () => uploadVideo(uri, { onLine: saying('video dead') }));
   note('leave now');

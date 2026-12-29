@@ -26,6 +26,8 @@ const QUIET = 10_000;
 const DEAD = 45_000;
 /** Away for this long, the connections from before are given up when it's back: an iPhone may take a minute to try them again. */
 const AWAY = 20_000;
+/** What can't go in pieces, and was cut off this often: this line won't carry it now. */
+const DROPS = 8;
 /** Longer between two ticks than this, and the phone had put the app to sleep: that time doesn't count. */
 const ASLEEP = 4000;
 /** An iPhone says a file's bytes are sent while about this many still wait on the phone. */
@@ -353,10 +355,12 @@ export function newTrip(show: (line: Line) => void = () => {}) {
           if (!(e instanceof Refused)) most = Math.max(1, Math.floor(sentLast / STEP / 2));
           pausing++;
           await new Promise((then) =>
-            setTimeout(then, e instanceof Late ? 0 : Math.min(1 + n, 5) * 1000),
+            // Dropped while others get through: at once, before the next drop.
+            setTimeout(then, e instanceof Late ? 0 : works ? 500 : Math.min(1 + n, 5) * 1000),
           );
           pausing--;
-          if (Date.now() - proof >= DEAD && !useOnline.getState().offline) throw stopAll();
+          const dead = Date.now() - proof >= DEAD || (n + 1 >= DROPS && parcel.tries === undefined);
+          if (dead && !useOnline.getState().offline) throw stopAll();
         }
       }
     } catch (e) {
