@@ -40,6 +40,8 @@ export function useVideoHeader(): NativeStackNavigationOptions {
     headerShown: true,
     headerTransparent: true,
     headerTitle: '',
+    // Or a screen with a title of its own drawing shows its file's name while that draws nothing.
+    title: '',
     headerBackButtonDisplayMode: 'minimal',
     headerTintColor: onVideo,
     headerShadowVisible: false,

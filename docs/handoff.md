@@ -118,6 +118,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-29 (Claude, frontend): **The weak connection's words seen on a simulator** (branch `try/words`): right at normal size, on the card, on the video and in the new recipe. Found there: "overview", the screen's file name, stood at the top while Salt asks for your recipe, white in dark mode. Gone (`title` in `useVideoHeader`).
 - 2026-12-29 (Claude, frontend): **At iOS's largest text sizes the app breaks, for the planner:** seen on a simulator while looking at the weak connection's words. Big titles break inside a word ("CRISP / Y", as "CALEN / DAR" before), and what
   has a fixed height cuts its text (buttons, a card's creator). My proposal, one change in `Text` and `Button`: titles grow to 1.3 times at most and button words to 1.4, all other text as far as people set it, in rows that grow with it. Normal size is right.
 - 2026-12-29 (Claude, frontend): **Home is one feed, the newest first, and its bar gets out of the way** (`home/hiding-bar.ts`, on the UI thread). The heads, banners, big cube and Pick badge are gone
