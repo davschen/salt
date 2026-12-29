@@ -55,19 +55,20 @@ export function must<T>({
   return data as T;
 }
 
-/** Whether anything gets through: the smallest question there is. */
+/** Whether anything gets through: the smallest question there is, to both addresses, as the phone may still hold a dead connection to one. */
 export async function reachable(): Promise<boolean> {
   if (!live) return true;
   const stop = new AbortController();
-  const late = setTimeout(() => stop.abort(), 8000);
+  const late = setTimeout(() => stop.abort(), 9000);
+  const ask = (at: string) =>
+    fetch(`${at}?${Date.now()}`, { headers: { apikey: KEY }, signal: stop.signal });
   try {
-    // Either address: the phone may still hold a dead connection to one of them.
-    const at = Math.random() < 0.5 ? `${URL}/auth/v1/health` : `${FUNCTIONS_TOO}/back`;
-    await fetch(`${at}?${Date.now()}`, { headers: { apikey: KEY }, signal: stop.signal });
+    await Promise.any([ask(`${URL}/auth/v1/health`), ask(`${FUNCTIONS_TOO}/back`)]);
     return true;
   } catch {
     return false;
   } finally {
     clearTimeout(late);
+    stop.abort();
   }
 }

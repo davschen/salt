@@ -324,6 +324,7 @@ export async function splitForMe() {
           .steps.flatMap((s, i) => (/\badd\b/i.test(s.text) && !s.ingredients.length ? [i] : [])),
       });
     void underWay('steps ready');
+    video?.trip.over();
     letVideoGo(video?.trip.roomy() === false);
     useDraft.setState({ auto: 'done' });
     if (!clip.uri) useDraft.setState({ coverPicks: [] });
