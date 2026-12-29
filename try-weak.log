@@ -11,13 +11,13 @@ src/data/me.ts(283,24): error TS7031: Binding element 'error' implicitly has an 
 src/data/me.ts(475,28): error TS2347: Untyped function calls may not accept type arguments.
 src/data/provider.tsx(22,51): error TS7006: Parameter 'event' implicitly has an 'any' type.
 src/data/provider.tsx(22,58): error TS7006: Parameter 'session' implicitly has an 'any' type.
-src/data/remote.ts(107,33): error TS2347: Untyped function calls may not accept type arguments.
-src/data/remote.ts(242,22): error TS2571: Object is of type 'unknown'.
-src/data/remote.ts(299,33): error TS2347: Untyped function calls may not accept type arguments.
-src/data/remote.ts(393,33): error TS2347: Untyped function calls may not accept type arguments.
-src/data/remote.ts(410,33): error TS2347: Untyped function calls may not accept type arguments.
-src/data/remote.ts(463,33): error TS2347: Untyped function calls may not accept type arguments.
-src/data/remote.ts(558,33): error TS2347: Untyped function calls may not accept type arguments.
-src/data/remote.ts(591,33): error TS2347: Untyped function calls may not accept type arguments.
-src/data/remote.ts(600,33): error TS2347: Untyped function calls may not accept type arguments.
-src/data/remote.ts(610,33): error TS2347: Untyped function calls may not accept type arguments.
+src/data/remote.ts(108,33): error TS2347: Untyped function calls may not accept type arguments.
+src/data/remote.ts(243,22): error TS2571: Object is of type 'unknown'.
+src/data/remote.ts(300,33): error TS2347: Untyped function calls may not accept type arguments.
+src/data/remote.ts(394,33): error TS2347: Untyped function calls may not accept type arguments.
+src/data/remote.ts(411,33): error TS2347: Untyped function calls may not accept type arguments.
+src/data/remote.ts(464,33): error TS2347: Untyped function calls may not accept type arguments.
+src/data/remote.ts(559,33): error TS2347: Untyped function calls may not accept type arguments.
+src/data/remote.ts(592,33): error TS2347: Untyped function calls may not accept type arguments.
+src/data/remote.ts(601,33): error TS2347: Untyped function calls may not accept type arguments.
+src/data/remote.ts(611,33): error TS2347: Untyped function calls may not accept type arguments.
