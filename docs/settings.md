@@ -100,6 +100,7 @@ In GitHub: `RESEND_SMTP_KEY` (only the real copy needs it: Resend's key for the 
 
 - The domain cookwithsalt.com, its DNS and email forwarding (Cloudflare).
 - Resend: cookwithsalt.com verified (us-east-1), sending on, open and click tracking off.
+- DMARC (2026-12-29): a TXT record `_dmarc` with `v=DMARC1; p=none;`, TTL Auto, in Cloudflare. It says who may send as cookwithsalt.com. `none` only watches; to be made stricter (`quarantine`) once everything that sends for us has passed for a few weeks.
 - Expo project, Apple app id `com.cookwithsalt.app`.
 
 ## What must not move
