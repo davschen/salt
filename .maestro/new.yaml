@@ -1,0 +1,10 @@
+appId: host.exp.Exponent
+---
+- runFlow: clear.yaml
+- tapOn: "New recipe"
+- waitForAnimationToEnd
+- takeScreenshot: gallery
+- tapOn: { id: "Sample video with frames, 0:12", optional: true }
+- tapOn: { text: "Sample video with frames, 0:12", optional: true }
+- waitForAnimationToEnd
+- takeScreenshot: ask
