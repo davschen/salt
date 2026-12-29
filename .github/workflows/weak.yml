@@ -1,4 +1,4 @@
-# Sending over a bad connection on an iPhone simulator (Expo Go). Results on ci/weak.
+# Sending over a bad connection on an iPhone simulator (Expo Go). Results on ci/weak-${{ matrix.on }}.
 name: weak
 
 on:
@@ -10,7 +10,11 @@ permissions:
 
 jobs:
   send:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.on }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -53,11 +57,12 @@ jobs:
           xcrun simctl io "$UDID" screenshot out/0-start.png
       - name: Watch it send
         run: |
-          left=
+          left=; again=
           for i in $(seq 90); do
             grep -q '"what":"all done"' out/notes.txt && break
             [ "$i" = 6 ] && xcrun simctl io "$UDID" screenshot out/1.png
-            if [ -z "$left" ] && grep -q 'leave now' out/notes.txt; then left=1; sleep 10; xcrun simctl launch "$UDID" com.apple.Preferences; sleep 35; xcrun simctl launch "$UDID" host.exp.Exponent; fi
+            if [ -z "$left" ] && grep -q 'leave now"' out/notes.txt; then left=1; sleep 10; xcrun simctl launch "$UDID" com.apple.Preferences; sleep 35; xcrun simctl launch "$UDID" host.exp.Exponent; fi
+            if [ -z "$again" ] && grep -q 'leave now, again' out/notes.txt; then again=1; sleep 10; xcrun simctl launch "$UDID" com.apple.Preferences; sleep 35; xcrun simctl launch "$UDID" host.exp.Exponent; fi
             sleep 5
           done
           tail -50 out/notes.txt
@@ -67,7 +72,7 @@ jobs:
           mkdir pub && cd pub && git init -q
           git config user.name "weak"; git config user.email "ci@users.noreply.github.com"
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
-          git checkout -q -b "ci/weak"
+          git checkout -q -b "ci/weak-${{ matrix.on }}"
           cp -R ../out/. . 2>/dev/null || true
           printf '{"commit":"%s","status":"%s","at":"%s"}\n' "$GITHUB_SHA" "${{ job.status }}" "$(date -u +%FT%TZ)" > meta.json
-          git add -A && git commit -qm "Weak for ${GITHUB_SHA::7}" && git push -q -f origin "ci/weak"
+          git add -A && git commit -qm "Weak for ${GITHUB_SHA::7}" && git push -q -f origin "ci/weak-${{ matrix.on }}"

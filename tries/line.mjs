@@ -8,9 +8,9 @@ http.createServer((q, r) => {
   if (u.pathname === '/line') { S = { up: +u.searchParams.get('up'), cut: +u.searchParams.get('cut') || 0, dead: u.searchParams.get('dead')?.split(',').map(Number) }; began = lastCut = Date.now(); say({ line: S }); return r.end('ok'); }
   if (u.pathname.startsWith('/mux/')) {
     const up = uploads[name]; const cr = q.headers['content-range'];
-    if (cr?.startsWith('bytes */')) { q.resume(); say({ asks: name, have: up.have, length: q.headers['content-length'] }); if (up.size && up.have >= up.size) return r.end(); up.have = Math.floor(up.have / 262144) * 262144; r.statusCode = 308; if (up.have) r.setHeader('Range', `bytes=0-${up.have - 1}`); return r.end(); }
-    const from = cr ? +/bytes (\d+)-/.exec(cr)[1] : 0; up.size = cr ? +cr.split('/')[1] : +q.headers['content-length']; let n = 0; say({ put: name, from, length: q.headers['content-length'] });
-    q.on('data', (d) => { n += d.length; up.have = Math.max(up.have, from + n); }); q.on('close', () => say({ put: name, from, got: n })); q.on('error', () => {}); q.on('end', () => r.end()); return;
+    if (cr?.startsWith('bytes */')) { q.resume(); say({ asks: name, have: up.have, length: q.headers['content-length'] }); if (up.size && up.have >= up.size) return r.end(); r.statusCode = 308; if (up.have) r.setHeader('Range', `bytes=0-${up.have - 1}`); return r.end(); }
+    const from = cr ? +/bytes (\d+)-/.exec(cr)[1] : 0; up.size = cr ? +cr.split('/')[1] : +q.headers['content-length']; const to = cr ? +/-(\d+)/.exec(cr)[1] + 1 : up.size; let n = 0; say({ put: name, from, length: q.headers['content-length'] });
+    q.on('data', (d) => { n += d.length; up.have = Math.max(up.have, Math.floor((from + n) / 10485760) * 10485760); }); q.on('close', () => say({ put: name, from, got: n })); q.on('error', () => {}); q.on('end', () => { up.have = Math.max(up.have, to); if (to < up.size) { r.statusCode = 308; r.setHeader('Range', `bytes=0-${up.have - 1}`); } r.end(); }); return;
   }
   const parts = []; q.on('error', () => {}); q.on('data', (d) => parts.push(d)); q.on('close', () => { if (name !== 'note') say({ fn: name, got: parts.reduce((x, p) => x + p.length, 0), host: q.headers.host }); });
   q.on('end', () => { const body = Buffer.concat(parts); const j = (o, ms) => setTimeout(() => r.end(JSON.stringify(o)), ms);

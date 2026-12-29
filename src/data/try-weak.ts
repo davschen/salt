@@ -61,6 +61,8 @@ void (async () => {
   await run('video dead', 'up=1000000&dead=6,70', () => uploadVideo(uri, { onLine: saying('video dead') }));
   note('leave now');
   await run('video left', 'up=400000', () => uploadVideo(uri, { onLine: saying('video left') }));
+  note('leave now, again');
+  await run('pieces left', 'up=400000', () => uploadVideo(uri, { weak: true, onLine: saying('pieces left') }));
   await line('up=9000000');
   note('all done');
 })();
