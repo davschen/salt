@@ -18,9 +18,9 @@ Home decisions: Community only (My content moves to Profile); one full-bleed 4:5
 creator and serif title below, paid/free badge; centered wordmark, + left, search right; New recipe page
 slides in from the left; floating pill tab bar.
 Early days (little content): seed with the owner and friends, a handful of invited creators, creators
-reposting videos they already made, and open sign-up. Home shows "Salt picks" (hand-picked) first, then
-"New on salt" newest first; the end of the feed nudges people to post ("Make the next one"). Sign-up goes
-straight to Home, no follow step. Needs: an owner-only way to choose picks.
+reposting videos they already made, and open sign-up. Home is one list, newest first, with no
+sections (owner, 2026-12-29: he invites the creators himself, so all of it is picked; a recommended feed waits until there are
+many creators); the end of the feed nudges people to post ("Make the next one"). Sign-up goes straight to Home, no follow step.
 Home cards (owner, 2026-12-11): creator with posted time and Follow; title; like with count, "N cooked it",
 save. "Cooked it" counts people who finished the recipe in cook mode, photo or not. Needs: the backend
 records a cook-mode completion per person per recipe.

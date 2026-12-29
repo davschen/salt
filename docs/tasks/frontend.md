@@ -14,6 +14,18 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **First: Home is one feed, and its bar gets out of the way** (owner, 2026-12-29, 2:27 New York: "screw salt picks. and new picks… they're all salt picks because i'm reaching out to the creators myself. so remove both headers. and make the homepage one where scrolling down hides the header but scrolling up shows it"). This replaces the smoother "Salt picks" title, which is off. All of it is yours, the few lines in `src/data` too, so nobody waits; tell backend.
+  1. **One list, newest first, no heads.** The first card's video starts right under the bar. "Salt picks" and "New on Salt" go, with `section-heads.tsx`, the big cube and the banners, and so does the "Pick" badge on cards: they're all picks. `getFeed` asks for one list without `pick`, page by page as now, in `remote.ts` and `recipes.ts`; `Feed.picks` goes everywhere (`welcome.tsx`, `recipe-feed.tsx`, tests). What you're posting still comes first. The database keeps its column and Search its order: no migration.
+  2. **The bar (+, logo, bell, search) hides as you scroll down and comes back as soon as you scroll up,** from anywhere in the feed.
+     - It moves with the finger, point for point, at the feed's own speed, and never on a clock while you scroll. That's why a hard flick looks as good as a slow one; the old title's jerk is what he was unhappy with. On the UI thread: hidden = clamp(hidden + how far it scrolled, 0, the bar's height).
+     - The bounce at the top and the bottom doesn't count. Stopped halfway: it goes to the nearer end in 200 ms; within a bar's height of the top it always opens.
+     - The strip behind the clock stays, in the page's color, and the bar slides away under it: the clock never sits on a video.
+     - The feed keeps the bar's height as room on top, so no card moves when the bar does. The bar at the bottom stays where it is.
+     - Open: at the top, while loading, when you come back to Home from another tab, after posting, and always with VoiceOver. Hidden, its buttons can't be tapped or read out. Reduce Motion: it still goes with the finger, and settles at once.
+     - Jumping to a post you just made still puts its top right under the bar. Which video plays and which one you hear counts only what isn't under the bar.
+  3. The tests, e2e and Maestro flows that wait for "Salt picks" wait for a card instead. Take the cube's lines out of `docs/design-system.md` where they no longer hold, and "Home: the salt cube over Salt picks" off the board.
+  - Look at it on the smallest and largest iPhone, light and dark: a slow drag, a hard flick, turning round halfway, the bounce at both ends.
+
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
   - Only these two, named so that anyone sees what they are ("Test creator", "Test subscriber"), with one paid recipe from a sample video. Never the owner's account or anyone else's.
