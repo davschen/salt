@@ -2,7 +2,7 @@
 
 import { act, fireEvent, screen, within, waitFor } from '@testing-library/react-native';
 
-import { ME, useMe, type Recipe } from '@/data';
+import { FINE, ME, useMe, type Recipe } from '@/data';
 import { SAMPLE_RECIPES } from '@/data/sample';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
@@ -342,22 +342,40 @@ describe('A recipe still uploading', () => {
 
   it('shows its preview with Uploading… and the percent, and Try again when it failed', async () => {
     const retry = jest.fn();
-    await show({ 'r-gnocchi': { recipe, progress: 0.42, failed: false, retry } });
+    await show({ 'r-gnocchi': { recipe, progress: 0.42, failed: false, line: FINE, retry } });
     await renderRoutes(routes, '/');
     expect(await screen.findByText('Uploading…')).toBeOnTheScreen();
     expect(screen.getByText('42%')).toBeOnTheScreen();
     expect(screen.queryByRole('link', { name: 'Open Pork belly egg biscuit' })).toBeNull();
 
-    await show({ 'r-gnocchi': { recipe, progress: 0.42, failed: true, retry } });
+    await show({ 'r-gnocchi': { recipe, progress: 0.42, failed: true, line: FINE, retry } });
     expect(await screen.findByText('Upload failed')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
     expect(retry).toHaveBeenCalled();
     expectAccessiblePressables();
   });
 
+  it('says when the connection is too weak, with Try again, and that Salt is full without', async () => {
+    const retry = jest.fn();
+    const post = { recipe, progress: 0.42, failed: true, retry };
+    await show({ 'r-gnocchi': { ...post, line: { ...FINE, is: 'stopped' } } });
+    await renderRoutes(routes, '/');
+    expect(await screen.findByText(/^Your connection is too weak right now/)).toBeOnTheScreen();
+    expect(screen.queryByText('Upload failed')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    expect(retry).toHaveBeenCalledTimes(1);
+    await screen.unmount();
+    await show({ 'r-gnocchi': { ...post, line: { ...FINE, is: 'full' } } });
+    await renderRoutes(routes, '/');
+    expect(await screen.findByText(/^Salt can’t take new videos/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  });
+
   it('leads New on Salt before the server has it', async () => {
     const mine = { ...recipe, id: 'posting-1', title: 'Lemon soup' };
-    await show({ 'posting-1': { recipe: mine, progress: 0, failed: false, retry: () => {} } });
+    await show({
+      'posting-1': { recipe: mine, progress: 0, failed: false, line: FINE, retry: () => {} },
+    });
     await renderRoutes(routes, '/');
     expect(await screen.findByText('Lemon soup')).toBeOnTheScreen();
   });

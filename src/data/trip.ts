@@ -35,6 +35,7 @@ const SLOW = 150_000;
 const FAST = 1_000_000;
 /** `slow` begins with this many seconds to go, and ends under half of it. */
 const LONG = 15;
+const STEP = 262_144;
 /** Bytes that are "sent" can still be waiting on the phone. */
 const WAITING = 256_000;
 
@@ -301,6 +302,11 @@ export function newTrip(show: (line: Line) => void = () => {}) {
     go,
     /** There's room for something else beside it. */
     roomy: () => (speed() ?? FAST) >= FAST && !notes.again,
+    /** How much to send at a time, so that a cut costs little: about 8 seconds' worth, in the steps Google takes. */
+    piece: () => {
+      const steps = Math.floor(((speed() ?? 0) * 8) / STEP) || (speed() === null ? 4 : 1);
+      return Math.min(steps, 32) * STEP;
+    },
     /** Forgets what had stopped, before it's asked for again. */
     again: () => boxes.forEach((b) => b.sent < b.size && boxes.delete(b)),
     /** For the log. */

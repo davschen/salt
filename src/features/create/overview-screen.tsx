@@ -48,6 +48,7 @@ import { usePayoutsFlow } from '@/lib/payouts-flow';
 import { useNowPlaying } from '@/lib/now-playing';
 import { GROW, growTo, pushed, scrollY, usePreview } from '@/lib/preview';
 import { chaptersOf, placed, waiting } from '@/lib/steps';
+import { useWeak } from '@/lib/weak-line';
 import {
   ask,
   Button,
@@ -209,6 +210,11 @@ function Overview({ edit }: { edit?: string }) {
   }, [opened, edit]);
 
   const working = matching || auto === 'working' || auto === 'waiting';
+  /** You've begun writing it yourself. */
+  const touched = draft.steps.some((s) => s.touched);
+  // Nothing gets through: it says so in the place of "We couldn't finish this one".
+  const weak = useWeak(draft.line);
+  const stuck = weak?.is === 'stopped' || weak?.is === 'full' ? weak : null;
   // Only what's settled shows: nothing of Salt's own before you've answered.
   const list = asked && !matching ? chaptersOf(draft.steps, clip?.duration ?? 0, draft.intro) : [];
   const stepOf = (part: Chapter) => draft.steps.find((s) => s.id === part.key)!;
@@ -553,13 +559,26 @@ function Overview({ edit }: { edit?: string }) {
           under={under}
           picture={pictureAt(list[0]?.start ?? 0)?.uri}
           onOpen={open}>
-          {edit || typing || (asked && quiet) || (asked && auto === 'failed') ? null : (
-            <Working steps={count} />
+          {edit || typing || (asked && quiet) || (asked && (auto === 'failed' || stuck)) ? null : (
+            <Working steps={count} weak={weak} />
           )}
         </NewVideo>
         {asked ? (
           <>
-            {!working && auto === 'failed' ? (
+            {stuck && touched ? null : stuck ? (
+              <View className="gap-3 px-5 pt-3.5">
+                <Text>{stuck.line}</Text>
+                {stuck.is === 'stopped' ? (
+                  <Button
+                    label="Try again"
+                    variant="secondary"
+                    size="sm"
+                    className="self-start"
+                    onPress={tryAgain}
+                  />
+                ) : null}
+              </View>
+            ) : !working && auto === 'failed' ? (
               <View className="gap-3 px-5 pt-3.5">
                 <Text>
                   {draft.limited
@@ -567,7 +586,7 @@ function Overview({ edit }: { edit?: string }) {
                     : 'We couldn’t finish this one. Write it below, split the video yourself, or let us try again.'}
                 </Text>
                 {/* Trying again starts over, so not once you've changed something. */}
-                {draft.limited || draft.steps.some((s) => s.touched) ? null : (
+                {draft.limited || touched ? null : (
                   <Button
                     label="Try again"
                     variant="secondary"
@@ -758,7 +777,8 @@ function Overview({ edit }: { edit?: string }) {
           </View>
         ) : null}
       </PullPage>
-      <UploadBar upload={draft.upload} onRetry={draft.startUpload} />
+      {/* The steps say it for both: it's one connection. */}
+      <UploadBar upload={stuck ? null : draft.upload} onRetry={draft.startUpload} />
       {asked ? (
         <Moving.View
           pointerEvents="none"
