@@ -29,6 +29,36 @@ export class CodeFirst extends Error {
   }
 }
 
+/** Salt has no room for another video. Trying again won't help; deleting one, or a bigger plan, does. */
+export class Full extends Error {
+  constructor() {
+    super('Video storage is full');
+  }
+}
+
+/** Nothing moved any more (`trip.ts`). Everything's kept: it goes on from there (`goesOn`). */
+export class Stopped extends Error {
+  constructor() {
+    super('The connection stopped');
+  }
+}
+
+/** The server answered, with a no. */
+export class Refused extends Error {
+  constructor(
+    words: string,
+    readonly status: number,
+  ) {
+    super(words);
+  }
+}
+
 /** The error for an answer from one of our functions that isn't good. */
 export const failure = (name: string, status?: number) =>
-  status === 429 ? new Limited() : status === 428 ? new AskFirst() : new Error(`${name} ${status}`);
+  status === 429
+    ? new Limited()
+    : status === 428
+      ? new AskFirst()
+      : status === 507
+        ? new Full()
+        : new Refused(`${name} ${status}`, status ?? 0);

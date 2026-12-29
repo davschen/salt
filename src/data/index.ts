@@ -43,8 +43,10 @@ export {
   payoutSession,
   useSettleReport,
 } from './hooks';
-export { AskFirst, Closed, CodeFirst, Gone, Limited } from './limit';
-export { online, useOnline, watchOnline, whenOnline } from './online';
+export { AskFirst, Closed, CodeFirst, Full, Gone, Limited, Stopped } from './limit';
+export { goesOn, nudge, online, useOnline, watchOnline, whenOnline } from './online';
+export { FINE, here, newTrip, type Line, type Trip } from './trip';
+export type { Address, Sending } from './remote';
 export { forgetEdits, keepEdits } from './edits';
 export { canWatch, linkedUntil, useMe } from './me';
 export type { NewRecipe, SavedRecipe } from './recipes';

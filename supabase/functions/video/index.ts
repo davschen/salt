@@ -226,6 +226,8 @@ Deno.serve(async (req) => {
       const start = () =>
         mux.video.uploads.create({
           cors_origin: '*',
+          // Its address works for a week, the longest there is: a draft can go on where it was.
+          timeout: 604_800,
           new_asset_settings: {
             playback_policy: ['signed'],
             passthrough: user.id,

@@ -10,6 +10,7 @@ import { cleanList, MAX_RECIPE } from '../_shared/read-recipe.ts';
 import { splitLines, type SplitLine } from '../_shared/split-stream.ts';
 import { MAX_FRAMES, type Cue, type Frame } from '../_shared/split-video.ts';
 import { tooMuch } from '../_shared/limits.ts';
+import { asked } from '../_shared/pictures.ts';
 import { tooLong } from '../_shared/longest.ts';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
@@ -33,7 +34,7 @@ export default {
     if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
     if (!ctx.userClaims?.id) return json({ error: 'Sign in first' }, 401);
     if (!hasAI()) return json({ error: 'Not available' }, 503);
-    const body = await req.json().catch(() => ({}));
+    const body = await asked(req);
     if (!isNumber(body.length) || body.length <= 0) return json({ error: 'How long is it?' }, 400);
     if (tooLong(body.length)) return json({ error: 'Too long' }, 413);
     const frames: Frame[] = (Array.isArray(body.frames) ? body.frames : []).filter(
@@ -52,7 +53,7 @@ export default {
       seen: (Array.isArray(body.seen) ? body.seen : [])
         .slice(0, 600)
         .flatMap((s: unknown) => seenFrom(s) ?? []),
-      recipe: recipeIn(body.recipe),
+      recipe: recipeIn(body.recipe as Record<string, unknown> | null),
     };
     const encoder = new TextEncoder();
     const stream = new ReadableStream({

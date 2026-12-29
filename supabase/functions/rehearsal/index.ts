@@ -2,6 +2,7 @@
 // cases). Only on the test copy with a sandbox key; only this repository's own workflow can call it, with the token
 // GitHub signs for it; and it only touches the people it made itself.
 import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
+import Mux from 'npm:@mux/mux-node@15.5.1';
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5.10.0';
 
 import { setPayouts } from '../_shared/accounts.ts';
@@ -264,7 +265,32 @@ async function resend({ events, twice }: Asked) {
   return said;
 }
 
+const mux = () =>
+  new Mux({
+    tokenId: Deno.env.get('MUX_TOKEN_ID')!,
+    tokenSecret: Deno.env.get('MUX_TOKEN_SECRET')!,
+  });
+/** How the uploads made here are told from anybody's. */
+const TRIED = 'salt-rehearsal';
+
 const acts: Record<string, (asked: Asked) => Promise<unknown>> = {
+  /** An address for a video, like the app's, to try going on after a drop. */
+  upload: async () => {
+    const { id, url } = await mux().video.uploads.create({
+      ...{ cors_origin: '*', timeout: 604_800 },
+      new_asset_settings: { playback_policy: ['signed'], passthrough: TRIED },
+    });
+    return { id, url };
+  },
+  /** What came of it, and it's gone. */
+  uploaded: async ({ id }) => {
+    const { status, asset_id } = await mux().video.uploads.retrieve(id);
+    if (!asset_id) return { status };
+    const asset = await mux().video.assets.retrieve(asset_id);
+    if (asset.passthrough !== TRIED) throw new Error('Not from the rehearsal');
+    await mux().video.assets.delete(asset_id);
+    return { status };
+  },
   creator,
   fan,
   pay,

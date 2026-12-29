@@ -7,6 +7,8 @@ import {
   SAMPLE_RECIPES,
   SAMPLE_SUBSCRIBERS,
 } from './sample';
+import type { Sending } from './remote';
+import type { Trip } from './trip';
 import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import type { Seen } from '../../supabase/functions/_shared/look';
 import type { Placed, Placing } from '../../supabase/functions/_shared/place';
@@ -335,8 +337,7 @@ export async function getCovers(id: string): Promise<number[]> {
 /** Sample only: pretends to upload over a few seconds, reporting progress from 0 to 1. */
 export function uploadVideo(
   _uri: string,
-  onProgress: (fraction: number) => void,
-  signal?: AbortSignal,
+  { onProgress, onLine, signal }: Sending = {},
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     let fraction = 0;
@@ -347,7 +348,8 @@ export function uploadVideo(
         return;
       }
       fraction = Math.min(1, fraction + 0.05);
-      onProgress(fraction);
+      onProgress?.(fraction);
+      onLine?.({ is: 'fine', sent: fraction * 1e8, total: 1e8 });
       if (fraction >= 1) {
         clearInterval(tick);
         resolve(`sample-upload-${Date.now()}`);
@@ -658,6 +660,7 @@ export async function splitVideo(
   { length, title, recipe }: Video,
   onLine: (line: SplitLine) => void,
   signal: AbortSignal,
+  _trip?: Trip,
 ): Promise<void> {
   const say = async (line: SplitLine) => {
     await new Promise((next) => setTimeout(next, 450));
@@ -728,12 +731,15 @@ export async function placeIngredients({ ingredients, steps }: Placing): Promise
 }
 
 /** Sample only: nothing is seen. */
-export async function lookAt(_frames: { time: number; jpeg: string }[]): Promise<Seen[]> {
+export async function lookAt(
+  _frames: { time: number; jpeg: string }[],
+  _trip?: Trip,
+): Promise<Seen[]> {
   return [];
 }
 
 /** Sample only: nothing is said. */
-export async function hearSound(_sound: Uint8Array<ArrayBuffer>): Promise<Cue[]> {
+export async function hearSound(_sound: Uint8Array<ArrayBuffer>, _trip?: Trip): Promise<Cue[]> {
   return [];
 }
 

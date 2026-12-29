@@ -4,10 +4,10 @@ import 'react-native-gesture-handler/jestSetup';
 import * as Clipboard from 'expo-clipboard';
 import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { Alert, AppState } from 'react-native';
+import { Alert } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { useMe, useOnline, usePendingUploads, type Recipe } from '@/data';
+import { nudge, Stopped, useMe, useOnline, usePendingUploads, type Recipe } from '@/data';
 import * as data from '@/data/recipes';
 import { ME, SAMPLE_RECIPES } from '@/data/sample';
 import { source } from '@/data/source';
@@ -209,40 +209,54 @@ describe('A new recipe', () => {
     expect(salt.ask.mock.calls[0][0].cues).toEqual([{ ...cue, start: 8.5, end: 9.5 }]);
   });
 
-  it('stops waiting for a late voice', async () => {
-    jest.useFakeTimers();
+  it('goes on without a voice nobody could hear', async () => {
     jest
       .spyOn(sound, 'readSound')
       .mockResolvedValue({ bytes: new Uint8Array(1), seconds: 120, shift: 0 });
-    jest.spyOn(source, 'hearSound').mockReturnValue(new Promise(() => {}));
+    jest.spyOn(source, 'hearSound').mockRejectedValue(new Error('No answer'));
     const salt = answering();
-    await pickVideo('file:///late.mp4');
-    for (let i = 0; i < 12; i++) await act(async () => jest.advanceTimersByTime(1000));
+    await pickVideo('file:///silent.mp4');
+    await waitFor(() => expect(salt.ask).toHaveBeenCalled());
     expect(salt.ask.mock.calls[0][0].cues).toEqual([]);
   });
 
-  it('asks again when nothing comes, long before the phone notices the connection is gone', async () => {
-    jest.useFakeTimers();
-    const ask = jest.spyOn(source, 'splitVideo').mockReturnValue(new Promise(() => {}));
-    await pickVideo();
-    for (let i = 0; i < 11; i++) await act(async () => jest.advanceTimersByTime(1000));
-    expect(ask).toHaveBeenCalledTimes(1);
-    for (let i = 0; i < 3; i++) await act(async () => jest.advanceTimersByTime(1000));
-    expect(ask).toHaveBeenCalledTimes(2);
-    expect(ask.mock.calls[0][2].aborted).toBe(true);
-    expect(ask.mock.calls[1][2].aborted).toBe(false);
-  });
-
-  it('gives the pictures the time this connection needs before it gives up', async () => {
-    jest.useFakeTimers();
-    // 1 MB, and nothing sent yet to go by: about 25 seconds more.
-    jest.spyOn(reading, 'readFrames').mockResolvedValue([{ time: 0, jpeg: 'x'.repeat(1e6) }]);
-    const ask = jest.spyOn(source, 'splitVideo').mockReturnValue(new Promise(() => {}));
-    await pickVideo();
-    for (let i = 0; i < 35; i++) await act(async () => jest.advanceTimersByTime(1000));
-    expect(ask).toHaveBeenCalledTimes(1);
-    for (let i = 0; i < 5; i++) await act(async () => jest.advanceTimersByTime(1000));
-    expect(ask).toHaveBeenCalledTimes(2);
+  it('keeps what came when the connection stops, and goes on from there by itself', async () => {
+    const cue = { start: 8, end: 9, text: 'First, beat two eggs.' };
+    jest
+      .spyOn(sound, 'readSound')
+      .mockResolvedValue({ bytes: new Uint8Array(1), seconds: 120, shift: 0 });
+    const hear = jest.spyOn(source, 'hearSound').mockResolvedValue([cue]);
+    const seen = [{ at: 3, text: '2 eggs', shows: 'cracks eggs' }];
+    const look = jest
+      .spyOn(source, 'lookAt')
+      .mockResolvedValueOnce(seen)
+      .mockRejectedValueOnce(new Stopped())
+      .mockResolvedValue([]);
+    jest.spyOn(reading, 'readFrames').mockImplementation(async (_u, _d, _f, onPart) => {
+      onPart?.([{ time: 0, jpeg: 'one' }]);
+      onPart?.([{ time: 15, jpeg: 'two' }]);
+      return [{ time: 0, jpeg: 'x' }];
+    });
+    const upload = jest.spyOn(source, 'uploadVideo');
+    const salt = answering();
+    await act(async () => {
+      useDraft.getState().start({ ...video, uri: 'file:///stops.mp4' });
+      useDraft.getState().startUpload();
+    });
+    await renderRoutes(routes, '/create/overview');
+    await waitFor(() => expect(useDraft.getState().auto).toBe('failed'));
+    expect(salt.ask).not.toHaveBeenCalled();
+    // The video waits its turn.
+    expect(upload).not.toHaveBeenCalled();
+    await act(async () => nudge());
+    await waitFor(() => expect(salt.ask).toHaveBeenCalledTimes(1));
+    expect(hear).toHaveBeenCalledTimes(1);
+    expect(look.mock.calls.map(([frames]) => frames[0].jpeg)).toEqual(['one', 'two', 'two']);
+    expect(salt.ask.mock.calls[0][0]).toMatchObject({ cues: [cue], seen });
+    expect(upload).toHaveBeenCalledTimes(1);
+    await salt.say(...lines);
+    await salt.finish();
+    expect(useDraft.getState().auto).toBe('done');
   });
 
   it('waits for a connection when there’s none, and starts by itself', async () => {
@@ -283,8 +297,8 @@ describe('A new recipe', () => {
     const ask = jest.spyOn(source, 'splitVideo').mockRejectedValue(new Error('offline'));
     await pickVideo();
     await waitFor(() => expect(useDraft.getState().auto).toBe('failed'));
-    // Asked twice, and once more in earnest when you skip.
-    expect(ask).toHaveBeenCalledTimes(2);
+    // Trying again by itself is `trip.ts`.
+    expect(ask).toHaveBeenCalledTimes(1);
     await press('Skip');
     expect(await screen.findByText(/^We couldn’t finish this one/)).toBeOnTheScreen();
     expect(screen.getByLabelText('Step 1, what to do')).toBeOnTheScreen();
@@ -296,31 +310,6 @@ describe('A new recipe', () => {
     await salt.finish();
     expect(screen.getByText('2 steps ready')).toBeOnTheScreen();
     expect(words()).toHaveLength(3);
-  });
-
-  it('carries on when you left to copy your recipe and the phone cut it off', async () => {
-    const heard: ((s: 'active' | 'background') => void)[] = [];
-    jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, on) => {
-      heard.push(on as (typeof heard)[number]);
-      return { remove: () => void heard.splice(heard.indexOf(on as never), 1) } as never;
-    });
-    const go = (state: 'active' | 'background') =>
-      act(async () => {
-        AppState.currentState = state;
-        [...heard].forEach((on) => on(state));
-      });
-    const salt = answering();
-    await pickVideo();
-    await waitFor(() => expect(salt.ask).toHaveBeenCalled());
-    await go('background');
-    await salt.fail();
-    await salt.fail();
-    expect(useDraft.getState().auto).toBe('working');
-    await go('active');
-    await waitFor(() => expect(salt.ask).toHaveBeenCalledTimes(3));
-    await salt.say(...lines);
-    await salt.finish();
-    expect(screen.getByText('Salt has watched your video')).toBeOnTheScreen();
   });
 
   it('guesses how many it feeds, unless you said', async () => {
@@ -383,16 +372,14 @@ describe('A new recipe', () => {
   it('writes down what the video shows, for the steps and for later', async () => {
     const salt = answering();
     const seen = [{ at: 3, text: '2 eggs', shows: 'cracks eggs' }];
-    const look = jest.spyOn(source, 'lookAt').mockRejectedValueOnce(new Error('busy'));
-    look.mockResolvedValue(seen);
+    const look = jest.spyOn(source, 'lookAt').mockResolvedValue(seen);
     jest.spyOn(reading, 'readFrames').mockImplementation(async (_u, _d, _f, onPart) => {
       onPart?.([{ time: 0, jpeg: 'big' }]);
       return [{ time: 0, jpeg: 'x' }];
     });
     await pickVideo();
-    // Once more after a failure.
     await waitFor(() => expect(salt.ask).toHaveBeenCalled());
-    expect(look).toHaveBeenCalledTimes(2);
+    expect(look).toHaveBeenCalledTimes(1);
     expect(salt.ask.mock.lastCall![0].seen).toEqual(seen);
     expect(useDraft.getState().looked).toEqual(seen);
   });

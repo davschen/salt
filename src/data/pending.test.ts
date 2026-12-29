@@ -3,6 +3,7 @@ import { queryClient } from './cache';
 import { publishPost, usePendingUploads } from './pending';
 import { ME } from './sample';
 import { source } from './source';
+import type { Line } from './trip';
 
 const input = {
   title: 'Lemon soup',
@@ -15,7 +16,7 @@ const input = {
 };
 const posts = () => Object.values(usePendingUploads.getState().byRecipe);
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const upload = (done: Promise<string>, listen: (fn: (f: number) => void) => void = () => {}) => ({
+const upload = (done: Promise<string>, listen: (fn: (line: Line) => void) => void = () => {}) => ({
   uri: 'file:///clip.mp4',
   progress: 0.1,
   done,
@@ -35,7 +36,15 @@ describe('publishing in the background', () => {
     let land: (id: string) => void = () => {};
     const done = new Promise<string>((resolve) => (land = resolve));
     const onLive = jest.fn();
-    publishPost({ input, creator: ME, upload: upload(done, (fn) => (progress = fn)), onLive });
+    publishPost({
+      input,
+      creator: ME,
+      upload: upload(
+        done,
+        (fn) => (progress = (f) => fn({ is: 'fine', sent: f * 100, total: 100 })),
+      ),
+      onLive,
+    });
 
     expect(posts()).toMatchObject([{ recipe: { title: 'Lemon soup' } }]);
     expect(posts()[0].progress).toBeCloseTo(0.09);

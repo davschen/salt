@@ -3,11 +3,16 @@ import { create } from 'zustand';
 import {
   discardUpload,
   errorText,
+  FINE,
+  Full,
   Limited,
   logEvent,
+  nudge,
   uploadVideo,
   type Access,
+  type Address,
   type Cue,
+  type Line,
   type Preview,
   type Seen,
   type Timing,
@@ -33,7 +38,12 @@ export type { Clip };
 export type Upload = {
   progress: number;
   id: string | null;
+  /** It isn't going on: `line` says whether it will by itself (`stopped`), or can't (`full`). */
   failed: boolean;
+  /** How the sending goes. */
+  line: Line;
+  /** Where it's going, to go on from there later. */
+  address?: Address;
   /** Too many today: trying again won't help. */
   limited?: boolean;
 };
@@ -47,6 +57,8 @@ type Draft = {
   /** The picker is open or the phone is still preparing the picked video. */
   preparing: boolean;
   upload: Upload | null;
+  /** How sending what the steps are made of goes. */
+  line: Line;
   /** The moment Salt picked for the poster (`cover.ts`). */
   coverAt?: number;
   /** Salt's picks, best first: none yet, or an empty list when it found none. */
@@ -115,7 +127,10 @@ type Actions = {
   start: (clip: Clip) => void;
   /** Carries on with a saved draft. */
   resume: (saved: SavedDraft) => void;
-  /** Uploads the clip's file in the background, tracking progress in `upload`. */
+  /**
+   * Uploads the clip's file in the background, tracking progress in `upload`: at once, or when what the steps are made of has gone
+   * (`letVideoGo`). One that had stopped goes on from where it was.
+   */
   startUpload: () => void;
   /** Answers "you say 2 tsp in the video": use what you said, or keep what you wrote. */
   answer: (id: string, use: boolean) => void;
@@ -139,6 +154,7 @@ const blank: Draft = {
   clip: null,
   preparing: false,
   upload: null,
+  line: FINE,
   coverAt: undefined,
   coverPicks: undefined,
   coverChosen: undefined,
@@ -202,10 +218,13 @@ export function homeless(d: Pick<Draft, 'steps' | 'leftover' | 'intro'>): Step[]
 
 /** The recipe being created. Used only by the create feature. */
 let running: { controller: AbortController; done: Promise<string> } | null = null;
-/** Progress listeners for uploads handed off to finish after publishing (see `handOffUpload`). */
-const handedOff = new WeakMap<AbortController, (fraction: number) => void>();
+/** It waits for what the steps are made of: a weak connection carries one of the two at a time. */
+let held = false;
+/** Listeners for uploads handed off to finish after publishing (see `handOffUpload`). */
+const handedOff = new WeakMap<AbortController, (line: Line) => void>();
 
 const stopUpload = () => {
+  held = false;
   running?.controller.abort();
   // Already finished: the video has no recipe to go to, so it comes off the server too.
   running?.done.then(
@@ -215,26 +234,64 @@ const stopUpload = () => {
   running = null;
 };
 
+function sendVideo() {
+  const { clip, upload } = useDraft.getState();
+  if (!clip?.uri) return;
+  stopUpload();
+  const controller = new AbortController();
+  const mine = (patch: Partial<Upload>) => {
+    if (running?.controller !== controller) return;
+    useDraft.setState((d) => ({ upload: { ...(d.upload ?? NEW), ...patch } }));
+  };
+  const address = upload?.address;
+  useDraft.setState({ upload: { ...NEW, address } });
+  const done = uploadVideo(clip.uri, {
+    ...{ address, signal: controller.signal },
+    onAddress: (to) => mine({ address: to }),
+    onLine: (line) => {
+      const progress = line.total ? line.sent / line.total : 0;
+      mine({ progress, line, failed: line.is === 'stopped' });
+      handedOff.get(controller)?.(line);
+    },
+  });
+  running = { controller, done };
+  done.then(
+    (id) => mine({ id, progress: 1, failed: false }),
+    (e: unknown) => {
+      if (!controller.signal.aborted) logEvent('error', 'upload', errorText(e));
+      const full = e instanceof Full;
+      mine({ failed: true, limited: e instanceof Limited, ...(full && { line: FULL }) });
+    },
+  );
+}
+const NEW: Upload = { progress: 0, id: null, failed: false, line: FINE };
+const FULL: Line = { ...FINE, is: 'full' };
+
+/** What the steps are made of has gone, or won't: the video's turn. */
+export const letVideoGo = () => {
+  if (held) sendVideo();
+};
+
 /**
  * Publishing before the upload finishes: lets the running upload carry on after the draft is
  * cleared (starting it if it isn't running). Returns the file, how far it is, the upload's
- * promise (settled if it has finished) and a way to listen to its progress; null when there's nothing to upload (sample clips).
+ * promise (settled if it has finished) and a way to listen to it; null when there's nothing to upload (sample clips).
  */
 export function handOffUpload(): {
   uri: string;
   progress: number;
   done: Promise<string>;
-  listen: (onProgress: (fraction: number) => void) => void;
+  listen: (onLine: (line: Line) => void) => void;
 } | null {
-  const d = useDraft.getState();
-  const uri = d.clip?.uri;
-  if (!uri) return null;
-  if (!running || d.upload?.failed) d.startUpload();
+  const { clip, upload } = useDraft.getState();
+  if (!clip?.uri) return null;
+  if (running && upload?.line.is === 'stopped') nudge();
+  else if (!running || upload?.failed) sendVideo();
   const r = running;
   if (!r) return null;
   running = null; // the next draft (or reset) mustn't stop it
   const progress = useDraft.getState().upload?.progress ?? 0;
-  return { uri, progress, done: r.done, listen: (fn) => handedOff.set(r.controller, fn) };
+  return { uri: clip.uri, progress, done: r.done, listen: (fn) => handedOff.set(r.controller, fn) };
 }
 
 export const useDraft = create<Draft & Actions>()((set, get) => ({
@@ -269,37 +326,18 @@ export const useDraft = create<Draft & Actions>()((set, get) => ({
       // What you wrote wasn't matched to the video yet: that screen again.
       asked: !asking && !(toSplit && raw),
       pasted: Boolean(raw) && !asking && !toSplit,
+      upload: saved.upload ? { ...NEW, address: saved.upload } : null,
     });
     get().startUpload();
   },
   startUpload: () => {
-    const uri = get().clip?.uri;
-    if (!uri) return;
+    const { clip, auto, upload } = get();
+    if (!clip?.uri) return;
+    if (running && upload?.line.is === 'stopped') return nudge();
+    if (auto !== 'waiting' && auto !== 'working') return sendVideo();
     stopUpload();
-    const controller = new AbortController();
-    const mine = (patch: Partial<Upload>) => {
-      if (running?.controller !== controller) return;
-      set((d) => ({
-        upload: { ...(d.upload ?? { progress: 0, id: null, failed: false }), ...patch },
-      }));
-    };
-    set({ upload: { progress: 0, id: null, failed: false } });
-    const done = uploadVideo(
-      uri,
-      (progress) => {
-        mine({ progress });
-        handedOff.get(controller)?.(progress);
-      },
-      controller.signal,
-    );
-    running = { controller, done };
-    done.then(
-      (id) => mine({ id, progress: 1 }),
-      (e: unknown) => {
-        if (!controller.signal.aborted) logEvent('error', 'upload', errorText(e));
-        mine({ failed: true, limited: e instanceof Limited });
-      },
-    );
+    held = true;
+    set({ upload: { ...NEW, address: upload?.address } });
   },
   answer: (id, use) =>
     set((d) => ({
@@ -431,8 +469,9 @@ export async function closeDraft(owner: string): Promise<{ kept: boolean; again:
   // A posted recipe is never a draft: what wasn't saved goes.
   const post = Boolean(d.postId);
   // Half a split isn't kept: it starts over when you open it again. What you wrote stays.
-  const half =
-    d.matching || (['waiting', 'working'].includes(d.auto) && !d.steps.some((s) => s.touched));
+  const making =
+    ['waiting', 'working'].includes(d.auto) || (d.auto === 'failed' && d.line.is === 'stopped');
+  const half = d.matching || (making && !d.steps.some((s) => s.touched));
   stopUpload();
   // Not at once: the screen is still sliding away. Skipped if another recipe has begun.
   setTimeout(() => {
@@ -451,6 +490,8 @@ export async function closeDraft(owner: string): Promise<{ kept: boolean; again:
       ? { steps: [newStep(0)], intro: true, toSplit: true }
       : { steps: d.steps, intro: d.intro, first, did }),
     ...(!d.asked && { asking: true as const }),
+    // Finished, it goes, to make room; on its way, it goes on from there.
+    upload: d.upload?.id ? undefined : d.upload?.address,
   });
   void sendDrafts();
   return { kept: true, again };

@@ -1,6 +1,5 @@
 import type { Placing } from '../../supabase/functions/_shared/place';
 import type { Halves } from '../../supabase/functions/_shared/rework';
-import type { SplitLine, Video } from '../../supabase/functions/_shared/split-stream';
 import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import {
   keepPreviousData,
@@ -298,7 +297,7 @@ export function useDeleteRecipe() {
 }
 
 /** Uploads a picked video in the background; see `uploadVideo` in remote.ts. */
-export const uploadVideo = source.uploadVideo;
+export const uploadVideo: typeof source.uploadVideo = (...asked) => source.uploadVideo(...asked);
 /** Deletes an upload that won't be published. */
 export const discardUpload = (id: string) => source.discardUpload(id);
 /** Pictures of your own posted recipe's video; null for sample ones. */
@@ -307,16 +306,15 @@ export const getStoryboard = (recipeId: string) => source.getStoryboard(recipeId
 export const readRecipe = (text: string, onLine: (line: RecipeLine) => void, signal: AbortSignal) =>
   source.readRecipe(text, onLine, signal);
 /** Splits a new recipe's video into steps; see `splitVideo` in remote.ts. */
-export const splitVideo = (video: Video, onLine: (line: SplitLine) => void, signal: AbortSignal) =>
-  source.splitVideo(video, onLine, signal);
+export const splitVideo: typeof source.splitVideo = (...asked) => source.splitVideo(...asked);
 /** Writes a step again after a merge or a split; see remote.ts. */
 export const mergeWords = (texts: [string, string]) => source.mergeWords(texts);
 export const splitWords = (step: Halves) => source.splitWords(step);
 /** Puts a pasted recipe's ingredients on the steps; see remote.ts. */
 export const placeIngredients = (placing: Placing) => source.placeIngredients(placing);
 /** What a part of a video shows; see remote.ts. */
-export const lookAt = (frames: { time: number; jpeg: string }[]) => source.lookAt(frames);
-export const hearSound = (sound: Uint8Array<ArrayBuffer>) => source.hearSound(sound);
+export const lookAt: typeof source.lookAt = (...asked) => source.lookAt(...asked);
+export const hearSound: typeof source.hearSound = (...asked) => source.hearSound(...asked);
 /** Each step's timing, from its words, your recipe, what's said and seen; nulls when nobody says. */
 export const pickCover = (pictures: string[]) => source.pickCover(pictures);
 export const getCovers = (recipeId: string) => source.getCovers(recipeId);

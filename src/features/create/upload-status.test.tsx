@@ -4,6 +4,8 @@ import { fireEvent, render as rtlRender, screen } from '@testing-library/react-n
 import type { ReactElement } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { FINE } from '@/data';
+
 import { PreparingSkeleton, UploadBar } from './upload-status';
 
 const metrics = {
@@ -29,7 +31,10 @@ describe('UploadBar', () => {
 
   it('shows nothing while uploading (it runs in the background)', async () => {
     await render(
-      <UploadBar upload={{ progress: 0.42, id: null, failed: false }} onRetry={jest.fn()} />,
+      <UploadBar
+        upload={{ progress: 0.42, id: null, failed: false, line: FINE }}
+        onRetry={jest.fn()}
+      />,
     );
     expect(screen.queryByText(/Uploading video/)).toBeNull();
   });
@@ -37,7 +42,7 @@ describe('UploadBar', () => {
   it('renders nothing once the upload has an id', async () => {
     await render(
       <UploadBar
-        upload={{ progress: 1, id: 'sample-upload-1', failed: false }}
+        upload={{ progress: 1, id: 'sample-upload-1', failed: false, line: FINE }}
         onRetry={jest.fn()}
       />,
     );
@@ -47,7 +52,10 @@ describe('UploadBar', () => {
   it('shows a retry message when upload failed and calls onRetry when pressed', async () => {
     const onRetry = jest.fn();
     await render(
-      <UploadBar upload={{ progress: 0.42, id: null, failed: true }} onRetry={onRetry} />,
+      <UploadBar
+        upload={{ progress: 0.42, id: null, failed: true, line: FINE }}
+        onRetry={onRetry}
+      />,
     );
     expect(screen.getByText('Upload failed. Tap to try again')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Upload failed. Retry' }));

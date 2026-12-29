@@ -7,6 +7,7 @@ import { askAI, hasAI } from '../_shared/ai.ts';
 import { lookQuestion, PART, readLook } from '../_shared/look.ts';
 import type { Frame } from '../_shared/split-video.ts';
 import { tooMuch } from '../_shared/limits.ts';
+import { asked } from '../_shared/pictures.ts';
 import { tooLong } from '../_shared/longest.ts';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
@@ -16,7 +17,7 @@ export default {
     if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
     if (!ctx.userClaims?.id) return json({ error: 'Sign in first' }, 401);
     if (!hasAI()) return json({ error: 'Not available' }, 503);
-    const { frames } = await req.json().catch(() => ({}));
+    const { frames } = await asked(req);
     const good: Frame[] = (Array.isArray(frames) ? frames : []).filter(
       (f: Partial<Frame> | null) =>
         typeof f?.time === 'number' && typeof f?.jpeg === 'string' && f.jpeg.length < 500_000,

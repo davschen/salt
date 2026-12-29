@@ -2,10 +2,13 @@ import { notifyManager, type InfiniteData } from '@tanstack/react-query';
 import { create } from 'zustand';
 
 import { queryClient } from './cache';
+import { Full, Limited, Refused } from './limit';
 import { errorText, logEvent } from './log';
+import { goesOn, nudge } from './online';
 import { holdMedia } from './ready';
 import type { NewRecipe } from './recipes';
 import { source } from './source';
+import { FINE, type Line } from './trip';
 import type { Creator, Page, Recipe } from './types';
 
 /** A frame of the video still on the phone, for the blurred preview (an expo-image source). */
@@ -16,7 +19,10 @@ export type PendingUpload = {
   recipe: Recipe;
   /** 0 to 1, never going back. All of it counts: at 1 the post is there. */
   progress: number;
+  /** It isn't going on: `line` says whether it will by itself (`stopped`), or can't (`full`). */
   failed: boolean;
+  /** How sending its video goes. */
+  line: Line;
   preview?: Preview;
   retry: () => void;
 };
@@ -47,7 +53,7 @@ export type Post = {
     uri: string;
     progress: number;
     done: Promise<string>;
-    listen: (onProgress: (fraction: number) => void) => void;
+    listen: (onLine: (line: Line) => void) => void;
   } | null;
   preview?: Preview;
   /** The recipe is saved and its video linked. */
@@ -93,6 +99,7 @@ export function publishPost({ input, creator, upload, preview, onSent, onLive }:
   let uploadId: string | undefined;
   let sending = upload?.done;
   let sendFailed = false;
+  let going = false;
 
   const patch = (change: Partial<PendingUpload>) =>
     usePendingUploads.setState((s) =>
@@ -122,6 +129,10 @@ export function publishPost({ input, creator, upload, preview, onSent, onLive }:
       TICK,
     );
   };
+  const onLine = (line: Line) => {
+    patch({ line, failed: line.is === 'stopped' });
+    if (line.total) sentSoFar(line.sent / line.total);
+  };
   const watch = (sent?: Promise<string>) => {
     sendFailed = false;
     sent?.then(
@@ -142,6 +153,7 @@ export function publishPost({ input, creator, upload, preview, onSent, onLive }:
     });
 
   const run = async () => {
+    going = true;
     patch({ failed: false });
     if (uploadId) sentSoFar(1);
     try {
@@ -153,7 +165,7 @@ export function publishPost({ input, creator, upload, preview, onSent, onLive }:
       }
       if (upload) {
         if (sendFailed && !uploadId) {
-          sending = source.uploadVideo(upload.uri, sentSoFar);
+          sending = source.uploadVideo(upload.uri, { onLine });
           watch(sending);
         }
         await source.attachVideo(id, uploadId ?? (await sending!));
@@ -161,7 +173,13 @@ export function publishPost({ input, creator, upload, preview, onSent, onLive }:
     } catch (e) {
       stand();
       logEvent('error', saved ? 'upload' : 'publish', `background: ${errorText(e)}`);
-      patch({ failed: true });
+      going = false;
+      patch({ failed: true, ...(e instanceof Full && { line: { ...FINE, is: 'full' } }) });
+      // Only the connection: it goes on by itself. Saving is asked for by hand, or there could be two.
+      if (saved && ![Refused, Full, Limited].some((kind) => e instanceof kind))
+        void goesOn().then(() => {
+          if (!going && usePendingUploads.getState().byRecipe[id]) void run();
+        });
       return;
     }
     stand();
@@ -204,14 +222,16 @@ export function publishPost({ input, creator, upload, preview, onSent, onLive }:
           cookCount: 0,
         },
         progress: upload ? BYTES * upload.progress : BYTES,
-        failed: false,
-        preview,
-        retry: () => void run(),
+        ...{ failed: false, line: FINE, preview },
+        retry: () => {
+          nudge();
+          if (!going) void run();
+        },
       },
     },
     jumpTo: id,
   }));
   if (upload) sentSoFar(upload.progress);
-  upload?.listen(sentSoFar);
+  upload?.listen(onLine);
   void run();
 }

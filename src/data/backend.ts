@@ -15,6 +15,12 @@ export const KEY =
 /** Where the server functions are, for the ones that answer bit by bit. */
 export const FUNCTIONS = `${URL}/functions/v1`;
 
+/** The same ones at their other address: an iPhone opens a new connection for it, when the old one is dead. */
+export const FUNCTIONS_TOO = FUNCTIONS.replace(
+  /^https:\/\/(\w+)\.supabase\.co\/functions\/v1$/,
+  'https://$1.functions.supabase.co',
+);
+
 export const live = process.env.EXPO_PUBLIC_DATA !== 'sample' && process.env.NODE_ENV !== 'test';
 
 let client: SupabaseClient | undefined;
@@ -47,4 +53,21 @@ export function must<T>({
   if (error?.code === '22P02') throw new Gone(error.message);
   if (error) throw new Error(error.message);
   return data as T;
+}
+
+/** Whether anything gets through: the smallest question there is. */
+export async function reachable(): Promise<boolean> {
+  if (!live) return true;
+  const stop = new AbortController();
+  const late = setTimeout(() => stop.abort(), 8000);
+  try {
+    // Either address: the phone may still hold a dead connection to one of them.
+    const at = Math.random() < 0.5 ? `${URL}/auth/v1/health` : `${FUNCTIONS_TOO}/back`;
+    await fetch(`${at}?${Date.now()}`, { headers: { apikey: KEY }, signal: stop.signal });
+    return true;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(late);
+  }
 }

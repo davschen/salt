@@ -80,7 +80,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | New recipe: one screen (replaces the paste, chapters and details screens) | in progress | Tasks 3 to 6 of `prototypes/recipe-overview/` built from the approved prototype (https://claude.ai/artifact/2QCcVPq4oEq8HAW1BCcUje), owner to review on a phone; next: faster (7), finer cuts (8) |
 | Edit a posted recipe (steps, ingredients, starts) | done (reuses the new-recipe screen) | next: `docs/tasks/frontend.md` Task 2, `docs/tasks/backend.md` Task 1 (today only title and description) |
 | New recipe: publish while uploading | in progress | second pass, owner to review: Publish goes straight to Home at your post: blurred preview, "Uploading…", percent and a thin strip until the video is in; the percent counts linking too, and the post is there at the end of it |
-| New recipe: upload | done | done (real gallery with full or limited access; background upload; first real recipe published with its video) |
+| New recipe: upload | done | done (since 2026-12-29 it goes on where it was after a drop, and the steps' own things go first; real gallery with full or limited access; background upload; first real recipe published with its video) |
 | New recipe: step marker | done | done |
 | New recipe: drafts | in progress | first pass, owner to review: ✕ is the only way out, unfinished recipes save as drafts in Profile with a toast |
 | New recipe: chapters screen, one layout | in progress | built, owner to review: 2:3 video with a full screen button, big description text, the same fields watching and describing, description and ingredients scroll together, Split only on the main view, full screen springs back when dragged down, film strip stretches for precise drags |
