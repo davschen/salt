@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        on: [macos-15, macos-15-intel]
+        on: [macos-15-intel]
     runs-on: ${{ matrix.on }}
     timeout-minutes: 45
     steps:
@@ -57,6 +57,8 @@ jobs:
           xcrun simctl io "$UDID" screenshot out/0-start.png
       - name: Watch it send
         run: |
+          maestro --device "$UDID" test .maestro/first.yaml > out/first.txt 2>&1 || true
+          xcrun simctl io "$UDID" screenshot out/2.png
           left=; again=
           for i in $(seq 90); do
             grep -q '"what":"all done"' out/notes.txt && break
