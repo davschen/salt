@@ -1,0 +1,171 @@
+{"at":1301.7,"s":4.776,"what":"video made"}
+{"at":1302.2,"line":{"up":100000,"cut":0}}
+{"at":1302.8,"s":6.276,"what":"grain: begins"}
+{"at":1313.7,"fn":"hear","got":900000,"host":"127.0.0.1:9101"}
+{"at":1314.8,"s":18.823,"what":"grain: heard","took":1000}
+{"at":1314.8,"line":{"up":30000,"cut":0}}
+{"at":1314.8,"s":18.824,"what":"grain: done","is":0,"ms":12548}
+{"at":1314.8,"s":18.877,"what":"hear at 30: begins"}
+{"at":1315.8,"s":19.898,"what":"hear at 30: fine","sent":0}
+{"at":1324.9,"s":29.031,"what":"hear at 30: slow","sent":0}
+{"at":1347.3,"fn":"hear","got":900000,"host":"127.0.0.1:9101"}
+{"at":1348.3,"line":{"up":200000,"cut":5}}
+{"at":1348.3,"s":52.415,"what":"hear at 30: done","is":[],"ms":33538}
+{"at":1348.4,"s":52.431,"what":"hear over cuts: begins"}
+{"at":1349.4,"s":53.447,"what":"hear over cuts: fine","sent":27836}
+{"at":1350.4,"s":54.447,"what":"hear over cuts: slow","sent":55506}
+{"at":1350.9,"fn":"hear","got":450000,"host":"127.0.0.1:9101"}
+{"at":1351.9,"line":{"up":1000000,"cut":6}}
+{"at":1351.9,"s":55.983,"what":"hear over cuts: done","is":[],"ms":3551}
+{"at":1352,"s":56.023,"what":"video over cuts: begins"}
+{"at":1352.1,"fn":"video","got":19,"host":"127.0.0.1:9101"}
+{"at":1352.4,"put":"u1","from":0,"length":"20000000"}
+{"at":1353,"s":57.046,"what":"video over cuts: fine","sent":72864}
+{"at":1354,"s":58.063,"what":"video over cuts: slow","sent":1121440}
+{"at":1357.9,"cut":1}
+{"at":1358,"put":"u1","from":0,"got":5119554}
+{"at":1359,"put":"u1","from":0,"length":"20000000"}
+{"at":1359.4,"put":"u1","from":0,"got":417324}
+{"at":1359.7,"asks":"u1","have":0,"length":"0"}
+{"at":1360.1,"s":64.121,"what":"video over cuts: fine","sent":4791456}
+{"at":1360.2,"put":"u1","from":0,"length":"7602176"}
+{"at":1361,"s":65.13,"what":"video over cuts: slow","sent":4791456}
+{"at":1363.9,"cut":1}
+{"at":1363.9,"put":"u1","from":0,"got":3459631}
+{"at":1364.1,"s":68.147,"what":"video over cuts: fine","sent":4791456}
+{"at":1364.5,"asks":"u1","have":0,"length":"0"}
+{"at":1364.8,"put":"u1","from":0,"length":"3670016"}
+{"at":1365.1,"s":69.164,"what":"video over cuts: slow","sent":4791456}
+{"at":1370.1,"cut":1}
+{"at":1370.1,"put":"u1","from":0,"got":2499185}
+{"at":1370.8,"asks":"u1","have":0,"length":"0"}
+{"at":1374.7,"put":"u1","from":0,"length":"1835008"}
+{"at":1376.1,"cut":1}
+{"at":1376.1,"put":"u1","from":0,"got":959185}
+{"at":1376.2,"s":80.297,"what":"video over cuts: fine","sent":4791456}
+{"at":1376.7,"asks":"u1","have":0,"length":"0"}
+{"at":1376.9,"put":"u1","from":0,"length":"786432"}
+{"at":1377.2,"s":81.314,"what":"video over cuts: slow","sent":4791456}
+{"at":1377.7,"put":"u1","from":0,"got":786432}
+{"at":1377.8,"put":"u1","from":786432,"length":"1048576"}
+{"at":1379,"put":"u1","from":786432,"got":1048576}
+{"at":1379,"put":"u1","from":1835008,"length":"1310720"}
+{"at":1380.5,"put":"u1","from":1835008,"got":1310720}
+{"at":1380.6,"put":"u1","from":3145728,"length":"1572864"}
+{"at":1382.1,"cut":1}
+{"at":1382.1,"put":"u1","from":3145728,"got":1432781}
+{"at":1382.3,"s":86.363,"what":"video over cuts: fine","sent":4791456}
+{"at":1382.6,"asks":"u1","have":3145728,"length":"0"}
+{"at":1382.7,"put":"u1","from":3145728,"length":"786432"}
+{"at":1383.3,"s":87.363,"what":"video over cuts: slow","sent":4791456}
+{"at":1383.4,"put":"u1","from":3145728,"got":786432}
+{"at":1383.4,"put":"u1","from":3932160,"length":"1048576"}
+{"at":1384.5,"put":"u1","from":3932160,"got":1048576}
+{"at":1384.6,"put":"u1","from":4980736,"length":"1310720"}
+{"at":1385.9,"put":"u1","from":4980736,"got":1310720}
+{"at":1386,"put":"u1","from":6291456,"length":"1572864"}
+{"at":1387.7,"put":"u1","from":6291456,"got":1572864}
+{"at":1387.8,"put":"u1","from":7864320,"length":"1835008"}
+{"at":1388.1,"cut":1}
+{"at":1388.1,"put":"u1","from":7864320,"got":339534}
+{"at":1388.3,"s":92.413,"what":"video over cuts: fine","sent":7864320}
+{"at":1388.6,"asks":"u1","have":7864320,"length":"0"}
+{"at":1388.7,"put":"u1","from":7864320,"length":"786432"}
+{"at":1389.4,"put":"u1","from":7864320,"got":786432}
+{"at":1389.5,"put":"u1","from":8650752,"length":"1048576"}
+{"at":1390.6,"put":"u1","from":8650752,"got":1048576}
+{"at":1390.6,"put":"u1","from":9699328,"length":"1310720"}
+{"at":1392,"put":"u1","from":9699328,"got":1310720}
+{"at":1392.1,"put":"u1","from":11010048,"length":"1572864"}
+{"at":1393.9,"put":"u1","from":11010048,"got":1572864}
+{"at":1394,"put":"u1","from":12582912,"length":"1835008"}
+{"at":1394.1,"cut":1}
+{"at":1394.1,"put":"u1","from":12582912,"got":135662}
+{"at":1394.6,"asks":"u1","have":12582912,"length":"0"}
+{"at":1394.7,"put":"u1","from":12582912,"length":"786432"}
+{"at":1395.9,"put":"u1","from":12582912,"got":786432}
+{"at":1396.1,"put":"u1","from":13369344,"length":"1048576"}
+{"at":1397.1,"put":"u1","from":13369344,"got":1048576}
+{"at":1397.1,"put":"u1","from":14417920,"length":"1310720"}
+{"at":1398.6,"put":"u1","from":14417920,"got":1310720}
+{"at":1398.6,"put":"u1","from":15728640,"length":"1572864"}
+{"at":1400.1,"cut":1}
+{"at":1400.1,"put":"u1","from":15728640,"got":1459573}
+{"at":1400.7,"asks":"u1","have":15728640,"length":"0"}
+{"at":1400.7,"put":"u1","from":15728640,"length":"786432"}
+{"at":1401.4,"put":"u1","from":15728640,"got":786432}
+{"at":1401.5,"put":"u1","from":16515072,"length":"1048576"}
+{"at":1402.6,"put":"u1","from":16515072,"got":1048576}
+{"at":1402.6,"put":"u1","from":17563648,"length":"1310720"}
+{"at":1404,"put":"u1","from":17563648,"got":1310720}
+{"at":1404,"put":"u1","from":18874368,"length":"1125632"}
+{"at":1405.1,"put":"u1","from":18874368,"got":1125632}
+{"at":1405.2,"line":{"up":1000000,"cut":0,"dead":[6,70]}}
+{"at":1405.2,"s":109.249,"what":"video over cuts: done","is":"u1","ms":53226}
+{"at":1405.2,"s":109.287,"what":"video dead: begins"}
+{"at":1405.2,"fn":"video","got":19,"host":"127.0.0.1:9101"}
+{"at":1405.5,"put":"u2","from":0,"length":"20000000"}
+{"at":1406.2,"s":110.298,"what":"video dead: fine","sent":72864}
+{"at":1407.2,"s":111.313,"what":"video dead: slow","sent":1121440}
+{"at":1419.4,"s":123.43,"what":"video dead: stalled","sent":5315744}
+{"at":1454.7,"s":158.719,"what":"video dead: stopped","sent":5315744}
+{"at":1475.2,"put":"u2","from":0,"got":5479448}
+{"at":1475.2,"asks":"u2","have":0,"length":"0"}
+{"at":1475.3,"put":"u2","from":0,"length":"7340032"}
+{"at":1476.2,"s":180.313,"what":"video dead: slow","sent":597152}
+{"at":1483.4,"put":"u2","from":0,"got":7340032}
+{"at":1483.8,"put":"u2","from":7340032,"length":"7340032"}
+{"at":1484.3,"s":188.383,"what":"video dead: fine","sent":7412896}
+{"at":1491.8,"put":"u2","from":7340032,"got":7340032}
+{"at":1491.9,"put":"u2","from":14680064,"length":"5319936"}
+{"at":1497.4,"put":"u2","from":14680064,"got":5319936}
+{"at":1497.5,"line":{"up":400000,"cut":0}}
+{"at":1497.5,"s":201.532,"what":"leave now"}
+{"at":1497.5,"s":201.532,"what":"video dead: done","is":"u2","ms":92245}
+{"at":1497.5,"s":201.557,"what":"video left: begins"}
+{"at":1497.5,"fn":"video","got":19,"host":"127.0.0.1:9101"}
+{"at":1497.8,"put":"u3","from":0,"length":"20000000"}
+{"at":1498.5,"s":202.563,"what":"video left: fine","sent":72864}
+{"at":1499.5,"s":203.563,"what":"video left: slow","sent":597152}
+{"at":1520.1,"s":223.28,"what":"app inactive"}
+{"at":1526.3,"s":229.709,"what":"video left: stalled","sent":7412896}
+{"at":1527.6,"s":230.449,"what":"video left: fine","sent":7412896}
+{"at":1527.7,"s":230.709,"what":"video left: slow","sent":7412896}
+{"at":1537.9,"s":241.133,"what":"app background"}
+{"at":1569.3,"s":273.381,"what":"video left: fine","sent":18422944}
+{"at":1571.2,"s":275.037,"what":"app active"}
+{"at":1573.7,"put":"u3","from":0,"got":20000000}
+{"at":1573.8,"s":277.836,"what":"leave now, again"}
+{"at":1573.8,"line":{"up":400000,"cut":0}}
+{"at":1573.8,"s":277.835,"what":"video left: done","is":"u3","ms":76278}
+{"at":1573.8,"s":277.875,"what":"pieces left: begins"}
+{"at":1573.8,"fn":"video","got":19,"host":"127.0.0.1:9101"}
+{"at":1574.1,"put":"u4","from":0,"length":"6553600"}
+{"at":1574.8,"s":278.879,"what":"pieces left: fine","sent":72864}
+{"at":1575.8,"s":279.897,"what":"pieces left: slow","sent":597152}
+{"at":1591.1,"s":295.15,"what":"app inactive"}
+{"at":1592.6,"put":"u4","from":0,"got":6553600}
+{"at":1593,"put":"u4","from":6553600,"length":"2621440"}
+{"at":1594.8,"s":298.765,"what":"app background"}
+{"at":1596,"put":"u4","from":6553600,"got":711625}
+{"at":1598.1,"put":"u4","from":6553600,"length":"13446400"}
+{"at":1622.1,"s":325.464,"what":"pieces left: stalled","sent":6626464}
+{"at":1623.5,"s":325.617,"what":"pieces left: fine","sent":6626464}
+{"at":1623.7,"s":327.621,"what":"pieces left: slow","sent":6626464}
+{"at":1627.5,"put":"u4","from":6553600,"got":10469839}
+{"at":1627.8,"s":331.93,"what":"pieces left: fine","sent":6626464}
+{"at":1631.2,"s":335.198,"what":"app active"}
+{"at":1631.2,"asks":"u4","have":10485760,"length":"0"}
+{"at":1631.3,"put":"u4","from":10485760,"length":"2621440"}
+{"at":1631.4,"s":335.446,"what":"pieces left: slow","sent":10485760}
+{"at":1638.2,"put":"u4","from":10485760,"got":2621440}
+{"at":1638.2,"put":"u4","from":13107200,"length":"3145728"}
+{"at":1642.5,"s":346.563,"what":"pieces left: fine","sent":14228640}
+{"at":1646.4,"put":"u4","from":13107200,"got":3145728}
+{"at":1646.5,"put":"u4","from":16252928,"length":"3145728"}
+{"at":1654.7,"put":"u4","from":16252928,"got":3145728}
+{"at":1654.8,"put":"u4","from":19398656,"length":"601344"}
+{"at":1656.3,"put":"u4","from":19398656,"got":601344}
+{"at":1656.4,"line":{"up":9000000,"cut":0}}
+{"at":1656.4,"s":360.427,"what":"pieces left: done","is":"u4","ms":82552}
+{"at":1656.4,"s":360.458,"what":"all done"}
