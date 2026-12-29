@@ -1,4 +1,5 @@
 import '@/global.css';
+import '@/data/try-weak';
 
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { InstrumentSerif_400Regular } from '@expo-google-fonts/instrument-serif';
