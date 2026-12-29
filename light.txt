@@ -1,0 +1,58 @@
+Running on iPhone 17 Pro - iOS 26.2 - 364BE462-64FB-4DF8-8207-68405537E436
+ > Flow bar
+Run clear.yaml...
+  Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible...
+    Tap on "Dismiss.*"... COMPLETED
+    Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible... COMPLETED
+Run clear.yaml... COMPLETED
+Assert that "Pork belly egg biscuit" is visible... COMPLETED
+Take screenshot 1-top... COMPLETED
+Swipe from (50%,70%) to (50%,66%) in 1500 ms... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 2-little... COMPLETED
+Swipe from (50%,70%) to (50%,40%) in 3000 ms... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 3-hidden... COMPLETED
+Assert that "Search" is not visible... COMPLETED
+Swipe from (50%,40%) to (50%,43%) in 1500 ms... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 4-few-back... COMPLETED
+Swipe from (50%,40%) to (50%,50%) in 1500 ms... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 5-back... COMPLETED
+Assert that "Search" is visible... COMPLETED
+Swipe from (50%,80%) to (50%,20%) in 150 ms... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 6-flick... COMPLETED
+Swipe from (50%,30%) to (50%,80%) in 150 ms... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 7-flick-up... COMPLETED
+Swipe from (50%,70%) to (50%,40%) in 1000 ms... COMPLETED
+Wait for animation to end... COMPLETED
+Tap on "Calendar"... COMPLETED
+Wait for animation to end... COMPLETED
+Tap on "Home"... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 8-came-back... COMPLETED
+Assert that "Search" is visible... COMPLETED
+Repeat 6 times...
+  Swipe from (50%,80%) to (50%,15%) in 150 ms... COMPLETED
+Repeat 6 times... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 9-end... COMPLETED
+Swipe from (50%,70%) to (50%,30%) in 1000 ms... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 9-end-bounce... COMPLETED
+Repeat 8 times...
+  Swipe from (50%,30%) to (50%,85%) in 150 ms... COMPLETED
+Repeat 8 times... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 91-top... COMPLETED
+Swipe from (50%,30%) to (50%,70%) in 1000 ms... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 92-top-bounce... COMPLETED
+Tap on "Search"... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 93-search... COMPLETED
