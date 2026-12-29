@@ -17,12 +17,12 @@
       at Object.require (test/render.tsx:5:1)
       at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
 
-PASS src/features/create/draft-upload.test.ts
+PASS supabase/functions/_shared/notify.test.ts
 PASS src/data/push.test.ts
+PASS src/features/recipe/recipe-layer.test.tsx
 PASS src/lib/cooks.test.ts
-PASS supabase/functions/_shared/renewals.test.ts
 PASS src/features/payouts/embedded.test.tsx
-PASS src/features/create/upload-status.test.tsx
+PASS supabase/functions/_shared/renewals.test.ts
 PASS src/data/rework.test.ts
 PASS src/ui/primitives/paywall.test.tsx
 PASS src/ui/primitives/button.test.tsx
@@ -50,37 +50,28 @@ PASS src/lib/not-here.test.tsx
       at Object.require (src/lib/not-here.test.tsx:6:1)
 
 PASS src/lib/edits.test.ts
+PASS src/data/hooks.test.tsx
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
     console.log
       [salt:info] [exact] moved 2 of 5 {"ms":0,"cut":"1 2 3 4 5","voice":""}
 
-      at log (src/data/log.ts:19:11)
+      at log (src/data/log.ts:38:11)
 
     console.log
       [salt:info] [exact] moved 0 of 5 {"ms":0,"cut":"1 2 3 4 5","voice":""}
 
-      at log (src/data/log.ts:19:11)
+      at log (src/data/log.ts:38:11)
 
     console.log
       [salt:info] [exact] moved 0 of 5 {"ms":0,"cut":"1 2 3 4 5","voice":""}
 
-      at log (src/data/log.ts:19:11)
+      at log (src/data/log.ts:38:11)
 
-PASS src/data/hooks.test.tsx
 PASS supabase/functions/_shared/substack.test.ts
 PASS supabase/functions/_shared/email.test.ts
 PASS src/features/create/use-cuts.test.ts
-PASS src/data/made.test.ts
-  ● Console
-
-    console.log
-      [salt:error] [photo] offline {"cooked":true,"photo":true}
-
-      at log (src/data/log.ts:19:11)
-          at Generator.throw (<anonymous>)
-
 PASS src/lib/card-declined.test.tsx
   ● Console
 
@@ -107,7 +98,7 @@ PASS src/lib/card-declined.test.tsx
     console.log
       [salt:error] [card] no
 
-      at log (src/data/log.ts:19:11)
+      at log (src/data/log.ts:38:11)
           at Generator.throw (<anonymous>)
 
 PASS src/features/recipe/skip-still.test.tsx
@@ -124,6 +115,7 @@ PASS src/data/calendar.test.ts
 
 PASS src/features/create/read-sound.test.ts
 PASS src/data/linked.test.ts
+PASS src/data/log.test.ts
 PASS src/data/payout-needs.test.ts
 PASS src/ui/scrub.test.ts
 PASS src/lib/pricing.test.ts
@@ -131,37 +123,30 @@ PASS src/features/create/cover.test.ts
   ● Console
 
     console.log
-      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":3}
+      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":0}
 
-      at log (src/data/log.ts:19:11)
+      at log (src/data/log.ts:38:11)
 
     console.log
       [salt:info] [cover] chose their own
 
-      at log (src/data/log.ts:19:11)
+      at log (src/data/log.ts:38:11)
 
     console.log
       [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":0}
 
-      at log (src/data/log.ts:19:11)
+      at log (src/data/log.ts:38:11)
 
 PASS src/data/reviewer.test.ts
 PASS src/ui/haptics.test.ts
 PASS src/data/ready.test.ts
-PASS src/features/create/steady.test.ts
 PASS src/lib/more.test.ts
-PASS src/data/cover.test.ts
+PASS src/data/pictures.test.ts
 PASS src/features/create/use-video-library.test.ts
 PASS src/data/to-follow.test.tsx
+PASS src/data/cover.test.ts
 PASS src/features/cook/panel.test.ts
 PASS src/data/preview.test.ts
-PASS src/features/profile/earnings.test.ts
-PASS src/data/recipes.test.ts
-PASS src/features/create/film-strip.test.ts
-PASS src/data/longest.test.ts
-PASS src/ui/primitives/heart-burst.test.tsx
-PASS src/lib/time.test.ts
-PASS src/ui/optical.test.ts
 PASS src/features/auth/agree.test.tsx
   ● Console
 
@@ -185,16 +170,31 @@ PASS src/features/auth/agree.test.tsx
       at Object.require (test/render.tsx:5:1)
       at Object.require (src/features/auth/agree.test.tsx:4:1)
 
+PASS src/features/profile/earnings.test.ts
+PASS src/data/recipes.test.ts
+PASS src/ui/primitives/heart-burst.test.tsx
+PASS src/features/create/film-strip.test.ts
+PASS src/data/longest.test.ts
+PASS src/ui/optical.test.ts
+PASS src/lib/time.test.ts
 PASS supabase/functions/_shared/checkout.test.ts
 PASS src/lib/sound.test.ts
 PASS src/ui/primitives/avatar.test.ts
-PASS src/features/create/pace.test.ts
 PASS src/lib/preview.test.ts
 PASS src/lib/comments.test.ts
 PASS src/features/cook/video-size.test.ts
+PASS src/data/made.test.ts
+  ● Console
 
-Test Suites: 115 passed, 115 total
-Tests:       1086 passed, 1086 total
+    console.log
+      [salt:error] [photo] offline {"cooked":true,"photo":true}
+
+      at log (src/data/log.ts:38:11)
+          at Generator.throw (<anonymous>)
+
+
+Test Suites: 117 passed, 117 total
+Tests:       1097 passed, 1097 total
 Snapshots:   0 total
-Time:        76.395 s
+Time:        58.694 s
 Ran all test suites.
