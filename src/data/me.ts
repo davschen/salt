@@ -96,9 +96,9 @@ type MeActions = {
   /** News of a kind, or about one person, on or off. */
   setNews: (kind: NewsKind, on: boolean) => Promise<void>;
   setQuiet: (creatorId: string, on: boolean) => Promise<void>;
-  /** Emails a sign-in code: to a new account if there's none. The name comes after it. */
   /** How long the code is that was sent last. */
   codeLength: number;
+  /** Emails a sign-in code: to a new account if there's none. The name comes after it. */
   sendCode: (email: string) => Promise<void>;
   verifyCode: (email: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;
