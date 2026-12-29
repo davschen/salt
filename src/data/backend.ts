@@ -22,7 +22,6 @@ export const myId = async () => 'u';
 export function must<T>({ data }: { data: T | null; error: any }): T {
   return data as T;
 }
-<<<<<<< HEAD
 export async function reachable() {
   const stop = new AbortController();
   const late = setTimeout(() => stop.abort(), 9000);
