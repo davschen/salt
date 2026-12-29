@@ -76,7 +76,7 @@ describe('publishing in the background', () => {
     const fetched = jest
       .spyOn(queryClient, 'invalidateQueries')
       .mockReturnValue(new Promise(() => {}));
-    const page = { picks: [], latest: [], recipes: [], next: null };
+    const page = { recipes: [], next: null };
     queryClient.setQueryData(['home'], { pages: [page], pageParams: [null] });
     // It had finished before the tap on Publish.
     const done = { ...upload(Promise.resolve('upload-1')), progress: 1 };
@@ -92,7 +92,7 @@ describe('publishing in the background', () => {
     expect(pages[0].recipes).toMatchObject([
       { title: 'Lemon soup', media: { uri: 'file:///clip.mp4', poster: 'data:cover' } },
     ]);
-    expect(pages[0].latest).toHaveLength(1);
+    expect(pages[0].recipes).toHaveLength(1);
     expect(fetched).toHaveBeenCalledTimes(1);
   });
 

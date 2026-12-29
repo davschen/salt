@@ -80,7 +80,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 - Try (frontend): subscribe to Maria with Stripe's test card: one button, "Getting your subscription ready", then the recipe. And close Stripe's page without paying: nothing happens (not seen on an iPhone).
 - Try (frontend): open a recipe or a creator with airplane mode on: "No connection", "Try again", and always a way back (not seen on an iPhone).
 - Try (frontend): plan something long for today and let its start go by: the bar opens the calendar's drawer over the page you're on. So does "Time to start" when it's too late (not seen on an iPhone).
-- Try (frontend): Home: the salt cube over "Salt picks", also as you scroll, and on the Pick badge. The new icon and opening screen show only in the TestFlight app.
+- Try (frontend): Home: one feed, newest first. Scroll down and the bar goes, scroll up and it's back. The new icon and opening screen show only in the TestFlight app.
 - Try (frontend): cookwithsalt.com on your phone: scroll to "You film it", watch, tap the strip to see it again; Next step in cook mode.
 - Try (backend): search "chicken": the mapo tofu is gone, and recipes called chicken come first.
 - Try (frontend): your link on Profile: tap to copy; Edit profile, Change; and "Your page is live" after your next recipe. Only you see these (not seen on an iPhone).
@@ -117,6 +117,8 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-29 (Claude, frontend): **Home is one feed, the newest first, and its bar gets out of the way** (`home/hiding-bar.ts`, on the UI thread). The heads, banners, big cube and Pick badge are gone
+  (`section-heads.tsx`, `cube.tsx`). **Backend:** `getFeed` is one page of recipes now, without `pick`, and `Feed` is gone; the column stays, for Search's order.
 - 2026-12-29 (Claude, frontend): **A weak connection's words**, in the owner's (`useWeak` in `lib/weak-line.ts`, from backend's `line`): under what Salt is doing on a new recipe, in the place of "We couldn't finish this one", over its video, and on the card of a post on its way. The percent waits while the total still grows.
 - 2026-12-29 (Claude, frontend): **A missed start: the bar opens the calendar's drawer**, right over the page you're on, not cook mode (`openMissed` in `lib/starts.ts`).
   "Time to start" tapped too late does the same (`notices.tsx`): when that opens the app it waits for the calendar, 5 seconds at most without a connection. Found on the way: for a moment after

@@ -31,7 +31,6 @@ function addRecipe(overrides: Partial<Recipe> & Pick<Recipe, 'id' | 'title'>) {
   SAMPLE_RECIPES.push({
     ...SAMPLE_RECIPES[0],
     postedAt: new Date().toISOString(),
-    pick: true,
     likes: 0,
     cookCount: 0,
     ...overrides,
@@ -54,7 +53,7 @@ function textIndex(needle: string) {
 
 async function renderHome() {
   await renderRoutes(routes, '/');
-  await screen.findByText('Salt picks');
+  await screen.findByText('Pork belly egg biscuit');
 }
 
 beforeEach(resetMe);
@@ -64,28 +63,23 @@ afterEach(() => {
 });
 
 describe('Home functionality', () => {
-  it('shows Salt picks before New on Salt, each with its own recipes', async () => {
+  it('is one list, the newest first, with no heads', async () => {
     await renderHome();
-
-    expect(screen.getByText('Salt picks')).toBeOnTheScreen();
-    expect(screen.getByText('New on Salt')).toBeOnTheScreen();
-
-    expect(textIndex('Salt picks')).toBeGreaterThanOrEqual(0);
-    expect(textIndex('Pork belly egg biscuit')).toBeGreaterThan(textIndex('Salt picks'));
-    expect(textIndex('Crispy fried chicken cutlet')).toBeGreaterThan(textIndex('Salt picks'));
-    expect(textIndex('New on Salt')).toBeGreaterThan(textIndex('Crispy fried chicken cutlet'));
-    expect(textIndex('Bitterleaf soup')).toBeGreaterThan(textIndex('New on Salt'));
-    expect(textIndex('Salt onigiri')).toBeGreaterThan(textIndex('New on Salt'));
-    expect(textIndex('No-water keema curry')).toBeGreaterThan(textIndex('New on Salt'));
-    expect(textIndex('Tandoor lavash')).toBeGreaterThan(textIndex('New on Salt'));
+    const order = [
+      ...['Pork belly egg biscuit', 'Bitterleaf soup', 'Crispy fried chicken cutlet'],
+      ...['Salt onigiri', 'No-water keema curry', 'Tandoor lavash'],
+    ].map(textIndex);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(screen.queryByText('Salt picks')).toBeNull();
+    expect(screen.queryByText('New on Salt')).toBeNull();
   });
 
-  it('marks paid and free recipes, and only picks as Pick', async () => {
+  it('marks paid and free recipes, and nothing as a pick', async () => {
     await renderHome();
 
     expect(screen.getAllByText('Paid')).toHaveLength(3);
-    expect(screen.getAllByText('Free')).toHaveLength(4);
-    expect(screen.getAllByText('Pick')).toHaveLength(2);
+    expect(screen.getAllByText('Free')).toHaveLength(5);
+    expect(screen.queryByText('Pick')).toBeNull();
   });
 
   it('likes a recipe, updates the count and the selected state', async () => {
@@ -136,7 +130,7 @@ describe('Home functionality', () => {
     expect(useMe.getState().following).toContain('c-theo');
 
     await fireEvent.press(following);
-    expect(screen.getAllByRole('button', { name: 'Follow' })).toHaveLength(7);
+    expect(screen.getAllByRole('button', { name: 'Follow' })).toHaveLength(8);
   });
 
   it('hides Follow on your own recipes', async () => {
@@ -144,8 +138,8 @@ describe('Home functionality', () => {
     await renderHome();
 
     expect(screen.getByText('My own recipe')).toBeOnTheScreen();
-    expect(screen.getAllByRole('button', { name: 'Like' })).toHaveLength(7);
-    expect(screen.getAllByRole('button', { name: 'Follow' })).toHaveLength(6);
+    expect(screen.getAllByRole('button', { name: 'Like' })).toHaveLength(9);
+    expect(screen.getAllByRole('button', { name: 'Follow' })).toHaveLength(8);
   });
 
   it('opens the recipe from its media', async () => {
@@ -172,7 +166,7 @@ describe('Home functionality', () => {
   it('opens the cooked-it sheet with photos first', async () => {
     await renderHome();
 
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Who cooked it' })[1]);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Who cooked it' })[2]);
 
     expect((await screen.findAllByText('5 cooked it')).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('Photos first.', { exact: false })).toBeOnTheScreen();
@@ -186,7 +180,7 @@ describe('Home functionality', () => {
   it('says Be the first to cook it, and No one yet, when nothing was cooked', async () => {
     await renderHome();
 
-    expect(screen.getAllByText('Be the first to cook it')).toHaveLength(2);
+    expect(screen.getAllByText('Be the first to cook it')).toHaveLength(3);
 
     await fireEvent.press(screen.getAllByRole('button', { name: 'Who cooked it' })[4]);
     expect(await screen.findByText('No one yet')).toBeOnTheScreen();
@@ -195,9 +189,9 @@ describe('Home functionality', () => {
   it('toggles the volume button label for every card', async () => {
     await renderHome();
 
-    expect(screen.getAllByRole('button', { name: 'Turn sound on' })).toHaveLength(7);
+    expect(screen.getAllByRole('button', { name: 'Turn sound on' })).toHaveLength(8);
     await fireEvent.press(screen.getAllByRole('button', { name: 'Turn sound on' })[0]);
-    expect(screen.getAllByRole('button', { name: 'Turn sound off' })).toHaveLength(7);
+    expect(screen.getAllByRole('button', { name: 'Turn sound off' })).toHaveLength(8);
   });
 
   it('opens the gallery from the end block and from its button', async () => {
@@ -213,11 +207,11 @@ describe('Home functionality', () => {
   });
 
   it('gets more recipes as you near the end, and ends only after the last', async () => {
-    for (let i = 0; i < 30; i++) addRecipe({ id: `more-${i}`, title: `More ${i}`, pick: false });
+    for (let i = 0; i < 30; i++) addRecipe({ id: `more-${i}`, title: `More ${i}` });
     await renderRoutes(routes);
-    const head = await screen.findByText('Salt picks');
+    const [first] = await screen.findAllByText(/^More /);
     expect(screen.queryByText('Make the next one')).toBeNull();
-    await fireEvent(head, 'endReached');
+    await fireEvent(first, 'endReached');
     expect(await screen.findByText('Make the next one')).toBeOnTheScreen();
   });
 
@@ -286,7 +280,7 @@ describe('Home accessibility', () => {
   it('labels every pressable while the cooked-it sheet is open', async () => {
     await renderHome();
 
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Who cooked it' })[1]);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Who cooked it' })[2]);
     await screen.findAllByText('5 cooked it');
 
     expectAccessiblePressables();
@@ -321,7 +315,7 @@ describe('Home edge cases', () => {
 
     const like = screen.getAllByRole('button', { name: 'Like' })[0];
     expect(within(like).getByText('0')).toBeOnTheScreen();
-    expect(screen.getAllByText('Be the first to cook it')).toHaveLength(2);
+    expect(screen.getAllByText('Be the first to cook it')).toHaveLength(4);
   });
 
   it('uses the right cooked-it copy for one and for many cooks', async () => {
@@ -371,12 +365,13 @@ describe('A recipe still uploading', () => {
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
   });
 
-  it('leads New on Salt before the server has it', async () => {
+  it('leads the feed before the server has it', async () => {
     const mine = { ...recipe, id: 'posting-1', title: 'Lemon soup' };
     await show({
       'posting-1': { recipe: mine, progress: 0, failed: false, line: FINE, retry: () => {} },
     });
     await renderRoutes(routes, '/');
     expect(await screen.findByText('Lemon soup')).toBeOnTheScreen();
+    expect(textIndex('Lemon soup')).toBeLessThan(textIndex('Pork belly egg biscuit'));
   });
 });

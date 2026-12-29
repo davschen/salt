@@ -62,7 +62,6 @@ export type {
   Growth,
   ToFollow,
   Creator,
-  Feed,
   Ingredient,
   Meal,
   Media,
