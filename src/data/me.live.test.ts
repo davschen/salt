@@ -333,9 +333,10 @@ const no = (status: number, error = 'no') => ({
 
 describe('sendCode', () => {
   it('asks for one with the trimmed email', async () => {
-    fake.state.invoke = { data: { sent: true }, error: null };
+    fake.state.invoke = { data: { digits: 10 }, error: null };
     await useMe.getState().sendCode('  a@b.com ');
     expect(called('invoke')!.args).toEqual(['code', { body: { email: 'a@b.com' } }]);
+    expect(useMe.getState().codeLength).toBe(10);
   });
 
   it('tells too soon from no connection', async () => {

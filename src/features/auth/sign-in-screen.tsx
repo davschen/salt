@@ -13,7 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorText, logEvent, useMe } from '@/data';
-import { CODE, LineField, OFFLINE, offline, tooSoon, WRONG } from '@/lib/email-code';
+import { LineField, OFFLINE, offline, tooSoon, WRONG } from '@/lib/email-code';
 import { Sentences } from '@/lib/sentences';
 import { Button, NativeIconButton, Text } from '@/ui';
 
@@ -35,7 +35,7 @@ export function SignInScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const small = useWindowDimensions().height < 700;
-  const { sendCode, verifyCode, updateProfile, signedIn, named } = useMe();
+  const { sendCode, codeLength, verifyCode, updateProfile, signedIn, named } = useMe();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
@@ -115,7 +115,7 @@ export function SignInScreen() {
     const digits = value.replace(/\D/g, '');
     setCode(digits);
     setNote('');
-    if (digits.length === CODE && digits !== code && !busy) void check(digits);
+    if (digits.length === codeLength && digits !== code && !busy) void check(digits);
   };
 
   const missing = {
@@ -214,7 +214,7 @@ export function SignInScreen() {
               keyboardType="number-pad"
               autoComplete="one-time-code"
               textContentType="oneTimeCode"
-              // After many wrong guesses at an address, its codes are longer (functions/code).
+              // They're longer after many wrong guesses at an address (functions/code).
               maxLength={10}
             />
           ) : (

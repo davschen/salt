@@ -3,14 +3,14 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorText, logEvent, useMe } from '@/data';
-import { CODE, LineField, OFFLINE, offline, tooSoon, WRONG } from '@/lib/email-code';
+import { LineField, OFFLINE, offline, tooSoon, WRONG } from '@/lib/email-code';
 import { Sentences } from '@/lib/sentences';
 import { Button, Text } from '@/ui';
 
 /** Before their payouts and their bank: a new sign-in code, as on the way in. It's sent as this opens. */
 export function AskCode({ email, onDone }: { email: string; onDone: () => void }) {
   const insets = useSafeAreaInsets();
-  const { sendCode, verifyCode } = useMe();
+  const { sendCode, codeLength, verifyCode } = useMe();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
@@ -59,7 +59,7 @@ export function AskCode({ email, onDone }: { email: string; onDone: () => void }
     const digits = value.replace(/\D/g, '');
     setCode(digits);
     setNote('');
-    if (digits.length === CODE && digits !== code && !busy) void check(digits);
+    if (digits.length === codeLength && digits !== code && !busy) void check(digits);
   };
   const missing = code.length < 6;
 
@@ -91,7 +91,7 @@ export function AskCode({ email, onDone }: { email: string; onDone: () => void }
             keyboardType="number-pad"
             autoComplete="one-time-code"
             textContentType="oneTimeCode"
-            // After many wrong guesses at an address, its codes are longer (functions/code).
+            // They're longer after many wrong guesses at an address (functions/code).
             maxLength={10}
           />
           {note ? (

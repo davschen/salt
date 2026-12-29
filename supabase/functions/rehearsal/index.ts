@@ -297,6 +297,8 @@ const acts: Record<string, (asked: Asked) => Promise<unknown>> = {
     if (!asset_id) return { status };
     const asset = await mux().video.assets.retrieve(asset_id);
     if (asset.passthrough !== TRIED) throw new Error('Not from the rehearsal');
+    // Until it's looked at it can't go.
+    if (asset.status === 'preparing') return { status: 'preparing' };
     await mux().video.assets.delete(asset_id);
     return { status };
   },

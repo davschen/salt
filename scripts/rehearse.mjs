@@ -817,7 +817,7 @@ async function main() {
       same((await post('/functions/v1/code', { email: third })).status, 429, 'Within a minute');
       const [name, host] = third.split('@');
       const mailed = await post('/functions/v1/code', { email: `${name}-new@${host}` });
-      same([mailed.status, mailed.body], [200, { sent: true }], 'A real email');
+      same([mailed.status, mailed.body], [200, { digits: 6 }], 'A real email');
     },
   );
 

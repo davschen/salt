@@ -97,6 +97,8 @@ type MeActions = {
   setNews: (kind: NewsKind, on: boolean) => Promise<void>;
   setQuiet: (creatorId: string, on: boolean) => Promise<void>;
   /** Emails a sign-in code: to a new account if there's none. The name comes after it. */
+  /** How long the code is that was sent last. */
+  codeLength: number;
   sendCode: (email: string) => Promise<void>;
   verifyCode: (email: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -243,10 +245,11 @@ async function turn(table: 'news_off' | 'news_quiet', row: object, on: boolean) 
   if (error) throw error;
 }
 
+type Answered = { token?: string; digits?: number };
 /** Asks our own way in (functions/code) for a code, or what a code is good for. `code` says `rate_limit` when it's too soon. */
-async function signIn(body: { email: string; code?: string }): Promise<string | undefined> {
-  const { data, error } = await db().functions.invoke<{ token?: string }>('code', { body });
-  if (!error) return data?.token;
+async function signIn(body: { email: string; code?: string }): Promise<Answered | null> {
+  const { data, error } = await db().functions.invoke<Answered>('code', { body });
+  if (!error) return data;
   const answer = (error as { context?: Response }).context;
   if (!answer?.status) throw new Error('Network request failed');
   const { error: said } = await answer.json().catch(() => ({}));
@@ -281,6 +284,7 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   suspended: false,
   blocked: [],
   newsOff: [],
+  codeLength: 6,
   quiet: [],
   calendar: live ? [] : sampleCalendar(),
   calendarRead: !live,
@@ -473,19 +477,20 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
   },
   sendCode: async (email) => {
     if (!live) return;
-    await signIn({ email: email.trim() });
+    const sent = await signIn({ email: email.trim() });
+    set({ codeLength: sent?.digits ?? 6 });
   },
   verifyCode: async (email, code) => {
     if (!live) return set({ signedIn: true, named: false });
     const given = { email: email.trim(), code: code.trim() };
-    const token = await signIn(given).catch(async (e: { status?: number }) => {
+    const found = await signIn(given).catch(async (e: { status?: number }) => {
       if (e.status !== 403) throw e;
       // Not the code from the email. Apple's reviewer can't read that one, and has another (functions/review).
       const { data } = await db().functions.invoke<{ token?: string }>('review', { body: given });
       if (!data?.token) throw e;
-      return data.token;
+      return data;
     });
-    const { error } = await db().auth.verifyOtp({ token_hash: token!, type: 'email' });
+    const { error } = await db().auth.verifyOtp({ token_hash: found!.token!, type: 'email' });
     if (error) throw error;
     // The session listener (session.ts) loads the rest.
   },
