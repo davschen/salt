@@ -12,7 +12,7 @@ import { forgetCook, keptPlace, useCookStore } from '@/lib/cooks';
 import { aboveTabBar, COOK_BAR_HEIGHT, setBar, useOnTabs } from '@/lib/layout';
 import { useCookFrom, useOpenCook } from '@/lib/open-cook';
 import { clock, doneLine, hearTimers, left, timeLeft, untilWhen } from '@/lib/timers';
-import { useStarts } from '@/lib/starts';
+import { openMissed, useStarts } from '@/lib/starts';
 import { waitOf } from '@/lib/stretches';
 import { comesBack, cooks, repeats } from '@/lib/timing';
 import { CalendarPageGlyph, Floating, Text, useFloatShadow, useReducedMotion } from '@/ui';
@@ -56,8 +56,8 @@ export function useBarItem(here: boolean): BarItem | null {
 
 /**
  * "Step 3 of 7", "Pasta 4:10" or "Time to fold", floating above the tab bar on the main pages: one
- * tap back into the cook, which grows out of it (`cook-flight.tsx`). Mounted once, at the root. The calendar's
- * subscribe bar takes its place while that shows.
+ * tap back into the cook, which grows out of it (`cook-flight.tsx`). A start you missed opens the calendar's
+ * drawer instead. Mounted once, at the root. The calendar's subscribe bar takes its place while that shows.
  */
 export function ContinueBar() {
   const insets = useSafeAreaInsets();
@@ -230,6 +230,7 @@ function Bar(item: BarItem) {
       }
       onPress={() => {
         hearTimers();
+        if (item.missed && openMissed(recipeId)) return;
         openCook(recipeId, reminder ? null : (timer?.step ?? cook.step ?? 0), 'bar');
       }}
       className="rounded-lg"

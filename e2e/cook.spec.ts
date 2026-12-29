@@ -200,8 +200,11 @@ test('cook: a planned start: almost, late and missed', async ({ page }, info) =>
   await page.clock.install({ time: new Date('2026-12-22T20:00:00') });
   const errors = await open(page, '/cook/r-focaccia');
   await page.getByRole('button', { name: 'Add to calendar' }).click();
-  await page.evaluate(() => history.pushState({}, '', '/'));
-  await page.evaluate(() => dispatchEvent(new PopStateEvent('popstate')));
+  const go = async (path: string) => {
+    await page.evaluate((to) => history.pushState({}, '', to), path);
+    await page.evaluate(() => dispatchEvent(new PopStateEvent('popstate')));
+  };
+  await go('/');
   const at = async (time: string, name: string, says: string) => {
     await page.clock.setSystemTime(new Date(`2026-12-23T${time}`));
     await page.clock.runFor(31_000);
@@ -213,7 +216,15 @@ test('cook: a planned start: almost, late and missed', async ({ page }, info) =>
   await at('11:48:05', 'start-almost', 'Start in 12 min');
   await at('13:00:00', 'start-late', 'Running late');
   await at('13:30:00', 'start-missed', 'You missed the start');
+  // The bar: the drawer, right over Home.
   await page.getByRole('button', { name: /^You missed the start/ }).click();
+  await expect(page.getByText('You missed the start. Tap a new day')).toBeVisible();
+  await page.waitForTimeout(700);
+  await check(page, info, 'missed-from-bar', errors, { background: false });
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^You missed the start/ })).toBeVisible();
+  // Cook mode, from the recipe or the calendar.
+  await go('/cook/r-focaccia');
   await expect(page.getByText('Missed', { exact: true })).toBeVisible();
   await page.waitForTimeout(700);
   await check(page, info, 'missed-overview', errors, { background: false });

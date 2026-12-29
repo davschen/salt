@@ -5,8 +5,9 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { addDays, dayOf, useMe } from '@/data';
 
+import { useCalendarFlow } from './calendar-flow';
 import { missedFrom, remindersOf, underWay } from './cook-plan';
-import { nextEntry, setSchedule } from './cook-schedule';
+import { missedEntry, nextEntry, setSchedule } from './cook-schedule';
 import { useCooksReady, useCookStore, type Cooking, type Reminder } from './cooks';
 import { readyOf } from './meals';
 import { usePlanned } from './planned';
@@ -45,7 +46,10 @@ function useToday() {
   return today;
 }
 
-/** Follows the calendar: planned, moved or taken off, the reminder goes along. Mounted once. */
+/**
+ * Follows the calendar: planned, moved or taken off, the reminder goes along. Mounted once. True once they're
+ * the calendar's as it is now, not what the phone had kept.
+ */
 export function useKeepStarts() {
   const read = useMe((m) => m.calendarRead);
   const calendar = useMe((m) => m.calendar);
@@ -90,6 +94,7 @@ export function useKeepStarts() {
   useEffect(() => {
     if (read && loaded) useStarts.setState({ starts: JSON.parse(now) as Start[] });
   }, [read, loaded, now]);
+  return read && loaded;
 }
 
 /** What still wants starting. Once you're at it, cook mode's timers take over. */
@@ -120,10 +125,25 @@ export const isMissed = (s: { readyAt?: number; missedFrom?: number }, now: numb
   now >= s.missedFrom &&
   dayOf(new Date(now)) <= dayOf(new Date(s.readyAt!));
 
+type Cooks = Pick<ReturnType<typeof useCookStore.getState>, 'cooks' | 'ended'>;
+const missedOf = (recipeId: string, starts: Start[], { cooks, ended }: Cooks, now: number) =>
+  startsLeft(cooks, starts, ended).find((s) => s.recipeId === recipeId && isMissed(s, now))
+    ?.readyAt ?? null;
+
 /** When this recipe should have been ready, if you missed its start. */
 export function useMissed(recipeId: string, now: number): number | null {
   const starts = useStarts((s) => s.starts);
-  const { cooks, ended } = useCookStore();
-  const own = startsLeft(cooks, starts, ended).filter((s) => s.recipeId === recipeId);
-  return own.find((s) => isMissed(s, now))?.readyAt ?? null;
+  return missedOf(recipeId, starts, useCookStore(), now);
+}
+
+/**
+ * You missed its start: the calendar's drawer, right over the page you're on, for another day (owner, 2026-12-29).
+ * False: you didn't, or it isn't on the calendar any more.
+ */
+export function openMissed(recipeId: string) {
+  const { starts } = useStarts.getState();
+  const at = missedOf(recipeId, starts, useCookStore.getState(), Date.now());
+  const entry = missedEntry(useMe.getState().calendar, recipeId, at);
+  if (entry) useCalendarFlow.getState().openDrawer(entry.id);
+  return Boolean(entry);
 }

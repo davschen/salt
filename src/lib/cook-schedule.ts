@@ -27,7 +27,12 @@ export const nextEntry = (calendar: CalendarEntry[], recipeId: string, now: numb
     .filter((e) => e.recipeId === recipeId && (readyOf(e) ?? 0) > now)
     .sort((a, b) => readyOf(a)! - readyOf(b)!)[0] as CalendarEntry | undefined;
 
-const missedEntry = (calendar: CalendarEntry[], recipeId: string, missedAt: number | null) =>
+/** The one you missed: `missedAt` is when it should have been ready. */
+export const missedEntry = (
+  calendar: CalendarEntry[],
+  recipeId: string,
+  missedAt: number | null,
+) =>
   missedAt === null
     ? undefined
     : calendar.find((e) => e.recipeId === recipeId && readyOf(e) === missedAt);

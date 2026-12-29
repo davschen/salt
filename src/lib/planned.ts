@@ -40,7 +40,7 @@ export function usePlanned(): { planned: Planned[]; loaded: boolean } {
   const unpaid = useMe((m) => m.unpaid);
   const linked = useMe((m) => m.linked);
   const ids = useMemo(() => [...new Set(calendar.map((e) => e.recipeId))].sort(), [calendar]);
-  const { data } = useRecipes(ids);
+  const { data, isPlaceholderData } = useRecipes(ids);
   const planned = useMemo(() => {
     const byId = new Map((data ?? []).map((r) => [r.id, r]));
     return calendar.flatMap((e) => {
@@ -56,7 +56,8 @@ export function usePlanned(): { planned: Planned[]; loaded: boolean } {
       return [{ ...entry, plan: planOf(entry) }];
     });
   }, [calendar, data, myId, subscriptions, unpaid, linked]);
-  return { planned, loaded: !ids.length || Boolean(data) };
+  // Until it has the new list, it goes on with the one before.
+  return { planned, loaded: !ids.length || Boolean(data && !isPlaceholderData) };
 }
 
 /** A day's entries in breakfast, lunch, dinner order (then by when they were added). */
