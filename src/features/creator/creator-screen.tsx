@@ -1,5 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Bell, BellOff, ChevronLeft, Lock, LockOpen } from 'lucide-react-native';
+import { useId } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -79,6 +80,8 @@ function CreatorPage({
   from?: number;
   onAt?: (y: number) => void;
 }) {
+  /** Several creators' pages can be open at once, the same one twice too. */
+  const place = `creator ${useId()}`;
   /** Space above the header, under the bar. */
   const top = 8;
   const router = useRouter();
@@ -137,8 +140,6 @@ function CreatorPage({
       toast(quiet ? `You’ll hear when ${creator.name} posts` : `Turned off for ${creator.name}`);
     },
   };
-  /** Several creators' pages can be open at once. */
-  const place = `creator ${id}`;
   const options = (
     <Menu
       variant="native"

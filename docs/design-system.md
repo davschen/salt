@@ -196,8 +196,8 @@ color and their fill's subtle border.
 | overlay | Bottom sheets, modals | 0 -8 32 rgba(31,26,23,0.14) | none |
 
 `--shadow-float` is for menus, bars and toasts: a tight one and a wide one (0 2px 6px at 10%, 0 12px 32px at 20%; in dark, black at 40% and 50%).
-`--shadow-page` is the soft one on the left edge of a page that slides over a video (-8px 0 32px at 28%; in dark, black at 50%).
 Take it with `useFloatShadow`, not a class.
+`--shadow-page` is the soft one on the left edge of a page that slides over a video (-8px 0 32px at 28%; in dark, black at 50%).
 
 **What floats at the bottom is one stack (owner, 2026-12-24):** from the tab bar up, the bar (Continue cooking or Subscribe, never both), then the toast,
 12 between all of them. They come up from 24 below on a soft spring as they fade in, and go the same way, whatever ends them. A drag past 24, or a flick,

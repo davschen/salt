@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 import type { Recipe } from '@/data';
-import { goesOn } from '@/lib/over-page';
+import { goesOn, restOf } from '@/lib/over-page';
 
 import { inPlace, isMounted, middleFor, swipedBack } from './recipe-feed';
 
@@ -14,6 +14,10 @@ describe('swipes on the video', () => {
     expect(goesOn(200, 0, 393)).toBe(true);
     expect(goesOn(20, 900, 393)).toBe(true);
     expect(goesOn(60, 0, 393)).toBe(false);
+    // The rest at the finger's speed, and never slower than by itself.
+    expect(restOf(100, 1500)).toBe(200);
+    expect(restOf(300, 200)).toBe(350);
+    expect(restOf(300, 0)).toBe(350);
     // Turned round at the last moment.
     expect(goesOn(300, -900, 393)).toBe(false);
   });

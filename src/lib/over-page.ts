@@ -3,12 +3,11 @@ import {
   Easing,
   interpolate,
   makeMutable,
-  withSpring,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
 import { Gesture } from 'react-native-gesture-handler';
-import { scheduleOnRN } from 'react-native-worklets';
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { changeOver, dropOver, nextNumber, useOvers } from './recipe-layer';
 
@@ -48,22 +47,24 @@ const left = () => {
   if (page) dropOver(page.n);
 };
 
-/** Lets it go: the rest of the way in or out. */
+/**
+ * How long the rest of the way takes: at the speed the finger had (this curve starts at three times its average),
+ * and never longer than by itself. Not a spring: its slow end left a hairline of the page at the edge.
+ */
+export const restOf = (left: number, velocity: number) => {
+  'worklet';
+  return velocity > 0 ? Math.max(120, Math.min(SLIDE, (3000 * left) / velocity)) : SLIDE;
+};
+/** Lets it go: the rest of the way in or out. `velocity` is the finger's, to the left. */
 const finish = (width: number, velocity = 0) => {
   'worklet';
   const to = goal.get() === 'in' ? width : 0;
-  const done = (finished?: boolean) => {
-    'worklet';
-    if (finished) scheduleOnRN(to ? arrived : left);
-  };
+  const duration = to ? restOf(width - into.get(), velocity) : restOf(into.get(), -velocity);
   into.set(
-    velocity
-      ? withSpring(
-          to,
-          { duration: SLIDE, dampingRatio: 1, velocity, overshootClamping: true },
-          done,
-        )
-      : withTiming(to, { duration: SLIDE, easing: Easing.out(Easing.cubic) }, done),
+    withTiming(to, { duration, easing: Easing.out(Easing.cubic) }, (finished) => {
+      'worklet';
+      if (finished) scheduleOnRN(to ? arrived : left);
+    }),
   );
 };
 
@@ -85,12 +86,7 @@ export function closeOver(still: SharedValue<boolean>, width: number) {
   goal.set('out');
   into.set(width);
   still.set(false);
-  into.set(
-    withTiming(0, { duration: SLIDE, easing: Easing.out(Easing.cubic) }, (finished) => {
-      'worklet';
-      if (finished) scheduleOnRN(left);
-    }),
-  );
+  scheduleOnUI(finish, width);
 }
 
 /** What letting go does: far or fast enough, either way. `moved` and `velocity` are in the direction it goes. */
