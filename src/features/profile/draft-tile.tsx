@@ -65,7 +65,11 @@ export function DraftTile({
     ]);
   return (
     <View style={size}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Draft, ${name}`} onPress={onPress}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Draft, ${name}`}
+        onPress={onPress}
+        className="h-full w-full">
         <OnVideo>
           <View className="h-full w-full overflow-hidden bg-secondary">
             <Placeholder />
