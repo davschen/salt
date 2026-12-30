@@ -1,0 +1,7 @@
+appId: host.exp.Exponent
+---
+- tapOn: { point: "11%,10%" }
+- waitForAnimationToEnd: { timeout: 4000 }
+- tapOn: "Theo cooks.s page"
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: v3
