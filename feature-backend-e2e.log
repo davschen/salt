@@ -1,5 +1,62 @@
 
 Running 69 tests using 2 workers
-·····················°···············································
+····················×·F°··············································
+
+  1) [light] › e2e/create.spec.ts:190:1 › create: closing saves a draft, shown in Profile ──────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  getByRole('button', { name: 'Draft, No-water keema curry', exact: true })
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: 'Draft, No-water keema curry', exact: true }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Draft, No-water keema curry', exact: true })
+        14 × locator resolved to <button tabindex="0" role="button" type="button" class="css-g5y9jx r-1loqt21 r-1otgn73" aria-label="Draft, No-water keema curry">…</button>
+           - unexpected value "hidden"
+
+
+      196 |   await page.getByRole('button', { name: 'View' }).click();
+      197 |   const tile = page.getByRole('button', { name: 'Draft, No-water keema curry', exact: true });
+    > 198 |   await expect(tile).toBeVisible();
+          |                      ^
+      199 |   await tile.scrollIntoViewIfNeeded();
+      200 |   await page.waitForTimeout(400);
+      201 |   await check(page, info, 'profile-draft', errors);
+        at /home/runner/work/salt/salt/e2e/create.spec.ts:198:22
+
+    Error Context: e2e/results/create-create-closing-saves-a-draft-shown-in-Profile-light/error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  getByRole('button', { name: 'Draft, No-water keema curry', exact: true })
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: 'Draft, No-water keema curry', exact: true }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Draft, No-water keema curry', exact: true })
+        14 × locator resolved to <button tabindex="0" role="button" type="button" class="css-g5y9jx r-1loqt21 r-1otgn73" aria-label="Draft, No-water keema curry">…</button>
+           - unexpected value "hidden"
+
+
+      196 |   await page.getByRole('button', { name: 'View' }).click();
+      197 |   const tile = page.getByRole('button', { name: 'Draft, No-water keema curry', exact: true });
+    > 198 |   await expect(tile).toBeVisible();
+          |                      ^
+      199 |   await tile.scrollIntoViewIfNeeded();
+      200 |   await page.waitForTimeout(400);
+      201 |   await check(page, info, 'profile-draft', errors);
+        at /home/runner/work/salt/salt/e2e/create.spec.ts:198:22
+
+    Error Context: e2e/results/create-create-closing-saves-a-draft-shown-in-Profile-light-retry1/error-context.md
+
+  1 failed
+    [light] › e2e/create.spec.ts:190:1 › create: closing saves a draft, shown in Profile ───────────
   1 skipped
-  68 passed (3.8m)
+  67 passed (4.0m)
