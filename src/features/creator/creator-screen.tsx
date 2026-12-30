@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Bell, BellOff, ChevronLeft, Lock, LockOpen } from 'lucide-react-native';
 import { useId } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dateOf, linkedUntil, useCreator, useCreatorRecipes, useMe } from '@/data';
@@ -36,6 +36,12 @@ import {
 const BAR = 54;
 
 /**
+ * iPhone's own buttons keep telling VoiceOver the place they had before the page slid in, until something moves
+ * them inside it: one pixel, as it arrives.
+ */
+const nudge = (there = false) => (there ? 0 : StyleSheet.hairlineWidth);
+
+/**
  * Creator page: their header and follow/subscribe actions over a two-column grid of their
  * recipes, each opening the recipe page. `over`: it lies over a video (`over-page.ts`), without the
  * system's bar, so it draws the same one itself.
@@ -43,6 +49,7 @@ const BAR = 54;
 export function CreatorScreen({
   creatorId,
   over = false,
+  there = false,
   onBack,
   from = 0,
   onAt,
@@ -56,8 +63,8 @@ export function CreatorScreen({
   if (!over) return <CreatorPage id={creatorId ?? id} />;
   return (
     <View className="flex-1" style={{ paddingTop: insets.top + BAR }}>
-      <CreatorPage id={creatorId ?? id} {...{ over, from, onAt }} />
-      <View className="absolute left-4" style={{ top: insets.top }}>
+      <CreatorPage id={creatorId ?? id} {...{ over, there, from, onAt }} />
+      <View className="absolute left-4" style={{ top: insets.top + nudge(there) }}>
         <NativeIconButton
           symbol="chevron.backward"
           icon={ChevronLeft}
@@ -72,11 +79,13 @@ export function CreatorScreen({
 function CreatorPage({
   id,
   over,
+  there,
   from,
   onAt,
 }: {
   id: string;
   over?: boolean;
+  there?: boolean;
   from?: number;
   onAt?: (y: number) => void;
 }) {
@@ -279,7 +288,7 @@ function CreatorPage({
     <>
       {page}
       {id === me.id ? null : (
-        <View className="absolute right-4" style={{ top: insets.top }}>
+        <View className="absolute right-4" style={{ top: insets.top + nudge(there) }}>
           {options}
         </View>
       )}

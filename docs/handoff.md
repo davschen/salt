@@ -120,6 +120,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-30 (Claude, frontend): **VoiceOver finds Back and ⋯ on the page over a video.** SwiftUI's buttons (`Host`) keep the place they had for VoiceOver when only a transform above them changes; a pixel's move in the layout on arrival (`nudge`, `creator-screen.tsx`) sets it right. Anything native that slides in needs the same. The name measures 22 and 21.7 on the simulator.
 - 2026-12-30 (Claude, frontend): **From a video, the creator's page slides over it**, ours in both directions (`lib/over-page.ts`, `features/recipe/over-creator.tsx`), because iOS's own way moves the page underneath. It lies in the layers at the root, over a
   video that never moves, with the phone's corners and a shadow while it moves (`shadow-page`). The video waits under any full page (`held` in `player.tsx`) and goes on when that's gone. `go` hides everything over the stack together (`setAway`), with a copy of what's on top.
 - 2026-12-30 (Claude, frontend): **A creator's page and your own recipes: titles in the pictures, no gaps** (`TileTitle`, `useTiles`), Paid or Free at the top left, and the name 22 from the photo and from the bio (`HeaderName`). Measured on a simulator: my first version stood 32 from the photo, as its margin replaced the serif text's own; now 22 and 22.
