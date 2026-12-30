@@ -1,0 +1,13 @@
+Running on iPhone 17 Pro - iOS 26.2 - 84580152-07FE-46A4-9F6A-F9B165C1FE69
+ > Flow v1
+Run clear.yaml...
+  Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible...
+  Run flow when "Dismiss.*" is visible... SKIPPED
+Run clear.yaml... COMPLETED
+Wait for animation to end within 5000 ms... COMPLETED
+Tap on "Open Pork belly egg biscuit"... COMPLETED
+Wait for animation to end within 4000 ms... COMPLETED
+Swipe from (92%,30%) to (30%,30%) in 600 ms... COMPLETED
+Wait for animation to end within 4000 ms... COMPLETED
+Take screenshot v1... COMPLETED
