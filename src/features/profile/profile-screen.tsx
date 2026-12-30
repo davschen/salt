@@ -35,6 +35,7 @@ import { useAppearance } from '@/lib/appearance';
 import { Welcome } from '@/lib/welcome';
 import { useTabBarClearance } from '@/lib/layout';
 import { deleteDraftsOf, draftScreen, useDrafts } from '@/lib/drafts';
+import { HeaderName } from '@/lib/header-name';
 import { paired } from '@/lib/sentences';
 import { copyPage, openPage, useMyPage } from '@/lib/link';
 import { loadMore } from '@/lib/more';
@@ -55,8 +56,9 @@ import {
   Segmented,
   Text,
   Thumb,
+  TileTitle,
   toast,
-  useTileWidth,
+  useTiles,
 } from '@/ui';
 
 import { DraftTile } from './draft-tile';
@@ -85,7 +87,7 @@ const dayName = (iso: string) =>
 
 export function ProfileScreen() {
   const router = useRouter();
-  const tile = useTileWidth(3);
+  const tiles = useTiles(3);
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const signedIn = useMe((m) => m.signedIn);
@@ -223,9 +225,7 @@ export function ProfileScreen() {
             </View>
           </View>
           <View className="items-center gap-2 self-stretch">
-            <Text variant="title" numberOfLines={2} className="text-center">
-              {name}
-            </Text>
+            <HeaderName name={name} />
             {joined || founding ? (
               <View className="flex-row flex-wrap items-center justify-center gap-2">
                 {joined ? <Text tone="subtle">On Salt since {joined}</Text> : null}
@@ -278,25 +278,30 @@ export function ProfileScreen() {
           </Text>
         </View>
         {/* With no recipes yet, + runs full width (inside the page margins), as tall as a tile. */}
-        <View className={`flex-row flex-wrap gap-0.5 ${filled ? '' : 'px-5'}`}>
+        <View className={`flex-row flex-wrap ${filled ? '' : 'px-5'}`}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="New recipe"
             onPress={() => goToGallery(router)}
-            style={filled ? { width: tile } : { flex: 1 }}>
+            style={filled ? tiles(0) : { flex: 1, height: tiles(0).height }}>
             <View
               // Darker than the page in light mode; the lifted surface in dark (already reads well).
-              className={`w-full items-center justify-center border border-secondary-subtle bg-secondary dark:border-surface-subtle dark:bg-surface ${filled ? '' : 'rounded-md'}`}
-              style={{ height: Math.round(tile * 1.25) }}>
+              className={`h-full w-full items-center justify-center border border-secondary-subtle bg-secondary dark:border-surface-subtle dark:bg-surface ${filled ? '' : 'rounded-md'}`}>
               <Icon icon={Plus} size={28} tone="muted" />
             </View>
           </Pressable>
-          {drafts.map((d) => (
-            <DraftTile key={d.id} draft={d} onPress={() => router.push(draftScreen(d))} />
+          {drafts.map((d, i) => (
+            <DraftTile
+              key={d.id}
+              index={i + 1}
+              draft={d}
+              onPress={() => router.push(draftScreen(d))}
+            />
           ))}
-          {recipes.map((recipe) => (
+          {recipes.map((recipe, i) => (
             <RecipeTile
               key={recipe.id}
+              index={drafts.length + i + 1}
               recipe={recipe}
               onPress={() => void openRecipe(router, 'profile', recipe)}
             />
@@ -449,8 +454,16 @@ function Stat({ value, label, divided }: { value: string; label: string; divided
   );
 }
 
-function RecipeTile({ recipe, onPress }: { recipe: Recipe; onPress: () => void }) {
-  const tile = useTileWidth(3);
+function RecipeTile({
+  index,
+  recipe,
+  onPress,
+}: {
+  index: number;
+  recipe: Recipe;
+  onPress: () => void;
+}) {
+  const size = useTiles(3)(index);
   // Still uploading: faded, with its progress along the bottom; it opens once the video is in.
   const upload = usePendingUpload(recipe.id);
   return (
@@ -460,7 +473,7 @@ function RecipeTile({ recipe, onPress }: { recipe: Recipe; onPress: () => void }
         upload ? `${recipe.title}, ${upload.failed ? 'upload failed' : 'uploading'}` : recipe.title
       }
       onPress={upload ? undefined : onPress}
-      style={{ width: tile }}>
+      style={size}>
       {upload ? (
         <View className="absolute inset-x-1.5 bottom-1.5 z-10">
           <ProgressBar fraction={upload.progress} label={`Uploading ${recipe.title}`} />
@@ -471,18 +484,17 @@ function RecipeTile({ recipe, onPress }: { recipe: Recipe; onPress: () => void }
         <RecipePicture
           page="profile"
           id={recipe.id}
-          className={`aspect-[4/5] w-full justify-end ${upload ? 'opacity-50' : ''}`}>
+          className={`h-full w-full ${upload ? 'opacity-50' : ''}`}>
           <Thumb poster={recipe.media.poster} />
-          <RecipeTitle
-            page="profile"
-            id={recipe.id}
-            size={14}
-            onVideo
-            className="absolute right-1.5 bottom-1.5 left-1.5">
-            <Text variant="label" numberOfLines={2}>
-              {recipe.title}
-            </Text>
-          </RecipeTitle>
+          <TileTitle
+            small
+            title={recipe.title}
+            frame={(words) => (
+              <RecipeTitle page="profile" id={recipe.id} size={14} onVideo>
+                {words}
+              </RecipeTitle>
+            )}
+          />
         </RecipePicture>
       </OnVideo>
     </Pressable>

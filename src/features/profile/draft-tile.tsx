@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 
 import { errorText, logEvent } from '@/data';
 import { deleteDraft, draftVideo, type SavedDraft } from '@/lib/drafts';
-import { ask, Badge, Menu, OnVideo, Placeholder, Text, useTileWidth } from '@/ui';
+import { ask, Badge, Menu, OnVideo, Placeholder, TileTitle, useTiles } from '@/ui';
 
 /** Stills already taken this run, by draft. */
 const stills = new Map<string, VideoThumbnail>();
@@ -45,8 +45,16 @@ function useStill(draft: SavedDraft) {
 }
 
 /** A recipe you haven't finished, among your recipes: tap to carry on, ⋯ to delete it. */
-export function DraftTile({ draft, onPress }: { draft: SavedDraft; onPress: () => void }) {
-  const tile = useTileWidth(3);
+export function DraftTile({
+  index,
+  draft,
+  onPress,
+}: {
+  index: number;
+  draft: SavedDraft;
+  onPress: () => void;
+}) {
+  const size = useTiles(3)(index);
   const still = useStill(draft);
   // The title comes last when creating, so most drafts go by their first words.
   const name =
@@ -56,10 +64,10 @@ export function DraftTile({ draft, onPress }: { draft: SavedDraft; onPress: () =
       { label: 'Delete', loses: true, onPress: () => deleteDraft(draft.id) },
     ]);
   return (
-    <View style={{ width: tile }}>
+    <View style={size}>
       <Pressable accessibilityRole="button" accessibilityLabel={`Draft, ${name}`} onPress={onPress}>
         <OnVideo>
-          <View className="aspect-[4/5] w-full overflow-hidden bg-secondary">
+          <View className="h-full w-full overflow-hidden bg-secondary">
             <Placeholder />
             {still ? (
               <Image
@@ -73,12 +81,7 @@ export function DraftTile({ draft, onPress }: { draft: SavedDraft; onPress: () =
             <View className="absolute top-1.5 left-1.5">
               <Badge label="Draft" tone="dark" />
             </View>
-            <Text
-              variant="label"
-              numberOfLines={2}
-              className="absolute right-1.5 bottom-1.5 left-1.5">
-              {name}
-            </Text>
+            <TileTitle small title={name} />
           </View>
         </OnVideo>
       </Pressable>

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dateOf, linkedUntil, useCreator, useCreatorRecipes, useMe } from '@/data';
 import { CardDeclined } from '@/lib/card-declined';
 import { useFollow } from '@/lib/follow-flow';
+import { HeaderName } from '@/lib/header-name';
 import { loadMore, nearEnd } from '@/lib/more';
 import { barItem } from '@/lib/native-header';
 import { NotHere } from '@/lib/not-here';
@@ -130,9 +131,7 @@ export function CreatorScreen({
       <View className="items-center gap-5 px-5 pb-5" style={{ paddingTop: declined ? 20 : top }}>
         <Avatar name={creator.name} size="xl" />
         <View className="items-center gap-2">
-          <Text variant="title" className="text-center">
-            {creator.name}
-          </Text>
+          <HeaderName name={creator.name} caption={!creator.bio} />
           {creator.bio ? (
             <Text tone="muted" className="text-center">
               {creator.bio}
@@ -201,10 +200,11 @@ export function CreatorScreen({
           No recipes yet.
         </Text>
       ) : (
-        <View className="flex-row flex-wrap gap-0.5">
-          {recipes.map((recipe) => (
+        <View className="flex-row flex-wrap">
+          {recipes.map((recipe, i) => (
             <MediaTile
               key={recipe.id}
+              index={i}
               poster={recipe.media.poster}
               title={recipe.title}
               badge={
@@ -220,7 +220,7 @@ export function CreatorScreen({
                 </RecipePicture>
               )}
               titleFrame={(title) => (
-                <RecipeTitle page={page} id={recipe.id} size={14}>
+                <RecipeTitle page={page} id={recipe.id} size={14} onVideo>
                   {title}
                 </RecipeTitle>
               )}

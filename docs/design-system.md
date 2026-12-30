@@ -380,7 +380,8 @@ Everything else:
 | TimerPill, DonePanel | 2026-12-22, in `src/features/cook`: a running timer (36 high, emptying ring, label, time) and the timer's card at zero. Colours in "Timers" | Cook mode (moves to `src/ui` with its second home) |
 | ContinueBar | 2026-12-22, in `src/features/cook`: 56 high, `surface`, radius lg, in the stack (`Floating`); icon or timer ring, what's next (label), recipe title (caption), chevron. Takes the timer colours | Home, Calendar, Profile (from the root) |
 | ChapterBar | 2026-12-12, in `src/ui` | The player, cook mode, the step screen. With `scrub` you drag it: 44 to a finger, thicker while held, the time over the finger; in a looping step that step takes the whole bar meanwhile. No other swipe may take over a drag that starts on it |
-| MediaTile | 2026-12-12, in `src/ui` | Saves, creator page |
+| MediaTile | 2026-12-12, in `src/ui` | Creator page |
+| TileTitle | 2026-12-30, in `src/ui` | A title in a tile's picture, with its fade: MediaTile, your own recipes and drafts |
 | Checkbox | 2026-12-13, in `src/ui` | New recipe steps (intro), Save to folder drawer |
 | Toast | 2026-12-22, in `src/ui` (`toast()`, `ToastHost` at the root) | Draft saved: a `surface` pill at the top of the stack, 4 seconds (not counting while held), one optional action, one at a time; drags away down or to a side |
 | ProgressBar | 2026-12-19, in `src/ui`; `strip`: 2 high, square, edge to edge over video | Uploads still running after publish: Home's uploading card, Profile tiles |
@@ -416,7 +417,9 @@ One rhythm per surface, so gaps never drift screen to screen.
   open. The strip behind the clock stays, in the page's color. The bounce doesn't count, no card moves when the bar does, and with VoiceOver it stays. Inside a card: 8 from the media to the creator
   row, then 4 between rows (`gap-1`). Creator and action rows are 44 tall, the tap target.
 - **Creator page header.** Centred. Two values: 20 between groups (avatar; name, bio and
-  counts; actions; and down to the divider), 8 inside the name group.
+  counts; actions; and down to the divider), 8 inside the name group. The name stands evenly (owner,
+  2026-12-30): 22 from the photo's edge to the top of its capitals and 22 from their feet to the capitals under
+  it, as seen (`HeaderName` in `lib/header-name.tsx`, your own Profile too).
 - **On video (recipe player).** The bottom stack is 12 between every block (`gap-3`): title,
   chapter line, creator row, chapter bar, actions. Inside the chapter line (chapter name over
   its text) 4 (`gap-1`). The rail (like, comments, save, share) sits beside the title and
@@ -441,7 +444,9 @@ One rhythm per surface, so gaps never drift screen to screen.
 - **Chapter bar** on video: unplayed 45% of the text color, played 60%, the playing piece fills solid.
 - **Cook mode is dark** in both themes, like every screen built around video (OnVideo).
 - **Cook mode closes only with its ✕** (owner, 2026-12-24: "you should be locked in"): no drag, swipe or pinch takes you out of it.
-- **Grid tiles** (MediaTile) stay edge to edge and square; their captions sit at the 20 page inset.
+- **Grid tiles** (a creator's page, your own recipes) are square and touch, edge to edge, with no line of the page between them (`useTiles`; owner,
+  2026-12-30). The title is in the picture (`TileTitle`): `label`, two lines at most, 12 from the left, right and bottom (6 with three in a row), over a
+  fade on the lower 56%. Paid or Free at the top left, 8 from both edges. The camera roll keeps its gaps of 2.
 - **Hard-to-undo actions** (sign out, cancel subscription) keep the normal secondary look and ask first
   (`ask`, "iPhone's or salt's" below).
 - **Tap targets** reach 44: small buttons (36) and icon buttons (36, glass 30) extend their hit area.
