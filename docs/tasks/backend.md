@@ -13,7 +13,12 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-Nothing right now.
+- **The front page's cook mode shows no video** (owner, 2026-12-29, 19:22). The planner's best guess: the clips don't arrive, because of jsDelivr. With the clips served from this computer the page plays them (Chrome, 390 wide); with jsDelivr refusing, the card is black with a play button that does nothing. jsDelivr has answered some requests with a Cloudflare challenge (403) since 27 December, which a picture or a video can't get past ([jsdelivr#18775](https://github.com/jsdelivr/jsdelivr/issues/18775), closed on the 28th as fixed; he saw it on the 29th). Not seen by the planner: jsDelivr can't be reached from here.
+  1. **First look at the live page as it is** (as `try/front-live` did), in Chrome and in Safari's engine: which of its files come, and with what answer. If they all come, say so on the board and look further: on an iPhone saving battery nothing plays by itself, and he may have seen that.
+  2. **Then nothing of ours comes from jsDelivr anymore**, whatever 1. says: the four clips and their stills (`CLIPS`), the player on creators' pages (`HLS`), the icon on Stripe's checkout (`LOOK.icon`). From an address of ours, and best without a change to the Worker, because that has to be put in Cloudflare by hand. An iPhone asks for a video in parts (`Range`, answered with 206), so try it in Safari's engine. Take jsDelivr out of the page's security policy too.
+  3. **If a clip still doesn't come:** its still stays, with the play button, and a tap tries again. Never a black card.
+  4. The nightly check opens the front page, and tells us when one of its files doesn't come.
+  Done when it plays on the live page in both, and you've said on the board what it was.
 
 ## Now: creators' web pages that work
 
