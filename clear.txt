@@ -1,0 +1,5 @@
+Running on iPhone 17 Pro - iOS 26.2 - 84580152-07FE-46A4-9F6A-F9B165C1FE69
+ > Flow clear
+Wait for animation to end... COMPLETED
+Run flow when "Dismiss.*" is visible...
+Run flow when "Dismiss.*" is visible... SKIPPED
