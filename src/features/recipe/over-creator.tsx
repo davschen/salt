@@ -1,6 +1,13 @@
 import { usePathname } from 'expo-router';
-import { useContext, useEffect, useState } from 'react';
-import { BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useContext, useEffect, useRef, useState, type ComponentRef } from 'react';
+import {
+  AccessibilityInfo,
+  BackHandler,
+  Platform,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedReaction,
@@ -27,8 +34,8 @@ export function OverCreator({ over }: { over: Over }) {
   const still = useSharedValue(false);
   const from = useSharedValue(0);
   const video = useLayers((s) => s.layers.some((l) => l.n > n && l.state !== 'landed'));
-  const page = useOvers((s) => s.pages.some((o) => o.n > n));
-  const usable = away === 'no' && !video && !page;
+  const another = useOvers((s) => s.pages.some((o) => o.n > n));
+  const usable = away === 'no' && !video && !another;
 
   useAnimatedReaction(
     // In, and nobody is moving it.
@@ -47,8 +54,15 @@ export function OverCreator({ over }: { over: Over }) {
     // Something else took over the page underneath (a notification, a tab).
     if (away === 'no' && pathname !== base) dropOver(n);
   }, [away, pathname, base, n]);
+  // VoiceOver goes on in the page, and looks again where things are: they came from outside the screen.
+  const page = useRef<ComponentRef<typeof View>>(null);
+  const there = state === 'there';
+  useEffect(() => {
+    if (there && page.current && Platform.OS !== 'web')
+      AccessibilityInfo.sendAccessibilityEvent(page.current, 'focus');
+  }, [there]);
   const close = () => {
-    if (state === 'there') closeOver(still, width);
+    if (there) closeOver(still, width);
   };
   useEffect(() => {
     if (!usable) return;
@@ -66,6 +80,7 @@ export function OverCreator({ over }: { over: Over }) {
   if (!draw) return null;
   return (
     <View
+      ref={page}
       accessibilityViewIsModal={usable}
       pointerEvents={away === 'away' ? 'none' : 'box-none'}
       style={[StyleSheet.absoluteFill, { opacity: away === 'away' ? 0 : 1 }]}>
