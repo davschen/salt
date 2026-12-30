@@ -1,0 +1,7 @@
+const pw=require('playwright');(async()=>{for(const [name,kind,opt] of [['chrome','chromium',{channel:'chrome'}],['webkit','webkit',{}]]){const b=await pw[kind].launch(opt).catch(e=>console.log(name,'no launch',e.message.slice(0,200)));if(!b)continue;
+const c=await b.newContext({viewport:{width:390,height:844},...(kind=='webkit'?pw.devices['iPhone 15']:{})});const p=await c.newPage();
+p.on('console',e=>e.type()=='error'&&console.log(name,'console',e.text().slice(0,300)));p.on('pageerror',e=>console.log(name,'ERR',e.message));
+p.on('response',r=>{const u=r.url();if(!/image\.mux/.test(u))console.log(name,r.status(),r.request().resourceType(),u.slice(0,150),r.headers()['content-type'],r.headers()['content-range']||'',r.headers()['cf-mitigated']||'')});p.on('requestfailed',r=>console.log(name,'FAILED',r.url().slice(0,150),r.failure()?.errorText));
+await p.goto('https://cookwithsalt.com/?x='+Date.now());await p.waitForTimeout(1500);await p.locator('.cook').first().evaluate(e=>e.scrollIntoView());
+for(let i=0;i<4;i++){await p.waitForTimeout(3500);console.log(name,'videos',JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('.slot video')].map(v=>({n:v.currentSrc.slice(-24),t:+v.currentTime.toFixed(1),r:v.readyState,p:v.paused,e:v.error&&v.error.code,on:v.className})))));await p.screenshot({path:`out/${name}-${i}.png`});if(i<3)await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>/next step/i.test(b.textContent));b&&b.click()})}
+await b.close()}})()
