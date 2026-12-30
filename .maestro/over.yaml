@@ -1,0 +1,48 @@
+appId: host.exp.Exponent
+---
+- runFlow: clear.yaml
+- tapOn: "Open Pork belly egg biscuit"
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: o01-video
+# Slowly in, past a third.
+- swipe: { start: "92%,30%", end: "40%,30%", duration: 2500 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: o02-in
+- assertVisible: "Brunch, butter, and patience."
+# Back a little and let go: it stays.
+- swipe: { start: "15%,60%", end: "35%,60%", duration: 1500 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: o03-stays
+- assertVisible: "Brunch, butter, and patience."
+# Slowly off.
+- swipe: { start: "10%,60%", end: "80%,60%", duration: 2500 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: o04-off
+- assertNotVisible: "Brunch, butter, and patience."
+# A little in and let go: nothing.
+- swipe: { start: "92%,30%", end: "72%,30%", duration: 1500 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: o05-nothing
+- assertNotVisible: "Brunch, butter, and patience."
+# Flicks, five times in a row.
+- repeat:
+    times: 5
+    commands:
+      - swipe: { start: "85%,30%", end: "45%,30%", duration: 120 }
+      - waitForAnimationToEnd: { timeout: 1500 }
+      - swipe: { start: "20%,60%", end: "75%,60%", duration: 120 }
+      - waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: o06-after-five
+- assertNotVisible: "Brunch, butter, and patience."
+# From the third video.
+- swipe: { start: "50%,60%", end: "50%,20%", duration: 200 }
+- waitForAnimationToEnd: { timeout: 2500 }
+- swipe: { start: "50%,60%", end: "50%,20%", duration: 200 }
+- waitForAnimationToEnd: { timeout: 2500 }
+- takeScreenshot: o07-third
+- swipe: { start: "92%,30%", end: "30%,30%", duration: 600 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: o08-third-in
+- tapOn: "Back"
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: o09-third-again

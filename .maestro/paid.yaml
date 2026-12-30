@@ -1,0 +1,19 @@
+appId: host.exp.Exponent
+---
+- runFlow: clear.yaml
+- waitForAnimationToEnd: { timeout: 5000 }
+- openLink: "exp://127.0.0.1:8081/--/recipe/r-chicken"
+- waitForAnimationToEnd: { timeout: 6000 }
+- takeScreenshot: l01-link
+- swipe: { start: "92%,30%", end: "30%,30%", duration: 1200 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: l02-in
+- tapOn: "Subscribe.*"
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: l03-subscribe
+- swipe: { start: "0%,50%", end: "80%,50%", duration: 400 }
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: l04-page
+- swipe: { start: "20%,60%", end: "80%,60%", duration: 800 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: l05-video
