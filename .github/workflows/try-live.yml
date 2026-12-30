@@ -3,13 +3,13 @@ on: { push: { branches: [try/clips] } }
 permissions: { contents: write }
 jobs:
   look:
-    strategy: { fail-fast: false, matrix: { on: [ubuntu-latest, macos-15, macos-26] } }
+    strategy: { fail-fast: false, matrix: { on: [ubuntu-latest, macos-15] } }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: |
-          cd try; rm -rf out; mkdir out; npm i --no-save playwright >/dev/null 2>&1; npx playwright install --with-deps webkit >/dev/null 2>&1; node live.cjs > out/log.txt 2>&1
+          cd try; rm -rf out; mkdir out; npm i --no-save playwright >/dev/null 2>&1; (timeout 300 npx playwright install --with-deps webkit || timeout 300 npx playwright install webkit) > out/install.txt 2>&1; node live.cjs > out/log.txt 2>&1
       - if: always()
         run: |
           cd try/out; git init -q; git add -A; git -c user.name=ci -c user.email=ci@x commit -qm out
