@@ -1,5 +1,6 @@
 // A creator's web page, cookwithsalt.com/maria: the HTML and what goes with it. Pure, so Jest tests
 // it (src/data/page.test.ts). The look is prototypes/link, 3; colours and type are the app's tokens.
+import { FILES, HLS } from './site.ts';
 import { halfHidden, type Joined, joinedWords, money } from './join-words.ts';
 import { escape } from './notify.ts';
 
@@ -33,7 +34,6 @@ export type Answer = {
 
 export const SITE = 'https://cookwithsalt.com';
 /** Browsers that can't play these videos by themselves get this player, checked by its hash. */
-export const HLS = 'https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.light.min.js';
 export const HLS_HASH = 'sha384-/BeMujhYypqhHfF/9NoUd/mu4azOqthJxhAorPzxz/v+J/NBslwnsuXAKDjKNGMv';
 
 const STYLE = `
@@ -61,6 +61,9 @@ h2{font-size:44px;line-height:42px;letter-spacing:-1.3px;margin-left:-2px}
 .has span{font-weight:400;font-size:13px;color:var(--subtle)}
 .note{font-size:13px;line-height:17px;letter-spacing:-.13px;color:var(--subtle);text-align:center;margin:12px 0 0}
 [hidden]{display:none!important}
+`.trim();
+/** Creators' pages and what belongs to them. Not on the front page or the texts: those have cards of their own. */
+const OWN = `
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;list-style:none;padding:0 0 48px}
 .grid button{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;width:100%;aspect-ratio:4/5;background:var(--fill);overflow:hidden}
 .grid button:focus-visible{outline:3px solid var(--text);outline-offset:-3px}
@@ -210,7 +213,7 @@ const CLOSE = icon('<path d="M18 6 6 18M6 6l12 12"/>', 22);
 /** Until there's an App Store page. Then it's a link that says "Cook along in Salt". */
 const APP = '<p class="app">Coming to iPhone soon</p>';
 
-export const wrap = (title: string, head: string, body: string, style = '') =>
+export const wrap = (title: string, head: string, body: string, style = OWN) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${escape(title)}</title><meta name="robots" content="noindex,nofollow">${head}<style>${STYLE}${style}</style></head><body>${body}</body></html>`;
 
 const sha256 = async (text: string) => {
@@ -238,8 +241,8 @@ export const html = async (
       script ? `script-src 'sha256-${await sha256(script)}' ${HLS}` : "script-src 'none'",
       "style-src 'unsafe-inline'",
       "font-src 'self'",
-      'img-src https://image.mux.com https://*.supabase.co https://cdn.jsdelivr.net/gh/davschen/',
-      'media-src blob: https://*.mux.com https://cdn.jsdelivr.net/gh/davschen/',
+      "img-src 'self' https://image.mux.com https://*.supabase.co",
+      `media-src blob: https://*.mux.com ${FILES}`,
       `connect-src https://*.mux.com${asks && ` ${asks}`}`,
       'worker-src blob:',
       "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",

@@ -5,6 +5,8 @@ import * as mockWorld from './fakes.ts';
 const { shop, tables, alerts, calls, paid } = mockWorld;
 let env: Record<string, string | undefined>;
 
+// The website has nothing to do with payments: src/data/page.test.ts.
+jest.mock('./front-check', () => ({ frontCheck: async () => [] }));
 jest.mock('npm:stripe@23.4.0', () => ({ __esModule: true, default: mockWorld.FakeStripe }), {
   virtual: true,
 });

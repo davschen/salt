@@ -33,6 +33,7 @@ Why two: today every push goes straight to the only server there is. With people
 | Keys | names below | the owner types them into Supabase or GitHub |
 | App | `app.json`, `app.config.js`, `eas.json` | the build |
 | Website | `web/worker.js` | put in Cloudflare |
+| The website's own files | `web/site`, in the public bucket `site`: the front page's clips, the player, Salt's icon for Stripe | the deploy (`scripts/site-files.mjs`) |
 
 ## Stripe, set by us through its API
 

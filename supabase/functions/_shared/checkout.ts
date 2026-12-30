@@ -1,13 +1,12 @@
 // How Stripe's checkout looks and what a fan sees of it later. Plain TypeScript, tested by Jest.
 
+import { ICON } from './site.ts';
+
 /** Our colors and name on Stripe's page (docs/settings.md). */
 export const LOOK = {
   ...{ background_color: '#F4ECE0', button_color: '#1A1613', border_style: 'rounded' as const },
   ...{ display_name: 'Salt', font_family: 'inter' as const },
-  icon: {
-    type: 'url' as const,
-    url: 'https://cdn.jsdelivr.net/gh/davschen/salt@6512ca6e6a58/assets/images/icon.png',
-  },
+  icon: { type: 'url' as const, url: ICON },
 };
 
 /** Nothing that pays later or takes days: somebody who pays is in. Apple Pay and Google Pay are cards. */

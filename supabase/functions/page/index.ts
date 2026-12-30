@@ -22,16 +22,19 @@ import {
   onlyNow,
 } from '../_shared/page.ts';
 import { playLinks } from '../_shared/play.ts';
+import { CLIPS } from '../_shared/site.ts';
+import { STILLS } from '../_shared/stills.ts';
 import { textPage } from '../_shared/text-page.ts';
 import { trialDaysFor } from '../_shared/pricing.ts';
 import { COPY, stripe } from '../_shared/stripe.ts';
 import { arrive } from '../_shared/web-join.ts';
 import { WORDS } from '../_shared/words.ts';
 
-/** A preview's picture, and the head of our emails. */
+/** A preview's picture, the head of our emails, and the front page's steps before they move. */
 const PICTURES: Record<string, { type: string; base64: string }> = {
   [CARD_PATH]: { type: 'image/jpeg', base64: CARD },
   [HEAD_PATH]: { type: 'image/png', base64: HEAD },
+  ...Object.fromEntries(STILLS.map((s) => [s.path, { type: 'image/jpeg', base64: s.base64 }])),
 };
 const VIDEO = `${Deno.env.get('SUPABASE_URL')}/functions/v1/video`;
 
@@ -65,9 +68,6 @@ type Found =
  * the sample creator's, so no real creator's recipe can ever be this one by mistake.
  */
 const SHOWN = 'e1d72026-7307-a5d4-1484-9387f5c7a8b1';
-/** Its steps by themselves (web/steps), from jsDelivr by commit. As many as it has steps. */
-const CLIPS = 'https://cdn.jsdelivr.net/gh/davschen/salt@737dd3ddaf31/web/steps';
-const CLIPPED = 4;
 /** Lee Kum Kee's video is silent. */
 const SOUND = false;
 /** Pictures in the strip that salt cuts, shared out by how long each step lasts. */
@@ -108,7 +108,7 @@ async function makeFront() {
   // The intro is what it'll look like, not a step.
   const parts = data.chapters.slice(data.intro ? 1 : 0);
   // Other steps than the clips show: better none than the wrong ones.
-  if (parts.length !== CLIPPED) return frontPage(null);
+  if (parts.length !== CLIPS.length) return frontPage(null);
   const whole = data.duration - parts[0].start;
   const steps = await Promise.all(
     parts.map(async (c, i) => {
@@ -125,7 +125,7 @@ async function makeFront() {
         // From its middle: a step's first moment is often an empty pan.
         picture: await still(c.start + long / 2, 240),
         ingredients: c.ingredients,
-        ...{ clip: `${CLIPS}/${i + 1}.mp4`, still: `${CLIPS}/${i + 1}.jpg` },
+        ...{ clip: CLIPS[i], still: STILLS[i].path },
       };
     }),
   );

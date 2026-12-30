@@ -67,6 +67,8 @@ jobs:
             supabase config push --remote="$PROJECT_REF" --yes
             # Which copy of Salt this is. Payments stay closed without it.
             supabase secrets set SALT_COPY="$COPY" --remote="$PROJECT_REF" --yes
+            echo "== the website's files"
+            node scripts/site-files.mjs
             echo "== functions"
             # What isn't in the repo any more goes from the server too.
             supabase functions deploy --remote="$PROJECT_REF" --use-api --prune --yes

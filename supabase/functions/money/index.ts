@@ -3,6 +3,7 @@
 // what to do: it only does what's written in the database, each thing once.
 import { admin as db } from '../_shared/admin.ts';
 import { alert, tell } from '../_shared/alert.ts';
+import { frontCheck } from '../_shared/front-check.ts';
 import { check } from '../_shared/check.ts';
 import { askForDays } from '../_shared/days.ts';
 import { deletePerson } from '../_shared/leave.ts';
@@ -64,6 +65,9 @@ export default {
         await alert('check', `The nightly check of payments stopped: ${why}`);
       }
       await db.rpc('check_done', { which: asks, said });
+      const missing = await frontCheck().catch((e: Error) => [e.message]);
+      if (missing.length)
+        await alert('website', `Not everything on cookwithsalt.com comes: ${missing.join(', ')}.`);
       // Creators who left, once everybody has had what they paid for.
       const { data: over } = await db.rpc('gone_by_now');
       for (const id of (over ?? []) as string[])

@@ -223,7 +223,7 @@ let at=steps.findIndex(s=>!s.el.hidden),wants=!calm.matches,refused=false,seen=f
 const EASE='cubic-bezier(.455,.03,.515,.955)';
 const mark=(s)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 // An iPhone gets nothing of a video before it has been told to play.
-const ready=(n)=>{const s=slots[n],{v}=s;if(s.asked)return;s.asked=true;v.preload='auto';v.play().then(()=>{if(n!==at){v.pause();v.currentTime=0}}).catch(()=>{s.asked=false})};
+const ready=(n)=>{const s=slots[n],{v}=s;if(s.asked||v.error)return;s.asked=true;v.preload='auto';v.play().then(()=>{if(n!==at){v.pause();v.currentTime=0}}).catch(()=>{s.asked=false})};
 const run=()=>{const n=at,{v}=slots[n];card.classList.toggle('still',!wants);tap.setAttribute('aria-label',wants?'Pause':'Play');
 if(!seen||!wants)return v.pause();if(v.error)v.load();slots[n].asked=true;v.preload='auto';
 // Saving battery, a phone plays nothing until it's tapped: the play button, or Next step.
@@ -250,7 +250,8 @@ document.addEventListener('keydown',e=>{if(!seen||e.altKey||e.ctrlKey||e.metaKey
 document.addEventListener('touchstart',()=>{},{passive:true});
 tap.addEventListener('click',()=>{wants=!wants;refused=false;run()});
 loud?.addEventListener('click',()=>{silent=!silent;slots[at].v.muted=silent;loud.setAttribute('aria-pressed',silent);loud.setAttribute('aria-label',silent?'Turn sound on':'Turn sound off')});
-slots.forEach(({v})=>v.addEventListener('playing',()=>v.classList.add('on')));
+// One that doesn't come shows its still and the play button; a tap asks for it again.
+slots.forEach(({v},n)=>{v.addEventListener('playing',()=>v.classList.add('on'));v.addEventListener('error',()=>{v.classList.remove('on');slots[n].asked=false;if(n===at&&wants){wants=false;refused=true;run()}})});
 light();draw();
 new IntersectionObserver(([e],o)=>{if(!e.isIntersecting)return;o.disconnect();slots.forEach(({el})=>{const p=el.querySelector('img');p.loading='eager';p.decode().catch(()=>{})});if(wants)slots[at].v.preload='auto'},{rootMargin:'500px'}).observe(card);
 new IntersectionObserver(([e])=>{const was=seen;seen=e.isIntersecting;if(seen&&!was)requestAnimationFrame(n=>{then=n;tick(n)});run()},{threshold:.2}).observe(card);

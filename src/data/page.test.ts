@@ -1,7 +1,9 @@
-import { webcrypto } from 'node:crypto';
+import { createHash, webcrypto } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 import { COOK, WRITE, COUNT, frontPage, month } from '../../supabase/functions/_shared/front';
 import {
+  HLS_HASH,
   appLinks,
   creatorPage,
   joinedPage,
@@ -11,6 +13,9 @@ import {
   onlyNow,
   type Page,
 } from '../../supabase/functions/_shared/page';
+import { frontCheck } from '../../supabase/functions/_shared/front-check';
+import { CLIPS, FILES, HLS, ICON } from '../../supabase/functions/_shared/site';
+import { STILLS } from '../../supabase/functions/_shared/stills';
 import { OPEN, textPage, toHtml } from '../../supabase/functions/_shared/text-page';
 import { WORDS } from '../../supabase/functions/_shared/words';
 
@@ -114,7 +119,7 @@ it('runs nothing a creator writes, sets no cookies and stays out of search', asy
   const { body, headers } = await creatorPage(maria);
   expect(body!.match(/<script>/g)).toHaveLength(1);
   expect(headers['content-security-policy']).toMatch(
-    /script-src 'sha256-[^']+' https:\/\/cdn\.jsdelivr\.net\/npm\/hls/,
+    /script-src 'sha256-[^']+' https:\/\/\w+\.supabase\.co\/storage\/v1\/object\/public\/site\/hls/,
   );
   expect(headers['x-robots-tag']).toContain('noindex');
   expect(Object.keys(headers)).not.toContain('set-cookie');
@@ -280,5 +285,43 @@ describe('privacy, terms and help', () => {
     );
     // Nothing of the real ones is left as Markdown.
     for (const real of Object.values(WORDS)) expect(toHtml(real)).not.toMatch(/\*\*|\| |^#/m);
+  });
+});
+
+it('keeps the styles of creators’ pages off the front page, whose cards are its own', async () => {
+  // On 27 December their `.card` came in and squashed cook mode's video to nothing.
+  const { body } = await frontPage(recipe);
+  expect(body!.match(/^\.card\{/gm)).toHaveLength(1);
+  expect(body).not.toContain('.deck{');
+  expect((await creatorPage(maria)).body).toContain('.deck{');
+});
+
+describe('the website’s own files', () => {
+  const start = (file: Buffer) => createHash('sha256').update(file).digest('hex').slice(0, 8);
+
+  it('are in the repo, each with the start of its hash in its name', () => {
+    for (const url of [...CLIPS, HLS, ICON]) {
+      const name = url.slice(FILES.length);
+      expect(name).toContain(`.${start(readFileSync(`web/site/${name}`))}.`);
+    }
+    const player = readFileSync(`web/site/${HLS.slice(FILES.length)}`);
+    expect(HLS_HASH).toBe(`sha384-${createHash('sha384').update(player).digest('base64')}`);
+    expect(STILLS).toHaveLength(CLIPS.length);
+    for (const { path, base64 } of STILLS)
+      expect(path).toContain(`.${start(Buffer.from(base64, 'base64'))}.`);
+  });
+
+  it('are looked at every night: what doesn’t come, or not in parts, is said without its token', async () => {
+    const html = `<style>src:url(/_/a.woff2)</style><img src="https://image.mux.com/p.jpg?token=secret"><video src="${CLIPS[0]}"></video><video src="${CLIPS[1]}"></video>`;
+    const answers: Record<string, number> = { [CLIPS[0]]: 206, [CLIPS[1]]: 200, 'p.jpg': 403 };
+    const get = jest.fn(async (url: string) => {
+      const status = Object.entries(answers).find(([u]) => url.includes(u))?.[1] ?? 200;
+      return { ok: status < 300, status, text: async () => html, body: null };
+    });
+    expect(await frontCheck(get as unknown as typeof fetch)).toEqual([
+      'https://image.mux.com/p.jpg (403)',
+      `${CLIPS[1]} (200)`,
+    ]);
+    expect(get).toHaveBeenCalledWith('https://cookwithsalt.com/_/a.woff2', undefined);
   });
 });
