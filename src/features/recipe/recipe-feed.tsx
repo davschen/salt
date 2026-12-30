@@ -7,7 +7,8 @@ import { useFeed, useMe, usePrefetchCreator, useRecipe, type Recipe } from '@/da
 import { NotHere } from '@/lib/not-here';
 import { loadMore } from '@/lib/more';
 import { useNowPlaying } from '@/lib/now-playing';
-import { go } from '@/lib/recipe-layer';
+import { pullIn } from '@/lib/over-page';
+import { useCovered } from '@/lib/recipe-layer';
 import { BlockedNote } from '@/lib/safety-flow';
 import { OnVideo } from '@/ui';
 
@@ -38,12 +39,9 @@ export const isMounted = (i: number, index: number, rest: number, only = false) 
 export const middleFor = (page: number, rest: number) =>
   isMounted(page + 1, page, rest) && isMounted(Math.max(0, page - 1), page, rest) ? rest : page;
 
-/** What a finished sideways swipe on the video does: far enough, or fast enough, either way. */
-export function sidewaysSwipe(translationX: number, velocityX: number): 'back' | 'creator' | null {
-  if (translationX > 60 || velocityX > 500) return 'back';
-  if (translationX < -60 || velocityX < -500) return 'creator';
-  return null;
-}
+/** Whether a finished swipe to the right goes back: far enough, or fast enough. */
+export const swipedBack = (translationX: number, velocityX: number) =>
+  translationX > 60 || velocityX > 500;
 
 /**
  * The feed's videos in the order they had when the player opened, so the one you're on never moves:
@@ -56,7 +54,7 @@ export function inPlace(pages: Recipe[], feed: Recipe[]): Recipe[] {
 }
 
 /**
- * /recipe/[id]: one recipe full screen, from a link. Swipe left for its creator; swipe right anywhere
+ * /recipe/[id]: one recipe full screen, from a link. Swipe left for its creator, whose page slides over it; swipe right anywhere
  * to go back where you came from (from the very edge, iOS's own back swipe).
  *
  * Opened from a picture, the same `Pages` are in a layer at the root instead (`RecipeLayers`). From Home
@@ -64,15 +62,20 @@ export function inPlace(pages: Recipe[], feed: Recipe[]): Recipe[] {
  * your finger); only the one on screen plays, and only it, the one before and the two after it are mounted.
  */
 export function RecipeFeed() {
-  const { id, parked } = useLocalSearchParams<{ id: string; parked?: string }>();
-  return parked ? <Parked n={Number(parked)} /> : <Feed id={id} />;
+  const { id, parked, page } = useLocalSearchParams<{
+    id: string;
+    parked?: string;
+    page?: string;
+  }>();
+  return parked ? <Parked n={Number(parked)} creatorId={page && id} /> : <Feed id={id} />;
 }
 
 function Feed({ id }: { id: string }) {
   const asked = useRecipe(id);
   const { data: recipe } = asked;
   const blocked = useMe((m) => m.blocked);
-  const focused = useIsFocused();
+  const under = useCovered(0);
+  const focused = useIsFocused() && !under;
   if (!recipe)
     return (
       <OnVideo>
@@ -149,10 +152,10 @@ export function Pages({ recipe }: { recipe: Recipe }) {
   // Taken in your hand or closed before it's quiet: what you see is what goes home.
   useEffect(() => layer?.settleBy(settle));
 
-  // Sideways swipes. iOS's full-screen back swipe fought the up/down feed (it started, then
+  // Swipes to the right. iOS's full-screen back swipe fought the up/down feed (it started, then
   // snapped back), so the stack keeps only its edge swipe and this handles the rest of the
-  // screen: the video follows the finger; let go to the right to go back, to the left to open
-  // the creator, or short of either to spring back. The left edge is left to iOS.
+  // screen: the video follows the finger; let go far enough to go back, or short of it to spring
+  // back. The left edge is left to iOS.
   const springHome = () => {
     Animated.spring(dragX, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
     Animated.spring(dragY, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
@@ -161,20 +164,14 @@ export function Pages({ recipe }: { recipe: Recipe }) {
     .runOnJS(true)
     .enabled(!scrubbing)
     .hitSlop({ left: -28 })
-    .activeOffsetX([-20, 20])
+    .activeOffsetX(20)
+    .failOffsetX(-12)
     .failOffsetY([-15, 15])
-    .onUpdate(({ translationX }) => dragX.setValue(translationX))
+    .onUpdate(({ translationX }) => dragX.setValue(Math.max(0, translationX)))
     .onEnd(({ translationX, velocityX }) => {
-      const way = sidewaysSwipe(translationX, velocityX);
-      if (way === 'back' && router.canGoBack()) {
+      if (swipedBack(translationX, velocityX) && router.canGoBack()) {
         // The pop carries on from where the finger left it.
         router.back();
-        return;
-      }
-      if (way === 'creator') {
-        go(router, `/creator/${creatorId ?? recipe.creator.id}`, translationX);
-        // Back in place by the time you come back.
-        setTimeout(() => dragX.setValue(0), 500);
         return;
       }
       springHome();
@@ -201,12 +198,13 @@ export function Pages({ recipe }: { recipe: Recipe }) {
     });
   // In the layer the video comes loose in your hand instead, and it can fly home: to the right, down on
   // the feed's first video, and up or down where there's no feed.
-  const swipes = layer
-    ? Gesture.Race(
-        layer.drag(!layer.feed ? 'any' : index === 0 ? 'down' : 'right'),
-        sideways.activeOffsetX(-20).failOffsetX(12),
-      )
-    : Gesture.Race(sideways, down);
+  const swipes = Gesture.Race(
+    ...(layer
+      ? [layer.drag(!layer.feed ? 'any' : index === 0 ? 'down' : 'right')]
+      : [sideways, down]),
+    // To the left: their page comes in over the video, which stands still.
+    pullIn(() => creatorId ?? recipe.creator.id, width, !scrubbing),
+  );
   const stage = layer ? 'flex-1' : 'flex-1 bg-scrim';
   const dragged = {
     flex: 1,
@@ -222,8 +220,8 @@ export function Pages({ recipe }: { recipe: Recipe }) {
       },
       {
         scale: dragX.interpolate({
-          inputRange: [-width, 0, width],
-          outputRange: [0.85, 1, 0.85],
+          inputRange: [0, width],
+          outputRange: [1, 0.85],
           extrapolate: 'clamp',
         }),
       },

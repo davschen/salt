@@ -196,6 +196,7 @@ color and their fill's subtle border.
 | overlay | Bottom sheets, modals | 0 -8 32 rgba(31,26,23,0.14) | none |
 
 `--shadow-float` is for menus, bars and toasts: a tight one and a wide one (0 2px 6px at 10%, 0 12px 32px at 20%; in dark, black at 40% and 50%).
+`--shadow-page` is the soft one on the left edge of a page that slides over a video (-8px 0 32px at 28%; in dark, black at 50%).
 Take it with `useFloatShadow`, not a class.
 
 **What floats at the bottom is one stack (owner, 2026-12-24):** from the tab bar up, the bar (Continue cooking or Subscribe, never both), then the toast,
@@ -420,6 +421,9 @@ One rhythm per surface, so gaps never drift screen to screen.
   counts; actions; and down to the divider), 8 inside the name group. The name stands evenly (owner,
   2026-12-30): 22 from the photo's edge to the top of its capitals and 22 from their feet to the capitals under
   it, as seen (`HeaderName` in `lib/header-name.tsx`, your own Profile too).
+- **A creator's page over a video** (owner, 2026-12-30). It comes in from the right over a video that doesn't move, under the finger or by itself in 350 ms,
+  with the phone's own corners and `shadow-page` on its left edge while it moves; back off the same way, swiping right anywhere. The video waits while it's covered.
+  With Reduce Motion it fades.
 - **On video (recipe player).** The bottom stack is 12 between every block (`gap-3`): title,
   chapter line, creator row, chapter bar, actions. Inside the chapter line (chapter name over
   its text) 4 (`gap-1`). The rail (like, comments, save, share) sits beside the title and

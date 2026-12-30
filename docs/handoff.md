@@ -78,6 +78,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 - Try (backend): Earnings, "This month": $52.36 for the 7 (all by the month now) sample subscribers, after both fees.
 - Try (backend): a new recipe from a video where somebody talks: open a few steps. Do they start right on the cut?
+- Try (frontend): on a video, swipe left for its creator: the page slides over the video, which stays put, pauses once covered and goes on when you swipe back. Slowly, fast, and halfway and back.
 - Try (frontend): a creator's page and your own Profile: titles in the pictures, no gaps, and the name evenly between the photo and the bio.
 - Try (frontend): subscribe to Maria with Stripe's test card: one button, "Getting your subscription ready", then the recipe. And close Stripe's page without paying: nothing happens (not seen on an iPhone).
 - Try (frontend): open a recipe or a creator with airplane mode on: "No connection", "Try again", and always a way back (not seen on an iPhone).
@@ -119,6 +120,8 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-30 (Claude, frontend): **From a video, the creator's page slides over it**, ours in both directions (`lib/over-page.ts`, `features/recipe/over-creator.tsx`), because iOS's own way moves the page underneath. It lies in the layers at the root, over a
+  video that never moves, with the phone's corners and a shadow while it moves (`shadow-page`). The video waits under any full page (`held` in `player.tsx`) and goes on when that's gone. `go` hides everything over the stack together (`setAway`), with a copy of what's on top.
 - 2026-12-30 (Claude, frontend): **A creator's page and your own recipes: titles in the pictures, no gaps** (`TileTitle`, `useTiles`), Paid or Free at the top left, and the name 22 from the photo and from the bio (`HeaderName`). The iPhone's values come from the planner's measurements (17 and 27); a picture from the simulator follows.
 - 2026-12-29 (Claude, frontend): **The weak connection's words seen on a simulator** (branch `try/words`): right at normal size, on the card, on the video and in the new recipe. Found there: "overview", the screen's file name, stood at the top while Salt asks for your recipe, white in dark mode. Gone (`title` in `useVideoHeader`).
 - 2026-12-29 (Claude, frontend): **At iOS's largest text sizes the app breaks, for the planner:** seen on a simulator while looking at the weak connection's words. Big titles break inside a word ("CRISP / Y", as "CALEN / DAR" before), and what

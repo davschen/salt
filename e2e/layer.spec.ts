@@ -43,12 +43,19 @@ test('home: a recipe grows out of its picture and flies back', async ({ page }, 
 
   // The creator opens over it, and you come back to it.
   await page.getByRole('link', { name: "Theo cooks's page" }).last().click();
-  await expect(page).toHaveURL(/creator/);
-  await page.waitForTimeout(500);
+  await expect(page.getByText('Brunch, butter, and patience.')).toBeVisible();
+  await page.waitForTimeout(700);
   await shot('layer-creator');
-  await page.goBack();
-  await page.waitForTimeout(1200);
-  await expect(page).toHaveURL(/\/$/);
+  // Off again under a finger, halfway and then all the way.
+  await page.mouse.move(60, 200);
+  await page.mouse.down();
+  for (let d = 0; d <= 200; d += 10) await page.mouse.move(60 + d, 200);
+  await page.waitForTimeout(150);
+  await shot('layer-creator-halfway');
+  await page.mouse.up();
+  await expect(page.getByText('Brunch, butter, and patience.')).toHaveCount(0);
+  await page.waitForTimeout(400);
+  await shot('layer-creator-gone');
   await expect(page.getByRole('button', { name: 'Start cooking' })).toBeVisible();
   await check(page, info, 'layer-again', errors, { background: false });
   await back(page).click();
