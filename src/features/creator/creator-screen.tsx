@@ -1,5 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Bell, BellOff, Lock, LockOpen } from 'lucide-react-native';
+import { Bell, BellOff, ChevronLeft, Lock, LockOpen } from 'lucide-react-native';
+import { useId } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,7 +14,8 @@ import { NotHere } from '@/lib/not-here';
 import { hearFrom } from '@/lib/quiet';
 import { BlockedNote, safetyItems } from '@/lib/safety-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { openRecipe } from '@/lib/recipe-layer';
+import type { OverPageProps } from '@/lib/over-page';
+import { go, openRecipe } from '@/lib/recipe-layer';
 import { RecipePicture, RecipeTitle } from '@/lib/recipe-picture';
 import {
   Avatar,
@@ -23,27 +25,65 @@ import {
   MediaTile,
   Menu,
   type MenuItem,
+  NativeIconButton,
   Skeleton,
   SkeletonGrid,
   Text,
   toast,
 } from '@/ui';
 
+/** iOS's own bar under the clock. */
+const BAR = 54;
+
 /**
  * Creator page: their header and follow/subscribe actions over a two-column grid of their
- * recipes, each opening the recipe page.
+ * recipes, each opening the recipe page. `over`: it lies over a video (`over-page.ts`), without the
+ * system's bar, so it draws the same one itself.
  */
 export function CreatorScreen({
   creatorId,
-  top = 8,
-}: {
+  over = false,
+  onBack,
+  from = 0,
+  onAt,
+}: Partial<Omit<OverPageProps, 'over'>> & {
   /** Whose page; defaults to the route's id. */
   creatorId?: string;
-  /** Space above the header: 8 under a native header, more under a transparent one. */
-  top?: number;
+  over?: boolean;
 } = {}) {
-  const params = useLocalSearchParams<{ id: string }>();
-  const id = creatorId ?? params.id;
+  const insets = useSafeAreaInsets();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  if (!over) return <CreatorPage id={creatorId ?? id} />;
+  return (
+    <View className="flex-1" style={{ paddingTop: insets.top + BAR }}>
+      <CreatorPage id={creatorId ?? id} {...{ over, from, onAt }} />
+      <View className="absolute left-4" style={{ top: insets.top }}>
+        <NativeIconButton
+          symbol="chevron.backward"
+          icon={ChevronLeft}
+          label="Back"
+          onPress={() => onBack?.()}
+        />
+      </View>
+    </View>
+  );
+}
+
+function CreatorPage({
+  id,
+  over,
+  from,
+  onAt,
+}: {
+  id: string;
+  over?: boolean;
+  from?: number;
+  onAt?: (y: number) => void;
+}) {
+  /** Several creators' pages can be open at once, the same one twice too. */
+  const place = `creator ${useId()}`;
+  /** Space above the header, under the bar. */
+  const top = 8;
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const guard = useSignedIn();
@@ -100,8 +140,6 @@ export function CreatorScreen({
       toast(quiet ? `You’ll hear when ${creator.name} posts` : `Turned off for ${creator.name}`);
     },
   };
-  /** Several creators' pages can be open at once. */
-  const page = `creator ${id}`;
   const options = (
     <Menu
       variant="native"
@@ -113,13 +151,18 @@ export function CreatorScreen({
       ]}
     />
   );
-  return (
+  const more = nearEnd(loadMore(posted));
+  const page = (
     <ScrollView
       className="bg-background"
-      onScroll={nearEnd(loadMore(posted))}
+      onScroll={(e) => {
+        more(e);
+        onAt?.(e.nativeEvent.contentOffset.y);
+      }}
       scrollEventThrottle={100}
+      contentOffset={from ? { x: 0, y: from } : undefined}
       contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-      {id === me.id ? null : <Stack.Screen options={barItem('Right', options)} />}
+      {over || id === me.id ? null : <Stack.Screen options={barItem('Right', options)} />}
       {declined ? (
         <View style={{ paddingTop: top }}>
           <CardDeclined creator={{ id, name: creator.name }} className="px-5 pt-2 pb-4" />
@@ -152,7 +195,7 @@ export function CreatorScreen({
                   size="sm"
                   variant="secondary"
                   label="Member via Substack"
-                  onPress={() => router.push(`/subscribe/${id}`)}
+                  onPress={() => go(router, `/subscribe/${id}`)}
                 />
                 <Text variant="caption" tone="subtle">
                   {`Free on Salt until ${dateOf(bridge.slice(0, 10)).toLocaleDateString('en-US', {
@@ -167,7 +210,7 @@ export function CreatorScreen({
                 size="sm"
                 variant="secondary"
                 label={me.unpaid.includes(id) ? 'Manage' : 'Subscribed'}
-                onPress={() => router.push(`/subscribe/${id}`)}
+                onPress={() => go(router, `/subscribe/${id}`)}
               />
             ) : (
               <>
@@ -182,7 +225,7 @@ export function CreatorScreen({
                   <Button
                     size="sm"
                     label={`Subscribe · $${creator.price}/month`}
-                    onPress={guard(() => router.push(`/subscribe/${id}`))}
+                    onPress={guard(() => go(router, `/subscribe/${id}`))}
                   />
                 ) : null}
               </>
@@ -215,20 +258,31 @@ export function CreatorScreen({
                 )
               }
               frame={(media, className) => (
-                <RecipePicture page={page} id={recipe.id} className={className}>
+                <RecipePicture page={place} id={recipe.id} className={className}>
                   {media}
                 </RecipePicture>
               )}
               titleFrame={(title) => (
-                <RecipeTitle page={page} id={recipe.id} size={14} onVideo>
+                <RecipeTitle page={place} id={recipe.id} size={14} onVideo>
                   {title}
                 </RecipeTitle>
               )}
-              onPress={() => void openRecipe(router, page, recipe)}
+              onPress={() => void openRecipe(router, place, recipe)}
             />
           ))}
         </View>
       )}
     </ScrollView>
+  );
+  if (!over) return page;
+  return (
+    <>
+      {page}
+      {id === me.id ? null : (
+        <View className="absolute right-4" style={{ top: insets.top }}>
+          {options}
+        </View>
+      )}
+    </>
   );
 }

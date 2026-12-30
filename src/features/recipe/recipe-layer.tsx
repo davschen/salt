@@ -39,7 +39,9 @@ import {
   spotOf,
   titleIn,
   titleOf,
+  useCovered,
   useLayers,
+  useOvers,
   type Layer,
   type Opened,
   type Showing,
@@ -48,6 +50,7 @@ import {
 import { NativeIconButton, OnVideo, Text, useReducedMotion, Video } from '@/ui';
 
 import { HostContext } from './host';
+import { OverCreator } from './over-creator';
 import { Player } from './player';
 import { Pages } from './recipe-feed';
 
@@ -69,10 +72,22 @@ const UNDER = { focused: false };
 const lookOf = ({ recipe, clip, full }: Showing) =>
   [recipe.id, full, clip.time, clip.duration, clip.paused, clip.ended].join(' ');
 
-/** Mounted once at the root, over the stack: recipes opened from their pictures (`openRecipe`). */
+/**
+ * Mounted once at the root, over the stack: recipes opened from their pictures (`openRecipe`), and creators' pages
+ * opened from those (`over-page.ts`).
+ */
 export function RecipeLayers() {
   const layers = useLayers((s) => s.layers);
-  return layers.map((layer) => <Flying key={layer.n} layer={layer} />);
+  const pages = useOvers((s) => s.pages);
+  return [...layers, ...pages]
+    .sort((a, b) => a.n - b.n)
+    .map((each) =>
+      'creatorId' in each ? (
+        <OverCreator key={each.n} over={each} />
+      ) : (
+        <Flying key={each.n} layer={each} />
+      ),
+    );
 }
 
 function Flying({ layer }: { layer: Layer }) {
@@ -103,7 +118,8 @@ function Flying({ layer }: { layer: Layer }) {
   const [video, setVideo] = useState<{ recipe: Opened; player: Layer['player']; shape: number }>({
     ...{ recipe: layer.recipe, player: layer.player, shape: layer.shape },
   });
-  const focused = away === 'no' && pathname === base;
+  const under = useCovered(n);
+  const focused = away === 'no' && pathname === base && !under;
   // From a notification it's only a picture, until the recipe is in.
   const { data } = useRecipe(layer.recipe.id);
   const recipe = isWhole(layer.recipe) ? layer.recipe : data;
@@ -359,7 +375,7 @@ function Flying({ layer }: { layer: Layer }) {
   }));
   const all = useAnimatedStyle(() => ({ opacity: seen.get() * (1 - gone.get()) }));
   const there = useAnimatedStyle(() => ({ opacity: covered.get() }));
-  const usable = state === 'open' && away === 'no';
+  const usable = state === 'open' && away === 'no' && !under;
 
   return (
     <View

@@ -18,9 +18,11 @@ type Box = ComponentRef<typeof View>;
  * as in the preview (`flight.ts`). The player is a layer at the root, over the stack and the tab bar
  * (`RecipeLayers`), so the page it came from is really there behind it, and a drag moves it at once.
  *
- * A page that opens over the player (its creator, subscribing, signing in) is an ordinary page of the
- * stack, which is under the layer. So first a copy of what the player shows goes on the stack
- * (`/recipe/[id]?parked=`), and the layer hides; when you're back at the copy, they change places again.
+ * A creator's page opened from a video lies over it here too (`over-page.ts`).
+ *
+ * Any other page that opens over the player (subscribing, signing in) is an ordinary page of the stack, which is
+ * under the layers. So first a copy of what's on top goes on the stack (`/recipe/[id]?parked=`), and the layers
+ * hide; when you're back at the copy, they change places again.
  */
 /** A recipe to open: all of it, or only what its picture needs while the rest loads. */
 export type Opened = Recipe | { id: string; media: { poster?: string } };
@@ -46,11 +48,10 @@ export type Layer = {
   from: string;
   moved: boolean;
   state: 'growing' | 'open' | 'leaving' | 'landed';
-  /** Another page is on its way over it, over it, or just gone. */
-  away: 'no' | 'going' | 'away' | 'back';
-  /** How far it was dragged to the left when that page opened. */
-  x: number;
+  away: Away;
 };
+/** Another page of the stack is on its way over it, over it, or just gone. */
+export type Away = 'no' | 'going' | 'away' | 'back';
 
 export const useLayers = create<{ layers: Layer[] }>(() => ({ layers: [] }));
 
@@ -58,6 +59,24 @@ export const changeLayer = (n: number, next: Partial<Layer>) =>
   useLayers.setState(({ layers }) => ({
     layers: layers.map((l) => (l.n === n ? { ...l, ...next } : l)),
   }));
+
+/** A creator's page over a video, in one row with the layers: a higher `n` is on top. */
+export type Over = { n: number; creatorId: string; state: 'coming' | 'there'; away: Away };
+export const useOvers = create<{ pages: Over[] }>(() => ({ pages: [] }));
+export const changeOver = (n: number, next: Partial<Over>) =>
+  useOvers.setState(({ pages }) => ({
+    pages: pages.map((o) => (o.n === n ? { ...o, ...next } : o)),
+  }));
+export const dropOver = (n: number) => {
+  scrolled.delete(n);
+  useOvers.setState(({ pages }) => ({ pages: pages.filter((o) => o.n !== n) }));
+};
+/** How far each of those pages is scrolled, for its copy on the stack. */
+export const scrolled = new Map<number, number>();
+/** Whether such a page covers all of what's at `n`. */
+export const useCovered = (n: number) =>
+  useOvers((s) => s.pages.some((o) => o.n > n && o.state === 'there'));
+
 /** As it is at this moment, not as it was last drawn. */
 export const layerNow = (n: number) => useLayers.getState().layers.find((l) => l.n === n);
 export const dropLayer = (n: number) => {
@@ -70,6 +89,8 @@ export type Showing = {
   recipe: Recipe;
   clip: ClipPlayback;
   full: boolean;
+  /** It only waits, under another page. */
+  held: boolean;
   /** Where its title is. */
   title: RefObject<Box | null>;
 };
@@ -182,6 +203,7 @@ export const shapeOf = (recipe: Opened, player: VideoPlayer | null) =>
   });
 
 let last = 0;
+export const nextNumber = () => ++last;
 let opening = false;
 /** Opens a recipe from its picture on this page, or as an ordinary page when there's none. */
 export async function openRecipe(
@@ -206,19 +228,51 @@ export async function openRecipe(
     useNowPlaying.setState({ startAt: null });
   if (!spot) return router.push(`/recipe/${recipe.id}`);
   const layer: Layer = {
-    ...{ n: ++last, page, recipe, player, spot, title, titled: false, shape },
-    ...{ at: recipe.id, picture, from: picture, moved: false, state: 'growing', away: 'no', x: 0 },
+    ...{ n: nextNumber(), page, recipe, player, spot, title, titled: false, shape },
+    ...{ at: recipe.id, picture, from: picture, moved: false, state: 'growing', away: 'no' },
   };
   useLayers.setState(({ layers }) => ({ layers: [...layers, layer] }));
 }
 
-/** Opens a page over whatever is on screen, the player in its layer too. */
-export function go(router: Router, href: Href, x = 0) {
-  const top = useLayers.getState().layers.at(-1);
+/** What went out of sight together, by the one on top. */
+const together = new Map<number, number[]>();
+export const setAway = (n: number, away: Away) => {
+  const all = together.get(n) ?? [n];
+  for (const each of all) {
+    changeLayer(each, { away });
+    changeOver(each, { away });
+  }
+};
+/** Gone for good, all that went out of sight with it. */
+export const dropTogether = (n: number) => {
+  for (const each of together.get(n) ?? [n]) {
+    dropLayer(each);
+    dropOver(each);
+  }
+  together.delete(n);
+};
+/** Everything over the stack goes at once. */
+export const dropAll = () => {
+  useLayers.getState().layers.forEach((l) => dropLayer(l.n));
+  useOvers.getState().pages.forEach((o) => dropOver(o.n));
+};
+
+/** Opens a page of the stack over whatever is on screen, the layers too. */
+export function go(router: Router, href: Href) {
+  const layers = useLayers.getState().layers.filter((l) => l.state === 'open' && l.away === 'no');
+  const overs = useOvers.getState().pages.filter((o) => o.away === 'no');
+  const all = [...layers, ...overs].map((each) => each.n);
   // Cook mode covers the whole phone by itself.
-  if (top?.state === 'open' && top.away === 'no' && !String(href).startsWith('/cook/')) {
-    changeLayer(top.n, { away: 'going', x });
-    router.push(`/recipe/${top.at}?parked=${top.n}`);
+  if (all.length && !String(href).startsWith('/cook/')) {
+    const n = Math.max(...all);
+    const over = overs.find((o) => o.n === n);
+    together.set(n, all);
+    setAway(n, 'going');
+    router.push(
+      over
+        ? `/recipe/${over.creatorId}?parked=${n}&page=1`
+        : `/recipe/${layers.at(-1)?.at}?parked=${n}`,
+    );
   }
   router.push(href);
 }

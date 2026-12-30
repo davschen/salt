@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Gone, useOnline } from '@/data';
+import { dropAll } from './recipe-layer';
 import { Button, NativeIconButton, Text } from '@/ui';
 
 type Asked = {
@@ -33,6 +34,10 @@ export function NotHere({
   dark?: boolean;
 }) {
   const router = useRouter();
+  const home = () => {
+    dropAll();
+    router.dismissTo('/');
+  };
   const insets = useSafeAreaInsets();
   const gone = !asked || asked.error instanceof Gone || asked.failureReason instanceof Gone;
   const offline = useOnline((s) => s.offline);
@@ -48,7 +53,7 @@ export function NotHere({
             {gone ? `This ${what} isn’t here anymore` : 'No connection'}
           </Text>
           {gone ? (
-            <Button label="Go to Home" variant="secondary" onPress={() => router.dismissTo('/')} />
+            <Button label="Go to Home" variant="secondary" onPress={home} />
           ) : (
             <Button label="Try again" variant="secondary" onPress={() => void asked.refetch()} />
           )}
