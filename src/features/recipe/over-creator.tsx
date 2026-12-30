@@ -87,7 +87,7 @@ export function OverCreator({ over }: { over: Over }) {
       <GestureDetector gesture={pullOff(still, from, width).enabled(usable)}>
         <Animated.View className="absolute inset-0 bg-background shadow-page" style={[slid, round]}>
           <Animated.View className="flex-1 overflow-hidden bg-background" style={round}>
-            {draw({ creatorId, over: true, onBack: close, onAt: (y) => scrolled.set(n, y) })}
+            {draw({ creatorId, over: true, there, onBack: close, onAt: (y) => scrolled.set(n, y) })}
           </Animated.View>
         </Animated.View>
       </GestureDetector>

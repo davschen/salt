@@ -29,6 +29,8 @@ const SLIDE = 350;
 export type OverPageProps = {
   creatorId: string;
   over: true;
+  /** All the way in. */
+  there?: boolean;
   onBack: () => void;
   /** Where it's scrolled to at first, and as it is. */
   from?: number;

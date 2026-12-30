@@ -43,6 +43,7 @@ const BAR = 54;
 export function CreatorScreen({
   creatorId,
   over = false,
+  there = false,
   onBack,
   from = 0,
   onAt,
@@ -56,9 +57,10 @@ export function CreatorScreen({
   if (!over) return <CreatorPage id={creatorId ?? id} />;
   return (
     <View className="flex-1" style={{ paddingTop: insets.top + BAR }}>
-      <CreatorPage id={creatorId ?? id} {...{ over, from, onAt }} />
+      <CreatorPage id={creatorId ?? id} {...{ over, there, from, onAt }} />
       <View className="absolute left-4" style={{ top: insets.top }}>
         <NativeIconButton
+          key={there ? 'in' : 'coming'}
           symbol="chevron.backward"
           icon={ChevronLeft}
           label="Back"
@@ -72,11 +74,13 @@ export function CreatorScreen({
 function CreatorPage({
   id,
   over,
+  there,
   from,
   onAt,
 }: {
   id: string;
   over?: boolean;
+  there?: boolean;
   from?: number;
   onAt?: (y: number) => void;
 }) {
@@ -279,7 +283,7 @@ function CreatorPage({
     <>
       {page}
       {id === me.id ? null : (
-        <View className="absolute right-4" style={{ top: insets.top }}>
+        <View className="absolute right-4" style={{ top: insets.top + (there ? 0 : 1 / 3) }}>
           {options}
         </View>
       )}

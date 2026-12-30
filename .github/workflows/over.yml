@@ -57,7 +57,7 @@ jobs:
           cut() { kill -INT $REC; wait $REC || true; }
           A=exp://127.0.0.1:8081
           tree() { maestro --device "$UDID" hierarchy > "out/$1.json" 2>&1 || true; }
-          again $A; go v1 v1; tree v1; go v2 v2; tree v2; go v3 v3; tree v3
+          again $A; film back; go v1 v1; tree v1; go v2 v2; tree v2; cut
       - name: Publish
         if: always()
         run: |
