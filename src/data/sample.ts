@@ -41,7 +41,7 @@ const timed = (
   },
 });
 
-export const ME: Creator = { id: 'c-you', name: 'You', bio: '', price: 7, subscribers: 0 };
+export const ME: Creator = { id: 'c-you', name: 'You', bio: 'Dinners at home.', joined: '2026-12-01', price: 7, subscribers: 0 };
 
 /** Your sample subscribers (Your subscribers, CSV export). */
 export const SAMPLE_SUBSCRIBERS: Subscriber[] = [
@@ -77,7 +77,7 @@ export const SAMPLE_CREATORS: Creator[] = [
   {
     id: 'c-theo',
     name: 'Theo cooks',
-    bio: 'Brunch, butter, and patience.',
+    bio: '',
     price: 4,
     subscribers: 12,
   },
@@ -90,7 +90,7 @@ export const SAMPLE_CREATORS: Creator[] = [
   },
   {
     id: 'c-kenji',
-    name: 'Kenji Park',
+    name: 'Kenji Park cooks at home',
     bio: 'Japanese home cooking, explained slowly.',
     price: 6,
     subscribers: 63,
@@ -590,3 +590,5 @@ export function sampleCalendar(): CalendarEntry[] {
     { id: 'e-5', recipeId: 'r-dal', day: null, meal: 'dinner', createdAt: made },
   ];
 }
+
+for (const r of [...SAMPLE_RECIPES]) if (r.creator.id === 'c-theo') SAMPLE_RECIPES.push({ ...r, id: r.id + 'b' }, { ...r, id: r.id + 'c', access: 'paid' });

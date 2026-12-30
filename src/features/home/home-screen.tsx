@@ -43,6 +43,19 @@ export function HomeScreen() {
   const measure = (id: string) => (h: number) =>
     setHeights((all) => (all[id] === h ? all : { ...all, [id]: h }));
 
+  // Only on this branch: the pages with a name, 10 seconds each.
+  useEffect(() => {
+    const pages = ['/creator/c-maria', '/creator/c-theo', '/creator/c-kenji', '/profile'];
+    const id = setInterval(() => {
+      const next = pages[Math.floor(Date.now() / 10000) % 4];
+      if (last.current === next) return;
+      last.current = next;
+      if (router.canDismiss()) router.dismissAll();
+      setTimeout(() => router.navigate(next as never), 700);
+    }, 500);
+    return () => clearInterval(id);
+  }, [router]);
+  const last = useRef('');
   const guard = useSignedIn();
   const hasNews = useHasNews();
   const newRecipe = guard(() => goToGallery(router));
