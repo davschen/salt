@@ -1,0 +1,23 @@
+chrome 200 document https://cookwithsalt.com/?x=1798648718418 text/html; charset=utf-8  
+chrome console Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: "script-src 'sha256-bG8wtKVxK286nDiU0dpzfsAbu+qVa9xY7kVDXFyZOPE=' https://ljgnbqcrkiwjvvelshoc.supabase.co/storage/v1/obje
+chrome FAILED https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092 csp
+chrome 200 font https://cookwithsalt.com/_/inter-400.woff2 font/woff2  
+chrome 200 font https://cookwithsalt.com/_/serif.woff2 font/woff2  
+chrome 200 font https://cookwithsalt.com/_/inter-500.woff2 font/woff2  
+chrome 200 image https://cookwithsalt.com/_/step-1.4e96df0e.jpg image/jpeg  
+chrome 200 font https://cookwithsalt.com/_/inter-600.woff2 font/woff2  
+chrome console Failed to load resource: the server responded with a status of 404 ()
+chrome 200 image https://cookwithsalt.com/_/step-3.741d77d0.jpg image/jpeg  
+chrome 200 image https://cookwithsalt.com/_/step-4.40b1b784.jpg image/jpeg  
+chrome 200 image https://cookwithsalt.com/_/step-2.8842d7e2.jpg image/jpeg  
+chrome 206 media https://ljgnbqcrkiwjvvelshoc.supabase.co/storage/v1/object/public/site/step-4.f33fab8a.mp4 video/mp4 bytes 0-1847059/1847060 
+chrome 206 media https://ljgnbqcrkiwjvvelshoc.supabase.co/storage/v1/object/public/site/step-1.b4bd177e.mp4 video/mp4 bytes 0-3223429/3223430 
+chrome videos [{"n":"site/step-1.b4bd177e.mp4","t":0,"r":4,"p":true,"e":null,"on":"on"},{"n":"site/step-2.e05767d0.mp4","t":0,"r":0,"p":true,"e":null,"on":""},{"n":"site/step-3.524701f9.mp4","t":0,"r":0,"p":true,"e":null,"on":""},{"n":"site/step-4.f33fab8a.mp4","t":3.1,"r":4,"p":false,"e":null,"on":"on"}]
+chrome 206 media https://ljgnbqcrkiwjvvelshoc.supabase.co/storage/v1/object/public/site/step-2.e05767d0.mp4 video/mp4 bytes 0-492391/492392 
+chrome videos [{"n":"site/step-1.b4bd177e.mp4","t":2.8,"r":4,"p":false,"e":null,"on":"on"},{"n":"site/step-2.e05767d0.mp4","t":0,"r":4,"p":true,"e":null,"on":"on"},{"n":"site/step-3.524701f9.mp4","t":0,"r":0,"p":true,"e":null,"on":""},{"n":"site/step-4.f33fab8a.mp4","t":4.3,"r":4,"p":true,"e":null,"on":"on"}]
+chrome 206 media https://ljgnbqcrkiwjvvelshoc.supabase.co/storage/v1/object/public/site/step-3.524701f9.mp4 video/mp4 bytes 0-1528783/1528784 
+chrome videos [{"n":"site/step-1.b4bd177e.mp4","t":3.3,"r":4,"p":true,"e":null,"on":"on"},{"n":"site/step-2.e05767d0.mp4","t":0.1,"r":4,"p":false,"e":null,"on":"on"},{"n":"site/step-3.524701f9.mp4","t":0,"r":4,"p":true,"e":null,"on":"on"},{"n":"site/step-4.f33fab8a.mp4","t":4.3,"r":4,"p":true,"e":null,"on":"on"}]
+chrome videos [{"n":"site/step-1.b4bd177e.mp4","t":3.3,"r":4,"p":true,"e":null,"on":"on"},{"n":"site/step-2.e05767d0.mp4","t":0.7,"r":4,"p":true,"e":null,"on":"on"},{"n":"site/step-3.524701f9.mp4","t":3.4,"r":4,"p":false,"e":null,"on":"on"},{"n":"site/step-4.f33fab8a.mp4","t":4.3,"r":4,"p":true,"e":null,"on":"on"}]
+webkit no launch browserType.launch: Executable doesn't exist at /Users/runner/Library/Caches/ms-playwright/webkit-2413/pw_run.sh
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright 
