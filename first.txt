@@ -1,0 +1,10 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+Running on iPhone 17 Pro - iOS 26.2 - 364BE462-64FB-4DF8-8207-68405537E436
+ > Flow first
+Tap on point (68%,54%)... COMPLETED
+Tap on (Optional) "Continue"... WARNED
+Tap on (Optional) "Close"... WARNED
+Take screenshot red... COMPLETED
+Tap on (Optional) "Dismiss.*"... WARNED
+Assert that "Pork belly egg biscuit" is visible... COMPLETED
