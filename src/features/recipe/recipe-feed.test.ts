@@ -1,20 +1,21 @@
 /// <reference types="jest" />
 import type { Recipe } from '@/data';
+import { goesOn } from '@/lib/over-page';
 
-import { inPlace, isMounted, middleFor, sidewaysSwipe } from './recipe-feed';
+import { inPlace, isMounted, middleFor, swipedBack } from './recipe-feed';
 
-describe('sideways swipes on the video', () => {
-  it('goes back on a swipe right, anywhere', () => {
-    expect(sidewaysSwipe(120, 0)).toBe('back');
-    expect(sidewaysSwipe(30, 900)).toBe('back');
+describe('swipes on the video', () => {
+  it('go back to the right, anywhere, far or fast enough', () => {
+    expect(swipedBack(120, 0)).toBe(true);
+    expect(swipedBack(30, 900)).toBe(true);
+    expect(swipedBack(30, 100)).toBe(false);
   });
-  it('opens the creator on a swipe left', () => {
-    expect(sidewaysSwipe(-120, 0)).toBe('creator');
-    expect(sidewaysSwipe(-30, -900)).toBe('creator');
-  });
-  it('ignores a short, slow nudge', () => {
-    expect(sidewaysSwipe(30, 100)).toBeNull();
-    expect(sidewaysSwipe(-40, -200)).toBeNull();
+  it('take the creator’s page on or back, by how far and how fast', () => {
+    expect(goesOn(200, 0, 393)).toBe(true);
+    expect(goesOn(20, 900, 393)).toBe(true);
+    expect(goesOn(60, 0, 393)).toBe(false);
+    // Turned round at the last moment.
+    expect(goesOn(300, -900, 393)).toBe(false);
   });
 });
 
