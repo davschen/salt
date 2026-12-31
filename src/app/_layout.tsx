@@ -111,7 +111,6 @@ export default function RootLayout() {
                 headerShown: false,
                 contentStyle: { backgroundColor: background },
                 // On iOS each screen of the stack sets the status bar; this follows the app's mode.
-                statusBarStyle: light ? 'light' : 'dark',
               }}>
               {/* The tabs draw their own top bars, but keep an invisible native bar: popping back to
                 a screen without one made iOS slide the whole bar (back button too) away with the
@@ -131,12 +130,8 @@ export default function RootLayout() {
                 name="recipe/[id]"
                 // Swiping right on the video is handled by the player (RecipeFeed); iOS keeps the edge.
                 options={({ route }) => ({
-                  ...{ ...videoHeader, statusBarStyle: 'light' as const },
+                  ...videoHeader,
                   // A copy of a creator's page has a clock like any page.
-                  ...(route.params &&
-                    'page' in route.params && {
-                      statusBarStyle: isDark ? ('light' as const) : ('dark' as const),
-                    }),
                   // Without a picture to open from (a link, a notification) it fades; a layer's copy
                   // (`Parked`) comes and goes unseen.
                   animation: route.params && 'parked' in route.params ? 'none' : 'fade',
@@ -149,7 +144,6 @@ export default function RootLayout() {
               <Stack.Screen
                 name="cook/[id]"
                 options={{
-                  statusBarStyle: 'light',
                   presentation: 'transparentModal',
                   // Its own flight (`cook-flight.tsx`), over a page that stays as it is.
                   animation: 'none',
