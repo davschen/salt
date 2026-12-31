@@ -15,7 +15,7 @@ import { termsOf } from '../_shared/subscriptions.ts';
 
 const GITHUB = 'https://token.actions.githubusercontent.com';
 const keys = createRemoteJWKSet(new URL(`${GITHUB}/.well-known/jwks`));
-async function allowed(req: Request) {
+async function allowed(req: Request, workflow: string) {
   try {
     const { payload } = await jwtVerify((req.headers.get('x-github') ?? '').trim(), keys, {
       issuer: GITHUB,
@@ -25,11 +25,30 @@ async function allowed(req: Request) {
       payload.repository === 'davschen/salt' &&
       payload.repository_owner === 'davschen' &&
       ['push', 'workflow_dispatch'].includes(String(payload.event_name)) &&
-      String(payload.workflow_ref).startsWith('davschen/salt/.github/workflows/payments.yml@')
+      String(payload.workflow_ref).startsWith(`davschen/salt/.github/workflows/${workflow}.yml@`)
     );
   } catch {
     return false;
   }
+}
+
+/**
+ * One question to Together AI, whose key is only here, for the splitter's scorecard (split-test.yml). The question goes to
+ * their US address as it is and the answer comes back as it's written. Nothing of either is logged.
+ */
+async function together(body: unknown) {
+  const res = await fetch('https://us-api.together.ai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${Deno.env.get('TOGETHER_API_KEY')}`,
+    },
+    body: JSON.stringify(body),
+  });
+  return new Response(res.body, {
+    status: res.status,
+    headers: { 'content-type': res.headers.get('content-type') ?? 'application/json' },
+  });
 }
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
@@ -459,8 +478,11 @@ const acts: Record<string, (asked: Asked) => Promise<unknown>> = {
 export default {
   async fetch(req: Request) {
     if (COPY !== 'test' || !stripe) return json({ error: 'Only on the test copy' }, 403);
-    if (!(await allowed(req))) return json({ error: 'Only for our own workflow' }, 401);
     const { act, ...asked } = await req.json().catch(() => ({}));
+    // Each workflow gets its own things only.
+    if (!(await allowed(req, act === 'together' ? 'split-test' : 'payments')))
+      return json({ error: 'Only for our own workflow' }, 401);
+    if (act === 'together') return together(asked.body);
     if (!acts[act]) return json({ error: 'No such act' }, 400);
     try {
       return json({ said: await acts[act](asked) });
