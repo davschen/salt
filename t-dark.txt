@@ -1,0 +1,16 @@
+Running on iPhone 17 Pro - iOS 26.2 - 364BE462-64FB-4DF8-8207-68405537E436
+ > Flow tint
+Run clear.yaml...
+  Wait for animation to end... COMPLETED
+  Run flow when "Dismiss.*" is visible...
+  Run flow when "Dismiss.*" is visible... SKIPPED
+Run clear.yaml... COMPLETED
+Open exp://127.0.0.1:8081/--/earnings... COMPLETED
+Wait for animation to end within 5000 ms... COMPLETED
+Take screenshot t... COMPLETED
+Open exp://127.0.0.1:8081/--/earnings?app=dark... COMPLETED
+Wait for animation to end within 5000 ms... COMPLETED
+Take screenshot appdark... COMPLETED
+Open exp://127.0.0.1:8081/--/earnings?app=light... COMPLETED
+Wait for animation to end within 5000 ms... COMPLETED
+Take screenshot applight... COMPLETED
