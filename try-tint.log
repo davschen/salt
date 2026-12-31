@@ -1,0 +1,29 @@
+
+> salt@1.0.0 check
+> npm run typecheck && npm run lint && npm run format:check && npm run test:db && npm test
+
+
+> salt@1.0.0 typecheck
+> tsc --noEmit
+
+
+> salt@1.0.0 lint
+> eslint src
+
+
+/home/runner/work/salt/salt/src/app/_layout.tsx
+  74:9  warning  'light' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/runner/work/salt/salt/src/app/earnings.tsx
+  8:100  error  Use a color token, not a raw hex color (docs/design-system.md)  no-restricted-syntax
+  9:101  error  Use a color token, not a raw hex color (docs/design-system.md)  no-restricted-syntax
+
+/home/runner/work/salt/salt/src/data/log.test.ts
+  12:1  warning  Import in body of module; reorder to top  import/first
+
+/home/runner/work/salt/salt/src/features/safety/reports-screen.tsx
+  32:9  warning  'insets' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 5 problems (2 errors, 3 warnings)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+
