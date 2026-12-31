@@ -79,7 +79,7 @@ test('profile: a recipe grows out of its tile and flies back', async ({ page }, 
     timeout: 15000,
   });
   await page.getByRole('tab', { name: 'Profile' }).click();
-  const tile = page.getByRole('button', { name: 'No-water keema curry', exact: true }).last();
+  const tile = page.getByRole('button', { name: /^No-water keema curry, / }).last();
   await tile.scrollIntoViewIfNeeded();
   await tile.click();
   await page.waitForTimeout(230);
