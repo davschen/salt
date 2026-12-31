@@ -13,8 +13,6 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **A creator's web page: every recipe's picture says Free or Paid** (owner, 2026-12-31, 16:38: "always show free/paid badge"). Today the small pictures have a bare lock on paid ones and nothing on free ones. The app's badge instead, on the falling cards and in the grid alike: top left, 8 from both edges, Paid light with the lock, Free dark with the open lock. If a card's own line says the same in words, that goes. Frontend does the app; use its sizes, so both look alike.
-
 - **Both keys are in Supabase, the owner says** (2026-12-31, 16:22): `RESEND_API_KEY` and `TOGETHER_API_KEY`. Nobody has seen them work yet.
   1. Sign-in codes: when one has gone out with six digits, turn the line in `payments.md` green and correct what the docs say about ten. If Resend refuses the key, tell the planner with its answer's number, never the key.
   2. Together AI: point 2 under "Then: three things the owner decided". Ask it one small thing first, then the scorecard against today's. **Don't switch by yourself:** put the result on the board (as good? as fast to the first step? what a video costs), and the planner brings it to the owner. The credit is $15 and has to last, so run the scorecard once.

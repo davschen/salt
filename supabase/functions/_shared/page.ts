@@ -68,7 +68,10 @@ const OWN = `
 .grid button{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;width:100%;aspect-ratio:4/5;background:var(--fill);overflow:hidden}
 .grid button:focus-visible{outline:3px solid var(--text);outline-offset:-3px}
 .grid img{width:100%;height:100%;object-fit:cover;display:block}
-.lock{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:99px;background:rgba(31,26,23,.66);color:#f4ece0;display:grid;place-items:center}
+/* The app's badge on a recipe's picture: 8 from its top left, glass. Small pictures get the low one. */
+.tag{position:absolute;z-index:1;left:8px;top:8px;height:30px;padding:0 12px 0 10.67px;border-radius:99px;display:flex;align-items:center;gap:5px;font-weight:500;font-size:13px;line-height:16px;letter-spacing:-.26px;background:rgba(251,246,238,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);color:#1f1a17;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none}
+.tag.free{background:rgba(31,26,23,.66);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:#f4ece0}
+.grid .tag{height:24px;padding:0 8px 0 6.67px}
 /* The first screen: name, cards, button, all of it in the window. The cards take what's left; when that's too little, it gets longer. */
 .creator{padding-bottom:0}
 .first{min-height:min(100svh,900px);display:flex;flex-direction:column;padding-top:max(40px,env(safe-area-inset-top))}
@@ -84,7 +87,6 @@ const OWN = `
 /* The shade begins above the words, however many lines they take. */
 .on{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:96px 20px 20px;background:linear-gradient(rgba(20,14,10,0),rgba(20,14,10,.5) 96px,rgba(20,14,10,.84))}
 .on b{font:400 44px/42px "Salt Serif",serif;text-transform:uppercase;text-wrap:balance;overflow-wrap:break-word;letter-spacing:-1.3px;margin-left:-2px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-.on small{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;line-height:18px;letter-spacing:-.28px;color:#cfc6bb;margin-top:8px}
 /* Always dark, as a video is: white salt shows in light mode too. */
 .salt{cursor:default;border:1px solid #2e2924}
 .salt:active{transform:none}
@@ -207,8 +209,15 @@ export const icon = (d: string, size: number) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const LOCK = icon(
   '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-  14,
+  16,
 );
+const OPEN_LOCK = icon(
+  '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.8-1.3"/>',
+  16,
+);
+/** What a recipe is, not what you may do: as in the app. Said aloud by the picture's own name. */
+const tag = (paid: boolean) =>
+  `<span class="tag${paid ? '' : ' free'}" aria-hidden="true">${paid ? `${LOCK}Paid` : `${OPEN_LOCK}Free`}</span>`;
 const CLOSE = icon('<path d="M18 6 6 18M6 6l12 12"/>', 22);
 /** Until there's an App Store page. Then it's a link that says "Cook along in Salt". */
 const APP = '<p class="app">Coming to iPhone soon</p>';
@@ -312,11 +321,11 @@ export function creatorPage(p: Page, told = true, join = '') {
     )
     .join('');
   const tile = (r: Shown) =>
-    `data-id="${escape(r.id)}" data-stream="${escape(r.stream)}" data-title="${escape(r.title)}"${r.paid ? ' data-paid="1"' : ''}${r.credit ? ` data-credit="${escape(r.credit)}"` : ''} aria-label="${escape(r.title)}${r.paid ? ', for subscribers' : ''}"`;
+    `data-id="${escape(r.id)}" data-stream="${escape(r.stream)}" data-title="${escape(r.title)}"${r.paid ? ' data-paid="1"' : ''}${r.credit ? ` data-credit="${escape(r.credit)}"` : ''} aria-label="${escape(r.title)}, ${r.paid ? 'paid' : 'free'}"`;
   const cards = p.recipes
     .map(
       (r, i) =>
-        `<button class="card" ${tile(r)}><img src="${escape(r.poster)}" alt=""${i ? ' loading="lazy"' : ' fetchpriority="high"'}><span class="on"><b>${escape(r.title)}</b><small>${r.paid ? `${LOCK}For subscribers` : 'Free'}</small></span></button>`,
+        `<button class="card" ${tile(r)}><img src="${escape(r.poster)}" alt=""${i ? ' loading="lazy"' : ' fetchpriority="high"'}>${tag(r.paid)}<span class="on"><b>${escape(r.title)}</b></span></button>`,
     )
     .join('');
   const deck = cards
@@ -339,7 +348,7 @@ export function creatorPage(p: Page, told = true, join = '') {
       : `<div class="has">Recipes${count}</div><ul class="grid">${p.recipes
           .map(
             (r) =>
-              `<li><button ${tile(r)}><img src="${escape(r.poster)}" alt="" loading="lazy">${r.paid ? `<span class="lock">${LOCK}</span>` : ''}</button></li>`,
+              `<li><button ${tile(r)}><img src="${escape(r.poster)}" alt="" loading="lazy">${tag(r.paid)}</button></li>`,
           )
           .join('')}</ul>`;
   const video = `<dialog aria-label="Recipe video"><button class="x" aria-label="Close">${CLOSE}</button><video controls playsinline></video><div class="about"><h2 tabindex="-1" autofocus></h2><p></p>${go ? `<div class="buy">${go}</div>` : ''}<div class="free">${APP}</div><small></small></div></dialog>`;

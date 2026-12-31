@@ -40,12 +40,14 @@ const maria: Page = {
   ],
 };
 
-it('shows who it is, their recipes, and a lock on the paid ones', async () => {
+it('shows who it is, their recipes, and whether each is free or paid', async () => {
   const { status, body } = await creatorPage(maria);
   expect(status).toBe(200);
   expect(body).toContain('<h1>Maria &lt;b&gt;&amp; co</h1>');
   expect(body!.match(/class="card"/g)).toHaveLength(2);
-  expect(body!.match(/For subscribers/g)).toHaveLength(1);
+  expect(body!.match(/class="tag"[^>]*><svg.*?<\/svg>Paid</g)).toHaveLength(1);
+  expect(body!.match(/class="tag free"[^>]*><svg.*?<\/svg>Free</g)).toHaveLength(1);
+  expect(body).toContain('aria-label="Cutlet, paid"');
   expect(body).toContain('Coming to iPhone soon');
 });
 
