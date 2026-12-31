@@ -37,18 +37,30 @@ async function allowed(req: Request, workflow: string) {
  * their US address as it is and the answer comes back as it's written. Nothing of either is logged.
  */
 async function together(body: unknown) {
+  const key = Deno.env.get('TOGETHER_API_KEY') ?? '';
   const res = await fetch('https://us-api.together.ai/v1/chat/completions', {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      authorization: `Bearer ${Deno.env.get('TOGETHER_API_KEY')}`,
+      authorization: `Bearer ${key.trim()}`,
     },
     body: JSON.stringify(body),
   });
-  return new Response(res.body, {
-    status: res.status,
-    headers: { 'content-type': res.headers.get('content-type') ?? 'application/json' },
-  });
+  const headers: Record<string, string> = {
+    'content-type': res.headers.get('content-type') ?? 'application/json',
+  };
+  // Refused: whether there is a key at all, and whether their other address takes it (asked for its list of models,
+  // with nothing sent). Never the key.
+  if (res.status === 401) {
+    const other = await fetch('https://api.together.ai/v1/models', {
+      headers: { authorization: `Bearer ${key.trim()}` },
+    });
+    await other.body?.cancel();
+    headers['x-about-the-key'] = !key.trim()
+      ? 'missing'
+      : `there${key === key.trim() ? '' : ', with spaces around it'}; api.together.ai answers ${other.status}`;
+  }
+  return new Response(res.body, { status: res.status, headers });
 }
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
