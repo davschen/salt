@@ -60,6 +60,10 @@ begin
       ('a fan who doesn''t pay: locked' || intro_, pg_temp.gets(fan, rec) = locked),
       ('a subscriber: all of it' || intro_, pg_temp.gets(payer, rec) = open_),
       ('its creator: all of it' || intro_, pg_temp.gets(maker, rec) = open_);
+    update public.subscriptions set status = 'past_due' where fan_id = payer;
+    insert into results values ('declined, and paid before: still all of it' || intro_, pg_temp.gets(payer, rec) = open_);
+    update public.subscriptions set status = 'unpaid' where fan_id = payer;
+    insert into results values ('declined, and never paid: locked' || intro_, pg_temp.gets(payer, rec) = locked);
     delete from public.subscriptions where fan_id = payer;
     insert into results values ('once their subscription has ended: locked' || intro_, pg_temp.gets(payer, rec) = locked);
     insert into public.linked_memberships (creator_id, email, expires_at)

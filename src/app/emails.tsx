@@ -1,1 +1,1 @@
-export { EmailsScreen as default } from '@/features/profile';
+export { WhatYouGetScreen as default } from '@/features/profile';

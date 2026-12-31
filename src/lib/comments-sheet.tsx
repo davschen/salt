@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { ChevronRight, Trash2, X } from 'lucide-react-native';
 import { Pressable, TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
+import { create } from 'zustand';
 
 import {
   canWatch,
@@ -15,6 +16,7 @@ import {
   useRecipe,
   type Comment,
 } from '@/data';
+import { useChangeCard } from '@/lib/card-declined';
 import { safetyItems } from '@/lib/safety-flow';
 import { timeAgo } from '@/lib/time';
 import { useSignedIn } from '@/lib/use-signed-in';
@@ -69,7 +71,7 @@ export function CommentsSheet({
   const add = useAddComment();
   const remove = useDeleteComment();
   const me = useMe();
-  const guard = useSignedIn();
+  const guard = useSignedIn(recipeId);
   const placeholder = useCSSVariable('--color-text-subtle') as string | undefined;
   const [text, setText] = useState('');
   /** Here, since a toast would be under the sheet. */
@@ -98,7 +100,14 @@ export function CommentsSheet({
   const creator = recipe?.creator;
   // On a paid recipe's steps only who can watch them writes.
   const mayWrite = !(step ?? answering?.step) || !recipe || canWatch(recipe, me);
+  const card = useChangeCard(creator?.id ?? '');
+  /** Closes this one, and goes on once it has left the screen. */
+  const leave = (then: () => void) => {
+    useAfter.setState({ then });
+    onClose();
+  };
   const subscribe = guard(() => {
+    if (card.unpaid) return leave(() => void card.change());
     onClose();
     if (creator) router.push(`/subscribe/${creator.id}?recipe=${recipeId}`);
   });
@@ -116,7 +125,9 @@ export function CommentsSheet({
           onPress={subscribe}
           className="h-11 flex-row items-center gap-2 bg-surface-subtle pr-4 pl-5">
           <Text variant="label" numberOfLines={1} className="flex-1">
-            Subscribe to read responses from the creator
+            {card.unpaid
+              ? 'Change your card to read the creator’s answers'
+              : 'Subscribe to read responses from the creator'}
           </Text>
           <Icon icon={ChevronRight} size={16} tone="subtle" />
         </Pressable>
@@ -190,14 +201,14 @@ export function CommentsSheet({
           <Text tone="muted" className="flex-1">
             Subscribers can ask and answer about a step
           </Text>
-          <Button size="sm" label="Subscribe" onPress={subscribe} />
+          <Button size="sm" label={card.unpaid ? 'Change card' : 'Subscribe'} onPress={subscribe} />
         </View>
       )}
     </>
   );
 
   return (
-    <Sheet {...{ open, onClose, header, footer }} label="Comments" size="tall">
+    <Sheet {...{ open, onClose, header, footer }} onGone={gone} label="Comments" size="tall">
       {count === 0 ? (
         <Text tone="muted" className="px-5 py-4">
           {step
@@ -285,7 +296,7 @@ export function CommentsSheet({
                     items={safetyItems(
                       { kind: 'comment', id: c.id, who: { id: c.userId, name: c.name } },
                       guard,
-                      onClose,
+                      leave,
                     )}
                   />
                 )}
@@ -297,6 +308,14 @@ export function CommentsSheet({
     </Sheet>
   );
 }
+
+/** What comes once the sheet has left the screen. */
+const useAfter = create<{ then?: () => void }>()(() => ({}));
+const gone = () => {
+  const { then } = useAfter.getState();
+  useAfter.setState({ then: undefined });
+  then?.();
+};
 
 function title(count: number, step: number | undefined) {
   const comments = count === 1 ? '1 comment' : `${count || 'No'} comments`;

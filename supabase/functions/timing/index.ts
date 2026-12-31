@@ -1,7 +1,7 @@
 // Reads each step's timing out of a recipe's captions, before it's published (cook mode task 4).
 // POST { title, chapters: string[], notes?: { recipe, starts, cues, seen } } → { timing: (Timing | null)[], failed }, one per caption
 // (send the intro's as ""). `failed`: the words give times but none could be read, so ask again later.
-import { withSupabase } from 'npm:@supabase/server';
+import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
 import { askAI, hasAI } from '../_shared/ai.ts';
 import { seenFrom, seenLines } from '../_shared/look.ts';

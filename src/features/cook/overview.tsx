@@ -1,4 +1,4 @@
-import { Check, Minus, Plus } from 'lucide-react-native';
+import { Minus, Plus } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Pressable, useWindowDimensions, View, type HostInstance } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -12,10 +12,10 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { dayOf, useStills, type Recipe } from '@/data';
+import { dayOf, logEvent, useStills, type Recipe } from '@/data';
 import type { Chapter as Part } from '@/lib/chapters';
 import { NOT_BEGUN, type Cooking } from '@/lib/cooks';
-import { dayAndTime, dayHeading, startBy } from '@/lib/cook-plan';
+import { dayAndTime, dayHeading, nextQuarter, startBy } from '@/lib/cook-plan';
 import { amount } from '@/lib/ingredients';
 import { momentOn } from '@/lib/meals';
 import { RecipeHero, Stretchy } from '@/lib/recipe-hero';
@@ -26,7 +26,6 @@ import {
   Button,
   Divider,
   haptic,
-  Icon,
   IconButton,
   IngredientLine,
   StepPicture,
@@ -41,10 +40,11 @@ import {
 import type { DragWith } from './from-button';
 import { HeadFade } from './head-fade';
 import { PanelHost } from './panel';
+import { StepTick } from './step-tick';
 import { TimeButton } from './time-button';
 import { isNow, Timeline } from './timeline';
 import { TimerPill } from './timer-pill';
-import { inside, nextQuarter, type Ready } from './use-ready';
+import { inside, type Ready } from './use-ready';
 
 /**
  * The whole recipe on one screen, and where you are in it: what cook mode opens on. Before you
@@ -62,8 +62,10 @@ export function Overview({
   drag,
   onServes,
   onStep,
+  onLook,
   onStartNow,
   onAdd,
+  onReschedule,
   onStartOver,
   onStop,
 }: {
@@ -79,20 +81,29 @@ export function Overview({
   /** Dragging the page down, back into its button. */
   drag: DragWith;
   onServes: (serves: number) => void;
+  /** To a step, which is then yours. */
   onStep: (step: number) => void;
+  /** Only shows one: your place stays. */
+  onLook: (step: number) => void;
   /** Before its time: from now on instead. */
   onStartNow: () => void;
   /** On your calendar, at the time that's picked. */
   onAdd: () => void;
+  /** You missed its start: the calendar's drawer, for another day. */
+  onReschedule: () => void;
   onStartOver: () => void;
   onStop: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const [listing, setListing] = useState(false);
-  const unrolls = useUnroll(listing);
   /** The video's height at the top, before you've started. */
   const [hero, setHero] = useState(400);
   const scroll = useSharedValue(0);
+  const list = useAnimatedRef<Animated.ScrollView>();
+  const unrolls = useUnroll(false, {
+    ...{ floor: list, scroll },
+    // It jumped open on the owner's phone three times: what that phone draws says whether it's over.
+    onDone: (saw) => logEvent('info', 'unroll', saw.open ? 'opened' : 'closed', saw),
+  });
   const { begin, move, end } = drag.pull;
   const onScroll = useAnimatedScrollHandler({
     onBeginDrag: (e) => {
@@ -124,8 +135,10 @@ export function Overview({
   const start = plan ? startBy(plan) : undefined;
   /** It doesn't start yet. */
   const later = !started && start !== undefined && start > now;
-  const caption =
-    instead && Math.abs(ready - instead) >= 60_000
+  const missed = time.missed !== null;
+  const caption = missed
+    ? 'Missed'
+    : instead && Math.abs(ready - instead) >= 60_000
       ? `Instead of ${dayAndTime(instead, now)}`
       : time.onCalendar
         ? 'On your calendar'
@@ -146,7 +159,6 @@ export function Overview({
   const rests = timeline.some((s) => !s.steps || s.times);
   // It opens where you are, when that's further down than you'd see.
   const { height } = useWindowDimensions();
-  const list = useAnimatedRef<Animated.ScrollView>();
   const body = useRef<HostInstance>(null);
   const hereRef = useRef<HostInstance>(null);
   const listTop = useRef(0);
@@ -218,13 +230,13 @@ export function Overview({
                 <Divider />
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityState={{ expanded: listing }}
+                  accessibilityState={{ expanded: unrolls.open }}
                   accessibilityLabel={
                     ingredients.length === 1 ? '1 ingredient' : `${ingredients.length} ingredients`
                   }
                   onPress={() => {
                     haptic('select');
-                    setListing(!listing);
+                    unrolls.toggle();
                   }}
                   className="min-h-14 flex-row items-center px-5">
                   <Text className="flex-1">
@@ -245,7 +257,7 @@ export function Overview({
               </>
             ) : null}
 
-            {plan ? (
+            {plan || missed ? (
               <>
                 <Divider />
                 <View className="min-h-15 flex-row items-center gap-2 px-5 py-3">
@@ -263,7 +275,8 @@ export function Overview({
                       label="Day"
                       says={dayHeading(ready, now)}
                       at={ready}
-                      first={momentOn(limits[0].day, 0)}
+                      // One you missed stands on its own day, which may have no time left.
+                      first={Math.min(momentOn(limits[0].day, 0), missed ? ready : Infinity)}
                       last={momentOn(limits[limits.length - 1].day, 24 * 60 - 1)}
                       onPick={time.pickDay}
                     />
@@ -273,8 +286,11 @@ export function Overview({
                     label="Ready at"
                     says={clock(ready)}
                     at={ready}
-                    first={times?.first ?? ready}
-                    last={times?.last ?? ready}
+                    first={times?.first ?? (missed ? momentOn(dayOf(new Date(ready)), 0) : ready)}
+                    last={
+                      times?.last ??
+                      (missed ? momentOn(dayOf(new Date(ready)), 23 * 60 + 45) : ready)
+                    }
                     onPick={time.pick}
                   />
                 </View>
@@ -314,10 +330,13 @@ export function Overview({
                     ) : null
                   }
                   now={now}
+                  dim={missed}
                   cook={{
-                    ...{ now, picture, hereRef },
+                    ...{ now, picture, hereRef, floor: list },
                     words: (at) => recipe.chapters[at].text,
-                    onStep: (at) => onStep(steps.findIndex((s) => s.index === at)),
+                    onStep: started
+                      ? (at) => onLook(steps.findIndex((s) => s.index === at))
+                      : undefined,
                   }}
                 />
               </View>
@@ -326,29 +345,44 @@ export function Overview({
                 const done = cooking?.finished.includes(step.index) ?? false;
                 const text = recipe.chapters[step.index]?.text;
                 const timer = timers.find((t) => t.step === step.index);
-                return (
+                const here = started && i === current;
+                const look = `flex-row items-center gap-3 px-5 py-2.5 ${here ? 'bg-secondary' : ''}`;
+                const label = `${step.name}${done ? ', done' : ''}. ${text}`;
+                const row = (
+                  <StepRow
+                    picture={
+                      <StepPicture>
+                        {picture(step.index)}
+                        {done || missed ? <StepTick check={done} /> : null}
+                      </StepPicture>
+                    }
+                    name={step.name}
+                    nameTone={here ? 'text' : done || missed ? 'subtle' : 'muted'}
+                    end={timer ? <TimerPill timer={timer} now={now} /> : null}>
+                    <Text numberOfLines={2} tone={(done && !here) || missed ? 'subtle' : 'text'}>
+                      {text}
+                    </Text>
+                  </StepRow>
+                );
+                return started ? (
                   <Pressable
                     key={step.key}
                     accessibilityRole="button"
-                    accessibilityLabel={`${step.name}${done ? ', done' : ''}. ${text}`}
-                    accessibilityState={{ selected: i === current }}
-                    onPress={() => onStep(i)}
-                    className={`flex-row items-center gap-3 px-5 py-2.5 ${i === current ? 'bg-secondary' : ''}`}>
-                    <StepRow
-                      picture={<StepPicture>{picture(step.index)}</StepPicture>}
-                      name={step.name}
-                      nameTone={i === current ? 'text' : 'muted'}
-                      end={
-                        <>
-                          {timer ? <TimerPill timer={timer} now={now} /> : null}
-                          {done ? <Icon icon={Check} size={20} /> : null}
-                        </>
-                      }>
-                      <Text numberOfLines={2} tone={done && i !== current ? 'muted' : 'text'}>
-                        {text}
-                      </Text>
-                    </StepRow>
+                    accessibilityLabel={label}
+                    accessibilityState={{ selected: here }}
+                    onPress={() => onLook(i)}
+                    className={look}>
+                    {row}
                   </Pressable>
+                ) : (
+                  <View
+                    key={step.key}
+                    accessible
+                    accessibilityRole="text"
+                    accessibilityLabel={label}
+                    className={look}>
+                    {row}
+                  </View>
                 );
               })
             )}
@@ -366,7 +400,7 @@ export function Overview({
         <View
           className="border-t border-background-subtle px-5 pt-3"
           style={{ paddingBottom: insets.bottom + 12 }}>
-          {later ? (
+          {later || missed ? (
             <View className="flex-row gap-2">
               <Button
                 size="lg"
@@ -377,7 +411,9 @@ export function Overview({
                 onPress={onStartNow}
               />
               {/* On it already, nothing needs doing until it's time. */}
-              {time.onCalendar ? null : (
+              {missed ? (
+                <Button size="lg" className="flex-1" label="Reschedule" onPress={onReschedule} />
+              ) : time.onCalendar ? null : (
                 <Button size="lg" className="flex-1" label="Add to calendar" onPress={onAdd} />
               )}
             </View>

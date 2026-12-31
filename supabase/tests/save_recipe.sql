@@ -3,6 +3,7 @@
 begin;
 alter table public.recipes alter column video_ready_at set default now();
 create temp table results (step text, ok boolean) on commit drop;
+grant all on results to authenticated;
 do $$
 declare
   rec uuid; owner uuid; other uuid; posted timestamptz; had int; note text; cover real;
@@ -56,6 +57,27 @@ begin
     note := 'five';
   exception when check_violation then note := 'refused'; end;
   insert into results values ('four picks at most', note = 'refused');
+  -- Payouts that stopped working: what's paid can still be changed, and nothing becomes paid.
+  update public.profiles set payouts_ready = false where id = owner;
+  execute 'set local role authenticated';
+  begin
+    perform public.save_recipe(rec, 'Fixed', 'New', 'paid', 6, true, two);
+    note := 'saved';
+  exception when others then note := sqlerrm; end;
+  insert into results values ('without payouts, a paid one can be changed', note = 'saved'
+    and (select r.title = 'Fixed' and r.access = 'paid' from public.recipes r where r.id = rec));
+  perform public.save_recipe(rec, 'Fixed', 'New', 'free', 6, true, two);
+  begin
+    perform public.save_recipe(rec, 'Paid', 'New', 'paid', 6, true, two);
+    note := 'saved';
+  exception when others then note := sqlerrm; end;
+  insert into results values ('but a free one can''t become paid', note like '%row-level security%');
+  begin
+    insert into public.recipes (creator_id, title, duration, access) values (owner, 'New', 30, 'paid');
+    note := 'posted';
+  exception when others then note := sqlerrm; end;
+  insert into results values ('and none is posted as paid', note like '%row-level security%');
+  execute 'reset role';
   insert into results values ('posted when it was', (select r.posted_at = posted from public.recipes r where r.id = rec));
 
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);

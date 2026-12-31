@@ -8,6 +8,7 @@ import { useCookStore } from '@/lib/cooks';
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { CookScreen } from './cook-screen';
+import { CookNotices } from './notices';
 
 const ID = 'r-focaccia';
 const cook = () => useCookStore.getState().cooks[ID];
@@ -235,4 +236,73 @@ it('says a start that’s now as that, and a screen reader finds its button', as
   await press(START);
   // The wheels start on the next quarter.
   expect(screen.getByLabelText('Start at').props.value.getTime()).toBe(at(22, 20));
+});
+
+describe('a start you missed', () => {
+  // Seven hours: at six in the evening it can't be ready for dinner any more.
+  const missed = async (id = ID) => {
+    useMe.setState({
+      calendar: [
+        {
+          ...{ id: 'e', recipeId: id, day: '2026-12-22', meal: 'dinner' },
+          createdAt: '2026-12-20',
+        },
+      ],
+    });
+    const Screen = () => (
+      <>
+        <CookScreen />
+        <CookNotices />
+      </>
+    );
+    jest.useFakeTimers({ now: at(22, 18) });
+    await renderRoutes({ index: () => null, 'cook/[id]': Screen }, `/cook/${id}`);
+    await settle();
+    await settle();
+  };
+  const entry = () => useMe.getState().calendar[0];
+
+  it('closes the steps until the calendar’s drawer gives it another day', async () => {
+    await missed();
+    expect(screen.getByText('Missed')).toBeTruthy();
+    expect(button('Day, Today')).toBeTruthy();
+    expect(button('Ready at, 7:00 PM')).toBeTruthy();
+    expect(screen.queryByText(/^Start at/)).toBeNull();
+    expect(button(/^(Go|Back) to/)).toBeNull();
+    expect(button(/^Step \d/)).toBeNull();
+    expectAccessiblePressables();
+
+    await press('Reschedule');
+    expect(screen.getByText('You missed the start. Tap a new day')).toBeTruthy();
+    // Its own day can't be made any more: it says when it can be, and doesn't go to Anytime.
+    await press(/^Tue, Dec 22, today/);
+    expect(screen.getByText(/^It can’t be ready for dinner/)).toBeTruthy();
+    expect(entry().day).toBe('2026-12-22');
+
+    await press(/^Wed, Dec 23/);
+    expect(entry()).toMatchObject({ id: 'e', day: '2026-12-23', meal: 'dinner' });
+    expect(useMe.getState().calendar).toHaveLength(1);
+    expect(screen.getByText(/^Start by tomorrow at/)).toBeTruthy();
+    await press('Done');
+    expect(screen.queryByText('Missed')).toBeNull();
+    expect(screen.getByText('On your calendar')).toBeTruthy();
+    expect(button('Start now')).toBeTruthy();
+    expect(button('Reschedule')).toBeNull();
+  });
+
+  it('takes another day too', async () => {
+    await missed();
+    await pick(DAY, 25, 0);
+    expect(entry().day).toBe('2026-12-25');
+    expect(screen.queryByText('Missed')).toBeNull();
+  });
+
+  it('or starts now, from now', async () => {
+    await missed();
+    await press('Start now');
+    expect(screen.getByText('Step 1 of 6')).toBeTruthy();
+    await press('Overview');
+    expect(screen.getByText('Instead of 7:00 PM')).toBeTruthy();
+    expect(cook().readyAt).toBeGreaterThan(at(22, 23));
+  });
 });

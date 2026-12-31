@@ -14,21 +14,78 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **First of all: the ingredients in the overview still jump open** (owner, 2026-12-25, for the third time: it "stalls a little then instantly expands after I tap it"). Both fixes so far went after when it starts. The cause is something else, measured now in the web export,
-  frame by frame (402 by 874, `/cook/r-gnocchi`, 14 ingredients, before you start):
-  - **The part you can see is over in one frame.** The 300 ms are for the whole list, 630 high, but under the row there are only about 95 to 137 of the screen left before the button bar (400 while cooking). Opening starts fast (ease-out), so the first frame is already 96
-    high: the room is full, and the other 280 ms happen below the screen. Closing ends slowly, so its last 100 are spread over six frames, which is why closing always looked fine. `Unroll`'s earlier check measured the list's whole height, and that does go up in steps.
-  - **The stall** is everything before that frame: the tap renders the list, waits for its layout, then for two more frames. 65 ms on a fast computer, more on a phone. React's own commit also holds Reanimated's frames back (`pauseReanimatedCommits` in its
-    `ReanimatedCommitHook`), so state set at the tap costs the first ones.
+- **Every recipe's picture says Free or Paid, always in the same place** (owner, 2026-12-31, 16:38: "let's standardize the creator post thumbnail preview to always show free/paid badge"). Today only Home (bottom left) and a creator's page (top left) do.
+  - **One piece in `@/ui`** for it (rule of two): Paid light with the lock, Free dark with the open lock, as now. `recipe.access` decides, also for somebody who subscribes and for the creator: it says what the recipe is, not what you may do.
+  - **Top left, 8 from both edges, on every one** (planner's guess): Home's moves there from the bottom; the sound button stays where it is.
+  - **Your own Profile gets it**, in its three columns, also on one that's still going up. At this size the smaller badge if the 30 one takes more than half the width: 24 high, same type, icon and corners. Drafts keep "Draft", in the same place.
+  - **Search:** the picture is 56 wide, too small for it, so the line under the title says it: "Maria's Kitchen · Paid".
+  - Calendar, notifications, Earnings and the small pictures in the drawer stay without (planner's guess): there it's about a day, a person or a number. Calendar's Locked stays.
+  - VoiceOver reads it after the title. Readable on a white and a black picture, light and dark, and at the largest text size it doesn't touch the title. Pictures of the four, and a line in `docs/design-system.md`.
 
-  What to do (planner's best guess), in `useUnroll` and `Unroll`, so the finished stretches and the calendar's Anytime get it too:
-  1. **Time what's seen.** At the tap, measure from the row's bottom to the bottom of what's visible (above the button bar): `room`, never more than the list. The height goes 0 to `room` in 300 ms, and only then to its whole height, at once, under the screen's edge. Closing the
-     same backwards: to `room` at once, then to 0 in 220 ms. If the page is scrolled meanwhile, it finishes at once.
-  2. **Start at the tap.** The list is there and measured before anyone taps: put in once the page has landed, 0 high, out of reach for fingers and VoiceOver. The press starts the animation itself, chevron too; React's state (`expanded`) follows and re-renders nothing big.
-  3. The words are fully there after the first third, so you see lines rolling out and not only a fade. Reduce Motion as now.
+- **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
+  **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
+  - Only these two, named so that anyone sees what they are ("Test creator", "Test subscriber"), with one paid recipe from a sample video. Never the owner's account or anyone else's.
+  - How they sign in on the simulator is yours, with the least that works. No password, code or key in the repo, a log or a picture: it's public. If backend has to do a part, or something refuses, say so on the board and don't
+    go round it.
+  - Afterwards everything goes: both people, the recipe, whatever let them in, and in the sandbox their Stripe account, customer and subscription. The planner's own test customer too (`cus_VsMIx0KW0gvZ4k`).
+  1. The creator sets up payouts in the app: "Test (OAuth)" to the end, and once more from the start with "Test (Non-OAuth)". Done when Earnings says payouts are set up.
+  2. The subscriber opens a paid recipe, subscribes with the test card, comes back to salt, and the whole video plays. The creator sees them in Earnings.
+  3. In Stripe: what the creator got is what `creatorGets` says.
+  Then tell the planner on the board, with a picture of each step.
 
-  **How to know it's fixed:** each animation frame after the tap, log the row's bottom and the list's height, cut off at the visible bottom. The first change comes within 3 frames, and what's seen changes over at least 12. Keep that as a browser test with 14 ingredients, before you
-  start and while cooking. Then record it on the iPhone simulator and count the frames there as well, and put both numbers in the handoff. Don't call it done on the browser alone: that's how it slipped through twice.
+## Next: what people see when a payment goes wrong
+
+The owner, 2026-12-26: "i want payments to be bulletproof". Backend builds the rest (`docs/tasks/backend.md`, "payments that can't go wrong"; `docs/going-live.md` has every case). Yours, with sample data first, each looked at in light and dark. Existing components only. The words are the planner's guess.
+
+1. ~~The card was declined~~ Built 2026-12-26.
+2. ~~Coming back from paying~~ and 3. ~~Closed for a moment~~ Built 2026-12-26 (`docs/handoff.md`).
+4. ~~A creator with subscribers who leaves~~ Built 2026-12-26.
+5. ~~A creator changes their bank~~ Built 2026-12-26.
+6. ~~Earnings: money that went back~~ Built 2026-12-26.
+
+7. ~~Changed their mind after cancelling~~ Built 2026-12-27.
+
+8. ~~Declined when the free trial ended~~ Built 2026-12-27.
+
+## Now: creators' web pages that work
+
+The owner, 2026-12-27, 20:47: "Make creator web pages functional." Backend does the pages (`docs/tasks/backend.md`, same title); wait for each part, it says so in the handoff.
+
+1 to 3 ("Your page" opens it, everybody has it, who paid on the web lands on that creator) are built, 2026-12-27.
+
+4. **Look the pages over:** done in Chrome 2026-12-27 (`docs/handoff.md`). Safari's engine too. Left: Instagram's own browser, if you can.
+
+## Handed over 2026-12-26: the front page's craft
+
+It's live at cookwithsalt.com. You own how it looks and moves: hold it beside the app's cook mode and fix what differs, in backend's file (`supabase/functions/_shared/front.ts`), saying so in the commit. It goes on the owner's board only after you'd put your name on it. What it has to be: next step feels instant; video, bars, words and ingredients change as one, with `Swap`'s motion; nothing jumps; it feels like the app under a thumb; sizes and colors are the design system's; looked at in Safari and Chrome, 320 to 1728 wide, light and dark.
+
+How it stands, and what to look at (backend):
+- Every step is a clip of its own that loops (`web/steps`, `COOK` in `front.ts`); the next one is made ready while this one plays. The sample is silent, so it has no sound button.
+- Side by side with the app's step (393 wide): same corners, sizes, bars, badges, words and buttons.
+- The words are as high as the longest step, with the ingredients in one line; nothing scrolls inside.
+- The picture is 1.5 times closer in than the video, from the bottom, to keep its Chinese captions and logo out. It costs some sharpness, until there's a video of the owner's.
+- Guessed: the step it opens on (the third), and "They cook along with you" next to the words on a tablet (under them, 440 wide).
+- To look at it on a Mac or an iPhone: the branch `try/front-safari` (Safari's engine at every width, and the simulator), `try/front-live` (Chrome on the live page). Results on `ci/front-*`.
+
+## For Apple: what has to be in the app
+
+Backend prepares the rest (`docs/tasks/backend.md`, "everything ready for Apple"). Yours, after the front page and the payment run:
+
+1. ~~Settings: Terms, Privacy, Help~~ Built 2026-12-26: each row shows by itself once its page is in `OPEN` (`_shared/text-page.ts`).
+2. **Pictures for the App Store.** The run is there (`[store-pictures]` in a commit message, about 30 minutes, no Expo build used; results on `ci/store-pictures`): Home, a recipe, cook mode, the week, a creator's page at 1320 by 2868. **The sample has no food in it, only gray**, so real pictures wait for real recipes, and the words from the planner.
+3. ~~Read the reviewer's way through once~~ Done 2026-12-26 in the code, not tapped through on a phone (`docs/handoff.md`).
+
+## For Apple: ask before a video is read (owner, 2026-12-26)
+
+Salt finds the steps by sending pictures, speech and pasted text to an AI company. Apple wants a yes from the person first and rejects apps that don't ask. **Once per person**, on the first new recipe, over "Got the recipe written down?" and before anything is sent: our normal sheet.
+
+- Title: "Salt reads your video"
+- Text: "To find the steps, Salt sends still pictures, what's said and any recipe you paste to Together AI, a company in the US. It's used for your recipe and nothing else."
+- Buttons: "OK, find the steps" (primary) and "Write it myself" (secondary).
+
+The owner has a picture of it and approves every word; if he changes one, the planner changes it here. "Write it myself" goes to the overview with the video and one empty step, and asks again on the next recipe. So does pulling the sheet away. If any reading starts earlier than that today, it waits for the yes. Backend saves the yes and refuses without it (`docs/tasks/backend.md`); people who already have the app see it once too.
+
+Backend's part is in (2026-12-26): `aiYes` on `useMe` says whether they did, `sayAIYes()` keeps it (it throws if it couldn't be saved: then nothing may be sent), and an `AskFirst` error means the server refused. **In the commit that puts the question in the app, set `ASK_FIRST` to true in `supabase/functions/_shared/limits.ts`.** An older app then says "We couldn't finish this one. Write it below…".  The words name Together AI, so it goes live together with that move.
 
 ## Next: what's left of the creator tools
 

@@ -12,8 +12,8 @@
 //   sweep             → { deleted }: removes your own videos that no recipe uses and are over an
 //                     hour old (picked but never published, or lost when the app closed). Mux's
 //                     plan caps how many videos we keep, so leftovers cost real space.
-import { createClient } from 'npm:@supabase/supabase-js@2';
-import Mux from 'npm:@mux/mux-node@15';
+import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
+import Mux from 'npm:@mux/mux-node@15.5.1';
 
 import { admin } from '../_shared/admin.ts';
 import { askAI } from '../_shared/ai.ts';
@@ -23,7 +23,8 @@ import { tooMuch } from '../_shared/limits.ts';
 import { tooLong } from '../_shared/longest.ts';
 import { cutTiles } from '../_shared/tiles.ts';
 import { givesTime, readTimings } from '../_shared/timing.ts';
-import { stillsAt, streamParams } from '../_shared/preview.ts';
+import { playLinks } from '../_shared/play.ts';
+import { stillsAt } from '../_shared/preview.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const key = (name: string, legacy: string) =>
@@ -225,6 +226,8 @@ Deno.serve(async (req) => {
       const start = () =>
         mux.video.uploads.create({
           cors_origin: '*',
+          // Its address works for a week, the longest there is: a draft can go on where it was.
+          timeout: 604_800,
           new_asset_settings: {
             playback_policy: ['signed'],
             passthrough: user.id,
@@ -392,22 +395,7 @@ Deno.serve(async (req) => {
         if (!pid) continue;
         // Your own, just posted: links that don't work yet would only show a gray box.
         if (!r.video_ready_at && !(r.mux_asset_id && (await ready(r.id, r.mux_asset_id)))) continue;
-        const poster = await mux.jwt.signPlaybackId(pid, {
-          ...{ type: 'thumbnail', expiration: '1d' },
-          ...(r.cover_at !== null && { params: { time: String(r.cover_at) } }),
-        });
-        const token = await mux.jwt.signPlaybackId(pid, {
-          type: 'video',
-          expiration: '6h',
-          params: streamParams(open.has(r.id), r.duration),
-        });
-        out[r.id] = {
-          stream: `https://stream.mux.com/${pid}.m3u8?token=${token}`,
-          // Phones keep it by its address without the token: the moment tells a new one from the old.
-          poster:
-            `https://image.mux.com/${pid}/thumbnail.jpg?token=${poster}` +
-            (r.cover_at === null ? '' : `#${r.cover_at}`),
-        };
+        out[r.id] = await playLinks(mux, { ...r, mux_playback_id: pid }, open.has(r.id));
       }
       return json(out);
     }

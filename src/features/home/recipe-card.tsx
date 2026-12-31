@@ -9,7 +9,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import type { VideoPlayer } from 'expo-video';
 import { useRef, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
@@ -26,6 +26,7 @@ import {
 } from '@/data';
 import { useCommentsFlow } from '@/lib/comments-flow';
 import { timeAgo } from '@/lib/time';
+import { useChangeCard } from '@/lib/card-declined';
 import { useFollow } from '@/lib/follow-flow';
 import { useNowPlaying } from '@/lib/now-playing';
 import { openRecipe, useLayers } from '@/lib/recipe-layer';
@@ -49,7 +50,6 @@ import {
 
 import { previewEnd } from '../../../supabase/functions/_shared/preview';
 import { CardMedia } from './card-media';
-import { Mark } from './mark';
 import { UploadingCard } from './uploading-card';
 
 export type RecipeCardProps = {
@@ -57,12 +57,14 @@ export type RecipeCardProps = {
   /** On screen: its video plays. Off screen it waits where it was. */
   active?: boolean;
   muted: boolean;
+  /** The one card you hear, with the sound on. */
+  heard?: boolean;
   onToggleMute: () => void;
   onOpenCooks: () => void;
 };
 
 /**
- * Feed card (Home prototype): full-bleed 4:5 media with access and Pick badges and the volume
+ * Feed card (Home prototype): full-bleed 4:5 media with its access badge and the volume
  * button, then creator row with Follow, the serif title, and like, cooked-it and save. Tap the
  * media or title to open the recipe, the creator to open their page.
  */
@@ -76,7 +78,7 @@ export function RecipeCard(p: RecipeCardProps) {
 function FullCard(p: RecipeCardProps) {
   const r = p.recipe;
   const router = useRouter();
-  const guard = useSignedIn();
+  const guard = useSignedIn(p.recipe.id);
   const follow = useFollow();
   const me = useMe();
   const liked = me.liked.includes(r.id);
@@ -89,12 +91,14 @@ function FullCard(p: RecipeCardProps) {
   const player = useRef<VideoPlayer | null>(null);
   // While a recipe is open only its video plays; this card's may be that very one.
   const lent = useLayers((s) => s.layers.some((l) => l.page === 'home' && l.recipe.id === r.id));
-  const quiet = useLayers((s) => s.layers.some((l) => l.state !== 'landed'));
+  const cooking = usePathname().startsWith('/cook/');
+  const quiet = useLayers((s) => s.layers.some((l) => l.state !== 'landed')) || cooking;
   const setStartAt = useNowPlaying((s) => s.setStartAt);
   // The full player takes over this card's video, already playing, so it carries on seamlessly.
   const remember = () =>
     setStartAt(r.id, player.current?.currentTime ?? 0, player.current ?? undefined);
   // Paid and not subscribed: the intro plays once, then the paywall (as in the full player).
+  const card = useChangeCard(r.creator.id);
   const paid = canWatch(r, me)
     ? undefined
     : {
@@ -103,6 +107,7 @@ function FullCard(p: RecipeCardProps) {
         price: r.creator.price,
         onPage: () => router.push(`/creator/${r.creator.id}`),
         onSubscribe: guard(() => router.push(`/subscribe/${r.creator.id}?recipe=${r.id}`)),
+        card: card.unpaid ? card : undefined,
       };
   const remove = useDeleteRecipe();
   const confirmDelete = () =>
@@ -139,6 +144,7 @@ function FullCard(p: RecipeCardProps) {
             playerRef={player}
             paid={paid}
             active={(p.active ?? true) && !quiet}
+            silent={p.muted || !p.heard || quiet}
             lent={lent}
           />
           <View className="absolute inset-x-3 bottom-3 flex-row items-end justify-between">
@@ -148,7 +154,6 @@ function FullCard(p: RecipeCardProps) {
               ) : (
                 <Badge label="Free" tone="dark" icon={LockOpen} />
               )}
-              {r.pick ? <Badge label="Pick" glyph={<Mark />} /> : null}
             </View>
             <IconButton
               icon={p.muted ? VolumeX : Volume2}

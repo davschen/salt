@@ -30,7 +30,7 @@ const REST = 44 + 16 + 56 + 32 + 24 + 82;
 export function ThumbnailScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const header = useNativeHeader();
+  const header = useNativeHeader(true);
   const { width, height } = useWindowDimensions();
   const video = useDraft((d) => d.clip);
   const { at: now, mine, picks, choosing, choose } = useThumbnail();

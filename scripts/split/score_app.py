@@ -27,4 +27,12 @@ out = json.load(open("/tmp/prepared/all.json"))
 os.makedirs("/tmp/videos", exist_ok=True)
 for name in VIDEOS:  # the pictures are kept between runs, not always the videos
     fetch(name, "/tmp/videos")
-sys.exit(subprocess.run(["npx", "-y", "deno", "run", "-A", f"{HERE}/score_app.ts"]).returncode)
+# One scorecard for each company in PROVIDERS (supabase/functions/_shared/ai.ts), on the same day.
+failed = 0
+for provider in os.environ.get("PROVIDERS", "deepseek").split():
+    print(f"\n===== {provider}", flush=True)
+    out_dir = os.path.join(os.environ["OUT"], provider)
+    os.makedirs(out_dir, exist_ok=True)
+    env = {**os.environ, "AI_PROVIDER": provider, "OUT": out_dir, "TOGETHER_API_KEY": "kept-in-supabase"}
+    failed |= subprocess.run(["npx", "-y", "deno", "run", "-A", f"{HERE}/score_app.ts"], env=env).returncode
+sys.exit(failed)

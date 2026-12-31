@@ -23,9 +23,11 @@ import {
 } from '@/data';
 import { chapterAt, chapters, timecode } from '@/lib/chapters';
 import { useNowPlaying } from '@/lib/now-playing';
+import { openOver } from '@/lib/over-page';
 import { go, type Showing } from '@/lib/recipe-layer';
 import { safetyItems } from '@/lib/safety-flow';
 import { loadStart, loadWhole, useClip } from '@/lib/use-clip';
+import { CardDeclined, useChangeCard } from '@/lib/card-declined';
 import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
 import {
@@ -85,7 +87,7 @@ export function Player({
   const { focused, layer } = useContext(HostContext);
   const push = (href: Href) => go(router, href);
   const insets = useSafeAreaInsets();
-  const guard = useSignedIn();
+  const guard = useSignedIn(recipe.id);
   const follow = useFollow();
   const me = useMe();
   const { data: comments = [] } = useComments(preview ? '' : recipe.id);
@@ -134,9 +136,6 @@ export function Player({
   const { width } = useWindowDimensions();
   const [opened, setFullStep] = useState(false);
   const fullStep = copy?.full ?? opened;
-  const show = active ? layer?.onShow : undefined;
-  const title = useRef<ComponentRef<typeof View>>(null);
-  useEffect(() => show?.({ recipe, clip, full: fullStep, title }));
   const [hearts, setHearts] = useState(0);
 
   const current = chapterAt(parts, clip.time);
@@ -154,6 +153,28 @@ export function Player({
     if (active) clip.play();
     else clip.pause();
   }
+
+  // A page over this one: the video waits under it, and goes on from there when you're back. Paused by you, it
+  // stays so. `held`: it's waiting, so no play button on it.
+  const [held, setHeld] = useState(false);
+  const wait = () => {
+    if (clip.paused || clip.ended || held) return;
+    setHeld(true);
+    clip.pause();
+  };
+  const [wasFocused, setWasFocused] = useState(focused);
+  if (focused !== wasFocused) {
+    setWasFocused(focused);
+    if (!focused && active && !copy) wait();
+    if (focused && held) {
+      setHeld(false);
+      clip.play();
+    }
+  }
+
+  const show = active ? layer?.onShow : undefined;
+  const title = useRef<ComponentRef<typeof View>>(null);
+  useEffect(() => show?.({ recipe, clip, full: fullStep, held, title }));
 
   // Stop at the end of the free preview.
   useEffect(() => {
@@ -184,7 +205,9 @@ export function Player({
   const liked = me.liked.includes(recipe.id);
   const planned = useOnCalendar(recipe.id);
   const following = me.following.includes(recipe.creator.id);
-  const subscribe = guard(() => push(`/subscribe/${recipe.creator.id}?recipe=${recipe.id}`));
+  const card = useChangeCard(recipe.creator.id);
+  const toSubscribe = guard(() => push(`/subscribe/${recipe.creator.id}?recipe=${recipe.id}`));
+  const subscribe = card.unpaid ? () => void card.change() : toSubscribe;
   const confirmDelete = () =>
     ask(
       'Delete this recipe?',
@@ -220,23 +243,12 @@ export function Player({
     clip.seek(locked ? Math.min(t, paidFrom - 0.1) : t);
     setSheet(null);
   };
-  // Cook mode (and editing) covers this screen: the video stops underneath, and carries on when you're back.
-  // (A ref: setting it must not count as a change while this screen still has focus.)
-  const resume = useRef(false);
+  // Cook mode and editing stop it right at the tap; any other page once it's over it.
   const cover = (href: Href) => {
-    resume.current = !clip.paused && !clip.ended;
-    clip.pause();
+    wait();
     push(href);
   };
   const startCooking = () => cover(`/cook/${recipe.id}`);
-  const { play } = clip;
-  useEffect(() => {
-    if (!focused || !resume.current) return;
-    resume.current = false;
-    play();
-    // Only when you're back, not whenever `play` is a new one.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focused]);
   const chapterBack = () => seek(parts[Math.max(0, current - 1)]?.start ?? 0);
   // Past the last chapter there's nowhere to go.
   const chapterOn = () => {
@@ -292,7 +304,11 @@ export function Player({
           ) : null}
           <Reanimated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, rest]}>
             <View pointerEvents="none" className="absolute inset-x-0 top-[34%] items-center">
-              <PlayBadge visible={(clip.paused || clip.ended) && !gated && !clip.scrubbing} />
+              <PlayBadge
+                visible={
+                  (clip.paused || clip.ended) && !gated && !clip.scrubbing && !(copy?.held ?? held)
+                }
+              />
             </View>
             <LinearGradient
               pointerEvents="none"
@@ -300,6 +316,20 @@ export function Player({
               locations={[0, 0.34, 1]}
               style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '62%' }}
             />
+
+            {/* Under the way back. */}
+            {preview || recipe.access !== 'paid' ? null : (
+              <View
+                pointerEvents="box-none"
+                className="absolute inset-x-5"
+                style={{ top: insets.top + 56 }}>
+                <CardDeclined
+                  watching
+                  creator={recipe.creator}
+                  className="rounded-lg bg-glass-dark py-2.5 pr-2.5 pl-4"
+                />
+              </View>
+            )}
 
             {/* While the paywall is up, only the video and the way back stay. */}
             {gated ? null : (
@@ -389,7 +419,7 @@ export function Player({
                           accessibilityRole="link"
                           accessibilityLabel={`${recipe.creator.name}'s page`}
                           disabled={preview}
-                          onPress={() => push(`/creator/${recipe.creator.id}`)}
+                          onPress={() => openOver(recipe.creator.id)}
                           className="shrink flex-row items-center gap-2.5">
                           <Avatar name={recipe.creator.name} size="sm" />
                           <Text variant="label" numberOfLines={1} className="shrink">
@@ -460,7 +490,7 @@ export function Player({
                         label="Share"
                         onPress={() =>
                           Share.share({
-                            message: `${recipe.title} by ${recipe.creator.name} on salt`,
+                            message: `${recipe.title} by ${recipe.creator.name} on Salt`,
                           })
                         }
                       />
@@ -544,7 +574,8 @@ export function Player({
               creator={recipe.creator}
               price={recipe.creator.price}
               onSubscribe={subscribe}
-              onPage={() => push(`/creator/${recipe.creator.id}`)}
+              card={card.unpaid ? card : undefined}
+              onPage={() => openOver(recipe.creator.id)}
             />
           ) : null}
         </View>

@@ -6,7 +6,7 @@ export default {
   fetch(req: Request) {
     const to = new URL(req.url).searchParams.get('to') ?? '';
     if (ALLOWED.test(to)) return Response.redirect(to, 302);
-    return new Response('All done. You can go back to salt.', {
+    return new Response('All done. You can go back to Salt.', {
       headers: { 'content-type': 'text/plain' },
     });
   },

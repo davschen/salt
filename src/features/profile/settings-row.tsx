@@ -73,10 +73,18 @@ export function RowDivider() {
   return <View className="mx-5 h-px bg-background-subtle" />;
 }
 
-/** A titled group of rows (Account, Appearance, Price): its label 28 below what's above. */
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+/** A titled group of rows (Account, Subscribers, Price): its label 28 below what's above, 12 when that's its heading. */
+export function Section({
+  title,
+  first = false,
+  children,
+}: {
+  title: string;
+  first?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <View className="pt-7">
+    <View className={first ? 'pt-3' : 'pt-7'}>
       <Text variant="label" tone="muted" className="px-5 pb-0.5">
         {title}
       </Text>

@@ -12,14 +12,14 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 );
 afterEach(() => queryClient.clear());
 
-it('leaves out who you follow, but keeps someone you follow from the list', async () => {
+it('has who you follow last, and someone you follow from the list stays where they are', async () => {
   useMe.setState({ following: ['c-maria'] });
   const { result } = await renderHook(() => useCreatorsToFollow(), { wrapper });
   await waitFor(() => expect(result.current.data?.length).toBeGreaterThan(0));
   const ids = () => result.current.data!.map((c) => c.creator.id);
-  expect(ids()).not.toContain('c-maria');
-  const [first] = ids();
-  await act(async () => useMe.setState({ following: ['c-maria', first] }));
-  expect(ids()).toContain(first);
+  const before = ids();
+  expect(before.at(-1)).toBe('c-maria');
+  await act(async () => useMe.setState({ following: ['c-maria', before[0]] }));
+  expect(ids()).toEqual(before);
   expect(result.current.data![0].recipes).toBeGreaterThan(0);
 });

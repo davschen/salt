@@ -62,7 +62,7 @@ background, surface and its fill) and `subscriber-fill` with `-subtle` and `-str
 Salt supports both a light theme (warm cream) and a dark theme (deep warm brown).
 
 **Who controls it**
-- Setting lives in **Profile > Settings > Appearance** with three options:
+- Setting lives in **Profile > Account > Appearance**, a menu, with three options:
   **System** (default), **Light**, **Dark**.
 - **System** follows the phone's setting and switches live when the phone switches.
 - The choice is saved on the device (local storage) and applied before the first screen
@@ -197,12 +197,22 @@ color and their fill's subtle border.
 
 `--shadow-float` is for menus, bars and toasts: a tight one and a wide one (0 2px 6px at 10%, 0 12px 32px at 20%; in dark, black at 40% and 50%).
 Take it with `useFloatShadow`, not a class.
+`--shadow-page` is the soft one on the left edge of a page that slides over a video (-8px 0 32px at 28%; in dark, black at 50%).
 
 **What floats at the bottom is one stack (owner, 2026-12-24):** from the tab bar up, the bar (Continue cooking or Subscribe, never both), then the toast,
 12 between all of them. They come up from 24 below on a soft spring as they fade in, and go the same way, whatever ends them. A drag past 24, or a flick,
 takes off what's temporary; the Continue bar isn't.
 
 In dark mode, layers are shown with a lighter surface and a border instead of shadows; what floats keeps its shadow, in black.
+
+**Cook mode's own motion (owner, 2026-12-25):** it grows out of the Continue bar and goes back into it, 500 ms both ways, `bezier(0.25, 1, 0.5, 1)`, over a Home that stays at its full size. In the last 40% the
+dark page takes the bar's colors, and the bar's border comes in on the edge of what shrinks. From anywhere else it slides up and down with the same time and curve. Reduce Motion: a fade.
+
+**A planned start on the bar (owner, 2026-12-25):** from 15 minutes before until it's missed it stands on `timer-due`, with the ink that reads best on it, turning in 300 ms. Missed, it's plain again, with the calendar page for
+the pot. A plan that waits for a new time is dimmed as finished steps are, without checks.
+
+**Where you are and what's done, in cook mode's Overview (owner, 2026-12-25):** your row stands on `secondary` from edge to edge. A finished step: its words `text-subtle`, its picture under the background at 55%, with a
+cream circle of 24 (`action`) and a dark check of 14 in the middle (`StepTick`).
 
 ### 6. Control sizing
 Heights are fixed tokens so controls line up across screens.
@@ -317,16 +327,17 @@ Everything else:
 - Selected or on states fill the shape rather than thickening the stroke.
 - In the app: Lucide with `strokeWidth={1.5}` and `absoluteStrokeWidth` off (its default),
   wrapped in one Icon component that only accepts 16, 20, 24 or 28 (and 12, with a line of 2, by a step's seconds).
-- Logos and filled glyphs (the claw mark, the play triangle) are not icons and keep their own
+- Logos and filled glyphs (the salt cube, the play triangle) are not icons and keep their own
   sizes.
-- App icon (from "Logo · claw" on the canvas): the claw mark in cream `#F4ECE0` at 59% of the
-  tile, on accent brown `#4A3426`. iOS uses `assets/salt.icon` (Icon Composer, no glass or
-  shadow); Android's adaptive icon keeps the mark at 40% so it stays inside the safe circle;
-  the splash screen is the same mark on brown.
+- **The logo is the wordmark, always with its period, the salt cube, and always the drawing** (`supabase/functions/_shared/wordmark.ts`), never typed (owner, 2026-12-26). In sentences it's "Salt" with a capital S; only the logo is lowercase.
+- **In the middle of something, the logo moves 7.2% of its width to the right and 9% of its height up** from its true middle (owner, 2026-12-26: "centered doesn't feel centered"): the letters are what's centered, and the cube hangs out. At a left edge, the s lines up with the text.
+- App icon and opening screen (owner, 2026-12-26): the wordmark, cream `#F4ECE0` on the dark mode background `#1A1613`, moved as above. 70% of
+  the tile wide (`assets/salt.icon` on iOS, no glass or shadow; Android 70% of what its circle leaves); 150 wide on the opening screen, the same
+  in light and dark. `node scripts/icons.mjs` draws them all. There is no other mark: the shaker is gone.
 
 ### 12. Glass (light and translucent)
 - A third kind of fill for small things that sit on video or photos: badges and icon buttons
-  such as the volume button and the Salt pick badge.
+  such as the volume button and the Paid badge.
 - `glass`: surface cream at 72% opacity with a 12px background blur; `glass-subtle` border:
   white at 45%; `on-glass` text and icons: ink (#1F1A17). The same in light and dark, because
   what's behind it is the video, not the theme.
@@ -359,17 +370,20 @@ Everything else:
 | NativeIconButton | 2026-12-19, in `src/ui`: the system's round icon button on iOS (Liquid Glass on 26, bordered before; `dark` on video), our secondary IconButton elsewhere | Cook mode Close and Full recipe |
 | IngredientLine | 2026-12-23, in `src/ui` | An ingredient in a list: name in sentence case, amount on the right in `label` (owner, 2026-12-23): cook mode, new recipe |
 | StepRow, StepPicture | 2026-12-23, in `src/ui` | A step in a recipe's overview (picture, name, words): cook mode's overview, new recipe |
+| TopBlur | 2026-12-30, in `src/ui`: what's under the clock, blurred and in the page's color, thinning out downwards | Every page that scrolls (`Page`), Home, the gallery, new recipe |
 | Swap | 2026-12-19, in `src/ui`: swaps content when a value changes (blur, fade, 24 slide; from the right when it goes up); dark blur, for on-video screens | Cook mode step, player step line |
 | Paywall | 2026-12-20, in `src/ui`: over a paid video at the end of its free 10-second preview: heavy blur and dim as it stops, then "Subscribe for more" (title), "The full video is only available for paid subscribers of <creator>." (muted, 8 under), Subscribe · $price/month (24 under) | Player, Home card |
 | PlayBadge | 2026-12-20, in `src/ui`: the play button over a paused video; disc then glyph come into focus (blur 10 to 0, fade, slight scale) on pause, reverse on play | Player, cook mode, new recipe (chapters, details) |
-| Sheet | 2026-12-11, in `src/ui`; native since 2026-12-14 (`@expo/ui` BottomSheet: system grabber, swipe and tap outside to close; `size="tall"` for long lists) | Who cooked it, comments, recipe, save to folder, new collection, edit profile, payouts |
+| Sheet | 2026-12-11, in `src/ui`; `onGone` says when it has left the screen, and anything else native waits for that; native since 2026-12-14 (`@expo/ui` BottomSheet: system grabber, swipe and tap outside to close; `size="tall"` for long lists) | Who cooked it, comments, recipe, save to folder, new collection, edit profile, payouts |
 | OnVideo | 2026-12-11, in `src/ui` | Chapters screen: forces the dark token set on video |
 | ask | 2026-12-23, in `src/ui`: iPhone's alert, for "are you sure?" | Delete (recipe, draft, comment, account), sign out, cancel subscription, block, take down, leaving a changed recipe |
 | HoldMenu | 2026-12-23, in `src/ui`: press and hold something for the system's menu (iOS: the router's link menu); a `Menu` card elsewhere | A planned recipe (Move, Remove) |
+| NotHere | 2026-12-26, in `src/lib` | In place of a recipe or page that's gone ("Go to Home") or can't be reached ("No connection", "Try again"): `subheading`, 16, a secondary button, in the middle. Always with a way out, also while it loads |
 | TimerPill, DonePanel | 2026-12-22, in `src/features/cook`: a running timer (36 high, emptying ring, label, time) and the timer's card at zero. Colours in "Timers" | Cook mode (moves to `src/ui` with its second home) |
 | ContinueBar | 2026-12-22, in `src/features/cook`: 56 high, `surface`, radius lg, in the stack (`Floating`); icon or timer ring, what's next (label), recipe title (caption), chevron. Takes the timer colours | Home, Calendar, Profile (from the root) |
 | ChapterBar | 2026-12-12, in `src/ui` | The player, cook mode, the step screen. With `scrub` you drag it: 44 to a finger, thicker while held, the time over the finger; in a looping step that step takes the whole bar meanwhile. No other swipe may take over a drag that starts on it |
-| MediaTile | 2026-12-12, in `src/ui` | Saves, creator page |
+| MediaTile | 2026-12-12, in `src/ui` | Creator page |
+| TileTitle | 2026-12-30, in `src/ui` | A title in a tile's picture, with its fade: MediaTile, your own recipes and drafts |
 | Checkbox | 2026-12-13, in `src/ui` | New recipe steps (intro), Save to folder drawer |
 | Toast | 2026-12-22, in `src/ui` (`toast()`, `ToastHost` at the root) | Draft saved: a `surface` pill at the top of the stack, 4 seconds (not counting while held), one optional action, one at a time; drags away down or to a side |
 | ProgressBar | 2026-12-19, in `src/ui`; `strip`: 2 high, square, edge to edge over video | Uploads still running after publish: Home's uploading card, Profile tiles |
@@ -393,25 +407,34 @@ caps on the `secondary` fill with its `subtle` border and `on-secondary` text. T
 rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avatar's size.
 
 **Badge.** A 30px pill, 13px semibold label, optional 16px leading icon with optical padding
-(10 on the icon side, 12 otherwise). Variants: Paid (`glass`), Free (`glass-dark`), Pick
-(`glass`, with the claw mark).
+(10 on the icon side, 12 otherwise). Variants: Paid (`glass`), Free (`glass-dark`).
 
 ### 14. Spacing guides (2026-12-19)
 One rhythm per surface, so gaps never drift screen to screen.
 - **Every page scrolls,** also when it all fits (owner, 2026-12-24): it gives under your finger instead of standing still. That's what a `ScrollView` does unless you switch `alwaysBounceVertical` or `bounces` off, so don't.
   Not what's a stage rather than a page: the feed, the full-screen video, a step's video and buttons (its words do).
-- **Home feed.** Every card and every section ends with 48 (`pb-12`). The first section opens with a centred hero head: the claw (96),
-  16, the serif title, 8, a muted line, 24 above and 20 below. While you're in a section a 52-tall
-  banner is pinned under the top bar, left-aligned at the page margin: serif caps at heading
-  size, with a 24 claw (10 gap) before the first section's title only. Handoff: over the last 40
-  of scroll before the hero title reaches the banner, the title itself shrinks to heading size and
-  drifts into place; once it lands the banner turns solid and the claw fades in. Later sections
-  have no in-feed head: their banner scrolls up in the feed and pins at the top.
-  The next section's head pushes the
-  banner up and away. Inside a card: 8 from the media to the creator
+- **No page is cut off at the top** (owner, 2026-12-30). It scrolls up to the phone's edge and goes into a light blur under the clock (`TopBlur`): softly blurred and
+  about half in the page's own color at the edge, nothing at the lower end, never a line (lighter since 2026-12-31). **Over an empty page it can't be seen**: each
+  point is the page's `background`. It reaches 12 below the clock, or below the buttons and the title that float there. With the page at its top there's nothing to
+  see. Every new page that scrolls is a `Page` (`lib/page.tsx`), which does all of this. With Reduce Transparency, and on Android, only the color.
+  Stays as it is: Calendar's title and days, cook mode, full-screen video, sheets, pages that don't scroll, and Stripe's page (Payouts).
+- **Pull down to refresh** (owner, 2026-12-31), the same on Home, a creator's page, your Profile, Calendar, Notifications, Earnings and Subscribers
+  (`usePull`, `lib/pull.tsx`): iOS's own wheel in `text-muted`, under what floats at the top, at least half a second, one light tap as it starts. It asks for
+  the first page again, and what's there stays until it comes. After 10 seconds, or with no connection: the toast "No connection" with "Try again", which
+  stays until the connection is back and then loads by itself. Not on a full-screen video, in cook mode, New recipe or sheets.
+- **Home feed.** One list, the newest first, with no heads (owner, 2026-12-29). The first video starts right under the bar and every
+  card ends with 48 (`pb-12`). **The bar gets out of the way** (`home/hiding-bar.ts`): it goes with your finger, point for point, as you
+  scroll down and comes back as soon as you scroll up; stopped halfway, it goes to the nearer end in 200 ms, and near the top it's always
+  open. The bar is solid `background`, up to the phone's edge behind the clock, with a `background-subtle` line at its lower end (none with the
+  feed at its top); nothing shows through it, and the line moves with it (owner, 2026-12-31). Only with the bar away is there the blur, behind the clock. The bounce doesn't count, no card moves when the bar does, and with VoiceOver it stays. Inside a card: 8 from the media to the creator
   row, then 4 between rows (`gap-1`). Creator and action rows are 44 tall, the tap target.
 - **Creator page header.** Centred. Two values: 20 between groups (avatar; name, bio and
-  counts; actions; and down to the divider), 8 inside the name group.
+  counts; actions; and down to the divider), 8 inside the name group. The name stands evenly (owner,
+  2026-12-30): 22 from the photo's edge to the top of its capitals and 22 from their feet to the capitals under
+  it, as seen (`HeaderName` in `lib/header-name.tsx`, your own Profile too).
+- **A creator's page over a video** (owner, 2026-12-30). It comes in from the right over a video that doesn't move, under the finger or by itself in 350 ms,
+  with the phone's own corners and `shadow-page` on its left edge while it moves; back off the same way, swiping right anywhere. The video waits while it's covered.
+  With Reduce Motion it fades.
 - **On video (recipe player).** The bottom stack is 12 between every block (`gap-3`): title,
   chapter line, creator row, chapter bar, actions. Inside the chapter line (chapter name over
   its text) 4 (`gap-1`). The rail (like, comments, save, share) sits beside the title and
@@ -436,7 +459,9 @@ One rhythm per surface, so gaps never drift screen to screen.
 - **Chapter bar** on video: unplayed 45% of the text color, played 60%, the playing piece fills solid.
 - **Cook mode is dark** in both themes, like every screen built around video (OnVideo).
 - **Cook mode closes only with its ✕** (owner, 2026-12-24: "you should be locked in"): no drag, swipe or pinch takes you out of it.
-- **Grid tiles** (MediaTile) stay edge to edge and square; their captions sit at the 20 page inset.
+- **Grid tiles** (a creator's page, your own recipes) are square and touch, edge to edge, with no line of the page between them (`useTiles`; owner,
+  2026-12-30). The title is in the picture (`TileTitle`): `label`, two lines at most, 12 from the left, right and bottom (6 with three in a row), over a
+  fade on the lower 56%. Paid or Free at the top left, 8 from both edges. The camera roll keeps its gaps of 2.
 - **Hard-to-undo actions** (sign out, cancel subscription) keep the normal secondary look and ask first
   (`ask`, "iPhone's or salt's" below).
 - **Tap targets** reach 44: small buttons (36) and icon buttons (36, glass 30) extend their hit area.
@@ -474,7 +499,7 @@ Ask what it does, not where it is: it's the same on a page, in a sheet and on vi
 ## Navigation is native
 
 Pushed screens use the native stack header (`src/lib/native-header.ts`): the system back button
-(chevron only) tinted in `text`, an Instrument Serif caps title, no hairline. Over full-screen
+(chevron only) tinted in `text`, an Instrument Serif caps title, no hairline and nothing behind them: they float over the page (`Page`). Over full-screen
 video the header is transparent with a cream back button. Search uses the native search field
 in the header. Never draw a round back button. Sheets are native too (`Sheet` wraps `@expo/ui`'s
 BottomSheet). The tab bar is the native one (`expo-router/native-tabs`): icon-only SF Symbols

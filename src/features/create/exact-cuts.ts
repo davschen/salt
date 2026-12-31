@@ -4,29 +4,27 @@ import { placed } from '@/lib/steps';
 
 import { tighten } from '../../../supabase/functions/_shared/tighten';
 import { useDraft } from './draft-store';
-import { withPictures, type SmallFrame } from './read-frames';
-
-/** As those the split went by. Smaller ones (120) put a few cuts on the wrong side. */
-const WIDTH = 200;
+import type { SmallFrame } from './read-frames';
+import { cutsOf } from './use-cuts';
 
 /**
  * Moves each step's start to the exact moment, once Salt has placed them all: the pictures it went
  * by are a second apart. Nothing waits for it, and nobody sees it. A step you've changed, watched
  * or previewed stays where it is. Never throws.
  */
-export async function exactCuts(uri: string, frames: SmallFrame[], cues: Cue[], cuts: number[]) {
+export async function exactCuts(uri: string, frames: SmallFrame[], cues: Cue[]) {
   const began = Date.now();
   const were = placed(useDraft.getState().steps);
   try {
-    const starts = await withPictures(uri, WIDTH, (at) =>
-      tighten(
-        were.map((s) => s.start),
-        frames,
-        cues,
-        cuts,
-        at,
-      ),
+    const cuts = await cutsOf(uri, frames);
+    // The pictures couldn't be read: that's in the log already.
+    if (!cuts) return;
+    const found = tighten(
+      were.map((s) => s.start),
+      cues,
+      cuts,
     );
+    const starts = found.map((f) => f.at);
     const to = new Map(were.map((s, i) => [s.id, starts[i]]));
     useDraft.setState(({ first }) => ({
       first: first && {
@@ -49,7 +47,12 @@ export async function exactCuts(uri: string, frames: SmallFrame[], cues: Cue[], 
       useDraft.setState({ steps: steps.map((s) => (s.id === step.id ? { ...s, start: to } : s)) });
       moved++;
     });
-    logEvent('info', 'exact', `moved ${moved} of ${were.length}`, { ms: Date.now() - began });
+    /** The steps that went by this, counted from 1. */
+    const by = (what: 'cut' | 'voice') =>
+      found.flatMap((f, i) => (f.by === what ? [i + 1] : [])).join(' ');
+    logEvent('info', 'exact', `moved ${moved} of ${were.length}`, {
+      ...{ ms: Date.now() - began, cut: by('cut'), voice: by('voice') },
+    });
   } catch (e) {
     logEvent('error', 'exact', errorText(e), { ms: Date.now() - began });
   }

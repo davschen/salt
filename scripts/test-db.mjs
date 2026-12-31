@@ -20,8 +20,20 @@ const SUPABASE = `
   create role anon; create role authenticated; create role service_role bypassrls;
   create schema extensions; create schema auth; grant usage on schema auth to public;
   create schema cron; create schema net; create schema storage;
-  create function cron.schedule(a text, b text, c text) returns int language sql as 'select 1';
-  create function net.http_post(url text, body jsonb) returns bigint language sql as 'select 1::bigint';
+  create table cron.job_run_details (end_time timestamptz);
+  insert into cron.job_run_details values (now() - interval '8 days');
+  create table cron.job (jobid bigint generated always as identity, jobname text, command text);
+  create function cron.schedule(a text, b text, c text) returns int language sql as
+    'insert into cron.job (jobname, command) values (a, c); select 1';
+  create function cron.alter_job(job_id bigint, command text) returns void language sql as
+    'update cron.job set command = $2 where jobid = $1';
+  create schema vault; create table vault.secrets (id uuid default gen_random_uuid(), name text, secret text);
+  create view vault.decrypted_secrets as select id, name, secret as decrypted_secret from vault.secrets;
+  create function vault.create_secret(a text, b text) returns uuid language sql as
+    'insert into vault.secrets (name, secret) values (b, a) returning id';
+  create function vault.update_secret(a uuid, b text) returns void language sql as
+    'update vault.secrets set secret = b where id = a';
+  create function net.http_post(url text, body jsonb, timeout_milliseconds int default 5000) returns bigint language sql as 'select 1::bigint';
   create table auth.users (id uuid primary key default gen_random_uuid(), email text,
     raw_user_meta_data jsonb default '{}', email_confirmed_at timestamptz default now(),
     last_sign_in_at timestamptz);

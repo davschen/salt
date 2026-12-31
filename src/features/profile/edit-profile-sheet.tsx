@@ -3,6 +3,8 @@ import { TextInput, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
 import { useMe } from '@/data';
+import { useMyPage } from '@/lib/link';
+import { LinkRow } from '@/lib/link-row';
 import { Button, Divider, Sheet, Text } from '@/ui';
 
 /** Edit profile: your name and a short bio, as everyone sees them. */
@@ -23,6 +25,7 @@ export function EditProfileSheet({
 }
 
 function Form({ bio: currentBio, onDone }: { bio: string; onDone: () => void }) {
+  const page = useMyPage();
   const currentName = useMe((m) => m.name);
   const updateProfile = useMe((m) => m.updateProfile);
   const [name, setName] = useState(currentName);
@@ -50,7 +53,7 @@ function Form({ bio: currentBio, onDone }: { bio: string; onDone: () => void }) 
       </Text>
       <View>
         <Divider />
-        <View className="gap-1 px-5 py-3">
+        <View className="gap-1 px-5 pt-3 pb-1">
           <Text variant="label" tone="muted">
             Name
           </Text>
@@ -63,7 +66,7 @@ function Form({ bio: currentBio, onDone }: { bio: string; onDone: () => void }) 
             maxLength={60}
             autoComplete="name"
             accessibilityLabel="Name"
-            className="py-1 font-body text-field text-text"
+            className="-mt-2 min-h-11 font-body text-field text-text"
           />
         </View>
         <Divider rows />
@@ -83,6 +86,12 @@ function Form({ bio: currentBio, onDone }: { bio: string; onDone: () => void }) 
           />
         </View>
         <Divider />
+        {page ? (
+          <>
+            <LinkRow />
+            <Divider />
+          </>
+        ) : null}
       </View>
       {why ? (
         <Text variant="label" tone="muted" className="px-5">

@@ -1,6 +1,8 @@
 /// <reference types="jest" />
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import * as Clipboard from 'expo-clipboard';
+import * as WebBrowser from 'expo-web-browser';
 import { Alert, Share } from 'react-native';
 
 import { useMe } from '@/data';
@@ -17,10 +19,10 @@ import { renderRoutes, resetMe } from '../../../test/render';
 import { PayoutsFlow } from '../payouts';
 import { EarningsScreen } from './earnings-screen';
 import { SubscribersScreen } from './subscribers-screen';
-import { EmailsScreen } from './emails-screen';
 import { ImportScreen } from './import-screen';
 import { ProfileScreen } from './profile-screen';
 import { SubscriptionsScreen } from './subscriptions-screen';
+import { WhatYouGetScreen } from './what-you-get-screen';
 
 // The system file picker (Import paying fans): each test hands it a file.
 jest.mock('expo-file-system', () => ({
@@ -43,7 +45,8 @@ const routes = {
   subscriptions: SubscriptionsScreen,
   earnings: withPayouts(EarningsScreen),
   subscribers: SubscribersScreen,
-  emails: EmailsScreen,
+  emails: WhatYouGetScreen,
+  'notification-settings': WhatYouGetScreen,
   import: ImportScreen,
   gallery: () => null,
   'create/overview': () => null,
@@ -66,6 +69,20 @@ afterEach(() => {
 });
 
 describe('Profile', () => {
+  it('has a row that opens your page, and copies its address, once you have one', async () => {
+    await renderRoutes(routes);
+    expect(screen.queryByText('Your page')).toBeNull();
+    await act(() => useMe.setState({ link: 'maria' }));
+    const copy = jest.spyOn(Clipboard, 'setStringAsync').mockResolvedValue(true);
+    await fireEvent.press(screen.getByRole('button', { name: 'Copy your link' }));
+    expect(copy).toHaveBeenCalledWith('https://cookwithsalt.com/maria');
+    const open = jest.spyOn(WebBrowser, 'openBrowserAsync').mockResolvedValue({} as never);
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Open your page, cookwithsalt.com/maria' }),
+    );
+    expect(open).toHaveBeenCalledWith('https://cookwithsalt.com/maria');
+  });
+
   it('lists your drafts first: tap to carry on, or delete from the menu', async () => {
     const draft = {
       ...{ id: 'd1', savedAt: 0, duration: 10, intro: true },
@@ -95,10 +112,10 @@ describe('Profile', () => {
     await act(() => useDrafts.setState({ drafts: [] }));
   });
 
-  it('shows Sign in when signed out and opens the sign-in screen', async () => {
+  it('shows the food and the way in when signed out', async () => {
     useMe.setState({ signedIn: false });
     await renderRoutes(routes);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Sign in' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Continue with email' }));
     expect(screen).toHavePathname('/sign-in');
   });
 
@@ -110,7 +127,7 @@ describe('Profile', () => {
     expect(screen.getByText('This month')).toBeOnTheScreen();
     expect(screen.getByText('Your recipes')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: /^Subscriptions/ })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: /^Earnings and payouts/ })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /^Earnings and subscribers/ })).toBeOnTheScreen();
   });
 
   it('opens the gallery from the New recipe tile', async () => {
@@ -126,13 +143,39 @@ describe('Profile', () => {
     expect(screen).toHavePathname('/subscriptions');
   });
 
-  it('checks one Appearance option and switches between them', async () => {
+  it('has at most seven rows under Account, in this order', async () => {
+    await act(() => useMe.setState({ owner: true }));
     await renderRoutes(routes);
-    const dark = await screen.findByRole('radio', { name: 'Dark' });
+    const rows = [
+      /^Subscriptions/,
+      /^Earnings and subscribers/,
+      'Notifications and emails',
+      'Appearance, System',
+      'Blocked people',
+      /^Reports/,
+    ];
+    await screen.findByRole('button', { name: rows[0] });
+    for (const name of rows) expect(screen.getByRole('button', { name })).toBeOnTheScreen();
+    // Help and terms waits for its pages; the rest lives one page further in.
+    for (const name of [/^Your subscribers/, 'Import paying fans', 'Emails', 'Help and terms'])
+      expect(screen.queryByRole('button', { name })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Notifications and emails' }));
+    expect(screen).toHavePathname('/notification-settings');
+  });
+
+  it('changes Appearance from its row', async () => {
+    await renderRoutes(routes);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Appearance, System' }));
     expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
-    await fireEvent.press(dark);
-    expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'System' })).not.toBeChecked();
+    await act(async () => void fireEvent.press(screen.getByRole('radio', { name: 'Light' })));
+    expect(await screen.findByRole('button', { name: 'Appearance, Light' })).toBeOnTheScreen();
+  });
+
+  it('turns a kind of news off', async () => {
+    await renderRoutes(routes, '/notification-settings');
+    expect(await screen.findByText('Emails')).toBeOnTheScreen();
+    await act(async () => void fireEvent(screen.getByLabelText('Payouts'), 'valueChange', false));
+    await waitFor(() => expect(useMe.getState().newsOff).toEqual(['payout']));
   });
 
   it('asks before signing out', async () => {
@@ -151,6 +194,27 @@ describe('Profile', () => {
     expect(useMe.getState().signedIn).toBe(true);
     await say('Delete account');
     expect(useMe.getState().signedIn).toBe(false);
+  });
+
+  it('leaves on a day when people subscribe to you, says which, and can be taken back', async () => {
+    ME.subscribers = 12;
+    const { alert, say } = hearAlert();
+    await renderRoutes(routes);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Delete account' }));
+    await waitFor(() =>
+      expect(alert.mock.lastCall?.[1]).toBe(
+        '12 people subscribe to you. They keep your recipes until January 26, and nobody else sees them. Then everything is deleted.',
+      ),
+    );
+    await say('Delete on January 26');
+    const row = await screen.findByRole('button', {
+      name: 'Your account is deleted on January 26',
+    });
+    expect(useMe.getState().signedIn).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Delete account' })).toBeNull();
+    await fireEvent.press(row);
+    await say('Keep account');
+    expect(await screen.findByRole('button', { name: 'Delete account' })).toBeOnTheScreen();
   });
 
   it('edits your name from the ⋯ menu', async () => {
@@ -173,7 +237,7 @@ describe('Profile', () => {
 
   it('opens Earnings and offers payouts setup when not ready', async () => {
     await renderRoutes(routes);
-    await fireEvent.press(await screen.findByRole('button', { name: /^Earnings and payouts/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Earnings and subscribers/ }));
     expect(screen).toHavePathname('/earnings');
     expect(await screen.findByText('Subscribers')).toBeOnTheScreen();
     expect(screen.getByText('This month')).toBeOnTheScreen();
@@ -182,13 +246,20 @@ describe('Profile', () => {
 
   it('says which recipes brought new subscribers, and how many cancelled', async () => {
     const theirs = { id: 'r-corn', title: 'Elote', joined: 4 };
+    const at = '2026-12-20T10:00:00Z';
+    const back = [
+      { at, cents: 402, disputed: false },
+      { at, cents: 575, disputed: true },
+    ];
     jest
       .spyOn(sample, 'getGrowth')
-      .mockResolvedValue({ joined: 6, cancelled: 3, recipes: [theirs] });
+      .mockResolvedValue({ joined: 6, cancelled: 3, paying: [], back, recipes: [theirs] });
     await renderRoutes(routes, '/earnings');
     expect(await screen.findByLabelText('Elote, 4 new')).toBeOnTheScreen();
     expect(screen.getByText('2 more came from your page.')).toBeOnTheScreen();
     expect(screen.getByText('Cancelled')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Refunded to a subscriber, −$4.02')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Taken back by a subscriber’s bank, −$5.75')).toBeOnTheScreen();
     expect(screen.getByText('3')).toBeOnTheScreen();
   });
 
@@ -202,6 +273,8 @@ describe('Profile', () => {
     ).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Set up payouts' })).toBeNull();
     // Stripe wants something more.
+    await act(() => useMe.setState({ nextPayout: '2027-02-01' }));
+    expect(screen.getByText(/Your next payout is on February 1\.$/)).toBeOnTheScreen();
     await act(() => useMe.setState({ payoutsMissing: ['a bank account', 'your SSN'] }));
     expect(
       screen.getByText('Stripe needs a bank account and your SSN to keep paying you.'),
@@ -209,10 +282,9 @@ describe('Profile', () => {
     expect(screen.getByRole('button', { name: 'Finish payouts' })).toBeOnTheScreen();
   });
 
-  it('sets the monthly price within $1 to $100 and shows the yearly one', async () => {
+  it('sets the price within $1 to $100', async () => {
     await renderRoutes(routes, '/earnings');
-    const monthly = await screen.findByRole('button', { name: 'Monthly price, $5' });
-    expect(screen.getByLabelText('Yearly price, $40')).toBeOnTheScreen();
+    const monthly = await screen.findByRole('button', { name: 'Price, $5 a month' });
     expect(
       screen.getByText(
         'New prices apply to new subscribers. Current subscribers keep their price.',
@@ -230,12 +302,11 @@ describe('Profile', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     expect(screen.getByText('Enter a price from $1 to $100.')).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole('radio', { name: '$12' }));
+    await fireEvent.press(screen.getByRole('radio', { name: '$10' }));
     await act(async () => {
       fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     });
-    expect(await screen.findByRole('button', { name: 'Monthly price, $12' })).toBeOnTheScreen();
-    expect(screen.getByLabelText('Yearly price, $96')).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Price, $10 a month' })).toBeOnTheScreen();
   });
 
   it('offers a free trial of none, 7 or 14 days', async () => {
@@ -253,7 +324,7 @@ describe('Profile', () => {
     await renderRoutes(routes, '/earnings');
     expect(
       await screen.findByText(
-        'Founding creator: you keep 100% until Dec 31, 2999, then 90%, minus card fees. Stripe pays you out to your bank.',
+        'Founding creator: you keep 100% until Dec 31, 2999, then 90%, minus card fees. Stripe pays you out to your bank once a month.',
       ),
     ).toBeOnTheScreen();
   });
@@ -276,7 +347,7 @@ describe('Profile', () => {
       .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
     await renderRoutes(routes, '/subscribers');
     expect(
-      await screen.findByLabelText('Ana Ruiz, ana.ruiz@example.com, Yearly, since Dec 2026'),
+      await screen.findByLabelText('Ana Ruiz, ana.ruiz@example.com, since Dec 2026'),
     ).toBeOnTheScreen();
     expect(screen.getByText('3')).toBeOnTheScreen();
     expectAccessiblePressables();
@@ -291,7 +362,7 @@ describe('Profile', () => {
   });
 
   it('shows Your subscribers only to creators who have posted', async () => {
-    await renderRoutes(routes, '/');
+    await renderRoutes(routes, '/earnings');
     await screen.findByText('Subscribers');
     expect(screen.queryByRole('button', { name: /^Your subscribers/ })).toBeNull();
   });
@@ -300,7 +371,7 @@ describe('Profile', () => {
     const mine = { ...SAMPLE_RECIPES[0], id: 'r-mine', creator: ME };
     SAMPLE_RECIPES.push(mine);
     try {
-      await renderRoutes(routes, '/');
+      await renderRoutes(routes, '/earnings');
       const row = await screen.findByRole('button', { name: 'Your subscribers, 0' });
       await fireEvent.press(row);
       expect(screen).toHavePathname('/subscribers');
@@ -363,7 +434,7 @@ describe('Profile', () => {
     });
     expect(await screen.findByText('Paying subscribers found')).toBeOnTheScreen();
     expect(screen.getAllByText('2')).toHaveLength(2); // found, added
-    expect(screen.getByText(/^Free on salt until /)).toBeOnTheScreen();
+    expect(screen.getByText(/^Free on Salt until /)).toBeOnTheScreen();
   });
 
   it('says why when the file has no paying subscribers', async () => {
@@ -385,9 +456,11 @@ describe('Profile', () => {
 
   it('shows Import paying fans only once payouts are set up', async () => {
     await act(() => useMe.setState({ payoutsReady: false }));
-    await renderRoutes(routes, '/');
+    await renderRoutes(routes, '/earnings');
     await screen.findByText('Subscribers');
     expect(screen.queryByRole('button', { name: 'Import paying fans' })).toBeNull();
+    await act(() => useMe.setState({ payoutsReady: true }));
+    expect(await screen.findByRole('button', { name: 'Import paying fans' })).toBeOnTheScreen();
   });
 
   it('sets up payouts from the Earnings page in sample mode', async () => {
@@ -439,19 +512,6 @@ describe('Profile', () => {
     expect(share).toHaveBeenCalledWith(
       expect.objectContaining({ message: expect.stringContaining('You') }),
     );
-  });
-
-  it('checks only the chosen Appearance option', async () => {
-    await renderRoutes(routes);
-    await fireEvent.press(await screen.findByRole('radio', { name: 'Light' }));
-    expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'System' })).not.toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Dark' })).not.toBeChecked();
-
-    await fireEvent.press(screen.getByRole('radio', { name: 'System' }));
-    expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Light' })).not.toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Dark' })).not.toBeChecked();
   });
 
   it('renders a very long name without throwing', async () => {

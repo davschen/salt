@@ -1,5 +1,12 @@
 import { useRef, useState } from 'react';
-import { FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import {
+  FlatList,
+  Pressable,
+  ScrollView,
+  useWindowDimensions,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import Animated, {
@@ -31,6 +38,7 @@ import { clock } from '@/lib/timers';
 import { useTabBarClearance } from '@/lib/layout';
 import { Button, Divider, haptic, Segmented, Text, Unroll, UnrollChevron, useUnroll } from '@/ui';
 
+import { usePull } from '@/lib/pull';
 import { onDay, prepOn, usePlanned, type Planned, type Prep } from '@/lib/planned';
 import { PrepWords, useWordHeights, type Words } from './card-words';
 import { EntryCard } from './entry-card';
@@ -79,7 +87,9 @@ export function CalendarScreen() {
   const clearance = useTabBarClearance();
   const { width } = useWindowDimensions();
   const { planned } = usePlanned();
+  const pull = usePull([['recipes']]);
   const openDrawer = useCalendarFlow((f) => f.openDrawer);
+  const later = useOverfull(true);
   const now = today();
   const first = addDays(now, -BEFORE);
   const firstMonth = addMonths(monthStart(now), -MONTHS_BEFORE);
@@ -89,8 +99,7 @@ export function CalendarScreen() {
   const [start, setStart] = useState(now);
   const [window, setWindow] = useState<Window>('three');
   const [dragging, setDragging] = useState(false);
-  const [anytimeOpen, setAnytimeOpen] = useState(false);
-  const unrolls = useUnroll(anytimeOpen);
+  const unrolls = useUnroll(false);
   // Where the grocery list's header sits in the page, and whether it's pinned to the top.
   const [groceryAt, setGroceryAt] = useState<number | null>(null);
   const [pinned, setPinned] = useState(false);
@@ -145,6 +154,7 @@ export function CalendarScreen() {
       </View>
       <View className="flex-1">
         <ScrollView
+          refreshControl={pull}
           scrollEnabled={!dragging}
           scrollEventThrottle={16}
           onScroll={(e) => {
@@ -245,11 +255,11 @@ export function CalendarScreen() {
               {/* Collapsed to start: a tap shows the recipes waiting for a day. */}
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ expanded: anytimeOpen }}
+                accessibilityState={{ expanded: unrolls.open }}
                 accessibilityLabel={`Anytime, ${waiting}`}
                 onPress={() => {
                   haptic('select');
-                  setAnytimeOpen((o) => !o);
+                  unrolls.toggle();
                 }}
                 className="min-h-12 flex-row items-center gap-2 px-5">
                 <Text variant="subheading">Anytime</Text>
@@ -263,6 +273,7 @@ export function CalendarScreen() {
                   {anytime.length ? (
                     <ScrollView
                       horizontal
+                      {...later.scrolls}
                       showsHorizontalScrollIndicator={false}
                       contentContainerClassName="items-start gap-3 px-5">
                       {anytime.map((e) => (
@@ -410,6 +421,20 @@ const mixed = (over: string, under: string, part: number) =>
     })
     .join('')}`;
 
+/** Whether what's in a list is more than fits: only then it takes the finger, else a drag there moves the page. */
+function useOverfull(horizontal = false) {
+  const [box, setBox] = useState(0);
+  const [content, setContent] = useState(0);
+  const over = box > 0 && content > box + 1;
+  const scrolls = {
+    scrollEnabled: over,
+    onLayout: ({ nativeEvent: { layout } }: LayoutChangeEvent) =>
+      setBox(horizontal ? layout.width : layout.height),
+    onContentSizeChange: (w: number, h: number) => setContent(horizontal ? w : h),
+  };
+  return { over, scrolls };
+}
+
 /** One day of the week view: a container with its weekday and date, then its meals. */
 function DayColumn({
   day,
@@ -428,6 +453,7 @@ function DayColumn({
   prep: Prep[];
 }) {
   const groups = byMeal(entries);
+  const { over: overfull, scrolls } = useOverfull();
   // Under the date what scrolls fades out, once it has scrolled at all.
   const scrolled = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -461,6 +487,7 @@ function DayColumn({
           <View className="flex-1">
             <Animated.ScrollView
               nestedScrollEnabled
+              {...scrolls}
               showsVerticalScrollIndicator={false}
               onScroll={onScroll}
               scrollEventThrottle={16}
@@ -482,14 +509,16 @@ function DayColumn({
                 </View>
               ))}
             </Animated.ScrollView>
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                { position: 'absolute', top: 0, left: 0, right: 0, height: HEAD_FADE },
-                fade,
-              ]}>
-              <LinearGradient colors={[fill, `${fill}00`]} style={{ flex: 1 }} />
-            </Animated.View>
+            {overfull ? (
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  { position: 'absolute', top: 0, left: 0, right: 0, height: HEAD_FADE },
+                  fade,
+                ]}>
+                <LinearGradient colors={[fill, `${fill}00`]} style={{ flex: 1 }} />
+              </Animated.View>
+            ) : null}
           </View>
         ) : (
           <View className="flex-1 items-center justify-center px-2">
@@ -510,7 +539,7 @@ function PrepCard({ entry, at }: Prep) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Start ${recipe.title} by ${clock(at)}`}
-      onPress={() => router.push(`/cook/${recipe.id}`)}
+      onPress={() => router.navigate(`/cook/${recipe.id}`)}
       className="rounded-md border border-surface-subtle bg-surface">
       <PrepWords title={recipe.title} at={at} />
     </Pressable>

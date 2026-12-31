@@ -2,6 +2,8 @@ import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
+import { useOnline } from '@/data';
+import type { Weak } from '@/lib/weak-line';
 import { Text } from '@/ui';
 
 import { useDraft } from './draft-store';
@@ -15,13 +17,15 @@ const MOST = 40;
  * On the video, what Salt is doing right now, all of it real: a few of the words it heard and the
  * pictures the phone has read so far; then which step it's writing; at last, what to do next.
  */
-export function Working({ steps }: { steps: number }) {
+export function Working({ steps, weak }: { steps: number; weak: Weak }) {
   const { auto, asked, phase, said, matching, pasted, written } = useDraft();
   const working = matching || auto === 'waiting' || auto === 'working';
   const [long, setLong] = useState(false);
   const [line, setLine] = useState(0);
   // Counted from when you started waiting.
-  const waitingFor = asked && working;
+  // It waits, and goes on by itself.
+  const offline = useOnline((s) => s.offline) && auto === 'working';
+  const waitingFor = asked && working && !offline;
   useEffect(() => {
     if (!waitingFor) return;
     const id = setTimeout(() => setLong(true), LONG);
@@ -31,28 +35,34 @@ export function Working({ steps }: { steps: number }) {
     };
   }, [waitingFor]);
   // One thing it heard after another, once each.
-  const quoting = working && phase !== 'writing' && line < said.length;
+  const quoting = working && !offline && phase !== 'writing' && line < said.length;
   useEffect(() => {
     if (!quoting) return;
     const id = setTimeout(() => setLine(line + 1), 1300);
     return () => clearTimeout(id);
   }, [quoting, line]);
 
-  const [now, more] = !working
-    ? asked
-      ? [ready(steps), pasted ? 'Amounts are from your recipe' : 'Check the amounts']
-      : auto === 'failed'
-        ? ['', '']
-        : ['Salt has watched your video', 'Paste your recipe, or skip']
-    : matching || (asked && written.length && phase !== 'writing')
-      ? ['Matching your recipe to the video', '']
-      : phase === 'writing'
-        ? [`Writing step ${steps + 1}`, '']
-        : [phase === 'listening' ? 'Listening to your video' : 'Watching for steps', null];
+  const [now, more] = offline
+    ? ['You’re offline', 'Salt starts when you’re back']
+    : !working
+      ? asked
+        ? [ready(steps), pasted ? 'Amounts are from your recipe' : 'Check the amounts']
+        : auto === 'failed'
+          ? ['', '']
+          : ['Salt has watched your video', 'Paste your recipe, or skip']
+      : matching || (asked && written.length && phase !== 'writing')
+        ? ['Matching your recipe to the video', '']
+        : phase === 'writing'
+          ? [`Writing step ${steps + 1}`, '']
+          : [phase === 'listening' ? 'Listening to your video' : 'Watching for steps', null];
   return (
     <View className="gap-0.5 px-4 pt-11 pb-3.5">
       <Text variant="label">{now}</Text>
-      {long && waitingFor ? (
+      {weak && !offline && (working || auto === 'failed') ? (
+        <Text variant="label" tone="muted" className="tabular-nums">
+          {weak.line}
+        </Text>
+      ) : long && waitingFor ? (
         <Text variant="label" tone="muted">
           Still going. Longer videos take a bit more time.
         </Text>

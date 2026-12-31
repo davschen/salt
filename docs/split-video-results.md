@@ -24,6 +24,82 @@ worse on new ones.
 `scripts/split/run` and push to the `split-test` branch; results land on `ci/split-test`.
 `read_recipe.ts` tries the recipe reader on awkward texts the same way.
 
+## The salt in food that keeps (2026-12-25), what the app does now
+
+In canned, fermented or cured food the salt, vinegar and curing salt are never guessed (the owner). **No free video of it turned up, so this is tried on eight written-out ones** (`score_safe.ts` on the branch `split-test`: what's said and shown, over plain gray pictures), three rounds each, and on the real cake and crepe. Not seen on a real video yet.
+
+| | Live before | The agreed sentence only | With the check in code |
+|---|---|---|---|
+| Sauerkraut, kimchi (silent), canned pickles, gravlax, bacon: left empty | 0 of 15 | 1 of 15 | **15 of 15** |
+| Sauerkraut, "four teaspoons of salt" said: stays | 3 of 3 | 3 of 3 | 3 of 3 |
+| Pickled onions for tonight, tomato soup: still guessed | 6 of 6 | 6 of 6 | 6 of 6 |
+
+- The sentence alone lost to "every ingredient gets an amount, salt too", so that has an exception now, the `size` line names what makes the food safe (`keeps`), and `split-stream.ts` empties those amounts unless the number is really said, written on screen or pasted, right beside its unit or the food's name (`gives`). When in doubt it's empty.
+- Everything else in them is still guessed, the water of a brine and the sugar of a cure too.
+- The cake's salt is still 0.5 tsp. The crepe's list had no salt in either round, as in most rounds before.
+
+## Amounts that work together: first impressions (2026-12-25), dropped
+
+Today's live version ("live", with the butter fix) against the new wording ("new"), two rounds each, numbers hidden. The new one also settles a ratio in the `size` line first. **Not better in this look:** the cake is about
+the same, the crepe batter comes out thinner than its maker's. The owner saw both lists: today's version makes both dishes too, so the ratio words and the `ratio` field were dropped.
+
+**Crepe** (Wikimedia Commons, `Crepes.webmhd.webm`, 75 s, no talking). The real recipe is the maker's own card at the start of the video; Serves isn't on it.
+
+| Real | Live 1 | Live 2 | New 1 | New 2 |
+|---|---|---|---|---|
+| 1 cup flour, 1 cup milk, 1 egg, salt | Serves 1: 1 egg, 0.5 cup milk, 0.5 cup flour, 1 pinch salt, 2 tbsp chocolate-hazelnut spread, 1 banana | Serves 1: 1 egg, 0.5 cup milk, 0.5 cup flour, 2 tbsp chocolate spread, 1 banana | Serves 1: 1 egg, 150 ml milk, 60 g flour, 1 pinch salt, 2 tbsp chocolate-hazelnut spread, 1 banana | Serves 1: 1 egg, 0.75 cup milk, 0.5 cup flour, 2 tbsp chocolate spread, 1 banana |
+
+| By weight, to 1 of flour | Real | Live 1 | Live 2 | New 1 | New 2 |
+|---|---|---|---|---|---|
+| Milk | 1.9 | 1.9 | 1.9 | 2.5 | 2.9 |
+| Egg | 0.4 | 0.8 | 0.8 | 0.8 | 0.8 |
+| Milk and egg | 2.3 | 2.7 | 2.7 | 3.3 | 3.7 |
+
+No fat or sugar in the batter, in the real one or in any answer. All four give half the flour with the whole egg. All four say it feeds 1: the video shows one crepe being cooked, where the bowl holds more.
+
+**Berry cake** (the America's Test Kitchen recipe it makes, as on the video's own cards).
+
+| Real | Live 1 | Live 2 | New 1 | New 2 |
+|---|---|---|---|---|
+| 8 tbsp butter, 3/4 cup sugar, 2 eggs + 1 white, 1 tsp vanilla, 1 1/2 cups flour, 1 1/2 tsp baking powder, 1/2 tsp salt, 1/3 cup milk, 2 cups berries, 2 tbsp sugar on top; 1 cup cream, 1 tsp lemon zest, 1 tsp juice, 1 1/2 tbsp sugar. Serves 8 | Serves 8: 1 tbsp butter, 8 tbsp unsalted butter, 1 cup sugar, 2 whole eggs, 1 egg white, 1 tsp vanilla extract, 1.5 cup flour, 1 tsp baking powder, 0.5 tsp salt, 0.5 cup whole milk, 1 cup blueberries, 1 cup raspberries, 1 tbsp sugar, 1 cup heavy whipping cream, 1 tsp lemon zest, 1 tbsp lemon juice, 2 tbsp sugar, 1 raspberry, 2 blueberries | Serves 8: 1 tbsp unsalted butter, 8 tbsp unsalted butter, 1 cup sugar, 2 eggs, 1 tsp vanilla extract, 1.5 cup flour, 1.5 tsp baking powder, 0.5 tsp salt, 0.5 cup whole milk, 1 cup mixed berries, 1 tbsp sugar, 1 cup heavy whipping cream, 1 tsp lemon zest, 1 tbsp lemon juice, 2 tbsp sugar, 1 raspberry, 2 blueberries | Serves 8: 1 tbsp butter, 8 tbsp unsalted butter, 1 cup sugar, 2 whole eggs, 1 egg white, 1 tsp vanilla extract, 2 cup flour, 2 tsp baking powder, 0.5 tsp salt, 0.5 cup whole milk, 1 cup blueberries, 1 cup mixed berries, 1 tbsp sugar, 1 cup heavy whipping cream, 1 tbsp lemon zest and juice, 2 tbsp sugar, 1 raspberry | Serves 8: 1 tbsp butter, 8 tbsp unsalted butter, 1 cup sugar, 2 eggs, 1 tsp vanilla extract, 1.5 cup flour, 1.5 tsp baking powder, 0.5 tsp salt, 0.5 cup whole milk, 0.5 cup blueberries, 0.5 cup raspberries, 1 tbsp sugar, 1 cup heavy whipping cream, 1 tsp lemon zest, 1 tbsp lemon juice, 2 tbsp sugar, 1 raspberry |
+
+| By weight, to 1 of flour (batter only) | Real | Live 1 | Live 2 | New 1 | New 2 |
+|---|---|---|---|---|---|
+| Milk and eggs | 0.99 | 1.17 | 1.03 | 0.88 | 1.03 |
+| Butter | 0.53 | 0.53 | 0.53 | 0.40 | 0.53 |
+| Sugar | 0.70 | 0.94 | 0.94 | 0.70 | 0.94 |
+
+- What it settled: crepe flour:milk:egg 1:1.5:0.5 and 60:150:50 by weight; cake butter:sugar:flour:egg 1:1:2:1, and flour:butter:sugar:egg:milk 1:0.5:0.75:0.75:0.5. It doesn't always keep to it: the first crepe says 1.5 of milk and gives 2.5.
+- The first step came at 2.2 and 2.0 seconds live, 2.1 and 2.4 with the new wording (cake and crepe).
+- A run before this one doesn't count for the crepe: the ratio could be left empty and was, all four times, and the crepe's card still showed a "C" for cups. In it the live version gave 1 egg, 1 cup of milk and 1 cup of flour both times.
+
+## How much goes in, and for how many (2026-12-25), what the app does now
+
+Four dishes, 5 rounds each, numbers hidden from what's said and shown on screen, so everything had to be guessed. Every round looks at the
+pictures again; the versions share a round's look. (1) today's rules, (2) the owner's rule (`HOW_MUCH` in `_shared/rules.ts`: first how much
+food, one portion from the finished dish, every batch, never the bottle), (3) the rule and four yardsticks. **The rule ships.** It guesses
+Serves well; it doesn't make the amounts themselves better, and the yardsticks don't either.
+
+| | Real | Serves: today | rule | yardsticks | Amounts within 1.5x / 2x: today | rule | yardsticks |
+|---|---|---|---|---|---|---|---|
+| Baked tilapia (oven) | 6 | 4 | 6 | 6 | 9 / 14 of 20 | 10 / 15 of 20 | 10 / 15 of 20 |
+| Berry cake (oven) | 8 | 4 | 8 | 8 | 34 / 43 of 45 | 30 / 40 of 45 | 30 / 40 of 45 |
+| Chicken Milanese (pan) | 4 | 4 | 2 | 2 | 13 / 32 of 40 | 5 / 30 of 40 | 5 / 28 of 40 |
+| Keema curry (microwave) | 2 | 4 | 1, 2, 2, 1, 2 | 1, 2, 2, 2, 2 | 12 / 37 of 47 | 17 / 39 of 46 | 15 / 39 of 48 |
+
+- "Today" never guesses Serves: it always says 4. Where one number stands, all 5 rounds said it.
+- What it took for a portion: one breaded fillet of six; one wedge of the cake, "about 8"; one breaded cutlet, "two cutlets" in all; one bowl of curry, sometimes "one bowl" in all and sometimes "about two bowls".
+- **The portion words didn't fix the chicken** (2, not 4, in all 30 rounds with a rule, before and after): it only ever sees two cutlets. Its amounts go down with it. Before those words the curry was 2 every time. They stay because the owner asked for them and nothing here got clearly worse.
+- Salt, apart: right in the cake (0.5 tsp), "1 pinch" for 1/4 tsp in the chicken, the same in all three versions.
+- Worst misses with the rule: 1/4 cup of mayonnaise for 4 tsp (tilapia), 1 tbsp of Worcestershire sauce for 1 tsp (curry), 2 tbsp of basil for 1/2 cup (chicken).
+- "Never give the bottle" didn't stop "1 can canned tomato" (400 g; really half a can).
+- Two runs before, without the portion words: 69 and 62 of about 150 within 1.5x for the rule, 77 and 70 for today's (62 and 68 now). In every run today's came out 6 to 8 ahead, most of it from the chicken.
+- Steps and starts (`score_app.py`, 14 videos, 2 rounds, with and without a recipe, today's against the rule): cuts 229 and 225 of 256. **The number of steps is within one a little less often: 46 and 42 of 56** (exact 30 and 23); the run before the portion words said 47 and 43 (exact 29 and 27). Small, maybe chance, but the
+  same way twice: look at it with the number of steps. The first step comes 0 to 0.6 seconds later, by the middle of each group.
+- Limits: four videos are few. The cake's right answer is the America's Test Kitchen recipe the video makes, not the video maker's own page. How many the chicken serves comes from Betty Crocker's recipe, which its own is nearly word for word. The curry is cooked in a microwave: beyond the chicken no
+  stovetop dish with its maker's recipe turned up on Wikimedia Commons.
+- To run it again: `amounts.json` and `score_amounts.*` are on the branch `split-test` (`scripts/split/run` says which script runs).
+
 ## Claude Haiku 5.5 (2026-12-23)
 
 One question with everything in it, answered a line at a time (`_shared/split-stream.ts`). 15 videos, 2
@@ -69,7 +145,23 @@ The second look gets the count right about twice as often and loses a few real c
 4 seconds. The last one is what's used: as good as before within the noise, and the wait is hidden behind
 "Got the recipe written down?". Still open (Task 7): the count without losing those cuts.
 
-## The exact moment (2026-12-23), what the app does after the split
+## On the cut, also with a voice (2026-12-25), what the app does after the split
+
+The voice picks the moment, the cut the frame (the owner): with a cut up to 1 s before the sentence or 0.3 s after its start, the step starts on the cut; otherwise 0.3 s before the sentence, as before. The cuts are found
+once, exactly (`exactly` in `_shared/tighten.ts`), for the starts and for the bar you drag. No AI. `score_exact.ts`, on 224 answers of 2026-12-25 (`starts.json`; the ones before were too old: hardly any started at a sentence), before > after:
+
+| | Within 2 s | Within 0.5 s | Within 0.2 s |
+|---|---|---|---|
+| Talking, with a recipe (96 cuts) | 68% > 75% | 59%, same | 43% > 51% |
+| Talking, without | 66% > 73% | 57%, same | 41% > 49% |
+| The rest, with a recipe (416 cuts) | 86%, same | 61% > 63% | 47% > 48% |
+| The rest, without | 83%, same | 56% > 60% | 44% > 46% |
+
+- Talking is only three videos (biscuit, pasta, hollandaise), 208 starts, 140 of them at a sentence: 126 went to a cut, 66 stayed with the voice, 16 where they were. None got worse. Of the rest, 12 starts did (0.4 to 0.5 s, onigiri and applesauce).
+- **The last sentence still going at the new start, with more than 0.3 s left: 58 of 208 (56 before), so this isn't what causes it.** Nothing changed about it: for the planner. Pasta 13, 15 and 21.44 s (32 starts, 7 to 15 s left), hollandaise 124.63 and 130.88 (15, 5 to 7 s), biscuit 1.06, 4.75, 6.81, 9.06 and 34.38 (11, 0.5 to 7 s).
+  Those are long sentences that carry on over several cuts, as the test heard them.
+
+## The exact moment (2026-12-23), before the voice counted
 
 Pictures are a second apart, so a start was up to a second off even at the right shot. `_shared/tighten.ts`
 halves the gap round a shot change four times, or goes to the pause before the sentence in a long take. No

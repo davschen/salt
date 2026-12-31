@@ -85,7 +85,7 @@ export function Finish({
     try {
       if (from === 'camera') {
         const { granted } = await ImagePicker.requestCameraPermissionsAsync();
-        if (!granted) return toast('Turn on the camera for salt in your phone’s settings');
+        if (!granted) return toast('Turn on the camera for Salt in your phone’s settings');
       }
       const open =
         from === 'camera' ? ImagePicker.launchCameraAsync : ImagePicker.launchImageLibraryAsync;
@@ -263,7 +263,7 @@ const Under = ({ name, says, width }: { name: string; says: string; width: numbe
 
 /** What holding a photo offers: Delete for yours, and for any on your own recipe; else Report. */
 function useItems(recipe: Recipe) {
-  const guard = useSignedIn();
+  const guard = useSignedIn(recipe.id);
   const remove = useRemovePhoto();
   const own = useMe((m) => m.id === recipe.creator.id);
   return (m: Made): MenuItem[] => [

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { check, open } from './visual';
 
@@ -196,6 +196,53 @@ test('cook: when it should be ready', async ({ page }, info) => {
   await shot('ready-instead');
 });
 
+test('cook: a planned start: almost, late and missed', async ({ page }, info) => {
+  await page.clock.install({ time: new Date('2026-12-22T20:00:00') });
+  const errors = await open(page, '/cook/r-focaccia');
+  await page.getByRole('button', { name: 'Add to calendar' }).click();
+  const go = async (path: string) => {
+    await page.evaluate((to) => history.pushState({}, '', to), path);
+    await page.evaluate(() => dispatchEvent(new PopStateEvent('popstate')));
+  };
+  await go('/');
+  const at = async (time: string, name: string, says: string) => {
+    await page.clock.setSystemTime(new Date(`2026-12-23T${time}`));
+    await page.clock.runFor(31_000);
+    await page.waitForTimeout(900);
+    await expect(page.getByText(says, { exact: true })).toBeVisible();
+    await check(page, info, name, errors);
+  };
+  await at('11:30:00', 'start-soon', 'Start by 12:00 PM');
+  await at('11:48:05', 'start-almost', 'Start in 12 min');
+  await at('13:00:00', 'start-late', 'Running late');
+  await at('13:30:00', 'start-missed', 'You missed the start');
+  // The bar: the drawer, right over Home.
+  await page.getByRole('button', { name: /^You missed the start/ }).click();
+  await expect(page.getByText('You missed the start. Tap a new day')).toBeVisible();
+  await page.waitForTimeout(700);
+  await check(page, info, 'missed-from-bar', errors, { background: false });
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^You missed the start/ })).toBeVisible();
+  // Cook mode, from the recipe or the calendar.
+  await go('/cook/r-focaccia');
+  await expect(page.getByText('Missed', { exact: true })).toBeVisible();
+  await page.waitForTimeout(700);
+  await check(page, info, 'missed-overview', errors, { background: false });
+  await page.getByText('Serves', { exact: true }).hover();
+  await page.mouse.wheel(0, 420);
+  await page.waitForTimeout(500);
+  await check(page, info, 'missed-steps', errors, { background: false });
+  await page.getByRole('button', { name: 'Reschedule' }).click();
+  await expect(page.getByText('You missed the start. Tap a new day')).toBeVisible();
+  await page.waitForTimeout(700);
+  await check(page, info, 'missed-drawer', errors, { background: false });
+  await page.getByRole('button', { name: /^Thu, Dec 24/ }).click();
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await page.waitForTimeout(700);
+  await expect(page.getByText('On your calendar', { exact: true })).toBeVisible();
+  await check(page, info, 'missed-moved', errors, { background: false });
+});
+
 test('cook: ready days ahead', async ({ page }, info) => {
   await page.clock.install({ time: new Date('2026-12-22T14:00:00') });
   const errors = await open(page, '/cook/r-pizza');
@@ -274,4 +321,73 @@ test('comments on a step, and an answer for subscribers', async ({ page }, info)
   await expect(page.getByText('Subscribers can ask and answer about a step')).toBeVisible();
   await page.waitForTimeout(600);
   await check(page, info, 'comments-step-locked', errors, { background: false });
+});
+
+/** What you see of the list under a row, each frame from the tap on: its height, cut off where the page ends. */
+const unrolls = (page: Page, name: RegExp) =>
+  page.getByRole('button', { name }).evaluate(async (row) => {
+    const list = row.nextElementSibling!;
+    let scroller = row.parentElement!;
+    while (!/auto|scroll/.test(getComputedStyle(scroller).overflowY))
+      scroller = scroller.parentElement!;
+    const seen = () => {
+      const { top, bottom } = list.getBoundingClientRect();
+      return Math.min(bottom, scroller.getBoundingClientRect().bottom) - top;
+    };
+    const heights = [seen()];
+    (row as HTMLElement).click();
+    const from = performance.now();
+    while (performance.now() - from < 600) {
+      await new Promise(requestAnimationFrame);
+      heights.push(seen());
+    }
+    const changed = heights.flatMap((h, i) => (i > 0 && h !== heights[i - 1] ? [i] : []));
+    return { first: changed[0], frames: changed.length, most: Math.max(...heights), heights };
+  });
+
+test('cook: the ingredients roll out where you see it', async ({ page }) => {
+  await page.setViewportSize({ width: 402, height: 874 });
+  await open(page, '/cook/r-gnocchi');
+  for (const cooking of [false, true]) {
+    if (cooking) {
+      await page.evaluate((at) => {
+        const cook = {
+          step: 2,
+          rounds: {},
+          serves: 4,
+          finished: [1],
+          timers: [],
+          readyAt: null,
+          at,
+        };
+        const state = { cooks: { 'r-gnocchi': cook } };
+        localStorage.setItem('salt.cooks', JSON.stringify({ state, version: 0 }));
+      }, Date.now());
+      await page.goto('/cook/r-gnocchi');
+    }
+    await page.waitForTimeout(2500);
+    for (const way of ['open', 'close']) {
+      const saw = await unrolls(page, /ingredients$/);
+      expect(saw.first, 'moves within 3 frames').toBeLessThanOrEqual(3);
+      expect(saw.frames, 'over at least 12').toBeGreaterThanOrEqual(way === 'open' ? 12 : 9);
+      await page.waitForTimeout(500);
+    }
+  }
+});
+
+test('cook: a new step’s words start at the top', async ({ page }) => {
+  await open(page, '/cook/r-gnocchi');
+  await page.getByRole('button', { name: 'Go to step 1' }).click();
+  await page.waitForTimeout(900);
+  const words = (step: number) =>
+    page.getByText(`Step ${step} of 5`).evaluate((label, down) => {
+      let page = label.parentElement!;
+      while (!/auto|scroll/.test(getComputedStyle(page).overflowY)) page = page.parentElement!;
+      if (down) page.scrollTop = 80;
+      return page.scrollTop;
+    }, step === 1);
+  expect(await words(1)).toBeGreaterThan(20);
+  await page.getByRole('button', { name: 'Finish step 1' }).click();
+  await page.waitForTimeout(900);
+  expect(await words(2)).toBe(0);
 });

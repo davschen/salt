@@ -1,24 +1,33 @@
 import {
   errorText,
+  FINE,
+  goesOn,
   hearSound,
   Limited,
   logEvent,
   lookAt,
+  newTrip,
+  nudge,
   splitVideo,
+  Stopped,
   underWay,
   useMe,
+  useOnline,
+  online,
+  whenOnline,
   type Cue,
   type Seen,
+  type Trip,
 } from '@/data';
 import type { First } from '@/lib/drafts';
 import { newStep, placed, type Step, type StepLine } from '@/lib/steps';
 
 import { chooseCover } from './cover';
-import { meant, useDraft, type Clip } from './draft-store';
+import { letVideoGo, meant, useDraft, type Clip } from './draft-store';
 import { exactCuts } from './exact-cuts';
 import { readFrames, type SmallFrame } from './read-frames';
-import { readSound } from './read-sound';
-import { orAgain, steady } from './steady';
+import { readSound, type Sound } from './read-sound';
+import { cutsOf } from './use-cuts';
 
 /**
  * Salt fills in a new recipe: it writes down what's said in the video and what it shows, and makes
@@ -28,9 +37,14 @@ import { orAgain, steady } from './steady';
 
 type Read = {
   uri: string;
+  /** What carries all of it (`trip.ts`). */
+  trip: Trip;
   frames: Promise<SmallFrame[]>;
-  voice: Promise<Cue[]>;
-  looks: Promise<Seen[]>;
+  /** What's said, and what's seen. */
+  voice: () => Promise<Cue[]>;
+  looks: () => Promise<Seen[]>;
+  /** What has come stays; what's missing is asked for again. */
+  again: () => void;
 };
 /** What's being read, or has been, of the video picked last. A few megabytes, so not for longer. */
 let reading: Read | null = null;
@@ -38,23 +52,49 @@ useDraft.subscribe((d) => {
   if (!d.clip) reading = null;
 });
 
+/** Does it once, however often it's asked, until a failure is taken back with `again`. */
+function kept<T>(work: () => Promise<T>) {
+  let [answer, failed] = [null as Promise<T> | null, false];
+  const get = () =>
+    (answer ??= work().catch((e: unknown) => {
+      failed = true;
+      throw e;
+    }));
+  const again = () => {
+    if (failed) [answer, failed] = [null, false];
+  };
+  return { get, again };
+}
+
 /** A video's pictures and what's said in it, read once however often it's asked. */
 function read({ uri, duration }: Clip): Read | null {
   if (!uri) return null;
   if (reading?.uri === uri) return reading;
   const onFrames = (seen: SmallFrame[]) =>
     useDraft.setState((d) => (d.clip?.uri === uri ? { seen } : {}));
-  const parts: Promise<Seen[]>[] = [];
-  const frames = readFrames(uri, duration, onFrames, (big) => parts.push(looked(big)));
+  const trip = newTrip((line) => {
+    if (reading?.trip === trip) useDraft.setState({ line });
+  });
+  // The sound goes first: it's small, and the steps go by it most.
+  const sound = kept(() => copied(uri, duration));
+  const voice = kept(async () => voiceIn(await sound.get(), trip));
+  const parts: ReturnType<typeof kept<Seen[]>>[] = [];
+  const frames = readFrames(uri, duration, onFrames, (big) => {
+    const part = kept(() => sound.get().then(() => looked(big, trip)));
+    parts.push(part);
+    part.get().catch(() => {}); // `looks` hears of it
+  });
   const mine: Read = {
-    ...{ uri, frames, voice: voiceIn(uri, duration) },
-    looks: frames.then(
-      // A part that's late is left out by itself.
-      async () => (await Promise.all(parts.map((part) => inTime(part, [])))).flat(),
-      () => [],
-    ),
+    ...{ uri, trip, frames, voice: voice.get },
+    looks: () =>
+      frames.then(async () => (await Promise.all(parts.map((part) => part.get()))).flat()),
+    again: () => {
+      for (const each of [voice, ...parts]) each.again();
+      trip.again();
+    },
   };
   reading = mine;
+  voice.get().catch(() => {});
   // A failure isn't kept: asked again, it tries again.
   mine.frames.catch(() => {
     if (reading === mine) reading = null;
@@ -62,64 +102,82 @@ function read({ uri, duration }: Clip): Read | null {
   return mine;
 }
 
-/** Longer than nearly every look (3 seconds) and listen (1 second) takes, so it's probably lost. */
-const SLOW = 6000;
-
-/** What a part of the video shows. Never throws: without it, the small pictures do. */
-async function looked(big: SmallFrame[]): Promise<Seen[]> {
+/** What a part of the video shows. Only throws when the connection has gone: without it for another reason, the small pictures do. */
+async function looked(big: SmallFrame[], trip: Trip): Promise<Seen[]> {
   const began = Date.now();
   try {
-    const seen = await orAgain(() => steady(() => lookAt(big)), SLOW);
+    const seen = await lookAt(big, trip);
     logEvent('info', 'look', `${big.length} pictures, ${seen.length} lines`, {
       ms: Date.now() - began,
     });
     return seen;
   } catch (e) {
     logEvent('error', 'look', errorText(e), { ms: Date.now() - began });
+    if (e instanceof Stopped) throw e;
     return [];
   }
 }
 
-/** What's said in the video, with times in the video. Never throws: without it, pictures do. */
-async function voiceIn(uri: string, duration: number): Promise<Cue[]> {
+type Copied = { sound: Sound | null; duration: number; copyMs: number };
+/** The video's sound by itself. Never throws: without it, the pictures do. */
+async function copied(uri: string, duration: number): Promise<Copied> {
+  const began = Date.now();
+  const sound = await readSound(uri).catch((e: unknown) => {
+    logEvent('error', 'sound', errorText(e), { duration, ms: Date.now() - began });
+    return null;
+  });
+  void underWay('sound copied');
+  return { sound, duration, copyMs: Date.now() - began };
+}
+
+/** What's said in the video, with times in the video. Throws like `looked`. */
+async function voiceIn({ sound, duration, copyMs }: Copied, trip?: Trip): Promise<Cue[]> {
+  if (!sound) return [];
   const began = Date.now();
   try {
-    const sound = await readSound(uri);
-    const copied = Date.now() - began;
-    void underWay('sound copied');
-    if (!sound) return [];
-    const cues = await orAgain(() => steady(() => hearSound(sound.bytes)), SLOW);
+    const cues = await hearSound(sound.bytes, trip);
     logEvent('info', 'sound', `heard ${cues.length} sentences`, {
-      ...{ duration, copyMs: copied, ms: Date.now() - began },
+      ...{ duration, copyMs, ms: Date.now() - began },
       kilobytes: Math.round(sound.bytes.length / 1000),
     });
     return cues.map((c) => ({ ...c, start: c.start + sound.shift, end: c.end + sound.shift }));
   } catch (e) {
     logEvent('error', 'sound', errorText(e), { duration, ms: Date.now() - began });
+    if (e instanceof Stopped) throw e;
     return [];
   }
 }
 
-/** What's said in the video, heard now if it wasn't yet. */
-export function heardIn({ uri, duration }: { uri: string; duration: number }): Promise<Cue[]> {
-  if (reading?.uri === uri) return reading.voice;
+/** What's said in the video, heard now if it wasn't yet. Never throws. */
+export async function heardIn({
+  uri,
+  duration,
+}: {
+  uri: string;
+  duration: number;
+}): Promise<Cue[]> {
   const { heard, postId } = useDraft.getState();
   // A posted recipe's video is streamed: there's no file to read the sound from.
-  return heard.length || postId ? Promise.resolve(heard) : voiceIn(uri, duration);
+  if (reading?.uri !== uri && (heard.length || postId)) return heard;
+  const voice = reading?.uri === uri ? reading.voice() : copied(uri, duration).then(voiceIn);
+  return voice.catch(() => []);
 }
 
 export const plain = ({ qty, unit, name, guess }: StepLine): StepLine => ({
   ...{ qty, unit, name },
   ...(guess && { guess }),
 });
-/** How long the voiceover may keep you waiting after the pictures. */
+/** How long the voiceover may keep you waiting where the steps are there already. */
 const LATE = 10_000;
-/** `late` once it has taken too long. */
+/** `late` once it has taken too long. The time without a connection doesn't count. */
 export const inTime = <T>(answer: Promise<T>, late: T) =>
-  Promise.race([answer, new Promise<T>((next) => setTimeout(() => next(late), LATE))]);
-
-/** Steps begin 2 to 4 seconds after they're asked for. Silent this long, the connection is probably lost. */
-const SILENT = 12_000;
+  Promise.race([answer, new Promise<T>((next) => wait(() => next(late)))]);
+const wait = (late: () => void) => {
+  setTimeout(() => {
+    if (useOnline.getState().offline) void online().then(() => wait(late));
+    else late();
+  }, LATE);
+};
 
 /** The split that's running. Another one, for the steps you pasted, takes over from it. */
 let latest: AbortController | null = null;
@@ -167,22 +225,27 @@ export async function splitForMe() {
 
   try {
     const video = read(clip);
-    void video?.voice.then((cues) => {
-      if (!mine()) return;
-      const said = cues.slice(0, 6).map((c) => c.text);
-      useDraft.setState((d) => ({ said, phase: d.phase === 'listening' ? 'watching' : d.phase }));
-    });
+    video?.voice().then(
+      (cues) => {
+        if (!mine()) return;
+        const said = cues.slice(0, 6).map((c) => c.text);
+        useDraft.setState((d) => ({ said, phase: d.phase === 'listening' ? 'watching' : d.phase }));
+      },
+      () => {},
+    );
     const frames = video ? await video.frames : [];
     framesMs = since();
-    const cues = video ? await inTime(video.voice, []) : [];
+    const cues = video ? await video.voice() : [];
     voiceMs = since();
-    const seen = video ? await video.looks : [];
+    const seen = video ? await video.looks() : [];
     looksMs = since();
     if (!mine()) return;
+    // On a good connection the video needn't wait for the last of it.
+    if (!video || video.trip.roomy()) letVideoGo();
     useDraft.setState({ phase: 'watching', heard: cues, looked: seen });
     void underWay('asking for the steps');
 
-    const ask = (signal: AbortSignal, said?: () => void) =>
+    const ask = () =>
       splitVideo(
         {
           ...{ frames, cues, seen, length: clip.duration },
@@ -190,18 +253,21 @@ export async function splitForMe() {
           recipe: recipe && { text: recipe.text, ingredients: recipe.ingredients.map(plain) },
         },
         (line) => {
-          if (!mine() || signal.aborted) return;
-          said?.();
+          if (!mine()) return;
           if (line.type === 'recipe') {
             made(() => ({ title: line.title, description: line.description }));
             useDraft.setState((d) => ({
               title: d.titled ? d.title : line.title,
               description: d.described ? d.description : line.description,
             }));
+          } else if (line.type === 'serves') {
+            useDraft.setState((d) => (d.served ? {} : { serves: line.serves }));
           } else if (line.type === 'step') {
             // Asked again, it starts over: what's already there stays.
             if (line.index < ids.length) return;
             first ||= since();
+            // Where the shots change, by the time the last step is there.
+            if (!line.index && clip.uri) void cutsOf(clip.uri, frames);
             const { sure, text } = line;
             const least =
               (useDraft.getState().steps.find((s) => s.id === ids.at(-1))?.start ?? -1) + 1;
@@ -238,39 +304,11 @@ export async function splitForMe() {
             }
           }
         },
-        signal,
+        stop.signal,
+        video?.trip,
       );
-    /** Asks, and gives up when nothing comes for too long, rather than when the phone notices. */
-    const listen = async () => {
-      const one = new AbortController();
-      const end = () => one.abort();
-      stop.signal.addEventListener('abort', end);
-      let quiet: ReturnType<typeof setTimeout> | undefined;
-      try {
-        await new Promise<void>((resolve, reject) => {
-          const wait = () => {
-            clearTimeout(quiet);
-            quiet = setTimeout(() => {
-              one.abort();
-              reject(new Error('Nothing came'));
-            }, SILENT);
-          };
-          wait();
-          ask(one.signal, wait).then(resolve, reject);
-        });
-      } finally {
-        clearTimeout(quiet);
-        stop.signal.removeEventListener('abort', end);
-      }
-    };
-    // A dropped request: once more, this time for as long as it takes.
-    const again = () =>
-      listen().catch((e: unknown) => {
-        if (!mine() || e instanceof Limited) throw e;
-        logEvent('info', 'split', `trying again: ${errorText(e)}`);
-        return ask(stop.signal);
-      });
-    await steady(again);
+    // No connection at all: it waits, and starts by itself when there is one.
+    await whenOnline(ask, mine);
     if (!mine()) return;
     if (!ended) throw new Error('The answer was cut short');
     const all = useDraft.getState().steps.flatMap((s) => s.ingredients);
@@ -278,16 +316,35 @@ export async function splitForMe() {
       logEvent('info', 'split', cues.length ? 'pictures and voice' : 'pictures only', {
         ...{ duration: clip.duration, framesMs, voiceMs, looksMs, first, ms: since() },
         ...{ sentences: cues.length, seen: seen.length, steps: ids.length },
+        ...video.trip.notes(),
         ...{ ingredients: all.length, unmeasured: all.filter((i) => i.qty === null).length },
+        // Steps that say to add something, and list nothing: an ingredient may be missing.
+        bare: useDraft
+          .getState()
+          .steps.flatMap((s, i) => (/\badd\b/i.test(s.text) && !s.ingredients.length ? [i] : [])),
       });
     void underWay('steps ready');
+    video?.trip.over();
+    letVideoGo(video?.trip.roomy() === false);
     useDraft.setState({ auto: 'done' });
     if (!clip.uri) useDraft.setState({ coverPicks: [] });
     else if (!useDraft.getState().coverPicks) void chooseCover(clip.uri, frames, cuts);
-    if (clip.uri) void exactCuts(clip.uri, frames, cues, cuts);
+    if (clip.uri) void exactCuts(clip.uri, frames, cues);
   } catch (e) {
-    logEvent('error', 'split', errorText(e), { framesMs, voiceMs, first, ms: since() });
+    logEvent('error', 'split', errorText(e), {
+      ...{ framesMs, voiceMs, first, ms: since() },
+      ...reading?.trip.notes(),
+    });
     if (!mine()) return;
+    // The connection's back: it goes on by itself, with all that had come. Otherwise the video needn't wait any longer.
+    if (e instanceof Stopped)
+      void goesOn().then(() => {
+        const { clip: now, auto: is, steps } = useDraft.getState();
+        if (now !== clip || is !== 'failed') return;
+        if (steps.some((s) => s.touched)) letVideoGo(true);
+        else tryAgain();
+      });
+    else letVideoGo();
     // What came stays. Steps you wrote that have no place yet get one, spread over what's left.
     useDraft.setState((d) => {
       // None came: those you pasted.
@@ -310,8 +367,10 @@ export async function splitForMe() {
   }
 }
 
-/** Salt tries again from the start. */
+/** Salt tries again, with what has come of the video already. */
 export function tryAgain() {
-  useDraft.setState({ auto: 'waiting' });
+  reading?.again();
+  useDraft.setState({ auto: 'waiting', line: FINE });
+  nudge();
   void splitForMe();
 }

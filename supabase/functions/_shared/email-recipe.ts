@@ -1,14 +1,12 @@
 // Emails a creator's subscribers about a new recipe: everyone active who hasn't turned this creator
 // off, once per recipe (recipe_emails). Without RESEND_API_KEY it only logs how many it would send.
-import Mux from 'npm:@mux/mux-node@15';
+import Mux from 'npm:@mux/mux-node@15.5.1';
 
 import { admin } from './admin.ts';
-import { batches, recipeEmail, recipients, unsubscribeToken } from './notify.ts';
+import { batches, FROM, recipeEmail, recipients, unsubscribeToken } from './notify.ts';
 import { signingSecret } from './secret.ts';
 
 const RESEND = Deno.env.get('RESEND_API_KEY');
-// Resend's test sender until salt has its own domain.
-const FROM = Deno.env.get('RESEND_FROM') ?? 'salt <onboarding@resend.dev>';
 const BASE = Deno.env.get('SUPABASE_URL')!;
 
 async function cover(playbackId: string | null, at: number | null) {

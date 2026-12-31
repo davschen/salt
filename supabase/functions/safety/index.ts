@@ -4,10 +4,11 @@
 //   without a refund, then hides you from each other. Unblocking doesn't bring that back.
 // POST { settle: { kind, id, action } } → { ok }, salt's owner only. Suspending a creator pauses
 //   what their subscribers pay (nothing is charged meanwhile); undoing or restoring it carries on.
-import { withSupabase } from 'npm:@supabase/server';
+import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
 import { admin } from '../_shared/admin.ts';
 import { stripe } from '../_shared/stripe.ts';
+import { end } from '../_shared/subscriptions.ts';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const isId = (id: unknown): id is string => typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id);
@@ -22,15 +23,6 @@ async function subscriptions(match: { fan_id?: string; creator_id: string }) {
   return (data ?? []).flatMap((s) => (s.stripe_subscription_id as string | null) ?? []);
 }
 
-/** Already ended is fine; anything else has to stop us, so nobody keeps being charged. */
-async function unlessGone(work: Promise<unknown> | undefined) {
-  try {
-    await work;
-  } catch (e) {
-    if ((e as { code?: string }).code !== 'resource_missing') throw e;
-  }
-}
-
 async function block(me: string, them: string) {
   for (const pair of [
     { fan_id: me, creator_id: them },
@@ -38,7 +30,7 @@ async function block(me: string, them: string) {
   ]) {
     const paid = await subscriptions(pair);
     if (paid.length && !stripe) throw new Error('No Stripe key');
-    for (const id of paid) await unlessGone(stripe?.subscriptions.cancel(id));
+    for (const id of paid) await end(stripe!, id);
     const { error } = await admin.from('subscriptions').delete().match(pair);
     if (error) throw error;
     const follow = { follower_id: pair.fan_id, creator_id: pair.creator_id };
@@ -55,9 +47,13 @@ async function payments(creator: string, on: boolean) {
   const paid = await subscriptions({ creator_id: creator });
   if (paid.length && !stripe) throw new Error('No Stripe key');
   for (const id of paid)
-    await unlessGone(
-      stripe?.subscriptions.update(id, { pause_collection: on ? '' : { behavior: 'void' } }),
-    );
+    try {
+      await stripe!.subscriptions.update(id, {
+        pause_collection: on ? '' : { behavior: 'void' },
+      });
+    } catch (e) {
+      if ((e as { code?: string }).code !== 'resource_missing') throw e;
+    }
 }
 
 export default {
@@ -77,7 +73,7 @@ export default {
       // Asked as the caller: the database says who runs salt.
       const { data: safety, error: asking } = await ctx.supabase.rpc('my_safety');
       if (asking) throw asking;
-      if (!safety?.owner) return json({ error: 'Only salt can do that' }, 403);
+      if (!safety?.owner) return json({ error: 'Only Salt can do that' }, 403);
       if (kind === 'person' && action === 'takeDown') await payments(id, false);
       const { error } = await ctx.supabase.rpc('settle_report', { kind, target: id, action });
       if (error) {

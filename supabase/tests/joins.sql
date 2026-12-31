@@ -22,12 +22,21 @@ begin
   -- Stripe tells us again: still one.
   insert into public.subscriptions (fan_id, creator_id, plan, from_recipe) values (fan, maker, 'month', rec)
     on conflict (fan_id, creator_id) do update set status = 'active', cancel_at_period_end = false;
-  insert into public.subscriptions (fan_id, creator_id, plan, from_recipe) values (other, maker, 'year', theirs);
+  insert into public.subscriptions (fan_id, creator_id, plan, from_recipe) values (other, maker, 'month', theirs);
 
   perform pg_temp.be(maker);
   g := public.my_growth(month);
   insert into results values ('two joined, one from a recipe, none left', g ->> 'joined' = '2' and g ->> 'cancelled' = '0'
     and jsonb_array_length(g -> 'recipes') = 1 and g -> 'recipes' -> 0 ->> 'id' = rec::text and g -> 'recipes' -> 0 ->> 'joined' = '1');
+  insert into results values ('who pays what: the creator''s price', g -> 'paying' =
+    (select jsonb_build_array(jsonb_build_object('plan', 'month', 'cents', price_cents, 'people', 2)) from public.profiles where id = maker));
+  execute 'reset role';
+  update public.subscriptions set price_cents = 300 where fan_id = fan and creator_id = maker;
+  update public.subscriptions set status = 'trialing' where fan_id = other and creator_id = maker;
+  perform pg_temp.be(maker);
+  insert into results values ('at the price they joined at, and nobody in a trial',
+    public.my_growth(month) -> 'paying' = '[{"plan": "month", "cents": 300, "people": 1}]');
+  insert into results values ('nobody can have a year', pg_temp.fails('reset role; update public.subscriptions set plan = ''year''') like '%subscriptions_plan_check%');
   insert into results values ('not from before', public.my_growth(now() + interval '1 day') ->> 'joined' = '0');
   perform pg_temp.be(fan);
   insert into results values ('only your own', public.my_growth(month) ->> 'joined' = '0'

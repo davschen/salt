@@ -1,12 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { File, FileMode, Paths } from 'expo-file-system';
 import * as FileSystem from 'expo-file-system/legacy';
 import { fetch } from 'expo/fetch';
+import { AppState } from 'react-native';
 
 import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
-import { FUNCTIONS, db, must, myId, KEY } from './backend';
+import { FUNCTIONS, FUNCTIONS_TOO, db, must, myId, KEY } from './backend';
 import { errorText, logEvent } from './log';
 import { PUSH_TOKEN, useMe } from './me';
-import { failure, Limited } from './limit';
+import { CodeFirst, failure, Full, Gone, Limited, Refused, Stopped } from './limit';
+import { goesOn } from './online';
 import { heldMedia, whenReady } from './ready';
 import {
   eachOnce,
@@ -18,12 +21,13 @@ import {
   type Storyboard,
   type TimingNotes,
 } from './recipes';
+import { send } from './send';
+import { newTrip, type Line, type Trip, type Try } from './trip';
 import type {
   Chapter,
   Comment,
   Cook,
   Creator,
-  Feed,
   Growth,
   ToFollow,
   Recipe,
@@ -41,6 +45,7 @@ import type {
   TakenDown,
 } from './types';
 import type { Seen } from '../../supabase/functions/_shared/look';
+import { pack, PACKED } from '../../supabase/functions/_shared/pictures';
 import type { Placed, Placing } from '../../supabase/functions/_shared/place';
 import type { Half, Halves } from '../../supabase/functions/_shared/rework';
 import type { SplitLine, Video } from '../../supabase/functions/_shared/split-stream';
@@ -55,13 +60,12 @@ type ProfileRow = {
   bio: string;
   price_cents: number;
   trial_days?: number;
-  fee_percent?: number;
-  fee_until?: string | null;
-  email_on_publish?: boolean;
   photo_url: string | null;
+  link?: string | null;
   subscribers_count: number;
   created_at?: string;
 };
+type MyTerms = { fee_percent: number; fee_until: string | null; email_on_publish: boolean };
 type RecipeRow = {
   id: string;
   title: string;
@@ -84,8 +88,7 @@ type RecipeRow = {
   chapters: (Chapter & { position: number })[];
 };
 
-const PROFILE =
-  'id,name,bio,price_cents,trial_days,fee_percent,fee_until,email_on_publish,photo_url,subscribers_count,created_at';
+const PROFILE = 'id,name,bio,price_cents,trial_days,photo_url,link,subscribers_count,created_at';
 const RECIPE = `id,title,description,access,pick,serves,intro,mux_playback_id,credit,taken_down_reason,duration,likes_count,calendar_count,cooks_count,posted_at,cover_at,covers,creator:profiles!creator_id(${PROFILE}),chapters(position,start,text,ingredients,timing)`;
 
 const toCreator = (p: ProfileRow): Creator => ({
@@ -93,11 +96,9 @@ const toCreator = (p: ProfileRow): Creator => ({
   name: p.name,
   bio: p.bio,
   photo: p.photo_url ?? undefined,
+  link: p.link ?? undefined,
   price: p.price_cents / 100,
   trialDays: p.trial_days ?? 0,
-  feePercent: p.fee_percent ?? 10,
-  feeUntil: p.fee_until ?? null,
-  emailOnPublish: p.email_on_publish ?? true,
   subscribers: p.subscribers_count,
   joined: p.created_at,
 });
@@ -105,13 +106,15 @@ const toCreator = (p: ProfileRow): Creator => ({
 async function video<T>(body: object): Promise<T> {
   const { data, error } = await db().functions.invoke<T>('video', { body });
   if (error) {
-    if ((error as { context?: Response }).context?.status === 429) throw new Limited();
+    const status = (error as { context?: Response }).context?.status;
+    if (status === 429) throw new Limited();
+    if (status === 507) throw new Full();
     // The server's own words when it sent some, not just "non-2xx status code".
     const said = await (error as { context?: Response }).context
       ?.json()
       .then((b: { error?: string }) => b.error)
       .catch(() => undefined);
-    throw said ? new Error(said) : error;
+    throw said ? new Refused(said, status ?? 0) : error;
   }
   return data as T;
 }
@@ -195,13 +198,10 @@ const after = (from: string) => {
   return `posted_at.lt."${at}",and(posted_at.eq."${at}",id.lt.${id})`;
 };
 
-export async function getFeed(from: string | null = null): Promise<Feed & Page> {
-  const latest = recipes().eq('pick', false).limit(PAGE);
-  const [picks, page] = await Promise.all([
-    from ? [] : list(recipes().eq('pick', true).limit(PAGE)),
-    listed(from ? latest.or(after(from)) : latest, PAGE),
-  ]);
-  return { ...page, picks, latest: page.recipes };
+/** Home: everything, newest first. */
+export async function getFeed(from: string | null = null): Promise<Page> {
+  const page = recipes().limit(PAGE);
+  return listed(from ? page.or(after(from)) : page, PAGE);
 }
 
 /** Once a video you posted can play, for you and everyone else. */
@@ -214,7 +214,7 @@ export const videoReady = (id: string) =>
 
 export async function getRecipe(id: string): Promise<Recipe> {
   const [recipe] = await list(recipes().eq('id', id));
-  if (!recipe) throw new Error(`No recipe with id ${id}`);
+  if (!recipe) throw new Gone(`No recipe with id ${id}`);
   return recipe;
 }
 
@@ -224,14 +224,25 @@ export async function getRecipes(ids: string[]): Promise<Recipe[]> {
   return ids.flatMap((id) => found.filter((r) => r.id === id));
 }
 
+/** Your own comes with your terms with salt, which nobody else gets. */
 export async function getCreator(id: string): Promise<Creator> {
-  const [profile, paid] = await Promise.all([
+  const [profile, paid, terms] = await Promise.all([
     db().from('profiles').select(PROFILE).eq('id', id).maybeSingle(),
     db().from('recipes').select('id').eq('creator_id', id).eq('access', 'paid').limit(1),
+    id === useMe.getState().id ? db().rpc('my_terms') : null,
   ]);
   const row = must(profile);
-  if (!row) throw new Error(`No creator with id ${id}`);
-  return { ...toCreator(row as ProfileRow), hasPaid: Boolean(must(paid).length) };
+  if (!row) throw new Gone(`No creator with id ${id}`);
+  const mine = terms && (must(terms) as MyTerms | null);
+  return {
+    ...toCreator(row as ProfileRow),
+    hasPaid: Boolean(must(paid).length),
+    ...(mine && {
+      feePercent: mine.fee_percent,
+      feeUntil: mine.fee_until,
+      emailOnPublish: mine.email_on_publish,
+    }),
+  };
 }
 
 export async function getCreatorRecipes(
@@ -278,12 +289,18 @@ export async function search(
 /**
  * For Stripe's sign-up inside the app: a secret that works once, and salt's publishable key. Null
  * when there's nothing to set up, or it can't be had: then `setUpPayouts` opens Stripe's own page.
- * `manage`: for their payouts and bank account instead (`ConnectPayouts`).
+ * `manage`: for their payouts and bank account instead (`ConnectPayouts`); throws `CodeFirst` when they haven't typed
+ * a sign-in code in the last ten minutes.
  */
 export async function payoutSession(manage = false): Promise<PayoutSession | null> {
   const { data, error } = await db().functions.invoke<Partial<PayoutSession>>('payouts', {
     body: { embed: true, manage },
   });
+  if (manage && error?.context?.status === 401) {
+    const why = await error.context.json().catch(() => null);
+    const email = (await db().auth.getSession()).data.session?.user.email;
+    if (why?.code && email) throw new CodeFirst(email);
+  }
   if (error) throw error;
   return data?.secret && data.key ? { secret: data.secret, key: data.key } : null;
 }
@@ -451,18 +468,88 @@ export async function pickCover(pictures: string[]): Promise<number[]> {
 export const getCovers = async (recipeId: string) =>
   (await video<{ covers: number[] }>({ action: 'covers', recipeId })).covers;
 
-/** What a part of the video shows: the words on screen, and what the hands do. */
-export async function lookAt(frames: { time: number; jpeg: string }[]): Promise<Seen[]> {
-  const { data, error } = await db().functions.invoke<{ seen: Seen[] }>('look', {
-    ...{ body: { frames }, timeout: 60_000 },
+type Asking<T> = Parameters<Trip['go']>[0] & {
+  /** Made when its turn comes. */
+  body: (t: Try) => { data: string | Uint8Array<ArrayBuffer>; type: string };
+  /** What to do with an answer, afresh for each try. `read` throws when it isn't whole: then it's asked again. */
+  answer: () => { onText?: (all: string) => void; read: (all: string) => T };
+};
+/** Asks one of our functions something big, over a connection that may be weak (`trip.ts`). */
+const ask = <T>(trip: Trip, name: string, asking: Asking<T>): Promise<T> =>
+  trip.go(asking, async (t) => {
+    const { data } = await db().auth.getSession();
+    if (!data.session) throw new Refused('Sign in first', 401);
+    const body = asking.body(t);
+    const { onText, read } = asking.answer();
+    const at = t.n % 2 ? FUNCTIONS_TOO : FUNCTIONS;
+    const { status, text } = await send(
+      `${at}/${name}`,
+      {
+        headers: {
+          apikey: KEY,
+          authorization: `Bearer ${data.session.access_token}`,
+          'content-type': body.type,
+        },
+        ...{ body: body.data, onText },
+      },
+      t,
+    );
+    if (status >= 300) throw failure(name, status);
+    return read(text);
   });
-  if (error) throw error;
-  return data!.seen;
+type Picture = { time: number; jpeg: string };
+const sizeOf = (pictures: Picture[]) => pictures.reduce((n, p) => n + p.jpeg.length, 0);
+/** On a weak connection the pictures go as they are, a quarter less than as text. */
+const packed = (asked: { frames: Picture[] }, weak: boolean) =>
+  weak
+    ? { data: pack(asked), type: PACKED }
+    : { data: JSON.stringify(asked), type: 'application/json' };
+
+/**
+ * What a part of the video shows: the words on screen, and what the hands do. On a slow connection every other picture does.
+ */
+export function lookAt(frames: Picture[], trip = newTrip()): Promise<Seen[]> {
+  const body = ({ weak, slow }: Try) =>
+    packed({ frames: slow ? frames.filter((_, i) => i % 2 === 0) : frames }, weak);
+  const read = (text: string) => (JSON.parse(text) as { seen: Seen[] }).seen;
+  return ask(trip, 'look', {
+    ...{ size: sizeOf(frames), order: 1, body, answer: () => ({ read }) },
+    think: [12_000, 25_000],
+  });
 }
 
 /** Splits a video into steps from small frames of it, what's said, what's seen and your recipe. */
-export const splitVideo = (video: Video, onLine: (line: SplitLine) => void, signal: AbortSignal) =>
-  stream('split-video', video, onLine, signal);
+export function splitVideo(
+  video: Video,
+  onLine: (line: SplitLine) => void,
+  signal: AbortSignal,
+  trip = newTrip(),
+): Promise<void> {
+  const body = ({ weak }: Try) => packed(video, weak);
+  const answer = () => {
+    let [from, last] = [0, ''];
+    const onText = (all: string) => {
+      const end = all.lastIndexOf('\n') + 1;
+      const lines = all.slice(from, end).split('\n');
+      from = end;
+      for (const text of lines) {
+        if (!text.trim() || signal.aborted) continue;
+        const line = JSON.parse(text) as SplitLine;
+        last = line.type;
+        onLine(line);
+      }
+    };
+    const read = (all: string) => {
+      onText(all);
+      if (last !== 'done' && last !== 'failed') throw new Error('Cut short');
+    };
+    return { onText, read };
+  };
+  return ask(trip, 'split-video', {
+    ...{ size: sizeOf(video.frames), order: 2, body, answer, signal },
+    think: [15_000, 30_000],
+  });
+}
 
 async function rework<Answer>(body: Record<string, unknown>): Promise<Answer> {
   const { data, error } = await db().functions.invoke<Answer>('rework', { body, timeout: 40_000 });
@@ -489,21 +576,12 @@ export async function placeIngredients(place: Placing): Promise<Placed> {
 }
 
 /** What's said in a new recipe's video, from its sound (an .aac file). */
-export async function hearSound(sound: Uint8Array<ArrayBuffer>): Promise<Cue[]> {
-  const { data } = await db().auth.getSession();
-  if (!data.session) throw new Error('Sign in first');
-  const answer = await fetch(`${FUNCTIONS}/hear`, {
-    method: 'POST',
-    headers: {
-      apikey: KEY,
-      authorization: `Bearer ${data.session.access_token}`,
-      'content-type': 'audio/aac',
-    },
-    body: sound,
+export const hearSound = (sound: Uint8Array<ArrayBuffer>, trip = newTrip()): Promise<Cue[]> =>
+  ask(trip, 'hear', {
+    body: () => ({ data: sound, type: 'audio/aac' }),
+    answer: () => ({ read: (text) => (JSON.parse(text) as { cues: Cue[] }).cues }),
+    ...{ size: sound.length, order: 0, think: [8000, 12_000] },
   });
-  if (!answer.ok) throw new Error(`hear ${answer.status}`);
-  return ((await answer.json()) as { cues: Cue[] }).cues;
-}
 
 /** Emails your subscribers about a recipe you just published (once per recipe). */
 export async function notifySubscribers(recipeId: string): Promise<{ sent: number }> {
@@ -645,31 +723,187 @@ export async function addComment(input: NewComment) {
   );
 }
 
+/** Where a video is going, so that it can go on there later. */
+export type Address = { id: string; url: string; size: number };
+export type Sending = {
+  /** 0 to 1. */
+  onProgress?: (fraction: number) => void;
+  onLine?: (line: Line) => void;
+  /** It has an address, to be kept with a draft. */
+  onAddress?: (address: Address) => void;
+  /** Where it was going before: it goes on from what's there. */
+  address?: Address;
+  /** What went before it had trouble: in pieces from the start. */
+  weak?: boolean;
+  signal?: AbortSignal;
+};
+
 /**
- * Streams a video file from the phone straight to Mux (any size, never held in memory),
- * reporting progress from 0 to 1. Resolves with the upload's id, for `attachVideo`.
+ * Streams a video file from the phone straight to Mux (any size, never held in memory). After a drop or a stall it asks how much is
+ * there and sends the rest, now in pieces: of a cut request only every 10 MB is kept, of a whole one all. Once nothing works it waits, and goes on when the connection does. Resolves with the upload's id, for
+ * `attachVideo`.
  */
-export function uploadVideo(
+export async function uploadVideo(uri: string, sending: Sending = {}): Promise<string> {
+  const { onProgress, onLine, onAddress, signal } = sending;
+  const size = (await FileSystem.getInfoAsync(uri).then((i) => (i.exists ? i.size : 0))) || 0;
+  if (!size) throw new Error('The video is missing');
+  const began = Date.now();
+  let to = sending.address?.size === size ? sending.address : undefined;
+  let started = Boolean(to);
+  let [from, turnedAway] = [0, 0];
+  const trip = newTrip((line) => {
+    onLine?.(line);
+    if (line.total) onProgress?.(line.sent / line.total);
+  });
+  const work = async (t: Try) => {
+    if (to && started) {
+      const there = await howMuch(to, t);
+      if (there === 'gone') to = undefined;
+      else from = there;
+      if (from >= size) return to!.id;
+    }
+    if (!to) {
+      const { id, url } = await video<{ id: string; url: string }>({ action: 'upload' });
+      if (t.signal.aborted) throw new Error('Cancelled');
+      [to, from] = [{ id, url, size }, 0];
+      onAddress?.(to);
+    }
+    started = true;
+    await putFrom(uri, to, from, t, trip.piece, sending.weak || t.weak).catch((e: unknown) => {
+      // Its address may be too old: a new one, once.
+      if (!(e instanceof Refused) || e.status >= 500 || turnedAway++) throw e;
+      to = undefined;
+      throw new Error(e.message);
+    });
+    return to!.id;
+  };
+  const notes = () => ({ ...trip.notes(), size, ms: Date.now() - began });
+  for (;;) {
+    try {
+      const id = await trip.go({ size, signal, tries: Infinity, think: [10_000, 15_000] }, work);
+      trip.over();
+      logEvent('info', 'upload', 'sent', notes());
+      return id;
+    } catch (e) {
+      if (signal?.aborted) throw e;
+      logEvent('error', 'upload', errorText(e), { ...notes(), from });
+      if (!(e instanceof Stopped)) throw e;
+    }
+    await goesOn();
+    if (signal?.aborted) throw new Error('Cancelled');
+    trip.again();
+  }
+}
+
+/** How many of a video's bytes are there, or that its address is gone. */
+async function howMuch({ url, size }: Address, t: Try): Promise<number | 'gone'> {
+  const headers = { 'content-range': `bytes */${size}` };
+  const { status, header } = await send(url, { method: 'PUT', headers, body: '' }, t);
+  if (status === 200 || status === 201) return size;
+  if (status === 308) return Number(/-(\d+)$/.exec(header('range') ?? '')?.[1] ?? -1) + 1;
+  if ([400, 403, 404, 410].includes(status)) return 'gone';
+  throw new Refused(`upload ${status}`, status);
+}
+
+/**
+ * Sends a video from this byte on: in one go, which goes on while the app isn't on screen, or in pieces. Leaving the app, the rest
+ * goes in one go: iOS wouldn't let the next piece begin.
+ */
+async function putFrom(
   uri: string,
-  onProgress: (fraction: number) => void,
-  signal?: AbortSignal,
-): Promise<string> {
-  return (async () => {
-    const upload = await video<{ id: string; url: string }>({ action: 'upload' });
-    const task = FileSystem.createUploadTask(
-      upload.url,
-      uri,
-      { httpMethod: 'PUT', uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT },
-      ({ totalBytesSent, totalBytesExpectedToSend }) =>
-        onProgress(totalBytesExpectedToSend ? totalBytesSent / totalBytesExpectedToSend : 0),
-    );
-    signal?.addEventListener('abort', () => void task.cancelAsync());
-    const sent = await task.uploadAsync();
-    if (signal?.aborted) throw new Error('Upload cancelled');
-    if (!sent || sent.status >= 300) throw new Error(`Upload failed (${sent?.status})`);
-    onProgress(1);
-    return upload.id;
-  })();
+  to: Address,
+  from: number,
+  t: Try,
+  piece: () => number,
+  pieces: boolean,
+) {
+  let away = () => {};
+  const watch = AppState.addEventListener('change', (state) => state === 'background' && away());
+  try {
+    while (from < to.size) {
+      const end = pieces ? Math.min(from + piece(), to.size) : to.size;
+      const left = new AbortController();
+      away = () => {
+        if (!pieces) return;
+        pieces = false;
+        left.abort();
+      };
+      const there = await putPart(uri, to, [from, end], t, left.signal);
+      from = there ?? from;
+    }
+  } finally {
+    watch.remove();
+  }
+}
+
+/** Sends these bytes, and says up to where they're there; null when it was called off by `left`. */
+async function putPart(
+  uri: string,
+  { url, size }: Address,
+  [from, end]: [number, number],
+  t: Try,
+  left: AbortSignal,
+): Promise<number | null> {
+  const whole = !from && end === size;
+  const file = whole ? uri : await partOf(uri, from, end, t);
+  const cancel = () => void task.cancelAsync().catch(() => undefined);
+  let had = 0;
+  const task = FileSystem.createUploadTask(
+    url,
+    file,
+    {
+      ...{ httpMethod: 'PUT', uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT },
+      // In the background a dropped one starts over by itself, before anybody hears of it. A piece only goes while you're here.
+      ...(end < size && { sessionType: FileSystem.FileSystemSessionType.FOREGROUND }),
+      ...(!whole && { headers: { 'Content-Range': `bytes ${from}-${end - 1}/${size}` } }),
+    },
+    ({ totalBytesSent: sent }) => {
+      // Dropped, iOS starts over from the first byte by itself: we ask how much is there first.
+      if (sent < had) return cancel();
+      had = sent;
+      t.moved(sent);
+    },
+  );
+  t.part(end - from, from, true);
+  t.signal.addEventListener('abort', cancel);
+  left.addEventListener('abort', cancel);
+  try {
+    const sent = await task.uploadAsync().catch((e: unknown) => {
+      if (left.aborted) return null;
+      throw e;
+    });
+    if (left.aborted && !sent) return null;
+    if (!sent) throw new Error('The connection was lost');
+    if (sent.status >= 300 && sent.status !== 308)
+      throw new Refused(`upload ${sent.status}`, sent.status);
+    t.heard(ANSWER);
+    return sent.status < 300 ? size : end;
+  } finally {
+    t.signal.removeEventListener('abort', cancel);
+    if (!whole) void FileSystem.deleteAsync(file, { idempotent: true }).catch(() => {});
+  }
+}
+
+/** What Google takes to answer, in ms. */
+const ANSWER = 300;
+const PIECE = 4_000_000;
+/** These bytes of a video as a file of their own: iOS sends only whole files while the app is away. */
+async function partOf(uri: string, from: number, end: number, t: Try): Promise<string> {
+  const rest = new File(Paths.cache, `rest-${Date.now()}`);
+  rest.create();
+  const [video, out] = [new File(uri).open(FileMode.ReadOnly), rest.open(FileMode.WriteOnly)];
+  try {
+    video.offset = from;
+    for (let left = end - from; left > 0; left -= PIECE) {
+      if (t.signal.aborted) throw new Error('Cancelled');
+      await out.writeBytes(await video.readBytes(Math.min(PIECE, left)));
+      t.part(0, from);
+    }
+  } finally {
+    video.close();
+    out.close();
+  }
+  return rest.uri;
 }
 
 /** Saves a new recipe with its chapters. Its video is linked by `attachVideo` once uploaded. */

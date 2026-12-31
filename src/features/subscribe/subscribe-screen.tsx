@@ -1,73 +1,88 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Check, X } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, View } from 'react-native';
+import { X } from 'lucide-react-native';
+import { useEffect, useEffectEvent, useState } from 'react';
+import { Animated, Easing, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { timecode } from '@/lib/chapters';
-import { trialLead, YEAR_IN_MONTHS } from '@/lib/pricing';
-import { useCreator, useCreatorRecipes, useMe, type Recipe } from '@/data';
+import { useChangeCard } from '@/lib/card-declined';
+import { NotHere } from '@/lib/not-here';
+import { paired } from '@/lib/sentences';
+import { Closed, useCreator, useCreatorRecipes, useMe, type Recipe } from '@/data';
 import {
   ask,
   Avatar,
   Button,
-  Divider,
-  Icon,
   NativeIconButton,
   OnVideo,
   Text,
   Thumb,
+  toast,
   useReducedMotion,
 } from '@/ui';
 
 /**
- * /subscribe/[id] (modal): subscribe to a creator, monthly or yearly, or cancel. Payment happens
- * on Stripe's page in the browser; access arrives from the server once Stripe confirms. A
- * cancelled subscription runs to the end of what's paid and says when.
+ * /subscribe/[id] (modal): subscribe to a creator, by the month, or cancel. Payment happens on Stripe's
+ * page in the browser; access arrives from the server once Stripe confirms. Until then the page waits and
+ * offers no second Subscribe, also when it was closed and opened again. A
+ * cancelled subscription runs to the end of what's paid, says when, and can go on after all.
  */
 export function SubscribeScreen() {
   const { id, recipe } = useLocalSearchParams<{ id: string; recipe?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { data: creator } = useCreator(id);
+  const asked = useCreator(id);
+  const { data: creator } = asked;
   const { data: recipes = [] } = useCreatorRecipes(id);
   const me = useMe();
-  const [plan, setPlan] = useState<'month' | 'year'>('month');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  if (!creator) return <View className="flex-1 bg-background" />;
-
   const subscribed = me.subscriptions.includes(id);
-  const ends = me.ending[id];
+  const since = me.paying[id];
+  const card = useChangeCard(id);
+  const slow = useSlow(since);
+  // Whoever subscribes here goes back to what they came from once they're in.
+  const [waits, setWaits] = useState(false);
+  if (since !== undefined && !waits && !subscribed) setWaits(true);
+  const isIn = waits && subscribed;
+  const leave = useEffectEvent(() => router.back());
+  useEffect(() => {
+    if (isIn) leave();
+  }, [isIn]);
+  if (!creator) return <NotHere what="page" asked={asked} close={() => router.back()} />;
+
+  const ends = card.unpaid ? undefined : me.ending[id];
   const endDate = ends
-    ? new Date(ends).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
+    ? new Date(ends)
+        .toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
+        .replace(' ', '\u00a0')
     : '';
-  const yearly = creator.price * YEAR_IN_MONTHS;
   // The creator's free trial, once per fan: not for anyone who has subscribed to them before.
   const trial = me.subscribedBefore.includes(id) ? 0 : (creator.trialDays ?? 0);
-  const lead = trialLead(trial);
-  const plans = [
-    {
-      key: 'month' as const,
-      label: `$${creator.price} a month`,
-      note: lead ? `${lead}billed monthly. Cancel anytime` : 'Cancel anytime',
-    },
-    {
-      key: 'year' as const,
-      label: `$${yearly} a year`,
-      note: `${lead ? `${lead}billed yearly. ` : ''}Save ${Math.round((1 - YEAR_IN_MONTHS / 12) * 100)}%`,
-    },
-  ];
-  // Closes once the server confirms; a failure stays here and says so.
-  const done = (action: () => Promise<void>) => () => {
+  const run = async (action: () => Promise<unknown>) => {
     setBusy(true);
-    void action()
-      .finally(() => setBusy(false))
-      .then(
-        () => router.back(),
-        () => setError("That didn't go through. Try again."),
-      );
+    setError('');
+    try {
+      return await action();
+    } catch (e) {
+      setError(e instanceof Closed ? e.message : 'That didn’t go through. Try again.');
+      return false;
+    } finally {
+      setBusy(false);
+    }
   };
+  const subscribe = () => {
+    setWaits(true);
+    // Closed without paying: as it was.
+    void run(() => me.subscribe(id, recipe)).then((within) => within || setWaits(false));
+  };
+  const keep = () =>
+    void run(() => me.subscribe(id)).then((kept) => {
+      if (!kept) return;
+      toast('You keep your subscription');
+      router.back();
+    });
+  const cancel = () => void run(() => me.unsubscribe(id).then(() => router.back()));
 
   return (
     <View
@@ -78,7 +93,8 @@ export function SubscribeScreen() {
       </View>
       {/* Centred, with a few of their recipes floating around it. */}
       <View className="flex-1 justify-center">
-        {recipes.slice(0, SPOTS.length).map((r, i) => (
+        {/* One or two would hang there by themselves. */}
+        {(recipes.length < 3 ? [] : recipes.slice(0, SPOTS.length)).map((r, i) => (
           <Floating key={r.id} recipe={r} spot={SPOTS[i]} index={i} />
         ))}
         {/* On an iPhone 20 from the photo to the capitals and 20 from them to the line below (measured on the
@@ -91,17 +107,48 @@ export function SubscribeScreen() {
             </Text>
           </View>
           <Text tone="muted" className="self-stretch text-center">
-            {ends
-              ? `Your subscription ends ${endDate}. Everything stays open until then.`
-              : subscribed
-                ? "You're subscribed. Every recipe, full videos and cook mode."
-                : 'Every recipe, full videos and cook mode.'}
+            {paired(
+              card.unpaid
+                ? 'Your free trial is over, and your card didn’t go through. The recipes open again once it does.'
+                : ends
+                  ? `Your subscription ends ${endDate}. Everything stays open until then.`
+                  : subscribed
+                    ? 'You’re subscribed. Every recipe, full videos and cook mode.'
+                    : 'Every recipe, full videos and cook mode.',
+            )}
           </Text>
         </View>
       </View>
 
-      {ends ? null : subscribed ? (
+      {ends ? (
         <View className="gap-2 px-5">
+          <Button size="lg" label="Keep subscription" loading={busy} onPress={keep} />
+          {/* As high as its two lines whatever it says, so nothing moves. */}
+          <View accessibilityLiveRegion="polite" className="min-h-8.5">
+            {(error
+              ? [error]
+              : ['Nothing to pay now.', `It renews on ${endDate}, at the price you had.`]
+            ).map((line) => (
+              <Text
+                key={line}
+                variant="caption"
+                tone={error ? 'muted' : 'subtle'}
+                className="text-center">
+                {paired(line)}
+              </Text>
+            ))}
+          </View>
+        </View>
+      ) : subscribed ? (
+        <View className="gap-2 px-5">
+          {card.unpaid ? (
+            <Button
+              size="lg"
+              label="Change card"
+              loading={card.busy}
+              onPress={() => void card.change().then((paid) => paid && router.back())}
+            />
+          ) : null}
           <Button
             size="lg"
             variant="secondary"
@@ -110,11 +157,13 @@ export function SubscribeScreen() {
             onPress={() =>
               ask(
                 `Cancel your subscription to ${creator.name}?`,
-                'You keep everything until the time you’ve paid for ends.',
+                card.unpaid
+                  ? 'You haven’t paid anything, so it ends right away.'
+                  : 'You keep everything until the time you’ve paid for ends.',
                 [
                   {
                     ...{ label: 'Cancel subscription', loses: true },
-                    onPress: done(() => me.unsubscribe(id)),
+                    onPress: cancel,
                   },
                 ],
                 'Keep it',
@@ -128,47 +177,57 @@ export function SubscribeScreen() {
           ) : null}
         </View>
       ) : (
-        <>
-          <Divider />
-          {plans.map((p, k) => (
-            <View key={p.key}>
-              {k > 0 ? <Divider strength="subtle" inset={20} /> : null}
-              <Pressable
-                accessibilityRole="radio"
-                accessibilityState={{ checked: plan === p.key }}
-                onPress={() => setPlan(p.key)}
-                className="flex-row items-center px-5 py-3.5">
-                <View className="flex-1">
-                  <Text>{p.label}</Text>
-                  <Text variant="caption" tone="subtle">
-                    {p.note}
-                  </Text>
-                </View>
-                {plan === p.key ? <Icon icon={Check} size={20} /> : null}
-              </Pressable>
-            </View>
-          ))}
-          <Divider />
-          <View className="gap-2 px-5 pt-4">
-            <Button
-              size="lg"
-              label={trial ? 'Start free trial' : 'Subscribe'}
-              loading={busy}
-              onPress={done(() => me.subscribe(id, plan, recipe))}
-            />
-            {error ? (
-              <Text variant="label" tone="muted" className="text-center">
-                {error}
+        <View className="gap-2 px-5">
+          <Button
+            size="lg"
+            label={trial ? 'Start free trial' : `Subscribe for $${creator.price} a month`}
+            loading={busy || since !== undefined}
+            onPress={subscribe}
+          />
+          {/* As high as its two lines whatever it says, so nothing moves. */}
+          <View accessibilityLiveRegion="polite" className="min-h-8.5">
+            {(since !== undefined
+              ? [
+                  slow
+                    ? 'You’ve paid. This can take a minute, and you’ll get in by yourself.'
+                    : 'Getting your subscription ready',
+                ]
+              : error
+                ? [error]
+                : [
+                    trial
+                      ? `Free for ${trial} days, then $${creator.price} a month. Cancel anytime.`
+                      : 'Renews every month. Cancel anytime.',
+                    'You pay on Stripe’s secure page.',
+                  ]
+            ).map((line) => (
+              <Text
+                key={line}
+                variant="caption"
+                tone={error || since !== undefined ? 'muted' : 'subtle'}
+                className="text-center">
+                {paired(line)}
               </Text>
-            ) : null}
-            <Text variant="caption" tone="subtle" className="text-center">
-              {"Payment opens on Stripe's secure page. Cancel anytime."}
-            </Text>
+            ))}
           </View>
-        </>
+        </View>
       )}
     </View>
   );
+}
+
+/** Twenty seconds after paying. */
+function useSlow(since: number | undefined) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (since === undefined) return;
+    const id = setTimeout(() => setSlow(true), Math.max(0, since + 20_000 - Date.now()));
+    return () => {
+      clearTimeout(id);
+      setSlow(false);
+    };
+  }, [since]);
+  return slow;
 }
 
 /**

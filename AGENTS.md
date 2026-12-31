@@ -55,7 +55,7 @@ Everyone else is a **lead agent**: read on.
 | Backend        | Supabase (Postgres with row-level security, auth by email code, Edge Functions in Deno)        | `supabase/`, project ref `ljgnbqcrkiwjvvelshoc`              |
 | Video          | Mux: direct uploads, signed playback, intro-only previews                                      | `supabase/functions/video`                                   |
 | Payments       | Stripe Connect (sandbox): hosted Checkout, destination charges with a 10% fee, Express payouts | `supabase/functions/{subscribe,stripe-webhook,payouts,back}` |
-| Email          | Resend through Supabase SMTP (test sender until salt has a domain)                             | Supabase settings                                            |
+| Email          | Resend, from hello@cookwithsalt.com: codes through Supabase SMTP, the rest from our functions  | Supabase settings, `FROM` in `_shared/notify.ts`             |
 | Builds         | EAS (Expo project `@davchen/salt`, id `9f296385-78cf-439c-a86a-9789d71b8449`)                  | `eas.json`, `app.json`                                       |
 
 ## Commands
@@ -84,6 +84,7 @@ src/ui/             the design library, imported only as `@/ui`; never imports a
 src/data/           data layer: types, Supabase calls (remote.ts), sample data, Query hooks, `me` store
 src/lib/            small app-wide helpers (chapters, appearance, native headers, save flow)
 supabase/           migrations (timestamped SQL) and Edge Functions; config.toml
+web/                cookwithsalt.com: the Cloudflare Worker that passes on the `page` function's answers
 test/               Jest setup and helpers (render, a11y); tests sit next to the code they test
 e2e/                Playwright visual checks against the web export
 .maestro/           native iOS screenshot flow (run by the ios-screens workflow)
@@ -141,6 +142,7 @@ over: those get the full run below.
 
 ### Definition of done (every change, every agent)
 
+- [ ] **High craft** (owner, 2026-12-26): anything a person sees or touches feels instant, moves as one, never jumps or flashes, and sits on the design system to the pixel. Look at it running, on the smallest and the largest screen. What isn't perfect, you say so.
 - [ ] `npm run check` passes; UI changes also looked at in light and dark (Playwright screenshots
       of the web export, or `[shots]` for native).
 - [ ] Only what was asked changed (see "When there's no prototype" below).
@@ -202,6 +204,8 @@ files. They come to your chat only to answer something you asked.
 - **Guess well, ship, let the owner test** (owner, 2026-12-23). Take your best reading of a bug or an idea, build it, push it
   and say what to try. `npm run check` stays. Scored test runs of the splitter are for choosing a model or when the owner
   asks: otherwise a quick look at two or three videos is enough, a few minutes at most.
+- **The owner approves every word the AI is told** (the splitter's rules and what its answer asks for). Nothing is added or changed there before they've said yes to the exact words, through the planner.
+  If the agreed words don't do it: a check in code is fine, more words wait for the owner.
 - **The iPhone simulator is for bugs, not for everything** (owner, 2026-12-23: "be considerate when you test… you should just test for things you need to"). Use it when something
   only happens on a phone and can't be seen in the code or on the web: a hang, a crash, a native part that misbehaves. One flow that does that one thing, once before and once after the fix.
   **It runs beside the work, never before it** (owner, 2026-12-24): finished work goes to their iPhone once `npm run check` and a look in the browser are fine, and the board says it hasn't been seen on an iPhone. A run that has waited 10 minutes for a Mac: go on without it (`macos-15-intel` is often free). Something breaks on their phone: put the last good version back first, then fix.
@@ -211,7 +215,8 @@ files. They come to your chat only to answer something you asked.
   sending email to real people still need the owner's yes in your own chat.
 
 Every push also runs the `check` workflow (`npm run check` on a clean machine). Its result is
-on branch `ci/check-log` as `<branch with / as ->.json` and `.log`. A red check on your commit
+on branch `ci/check-log` as `<branch with / as ->.json` and `.log`. A push that changes `src/` also runs the
+visual tests in light (`e2e`): `<branch>-e2e.json` and `.log`, 5 to 10 minutes. Red counts the same. A red check on your commit
 means you're not done. Pushes that change only docs or Markdown don't publish to Expo, so for
 those there is no Expo run to wait for.
 
@@ -237,12 +242,20 @@ or a task DeepSeek already failed once.
    minutes as `DeepSeek: <title>` (or `DeepSeek: FAILED`; read `.oc/log.txt` on the branch).
 4. Review the diff, fix small mistakes, bring the result into your branch, run `npm run check`.
 
-## Browser-only work (Claude Duet)
+## Browser-only work (Muse)
 
 Tasks that need a website rather than code (store consoles, dashboards, account settings) go to
-the owner's browser agent, Claude Duet. Give the owner a ready-to-paste instruction in a code block,
-labelled "Duet task", saying exactly what to do and what to report back. For keys, passwords or
-payments, remind the owner they can do it themselves and never ask for the values.
+the owner's browser agent, Muse. **The planner writes them**; builders put what they need on the
+board. Two ways:
+
+- A code block labelled "Muse task" that the owner pastes: exactly what to do, what not to touch,
+  what to report back. Always this way for anything that makes something public.
+- An issue in the private repo `davschen/salt-inbox` titled `Muse: …`. Muse looks every hour from
+  9 am to 11 pm Pacific, asks the owner first, and answers `DONE` or `STUCK`. Never in this repo:
+  it's public.
+
+Never passwords, sign-in codes, keys, payments, buying, deleting or accepting terms through Muse;
+the owner does those himself. Check what Muse reports: it has read an old copy of a page before.
 
 ## Design process
 
@@ -302,11 +315,16 @@ payments, remind the owner they can do it themselves and never ask for the value
   what's typed. Text you can't edit keeps `uppercase`.
 - Every `Host` from `@expo/ui/swift-ui` takes `ignoreSafeArea="all"`, or iOS moves what's in it down when the
   screen comes back; give it a fixed size where you know it.
+- Code that runs on the UI thread (`scheduleOnUI`, `useAnimatedStyle`, reactions, gestures, a `withTiming` callback) may only call functions
+  that say `'worklet'`. A plain one ends the app on a phone, and works in the browser and Jest, which have one thread. So tap new code of that
+  kind on the simulator (a `try/` branch) before it goes to the owner's phone (2026-12-25).
 - Tests: `test/setup.ts` mocks lucide icons and draws a screen's own `<Stack.Screen options>`
   inline (headerRight, search field) because native headers don't render in Jest.
 
 ## Backend
 
+- **A setting that isn't in the repo doesn't exist** (owner, 2026-12-26). Changed one in a dashboard (Supabase, Stripe,
+  Mux, Resend, Cloudflare)? Write it into `docs/settings.md` or the config file it names, the same day. Secrets by name only.
 - Migrations: `supabase/migrations/<timestamp>_<name>.sql`, timestamps matching the remote history.
   Add a new file with a later timestamp; never edit an applied one. Row-level security on every
   table; private helpers in the `private` schema. This project doesn't grant table rights by

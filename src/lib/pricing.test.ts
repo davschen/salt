@@ -1,4 +1,4 @@
-import { effectiveFee, foundingUntil, parsePrice, trialLead } from './pricing';
+import { effectiveFee, foundingUntil, parsePrice } from './pricing';
 
 describe('parsePrice', () => {
   it('takes whole dollars from 1 to 100, with or without a $', () => {
@@ -12,11 +12,6 @@ describe('parsePrice', () => {
       expect(parsePrice(bad)).toBeNull();
     }
   });
-});
-
-it('leads a plan note with the trial', () => {
-  expect(trialLead(7)).toBe('7 days free, then ');
-  expect(trialLead(0)).toBe('');
 });
 
 describe('effectiveFee', () => {

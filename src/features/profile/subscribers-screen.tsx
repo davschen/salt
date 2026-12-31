@@ -1,10 +1,12 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import { Fragment, useState } from 'react';
-import { Platform, ScrollView, Share, View } from 'react-native';
+import { Platform, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorText, getSubscribersCsv, logEvent, useSubscribers, type Subscriber } from '@/data';
 import { Button, Divider, SkeletonGrid, Text } from '@/ui';
+import { usePull } from '@/lib/pull';
+import { Page } from '@/lib/page';
 
 import { RowDivider } from './settings-row';
 
@@ -22,6 +24,7 @@ const since = (iso: string) => {
 export function SubscribersScreen() {
   const insets = useSafeAreaInsets();
   const { data: list, isLoading } = useSubscribers();
+  const pull = usePull([['subscribers']]);
   const [busy, setBusy] = useState(false);
   const [why, setWhy] = useState('');
   const people = list ?? [];
@@ -49,7 +52,7 @@ export function SubscribersScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+      <Page refreshControl={pull} contentContainerStyle={{ paddingBottom: 24 }}>
         <View className="gap-1 px-5 pt-5 pb-4">
           <Text variant="stat">{isLoading ? '–' : people.length}</Text>
           <Text variant="caption" tone="subtle">
@@ -73,7 +76,7 @@ export function SubscribersScreen() {
             Your subscribers will show up here.
           </Text>
         )}
-      </ScrollView>
+      </Page>
       {people.length ? (
         <View className="gap-2 px-5 pt-3" style={{ paddingBottom: insets.bottom + 16 }}>
           {why ? (
@@ -94,14 +97,13 @@ export function SubscribersScreen() {
   );
 }
 
-/** One subscriber: name over email on the left, plan over start date on the right. */
+/** One subscriber: name over email on the left, since when on the right. */
 function Row({ person }: { person: Subscriber }) {
-  const plan = person.plan === 'year' ? 'Yearly' : 'Monthly';
   return (
     <View
       accessible
       accessibilityRole="text"
-      accessibilityLabel={`${person.name}, ${person.email}, ${plan}, ${since(person.startedAt)}`}
+      accessibilityLabel={`${person.name}, ${person.email}, ${since(person.startedAt)}`}
       className="min-h-16 flex-row items-center gap-3 px-5 py-3">
       <View className="flex-1 gap-0.5">
         <Text numberOfLines={1}>{person.name || person.email}</Text>
@@ -109,14 +111,9 @@ function Row({ person }: { person: Subscriber }) {
           {person.email}
         </Text>
       </View>
-      <View className="items-end gap-0.5">
-        <Text variant="label" tone="muted">
-          {plan}
-        </Text>
-        <Text variant="caption" tone="subtle">
-          {since(person.startedAt)}
-        </Text>
-      </View>
+      <Text variant="caption" tone="subtle">
+        {since(person.startedAt)}
+      </Text>
     </View>
   );
 }

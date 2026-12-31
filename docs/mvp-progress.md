@@ -18,9 +18,9 @@ Home decisions: Community only (My content moves to Profile); one full-bleed 4:5
 creator and serif title below, paid/free badge; centered wordmark, + left, search right; New recipe page
 slides in from the left; floating pill tab bar.
 Early days (little content): seed with the owner and friends, a handful of invited creators, creators
-reposting videos they already made, and open sign-up. Home shows "Salt picks" (hand-picked) first, then
-"New on salt" newest first; the end of the feed nudges people to post ("Make the next one"). Sign-up goes
-straight to Home, no follow step. Needs: an owner-only way to choose picks.
+reposting videos they already made, and open sign-up. Home is one list, newest first, with no
+sections (owner, 2026-12-29: he invites the creators himself, so all of it is picked; a recommended feed waits until there are
+many creators); the end of the feed nudges people to post ("Make the next one"). Sign-up goes straight to Home, no follow step.
 Home cards (owner, 2026-12-11): creator with posted time and Follow; title; like with count, "N cooked it",
 save. "Cooked it" counts people who finished the recipe in cook mode, photo or not. Needs: the backend
 records a cook-mode completion per person per recipe.
@@ -44,7 +44,7 @@ Settled in prototypes, to add to the design system at the next sync:
 ## Foundations
 | Item | Status | Notes |
 |---|---|---|
-| Agent workflow (Claude, DeepSeek, Claude Duet) | done | Tested end to end: DeepSeek added .gitignore |
+| Agent workflow (Claude, DeepSeek, Muse) | done | Tested end to end: DeepSeek added .gitignore |
 | Product brief | done | `product-brief.md` |
 | Information architecture and sitemap | done | `information-architecture.md` |
 | Architecture diagrams (backend, frontend) | done | `diagrams/` |
@@ -62,7 +62,7 @@ Settled in prototypes, to add to the design system at the next sync:
 | Screen | Design | Build |
 |---|---|---|
 | Sign up and sign in | done | done |
-| Welcome and sign-in (skippable; actions that need an account reopen it; email, code, name for new accounts) | in progress (prototype: https://claude.ai/artifact/1V5fZB8drnjuTo7nB2xTWM) | not started |
+| Welcome and sign-in (skippable; actions that need an account reopen it; email, code, name for new accounts) | in progress (prototype: https://claude.ai/artifact/1V5fZB8drnjuTo7nB2xTWM) | in progress (email, code, then a name only when you're new: with frontend; the signed-out Profile page as `prototypes/welcome/signed-out.html`, chosen 2026-12-25) |
 | Recipe: full-screen video and overview | done | done (rail now bottom-aligned beside the title; share is a paper airplane) |
 | Swipe between tabs | in progress | first pass, owner to review: Instagram-style pager (pages follow your finger): gallery ← Home ↔ Saves ↔ Profile; floating Liquid Glass bar whose highlight slides along. Search has none |
 | Caching and loading states | in progress | first pass, owner to review: last session's feed, recipes and creators shown at launch (saved on the phone up to 5 h), lists seed recipe pages, creator pages prefetched from the player; skeletons on Home, Saves, collections, creator; poster frames until a video draws |
@@ -80,12 +80,12 @@ Settled in prototypes, to add to the design system at the next sync:
 | New recipe: one screen (replaces the paste, chapters and details screens) | in progress | Tasks 3 to 6 of `prototypes/recipe-overview/` built from the approved prototype (https://claude.ai/artifact/2QCcVPq4oEq8HAW1BCcUje), owner to review on a phone; next: faster (7), finer cuts (8) |
 | Edit a posted recipe (steps, ingredients, starts) | done (reuses the new-recipe screen) | next: `docs/tasks/frontend.md` Task 2, `docs/tasks/backend.md` Task 1 (today only title and description) |
 | New recipe: publish while uploading | in progress | second pass, owner to review: Publish goes straight to Home at your post: blurred preview, "Uploading…", percent and a thin strip until the video is in; the percent counts linking too, and the post is there at the end of it |
-| New recipe: upload | done | done (real gallery with full or limited access; background upload; first real recipe published with its video) |
+| New recipe: upload | done | done (since 2026-12-29 it goes on where it was after a drop, and the steps' own things go first; real gallery with full or limited access; background upload; first real recipe published with its video) |
 | New recipe: step marker | done | done |
 | New recipe: drafts | in progress | first pass, owner to review: ✕ is the only way out, unfinished recipes save as drafts in Profile with a toast |
 | New recipe: chapters screen, one layout | in progress | built, owner to review: 2:3 video with a full screen button, big description text, the same fields watching and describing, description and ingredients scroll together, Split only on the main view, full screen springs back when dragged down, film strip stretches for precise drags |
 | Payouts setup | done (Stripe's form and payouts page inside salt, owner to review) | done |
-| Home feed (Salt picks, New on salt) | done | done |
+| Home feed (one list, newest first; the bar hides as you scroll) | done | done |
 | Profile: My content and metrics | done | done |
 | Search | done | done |
 | Comments and I made this photos | done | done |
@@ -99,11 +99,11 @@ Settled in prototypes, to add to the design system at the next sync:
 | Auth | done (email code, confirmed on the owner's phone; Apple and Google later) |
 | Data model and access rules | done |
 | Video upload and signed playback (Mux) | done (direct upload, signed links, intro-only preview enforced by Mux; first real recipe published with its video) |
-| Web checkout and creator payouts (Stripe) | in progress (sandbox subscription, payment and cancel verified 2026-12-16 through the API; still to try: the hosted checkout page from the app, and a creator's payout onboarding) |
+| Web checkout and creator payouts (Stripe) | in progress (subscription, payment, trial, decline and cancel work in the sandbox; paying twice, refunds, disputes, a creator leaving and a missing key go wrong: seen 2026-12-26, tasks in `docs/tasks/backend.md`, the switch to real money in `docs/going-live.md`. Still to try: the hosted checkout page from the app, and a creator's payout onboarding) |
 | Webhooks | done (sandbox: a paid subscription gives access, cancelling removes it; verified 2026-12-16) |
 | Notifications | in progress: built as in the approved mock (https://claude.ai/artifact/LqJHfHU6HavntBWCoVWEF4), owner to review. A real push on a phone not seen yet |
 | Search | done |
-| Email sender | in progress (Resend test sender: codes reach only the owner's email until salt has a domain) |
+| Email sender | in progress (sign-in codes come from hello@cookwithsalt.com since 2026-12-25, and one reached another address; it forwards to the owner. New-recipe emails and reminders use it too) |
 | Phone logs for debugging (`client_logs`) | done (frames, upload, gallery, publish errors; agents read them with SQL) |
 | Account deletion (required by Apple) | first pass: `account` server function deployed; untested on a real account |
 | Sign in with Apple and Google | not started |
@@ -111,18 +111,21 @@ Settled in prototypes, to add to the design system at the next sync:
 | Splitter rules in one file | done; the eight demo videos were dropped (owner, 2026-12-23) |
 | Limits on AI and upload use | not started: `docs/tasks/backend.md` Task 6 |
 | Automatic check that paid recipes stay locked | not started: `docs/tasks/backend.md` Task 7 |
-| Creator tools (handoff doc 2026-12-20, 6 tasks) | in progress: Task 1 done, owner to review (Earnings: monthly price editor $1–$100, yearly shown at 8×, free trial None / 7 / 14 days; Subscribe page trial copy and "Start free trial"; checkout adds `trial_period_days`; one trial per fan and creator via `past_subscriptions`). Sandbox checkout with a trial still to try from the app. Task 2 done, owner to review (founding fee: `profiles.fee_percent`/`fee_until`, owner-only `private.make_founding`, checkout uses the effective fee, daily `fee-reset` moves expired founders' Stripe subscriptions to 10%, Earnings line and Profile badge). Task 3 done, owner to review (`subscribers` server function: the caller's own subscribers with emails, `?format=csv`; Profile row "Your subscribers" for creators who have posted; `/subscribers` page with count, list and Export as CSV to the share sheet; privacy draft sentence). Task 4 done, owner to review (`notify` emails a new recipe once to subscribers who haven't opted out, logs instead of sending until `RESEND_API_KEY` is set; signed `unsubscribe` link; "Email this to my subscribers" toggle above Publish; `/emails` page with per-creator switches and the creator default). Owner step: set `RESEND_API_KEY` (and later a salt sender domain). Task 5 done, owner to review (Substack paying-fan import: `linked_memberships` + `substack_bridges`, paid access via `private.linked_to` in `can_watch` (calendar rule included), `import-substack` function, `/import` page, "Member via Substack" on the creator page). Next: Task 6, subscriber sources and cancellations |
+| Creator tools (handoff doc 2026-12-20, 6 tasks) | in progress: Task 1 done, owner to review (Earnings: monthly price editor $1–$100, no yearly price since 2026-12-26, free trial None / 7 / 14 days; Subscribe page trial copy and "Start free trial"; checkout adds `trial_period_days`; one trial per fan and creator via `past_subscriptions`). Sandbox checkout with a trial still to try from the app. Task 2 done, owner to review (founding fee: `profiles.fee_percent`/`fee_until`, owner-only `private.make_founding`, checkout uses the effective fee, daily `fee-reset` moves expired founders' Stripe subscriptions to 10%, Earnings line and Profile badge). Task 3 done, owner to review (`subscribers` server function: the caller's own subscribers with emails, `?format=csv`; Profile row "Your subscribers" for creators who have posted; `/subscribers` page with count, list and Export as CSV to the share sheet; privacy draft sentence). Task 4 done, owner to review (`notify` emails a new recipe once to subscribers who haven't opted out, logs instead of sending until `RESEND_API_KEY` is set; signed `unsubscribe` link; "Email this to my subscribers" toggle above Publish; `/emails` page with per-creator switches and the creator default). Owner step: set `RESEND_API_KEY` (and later a salt sender domain). Task 5 done, owner to review (Substack paying-fan import: `linked_memberships` + `substack_bridges`, paid access via `private.linked_to` in `can_watch` (calendar rule included), `import-substack` function, `/import` page, "Member via Substack" on the creator page). Next: Task 6, subscriber sources and cancellations |
+| A creator's link for their bio, and its web page (`prototypes/link`) | in progress (2026-12-27: pages open without the owner's test recipes, a preview only he can open, subscribing and cancelling on the web; `docs/tasks/backend.md`) |
 | Web pages for SEO | not started |
 | Moderation basics (reports, blocking, takedown) | in progress: built as in the approved mock (https://claude.ai/artifact/Vzoxmu7hR7uwfcx5pFQphR), reporting and Reports tried and fine on the owner's phone (2026-12-23). Not tried yet: taking down, blocking, and either against Stripe |
 
 ## Launch
 | Item | Status |
 |---|---|
-| **Blocker: remove demo content** (one paid demo recipe is left, Crispy fried chicken cutlet, a licensed test clip; its credit shows in the player). Before any public release: `delete from public.profiles where demo;` and delete its Mux asset (id in `scripts/demo-media.json`) | not started |
+| **Blocker: remove demo content** (one paid demo recipe is left, Crispy fried chicken cutlet, a licensed test clip; its credit shows in the player). Before any public release: `delete from public.profiles where demo;` (its sample subscribers of the owner's go with it; then also `delete from private.joins where fan_id is null;`) and delete its Mux asset (id in `scripts/demo-media.json`) | not started |
 | **Blocker: remove test recipes** (videos posted from real accounts while testing, including any not made by us). The demo cleanup misses these because they aren't marked `demo`. Some are the owner's screen recordings of other people's Instagram Reels (2026-12-23), so all of those go before anyone else gets the app, test builds included; the owner has said they'll delete them. Before any public release: the owner lists the recipes to keep, then delete the rest with the `video` function's `delete` action, which also removes the Mux video | not started |
-| **Blocker: privacy policy names the AI services.** Creators' video frames, sound and recipe text go to DeepSeek and AssemblyAI (and Anthropic, if the owner picks Haiku). `docs/legal/privacy.md` lists none of them. The owner's lawyer reviews the wording | not started |
+| **Blocker: privacy policy names the AI services.** AssemblyAI (sound) and DeepSeek (pictures and text, in China) are in the draft since 2026-12-25. Open: whether DeepSeek's model moves to a company in the US, and a lawyer's look | in progress |
+| **Blocker: California's renewal rules** (a reminder once a year to every subscriber, and a clear yes to renewing at checkout). The reminders are built and send nothing until live ; the yes at checkout is in | in progress |
+| Company (a California LLC; the owner is setting it up) | next |
 | Apple and Google developer accounts | not started |
 | Terms of service and privacy policy | in progress (drafts: https://claude.ai/artifact/PRCXap91KSLnp8krPPDkh2 and https://claude.ai/artifact/4C5wztSYYU7LbQdj3hnR8M; need placeholders, refund policy, lawyer review) |
-| Test builds (TestFlight, internal testing) | not started |
+| Test builds (TestFlight, internal testing) | next (being prepared so that only Apple's sign-up and one key are left for the owner; `docs/tasks/backend.md`) |
 | First creators recruited | not started |
-| App Store and Play Store review | not started |
+| App Store and Play Store review | in progress (the store page is drafted in `docs/store/listing.md`, owner to approve; iPhone and US first) |

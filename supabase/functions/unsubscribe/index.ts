@@ -14,7 +14,7 @@ export default {
     const who = await readUnsubscribeToken(signingSecret(), token);
     if (!who)
       return text(
-        'This link has expired or was changed. You can turn emails off in salt: Profile, Emails.',
+        'This link has expired or was changed. You can turn emails off in Salt: Profile, Emails.',
         400,
       );
 
@@ -26,7 +26,7 @@ export default {
       );
     if (error)
       return text(
-        'Something went wrong. Please try again, or turn emails off in salt: Profile, Emails.',
+        'Something went wrong. Please try again, or turn emails off in Salt: Profile, Emails.',
         500,
       );
 
@@ -36,7 +36,7 @@ export default {
       .eq('id', who.creator)
       .maybeSingle();
     return text(
-      `You won't get new-recipe emails from ${data?.name || 'this creator'}.\n\nYou can turn them back on in salt: Profile, Emails.`,
+      `You won't get new-recipe emails from ${data?.name || 'this creator'}.\n\nYou can turn them back on in Salt: Profile, Emails.`,
     );
   },
 };

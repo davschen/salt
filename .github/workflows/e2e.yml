@@ -1,0 +1,57 @@
+# The visual tests (npm run test:e2e), light only, on every push that changes the app: beside `check`, so they add no
+# wait. Result: the branch ci/check-log, <branch>-e2e.json and .log. Red counts like a red check.
+name: e2e
+
+on:
+  push:
+    branches-ignore: ['ci/**', 'try/**']
+    paths: ['src/**', 'e2e/**', 'package.json', '.github/workflows/e2e.yml']
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      EXPO_PUBLIC_DATA: sample
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx expo export --platform web --output-dir dist
+      - name: The screens, in light
+        run: |
+          set -o pipefail
+          npx playwright test -c e2e --project=light --retries=1 2>&1 | tee /tmp/e2e.log
+      - name: Record the result for agents
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+          TOKEN: ${{ github.token }}
+        run: |
+          name=$(echo "$GITHUB_REF_NAME" | tr '/' '-')-e2e
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for attempt in 1 2 3 4 5; do
+            rm -rf /tmp/log && git clone -q --depth 1 --branch ci/check-log "$url" /tmp/log
+            printf '{\n  "status": "%s",\n  "branch": "%s",\n  "commit": "%s",\n  "at": "%s"\n}\n' \
+              "$JOB_STATUS" "$GITHUB_REF_NAME" "$GITHUB_SHA" "$(date -u +%FT%TZ)" > "/tmp/log/$name.json"
+            tail -n 200 /tmp/e2e.log > "/tmp/log/$name.log" 2>/dev/null || true
+            cd /tmp/log
+            git config user.name "salt-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A && git commit -q -m "e2e: $JOB_STATUS on $GITHUB_REF_NAME" || true
+            if git push -q "$url" HEAD:ci/check-log; then exit 0; fi
+            cd - > /dev/null
+            sleep $((attempt * 3))
+          done
+          echo "could not record the result" && exit 1

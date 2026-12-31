@@ -43,7 +43,11 @@ export {
   payoutSession,
   useSettleReport,
 } from './hooks';
-export { Limited } from './limit';
+export { AskFirst, Closed, CodeFirst, Full, Gone, Limited, Stopped } from './limit';
+export { PATIENCE, refresh } from './refresh';
+export { goesOn, nudge, online, useOnline, watchOnline, whenOnline } from './online';
+export { FINE, here, newTrip, type Line, type Trip } from './trip';
+export type { Address, Sending } from './remote';
 export { forgetEdits, keepEdits } from './edits';
 export { canWatch, linkedUntil, useMe } from './me';
 export type { NewRecipe, SavedRecipe } from './recipes';
@@ -59,7 +63,6 @@ export type {
   Growth,
   ToFollow,
   Creator,
-  Feed,
   Ingredient,
   Meal,
   Media,
@@ -92,3 +95,5 @@ export { MEALS } from './types';
 export * from './days';
 export { postPhoto } from './made';
 export { getSubscribersCsv, importSubstack, notifySubscribers } from './csv-export';
+export { checkLink, creatorAt, myPage } from './link';
+export type { LinkProblem } from './me';

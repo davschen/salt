@@ -1,0 +1,71 @@
+# The real app, built on one of GitHub's Macs without Expo or Apple, on the largest iPhone's simulator: its icon, its opening
+# screen, and the pictures for the App Store (.maestro/store.yaml) in the size Apple asks for (6.9 inches, 1320 by 2868).
+# Runs when a pushed commit's message contains [store-pictures]. Results: the branch ci/store-pictures.
+name: store-pictures
+
+on:
+  push:
+    branches-ignore: ['ci/**']
+
+permissions:
+  contents: write
+
+jobs:
+  shoot:
+    if: contains(github.event.head_commit.message, '[store-pictures]')
+    concurrency:
+      group: store-pictures
+      cancel-in-progress: true
+    # Expo SDK 58 needs Xcode 26.4 or newer (see testflight.yml).
+    runs-on: macos-26
+    timeout-minutes: 70
+    env:
+      EXPO_PUBLIC_DATA: sample
+      SALT_STORE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && mkdir -p out
+      - name: Build
+        run: |
+          set -o pipefail
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          npx expo prebuild --platform ios --clean --no-install 2>&1 | tail -5
+          cd ios && pod install > "$RUNNER_TEMP/pods.log" 2>&1 || { tail -30 "$RUNNER_TEMP/pods.log" > ../out/errors.txt; exit 1; }
+          SCHEME=$(basename ./*.xcworkspace .xcworkspace)
+          xcodebuild -workspace "$SCHEME.xcworkspace" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/xcode.log" 2>&1 \
+            || { grep -E "error:|\*\* BUILD" "$RUNNER_TEMP/xcode.log" | sort -u | head -30 > ../out/errors.txt; exit 1; }
+      - name: Icon, opening screen and pictures
+        timeout-minutes: 20
+        run: |
+          APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app | head -1)
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for r in sorted(d) if 'iOS' in r for x in d[r] if x['name'].startswith('iPhone 1') and 'Pro Max' in x['name']][-1])")
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcrun simctl install "$UDID" "$APP"; sleep 8
+          xcrun simctl io "$UDID" screenshot out/icon-light.png
+          xcrun simctl ui "$UDID" appearance dark; sleep 4; xcrun simctl io "$UDID" screenshot out/icon-dark.png
+          for mode in light dark; do
+            xcrun simctl ui "$UDID" appearance $mode; sleep 3
+            xcrun simctl launch "$UDID" com.cookwithsalt.app
+            for i in 01 02 03 04 05 06 07 08 09 10 11 12; do xcrun simctl io "$UDID" screenshot "out/opening-$mode-$i.png" > /dev/null 2>&1; done
+            xcrun simctl terminate "$UDID" com.cookwithsalt.app || true
+          done
+          for f in out/opening-*.png; do sips -Z 800 "$f" > /dev/null; done
+          xcrun simctl ui "$UDID" appearance light
+          curl -fsSL https://get.maestro.mobile.dev | bash > /dev/null 2>&1
+          xcrun simctl launch "$UDID" com.cookwithsalt.app
+          "$HOME/.maestro/bin/maestro" --device "$UDID" test --test-output-dir "$PWD/run" .maestro/store.yaml > out/maestro.txt 2>&1 || echo "flow failed" >> out/errors.txt
+      - name: Publish to ci/store-pictures
+        if: always()
+        run: |
+          find run -name '*.png' 2> /dev/null | while read -r f; do cp "$f" "out/$(basename "$f")"; done
+          printf '{"commit":"%s","status":"%s","at":"%s"}\n' "$GITHUB_SHA" "${{ job.status }}" "$(date -u +%FT%TZ)" > out/meta.json
+          cd out && git init -q && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Store pictures for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/ci/store-pictures

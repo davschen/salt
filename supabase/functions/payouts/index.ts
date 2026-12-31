@@ -5,13 +5,16 @@
 // POST { returnUrl } → { ready } when payouts work, else { ready: false, url } to continue onboarding.
 // POST { embed: true } → { ready, secret, key } for Stripe's onboarding inside the app: a session for
 //   this once, never kept or logged, and salt's publishable key (null until it's set).
-// POST { embed: true, manage: true } → the same, for their payouts and their bank account.
-// GET → { ready, missing } after checking Stripe again (the app calls this when the creator comes
-//   back). `missing`: what Stripe still needs, in plain words; none while Stripe is checking.
-import { withSupabase } from 'npm:@supabase/server';
+// POST { embed: true, manage: true } → the same, for their payouts and their bank account. 401 { code: true } when they
+//   haven't typed a sign-in code in the last ten minutes (ASK_CODE).
+// GET → { ready, missing, next } after checking Stripe again (the app calls this when the creator comes
+//   back). `missing`: what Stripe still needs, in plain words; none while Stripe is checking. `next`: the day
+//   of their next payout, null until payouts work.
+import { withSupabase } from 'npm:@supabase/server@1.10.0';
 
-import { BANK, missingFrom } from '../_shared/payout-needs.ts';
-import { backUrl, billing, json, stripe } from '../_shared/stripe.ts';
+import { setPayouts } from '../_shared/accounts.ts';
+import { BANK, isMonthly, missingFrom, nextPayout } from '../_shared/payout-needs.ts';
+import { backUrl, billing, json, noStripe, stripe } from '../_shared/stripe.ts';
 
 /** salt's publishable key, if it goes with the secret one: both for the sandbox, or both live. */
 function publishable(): string | null {
@@ -22,9 +25,26 @@ function publishable(): string | null {
   return null;
 }
 
+/**
+ * Whether changing the bank asks for a new sign-in code first: whoever holds an unlocked phone could send the money
+ * somewhere else. The app asks for it in `src/features/payouts/ask-code.tsx`.
+ */
+const ASK_CODE = true;
+const FRESH = 10 * 60;
+/** When they last typed a code, from the token `withSupabase` has already checked. */
+function typedAt(req: Request): number {
+  try {
+    const part = (req.headers.get('Authorization') ?? '').split('.')[1];
+    const { amr } = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/')));
+    return Math.max(0, ...amr.map((a: { timestamp?: number }) => a.timestamp ?? 0));
+  } catch {
+    return 0;
+  }
+}
+
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
-    if (!stripe) return json({ error: 'Payments are not set up yet' }, 503);
+    if (!stripe) return noStripe();
     const me = ctx.userClaims?.id;
     if (!me) return json({ error: 'Sign in first' }, 401);
     const db = ctx.supabaseAdmin;
@@ -46,7 +66,7 @@ export default {
             },
             defaults: {
               // Stripe asks for a website or this: few creators have one.
-              profile: { product_description: 'Recipe videos on salt' },
+              profile: { product_description: 'Recipe videos on Salt' },
               responsibilities: { fees_collector: 'application', losses_collector: 'application' },
             },
             configuration: {
@@ -68,6 +88,20 @@ export default {
       }
       if (!account) return json({ ready: false, missing: [] });
 
+      // Once a month, for accounts from before too. It isn't in the way of anything: if it fails, next time.
+      let monthly = false;
+      try {
+        monthly = isMonthly((await setPayouts(stripe, account)).payouts?.schedule);
+      } catch (e) {
+        const why = String((e as Error).message)
+          .split('\n')[0]
+          .slice(0, 300);
+        console.error('payouts: schedule', why);
+        await db
+          .from('client_logs')
+          .insert({ user_id: me, kind: 'error', area: 'payout-schedule', message: why });
+      }
+
       const now = await stripe.v2.core.accounts.retrieve(account, {
         include: ['configuration.recipient', 'requirements', 'defaults'],
       });
@@ -76,9 +110,12 @@ export default {
       // Stripe takes money for them without a bank account, but it would stay there.
       const ready = can?.stripe_transfers?.status === 'active' && !missing.includes(BANK);
       await db.from('profiles').update({ payouts_ready: ready }).eq('id', me);
-      if (req.method !== 'POST') return json({ ready, missing });
+      const next = ready && monthly ? nextPayout(new Date()) : null;
+      if (req.method !== 'POST') return json({ ready, missing, next });
 
       const { returnUrl, embed, manage } = await req.json().catch(() => ({}));
+      if (ASK_CODE && manage && Date.now() / 1000 - typedAt(req) > FRESH)
+        return json({ error: 'A new code first', code: true }, 401);
       if (!manage && ready && !missing.length) return json({ ready, missing });
       if (embed) {
         const key = publishable();

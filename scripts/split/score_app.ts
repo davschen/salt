@@ -1,6 +1,7 @@
 // See score_app.py. A cut counts when a step starts within 2 seconds of where it really does.
 // Ingredients (ingredients.json: what goes in, by eye and ear, as patterns): how many of them were
 // found, and how many names match none.
+import { used } from './together.ts';
 import { askAI, streamLines } from '../../supabase/functions/_shared/ai.ts';
 import { lookQuestion, readLook, type Seen } from '../../supabase/functions/_shared/look.ts';
 import { splitLines } from '../../supabase/functions/_shared/split-stream.ts';
@@ -32,7 +33,7 @@ Deno.writeTextFileSync(
 const goesIn: Record<string, string[]> = here('ingredients.json');
 const ROUNDS = Number(Deno.env.get('ROUNDS') ?? 5);
 /** Names for what's being compared; `run` says what each does. */
-const WAYS = ['today', 'rule'] as const;
+const WAYS = ['app'];
 
 const base64 = (path: string) => {
   let s = '';
@@ -130,7 +131,7 @@ async function run({ name, recipe, way }: (typeof jobs)[number]) {
         yield l;
       }
     };
-    for await (const said of splitLines(video, { lines, ask: askAI }, way)) {
+    for await (const said of splitLines(video, { lines, ask: askAI })) {
       ended = said.type;
       if (said.type !== 'step') continue;
       first ||= since();
@@ -216,7 +217,7 @@ for (const talks of [true, false])
       `${`${talks ? 'talking' : 'silent'}, ${way}`.padEnd(24)} cuts ${hits}/${cuts} ${Math.round((100 * hits) / cuts)}% | step 1 within half a second ${firsts}, starts inside a sentence ${talks ? sum(inside) : '-'} | count exact ${mine.filter((r) => !r.off).length}, within one ${mine.filter((r) => Math.abs(r.off) <= 1).length} of ${mine.length} | ingredients ${sum((r) => r.right)}/${sum((r) => r.all)}, wrong ${sum((r) => r.wrong.length)} | seconds ${middle(mine.map((r) => r.seconds))}, first step ${middle(mine.map((r) => r.first))}, slowest ${Math.max(...mine.map((r) => r.seconds)).toFixed(1)}`,
     );
   }
-for (const r of rows.filter((x) => x.way === 'none: rule'))
+for (const r of rows.filter((x) => x.way === 'none: app'))
   console.log(
     `${r.name}: ${r.hits}/${r.cuts} (${r.off}) real ${truth[r.name].steps.map(([t]) => t)} found ${r.steps.map((s) => s.start)}`,
   );
@@ -275,7 +276,7 @@ for (const { name, url, keep } of here('silent.json') as {
     const video = { frames, length: frames.length, title: '', cues: [], seen, recipe };
     const began = Date.now();
     console.log(recipe ? '-- with a short caption' : '-- steps');
-    for await (const l of splitLines(video, { lines: streamLines, ask: askAI }, 'rule'))
+    for await (const l of splitLines(video, { lines: streamLines, ask: askAI }))
       if (l.type === 'step')
         console.log(
           `  ${l.start} ${l.text} | ${l.ingredients.map((i) => `${i.guess ? '~' : ''}${i.qty ?? ''} ${i.unit} ${i.name}`).join(', ')}`,
@@ -284,3 +285,5 @@ for (const { name, url, keep } of here('silent.json') as {
   }
 }
 Deno.writeTextFileSync(`${Deno.env.get('OUT')}/log.json`, JSON.stringify(rows, null, 1));
+// Only Together's are counted, to say what a video costs there.
+if (used.asked) console.log('asked of Together', used, 'videos split', rows.length);

@@ -65,6 +65,7 @@ src/
   routes for its export only), because lazy chunks break under the preview's subfolder.
 
 ## Naming
+- In every sentence, and for VoiceOver, it's "Salt" with a capital S. Only the logo is lowercase; so are the ingredient, addresses and names in code.
 - Files and folders in kebab-case (`recipe-card.tsx`), components in PascalCase
   (`RecipeCard`), named exports only, one component per file. Hooks start with `use`.
 

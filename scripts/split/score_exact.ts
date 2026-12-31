@@ -1,5 +1,3 @@
-import { tighten as old } from '../../supabase/functions/_shared/tighten-old.ts';
-import { hardCuts } from '../../supabase/functions/_shared/split-video.ts';
 // How exact the cuts are: first whether the marked answers (truth.json) sit on a real shot change,
 // then starts Salt gave in earlier runs (starts.json), as they were and after `tighten`.
 import { exactly, tighten } from '../../supabase/functions/_shared/tighten.ts';
@@ -96,8 +94,6 @@ const worse: string[] = [];
 const talkedOver: string[] = [];
 let voiced = 0;
 let atSentence = 0;
-let overBefore = 0;
-
 for (const run of runs) {
   const v = videos[run.name];
   if (!v || !run.starts.length) continue;
@@ -110,9 +106,7 @@ for (const run of runs) {
   ));
   const placed = tighten(run.starts, cues, cuts);
   const after = placed.map((p) => p.at);
-  const before = await old(run.starts, frames, cues, hardCuts(frames), (times) => Promise.all(times.map((t) => frameAt(run.name, t))));
-  const oldOver = truth[run.name].talks ? before.filter((at) => at && cues.some((c) => c.start < at - 0.35 && c.end > at + 0.3)).length : 0;
-  overBefore += oldOver;
+  const before = run.starts; // BEFORE
   const real = exact[run.name];
   const kind = truth[run.name].talks ? 'talking' : 'silent';
   const row = (sums[`${kind}, ${run.way}`] ??= [0, 0, 0, 0, 0, 0, 0]);
@@ -142,11 +136,10 @@ for (const [way, [all, ...n]] of Object.entries(sums).sort()) {
     `${way}: of ${all} | within 2 s ${p(n[0])} > ${p(n[1])} | 0.5 s ${p(n[2])} > ${p(n[3])} | 0.2 s ${p(n[4])} > ${p(n[5])}`,
   );
 }
-console.log(`Talking, ${voiced} starts, ${atSentence} of them at a sentence: ${JSON.stringify(by)}`);
+console.log(
+  `Talking, ${voiced} starts, ${atSentence} of them at a sentence: ${JSON.stringify(by)}`,
+);
 const times = (list: string[]) =>
   [...new Set(list)].map((l) => `${list.filter((x) => x === l).length}x ${l}`).join('\n');
 console.log(`THE LAST SENTENCE STILL GOING, ${talkedOver.length}\n${times(talkedOver)}`);
 console.log(`WORSE, ${worse.length}\n${times(worse)}`);
-
-console.log('Still going, before:', overBefore);
-for (const [n, v] of Object.entries(videos)) console.log(n, 'sentences', cuesFrom(v.words).length, 'cuts', JSON.stringify(found[n]), 'real', JSON.stringify(exact[n]));

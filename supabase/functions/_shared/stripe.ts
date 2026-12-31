@@ -1,12 +1,27 @@
-// Stripe helpers shared by the payment functions. Sandbox or live is decided by STRIPE_SECRET_KEY.
-import Stripe from 'npm:stripe@23';
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+// Stripe helpers shared by the payment functions.
+import Stripe from 'npm:stripe@23.4.0';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.121.0';
 
-const key = Deno.env.get('STRIPE_SECRET_KEY');
-export const stripe = key ? new Stripe(key, { httpClient: Stripe.createFetchHttpClient() }) : null;
+import { alert } from './alert.ts';
+import { onStatement } from './checkout.ts';
+import { copyOf, keyProblem } from './copy.ts';
 
-/** A year costs eight months, as shown in the app. */
-export const YEAR_IN_MONTHS = 8;
+/** Which copy of Salt this is: `test`, `real`, or null when nobody said (SALT_COPY, docs/settings.md). */
+export const COPY = copyOf(Deno.env.get('SALT_COPY'));
+const key = (Deno.env.get('STRIPE_SECRET_KEY') ?? '').trim();
+/** Why no money can move here: the key is missing, or it's for the other kind of copy. */
+const problem = keyProblem(COPY, key);
+/** Null when `problem`: then nothing is given away, and nothing that has to end at Stripe is let go. */
+export const stripe = problem
+  ? null
+  : new Stripe(key, { httpClient: Stripe.createFetchHttpClient() });
+if (problem) console.error('stripe:', problem);
+
+/** Tells the owner, for a function that needed Stripe and couldn't. */
+export const noStripe = async () => {
+  await alert('stripe-key', `No payments: ${problem}.`);
+  return json({ error: 'Payments are off' }, 503);
+};
 
 export const json = (body: unknown, status = 200) => Response.json(body, { status });
 
@@ -23,11 +38,16 @@ type Billing = {
   stripe_product_id: string | null;
   price_cents: number | null;
   stripe_price_month: string | null;
-  stripe_price_year: string | null;
 };
 
 export async function billing(db: SupabaseClient, profileId: string): Promise<Billing> {
-  const { data } = await db.from('billing').select('*').eq('profile_id', profileId).maybeSingle();
+  const { data, error } = await db
+    .from('billing')
+    .select('*')
+    .eq('profile_id', profileId)
+    .maybeSingle();
+  // Not "nobody": a second customer for the same person would hide what the first one pays.
+  if (error) throw error;
   if (data) return data as Billing;
   const row = { profile_id: profileId };
   await db.from('billing').upsert(row, { onConflict: 'profile_id', ignoreDuplicates: true });
@@ -38,7 +58,6 @@ export async function billing(db: SupabaseClient, profileId: string): Promise<Bi
     stripe_product_id: null,
     price_cents: null,
     stripe_price_month: null,
-    stripe_price_year: null,
   };
 }
 
@@ -50,103 +69,51 @@ export async function customerFor(s: Stripe, db: SupabaseClient, fanId: string, 
     { email, metadata: { profile_id: fanId } },
     { idempotencyKey: `customer-${fanId}` },
   );
-  await db.from('billing').update({ stripe_customer_id: customer.id }).eq('profile_id', fanId);
+  const { error } = await db
+    .from('billing')
+    .update({ stripe_customer_id: customer.id })
+    .eq('profile_id', fanId);
+  if (error) throw error;
   return customer.id;
 }
 
-/** The creator's product and monthly/yearly prices at their current price; remade if it changed. */
+/** The creator's product and its price by the month; remade when the creator changes it. */
 export async function pricesFor(
   s: Stripe,
   db: SupabaseClient,
   creator: { id: string; name: string; price_cents: number },
 ) {
   const b = await billing(db, creator.id);
-  if (b.stripe_price_month && b.stripe_price_year && b.price_cents === creator.price_cents) {
-    return { month: b.stripe_price_month, year: b.stripe_price_year, account: b.stripe_account_id };
+  if (b.stripe_price_month && b.price_cents === creator.price_cents) {
+    return { month: b.stripe_price_month, account: b.stripe_account_id };
   }
+  const sold = {
+    name: `${creator.name} on Salt`,
+    statement_descriptor: onStatement(creator.name),
+    metadata: { creator_id: creator.id },
+  };
   const product =
     b.stripe_product_id ??
-    (
-      await s.products.create(
-        { name: `${creator.name} on salt`, metadata: { creator_id: creator.id } },
-        { idempotencyKey: `product-${creator.id}` },
-      )
-    ).id;
-  const price = (interval: 'month' | 'year', amount: number) =>
-    s.prices.create(
-      {
-        product,
-        currency: 'usd',
-        unit_amount: amount,
-        recurring: { interval },
-        metadata: { creator_id: creator.id },
-      },
-      { idempotencyKey: `price-${creator.id}-${interval}-${creator.price_cents}` },
-    );
-  const [month, year] = await Promise.all([
-    price('month', creator.price_cents),
-    price('year', creator.price_cents * YEAR_IN_MONTHS),
-  ]);
+    (await s.products.create(sold, { idempotencyKey: `product-${creator.id}-${sold.name}` })).id;
+  // With a new price, the name they have now.
+  if (b.stripe_product_id) await s.products.update(product, sold);
+  const month = await s.prices.create(
+    {
+      product,
+      currency: 'usd',
+      unit_amount: creator.price_cents,
+      recurring: { interval: 'month' },
+      metadata: { creator_id: creator.id },
+    },
+    { idempotencyKey: `price-${creator.id}-month-${creator.price_cents}` },
+  );
   await db
     .from('billing')
     .update({
       stripe_product_id: product,
       price_cents: creator.price_cents,
       stripe_price_month: month.id,
-      stripe_price_year: year.id,
     })
     .eq('profile_id', creator.id);
-  return { month: month.id, year: year.id, account: b.stripe_account_id };
-}
-
-const KEEPS_ACCESS = new Set(['active', 'trialing', 'past_due']);
-
-/** Copies a subscription's current state from Stripe into our table (fresh, never from the event). */
-export async function syncSubscription(s: Stripe, db: SupabaseClient, id: string) {
-  const sub = await s.subscriptions.retrieve(id);
-  const fan = sub.metadata.fan_id;
-  const creator = sub.metadata.creator_id;
-  if (!fan || !creator) return;
-  // Blocked while they were paying (the checkout was still open): it ends here.
-  const { count: blocked } = await db
-    .from('blocks')
-    .select('blocker_id', { count: 'exact', head: true })
-    .in('blocker_id', [fan, creator])
-    .in('blocked_id', [fan, creator]);
-  if (blocked && KEEPS_ACCESS.has(sub.status)) await s.subscriptions.cancel(id);
-  if (blocked || !KEEPS_ACCESS.has(sub.status)) {
-    await db.from('subscriptions').delete().eq('stripe_subscription_id', sub.id);
-    return;
-  }
-  const item = sub.items.data[0];
-  // deno-lint-ignore no-explicit-any
-  const end = (item as any)?.current_period_end ?? (sub as any).current_period_end;
-  const { error } = await db.from('subscriptions').upsert(
-    {
-      fan_id: fan,
-      creator_id: creator,
-      plan: item?.price.recurring?.interval === 'year' ? 'year' : 'month',
-      sample: false,
-      stripe_subscription_id: sub.id,
-      status: sub.status,
-      current_period_end: end ? new Date(end * 1000).toISOString() : null,
-      cancel_at_period_end: sub.cancel_at_period_end,
-      from_recipe: sub.metadata.recipe_id ?? null,
-    },
-    { onConflict: 'fan_id,creator_id' },
-  );
-  if (error) throw error;
-  // Remembered after the subscription ends, so the creator's free trial is given once.
-  await db
-    .from('past_subscriptions')
-    .upsert(
-      { fan_id: fan, creator_id: creator },
-      { onConflict: 'fan_id,creator_id', ignoreDuplicates: true },
-    );
-  await db
-    .from('follows')
-    .upsert(
-      { follower_id: fan, creator_id: creator },
-      { onConflict: 'follower_id,creator_id', ignoreDuplicates: true },
-    );
+  return { month: month.id, account: b.stripe_account_id };
 }

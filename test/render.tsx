@@ -65,6 +65,7 @@ export function resetMe() {
   // setSettings writes the sample price and trial in sample mode.
   Object.assign(ME, {
     price: 5,
+    subscribers: 0,
     trialDays: undefined,
     feePercent: undefined,
     feeUntil: undefined,
@@ -77,6 +78,10 @@ export function resetMe() {
     liked: [],
     following: [],
     subscriptions: [],
+    paying: {},
+    leavingOn: null,
+    declined: [],
+    unpaid: [],
     subscribedBefore: [],
     emailsOff: [],
     newsOff: [],
@@ -84,6 +89,7 @@ export function resetMe() {
     linked: {},
     ending: {},
     payoutsReady: false,
+    payoutsMissing: [],
     calendar: [],
   });
 }

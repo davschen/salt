@@ -1,6 +1,5 @@
 import { ChevronLeft, X } from 'lucide-react-native';
 import { useKeepAwake } from 'expo-keep-awake';
-import { useRouter } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { View, type GestureResponderEvent } from 'react-native';
 import Reanimated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
@@ -8,6 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Recipe } from '@/data';
 import { postCook } from '@/lib/post-cook';
+import { AddSheet } from '@/lib/add-drawer';
+import { useCalendarFlow } from '@/lib/calendar-flow';
 import { chapters } from '@/lib/chapters';
 import { momentIn } from '@/lib/comments';
 import { CommentsSheet, type Write } from '@/lib/comments-sheet';
@@ -44,9 +45,8 @@ const HELD = 10_000;
  * then a page to show what you made next to the original (`Finish`). Where you
  * are is saved as you go (`@/lib/cooks`), until you finish or stop cooking.
  */
-export function Cook({ recipe }: { recipe: Recipe }) {
-  const router = useRouter();
-  const guard = useSignedIn();
+export function Cook({ recipe, onClose }: { recipe: Recipe; onClose: () => void }) {
+  const guard = useSignedIn(recipe.id);
   const insets = useSafeAreaInsets();
   const cooking = useCooking(recipe);
   // Sent here for one step (a notification, the bar): straight to it, not the Overview.
@@ -72,17 +72,23 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   );
   // Steps only; a recipe that is all intro cooks as one step.
   const steps = recipe.intro && list.length > 1 ? list.slice(1) : list;
-  // The saved step, unless the recipe has lost it since.
-  const at = steps.findIndex((s) => s.index === cooking?.step);
-  /** What the page showed when it left: it doesn't change on its way. */
-  const [left, setLeft] = useState({ cooking, at, behind });
   // The arrow comes and goes with the page, over the steps' own ✕.
   const { grown } = page.flight;
   const arrow = useAnimatedStyle(() => ({
     opacity: interpolate(grown.get(), [0.5, 1], [0, 1], 'clamp'),
   }));
+  const timers = bySoonest(cooking?.timers ?? []);
+  // Clock times, to the minute; a long recipe's plan moves on as you do.
+  const ticking = useNow(timers.length > 0 || isLong(recipe.chapters));
+  const now = Math.floor(ticking / 60_000) * 60_000;
+  const time = useReady(recipe, cooking, now, behind);
+  const { plan } = time;
+  // The saved step, unless the recipe has lost it since. A start you missed closes the steps, also one you'd looked at.
+  const at = time.missed === null ? steps.findIndex((s) => s.index === cooking?.step) : -1;
+  /** What the page showed when it left: it doesn't change on its way. */
+  const [left, setLeft] = useState({ cooking, at, behind, time });
   const toSteps = () => {
-    setLeft({ cooking, at, behind });
+    setLeft({ cooking, at, behind, time });
     setBehind(true);
     setLeaving(true);
     setView('steps');
@@ -102,12 +108,6 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     /** Ready to type, a new one or an answer. */
     write?: Write;
   } | null>(null);
-  const timers = bySoonest(cooking?.timers ?? []);
-  // Clock times, to the minute; a long recipe's plan moves on as you do.
-  const ticking = useNow(timers.length > 0 || isLong(recipe.chapters));
-  const now = Math.floor(ticking / 60_000) * 60_000;
-  const time = useReady(recipe, cooking, now);
-  const { plan } = time;
   /** The first work done on a long recipe settles when it'll be ready: from then on that's this cook's own. */
   const onWork = () => {
     if (plan && !(underWay(cooking) && cooking.readyAt))
@@ -119,6 +119,13 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     setOpensOn(null);
     keep(() => ({ step: steps[step].index }));
     if (behind) player.current?.go(step, true);
+    toSteps();
+  };
+
+  /** A step tapped in the Overview is only shown (owner, 2026-12-25), as with the arrows. */
+  const lookAt = (step: number) => {
+    if (behind) player.current?.go(step, true, true);
+    else setOpensOn(step);
     toSteps();
   };
 
@@ -152,8 +159,14 @@ export function Cook({ recipe }: { recipe: Recipe }) {
   const finger = useRef(0);
   const [picking, setPicking] = useState(false);
   const reporting = useSafetyFlow((s) => s.open);
+  const { drawer, openDrawer } = useCalendarFlow();
   const over =
-    sheet || asking?.open || reporting || (picking && view === 'overview') || view === 'done';
+    sheet ||
+    drawer ||
+    asking?.open ||
+    reporting ||
+    (picking && view === 'overview') ||
+    view === 'done';
   const due = timers.find((t) => isDone(t, ticking) && !t.seen);
   const touched = ({ nativeEvent }: GestureResponderEvent) => {
     finger.current = nativeEvent.touches.length ? Date.now() : 0;
@@ -186,7 +199,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
     // Only now is the cook over: that page can still go back to the steps.
     forgetCook(recipe.id);
     postCook(recipe.id, photo);
-    router.back();
+    onClose();
   };
   return (
     <View
@@ -233,7 +246,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
               setView('overview');
             }}
             onDone={() => setView('done')}
-            onClose={() => router.back()}
+            onClose={onClose}
           />
         ) : null}
         {view === 'overview' || (leaving && view === 'steps') ? (
@@ -243,16 +256,15 @@ export function Cook({ recipe }: { recipe: Recipe }) {
               place={{ left: 20, bottom: insets.bottom + BELOW, height: BUTTON, label: 'Overview' }}
               leaving={leaving}
               onLeave={behind ? toMine : undefined}
-              onEscape={() => router.back()}
+              onEscape={onClose}
               onLanded={() => setLeaving(false)}>
               {(drag) => (
                 <Overview
                   recipe={recipe}
                   steps={steps}
                   {...(leaving
-                    ? { cooking: left.cooking, current: left.at }
-                    : { cooking, current: at })}
-                  when={time}
+                    ? { cooking: left.cooking, current: left.at, when: left.time }
+                    : { cooking, current: at, when: time })}
                   now={timers.length ? ticking : now}
                   serves={serves}
                   drag={{
@@ -272,8 +284,10 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                     const start = plan && startBy(plan);
                     if (start) toast(`On your calendar. We’ll remind you ${when(start, now)}`);
                   })}
+                  onReschedule={() => time.missed && openDrawer(time.missed)}
                   onServes={(n) => keep(() => ({ serves: n }))}
                   onStep={goTo}
+                  onLook={lookAt}
                   onStartOver={() => {
                     letGo('Started over');
                     // From the beginning: the steps you were at aren't behind it any more.
@@ -281,7 +295,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                   }}
                   onStop={() => {
                     letGo('Stopped cooking');
-                    router.back();
+                    onClose();
                   }}
                 />
               )}
@@ -304,13 +318,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
                   onPress={toMine}
                 />
               ) : (
-                <NativeIconButton
-                  symbol="xmark"
-                  icon={X}
-                  label="Close"
-                  dark
-                  onPress={() => router.back()}
-                />
+                <NativeIconButton symbol="xmark" icon={X} label="Close" dark onPress={onClose} />
               )}
             </Reanimated.View>
           </>
@@ -347,6 +355,7 @@ export function Cook({ recipe }: { recipe: Recipe }) {
         />
       ) : null}
       <SafetyFlow />
+      <AddSheet />
       {/* The root's is under cook mode, which covers the whole phone. */}
       <ToastHost above={insets.bottom + 12 + 56 + FLOAT_GAP} />
     </View>

@@ -1,6 +1,5 @@
 import type { Placing } from '../../supabase/functions/_shared/place';
 import type { Halves } from '../../supabase/functions/_shared/rework';
-import type { SplitLine, Video } from '../../supabase/functions/_shared/split-stream';
 import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import {
   keepPreviousData,
@@ -14,6 +13,7 @@ import {
 import { useState } from 'react';
 
 import { queryClient } from './cache';
+import { Gone } from './limit';
 import { useMe } from './me';
 import type { TimingNotes } from './recipes';
 import { usePendingPhotos } from './made';
@@ -33,22 +33,26 @@ const pages = {
 };
 const each = <P extends Page>(data: InfiniteData<P>) => data.pages.flatMap((p) => p.recipes);
 
-/** Home: Salt's picks, and the latest a page at a time. */
+/** Home: everything, the newest first, a page at a time. */
 export function useFeed() {
   const client = useQueryClient();
   return useInfiniteQuery({
     ...{ queryKey: ['home'], ...pages },
     queryFn: async ({ pageParam }) => {
       const feed = await source.getFeed(pageParam);
-      seed(client, [...feed.picks, ...feed.latest]);
+      seed(client, feed.recipes);
       return feed;
     },
-    select: (data) => ({ picks: data.pages[0].picks, latest: each(data) }),
+    select: each,
   });
 }
 
 export const useRecipe = (id: string) =>
-  useQuery({ queryKey: ['recipe', id], queryFn: () => source.getRecipe(id) });
+  useQuery({
+    queryKey: ['recipe', id],
+    queryFn: () => source.getRecipe(id),
+    enabled: Boolean(id),
+  });
 
 /** A still for each step (by chapter position), for cook mode's Overview. */
 export const useStills = (id: string) =>
@@ -92,15 +96,18 @@ export const useSubscribers = (enabled = true) =>
   useQuery({ queryKey: ['subscribers'], queryFn: () => source.getSubscribers(), enabled });
 
 /**
- * Who to follow, for Search before you type. Without those you followed already; someone you follow
- * from this list stays in it until you come back, so a tap doesn't make them vanish.
+ * Everyone with something to watch, for Search before you type: who you don't follow yet first. Someone you
+ * follow from this list stays where they are until you come back.
  */
 export function useCreatorsToFollow() {
   const [already] = useState(() => useMe.getState().following);
   return useQuery({
     queryKey: ['toFollow'],
     queryFn: () => source.getCreatorsToFollow(),
-    select: (list) => list.filter((c) => !already.includes(c.creator.id)),
+    select: (list) => {
+      const known = (c: (typeof list)[number]) => already.includes(c.creator.id);
+      return [...list.filter((c) => !known(c)), ...list.filter(known)];
+    },
   });
 }
 
@@ -137,12 +144,23 @@ export function useCreatorRecipes(creatorId: string) {
   return { ...query, data: query.data?.recipes, total: query.data?.total ?? 0 };
 }
 
-/** What matches, a page of recipes at a time; people come with the first. */
+/**
+ * What matches, a page of recipes at a time; people come with the first. Until the answer to other words is in,
+ * the last one stays: `words` says which it's for.
+ */
 export const useSearch = (query: string) =>
   useInfiniteQuery({
     ...{ queryKey: ['search', query.trim()], ...pages },
-    queryFn: ({ pageParam }) => source.search(query, pageParam),
-    select: (data) => ({ recipes: each(data), creators: data.pages[0].creators }),
+    queryFn: async ({ pageParam }) => ({
+      ...(await source.search(query, pageParam)),
+      words: query.trim(),
+    }),
+    select: (data) => {
+      const { creators, words } = data.pages[0];
+      return { recipes: each(data), creators, words };
+    },
+    enabled: query.trim() !== '',
+    placeholderData: keepPreviousData,
   });
 
 export const useCooks = (recipeId: string | null) =>
@@ -190,7 +208,7 @@ export function useFindComment() {
         .fetchQuery({ queryKey: ['recipe', recipeId], queryFn: () => source.getRecipe(recipeId) })
         .then(() => true)
         .catch((e: unknown) => {
-          if (e instanceof Error && e.message.startsWith('No recipe')) return false;
+          if (e instanceof Gone) return false;
           throw e;
         }),
     ]);
@@ -198,10 +216,13 @@ export function useFindComment() {
   };
 }
 
-/** Writes refresh every cached read: sample data is small, and it keeps counts honest. */
+/**
+ * Writes refresh every cached read, which keeps counts honest. It's done once it's saved: the refresh goes on by itself,
+ * or its message would wait for everything on the phone to load again.
+ */
 function useWrite<T, R>(fn: (input: T) => Promise<R>) {
   const client = useQueryClient();
-  return useMutation({ mutationFn: fn, onSuccess: () => client.invalidateQueries() });
+  return useMutation({ mutationFn: fn, onSuccess: () => void client.invalidateQueries() });
 }
 
 export const useAddComment = () => useWrite(source.addComment);
@@ -255,11 +276,8 @@ export function useDeleteRecipe() {
       await client.cancelQueries();
       const before = client.getQueriesData<unknown>({});
       const drop = (list: Recipe[]) => list.filter((r) => r.id !== id);
-      type Pages = InfiniteData<Page & { picks?: Recipe[] }>;
-      const without = (p: Pages['pages'][number]) => ({
-        ...{ ...p, recipes: drop(p.recipes) },
-        ...(p.picks && { picks: drop(p.picks) }),
-      });
+      type Pages = InfiniteData<Page>;
+      const without = (p: Page) => ({ ...p, recipes: drop(p.recipes) });
       for (const key of ['home', 'posted', 'search'])
         client.setQueriesData<Pages>(
           { queryKey: [key] },
@@ -271,12 +289,12 @@ export function useDeleteRecipe() {
     onError: (_e, _id, context) => {
       for (const [key, data] of context?.before ?? []) client.setQueryData(key, data);
     },
-    onSettled: () => client.invalidateQueries(),
+    onSettled: () => void client.invalidateQueries(),
   });
 }
 
 /** Uploads a picked video in the background; see `uploadVideo` in remote.ts. */
-export const uploadVideo = source.uploadVideo;
+export const uploadVideo: typeof source.uploadVideo = (...asked) => source.uploadVideo(...asked);
 /** Deletes an upload that won't be published. */
 export const discardUpload = (id: string) => source.discardUpload(id);
 /** Pictures of your own posted recipe's video; null for sample ones. */
@@ -285,16 +303,15 @@ export const getStoryboard = (recipeId: string) => source.getStoryboard(recipeId
 export const readRecipe = (text: string, onLine: (line: RecipeLine) => void, signal: AbortSignal) =>
   source.readRecipe(text, onLine, signal);
 /** Splits a new recipe's video into steps; see `splitVideo` in remote.ts. */
-export const splitVideo = (video: Video, onLine: (line: SplitLine) => void, signal: AbortSignal) =>
-  source.splitVideo(video, onLine, signal);
+export const splitVideo: typeof source.splitVideo = (...asked) => source.splitVideo(...asked);
 /** Writes a step again after a merge or a split; see remote.ts. */
 export const mergeWords = (texts: [string, string]) => source.mergeWords(texts);
 export const splitWords = (step: Halves) => source.splitWords(step);
 /** Puts a pasted recipe's ingredients on the steps; see remote.ts. */
 export const placeIngredients = (placing: Placing) => source.placeIngredients(placing);
 /** What a part of a video shows; see remote.ts. */
-export const lookAt = (frames: { time: number; jpeg: string }[]) => source.lookAt(frames);
-export const hearSound = (sound: Uint8Array<ArrayBuffer>) => source.hearSound(sound);
+export const lookAt: typeof source.lookAt = (...asked) => source.lookAt(...asked);
+export const hearSound: typeof source.hearSound = (...asked) => source.hearSound(...asked);
 /** Each step's timing, from its words, your recipe, what's said and seen; nulls when nobody says. */
 export const pickCover = (pictures: string[]) => source.pickCover(pictures);
 export const getCovers = (recipeId: string) => source.getCovers(recipeId);

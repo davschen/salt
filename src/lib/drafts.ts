@@ -3,7 +3,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { forgetEdits, logEvent, type Access, type Cue, type Seen } from '@/data';
+import { forgetEdits, logEvent, type Access, type Address, type Cue, type Seen } from '@/data';
 
 import { stepsFrom, type KeyedByStart, type Step, type StepLine } from './steps';
 
@@ -29,6 +29,8 @@ export type SavedDraft = {
   steps: Step[];
   /** Ingredients of the recipe that no step uses yet. */
   leftover?: StepLine[];
+  /** Where the video was going when it was closed: what's there needn't be sent again. */
+  upload?: Address;
   /** Where the video is in the phone's library, to copy it again if the file goes missing. */
   library?: string;
   /** Salt was done, but "Got the recipe written down?" wasn't answered yet. */
@@ -49,6 +51,8 @@ export type SavedDraft = {
   title: string;
   description: string;
   serves: number;
+  /** You, or the recipe you pasted, said how many. */
+  served?: boolean;
   access: Access;
 };
 

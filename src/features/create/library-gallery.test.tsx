@@ -64,7 +64,7 @@ describe('LibraryGallery', () => {
     const lib = library('limited', [video('a', 65), video('b', 7)]);
     const pick = jest.fn();
     await render(<LibraryGallery library={lib} onPick={pick} onChooseOne={jest.fn()} />);
-    expect(screen.getByText('salt can see only the videos you picked.')).toBeOnTheScreen();
+    expect(screen.getByText('Salt can see only the videos you picked.')).toBeOnTheScreen();
     expect(screen.getAllByRole('button', { name: /^Video, / })).toHaveLength(2);
     await fireEvent.press(screen.getByRole('button', { name: 'Video, 1:05' }));
     expect(pick).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }));

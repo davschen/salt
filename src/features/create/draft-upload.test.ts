@@ -2,9 +2,10 @@
 
 import { act } from '@testing-library/react-native';
 
+import { FINE } from '@/data';
 import { source } from '@/data/source';
 
-import { handOffUpload, useDraft } from './draft-store';
+import { handOffUpload, letVideoGo, useDraft } from './draft-store';
 
 describe('draft upload', () => {
   beforeEach(() => {
@@ -20,6 +21,10 @@ describe('draft upload', () => {
   it('tracks upload progress and stores the upload id', async () => {
     useDraft.getState().start({ uri: 'file:///a.mp4', duration: 60 });
     useDraft.getState().startUpload();
+    // It waits for what the steps are made of.
+    await act(async () => jest.advanceTimersByTime(1000));
+    expect(useDraft.getState().upload?.progress).toBe(0);
+    letVideoGo();
 
     await act(async () => {
       jest.advanceTimersByTime(1000);
@@ -37,6 +42,7 @@ describe('draft upload', () => {
     const upload = async () => {
       useDraft.getState().start({ uri: 'file:///a.mp4', duration: 60 });
       useDraft.getState().startUpload();
+      letVideoGo();
       await act(async () => jest.advanceTimersByTime(6000));
     };
     await upload();
@@ -47,6 +53,18 @@ describe('draft upload', () => {
     await upload();
     await act(async () => useDraft.getState().reset());
     expect(discard).toHaveBeenCalledWith(expect.stringMatching(/^sample-upload-/));
+  });
+
+  it('publishing starts it at once, and goes on from an address it had', async () => {
+    const send = jest.spyOn(source, 'uploadVideo').mockReturnValue(new Promise(() => {}));
+    const address = { id: 'u-1', url: 'https://mux.test/1', size: 9 };
+    useDraft.getState().start({ uri: 'file:///a.mp4', duration: 60 });
+    useDraft.setState({ upload: { progress: 0, id: null, failed: false, line: FINE, address } });
+    useDraft.getState().startUpload();
+    expect(send).not.toHaveBeenCalled();
+    expect(handOffUpload()?.uri).toBe('file:///a.mp4');
+    expect(send).toHaveBeenCalledWith('file:///a.mp4', expect.objectContaining({ address }));
+    send.mockRestore();
   });
 
   it('prepare clears the clip and sets preparing, start sets preparing false', async () => {

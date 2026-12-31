@@ -1,5 +1,5 @@
 import type { VideoPlayer } from 'expo-video';
-import { useEffect, useEffectEvent } from 'react';
+import { createContext, useEffect, useEffectEvent } from 'react';
 
 import { errorText, logEvent } from '@/data';
 
@@ -21,6 +21,9 @@ export function withPlayer<T>(
     return undefined;
   }
 }
+
+/** True: a page is on its way in, and loading its videos would make it stutter. They wait, and their stills show. */
+export const PlayersWait = createContext(false);
 
 const listeners = new Set<(player: VideoPlayer) => void>();
 

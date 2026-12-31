@@ -15,6 +15,9 @@ import { cutOut } from './read-frames';
 
 /** The recipe as it was opened, to tell whether anything has changed. */
 let opened = '';
+let paid = false;
+/** It was for subscribers when it was opened: it can be saved while Stripe has stopped their payouts. */
+export const wasPaid = () => paid;
 
 /**
  * Opens a posted recipe of yours in the draft store. Its video streams from Mux; pictures of it
@@ -29,7 +32,7 @@ export function editPost(recipe: Recipe) {
     ...{ postId: id, title, description, serves, access, intro, coverAt },
     coverPicks: covers?.length ? covers : undefined,
     coverMine: Boolean(covers && coverAt !== undefined && !covers.includes(coverAt)),
-    ...{ titled: true, described: true, asked: true, auto: 'done', preparing: false },
+    ...{ titled: true, described: true, served: true, asked: true, auto: 'done', preparing: false },
     // Its timers are what you posted: reading them again waits for new words.
     timingOf: JSON.stringify(chapters.map((c, i) => (intro && i === 0 ? '' : c.text))),
     steps: chapters.map((c) =>
@@ -42,6 +45,7 @@ export function editPost(recipe: Recipe) {
     ),
   });
   opened = JSON.stringify(savedPost(true));
+  paid = access === 'paid';
   void pictures(id);
   if (!covers?.length) void picks(id);
 }

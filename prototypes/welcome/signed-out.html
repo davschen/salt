@@ -1,0 +1,264 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Salt prototype: Profile signed out, and signing in (2026-12-25)</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" />
+    <style>
+      :root {
+        --bg: #1a1613;
+        --bg-s: #26221e;
+        --bg-x: #4a4641;
+        --sf: #241f1b;
+        --sc: #332c26;
+        --sc-s: #3c352e;
+        --ac: #e9dfd1;
+        --ac-s: #ddd2c4;
+        --tx: #f4ece0;
+        --mu: #cfc6bb;
+        --sb: #a39a90;
+        --on-ac: #2a211b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0c0a09;
+        color: var(--tx);
+        font: 400 16px/22px Inter;
+        letter-spacing: -0.48px;
+      }
+      #o {
+        display: flex;
+        gap: 20px;
+        width: max-content;
+      }
+      .w {
+        width: 402px;
+      }
+      .cap {
+        height: 52px;
+        display: flex;
+        align-items: center;
+        padding-left: 20px;
+        font-weight: 500;
+        font-size: 18px;
+      }
+      .p {
+        position: relative;
+        width: 402px;
+        height: 874px;
+        background: var(--bg);
+        overflow: hidden;
+      }
+      .d,
+      .t {
+        font-family: 'Instrument Serif';
+        text-transform: uppercase;
+        margin: 0;
+        font-weight: 400;
+      }
+      .d {
+        font-size: 68px;
+        line-height: 62px;
+        letter-spacing: -2px;
+        margin-left: -3px;
+      }
+      .t {
+        font-size: 44px;
+        line-height: 42px;
+        letter-spacing: -1.3px;
+        margin-left: -2px;
+      }
+      .mu {
+        color: var(--mu);
+      }
+      .sb {
+        color: var(--sb);
+      }
+      .l {
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 18px;
+        letter-spacing: -0.28px;
+      }
+      .c {
+        font-size: 13px;
+        line-height: 17px;
+        letter-spacing: -0.13px;
+      }
+      .b {
+        height: 56px;
+        border-radius: 99px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 500;
+        font-size: 17px;
+        background: var(--ac);
+        color: var(--on-ac);
+        border: 1px solid var(--ac-s);
+      }
+      .b.off {
+        background: var(--sc);
+        border-color: var(--sc-s);
+        color: var(--sb);
+      }
+      u {
+        text-underline-offset: 2px;
+      }
+      .tabs {
+        position: absolute;
+        left: 76px;
+        top: 786px;
+        width: 250px;
+        height: 62px;
+        border-radius: 99px;
+        background: rgba(48, 43, 39, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        place-items: center;
+        padding: 0 3px;
+      }
+      .tabs i {
+        height: 54px;
+        width: 80px;
+        border-radius: 99px;
+        display: grid;
+        place-items: center;
+        color: #a39a90;
+      }
+      .tabs i.on {
+        background: #45403b;
+        color: var(--tx);
+      }
+      .in {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+      }
+      .hr {
+        height: 1px;
+        background: var(--bg-x);
+        margin: 0 -20px;
+      }
+      .f {
+        padding: 12px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .r {
+        width: 46px;
+        height: 46px;
+        border-radius: 99px;
+        background: #2b2723;
+        border: 1px solid #3f3a35;
+        display: grid;
+        place-items: center;
+        position: absolute;
+        left: 20px;
+        top: 66px;
+      }
+      .kb {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 318px;
+        background: #2b2826;
+        border-radius: 26px 26px 0 0;
+        display: grid;
+        place-items: center;
+        color: #8c837a;
+      }
+      .cur {
+        display: inline-block;
+        width: 2px;
+        height: 20px;
+        background: var(--ac);
+        vertical-align: -4px;
+        margin-left: 1px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="o"></div>
+    <script>
+      const ic = (d, s = 24, f = 'none') =>
+        `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+      const HOME =
+          '<path d="M3.5 10.2 12 3l8.500 7.200V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><path d="M9.500 21v-7h5v7"/>',
+        CAL =
+          '<rect x="3.500" y="5" width="17" height="16" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+        ME =
+          '<circle cx="12" cy="7.500" r="4"/><path d="M5 21v-1.500A4.500 4.500 0 0 1 9.500 15h5a4.500 4.500 0 0 1 4.500 4.500V21z"/>',
+        X = '<path d="M18 6 6 18M6 6l12 12"/>',
+        BACK = '<path d="M15 5l-7 7 7 7"/>';
+      const tabs = `<div class="tabs"><i>${ic(HOME, 26)}</i><i>${ic(CAL, 26)}</i><i class="on">${ic(ME, 26, 'currentColor')}</i></div>`;
+      const legal = 'By continuing you agree to the <u>Terms</u> and <u>Privacy Policy</u>.';
+      const w = (cap, x) =>
+        `<div class="w"><div class="cap">${cap}</div><div class="p">${x}</div></div>`;
+      const field = (l, v) =>
+        `<div class="hr"></div><div class="f"><span class="l mu">${l}</span><span>${v}</span></div><div class="hr"></div>`;
+      const A = w(
+        'A. The food first',
+        `<div style="position:absolute;left:-78px;top:-6px;width:584px;height:530px;background:radial-gradient(60% 45% at 52% 55%,#f4a71d 0,#c98b4e 40%,#6e3b1f 75%,#3b2416 100%)"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(rgba(20,14,10,.45),rgba(20,14,10,0) 18%,rgba(20,14,10,0) 38%,rgba(26,22,19,.82) 53%,#1A1613 60%)"></div>
+<div class="in" style="bottom:112px"><p class="c mu" style="margin:0 0 14px">Pork belly biscuit · Maria’s kitchen</p><h1 class="d">Cook<br>with salt</h1><p class="mu" style="margin:14px 0 24px">Save recipes, plan your week, and post your own.</p><div class="b">Continue with email</div><p class="c sb" style="margin:14px 0 0;text-align:center">${legal}</p></div>${tabs}`,
+      );
+      const tile = (i, p = '') =>
+        `<div style="aspect-ratio:.8;background:var(--sf);border:1px solid #2E2924;display:grid;place-items:center;color:var(--sb)">${p}</div>`;
+      const B = w(
+        'B. Your page, waiting',
+        `<div class="in" style="top:112px;text-align:center"><div style="width:96px;height:96px;border-radius:99px;border:1.5px dashed #7d746b;margin:0 auto 20px;display:grid;place-items:center;color:var(--sb)">${ic(ME, 36)}</div>
+<h1 class="t" style="margin:0">This page is yours</h1><p class="mu" style="margin:12px auto 24px;width:300px">Your recipes, who you follow and what you’re cooking this week.</p><div class="b">Continue with email</div><p class="c sb" style="margin:14px 0 0">${legal}</p></div>
+<div style="position:absolute;left:0;right:0;top:474px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;-webkit-mask-image:linear-gradient(#000 10%,transparent 92%)">${tile(0, ic('<path d="M12 5v14M5 12h14"/>', 28))}${[1, 2, 3, 4, 5, 6, 7, 8].map((i) => tile(i)).join('')}</div>${tabs}`,
+      );
+      const C = w(
+        'C. Email right here',
+        `<div class="in" style="top:86px"><h1 class="d">Pull up a chair</h1><p class="mu" style="margin:16px 0 36px">Save recipes, plan your week, and post your own. New or back again, it’s the same way in.</p>${field('Email', '<span class="sb">you@example.com</span>')}<div class="b off" style="margin-top:24px">Continue</div><p class="c sb" style="margin:14px 0 0;text-align:center">We’ll email you a code. No password.</p><p class="c sb" style="margin:8px 0 0;text-align:center">${legal}</p></div>${tabs}`,
+      );
+      const step = (cap, ico, t, s, f, btn, note) =>
+        w(
+          cap,
+          `${ico ? `<div class="r">${ic(ico, 22)}</div>` : ''}<div class="in" style="top:140px"><h1 class="t">${t}</h1><p class="mu" style="margin:12px 0 28px">${s}</p>${f}${note ? `<p class="c mu" style="margin:14px 0 0">${note}</p>` : ''}</div><div class="in" style="bottom:334px"><div class="b">${btn}</div></div><div class="kb">keyboard</div>`,
+        );
+      const F =
+        step(
+          '1. Everyone, new or not',
+          X,
+          'What’s your email?',
+          'We’ll email you a code. No password.',
+          field('Email', 'you@example.com<span class="cur"></span>'),
+          'Continue',
+        ) +
+        step(
+          '2. The code',
+          BACK,
+          'Check your email',
+          'We sent a code to you@example.com.',
+          field('Code', '<span style="letter-spacing:3px">27351</span><span class="cur"></span>'),
+          'Continue',
+          '<u>Send a new code</u>',
+        ) +
+        step(
+          '3. Only if you’re new',
+          '',
+          'What should<br>we call you?',
+          'Shown on your comments and recipes.<br>You can change it anytime.',
+          field('Name', '<span class="sb">Your name</span>'),
+          'Start cooking',
+        );
+      document.getElementById('o').innerHTML =
+        location.hash !== '#options'
+          ? A.replace('A. The food first', 'Profile, signed out') + F
+          : A + B + C;
+    </script>
+  </body>
+</html>

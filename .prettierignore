@@ -5,3 +5,4 @@ preview
 package-lock.json
 docs
 src/uniwind-types.d.ts
+supabase/templates

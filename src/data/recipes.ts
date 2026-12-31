@@ -1,3 +1,4 @@
+import { Gone } from './limit';
 import {
   ME,
   SAMPLE_COMMENTS,
@@ -6,6 +7,8 @@ import {
   SAMPLE_RECIPES,
   SAMPLE_SUBSCRIBERS,
 } from './sample';
+import type { Sending } from './remote';
+import type { Trip } from './trip';
 import type { RecipeLine } from '../../supabase/functions/_shared/read-recipe';
 import type { Seen } from '../../supabase/functions/_shared/look';
 import type { Placed, Placing } from '../../supabase/functions/_shared/place';
@@ -28,7 +31,6 @@ import type {
   Comment,
   Cook,
   Creator,
-  Feed,
   Growth,
   ToFollow,
   ImportResult,
@@ -45,7 +47,7 @@ import type {
 const delay = (ms = 200) => new Promise((resolve) => setTimeout(resolve, ms));
 const newestFirst = (list: Recipe[]) =>
   [...list].sort((a, b) => b.postedAt.localeCompare(a.postedAt));
-const missing = (what: string, id: string) => new Error(`No ${what} with id ${id}`);
+const missing = (what: string, id: string) => new Gone(`No ${what} with id ${id}`);
 
 /** What salt took down or closed in the sample, by kind and id. */
 const down = new Map<string, string>();
@@ -67,15 +69,10 @@ const page = (list: Recipe[], after: string | null): Page => {
   return { recipes: list.slice(from, next), next: next < list.length ? String(next) : null };
 };
 
-/** Home feed: Salt picks first (with the first page), then everything else newest first. */
-export async function getFeed(after: string | null = null): Promise<Feed & Page> {
+/** Home: everything, newest first. */
+export async function getFeed(after: string | null = null): Promise<Page> {
   await delay();
-  const all = newestFirst(visible());
-  const latest = page(
-    all.filter((r) => !r.pick),
-    after,
-  );
-  return { ...latest, picks: after ? [] : all.filter((r) => r.pick), latest: latest.recipes };
+  return page(newestFirst(visible()), after);
 }
 
 export async function getRecipe(id: string): Promise<Recipe> {
@@ -175,13 +172,17 @@ export async function getGrowth(_since: string): Promise<Growth> {
   const recipes = mine.map(({ id, title, media }, i) => ({
     ...{ id, title, poster: media.poster, joined: 9 - 2 * i },
   }));
-  return { joined: recipes.reduce((sum, r) => sum + r.joined, 3), cancelled: 2, recipes };
+  return {
+    ...{ joined: recipes.reduce((sum, r) => sum + r.joined, 3), cancelled: 2, recipes },
+    paying: [{ cents: ME.price * 100, people: ME.subscribers }],
+    back: [{ at: new Date().toISOString(), cents: 402, disputed: false }],
+  };
 }
 
 /** Your subscribers as a CSV file's text. */
 export async function getSubscribersCsv(): Promise<string> {
   await delay();
-  return subscribersCsv(SAMPLE_SUBSCRIBERS);
+  return subscribersCsv(SAMPLE_SUBSCRIBERS.map((s) => ({ ...s, plan: 'month' as const })));
 }
 
 /** Everyone who cooked a recipe: people who posted a photo first, newest first within each. */
@@ -330,8 +331,7 @@ export async function getCovers(id: string): Promise<number[]> {
 /** Sample only: pretends to upload over a few seconds, reporting progress from 0 to 1. */
 export function uploadVideo(
   _uri: string,
-  onProgress: (fraction: number) => void,
-  signal?: AbortSignal,
+  { onProgress, onLine, signal }: Sending = {},
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     let fraction = 0;
@@ -342,7 +342,8 @@ export function uploadVideo(
         return;
       }
       fraction = Math.min(1, fraction + 0.05);
-      onProgress(fraction);
+      onProgress?.(fraction);
+      onLine?.({ is: 'fine', sent: fraction * 1e8, total: 1e8 });
       if (fraction >= 1) {
         clearInterval(tick);
         resolve(`sample-upload-${Date.now()}`);
@@ -653,6 +654,7 @@ export async function splitVideo(
   { length, title, recipe }: Video,
   onLine: (line: SplitLine) => void,
   signal: AbortSignal,
+  _trip?: Trip,
 ): Promise<void> {
   const say = async (line: SplitLine) => {
     await new Promise((next) => setTimeout(next, 450));
@@ -676,6 +678,7 @@ export async function splitVideo(
       ...{ type: 'recipe', title: 'No-water keema curry' },
       description: 'A rich microwave curry with no water added.',
     });
+  await say({ type: 'serves', serves: 2 });
   for (const [index, step] of steps.entries())
     await say({
       ...{ type: 'step', index, text: step.text },
@@ -722,12 +725,15 @@ export async function placeIngredients({ ingredients, steps }: Placing): Promise
 }
 
 /** Sample only: nothing is seen. */
-export async function lookAt(_frames: { time: number; jpeg: string }[]): Promise<Seen[]> {
+export async function lookAt(
+  _frames: { time: number; jpeg: string }[],
+  _trip?: Trip,
+): Promise<Seen[]> {
   return [];
 }
 
 /** Sample only: nothing is said. */
-export async function hearSound(_sound: Uint8Array<ArrayBuffer>): Promise<Cue[]> {
+export async function hearSound(_sound: Uint8Array<ArrayBuffer>, _trip?: Trip): Promise<Cue[]> {
   return [];
 }
 

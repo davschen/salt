@@ -88,9 +88,11 @@ describe('Design rules', () => {
     'menu-types',
     'native-icon-button-types',
     'sheet-body',
+    'sheet-gone',
     'sheet-grabber',
     'segmented-types',
     'segmented-pills',
+    'top-blur-stops',
   ];
   it('exports every primitive from src/ui/index.ts', () => {
     const primitives = join(SRC, 'ui', 'primitives');

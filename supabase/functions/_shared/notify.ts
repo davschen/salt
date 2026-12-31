@@ -1,6 +1,14 @@
 // New-recipe emails: who gets one, what it says, and unsubscribe tokens. Plain TypeScript
 // (Web Crypto only), so Jest tests it too.
 
+import { button, escape, frame, line, link, small, title as heading } from './email.ts';
+
+export { escape };
+
+/** Salt's own address: what its emails come from, and where people can write. */
+export const SALT_EMAIL = 'hello@cookwithsalt.com';
+export const FROM = `Salt <${SALT_EMAIL}>`;
+
 /** Resend takes at most 100 emails per batch call. */
 export const BATCH = 100;
 
@@ -17,12 +25,6 @@ export function batches<T>(list: T[], size = BATCH): T[][] {
   return out;
 }
 
-const escape = (s: string) =>
-  s.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  );
-
 export type RecipeEmail = {
   title: string;
   creator: string;
@@ -34,17 +36,20 @@ export type RecipeEmail = {
 
 /** The email: subject, HTML and plain text. Everything from people is escaped. */
 export function recipeEmail(e: RecipeEmail) {
-  const title = escape(e.title);
-  const creator = escape(e.creator);
-  const html = `<!doctype html><html><body style="margin:0;background:#f4ece0;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#231f1c">
-<div style="max-width:480px;margin:0 auto;padding:32px 20px">
-<p style="margin:0 0 8px;font-size:15px;color:#6b625a">New from ${creator}</p>
-<h1 style="margin:0 0 20px;font-size:26px;line-height:1.2;font-weight:600">${title}</h1>
-${e.cover ? `<a href="${escape(e.open)}"><img src="${escape(e.cover)}" alt="" width="440" style="width:100%;border-radius:16px;display:block;margin:0 0 20px"></a>` : ''}
-<a href="${escape(e.open)}" style="display:inline-block;background:#231f1c;color:#fbf6ee;text-decoration:none;font-weight:600;padding:14px 24px;border-radius:999px">Open in salt</a>
-<p style="margin:32px 0 0;font-size:13px;color:#8c8279">You get this because you subscribe to ${creator} on salt. <a href="${escape(e.unsubscribe)}" style="color:#8c8279">Stop new-recipe emails from ${creator}</a></p>
-</div></body></html>`;
-  const text = `New from ${e.creator}: ${e.title}\n\nOpen in salt: ${e.open}\n\nStop new-recipe emails from ${e.creator}: ${e.unsubscribe}\n`;
+  const html = frame(`New from ${e.creator}`, [
+    line(`New from ${e.creator}`),
+    heading(e.title),
+    ...(e.cover
+      ? [
+          `<a href="${escape(e.open)}"><img src="${escape(e.cover)}" alt="" width="100%" style="display:block;width:100%;height:auto;border:0;border-radius:16px;margin:0 0 20px"></a>`,
+        ]
+      : []),
+    button('Open in Salt', e.open),
+    small(
+      `You get this because you subscribe to ${escape(e.creator)} on Salt. ${link(`Stop new-recipe emails from ${e.creator}`, e.unsubscribe)}`,
+    ),
+  ]);
+  const text = `New from ${e.creator}: ${e.title}\n\nOpen in Salt: ${e.open}\n\nStop new-recipe emails from ${e.creator}: ${e.unsubscribe}\n`;
   return { subject: `${e.creator} posted: ${e.title}`, html, text };
 }
 

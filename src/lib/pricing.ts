@@ -1,6 +1,3 @@
-/** A year costs eight months: annual plans mean one card fee instead of twelve, and fans stay. */
-export const YEAR_IN_MONTHS = 8;
-
 /** The monthly price a creator can set, in whole dollars (the database holds 100 to 10000 cents). */
 export const MIN_PRICE = 1;
 export const MAX_PRICE = 100;
@@ -15,9 +12,6 @@ export function parsePrice(text: string): number | null {
   const n = Number(clean);
   return n >= MIN_PRICE && n <= MAX_PRICE ? n : null;
 }
-
-/** "7 days free, then " for a trial; "" without one. */
-export const trialLead = (days: number) => (days > 0 ? `${days} days free, then ` : '');
 
 /** salt's usual fee, in percent. */
 export const STANDARD_FEE = 10;

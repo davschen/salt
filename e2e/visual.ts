@@ -67,3 +67,9 @@ export async function check(
 
   await page.screenshot({ path: info.outputPath(`${name}-${info.project.name}.png`) });
 }
+
+/** As if "Your page is live" had come up before: posting a first recipe leaves you on Home. */
+export const pageWasLive = (page: Page) =>
+  page.addInitScript(() =>
+    localStorage.setItem('salt.pageLive', '{"state":{"seen":["c-you"]},"version":0}'),
+  );

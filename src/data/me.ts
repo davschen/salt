@@ -4,6 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { create } from 'zustand';
 
 import { db, live } from './backend';
+import { Closed } from './limit';
 import { forgetCache, queryClient } from './cache';
 import { errorText, logEvent } from './log';
 import { ME, sampleCalendar } from './sample';
@@ -19,10 +20,16 @@ type MeState = {
   id: string;
   signedIn: boolean;
   name: string;
+  /** They've given a name. False only for somebody new, who's "New cook" to everyone until then. */
+  named: boolean;
+  /** Your address on the web, after cookwithsalt.com/. '' before your first recipe. */
+  link: string;
   liked: string[];
   following: string[];
   /** Creator ids. */
   subscriptions: string[];
+  /** Creators you've just paid for, and since when: Stripe's word hasn't reached the server yet. */
+  paying: Record<string, number>;
   /** Creators you've ever subscribed to (their free trial is used up). */
   subscribedBefore: string[];
   /**
@@ -36,10 +43,20 @@ type MeState = {
   setRecipeEmails: (creatorId: string, on: boolean) => Promise<void>;
   /** Cancelled subscriptions that still run until the date (creator id → ISO date). */
   ending: Record<string, string>;
+  /** Creators (ids) whose last payment your card didn't go through for. You keep their recipes while Stripe tries again. */
+  declined: string[];
+  /** Of those, the creators you never paid: the card was declined when the free trial ended. Their paid recipes are locked until one goes through. */
+  unpaid: string[];
   /** Stripe can pay you out, so you can publish paid recipes. */
   payoutsReady: boolean;
   /** What Stripe still needs ("a bank account"), as `checkPayouts` last heard; none while Stripe checks. */
   payoutsMissing: string[];
+  /** The day of your next payout ("2027-01-01"; always a 1st), as `checkPayouts` last heard. Null: none coming. */
+  nextPayout: string | null;
+  /** You asked to delete your account, and it happens then (ISO): people still have what they paid you for. Null: no. */
+  leavingOn: string | null;
+  /** You said yes to an AI company reading your videos. Until then the server refuses (`AskFirst`). */
+  aiYes: boolean;
   /** You run salt: you see what's reported. The database decides, not the app. */
   owner: boolean;
   /** Salt suspended your account: nobody sees what you posted, and you can't post. */
@@ -56,11 +73,19 @@ type MeState = {
   calendarRead: boolean;
 };
 
+export type LinkProblem = 'letters' | 'taken' | 'kept' | 'often' | 'none';
+
 type MeActions = {
   toggle: (list: Lists, id: string) => void;
   /** `recipeId`: the recipe they came from, for its creator to know. */
-  subscribe: (creatorId: string, plan?: 'month' | 'year', recipeId?: string) => Promise<void>;
+  /**
+   * Stripe's page, then waits until you're in; false if you closed it without paying. Once you've paid, `paying` has
+   * it meanwhile.
+   */
+  subscribe: (creatorId: string, recipeId?: string) => Promise<boolean>;
   unsubscribe: (creatorId: string) => Promise<void>;
+  /** Opens Stripe's page to change the card. What was declined is paid with the new one at once. (Sample: done at once.) */
+  changeCard: (creatorId?: string) => Promise<void>;
   /**
    * Hides you from each other everywhere, and cancels what either of you pays the other, at once
    * and without a refund. Throws, with nothing blocked, if that fails.
@@ -71,12 +96,16 @@ type MeActions = {
   /** News of a kind, or about one person, on or off. */
   setNews: (kind: NewsKind, on: boolean) => Promise<void>;
   setQuiet: (creatorId: string, on: boolean) => Promise<void>;
-  /** Emails a sign-in code. The name is used only when the account is new. */
-  sendCode: (email: string, name: string) => Promise<void>;
-  verifyCode: (email: string, code: string, name: string) => Promise<void>;
+  /** How long the code is that was sent last. */
+  codeLength: number;
+  /** Emails a sign-in code: to a new account if there's none. The name comes after it. */
+  sendCode: (email: string) => Promise<void>;
+  verifyCode: (email: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;
-  /** Opens Stripe's onboarding (sample: done at once); resolves with whether payouts are ready. */
-  setUpPayouts: () => Promise<boolean>;
+  /** Keeps that they said yes to it. Throws, with nothing kept, if it can't be saved: then nothing may be sent. */
+  sayAIYes: () => Promise<void>;
+  /** Opens Stripe's own page to set them up (sample: done at once); resolves when they're back. `checkPayouts` says how it went. */
+  setUpPayouts: () => Promise<void>;
   /** Asks Stripe again whether payouts work, opening nothing. */
   checkPayouts: () => Promise<boolean>;
   /**
@@ -102,13 +131,25 @@ type MeActions = {
   }) => Promise<void>;
   /** Changes your name and bio. */
   updateProfile: (name: string, bio: string) => Promise<void>;
+  /** Your link as it is now: you get one with your first recipe. */
+  readLink: () => Promise<string>;
+  /**
+   * Changes it; the old one keeps leading to you. Says what's wrong, if anything: `letters` (2 to 30 of a to z,
+   * digits and single hyphens), `taken`, `kept` (salt needs that word), `often` (ten at most), `none` (no recipe yet).
+   */
+  changeLink: (wanted: string) => Promise<LinkProblem | null>;
   /** Uploads a picked image as your profile picture (square, from the photo picker). */
   setPhoto: (uri: string, type?: string) => Promise<void>;
   /**
    * Deletes your account for good: ends your subscriptions and your subscribers', removes your
-   * recipes and videos, then signs you out.
+   * recipes and videos, then signs you out. When people pay you it waits for the end of their month: it answers with
+   * that day (ISO, also in `leavingOn`), and you stay signed in.
    */
-  deleteAccount: () => Promise<void>;
+  deleteAccount: () => Promise<string | null>;
+  /** What deleting would mean, to say before they confirm: how many people pay you, and the day (null: at once). */
+  askLeaving: () => Promise<{ subscribers: number; on: string | null }>;
+  /** Takes it back, up to that day. Your subscribers' renewals go on, but for those who cancelled themselves. */
+  stay: () => Promise<void>;
 };
 
 const flip = (list: string[], id: string) =>
@@ -121,15 +162,23 @@ const TABLES = {
 
 const signedOut = {
   signedIn: false,
+  named: true,
+  link: '',
   liked: [],
   following: [],
   subscriptions: [],
+  paying: {},
   subscribedBefore: [],
   emailsOff: [],
   linked: {},
   ending: {},
+  declined: [],
+  unpaid: [],
   payoutsReady: false,
   payoutsMissing: [],
+  nextPayout: null,
+  leavingOn: null,
+  aiYes: false,
   owner: false,
   suspended: false,
   blocked: [],
@@ -145,23 +194,33 @@ const realId = async (id: string) => (serverIds.has(id) ? await serverIds.get(id
 
 async function call<T>(fn: string, method: 'GET' | 'POST' | 'DELETE', body?: object) {
   const { data, error } = await db().functions.invoke<T>(fn, { method, body });
+  if (error?.context?.status === 423) throw new Closed();
   if (error) throw error;
   return data as T;
 }
 
 /** Opens a Stripe page; resolves when the person comes back to the app (or closes it). */
 async function openStripe(url: string) {
-  await WebBrowser.openAuthSessionAsync(url, Linking.createURL('back'));
+  const back = await WebBrowser.openAuthSessionAsync(url, Linking.createURL('back'));
+  /** The server's word for "it went through", on the address that brings them back. */
+  return back.type === 'success' && /[?&]paid=1\b/.test(back.url);
 }
 
-/** Stripe confirms payment to our server a moment after checkout; wait for it, briefly. */
-async function waitForAccess(creatorId: string) {
-  for (let i = 0; i < 8; i++) {
-    await loadMe(useMe.getState().id);
-    if (useMe.getState().subscriptions.includes(creatorId)) return;
-    await new Promise((r) => setTimeout(r, 1500));
+/** Stripe confirms a payment to our server a moment after checkout: looks until you're in, or gives up. */
+async function waitForAccess(creatorId: string, looks: number) {
+  const { id } = useMe.getState();
+  for (let i = 0; i < looks && useMe.getState().id === id; i++) {
+    if (i) await new Promise((r) => setTimeout(r, i < 20 ? 1500 : 5000));
+    // A lost connection: it's asked again.
+    await loadMe(id).catch(() => undefined);
+    if (useMe.getState().subscriptions.includes(creatorId)) return true;
   }
+  return false;
 }
+/** Closed without paying, as far as the phone knows. */
+const A_LOOK = 3;
+/** Five minutes. */
+const PAID = 75;
 
 /** Where this phone's push token is kept, to forget it at sign-out. */
 export const PUSH_TOKEN = 'salt.push-token';
@@ -186,23 +245,46 @@ async function turn(table: 'news_off' | 'news_quiet', row: object, on: boolean) 
   if (error) throw error;
 }
 
+type Answered = { token?: string; digits?: number };
+/** Asks our own way in (functions/code) for a code, or what a code is good for. `code` says `rate_limit` when it's too soon. */
+async function signIn(body: { email: string; code?: string }): Promise<Answered | null> {
+  const { data, error } = await db().functions.invoke<Answered>('code', { body });
+  if (!error) return data;
+  const answer = (error as { context?: Response }).context;
+  if (!answer?.status) throw new Error('Network request failed');
+  const { error: said } = await answer.json().catch(() => ({}));
+  throw Object.assign(new Error(said ?? `code ${answer.status}`), {
+    status: answer.status,
+    ...(answer.status === 429 && { code: 'over_email_send_rate_limit' }),
+  });
+}
+
 export const useMe = create<MeState & MeActions>()((set, get) => ({
   id: live ? '' : ME.id,
   signedIn: !live,
   name: live ? '' : 'You',
+  named: true,
+  link: '',
   liked: [],
   following: [],
   subscriptions: [],
+  paying: {},
   subscribedBefore: [],
   emailsOff: [],
   linked: {},
   ending: {},
+  declined: [],
+  unpaid: [],
   payoutsReady: false,
   payoutsMissing: [],
+  nextPayout: null,
+  leavingOn: null,
+  aiYes: false,
   owner: !live,
   suspended: false,
   blocked: [],
   newsOff: [],
+  codeLength: 6,
   quiet: [],
   calendar: live ? [] : sampleCalendar(),
   calendarRead: !live,
@@ -281,30 +363,41 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       }
     })();
   },
-  subscribe: async (id, plan = 'month', recipeId) => {
+  subscribe: async (id, recipeId) => {
     if (live) {
-      // Stripe Checkout in the browser, or (no Stripe key on the server) a free sample at once.
-      const { url } = await call<{ url?: string }>('subscribe', 'POST', {
-        creatorId: id,
-        plan,
-        returnUrl: Linking.createURL('back'),
-        ...(recipeId && { recipeId }),
-      });
-      if (url) await openStripe(url);
-      await waitForAccess(id);
+      let paid = true;
+      try {
+        // Stripe Checkout in the browser. No address: you're in already.
+        const { url } = await call<{ url?: string }>('subscribe', 'POST', {
+          ...{ creatorId: id, plan: 'month', returnUrl: Linking.createURL('back') },
+          ...(recipeId && { recipeId }),
+        });
+        if (url) paid = await openStripe(url);
+      } catch (e) {
+        const status = (e as { context?: { status?: number } })?.context?.status;
+        if (status === 400 && get().ending[id])
+          throw new Closed('This creator is leaving Salt, so your subscription can’t go on.');
+        // 409: a payment of yours is on its way.
+        if (status !== 409) throw e;
+      }
+      if (paid) set((me) => ({ paying: { ...me.paying, [id]: Date.now() } }));
+      const within = await waitForAccess(id, paid ? PAID : A_LOOK);
+      set(({ paying: { [id]: _, ...paying } }) => ({ paying }));
       // Paid steps now come back from the database.
-      void queryClient.invalidateQueries();
-      if (!get().subscriptions.includes(id)) throw new Error('Not subscribed');
-      return;
+      if (within) void queryClient.invalidateQueries();
+      return within;
     }
     const { subscriptions, following, subscribedBefore } = get();
+    const { [id]: _, ...ending } = get().ending;
     set({
+      ending,
       subscriptions: subscriptions.includes(id) ? subscriptions : [...subscriptions, id],
       subscribedBefore: subscribedBefore.includes(id)
         ? subscribedBefore
         : [...subscribedBefore, id],
       following: following.includes(id) ? following : [id, ...following],
     });
+    return true;
   },
   unsubscribe: async (id) => {
     if (live) {
@@ -315,6 +408,23 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       return;
     }
     set({ subscriptions: get().subscriptions.filter((x) => x !== id) });
+  },
+  changeCard: async (creatorId) => {
+    if (!live) return set({ declined: [], unpaid: [] });
+    const locked = get().unpaid.length > 0;
+    const body = { card: true, creatorId, returnUrl: Linking.createURL('back') };
+    const { url } = await call<{ url: string }>('subscribe', 'POST', body);
+    await openStripe(url);
+    // Stripe takes a moment to pay with it and to tell us.
+    for (let i = 0; i < 6; i++) {
+      await loadMe(get().id);
+      if (!get().declined.length) {
+        // Paid steps that were locked come back from the database.
+        if (locked) void queryClient.invalidateQueries();
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 1500));
+    }
   },
   block: async ({ id, name }) => {
     if (live) await call('safety', 'POST', { block: id });
@@ -365,21 +475,22 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     }
     void queryClient.invalidateQueries({ queryKey: ['news'] });
   },
-  sendCode: async (email, name) => {
+  sendCode: async (email) => {
     if (!live) return;
-    const { error } = await db().auth.signInWithOtp({
-      email: email.trim(),
-      options: { shouldCreateUser: true, data: { name: name.trim() } },
-    });
-    if (error) throw error;
+    const sent = await signIn({ email: email.trim() });
+    set({ codeLength: sent?.digits ?? 6 });
   },
-  verifyCode: async (email, code, name) => {
-    if (!live) return set({ signedIn: true, name: name.trim() || 'You' });
-    const { error } = await db().auth.verifyOtp({
-      email: email.trim(),
-      token: code.trim(),
-      type: 'email',
+  verifyCode: async (email, code) => {
+    if (!live) return set({ signedIn: true, named: false });
+    const given = { email: email.trim(), code: code.trim() };
+    const found = await signIn(given).catch(async (e: { status?: number }) => {
+      if (e.status !== 403) throw e;
+      // Not the code from the email. Apple's reviewer can't read that one, and has another (functions/review).
+      const { data } = await db().functions.invoke<{ token?: string }>('review', { body: given });
+      if (!data?.token) throw e;
+      return data;
     });
+    const { error } = await db().auth.verifyOtp({ token_hash: found!.token!, type: 'email' });
     if (error) throw error;
     // The session listener (session.ts) loads the rest.
   },
@@ -390,6 +501,13 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       await forgetCache();
       await db().auth.signOut();
     }
+  },
+  sayAIYes: async () => {
+    if (live) {
+      const { error } = await db().rpc('say_ai_yes');
+      if (error) throw error;
+    }
+    set({ aiYes: true });
   },
   setRecipeEmails: async (creatorId, on) => {
     const before = get().emailsOff;
@@ -432,11 +550,43 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
       const { error } = await db().from('profiles').update(clean).eq('id', get().id);
       if (error) throw error;
     }
-    set({ name: clean.name });
+    // The database says the same: another name than the one it gave them.
+    set({ named: get().named || clean.name !== get().name, name: clean.name });
     queryClient.setQueryData(['creator', get().id], (c: object | undefined) =>
       c ? { ...c, ...clean } : c,
     );
     if (live) void queryClient.invalidateQueries();
+  },
+  readLink: async () => {
+    if (live) {
+      const { data, error } = await db()
+        .from('profiles')
+        .select('link')
+        .eq('id', get().id)
+        .maybeSingle();
+      if (error) throw error;
+      set({ link: (data as { link: string | null } | null)?.link ?? '' });
+    } else if (!get().link) set({ link: 'you' });
+    return get().link;
+  },
+  changeLink: async (wanted) => {
+    if (live) {
+      const { data, error } = await db().rpc('change_link', { wanted });
+      if (error) throw error;
+      const { link, error: wrong } = data as { link?: string; error?: LinkProblem };
+      if (!link) return wrong ?? 'letters';
+      set({ link });
+    } else {
+      // Enough of the server's rules to see each answer on sample data.
+      const link = wanted.trim().toLowerCase();
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(link) || link.length < 2 || link.length > 30)
+        return 'letters';
+      if (['salt', 'support', 'terms'].includes(link)) return 'kept';
+      if (link === 'maria') return 'taken';
+      set({ link });
+    }
+    void queryClient.invalidateQueries({ queryKey: ['creator', get().id] });
+    return null;
   },
   setPhoto: async (uri, type = 'image/jpeg') => {
     let photo = uri;
@@ -457,32 +607,37 @@ export const useMe = create<MeState & MeActions>()((set, get) => ({
     if (live) void queryClient.invalidateQueries();
   },
   deleteAccount: async () => {
-    if (live) await call('account', 'DELETE');
-    await get().signOut();
+    const { on } = live
+      ? await call<{ on?: string | null }>('account', 'DELETE')
+      : await get().askLeaving();
+    if (on) set({ leavingOn: on });
+    else await get().signOut();
     void queryClient.invalidateQueries();
+    return on ?? null;
+  },
+  askLeaving: async () => {
+    if (live) return call('account', 'GET');
+    const { subscribers } = ME;
+    return { subscribers, on: subscribers ? '2027-01-26T12:00:00Z' : null };
+  },
+  stay: async () => {
+    if (live) await call('account', 'POST', { stay: true });
+    set({ leavingOn: null });
   },
   checkPayouts: async () => {
     if (live) {
-      const { ready, missing } = await call<{ ready: boolean; missing?: string[] }>(
-        'payouts',
-        'GET',
-      );
-      set({ payoutsReady: ready, payoutsMissing: missing ?? [] });
-    }
+      type Said = { ready: boolean; missing?: string[]; next?: string | null };
+      const { ready, missing, next } = await call<Said>('payouts', 'GET');
+      set({ payoutsReady: ready, payoutsMissing: missing ?? [], nextPayout: next ?? null });
+    } else if (get().payoutsReady) set({ nextPayout: '2027-01-01' });
     return get().payoutsReady;
   },
   setUpPayouts: async () => {
-    if (!live) {
-      set({ payoutsReady: true });
-      return true;
-    }
-    const { ready, url } = await call<{ ready: boolean; url?: string }>('payouts', 'POST', {
+    if (!live) return set({ payoutsReady: true });
+    const { url } = await call<{ url?: string }>('payouts', 'POST', {
       returnUrl: Linking.createURL('back'),
     });
     if (url) await openStripe(url);
-    const done = ready || (await call<{ ready: boolean }>('payouts', 'GET')).ready;
-    set({ payoutsReady: done });
-    return done;
   },
 }));
 
@@ -493,14 +648,14 @@ export async function loadMe(userId: string | null) {
     ((
       await db().from(table).select(key).eq(owner, userId).order('created_at', { ascending: false })
     ).data ?? []) as unknown as Record<string, string>[];
-  const [profile, liked, following, subscriptions, calendar, before, prefs, links, safety] =
+  const [profile, liked, following, subscriptions, calendar, before, prefs, links, safety, terms] =
     await Promise.all([
-      db().from('profiles').select('name,payouts_ready').eq('id', userId).maybeSingle(),
+      db().from('profiles').select('name,named,link').eq('id', userId).maybeSingle(),
       ids('likes', 'recipe_id', 'user_id'),
       ids('follows', 'creator_id', 'follower_id'),
       db()
         .from('subscriptions')
-        .select('creator_id,cancel_at_period_end,current_period_end')
+        .select('creator_id,cancel_at_period_end,current_period_end,status')
         .eq('fan_id', userId),
       db()
         .from('calendar_entries')
@@ -515,6 +670,7 @@ export async function loadMe(userId: string | null) {
         .eq('new_recipes', false),
       db().rpc('my_linked_memberships'),
       db().rpc('my_safety'),
+      db().rpc('my_terms'),
     ]);
   const entries = (calendar.data ?? []) as {
     id: string;
@@ -525,17 +681,31 @@ export async function loadMe(userId: string | null) {
     begins: CalendarEntry['begins'];
     created_at: string;
   }[];
-  const me = profile.data as { name: string; payouts_ready: boolean } | null;
+  const me = profile.data as {
+    name: string;
+    named: boolean;
+    link: string | null;
+  } | null;
   const subs = (subscriptions.data ?? []) as {
     creator_id: string;
     cancel_at_period_end?: boolean;
     current_period_end?: string | null;
+    status?: string | null;
   }[];
+  const mine = terms.data as {
+    payouts_ready: boolean;
+    ai_yes: boolean;
+    leaving_at: string | null;
+  } | null;
   useMe.setState({
     id: userId,
     signedIn: true,
     name: me?.name ?? '',
-    payoutsReady: me?.payouts_ready ?? false,
+    named: me?.named ?? true,
+    link: me?.link ?? '',
+    payoutsReady: mine?.payouts_ready ?? false,
+    aiYes: mine?.ai_yes ?? false,
+    leavingOn: mine?.leaving_at ?? null,
     ...((safety.data as Pick<
       MeState,
       'owner' | 'suspended' | 'blocked' | 'newsOff' | 'quiet'
@@ -553,6 +723,10 @@ export async function loadMe(userId: string | null) {
         r.expires_at,
       ]),
     ),
+    declined: subs
+      .filter((r) => r.status === 'past_due' || r.status === 'unpaid')
+      .map((r) => r.creator_id),
+    unpaid: subs.filter((r) => r.status === 'unpaid').map((r) => r.creator_id),
     ending: Object.fromEntries(
       subs
         .filter((r) => r.cancel_at_period_end && r.current_period_end)
@@ -574,15 +748,15 @@ export async function loadMe(userId: string | null) {
   });
 }
 
-/** Free recipes, your own, and recipes by creators you subscribe to play in full. */
+/** Free recipes, your own, and recipes by creators you subscribe to (and pay, once the free trial is over) play in full. */
 export const canWatch = (
   recipe: Recipe,
-  me: { id: string; subscriptions: string[]; linked?: Record<string, string> },
+  me: { id: string; subscriptions: string[]; unpaid?: string[]; linked?: Record<string, string> },
   now = Date.now(),
 ) =>
   recipe.access === 'free' ||
   recipe.creator.id === me.id ||
-  me.subscriptions.includes(recipe.creator.id) ||
+  (me.subscriptions.includes(recipe.creator.id) && !me.unpaid?.includes(recipe.creator.id)) ||
   linkedUntil(me, recipe.creator.id, now) !== null;
 
 /** When your Substack bridge to a creator ends (ISO), or null if you have none running. */

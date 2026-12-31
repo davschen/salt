@@ -1,16 +1,15 @@
 import { useIsFocused, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMe } from '@/data';
-import { Button, Text } from '@/ui';
+import { Welcome } from '@/lib/welcome';
 
 import { CameraRollScreen } from './camera-roll-screen';
 
 /**
  * The gallery as the page left of Home in the tab pager (swipe right from Home, like Instagram's
- * camera). Signed out, it asks you to sign in first.
+ * camera). Signed out, it's the way in.
  */
 export function GalleryTab() {
   const router = useRouter();
@@ -24,13 +23,11 @@ export function GalleryTab() {
 
   if (!signedIn) {
     return (
-      <View className="flex-1 gap-3 bg-background px-5" style={{ paddingTop: insets.top + 72 }}>
-        <Text variant="title">New recipe</Text>
-        <Text tone="muted">Sign in to post your own recipe videos.</Text>
-        <View className="items-start pt-2">
-          <Button label="Sign in" onPress={() => router.push('/sign-in')} />
-        </View>
-      </View>
+      <Welcome
+        bottom={insets.bottom + 16}
+        onClose={home}
+        onContinue={() => router.push('/sign-in')}
+      />
     );
   }
   return <CameraRollScreen active={seen || focused} onClose={home} />;

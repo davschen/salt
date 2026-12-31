@@ -2,7 +2,7 @@
 
 How work gets done on salt. The owner works from their phone, usually in the Claude app.
 The lead agent (Claude, or another agent such as Codex when Claude is unavailable) triages each
-task: hard code it does itself, easy code goes to DeepSeek, browser tasks go to Duet. The diagram
+task: hard code it does itself, easy code goes to DeepSeek, browser tasks go to Muse. The diagram
 says "Claude"; any lead agent follows the same flow. Rules live in `AGENTS.md`.
 
 ```mermaid
@@ -16,9 +16,9 @@ flowchart LR
   actions["GitHub Actions runner"]
   deepseek["DeepSeek V4 Flash does the coding"]
   review["Claude reviews and fixes"]
-  duetPrompt["Claude writes a Duet instruction"]
-  paste["Owner pastes it into Duet"]
-  duet["Duet does it in its browser"]
+  musePrompt["Claude writes a Muse instruction"]
+  paste["Owner pastes it into Muse"]
+  muse["Muse does it in its browser"]
   summary["Claude summarizes for the owner"]
   ship{"Owner: ship it?"}
   main[("salt main branch")]
@@ -34,10 +34,10 @@ flowchart LR
   actions --> deepseek
   deepseek -->|"commits back"| review
   review --> summary
-  claude -->|"browser task"| duetPrompt
-  duetPrompt --> paste
-  paste --> duet
-  duet -->|"owner shares the result"| you
+  claude -->|"browser task"| musePrompt
+  musePrompt --> paste
+  paste --> muse
+  muse -->|"owner shares the result"| you
   summary --> ship
   ship -->|"yes, merge"| main
   ship -->|"not yet"| revise
@@ -49,10 +49,10 @@ flowchart LR
   classDef github fill:#F3F4F6,stroke:#4B5563,color:#111827
   classDef museNode fill:#F3E8FF,stroke:#9333EA,color:#581C87
   class you,ship,paste owner
-  class claude,hard,review,summary,revise,duetPrompt claudeNode
+  class claude,hard,review,summary,revise,musePrompt claudeNode
   class deepseek cheap
   class pull,push,branch,actions,main github
-  class duet museNode
+  class muse museNode
 ```
 
-Colors: blue = owner, orange = Claude, green = DeepSeek, gray = GitHub, purple = Duet.
+Colors: blue = owner, orange = Claude, green = DeepSeek, gray = GitHub, purple = Muse.

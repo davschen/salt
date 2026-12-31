@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, View, type ViewProps } from 'react-native';
 
-import { useTileWidth } from './grid';
+import { useTiles } from './grid';
 import { useReducedMotion } from '../reduced-motion';
 
 /**
@@ -34,17 +34,17 @@ export function Skeleton({ className, style, ...rest }: ViewProps & { className?
   );
 }
 
-/** A two-column grid of 4:5 tiles while recipes load (profile, creator). */
+/** A two-column grid of 4:5 tiles that touch, while recipes load (profile, creator). */
 export function SkeletonGrid({ count = 4 }: { count?: number }) {
-  const width = useTileWidth(2);
+  const size = useTiles(2);
   return (
     <View
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel="Loading"
-      className="flex-row flex-wrap gap-0.5">
+      className="flex-row flex-wrap">
       {Array.from({ length: count }, (_, i) => (
-        <Skeleton key={i} className="aspect-[4/5]" style={{ width }} />
+        <Skeleton key={i} style={size(i)} />
       ))}
     </View>
   );

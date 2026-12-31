@@ -23,6 +23,7 @@ Object.assign(Image, { getSize: () => {} });
 // Its second thread doesn't exist here: run at once.
 jest.mock('react-native-worklets', () => ({
   scheduleOnRN: (run: (...args: unknown[]) => void, ...args: unknown[]) => run(...args),
+  scheduleOnUI: (run: (...args: unknown[]) => void, ...args: unknown[]) => run(...args),
 }));
 // With worklets there, gestures reach for a part of the phone that isn't.
 jest.mock(
@@ -81,6 +82,7 @@ jest.mock('expo-image-picker', () => ({
 jest.mock('expo-linear-gradient', () => ({
   LinearGradient: ({ children }: { children?: unknown }) => children ?? null,
 }));
+jest.mock('@react-native-masked-view/masked-view', () => () => null);
 jest.mock('expo-blur', () => ({ BlurView: () => null }));
 jest.mock('expo', () => ({ ...jest.requireActual('expo'), useEventListener: jest.fn() }));
 jest.mock('uniwind', () => ({
@@ -147,13 +149,7 @@ jest.mock('expo-router', () => {
     ...actual.Stack,
     Screen,
   });
-  // Apple's zoom transition is native-only: in Jest it just draws its child.
-  const Link = Object.assign(
-    (props: object) => React.createElement(actual.Link, props),
-    actual.Link,
-    { AppleZoom: ({ children }: { children: unknown }) => children },
-  );
-  return { ...actual, Stack, Link };
+  return { ...actual, Stack };
 });
 
 // Gestures (swipes) aren't simulated in Jest: GestureDetector just draws its child. Swipe logic
@@ -370,6 +366,10 @@ jest.mock('@expo/ui', () => {
 }
 
 // Haptics: recorded, not felt.
+jest.mock('expo-network', () => ({
+  getNetworkStateAsync: jest.fn(async () => ({ isConnected: true })),
+  addNetworkStateListener: jest.fn(() => ({ remove() {} })),
+}));
 jest.mock('expo-haptics', () => ({
   selectionAsync: jest.fn(() => Promise.resolve()),
   impactAsync: jest.fn(() => Promise.resolve()),

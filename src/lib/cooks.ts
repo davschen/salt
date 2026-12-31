@@ -69,8 +69,12 @@ export const NOT_BEGUN: Cooking = {
   ...{ step: null, rounds: {}, serves: 0, finished: [], timers: [], readyAt: null, at: 0 },
 };
 
-export const useCookStore = create<{ cooks: Record<string, Cooking> }>()(
-  persist(() => ({ cooks: {} as Record<string, Cooking> }), {
+export const useCookStore = create<{
+  cooks: Record<string, Cooking>;
+  /** When you last finished or stopped each: what was planned to start before that is dealt with. */
+  ended: Record<string, number>;
+}>()(
+  persist(() => ({ cooks: {} as Record<string, Cooking>, ended: {} as Record<string, number> }), {
     name: 'salt.cooks',
     storage: createJSONStorage(() => AsyncStorage),
     version: 1,
@@ -191,7 +195,7 @@ export const touchCook = (recipeId: string) => {
 /** Finished, or Stop cooking: nothing is kept. Gives back what undoes it, running timers too. */
 export const forgetCook = (recipeId: string) => {
   const { [recipeId]: was, ...cooks } = useCookStore.getState().cooks;
-  useCookStore.setState({ cooks });
+  useCookStore.setState((s) => ({ cooks, ended: { ...s.ended, [recipeId]: Date.now() } }));
   return () => {
     if (was) useCookStore.setState((s) => ({ cooks: { ...s.cooks, [recipeId]: was } }));
   };

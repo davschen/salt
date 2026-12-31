@@ -66,6 +66,21 @@ describe('splitting without a written recipe', () => {
     expect(got.at(-1)).toEqual({ type: 'done', leftover: [], cuts: [] });
   });
 
+  it('says how many it feeds before the steps, when that makes sense', async () => {
+    const size = (serves: unknown) => ({
+      ...{ type: 'size', dish: 'a deep tray, full', finished: 38, portion: 'a square' },
+      ...{ all: 'one tray', serves },
+    });
+    const { got, asked } = await split({}, [answer[0], size(8), ...answer.slice(1)]);
+    expect(got[1]).toEqual({ type: 'serves', serves: 8 });
+    expect(got[2]).toMatchObject({ type: 'step', index: 0 });
+    expect(said(asked[0])).toContain('Never give the bottle, jar or packet');
+    for (const odd of [0, 2.5, 500, null, 'a few']) {
+      const { got: lines } = await split({}, [size(odd), ...answer.slice(1)]);
+      expect(lines.some((l) => l.type === 'serves')).toBe(false);
+    }
+  });
+
   it('lists a food used again once, and more of it again', async () => {
     const more = (name: string, before: unknown, m?: unknown) => ({ name, before, more: m });
     const { steps } = await split({}, [
@@ -90,6 +105,105 @@ describe('splitting without a written recipe', () => {
       ['steak', 'butter'],
       ['butter', 'salt', 'cream', 'flaky salt'],
     ]);
+  });
+
+  it('keeps the batter’s butter when the pan had some, though the answer doesn’t say it’s more', async () => {
+    const used = async (...some: [qty: number | null, unit: string, name: string][]) => {
+      const { steps } = await split(
+        {},
+        some.map(([qty, unit, name], i) => ({
+          ...step(i + 1, i * 5, 'Do.'),
+          ingredients: [{ qty, unit, name, before: null, more: false }],
+        })),
+      );
+      return steps.map((s) => s.ingredients.map((i) => `${i.qty} ${i.unit}`.trim()).join());
+    };
+    const butter = 'unsalted butter';
+    expect(await used([1, 'tbsp', butter], [8, 'tbsp', butter])).toEqual(['1 tbsp', '8 tbsp']);
+    // A bread's starter, then its dough.
+    expect(await used([0.33, 'cup', 'bread flour'], [2.5, 'cup', 'bread flour'])).toEqual([
+      ...['0.33 cup', '2.5 cup'],
+    ]);
+    expect(await used([0.5, 'cup', butter], [1, 'tbsp', butter])).toEqual(['0.5 cup', '1 tbsp']);
+    // The same food again: the same amount, in other words or units, or one that can't be compared.
+    expect(await used([1, '', 'onion'], [1, '', 'chopped onion'])).toEqual(['1', '']);
+    expect(await used([1, '', 'onion'], [1, 'cup', 'chopped onion'])).toEqual(['1', '']);
+    expect(await used([0.25, 'cup', 'soy sauce'], [4, 'tbsp', 'soy sauce'])).toEqual([
+      ...['0.25 cup', ''],
+    ]);
+    expect(await used([2, 'tbsp', 'sauce'], [null, '', 'sauce'])).toEqual(['2 tbsp', '']);
+  });
+
+  it('takes a number for a food’s amount only when it’s that food’s', async () => {
+    const cues = [
+      { start: 4, end: 9, text: 'Make a layer of cream, for 1 minute, with 2 cups milk.' },
+    ];
+    const of = (qty: number, unit: string, name: string) => ({ qty, unit, name, guess: true });
+    const { steps } = await split({ cues }, [
+      { ...step(1, 5, 'Do.'), ingredients: [of(1, 'tsp', 'cinnamon'), of(2, 'cup', 'milk')] },
+    ]);
+    expect(steps[0].ingredients.map((i) => i.guess ?? false)).toEqual([true, false]);
+  });
+
+  it('adds up a food that’s in one step twice', async () => {
+    const slurry = { qty: 1, unit: 'tbsp', name: 'starch slurry', more: true };
+    const { steps } = await split({}, [
+      { ...step(1, 5, 'Do.'), ingredients: [slurry, slurry, { ...slurry, qty: 1, unit: 'cup' }] },
+    ]);
+    expect(steps[0].ingredients.map((i) => `${i.qty} ${i.unit}`)).toEqual(['2 tbsp', '1 cup']);
+  });
+
+  it('leaves out what nobody eats, like baking beads', async () => {
+    const names = ['Baking beads', 'pie weights', 'foil', 'string beans', 'baking powder'];
+    const { steps } = await split({}, [
+      {
+        ...step(1, 5, 'Do.'),
+        ingredients: names.map((name) => ({ qty: 1, unit: 'cup', name, guess: true })),
+      },
+    ]);
+    expect(steps[0].ingredients.map((i) => i.name)).toEqual(['string beans', 'baking powder']);
+  });
+
+  describe('food that keeps', () => {
+    const cue = (text: string) => [{ start: 5, end: 9, text }];
+    const amounts = async (of: Partial<Video>, keeps: unknown, qty: number, name = 'sea salt') => {
+      const { steps } = await split(of, [
+        { type: 'size', serves: 8, keeps },
+        {
+          ...step(1, 5, 'Salt it.'),
+          ingredients: [
+            { qty, unit: 'tsp', name, guess: false },
+            { qty: 2, unit: 'lb', name: 'cabbage', guess: true },
+          ],
+        },
+      ]);
+      return steps[0].ingredients.map((i) => [i.qty, i.unit, i.name].join(' ').trim());
+    };
+
+    it('never guesses its salt, whatever the answer says', async () => {
+      const cues = cue('Add the salt, and pack it in four jars.');
+      expect(await amounts({ cues }, ['sea salt'], 4)).toEqual(['sea salt', '2 lb cabbage']);
+      // Also when the answer names another, or in another language.
+      expect(await amounts({}, ['vinegar'], 4)).toEqual(['sea salt', '2 lb cabbage']);
+      expect(await amounts({}, ['塩'], 4, '塩')).toEqual(['塩', '2 lb cabbage']);
+    });
+
+    it('keeps the amount somebody says, writes on screen or pastes', async () => {
+      const seen = (text: string) => [{ at: 5, text, shows: '' }];
+      const cues = cue('Now four teaspoons of sea salt.');
+      expect((await amounts({ cues }, ['sea salt'], 4))[0]).toBe('4 tsp sea salt');
+      expect((await amounts({ cues }, ['sea salt'], 3))[0]).toBe('sea salt');
+      expect((await amounts({ seen: seen('1 1/2 tsp') }, ['sea salt'], 1.5))[0]).toBe(
+        '1.5 tsp sea salt',
+      );
+      expect((await amounts({ seen: seen('塩 小さじ2') }, ['塩'], 2, '塩'))[0]).toBe('2 tsp 塩');
+      const recipe = { text: 'Cabbage, 4 tsp sea salt. Mix.', ingredients: [] };
+      expect((await amounts({ recipe }, ['sea salt'], 4))[0]).toBe('4 tsp sea salt');
+    });
+
+    it('still guesses the salt in everything else', async () => {
+      expect((await amounts({}, null, 1))[0]).toBe('1 tsp sea salt');
+    });
   });
 
   it('puts steps in order, inside the video, and marks the ones it had to move', async () => {

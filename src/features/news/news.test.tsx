@@ -3,14 +3,13 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as Notifications from 'expo-notifications';
 
-import { useMe } from '@/data';
 import { useNowPlaying } from '@/lib/now-playing';
 import { usePhoneNews } from '@/lib/phone-news';
 import { ToastHost } from '@/ui';
 
 import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
-import { NewsFlow, NewsScreen, NewsSettingsScreen } from '.';
+import { NewsFlow, NewsScreen } from '.';
 
 const { tap } = Notifications as unknown as { tap: (response: unknown) => void };
 const Blank = () => null;
@@ -23,7 +22,7 @@ const WithToasts = () => (
 const routes = {
   index: NewsFlow,
   notifications: NewsScreen,
-  'notification-settings': NewsSettingsScreen,
+  'notification-settings': Blank,
   'recipe/[id]': Blank,
   subscribers: Blank,
   earnings: Blank,
@@ -59,12 +58,6 @@ describe('Notifications', () => {
     usePhoneNews.setState({ says: 'no' });
     await renderRoutes(routes, '/notifications');
     expect(await screen.findByRole('button', { name: 'Open Settings' })).toBeOnTheScreen();
-  });
-
-  it('turns a kind off', async () => {
-    await renderRoutes(routes, '/notification-settings');
-    await fireEvent(await screen.findByLabelText('Payouts'), 'valueChange', false);
-    await waitFor(() => expect(useMe.getState().newsOff).toEqual(['payout']));
   });
 
   it('opens what a notification on the phone is about, and leaves cook timers alone', async () => {

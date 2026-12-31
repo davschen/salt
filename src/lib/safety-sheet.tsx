@@ -34,7 +34,7 @@ function Report({ about, onDone }: { about: About; onDone: () => void }) {
         <View className="gap-1">
           <Text variant="subheading">Thanks. We’ll take a look.</Text>
           <Text tone="muted">
-            {`If it breaks salt’s rules, it comes down.${who.id && !blocked ? ` You can also stop seeing ${who.name}.` : ''}`}
+            {`If it breaks Salt’s rules, it comes down.${who.id && !blocked ? ` You can also stop seeing ${who.name}.` : ''}`}
           </Text>
         </View>
         <View className="gap-2.5 pt-1">

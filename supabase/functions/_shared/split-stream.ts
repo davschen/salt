@@ -9,7 +9,7 @@ import {
   quantity,
   type Ingredient,
 } from './read-recipe.ts';
-import { apart, plainName } from './same-food.ts';
+import { apart, isTool, plainName, together } from './same-food.ts';
 import {
   AGAIN,
   HOW_LONG,
@@ -210,7 +210,7 @@ export function splitter(video: Video) {
       ? { start: Math.min(length - 0.5, least), sure: false }
       : { start: Math.round(at * 100) / 100, sure: true };
   };
-  const known = numbersIn([...cues, ...seen].map((c) => c.text).join('\n'));
+  const known = [...cues, ...seen].map((c) => c.text).join('\n');
   const starts: number[] = [];
   let count = 0;
   /** The amounts of every ingredient listed so far, by its plain name. */
@@ -258,6 +258,7 @@ export function splitter(video: Video) {
       const names: [string, Ingredient[]][] = [];
       const found = (Array.isArray(raw.ingredients) ? raw.ingredients : []).flatMap((i) => {
         const name = plainName(line(i?.name));
+        if (isTool(line(i?.name))) return [];
         const amount = cleanList([i], null, true);
         // Used again isn't listed again, only more of it: when the answer says so, or when it
         // says nothing and gives another amount than any before.
@@ -266,8 +267,10 @@ export function splitter(video: Video) {
         const more = had?.length && amount[0] && had.every((h) => apart(h, amount[0]));
         if ((before || (had && !more)) && i?.more !== true) return [];
         names.push([name, amount]);
-        // An amount is a guess unless it's said, or read on screen.
-        return [{ ...i, guess: i?.guess !== false && !known.includes(quantity(i?.qty)) }];
+        // An amount is a guess unless it's said, or read on screen, as this food's: not any "a" or
+        // "1 minute" somewhere in the video.
+        const heard = amount[0] && gives(known, amount[0]);
+        return [{ ...i, guess: i?.guess !== false && !heard }];
       });
       for (const [name, amount] of names)
         listed.set(name, [...(listed.get(name) ?? []), ...amount]);
@@ -276,7 +279,7 @@ export function splitter(video: Video) {
           ...{ type: 'step', index, start: placed.start, sure: placed.sure && raw.sure !== false },
           ...{
             text,
-            ingredients: cleanList(found, null, true).map((i) =>
+            ingredients: together(cleanList(found, null, true)).map((i) =>
               unsafe(i) ? { qty: null, unit: '', name: i.name } : i,
             ),
           },

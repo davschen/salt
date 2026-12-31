@@ -3,6 +3,7 @@
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 
+import { offline, tooSoon } from '@/lib/email-code';
 import { loadMe, useMe } from './me';
 
 jest.mock('expo-web-browser', () => ({
@@ -15,6 +16,7 @@ jest.mock('./backend', () => {
     query: { data: null, error: null } as any,
     byTable: {} as Record<string, any[]>,
     rpc: { data: null, error: null } as any,
+    rpcs: {} as Record<string, any>,
     session: { data: { session: null }, error: null } as any,
     signInOtp: { data: null, error: null } as any,
     verifyOtp: { data: null, error: null } as any,
@@ -32,6 +34,7 @@ jest.mock('./backend', () => {
     'limit',
     'match',
     'insert',
+    'update',
     'delete',
     'upsert',
     'maybeSingle',
@@ -50,7 +53,10 @@ jest.mock('./backend', () => {
   };
   const client: any = {
     from: (...args: any[]) => (record('from', args), makeBuilder(args[0])),
-    rpc: (...args: any[]) => (record('rpc', args), Promise.resolve(state.rpc)),
+    rpc: (...args: any[]) => (
+      record('rpc', args),
+      Promise.resolve(state.rpcs[args[0]] ?? state.rpc)
+    ),
     storage: {
       from: (bucket: string) => ({
         getPublicUrl: (path: string) => (
@@ -99,6 +105,7 @@ jest.mock('./backend', () => {
         state.query = { data: null, error: null };
         state.byTable = {};
         state.rpc = { data: null, error: null };
+        state.rpcs = {};
         state.session = { data: { session: null }, error: null };
         state.signInOtp = { data: null, error: null };
         state.verifyOtp = { data: null, error: null };
@@ -117,6 +124,7 @@ type Fake = {
     query: Res;
     byTable: Record<string, Res[]>;
     rpc: Res;
+    rpcs: Record<string, Res>;
     session: Res;
     signInOtp: Res;
     verifyOtp: Res;
@@ -196,11 +204,14 @@ describe('subscribe', () => {
       ],
     };
 
-    const pending = expect(
-      useMe.getState().subscribe('c1', 'month', 'r1'),
-    ).resolves.toBeUndefined();
+    openBrowser.mockResolvedValueOnce({ type: 'success', url: 'exp://test/--/back?paid=1' });
+
+    const pending = useMe.getState().subscribe('c1', 'r1');
+    await jest.advanceTimersByTimeAsync(100);
+    expect(useMe.getState().paying).toHaveProperty('c1');
     await jest.advanceTimersByTimeAsync(1500);
-    await pending;
+    expect(await pending).toBe(true);
+    expect(useMe.getState().paying).toEqual({});
 
     expect(openBrowser).toHaveBeenCalledWith('https://stripe.test/checkout', 'exp://test/--/back');
     expect(createBackUrl).toHaveBeenCalledWith('back');
@@ -233,22 +244,32 @@ describe('subscribe', () => {
     expect(useMe.getState().subscriptions).toContain('c1');
   });
 
-  it('rejects with Not subscribed when the creator never appears (eight tries)', async () => {
-    jest.useFakeTimers();
-    fake.state.invoke = { data: {}, error: null };
-    fake.state.byTable = {
-      subscriptions: Array.from({ length: 8 }, () => ({ data: [], error: null })),
-    };
-
-    const pending = expect(useMe.getState().subscribe('c1')).rejects.toThrow('Not subscribed');
-    await jest.advanceTimersByTimeAsync(8 * 1500);
-    await pending;
-
-    const subscriptionLoads = fake.calls.filter(
-      (c) => c.method === 'from' && c.args[0] === 'subscriptions',
+  it('says when subscribing is closed, in words for the screen', async () => {
+    fake.state.invoke = { data: null, error: { context: { status: 423 } } };
+    await expect(useMe.getState().subscribe('c1')).rejects.toThrow(
+      'Subscribing is closed for a moment. Try again later.',
     );
-    expect(subscriptionLoads).toHaveLength(8);
+  });
+
+  it('is a quiet no when Stripe’s page was closed, after a short look', async () => {
+    jest.useFakeTimers();
+    fake.state.invoke = { data: { url: 'https://stripe.test/checkout' }, error: null };
+    openBrowser.mockResolvedValueOnce({ type: 'cancel' });
+    const pending = useMe.getState().subscribe('c1');
+    await jest.advanceTimersByTimeAsync(3000);
+    expect(await pending).toBe(false);
+    expect(useMe.getState().paying).toEqual({});
+  });
+
+  it('waits when a payment is on its way already, and gives up after five minutes', async () => {
+    jest.useFakeTimers();
+    fake.state.invoke = { data: null, error: { context: { status: 409 } } };
+    const pending = useMe.getState().subscribe('c1');
+    await jest.advanceTimersByTimeAsync(60_000);
     expect(openBrowser).not.toHaveBeenCalled();
+    expect(useMe.getState().paying).toHaveProperty('c1');
+    await jest.advanceTimersByTimeAsync(5 * 60_000);
+    expect(await pending).toBe(false);
   });
 
   it('rejects when the checkout call fails and does not open the browser', async () => {
@@ -281,77 +302,90 @@ describe('unsubscribe', () => {
 });
 
 describe('setUpPayouts', () => {
-  it('resolves true at once when Stripe says ready, without opening the browser', async () => {
+  it('opens nothing when Stripe says there’s nothing to set up', async () => {
     fake.state.invoke = { data: { ready: true }, error: null };
-
-    await expect(useMe.getState().setUpPayouts()).resolves.toBe(true);
-
+    await useMe.getState().setUpPayouts();
     expect(openBrowser).not.toHaveBeenCalled();
-    expect(fake.calls.filter((c) => c.method === 'invoke')).toHaveLength(1);
     expect(called('invoke')!.args).toEqual([
       'payouts',
       { method: 'POST', body: { returnUrl: 'exp://test/--/back' } },
     ]);
-    expect(useMe.getState().payoutsReady).toBe(true);
   });
 
-  it('opens Stripe then checks again until payouts are ready', async () => {
+  it('opens Stripe’s page, and leaves how it went to checkPayouts', async () => {
     fake.state.invokeQueue = [
       { data: { ready: false, url: 'https://stripe.test/onboard' }, error: null },
       { data: { ready: true }, error: null },
     ];
-
-    await expect(useMe.getState().setUpPayouts()).resolves.toBe(true);
-
+    await useMe.getState().setUpPayouts();
     expect(openBrowser).toHaveBeenCalledWith('https://stripe.test/onboard', 'exp://test/--/back');
-    const invokes = fake.calls.filter((c) => c.method === 'invoke');
-    expect(invokes).toHaveLength(2);
-    expect(invokes[1].args).toEqual(['payouts', { method: 'GET', body: undefined }]);
+    expect(fake.calls.filter((c) => c.method === 'invoke')).toHaveLength(1);
+    await expect(useMe.getState().checkPayouts()).resolves.toBe(true);
     expect(useMe.getState().payoutsReady).toBe(true);
-  });
-
-  it('resolves false when the follow-up check says payouts are still not ready', async () => {
-    fake.state.invokeQueue = [
-      { data: { ready: false }, error: null },
-      { data: { ready: false }, error: null },
-    ];
-
-    await expect(useMe.getState().setUpPayouts()).resolves.toBe(false);
-
-    expect(openBrowser).not.toHaveBeenCalled();
-    expect(useMe.getState().payoutsReady).toBe(false);
   });
 });
 
+/** What our own way in answers when it's a no. */
+const no = (status: number, error = 'no') => ({
+  data: null,
+  error: { message: 'non-2xx', context: { status, json: async () => ({ error }) } },
+});
+
 describe('sendCode', () => {
-  it('sends the trimmed email and name', async () => {
-    await useMe.getState().sendCode('  a@b.com ', ' Ann ');
-    expect(called('signInWithOtp')!.args).toEqual([
-      { email: 'a@b.com', options: { shouldCreateUser: true, data: { name: 'Ann' } } },
-    ]);
+  it('asks for one with the trimmed email', async () => {
+    fake.state.invoke = { data: { digits: 10 }, error: null };
+    await useMe.getState().sendCode('  a@b.com ');
+    expect(called('invoke')!.args).toEqual(['code', { body: { email: 'a@b.com' } }]);
+    expect(useMe.getState().codeLength).toBe(10);
   });
 
-  it('rejects on error', async () => {
-    fake.state.signInOtp = { data: null, error: { message: 'nope' } };
-    await expect(useMe.getState().sendCode('a@b.com', 'Ann')).rejects.toEqual({
-      message: 'nope',
-    });
+  it('tells too soon from no connection', async () => {
+    fake.state.invoke = no(429);
+    const soon = await useMe
+      .getState()
+      .sendCode('a@b.com')
+      .catch((e: unknown) => e);
+    expect(tooSoon(soon)).toBe(true);
+    fake.state.invoke = { data: null, error: { message: 'Failed to send', context: {} } };
+    const lost = await useMe
+      .getState()
+      .sendCode('a@b.com')
+      .catch((e: unknown) => e);
+    expect([tooSoon(lost), offline(lost)]).toEqual([false, true]);
   });
 });
 
 describe('verifyCode', () => {
-  it('verifies the email otp', async () => {
-    await useMe.getState().verifyCode(' a@b.com ', ' 123456 ', 'Ann');
-    expect(called('verifyOtp')!.args).toEqual([
-      { email: 'a@b.com', token: '123456', type: 'email' },
-    ]);
+  it('signs in with what the code is good for', async () => {
+    fake.state.invoke = { data: { token: 'hash' }, error: null };
+    await useMe.getState().verifyCode(' a@b.com ', ' 123456 ');
+    const given = { email: 'a@b.com', code: '123456' };
+    expect(called('invoke')!.args).toEqual(['code', { body: given }]);
+    expect(called('verifyOtp')!.args).toEqual([{ token_hash: 'hash', type: 'email' }]);
   });
 
-  it('rejects on error', async () => {
-    fake.state.verifyOtp = { data: null, error: { message: 'nope' } };
-    await expect(useMe.getState().verifyCode('a@b.com', '1', 'Ann')).rejects.toEqual({
-      message: 'nope',
-    });
+  it('asks whether it’s Apple’s reviewer when the code is wrong, and only then', async () => {
+    const asked = () => fake.calls.filter((c) => c.method === 'invoke').map((c) => c.args[0]);
+    fake.state.invoke = no(403, 'wrong');
+    await expect(useMe.getState().verifyCode('r@b.com', '1')).rejects.toThrow('wrong');
+    expect(asked()).toEqual(['code', 'review']);
+    fake.state.invoke = no(500);
+    await expect(useMe.getState().verifyCode('r@b.com', '1')).rejects.toBeDefined();
+    expect(asked()).toEqual(['code', 'review', 'code']);
+    expect(called('verifyOtp')).toBeUndefined();
+  });
+});
+
+describe('your link', () => {
+  it('is read after a recipe, and changed', async () => {
+    fake.state.byTable = { profiles: [{ data: { link: 'ann' }, error: null }] };
+    expect(await useMe.getState().readLink()).toBe('ann');
+    fake.state.rpc = { data: { error: 'taken' }, error: null };
+    expect(await useMe.getState().changeLink('maria')).toBe('taken');
+    expect(useMe.getState().link).toBe('ann');
+    fake.state.rpc = { data: { link: 'annie' }, error: null };
+    expect(await useMe.getState().changeLink(' Annie ')).toBeNull();
+    expect(useMe.getState().link).toBe('annie');
   });
 });
 
@@ -407,10 +441,24 @@ describe('loadMe', () => {
     expect(state.subscriptions).toEqual(['c2']);
   });
 
-  // loadMe maps cancelled rows to `ending` and payouts_ready to payoutsReady.
-  it('fills ending only for cancelled rows and payoutsReady from the profile', async () => {
+  it('knows who hasn’t given a name yet, until they give one', async () => {
     fake.state.byTable = {
-      profiles: [{ data: { name: 'Ann', payouts_ready: true }, error: null }],
+      profiles: [{ data: { name: 'New cook', named: false }, error: null }],
+    };
+    await loadMe('u1');
+    expect(useMe.getState().named).toBe(false);
+    // Only the bio: still no name.
+    await useMe.getState().updateProfile('New cook', 'I bake.');
+    expect(useMe.getState().named).toBe(false);
+    await useMe.getState().updateProfile('Ann', '');
+    expect(useMe.getState()).toMatchObject({ named: true, name: 'Ann' });
+  });
+
+  // loadMe maps cancelled rows to `ending` and payouts_ready to payoutsReady.
+  it('fills ending only for cancelled rows and payoutsReady from your terms', async () => {
+    fake.state.rpcs = { my_terms: { data: { payouts_ready: true, ai_yes: true }, error: null } };
+    fake.state.byTable = {
+      profiles: [{ data: { name: 'Ann' }, error: null }],
       subscriptions: [
         {
           data: [
@@ -434,6 +482,17 @@ describe('loadMe', () => {
 
     expect(useMe.getState().ending).toEqual({ c2: '2027-02-01T00:00:00Z' });
     expect(useMe.getState().payoutsReady).toBe(true);
+    expect(useMe.getState().aiYes).toBe(true);
+  });
+
+  it('keeps a yes to the AI only once it is saved', async () => {
+    useMe.setState({ aiYes: false });
+    fake.state.rpcs = { say_ai_yes: { data: null, error: { message: 'offline' } } };
+    await expect(useMe.getState().sayAIYes()).rejects.toBeDefined();
+    expect(useMe.getState().aiYes).toBe(false);
+    fake.state.rpcs = {};
+    await useMe.getState().sayAIYes();
+    expect(useMe.getState().aiYes).toBe(true);
   });
 });
 

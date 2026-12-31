@@ -45,7 +45,7 @@ export function EntryCard({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${recipe.title}. ${when}${subscriber ? '. Subscriber recipe' : ''}${
-          locked ? '. Locked: subscription ended' : ''
+          locked ? '. Locked' : ''
         }`}
         accessibilityHint="Long press to move or remove"
         style={width ? { width } : undefined}

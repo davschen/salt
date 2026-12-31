@@ -37,7 +37,7 @@ const routes = {
   profile: at(ProfileScreen),
   blocked: at(BlockedScreen),
   reports: at(ReportsScreen),
-  'sign-in': () => null,
+  welcome: () => null,
   'subscribe/[id]': () => null,
 };
 const press = async (name: string | RegExp) =>
@@ -103,7 +103,7 @@ describe('Reporting', () => {
     await act(() => useMe.setState({ signedIn: false }));
     await press('Recipe options');
     await pick('Report this recipe');
-    expect(screen).toHavePathname('/sign-in');
+    expect(screen).toHavePathname('/welcome');
   });
 });
 
@@ -155,7 +155,7 @@ describe('Blocking', () => {
   });
 });
 
-describe('Reports, for salt’s owner', () => {
+describe('Reports, for Salt’s owner', () => {
   it('shows only the owner the way in', async () => {
     await renderRoutes(routes, '/profile');
     expect(await screen.findByRole('button', { name: 'Blocked people' })).toBeOnTheScreen();
@@ -178,7 +178,7 @@ describe('Reports, for salt’s owner', () => {
     expect(await screen.findByText('I’ve seen this on another channel.')).toBeOnTheScreen();
     expectAccessiblePressables();
     await press('Take it down');
-    expect(alert.asked()).toMatch(/sees that salt took it down, and why/);
+    expect(alert.asked()).toMatch(/sees that Salt took it down, and why/);
     await alert.say('Take it down');
     expect((await screen.findAllByText('Taken down')).length).toBeGreaterThan(0);
     await waitFor(() => expect(screen.queryByRole('button', { name: /^Crispy/ })).toBeNull());

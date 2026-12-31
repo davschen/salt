@@ -8,6 +8,7 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   TextInput,
   useWindowDimensions,
   View,
@@ -42,10 +43,13 @@ import type { Chapter } from '@/lib/chapters';
 import { dropVideo, publishDraft, useDrafts, withVideo } from '@/lib/drafts';
 import { published, savedAgain } from '@/lib/edits';
 import { useFoot } from '@/lib/layout';
+import { posted } from '@/lib/link';
 import { usePayoutsFlow } from '@/lib/payouts-flow';
+import { TAIL } from '@/lib/page';
 import { useNowPlaying } from '@/lib/now-playing';
 import { GROW, growTo, pushed, scrollY, usePreview } from '@/lib/preview';
 import { chaptersOf, placed, waiting } from '@/lib/steps';
+import { useWeak } from '@/lib/weak-line';
 import {
   ask,
   Button,
@@ -57,13 +61,14 @@ import {
   toast,
   Toggle,
   useReducedMotion,
+  TopBlur,
 } from '@/ui';
 
 import { AskButtons, AskRecipe } from './ask-recipe';
 import { noteCover, openCover } from './cover';
 import { useCloseDraft } from './close-draft';
 import { handOffUpload, homeless, useDraft } from './draft-store';
-import { editPost, postChanged, savedPost } from './edit-post';
+import { editPost, postChanged, savedPost, wasPaid } from './edit-post';
 import { GuessesSheet } from './guesses-sheet';
 import { unsettled, type Reveal } from './ingredient-row';
 import { NewVideo } from './new-video';
@@ -207,6 +212,11 @@ function Overview({ edit }: { edit?: string }) {
   }, [opened, edit]);
 
   const working = matching || auto === 'working' || auto === 'waiting';
+  /** You've begun writing it yourself. */
+  const touched = draft.steps.some((s) => s.touched);
+  // Nothing gets through: it says so in the place of "We couldn't finish this one".
+  const weak = useWeak(draft.line);
+  const stuck = weak?.is === 'stopped' || weak?.is === 'full' ? weak : null;
   // Only what's settled shows: nothing of Salt's own before you've answered.
   const list = asked && !matching ? chaptersOf(draft.steps, clip?.duration ?? 0, draft.intro) : [];
   const stepOf = (part: Chapter) => draft.steps.find((s) => s.id === part.key)!;
@@ -296,9 +306,13 @@ function Overview({ edit }: { edit?: string }) {
             ? `Pick a unit for ${unit.name}`
             : me.suspended && !edit
               ? 'Your account is suspended'
-              : paid && !me.payoutsReady
-                ? 'Set up payouts first'
-                : '';
+              : '';
+  /** Nobody can pay for it yet: that comes before anything else that's missing. */
+  const needsPayouts = paid && !me.payoutsReady && !(edit && wasPaid());
+  const setUpPayouts = () => {
+    setWhy('');
+    usePayoutsFlow.getState().start(setWhy);
+  };
   const guesses = parts.flatMap((p) => stepOf(p).ingredients).filter((l) => l.guess).length;
 
   /** Scrolls so that a field that opened rests a little below the bar at the top. */
@@ -368,6 +382,7 @@ function Overview({ edit }: { edit?: string }) {
       // Subscribers hear once there's a video to watch. Sent by the server, once per recipe.
       onSent: (id) => {
         learn(id);
+        void posted();
         if (email)
           void notifySubscribers(id).catch((e: unknown) =>
             logEvent('error', 'notify', errorText(e)),
@@ -399,10 +414,9 @@ function Overview({ edit }: { edit?: string }) {
   function submit() {
     if (reason) {
       setWhy(reason);
-      if (reason === 'Set up payouts first') usePayoutsFlow.getState().start(setWhy);
     } else if (!me.signedIn) {
       setWhy('Sign in to publish');
-      router.push('/sign-in');
+      router.push('/welcome');
     } else if (guesses) setSheet('guesses');
     else finish(false);
   }
@@ -480,13 +494,13 @@ function Overview({ edit }: { edit?: string }) {
             onPress={() => preview()}
           />
           <Button
-            label={edit ? 'Save' : 'Publish'}
+            label={needsPayouts ? 'Set up payouts' : edit ? 'Save' : 'Publish'}
             size="lg"
             loading={saving.isPending}
             className="flex-1"
-            disabled={Boolean(reason)}
+            disabled={!needsPayouts && Boolean(reason)}
             onPressDisabled={submit}
-            onPress={submit}
+            onPress={needsPayouts ? setUpPayouts : submit}
           />
         </View>
       ) : (
@@ -547,13 +561,26 @@ function Overview({ edit }: { edit?: string }) {
           under={under}
           picture={pictureAt(list[0]?.start ?? 0)?.uri}
           onOpen={open}>
-          {edit || typing || (asked && quiet) || (asked && auto === 'failed') ? null : (
-            <Working steps={count} />
+          {edit || typing || (asked && quiet) || (asked && (auto === 'failed' || stuck)) ? null : (
+            <Working steps={count} weak={weak} />
           )}
         </NewVideo>
         {asked ? (
           <>
-            {!working && auto === 'failed' ? (
+            {stuck && touched ? null : stuck ? (
+              <View className="gap-3 px-5 pt-3.5">
+                <Text>{stuck.line}</Text>
+                {stuck.is === 'stopped' ? (
+                  <Button
+                    label="Try again"
+                    variant="secondary"
+                    size="sm"
+                    className="self-start"
+                    onPress={tryAgain}
+                  />
+                ) : null}
+              </View>
+            ) : !working && auto === 'failed' ? (
               <View className="gap-3 px-5 pt-3.5">
                 <Text>
                   {draft.limited
@@ -561,7 +588,7 @@ function Overview({ edit }: { edit?: string }) {
                     : 'We couldn’t finish this one. Write it below, split the video yourself, or let us try again.'}
                 </Text>
                 {/* Trying again starts over, so not once you've changed something. */}
-                {draft.limited || draft.steps.some((s) => s.touched) ? null : (
+                {draft.limited || touched ? null : (
                   <Button
                     label="Try again"
                     variant="secondary"
@@ -636,7 +663,31 @@ function Overview({ edit }: { edit?: string }) {
               />
             </Row>
             <Row>
-              <Text className="flex-1">Subscribers only</Text>
+              <View className="flex-1">
+                <Text>Subscribers only</Text>
+                {paid ? (
+                  <Text variant="caption" tone="muted">
+                    You keep 90%, minus card fees.
+                  </Text>
+                ) : null}
+                {needsPayouts ? (
+                  <View className="flex-row flex-wrap items-center">
+                    {/* 44 to tap; only its words take room. */}
+                    <Pressable
+                      accessibilityRole="link"
+                      accessibilityLabel="Set up payouts"
+                      onPress={setUpPayouts}
+                      className="-my-3.5 min-h-11 justify-center">
+                      <Text variant="caption" className="font-label underline">
+                        Set up payouts
+                      </Text>
+                    </Pressable>
+                    <Text variant="caption" tone="muted">
+                      {' to post it'}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
               <Toggle
                 label="Subscribers only"
                 value={paid}
@@ -646,19 +697,6 @@ function Overview({ edit }: { edit?: string }) {
                 }}
               />
             </Row>
-            {paid && !me.payoutsReady ? (
-              <View className="-mt-1 flex-row items-center gap-3 px-5 pb-3">
-                <Text variant="caption" tone="muted" className="flex-1">
-                  You keep 90%, minus card fees. Set up payouts first.
-                </Text>
-                <Button
-                  label="Set up payouts"
-                  size="sm"
-                  variant="secondary"
-                  onPress={() => usePayoutsFlow.getState().start(setWhy)}
-                />
-              </View>
-            ) : null}
             {canEmail && !edit ? (
               <Row>
                 <Text className="flex-1">Email this to my subscribers</Text>
@@ -741,14 +779,9 @@ function Overview({ edit }: { edit?: string }) {
           </View>
         ) : null}
       </PullPage>
-      <UploadBar upload={draft.upload} onRetry={draft.startUpload} />
-      {asked ? (
-        <Moving.View
-          pointerEvents="none"
-          className="absolute inset-x-0 top-0 border-b border-background-subtle bg-background"
-          style={[{ height: under }, turning.bar]}
-        />
-      ) : null}
+      {/* The steps say it for both: it's one connection. */}
+      <UploadBar upload={stuck ? null : draft.upload} onRetry={draft.startUpload} />
+      {asked ? <TopBlur height={under + TAIL} style={turning.bar} /> : null}
 
       <Bottom over={asked} shown={!asked || (!typingText && !keys)} hidden={settled}>
         {bar}

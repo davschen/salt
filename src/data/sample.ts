@@ -41,28 +41,25 @@ const timed = (
   },
 });
 
-export const ME: Creator = { id: 'c-you', name: 'You', bio: '', price: 5, subscribers: 0 };
+export const ME: Creator = { id: 'c-you', name: 'You', bio: '', price: 7, subscribers: 0 };
 
 /** Your sample subscribers (Your subscribers, CSV export). */
 export const SAMPLE_SUBSCRIBERS: Subscriber[] = [
   {
     name: 'Ana Ruiz',
     email: 'ana.ruiz@example.com',
-    plan: 'year',
     startedAt: '2026-12-14T09:00:00Z',
     source: 'salt',
   },
   {
     name: 'Ben Okafor',
     email: 'ben@example.com',
-    plan: 'month',
     startedAt: '2026-12-02T18:30:00Z',
     source: 'salt',
   },
   {
     name: 'Chloé Martin',
     email: 'chloe.m@example.com',
-    plan: 'month',
     startedAt: '2026-11-21T12:00:00Z',
     source: 'salt',
   },
@@ -72,6 +69,7 @@ export const SAMPLE_CREATORS: Creator[] = [
   {
     id: 'c-maria',
     name: "Maria's kitchen",
+    link: 'maria',
     bio: 'Weeknight dinners with restaurant tricks. Ex line cook, now home in Oakland.',
     price: 5,
     subscribers: 41,
@@ -132,7 +130,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
         'Marinate thighs for three hours, press into seasoned starch, and fry until shattering.',
       ),
       ch(
-        4,
+        3.2,
         'Mix the marinade right on the chicken: soy, seasonings, ginger juice, garlic, egg white, wine and a spoon of starch.',
         '2 boneless chicken thighs',
         '1 tbsp light soy sauce',
@@ -149,14 +147,14 @@ export const SAMPLE_RECIPES: Recipe[] = [
       ),
       ch(30, 'Cover and leave it in the fridge for three hours.'),
       ch(
-        34,
+        33.2,
         'Season the coarse starch, then press each thigh in firmly so the crust has craggy bits.',
         '1 cup coarse sweet potato starch',
         '½ tsp white pepper',
         '1 tsp chicken powder',
       ),
       ch(
-        48,
+        48.4,
         'Fry until deep golden, drain, and dust with white pepper and chili powder.',
         '1 tsp chili powder',
       ),

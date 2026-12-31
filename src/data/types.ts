@@ -10,6 +10,8 @@ export type Creator = {
   name: string;
   photo?: string;
   bio: string;
+  /** Their address on the web, after cookwithsalt.com/. None before their first recipe. */
+  link?: string;
   /** Monthly subscription price in US dollars, set by the creator. */
   price: number;
   subscribers: number;
@@ -75,7 +77,7 @@ export type Recipe = {
   description: string;
   creator: Creator;
   access: Access;
-  /** Hand-picked by the owner for Salt picks. */
+  /** Hand-picked by the owner. Only Search still puts those first. */
   pick: boolean;
   postedAt: string;
   likes: number;
@@ -106,6 +108,10 @@ export type ToFollow = { creator: Creator; recipes: number };
 export type Growth = {
   joined: number;
   cancelled: number;
+  /** Who pays what now, in cents a period; people in a free trial aren't in it. */
+  paying: { cents: number; people: number }[];
+  /** Payments that went back to a subscriber, newest first: what you're without, in cents. `disputed`: through their bank. */
+  back: { at: string; cents: number; disputed: boolean }[];
   recipes: { id: string; title: string; poster?: string; joined: number }[];
 };
 
@@ -160,8 +166,6 @@ export type News = {
   /** A payout, in dollars. */
   amount?: number;
 };
-
-export type Feed = { picks: Recipe[]; latest: Recipe[] };
 
 export type Meal = 'breakfast' | 'lunch' | 'dinner';
 /** The meals in the order a day shows them. */
@@ -234,7 +238,6 @@ export type ImportResult = {
 export type Subscriber = {
   name: string;
   email: string;
-  plan: 'month' | 'year';
   /** ISO date-time. */
   startedAt: string;
   source: 'salt' | 'substack';

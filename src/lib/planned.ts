@@ -37,9 +37,10 @@ export function usePlanned(): { planned: Planned[]; loaded: boolean } {
   const calendar = useMe((m) => m.calendar);
   const myId = useMe((m) => m.id);
   const subscriptions = useMe((m) => m.subscriptions);
+  const unpaid = useMe((m) => m.unpaid);
   const linked = useMe((m) => m.linked);
   const ids = useMemo(() => [...new Set(calendar.map((e) => e.recipeId))].sort(), [calendar]);
-  const { data } = useRecipes(ids);
+  const { data, isPlaceholderData } = useRecipes(ids);
   const planned = useMemo(() => {
     const byId = new Map((data ?? []).map((r) => [r.id, r]));
     return calendar.flatMap((e) => {
@@ -50,12 +51,13 @@ export function usePlanned(): { planned: Planned[]; loaded: boolean } {
         recipe.access === 'paid' &&
         recipe.creator.id !== myId &&
         subscriptions.includes(recipe.creator.id);
-      const locked = !canWatch(recipe, { id: myId, subscriptions, linked });
+      const locked = !canWatch(recipe, { id: myId, subscriptions, unpaid, linked });
       const entry = { ...e, recipe, subscriber, locked };
       return [{ ...entry, plan: planOf(entry) }];
     });
-  }, [calendar, data, myId, subscriptions, linked]);
-  return { planned, loaded: !ids.length || Boolean(data) };
+  }, [calendar, data, myId, subscriptions, unpaid, linked]);
+  // Until it has the new list, it goes on with the one before.
+  return { planned, loaded: !ids.length || Boolean(data && !isPlaceholderData) };
 }
 
 /** A day's entries in breakfast, lunch, dinner order (then by when they were added). */

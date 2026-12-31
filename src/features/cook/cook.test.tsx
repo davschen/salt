@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { testRouter } from 'expo-router/testing-library';
 
 import { useMe } from '@/data';
@@ -217,7 +217,7 @@ describe('Cook', () => {
     expect(cookCount('r-gnocchi')).toBe(1);
 
     await cookToFinish(5, 'Skip');
-    expect(screen).toHavePathname('/');
+    await waitFor(() => expect(screen).toHavePathname('/'));
     await settle();
     expect(cookCount('r-gnocchi')).toBe(2);
     expect(cooks('r-gnocchi').filter((c) => c.name === 'You')).toHaveLength(1);
@@ -225,7 +225,7 @@ describe('Cook', () => {
     await testRouter.push('/cook/r-gnocchi');
     await startSteps();
     await cookToFinish(5, 'Skip');
-    expect(screen).toHavePathname('/');
+    await waitFor(() => expect(screen).toHavePathname('/'));
     await settle();
     expect(cookCount('r-gnocchi')).toBe(2);
     expect(cooks('r-gnocchi').filter((c) => c.name === 'You')).toHaveLength(2);
@@ -312,7 +312,7 @@ describe('Cook edge cases', () => {
     expect(cookCount('r-dal')).toBe(0);
 
     await cookToFinish(4, 'Skip');
-    expect(screen).toHavePathname('/');
+    await waitFor(() => expect(screen).toHavePathname('/'));
     await settle();
     expect(cookCount('r-dal')).toBe(1);
   });
@@ -320,7 +320,7 @@ describe('Cook edge cases', () => {
   it('stays usable for a recipe with only an intro and no steps', async () => {
     const recipe = addTempRecipe({ intro: true, chapters: [chapter(0, 'The whole recipe.')] });
     await renderRoutes(
-      { index: () => null, 'cook/[id]': () => <CookMode recipe={recipe} /> },
+      { index: () => null, 'cook/[id]': () => <CookMode onClose={() => {}} recipe={recipe} /> },
       `/cook/${recipe.id}`,
     );
     await startSteps();
@@ -374,8 +374,10 @@ describe('Overview', () => {
     expect(button('Go to step 1')).toBeOnTheScreen();
     await fireEvent.press(button('Play the intro with sound'));
     expect(button('Mute the intro')).toBeOnTheScreen();
-    expect(screen.getAllByRole('button', { name: /^Step \d/ })).toHaveLength(5);
+    expect(screen.getAllByLabelText(/^Step \d/)).toHaveLength(5);
     expect(screen.queryByRole('button', { name: 'Stop cooking' })).toBeNull();
+    // Only the button at the bottom starts.
+    expect(screen.queryByRole('button', { name: /^Step \d/ })).toBeNull();
     // Looking isn't cooking.
     expect(saved()).toBeUndefined();
     expectAccessiblePressables();
@@ -385,7 +387,7 @@ describe('Overview', () => {
     const recipe = addTempRecipe({ chapters: [chapter(0, 'One.'), chapter(5, 'Two.')] });
     await openOverview(recipe.id);
     expect(screen.queryByRole('button', { name: /the intro/ })).toBeNull();
-    expect(screen.getAllByRole('button', { name: /^Step \d/ })).toHaveLength(2);
+    expect(screen.getAllByLabelText(/^Step \d/)).toHaveLength(2);
   });
 
   it('lists every ingredient, the intro’s included, scaled by servings', async () => {
@@ -408,7 +410,7 @@ describe('Overview', () => {
     expect(button('Fewer servings')).toBeDisabled();
   });
 
-  it('goes to a tapped step and comes back to it, with finished steps ticked', async () => {
+  it('only shows a tapped step: your place stays, with finished steps ticked', async () => {
     await openOverview();
     for (let i = 0; i < baseRecipe.serves; i += 1) await fireEvent.press(button('More servings'));
     await fireEvent.press(button('Go to step 1'));
@@ -421,9 +423,13 @@ describe('Overview', () => {
     expect(screen.queryByRole('button', { name: /the intro/ })).toBeNull();
     await fireEvent.press(button(/^Step 4/));
     expect(await screen.findByText('Step 4 of 5')).toBeOnTheScreen();
+    expect(saved()?.step).toBe(2);
+    // The big button goes back to your own.
     await fireEvent.press(button('Overview'));
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Back to step 4' })[1]);
-    expect(await screen.findByText('Step 4 of 5')).toBeOnTheScreen();
+    expect(button(/^Step 2\. /)).toBeSelected();
+    await fireEvent.press(button(/^Step 4/));
+    await fireEvent.press(button('Back to step 2'));
+    expect(await screen.findByText('Step 2 of 5')).toBeOnTheScreen();
   });
 
   it('goes back into its button, and the step under it stands still meanwhile', async () => {
@@ -472,7 +478,7 @@ describe('Overview', () => {
     await fireEvent.press(button('Overview'));
     await fireEvent.press(button('Stop cooking'));
     expect(saved()).toBeUndefined();
-    expect(screen).toHavePathname('/');
+    await waitFor(() => expect(screen).toHavePathname('/'));
   });
 
   it('ends the cook only on Post or Skip: Done can go back to the steps', async () => {

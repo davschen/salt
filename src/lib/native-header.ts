@@ -16,9 +16,10 @@ export const headerTitle = (title: string) => title.toUpperCase();
 
 /**
  * The native header for an ordinary pushed screen: the system back button (chevron only) in
- * our text colour, a serif title, on the screen's background with no hairline.
+ * our text colour, and a serif title. They float: the page scrolls under them, into its own blur (`Page`), so iOS's
+ * is off. `solid`: on the screen's background, for a page that doesn't scroll or isn't ours.
  */
-export function useNativeHeader(): NativeStackNavigationOptions {
+export function useNativeHeader(solid = false): NativeStackNavigationOptions {
   const text = useCSSVariable('--color-text') as string;
   const background = useCSSVariable('--color-background') as string;
   return {
@@ -26,7 +27,9 @@ export function useNativeHeader(): NativeStackNavigationOptions {
     headerBackButtonDisplayMode: 'minimal',
     headerTintColor: text,
     headerShadowVisible: false,
-    headerStyle: { backgroundColor: background },
+    ...(solid
+      ? { headerStyle: { backgroundColor: background } }
+      : { headerTransparent: true, scrollEdgeEffects: { top: 'hidden' } }),
     // Native headers take a font name, not a class: this is the `font-display` token's font.
     // eslint-disable-next-line no-restricted-syntax
     headerTitleStyle: { fontFamily: TITLE_FONT, fontSize: TITLE_SIZE, color: text },
@@ -40,6 +43,8 @@ export function useVideoHeader(): NativeStackNavigationOptions {
     headerShown: true,
     headerTransparent: true,
     headerTitle: '',
+    // Or a screen with a title of its own drawing shows its file's name while that draws nothing.
+    title: '',
     headerBackButtonDisplayMode: 'minimal',
     headerTintColor: onVideo,
     headerShadowVisible: false,

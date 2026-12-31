@@ -35,7 +35,7 @@ h3{font-weight:600;font-size:14px;line-height:18px;letter-spacing:-.28px;color:v
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 [hidden]{display:none!important}
 #boards{display:grid;gap:28px;margin-top:28px}
-@media (min-width:680px){#boards{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 40px}.all{grid-column:1/-1}}
+@media (min-width:680px){#boards{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 32px}.all{grid-column:1/-1}}
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 h2{font-weight:500;font-size:20px;line-height:24px;letter-spacing:-.9px}
 .now{margin-top:12px;background:var(--sf);border:1px solid var(--sf-s);border-radius:20px;padding:16px 20px 18px}
@@ -56,7 +56,7 @@ h2{font-weight:500;font-size:20px;line-height:24px;letter-spacing:-.9px}
 </main>
 <script>
 {
-const WHO=[['frontend','Frontend'],['backend','Backend']],docs={},$=s=>document.querySelector(s);
+const WHO=[['frontend','Frontend'],['backend','Backend'],['planner','Planner']],docs={},$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const list=v=>Array.isArray(v)?v:[],when=t=>{const d=new Date(t);return isNaN(d)?null:d};
 const ago=t=>{const d=when(t);if(!d)return'';const m=Math.max(0,Math.round((Date.now()-d)/6e4));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':d.toLocaleDateString([],{month:'short',day:'numeric'})};
@@ -64,8 +64,8 @@ const clock=t=>{const d=when(t);if(!d)return'';return d.toDateString()===new Dat
 function now(id,name){
  const b=docs[id]||{},n=b.now&&b.now.task?b.now:null,next=list(b.next),old=b.at&&Date.now()-when(b.at)>3*36e5;
  return `<section><div class="top"><h2>${name}</h2><p class="t">${b.at?'Updated '+ago(b.at):'No update yet'}</p></div>
-<div class="now${n?'':' idle'}"><h3><span class="dot"></span>${n?'Working on':'Not working right now'}</h3>${n?`<p class="w">${esc(n.task)}</p>${n.note?`<p class="n">${esc(n.note)}</p>`:''}<p class="t">${n.since?'Since '+clock(n.since):''}${old?`${n.since?'. ':''}Quiet for a while, so this may be out of date.`:''}</p>`:`<p class="n">${next.length?'It checks its list every hour, 8 am to 10 pm Pacific.':'Its list is empty.'}</p>`}</div></section>`}
-const after=(id,name)=>{const next=list(docs[id]?.next);return `<section class="sec"><h3>Next for ${name.toLowerCase()}</h3>${next.length?`<ol>${next.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>`:'<p class="none">Nothing on its list.</p>'}</section>`};
+<div class="now${n?'':' idle'}"><h3><span class="dot"></span>${n?'Working on':'Not working right now'}</h3>${n?`<p class="w">${esc(n.task)}</p>${n.note?`<p class="n">${esc(n.note)}</p>`:''}<p class="t">${n.since?'Since '+clock(n.since):''}${old?`${n.since?'. ':''}Quiet for a while, so this may be out of date.`:''}</p>`:`<p class="n">${next.length?id==='planner'?'It works when you’re in its chat, and on what’s listed below.':'It checks its list every hour, 8 am to midnight Pacific.':'Its list is empty.'}</p>`}</div></section>`}
+const after=(id,name)=>{const next=list(docs[id]?.next);return `<section class="sec"><h3>Next for ${id==='planner'?'the planner':name.toLowerCase()}</h3>${next.length?`<ol>${next.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>`:'<p class="none">Nothing on its list.</p>'}</section>`};
 let ready=false,db=null;
 // What the owner ticked: one document each in `approved`, so it never meets what the builders write.
 const ticked={},leaving=new Set();
@@ -75,7 +75,7 @@ const waiting=()=>WHO.flatMap(([id,name])=>list(docs[id]?.waiting).map(x=>({...x
 const put=(sel,html)=>{const el=$(sel);if(el.dataset.now===html)return;const on=document.activeElement?.dataset?.id;el.dataset.now=html;el.innerHTML=html;if(on)el.querySelector(`[data-id="${on}"]`)?.focus()};
 function draw(){if(!ready)return;
  const w=waiting().filter(x=>!ticked[x.id]||leaving.has(x.id)),left=w.filter(x=>!ticked[x.id]).length,busy=WHO.filter(([id])=>docs[id]?.now?.task).length;
- $('#sum').textContent=`${busy===2?'Both working':busy===1?'One working':'Neither is working'}. ${left?(left===1?'One thing needs':left+' things need')+' you.':'Nothing needs you.'}`;
+ $('#sum').textContent=`${busy===3?'All three working':busy===2?'Two working':busy===1?'One working':'Nobody is working'}. ${left?(left===1?'One thing needs':left+' things need')+' you.':'Nothing needs you.'}`;
  $('#wait').hidden=!w.length;put('#wait ul',w.map(x=>{const say=`<div><b>${esc(x.text)}</b><p class="t">${x.kind==='decide'?'Answer in the chat':'Ready to try'} · ${x.name} · ${ago(x.at)}</p></div>`;return x.kind==='decide'?`<li>${say}</li>`:`<li class="try${ticked[x.id]?' ok':''}">${tick(x,!!ticked[x.id])}${say}</li>`}).join(''));
  const yes=Object.entries(ticked).map(([id,x])=>({...x,id})).filter(x=>!leaving.has(x.id)).sort((a,b)=>(when(b.on)||0)-(when(a.on)||0)).slice(0,30);
  const did=WHO.flatMap(([id,name])=>list(docs[id]?.done).map(x=>({...x,name}))).sort((a,b)=>(when(b.at)||0)-(when(a.at)||0)).slice(0,20);

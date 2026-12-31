@@ -13,42 +13,82 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Both keys are in Supabase, the owner says** (2026-12-31, 16:22): `RESEND_API_KEY` and `TOGETHER_API_KEY`. Nobody has seen them work yet.
+  1. Sign-in codes: when one has gone out with six digits, turn the line in `payments.md` green and correct what the docs say about ten. If Resend refuses the key, tell the planner with its answer's number, never the key.
+  2. Together AI: point 2 under "Then: three things the owner decided". Ask it one small thing first, then the scorecard against today's. **Don't switch by yourself:** put the result on the board (as good? as fast to the first step? what a video costs), and the planner brings it to the owner. The credit is $15 and has to last, so run the scorecard once.
+
 Nothing right now.
 
-## Now: guess how many it feeds first, then how much goes in
+## Now: creators' web pages that work
 
-The owner, 2026-12-25: "we could make our ingredient amount guesser a bit smarter: use general cooking knowledge and the dish size in the video to make an educated guess; real-life examples from reputable sources; and the agent needs to guess how many people the dish
-serves as first things first." He agreed the words below and asked for **updates as the tests come in**.
+The owner, 2026-12-27, 20:47: "Make creator web pages functional." He has a picture; the same in `prototypes/link/`: `subscribe.html`, `subscribe-video.html`, `youre-in.html` (open them beside today's page; frontend looks them over when they're up). This is the "planner's yes" for subscribing on the web. In this order, each shipped by itself.
 
-What's wrong today: nothing ever guesses Serves (`serves: 4` in `draft-store.ts`; all seven recipes he posted say 4, a whole roast among them), and `INGREDIENTS` in `rules.ts` tells the model that salt is "1 pinch" and a garnish "1 tbsp", however big the dish is.
+~~**1. The pages open, without the owner's test recipes**~~ and ~~**2. A look at your own page**~~: on the server since 2026-12-28 (`pages_open`). One of the owner's own videos goes on the web with `insert into private.on_web values ('recipe id');`.
 
-**The rule, agreed word for word** (a constant of its own in `rules.ts`, used in the split):
+~~**3. Subscribe**~~, ~~**4. Cancel online**~~ and ~~**5. A free recipe**~~: on the server since 2026-12-28; every trap in the table is a test (`payments.test.ts`, "paid on a creator's web page") and most are in the rehearsal. **For the planner:**
+- The words are mine where there was no picture: "You already subscribe", "You had the free trial", "That's your own page", "That didn't work out", the two emails (`_shared/join-words.ts`), `/subscriptions` and the link's page (`_shared/page.ts`). The yes to renewing at checkout and the yearly email now also name cookwithsalt.com/subscriptions.
+- An owner without payouts can try Subscribe in the look at his own page on the test copy: Salt keeps the test money. With his own address it says it's his own page, so another one.
+- Somebody can take back a cancel on Stripe's page while the creator is leaving Salt; the nightly check stops the renewal again.
+- A look at your own page is gone after its hour, tried on the live site: the Worker keeps nothing of it.
 
-> First decide how much food this is: the dish or pan, how big it is next to a hand, how full, and how many people it feeds. A number the cook says or writes wins. Then give every amount for that many people. What you see go in comes first. For the rest, use what a good
-> cook knows about this dish and what would fit in it.
+All of it goes into the rehearsal (`payments.md`) and into "Proven first" in `docs/going-live.md`. Money first: if something here is unclear, nobody is charged.
 
-- It answers with a line of its own before the first step: what it's cooked in, how full, and how many it serves. So the amounts are written after that's decided. Out of `INGREDIENTS` go "salt is "1 pinch", a garnish "1 tbsp"" and the half it replaces; every ingredient still gets an
-  amount. `SEEING` may add once what it's cooked in, about how big and how full: the pictures there are bigger.
-- Serves goes into the draft, unless the creator has changed it or their pasted recipe gives it. The order for what counts stays: pasted, said, on screen, guessed. No change on screen.
+## First, before everything below: payments that can't go wrong
 
-**The yardsticks** (our words; keep where each comes from as a comment):
-- A gratin takes about 1 cup of cream or milk per pound of potatoes: 2 lb feeds 4 to 6, 4 lb fills a 3-quart dish and feeds 8 to 10. (America's Test Kitchen, recipes 1236 and 2098)
-- An 8-inch square dish holds 2 quarts, a 9 by 13 holds 3. (Simply Recipes, casserole conversion guide)
-- Per person: 100 g of dry pasta, or 1/3 cup of raw rice. (Love Food Hate Waste portion guide)
-- A roast: 1 tsp of kosher salt per pound. (America's Test Kitchen, article 162)
+The owner, 2026-12-26: "i want payments to be bulletproof", "don't stop until you've done everything to make it very seamless to transition", "save all our configurations in a manner that makes it very easy to re-apply them to prod".
+Read `docs/going-live.md` (what must be true, what's broken) and `docs/settings.md` (every setting, two copies) first. All of it by January 15, in this order: the top costs the most money. **Each one starts with a test that fails today.** The planner tried the broken ones in the sandbox with the deployed code; those are facts, not guesses.
 
-Suggest more where the test shows it's off again and again, but show them to the planner first: the owner agrees every line.
+~~0. Only by the month~~ Done 2026-12-26.
 
-**The test.** Three versions on the same videos, 5 rounds each: (1) today's; (2) the rule; (3) the rule and the yardsticks. The best ships; if 3 isn't clearly better than 2, ship 2 (fewer words).
-- The right answers come only from **a recipe the video's own maker published**, with how many it serves. Not from us: the pastes in `place_cases.ts` are written by hand, so they don't count here. Where to look: The Food Lab's hollandaise (Serious Eats); the USDA demos in
-  `silent.json`; more USDA and VA Healthy Teaching Kitchen videos, which are in the public domain and have official recipes. Eight or more if you can. None of the owner's videos, and nothing from them in the repo.
-- Hide what gives it away: take the numbers out of the voiceover and out of the words on screen before the question. Score only what it had to guess.
-- Tune the wording of the answer line and the like on half of the videos, and report the other half apart. Say how many videos it was.
-- Report, for each version: how many amounts are within 1.5 times the real one, and within 2 times (same units, by weight where it needs converting); Serves within 2 people of the real one; salt apart from the rest; and the worst three misses in words. Then that steps and starts
-  didn't get worse (`score_app`), and what it adds to the time until the first step.
+~~1. One subscription for one fan and one creator~~ and ~~2. Nobody gets in for free~~ Done 2026-12-26 (`docs/handoff.md`). The switch: `update private.payments set state = 'paused', why = '…';` (`open`, `paused`, `closed`).
 
-**Report as you go:** after each version, put its numbers in `docs/split-video-results.md` ("How much goes in, and for how many") and push, and say it in `now.note` on the board in one line ("Today's version: 41 of 90 amounts close"). Don't wait for all three. The planner
-tells the owner.
+~~3. Refunds and disputes~~ Done 2026-12-26 (`docs/handoff.md`). **Planner:** a refund is `select private.refund('pi_…', 'why');` or a part of it, in cents, `select private.refund('pi_…', 'why', 300);`. A few seconds later `select * from private.refunds order by id desc;` says who got what. After a dispute the two are in `private.barred`; take the row out to let them again.
+**Planner, the Terms:** what a creator owes can be taken from their bank only once the Terms say so ("If a refund or chargeback is more than what you have with Stripe, Stripe can take the rest from your bank account."). Tell me when it's in; it's one line (`debit_negative_balances`).
+
+~~4. Somebody hears about it~~ Done 2026-12-26 (`docs/handoff.md`). **Planner:** `select private.check_payments();` runs the check now; a minute later `select * from private.checks order by id desc limit 1;`. Alerts are in `private.alerts`; the real copy also emails each to hello@cookwithsalt.com, the test copy doesn't.
+
+~~5. Leaving~~ Done 2026-12-26 (`docs/handoff.md`). **Planner:** what people paid for days nobody could watch: `select private.refund_days('creator id', 'from', 'until or null', 'why');`, one refund for each payment, by the day. To open everybody's page on the web, take `false and` out of `private.page_open`. The Terms could say it too: a creator who leaves keeps getting paid until their subscribers' months end.
+
+~~Holes found when the owner asked how sure we are~~ (2026-12-27): changing your mind after cancelling, a bank that wants a yes to a renewal, a card declined when the free trial ends, a new price while people pay the old one. Built and in the rehearsal. 
+
+~~6. The proof~~, ~~7. Every setting in the repo~~ and ~~8. Small~~ Done 2026-12-26 (`docs/handoff.md`). **Planner:**
+- The table with every case: `ci/payments-log`, `payments.md`, after every push that touches payments. It pays with test cards through Stripe's API with the same terms `subscribe` gives the checkout: it opens the checkout page and reads it, and stops before the card, because Stripe guards that page against robots. **So nobody has typed a card in there yet**: that's for a person, once in the sandbox (test card 4242 4242 4242 4242) and at the dress rehearsal.
+- Left for you or the owner: what `private.not_ready()` lists for Stripe's dashboard (the test copy says the same as the real one will); `RESEND_SMTP_KEY` in GitHub for the real copy.
+- ~~At launch, 30 sign-in emails an hour is few~~ 300 an hour on the real copy (`supabase-deploy`), 30 on the test copy. The checks were tried again by hand (two at once, refund, dispute): all right.
+- ~~`debit_negative_balances`~~ on since 2026-12-27.
+- ~~A card declined at the end of a free trial~~ closes the paid recipes at once since 2026-12-27.
+
+## cookwithsalt.com: online since 2026-12-26
+
+Built 2026-12-26 (`docs/handoff.md`): the front page, a creator's link and their page. The Worker is in Cloudflare, so what you push is what people see. Frontend has the front page now, for the look and the motion. **Until the owner says so, nobody has a page** (`private.page_open`), and search engines stay away until launch.
+Terms and Privacy go in when the planner says the texts are ready.
+
+## Next: everything ready for Apple, so the owner does next to nothing
+
+The owner, 2026-12-26: "anything you can do rn to make the manual steps ahead of me before launch as few as possible? esp for apple developer stuff?" He joins Apple as himself in January and makes one key. **From then on no step may need him, a Mac or an Apple sign-in.** Build it all now, asleep until the key is there.
+
+1. ~~The app's id~~ and 2. ~~`app.json` for a real app~~: done 2026-12-26, `docs/handoff.md`. When there's an Apple team, its id goes into Supabase as `APPLE_TEAM_ID` (not a secret, no need for the owner: the workflow can read it from Apple with the key), and links to creators open the app.
+3. **The `testflight` workflow** is there (`.github/workflows/testflight.yml`; `[testflight]` in a commit, `[testflight-dry]` to only build). Xcode signs with the key itself, so no certificates are kept anywhere, not at EAS either. The trial build works since 2026-12-26 (`macos-26`, 24 minutes): only Apple's key is missing.
+   - **Planner, two things Apple gives no key for, so the owner needs them on his list:** making the app in App Store Connect once (Apps, +, New App: name, language, `com.cookwithsalt.app`; the first run of the workflow registers that id), and a key for notifications (Keys, Apple Push Notifications), which Expo needs to send them. The App Store Connect key's role is Admin: a smaller one can't sign.
+4. ~~A way in for Apple's reviewer~~ Built 2026-12-26 and shut (`functions/review`). Planner: to open it, `REVIEW_EMAIL`, `REVIEW_CODE` (6 digits) and `REVIEW_UNTIL` (a date, at most 60 days ahead) go into Supabase, by the owner. Sign in once with that address first, so that the account is there, and give it a subscription.
+5. **The store page as a file:** `store.config.json` from `docs/store/listing.md` **after the owner has approved the words** (not yet), sent by the same workflow. The table of what salt collects is checked and corrected (2026-12-26).
+6. ~~The pages Apple asks for~~ Built 2026-12-26: `/privacy`, `/terms` and `/help` are the documents in `docs/legal/` and `docs/store/help.md`, put online by the deploy. Planner: to open one, add its name to `OPEN` in `supabase/functions/_shared/text-page.ts`. It stays closed while a [BRACKET] or "draft" in its title is left; take out the "working draft" lines and "@David Chen" too.
+7. ~~One command that says what's missing~~ `node scripts/ready.mjs`; it ends with one query for the database (`private.not_ready()`).
+
+What he still has to do himself comes to the planner, in words for a phone, never as a surprise on the day.
+
+## Then: three things the owner decided (2026-12-26)
+
+**1. Creators are paid once a month, on the 1st.** Built 2026-12-26: `payouts` sets it for every account it sees, the ones from before when they next open Earnings. Left: see it once on a test account (`client_logs`, area `payout-schedule`, has what went wrong).
+
+**2. The AI moves to a company in the US: Together AI.** Built 2026-12-26 and not used yet (`together` in `_shared/ai.ts`): only their US address, thinking off with `reasoning.enabled`, no falling back to DeepSeek. **It waits for `TOGETHER_API_KEY` in Supabase** (the owner, on the board).
+
+- Their page for 1017 says it runs at the US address; the one for 1214 says nothing about that, so it's 1017. `TOGETHER_MODEL` in Supabase tries another: ask the US address for 1214 once the key is there.
+- Their pages say nothing is kept, by default. Whoever makes the key looks at "zero data retention" in the account's settings.
+- Then the scorecard (`docs/split-video-results.md`) once, against today's: as good, and as fast to the first step. Only then `AI_PROVIDER` = `together`, and DeepSeek comes out. If it's worse, stop and tell the planner.
+- When it's switched: the lines on DeepSeek in `docs/legal/privacy.md` ("Together AI, in the United States"); tell the planner, who changes the Claude Doc too.
+
+**3. Nobody's video goes to an AI company before they said yes.** Built 2026-12-26 and off: frontend turns it on with the question (`ASK_FIRST` in `_shared/limits.ts`).
 
 ## Then: what's left of the creator tools
 
