@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorText, getSubscribersCsv, logEvent, useSubscribers, type Subscriber } from '@/data';
 import { Button, Divider, SkeletonGrid, Text } from '@/ui';
+import { usePull } from '@/lib/pull';
 import { Page } from '@/lib/page';
 
 import { RowDivider } from './settings-row';
@@ -23,6 +24,7 @@ const since = (iso: string) => {
 export function SubscribersScreen() {
   const insets = useSafeAreaInsets();
   const { data: list, isLoading } = useSubscribers();
+  const pull = usePull([['subscribers']]);
   const [busy, setBusy] = useState(false);
   const [why, setWhy] = useState('');
   const people = list ?? [];
@@ -50,7 +52,7 @@ export function SubscribersScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <Page contentContainerStyle={{ paddingBottom: 24 }}>
+      <Page refreshControl={pull} contentContainerStyle={{ paddingBottom: 24 }}>
         <View className="gap-1 px-5 pt-5 pb-4">
           <Text variant="stat">{isLoading ? '–' : people.length}</Text>
           <Text variant="caption" tone="subtle">

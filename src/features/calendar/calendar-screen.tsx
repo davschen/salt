@@ -38,6 +38,7 @@ import { clock } from '@/lib/timers';
 import { useTabBarClearance } from '@/lib/layout';
 import { Button, Divider, haptic, Segmented, Text, Unroll, UnrollChevron, useUnroll } from '@/ui';
 
+import { usePull } from '@/lib/pull';
 import { onDay, prepOn, usePlanned, type Planned, type Prep } from '@/lib/planned';
 import { PrepWords, useWordHeights, type Words } from './card-words';
 import { EntryCard } from './entry-card';
@@ -86,6 +87,7 @@ export function CalendarScreen() {
   const clearance = useTabBarClearance();
   const { width } = useWindowDimensions();
   const { planned } = usePlanned();
+  const pull = usePull([['recipes']]);
   const openDrawer = useCalendarFlow((f) => f.openDrawer);
   const later = useOverfull(true);
   const now = today();
@@ -152,6 +154,7 @@ export function CalendarScreen() {
       </View>
       <View className="flex-1">
         <ScrollView
+          refreshControl={pull}
           scrollEnabled={!dragging}
           scrollEventThrottle={16}
           onScroll={(e) => {

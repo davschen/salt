@@ -11,6 +11,7 @@ import { Button, Segmented, Text, Thumb } from '@/ui';
 import { creatorShare, earningsThisMonth } from './earnings';
 import { PriceSheet } from './price-sheet';
 import { RowDivider, Section, SettingsRow } from './settings-row';
+import { usePull } from '@/lib/pull';
 import { Page } from '@/lib/page';
 
 const TRIAL_OPTIONS = TRIALS.map((d) => ({
@@ -35,6 +36,7 @@ export function EarningsScreen() {
   const { data: mine } = useCreator(myId);
   const { data: recipes = [] } = useCreatorRecipes(myId);
   const { data: growth } = useGrowth();
+  const pull = usePull([['creator', myId], ['posted', myId], ['growth']]);
   const elsewhere = growth
     ? growth.joined - growth.recipes.reduce((all, r) => all + r.joined, 0)
     : 0;
@@ -50,7 +52,7 @@ export function EarningsScreen() {
       : 'Stripe pays you out to your bank once a month.';
 
   return (
-    <Page>
+    <Page refreshControl={pull}>
       <View className="px-5 pt-5">
         <View className="flex-row">
           <View className="flex-1 gap-1">

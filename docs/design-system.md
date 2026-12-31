@@ -418,6 +418,10 @@ One rhythm per surface, so gaps never drift screen to screen.
   point is the page's `background`. It reaches 12 below the clock, or below the buttons and the title that float there. With the page at its top there's nothing to
   see. Every new page that scrolls is a `Page` (`lib/page.tsx`), which does all of this. With Reduce Transparency, and on Android, only the color.
   Stays as it is: Calendar's title and days, cook mode, full-screen video, sheets, pages that don't scroll, and Stripe's page (Payouts).
+- **Pull down to refresh** (owner, 2026-12-31), the same on Home, a creator's page, your Profile, Calendar, Notifications, Earnings and Subscribers
+  (`usePull`, `lib/pull.tsx`): iOS's own wheel in `text-muted`, under what floats at the top, at least half a second, one light tap as it starts. It asks for
+  the first page again, and what's there stays until it comes. After 10 seconds, or with no connection: the toast "No connection" with "Try again", which
+  stays until the connection is back and then loads by itself. Not on a full-screen video, in cook mode, New recipe or sheets.
 - **Home feed.** One list, the newest first, with no heads (owner, 2026-12-29). The first video starts right under the bar and every
   card ends with 48 (`pb-12`). **The bar gets out of the way** (`home/hiding-bar.ts`): it goes with your finger, point for point, as you
   scroll down and comes back as soon as you scroll up; stopped halfway, it goes to the nearer end in 200 ms, and near the top it's always

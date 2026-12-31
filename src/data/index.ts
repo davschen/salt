@@ -44,6 +44,7 @@ export {
   useSettleReport,
 } from './hooks';
 export { AskFirst, Closed, CodeFirst, Full, Gone, Limited, Stopped } from './limit';
+export { PATIENCE, refresh } from './refresh';
 export { goesOn, nudge, online, useOnline, watchOnline, whenOnline } from './online';
 export { FINE, here, newTrip, type Line, type Trip } from './trip';
 export type { Address, Sending } from './remote';

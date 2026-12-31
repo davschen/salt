@@ -4,7 +4,12 @@ import { create } from 'zustand';
 import { Floating, useFloatShadow } from './floating';
 import { Text } from './text';
 
-type Shown = { id: number; message: string; action?: { label: string; onPress: () => void } };
+type Shown = {
+  id: number;
+  message: string;
+  action?: { label: string; onPress: () => void };
+  stays?: boolean;
+};
 
 const useToast = create<{ shown: Shown | null }>(() => ({ shown: null }));
 let last = 0;
@@ -12,11 +17,15 @@ let last = 0;
 /** How long it stays: long enough to read and tap. */
 const STAY = 4000;
 
-/** Says something happened, in a pill at the bottom of whatever screen you're on. One at a time. */
-export function toast(message: string, action?: Shown['action']) {
-  last += 1;
-  useToast.setState({ shown: { id: last, message, action } });
+/**
+ * Says something happened, in a pill at the bottom of whatever screen you're on. One at a time. `stays`: until
+ * it's dragged away, another comes, or what's returned takes it away.
+ */
+export function toast(message: string, action?: Shown['action'], stays?: boolean) {
+  const id = ++last;
+  useToast.setState({ shown: { id, message, action, stays } });
   AccessibilityInfo.announceForAccessibility(message);
+  return () => useToast.setState((s) => (s.shown?.id === id ? { shown: null } : s));
 }
 
 /**
@@ -32,7 +41,7 @@ export function ToastHost({ above }: { above: number }) {
       item={shown}
       id={shown && String(shown.id)}
       bottom={above}
-      stay={STAY}
+      stay={shown?.stays ? undefined : STAY}
       onAway={away}
       className="items-center">
       {({ message, action }) => (

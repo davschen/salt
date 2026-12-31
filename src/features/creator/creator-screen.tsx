@@ -18,6 +18,7 @@ import { useSignedIn } from '@/lib/use-signed-in';
 import type { OverPageProps } from '@/lib/over-page';
 import { go, openRecipe } from '@/lib/recipe-layer';
 import { RecipePicture, RecipeTitle } from '@/lib/recipe-picture';
+import { usePull } from '@/lib/pull';
 import {
   Avatar,
   Badge,
@@ -104,6 +105,13 @@ function CreatorPage({
   const asked = useCreator(id);
   const { data: creator } = asked;
   const posted = useCreatorRecipes(id);
+  const pull = usePull(
+    [
+      ['creator', id],
+      ['posted', id],
+    ],
+    edge,
+  );
   const { data: loaded, total } = posted;
   const recipes = loaded ?? [];
 
@@ -170,6 +178,7 @@ function CreatorPage({
     <Page
       edge={edge}
       from={from}
+      refreshControl={pull}
       onScroll={(e) => {
         more(e);
         onAt?.(e.nativeEvent.contentOffset.y);

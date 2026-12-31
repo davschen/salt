@@ -12,6 +12,9 @@ const asked = new Map<string, number>();
 const MOST = 2;
 const WAIT = 1500;
 
+/** A pull to refresh: every video that gave up may try again. */
+export const askAgain = () => asked.clear();
+
 /** The video itself: its address without the link's token. */
 const videoOf = (uri: string | undefined) => uri?.split('?')[0];
 

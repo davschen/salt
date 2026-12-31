@@ -43,6 +43,7 @@ import { loadMore } from '@/lib/more';
 import { foundingUntil } from '@/lib/pricing';
 import { openRecipe } from '@/lib/recipe-layer';
 import { RecipePicture, RecipeTitle } from '@/lib/recipe-picture';
+import { usePull } from '@/lib/pull';
 import {
   ask,
   Avatar,
@@ -101,6 +102,7 @@ export function ProfileScreen() {
   const leavingOn = useMe((m) => m.leavingOn);
   const setPhoto = useMe((m) => m.setPhoto);
   const posted = useCreatorRecipes(myId);
+  const pull = usePull([['creator', myId], ['posted', myId], ['growth'], ['reports']], insets.top);
   const { data: recipes = [], total } = posted;
   const { data: mine } = useCreator(myId);
   const { data: growth } = useGrowth(signedIn);
@@ -198,7 +200,10 @@ export function ProfileScreen() {
 
   return (
     <>
-      <Page edge={insets.top} contentContainerStyle={{ paddingBottom: insets.bottom + clearance }}>
+      <Page
+        edge={insets.top}
+        refreshControl={pull}
+        contentContainerStyle={{ paddingBottom: insets.bottom + clearance }}>
         {/* Centred, like a creator's page: 20 between groups, 8 within. The name stays where it was
             when the ⋯ sat on its own row above it. */}
         <View className="items-center gap-5 px-5 pt-6 pb-5">

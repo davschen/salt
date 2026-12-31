@@ -1,12 +1,14 @@
 import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { useWindowDimensions, View, type FlatList } from 'react-native';
+import { ScrollView, useWindowDimensions, View, type FlatList } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { jumped, useFeed, useHasNews, usePendingUploads, type Recipe } from '@/data';
+import { goesOn, jumped, useFeed, useHasNews, usePendingUploads, type Recipe } from '@/data';
 import { loadMore } from '@/lib/more';
+import { NotHere } from '@/lib/not-here';
 import { TAIL, useBlurIn } from '@/lib/page';
+import { usePull } from '@/lib/pull';
 import { useLayers } from '@/lib/recipe-layer';
 import { useMuted } from '@/lib/sound';
 import { goToGallery } from '@/lib/tab-motion';
@@ -120,13 +122,30 @@ export function HomeScreen() {
   const bar = useHidingBar(clock + BAR, !data || goal >= 0 || reads || TABS.includes(path), seen);
 
   const blurred = useBlurIn(bar.y);
+  // Under the bar, which stays where it is meanwhile.
+  const pull = usePull([['home']], clock + BAR);
+  // Nothing came at all: it loads by itself once it can.
+  const { isError, refetch } = feed;
+  useEffect(() => {
+    if (data || !isError) return;
+    let here = true;
+    void goesOn().then(() => here && void refetch());
+    return () => {
+      here = false;
+    };
+  }, [data, isError, refetch]);
 
   return (
     <View className="flex-1 bg-background">
-      {data ? null : <FeedSkeleton top={clock + BAR} />}
+      {data ? null : (
+        <ScrollView refreshControl={pull} contentContainerStyle={{ flexGrow: 1 }}>
+          <NotHere what="page" asked={feed} loading={<FeedSkeleton top={clock + BAR} />} />
+        </ScrollView>
+      )}
       <View className="flex-1" style={data ? undefined : { display: 'none' }}>
         <Animated.FlatList
           ref={list}
+          refreshControl={data ? pull : undefined}
           onLayout={(e) => setRoom(e.nativeEvent.layout.height)}
           onContentSizeChange={(_w, h) => setContentHeight(h)}
           onScrollBeginDrag={jumped}

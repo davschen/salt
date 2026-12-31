@@ -11,6 +11,7 @@ import { openRecipe } from '@/lib/recipe-layer';
 import { RecipePicture } from '@/lib/recipe-picture';
 import { timeAgo } from '@/lib/time';
 import { Page } from '@/lib/page';
+import { usePull } from '@/lib/pull';
 import { Avatar, Button, Icon, NativeIconButton, Skeleton, Text, Thumb } from '@/ui';
 
 import { useOpenNews } from './open-news';
@@ -20,6 +21,7 @@ export function NewsScreen() {
   const router = useRouter();
   const openNews = useOpenNews();
   const list = useNews();
+  const pull = usePull([['news'], ['has-news']]);
   const { data: news, isFetching } = list;
   const refused = usePhoneNews((p) => p.says === 'no');
   // Only once it's loaded: what's new keeps its mark while you look.
@@ -35,7 +37,7 @@ export function NewsScreen() {
   ].filter((g) => g.items.length);
 
   return (
-    <Page onScroll={nearEnd(loadMore(list))}>
+    <Page refreshControl={pull} onScroll={nearEnd(loadMore(list))}>
       <Stack.Screen
         options={barItem(
           'Right',

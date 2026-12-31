@@ -14,13 +14,6 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Pull down to refresh, and to try again when the connection is poor** (owner, 2026-12-31, 11:07: "i want pull down to refresh feed/try reconnecting if connection poor"). No page has it today.
-  - **Home:** at the top, pull down and let go: the newest recipes come, with iOS's own wheel (`RefreshControl`, in `text-muted`), which shows under the bar, not behind it. The bar stays put meanwhile. New ones come in on top; the cards you had stay until then, never the grey loading cards. It asks for the first page only, not for every page you've scrolled through. The wheel shows for half a second at least, so you see that something happened. One light haptic when it starts.
-  - **With a poor connection the pull tries everything again at once**, not only the list: what's waiting between two tries, videos and pictures on screen that stopped or never came, and an upload that stands still (`retry`). If the list hasn't come after 10 seconds or there's no connection, the wheel goes, what you had stays, and a toast says "No connection" with "Try again" (words we have). It goes by itself once the connection is back, and then it all loads without a pull.
-  - **Home with nothing loaded yet** and no connection: grey cards for ever today. "No connection" and "Try again" in their place, like `NotHere`, and the pull works there too.
-  - **The same pull** (planner's guess) on a creator's page, your Profile, Calendar, Notifications, Earnings and Subscribers. One hook for all in `@/lib`. Not on a full-screen video, where pulling down closes it, nor in cook mode, New recipe or sheets.
-  - Try on the simulator: a new recipe posted from elsewhere; no connection, then back; a very slow one; two pulls in a row; the pull with the bar half away; VoiceOver (it's read out). Pictures light and dark.
-
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
   - Only these two, named so that anyone sees what they are ("Test creator", "Test subscriber"), with one paid recipe from a sample video. Never the owner's account or anyone else's.
