@@ -25,6 +25,7 @@
       at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
 
 PASS src/ui/primitives/button.test.tsx
+PASS src/lib/edits.test.ts
 PASS src/lib/not-here.test.tsx
   ● Console
 
@@ -48,12 +49,11 @@ PASS src/lib/not-here.test.tsx
       at Object.require (test/render.tsx:5:1)
       at Object.require (src/lib/not-here.test.tsx:6:1)
 
-PASS src/lib/edits.test.ts
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
     console.log
-      [salt:info] [exact] moved 2 of 5 {"ms":1,"cut":"1 2 3 4 5","voice":""}
+      [salt:info] [exact] moved 2 of 5 {"ms":0,"cut":"1 2 3 4 5","voice":""}
 
       at log (src/data/log.ts:38:11)
 
@@ -63,7 +63,7 @@ PASS src/features/create/exact-cuts.test.ts
       at log (src/data/log.ts:38:11)
 
     console.log
-      [salt:info] [exact] moved 0 of 5 {"ms":0,"cut":"1 2 3 4 5","voice":""}
+      [salt:info] [exact] moved 0 of 5 {"ms":1,"cut":"1 2 3 4 5","voice":""}
 
       at log (src/data/log.ts:38:11)
 
@@ -101,9 +101,10 @@ PASS src/lib/card-declined.test.tsx
 
 PASS src/features/create/use-cuts.test.ts
 PASS src/features/recipe/skip-still.test.tsx
-PASS src/lib/creator-link.test.ts
 PASS src/data/trail.test.ts
+PASS src/lib/creator-link.test.ts
 PASS src/ui/primitives/sheet.test.tsx
+PASS src/features/create/read-sound.test.ts
 PASS src/data/calendar.test.ts
   ● Console
 
@@ -112,9 +113,8 @@ PASS src/data/calendar.test.ts
 
       at node_modules/react/cjs/react.development.js:911:21
 
-PASS src/features/create/read-sound.test.ts
-PASS src/features/home/hiding-bar.test.ts
 PASS src/data/linked.test.ts
+PASS src/features/home/hiding-bar.test.ts
 PASS src/data/payout-needs.test.ts
 PASS src/data/log.test.ts
 PASS src/ui/scrub.test.ts
@@ -132,7 +132,7 @@ PASS src/features/create/cover.test.ts
       at log (src/data/log.ts:38:11)
 
     console.log
-      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":1}
+      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":0}
 
       at log (src/data/log.ts:38:11)
 
@@ -173,11 +173,16 @@ PASS src/features/auth/agree.test.tsx
 PASS src/features/profile/earnings.test.ts
 PASS src/data/recipes.test.ts
 PASS src/ui/primitives/heart-burst.test.tsx
-PASS src/data/longest.test.ts
 PASS src/features/create/film-strip.test.ts
+PASS src/data/longest.test.ts
 PASS src/ui/optical.test.ts
-PASS supabase/functions/_shared/checkout.test.ts
 PASS src/lib/time.test.ts
+PASS supabase/functions/_shared/checkout.test.ts
+PASS src/ui/primitives/avatar.test.ts
+PASS src/lib/sound.test.ts
+PASS src/lib/comments.test.ts
+PASS src/lib/preview.test.ts
+PASS src/features/cook/video-size.test.ts
 PASS src/data/made.test.ts
   ● Console
 
@@ -187,14 +192,9 @@ PASS src/data/made.test.ts
       at log (src/data/log.ts:38:11)
           at Generator.throw (<anonymous>)
 
-PASS src/lib/sound.test.ts
-PASS src/ui/primitives/avatar.test.ts
-PASS src/lib/comments.test.ts
-PASS src/lib/preview.test.ts
-PASS src/features/cook/video-size.test.ts
 
 Test Suites: 120 passed, 120 total
 Tests:       1114 passed, 1114 total
 Snapshots:   0 total
-Time:        82.65 s
+Time:        62.299 s
 Ran all test suites.
