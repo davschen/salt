@@ -27,6 +27,12 @@ for (const model of ['1017', '1214'].map((v) => `deepseek-ai/DeepSeek-V4.1-Flash
     }),
   });
   const text = await res.text();
-  console.log(model, res.status, `${Date.now() - began} ms`, text.slice(0, 900));
+  console.log(
+    model,
+    res.status,
+    `${Date.now() - began} ms`,
+    text.slice(0, 900),
+    res.headers.get('x-about-the-key') ?? '',
+  );
 }
 console.log(used);
