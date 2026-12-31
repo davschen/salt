@@ -1,48 +1,5 @@
 
 Running 69 tests using 2 workers
-·····················°··································×·········T···
-
-  1) [light] › e2e/layer.spec.ts:66:1 › profile: a recipe grows out of its tile and flies back ─────
-
-    Test timeout of 60000ms exceeded.
-
-    Error: locator.click: Test timeout of 60000ms exceeded.
-    Call log:
-      - waiting for getByRole('button', { name: 'No-water keema curry', exact: true }).last()
-
-
-      82 |   const tile = page.getByRole('button', { name: 'No-water keema curry', exact: true }).last();
-      83 |   await tile.scrollIntoViewIfNeeded();
-    > 84 |   await tile.click();
-         |              ^
-      85 |   await page.waitForTimeout(230);
-      86 |   await shot('tile-half');
-      87 |   await expect(page.getByRole('button', { name: 'Start cooking' })).toBeVisible();
-        at /home/runner/work/salt/salt/e2e/layer.spec.ts:84:14
-
-    Error Context: e2e/results/layer-profile-a-recipe-grows-out-of-its-tile-and-flies-back-light/error-context.md
-
-    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
-
-    Test timeout of 60000ms exceeded.
-
-    Error: locator.click: Test timeout of 60000ms exceeded.
-    Call log:
-      - waiting for getByRole('button', { name: 'No-water keema curry', exact: true }).last()
-
-
-      82 |   const tile = page.getByRole('button', { name: 'No-water keema curry', exact: true }).last();
-      83 |   await tile.scrollIntoViewIfNeeded();
-    > 84 |   await tile.click();
-         |              ^
-      85 |   await page.waitForTimeout(230);
-      86 |   await shot('tile-half');
-      87 |   await expect(page.getByRole('button', { name: 'Start cooking' })).toBeVisible();
-        at /home/runner/work/salt/salt/e2e/layer.spec.ts:84:14
-
-    Error Context: e2e/results/layer-profile-a-recipe-grows-out-of-its-tile-and-flies-back-light-retry1/error-context.md
-
-  1 failed
-    [light] › e2e/layer.spec.ts:66:1 › profile: a recipe grows out of its tile and flies back ──────
+·····················°···············································
   1 skipped
-  67 passed (4.8m)
+  68 passed (3.8m)
