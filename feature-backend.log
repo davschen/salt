@@ -1,10 +1,29 @@
-          at Set.forEach (<anonymous>)
-      at forEach (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:66:10)
-      at AnimatedValue.flushValue [as _updateValue] (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:310:7)
-      at TimingAnimation._updateValue [as _onUpdate] (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:270:14)
-      at TimingAnimation._onUpdate [as onUpdate] (node_modules/react-native/Libraries/Animated/animations/TimingAnimation.js:167:10)
-      at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
+      DrawerLayoutAndroid is deprecated and will be removed in a future release. Use 'react-native-drawer-layout' instead. See https://reactnavigation.org/docs/drawer-layout/
 
+    [0m [90m 155 |[39m [90m// Gestures (swipes) aren't simulated in Jest: GestureDetector just draws its child. Swipe logic[39m
+     [90m 156 |[39m [90m// lives in plain functions that tests call directly.[39m
+    [31m[1m>[22m[39m[90m 157 |[39m jest[33m.[39mmock([32m'react-native-gesture-handler'[39m[33m,[39m () [33m=>[39m ({
+     [90m     |[39m                                           [31m[1m^[22m[39m
+     [90m 158 |[39m   [33m...[39mjest[33m.[39mrequireActual([32m'react-native-gesture-handler'[39m)[33m,[39m
+     [90m 159 |[39m   [33mGestureDetector[39m[33m:[39m ({ children }[33m:[39m { children[33m:[39m unknown }) [33m=>[39m children[33m,[39m
+     [90m 160 |[39m }))[33m;[39m[0m
+
+      at warn (node_modules/react-native/Libraries/Utilities/warnOnce.js:27:11)
+      at Object.warnOnce [as DrawerLayoutAndroid] (node_modules/react-native/index.js:47:5)
+      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/mocks/gestureComponents.js:9:25)
+      at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/index.js:92:31)
+          at Function.assign (<anonymous>)
+      at assign (test/setup.ts:157:43)
+      at Object.require (test/render.tsx:5:1)
+      at Object.require (src/features/profile/edit-profile-sheet.test.tsx:7:1)
+
+PASS src/lib/weak-line.test.tsx
+PASS src/data/push.test.ts
+PASS src/lib/cooks.test.ts
+PASS supabase/functions/_shared/renewals.test.ts
+PASS src/data/rework.test.ts
+PASS src/features/payouts/embedded.test.tsx
+PASS src/ui/primitives/paywall.test.tsx
 PASS src/ui/primitives/button.test.tsx
 PASS src/lib/not-here.test.tsx
   ● Console
@@ -30,11 +49,12 @@ PASS src/lib/not-here.test.tsx
       at Object.require (src/lib/not-here.test.tsx:6:1)
 
 PASS src/lib/edits.test.ts
+PASS src/data/hooks.test.tsx
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
     console.log
-      [salt:info] [exact] moved 2 of 5 {"ms":0,"cut":"1 2 3 4 5","voice":""}
+      [salt:info] [exact] moved 2 of 5 {"ms":1,"cut":"1 2 3 4 5","voice":""}
 
       at log (src/data/log.ts:38:11)
 
@@ -48,7 +68,6 @@ PASS src/features/create/exact-cuts.test.ts
 
       at log (src/data/log.ts:38:11)
 
-PASS src/data/hooks.test.tsx
 PASS supabase/functions/_shared/email.test.ts
 PASS supabase/functions/_shared/substack.test.ts
 PASS src/lib/card-declined.test.tsx
@@ -80,11 +99,12 @@ PASS src/lib/card-declined.test.tsx
       at log (src/data/log.ts:38:11)
           at Generator.throw (<anonymous>)
 
-PASS src/features/recipe/skip-still.test.tsx
 PASS src/features/create/use-cuts.test.ts
 PASS src/data/trail.test.ts
+PASS src/features/recipe/skip-still.test.tsx
 PASS src/ui/primitives/sheet.test.tsx
 PASS src/lib/creator-link.test.ts
+PASS src/features/create/read-sound.test.ts
 PASS src/data/calendar.test.ts
   ● Console
 
@@ -93,12 +113,12 @@ PASS src/data/calendar.test.ts
 
       at node_modules/react/cjs/react.development.js:911:21
 
-PASS src/features/create/read-sound.test.ts
-PASS src/data/linked.test.ts
 PASS src/features/home/hiding-bar.test.ts
+PASS src/data/linked.test.ts
 PASS src/data/payout-needs.test.ts
 PASS src/data/log.test.ts
 PASS src/ui/scrub.test.ts
+PASS src/lib/pricing.test.ts
 PASS src/features/create/cover.test.ts
   ● Console
 
@@ -113,21 +133,30 @@ PASS src/features/create/cover.test.ts
       at log (src/data/log.ts:38:11)
 
     console.log
-      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":0}
+      [salt:info] [cover] 20 pictures, at 7.0 {"picks":4,"ms":1}
 
       at log (src/data/log.ts:38:11)
 
-PASS src/lib/pricing.test.ts
 PASS src/data/reviewer.test.ts
 PASS src/ui/haptics.test.ts
 PASS src/data/ready.test.ts
 PASS src/lib/more.test.ts
-PASS src/data/pictures.test.ts
-PASS src/features/create/use-video-library.test.ts
-PASS src/data/cover.test.ts
 PASS src/data/to-follow.test.tsx
-PASS src/features/cook/panel.test.ts
+PASS src/data/pictures.test.ts
+PASS src/data/made.test.ts
+  ● Console
+
+    console.log
+      [salt:error] [photo] offline {"cooked":true,"photo":true}
+
+      at log (src/data/log.ts:38:11)
+          at Generator.throw (<anonymous>)
+
+PASS src/data/cover.test.ts
+PASS src/features/create/use-video-library.test.ts
 PASS src/data/preview.test.ts
+PASS src/features/profile/earnings.test.ts
+PASS src/features/cook/panel.test.ts
 PASS src/features/auth/agree.test.tsx
   ● Console
 
@@ -151,50 +180,21 @@ PASS src/features/auth/agree.test.tsx
       at Object.require (test/render.tsx:5:1)
       at Object.require (src/features/auth/agree.test.tsx:4:1)
 
-PASS src/features/profile/earnings.test.ts
 PASS src/data/recipes.test.ts
-PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/data/longest.test.ts
+PASS src/ui/primitives/heart-burst.test.tsx
+PASS src/features/create/film-strip.test.ts
 PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
-PASS src/features/create/film-strip.test.ts
 PASS supabase/functions/_shared/checkout.test.ts
-PASS src/lib/sound.test.ts
-PASS src/ui/primitives/avatar.test.ts
 PASS src/lib/comments.test.ts
-PASS src/lib/preview.test.ts
+PASS src/ui/primitives/avatar.test.ts
 PASS src/features/cook/video-size.test.ts
-PASS src/data/made.test.ts
-  ● Console
+PASS src/lib/preview.test.ts
+PASS src/lib/sound.test.ts
 
-    console.log
-      [salt:error] [photo] offline {"cooked":true,"photo":true}
-
-      at log (src/data/log.ts:38:11)
-          at Generator.throw (<anonymous>)
-
-
-Summary of all failing tests
-FAIL src/features/calendar/calendar.test.tsx
-  ● Add drawer › adds to Anytime, then a tap plans a day, another moves it, the same one sends it back
-
-    Found multiple elements with role: button, name: /^Fri, Jan 1/
-
-    [0m [90m 58 |[39m     [90m// Tomorrow may be in next week's page: it's drawn either way (the strip holds every week).[39m
-     [90m 59 |[39m     [36mawait[39m fireEvent[33m.[39mpress(
-    [31m[1m>[22m[39m[90m 60 |[39m       screen[33m.[39mgetByRole([32m'button'[39m[33m,[39m { name[33m:[39m [36mnew[39m [33mRegExp[39m([32m`^${shortDate(tomorrow)}`[39m) })[33m,[39m
-     [90m    |[39m              [31m[1m^[22m[39m
-     [90m 61 |[39m     )[33m;[39m
-     [90m 62 |[39m     expect(useMe[33m.[39mgetState()[33m.[39mcalendar[[35m0[39m][33m.[39mday)[33m.[39mtoBe(tomorrow)[33m;[39m
-     [90m 63 |[39m     [36mawait[39m fireEvent[33m.[39mpress([0m
-
-      at Object.getByRole (src/features/calendar/calendar.test.tsx:60:14)
-      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
-      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
-
-
-Test Suites: 1 failed, 118 passed, 119 total
-Tests:       1 failed, 1110 passed, 1111 total
+Test Suites: 119 passed, 119 total
+Tests:       1111 passed, 1111 total
 Snapshots:   0 total
-Time:        63.197 s
+Time:        87.976 s
 Ran all test suites.
