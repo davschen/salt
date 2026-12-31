@@ -14,6 +14,14 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **Every recipe's picture says Free or Paid, always in the same place** (owner, 2026-12-31, 16:38: "let's standardize the creator post thumbnail preview to always show free/paid badge"). Today only Home (bottom left) and a creator's page (top left) do.
+  - **One piece in `@/ui`** for it (rule of two): Paid light with the lock, Free dark with the open lock, as now. `recipe.access` decides, also for somebody who subscribes and for the creator: it says what the recipe is, not what you may do.
+  - **Top left, 8 from both edges, on every one** (planner's guess): Home's moves there from the bottom; the sound button stays where it is.
+  - **Your own Profile gets it**, in its three columns, also on one that's still going up. At this size the smaller badge if the 30 one takes more than half the width: 24 high, same type, icon and corners. Drafts keep "Draft", in the same place.
+  - **Search:** the picture is 56 wide, too small for it, so the line under the title says it: "Maria's Kitchen · Paid".
+  - Calendar, notifications, Earnings and the small pictures in the drawer stay without (planner's guess): there it's about a day, a person or a number. Calendar's Locked stays.
+  - VoiceOver reads it after the title. Readable on a white and a black picture, light and dark, and at the largest text size it doesn't touch the title. Pictures of the four, and a line in `docs/design-system.md`.
+
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
   - Only these two, named so that anyone sees what they are ("Test creator", "Test subscriber"), with one paid recipe from a sample video. Never the owner's account or anyone else's.
