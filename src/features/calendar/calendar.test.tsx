@@ -48,7 +48,9 @@ describe('Add drawer', () => {
 
     const id = useMe.getState().calendar[0].id;
     const tomorrow = addDays(now, 1);
-    await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${shortDate(now)}`) }));
+    await fireEvent.press(
+      screen.getByRole('button', { name: new RegExp(`^${shortDate(now)}(?!\\d)`) }),
+    );
     expect(useMe.getState().calendar[0]).toMatchObject({ id, day: now, meal: 'dinner' });
     expect(screen.getByText(`Dinner · ${shortDate(now)}`)).toBeOnTheScreen();
 
@@ -57,11 +59,11 @@ describe('Add drawer', () => {
 
     // Tomorrow may be in next week's page: it's drawn either way (the strip holds every week).
     await fireEvent.press(
-      screen.getByRole('button', { name: new RegExp(`^${shortDate(tomorrow)}`) }),
+      screen.getByRole('button', { name: new RegExp(`^${shortDate(tomorrow)}(?!\\d)`) }),
     );
     expect(useMe.getState().calendar[0].day).toBe(tomorrow);
     await fireEvent.press(
-      screen.getByRole('button', { name: new RegExp(`^${shortDate(tomorrow)}`) }),
+      screen.getByRole('button', { name: new RegExp(`^${shortDate(tomorrow)}(?!\\d)`) }),
     );
     expect(useMe.getState().calendar[0].day).toBeNull();
 
