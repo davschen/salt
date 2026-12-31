@@ -1,12 +1,12 @@
 import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useWindowDimensions, View, type FlatList } from 'react-native';
-import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { jumped, useFeed, useHasNews, usePendingUploads, type Recipe } from '@/data';
 import { loadMore } from '@/lib/more';
-import { TAIL } from '@/lib/page';
+import { TAIL, useBlurIn } from '@/lib/page';
 import { useLayers } from '@/lib/recipe-layer';
 import { useMuted } from '@/lib/sound';
 import { goToGallery } from '@/lib/tab-motion';
@@ -111,21 +111,15 @@ export function HomeScreen() {
   });
   const [seen] = useState(() => (y: number, hidden: number) => {
     const { cards, room, width, clock } = where.current;
-    const bar = clock + BAR - hidden;
+    const bar = Math.max(clock, clock + BAR - hidden);
     const videos = cards.map((c) => ({ ...c, height: width * 1.25 }));
     setMost(mostShown(videos, y + bar, room - bar));
     setUnder(mostlyCovered(cards, y + bar));
   });
   const reads = useScreenReader();
-  const bar = useHidingBar(!data || goal >= 0 || reads || TABS.includes(path), seen);
+  const bar = useHidingBar(clock + BAR, !data || goal >= 0 || reads || TABS.includes(path), seen);
 
-  // Only once something is under it, and it goes with the bar: from below that to below the clock.
-  const tall = clock + BAR + TAIL;
-  const blurred = useAnimatedStyle(() => ({
-    opacity: interpolate(bar.y.get(), [0, 12], [0, 1], 'clamp'),
-    transform: [{ scaleY: 1 - bar.hidden.get() / tall }],
-    transformOrigin: 'top',
-  }));
+  const blurred = useBlurIn(bar.y);
 
   return (
     <View className="flex-1 bg-background">
@@ -168,16 +162,16 @@ export function HomeScreen() {
           }
         />
       </View>
-      <TopBlur height={tall} style={blurred} />
-      <View pointerEvents="box-none" className="absolute inset-x-0" style={{ top: insets.top }}>
-        <TopBar
-          onNew={newRecipe}
-          hasNews={hasNews}
-          onNews={guard(() => router.push('/notifications'))}
-          onSearch={() => router.push('/search')}
-          hidden={bar.hidden}
-        />
-      </View>
+      {/* Behind the clock while the bar is away. */}
+      <TopBlur height={clock + TAIL} style={blurred} />
+      <TopBar
+        onNew={newRecipe}
+        hasNews={hasNews}
+        onNews={guard(() => router.push('/notifications'))}
+        onSearch={() => router.push('/search')}
+        hidden={bar.hidden}
+        y={bar.y}
+      />
       <CookedSheet recipe={cooksFor} onClose={() => setCooksFor(null)} />
     </View>
   );

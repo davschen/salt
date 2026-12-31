@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TopBlur } from '@/ui';
 
 /** How far the blur goes on below the clock, or below the buttons and the title there. */
-export const TAIL = 24;
+export const TAIL = 12;
 
 /** The lower end of what floats at the top: the system's bar, or the clock. */
 export function useEdge() {

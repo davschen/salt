@@ -16,7 +16,7 @@ export function TopBlur({
   const color = useCSSVariable('--color-background') as string;
   const { colors } = thinning(color, 'blur');
   const mask = `linear-gradient(${colors.map((c, i) => `${c} ${stops[i]! * 100}%`).join(', ')})`;
-  const blur = { backdropFilter: 'blur(12px)', maskImage: mask } as ViewStyle;
+  const blur = { backdropFilter: 'blur(6px)', maskImage: mask } as ViewStyle;
   return (
     <Animated.View
       pointerEvents="none"

@@ -49,7 +49,8 @@ export function TopBlur({
           maskElement={
             <LinearGradient {...thinning(color, 'blur')} locations={stops} style={{ flex: 1 }} />
           }>
-          <BlurView intensity={30} tint="default" style={StyleSheet.absoluteFill} />
+          {/* As little blur as this: iOS's own tint stays within 1 of 255 of the page's color. */}
+          <BlurView intensity={14} tint="default" style={StyleSheet.absoluteFill} />
         </MaskedView>
       )}
       <LinearGradient

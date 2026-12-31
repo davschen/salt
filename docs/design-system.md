@@ -413,14 +413,16 @@ rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avat
 One rhythm per surface, so gaps never drift screen to screen.
 - **Every page scrolls,** also when it all fits (owner, 2026-12-24): it gives under your finger instead of standing still. That's what a `ScrollView` does unless you switch `alwaysBounceVertical` or `bounces` off, so don't.
   Not what's a stage rather than a page: the feed, the full-screen video, a step's video and buttons (its words do).
-- **No page is cut off at the top** (owner, 2026-12-30). It scrolls up to the phone's edge and goes into a soft blur under the clock (`TopBlur`): blurred and in
-  the page's own color, strongest at the edge and nothing at the lower end, never a line. It reaches 24 below the clock, or below the buttons and the title that float there. With the page at its
-  top there's nothing to see. Every new page that scrolls is a `Page` (`lib/page.tsx`), which does all of this. With Reduce Transparency, and on Android, only the color.
+- **No page is cut off at the top** (owner, 2026-12-30). It scrolls up to the phone's edge and goes into a light blur under the clock (`TopBlur`): softly blurred and
+  about half in the page's own color at the edge, nothing at the lower end, never a line (lighter since 2026-12-31). **Over an empty page it can't be seen**: each
+  point is the page's `background`. It reaches 12 below the clock, or below the buttons and the title that float there. With the page at its top there's nothing to
+  see. Every new page that scrolls is a `Page` (`lib/page.tsx`), which does all of this. With Reduce Transparency, and on Android, only the color.
   Stays as it is: Calendar's title and days, cook mode, full-screen video, sheets, pages that don't scroll, and Stripe's page (Payouts).
 - **Home feed.** One list, the newest first, with no heads (owner, 2026-12-29). The first video starts right under the bar and every
   card ends with 48 (`pb-12`). **The bar gets out of the way** (`home/hiding-bar.ts`): it goes with your finger, point for point, as you
   scroll down and comes back as soon as you scroll up; stopped halfway, it goes to the nearer end in 200 ms, and near the top it's always
-  open. Nothing solid is behind it or the clock, only the blur, which goes with it. The bounce doesn't count, no card moves when the bar does, and with VoiceOver it stays. Inside a card: 8 from the media to the creator
+  open. The bar is solid `background`, up to the phone's edge behind the clock, with a `background-subtle` line at its lower end (none with the
+  feed at its top); nothing shows through it, and the line moves with it (owner, 2026-12-31). Only with the bar away is there the blur, behind the clock. The bounce doesn't count, no card moves when the bar does, and with VoiceOver it stays. Inside a card: 8 from the media to the creator
   row, then 4 between rows (`gap-1`). Creator and action rows are 44 tall, the tap target.
 - **Creator page header.** Centred. Two values: 20 between groups (avatar; name, bio and
   counts; actions; and down to the divider), 8 inside the name group. The name stands evenly (owner,

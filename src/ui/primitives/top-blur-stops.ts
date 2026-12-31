@@ -5,7 +5,7 @@ type Colors = readonly [string, string, ...string[]];
 export const stops: Stops = [0, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 /** An even end: it leaves and arrives without a corner, so no line shows. The blur reaches a little further. */
 const PARTS = {
-  color: [0.94, 0.9, 0.82, 0.68, 0.48, 0.26, 0.08, 0],
+  color: [0.52, 0.5, 0.45, 0.37, 0.26, 0.13, 0.04, 0],
   blur: [1, 1, 0.98, 0.92, 0.76, 0.48, 0.17, 0],
 };
 

@@ -9,7 +9,7 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-/** The bar under the clock: a 36 button, 8 above and below, and its line. */
+/** The bar's row under the clock: a 36 button, 8 above and below, and its line. Its plate goes on up behind the clock. */
 export const BAR = 53;
 const SETTLE = { duration: 200, easing: Easing.out(Easing.cubic) };
 
@@ -19,21 +19,21 @@ const between = (x: number, low: number, high: number) => {
 };
 
 /**
- * How much of the bar is away once the feed went from `from` to `to`: as far as the finger, point for
- * point. Past either end (`end`: how far it scrolls) is the bounce, which doesn't count.
+ * How much of the bar (`full` high, with the clock) is away once the feed went from `from` to `to`: as far as the
+ * finger, point for point. Past either end (`end`: how far it scrolls) is the bounce, which doesn't count.
  */
-export function barAfter(hidden: number, from: number, to: number, end: number) {
+export function barAfter(hidden: number, from: number, to: number, end: number, full: number) {
   'worklet';
   const last = Math.max(0, end);
   const y = between(to, 0, last);
   // Never further than the feed itself: there would be nothing behind the bar.
-  return between(hidden + y - between(from, 0, last), 0, Math.min(BAR, y));
+  return between(hidden + y - between(from, 0, last), 0, Math.min(full, y));
 }
 
 /** Where it goes when the feed stops: to the nearer end, and always open near the top. */
-export function barAtRest(hidden: number, y: number) {
+export function barAtRest(hidden: number, y: number, full: number) {
   'worklet';
-  return y <= BAR || hidden < BAR / 2 ? 0 : BAR;
+  return y <= full || hidden < full / 2 ? 0 : full;
 }
 
 /**
@@ -41,7 +41,11 @@ export function barAtRest(hidden: number, y: number) {
  * the finger on the UI thread, so a hard flick looks as good as a slow drag. `open`: it stays (loading, a jump
  * to a post, VoiceOver, another tab). `seen` hears where the feed is and how much of the bar is away.
  */
-export function useHidingBar(open: boolean, seen: (y: number, hidden: number) => void) {
+export function useHidingBar(
+  full: number,
+  open: boolean,
+  seen: (y: number, hidden: number) => void,
+) {
   const hidden = useSharedValue(0);
   const y = useSharedValue(0);
   const held = useSharedValue(open);
@@ -52,7 +56,7 @@ export function useHidingBar(open: boolean, seen: (y: number, hidden: number) =>
 
   const settle = (wait: number) => {
     'worklet';
-    const to = held.get() ? 0 : barAtRest(hidden.get(), y.get());
+    const to = held.get() ? 0 : barAtRest(hidden.get(), y.get(), full);
     if (to === hidden.get()) return;
     hidden.set(withDelay(wait, withTiming(to, SETTLE)));
     scheduleOnRN(seen, y.get(), to);
@@ -61,7 +65,7 @@ export function useHidingBar(open: boolean, seen: (y: number, hidden: number) =>
     onScroll: (e) => {
       const to = e.contentOffset.y;
       const end = e.contentSize.height - e.layoutMeasurement.height;
-      hidden.set(held.get() ? 0 : barAfter(hidden.get(), y.get(), to, end));
+      hidden.set(held.get() ? 0 : barAfter(hidden.get(), y.get(), to, end, full));
       y.set(to);
       scheduleOnRN(seen, to, hidden.get());
     },
