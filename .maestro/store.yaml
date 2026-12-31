@@ -3,22 +3,22 @@
 appId: com.cookwithsalt.app
 ---
 - extendedWaitUntil:
-    visible: "Pork belly egg biscuit"
+    visible: 'Pork belly egg biscuit'
     timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: 1-home
 - openLink: salt://recipe/r-gnocchi
 # iOS asks first, and takes its time on a busy Mac.
 - extendedWaitUntil:
-    visible: "Open in.*"
+    visible: 'Open in.*'
     timeout: 30000
     optional: true
 - tapOn:
-    text: "Open"
+    text: 'Open'
     optional: true
     retryTapIfNoChange: false
 - extendedWaitUntil:
-    visible: "Start cooking"
+    visible: 'Start cooking'
     timeout: 30000
     optional: true
 - waitForAnimationToEnd
@@ -26,36 +26,36 @@ appId: com.cookwithsalt.app
 - openLink: salt://cook/r-gnocchi
 # iOS asks first, and takes its time on a busy Mac.
 - extendedWaitUntil:
-    visible: "Open in.*"
+    visible: 'Open in.*'
     timeout: 30000
     optional: true
 - tapOn:
-    text: "Open"
+    text: 'Open'
     optional: true
     retryTapIfNoChange: false
 - extendedWaitUntil:
-    visible: "Ingredients|Go to step 1|.*ingredients.*"
+    visible: 'Ingredients|Go to step 1|.*ingredients.*'
     timeout: 30000
     optional: true
 - waitForAnimationToEnd
 # A step, not the overview it opens on.
 - tapOn:
-    text: "Go to step 1"
+    text: 'Go to step 1'
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 3-cook
 - openLink: salt://calendar
 # iOS asks first, and takes its time on a busy Mac.
 - extendedWaitUntil:
-    visible: "Open in.*"
+    visible: 'Open in.*'
     timeout: 30000
     optional: true
 - tapOn:
-    text: "Open"
+    text: 'Open'
     optional: true
     retryTapIfNoChange: false
 - extendedWaitUntil:
-    visible: "Week"
+    visible: 'Week'
     timeout: 30000
     optional: true
 - waitForAnimationToEnd
@@ -63,15 +63,15 @@ appId: com.cookwithsalt.app
 - openLink: salt://creator/c-maria
 # iOS asks first, and takes its time on a busy Mac.
 - extendedWaitUntil:
-    visible: "Open in.*"
+    visible: 'Open in.*'
     timeout: 30000
     optional: true
 - tapOn:
-    text: "Open"
+    text: 'Open'
     optional: true
     retryTapIfNoChange: false
 - extendedWaitUntil:
-    visible: "Follow"
+    visible: 'Follow'
     timeout: 30000
     optional: true
 - waitForAnimationToEnd

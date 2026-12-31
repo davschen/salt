@@ -8,7 +8,7 @@ appId: com.cookwithsalt.app
     timeout: 15000
 - takeScreenshot: 00-launch
 - extendedWaitUntil:
-    visible: "Pork belly egg biscuit"
+    visible: 'Pork belly egg biscuit'
     timeout: 60000
     optional: true
 - takeScreenshot: 01-home
@@ -17,11 +17,11 @@ appId: com.cookwithsalt.app
 # A recipe opens out of its picture, and is dragged off again. It froze here on the owner's phone
 # (2026-12-23): if it does, nothing after this works either.
 - scrollUntilVisible:
-    element: "Open Pork belly egg biscuit"
+    element: 'Open Pork belly egg biscuit.*'
     direction: UP
     optional: true
 - tapOn:
-    text: "Open Pork belly egg biscuit"
+    text: 'Open Pork belly egg biscuit.*'
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 02b-recipe-open
@@ -33,78 +33,78 @@ appId: com.cookwithsalt.app
 - takeScreenshot: 02c-recipe-dragged-off
 - openLink: salt://recipe/r-gnocchi
 - tapOn:
-    text: "Open"
+    text: 'Open'
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 03-recipe-free
 - openLink: salt://recipe/r-chicken
 - tapOn:
-    text: "Open"
+    text: 'Open'
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 04-recipe-paywall
 - openLink: salt://subscribe/c-maria
 - tapOn:
-    text: "Open"
+    text: 'Open'
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 05-subscribe
 - openLink: salt://creator/c-maria
 - tapOn:
-    text: "Open"
+    text: 'Open'
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 06-creator
 - openLink: salt://cook/r-gnocchi
 - tapOn:
-    text: "Open"
+    text: 'Open'
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 07-cook
 - openLink: salt://search
 - tapOn:
-    text: "Open"
+    text: 'Open'
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 08-search
 - openLink: salt://calendar
 - tapOn:
-    text: "Open"
+    text: 'Open'
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 09-calendar
 - openLink: salt://profile
 - tapOn:
-    text: "Open"
+    text: 'Open'
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 10-profile
 - openLink: salt://gallery
 - tapOn:
-    text: "Open"
+    text: 'Open'
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 11-create-gallery
 # A real 12-second file: the strip on the video should show its frames.
 - tapOn:
-    id: "Sample video with frames, 0:12"
+    id: 'Sample video with frames, 0:12'
     optional: true
 - tapOn:
-    text: "Sample video with frames, 0:12"
+    text: 'Sample video with frames, 0:12'
     optional: true
 - extendedWaitUntil:
-    visible: "Salt has watched your video"
+    visible: 'Salt has watched your video'
     timeout: 20000
     optional: true
 - takeScreenshot: 11b-create-ask
 - tapOn:
-    text: "Skip"
+    text: 'Skip'
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 11c-create-overview
 - openLink: salt://sign-in
 - tapOn:
-    text: "Open"
+    text: 'Open'
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 12-sign-in

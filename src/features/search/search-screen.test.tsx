@@ -60,9 +60,9 @@ describe('Search', () => {
     await renderRoutes(routes, '/search');
     await typeSearch('onigiri');
 
-    expect(await screen.findByRole('link', { name: 'Open Salt onigiri' })).toBeOnTheScreen();
+    expect(await screen.findByRole('link', { name: /^Open Salt onigiri,/ })).toBeOnTheScreen();
     expect(screen.getByText('Salt onigiri')).toBeOnTheScreen();
-    expect(screen.getByText('Kenji Park')).toBeOnTheScreen();
+    expect(screen.getByText(/^Kenji Park · (Free|Paid)$/)).toBeOnTheScreen();
     expect(screen.getByText('Recipes')).toBeOnTheScreen();
   });
 
@@ -81,7 +81,7 @@ describe('Search', () => {
     await typeSearch('starch');
 
     expect(
-      await screen.findByRole('link', { name: 'Open Crispy fried chicken cutlet' }),
+      await screen.findByRole('link', { name: /^Open Crispy fried chicken cutlet,/ }),
     ).toBeOnTheScreen();
   });
 
@@ -96,7 +96,9 @@ describe('Search', () => {
     await renderRoutes(routes, '/search');
     await typeSearch('biscuit');
 
-    await fireEvent.press(await screen.findByRole('link', { name: 'Open Pork belly egg biscuit' }));
+    await fireEvent.press(
+      await screen.findByRole('link', { name: /^Open Pork belly egg biscuit,/ }),
+    );
 
     await waitFor(() => expect(useLayers.getState().layers).toMatchObject([{ at: 'r-gnocchi' }]));
     useLayers.setState({ layers: [] });
@@ -116,7 +118,7 @@ describe('Search', () => {
     await renderRoutes(routes, '/search');
     await typeSearch('onigiri');
 
-    expect(await screen.findByRole('link', { name: 'Open Salt onigiri' })).toBeOnTheScreen();
+    expect(await screen.findByRole('link', { name: /^Open Salt onigiri,/ })).toBeOnTheScreen();
   });
 });
 
@@ -131,10 +133,10 @@ describe('Search accessibility', () => {
   it('labels every pressable and result row with results', async () => {
     await renderRoutes(routes, '/search');
     await typeSearch('onigiri');
-    await screen.findByRole('link', { name: 'Open Salt onigiri' });
+    await screen.findByRole('link', { name: /^Open Salt onigiri,/ });
 
     expectAccessiblePressables();
-    expect(screen.getByRole('link', { name: 'Open Salt onigiri' })).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: /^Open Salt onigiri,/ })).toBeOnTheScreen();
   });
 
   it('labels creator result rows', async () => {
@@ -204,7 +206,7 @@ describe('Search edge cases', () => {
     await renderRoutes(routes, '/search');
     await typeSearch('  ONIGIRI  ');
 
-    expect(await screen.findByRole('link', { name: 'Open Salt onigiri' })).toBeOnTheScreen();
+    expect(await screen.findByRole('link', { name: /^Open Salt onigiri,/ })).toBeOnTheScreen();
   });
 
   it('shows a long recipe title in full', async () => {
@@ -212,7 +214,7 @@ describe('Search edge cases', () => {
     await typeSearch('chicken');
 
     expect(
-      await screen.findByRole('link', { name: 'Open Crispy fried chicken cutlet' }),
+      await screen.findByRole('link', { name: /^Open Crispy fried chicken cutlet,/ }),
     ).toBeOnTheScreen();
     expect(screen.getByText('Crispy fried chicken cutlet')).toBeOnTheScreen();
   });
@@ -220,7 +222,7 @@ describe('Search edge cases', () => {
   it('shows the creators again after clearing the query', async () => {
     await renderRoutes(routes, '/search');
     await typeSearch('onigiri');
-    await screen.findByRole('link', { name: 'Open Salt onigiri' });
+    await screen.findByRole('link', { name: /^Open Salt onigiri,/ });
 
     await typeSearch('');
 

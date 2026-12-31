@@ -871,7 +871,7 @@ describe('Publishing', () => {
       { start: 60, text: 'Simmer.' },
     ]);
     await fireEvent.press(
-      await screen.findByRole('link', { name: 'Open Lemon soup' }, { timeout: 4000 }),
+      await screen.findByRole('link', { name: /^Open Lemon soup,/ }, { timeout: 4000 }),
     );
     expect((await screen.findAllByText('Bright and quick.')).length).toBeGreaterThan(0);
   });

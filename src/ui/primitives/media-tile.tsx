@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { ACCESS_WORD, AccessBadge, type Access } from './access-badge';
 import { useTiles } from './grid';
 import { OnVideo } from './on-video';
 import { Thumb } from './thumb';
 import { TileTitle } from './tile-title';
 
 /**
- * Half-width tile for two-column grids (creator pages): a 4:5 picture with its title in it and an optional badge.
+ * Half-width tile for two-column grids (creator pages): a 4:5 picture with its title in it and whether it's Free or Paid.
  * Tiles touch: put them in a `flex-row flex-wrap` View.
  */
 export type MediaTileProps = {
@@ -20,8 +21,7 @@ export type MediaTileProps = {
   title: string;
   /** What the title is in, like `frame`. */
   titleFrame?: (title: ReactNode) => ReactNode;
-  /** Pinned top-left over the picture, e.g. a Paid or Free Badge. */
-  badge?: ReactNode;
+  access: Access;
   onPress: () => void;
 };
 
@@ -29,7 +29,7 @@ export function MediaTile({
   index,
   poster,
   title,
-  badge,
+  access,
   onPress,
   frame,
   titleFrame,
@@ -39,11 +39,17 @@ export function MediaTile({
     <>
       <Thumb poster={poster} />
       <TileTitle title={title} frame={titleFrame} />
-      {badge ? <View className="absolute top-2 left-2">{badge}</View> : null}
+      <View className="absolute top-2 left-2">
+        <AccessBadge access={access} />
+      </View>
     </>
   );
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={size}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}, ${ACCESS_WORD[access]}`}
+      onPress={onPress}
+      style={size}>
       {/* The title is light: so is what shows under it before the picture comes. */}
       <OnVideo>
         {frame ? (

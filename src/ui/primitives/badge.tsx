@@ -6,7 +6,7 @@ import { Text } from './text';
 
 /**
  * Badge (design system registry): a 30px pill on media, always glass.
- * light: Paid. dark: Free.
+ * light: Paid. dark: Free. `small` is 24 high, for pictures three to a row.
  */
 export type BadgeTone = 'light' | 'dark';
 
@@ -17,19 +17,22 @@ export type BadgeProps = {
   label: string;
   tone?: BadgeTone;
   icon?: LucideIcon;
+  small?: boolean;
 };
 
-export function Badge({ label, tone = 'light', icon }: BadgeProps) {
+export function Badge({ label, tone = 'light', icon, small = false }: BadgeProps) {
+  const pad = small ? 8 : PAD;
   const dark = tone === 'dark';
   const ink = dark ? 'on-glass-dark' : 'on-glass';
   return (
     <GlassFill
       tone={tone}
-      className="h-7.5 self-start rounded-full"
+      className={`${small ? 'h-6' : 'h-7.5'} self-start rounded-full`}
       contentClassName="flex-row items-center gap-1.25"
-      contentStyle={{ paddingLeft: icon ? opticalPadding(PAD, ICON) : PAD, paddingRight: PAD }}>
+      contentStyle={{ paddingLeft: icon ? opticalPadding(pad, ICON) : pad, paddingRight: pad }}>
       {icon ? <Icon icon={icon} size={ICON} tone={ink} /> : null}
-      <Text variant="badge" tone={ink}>
+      {/* The pill keeps its size, so the word in it can grow only a little. */}
+      <Text variant="badge" tone={ink} maxFontSizeMultiplier={1.2}>
         {label}
       </Text>
     </GlassFill>

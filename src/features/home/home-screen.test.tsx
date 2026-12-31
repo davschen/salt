@@ -145,7 +145,7 @@ describe('Home functionality', () => {
   it('opens the recipe from its media', async () => {
     await renderHome();
 
-    await fireEvent.press(screen.getByRole('link', { name: 'Open Pork belly egg biscuit' }));
+    await fireEvent.press(screen.getByRole('link', { name: /^Open Pork belly egg biscuit,/ }));
     await waitFor(() => expect(useLayers.getState().layers).toMatchObject([{ at: 'r-gnocchi' }]));
   });
 
@@ -258,7 +258,7 @@ describe('Home accessibility', () => {
 
     expect(screen.getByRole('button', { name: 'Search' })).toBeOnTheScreen();
     expect(screen.getAllByRole('button', { name: 'New recipe' })).toHaveLength(2);
-    expect(screen.getByRole('link', { name: 'Open Pork belly egg biscuit' })).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: /^Open Pork belly egg biscuit,/ })).toBeOnTheScreen();
     expect(screen.getByRole('link', { name: /Theo cooks/ })).toBeOnTheScreen();
     expect(screen.getAllByRole('button', { name: 'Like' })[0]).toBeOnTheScreen();
     expect(screen.getAllByRole('button', { name: 'Add to calendar' })[0]).toBeOnTheScreen();
@@ -340,7 +340,7 @@ describe('A recipe still uploading', () => {
     await renderRoutes(routes, '/');
     expect(await screen.findByText('Uploading…')).toBeOnTheScreen();
     expect(screen.getByText('42%')).toBeOnTheScreen();
-    expect(screen.queryByRole('link', { name: 'Open Pork belly egg biscuit' })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^Open Pork belly egg biscuit,/ })).toBeNull();
 
     await show({ 'r-gnocchi': { recipe, progress: 0.42, failed: true, line: FINE, retry } });
     expect(await screen.findByText('Upload failed')).toBeOnTheScreen();

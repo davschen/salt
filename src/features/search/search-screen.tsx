@@ -10,7 +10,7 @@ import { loadMore, nearEnd } from '@/lib/more';
 import { Page } from '@/lib/page';
 import { openRecipe } from '@/lib/recipe-layer';
 import { RecipePicture, RecipeTitle } from '@/lib/recipe-picture';
-import { Avatar, Button, Divider, Skeleton, Text, Thumb } from '@/ui';
+import { ACCESS_WORD, Avatar, Button, Divider, Skeleton, Text, Thumb } from '@/ui';
 
 /**
  * Search: a field for recipes, ingredients and creators, with matching creators and recipes
@@ -117,7 +117,7 @@ function Results({ query, more }: { query: string; more: Ref<() => void> }) {
               {i > 0 ? <Divider strength="subtle" /> : null}
               <Pressable
                 accessibilityRole="link"
-                accessibilityLabel={`Open ${r.title}`}
+                accessibilityLabel={`Open ${r.title}, ${r.creator.name}, ${ACCESS_WORD[r.access]}`}
                 onPress={() => void openRecipe(router, 'search', r)}
                 className="flex-row items-center gap-3 px-5 py-3">
                 <RecipePicture
@@ -134,7 +134,7 @@ function Results({ query, more }: { query: string; more: Ref<() => void> }) {
                     </Text>
                   </RecipeTitle>
                   <Text variant="caption" tone="subtle">
-                    {r.creator.name}
+                    {r.creator.name} · {ACCESS_WORD[r.access]}
                   </Text>
                 </View>
               </Pressable>
