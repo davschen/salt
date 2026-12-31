@@ -34,6 +34,7 @@ export function makeMutable<T>(initial: T) {
 /** Between the first two of a range, or beyond them. */
 export const interpolate = (x: number, [a, b]: number[], [from, to]: number[], _how?: string) =>
   from + Math.max(0, Math.min(1, (x - a) / (b - a))) * (to - from);
+export const useScrollOffset = () => useSharedValue(0);
 export const useAnimatedRef = () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const React = require('react') as typeof import('react');

@@ -14,17 +14,6 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **No page is cut off hard at the top: it scrolls up to the top of the phone and goes into a soft blur under the clock** (owner, 2026-12-30, 19:19: "every single page, should not have a hard cutoff at the top. We should implement that gradient that blurs at the top for all pages … so that the time is still visible … unless of course there is an intentional sticky header").
-  - **The creator's page first.** Its empty bar goes. The page scrolls under Back and ⋯, which float where they are now, up to the phone's edge. The same when it slides over a video (`over`), where the page starts under its own bar today. At rest nothing moves: the photo stands where it does now.
-  - **The blur:** strongest at the phone's edge, nothing at its lower end, never a line. With it goes the page's own `background`, thinning out the same way, so the clock can be read over any picture, in light and dark. As tall as the clock's strip and about 24 more; with buttons or a title floating there, to a little below them. At rest, with nothing under it, you don't see it.
-  - **iOS 26 has this built in** (`scrollEdgeEffects: { top: 'soft' }` on the stack's screens, with `headerTransparent`). Use it if it looks right and works on the pages without a header. Otherwise one piece of ours in `@/ui`, the same on every page. Below iOS 26: ours, or only the fade in the page's colour if a blur that thins out needs something Expo Go doesn't have. No second look on the same phone.
-  - **Everywhere:** Profile, every pushed page (search, notifications, subscriptions, earnings, payouts, subscribers, blocked, reports, import, help and the rest), and New recipe's pages that scroll. Where a page has a title in its bar, the title and the buttons stay, floating; only the solid plate behind them goes (planner's guess).
-  - **Home:** its bar still hides and comes back as it does. The solid strip behind the clock becomes the blur, and so does the bar's own plate and line (planner's guess).
-  - **Stays as it is:** Calendar's title and days (they're meant to stand still, with their line), cook mode, anything on a full-screen video, sheets, and pages that don't scroll.
-  - Look out for: the first thing on each page not starting under the bar, pull to refresh, tapping the clock to go to the top, the search field, error lines at the top of a page, Reduce Transparency (then a plain fade), and scrolling as smooth as today on Home's videos.
-  - Pictures from the simulator, light and dark, at rest and scrolled with a bright and a dark picture under the clock: creator's page (both ways in), Profile, Home, Search, Earnings. Then `docs/design-system.md`: this is the rule for every new page.
-
-
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
   - Only these two, named so that anyone sees what they are ("Test creator", "Test subscriber"), with one paid recipe from a sample video. Never the owner's account or anyone else's.

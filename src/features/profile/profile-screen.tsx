@@ -15,9 +15,10 @@ import {
   Wallet,
 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, ScrollView, Share, View } from 'react-native';
+import { Pressable, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Page } from '@/lib/page';
 import {
   errorText,
   logEvent,
@@ -197,15 +198,10 @@ export function ProfileScreen() {
 
   return (
     <>
-      <ScrollView
-        className="flex-1 bg-background"
-        contentContainerStyle={{
-          // The name stays where it was when the ⋯ sat on its own row above it.
-          paddingTop: insets.top + 24,
-          paddingBottom: insets.bottom + clearance,
-        }}>
-        {/* Centred, like a creator's page: 20 between groups, 8 within. */}
-        <View className="items-center gap-5 px-5 pb-5">
+      <Page edge={insets.top} contentContainerStyle={{ paddingBottom: insets.bottom + clearance }}>
+        {/* Centred, like a creator's page: 20 between groups, 8 within. The name stays where it was
+            when the ⋯ sat on its own row above it. */}
+        <View className="items-center gap-5 px-5 pt-6 pb-5">
           {/* The ⋯ (the system's own button) sits on the photo's edge like a badge: its centre
               on the circle at the bottom right (45°). */}
           <View>
@@ -403,7 +399,7 @@ export function ProfileScreen() {
             </>
           )}
         </View>
-      </ScrollView>
+      </Page>
       <EditProfileSheet open={editing} onClose={() => setEditing(false)} bio={mine?.bio ?? ''} />
     </>
   );

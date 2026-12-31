@@ -1,17 +1,18 @@
 import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useWindowDimensions, View, type FlatList } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { jumped, useFeed, useHasNews, usePendingUploads, type Recipe } from '@/data';
 import { loadMore } from '@/lib/more';
+import { TAIL } from '@/lib/page';
 import { useLayers } from '@/lib/recipe-layer';
 import { useMuted } from '@/lib/sound';
 import { goToGallery } from '@/lib/tab-motion';
 import { useScreenReader } from '@/lib/use-screen-reader';
 import { useSignedIn } from '@/lib/use-signed-in';
-import { Skeleton } from '@/ui';
+import { Skeleton, TopBlur } from '@/ui';
 
 import { CookedSheet } from './cooked-sheet';
 import { EndCap } from './end-cap';
@@ -27,8 +28,8 @@ const TABS = ['/calendar', '/profile', '/gallery'];
 
 /**
  * Home: one feed, the newest first (owner, 2026-12-29), full-bleed recipe cards ending in "Make the next one".
- * The bar lies over its top and gets out of the way as you scroll down (`useHidingBar`); the strip behind the
- * clock stays, so the clock never sits on a video.
+ * The bar lies over its top and gets out of the way as you scroll down (`useHidingBar`); what goes under it and the
+ * clock is blurred (`TopBlur`), so both can be read over a video.
  */
 export function HomeScreen() {
   const router = useRouter();
@@ -97,19 +98,20 @@ export function HomeScreen() {
   const [room, setRoom] = useState(0);
   // Cards not yet drawn are estimated from the screen's width.
   const cards: { id: string; top: number; height: number }[] = [];
-  let top = BAR;
+  let top = insets.top + BAR;
   for (const { id } of recipes) {
     const height = heights[id] ?? width * 1.25 + 190;
     cards.push({ id, top, height });
     top += height;
   }
-  const where = useRef({ cards, room, width });
+  const clock = insets.top;
+  const where = useRef({ cards, room, width, clock });
   useEffect(() => {
-    where.current = { cards, room, width };
+    where.current = { cards, room, width, clock };
   });
   const [seen] = useState(() => (y: number, hidden: number) => {
-    const { cards, room, width } = where.current;
-    const bar = BAR - hidden;
+    const { cards, room, width, clock } = where.current;
+    const bar = clock + BAR - hidden;
     const videos = cards.map((c) => ({ ...c, height: width * 1.25 }));
     setMost(mostShown(videos, y + bar, room - bar));
     setUnder(mostlyCovered(cards, y + bar));
@@ -117,9 +119,17 @@ export function HomeScreen() {
   const reads = useScreenReader();
   const bar = useHidingBar(!data || goal >= 0 || reads || TABS.includes(path), seen);
 
+  // Only once something is under it, and it goes with the bar: from below that to below the clock.
+  const tall = clock + BAR + TAIL;
+  const blurred = useAnimatedStyle(() => ({
+    opacity: interpolate(bar.y.get(), [0, 12], [0, 1], 'clamp'),
+    transform: [{ scaleY: 1 - bar.hidden.get() / tall }],
+    transformOrigin: 'top',
+  }));
+
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      {data ? null : <FeedSkeleton />}
+    <View className="flex-1 bg-background">
+      {data ? null : <FeedSkeleton top={clock + BAR} />}
       <View className="flex-1" style={data ? undefined : { display: 'none' }}>
         <Animated.FlatList
           ref={list}
@@ -130,8 +140,8 @@ export function HomeScreen() {
           keyExtractor={(r) => r.id}
           onScroll={bar.onScroll}
           // Room for the bar, always as much: no card moves when it does.
-          contentContainerStyle={{ paddingTop: BAR }}
-          scrollIndicatorInsets={{ top: BAR }}
+          contentContainerStyle={{ paddingTop: clock + BAR }}
+          scrollIndicatorInsets={{ top: clock + BAR }}
           // Like Instagram: cards about a screen away are let go, so a video starts over from
           // the top when you come back to it; nearer ones stay loaded, waiting, until on screen.
           windowSize={3}
@@ -158,6 +168,7 @@ export function HomeScreen() {
           }
         />
       </View>
+      <TopBlur height={tall} style={blurred} />
       <View pointerEvents="box-none" className="absolute inset-x-0" style={{ top: insets.top }}>
         <TopBar
           onNew={newRecipe}
@@ -165,25 +176,22 @@ export function HomeScreen() {
           onNews={guard(() => router.push('/notifications'))}
           onSearch={() => router.push('/search')}
           hidden={bar.hidden}
-          y={bar.y}
         />
       </View>
-      {/* Behind the clock: the bar slides away under it. */}
-      <View className="absolute inset-x-0 top-0 bg-background" style={{ height: insets.top }} />
       <CookedSheet recipe={cooksFor} onClose={() => setCooksFor(null)} />
     </View>
   );
 }
 
 /** Home before the feed arrives: two cards, in the cards' own spacing. */
-function FeedSkeleton() {
+function FeedSkeleton({ top }: { top: number }) {
   return (
     <View
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel="Loading recipes"
       className="flex-1"
-      style={{ paddingTop: BAR }}>
+      style={{ paddingTop: top }}>
       {[0, 1].map((i) => (
         <CardSkeleton key={i} />
       ))}

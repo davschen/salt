@@ -82,6 +82,7 @@ jest.mock('expo-image-picker', () => ({
 jest.mock('expo-linear-gradient', () => ({
   LinearGradient: ({ children }: { children?: unknown }) => children ?? null,
 }));
+jest.mock('@react-native-masked-view/masked-view', () => () => null);
 jest.mock('expo-blur', () => ({ BlurView: () => null }));
 jest.mock('expo', () => ({ ...jest.requireActual('expo'), useEventListener: jest.fn() }));
 jest.mock('uniwind', () => ({

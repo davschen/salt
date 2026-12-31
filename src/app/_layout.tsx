@@ -73,6 +73,7 @@ export default function RootLayout() {
   /** The clock's color: light on dark. */
   const light = isDark || ((playing || dark) && (!paged || video));
   const header = useNativeHeader();
+  const solidHeader = useNativeHeader(true);
   const videoHeader = useVideoHeader();
 
   useEffect(() => {
@@ -170,7 +171,7 @@ export default function RootLayout() {
               />
               <Stack.Screen name="subscriptions" options={{ ...header, title: 'SUBSCRIPTIONS' }} />
               <Stack.Screen name="earnings" options={{ ...header, title: 'EARNINGS' }} />
-              <Stack.Screen name="payouts" options={{ ...header, title: 'PAYOUTS' }} />
+              <Stack.Screen name="payouts" options={{ ...solidHeader, title: 'PAYOUTS' }} />
               <Stack.Screen name="subscribers" options={{ ...header, title: 'YOUR SUBSCRIBERS' }} />
               <Stack.Screen name="emails" options={{ ...header, title: 'WHAT YOU GET' }} />
               <Stack.Screen

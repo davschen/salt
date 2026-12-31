@@ -1,10 +1,11 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import { Fragment, useState } from 'react';
-import { Platform, ScrollView, Share, View } from 'react-native';
+import { Platform, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorText, getSubscribersCsv, logEvent, useSubscribers, type Subscriber } from '@/data';
 import { Button, Divider, SkeletonGrid, Text } from '@/ui';
+import { Page } from '@/lib/page';
 
 import { RowDivider } from './settings-row';
 
@@ -49,7 +50,7 @@ export function SubscribersScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+      <Page contentContainerStyle={{ paddingBottom: 24 }}>
         <View className="gap-1 px-5 pt-5 pb-4">
           <Text variant="stat">{isLoading ? '–' : people.length}</Text>
           <Text variant="caption" tone="subtle">
@@ -73,7 +74,7 @@ export function SubscribersScreen() {
             Your subscribers will show up here.
           </Text>
         )}
-      </ScrollView>
+      </Page>
       {people.length ? (
         <View className="gap-2 px-5 pt-3" style={{ paddingBottom: insets.bottom + 16 }}>
           {why ? (

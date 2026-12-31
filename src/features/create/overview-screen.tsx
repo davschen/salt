@@ -45,6 +45,7 @@ import { published, savedAgain } from '@/lib/edits';
 import { useFoot } from '@/lib/layout';
 import { posted } from '@/lib/link';
 import { usePayoutsFlow } from '@/lib/payouts-flow';
+import { TAIL } from '@/lib/page';
 import { useNowPlaying } from '@/lib/now-playing';
 import { GROW, growTo, pushed, scrollY, usePreview } from '@/lib/preview';
 import { chaptersOf, placed, waiting } from '@/lib/steps';
@@ -60,6 +61,7 @@ import {
   toast,
   Toggle,
   useReducedMotion,
+  TopBlur,
 } from '@/ui';
 
 import { AskButtons, AskRecipe } from './ask-recipe';
@@ -779,13 +781,7 @@ function Overview({ edit }: { edit?: string }) {
       </PullPage>
       {/* The steps say it for both: it's one connection. */}
       <UploadBar upload={stuck ? null : draft.upload} onRetry={draft.startUpload} />
-      {asked ? (
-        <Moving.View
-          pointerEvents="none"
-          className="absolute inset-x-0 top-0 border-b border-background-subtle bg-background"
-          style={[{ height: under }, turning.bar]}
-        />
-      ) : null}
+      {asked ? <TopBlur height={under + TAIL} style={turning.bar} /> : null}
 
       <Bottom over={asked} shown={!asked || (!typingText && !keys)} hidden={settled}>
         {bar}

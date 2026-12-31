@@ -26,6 +26,7 @@ export { LockedWords } from './primitives/locked-words';
 export { Skeleton, SkeletonGrid } from './primitives/skeleton';
 export { Unroll, UnrollChevron, useUnroll } from './primitives/unroll';
 export { useTiles, useTileWidth } from './primitives/grid';
+export { TopBlur } from './primitives/top-blur';
 export { TileTitle } from './primitives/tile-title';
 export { HeartBurst } from './primitives/heart-burst';
 export { ProgressBar } from './primitives/progress-bar';

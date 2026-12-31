@@ -1,13 +1,12 @@
 import { Fragment, useState } from 'react';
-import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 
 import { errorText, logEvent, useMe } from '@/data';
+import { Page } from '@/lib/page';
 import { Avatar, Button, Divider, Text, toast } from '@/ui';
 
 /** /blocked: people you've blocked, to bring them back. */
 export function BlockedScreen() {
-  const insets = useSafeAreaInsets();
   const blocked = useMe((m) => m.blocked);
   const unblock = useMe((m) => m.unblock);
   const [busy, setBusy] = useState('');
@@ -24,10 +23,7 @@ export function BlockedScreen() {
     }
   };
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-      <Divider />
+    <Page>
       {blocked.length ? (
         blocked.map(({ id, name }, i) => (
           <Fragment key={id}>
@@ -53,6 +49,6 @@ export function BlockedScreen() {
           You haven’t blocked anyone.
         </Text>
       )}
-    </ScrollView>
+    </Page>
   );
 }

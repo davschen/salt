@@ -1,13 +1,13 @@
 import { Stack, useRouter } from 'expo-router';
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
 import { useCreatorsToFollow, useMe, useSearch } from '@/data';
 import { useFollow } from '@/lib/follow-flow';
 import { useSignedIn } from '@/lib/use-signed-in';
 import { loadMore, nearEnd } from '@/lib/more';
+import { Page } from '@/lib/page';
 import { openRecipe } from '@/lib/recipe-layer';
 import { RecipePicture, RecipeTitle } from '@/lib/recipe-picture';
 import { Avatar, Button, Divider, Skeleton, Text, Thumb } from '@/ui';
@@ -17,7 +17,6 @@ import { Avatar, Button, Divider, Skeleton, Text, Thumb } from '@/ui';
  * below it. Results come from the data layer as you type.
  */
 export function SearchScreen() {
-  const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   /** The next page of what's found. */
   const more = useRef<(() => void) | null>(null);
@@ -39,14 +38,11 @@ export function SearchScreen() {
         }}
       />
 
-      <ScrollView
+      <Page
         onScroll={(e) => nearEnd(() => more.current?.())(e)}
-        scrollEventThrottle={100}
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+        keyboardShouldPersistTaps="handled">
         {query.trim() ? <Results query={query} more={more} /> : <CreatorList />}
-      </ScrollView>
+      </Page>
     </View>
   );
 }

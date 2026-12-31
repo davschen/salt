@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { dateOf, errorText, importSubstack, logEvent, type ImportResult } from '@/data';
 import { Button, Divider, Text } from '@/ui';
 
-import { SubPage } from './sub-page';
+import { Page } from '@/lib/page';
 
 /** Opens the system file picker for a CSV; its text, or null if cancelled. */
 export async function pickCsv(): Promise<string | null> {
@@ -48,7 +48,7 @@ export function ImportScreen() {
   };
 
   return (
-    <SubPage>
+    <Page>
       <View className="gap-5 px-5 pt-5">
         <Text tone="muted">
           {
@@ -85,7 +85,7 @@ export function ImportScreen() {
           </View>
         ) : null}
       </View>
-    </SubPage>
+    </Page>
   );
 }
 

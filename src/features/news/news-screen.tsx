@@ -1,8 +1,7 @@
 import { Stack, useRouter } from 'expo-router';
 import { SlidersHorizontal, Wallet } from 'lucide-react-native';
 import { useEffect } from 'react';
-import { Linking, Pressable, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Linking, Pressable, View } from 'react-native';
 
 import { markNewsSeen, today, useNews, type News } from '@/data';
 import { loadMore, nearEnd } from '@/lib/more';
@@ -11,7 +10,8 @@ import { usePhoneNews } from '@/lib/phone-news';
 import { openRecipe } from '@/lib/recipe-layer';
 import { RecipePicture } from '@/lib/recipe-picture';
 import { timeAgo } from '@/lib/time';
-import { Avatar, Button, Divider, Icon, NativeIconButton, Skeleton, Text, Thumb } from '@/ui';
+import { Page } from '@/lib/page';
+import { Avatar, Button, Icon, NativeIconButton, Skeleton, Text, Thumb } from '@/ui';
 
 import { useOpenNews } from './open-news';
 
@@ -19,7 +19,6 @@ import { useOpenNews } from './open-news';
 export function NewsScreen() {
   const router = useRouter();
   const openNews = useOpenNews();
-  const insets = useSafeAreaInsets();
   const list = useNews();
   const { data: news, isFetching } = list;
   const refused = usePhoneNews((p) => p.says === 'no');
@@ -36,11 +35,7 @@ export function NewsScreen() {
   ].filter((g) => g.items.length);
 
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      onScroll={nearEnd(loadMore(list))}
-      scrollEventThrottle={100}
-      contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+    <Page onScroll={nearEnd(loadMore(list))}>
       <Stack.Screen
         options={barItem(
           'Right',
@@ -52,7 +47,6 @@ export function NewsScreen() {
           />,
         )}
       />
-      <Divider />
       {refused ? (
         <View className="mx-5 mt-4 gap-2.5 rounded-lg border border-surface-subtle bg-surface p-4">
           <Text variant="body-strong">Your phone doesn’t show these</Text>
@@ -94,7 +88,7 @@ export function NewsScreen() {
           Nothing yet. New recipes from people you follow show up here.
         </Text>
       ) : null}
-    </ScrollView>
+    </Page>
   );
 }
 

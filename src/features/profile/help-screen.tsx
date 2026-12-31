@@ -5,7 +5,7 @@ import { View } from 'react-native';
 
 import { OPEN } from '../../../supabase/functions/_shared/text-page';
 import { RowDivider, SettingsRow } from './settings-row';
-import { SubPage } from './sub-page';
+import { Page } from '@/lib/page';
 
 /** The website's pages, each once it's open (`OPEN` in `_shared/text-page.ts`). Apple looks for them in the app. */
 const PAGES = [
@@ -18,7 +18,7 @@ export const helpPages = PAGES.filter(([page]) => OPEN.includes(page));
 /** /help-and-terms */
 export function HelpScreen() {
   return (
-    <SubPage>
+    <Page>
       <View className="pt-2">
         {helpPages.map(([page, label, icon], i) => (
           <Fragment key={page}>
@@ -31,6 +31,6 @@ export function HelpScreen() {
           </Fragment>
         ))}
       </View>
-    </SubPage>
+    </Page>
   );
 }

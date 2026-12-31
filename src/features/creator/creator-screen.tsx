@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Bell, BellOff, ChevronLeft, Lock, LockOpen } from 'lucide-react-native';
 import { useId } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dateOf, linkedUntil, useCreator, useCreatorRecipes, useMe } from '@/data';
@@ -10,6 +10,7 @@ import { useFollow } from '@/lib/follow-flow';
 import { HeaderName } from '@/lib/header-name';
 import { loadMore, nearEnd } from '@/lib/more';
 import { barItem } from '@/lib/native-header';
+import { Page } from '@/lib/page';
 import { NotHere } from '@/lib/not-here';
 import { hearFrom } from '@/lib/quiet';
 import { BlockedNote, safetyItems } from '@/lib/safety-flow';
@@ -62,7 +63,7 @@ export function CreatorScreen({
   const { id } = useLocalSearchParams<{ id: string }>();
   if (!over) return <CreatorPage id={creatorId ?? id} />;
   return (
-    <View className="flex-1" style={{ paddingTop: insets.top + BAR }}>
+    <View className="flex-1">
       <CreatorPage id={creatorId ?? id} {...{ over, there, from, onAt }} />
       <View className="absolute left-4" style={{ top: insets.top + nudge(there) }}>
         <NativeIconButton
@@ -95,6 +96,8 @@ function CreatorPage({
   const top = 8;
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  /** Under the system's bar the page makes its own room (`Page`). */
+  const edge = over ? insets.top + BAR : undefined;
   const guard = useSignedIn();
   const follow = useFollow();
   const me = useMe();
@@ -118,16 +121,18 @@ function CreatorPage({
             accessibilityRole="progressbar"
             accessibilityLabel="Loading"
             className="flex-1 bg-background">
-            <View className="items-center gap-5 px-5 pb-5" style={{ paddingTop: top }}>
-              <Skeleton className="h-24 w-24 rounded-full" />
-              <View className="items-center gap-2">
-                <Skeleton className="h-9 w-48 rounded-sm" />
-                <Skeleton className="h-4 w-64 rounded-full" />
-                <Skeleton className="h-3.5 w-36 rounded-full" />
+            <Page edge={edge} scrollEnabled={false}>
+              <View className="items-center gap-5 px-5 pb-5" style={{ paddingTop: top }}>
+                <Skeleton className="h-24 w-24 rounded-full" />
+                <View className="items-center gap-2">
+                  <Skeleton className="h-9 w-48 rounded-sm" />
+                  <Skeleton className="h-4 w-64 rounded-full" />
+                  <Skeleton className="h-3.5 w-36 rounded-full" />
+                </View>
               </View>
-            </View>
-            <Divider />
-            <SkeletonGrid />
+              <Divider />
+              <SkeletonGrid />
+            </Page>
           </View>
         }
       />
@@ -162,15 +167,13 @@ function CreatorPage({
   );
   const more = nearEnd(loadMore(posted));
   const page = (
-    <ScrollView
-      className="bg-background"
+    <Page
+      edge={edge}
+      from={from}
       onScroll={(e) => {
         more(e);
         onAt?.(e.nativeEvent.contentOffset.y);
-      }}
-      scrollEventThrottle={100}
-      contentOffset={from ? { x: 0, y: from } : undefined}
-      contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+      }}>
       {over || id === me.id ? null : <Stack.Screen options={barItem('Right', options)} />}
       {declined ? (
         <View style={{ paddingTop: top }}>
@@ -281,7 +284,7 @@ function CreatorPage({
           ))}
         </View>
       )}
-    </ScrollView>
+    </Page>
   );
   if (!over) return page;
   return (

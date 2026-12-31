@@ -6,7 +6,7 @@ import { errorText, logEvent, useCreator, useCreatorRecipes, useMe, type NewsKin
 import { Avatar, Text, toast, Toggle } from '@/ui';
 
 import { RowDivider, Section, SettingsRow } from './settings-row';
-import { SubPage } from './sub-page';
+import { Page } from '@/lib/page';
 
 const NEWS: { title: string; kinds: [NewsKind, string][] }[] = [
   {
@@ -46,7 +46,7 @@ export function WhatYouGetScreen() {
   const { data: recipes = [] } = useCreatorRecipes(myId);
 
   return (
-    <SubPage>
+    <Page>
       <Text variant="subheading" accessibilityRole="header" className="px-5 pt-5">
         Notifications
       </Text>
@@ -103,7 +103,7 @@ export function WhatYouGetScreen() {
           </Text>
         )}
       </Section>
-    </SubPage>
+    </Page>
   );
 }
 

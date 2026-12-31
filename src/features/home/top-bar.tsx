@@ -1,7 +1,11 @@
 import { Bell, Plus, Search } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
-import Animated, { useAnimatedReaction, useAnimatedStyle } from 'react-native-reanimated';
+import Animated, {
+  interpolate,
+  useAnimatedReaction,
+  useAnimatedStyle,
+} from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { IconButton } from '@/ui';
@@ -11,7 +15,7 @@ import { Wordmark } from './wordmark';
 
 /**
  * Home top bar: new recipe on the left, the wordmark centered, the bell and search on the right. It lies over the
- * top of the feed and slides away under the clock (`useHidingBar`); its line shows once the feed is under it.
+ * top of the feed, with nothing behind it but the page's blur, and slides away under the clock (`useHidingBar`).
  */
 export function TopBar({
   onNew,
@@ -19,7 +23,6 @@ export function TopBar({
   hasNews,
   onSearch,
   hidden,
-  y,
 }: {
   onNew: () => void;
   onNews: () => void;
@@ -27,8 +30,6 @@ export function TopBar({
   hasNews: boolean;
   onSearch: () => void;
   hidden: Hidden;
-  /** How far the feed has scrolled. */
-  y: Hidden;
 }) {
   // All the way out: nothing in it can be tapped or read out.
   const [gone, setGone] = useState(false);
@@ -38,14 +39,17 @@ export function TopBar({
       if (now !== was) scheduleOnRN(setGone, now);
     },
   );
-  const slid = useAnimatedStyle(() => ({ transform: [{ translateY: -hidden.get() }] }));
-  const lined = useAnimatedStyle(() => ({ opacity: y.get() > 0 ? 1 : 0 }));
+  // Gone before it reaches the clock.
+  const slid = useAnimatedStyle(() => ({
+    opacity: interpolate(hidden.get(), [8, 32], [1, 0], 'clamp'),
+    transform: [{ translateY: -hidden.get() }],
+  }));
   return (
     <Animated.View
       pointerEvents={gone ? 'none' : 'auto'}
       accessibilityElementsHidden={gone}
       importantForAccessibility={gone ? 'no-hide-descendants' : 'auto'}
-      className="absolute inset-x-0 top-0 flex-row items-center justify-between bg-background px-3 pb-px"
+      className="absolute inset-x-0 top-0 flex-row items-center justify-between px-3 pb-px"
       style={[{ height: BAR }, slid]}>
       <View className="flex-1 flex-row">
         <IconButton icon={Plus} label="New recipe" iconSize={24} onPress={onNew} />
@@ -68,11 +72,6 @@ export function TopBar({
         </View>
         <IconButton icon={Search} label="Search" iconSize={24} onPress={onSearch} />
       </View>
-      <Animated.View
-        pointerEvents="none"
-        className="absolute inset-x-0 bottom-0 h-px bg-background-strong"
-        style={lined}
-      />
     </Animated.View>
   );
 }

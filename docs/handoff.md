@@ -78,6 +78,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 - Try (backend): Earnings, "This month": $52.36 for the 7 (all by the month now) sample subscribers, after both fees.
 - Try (backend): a new recipe from a video where somebody talks: open a few steps. Do they start right on the cut?
+- Try (frontend): scroll any page: Home, a creator's page, Profile, Earnings. It goes up under the clock into a soft blur instead of being cut off.
 - Try (frontend): on a video, swipe left for its creator: the page slides over the video, which stays put, pauses once covered and goes on when you swipe back. Slowly, fast, and halfway and back.
 - Try (frontend): a creator's page and your own Profile: titles in the pictures, no gaps, and the name evenly between the photo and the bio.
 - Try (frontend): subscribe to Maria with Stripe's test card: one button, "Getting your subscription ready", then the recipe. And close Stripe's page without paying: nothing happens (not seen on an iPhone).
@@ -120,6 +121,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2026-12-30 (Claude, frontend): **No page is cut off at the top any more.** They scroll up to the phone's edge into a soft blur under the clock: `TopBlur` in `@/ui`, and `Page` (`lib/page.tsx`), which every page that scrolls uses now (it replaces `SubPage`); Home, the gallery and New recipe draw the same blur themselves. Ours on every iPhone rather than iOS 26's own, which only works under the system's bar, so Home and Profile would have looked different. New dependency: masked-view (in Expo Go). The system's bar is see-through (`useNativeHeader`); `solid` keeps the plate for the thumbnail and for Payouts, which is Stripe's page and can't go under it. The lines at the top of Notifications, Blocked people and Reports are gone, "Recents" in the gallery scrolls away, and Home's bar fades as it slides off. Seen on a simulator (`try/blur`), light and dark, with bright and dark stripes as pictures. Not seen: Reduce Transparency, and how smooth Home is on a real phone.
 - 2026-12-30 (Claude, frontend): **VoiceOver finds Back and ⋯ on the page over a video.** SwiftUI's buttons (`Host`) keep the place they had for VoiceOver when only a transform above them changes; a pixel's move in the layout on arrival (`nudge`, `creator-screen.tsx`) sets it right. Anything native that slides in needs the same. The name measures 22 and 21.7 on the simulator.
 - 2026-12-30 (Claude, frontend): **From a video, the creator's page slides over it**, ours in both directions (`lib/over-page.ts`, `features/recipe/over-creator.tsx`), because iOS's own way moves the page underneath. It lies in the layers at the root, over a
   video that never moves, with the phone's corners and a shadow while it moves (`shadow-page`). The video waits under any full page (`held` in `player.tsx`) and goes on when that's gone. `go` hides everything over the stack together (`setAway`), with a copy of what's on top.

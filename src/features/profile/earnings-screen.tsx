@@ -11,7 +11,7 @@ import { Button, Segmented, Text, Thumb } from '@/ui';
 import { creatorShare, earningsThisMonth } from './earnings';
 import { PriceSheet } from './price-sheet';
 import { RowDivider, Section, SettingsRow } from './settings-row';
-import { SubPage } from './sub-page';
+import { Page } from '@/lib/page';
 
 const TRIAL_OPTIONS = TRIALS.map((d) => ({
   value: String(d),
@@ -50,7 +50,7 @@ export function EarningsScreen() {
       : 'Stripe pays you out to your bank once a month.';
 
   return (
-    <SubPage>
+    <Page>
       <View className="px-5 pt-5">
         <View className="flex-row">
           <View className="flex-1 gap-1">
@@ -214,7 +214,7 @@ export function EarningsScreen() {
         )}
       </View>
       <PriceSheet open={pricing} onClose={() => setSettingsOpen(false)} price={price} />
-    </SubPage>
+    </Page>
   );
 }
 

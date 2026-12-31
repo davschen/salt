@@ -12,7 +12,8 @@ const ROOT = process.cwd();
 // 46: expo-image-manipulator, to get a video's frames off the phone for the splitter.
 // 47: expo-clipboard, for "Paste recipe" (owner's approved prototype, 2026-12-23).
 // 51: expo-network, so a new recipe waits for the connection instead of failing (2026-12-26).
-const MAX_DEPENDENCIES = 51;
+// 52: masked-view (in Expo Go), so that the blur at the top of every page thins out (owner, 2026-12-30).
+const MAX_DEPENDENCIES = 52;
 
 test('package.json stays within the dependency budget', () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {

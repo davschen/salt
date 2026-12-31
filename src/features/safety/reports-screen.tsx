@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { MessageCircle, User } from 'lucide-react-native';
 import { Fragment, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -15,6 +15,7 @@ import {
   type TakenDown,
 } from '@/data';
 import { timeAgo } from '@/lib/time';
+import { Page } from '@/lib/page';
 import { ask, Button, Divider, Icon, Sheet, Text, Thumb, toast } from '@/ui';
 
 const madeBy = ({ kind, by }: Reported) =>
@@ -115,8 +116,7 @@ export function ReportsScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-        <Divider />
+      <Page>
         {isError ? (
           <View className="items-start gap-3 px-5 pt-5">
             <Text tone="muted">Couldn’t load the reports.</Text>
@@ -189,7 +189,7 @@ export function ReportsScreen() {
             ))}
           </>
         ) : null}
-      </ScrollView>
+      </Page>
 
       <Sheet open={open} onClose={() => setOpen(false)} label="Report" size="tall">
         {shown ? (

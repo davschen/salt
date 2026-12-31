@@ -370,6 +370,7 @@ Everything else:
 | NativeIconButton | 2026-12-19, in `src/ui`: the system's round icon button on iOS (Liquid Glass on 26, bordered before; `dark` on video), our secondary IconButton elsewhere | Cook mode Close and Full recipe |
 | IngredientLine | 2026-12-23, in `src/ui` | An ingredient in a list: name in sentence case, amount on the right in `label` (owner, 2026-12-23): cook mode, new recipe |
 | StepRow, StepPicture | 2026-12-23, in `src/ui` | A step in a recipe's overview (picture, name, words): cook mode's overview, new recipe |
+| TopBlur | 2026-12-30, in `src/ui`: what's under the clock, blurred and in the page's color, thinning out downwards | Every page that scrolls (`Page`), Home, the gallery, new recipe |
 | Swap | 2026-12-19, in `src/ui`: swaps content when a value changes (blur, fade, 24 slide; from the right when it goes up); dark blur, for on-video screens | Cook mode step, player step line |
 | Paywall | 2026-12-20, in `src/ui`: over a paid video at the end of its free 10-second preview: heavy blur and dim as it stops, then "Subscribe for more" (title), "The full video is only available for paid subscribers of <creator>." (muted, 8 under), Subscribe · $price/month (24 under) | Player, Home card |
 | PlayBadge | 2026-12-20, in `src/ui`: the play button over a paused video; disc then glyph come into focus (blur 10 to 0, fade, slight scale) on pause, reverse on play | Player, cook mode, new recipe (chapters, details) |
@@ -412,10 +413,14 @@ rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avat
 One rhythm per surface, so gaps never drift screen to screen.
 - **Every page scrolls,** also when it all fits (owner, 2026-12-24): it gives under your finger instead of standing still. That's what a `ScrollView` does unless you switch `alwaysBounceVertical` or `bounces` off, so don't.
   Not what's a stage rather than a page: the feed, the full-screen video, a step's video and buttons (its words do).
+- **No page is cut off at the top** (owner, 2026-12-30). It scrolls up to the phone's edge and goes into a soft blur under the clock (`TopBlur`): blurred and in
+  the page's own color, strongest at the edge and nothing at the lower end, never a line. It reaches 24 below the clock, or below the buttons and the title that float there. With the page at its
+  top there's nothing to see. Every new page that scrolls is a `Page` (`lib/page.tsx`), which does all of this. With Reduce Transparency, and on Android, only the color.
+  Stays as it is: Calendar's title and days, cook mode, full-screen video, sheets, pages that don't scroll, and Stripe's page (Payouts).
 - **Home feed.** One list, the newest first, with no heads (owner, 2026-12-29). The first video starts right under the bar and every
   card ends with 48 (`pb-12`). **The bar gets out of the way** (`home/hiding-bar.ts`): it goes with your finger, point for point, as you
   scroll down and comes back as soon as you scroll up; stopped halfway, it goes to the nearer end in 200 ms, and near the top it's always
-  open. The strip behind the clock stays, in the page's color. The bounce doesn't count, no card moves when the bar does, and with VoiceOver it stays. Inside a card: 8 from the media to the creator
+  open. Nothing solid is behind it or the clock, only the blur, which goes with it. The bounce doesn't count, no card moves when the bar does, and with VoiceOver it stays. Inside a card: 8 from the media to the creator
   row, then 4 between rows (`gap-1`). Creator and action rows are 44 tall, the tap target.
 - **Creator page header.** Centred. Two values: 20 between groups (avatar; name, bio and
   counts; actions; and down to the divider), 8 inside the name group. The name stands evenly (owner,
@@ -488,7 +493,7 @@ Ask what it does, not where it is: it's the same on a page, in a sheet and on vi
 ## Navigation is native
 
 Pushed screens use the native stack header (`src/lib/native-header.ts`): the system back button
-(chevron only) tinted in `text`, an Instrument Serif caps title, no hairline. Over full-screen
+(chevron only) tinted in `text`, an Instrument Serif caps title, no hairline and nothing behind them: they float over the page (`Page`). Over full-screen
 video the header is transparent with a cream back button. Search uses the native search field
 in the header. Never draw a round back button. Sheets are native too (`Sheet` wraps `@expo/ui`'s
 BottomSheet). The tab bar is the native one (`expo-router/native-tabs`): icon-only SF Symbols

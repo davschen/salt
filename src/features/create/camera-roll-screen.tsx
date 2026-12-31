@@ -3,7 +3,8 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { ChevronRight, Plus } from 'lucide-react-native';
-import { FlatList, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
+import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorText, live, logEvent } from '@/data';
@@ -15,14 +16,21 @@ import {
   Placeholder,
   Text,
   toast,
+  TopBlur,
   useTileWidth,
 } from '@/ui';
 
 import { timecode } from '@/lib/chapters';
+import { Page, TAIL, useBlurIn } from '@/lib/page';
 import { dropVideo, keepVideo } from '@/lib/drafts';
 import { tooLong } from '../../../supabase/functions/_shared/longest';
 import { useDraft, type Clip } from './draft-store';
 import { useVideoLibrary, videoFile, type LibraryVideo } from './use-video-library';
+
+/** The row with the title and the way back, 8 under the clock. */
+const BAR = 46;
+/** Where the videos begin: 8 under it. */
+const useGalleryEdge = () => useSafeAreaInsets().top + BAR + 16;
 
 /** Said at once, before anything is read or sent. */
 const sayTooLong = () =>
@@ -53,6 +61,7 @@ export function CameraRollScreen({
 }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const edge = useGalleryEdge();
   const library = useVideoLibrary(live && active);
   const close = onClose ?? (() => router.back());
   const choose = (clip: Clip) => {
@@ -125,8 +134,43 @@ export function CameraRollScreen({
   };
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top + 8 }}>
-      <View className="flex-row items-center justify-between px-3 pb-2">
+    <View className="flex-1 bg-background">
+      {live ? (
+        <LibraryGallery library={library} onPick={pick} onChooseOne={browse} />
+      ) : (
+        <Page edge={edge}>
+          <Text variant="label" tone="muted" className="px-5 pt-2 pb-3">
+            Recents
+          </Text>
+          <View className="flex-row flex-wrap gap-0.5">
+            <BrowseTile onPress={browse} />
+            {/* A real 12-second file, so the film strip's frames can be checked on the
+                  simulator (the iOS screenshot run picks it). */}
+            <Tile
+              label="Sample video with frames, 0:12"
+              duration={12}
+              onPress={() =>
+                void Asset.fromModule(SAMPLE_FILE)
+                  .downloadAsync()
+                  .then((a) => choose({ uri: a.localUri ?? a.uri, duration: 12 }))
+              }
+            />
+            {SAMPLE_ROLL.map((duration, i) => (
+              <Tile
+                key={i}
+                label={`Sample video, ${timecode(duration)}`}
+                duration={duration}
+                onPress={() => choose({ duration })}
+              />
+            ))}
+          </View>
+        </Page>
+      )}
+      {/* Floating: the videos go under it (`TopBlur`). */}
+      <View
+        pointerEvents="box-none"
+        className="absolute inset-x-0 flex-row items-center justify-between px-3"
+        style={{ top: insets.top + 8, height: BAR }}>
         <View className="w-12" />
         <Text variant="label">New recipe</Text>
         <NativeIconButton
@@ -136,39 +180,6 @@ export function CameraRollScreen({
           onPress={close}
         />
       </View>
-      {live ? (
-        <LibraryGallery library={library} onPick={pick} onChooseOne={browse} />
-      ) : (
-        <>
-          <Text variant="label" tone="muted" className="px-5 pt-2 pb-3">
-            Recents
-          </Text>
-          <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-            <View className="flex-row flex-wrap gap-0.5">
-              <BrowseTile onPress={browse} />
-              {/* A real 12-second file, so the film strip's frames can be checked on the
-                  simulator (the iOS screenshot run picks it). */}
-              <Tile
-                label="Sample video with frames, 0:12"
-                duration={12}
-                onPress={() =>
-                  void Asset.fromModule(SAMPLE_FILE)
-                    .downloadAsync()
-                    .then((a) => choose({ uri: a.localUri ?? a.uri, duration: 12 }))
-                }
-              />
-              {SAMPLE_ROLL.map((duration, i) => (
-                <Tile
-                  key={i}
-                  label={`Sample video, ${timecode(duration)}`}
-                  duration={duration}
-                  onPress={() => choose({ duration })}
-                />
-              ))}
-            </View>
-          </ScrollView>
-        </>
-      )}
     </View>
   );
 }
@@ -237,7 +248,13 @@ export function LibraryGallery({
   onChooseOne: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const edge = useGalleryEdge();
   const { access, videos } = library;
+  const y = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    y.set(e.contentOffset.y);
+  });
+  const blurred = useBlurIn(y);
 
   if (access === 'asking') return null;
 
@@ -259,8 +276,8 @@ export function LibraryGallery({
     );
   }
 
-  return (
-    <>
+  const head = (
+    <View style={{ paddingTop: edge }}>
       {access === 'limited' ? (
         <View className="flex-row items-center gap-3 px-5 pt-2 pb-3">
           <Text variant="caption" tone="muted" className="flex-1">
@@ -278,8 +295,14 @@ export function LibraryGallery({
           Recents
         </Text>
       )}
+    </View>
+  );
+  return (
+    <>
       {videos.length === 0 ? (
         <View className="gap-6">
+          {/* The list's own gap to its first row is 2; here it's the group's. */}
+          <View className="-mb-6">{head}</View>
           <BrowseTile onPress={onChooseOne} />
           <Text tone="muted" className="px-5">
             {access === 'limited'
@@ -288,14 +311,17 @@ export function LibraryGallery({
           </Text>
         </View>
       ) : (
-        <FlatList
+        <Animated.FlatList
+          onScroll={onScroll}
+          ListHeaderComponent={head}
+          ListHeaderComponentStyle={{ marginBottom: -2 }}
           // The plus comes first, as in the sample gallery.
           data={[null, ...videos]}
           keyExtractor={(v) => v?.id ?? 'browse'}
           numColumns={3}
-          columnWrapperClassName="gap-0.5"
-          contentContainerClassName="gap-0.5"
-          contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+          columnWrapperStyle={{ gap: 2 }}
+          contentContainerStyle={{ gap: 2, paddingBottom: insets.bottom + 24 }}
+          scrollIndicatorInsets={{ top: edge }}
           renderItem={({ item }) =>
             item === null ? (
               <BrowseTile onPress={onChooseOne} />
@@ -317,6 +343,7 @@ export function LibraryGallery({
           }
         />
       )}
+      <TopBlur height={edge + TAIL} style={blurred} />
     </>
   );
 }
