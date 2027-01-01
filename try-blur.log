@@ -1,3 +1,4 @@
+      at Object.warnOnce [as DrawerLayoutAndroid] (node_modules/react-native/index.js:47:5)
       at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/mocks/gestureComponents.js:9:25)
       at Object.get [as LegacyDrawerLayoutAndroid] (node_modules/react-native-gesture-handler/lib/module/index.js:92:31)
           at Function.assign (<anonymous>)
@@ -5,13 +6,12 @@
       at Object.require (test/render.tsx:5:1)
       at Object.require (src/lib/not-here.test.tsx:6:1)
 
-PASS src/ui/primitives/button.test.tsx
 PASS src/lib/edits.test.ts
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
     console.log
-      [salt:info] [exact] moved 2 of 5 {"ms":0,"cut":"1 2 3 4 5","voice":""}
+      [salt:info] [exact] moved 2 of 5 {"ms":1,"cut":"1 2 3 4 5","voice":""}
 
       at log (src/data/log.ts:38:11)
 
@@ -27,10 +27,6 @@ PASS src/features/create/exact-cuts.test.ts
 
 PASS src/data/hooks.test.tsx
 PASS supabase/functions/_shared/email.test.ts
-PASS supabase/functions/_shared/substack.test.ts
-PASS src/lib/creator-link.test.ts
-PASS src/features/create/use-cuts.test.ts
-PASS src/features/recipe/skip-still.test.tsx
 PASS src/lib/card-declined.test.tsx
   ● Console
 
@@ -60,8 +56,13 @@ PASS src/lib/card-declined.test.tsx
       at log (src/data/log.ts:38:11)
           at Generator.throw (<anonymous>)
 
+PASS supabase/functions/_shared/substack.test.ts
+PASS src/lib/creator-link.test.ts
+PASS src/features/recipe/skip-still.test.tsx
+PASS src/features/create/use-cuts.test.ts
 PASS src/data/trail.test.ts
 PASS src/ui/primitives/sheet.test.tsx
+PASS src/features/create/read-sound.test.ts
 PASS src/data/calendar.test.ts
   ● Console
 
@@ -70,7 +71,6 @@ PASS src/data/calendar.test.ts
 
       at node_modules/react/cjs/react.development.js:911:21
 
-PASS src/features/create/read-sound.test.ts
 PASS src/data/linked.test.ts
 FAIL src/lib/first-start.test.ts
   ● offers it at the very first start only
@@ -93,8 +93,9 @@ FAIL src/lib/first-start.test.ts
       at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
 
 PASS src/features/home/hiding-bar.test.ts
-PASS src/data/payout-needs.test.ts
 PASS src/data/log.test.ts
+PASS src/data/payout-needs.test.ts
+PASS src/ui/scrub.test.ts
 PASS src/features/create/cover.test.ts
   ● Console
 
@@ -113,7 +114,6 @@ PASS src/features/create/cover.test.ts
 
       at log (src/data/log.ts:38:11)
 
-PASS src/ui/scrub.test.ts
 PASS src/lib/pricing.test.ts
 PASS src/data/reviewer.test.ts
 PASS src/ui/haptics.test.ts
@@ -124,6 +124,7 @@ PASS src/data/to-follow.test.tsx
 PASS src/data/cover.test.ts
 PASS src/features/create/use-video-library.test.ts
 PASS src/features/cook/panel.test.ts
+PASS src/data/preview.test.ts
 PASS src/features/auth/agree.test.tsx
   ● Console
 
@@ -147,7 +148,19 @@ PASS src/features/auth/agree.test.tsx
       at Object.require (test/render.tsx:5:1)
       at Object.require (src/features/auth/agree.test.tsx:4:1)
 
-PASS src/data/preview.test.ts
+PASS src/features/profile/earnings.test.ts
+PASS src/data/recipes.test.ts
+PASS src/ui/primitives/heart-burst.test.tsx
+PASS src/features/create/film-strip.test.ts
+PASS src/data/longest.test.ts
+PASS src/ui/optical.test.ts
+PASS supabase/functions/_shared/checkout.test.ts
+PASS src/lib/time.test.ts
+PASS src/lib/sound.test.ts
+PASS src/ui/primitives/avatar.test.ts
+PASS src/lib/comments.test.ts
+PASS src/lib/preview.test.ts
+PASS src/features/cook/video-size.test.ts
 PASS src/data/made.test.ts
   ● Console
 
@@ -157,19 +170,6 @@ PASS src/data/made.test.ts
       at log (src/data/log.ts:38:11)
           at Generator.throw (<anonymous>)
 
-PASS src/features/profile/earnings.test.ts
-PASS src/data/recipes.test.ts
-PASS src/ui/primitives/heart-burst.test.tsx
-PASS src/data/longest.test.ts
-PASS src/ui/optical.test.ts
-PASS supabase/functions/_shared/checkout.test.ts
-PASS src/lib/time.test.ts
-PASS src/features/create/film-strip.test.ts
-PASS src/lib/comments.test.ts
-PASS src/lib/sound.test.ts
-PASS src/ui/primitives/avatar.test.ts
-PASS src/lib/preview.test.ts
-PASS src/features/cook/video-size.test.ts
 
 Summary of all failing tests
 FAIL src/lib/first-start.test.ts
@@ -196,5 +196,5 @@ FAIL src/lib/first-start.test.ts
 Test Suites: 1 failed, 120 passed, 121 total
 Tests:       1 failed, 1121 passed, 1122 total
 Snapshots:   0 total
-Time:        85.601 s
+Time:        77.158 s
 Ran all test suites.
