@@ -61,16 +61,23 @@ async function together(body: unknown, timed = false) {
       ? 'missing'
       : `there${key === key.trim() ? '' : ', with spaces around it'}; api.together.ai answers ${other.status}`;
   }
-  // Or only when each piece of the answer came in, measured here: on its way out to the scorecard it arrives in one.
-  if (timed) {
-    const at: number[][] = [[Date.now() - began, 0]];
-    for await (const piece of res.body!) at.push([Date.now() - began, piece.length]);
-    return json({
-      status: res.status,
-      pieces: at.length - 1,
-      first: at.slice(0, 6),
-      last: at.at(-1),
-    });
+  // Or the whole answer with when its first step and its end came in, measured here: on its way out to the scorecard a
+  // streamed answer arrives in one piece.
+  if (timed && res.ok) {
+    let sse = '';
+    let words = '';
+    let rest = '';
+    let first = 0;
+    for await (const piece of res.body!.pipeThrough(new TextDecoderStream())) {
+      sse += piece;
+      const lines = (rest + piece).split('\n');
+      rest = lines.pop()!;
+      for (const l of lines)
+        if (l.startsWith('data: {'))
+          words += JSON.parse(l.slice(6)).choices?.[0]?.delta?.content ?? '';
+      if (!first && /"step"[^\n]*\n/.test(words)) first = Date.now() - began;
+    }
+    return json({ first, total: Date.now() - began, sse });
   }
   return new Response(res.body, { status: res.status, headers });
 }

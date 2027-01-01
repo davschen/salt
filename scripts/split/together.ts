@@ -3,6 +3,8 @@
 const THEIRS = 'https://us-api.together.ai/v1/chat/completions';
 const OURS = 'https://ljgnbqcrkiwjvvelshoc.supabase.co/functions/v1/rehearsal';
 export const used = { asked: 0, in: 0, cached: 0, out: 0 };
+/** For each streamed answer: ms to its first step and to its end, as our server saw them. */
+export const times: { first: number; total: number }[] = [];
 
 let token = { value: '', until: 0 };
 async function ticket() {
@@ -28,6 +30,7 @@ const count = (text: string) => {
 const real = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   if (String(input) !== THEIRS) return real(input, init);
+  const body = JSON.parse(String(init!.body));
   const res = await real(OURS, {
     ...init,
     headers: {
@@ -36,20 +39,16 @@ globalThis.fetch = async (input, init) => {
       'accept-encoding': 'identity',
       'x-github': await ticket(),
     },
-    body: JSON.stringify({ act: 'together', body: JSON.parse(String(init!.body)) }),
+    body: JSON.stringify({ act: 'together', timed: body.stream, body }),
   });
   if (!res.ok || !res.body) return res;
+  if (body.stream) {
+    const { first, total, sse } = await res.json();
+    times.push({ first, total });
+    count(sse);
+    return new Response(sse, { headers: { 'content-type': 'text/event-stream' } });
+  }
   const [give, keep] = res.body.tee();
   new Response(keep).text().then(count, () => {});
   return new Response(give, res);
 };
-
-/** When the pieces of a streamed answer came in, measured by our server as they did. */
-export async function timed(body: unknown) {
-  const res = await real(OURS, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-github': await ticket() },
-    body: JSON.stringify({ act: 'together', timed: true, body }),
-  });
-  return res.text();
-}
