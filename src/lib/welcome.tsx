@@ -22,6 +22,10 @@ export function Welcome({
   onClose,
   onContinue,
   bottom,
+  words = 'Save recipes, plan your week, and post your own.',
+  action = 'Continue with email',
+  waiting,
+  onSkip,
 }: {
   /** The recipe they were on; else the first free one on Home. */
   recipeId?: string;
@@ -29,15 +33,23 @@ export function Welcome({
   onContinue: () => void;
   /** Room under the button. */
   bottom: number;
+  /** Under the title. */
+  words?: string;
+  action?: string;
+  /** The button waits on the server. */
+  waiting?: boolean;
+  /** "Not now", under the button. */
+  onSkip?: () => void;
 }) {
   return (
     <OnVideo>
-      <Page {...{ recipeId, onClose, onContinue, bottom }} />
+      <Page {...{ recipeId, onClose, onContinue, bottom, words, action, waiting, onSkip }} />
     </OnVideo>
   );
 }
 
-function Page({ recipeId, onClose, onContinue, bottom }: Parameters<typeof Welcome>[0]) {
+function Page({ recipeId, onClose, onContinue, bottom, ...props }: Parameters<typeof Welcome>[0]) {
+  const { words = '', action = '', waiting, onSkip } = props;
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -83,9 +95,12 @@ function Page({ recipeId, onClose, onContinue, bottom }: Parameters<typeof Welco
             {'Cook\nwith Salt'}
           </Text>
           <Text tone="muted" className="pt-3.5 pb-6">
-            {paired('Save recipes, plan your week, and post your own.')}
+            {paired(words)}
           </Text>
-          <Button size="lg" label="Continue with email" onPress={onContinue} />
+          <Button size="lg" label={action} loading={waiting} onPress={onContinue} />
+          {onSkip ? (
+            <Button variant="tertiary" label="Not now" onPress={onSkip} className="mt-1" />
+          ) : null}
         </View>
       </ScrollView>
       {onClose ? (

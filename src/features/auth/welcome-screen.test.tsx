@@ -1,8 +1,10 @@
 /// <reference types="jest" />
 
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { Pressable } from 'react-native';
+
+import * as Clipboard from 'expo-clipboard';
 
 import { useMe } from '@/data';
 import { SAMPLE_RECIPES } from '@/data/sample';
@@ -12,6 +14,12 @@ import { expectAccessiblePressables } from '../../../test/a11y';
 import { renderRoutes, resetMe } from '../../../test/render';
 import { SignInScreen } from './sign-in-screen';
 import { WelcomeScreen } from './welcome-screen';
+
+jest.mock('expo-clipboard', () => ({ getUrlAsync: jest.fn(async () => null) }));
+const copied = jest.mocked(Clipboard.getUrlAsync);
+jest.mock('@/lib/creator-link', () => ({
+  creatorPage: jest.fn(async (url: string) => (url.endsWith('/maria') ? '/creator/c-maria' : null)),
+}));
 
 const recipe = SAMPLE_RECIPES[1];
 const saved = jest.fn();
@@ -69,4 +77,43 @@ it('goes away with its ✕', async () => {
   await press('Close');
   expect(screen).toHavePathname('/');
   expect(saved).not.toHaveBeenCalled();
+});
+
+const greet = async () => {
+  await renderRoutes(
+    {
+      _layout: () => <Stack />,
+      index: () => null,
+      welcome: WelcomeScreen,
+      'creator/[id]': () => null,
+    },
+    '/',
+  );
+  await act(async () => router.push('/welcome?link=1'));
+  expect(screen.getByText(/You came from a creator’s page/)).toBeOnTheScreen();
+};
+
+it('from a creator’s link: Continue opens their page, with Home behind it', async () => {
+  copied.mockResolvedValueOnce('https://cookwithsalt.com/maria');
+  await greet();
+  expectAccessiblePressables();
+  await press('Continue');
+  expect(screen).toHavePathname('/creator/c-maria');
+  await act(async () => router.back());
+  expect(screen).toHavePathname('/');
+});
+
+it('from a link: anything else copied, or a no, is Home', async () => {
+  copied.mockResolvedValueOnce('https://example.com/maria-not');
+  await greet();
+  await press('Continue');
+  expect(screen).toHavePathname('/');
+});
+
+it('from a link: Not now is Home, and nothing is read', async () => {
+  copied.mockClear();
+  await greet();
+  await press('Not now');
+  expect(screen).toHavePathname('/');
+  expect(copied).not.toHaveBeenCalled();
 });

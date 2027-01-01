@@ -4,7 +4,7 @@ import { toast } from '@/ui';
 /** The second kind is the web page's "Open app": a link to the site from the site would not leave the browser. */
 const LINK =
   /^(?:https:\/\/(?:www\.)?|salt:\/\/)cookwithsalt\.com\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?(?:[?#]|$)/i;
-const linkIn = (url: string) => LINK.exec(url)?.[1].toLowerCase();
+export const linkIn = (url: string) => LINK.exec(url)?.[1].toLowerCase();
 
 /**
  * Where an address that opens the app leads: a creator's link (cookwithsalt.com/maria) to their page, or to Home
@@ -28,6 +28,13 @@ export async function redirectSystemPath({ path }: { path: string }) {
     clearTimeout(timer);
   }
   return '/';
+}
+
+/** A creator's page from what was copied: theirs, or nothing when it's no link of ours or nobody's. */
+export async function creatorPage(copied: string) {
+  if (!linkIn(copied)) return null;
+  const to = await redirectSystemPath({ path: copied });
+  return to === '/' ? null : to;
 }
 
 async function find(link: string) {

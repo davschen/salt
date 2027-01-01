@@ -13,7 +13,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useCSSVariable, useUniwind } from 'uniwind';
 
 import { CreatorScreen, FollowFlow } from '@/features/creator';
-import { AskName } from '@/features/auth';
+import { AskName, GreetFromLink } from '@/features/auth';
 import { CalendarFlow } from '@/features/calendar';
 import { ContinueBar, CookAlarm, CookNotices } from '@/features/cook';
 import { NewsFlow } from '@/features/news';
@@ -22,6 +22,7 @@ import { PageLive } from '@/features/profile';
 import { CommentsFlow, RecipeLayers } from '@/features/recipe';
 import { useMe, DataProvider, reportCrash, watchOnline } from '@/data';
 import { restoreAppearance } from '@/lib/appearance';
+import { cameFromLink } from '@/lib/first-start';
 import { useToastPlace } from '@/lib/layout';
 import { useNativeHeader, useVideoHeader } from '@/lib/native-header';
 import { OverPage, type OverPageProps } from '@/lib/over-page';
@@ -85,11 +86,17 @@ export default function RootLayout() {
     restoreAppearance().finally(() => setThemeRestored(true));
   }, []);
 
-  const ready = fontsLoaded && themeRestored;
+  // The first start of somebody from a creator's page: the opening screen stays until their welcome is up.
+  const [greet, setGreet] = useState<boolean>();
+  useEffect(() => {
+    void cameFromLink().then(setGreet);
+  }, []);
+
+  const ready = fontsLoaded && themeRestored && greet !== undefined;
 
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
-  }, [ready]);
+    if (ready && !greet) SplashScreen.hideAsync();
+  }, [ready, greet]);
 
   if (!ready) return null;
 
@@ -182,6 +189,7 @@ export default function RootLayout() {
               <Stack.Screen name="reports" options={{ ...header, title: 'REPORTS' }} />
               <Stack.Screen name="import" options={{ ...header, title: 'IMPORT PAYING FANS' }} />
             </Stack>
+            {greet ? <GreetFromLink /> : null}
             <RecipeLayers />
             <CalendarFlow />
             <CommentsFlow />
