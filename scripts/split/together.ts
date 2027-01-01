@@ -30,7 +30,12 @@ globalThis.fetch = async (input, init) => {
   if (String(input) !== THEIRS) return real(input, init);
   const res = await real(OURS, {
     ...init,
-    headers: { 'content-type': 'application/json', 'x-github': await ticket() },
+    headers: {
+      'content-type': 'application/json',
+      // Packed for the trip, a streamed answer arrives all at once.
+      'accept-encoding': 'identity',
+      'x-github': await ticket(),
+    },
     body: JSON.stringify({ act: 'together', body: JSON.parse(String(init!.body)) }),
   });
   if (!res.ok || !res.body) return res;
@@ -38,3 +43,13 @@ globalThis.fetch = async (input, init) => {
   new Response(keep).text().then(count, () => {});
   return new Response(give, res);
 };
+
+/** When the pieces of a streamed answer came in, measured by our server as they did. */
+export async function timed(body: unknown) {
+  const res = await real(OURS, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-github': await ticket() },
+    body: JSON.stringify({ act: 'together', timed: true, body }),
+  });
+  return res.text();
+}
