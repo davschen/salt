@@ -1,0 +1,11 @@
+Running on iPhone 17 Pro - iOS 26.2 - 84580152-07FE-46A4-9F6A-F9B165C1FE69
+ > Flow copy-plain
+Tap on (Optional) "Continue"... WARNED
+Assert that (Optional) "Copy plain" is visible... WARNED
+Assert that (Optional) "nothing-here" is visible... WARNED
+Tap on (Optional) "Close"... COMPLETED
+Tap on (Optional) "Copy plain"... COMPLETED
+Assert that (Optional) "plain copied" is visible... COMPLETED
+Tap on (Optional) "Copy plain"... COMPLETED
+Assert that (Optional) "plain copied" is visible... COMPLETED
+Take screenshot plain-1-safari... COMPLETED

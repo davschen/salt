@@ -1,0 +1,17 @@
+Running on iPhone 17 Pro - iOS 26.2 - 84580152-07FE-46A4-9F6A-F9B165C1FE69
+ > Flow land-plain
+Run flow when "Open in.*" is visible...
+Run flow when "Open in.*" is visible... SKIPPED
+Assert that (Optional) "Dismiss.*" is visible... COMPLETED
+Tap on (Optional) "Dismiss.*"... COMPLETED
+Assert that (Optional) ".*came from a creator.*" is visible... COMPLETED
+Take screenshot plain-2-welcome... COMPLETED
+Tap on (Optional) "Continue"... COMPLETED
+Assert that (Optional) "nothing-here" is visible... WARNED
+Take screenshot plain-3-asked... COMPLETED
+Tap on (Optional) "Allow Paste"... COMPLETED
+Assert that (Optional) "nothing-here" is visible... WARNED
+Assert that (Optional) "Dismiss.*" is visible... COMPLETED
+Tap on (Optional) "Dismiss.*"... COMPLETED
+Assert that (Optional) "nothing-here" is visible... WARNED
+Take screenshot plain-4-after... COMPLETED
