@@ -2,6 +2,10 @@ appId: com.apple.mobilesafari
 ---
 - tapOn: { text: "Continue", optional: true }
 - extendedWaitUntil: { visible: "Copy url", timeout: 60000, optional: true }
+- extendedWaitUntil: { visible: "nothing-here", timeout: 5000, optional: true }
+- tapOn: { text: "Close", optional: true }
 - tapOn: { text: "Copy url", optional: true }
-- extendedWaitUntil: { visible: "url copied", timeout: 10000, optional: true }
+- extendedWaitUntil: { visible: "url copied", timeout: 8000, optional: true }
+- tapOn: { text: "Copy url", optional: true }
+- extendedWaitUntil: { visible: "url copied", timeout: 8000, optional: true }
 - takeScreenshot: url-1-safari

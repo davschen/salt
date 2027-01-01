@@ -4,6 +4,8 @@ appId: host.exp.Exponent
     when: { visible: "Open in.*" }
     commands:
       - tapOn: { point: "68%,54%" }
+- extendedWaitUntil: { visible: "Dismiss.*", timeout: 45000, optional: true }
+- tapOn: { text: "Dismiss.*", optional: true }
 - extendedWaitUntil: { visible: ".*came from a creator.*", timeout: 120000, optional: true }
 - takeScreenshot: url-2-welcome
 - tapOn: { text: "Continue", optional: true }
