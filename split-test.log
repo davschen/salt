@@ -25,7 +25,6 @@
       at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
 
 PASS src/ui/primitives/button.test.tsx
-PASS src/lib/edits.test.ts
 PASS src/lib/not-here.test.tsx
   ● Console
 
@@ -49,6 +48,7 @@ PASS src/lib/not-here.test.tsx
       at Object.require (test/render.tsx:5:1)
       at Object.require (src/lib/not-here.test.tsx:6:1)
 
+PASS src/lib/edits.test.ts
 PASS src/features/create/exact-cuts.test.ts
   ● Console
 
@@ -70,6 +70,7 @@ PASS src/features/create/exact-cuts.test.ts
 PASS src/data/hooks.test.tsx
 PASS supabase/functions/_shared/email.test.ts
 PASS supabase/functions/_shared/substack.test.ts
+PASS src/features/create/use-cuts.test.ts
 PASS src/lib/card-declined.test.tsx
   ● Console
 
@@ -99,7 +100,6 @@ PASS src/lib/card-declined.test.tsx
       at log (src/data/log.ts:38:11)
           at Generator.throw (<anonymous>)
 
-PASS src/features/create/use-cuts.test.ts
 PASS src/features/recipe/skip-still.test.tsx
 PASS src/data/trail.test.ts
 PASS src/lib/creator-link.test.ts
@@ -113,8 +113,8 @@ PASS src/data/calendar.test.ts
 
       at node_modules/react/cjs/react.development.js:911:21
 
-PASS src/data/linked.test.ts
 PASS src/features/home/hiding-bar.test.ts
+PASS src/data/linked.test.ts
 PASS src/data/payout-needs.test.ts
 PASS src/data/log.test.ts
 PASS src/ui/scrub.test.ts
@@ -143,10 +143,20 @@ PASS src/data/ready.test.ts
 PASS src/lib/more.test.ts
 PASS src/data/pictures.test.ts
 PASS src/data/to-follow.test.tsx
-PASS src/features/create/use-video-library.test.ts
 PASS src/data/cover.test.ts
+PASS src/features/create/use-video-library.test.ts
+PASS src/data/made.test.ts
+  ● Console
+
+    console.log
+      [salt:error] [photo] offline {"cooked":true,"photo":true}
+
+      at log (src/data/log.ts:38:11)
+          at Generator.throw (<anonymous>)
+
 PASS src/features/cook/panel.test.ts
 PASS src/data/preview.test.ts
+PASS src/features/profile/earnings.test.ts
 PASS src/features/auth/agree.test.tsx
   ● Console
 
@@ -170,10 +180,9 @@ PASS src/features/auth/agree.test.tsx
       at Object.require (test/render.tsx:5:1)
       at Object.require (src/features/auth/agree.test.tsx:4:1)
 
-PASS src/features/profile/earnings.test.ts
 PASS src/data/recipes.test.ts
-PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/features/create/film-strip.test.ts
+PASS src/ui/primitives/heart-burst.test.tsx
 PASS src/data/longest.test.ts
 PASS src/ui/optical.test.ts
 PASS src/lib/time.test.ts
@@ -183,18 +192,9 @@ PASS src/lib/sound.test.ts
 PASS src/lib/comments.test.ts
 PASS src/lib/preview.test.ts
 PASS src/features/cook/video-size.test.ts
-PASS src/data/made.test.ts
-  ● Console
-
-    console.log
-      [salt:error] [photo] offline {"cooked":true,"photo":true}
-
-      at log (src/data/log.ts:38:11)
-          at Generator.throw (<anonymous>)
-
 
 Test Suites: 120 passed, 120 total
 Tests:       1114 passed, 1114 total
 Snapshots:   0 total
-Time:        62.299 s
+Time:        99.787 s
 Ran all test suites.
