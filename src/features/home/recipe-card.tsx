@@ -1,8 +1,6 @@
 import {
   CookingPot,
   Heart,
-  Lock,
-  LockOpen,
   MessageCircle,
   Pencil,
   Trash2,
@@ -36,7 +34,8 @@ import { addToCalendar, useOnCalendar } from '@/lib/calendar-flow';
 import {
   ask,
   Avatar,
-  Badge,
+  ACCESS_WORD,
+  AccessBadge,
   Button,
   CalendarGlyph,
   haptic,
@@ -137,7 +136,10 @@ function FullCard(p: RecipeCardProps) {
   return (
     <View>
       {/* Opening grows this video into the full player, and closing brings it back here. */}
-      <Pressable accessibilityRole="link" accessibilityLabel={`Open ${r.title}`} onPress={open}>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={`Open ${r.title}, ${ACCESS_WORD[r.access]}`}
+        onPress={open}>
         <RecipePicture page="home" id={r.id} player={player} className="aspect-[4/5] w-full">
           <CardMedia
             media={r.media}
@@ -147,14 +149,10 @@ function FullCard(p: RecipeCardProps) {
             silent={p.muted || !p.heard || quiet}
             lent={lent}
           />
-          <View className="absolute inset-x-3 bottom-3 flex-row items-end justify-between">
-            <View className="flex-row gap-1.5">
-              {r.access === 'paid' ? (
-                <Badge label="Paid" icon={Lock} />
-              ) : (
-                <Badge label="Free" tone="dark" icon={LockOpen} />
-              )}
-            </View>
+          <View className="absolute top-2 left-2">
+            <AccessBadge access={r.access} />
+          </View>
+          <View className="absolute right-3 bottom-3">
             <IconButton
               icon={p.muted ? VolumeX : Volume2}
               label={p.muted ? 'Turn sound on' : 'Turn sound off'}

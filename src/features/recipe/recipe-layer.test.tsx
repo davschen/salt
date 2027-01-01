@@ -36,7 +36,7 @@ const openTheirs = async () => {
 
 const openOne = async () => {
   await renderRoutes(routes, '/');
-  await fireEvent.press(await screen.findByRole('link', { name: 'Open Pork belly egg biscuit' }));
+  await fireEvent.press(await screen.findByRole('link', { name: /^Open Pork belly egg biscuit,/ }));
   await waitFor(() => expect(layer()?.state).toBe('open'), { timeout: 3000 });
 };
 

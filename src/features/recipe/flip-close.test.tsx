@@ -103,7 +103,7 @@ afterEach(() => {
 const openFirst = async () => {
   await renderRoutes(routes, '/');
   await wait(600);
-  await fireEvent.press(await screen.findByRole('link', { name: 'Open Pork belly egg biscuit' }));
+  await fireEvent.press(await screen.findByRole('link', { name: /^Open Pork belly egg biscuit,/ }));
   await wait(1200);
   expect(layer()?.state).toBe('open');
 };

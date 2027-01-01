@@ -44,7 +44,9 @@ describe('Creator page', () => {
   it('opens a recipe from the grid', async () => {
     await renderRoutes(routes, '/creator/c-maria');
 
-    const tile = await screen.findByRole('button', { name: 'Crispy fried chicken cutlet' });
+    const tile = await screen.findByRole('button', {
+      name: /^Crispy fried chicken cutlet, (Free|Paid)$/,
+    });
     expect(screen.getByText('Paid')).toBeOnTheScreen();
 
     await fireEvent.press(tile);
@@ -128,7 +130,9 @@ describe('Creator page accessibility', () => {
     expectAccessiblePressables();
     expect(screen.getByRole('button', { name: 'Follow' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Subscribe · $5/month' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Crispy fried chicken cutlet' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: /^Crispy fried chicken cutlet, (Free|Paid)$/ }),
+    ).toBeOnTheScreen();
   });
 
   it('labels every pressable once followed and subscribed', async () => {

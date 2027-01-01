@@ -82,8 +82,8 @@ export function DraftTile({
                 style={{ position: 'absolute', inset: 0 }}
               />
             ) : null}
-            <View className="absolute top-1.5 left-1.5">
-              <Badge label="Draft" tone="dark" />
+            <View className="absolute top-2 left-2">
+              <Badge label="Draft" tone="dark" small />
             </View>
             <TileTitle small title={name} />
           </View>

@@ -14,13 +14,12 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
-- **Every recipe's picture says Free or Paid, always in the same place** (owner, 2026-12-31, 16:38: "let's standardize the creator post thumbnail preview to always show free/paid badge"). Today only Home (bottom left) and a creator's page (top left) do.
-  - **One piece in `@/ui`** for it (rule of two): Paid light with the lock, Free dark with the open lock, as now. `recipe.access` decides, also for somebody who subscribes and for the creator: it says what the recipe is, not what you may do.
-  - **Top left, 8 from both edges, on every one** (planner's guess): Home's moves there from the bottom; the sound button stays where it is.
-  - **Your own Profile gets it**, in its three columns, also on one that's still going up. At this size the smaller badge if the 30 one takes more than half the width: 24 high, same type, icon and corners. Drafts keep "Draft", in the same place.
-  - **Search:** the picture is 56 wide, too small for it, so the line under the title says it: "Maria's Kitchen · Paid".
-  - Calendar, notifications, Earnings and the small pictures in the drawer stay without (planner's guess): there it's about a day, a person or a number. Calendar's Locked stays.
-  - VoiceOver reads it after the title. Readable on a white and a black picture, light and dark, and at the largest text size it doesn't touch the title. Pictures of the four, and a line in `docs/design-system.md`.
+- **From a creator's link into the app: the app's half** (owner, 2026-12-31, 20:34: "who brought them over should carry over from the link", and 2027-01-01, 15:13). Apple passes nothing through an install, so the website's button copies the creator's link.
+  - **At the very first start only,** and only when there's a link to be had (`hasUrlAsync`, which makes iOS ask nothing): the welcome page as it is (video, "Cook with Salt"), with "You came from a creator's page. Continue to see their recipes.", "Continue" and, under it as plain text, "Not now".
+  - Continue reads it. iOS asks whether to allow it. A creator's link of ours (`creator-link.ts`): their page opens, with Home behind it. Anything else, or not allowed: Home, without a word. Nothing else that was copied is kept or sent anywhere.
+  - Without a link, and after "Not now": Home, as today. **No page that asks who brought you** (owner: "i don't really see the point").
+  - Somebody who has the app already never sees it: the link opens it at the creator. Apple's banner hands the same address over (`app-argument`), so it has to work too.
+  - It can only be tried for real in a build from TestFlight. Until then tests, and the simulator with a link copied by hand. Pictures light and dark.
 
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.

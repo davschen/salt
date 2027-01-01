@@ -47,6 +47,8 @@ import { usePull } from '@/lib/pull';
 import {
   ask,
   Avatar,
+  ACCESS_WORD,
+  AccessBadge,
   Badge,
   Button,
   Divider,
@@ -470,9 +472,9 @@ function RecipeTile({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={
-        upload ? `${recipe.title}, ${upload.failed ? 'upload failed' : 'uploading'}` : recipe.title
-      }
+      accessibilityLabel={`${recipe.title}, ${ACCESS_WORD[recipe.access]}${
+        upload ? (upload.failed ? ', upload failed' : ', uploading') : ''
+      }`}
       onPress={upload ? undefined : onPress}
       style={size}>
       {upload ? (
@@ -487,6 +489,9 @@ function RecipeTile({
           id={recipe.id}
           className={`h-full w-full ${upload ? 'opacity-50' : ''}`}>
           <Thumb poster={recipe.media.poster} />
+          <View className="absolute top-2 left-2">
+            <AccessBadge access={recipe.access} small />
+          </View>
           <TileTitle
             small
             title={recipe.title}

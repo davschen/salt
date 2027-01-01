@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Bell, BellOff, ChevronLeft, Lock, LockOpen } from 'lucide-react-native';
+import { Bell, BellOff, ChevronLeft } from 'lucide-react-native';
 import { useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,7 +21,6 @@ import { RecipePicture, RecipeTitle } from '@/lib/recipe-picture';
 import { usePull } from '@/lib/pull';
 import {
   Avatar,
-  Badge,
   Button,
   Divider,
   MediaTile,
@@ -271,13 +270,7 @@ function CreatorPage({
               index={i}
               poster={recipe.media.poster}
               title={recipe.title}
-              badge={
-                recipe.access === 'paid' ? (
-                  <Badge label="Paid" icon={Lock} />
-                ) : (
-                  <Badge label="Free" tone="dark" icon={LockOpen} />
-                )
-              }
+              access={recipe.access}
               frame={(media, className) => (
                 <RecipePicture page={place} id={recipe.id} className={className}>
                   {media}

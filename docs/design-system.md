@@ -362,6 +362,7 @@ Everything else:
 |---|---|---|
 | Avatar | 2026-12-10; in `src/ui` 2026-12-11 | Home feed cards, recipe view (creator row, comments) |
 | Badge | 2026-12-11, in `src/ui` | Home feed cards, recipe creation (camera roll) |
+| AccessBadge | 2026-12-31, in `src/ui`: Free or Paid on a recipe's picture | Home, creator page, Profile |
 | Text | 2026-12-11, in `src/ui` | Every screen (type styles and tones; serif inset built in) |
 | Icon | 2026-12-11, in `src/ui` | Every screen (sizes 16, 20, 24, 28 only; 12 for the clock by a step's seconds) |
 | Button | 2026-12-11, in `src/ui` | Every screen (sm, md, lg; primary, secondary; disabled rule built in) |
@@ -407,7 +408,13 @@ caps on the `secondary` fill with its `subtle` border and `on-secondary` text. T
 rows, comments), md 40, lg 64, xl 96 (profile). Initials are about half the avatar's size.
 
 **Badge.** A 30px pill, 13px semibold label, optional 16px leading icon with optical padding
-(10 on the icon side, 12 otherwise). Variants: Paid (`glass`), Free (`glass-dark`).
+(10 on the icon side, 12 otherwise). Variants: Paid (`glass`), Free (`glass-dark`). `small` is 24 high with 8
+of room, for pictures three to a row.
+
+**Free or Paid** (`AccessBadge`, owner, 2026-12-31). Every recipe's picture says it, top left, 8 from both
+edges: Home, creators' pages, your Profile (small; drafts say Draft in the same place). Search's picture is too
+small, so the line under the title says it. Calendar, notifications, Earnings and the drawer stay without. It
+says what the recipe is, not what you may do, and VoiceOver reads it after the title.
 
 ### 14. Spacing guides (2026-12-19)
 One rhythm per surface, so gaps never drift screen to screen.

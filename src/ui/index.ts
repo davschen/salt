@@ -4,6 +4,7 @@
  * Tokens: ./tokens.css (imported by src/global.css). Rules: docs/design-system.md.
  */
 export { Avatar, initials, type AvatarProps, type AvatarSize } from './primitives/avatar';
+export { AccessBadge, ACCESS_WORD, type Access } from './primitives/access-badge';
 export { Badge, type BadgeProps, type BadgeTone } from './primitives/badge';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './primitives/button';
 export { Checkbox } from './primitives/checkbox';
