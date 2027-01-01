@@ -1,7 +1,7 @@
 // See score_app.py. A cut counts when a step starts within 2 seconds of where it really does.
 // Ingredients (ingredients.json: what goes in, by eye and ear, as patterns): how many of them were
 // found, and how many names match none.
-import { used } from './together.ts';
+import { times, used } from './together.ts';
 import { askAI, streamLines } from '../../supabase/functions/_shared/ai.ts';
 import { lookQuestion, readLook, type Seen } from '../../supabase/functions/_shared/look.ts';
 import { splitLines } from '../../supabase/functions/_shared/split-stream.ts';
@@ -183,7 +183,7 @@ function again(r: Row & { answer?: string }) {
   if (twice.length) console.log('TWICE', r.name, twice.join(', '));
 }
 const names = Object.keys(videos).filter((n) => !truth[n].skip);
-const jobs = names.flatMap((name) =>
+const jobs = names.filter((n) => videos[n].cues.length).flatMap((name) =>
   WAYS.flatMap((way) =>
     [true, false].flatMap((recipe) =>
       Array.from({ length: ROUNDS }, () => ({ name, recipe, way })),
@@ -287,3 +287,6 @@ for (const { name, url, keep } of here('silent.json') as {
 Deno.writeTextFileSync(`${Deno.env.get('OUT')}/log.json`, JSON.stringify(rows, null, 1));
 // Only Together's are counted, to say what a video costs there.
 if (used.asked) console.log('asked of Together', used, 'videos split', rows.length);
+
+const mid = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+console.log('SERVER', times.length, 'first step', mid(times.map((t) => t.first)), 'whole', mid(times.map((t) => t.total)), JSON.stringify(times));
