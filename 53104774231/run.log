@@ -1,0 +1,5 @@
+deepseek-ai/DeepSeek-V4.1-Flash-1017 401 970 ms {"error":{"message":"Invalid API key provided. You can find your API key at https://api.together.ai/settings/api-keys.","type":"invalid_request_error","code":"invalid_api_key","param":null}}
+ there; api.together.ai answers 401
+deepseek-ai/DeepSeek-V4.1-Flash-1214 401 144 ms {"error":{"message":"Invalid API key provided. You can find your API key at https://api.together.ai/settings/api-keys.","type":"invalid_request_error","code":"invalid_api_key","param":null}}
+ there; api.together.ai answers 401
+{ asked: 0, in: 0, cached: 0, out: 0 }
