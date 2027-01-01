@@ -13,6 +13,14 @@ Starting or finishing one? Update `builders/backend` on the owner's board first 
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **From a creator's link into the app: the web half** (owner, 2026-12-31, 20:34, and 2027-01-01, 15:13, from the planner's picture). Build it now, **switched off until the App Store page's number is there** (one setting); until then the page stays as it is.
+  - **Safari:** Apple's own banner, `<meta name="apple-itunes-app" content="app-id=…, app-argument=https://cookwithsalt.com/<link>">`.
+  - **Every other browser on an iPhone** (Chrome, and the ones inside Instagram and TikTok): ours, at the top of a creator's page. ✕, the app's icon at 44 with corners of 10, "Salt" over "See this page in the app", and a 36 high "Open app" on the right; 64 high in the page's `background`, a `border` line under it. The first screen gets shorter by as much, so Subscribe still fits. Never both banners, and none on a computer or Android.
+  - **✕ hides it until the next session** (owner): `sessionStorage`, in a try.
+  - **"Open app"** copies the creator's link, then tries the app (`appLinks`), then the App Store. A page can't see whether the app is there, so the words are the same for everybody.
+  - **Instagram on an iPhone has been reported not to open App Store links.** If nothing happened after about 2 seconds, say how: "Tap ⋯, then open in your browser". The planner has it tried from a real bio before launch.
+  - Same button where "Coming to iPhone soon" stands today: "Cook along in Salt". Pictures light and dark at 375 and 430 wide.
+
 - **Both keys are in Supabase, the owner says** (2026-12-31, 16:22): `RESEND_API_KEY` and `TOGETHER_API_KEY`. Nobody has seen them work yet.
   1. Sign-in codes: when one has gone out with six digits, turn the line in `payments.md` green and correct what the docs say about ten. If Resend refuses the key, tell the planner with its answer's number, never the key.
   2. Together AI: point 2 under "Then: three things the owner decided". Ask it one small thing first, then the scorecard against today's. **Don't switch by yourself:** put the result on the board (as good? as fast to the first step? what a video costs), and the planner brings it to the owner. The credit is $15 and has to last, so run the scorecard once.
@@ -76,16 +84,6 @@ The owner, 2026-12-26: "anything you can do rn to make the manual steps ahead of
 7. ~~One command that says what's missing~~ `node scripts/ready.mjs`; it ends with one query for the database (`private.not_ready()`).
 
 What he still has to do himself comes to the planner, in words for a phone, never as a surprise on the day.
-
-## Waits for the App Store page: from a creator's link into the app
-
-The owner, 2026-12-31, 20:34: "who brought them over should carry over from the link, and yes should auto open app first. for get the app, i like the thing in safari that forces the banner". Not yet: it needs the App Store's number, and the planner draws it first.
-
-- **The app first:** a creator's link opens the app at their page when it's there (`appLinks`, `creator-link.ts`: built, never tried in a real app).
-- **Safari:** Apple's own banner, `<meta name="apple-itunes-app" content="app-id=…, app-argument=https://cookwithsalt.com/<link>">`. The app has to open an `app-argument` at that creator too.
-- **Every other browser on an iPhone (Chrome, and the ones inside Instagram and TikTok):** Apple's banner doesn't show there, so one of ours. Never both.
-- **Who brought them, through the App Store:** Apple passes nothing on. Tapping our button copies the creator's link; at its first start the app sees that there's a link (without a question from iOS), and reads it once the person taps. Apple's own banner can't copy anything, so after that one, and when they don't allow it: whoever subscribed on the web is known by their email, and everybody else picks from the creators.
-- **Instagram on an iPhone may not open App Store links at all.** Try it for real from a bio, and have words for the way out (⋯, open in browser).
 
 ## Then: three things the owner decided (2026-12-26)
 

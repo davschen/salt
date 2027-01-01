@@ -14,6 +14,13 @@ For the new-recipe screen, what the owner said since (`docs/handoff.md`, session
 Quick things from the owner. Look here every time you fetch, not only between tasks: do them with your next
 commit, then take the line out.
 
+- **From a creator's link into the app: the app's half** (owner, 2026-12-31, 20:34: "who brought them over should carry over from the link", and 2027-01-01, 15:13). Apple passes nothing through an install, so the website's button copies the creator's link.
+  - **At the very first start only,** and only when there's a link to be had (`hasUrlAsync`, which makes iOS ask nothing): the welcome page as it is (video, "Cook with Salt"), with "You came from a creator's page. Continue to see their recipes.", "Continue" and, under it as plain text, "Not now".
+  - Continue reads it. iOS asks whether to allow it. A creator's link of ours (`creator-link.ts`): their page opens, with Home behind it. Anything else, or not allowed: Home, without a word. Nothing else that was copied is kept or sent anywhere.
+  - Without a link, and after "Not now": Home, as today. **No page that asks who brought you** (owner: "i don't really see the point").
+  - Somebody who has the app already never sees it: the link opens it at the creator. Apple's banner hands the same address over (`app-argument`), so it has to work too.
+  - It can only be tried for real in a build from TestFlight. Until then tests, and the simulator with a link copied by hand. Pictures light and dark.
+
 - **Then try payouts and a payment on the iPhone simulator, so that he doesn't have to** (owner, 10:40: "test payments in expo yourself and tell me when it works"). Sandbox only, Stripe's own test details and test card.
   **He said yes to two test people in salt** (11:08): one creator and one subscriber, made for this and deleted afterwards. Start the run now, beside the planned start: it waits for Macs anyway.
   - Only these two, named so that anyone sees what they are ("Test creator", "Test subscriber"), with one paid recipe from a sample video. Never the owner's account or anyone else's.
