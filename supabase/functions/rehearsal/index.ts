@@ -36,7 +36,8 @@ async function allowed(req: Request, workflow: string) {
  * One question to Together AI, whose key is only here, for the splitter's scorecard (split-test.yml). The question goes to
  * their US address as it is and the answer comes back as it's written. Nothing of either is logged.
  */
-async function together(body: unknown) {
+async function together(body: unknown, timed = false) {
+  const began = Date.now();
   const key = Deno.env.get('TOGETHER_API_KEY') ?? '';
   const res = await fetch('https://us-api.together.ai/v1/chat/completions', {
     method: 'POST',
@@ -59,6 +60,17 @@ async function together(body: unknown) {
     headers['x-about-the-key'] = !key.trim()
       ? 'missing'
       : `there${key === key.trim() ? '' : ', with spaces around it'}; api.together.ai answers ${other.status}`;
+  }
+  // Or only when each piece of the answer came in, measured here: on its way out to the scorecard it arrives in one.
+  if (timed) {
+    const at: number[][] = [[Date.now() - began, 0]];
+    for await (const piece of res.body!) at.push([Date.now() - began, piece.length]);
+    return json({
+      status: res.status,
+      pieces: at.length - 1,
+      first: at.slice(0, 6),
+      last: at.at(-1),
+    });
   }
   return new Response(res.body, { status: res.status, headers });
 }
@@ -494,7 +506,7 @@ export default {
     // Each workflow gets its own things only.
     if (!(await allowed(req, act === 'together' ? 'split-test' : 'payments')))
       return json({ error: 'Only for our own workflow' }, 401);
-    if (act === 'together') return together(asked.body);
+    if (act === 'together') return together(asked.body, asked.timed);
     if (!acts[act]) return json({ error: 'No such act' }, 400);
     try {
       return json({ said: await acts[act](asked) });

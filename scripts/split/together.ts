@@ -43,3 +43,13 @@ globalThis.fetch = async (input, init) => {
   new Response(keep).text().then(count, () => {});
   return new Response(give, res);
 };
+
+/** When the pieces of a streamed answer came in, measured by our server as they did. */
+export async function timed(body: unknown) {
+  const res = await real(OURS, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-github': await ticket() },
+    body: JSON.stringify({ act: 'together', timed: true, body }),
+  });
+  return res.text();
+}
