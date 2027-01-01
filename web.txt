@@ -1,0 +1,4 @@
+::ffff:127.0.0.1 - - [01/Jan/2027 23:26:05] "GET /copy.html?plain HTTP/1.1" 200 -
+::ffff:127.0.0.1 - - [01/Jan/2027 23:26:22] code 404, message File not found
+::ffff:127.0.0.1 - - [01/Jan/2027 23:26:22] "GET /favicon.ico HTTP/1.1" 404 -
+::ffff:127.0.0.1 - - [01/Jan/2027 23:31:34] "GET /copy.html?url HTTP/1.1" 200 -
