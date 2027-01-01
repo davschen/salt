@@ -68,7 +68,7 @@ Native iPhone screenshots via `[shots]` commits.
 
 Ready to try, or waiting for a decision. Newest first, one line each, with who asked (backend or frontend).
 
-- **backend, 2026-12-31: Together AI says the key in Supabase isn't valid** (401, at both their addresses; it's there, without spaces). Make a new one at api.together.ai/settings/api-keys, copy all of it, and put it in Supabase as `TOGETHER_API_KEY`. Never in a chat.
+- **backend, 2027-01-01: switch the AI to Together, in the US?** As good as today's, at least as quick to the first step, about 0.3¢ a video. A little weaker at the cuts on silent videos with a pasted recipe. Numbers: `docs/split-video-results.md`.
 - Try (backend, 2026-12-29): close Salt and open it twice, then a new recipe where the signal is weak: the steps come, slower, and nothing gets stuck.
 - Try (backend, 2026-12-28): ask for a sign-in code: the email looks like Salt, and Gmail should offer to copy the code.
 - Decide (backend, 2026-12-28): Mux's free plan holds 10 videos and 9 are used. Its Pay as you go (no limit, $20 of use free a month) before launch at the latest.
@@ -121,6 +121,7 @@ Ready to try, or waiting for a decision. Newest first, one line each, with who a
 
 ## Session log
 
+- 2027-01-01 (backend): the Together key works and the comparison is done (`docs/split-video-results.md`). Not switched: the owner decides.
 - 2027-01-01 (backend): built the web half of "from a creator's link into the app": Apple's banner in Safari, ours in other iPhone browsers, "Cook along in Salt". Off until `APP_STORE_ID` is set (`docs/settings.md`). "Open app" tries `salt://cookwithsalt.com/<link>`, not the https link (a link to the site from the site doesn't leave the browser); the app now reads both. Never tried on a real phone: **planner**, try it from an Instagram bio once the app is in the store.
 - 2026-12-31 (Claude, frontend): **Every recipe's picture says Free or Paid, top left.** `AccessBadge` in `@/ui`: Home (moved up from the bottom), creators' pages, your own Profile (a new 24-high size, also while uploading; Draft is now that size too, 8 from the edges). Search says it in the line under the title. VoiceOver reads it after the title. Calendar, notifications, Earnings and the drawer stay without. Looked at in the browser, light and dark, over placeholders only: not seen on an iPhone, over a white or black photo, or at the largest text size. The word in a badge now grows at most a fifth; on the smallest phones a two-line title on Profile may still reach the badge at the very largest sizes.
 - 2026-12-31 (Claude, backend): **The Together comparison is ready to run.** `scripts/split/together.ts` passes questions through function `rehearsal` (the key is only in Supabase; only `split-test.yml` may). Once the key works: push to `split-test` with `try_together.ts` in `scripts/split/run`, then `score_app.py` once (it scores DeepSeek and Together in one go, and counts Together's tokens for the cost: $0.30 in, $1.20 out per million on their list).

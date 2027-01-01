@@ -276,3 +276,20 @@ squeezed short videos. 14 videos, only 2 rounds (the owner: a quick look is enou
 - Five silent videos (`scripts/split/silent.json`), read by eye: with overlays every amount, time and temperature comes through
   ("Bake 15 minutes, until the internal temperature is 145 °F"). Without, foods are named well, sauces less so.
 - The first step comes 1.7 s after everything's read (4 s before), and a part of 15 seconds takes about 3 s to look at.
+
+## Together AI against DeepSeek (2027-01-01)
+
+The same model (`DeepSeek-V4.1-Flash-1017`, thinking off) at Together's US address, against today's, on the app's own splitter. Two rounds of every labelled video.
+
+| | DeepSeek | Together |
+|---|---|---|
+| Talking, no recipe: cuts / ingredients / wrong | 24/24, 59/74, 3 | 24/24, 60/74, 1 |
+| Talking, with recipe | 24/24, 60/74, 1 | 24/24, 61/74, 0 |
+| Silent, no recipe | 88%, 149/168, 15 | 87%, 158/168, 18 |
+| Silent, with recipe | 93%, 150/168, 20 | 86%, 153/168, 17 |
+| Silent with recipe, step count exact | 15 of 22 | 10 of 22 |
+
+**Time.** DeepSeek: first step 2.4 to 2.6 s, whole 3.2 to 3.4 s (asked from GitHub). Together: first step 1.7 s, whole 2.9 s, the middle of 23 answers on talking videos, timed on our server. The scorecard's own Together times are wrong: a streamed answer reaches GitHub through `rehearsal` all at once.
+
+**Cost.** About 0.3¢ a video at list price ($0.30 a million tokens in, $1.20 out); the $15 credit is over 4,000 videos. The runs took about 25¢ of it.
+
