@@ -1,0 +1,26 @@
+[
+  {
+    "id": "01a2d31c-da2b-7b03-92ae-30864dc81016",
+    "createdAt": "2027-01-01T21:16:53.163Z",
+    "group": "dfa3b19b-485a-4c40-ba55-c04bd1409957",
+    "branch": "preview",
+    "message": "From a creator's link into the app: at the first start, offer their page",
+    "runtimeVersion": "exposdk:58.0.0",
+    "platform": "android",
+    "manifestPermalink": "https://u.expo.dev/update/01a2d31c-da2b-7b03-92ae-30864dc81016",
+    "isRollBackToEmbedded": false,
+    "gitCommitHash": "372b333f4b2c66d2ae42adc93d0e32deee03bb2b"
+  },
+  {
+    "id": "01a2d31c-da2b-7b4e-accd-2e26b54131de",
+    "createdAt": "2027-01-01T21:16:53.163Z",
+    "group": "dfa3b19b-485a-4c40-ba55-c04bd1409957",
+    "branch": "preview",
+    "message": "From a creator's link into the app: at the first start, offer their page",
+    "runtimeVersion": "exposdk:58.0.0",
+    "platform": "ios",
+    "manifestPermalink": "https://u.expo.dev/update/01a2d31c-da2b-7b4e-accd-2e26b54131de",
+    "isRollBackToEmbedded": false,
+    "gitCommitHash": "372b333f4b2c66d2ae42adc93d0e32deee03bb2b"
+  }
+]
