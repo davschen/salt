@@ -30,7 +30,12 @@ globalThis.fetch = async (input, init) => {
   if (String(input) !== THEIRS) return real(input, init);
   const res = await real(OURS, {
     ...init,
-    headers: { 'content-type': 'application/json', 'x-github': await ticket() },
+    headers: {
+      'content-type': 'application/json',
+      // Packed for the trip, a streamed answer arrives all at once.
+      'accept-encoding': 'identity',
+      'x-github': await ticket(),
+    },
     body: JSON.stringify({ act: 'together', body: JSON.parse(String(init!.body)) }),
   });
   if (!res.ok || !res.body) return res;
