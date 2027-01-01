@@ -19,6 +19,7 @@ it('opens a creator’s page from their link, and leaves our own addresses alone
   ask.mockResolvedValue('c1');
   expect(await placeFor('https://cookwithsalt.com/Maria?igsh=x')).toBe('/creator/c1');
   expect(ask).toHaveBeenCalledWith('maria');
+  expect(await placeFor('salt://cookwithsalt.com/maria')).toBe('/creator/c1');
   for (const own of ['salt://recipe/r1', '/calendar', 'https://cookwithsalt.com/'])
     expect(await placeFor(own)).toBe(own);
 });
