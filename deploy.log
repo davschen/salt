@@ -1,0 +1,411 @@
+Target: project ljgnbqcrkiwjvvelshoc
+Finished supabase link.
+== migrations
+Target: project Database (ljgnbqcrkiwjvvelshoc) · production
+Remote database is up to date.
+== settings
+Target: project Database (ljgnbqcrkiwjvvelshoc) · production
+Comparison scope: api, auth, database, pooler, realtime, storage
+Remote API config is up to date.
+Remote DB config is up to date.
+Remote Auth config is up to date.
+Remote Storage config is up to date.
+Note: 1 declared property is not managed by config push and was not compared; run `supabase config diff` to list them.
+Note: 6 remote properties are not declared in /home/runner/work/salt/salt/supabase/config.toml and were left unchanged (config push no longer resets undeclared properties to their defaults; run `supabase config diff` to inspect).
+Target: project Database (ljgnbqcrkiwjvvelshoc) · production
+Confirmed by --yes: Set 1 secret on project Database (ljgnbqcrkiwjvvelshoc) · production
+│
+◇  Setting secrets...
+Finished supabase secrets set.
+== the website's files
+The website's 6 files are there
+== functions
+Target: project Database (ljgnbqcrkiwjvvelshoc) · production
+Confirmed by --yes: Deploy 30 Functions on project Database (ljgnbqcrkiwjvvelshoc) · production
+Deploying Function: account
+Uploading asset (account): supabase/functions/account/index.ts
+Uploading asset (account): supabase/functions/_shared/stripe.ts
+Uploading asset (account): supabase/functions/_shared/copy.ts
+Uploading asset (account): supabase/functions/_shared/checkout.ts
+Uploading asset (account): supabase/functions/_shared/site.ts
+Uploading asset (account): supabase/functions/_shared/alert.ts
+Uploading asset (account): supabase/functions/_shared/notify.ts
+Uploading asset (account): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (account): supabase/functions/_shared/admin.ts
+Uploading asset (account): supabase/functions/_shared/leave.ts
+Uploading asset (account): supabase/functions/_shared/subscriptions.ts
+Uploading asset (account): supabase/functions/_shared/refund.ts
+Uploading asset (account): supabase/functions/_shared/pricing.ts
+Deploying Function: back
+Uploading asset (back): supabase/functions/back/index.ts
+Deploying Function: code
+Uploading asset (code): supabase/functions/code/index.ts
+Uploading asset (code): supabase/functions/_shared/secret.ts
+Uploading asset (code): supabase/functions/_shared/notify.ts
+Uploading asset (code): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (code): supabase/functions/_shared/admin.ts
+Deploying Function: cover
+Uploading asset (cover): supabase/functions/cover/index.ts
+Uploading asset (cover): supabase/functions/_shared/limits.ts
+Uploading asset (cover): supabase/functions/_shared/admin.ts
+Uploading asset (cover): supabase/functions/_shared/cover.ts
+Uploading asset (cover): supabase/functions/_shared/ask.ts
+Uploading asset (cover): supabase/functions/_shared/ai.ts
+Deploying Function: fee-reset
+Uploading asset (fee-reset): supabase/functions/fee-reset/index.ts
+Uploading asset (fee-reset): supabase/functions/_shared/stripe.ts
+Uploading asset (fee-reset): supabase/functions/_shared/copy.ts
+Uploading asset (fee-reset): supabase/functions/_shared/checkout.ts
+Uploading asset (fee-reset): supabase/functions/_shared/site.ts
+Uploading asset (fee-reset): supabase/functions/_shared/alert.ts
+Uploading asset (fee-reset): supabase/functions/_shared/notify.ts
+Uploading asset (fee-reset): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (fee-reset): supabase/functions/_shared/admin.ts
+Uploading asset (fee-reset): supabase/functions/_shared/pricing.ts
+Deploying Function: hear
+Uploading asset (hear): supabase/functions/hear/index.ts
+Uploading asset (hear): supabase/functions/_shared/longest.ts
+Uploading asset (hear): supabase/functions/_shared/pictures.ts
+Uploading asset (hear): supabase/functions/_shared/limits.ts
+Uploading asset (hear): supabase/functions/_shared/admin.ts
+Uploading asset (hear): supabase/functions/_shared/voice.ts
+Uploading asset (hear): supabase/functions/_shared/split-video.ts
+Uploading asset (hear): supabase/functions/_shared/read-recipe.ts
+Uploading asset (hear): supabase/functions/_shared/rules.ts
+Uploading asset (hear): supabase/functions/_shared/jpeg.ts
+Deploying Function: import-substack
+Uploading asset (import-substack): supabase/functions/import-substack/index.ts
+Uploading asset (import-substack): supabase/functions/_shared/substack.ts
+Uploading asset (import-substack): supabase/functions/_shared/admin.ts
+Deploying Function: join
+Uploading asset (join): supabase/functions/join/index.ts
+Uploading asset (join): supabase/functions/_shared/pricing.ts
+Uploading asset (join): supabase/functions/_shared/stripe.ts
+Uploading asset (join): supabase/functions/_shared/copy.ts
+Uploading asset (join): supabase/functions/_shared/checkout.ts
+Uploading asset (join): supabase/functions/_shared/site.ts
+Uploading asset (join): supabase/functions/_shared/alert.ts
+Uploading asset (join): supabase/functions/_shared/notify.ts
+Uploading asset (join): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (join): supabase/functions/_shared/admin.ts
+Uploading asset (join): supabase/functions/_shared/sell.ts
+Uploading asset (join): supabase/functions/_shared/subscriptions.ts
+Uploading asset (join): supabase/functions/_shared/refund.ts
+Uploading asset (join): supabase/functions/_shared/renewals.ts
+Uploading asset (join): supabase/functions/_shared/payout-needs.ts
+Uploading asset (join): supabase/functions/_shared/page.ts
+Uploading asset (join): supabase/functions/_shared/join-words.ts
+Deploying Function: look
+Uploading asset (look): supabase/functions/look/index.ts
+Uploading asset (look): supabase/functions/_shared/longest.ts
+Uploading asset (look): supabase/functions/_shared/pictures.ts
+Uploading asset (look): supabase/functions/_shared/limits.ts
+Uploading asset (look): supabase/functions/_shared/admin.ts
+Uploading asset (look): supabase/functions/_shared/split-video.ts
+Uploading asset (look): supabase/functions/_shared/read-recipe.ts
+Uploading asset (look): supabase/functions/_shared/rules.ts
+Uploading asset (look): supabase/functions/_shared/jpeg.ts
+Uploading asset (look): supabase/functions/_shared/look.ts
+Uploading asset (look): supabase/functions/_shared/ask.ts
+Uploading asset (look): supabase/functions/_shared/ai.ts
+Deploying Function: manage
+Uploading asset (manage): supabase/functions/manage/index.ts
+Uploading asset (manage): supabase/functions/_shared/subscriptions.ts
+Uploading asset (manage): supabase/functions/_shared/refund.ts
+Uploading asset (manage): supabase/functions/_shared/alert.ts
+Uploading asset (manage): supabase/functions/_shared/notify.ts
+Uploading asset (manage): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (manage): supabase/functions/_shared/copy.ts
+Uploading asset (manage): supabase/functions/_shared/admin.ts
+Uploading asset (manage): supabase/functions/_shared/pricing.ts
+Uploading asset (manage): supabase/functions/_shared/stripe.ts
+Uploading asset (manage): supabase/functions/_shared/checkout.ts
+Uploading asset (manage): supabase/functions/_shared/site.ts
+Uploading asset (manage): supabase/functions/_shared/settings.ts
+Uploading asset (manage): supabase/functions/_shared/page.ts
+Uploading asset (manage): supabase/functions/_shared/join-words.ts
+Deploying Function: money
+Uploading asset (money): supabase/functions/money/index.ts
+Uploading asset (money): supabase/functions/_shared/stripe.ts
+Uploading asset (money): supabase/functions/_shared/copy.ts
+Uploading asset (money): supabase/functions/_shared/checkout.ts
+Uploading asset (money): supabase/functions/_shared/site.ts
+Uploading asset (money): supabase/functions/_shared/alert.ts
+Uploading asset (money): supabase/functions/_shared/notify.ts
+Uploading asset (money): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (money): supabase/functions/_shared/admin.ts
+Uploading asset (money): supabase/functions/_shared/refund.ts
+Uploading asset (money): supabase/functions/_shared/leave.ts
+Uploading asset (money): supabase/functions/_shared/subscriptions.ts
+Uploading asset (money): supabase/functions/_shared/pricing.ts
+Uploading asset (money): supabase/functions/_shared/days.ts
+Uploading asset (money): supabase/functions/_shared/check.ts
+Uploading asset (money): supabase/functions/_shared/web-join.ts
+Uploading asset (money): supabase/functions/_shared/join-words.ts
+Uploading asset (money): supabase/functions/_shared/settings.ts
+Uploading asset (money): supabase/functions/_shared/front-check.ts
+Uploading asset (money): supabase/functions/_shared/page.ts
+Deploying Function: notify
+Uploading asset (notify): supabase/functions/notify/index.ts
+Uploading asset (notify): supabase/functions/_shared/email-recipe.ts
+Uploading asset (notify): supabase/functions/_shared/secret.ts
+Uploading asset (notify): supabase/functions/_shared/notify.ts
+Uploading asset (notify): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (notify): supabase/functions/_shared/admin.ts
+Deploying Function: page
+Uploading asset (page): supabase/functions/page/index.ts
+Uploading asset (page): supabase/functions/_shared/words.ts
+Uploading asset (page): supabase/functions/_shared/web-join.ts
+Uploading asset (page): supabase/functions/_shared/subscriptions.ts
+Uploading asset (page): supabase/functions/_shared/refund.ts
+Uploading asset (page): supabase/functions/_shared/alert.ts
+Uploading asset (page): supabase/functions/_shared/notify.ts
+Uploading asset (page): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (page): supabase/functions/_shared/copy.ts
+Uploading asset (page): supabase/functions/_shared/admin.ts
+Uploading asset (page): supabase/functions/_shared/pricing.ts
+Uploading asset (page): supabase/functions/_shared/join-words.ts
+Uploading asset (page): supabase/functions/_shared/stripe.ts
+Uploading asset (page): supabase/functions/_shared/checkout.ts
+Uploading asset (page): supabase/functions/_shared/site.ts
+Uploading asset (page): supabase/functions/_shared/text-page.ts
+Uploading asset (page): supabase/functions/_shared/wordmark.ts
+Uploading asset (page): supabase/functions/_shared/page.ts
+Uploading asset (page): supabase/functions/_shared/stills.ts
+Uploading asset (page): supabase/functions/_shared/play.ts
+Uploading asset (page): supabase/functions/_shared/preview.ts
+Uploading asset (page): supabase/functions/_shared/front.ts
+Uploading asset (page): supabase/functions/_shared/card.ts
+WARN: Skipping import path outside source root: /_/card-2.jpg
+Uploading asset (page): supabase/functions/_shared/fonts.ts
+Uploading asset (page): supabase/functions/_shared/mail-head.ts
+Deploying Function: payouts
+Uploading asset (payouts): supabase/functions/payouts/index.ts
+Uploading asset (payouts): supabase/functions/_shared/stripe.ts
+Uploading asset (payouts): supabase/functions/_shared/copy.ts
+Uploading asset (payouts): supabase/functions/_shared/checkout.ts
+Uploading asset (payouts): supabase/functions/_shared/site.ts
+Uploading asset (payouts): supabase/functions/_shared/alert.ts
+Uploading asset (payouts): supabase/functions/_shared/notify.ts
+Uploading asset (payouts): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (payouts): supabase/functions/_shared/admin.ts
+Uploading asset (payouts): supabase/functions/_shared/payout-needs.ts
+Uploading asset (payouts): supabase/functions/_shared/accounts.ts
+Uploading asset (payouts): supabase/functions/_shared/subscriptions.ts
+Uploading asset (payouts): supabase/functions/_shared/refund.ts
+Uploading asset (payouts): supabase/functions/_shared/pricing.ts
+Deploying Function: push
+Uploading asset (push): supabase/functions/push/index.ts
+Uploading asset (push): supabase/functions/_shared/stripe.ts
+Uploading asset (push): supabase/functions/_shared/copy.ts
+Uploading asset (push): supabase/functions/_shared/checkout.ts
+Uploading asset (push): supabase/functions/_shared/site.ts
+Uploading asset (push): supabase/functions/_shared/alert.ts
+Uploading asset (push): supabase/functions/_shared/notify.ts
+Uploading asset (push): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (push): supabase/functions/_shared/admin.ts
+Uploading asset (push): supabase/functions/_shared/push.ts
+Uploading asset (push): supabase/functions/_shared/payout-needs.ts
+Deploying Function: read-recipe
+Uploading asset (read-recipe): supabase/functions/read-recipe/index.ts
+Uploading asset (read-recipe): supabase/functions/_shared/limits.ts
+Uploading asset (read-recipe): supabase/functions/_shared/admin.ts
+Uploading asset (read-recipe): supabase/functions/_shared/read-recipe.ts
+Uploading asset (read-recipe): supabase/functions/_shared/rules.ts
+Uploading asset (read-recipe): supabase/functions/_shared/ai.ts
+Uploading asset (read-recipe): supabase/functions/_shared/ask.ts
+Deploying Function: rehearsal
+Uploading asset (rehearsal): supabase/functions/rehearsal/index.ts
+Uploading asset (rehearsal): supabase/functions/_shared/subscriptions.ts
+Uploading asset (rehearsal): supabase/functions/_shared/refund.ts
+Uploading asset (rehearsal): supabase/functions/_shared/alert.ts
+Uploading asset (rehearsal): supabase/functions/_shared/notify.ts
+Uploading asset (rehearsal): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (rehearsal): supabase/functions/_shared/copy.ts
+Uploading asset (rehearsal): supabase/functions/_shared/admin.ts
+Uploading asset (rehearsal): supabase/functions/_shared/pricing.ts
+Uploading asset (rehearsal): supabase/functions/_shared/stripe.ts
+Uploading asset (rehearsal): supabase/functions/_shared/checkout.ts
+Uploading asset (rehearsal): supabase/functions/_shared/site.ts
+Uploading asset (rehearsal): supabase/functions/_shared/payout-needs.ts
+Uploading asset (rehearsal): supabase/functions/_shared/secret.ts
+Uploading asset (rehearsal): supabase/functions/_shared/accounts.ts
+Deploying Function: renewals
+Uploading asset (renewals): supabase/functions/renewals/index.ts
+Uploading asset (renewals): supabase/functions/_shared/web-join.ts
+Uploading asset (renewals): supabase/functions/_shared/subscriptions.ts
+Uploading asset (renewals): supabase/functions/_shared/refund.ts
+Uploading asset (renewals): supabase/functions/_shared/alert.ts
+Uploading asset (renewals): supabase/functions/_shared/notify.ts
+Uploading asset (renewals): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (renewals): supabase/functions/_shared/copy.ts
+Uploading asset (renewals): supabase/functions/_shared/admin.ts
+Uploading asset (renewals): supabase/functions/_shared/pricing.ts
+Uploading asset (renewals): supabase/functions/_shared/join-words.ts
+Uploading asset (renewals): supabase/functions/_shared/stripe.ts
+Uploading asset (renewals): supabase/functions/_shared/checkout.ts
+Uploading asset (renewals): supabase/functions/_shared/site.ts
+Uploading asset (renewals): supabase/functions/_shared/renewals.ts
+Deploying Function: review
+Uploading asset (review): supabase/functions/review/index.ts
+Uploading asset (review): supabase/functions/_shared/reviewer.ts
+Uploading asset (review): supabase/functions/_shared/admin.ts
+Deploying Function: rework
+Uploading asset (rework): supabase/functions/rework/index.ts
+Uploading asset (rework): supabase/functions/_shared/limits.ts
+Uploading asset (rework): supabase/functions/_shared/admin.ts
+Uploading asset (rework): supabase/functions/_shared/split-video.ts
+Uploading asset (rework): supabase/functions/_shared/read-recipe.ts
+Uploading asset (rework): supabase/functions/_shared/rules.ts
+Uploading asset (rework): supabase/functions/_shared/jpeg.ts
+Uploading asset (rework): supabase/functions/_shared/rework.ts
+Uploading asset (rework): supabase/functions/_shared/same-food.ts
+Uploading asset (rework): supabase/functions/_shared/look.ts
+Uploading asset (rework): supabase/functions/_shared/ask.ts
+Uploading asset (rework): supabase/functions/_shared/place.ts
+Uploading asset (rework): supabase/functions/_shared/ai.ts
+Deploying Function: safety
+Uploading asset (safety): supabase/functions/safety/index.ts
+Uploading asset (safety): supabase/functions/_shared/subscriptions.ts
+Uploading asset (safety): supabase/functions/_shared/refund.ts
+Uploading asset (safety): supabase/functions/_shared/alert.ts
+Uploading asset (safety): supabase/functions/_shared/notify.ts
+Uploading asset (safety): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (safety): supabase/functions/_shared/copy.ts
+Uploading asset (safety): supabase/functions/_shared/admin.ts
+Uploading asset (safety): supabase/functions/_shared/pricing.ts
+Uploading asset (safety): supabase/functions/_shared/stripe.ts
+Uploading asset (safety): supabase/functions/_shared/checkout.ts
+Uploading asset (safety): supabase/functions/_shared/site.ts
+Deploying Function: setup
+Uploading asset (setup): supabase/functions/setup/index.ts
+Uploading asset (setup): supabase/functions/_shared/stripe.ts
+Uploading asset (setup): supabase/functions/_shared/copy.ts
+Uploading asset (setup): supabase/functions/_shared/checkout.ts
+Uploading asset (setup): supabase/functions/_shared/site.ts
+Uploading asset (setup): supabase/functions/_shared/alert.ts
+Uploading asset (setup): supabase/functions/_shared/notify.ts
+Uploading asset (setup): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (setup): supabase/functions/_shared/admin.ts
+Uploading asset (setup): supabase/functions/_shared/settings.ts
+Deploying Function: split-video
+Uploading asset (split-video): supabase/functions/split-video/index.ts
+Uploading asset (split-video): supabase/functions/_shared/longest.ts
+Uploading asset (split-video): supabase/functions/_shared/pictures.ts
+Uploading asset (split-video): supabase/functions/_shared/limits.ts
+Uploading asset (split-video): supabase/functions/_shared/admin.ts
+Uploading asset (split-video): supabase/functions/_shared/split-video.ts
+Uploading asset (split-video): supabase/functions/_shared/read-recipe.ts
+Uploading asset (split-video): supabase/functions/_shared/rules.ts
+Uploading asset (split-video): supabase/functions/_shared/jpeg.ts
+Uploading asset (split-video): supabase/functions/_shared/split-stream.ts
+Uploading asset (split-video): supabase/functions/_shared/same-food.ts
+Uploading asset (split-video): supabase/functions/_shared/place.ts
+Uploading asset (split-video): supabase/functions/_shared/look.ts
+Uploading asset (split-video): supabase/functions/_shared/ask.ts
+Uploading asset (split-video): supabase/functions/_shared/ai.ts
+Deploying Function: stripe-webhook
+Uploading asset (stripe-webhook): supabase/functions/stripe-webhook/index.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/web-join.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/subscriptions.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/refund.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/alert.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/notify.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (stripe-webhook): supabase/functions/_shared/copy.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/admin.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/pricing.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/join-words.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/stripe.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/checkout.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/site.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/settings.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/accounts.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/payout-needs.ts
+Uploading asset (stripe-webhook): supabase/functions/_shared/disputes.ts
+Deploying Function: subscribe
+Uploading asset (subscribe): supabase/functions/subscribe/index.ts
+Uploading asset (subscribe): supabase/functions/_shared/pricing.ts
+Uploading asset (subscribe): supabase/functions/_shared/subscriptions.ts
+Uploading asset (subscribe): supabase/functions/_shared/refund.ts
+Uploading asset (subscribe): supabase/functions/_shared/alert.ts
+Uploading asset (subscribe): supabase/functions/_shared/notify.ts
+Uploading asset (subscribe): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (subscribe): supabase/functions/_shared/copy.ts
+Uploading asset (subscribe): supabase/functions/_shared/admin.ts
+Uploading asset (subscribe): supabase/functions/_shared/settings.ts
+Uploading asset (subscribe): supabase/functions/_shared/sell.ts
+Uploading asset (subscribe): supabase/functions/_shared/stripe.ts
+Uploading asset (subscribe): supabase/functions/_shared/checkout.ts
+Uploading asset (subscribe): supabase/functions/_shared/site.ts
+Uploading asset (subscribe): supabase/functions/_shared/renewals.ts
+Uploading asset (subscribe): supabase/functions/_shared/payout-needs.ts
+Uploading asset (subscribe): supabase/functions/_shared/accounts.ts
+Deploying Function: subscribers
+Uploading asset (subscribers): supabase/functions/subscribers/index.ts
+Uploading asset (subscribers): supabase/functions/_shared/subscribers.ts
+Uploading asset (subscribers): supabase/functions/_shared/admin.ts
+Deploying Function: sweep
+Uploading asset (sweep): supabase/functions/sweep/index.ts
+Uploading asset (sweep): supabase/functions/_shared/admin.ts
+Deploying Function: timing
+Uploading asset (timing): supabase/functions/timing/index.ts
+Uploading asset (timing): supabase/functions/_shared/limits.ts
+Uploading asset (timing): supabase/functions/_shared/admin.ts
+Uploading asset (timing): supabase/functions/_shared/timing.ts
+Uploading asset (timing): supabase/functions/_shared/ask.ts
+Uploading asset (timing): supabase/functions/_shared/look.ts
+Uploading asset (timing): supabase/functions/_shared/split-video.ts
+Uploading asset (timing): supabase/functions/_shared/read-recipe.ts
+Uploading asset (timing): supabase/functions/_shared/rules.ts
+Uploading asset (timing): supabase/functions/_shared/jpeg.ts
+Uploading asset (timing): supabase/functions/_shared/ai.ts
+Deploying Function: unsubscribe
+Uploading asset (unsubscribe): supabase/functions/unsubscribe/index.ts
+Uploading asset (unsubscribe): supabase/functions/_shared/secret.ts
+Uploading asset (unsubscribe): supabase/functions/_shared/notify.ts
+Uploading asset (unsubscribe): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (unsubscribe): supabase/functions/_shared/admin.ts
+Deploying Function: video
+Uploading asset (video): supabase/functions/video/index.ts
+Uploading asset (video): supabase/functions/_shared/preview.ts
+Uploading asset (video): supabase/functions/_shared/play.ts
+Uploading asset (video): supabase/functions/_shared/timing.ts
+Uploading asset (video): supabase/functions/_shared/ask.ts
+Uploading asset (video): supabase/functions/_shared/tiles.ts
+Uploading asset (video): supabase/functions/_shared/longest.ts
+Uploading asset (video): supabase/functions/_shared/limits.ts
+Uploading asset (video): supabase/functions/_shared/admin.ts
+Uploading asset (video): supabase/functions/_shared/email-recipe.ts
+Uploading asset (video): supabase/functions/_shared/secret.ts
+Uploading asset (video): supabase/functions/_shared/notify.ts
+Uploading asset (video): supabase/functions/_shared/email.ts
+WARN: Skipping import path outside source root: /_/mail-1.png
+Uploading asset (video): supabase/functions/_shared/cover.ts
+Uploading asset (video): supabase/functions/_shared/ai.ts
+Deployed Functions on project ljgnbqcrkiwjvvelshoc: account, back, code, cover, fee-reset, hear, import-substack, join, look, manage, money, notify, page, payouts, push, read-recipe, rehearsal, renewals, review, rework, safety, setup, split-video, stripe-webhook, subscribe, subscribers, sweep, timing, unsubscribe, video
+You can inspect your deployment in the Dashboard: https://supabase.com/dashboard/project/ljgnbqcrkiwjvvelshoc/functions
+No Functions to prune.
+== where it is, and Stripe
+Target: project Database (ljgnbqcrkiwjvvelshoc) · production
+Confirmed by --yes: Run a SQL statement on project Database (ljgnbqcrkiwjvvelshoc) · production
+Target: project Database (ljgnbqcrkiwjvvelshoc) · production
+Confirmed by --yes: Run a SQL statement on project Database (ljgnbqcrkiwjvvelshoc) · production
+The server says what the repo says.
