@@ -1,6 +1,6 @@
 // A creator's web page, cookwithsalt.com/maria: the HTML and what goes with it. Pure, so Jest tests
 // it (src/data/page.test.ts). The look is prototypes/link, 3; colours and type are the app's tokens.
-import { FILES, HLS } from './site.ts';
+import { FILES, HLS, ICON } from './site.ts';
 import { halfHidden, type Joined, joinedWords, money } from './join-words.ts';
 import { escape } from './notify.ts';
 
@@ -22,6 +22,8 @@ export type Page = {
   recipes: Shown[];
   /** What subscribing costs here, when it can be real. Without it the page says "Coming to iPhone soon". */
   offer?: { cents: number; trial: number; who: { link: string } | { preview: string } };
+  /** Salt's number at the App Store, once it has a page there. Until then nothing here offers the app. */
+  app?: string;
 };
 
 /** What the Worker sends on. */
@@ -107,6 +109,19 @@ dialog video{flex:1;min-height:0;width:100%;background:#000}
 .about p{color:#cfc6bb;margin-top:8px}
 .about .app{background:#332c26;border-color:#3c352e;color:#a39a90;margin-top:16px}
 .about p{text-wrap:balance}
+/* With an App Store page: the button that takes the app's line's place, and in browsers that show no banner of Apple's, ours. */
+button.app{width:100%;cursor:pointer;font-family:inherit;line-height:inherit;letter-spacing:inherit;color:var(--text);-webkit-tap-highlight-color:transparent}
+.about button.app{color:#f4ece0}
+.bar{display:flex;align-items:center;gap:10px;height:calc(64px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0 4px;border-bottom:1px solid var(--line);background:var(--bg)}
+.bar button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.bar button:focus-visible{outline:3px solid var(--text)}
+.bar .shut{width:36px;height:44px;color:var(--muted)}
+.bar img{width:44px;height:44px;border-radius:10px;flex:none;box-shadow:0 0 0 1px var(--line)}
+.bar div{flex:1;min-width:0;font-size:13px;line-height:16px;letter-spacing:-.13px;color:var(--subtle)}
+.bar b{display:block;font-weight:600;font-size:15px;line-height:18px;color:var(--text)}
+.bar .open{height:36px;padding:0 16px;border-radius:99px;font-weight:500;font-size:15px;background:var(--action);border:1px solid var(--action-line);color:var(--on-action)}
+.barred .first{min-height:calc(min(100svh,900px) - 64px - env(safe-area-inset-top));padding-top:40px}
+@media(max-height:620px){.barred .first{padding-top:20px}}
 .about .go{margin-top:16px;background:#e9dfd1;border-color:#ddd2c4;color:#2a211b}
 .about .go:focus-visible{outline-color:#f4ece0}
 .about .go[aria-busy]{background:#332c26;border-color:#3c352e;color:#a39a90}
@@ -149,7 +164,7 @@ if(own(v)){v.src=stream;v.play().catch(()=>{});return}
 try{await player();if(!d.open||t.textContent!==title)return;h=new Hls();h.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)wrong()});h.loadSource(stream);h.attachMedia(v);v.play().catch(()=>{})}catch{wrong()}}));
 d.querySelector('.x').addEventListener('click',()=>d.close());
 d.addEventListener('close',()=>{v.pause();h&&h.destroy();h=null;now=undefined;v.removeAttribute('src');v.load()});
-const m=document.querySelector('main'),go=[...document.querySelectorAll('.go')],two=[...document.querySelectorAll('.two')];
+const m=document.querySelector('main'),go=[...document.querySelectorAll('.go')],two=[...document.querySelectorAll('.two:not(.said)')];
 const paid=location.hash==='#now';
 if(paid)go.forEach(b=>b.textContent=m.dataset.now),two.forEach(t=>t.textContent=m.dataset.renews);
 const words=go.map(b=>b.textContent),under=two.map(t=>t.textContent);
@@ -218,9 +233,37 @@ const OPEN_LOCK = icon(
 /** What a recipe is, not what you may do: as in the app. Said aloud by the picture's own name. */
 const tag = (paid: boolean) =>
   `<span class="tag${paid ? '' : ' free'}" aria-hidden="true">${paid ? `${LOCK}Paid` : `${OPEN_LOCK}Free`}</span>`;
+const CLOSE_SMALL = icon('<path d="M18 6 6 18M6 6l12 12"/>', 18);
 const CLOSE = icon('<path d="M18 6 6 18M6 6l12 12"/>', 22);
-/** Until there's an App Store page. Then it's a link that says "Cook along in Salt". */
+/** Until there's an App Store page. Then it's a button that says "Cook along in Salt". */
 const APP = '<p class="app">Coming to iPhone soon</p>';
+const COOK_ALONG = '<button class="app open">Cook along in Salt</button>';
+
+/**
+ * Safari shows Apple's own banner, from the page's head. Every other browser on an iPhone shows none, so there it's ours,
+ * until closed, for as long as the tab lives. "Open app" copies the creator's link (the app can read it at its first
+ * start), tries the app by its own address (a link to this same site would not leave the browser), and then goes to the
+ * App Store. A page can't see whether the app is there. In Safari, and anywhere that isn't an iPhone, it goes straight to
+ * the store: Safari complains about an address no app takes. Instagram has been known not to open the store at all, so
+ * if the page is still here, it says how to get out.
+ */
+export const OPEN_APP = `
+(()=>{const m=document.querySelector('main'),{app,link}=m.dataset,bar=document.querySelector('.bar');
+const ua=navigator.userAgent,ios=/iPhone|iPod/.test(ua),safari=ios&&/Version\\/[\\d.]+.*Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|GSA|Ddg|DuckDuckGo/.test(ua);
+let shut=false;try{shut=!!sessionStorage.getItem('bar')}catch{}
+const show=(on)=>{bar.hidden=!on;m.classList.toggle('barred',on)};
+if(bar){if(ios&&!safari&&!shut)show(true);bar.querySelector('.shut').addEventListener('click',()=>{show(false);try{sessionStorage.setItem('bar','1')}catch{}})}
+const store='https://apps.apple.com/app/id'+app;
+document.querySelectorAll('.open').forEach(b=>b.addEventListener('click',()=>{
+if(ios)try{navigator.clipboard.writeText('https://cookwithsalt.com/'+link).catch(()=>{})}catch{}
+if(!ios||safari){location.assign(store);return}
+const say=b.closest('.bar')?bar.querySelector('span'):b.nextElementSibling;
+let left=false;const gone=()=>{if(document.hidden)left=true};document.addEventListener('visibilitychange',gone);addEventListener('pagehide',()=>{left=true},{once:true});
+location.assign('salt://cookwithsalt.com/'+link);
+setTimeout(()=>{if(left||document.hidden)return;location.assign(store);
+setTimeout(()=>{if(!left&&!document.hidden&&say)say.textContent='Tap \u22ef, then open in your browser'},2000)},800)}))})();
+`.trim();
+const bar = `<div class="bar" hidden><button class="shut" aria-label="Close">${CLOSE_SMALL}</button><img src="${ICON}" alt="" width="44" height="44"><div><b>Salt</b><span aria-live="polite">See this page in the app</span></div><button class="open">Open app</button></div>`;
 
 export const wrap = (title: string, head: string, body: string, style = OWN) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${escape(title)}</title><meta name="robots" content="noindex,nofollow">${head}<style>${STYLE}${style}</style></head><body>${body}</body></html>`;
@@ -319,7 +362,12 @@ export function creatorPage(p: Page, told = true, join = '') {
       ([k, v]) =>
         `<meta ${k.startsWith('og:') ? 'property' : 'name'}="${k}" content="${escape(v)}">`,
     )
-    .join('');
+    .join('')
+    .concat(
+      p.app
+        ? `<meta name="apple-itunes-app" content="app-id=${p.app}, app-argument=${SITE}/${p.link}">`
+        : '',
+    );
   const tile = (r: Shown) =>
     `data-id="${escape(r.id)}" data-stream="${escape(r.stream)}" data-title="${escape(r.title)}"${r.paid ? ' data-paid="1"' : ''}${r.credit ? ` data-credit="${escape(r.credit)}"` : ''} aria-label="${escape(r.title)}, ${r.paid ? 'paid' : 'free'}"`;
   const cards = p.recipes
@@ -351,14 +399,16 @@ export function creatorPage(p: Page, told = true, join = '') {
               `<li><button ${tile(r)}><img src="${escape(r.poster)}" alt="" loading="lazy">${tag(r.paid)}</button></li>`,
           )
           .join('')}</ul>`;
-  const video = `<dialog aria-label="Recipe video"><button class="x" aria-label="Close">${CLOSE}</button><video controls playsinline></video><div class="about"><h2 tabindex="-1" autofocus></h2><p></p>${go ? `<div class="buy">${go}</div>` : ''}<div class="free">${APP}</div><small></small></div></dialog>`;
-  const script = cards ? SCRIPT : SALT;
+  const app = p.app ? `${COOK_ALONG}<p class="two said" aria-live="polite"></p>` : APP;
+  const video = `<dialog aria-label="Recipe video"><button class="x" aria-label="Close">${CLOSE}</button><video controls playsinline></video><div class="about"><h2 tabindex="-1" autofocus></h2><p></p>${go ? `<div class="buy">${go}</div>` : ''}<div class="free">${app}</div><small></small></div></dialog>`;
+  const script = [cards ? SCRIPT : SALT, ...(p.app ? [OPEN_APP] : [])].join('\n');
+  const offered = p.app ? ` data-app="${p.app}" data-link="${escape(p.link)}"` : '';
   return html(
     200,
     wrap(
       `${p.name} on Salt`,
       head,
-      `<main class="creator"${data}><div class="first"><div class="name"><h1${nameSize(p.name)}>${escape(p.name)}</h1>${about ? `<p class="bio">${escape(about)}</p>` : ''}</div>${deck}<div class="buying">${go || `${APP}<p class="two"></p>`}</div></div>${list}</main>${cards ? video : ''}<script>${script}</script>`,
+      `<main class="creator"${data}${offered}>${p.app ? bar : ''}<div class="first"><div class="name"><h1${nameSize(p.name)}>${escape(p.name)}</h1>${about ? `<p class="bio">${escape(about)}</p>` : ''}</div>${deck}<div class="buying">${go || (p.app ? app : `${APP}<p class="two"></p>`)}</div></div>${list}</main>${cards ? video : ''}<script>${script}</script>`,
     ),
     script,
     sells ? join : '',
@@ -366,21 +416,24 @@ export function creatorPage(p: Page, told = true, join = '') {
 }
 
 /** After paying (or trying to): what became of it. Asked at Stripe, so it's right at once. For one person: `onlyNow`. */
-export function joinedPage(j: Joined) {
+export function joinedPage(j: Joined, app?: string) {
   const { title, text, again } = joinedWords(j);
   const words = escape(text).replace('{email}', `<b>${escape(halfHidden(j.email))}</b>`);
   const next = again
     ? `<a class="go" href="/${escape(again)}">Subscribe for ${money(j.cents)} a month</a>`
     : j.verdict === 'in'
-      ? `${APP}<p class="two">Cancel anytime in Salt or at <a href="/subscriptions">cookwithsalt.com/subscriptions</a></p>`
+      ? `${app ? `${COOK_ALONG}<p class="two said" aria-live="polite"></p>` : APP}<p class="two">Cancel anytime in Salt or at <a href="/subscriptions">cookwithsalt.com/subscriptions</a></p>`
       : '';
+  const offer = !!app && j.verdict === 'in';
+  const offered = offer ? ` data-app="${app}" data-link="${escape(j.link)}"` : '';
   return html(
     200,
     wrap(
       title,
       '',
-      `<main class="in"><h1>${escape(title)}</h1><p class="bio">${words}</p>${next}</main>`,
+      `<main class="in"${offered}><h1>${escape(title)}</h1><p class="bio">${words}</p>${next}</main>${offer ? `<script>${OPEN_APP}</script>` : ''}`,
     ),
+    offer ? OPEN_APP : '',
   );
 }
 

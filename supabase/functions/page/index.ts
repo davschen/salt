@@ -136,6 +136,8 @@ async function makeFront() {
 
 const MANAGE = `${Deno.env.get('SUPABASE_URL')}/functions/v1/manage`;
 const JOIN = `${Deno.env.get('SUPABASE_URL')}/functions/v1/join`;
+/** Salt's number at the App Store (a setting, not a secret). Without it no page offers the app. */
+const APP_STORE = /^\d{5,15}$/.exec(Deno.env.get('APP_STORE_ID') ?? '')?.[0];
 /** What Subscribe costs here, or undefined when it can't be real: strangers never meet a checkout with test money. */
 async function offerFor(found: Extract<Found, { name: string }>, token?: string) {
   if (!(token ? found.ready || COPY === 'test' : found.ready && COPY === 'real')) return undefined;
@@ -156,7 +158,7 @@ async function joined(id: string): Promise<Answer> {
     });
   const sub = session?.subscription;
   const what = sub && typeof sub === 'object' ? await arrive(stripe, admin, sub) : null;
-  return onlyNow(await (what ? joinedPage(what) : notHere()));
+  return onlyNow(await (what ? joinedPage(what, APP_STORE) : notHere()));
 }
 
 /**
@@ -186,7 +188,11 @@ async function preview(token: string): Promise<Answer> {
   const { link, name, bio, photo } = found;
   const offer = await offerFor(found, token);
   return onlyNow(
-    await creatorPage({ link, name, bio, photo, recipes: recipes.flat(), offer }, false, JOIN),
+    await creatorPage(
+      { link, name, bio, photo, recipes: recipes.flat(), offer, app: APP_STORE },
+      false,
+      JOIN,
+    ),
   );
 }
 
@@ -263,6 +269,7 @@ async function answer(path: string): Promise<Answer> {
   const page = {
     ...{ link, name: found.name, bio: found.bio, photo: found.photo },
     offer: await offerFor(found),
+    app: APP_STORE,
     recipes: found.recipes.flatMap((r) => (media[r.id] ? [{ ...r, ...media[r.id] }] : [])),
   };
   return creatorPage(page, true, JOIN);

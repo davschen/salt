@@ -91,6 +91,7 @@ In Supabase, one set for each copy:
 | `TOGETHER_API_KEY`, `ASSEMBLYAI_API_KEY`, `ANTHROPIC_API_KEY` | reading videos | keys of their own, each with a monthly limit |
 | `UNSUBSCRIBE_SECRET` | the link in emails that stops them | made new |
 | `AI_PROVIDER`, `TOGETHER_MODEL`, `APPLE_TEAM_ID` | settings, not secret | the same |
+| `APP_STORE_ID` | not secret, not set yet: Salt's number at the App Store (the digits in its page's address). Setting it turns on, on the web, Safari's banner, the "Open app" banner in other iPhone browsers and "Cook along in Salt" (about a minute). Set it only when the page is live and the app that reads `salt://cookwithsalt.com/<link>` is on it | the same number |
 | `REVIEW_EMAIL`, `REVIEW_CODE`, `REVIEW_UNTIL` | Apple's reviewer | only on the copy the reviewed app uses |
 
 In GitHub: `RESEND_SMTP_KEY` (only the real copy needs it: Resend's key for the sign-in emails; the test copy has it already, typed into Supabase), `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` (one for each copy), `EXPO_TOKEN`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`. GitHub's "environments" keep the real copy's apart: only a run from `main` gets them.

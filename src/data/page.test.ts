@@ -51,6 +51,21 @@ it('shows who it is, their recipes, and whether each is free or paid', async () 
   expect(body).toContain('Coming to iPhone soon');
 });
 
+it('offers the app only once there is an App Store page', async () => {
+  const without = (await creatorPage(maria)).body!;
+  expect(without).not.toMatch(/apple-itunes-app|class="bar"|Cook along|data-app/);
+  const { body } = await creatorPage({ ...maria, app: '1234567890' });
+  expect(body).toContain(
+    '<meta name="apple-itunes-app" content="app-id=1234567890, app-argument=https://cookwithsalt.com/maria">',
+  );
+  // Ours is there but not shown: only an iPhone's other browsers show it, by the script.
+  expect(body).toContain('<div class="bar" hidden>');
+  expect(body).toContain('>Cook along in Salt</button>');
+  expect(body).not.toContain('Coming to iPhone soon');
+  const script = /<script>([\s\S]*)<\/script>/.exec(body!)![1];
+  expect(() => new Function(script)).not.toThrow();
+});
+
 it('gives a message its name and picture, without the part only phones use', async () => {
   const { body } = await creatorPage(maria);
   expect(body).toContain('property="og:title" content="Maria &lt;b&gt;&amp; co"');

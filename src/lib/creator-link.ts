@@ -1,7 +1,9 @@
 import { creatorAt } from '@/data';
 import { toast } from '@/ui';
 
-const LINK = /^https:\/\/(?:www\.)?cookwithsalt\.com\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?(?:[?#]|$)/i;
+/** The second kind is the web page's "Open app": a link to the site from the site would not leave the browser. */
+const LINK =
+  /^(?:https:\/\/(?:www\.)?|salt:\/\/)cookwithsalt\.com\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?(?:[?#]|$)/i;
 const linkIn = (url: string) => LINK.exec(url)?.[1].toLowerCase();
 
 /**
