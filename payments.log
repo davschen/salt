@@ -1,0 +1,32 @@
+✓ A creator’s other bank account (2 s) as it must be
+✓ Six digits by email (4 s) as it must be
+✓ Two phones, two open checkouts (4 s) as it must be
+✓ Subscribes on the web, and nobody knows them (8 s) as it must be
+✓ A video whose connection drops (9 s) Went on from 10485760 of 14000000 bytes
+✓ The checkout page (9 s) as it must be; paying there is for a person to try
+✓ Founding months end (9 s) as it must be
+✓ Subscribe (10 s) in after 7 s; the creator has $5.75
+✓ Dispute (12 s) as it must be
+✓ Refund (13 s) half: the creator has 288 cents; all: 0
+✓ Two payments at the same moment (12 s) as it must be
+✓ Subscribes on the web and in the app already (18 s) as it must be
+✓ A refund made in Stripe’s dashboard (11 s) as it must be
+✓ Stripe can’t reach us (16 s) as it must be
+✓ A dispute that’s won (17 s) as it must be
+✓ Free trial, then the first payment (30 s) as it must be
+✓ It renews (19 s) as it must be
+✓ Cancels, and changes their mind (30 s) as it must be
+✓ Cancel (16 s) as it must be
+✓ Messages twice, late and in the wrong order (4 s) 4 messages again, newest first
+✓ A fan deletes their account (9 s) as it must be
+✓ A creator changes their price (27 s) as it must be
+✓ The free trial again, on the web (14 s) as it must be
+✓ A creator leaves (34 s) as it must be
+✓ Cancels at cookwithsalt.com/subscriptions, and changes their mind in the app (14 s) as it must be
+✓ The bank wants a yes to a renewal (21 s) as it must be
+✓ A creator pays on their own page (10 s) as it must be
+✓ A stranger taps Subscribe on the test copy (1 s) as it must be
+✓ The card is declined (46 s) as it must be
+✓ The card is declined when the free trial ends (31 s) as it must be
+✓ A new card, then (9 s) 3 months paid
+✓ Two weeks declined (156 s) as it must be

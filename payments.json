@@ -1,0 +1,200 @@
+[
+  {
+    "what": "A creator’s other bank account",
+    "must": "Our server hears of it, and writes to them",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "Six digits by email",
+    "must": "Ten wrong guesses end a code, from anywhere; a new one works once, also for a new address",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "Two phones, two open checkouts",
+    "must": "The first one is closed",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "Subscribes on the web, and nobody knows them",
+    "must": "An account with that address, in, and the creator has their part",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "A video whose connection drops",
+    "must": "Mux says how much it has, and takes the rest; it keeps every 10 MB of what was cut",
+    "ok": true,
+    "seen": "Went on from 10485760 of 14000000 bytes"
+  },
+  {
+    "what": "The checkout page",
+    "must": "The creator, the price, a card, and the yes to renewing",
+    "ok": true,
+    "seen": "as it must be; paying there is for a person to try"
+  },
+  {
+    "what": "Founding months end",
+    "must": "Every subscription moves to 10%, also when one of them fails",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "Subscribe",
+    "must": "In within a few seconds; the creator gets $5.75 of $7",
+    "ok": true,
+    "seen": "in after 7 s; the creator has $5.75"
+  },
+  {
+    "what": "Dispute",
+    "must": "The creator’s part comes back; no further payments",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "Refund",
+    "must": "The fan has it all; the creator’s part comes back from the creator",
+    "ok": true,
+    "seen": "half: the creator has 288 cents; all: 0"
+  },
+  {
+    "what": "Two payments at the same moment",
+    "must": "One subscription; the second comes back whole",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "Subscribes on the web and in the app already",
+    "must": "The newer one ends and is paid back whole; the first goes on",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "A refund made in Stripe’s dashboard",
+    "must": "The creator’s part comes back by itself",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "Stripe can’t reach us",
+    "must": "Everything catches up by itself",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "A dispute that’s won",
+    "must": "The creator gets it again",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "Free trial, then the first payment",
+    "must": "In from the first day, one payment on the right day",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "It renews",
+    "must": "New end date, the creator paid",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "Cancels, and changes their mind",
+    "must": "It goes on, with nothing to pay until the month ends",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "Cancel",
+    "must": "In until the end of the month, then out, no more payments",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "Messages twice, late and in the wrong order",
+    "must": "Nothing changes",
+    "ok": true,
+    "seen": "4 messages again, newest first"
+  },
+  {
+    "what": "A fan deletes their account",
+    "must": "Every subscription of theirs ends, also one we don’t know of",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "A creator changes their price",
+    "must": "Who pays keeps the old one, also when it renews; who’s new pays the new one",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "The free trial again, on the web",
+    "must": "It ends at once, and nothing is charged",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "A creator leaves",
+    "must": "Nobody pays for what they can’t get, and nobody loses what they paid for",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "Cancels at cookwithsalt.com/subscriptions, and changes their mind in the app",
+    "must": "The link works once; the app says it ends; then it goes on without a payment",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "The bank wants a yes to a renewal",
+    "must": "Still in, and the app opens the page to give it",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "A creator pays on their own page",
+    "must": "It ends, and the money is back",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "A stranger taps Subscribe on the test copy",
+    "must": "No checkout: nobody meets test money",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "The card is declined",
+    "must": "Still in while Stripe tries again",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "The card is declined when the free trial ends",
+    "must": "Paid recipes close at once; subscribing again asks for a card; a new card opens them and the creator is paid",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "A new card, then",
+    "must": "Paid at once, and all is well again",
+    "ok": true,
+    "seen": "3 months paid"
+  },
+  {
+    "what": "Two weeks declined",
+    "must": "Out, and Stripe stops trying",
+    "ok": true,
+    "seen": "as it must be"
+  },
+  {
+    "what": "Tidied up",
+    "must": "Nobody and nothing of it is left",
+    "ok": true,
+    "seen": "24 test people gone"
+  }
+]
