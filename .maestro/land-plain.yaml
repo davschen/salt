@@ -13,4 +13,7 @@ appId: host.exp.Exponent
 - takeScreenshot: plain-3-asked
 - tapOn: { text: "Allow Paste", optional: true }
 - extendedWaitUntil: { visible: "nothing-here", timeout: 8000, optional: true }
+- extendedWaitUntil: { visible: "Dismiss.*", timeout: 10000, optional: true }
+- tapOn: { text: "Dismiss.*", optional: true }
+- extendedWaitUntil: { visible: "nothing-here", timeout: 6000, optional: true }
 - takeScreenshot: plain-4-after
