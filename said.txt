@@ -1,0 +1,43 @@
+All migrations and settings went on.
+✓ Payments start closed
+✓ No job has an address written in it
+✓ It calls nobody before it knows where it is
+✓ Tables without access rules
+✓ account answers 401
+✓ back answers 200
+✓ code answers 400
+✓ cover answers 401
+✓ fee-reset answers 200
+✓ hear answers 401
+✓ import-substack answers 401
+✓ join answers 403
+✓ look answers 401
+✓ manage answers 503
+✓ money answers 503
+✓ notify answers 401
+✓ page answers 405
+✓ payouts answers 401
+✓ push answers 200
+✓ read-recipe answers 401
+✓ rehearsal answers 403
+✓ renewals answers 200
+✓ review is shut
+✓ rework answers 401
+✓ safety answers 401
+✓ setup answers 200
+✓ split-video answers 401
+✓ stripe-webhook answers 503
+✓ subscribe answers 401
+✓ subscribers answers 401
+✓ sweep answers 200
+✓ timing answers 401
+✓ unsubscribe answers 400
+✓ video answers 400
+
+What a new copy still needs (private.not_ready):
+- This copy doesn't know where it is (private.this_is)
+- Payments are closed (private.payments)
+- Stripe was never set up here (private.set_up)
+- Alert: No payments: STRIPE_SECRET_KEY is missing.
+- There is no free recipe to watch
+- There is no paid recipe to unlock
