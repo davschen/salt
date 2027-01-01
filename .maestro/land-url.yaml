@@ -1,0 +1,14 @@
+appId: host.exp.Exponent
+---
+- runFlow:
+    when: { visible: "Open in.*" }
+    commands:
+      - tapOn: { point: "68%,54%" }
+- extendedWaitUntil: { visible: ".*came from a creator.*", timeout: 120000, optional: true }
+- takeScreenshot: url-2-welcome
+- tapOn: { text: "Continue", optional: true }
+- extendedWaitUntil: { visible: "nothing-here", timeout: 3000, optional: true }
+- takeScreenshot: url-3-asked
+- tapOn: { text: "Allow Paste", optional: true }
+- extendedWaitUntil: { visible: "nothing-here", timeout: 8000, optional: true }
+- takeScreenshot: url-4-after

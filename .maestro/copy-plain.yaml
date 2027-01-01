@@ -1,0 +1,7 @@
+appId: com.apple.mobilesafari
+---
+- tapOn: { text: "Continue", optional: true }
+- extendedWaitUntil: { visible: "Copy plain", timeout: 60000, optional: true }
+- tapOn: { text: "Copy plain", optional: true }
+- extendedWaitUntil: { visible: "plain copied", timeout: 10000, optional: true }
+- takeScreenshot: plain-1-safari

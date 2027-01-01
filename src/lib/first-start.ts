@@ -16,7 +16,6 @@ export async function cameFromLink(): Promise<boolean> {
   if (Platform.OS !== 'ios') return false;
   try {
     const kept = await AsyncStorage.getAllKeys();
-    if (kept.includes(KEY)) return false;
     await AsyncStorage.setItem(KEY, '1');
     // Signed in already: they had the app before this was kept.
     if (kept.some((k) => k.startsWith('sb-')) || linkIn(getLinkingURL() ?? '')) return false;

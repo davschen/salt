@@ -1,0 +1,5 @@
+<!doctype html><meta name="viewport" content="width=device-width">
+<style>button,p{font:600 28px system-ui;width:100%;padding:40px 0;margin:0 0 24px}</style>
+<button onclick="navigator.clipboard.writeText('https://cookwithsalt.com/maria').then(()=>say('plain copied'),e=>say('no '+e))">Copy plain</button>
+<button onclick="navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob(['https://cookwithsalt.com/maria'],{type:'text/plain'}),'text/uri-list':new Blob(['https://cookwithsalt.com/maria'],{type:'text/uri-list'})})]).then(()=>say('url copied'),e=>say('no '+e))">Copy url</button>
+<p id="o">nothing yet</p><script>const say=(t)=>{document.getElementById('o').textContent=t}</script>
