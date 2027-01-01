@@ -77,6 +77,16 @@ The owner, 2026-12-26: "anything you can do rn to make the manual steps ahead of
 
 What he still has to do himself comes to the planner, in words for a phone, never as a surprise on the day.
 
+## Waits for the App Store page: from a creator's link into the app
+
+The owner, 2026-12-31, 20:34: "who brought them over should carry over from the link, and yes should auto open app first. for get the app, i like the thing in safari that forces the banner". Not yet: it needs the App Store's number, and the planner draws it first.
+
+- **The app first:** a creator's link opens the app at their page when it's there (`appLinks`, `creator-link.ts`: built, never tried in a real app).
+- **Safari:** Apple's own banner, `<meta name="apple-itunes-app" content="app-id=…, app-argument=https://cookwithsalt.com/<link>">`. The app has to open an `app-argument` at that creator too.
+- **Every other browser on an iPhone (Chrome, and the ones inside Instagram and TikTok):** Apple's banner doesn't show there, so one of ours. Never both.
+- **Who brought them, through the App Store:** Apple passes nothing on. Tapping our button copies the creator's link; at its first start the app sees that there's a link (without a question from iOS), and reads it once the person taps. Apple's own banner can't copy anything, so after that one, and when they don't allow it: whoever subscribed on the web is known by their email, and everybody else picks from the creators.
+- **Instagram on an iPhone may not open App Store links at all.** Try it for real from a bio, and have words for the way out (⋯, open in browser).
+
 ## Then: three things the owner decided (2026-12-26)
 
 **1. Creators are paid once a month, on the 1st.** Built 2026-12-26: `payouts` sets it for every account it sees, the ones from before when they next open Earnings. Left: see it once on a test account (`client_logs`, area `payout-schedule`, has what went wrong).
